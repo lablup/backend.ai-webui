@@ -16,7 +16,7 @@ A role consists of three things:
 - permissions: what may be done there, for example create folders,
 - the users who have the role.
 
-To let a user manage a project, you do not need a role of your own. Use [Set Project Admin](project_admin.md#set-project-admin).
+To let a user manage a project, you do not need to create a role. Use [Set Project Admin](project_admin.md#set-project-admin).
 
 <a id="system-vs-custom-roles"></a>
 
@@ -130,7 +130,7 @@ To stop a role from being used, click **Deactivate** in its row and confirm. The
 Only an inactive role can be deleted.
 
 :::danger
-A purged role cannot be restored.
+A deleted role cannot be restored.
 :::
 
 1. On the **Roles** tab, select **Inactive**.
@@ -158,14 +158,6 @@ A change applies to every system role that was made from the preset.
 
 ## Find a role
 
-The **Roles** tab shows the active roles. For the others, select **Inactive**. You can filter by these properties:
-
-| Filter | Finds |
-|---|---|
-| **Role Name** | Roles whose name contains the text |
-| **Source** | **System** or **Custom** roles |
-| **Assigned User** | Roles that a certain user has |
-| **Scope Type** | Roles for domains, projects or users |
-| **Scope ID** | Roles for exactly one domain, project or user |
+The **Roles** tab shows the active roles. For the others, select **Inactive**. To narrow the list, filter by **Role Name** (a part of the name is enough), **Source** or **Scope Type**. **Assigned User** finds the roles that a certain user has, and **Scope ID** finds the roles for exactly one domain, project or user.
 
 For a system role, the column **Role Preset** shows the preset it was made from. Click the name of a role to see its details, permissions and users.

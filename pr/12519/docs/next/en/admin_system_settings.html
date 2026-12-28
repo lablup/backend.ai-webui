@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="System Settings" />
   <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T16:19:51.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,7 +194,7 @@
 <li data-bai-block="5">On the <strong>System Settings</strong> tab, find the setting. The search box looks in names and descriptions.</li>
 <li data-bai-block="6">Change the value. A switch or a selection is saved at once. A number or a text is saved when you press <code>Enter</code> or leave the field.</li>
 </ol>
-<p data-bai-block="7">You see the change right away. Other users of the domain get it the next time they load the page. Plugins are loaded only at that moment, for you too.</p>
+<p data-bai-block="7">You see the change right away. Other users of the domain get it the next time they load the page. Changes to plugins show only after the page is loaded again, for you too.</p>
 <p data-bai-block="8">If a value cannot be saved, it goes back to the previous one and a message appears.</p>
 <p data-bai-block="9">In an installation with several domains, everything that shows before login follows one domain: the one named by <code>general.apiDomainName</code> in <code>config.toml</code>. This covers the <strong>Sign-in</strong> and <strong>Plugins</strong> groups and the two settings for the user manual.</p>
 <p><a id="reset-system-settings"></a></p>
@@ -222,7 +222,7 @@
 <p data-bai-block="20">Entries the WebUI does not know or cannot use are left out and listed.</p>
 <p><a id="system-settings-reference"></a></p>
 <h2 data-bai-block="21" id="admin_system_settings-settings">Settings<a class="hash-link" href="#admin_system_settings-settings" aria-label="Direct link to Settings">#</a></h2>
-<p data-bai-block="22">The groups and names follow the page. &quot;Default&quot; is the value while nothing is saved.</p>
+<p data-bai-block="22">&quot;Default&quot; is the value while nothing is saved.</p>
 <p><a id="system-settings-sign-in"></a></p>
 <h3 data-bai-block="23" id="admin_system_settings-sign-in">Sign-in<a class="hash-link" href="#admin_system_settings-sign-in" aria-label="Direct link to Sign-in">#</a></h3>
 <table>
@@ -248,7 +248,7 @@
 </tr>
 <tr data-bai-block="27">
 <td><strong>Password reset</strong></td>
-<td>Adds a link to the login form that sends a password change e-mail. Needs a manager plugin.</td>
+<td>Adds a link to the login form that sends a password change email. Needs a manager plugin.</td>
 <td>On, off</td>
 <td>Off</td>
 </tr>
@@ -435,7 +435,7 @@
 <td>Empty: the first installed image with a file browser</td>
 </tr>
 </tbody></table>
-<p data-bai-block="60">While neither the setting nor an installed image provides one, the SFTP button or the file browser button of the folder is disabled.</p>
+<p data-bai-block="60">If the setting is empty and no suitable image is installed, the SFTP button or the file browser button of the folder is disabled.</p>
 <p><a id="system-settings-data"></a></p>
 <h3 data-bai-block="61" id="admin_system_settings-data">Data<a class="hash-link" href="#admin_system_settings-data" aria-label="Direct link to Data">#</a></h3>
 <table>
@@ -595,10 +595,10 @@
 <td>The latest Backend.AI release on GitHub</td>
 </tr>
 </tbody></table>
-<p data-bai-block="90">If both are off, <strong>Downloads</strong> leaves the user menu. To go back to GitHub after entering an address, use the reset button in the row; an emptied field gives no address.</p>
+<p data-bai-block="90">If both are off, <strong>Downloads</strong> leaves the user menu. To go back to GitHub after entering an address, use the reset button in the row. If you only empty the field, no address is set.</p>
 <p data-bai-block="91">Files on your own server need these names under the address:</p>
 <ul>
-<li data-bai-block="92">Desktop app: <code>/v&lt;version&gt;/backend.ai-desktop-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;extension&gt;</code>, with the version of the WebUI, <code>linux</code>, <code>macos</code> or <code>win</code>, and <code>arm64</code> or <code>x64</code>. The extension is <code>dmg</code> for macOS and <code>zip</code> for the others.</li>
+<li data-bai-block="92">Desktop app: <code>/v&lt;version&gt;/backend.ai-desktop-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;extension&gt;</code>. <code>&lt;version&gt;</code> is the version of the WebUI, <code>&lt;os&gt;</code> is <code>linux</code>, <code>macos</code> or <code>win</code>, and <code>&lt;arch&gt;</code> is <code>arm64</code> or <code>x64</code>. <code>&lt;extension&gt;</code> is <code>dmg</code> for macOS and <code>zip</code> for the others.</li>
 <li data-bai-block="93">Command-line client: <code>/backendai-client-&lt;os&gt;-&lt;arch&gt;</code>, for <code>linux-x86_64</code>, <code>linux-aarch64</code> and <code>macos-aarch64</code>.</li>
 </ul>
 <p><a id="system-settings-account"></a></p>
@@ -614,7 +614,7 @@
 </thead>
 <tbody><tr data-bai-block="96">
 <td><strong>Mask user information</strong></td>
-<td>Hides the logged-in user&#39;s own name and e-mail address except the first two characters and the mail domain. Other people&#39;s names in admin lists stay readable.</td>
+<td>Hides the logged-in user&#39;s own name and email address except the first two characters and the mail domain. Other people&#39;s names in admin lists stay readable.</td>
 <td>On, off</td>
 <td>Off</td>
 </tr>
@@ -723,7 +723,7 @@
 </p>
 <p><a id="overlay-network-mtu"></a></p>
 <h3 data-bai-block="126" id="admin_system_settings-set-the-mtu-of-the-overlay-network">Set the MTU of the overlay network<a class="hash-link" href="#admin_system_settings-set-the-mtu-of-the-overlay-network" aria-label="Direct link to Set the MTU of the overlay network">#</a></h3>
-<p data-bai-block="127">Sessions on several nodes talk to each other over an overlay network. See <a href="./cluster_session.html#backendai-cluster-compute-session">cluster sessions</a>.</p>
+<p data-bai-block="127">Sessions on several nodes talk to each other over an overlay network. See <a href="./cluster_session.html#backendai-cluster-compute-session">cluster sessions</a>. Change the MTU only if you know the value your network supports.</p>
 <ol>
 <li data-bai-block="128">Next to <strong>Overlay Network</strong>, click <strong>Config</strong>.</li>
 <li data-bai-block="129">Enter the <strong>MTU</strong>, up to 15000, or select <strong>Unset</strong> to leave it to the server.</li>
@@ -731,104 +731,103 @@
 </ol>
 <p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 54.4</figcaption></figure>
 </p>
-<p data-bai-block="132">Change the MTU only if you know the value your network supports.</p>
 <p><a id="scheduler-default-options"></a></p>
-<h3 data-bai-block="133" id="admin_system_settings-set-how-often-a-session-is-retried">Set how often a session is retried<a class="hash-link" href="#admin_system_settings-set-how-often-a-session-is-retried" aria-label="Direct link to Set how often a session is retried">#</a></h3>
-<p data-bai-block="134">If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue. A <a href="./admin_resources.html#scheduling-methods">resource group</a> with a value of its own ignores this one.</p>
+<h3 data-bai-block="132" id="admin_system_settings-set-how-often-a-session-is-retried">Set how often a session is retried<a class="hash-link" href="#admin_system_settings-set-how-often-a-session-is-retried" aria-label="Direct link to Set how often a session is retried">#</a></h3>
+<p data-bai-block="133">If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue, so that one session does not block the others. A <a href="./admin_resources.html#scheduling-methods">resource group</a> with a value of its own ignores this one.</p>
 <ol>
-<li data-bai-block="135">Next to <strong>Scheduler</strong>, click <strong>Config</strong>.</li>
-<li data-bai-block="136">Select the scheduler: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>.</li>
-<li data-bai-block="137">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only 0 and <strong>Unset</strong> are accepted.</li>
-<li data-bai-block="138">Click <strong>Save</strong>.</li>
+<li data-bai-block="134">Next to <strong>Scheduler</strong>, click <strong>Config</strong>.</li>
+<li data-bai-block="135">Select the scheduler whose retries you want to set: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>.</li>
+<li data-bai-block="136">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only 0 and <strong>Unset</strong> are accepted.</li>
+<li data-bai-block="137">Click <strong>Save</strong>.</li>
 </ol>
-<p><figure data-bai-block="139" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 54.5</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 54.5</figcaption></figure>
 </p>
 <p><a id="set-up-openid-connect"></a></p>
-<h3 data-bai-block="140" id="admin_system_settings-set-up-login-with-openid-connect">Set up login with OpenID Connect<a class="hash-link" href="#admin_system_settings-set-up-login-with-openid-connect" aria-label="Direct link to Set up login with OpenID Connect">#</a></h3>
-<p data-bai-block="141">Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager.</p>
+<h3 data-bai-block="139" id="admin_system_settings-set-up-login-with-openid-connect">Set up login with OpenID Connect<a class="hash-link" href="#admin_system_settings-set-up-login-with-openid-connect" aria-label="Direct link to Set up login with OpenID Connect">#</a></h3>
+<p data-bai-block="140">Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager.</p>
 <ol>
-<li data-bai-block="142">At your provider, register <code>&lt;WebUI address&gt;/func/openid/redirect</code> as a redirect URI. Have the provider include the <code>groups</code> claim in the ID token.</li>
-<li data-bai-block="143">Under <strong>SSO Providers</strong>, next to <strong>OpenID Connect</strong>, click <strong>Config</strong>.</li>
-<li data-bai-block="144">In <strong>Discovery URL (well-known)</strong>, enter the address of your provider. Without it, fill in the issuer and the endpoints below.</li>
-<li data-bai-block="145">Enter the <strong>Client ID</strong> and choose the <strong>Client Authentication</strong>: a client secret, or a private key with its certificate.</li>
-<li data-bai-block="146">In <strong>WebUI Address</strong>, enter the address users return to after they log in.</li>
-<li data-bai-block="147">If users may return to other hosts too, list them in <strong>Allowed Redirect Hosts</strong>. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too. An empty field accepts any host.</li>
-<li data-bai-block="148">Enter a <strong>Token Signing Secret</strong>.</li>
-<li data-bai-block="149">In <strong>Provider Group Mapping</strong>, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.</li>
-<li data-bai-block="150">Click <strong>Save</strong>.</li>
-<li data-bai-block="151">Restart the manager. This is needed after the first setup and after a change of the provider&#39;s endpoints.</li>
-<li data-bai-block="152">On the <strong>System Settings</strong> tab, select <strong>OpenID</strong> in <strong>SSO sign-in</strong>. This shows the button on the login page.</li>
+<li data-bai-block="141">At your provider, register <code>&lt;WebUI address&gt;/func/openid/redirect</code> as a redirect URI. Have the provider include the <code>groups</code> claim in the ID token.</li>
+<li data-bai-block="142">Under <strong>SSO Providers</strong>, next to <strong>OpenID Connect</strong>, click <strong>Config</strong>.</li>
+<li data-bai-block="143">In <strong>Discovery URL (well-known)</strong>, enter the address of your provider. Without it, fill in the issuer and the endpoints below.</li>
+<li data-bai-block="144">Enter the <strong>Client ID</strong> and choose the <strong>Client Authentication</strong>: a client secret, or a private key with its certificate.</li>
+<li data-bai-block="145">In <strong>WebUI Address</strong>, enter the address users return to after they log in.</li>
+<li data-bai-block="146">If users may return to other hosts too, list them in <strong>Allowed Redirect Hosts</strong>. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too. An empty field accepts any host.</li>
+<li data-bai-block="147">Enter a <strong>Token Signing Secret</strong>.</li>
+<li data-bai-block="148">In <strong>Provider Group Mapping</strong>, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.</li>
+<li data-bai-block="149">Click <strong>Save</strong>.</li>
+<li data-bai-block="150">Restart the manager. This is needed after the first setup and after a change of the provider&#39;s endpoints.</li>
+<li data-bai-block="151">On the <strong>System Settings</strong> tab, select <strong>OpenID</strong> in <strong>SSO sign-in</strong>. This shows the button on the login page.</li>
 </ol>
-<p><figure data-bai-block="153" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 54.6</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 54.6</figcaption></figure>
 </p>
 <p><a id="installed-accelerator-plugins"></a></p>
-<h3 data-bai-block="154" id="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported<a class="hash-link" href="#admin_system_settings-check-which-accelerators-are-supported" aria-label="Direct link to Check which accelerators are supported">#</a></h3>
-<p data-bai-block="155"><strong>Plugins</strong> and <strong>Enterprise Features</strong> list the kinds of accelerators the WebUI knows. A row is checked when the manager reports that accelerator, which means its plugin is installed. You cannot change these rows here.</p>
-<p><figure data-bai-block="156" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 54.7</figcaption></figure>
+<h3 data-bai-block="153" id="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported<a class="hash-link" href="#admin_system_settings-check-which-accelerators-are-supported" aria-label="Direct link to Check which accelerators are supported">#</a></h3>
+<p data-bai-block="154"><strong>Plugins</strong> and <strong>Enterprise Features</strong> list the kinds of accelerators the WebUI knows. A row is checked when the manager reports that accelerator, which means its plugin is installed. You cannot change these rows here.</p>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 54.7</figcaption></figure>
 </p>
-<p data-bai-block="157">Backend.AI supports accelerators from these vendors:</p>
+<p data-bai-block="156">Backend.AI supports accelerators from these vendors:</p>
 <ul>
-<li data-bai-block="158"><strong>NVIDIA</strong><ul>
-<li data-bai-block="159">Spark (GB10)</li>
-<li data-bai-block="160">Blackwell (B300, B200, RTX PRO 6000, etc.)</li>
-<li data-bai-block="161">Hopper (H200, H100 NVL, etc.)</li>
-<li data-bai-block="162">Grace Superchip (GB300, GB200, GH200, etc.)</li>
-<li data-bai-block="163">Turing (Titan RTX, RTX 8000, T4)</li>
-<li data-bai-block="164">Ampere (A100, A40, A10, etc.)</li>
-<li data-bai-block="165">Ada Lovelace (L40S, L4)</li>
-<li data-bai-block="166">Jetson (TX, Xavier, Orin, Thor, etc.)</li>
+<li data-bai-block="157"><strong>NVIDIA</strong><ul>
+<li data-bai-block="158">Spark (GB10)</li>
+<li data-bai-block="159">Blackwell (B300, B200, RTX PRO 6000, etc.)</li>
+<li data-bai-block="160">Hopper (H200, H100 NVL, etc.)</li>
+<li data-bai-block="161">Grace Superchip (GB300, GB200, GH200, etc.)</li>
+<li data-bai-block="162">Turing (Titan RTX, RTX 8000, T4)</li>
+<li data-bai-block="163">Ampere (A100, A40, A10, etc.)</li>
+<li data-bai-block="164">Ada Lovelace (L40S, L4)</li>
+<li data-bai-block="165">Jetson (TX, Xavier, Orin, Thor, etc.)</li>
 </ul>
 </li>
-<li data-bai-block="167"><strong>Intel</strong><ul>
-<li data-bai-block="168">Gaudi 3</li>
-<li data-bai-block="169">Gaudi 2</li>
-<li data-bai-block="170">Gaudi 1</li>
-<li data-bai-block="171">Arc</li>
+<li data-bai-block="166"><strong>Intel</strong><ul>
+<li data-bai-block="167">Gaudi 3</li>
+<li data-bai-block="168">Gaudi 2</li>
+<li data-bai-block="169">Gaudi 1</li>
+<li data-bai-block="170">Arc</li>
 </ul>
 </li>
-<li data-bai-block="172"><strong>AMD</strong><ul>
-<li data-bai-block="173">Instinct MI Series (including MI300X)</li>
-<li data-bai-block="174">MI300A</li>
-<li data-bai-block="175">MI250</li>
+<li data-bai-block="171"><strong>AMD</strong><ul>
+<li data-bai-block="172">Instinct MI Series (including MI300X)</li>
+<li data-bai-block="173">MI300A</li>
+<li data-bai-block="174">MI250</li>
 </ul>
 </li>
-<li data-bai-block="176"><strong>Rebellions</strong><ul>
-<li data-bai-block="177">ATOM Max</li>
-<li data-bai-block="178">ATOM+</li>
-<li data-bai-block="179">REBEL</li>
+<li data-bai-block="175"><strong>Rebellions</strong><ul>
+<li data-bai-block="176">ATOM Max</li>
+<li data-bai-block="177">ATOM+</li>
+<li data-bai-block="178">REBEL</li>
 </ul>
 </li>
-<li data-bai-block="180"><strong>FuriosaAI</strong><ul>
-<li data-bai-block="181">RNGD</li>
+<li data-bai-block="179"><strong>FuriosaAI</strong><ul>
+<li data-bai-block="180">RNGD</li>
 </ul>
 </li>
-<li data-bai-block="182"><strong>Tenstorrent</strong><ul>
-<li data-bai-block="183">Wormhole n150s</li>
-<li data-bai-block="184">Wormhole n300s</li>
+<li data-bai-block="181"><strong>Tenstorrent</strong><ul>
+<li data-bai-block="182">Wormhole n150s</li>
+<li data-bai-block="183">Wormhole n300s</li>
 </ul>
 </li>
-<li data-bai-block="185"><strong>Google</strong><ul>
-<li data-bai-block="186">TPU v7 (Ironwood)</li>
-<li data-bai-block="187">Coral TPU v5p</li>
-<li data-bai-block="188">Coral TPU v5e</li>
-<li data-bai-block="189">TPU v4</li>
+<li data-bai-block="184"><strong>Google</strong><ul>
+<li data-bai-block="185">TPU v7 (Ironwood)</li>
+<li data-bai-block="186">Coral TPU v5p</li>
+<li data-bai-block="187">Coral TPU v5e</li>
+<li data-bai-block="188">TPU v4</li>
 </ul>
 </li>
-<li data-bai-block="190"><strong>Graphcore</strong><ul>
-<li data-bai-block="191">C600 IPU</li>
-<li data-bai-block="192">Bow IPU</li>
+<li data-bai-block="189"><strong>Graphcore</strong><ul>
+<li data-bai-block="190">C600 IPU</li>
+<li data-bai-block="191">Bow IPU</li>
 </ul>
 </li>
-<li data-bai-block="193"><strong>HyperAccel</strong><ul>
-<li data-bai-block="194">LPU</li>
+<li data-bai-block="192"><strong>HyperAccel</strong><ul>
+<li data-bai-block="193">LPU</li>
 </ul>
 </li>
-<li data-bai-block="195"><strong>Groq</strong><ul>
-<li data-bai-block="196">LPU</li>
+<li data-bai-block="194"><strong>Groq</strong><ul>
+<li data-bai-block="195">LPU</li>
 </ul>
 </li>
-<li data-bai-block="197"><strong>Cerebras</strong><ul>
-<li data-bai-block="198">WSE-3</li>
+<li data-bai-block="196"><strong>Cerebras</strong><ul>
+<li data-bai-block="197">WSE-3</li>
 </ul>
 </li>
 </ul>

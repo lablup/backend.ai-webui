@@ -4,7 +4,7 @@ navTitle: Maintenance
 
 # Maintenance
 
-Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses. Only superadmins can open this page. In the admin console, click **Maintenance** in the sidebar. Everything on it applies to the whole server.
+Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses. Only superadmins can open this page. In the admin console, click **Maintenance** in the sidebar. Everything on this page applies to the whole server.
 
 ![](images/maintenance_page.webp)
 
@@ -17,7 +17,7 @@ On the **Maintenance** tab, click the button of the task. It runs in the backgro
 | Task | Button | When you need it |
 |---|---|---|
 | **Match usage database with current state** | **Recalculate Usage** | The resources shown as in use do not match the running sessions, for example after a network or Docker failure. |
-| **Rescan image list from repository** | **Rescan Images** | New images were pushed to a registered container registry and do not show up yet. This can take long. |
+| **Rescan image list from repository** | **Rescan Images** | New images were pushed to a registered container registry and do not show up yet. Rescanning can take a long time. To rescan one registry only, see [Manage registries](admin_environments.md#manage-docker-registry). |
 
 To write an announcement for all users, see [Publish an announcement](admin_system_settings.md#system-announcement).
 
@@ -39,7 +39,7 @@ Data that is older than the retention period is deleted for good, soon after you
 
 ![](images/admin_data_retention_policy_list.webp)
 
-To change a policy, click **Edit** in its row. To remove it, click **Delete** and type the name of the target. From then on, data of this kind is kept.
+To change a policy, click **Edit** in its row. To remove it, click **Delete** and type the name of the target.
 
 <a id="client-ip-masking"></a>
 
@@ -62,4 +62,4 @@ Backend.AI stores the IP addresses of clients in the login history and in the au
 
 ![](images/admin_client_ip_masking_policy_list.webp)
 
-To change a policy, click **Edit** in its row; the target stays the same. To remove it, click **Delete** and type the name of the target. The target then follows the **Default** policy. If you delete the **Default** policy, targets without their own policy store full addresses.
+To change a policy, click **Edit** in its row. The target cannot be changed. To remove it, click **Delete** and type the name of the target. The target then follows the **Default** policy. If you delete the **Default** policy, targets without their own policy store full addresses.

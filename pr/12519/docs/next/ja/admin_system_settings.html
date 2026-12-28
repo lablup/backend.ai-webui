@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="システム設定" />
   <meta name="twitter:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:19:51.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:34:12.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -314,7 +314,7 @@
 </tr>
 <tr data-bai-block="38">
 <td><strong>事前開放ポートの最大数</strong></td>
-<td>1つのセッションで開けるプリオープンポートの数。0にすると、ランチャーで指定できなくなります。</td>
+<td>1つのセッションで開ける事前開放ポートの数。0にすると、ランチャーで指定できなくなります。</td>
 <td>0～100</td>
 <td>10</td>
 </tr>
@@ -388,7 +388,7 @@
 </thead>
 <tbody><tr data-bai-block="52">
 <td><strong>アプリの外部公開を許可</strong></td>
-<td>アプリランチャーに<strong>アプリを公開する</strong>と、許可するクライアントのIPアドレスの入力欄を追加します。デスクトップアプリには表示されません。</td>
+<td>アプリランチャーに、<strong>アプリを公開する</strong>のチェックボックスと、許可するクライアントのIPアドレスの入力欄を追加します。デスクトップアプリには表示されません。</td>
 <td>オン、オフ</td>
 <td>オフ</td>
 </tr>
@@ -430,12 +430,12 @@
 </tr>
 <tr data-bai-block="59">
 <td><strong>デフォルトのファイルブラウザイメージ</strong></td>
-<td>ストレージフォルダから開くファイルブラウザのセッションのイメージ。</td>
+<td>ストレージフォルダから開くFileBrowserのセッションのイメージ。</td>
 <td>イメージ名</td>
-<td>空欄: ファイルブラウザを含む、インストール済みの最初のイメージ</td>
+<td>空欄: FileBrowserを含む、インストール済みの最初のイメージ</td>
 </tr>
 </tbody></table>
-<p data-bai-block="60">設定にもインストール済みのイメージにも使えるものがない間は、フォルダのSFTPボタンまたはファイルブラウザのボタンが無効になります。</p>
+<p data-bai-block="60">設定にもインストール済みのイメージにも使えるものがない間は、フォルダのSFTPボタンまたはFileBrowserのボタンが無効になります。</p>
 <p><a id="system-settings-data"></a></p>
 <h3 data-bai-block="61" id="admin_system_settings-データ">データ<a class="hash-link" href="#admin_system_settings-データ" aria-label="Direct link to データ">#</a></h3>
 <table>
@@ -558,7 +558,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="82"><strong>システム設定</strong>はメニューの一覧に含まれていないため、このページを開けなくなることはありません。<strong>構成</strong>を非表示にすると、このページからそのタブが消えます。</p>
-<p data-bai-block="83">自分のサーバーにマニュアルのコピーを置く場合は、元のサイトと同じ構成の<code>&lt;address&gt;/&lt;version&gt;/&lt;language&gt;/</code>にする必要があります。アドレスが有効な<code>http</code>または<code>https</code>のURLでない場合や、ユーザー名またはパスワードを含む場合は、ヘルプボタンで元のマニュアルが開きます。</p>
+<p data-bai-block="83">自分のサーバーにマニュアルのコピーを置く場合は、元のサイトと同じ構成の<code>&lt;アドレス&gt;/&lt;バージョン&gt;/&lt;言語&gt;/</code>にする必要があります。アドレスが有効な<code>http</code>または<code>https</code>のURLでない場合や、ユーザー名またはパスワードを含む場合は、ヘルプボタンで元のマニュアルが開きます。</p>
 <p><a id="system-settings-downloads"></a></p>
 <h3 data-bai-block="84" id="admin_system_settings-ダウンロード">ダウンロード<a class="hash-link" href="#admin_system_settings-ダウンロード" aria-label="Direct link to ダウンロード">#</a></h3>
 <table>
@@ -598,7 +598,7 @@
 <p data-bai-block="90">両方をオフにすると、ユーザーメニューから<strong>ダウンロード</strong>が消えます。アドレスを入力した後でGitHubに戻すには、その行の初期化ボタンを使います。入力欄を空にすると、アドレスがない状態になります。</p>
 <p data-bai-block="91">自分のサーバーにファイルを置く場合は、アドレスの下に次の名前で置きます。</p>
 <ul>
-<li data-bai-block="92">デスクトップアプリ: <code>/v&lt;version&gt;/backend.ai-desktop-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;extension&gt;</code>。バージョンはWebUIのもの、OSは<code>linux</code>、<code>macos</code>、<code>win</code>、アーキテクチャは<code>arm64</code>、<code>x64</code>です。拡張子は、macOSでは<code>dmg</code>、それ以外では<code>zip</code>です。</li>
+<li data-bai-block="92">デスクトップアプリ: <code>/v&lt;バージョン&gt;/backend.ai-desktop-&lt;バージョン&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;拡張子&gt;</code>。バージョンはWebUIのもの、OSは<code>linux</code>、<code>macos</code>、<code>win</code>、アーキテクチャは<code>arm64</code>、<code>x64</code>です。拡張子は、macOSでは<code>dmg</code>、それ以外では<code>zip</code>です。</li>
 <li data-bai-block="93">コマンドラインクライアント: <code>/backendai-client-&lt;os&gt;-&lt;arch&gt;</code>。<code>linux-x86_64</code>、<code>linux-aarch64</code>、<code>macos-aarch64</code>に対応します。</li>
 </ul>
 <p><a id="system-settings-account"></a></p>
@@ -737,7 +737,7 @@
 <p data-bai-block="134">セッションを開始できない場合、スケジューラは再試行します。ここで設定した回数を超えると、待ち行列の次のセッションに移ります。<a href="./admin_resources.html#scheduling-methods">リソースグループ</a>に独自の値がある場合、この値は使われません。</p>
 <ol>
 <li data-bai-block="135"><strong>スケジューラー</strong>の横の<strong>構成</strong>をクリックします。</li>
-<li data-bai-block="136">スケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>公平配分</strong>から選択します。</li>
+<li data-bai-block="136">スケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。</li>
 <li data-bai-block="137"><strong>セッション作成の再試行</strong>に数値を入力します。値を消すには、<strong>設定を解除</strong>を選択します。<strong>FIFO</strong>以外のスケジューラで使えるのは、0と<strong>設定を解除</strong>だけです。</li>
 <li data-bai-block="138"><strong>保存</strong>をクリックします。</li>
 </ol>
@@ -747,7 +747,7 @@
 <h3 data-bai-block="140" id="admin_system_settings-openid-connectでのログインを設定する">OpenID Connectでのログインを設定する<a class="hash-link" href="#admin_system_settings-openid-connectでのログインを設定する" aria-label="Direct link to OpenID Connectでのログインを設定する">#</a></h3>
 <p data-bai-block="141">ユーザーが、Keycloak、Microsoft Entra ID、OktaなどのIDプロバイダーでログインできるようにします。マネージャーにOpenID Connectプラグインがインストールされ、有効になっている必要があります。</p>
 <ol>
-<li data-bai-block="142">プロバイダーで、<code>&lt;WebUI address&gt;/func/openid/redirect</code>をリダイレクトURIとして登録します。IDトークンに<code>groups</code>クレームが含まれるように設定します。</li>
+<li data-bai-block="142">プロバイダーで、<code>&lt;WebUIのアドレス&gt;/func/openid/redirect</code>をリダイレクトURIとして登録します。IDトークンに<code>groups</code>クレームが含まれるように設定します。</li>
 <li data-bai-block="143"><strong>SSO プロバイダー</strong>の<strong>OpenID Connect</strong>の横にある<strong>構成</strong>をクリックします。</li>
 <li data-bai-block="144"><strong>ディスカバリー URL (well-known)</strong> に、プロバイダーのアドレスを入力します。ない場合は、その下の発行者とエンドポイントを入力します。</li>
 <li data-bai-block="145"><strong>クライアント ID</strong>を入力し、<strong>クライアント認証</strong>を選択します。クライアントシークレットか、秘密鍵とその証明書を使います。</li>

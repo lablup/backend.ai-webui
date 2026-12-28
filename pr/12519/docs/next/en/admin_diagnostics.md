@@ -10,7 +10,7 @@ Check whether the WebUI and the server are set up correctly, and look up version
 
 ## Run diagnostics
 
-The checks run when you open **Diagnostics**. Most of them also run when you log in: a red dot on the icon in the sidebar means that something is broken, and a yellow dot is a warning. Problems in **App Config** show only on the page.
+The checks run when you open **Diagnostics**. Most of them also run when you log in. The icon in the sidebar then shows the result: a red dot means that something is broken, a yellow dot is a warning. Problems in **App Config** show only on the page.
 
 1. Open **Diagnostics**.
 2. Turn on **Show only failed items**. If nothing is wrong, you see "No failed items. All diagnostics passed."
@@ -26,7 +26,7 @@ The checks run when you open **Diagnostics**. Most of them also run when you log
 | Section | Checks |
 |---|---|
 | **Content Security Policy** | The browser rules of the web server let the WebUI reach the API and the proxy, and load its scripts and styles. |
-| **Storage Proxy** | No storage volume is fuller than the **Storage usage warning threshold** in [System Settings](admin_system_settings.md#system-settings-diagnostics). |
+| **Storage Proxy** | The usage of every storage volume is below the **Storage usage warning threshold** in [System Settings](admin_system_settings.md#system-settings-diagnostics). |
 | **Endpoint Connectivity** | The API address answers. |
 | **Web Server Configuration** | The addresses, images, menu names and plugin paths in `config.toml` and in System Settings are valid. The API address and the proxy both use HTTPS, or both use HTTP. |
 | **App Config** | The server knows the entries under which the WebUI saves its settings. Without them, settings and the theme cannot be saved. |
@@ -51,7 +51,7 @@ Open the menu next to **Re-run Diagnostics** and click **Export CSV**. The file 
 
 ## Look up versions and the license
 
-**Information** shows data about the installation. Nothing can be changed here.
+**Information** shows data about the installation.
 
 | Group | What it shows |
 |---|---|

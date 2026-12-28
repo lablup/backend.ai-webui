@@ -6,7 +6,7 @@ navTitle: AI Agents
 
 # AI Agents
 
-Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator. AI Agents is an experimental feature: it is off until you turn it on in your user settings, and it may change or be removed.
+Chat with a model that follows instructions prepared for it, for example as a code reviewer or a translator. AI Agents is an experimental feature: it is off until you turn it on in **Settings & Logs**, and it may change or be removed.
 
 An agent is a system prompt with a name. It only answers in the chat and cannot use tools or work in your sessions.
 
@@ -14,7 +14,7 @@ An agent is a system prompt with a name. It only answers in the chat and cannot 
 
 ## Turn on AI Agents
 
-1. Open [User Settings](user_settings.md#user-settings).
+1. In the user menu at the top right, click **Preferences**. The [**Settings & Logs**](user_settings.md#user-settings) dialog opens.
 2. Under **Experimental features**, turn on **AI Agents**.
 
 **AI Agents** appears in the sidebar above **Chat**.

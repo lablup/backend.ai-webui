@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่าระบบ" />
   <meta name="twitter:description" content="ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T15:59:37.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T16:33:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -196,7 +196,7 @@
 </ol>
 <p data-bai-block="7">ผู้ที่เปลี่ยนค่าจะเห็นผลทันที ผู้ใช้คนอื่นในโดเมนจะเห็นเมื่อโหลดหน้าเว็บครั้งถัดไป ส่วนปลั๊กอินจะโหลดเฉพาะตอนโหลดหน้าเว็บ ผู้ที่เปลี่ยนค่าจึงต้องโหลดหน้าเว็บใหม่ด้วย</p>
 <p data-bai-block="8">หากบันทึกค่าไม่ได้ ค่าจะกลับเป็นค่าเดิมและมีข้อความแจ้ง</p>
-<p data-bai-block="9">หากติดตั้งไว้หลายโดเมน ทุกอย่างที่แสดงก่อนเข้าสู่ระบบจะใช้ค่าของโดเมนเดียว คือโดเมนที่ระบุใน <code>general.apiDomainName</code> ของ <code>config.toml</code> ได้แก่ กลุ่ม <strong>การลงชื่อเข้าใช้</strong> กลุ่ม <strong>ปลั๊กอิน</strong> และการตั้งค่าคู่มือผู้ใช้สองรายการ</p>
+<p data-bai-block="9">หากติดตั้งไว้หลายโดเมน ทุกอย่างที่แสดงก่อนเข้าสู่ระบบจะใช้ค่าของโดเมนเดียว คือโดเมนที่ระบุใน <code>general.apiDomainName</code> ของ <code>config.toml</code> ข้อนี้ใช้กับกลุ่ม <strong>การลงชื่อเข้าใช้</strong> กลุ่ม <strong>ปลั๊กอิน</strong> และการตั้งค่าคู่มือผู้ใช้สองรายการ</p>
 <p><a id="reset-system-settings"></a></p>
 <h2 data-bai-block="10" id="admin_system_settings-รเซตการตงคา">รีเซ็ตการตั้งค่า<a class="hash-link" href="#admin_system_settings-รเซตการตงคา" aria-label="Direct link to รีเซ็ตการตั้งค่า">#</a></h2>
 <div class="admonition admonition-warning">
@@ -290,7 +290,7 @@
 </thead>
 <tbody><tr data-bai-block="34">
 <td><strong>อิมเมจเซสชันเริ่มต้น</strong></td>
-<td>อิมเมจที่เลือกไว้เมื่อเปิดหน้าเริ่มเซสชัน</td>
+<td>อิมเมจที่เลือกไว้เมื่อเปิดตัวเปิดเซสชัน</td>
 <td>ชื่ออิมเมจ</td>
 <td>ว่าง: อิมเมจแรกในรายการ</td>
 </tr>
@@ -461,7 +461,7 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>ขนาดไฟล์อัปโหลดต่อไฟล์</strong></td>
-<td>หากเลือกหลายไฟล์และมีไฟล์ใดใหญ่กว่านี้ ระบบจะไม่อัปโหลดไฟล์ที่เลือกทั้งหมด</td>
+<td>หากเลือกหลายไฟล์และมีไฟล์ใดใหญ่กว่านี้ ระบบจะไม่อัปโหลดไฟล์ใดเลย</td>
 <td>1 MiB ถึง 100 GiB หรือ <strong>ใช้ขีดจำกัดของเซิร์ฟเวอร์</strong></td>
 <td><strong>ใช้ขีดจำกัดของเซิร์ฟเวอร์</strong></td>
 </tr>
@@ -756,7 +756,7 @@
 <li data-bai-block="148">ป้อน <strong>Secret สำหรับลงนามโทเค็น</strong></li>
 <li data-bai-block="149">ใน <strong>การแมปกลุ่มของผู้ให้บริการ</strong> กำหนดโดเมนและโปรเจกต์ของกลุ่มผู้ให้บริการแต่ละกลุ่ม ระบบจะใช้แถวแรกที่ตรงกับผู้ใช้ ผู้ใช้ที่ไม่อยู่ในกลุ่มใดเลยจะเข้าสู่ระบบด้วย OpenID Connect ไม่ได้</li>
 <li data-bai-block="150">คลิก <strong>บันทึก</strong></li>
-<li data-bai-block="151">รีสตาร์ต manager ขั้นตอนนี้จำเป็นหลังตั้งค่าครั้งแรกและหลังเปลี่ยนเอนด์พอยต์ของผู้ให้บริการ</li>
+<li data-bai-block="151">รีสตาร์ท manager ขั้นตอนนี้จำเป็นหลังตั้งค่าครั้งแรกและหลังเปลี่ยนเอนด์พอยต์ของผู้ให้บริการ</li>
 <li data-bai-block="152">ในแท็บ <strong>การตั้งค่าระบบ</strong> เลือก <strong>OpenID</strong> ใน <strong>อนุญาตการลงชื่อเข้าใช้ด้วย SSO</strong> ปุ่มจะแสดงในหน้าเข้าสู่ระบบ</li>
 </ol>
 <p><figure data-bai-block="153" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>รูปที่ 54.6</figcaption></figure>

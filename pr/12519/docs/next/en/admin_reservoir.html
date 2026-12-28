@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Reservoir" />
   <meta name="twitter:description" content="Bring models from Hugging Face into your Backend.AI installation and put them into model folders. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"en","description":"Bring models from Hugging Face into your Backend.AI installation and put them into model folders. Only superadmins can open this page.","dateModified":"2026-12-28T15:53:08.000Z","url":"https://webui.docs.backend.ai/next/en/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"en","description":"Bring models from Hugging Face into your Backend.AI installation and put them into model folders. Only superadmins can open this page.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -213,7 +213,7 @@
 <p data-bai-block="19">To stop, click <strong>Cancel</strong> in the notice on the page of the artifact, and confirm. The files downloaded so far are deleted, and the next pull starts from the beginning.</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
 <h2 data-bai-block="20" id="admin_reservoir-import-a-version-to-a-folder">Import a version to a folder<a class="hash-link" href="#admin_reservoir-import-a-version-to-a-folder" aria-label="Direct link to Import a version to a folder">#</a></h2>
-<p data-bai-block="21">This downloads the files of a version to a model folder in a model store project. The version must be <strong>SCANNED</strong>, and the server needs a model store project.</p>
+<p data-bai-block="21">Importing downloads the files of a version to a model folder in a model store project. The version must be <strong>SCANNED</strong>, and the server needs a model store project.</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
@@ -231,14 +231,14 @@
 <p data-bai-block="28">A notification shows the progress and has a link to the folder.</p>
 <p><a id="remove-a-model-version"></a></p>
 <h2 data-bai-block="29" id="admin_reservoir-remove-a-version">Remove a version<a class="hash-link" href="#admin_reservoir-remove-a-version" aria-label="Direct link to Remove a version">#</a></h2>
-<p data-bai-block="30">This deletes the downloaded files of a version. The version stays in the list as <strong>SCANNED</strong>, so you can pull it again.</p>
+<p data-bai-block="30">Removing a version deletes its downloaded files. The version stays in the list as <strong>SCANNED</strong>, so you can pull it again.</p>
 <ol>
 <li data-bai-block="31">On the page of the artifact, click <strong>Remove this version</strong> in the row of the version. To remove several, select them and click <strong>Remove Selected Versions</strong>.</li>
 <li data-bai-block="32">Check the versions and click <strong>Remove</strong>.</li>
 </ol>
 <p><a id="deactivate-a-model"></a></p>
 <h2 data-bai-block="33" id="admin_reservoir-deactivate-or-activate-a-model">Deactivate or activate a model<a class="hash-link" href="#admin_reservoir-deactivate-or-activate-a-model" aria-label="Direct link to Deactivate or activate a model">#</a></h2>
-<p data-bai-block="34">To take a model out of the list without deleting it, click <strong>Deactivate</strong> in its row and confirm. You can also select several models first. The model moves to the <strong>Inactive</strong> list, where <strong>Activate</strong> brings it back.</p>
+<p data-bai-block="34">To take a model out of the list without deleting it, click <strong>Deactivate</strong> in its row and confirm. To deactivate several, select them and click <strong>Deactivate</strong>. The model moves to the <strong>Inactive</strong> list, where <strong>Activate</strong> brings it back.</p>
 <p><a id="reservoir-version-status"></a></p>
 <h2 data-bai-block="35" id="admin_reservoir-status-of-a-version">Status of a version<a class="hash-link" href="#admin_reservoir-status-of-a-version" aria-label="Direct link to Status of a version">#</a></h2>
 <table>

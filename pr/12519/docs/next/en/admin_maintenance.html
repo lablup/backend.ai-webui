@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Maintenance" />
   <meta name="twitter:description" content="Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Maintenance","inLanguage":"en","description":"Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses.","dateModified":"2026-12-28T15:53:08.000Z","url":"https://webui.docs.backend.ai/next/en/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Maintenance","inLanguage":"en","description":"Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/en/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
 </nav>
     <section class="chapter" id="chapter-admin_maintenance">
 <h1 data-bai-block="0" id="admin_maintenance-maintenance">Maintenance<a class="hash-link" href="#admin_maintenance-maintenance" aria-label="Direct link to Maintenance">#</a></h1>
-<p data-bai-block="1">Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses. Only superadmins can open this page. In the admin console, click <strong>Maintenance</strong> in the sidebar. Everything on it applies to the whole server.</p>
+<p data-bai-block="1">Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses. Only superadmins can open this page. In the admin console, click <strong>Maintenance</strong> in the sidebar. Everything on this page applies to the whole server.</p>
 <p><figure data-bai-block="2" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 50.1</figcaption></figure>
 </p>
 <p><a id="server-management"></a></p>
@@ -205,7 +205,7 @@
 <tr data-bai-block="7">
 <td><strong>Rescan image list from repository</strong></td>
 <td><strong>Rescan Images</strong></td>
-<td>New images were pushed to a registered container registry and do not show up yet. This can take long.</td>
+<td>New images were pushed to a registered container registry and do not show up yet. Rescanning can take a long time. To rescan one registry only, see <a href="./admin_environments.html#manage-docker-registry">Manage registries</a>.</td>
 </tr>
 </tbody></table>
 <p data-bai-block="8">To write an announcement for all users, see <a href="./admin_system_settings.html#system-announcement">Publish an announcement</a>.</p>
@@ -229,7 +229,7 @@
 </ol>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>Figure 50.2</figcaption></figure>
 </p>
-<p data-bai-block="19">To change a policy, click <strong>Edit</strong> in its row. To remove it, click <strong>Delete</strong> and type the name of the target. From then on, data of this kind is kept.</p>
+<p data-bai-block="19">To change a policy, click <strong>Edit</strong> in its row. To remove it, click <strong>Delete</strong> and type the name of the target.</p>
 <p><a id="client-ip-masking"></a></p>
 <h2 data-bai-block="20" id="admin_maintenance-mask-client-ip-addresses">Mask client IP addresses<a class="hash-link" href="#admin_maintenance-mask-client-ip-addresses" aria-label="Direct link to Mask client IP addresses">#</a></h2>
 <p data-bai-block="21">Backend.AI stores the IP addresses of clients in the login history and in the audit logs. A masking policy changes an address before it is stored. Addresses that are already stored stay as they are.</p>
@@ -267,7 +267,7 @@
 </ol>
 <p><figure data-bai-block="31" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>Figure 50.3</figcaption></figure>
 </p>
-<p data-bai-block="32">To change a policy, click <strong>Edit</strong> in its row; the target stays the same. To remove it, click <strong>Delete</strong> and type the name of the target. The target then follows the <strong>Default</strong> policy. If you delete the <strong>Default</strong> policy, targets without their own policy store full addresses.</p>
+<p data-bai-block="32">To change a policy, click <strong>Edit</strong> in its row. The target cannot be changed. To remove it, click <strong>Delete</strong> and type the name of the target. The target then follows the <strong>Default</strong> policy. If you delete the <strong>Default</strong> policy, targets without their own policy store full addresses.</p>
 
 </section>
     <div class="page-footer">

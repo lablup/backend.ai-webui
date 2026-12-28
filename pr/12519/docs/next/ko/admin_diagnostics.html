@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="진단과 정보" />
   <meta name="twitter:description" content="WebUI와 서버가 올바르게 설정되어 있는지 점검하고, 버전과 사용권을 확인합니다. 슈퍼 관리자만 이 두 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 진단이나 정보를 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"진단과 정보","inLanguage":"ko","description":"WebUI와 서버가 올바르게 설정되어 있는지 점검하고, 버전과 사용권을 확인합니다. 슈퍼 관리자만 이 두 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 진단이나 정보를 클릭합니다.","dateModified":"2026-12-28T15:53:08.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"진단과 정보","inLanguage":"ko","description":"WebUI와 서버가 올바르게 설정되어 있는지 점검하고, 버전과 사용권을 확인합니다. 슈퍼 관리자만 이 두 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 진단이나 정보를 클릭합니다.","dateModified":"2026-12-28T16:31:29.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_diagnostics.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_diagnostics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_diagnostics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -210,7 +210,7 @@
 </tr>
 <tr data-bai-block="12">
 <td><strong>스토리지 프록시</strong></td>
-<td>스토리지 볼륨의 사용량이 <a href="./admin_system_settings.html#system-settings-diagnostics">시스템 설정</a>의 <strong>스토리지 사용량 경고 임계값</strong>을 넘지 않는지</td>
+<td>스토리지 볼륨의 사용량이 <a href="./admin_system_settings.html#system-settings-diagnostics">시스템 설정</a>의 <strong>스토리지 사용량 경고 임계값</strong>보다 낮은지</td>
 </tr>
 <tr data-bai-block="13">
 <td><strong>엔드포인트 연결</strong></td>
@@ -235,13 +235,13 @@
 </div></div>
 
 
-<p data-bai-block="19"><strong>앱 설정</strong>에 빠진 항목, 예상하지 않은 항목, 잘못된 항목이 나오면 <strong>앱 설정 복구</strong>를 클릭합니다. 빠진 항목을 추가하고 잘못된 항목을 바로잡습니다.</p>
+<p data-bai-block="19"><strong>앱 설정</strong>에 빠진 항목, 예상하지 않은 항목, 잘못된 항목이 나오면 <strong>앱 설정 복구</strong>를 클릭합니다. 그러면 빠진 항목이 추가되고 잘못된 항목이 바로잡힙니다.</p>
 <p><a id="export-diagnostics"></a></p>
 <h3 data-bai-block="20" id="admin_diagnostics-결과-저장하기">결과 저장하기<a class="hash-link" href="#admin_diagnostics-결과-저장하기" aria-label="Direct link to 결과 저장하기">#</a></h3>
 <p data-bai-block="21"><strong>진단 재실행</strong> 옆의 메뉴를 열고 <strong>CSV 내보내기</strong>를 클릭합니다. 실패한 항목뿐 아니라 모든 결과가 파일에 들어갑니다.</p>
 <p><a id="detailed-information"></a></p>
 <h2 data-bai-block="22" id="admin_diagnostics-버전과-사용권-확인하기">버전과 사용권 확인하기<a class="hash-link" href="#admin_diagnostics-버전과-사용권-확인하기" aria-label="Direct link to 버전과 사용권 확인하기">#</a></h2>
-<p data-bai-block="23"><strong>정보</strong> 페이지에는 설치된 Backend.AI의 정보가 나옵니다. 여기에서 바꿀 수 있는 것은 없습니다.</p>
+<p data-bai-block="23"><strong>정보</strong> 페이지에는 설치된 Backend.AI의 정보가 나옵니다.</p>
 <table>
 <thead>
 <tr data-bai-block="24">

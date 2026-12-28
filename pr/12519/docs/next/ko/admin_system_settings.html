@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="시스템 설정" />
   <meta name="twitter:description" content="로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-28T15:53:08.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-28T16:32:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="system-settings"></a></p>
 <h1 data-bai-block="0" id="admin_system_settings-시스템-설정">시스템 설정<a class="hash-link" href="#admin_system_settings-시스템-설정" aria-label="Direct link to 시스템 설정">#</a></h1>
 <p data-bai-block="1">로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 <strong>시스템 설정</strong>을 클릭합니다.</p>
-<p data-bai-block="2">페이지에는 탭이 두 개 있습니다. <strong>시스템 설정</strong> 탭에는 WebUI의 옵션이 있고, 값은 도메인마다 따로 저장됩니다. <strong>환경 설정</strong> 탭에는 <a href="#server-configuration">Backend.AI 서버의 설정</a>이 있습니다.</p>
+<p data-bai-block="2"><strong>시스템 설정</strong> 탭에는 WebUI의 옵션이 있으며, 값은 도메인마다 따로 저장됩니다. <strong>환경 설정</strong> 탭에는 <a href="#server-configuration">Backend.AI 서버의 설정</a>이 있습니다.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 54.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
@@ -196,7 +196,7 @@
 </ol>
 <p data-bai-block="7">바꾼 사람에게는 곧바로 적용됩니다. 도메인의 다른 사용자에게는 페이지를 다음에 불러올 때 적용됩니다. 플러그인은 페이지를 불러올 때만 읽으므로, 바꾼 사람도 페이지를 새로고침해야 합니다.</p>
 <p data-bai-block="8">저장하지 못한 값은 이전 값으로 돌아가고 메시지가 나타납니다.</p>
-<p data-bai-block="9">도메인이 여러 개인 환경에서 로그인 전에 보이는 것은 한 도메인의 값을 따릅니다. <code>config.toml</code>의 <code>general.apiDomainName</code>에 적힌 도메인입니다. <strong>로그인</strong>과 <strong>플러그인</strong> 그룹, 그리고 사용자 매뉴얼 설정 두 개가 여기에 해당합니다.</p>
+<p data-bai-block="9">도메인이 여러 개면, 로그인 전에 보이는 화면은 <code>config.toml</code>의 <code>general.apiDomainName</code>에 적힌 도메인의 값을 따릅니다. <strong>로그인</strong>과 <strong>플러그인</strong> 그룹, 그리고 사용자 매뉴얼 설정 두 개가 그렇습니다.</p>
 <p><a id="reset-system-settings"></a></p>
 <h2 data-bai-block="10" id="admin_system_settings-설정-초기화하기">설정 초기화하기<a class="hash-link" href="#admin_system_settings-설정-초기화하기" aria-label="Direct link to 설정 초기화하기">#</a></h2>
 <div class="admonition admonition-warning">
@@ -222,7 +222,7 @@
 <p data-bai-block="20">WebUI가 모르거나 쓸 수 없는 항목은 빠지고, 빠진 항목은 목록으로 표시됩니다.</p>
 <p><a id="system-settings-reference"></a></p>
 <h2 data-bai-block="21" id="admin_system_settings-설정-항목">설정 항목<a class="hash-link" href="#admin_system_settings-설정-항목" aria-label="Direct link to 설정 항목">#</a></h2>
-<p data-bai-block="22">그룹과 이름은 화면과 같습니다. &quot;기본값&quot;은 저장한 값이 없을 때 쓰는 값입니다.</p>
+<p data-bai-block="22">&quot;기본값&quot;은 저장한 값이 없을 때 쓰는 값입니다.</p>
 <p><a id="system-settings-sign-in"></a></p>
 <h3 data-bai-block="23" id="admin_system_settings-로그인">로그인<a class="hash-link" href="#admin_system_settings-로그인" aria-label="Direct link to 로그인">#</a></h3>
 <table>
@@ -344,7 +344,7 @@
 </tr>
 <tr data-bai-block="43">
 <td><strong>세션당 최대 fGPU 수</strong></td>
-<td>분할 GPU 입력란의 상한입니다.</td>
+<td>fGPU(분할 GPU) 입력란의 상한입니다.</td>
 <td>숫자, 소수 가능</td>
 <td>16</td>
 </tr>
@@ -364,7 +364,7 @@
 <td><strong>세션당 최대 Hyperaccel LPU 수</strong></td>
 <td>Hyperaccel LPU 입력란의 상한입니다.</td>
 <td>정수</td>
-<td>비어 있음: CUDA GPU의 최대값</td>
+<td>비어 있음: CUDA GPU의 최댓값</td>
 </tr>
 <tr data-bai-block="47">
 <td><strong>미설치 이미지 표시</strong></td>
@@ -373,7 +373,7 @@
 <td>끔</td>
 </tr>
 </tbody></table>
-<p data-bai-block="48">최대값은 WebUI 입력란의 상한입니다. 키페어, 프로젝트, 자원 그룹의 한도도 함께 적용되며, 그중 가장 낮은 값을 따릅니다.</p>
+<p data-bai-block="48">최댓값은 WebUI 입력란의 상한입니다. 키페어, 프로젝트, 자원 그룹의 한도도 함께 적용되며, 그중 가장 낮은 값을 따릅니다.</p>
 <p data-bai-block="49">가속기에는 1 이상을 입력합니다. 0을 입력하면 상한은 8입니다. 사용자가 가속기를 쓰지 못하게 하려면 <a href="./admin_resource_policies.html#manage-resource-policy">자원 정책</a>을 사용합니다.</p>
 <p><a id="system-settings-app-launcher"></a></p>
 <h3 data-bai-block="50" id="admin_system_settings-앱-런처">앱 런처<a class="hash-link" href="#admin_system_settings-앱-런처" aria-label="Direct link to 앱 런처">#</a></h3>
@@ -557,7 +557,7 @@
 <td>끔</td>
 </tr>
 </tbody></table>
-<p data-bai-block="82"><strong>시스템 설정</strong>은 메뉴 목록에 없으므로 이 페이지를 스스로 막을 일은 없습니다. <strong>환경 설정</strong>을 숨기면 이 페이지에서 그 탭이 사라집니다.</p>
+<p data-bai-block="82"><strong>시스템 설정</strong>은 메뉴 목록에 없으므로 실수로 이 페이지를 숨길 염려는 없습니다. <strong>환경 설정</strong>을 숨기면 이 페이지에서 그 탭이 사라집니다.</p>
 <p data-bai-block="83">매뉴얼을 자체 서버에 둘 때는 원본과 같은 구조 <code>&lt;주소&gt;/&lt;버전&gt;/&lt;언어&gt;/</code>를 갖춰야 합니다. 주소가 올바른 <code>http</code> 또는 <code>https</code> URL이 아니거나 사용자 이름이나 비밀번호가 들어 있으면, 도움말 버튼은 원본 매뉴얼을 엽니다.</p>
 <p><a id="system-settings-downloads"></a></p>
 <h3 data-bai-block="84" id="admin_system_settings-다운로드">다운로드<a class="hash-link" href="#admin_system_settings-다운로드" aria-label="Direct link to 다운로드">#</a></h3>
@@ -620,7 +620,7 @@
 </tr>
 <tr data-bai-block="97">
 <td><strong>서비스 탈퇴</strong></td>
-<td>사이드바 맨 아래에 <strong>서비스 탈퇴</strong>를 보여 줍니다. 매니저 플러그인이 필요합니다.</td>
+<td>사이드바 맨 아래에 <strong>탈퇴</strong>를 보여 줍니다. 매니저 플러그인이 필요합니다.</td>
 <td>켬, 끔</td>
 <td>끔</td>
 </tr>
@@ -723,7 +723,7 @@
 </p>
 <p><a id="overlay-network-mtu"></a></p>
 <h3 data-bai-block="126" id="admin_system_settings-오버레이-네트워크의-mtu-정하기">오버레이 네트워크의 MTU 정하기<a class="hash-link" href="#admin_system_settings-오버레이-네트워크의-mtu-정하기" aria-label="Direct link to 오버레이 네트워크의 MTU 정하기">#</a></h3>
-<p data-bai-block="127">여러 노드에 걸친 세션은 오버레이 네트워크로 통신합니다. <a href="./cluster_session.html#backendai-cluster-compute-session">클러스터 세션</a>을 참고하세요.</p>
+<p data-bai-block="127">여러 노드에 걸친 세션은 오버레이 네트워크로 통신합니다. <a href="./cluster_session.html#backendai-cluster-compute-session">클러스터 세션</a>을 참고하세요. 네트워크가 지원하는 값을 정확히 알 때만 MTU를 바꿉니다.</p>
 <ol>
 <li data-bai-block="128"><strong>오버레이 네트워크</strong> 옆의 <strong>설정</strong>을 클릭합니다.</li>
 <li data-bai-block="129"><strong>MTU</strong>를 15000 이하로 입력합니다. 서버에 맡기려면 <strong>지정 안함</strong>을 선택합니다.</li>
@@ -731,104 +731,103 @@
 </ol>
 <p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="488" /><figcaption>그림 54.4</figcaption></figure>
 </p>
-<p data-bai-block="132">네트워크가 지원하는 값을 정확히 알 때만 MTU를 바꿉니다.</p>
 <p><a id="scheduler-default-options"></a></p>
-<h3 data-bai-block="133" id="admin_system_settings-세션-재시도-횟수-정하기">세션 재시도 횟수 정하기<a class="hash-link" href="#admin_system_settings-세션-재시도-횟수-정하기" aria-label="Direct link to 세션 재시도 횟수 정하기">#</a></h3>
-<p data-bai-block="134">세션을 시작하지 못하면 스케줄러가 다시 시도합니다. 여기서 정한 횟수만큼 시도한 뒤에는 대기열의 다음 세션으로 넘어갑니다. <a href="./admin_resources.html#scheduling-methods">자원 그룹</a>에 따로 정한 값이 있으면 이 값은 쓰이지 않습니다.</p>
+<h3 data-bai-block="132" id="admin_system_settings-세션-재시도-횟수-정하기">세션 재시도 횟수 정하기<a class="hash-link" href="#admin_system_settings-세션-재시도-횟수-정하기" aria-label="Direct link to 세션 재시도 횟수 정하기">#</a></h3>
+<p data-bai-block="133">세션을 시작하지 못하면 스케줄러가 다시 시도합니다. 여기서 정한 횟수만큼 시도한 뒤에는 대기열의 다음 세션으로 넘어가므로, 한 세션이 다른 세션을 막지 않습니다. <a href="./admin_resources.html#scheduling-methods">자원 그룹</a>에 따로 정한 값이 있으면 이 값은 쓰이지 않습니다.</p>
 <ol>
-<li data-bai-block="135"><strong>스케줄러</strong> 옆의 <strong>설정</strong>을 클릭합니다.</li>
-<li data-bai-block="136">스케줄러를 고릅니다. <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong>, <strong>Fair Share</strong>가 있습니다.</li>
-<li data-bai-block="137"><strong>세션 재시도 횟수</strong>에 숫자를 입력합니다. 값을 없애려면 <strong>지정 안함</strong>을 선택합니다. <strong>FIFO</strong>가 아닌 스케줄러에는 0과 <strong>지정 안함</strong>만 쓸 수 있습니다.</li>
-<li data-bai-block="138"><strong>저장</strong>을 클릭합니다.</li>
+<li data-bai-block="134"><strong>스케줄러</strong> 옆의 <strong>설정</strong>을 클릭합니다.</li>
+<li data-bai-block="135">재시도 횟수를 정할 스케줄러를 고릅니다. <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong>, <strong>Fair Share</strong>가 있습니다.</li>
+<li data-bai-block="136"><strong>세션 재시도 횟수</strong>에 숫자를 입력합니다. 값을 없애려면 <strong>지정 안함</strong>을 선택합니다. <strong>FIFO</strong>가 아닌 스케줄러에는 0과 <strong>지정 안함</strong>만 쓸 수 있습니다.</li>
+<li data-bai-block="137"><strong>저장</strong>을 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="139" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="752" /><figcaption>그림 54.5</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="752" /><figcaption>그림 54.5</figcaption></figure>
 </p>
 <p><a id="set-up-openid-connect"></a></p>
-<h3 data-bai-block="140" id="admin_system_settings-openid-connect-로그인-설정하기">OpenID Connect 로그인 설정하기<a class="hash-link" href="#admin_system_settings-openid-connect-로그인-설정하기" aria-label="Direct link to OpenID Connect 로그인 설정하기">#</a></h3>
-<p data-bai-block="141">사용자가 Keycloak, Microsoft Entra ID, Okta 같은 ID 공급자로 로그인하게 합니다. 매니저에 OpenID Connect 플러그인이 설치되어 있고 켜져 있어야 합니다.</p>
+<h3 data-bai-block="139" id="admin_system_settings-openid-connect-로그인-설정하기">OpenID Connect 로그인 설정하기<a class="hash-link" href="#admin_system_settings-openid-connect-로그인-설정하기" aria-label="Direct link to OpenID Connect 로그인 설정하기">#</a></h3>
+<p data-bai-block="140">사용자가 Keycloak, Microsoft Entra ID, Okta 같은 ID 공급자로 로그인하게 합니다. 매니저에 OpenID Connect 플러그인이 설치되어 있고 켜져 있어야 합니다.</p>
 <ol>
-<li data-bai-block="142">공급자에 <code>&lt;WebUI 주소&gt;/func/openid/redirect</code>를 리디렉션 URI로 등록합니다. ID 토큰에 <code>groups</code> 클레임이 들어가도록 공급자를 설정합니다.</li>
-<li data-bai-block="143"><strong>SSO 공급자</strong>의 <strong>OpenID Connect</strong> 옆에 있는 <strong>설정</strong>을 클릭합니다.</li>
-<li data-bai-block="144"><strong>검색 URL (well-known)</strong> 입력란에 공급자의 주소를 입력합니다. 이 주소가 없으면 아래의 발급자와 엔드포인트를 채웁니다.</li>
-<li data-bai-block="145"><strong>클라이언트 ID</strong>를 입력하고 <strong>클라이언트 인증</strong>을 고릅니다. 클라이언트 시크릿을 쓰거나, 개인 키와 그 인증서를 씁니다.</li>
-<li data-bai-block="146"><strong>WebUI 주소</strong>에 로그인한 사용자가 돌아올 주소를 입력합니다.</li>
-<li data-bai-block="147">다른 호스트로도 돌아올 수 있게 하려면 <strong>허용된 리디렉션 호스트</strong>에 적습니다. 각 호스트의 <code>/func/openid/redirect</code>도 공급자에 등록합니다. 비워 두면 모든 호스트를 허용합니다.</li>
-<li data-bai-block="148"><strong>토큰 서명 시크릿</strong>을 입력합니다.</li>
-<li data-bai-block="149"><strong>공급자 그룹 매핑</strong>에서 공급자 그룹마다 도메인과 프로젝트를 지정합니다. 사용자에게 맞는 첫 번째 행이 적용됩니다. 어느 그룹에도 속하지 않은 사용자는 이 방법으로 로그인할 수 없습니다.</li>
-<li data-bai-block="150"><strong>저장</strong>을 클릭합니다.</li>
-<li data-bai-block="151">매니저를 다시 시작합니다. 처음 설정했을 때와 공급자의 엔드포인트를 바꿨을 때 필요합니다.</li>
-<li data-bai-block="152"><strong>시스템 설정</strong> 탭의 <strong>SSO 로그인</strong>에서 <strong>OpenID</strong>를 선택합니다. 그러면 로그인 페이지에 버튼이 나타납니다.</li>
+<li data-bai-block="141">공급자에 <code>&lt;WebUI 주소&gt;/func/openid/redirect</code>를 리디렉션 URI로 등록합니다. ID 토큰에 <code>groups</code> 클레임이 들어가도록 공급자를 설정합니다.</li>
+<li data-bai-block="142"><strong>SSO 공급자</strong>의 <strong>OpenID Connect</strong> 옆에 있는 <strong>설정</strong>을 클릭합니다.</li>
+<li data-bai-block="143"><strong>검색 URL (well-known)</strong> 입력란에 공급자의 주소를 입력합니다. 이 주소가 없으면 아래의 발급자와 엔드포인트를 채웁니다.</li>
+<li data-bai-block="144"><strong>클라이언트 ID</strong>를 입력하고 <strong>클라이언트 인증</strong>을 고릅니다. 클라이언트 시크릿을 쓰거나, 개인 키와 그 인증서를 씁니다.</li>
+<li data-bai-block="145"><strong>WebUI 주소</strong>에 로그인한 사용자가 돌아올 주소를 입력합니다.</li>
+<li data-bai-block="146">다른 호스트로도 돌아올 수 있게 하려면 <strong>허용된 리디렉션 호스트</strong>에 적습니다. 각 호스트의 <code>/func/openid/redirect</code>도 공급자에 등록합니다. 비워 두면 모든 호스트를 허용합니다.</li>
+<li data-bai-block="147"><strong>토큰 서명 시크릿</strong>을 입력합니다.</li>
+<li data-bai-block="148"><strong>공급자 그룹 매핑</strong>에서 공급자 그룹마다 도메인과 프로젝트를 지정합니다. 사용자에게 맞는 첫 번째 행이 적용됩니다. 어느 그룹에도 속하지 않은 사용자는 이 방법으로 로그인할 수 없습니다.</li>
+<li data-bai-block="149"><strong>저장</strong>을 클릭합니다.</li>
+<li data-bai-block="150">매니저를 다시 시작합니다. 처음 설정했을 때와 공급자의 엔드포인트를 바꿨을 때 필요합니다.</li>
+<li data-bai-block="151"><strong>시스템 설정</strong> 탭의 <strong>SSO 로그인</strong>에서 <strong>OpenID</strong>를 선택합니다. 그러면 로그인 페이지에 버튼이 나타납니다.</li>
 </ol>
-<p><figure data-bai-block="153" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>그림 54.6</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>그림 54.6</figcaption></figure>
 </p>
 <p><a id="installed-accelerator-plugins"></a></p>
-<h3 data-bai-block="154" id="admin_system_settings-지원하는-가속기-확인하기">지원하는 가속기 확인하기<a class="hash-link" href="#admin_system_settings-지원하는-가속기-확인하기" aria-label="Direct link to 지원하는 가속기 확인하기">#</a></h3>
-<p data-bai-block="155"><strong>플러그인</strong>과 <strong>엔터프라이즈 기능</strong>에는 WebUI가 아는 가속기 종류가 나옵니다. 매니저가 보고한 가속기에 체크 표시가 붙습니다. 그 가속기의 플러그인이 설치되어 있다는 뜻입니다. 여기에서 바꿀 수는 없습니다.</p>
-<p><figure data-bai-block="156" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>그림 54.7</figcaption></figure>
+<h3 data-bai-block="153" id="admin_system_settings-지원하는-가속기-확인하기">지원하는 가속기 확인하기<a class="hash-link" href="#admin_system_settings-지원하는-가속기-확인하기" aria-label="Direct link to 지원하는 가속기 확인하기">#</a></h3>
+<p data-bai-block="154"><strong>플러그인</strong>과 <strong>엔터프라이즈 기능</strong>에는 WebUI가 아는 가속기 종류가 나옵니다. 매니저가 보고한 가속기에 체크 표시가 붙습니다. 그 가속기의 플러그인이 설치되어 있다는 뜻입니다. 여기에서 바꿀 수는 없습니다.</p>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>그림 54.7</figcaption></figure>
 </p>
-<p data-bai-block="157">Backend.AI는 다음 제조사의 가속기를 지원합니다.</p>
+<p data-bai-block="156">Backend.AI는 다음 제조사의 가속기를 지원합니다.</p>
 <ul>
-<li data-bai-block="158"><strong>NVIDIA</strong><ul>
-<li data-bai-block="159">Spark (GB10)</li>
-<li data-bai-block="160">Blackwell (B300, B200, RTX PRO 6000 등)</li>
-<li data-bai-block="161">Hopper (H200, H100 NVL 등)</li>
-<li data-bai-block="162">Grace Superchip (GB300, GB200, GH200 등)</li>
-<li data-bai-block="163">Turing (Titan RTX, RTX 8000, T4)</li>
-<li data-bai-block="164">Ampere (A100, A40, A10 등)</li>
-<li data-bai-block="165">Ada Lovelace (L40S, L4)</li>
-<li data-bai-block="166">Jetson (TX, Xavier, Orin, Thor 등)</li>
+<li data-bai-block="157"><strong>NVIDIA</strong><ul>
+<li data-bai-block="158">Spark (GB10)</li>
+<li data-bai-block="159">Blackwell (B300, B200, RTX PRO 6000 등)</li>
+<li data-bai-block="160">Hopper (H200, H100 NVL 등)</li>
+<li data-bai-block="161">Grace Superchip (GB300, GB200, GH200 등)</li>
+<li data-bai-block="162">Turing (Titan RTX, RTX 8000, T4)</li>
+<li data-bai-block="163">Ampere (A100, A40, A10 등)</li>
+<li data-bai-block="164">Ada Lovelace (L40S, L4)</li>
+<li data-bai-block="165">Jetson (TX, Xavier, Orin, Thor 등)</li>
 </ul>
 </li>
-<li data-bai-block="167"><strong>Intel</strong><ul>
-<li data-bai-block="168">Gaudi 3</li>
-<li data-bai-block="169">Gaudi 2</li>
-<li data-bai-block="170">Gaudi 1</li>
-<li data-bai-block="171">Arc</li>
+<li data-bai-block="166"><strong>Intel</strong><ul>
+<li data-bai-block="167">Gaudi 3</li>
+<li data-bai-block="168">Gaudi 2</li>
+<li data-bai-block="169">Gaudi 1</li>
+<li data-bai-block="170">Arc</li>
 </ul>
 </li>
-<li data-bai-block="172"><strong>AMD</strong><ul>
-<li data-bai-block="173">Instinct MI 시리즈 (MI300X 포함)</li>
-<li data-bai-block="174">MI300A</li>
-<li data-bai-block="175">MI250</li>
+<li data-bai-block="171"><strong>AMD</strong><ul>
+<li data-bai-block="172">Instinct MI 시리즈 (MI300X 포함)</li>
+<li data-bai-block="173">MI300A</li>
+<li data-bai-block="174">MI250</li>
 </ul>
 </li>
-<li data-bai-block="176"><strong>Rebellions</strong><ul>
-<li data-bai-block="177">ATOM Max</li>
-<li data-bai-block="178">ATOM+</li>
-<li data-bai-block="179">REBEL</li>
+<li data-bai-block="175"><strong>Rebellions</strong><ul>
+<li data-bai-block="176">ATOM Max</li>
+<li data-bai-block="177">ATOM+</li>
+<li data-bai-block="178">REBEL</li>
 </ul>
 </li>
-<li data-bai-block="180"><strong>FuriosaAI</strong><ul>
-<li data-bai-block="181">RNGD</li>
+<li data-bai-block="179"><strong>FuriosaAI</strong><ul>
+<li data-bai-block="180">RNGD</li>
 </ul>
 </li>
-<li data-bai-block="182"><strong>Tenstorrent</strong><ul>
-<li data-bai-block="183">Wormhole n150s</li>
-<li data-bai-block="184">Wormhole n300s</li>
+<li data-bai-block="181"><strong>Tenstorrent</strong><ul>
+<li data-bai-block="182">Wormhole n150s</li>
+<li data-bai-block="183">Wormhole n300s</li>
 </ul>
 </li>
-<li data-bai-block="185"><strong>Google</strong><ul>
-<li data-bai-block="186">TPU v7 (Ironwood)</li>
-<li data-bai-block="187">Coral TPU v5p</li>
-<li data-bai-block="188">Coral TPU v5e</li>
-<li data-bai-block="189">TPU v4</li>
+<li data-bai-block="184"><strong>Google</strong><ul>
+<li data-bai-block="185">TPU v7 (Ironwood)</li>
+<li data-bai-block="186">Coral TPU v5p</li>
+<li data-bai-block="187">Coral TPU v5e</li>
+<li data-bai-block="188">TPU v4</li>
 </ul>
 </li>
-<li data-bai-block="190"><strong>Graphcore</strong><ul>
-<li data-bai-block="191">C600 IPU</li>
-<li data-bai-block="192">Bow IPU</li>
+<li data-bai-block="189"><strong>Graphcore</strong><ul>
+<li data-bai-block="190">C600 IPU</li>
+<li data-bai-block="191">Bow IPU</li>
 </ul>
 </li>
-<li data-bai-block="193"><strong>HyperAccel</strong><ul>
-<li data-bai-block="194">LPU</li>
+<li data-bai-block="192"><strong>HyperAccel</strong><ul>
+<li data-bai-block="193">LPU</li>
 </ul>
 </li>
-<li data-bai-block="195"><strong>Groq</strong><ul>
-<li data-bai-block="196">LPU</li>
+<li data-bai-block="194"><strong>Groq</strong><ul>
+<li data-bai-block="195">LPU</li>
 </ul>
 </li>
-<li data-bai-block="197"><strong>Cerebras</strong><ul>
-<li data-bai-block="198">WSE-3</li>
+<li data-bai-block="196"><strong>Cerebras</strong><ul>
+<li data-bai-block="197">WSE-3</li>
 </ul>
 </li>
 </ul>

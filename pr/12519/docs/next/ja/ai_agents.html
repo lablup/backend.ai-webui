@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。ユーザー設定でオンにするまで使えず、今後、変更または廃止されることがあります。" />
+  <meta name="description" content="コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。設定とログでオンにするまで使えず、今後、変更または廃止されることがあります。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/ai_agents.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="AIエージェント" />
-  <meta property="og:description" content="コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。ユーザー設定でオンにするまで使えず、今後、変更または廃止されることがあります。" />
+  <meta property="og:description" content="コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。設定とログでオンにするまで使えず、今後、変更または廃止されることがあります。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/ai_agents.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="AIエージェント" />
-  <meta name="twitter:description" content="コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。ユーザー設定でオンにするまで使えず、今後、変更または廃止されることがあります。" />
+  <meta name="twitter:description" content="コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。設定とログでオンにするまで使えず、今後、変更または廃止されることがあります。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AIエージェント","inLanguage":"ja","description":"コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。ユーザー設定でオンにするまで使えず、今後、変更または廃止されることがあります。","dateModified":"2026-12-28T16:15:52.000Z","url":"https://webui.docs.backend.ai/next/ja/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AIエージェント","inLanguage":"ja","description":"コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。設定とログでオンにするまで使えず、今後、変更または廃止されることがあります。","dateModified":"2026-12-28T16:34:12.000Z","url":"https://webui.docs.backend.ai/next/ja/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ai_agents.html" />
   <link rel="alternate" hreflang="en" href="../en/ai_agents.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ai_agents.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (54fcb08)">v26.11.0-alpha.0 (54fcb08)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -156,12 +156,12 @@
     <section class="chapter" id="chapter-ai_agents">
 <p><a id="ai-agents"></a></p>
 <h1 data-bai-block="0" id="ai_agents-aiエージェント">AIエージェント<a class="hash-link" href="#ai_agents-aiエージェント" aria-label="Direct link to AIエージェント">#</a></h1>
-<p data-bai-block="1">コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。ユーザー設定でオンにするまで使えず、今後、変更または廃止されることがあります。</p>
+<p data-bai-block="1">コードレビュー担当や翻訳者など、あらかじめ用意した指示に従うモデルとチャットできます。AIエージェントは実験的機能です。<strong>設定とログ</strong>でオンにするまで使えず、今後、変更または廃止されることがあります。</p>
 <p data-bai-block="2">ここでのエージェントは、名前を付けたシステムプロンプトです。チャットで答えるだけで、ツールを使ったり、セッションで作業したりすることはできません。</p>
 <p><a id="turn-on-ai-agents"></a></p>
 <h2 data-bai-block="3" id="ai_agents-aiエージェントをオンにする">AIエージェントをオンにする<a class="hash-link" href="#ai_agents-aiエージェントをオンにする" aria-label="Direct link to AIエージェントをオンにする">#</a></h2>
 <ol>
-<li data-bai-block="4"><a href="./user_settings.html#user-settings">ユーザー設定</a>を開きます。</li>
+<li data-bai-block="4">右上のユーザーメニューで<strong>環境設定</strong>をクリックします。<a href="./user_settings.html#user-settings"><strong>設定とログ</strong></a>ダイアログが開きます。</li>
 <li data-bai-block="5"><strong>実験的機能</strong>で、<strong>AIエージェント</strong>をオンにします。</li>
 </ol>
 <p data-bai-block="6">サイドバーの<strong>チャット</strong>の上に、<strong>AIエージェント</strong>が表示されます。</p>
