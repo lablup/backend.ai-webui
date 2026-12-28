@@ -4,7 +4,7 @@
  */
 import FolderCreateModal from './FolderCreateModal';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -109,8 +109,16 @@ vi.mock('../hooks/useCurrentUserProjectRoles', async (importOriginal) => {
 vi.mock('./StorageSelect', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-storage-select' }),
+    default: (props: any) =>
+      React.createElement(
+        'button',
+        {
+          'data-testid': 'mock-storage-select',
+          type: 'button',
+          onClick: () => props.onChange?.('other-host'),
+        },
+        'select-host',
+      ),
   };
 });
 
@@ -445,6 +453,52 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       expect(
         environment.mock.getMostRecentOperation().request.variables.input.name,
       ).toBe('contract-folder-2');
+    });
+
+    it('withdraws the waiting press when another location is picked', async () => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED, vi.fn(), {
+        host: 'first-host',
+      });
+
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      expect(await screen.findByText(CHECKING)).toBeInTheDocument();
+      await user.click(screen.getByTestId('mock-storage-select'));
+      expect(screen.queryByText(CHECKING)).not.toBeInTheDocument();
+      await answer(environment, ['CREATE']);
+      await settle();
+      expect(operationNames(environment)).toEqual([]);
+    });
+
+    it('creates right after the confirmation even when a refetch came back empty', async () => {
+      clientState.skipSharedConfirm = false;
+      const user = userEvent.setup();
+      const { environment } = renderModal(FIXED);
+      await waitFor(() => expect(pendingCheck(environment)).toBeDefined());
+      const check = pendingCheck(environment);
+      const respond = (permissions: string[] | null) =>
+        act(async () => {
+          environment.mock.nextValue(check, {
+            data: {
+              myScopePermissions: permissions
+                ? { item: { permissions } }
+                : null,
+            },
+          });
+        });
+
+      await respond(['CREATE']);
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      const confirm = await screen.findByTestId('shared-folder-confirm-modal');
+      await respond(null);
+      await user.click(
+        within(confirm).getByRole('button', { name: 'data.Create' }),
+      );
+      await waitFor(() =>
+        expect(operationNames(environment)).toContain(
+          'FolderCreateModalProjectMutation',
+        ),
+      );
     });
 
     it('drops the waiting press when another project is picked', async () => {

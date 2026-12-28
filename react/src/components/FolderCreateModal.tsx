@@ -186,7 +186,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
   const skipSharedFolderConfirm = !!skipSharedFolderConfirmValue;
-  const [isSharedConfirmOpen, setIsSharedConfirmOpen] = useState(false);
+  // The validated values the visibility confirmation is asking about.
+  const [valuesToConfirm, setValuesToConfirm] =
+    useState<FolderCreateFormItemsType | null>(null);
   const [dontAskAgain, setDontAskAgain] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -254,6 +256,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   useEffect(() => {
     return () => {
       createPressRef.current = null;
+      setValuesToConfirm(null);
     };
   }, [effectiveProject?.id, modalProps.open]);
 
@@ -304,16 +307,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       }
     `);
 
-  const handleOk = async () => {
-    let values: FolderCreateFormItemsType | undefined;
-    try {
-      values = await formRef.current?.validateFields();
-    } catch (error) {
-      // The form renders inline errors for validation failures; just log.
-      logger.error(error);
-      return;
-    }
-    if (!values) return;
+  const handleOk = async (values: FolderCreateFormItemsType) => {
     setIsCreating(true);
     await createFolder(values).finally(() => setIsCreating(false));
   };
@@ -417,18 +411,17 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     createPressRef.current = press;
     setIsCreatePressed(true);
     // The target item's rule waits for the permission; inline errors show otherwise.
-    const isValid = await formRef.current
+    const values = await formRef.current
       ?.validateFields()
-      .then(() => true)
-      .catch(() => false);
+      .catch(() => undefined);
     if (createPressRef.current !== press) return;
     dropCreatePress();
-    if (!isValid) return;
+    if (!values) return;
     if (isSharedTarget && !skipSharedFolderConfirm) {
-      setIsSharedConfirmOpen(true);
+      setValuesToConfirm(values);
       return;
     }
-    await handleOk();
+    await handleOk(values);
   };
 
   const targetProjectHelp = isWaitingForPermission ? (
@@ -718,6 +711,10 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
               <Suspense fallback={<BAISelect loading disabled />}>
                 <StorageSelect
                   onChange={(value) => {
+                    // `setFieldValue` skips `onValuesChange`; the automatic
+                    // first selection is not an edit.
+                    const host = formRef.current?.getFieldValue('host');
+                    if (host && host !== value) dropCreatePress();
                     formRef.current?.setFieldValue('host', value);
                   }}
                   showUsageStatus
@@ -864,12 +861,12 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         </VStack>
       </BAIModal>
       <BAIModal
-        open={isSharedConfirmOpen}
+        open={!!valuesToConfirm}
         title={t('data.CreateANewStorageFolder')}
         okText={t('data.Create')}
         unmountOnClose
         onCancel={() => {
-          setIsSharedConfirmOpen(false);
+          setValuesToConfirm(null);
           setDontAskAgain(false);
         }}
         onOk={async () => {
@@ -879,8 +876,8 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
               logger.error(error),
             );
           }
-          setIsSharedConfirmOpen(false);
-          void handleOk();
+          setValuesToConfirm(null);
+          if (valuesToConfirm) void handleOk(valuesToConfirm);
         }}
         {...({ 'data-testid': 'shared-folder-confirm-modal' } as object)}
       >
