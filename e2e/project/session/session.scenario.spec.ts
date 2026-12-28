@@ -659,6 +659,8 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
       await expect(option).toContainText(
         'Exceeds the resources you can allocate with the current resource group and image',
       );
+      // The launcher may still be reading the presets through the mock.
+      await page.unrouteAll({ behavior: 'wait' });
     },
   );
 
