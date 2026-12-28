@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Resources" />
   <meta name="twitter:description" content="An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resources","inLanguage":"en","description":"An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session.","dateModified":"2026-12-28T15:54:17.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resources","inLanguage":"en","description":"An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session.","dateModified":"2026-12-28T16:40:28.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -182,7 +182,7 @@
 </nav>
     <section class="chapter" id="chapter-admin_resources">
 <h1 data-bai-block="0" id="admin_resources-resources">Resources<a class="hash-link" href="#admin_resources-resources" aria-label="Direct link to Resources">#</a></h1>
-<p data-bai-block="1">An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session. On this page you look after both.</p>
+<p data-bai-block="1">An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session. On this page you check, stop and restart agents, and you create, edit and delete resource groups.</p>
 <p data-bai-block="2">Only superadmins can open it: in the admin console, <strong>Infrastructure</strong> &gt; <strong>Resources</strong>. This page covers the tabs <strong>Agent</strong> and <strong>Resource Group</strong>.</p>
 <p data-bai-block="3">The remaining tab, <strong>Storages</strong>, has <a href="./admin_storage.html#storages">a page of its own</a>.</p>
 <p><a id="manage-agent-nodes"></a></p>
@@ -207,7 +207,7 @@
 </ol>
 <p><figure data-bai-block="16" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>Figure 46.2</figcaption></figure>
 </p>
-<p data-bai-block="17">In the same dialog, <strong>Resource Group</strong> moves the agent to another resource group.</p>
+<p data-bai-block="17">In the same dialog, <strong>Resource Group</strong> moves the agent to another resource group. This is refused while sessions run on the agent.</p>
 <p><a id="control-agent-service"></a></p>
 <h3 data-bai-block="18" id="admin_resources-stop-start-or-restart-an-agent">Stop, start or restart an agent<a class="hash-link" href="#admin_resources-stop-start-or-restart-an-agent" aria-label="Direct link to Stop, start or restart an agent">#</a></h3>
 <p data-bai-block="19">These actions control the agent service on the machine, not single sessions.</p>
@@ -215,19 +215,19 @@
 <div data-bai-block="20" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="21">Sessions that are still running on the agent may be affected.</p>
+<p data-bai-block="21">Sessions that are still running on the agent may be affected. While the agent is stopped, their apps cannot be opened and they cannot be terminated.</p>
 </div></div>
 
 
 <ol>
 <li data-bai-block="22"><a href="#set-schedulable-status-of-agent-nodes">Keep new sessions off the agent</a>.</li>
-<li data-bai-block="23">In <strong>Agent Info</strong>, open <strong>Sessions</strong> and wait until no session is running.</li>
+<li data-bai-block="23">In <strong>Agent Info</strong>, open <strong>Sessions</strong> and wait until no session is running. If you cannot wait, tell the owners and terminate the sessions.</li>
 <li data-bai-block="24">Click <strong>Stop Agent</strong> or <strong>Restart Agent</strong>. <strong>Stop Agent</strong> works only while the agent is connected.</li>
 <li data-bai-block="25">Click <strong>Confirm</strong>.</li>
 <li data-bai-block="26">If you stopped the agent, find it under <strong>Inactive</strong> after the maintenance and click <strong>Start Agent</strong>.</li>
 <li data-bai-block="27">Turn <strong>Schedulable</strong> on again.</li>
 </ol>
-<p data-bai-block="28">A message tells you that the request was sent. If the request fails, you see an error message instead.</p>
+<p data-bai-block="28">The message that follows confirms only that the request was sent. To see whether the agent stopped or started, look for it under <strong>Inactive</strong> or <strong>Connected</strong>.</p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="29" id="admin_resources-resource-groups">Resource groups<a class="hash-link" href="#admin_resources-resource-groups" aria-label="Direct link to Resource groups">#</a></h2>
 <p data-bai-block="30">Use resource groups to offer different kinds of machines separately, for example one group for the agents with V100 GPUs and one for those with P100 GPUs.</p>
@@ -239,12 +239,12 @@
 <li data-bai-block="34">Set the other fields. They are described under <a href="#scheduling-methods">resource group settings</a>.</li>
 <li data-bai-block="35">Click <strong>Create</strong>.</li>
 <li data-bai-block="36">Add agents: change <strong>Resource Group</strong> in the <a href="#set-schedulable-status-of-agent-nodes">settings of each agent</a>.</li>
-<li data-bai-block="37">Add the group to <strong>Allowed Resource Groups</strong> of the <a href="./admin_projects.html#manage-projects">projects</a> that should use it.</li>
+<li data-bai-block="37">For a project of another domain, add the group to <strong>Allowed Resource Groups</strong> of the <a href="./admin_projects.html#manage-projects">project</a>.</li>
 </ol>
-<p data-bai-block="38">The new group belongs to your current domain from the start.</p>
+<p data-bai-block="38">Your current domain can use the new group from the start. If the group is public, that means everyone in the domain, in every project.</p>
 <p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 46.3</figcaption></figure>
 </p>
-<p data-bai-block="40"><strong>Active</strong> and <strong>Inactive</strong> above the list choose which groups you see. <strong>Default</strong> marks the group that an agent joins when it registers for the first time without the name of a known group. There is at most one, and you cannot change it in the WebUI.</p>
+<p data-bai-block="40">To choose which groups you see, click <strong>Active</strong> or <strong>Inactive</strong> above the list. <strong>Default</strong> marks the group that an agent joins when it registers for the first time without the name of a known group. There is at most one, and you cannot change it in the WebUI.</p>
 <p data-bai-block="41">To sort groups with labels of your own, point to the label cell of a row and click <strong>Edit labels</strong>. For several groups, select them and click <strong>Add labels</strong>. Older servers do not have these buttons.</p>
 <p><a id="resource-group-detail-drawer"></a></p>
 <h3 data-bai-block="42" id="admin_resources-edit-a-resource-group">Edit a resource group<a class="hash-link" href="#admin_resources-edit-a-resource-group" aria-label="Direct link to Edit a resource group">#</a></h3>
@@ -271,7 +271,7 @@
 </tr>
 <tr data-bai-block="51">
 <td><strong>App Proxy Server Address</strong></td>
-<td>The address of the App Proxy. App traffic, for example of Jupyter, then goes through it straight to the agent and not through the manager.</td>
+<td>The address of the App Proxy. App traffic, for example of Jupyter, then goes through it straight to the agent and not through the manager. While it is empty, apps of sessions in this group may not open. For a new group, use the address of your other groups.</td>
 </tr>
 <tr data-bai-block="52">
 <td><strong>SFTP Storage Proxies</strong></td>
@@ -283,11 +283,11 @@
 </tr>
 <tr data-bai-block="54">
 <td><strong>Public</strong></td>
-<td>Turn it off to keep the group for system sessions such as SFTP uploads. Regular users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: that depends on the domain, project and keypair.</td>
+<td>Turn it off to keep the group for system sessions such as SFTP uploads. Regular users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: one of the domain, the project or the keypair must allow the group.</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>Scheduler</strong></td>
-<td>Which waiting session starts next. <code>FIFO</code>: the oldest. <code>LIFO</code>: the newest. <code>DRF</code>: shares the resources as evenly as possible between users. <code>Fair Share</code>: whoever used less recently, as set on the <a href="./admin_scheduler.html#fair-share-scheduler">Scheduler page</a>.</td>
+<td>Which waiting session starts next. <code>FIFO</code>: the oldest. <code>LIFO</code>: the newest. <code>DRF</code>: shares the resources as evenly as possible between users. <code>Fair Share</code>: that of whoever has used less lately, as set on the <a href="./admin_scheduler.html#fair-share-scheduler">Scheduler page</a>.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>Pending Timeout</strong></td>
@@ -295,18 +295,18 @@
 </tr>
 <tr data-bai-block="57">
 <td><strong>Retries to skip pending session</strong></td>
-<td>How often the scheduler tries one waiting session before it goes on to the next. This keeps a session that does not fit from blocking the others. Empty means the value of the whole installation, normally 3.</td>
+<td>How often the scheduler tries one waiting session before it goes on to the next. Empty means the value of the whole installation from the <a href="./admin_system_settings.html#system-settings">System Settings</a>, normally 3.</td>
 </tr>
 </tbody></table>
 <p><a id="default-options-of-a-resource-group"></a></p>
 <h3 data-bai-block="58" id="admin_resources-default-options">Default options<a class="hash-link" href="#admin_resources-default-options" aria-label="Direct link to Default options">#</a></h3>
-<p data-bai-block="59"><strong>Resource Group Info</strong> also has the tabs <strong>Default Session Options</strong> and <strong>Default Deployment Options</strong>. Their values apply to new sessions and deployments that do not set the value themselves. Point to a part to see its edit button.</p>
+<p data-bai-block="59"><strong>Resource Group Info</strong> also has the tabs <strong>Default Session Options</strong> and <strong>Default Deployment Options</strong>. Their values apply to new sessions and deployments that do not set the value themselves. Point to a group of options to see its edit button.</p>
 <p><figure data-bai-block="60" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>Figure 46.5</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="61"><strong>Session Execution Options</strong>: image, resources, cluster mode and start settings, such as the bootstrap script. For batch sessions, also the start time and the time limit.</li>
 <li data-bai-block="62"><strong>Scheduler Options</strong>: priority and whether a session can be preempted. <strong>Failure Policy</strong> decides what happens when a container does not start, and <strong>Agent Selection Policy</strong> how strictly a chosen agent is used.</li>
-<li data-bai-block="63"><strong>Handler Options</strong>: the time limit and the number of retries, for all handlers or for single ones. An empty field means no limit. For a single handler, it means the value for all handlers. <strong>Default Deployment Options</strong> has only this part.</li>
+<li data-bai-block="63"><strong>Handler Options</strong>: the time limit and the number of retries, for all handlers or for single ones. A handler is a step on the server, such as starting or ending a session. Leave the fields empty if you are not sure. For all handlers, an empty field means no limit. For a single handler, an empty field means the value for all handlers. <strong>Default Deployment Options</strong> has only <strong>Handler Options</strong>.</li>
 </ul>
 <p><a id="bulk-edit-resource-groups"></a></p>
 <h3 data-bai-block="64" id="admin_resources-set-the-sftp-proxies-of-several-groups">Set the SFTP proxies of several groups<a class="hash-link" href="#admin_resources-set-the-sftp-proxies-of-several-groups" aria-label="Direct link to Set the SFTP proxies of several groups">#</a></h3>
@@ -319,23 +319,31 @@
 <p><figure data-bai-block="69" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>Figure 46.6</figcaption></figure>
 </p>
 <p data-bai-block="70">The proxies in the field then apply to every selected group, and cleared ones are removed from all of them. Other groups keep their proxies.</p>
-<p><a id="delete-resource-group"></a></p>
-<h3 data-bai-block="71" id="admin_resources-delete-a-resource-group">Delete a resource group<a class="hash-link" href="#admin_resources-delete-a-resource-group" aria-label="Direct link to Delete a resource group">#</a></h3>
-<p data-bai-block="72">Only an inactive group can be deleted.</p>
-<div class="admonition admonition-danger">
-<div data-bai-block="73" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div class="admonition admonition-warning">
+<div data-bai-block="71" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="74">A deleted resource group cannot be restored.</p>
+<p data-bai-block="72">A group with a proxy is no longer offered when people start a session. Select only groups that are meant for uploads.</p>
+</div></div>
+
+
+<p><a id="delete-resource-group"></a></p>
+<h3 data-bai-block="73" id="admin_resources-delete-a-resource-group">Delete a resource group<a class="hash-link" href="#admin_resources-delete-a-resource-group" aria-label="Direct link to Delete a resource group">#</a></h3>
+<p data-bai-block="74">Only an inactive group can be deleted, and only while no agent, deployment or session belongs to it. Records of ended sessions count too. Leave a group that has been in use inactive instead.</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="75" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div class="admonition-content">
+
+<p data-bai-block="76">A deleted resource group cannot be restored.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="75">Click <strong>Deactivate</strong> in the row of the group and confirm. Until you delete it, you can undo this with <strong>Activate</strong>.</li>
-<li data-bai-block="76">Above the list, click <strong>Inactive</strong>.</li>
-<li data-bai-block="77">Click <strong>Delete</strong> in the row of the group.</li>
-<li data-bai-block="78">Type the name of the group.</li>
-<li data-bai-block="79">Click <strong>Delete</strong>.</li>
+<li data-bai-block="77">Click <strong>Deactivate</strong> in the row of the group and confirm. Until you delete it, you can undo this with <strong>Activate</strong>.</li>
+<li data-bai-block="78">Above the list, click <strong>Inactive</strong>.</li>
+<li data-bai-block="79">Click <strong>Delete</strong> in the row of the group.</li>
+<li data-bai-block="80">Type the name of the group.</li>
+<li data-bai-block="81">Click <strong>Delete</strong>.</li>
 </ol>
 
 </section>

@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、その両方を管理します。" />
+  <meta name="description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_resources.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="リソース管理" />
-  <meta property="og:description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、その両方を管理します。" />
+  <meta property="og:description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_resources.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="リソース管理" />
-  <meta name="twitter:description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、その両方を管理します。" />
+  <meta name="twitter:description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、その両方を管理します。","dateModified":"2026-12-28T16:14:42.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。","dateModified":"2026-12-28T16:47:27.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -182,7 +182,7 @@
 </nav>
     <section class="chapter" id="chapter-admin_resources">
 <h1 data-bai-block="0" id="admin_resources-リソース管理">リソース管理<a class="hash-link" href="#admin_resources-リソース管理" aria-label="Direct link to リソース管理">#</a></h1>
-<p data-bai-block="1">エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、その両方を管理します。</p>
+<p data-bai-block="1">エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。</p>
 <p data-bai-block="2">開けるのはスーパー管理者だけです。管理者コンソールの<strong>インフラ</strong> &gt; <strong>リソース管理</strong>にあります。ここでは、<strong>エージェント</strong>タブと<strong>リソースグループ</strong>タブを説明します。</p>
 <p data-bai-block="3">残りの<strong>ストレージ</strong>タブは、<a href="./admin_storage.html#storages">別のページ</a>で説明しています。</p>
 <p><a id="manage-agent-nodes"></a></p>
@@ -207,7 +207,7 @@
 </ol>
 <p><figure data-bai-block="16" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>図 46.2</figcaption></figure>
 </p>
-<p data-bai-block="17">同じダイアログの<strong>リソースグループ</strong>で、エージェントを別のリソースグループに移動できます。</p>
+<p data-bai-block="17">同じダイアログの<strong>リソースグループ</strong>で、エージェントを別のリソースグループに移動できます。エージェントでセッションが実行中の間は、移動が拒否されます。</p>
 <p><a id="control-agent-service"></a></p>
 <h3 data-bai-block="18" id="admin_resources-エージェントを停止起動再起動する">エージェントを停止、起動、再起動する<a class="hash-link" href="#admin_resources-エージェントを停止起動再起動する" aria-label="Direct link to エージェントを停止、起動、再起動する">#</a></h3>
 <p data-bai-block="19">これらの操作は、個々のセッションではなく、マシン上のエージェントサービスを対象にします。</p>
@@ -215,19 +215,19 @@
 <div data-bai-block="20" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="21">エージェントで実行中のセッションに影響することがあります。</p>
+<p data-bai-block="21">エージェントで実行中のセッションに影響することがあります。エージェントが停止している間は、そのセッションのアプリを開くことも、セッションを終了することもできません。</p>
 </div></div>
 
 
 <ol>
 <li data-bai-block="22"><a href="#set-schedulable-status-of-agent-nodes">新しいセッションを割り当てないようにします</a>。</li>
-<li data-bai-block="23"><strong>エージェント情報</strong>の<strong>セッション</strong>を開き、実行中のセッションがなくなるまで待ちます。</li>
+<li data-bai-block="23"><strong>エージェント情報</strong>の<strong>セッション</strong>を開き、実行中のセッションがなくなるまで待ちます。待てない場合は、所有者に知らせてからセッションを終了します。</li>
 <li data-bai-block="24"><strong>エージェントを停止</strong>または<strong>エージェントを再起動</strong>をクリックします。<strong>エージェントを停止</strong>は、エージェントが接続されているときにだけ使えます。</li>
 <li data-bai-block="25"><strong>確認</strong>をクリックします。</li>
 <li data-bai-block="26">エージェントを停止した場合は、メンテナンスの後に<strong>非アクティブ</strong>の一覧で探し、<strong>エージェントを起動</strong>をクリックします。</li>
 <li data-bai-block="27"><strong>スケジューリング可能かどうか</strong>をオンに戻します。</li>
 </ol>
-<p data-bai-block="28">リクエストが送信されると、メッセージが表示されます。リクエストが失敗した場合は、代わりにエラーメッセージが表示されます。</p>
+<p data-bai-block="28">その後に表示されるメッセージは、リクエストが送信されたことだけを示します。エージェントが停止または起動したかどうかは、<strong>非アクティブ</strong>または<strong>接続済み</strong>の一覧で確認します。</p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="29" id="admin_resources-リソースグループ">リソースグループ<a class="hash-link" href="#admin_resources-リソースグループ" aria-label="Direct link to リソースグループ">#</a></h2>
 <p data-bai-block="30">リソースグループを使うと、種類の異なるマシンを分けて提供できます。たとえば、V100 GPUのエージェントとP100 GPUのエージェントを別々のグループにします。</p>
@@ -239,12 +239,12 @@
 <li data-bai-block="34">そのほかの項目を設定します。内容は<a href="#scheduling-methods">リソースグループの設定</a>で説明しています。</li>
 <li data-bai-block="35"><strong>作成</strong>をクリックします。</li>
 <li data-bai-block="36">エージェントを追加します。<a href="#set-schedulable-status-of-agent-nodes">各エージェントの設定</a>で<strong>リソースグループ</strong>を変更します。</li>
-<li data-bai-block="37">このグループを使う<a href="./admin_projects.html#manage-projects">プロジェクト</a>の<strong>許可されたリソースグループ</strong>に追加します。</li>
+<li data-bai-block="37">別のドメインのプロジェクトで使う場合は、<a href="./admin_projects.html#manage-projects">プロジェクト</a>の<strong>許可されたリソースグループ</strong>に追加します。</li>
 </ol>
-<p data-bai-block="38">新しいグループは、最初から現在のドメインに属します。</p>
+<p data-bai-block="38">新しいグループは、最初から現在のドメインで使えます。グループが公開の場合は、どのプロジェクトでも、ドメインの全員が使えます。</p>
 <p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 46.3</figcaption></figure>
 </p>
-<p data-bai-block="40">一覧の上の<strong>アクティブ</strong>と<strong>非アクティブ</strong>で、表示するグループを切り替えます。<strong>デフォルト</strong>は、既存のグループを指定せずに初めて登録されたエージェントが入るグループを示します。多くても1つだけで、WebUIでは変更できません。</p>
+<p data-bai-block="40">表示するグループを切り替えるには、一覧の上の<strong>アクティブ</strong>または<strong>非アクティブ</strong>をクリックします。<strong>デフォルト</strong>は、既存のグループを指定せずに初めて登録されたエージェントが入るグループを示します。多くても1つだけで、WebUIでは変更できません。</p>
 <p data-bai-block="41">独自のラベルでグループを分類するには、行のラベルのセルにポインターを合わせ、<strong>ラベルを編集</strong>をクリックします。複数のグループに付ける場合は、グループを選択して<strong>ラベルを追加</strong>をクリックします。古いサーバーでは、これらのボタンは表示されません。</p>
 <p><a id="resource-group-detail-drawer"></a></p>
 <h3 data-bai-block="42" id="admin_resources-リソースグループを編集する">リソースグループを編集する<a class="hash-link" href="#admin_resources-リソースグループを編集する" aria-label="Direct link to リソースグループを編集する">#</a></h3>
@@ -271,7 +271,7 @@
 </tr>
 <tr data-bai-block="51">
 <td><strong>App Proxy サーバアドレス</strong></td>
-<td>App Proxyのアドレス。設定すると、Jupyterなどのアプリの通信が、マネージャーを経由せずにApp Proxyからエージェントに直接届きます。</td>
+<td>App Proxyのアドレス。設定すると、Jupyterなどのアプリの通信が、マネージャーを経由せずにApp Proxyからエージェントに直接届きます。空欄の間は、このグループのセッションのアプリが開かないことがあります。新しいグループでは、ほかのグループと同じアドレスを使います。</td>
 </tr>
 <tr data-bai-block="52">
 <td><strong>SFTPストレージプロキシ</strong></td>
@@ -283,11 +283,11 @@
 </tr>
 <tr data-bai-block="54">
 <td><strong>公開</strong></td>
-<td>オフにすると、SFTPアップロードなどのシステムセッション専用になります。一般のユーザーにはグループが見えなくなり、セッションも開始できません。オンにしただけでは、誰にもアクセス権は付きません。使えるかどうかは、ドメイン、プロジェクト、キーペアによって決まります。</td>
+<td>オフにすると、SFTPアップロードなどのシステムセッション専用になります。一般のユーザーにはグループが見えなくなり、セッションも開始できません。オンにしただけでは、誰にもアクセス権は付きません。使うには、ドメイン、プロジェクト、キーペアのいずれかで許可されている必要があります。</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>スケジューラー</strong></td>
-<td>待機中のセッションのうち、どれを次に開始するか。<code>FIFO</code>: 最も古いもの。<code>LIFO</code>: 最も新しいもの。<code>DRF</code>: ユーザー間でリソースができるだけ均等になるように分けます。<code>Fair Share</code>: 最近の使用量が少ない人を優先します。<a href="./admin_scheduler.html#fair-share-scheduler">スケジューラページ</a>で設定します。</td>
+<td>待機中のセッションのうち、どれを次に開始するか。<code>FIFO</code>: 最も古いもの。<code>LIFO</code>: 最も新しいもの。<code>DRF</code>: ユーザー間でリソースができるだけ均等になるように分けます。<code>Fair Share</code>: <a href="./admin_scheduler.html#fair-share-scheduler">スケジューラページ</a>の設定に従い、最近の使用量が少ない人のもの。</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>保留中のタイムアウト</strong></td>
@@ -295,47 +295,55 @@
 </tr>
 <tr data-bai-block="57">
 <td><strong>保留中のセッションをスキップするまでの再試行回数</strong></td>
-<td>スケジューラが待機中のセッションを1つ試す回数。この回数を超えると次のセッションに進むため、割り当てられないセッションがほかを待たせ続けることを防げます。空欄にすると、システム全体の値（通常は3）が使われます。</td>
+<td>スケジューラが、同じ待機中のセッションの割り当てを試す回数。この回数を超えると、次のセッションに進みます。空欄にすると、<a href="./admin_system_settings.html#system-settings">システム設定</a>にあるシステム全体の値（通常は3）が使われます。</td>
 </tr>
 </tbody></table>
 <p><a id="default-options-of-a-resource-group"></a></p>
 <h3 data-bai-block="58" id="admin_resources-デフォルトのオプション">デフォルトのオプション<a class="hash-link" href="#admin_resources-デフォルトのオプション" aria-label="Direct link to デフォルトのオプション">#</a></h3>
-<p data-bai-block="59"><strong>リソースグループ情報</strong>には、<strong>デフォルトセッションオプション</strong>タブと<strong>デフォルトデプロイメントオプション</strong>タブもあります。ここの値は、自分で値を設定していない新しいセッションとデプロイに適用されます。それぞれの部分にポインターを合わせると、編集ボタンが表示されます。</p>
+<p data-bai-block="59"><strong>リソースグループ情報</strong>には、<strong>デフォルトセッションオプション</strong>タブと<strong>デフォルトデプロイメントオプション</strong>タブもあります。ここの値は、その値を個別に設定していない新しいセッションとデプロイに適用されます。オプションのグループにポインターを合わせると、編集ボタンが表示されます。</p>
 <p><figure data-bai-block="60" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>図 46.5</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="61"><strong>セッション実行オプション</strong>: イメージ、リソース、クラスターモードと、ブートストラップスクリプトなどの起動の設定。バッチセッションでは、開始時刻と制限時間も含みます。</li>
 <li data-bai-block="62"><strong>スケジューラオプション</strong>: 優先度と、セッションを横取り（プリエンプション）の対象にするかどうか。<strong>失敗ポリシー</strong>はコンテナが起動しなかったときの扱いを、<strong>エージェント選択ポリシー</strong>は選択したエージェントをどこまで厳密に守るかを決めます。</li>
-<li data-bai-block="63"><strong>Handler オプション</strong>: 制限時間と再試行の回数。すべてのハンドラーに共通で、または個別に設定します。空欄は無制限です。個別の設定で空欄にすると、共通の値が使われます。<strong>デフォルトデプロイメントオプション</strong>にあるのは、この部分だけです。</li>
+<li data-bai-block="63"><strong>Handler オプション</strong>: 制限時間と再試行の回数。すべてのハンドラーに共通で、または個別に設定します。ハンドラーは、セッションの開始や終了など、サーバーでの処理の段階です。わからない場合は、空欄のままにします。共通の設定では、空欄は無制限です。個別の設定で空欄にすると、共通の値が使われます。<strong>デフォルトデプロイメントオプション</strong>にあるのは、<strong>Handler オプション</strong>だけです。</li>
 </ul>
 <p><a id="bulk-edit-resource-groups"></a></p>
 <h3 data-bai-block="64" id="admin_resources-複数のグループのsftpプロキシを設定する">複数のグループのSFTPプロキシを設定する<a class="hash-link" href="#admin_resources-複数のグループのsftpプロキシを設定する" aria-label="Direct link to 複数のグループのSFTPプロキシを設定する">#</a></h3>
 <ol>
 <li data-bai-block="65"><strong>リソースグループ</strong>タブで、グループを選択します。</li>
 <li data-bai-block="66"><strong>一括編集</strong>をクリックします。</li>
-<li data-bai-block="67"><strong>SFTPストレージプロキシ</strong>で、プロキシを選択または解除します。最初は、選択したグループのどれか1つでも使っているプロキシがすべて入っています。</li>
+<li data-bai-block="67"><strong>SFTPストレージプロキシ</strong>で、プロキシを選択または解除します。最初は、選択したグループのうち1つ以上で使われているプロキシがすべて入っています。</li>
 <li data-bai-block="68"><strong>OK</strong>をクリックします。プロキシを解除した場合は、<strong>削除</strong>をクリックして確定します。</li>
 </ol>
 <p><figure data-bai-block="69" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>図 46.6</figcaption></figure>
 </p>
 <p data-bai-block="70">入力欄にあるプロキシは、選択したすべてのグループに適用されます。解除したプロキシは、選択したすべてのグループから外れます。ほかのグループのプロキシは変わりません。</p>
-<p><a id="delete-resource-group"></a></p>
-<h3 data-bai-block="71" id="admin_resources-リソースグループを削除する">リソースグループを削除する<a class="hash-link" href="#admin_resources-リソースグループを削除する" aria-label="Direct link to リソースグループを削除する">#</a></h3>
-<p data-bai-block="72">削除できるのは、非アクティブなグループだけです。</p>
-<div class="admonition admonition-danger">
-<div data-bai-block="73" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition admonition-warning">
+<div data-bai-block="71" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="74">削除したリソースグループは復元できません。</p>
+<p data-bai-block="72">プロキシを設定したグループは、セッションを開始するときに選択できなくなります。アップロード専用のグループだけを選択してください。</p>
+</div></div>
+
+
+<p><a id="delete-resource-group"></a></p>
+<h3 data-bai-block="73" id="admin_resources-リソースグループを削除する">リソースグループを削除する<a class="hash-link" href="#admin_resources-リソースグループを削除する" aria-label="Direct link to リソースグループを削除する">#</a></h3>
+<p data-bai-block="74">削除できるのは、非アクティブで、エージェント、デプロイ、セッションが1つも属していないグループだけです。終了したセッションの記録も対象です。使ったことのあるグループは、削除せずに非アクティブのままにします。</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="75" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition-content">
+
+<p data-bai-block="76">削除したリソースグループは復元できません。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="75">グループの行の<strong>無効にします</strong>をクリックし、確認します。削除するまでは、<strong>活性化</strong>で元に戻せます。</li>
-<li data-bai-block="76">一覧の上の<strong>非アクティブ</strong>をクリックします。</li>
-<li data-bai-block="77">グループの行の<strong>削除</strong>をクリックします。</li>
-<li data-bai-block="78">グループの名前を入力します。</li>
-<li data-bai-block="79"><strong>削除</strong>をクリックします。</li>
+<li data-bai-block="77">グループの行の<strong>無効にします</strong>をクリックし、確定します。削除するまでは、<strong>活性化</strong>で元に戻せます。</li>
+<li data-bai-block="78">一覧の上の<strong>非アクティブ</strong>をクリックします。</li>
+<li data-bai-block="79">グループの行の<strong>削除</strong>をクリックします。</li>
+<li data-bai-block="80">グループの名前を入力します。</li>
+<li data-bai-block="81"><strong>削除</strong>をクリックします。</li>
 </ol>
 
 </section>

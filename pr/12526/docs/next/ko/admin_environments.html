@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="세션에 쓸 이미지, 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정하는 페이지입니다." />
+  <meta name="description" content="세션에 쓸 이미지와 그 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정합니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/admin_environments.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="실행 환경" />
-  <meta property="og:description" content="세션에 쓸 이미지, 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정하는 페이지입니다." />
+  <meta property="og:description" content="세션에 쓸 이미지와 그 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정합니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/admin_environments.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="실행 환경" />
-  <meta name="twitter:description" content="세션에 쓸 이미지, 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정하는 페이지입니다." />
+  <meta name="twitter:description" content="세션에 쓸 이미지와 그 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"실행 환경","inLanguage":"ko","description":"세션에 쓸 이미지, 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정하는 페이지입니다.","dateModified":"2026-12-28T15:58:48.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"실행 환경","inLanguage":"ko","description":"세션에 쓸 이미지와 그 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정합니다.","dateModified":"2026-12-28T16:40:28.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_environments.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_environments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_environments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -182,7 +182,7 @@
 </nav>
     <section class="chapter" id="chapter-admin_environments">
 <h1 data-bai-block="0" id="admin_environments-실행-환경">실행 환경<a class="hash-link" href="#admin_environments-실행-환경" aria-label="Direct link to 실행 환경">#</a></h1>
-<p data-bai-block="1">세션에 쓸 이미지, 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정하는 페이지입니다.</p>
+<p data-bai-block="1">세션에 쓸 이미지와 그 이미지를 가져올 레지스트리, 세션 시작 화면에 보여 줄 자원 프리셋을 정합니다.</p>
 <p data-bai-block="2">슈퍼 관리자만 쓸 수 있으며, 관리자 콘솔의 <strong>운영</strong> &gt; <strong>실행 환경</strong>에 있습니다. 바꾼 내용은 새로 만드는 세션부터 적용됩니다. 실행 중인 세션은 그대로입니다.</p>
 <p><a id="make-registry-images-available"></a></p>
 <h2 data-bai-block="3" id="admin_environments-레지스트리의-이미지를-쓸-수-있게-하기">레지스트리의 이미지를 쓸 수 있게 하기<a class="hash-link" href="#admin_environments-레지스트리의-이미지를-쓸-수-있게-하기" aria-label="Direct link to 레지스트리의 이미지를 쓸 수 있게 하기">#</a></h2>
@@ -204,7 +204,7 @@
 <ul>
 <li data-bai-block="15"><strong>설치 완료</strong>: 이미지를 이미 내려받은 에이전트가 있습니다.</li>
 <li data-bai-block="16"><strong>설치 중</strong>: 여기서 시작한 설치가 진행 중입니다.</li>
-<li data-bai-block="17"><strong>비공개</strong>: 설치되어 있어도 세션 시작 화면에서 고를 수 없습니다.</li>
+<li data-bai-block="17"><strong>비공개</strong>: 설치되어 있어도 세션 시작 화면에서 고를 수 없습니다. 이미지에 들어 있는 라벨로 정해집니다.</li>
 </ul>
 <p data-bai-block="18">삭제된 이미지는 목록에 나오지 않습니다. 보려면 <strong>이미지 상태</strong> 필터를 추가합니다. <strong>종류</strong>, <strong>별칭</strong>, <strong>지원 가속기</strong> 같은 열을 더 보려면 <strong>테이블 설정</strong>을 클릭합니다.</p>
 <p><a id="install-images"></a></p>
@@ -213,7 +213,7 @@
 <ol>
 <li data-bai-block="21"><strong>이미지</strong> 탭에서 이미지를 선택합니다.</li>
 <li data-bai-block="22"><strong>이미지 설치</strong>를 클릭합니다.</li>
-<li data-bai-block="23"><strong>설치 세션 프로젝트</strong>에서 세션을 실행할 프로젝트를 고릅니다. 내가 속한 프로젝트만 나옵니다.</li>
+<li data-bai-block="23"><strong>설치 세션 프로젝트</strong>에서 세션을 실행할 프로젝트를 고릅니다. 이미지의 레지스트리를 쓸 수 있는 프로젝트여야 합니다. 내가 속한 프로젝트만 나오므로, 목록이 비어 있으면 먼저 <a href="./admin_projects.html#manage-projects">프로젝트</a>에 자신을 추가합니다.</li>
 <li data-bai-block="24"><strong>대상 자원 그룹</strong>에서 이미지를 내려받을 에이전트가 있는 자원 그룹을 고릅니다.</li>
 <li data-bai-block="25"><strong>설치</strong>를 클릭합니다.</li>
 </ol>
@@ -227,7 +227,7 @@
 <li data-bai-block="30"><strong>이미지 경로</strong>에 레지스트리 주소와 태그를 포함해 한 줄에 하나씩 입력합니다. 예: <code>nvcr.io/nvidia/pytorch:26.09-py3</code>. NVIDIA NGC 카탈로그의 컨테이너 페이지 주소도 되지만, 태그를 직접 붙여야 할 수 있습니다.</li>
 <li data-bai-block="31"><strong>아키텍처</strong>를 고릅니다.</li>
 <li data-bai-block="32"><strong>가져올 이미지</strong> 목록을 확인합니다. 레지스트리가 없거나 꺼져 있으면 그 줄의 <strong>레지스트리 추가</strong>나 <strong>레지스트리 활성화</strong>를 클릭합니다.</li>
-<li data-bai-block="33"><strong>이미지 가져오기</strong>를 클릭합니다.</li>
+<li data-bai-block="33"><strong>이미지 가져오기</strong>를 클릭합니다. 이미지가 목록에 추가되기만 합니다. 사용자가 고를 수 있게 하려면 <a href="#install-images">이미지를 설치</a>합니다.</li>
 </ol>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>그림 43.3</figcaption></figure>
 </p>
@@ -235,7 +235,7 @@
 <p data-bai-block="36">목록에 있는 이미지 하나의 정보를 다시 읽으려면 그 행의 <strong>리스캔</strong>을 클릭합니다.</p>
 <p><a id="change-image-minimum-resources"></a></p>
 <h2 data-bai-block="37" id="admin_environments-이미지의-최소-자원-바꾸기">이미지의 최소 자원 바꾸기<a class="hash-link" href="#admin_environments-이미지의-최소-자원-바꾸기" aria-label="Direct link to 이미지의 최소 자원 바꾸기">#</a></h2>
-<p data-bai-block="38">이미지의 최소 자원보다 적게 요청한 세션은 거부됩니다. 최소 자원은 이미지와 함께 시험을 거쳐 정한 값이므로 분명한 이유가 있을 때만 바꾸세요.</p>
+<p data-bai-block="38">이미지의 최소 자원보다 적게 요청한 세션은 거부됩니다. 최소 자원은 이미지에 들어 있는 값으로, 테스트를 거쳐 정한 것이므로 분명한 이유가 있을 때만 바꾸세요.</p>
 <ol>
 <li data-bai-block="39"><strong>이미지</strong> 탭에서 이미지 행의 <strong>최소 이미지 리소스 제한 수정</strong>을 클릭합니다.</li>
 <li data-bai-block="40">새 값을 입력합니다. CPU는 1 이상, 메모리는 1GiB 이상이어야 합니다.</li>
@@ -250,13 +250,13 @@
 <li data-bai-block="45"><strong>이미지</strong> 탭에서 이미지 행의 <strong>앱 관리</strong>를 클릭합니다.</li>
 <li data-bai-block="46"><strong>앱 추가</strong>를 클릭합니다.</li>
 <li data-bai-block="47"><strong>앱 이름</strong>을 입력합니다.</li>
-<li data-bai-block="48"><strong>프로토콜</strong>에 <code>http</code>, <code>tcp</code>, <code>preopen</code>, <code>pty</code> 중 하나를 입력합니다.</li>
+<li data-bai-block="48"><strong>프로토콜</strong>을 입력합니다. 웹 앱은 <code>http</code>, 그 밖의 앱은 <code>tcp</code>, 이미지가 스스로 시작하는 앱은 <code>preopen</code>입니다. <code>pty</code>로 정한 앱은 무시됩니다.</li>
 <li data-bai-block="49"><strong>포트</strong>에 컨테이너 안에서 앱이 쓰는 포트를 입력합니다.</li>
 <li data-bai-block="50"><strong>OK</strong>를 클릭합니다.</li>
 </ol>
 <p><figure data-bai-block="51" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="948" /><figcaption>그림 43.5</figcaption></figure>
 </p>
-<p data-bai-block="52">포트는 앱마다 달라야 하며 0부터 65534까지 쓸 수 있습니다. 2000~2003, 2200, 7681은 이미 쓰이고 있어 입력할 수 없습니다.</p>
+<p data-bai-block="52">포트는 앱마다 달라야 하며 1025부터 65534까지 쓸 수 있습니다. 2000~2003, 2200, 7681은 이미 쓰이고 있어 입력할 수 없습니다.</p>
 <p><a id="manage-docker-registry"></a></p>
 <h2 data-bai-block="53" id="admin_environments-레지스트리-관리하기">레지스트리 관리하기<a class="hash-link" href="#admin_environments-레지스트리-관리하기" aria-label="Direct link to 레지스트리 관리하기">#</a></h2>
 <p data-bai-block="54"><strong>레지스트리</strong> 탭에는 컨테이너 레지스트리가 나옵니다. <code>cr.backend.ai</code>는 처음부터 등록되어 있습니다.</p>
@@ -264,109 +264,110 @@
 </p>
 <ul>
 <li data-bai-block="56">레지스트리를 바꾸려면 이름 옆의 <strong>수정</strong>을 클릭합니다. 이름은 바꿀 수 없습니다.</li>
-<li data-bai-block="57">레지스트리에 새 이미지를 올렸으면 <strong>이미지 리스캔</strong>을 클릭합니다. Backend.AI 라벨이 없는 이미지는 갱신되지 않습니다.</li>
+<li data-bai-block="57">레지스트리에 새 이미지를 올렸으면 <strong>이미지 리스캔</strong>을 클릭합니다.</li>
 <li data-bai-block="58">현재 도메인에서 레지스트리의 이미지를 숨기려면 <strong>활성화</strong>를 끕니다.</li>
-<li data-bai-block="59">레지스트리를 없애려면 <strong>삭제</strong>를 클릭하고 레지스트리 이름을 입력합니다. 인터넷이 연결되지 않은 곳에서는 접속할 수 없는 <code>cr.backend.ai</code>를 삭제하세요.</li>
+<li data-bai-block="59">레지스트리를 없애려면 <strong>삭제</strong>를 클릭하고 레지스트리 이름을 입력합니다. 그 레지스트리의 이미지가 Backend.AI에 남아 있으면, 삭제된 이미지뿐이어도 레지스트리는 삭제되지 않습니다. 이때는 <strong>활성화</strong>를 끕니다.</li>
+<li data-bai-block="60">인터넷에 연결되지 않은 환경에서는 <code>cr.backend.ai</code>에 접속할 수 없으므로 삭제하거나 끄세요.</li>
 </ul>
 <p><a id="registry-settings"></a></p>
-<h3 data-bai-block="60" id="admin_environments-레지스트리-설정">레지스트리 설정<a class="hash-link" href="#admin_environments-레지스트리-설정" aria-label="Direct link to 레지스트리 설정">#</a></h3>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>그림 43.7</figcaption></figure>
+<h3 data-bai-block="61" id="admin_environments-레지스트리-설정">레지스트리 설정<a class="hash-link" href="#admin_environments-레지스트리-설정" aria-label="Direct link to 레지스트리 설정">#</a></h3>
+<p><figure data-bai-block="62" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>그림 43.7</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="62">
+<tr data-bai-block="63">
 <th>설정</th>
 <th>입력할 값</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="63">
+<tbody><tr data-bai-block="64">
 <td><strong>레지스트리 이름</strong></td>
-<td>최대 50자입니다. 레지스트리에 있는 이미지 이름의 첫 부분과 같아야 합니다. 나중에 바꿀 수 없습니다.</td>
+<td>최대 50자입니다. 레지스트리에 있는 이미지 이름의 첫 부분과 같아야 합니다. 예를 들어 <code>nvcr.io/nvidia/pytorch</code>이면 <code>nvcr.io</code>입니다. 나중에 바꿀 수 없습니다.</td>
 </tr>
-<tr data-bai-block="64">
+<tr data-bai-block="65">
 <td><strong>레지스트리 주소</strong></td>
 <td><code>http://</code>나 <code>https://</code>로 시작하는 주소입니다.</td>
 </tr>
-<tr data-bai-block="65">
+<tr data-bai-block="66">
 <td><strong>사용자 이름</strong>, <strong>비밀번호</strong></td>
 <td>레지스트리가 요구할 때만 입력합니다. 비밀번호를 넣으면 사용자 이름도 필요합니다. 기존 레지스트리의 비밀번호를 바꾸려면 <strong>비밀번호 변경</strong>을 먼저 선택합니다.</td>
 </tr>
-<tr data-bai-block="66">
-<td><strong>레지스트리 유형</strong></td>
-<td><code>docker</code>, <code>harbor</code>, <code>harbor2</code>, <code>github</code>, <code>gitlab</code>, <code>ecr</code>, <code>ecr-public</code> 중 하나입니다.</td>
-</tr>
 <tr data-bai-block="67">
-<td><strong>프로젝트 이름</strong></td>
-<td>레지스트리 안의 프로젝트나 네임스페이스입니다. 필수입니다.</td>
+<td><strong>레지스트리 유형</strong></td>
+<td><code>docker</code>, <code>harbor</code>, <code>harbor2</code>, <code>github</code>, <code>gitlab</code>, <code>ecr</code>, <code>ecr-public</code> 중 하나입니다. Harbor 2 이상은 <code>harbor2</code>, 여기에 맞는 유형이 없는 레지스트리는 <code>docker</code>입니다.</td>
 </tr>
 <tr data-bai-block="68">
+<td><strong>프로젝트 이름</strong></td>
+<td>레지스트리 안의 프로젝트나 네임스페이스입니다. 필수입니다. 프로젝트가 여러 개면 레지스트리를 프로젝트마다 하나씩 추가합니다.</td>
+</tr>
+<tr data-bai-block="69">
 <td><strong>SSL 검증</strong></td>
 <td>레지스트리의 인증서를 확인할지 정합니다. 켜 두세요. 믿을 수 있는 내부망에서 자체 서명 인증서를 쓰는 레지스트리일 때만 끕니다. 끄면 누군가 연결을 가로챌 수 있습니다.</td>
 </tr>
-<tr data-bai-block="69">
+<tr data-bai-block="70">
 <td><strong>허용된 프로젝트</strong></td>
 <td>레지스트리를 쓸 수 있는 프로젝트입니다. 현재 도메인의 활성 프로젝트만 나옵니다. 프로젝트 구성원이 커밋한 이미지를 이 레지스트리에 저장할 때도 그 프로젝트가 목록에 있어야 합니다.</td>
 </tr>
-<tr data-bai-block="70">
+<tr data-bai-block="71">
 <td><strong>추가 정보</strong></td>
 <td>JSON으로 적는 추가 설정입니다. <a href="#gitlab-container-registry-configuration">GitLab 레지스트리</a>에 필요합니다.</td>
 </tr>
 </tbody></table>
 <p><a id="gitlab-container-registry-configuration"></a></p>
-<h3 data-bai-block="71" id="admin_environments-gitlab-레지스트리-연결하기">GitLab 레지스트리 연결하기<a class="hash-link" href="#admin_environments-gitlab-레지스트리-연결하기" aria-label="Direct link to GitLab 레지스트리 연결하기">#</a></h3>
-<p data-bai-block="72">GitLab은 레지스트리 주소와 API 주소가 다르므로 둘 다 입력합니다.</p>
+<h3 data-bai-block="72" id="admin_environments-gitlab-레지스트리-연결하기">GitLab 레지스트리 연결하기<a class="hash-link" href="#admin_environments-gitlab-레지스트리-연결하기" aria-label="Direct link to GitLab 레지스트리 연결하기">#</a></h3>
+<p data-bai-block="73">GitLab은 레지스트리 주소와 API 주소가 다르므로 둘 다 입력합니다.</p>
 <table>
 <thead>
-<tr data-bai-block="73">
+<tr data-bai-block="74">
 <th></th>
 <th>GitLab.com</th>
 <th>직접 운영하는 GitLab</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="74">
+<tbody><tr data-bai-block="75">
 <td><strong>레지스트리 주소</strong></td>
 <td><code>https://registry.gitlab.com</code></td>
 <td>레지스트리 주소. 예: <code>https://registry.example.com</code></td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="76">
 <td><strong>추가 정보</strong></td>
 <td><code>{&quot;api_endpoint&quot;: &quot;https://gitlab.com&quot;}</code></td>
 <td>GitLab 주소. 예: <code>{&quot;api_endpoint&quot;: &quot;https://gitlab.example.com&quot;}</code></td>
 </tr>
 </tbody></table>
-<p data-bai-block="76"><strong>프로젝트 이름</strong>에는 <code>namespace/project-name</code>처럼 전체 경로를 입력합니다. 비밀번호에는 <code>read_registry</code>와 <code>read_api</code> 범위가 있는 액세스 토큰을 넣습니다. <code>read_api</code>가 없으면 리스캔이 실패합니다.</p>
+<p data-bai-block="77"><strong>프로젝트 이름</strong>에는 <code>namespace/project-name</code>처럼 전체 경로를 입력합니다. 비밀번호에는 <code>read_registry</code>와 <code>read_api</code> 범위가 있는 액세스 토큰을 넣습니다. <code>read_api</code>가 없으면 리스캔이 실패합니다.</p>
 <p><a id="manage-resource-preset"></a></p>
-<h2 data-bai-block="77" id="admin_environments-자원-프리셋-관리하기">자원 프리셋 관리하기<a class="hash-link" href="#admin_environments-자원-프리셋-관리하기" aria-label="Direct link to 자원 프리셋 관리하기">#</a></h2>
-<p data-bai-block="78">자원 프리셋은 CPU, 메모리, 가속기의 양을 미리 묶어 둔 것입니다. 사용자는 세션 시작 화면에서 프리셋을 고릅니다.</p>
-<p data-bai-block="79">지금 쓸 수 있는 양보다 큰 프리셋은 목록에 보이지만 고를 수 없고, 그 이유가 함께 나옵니다. 다른 자원 그룹의 프리셋은 목록에 나오지 않습니다.</p>
+<h2 data-bai-block="78" id="admin_environments-자원-프리셋-관리하기">자원 프리셋 관리하기<a class="hash-link" href="#admin_environments-자원-프리셋-관리하기" aria-label="Direct link to 자원 프리셋 관리하기">#</a></h2>
+<p data-bai-block="79">자원 프리셋은 CPU, 메모리, 가속기의 양을 미리 묶어 둔 것입니다. 사용자는 세션 시작 화면에서 프리셋을 고릅니다.</p>
+<p data-bai-block="80">지금 쓸 수 있는 양보다 큰 프리셋은 목록에 보이지만 고를 수 없고, 그 이유가 함께 나옵니다. 다른 자원 그룹의 프리셋은 목록에 나오지 않습니다.</p>
 <p><a id="create-a-resource-preset"></a></p>
-<h3 data-bai-block="80" id="admin_environments-프리셋-생성하기">프리셋 생성하기<a class="hash-link" href="#admin_environments-프리셋-생성하기" aria-label="Direct link to 프리셋 생성하기">#</a></h3>
+<h3 data-bai-block="81" id="admin_environments-프리셋-생성하기">프리셋 생성하기<a class="hash-link" href="#admin_environments-프리셋-생성하기" aria-label="Direct link to 프리셋 생성하기">#</a></h3>
 <ol>
-<li data-bai-block="81"><strong>자원 프리셋</strong> 탭에서 <strong>프리셋 생성</strong>을 클릭합니다.</li>
-<li data-bai-block="82"><strong>자원 프리셋 이름</strong>을 영문자, 숫자, <code>.</code>, <code>_</code>, <code>-</code>로 입력합니다. 나중에 바꿀 수 없습니다.</li>
-<li data-bai-block="83">한 자원 그룹에서만 보이게 하려면 <strong>자원 그룹</strong>에서 고릅니다. 비워 두면 모든 자원 그룹에서 보입니다.</li>
-<li data-bai-block="84">자원을 입력합니다. CPU와 메모리는 필수입니다.</li>
-<li data-bai-block="85">필요하면 <strong>공유 메모리</strong>를 입력합니다. 메모리보다 작아야 합니다. 그렇지 않으면 이 프리셋을 쓴 세션이 거부됩니다.</li>
-<li data-bai-block="86"><strong>생성</strong>을 클릭합니다.</li>
+<li data-bai-block="82"><strong>자원 프리셋</strong> 탭에서 <strong>프리셋 생성</strong>을 클릭합니다.</li>
+<li data-bai-block="83"><strong>자원 프리셋 이름</strong>을 영문자, 숫자, <code>.</code>, <code>_</code>, <code>-</code>로 입력합니다. 나중에 바꿀 수 없습니다.</li>
+<li data-bai-block="84">한 자원 그룹에서만 보이게 하려면 <strong>자원 그룹</strong>에서 고릅니다. 비워 두면 모든 자원 그룹에서 보입니다.</li>
+<li data-bai-block="85">자원을 입력합니다. CPU와 메모리는 필수입니다.</li>
+<li data-bai-block="86">필요하면 <strong>공유 메모리</strong>를 입력합니다. 메모리보다 작아야 합니다. 그렇지 않으면 이 프리셋을 쓴 세션이 거부됩니다.</li>
+<li data-bai-block="87"><strong>생성</strong>을 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="87" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>그림 43.8</figcaption></figure>
+<p><figure data-bai-block="88" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>그림 43.8</figcaption></figure>
 </p>
-<p data-bai-block="88">같은 자원 그룹의 프리셋끼리는 이름이 겹칠 수 없습니다. 모든 자원 그룹에 보이는 프리셋끼리도 마찬가지입니다.</p>
-<p data-bai-block="89">프리셋을 바꾸려면 이름 옆의 <strong>수정</strong>을 클릭합니다.</p>
+<p data-bai-block="89">같은 자원 그룹의 프리셋끼리는 이름이 겹칠 수 없습니다. 모든 자원 그룹에 보이는 프리셋끼리도 마찬가지입니다.</p>
+<p data-bai-block="90">프리셋을 바꾸려면 이름 옆의 <strong>수정</strong>을 클릭합니다.</p>
 <p><a id="delete-a-resource-preset"></a></p>
-<h3 data-bai-block="90" id="admin_environments-프리셋-삭제하기">프리셋 삭제하기<a class="hash-link" href="#admin_environments-프리셋-삭제하기" aria-label="Direct link to 프리셋 삭제하기">#</a></h3>
+<h3 data-bai-block="91" id="admin_environments-프리셋-삭제하기">프리셋 삭제하기<a class="hash-link" href="#admin_environments-프리셋-삭제하기" aria-label="Direct link to 프리셋 삭제하기">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="91" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div data-bai-block="92" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="92">삭제한 프리셋은 되돌릴 수 없습니다. 이 프리셋으로 만든 세션에는 영향이 없습니다.</p>
+<p data-bai-block="93">삭제한 프리셋은 되돌릴 수 없습니다. 이 프리셋으로 만든 세션에는 영향이 없습니다.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="93">프리셋 이름 옆의 <strong>삭제</strong>를 클릭합니다.</li>
-<li data-bai-block="94">프리셋 이름을 입력합니다.</li>
-<li data-bai-block="95"><strong>삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="94">프리셋 이름 옆의 <strong>삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="95">프리셋 이름을 입력합니다.</li>
+<li data-bai-block="96"><strong>삭제</strong>를 클릭합니다.</li>
 </ol>
 
 </section>

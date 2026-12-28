@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ตัวจัดกำหนดการ" />
   <meta name="twitter:description" content="ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ตัวจัดกำหนดการ","inLanguage":"th","description":"ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…","dateModified":"2026-12-28T16:12:02.000Z","url":"https://webui.docs.backend.ai/next/th/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ตัวจัดกำหนดการ","inLanguage":"th","description":"ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…","dateModified":"2026-12-28T16:47:27.000Z","url":"https://webui.docs.backend.ai/next/th/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,107 +183,108 @@
     <section class="chapter" id="chapter-admin_scheduler">
 <p><a id="fair-share-scheduler"></a></p>
 <h1 data-bai-block="0" id="admin_scheduler-ตวจดกำหนดการ">ตัวจัดกำหนดการ<a class="hash-link" href="#admin_scheduler-ตวจดกำหนดการ" aria-label="Direct link to ตัวจัดกำหนดการ">#</a></h1>
-<p data-bai-block="1">ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร ผู้ที่ใช้น้อยกว่าในช่วงที่ผ่านมาจะได้เริ่มเซสชันก่อน น้ำหนักที่สูงขึ้นจะเพิ่มลำดับความสำคัญ</p>
+<p data-bai-block="1">ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร ผู้ที่ใช้น้อยกว่าในช่วงที่ผ่านมาจะได้เริ่มเซสชันก่อน</p>
 <p data-bai-block="2">เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ เปิด <strong>การดำเนินงาน</strong> &gt; <strong>ตัวจัดกำหนดการ</strong> การเปลี่ยนแปลงอาจใช้เวลาประมาณ 5 นาทีจึงจะแสดงผล</p>
 <p data-bai-block="3">หน้านี้เปิดและแก้ไขกลุ่มทรัพยากรได้ทุกกลุ่ม แต่การตั้งค่าจะมีผลเฉพาะกลุ่มที่ตั้ง <strong>ตัวจัดกำหนดการ</strong> เป็น <code>Fair Share</code> ซึ่งเลือกได้ใน<a href="./admin_resources.html#scheduling-methods">การตั้งค่ากลุ่มทรัพยากร</a></p>
 <p data-bai-block="4">หน้านี้มีสี่ขั้น: <strong>กลุ่มทรัพยากร</strong> <strong>โดเมน</strong> <strong>โปรเจกต์</strong> และ <strong>ผู้ใช้</strong> คลิกชื่อเพื่อลงไปอีกหนึ่งขั้น คลิกขั้นก่อนหน้าที่ด้านบนเพื่อย้อนกลับ</p>
 <p><a id="how-priority-is-decided"></a></p>
 <h2 data-bai-block="5" id="admin_scheduler-การกำหนดลำดบความสำคญ">การกำหนดลำดับความสำคัญ<a class="hash-link" href="#admin_scheduler-การกำหนดลำดบความสำคญ" aria-label="Direct link to การกำหนดลำดับความสำคัญ">#</a></h2>
 <ul>
-<li data-bai-block="6">ตัวจัดกำหนดการให้ <strong>ตัวคูณการแบ่งสัดส่วนอย่างเป็นธรรม</strong> ตั้งแต่ 0.0 ถึง 1.0 แก่ผู้ใช้แต่ละคนในแต่ละโปรเจกต์ ยิ่งค่าสูง เซสชันของผู้ใช้ในโปรเจกต์นั้นก็ยิ่งเริ่มเร็ว</li>
+<li data-bai-block="6">ทุกโดเมน ทุกโปรเจกต์ และผู้ใช้ทุกคนในโปรเจกต์มี <strong>ตัวคูณการแบ่งสัดส่วนอย่างเป็นธรรม</strong> ตั้งแต่ 0.0 ถึง 1.0 ค่าที่สูงกว่าจะได้เริ่มก่อน</li>
 <li data-bai-block="7">ค่านี้จะลดลงเมื่อใช้งานมากขึ้น การใช้งานที่ผ่านไปนานจะมีผลน้อยลงเรื่อย ๆ และจะไม่นับอีกเมื่อพ้นเวลาที่กำหนด</li>
-<li data-bai-block="8">น้ำหนักที่สูงขึ้นจะเพิ่มลำดับความสำคัญ น้ำหนัก 2.0 มีผลเป็นสองเท่าของ 1.0</li>
-<li data-bai-block="9">โดเมน โปรเจกต์ และผู้ใช้มีน้ำหนักของตัวเอง ทั้งสามค่ารวมอยู่ในตัวคูณของผู้ใช้ น้ำหนักของผู้ใช้มีผลในโปรเจกต์เดียวเท่านั้น</li>
-<li data-bai-block="10">ระบบคำนวณแต่ละกลุ่มทรัพยากรแยกกัน การใช้งานในกลุ่มหนึ่งไม่เปลี่ยนลำดับความสำคัญในอีกกลุ่ม</li>
+<li data-bai-block="8">น้ำหนักที่สูงขึ้นจะเพิ่มลำดับความสำคัญ เมื่อน้ำหนักเป็น 2.0 การใช้งานจะนับเพียงครึ่งหนึ่งของเมื่อน้ำหนักเป็น 1.0</li>
+<li data-bai-block="9">เซสชันที่รออยู่จะเรียงตามตัวคูณของโดเมนก่อน หากเท่ากัน จะดูตัวคูณของโปรเจกต์ แล้วจึงดูตัวคูณของผู้ใช้ น้ำหนักที่สูงขึ้นของโปรเจกต์จึงช่วยผู้ใช้ทุกคนในโปรเจกต์นั้นเมื่อเทียบกับโปรเจกต์อื่นในโดเมน</li>
+<li data-bai-block="10">น้ำหนักที่กำหนดให้ผู้ใช้มีผลเฉพาะในโปรเจกต์ที่กำหนดไว้</li>
+<li data-bai-block="11">ระบบคำนวณแต่ละกลุ่มทรัพยากรแยกกัน การใช้งานในกลุ่มหนึ่งไม่เปลี่ยนลำดับความสำคัญในอีกกลุ่ม</li>
 </ul>
 <p><a id="set-up-a-resource-group"></a></p>
-<h2 data-bai-block="11" id="admin_scheduler-ตงคากลมทรพยากร">ตั้งค่ากลุ่มทรัพยากร<a class="hash-link" href="#admin_scheduler-ตงคากลมทรพยากร" aria-label="Direct link to ตั้งค่ากลุ่มทรัพยากร">#</a></h2>
+<h2 data-bai-block="12" id="admin_scheduler-ตงคากลมทรพยากร">ตั้งค่ากลุ่มทรัพยากร<a class="hash-link" href="#admin_scheduler-ตงคากลมทรพยากร" aria-label="Direct link to ตั้งค่ากลุ่มทรัพยากร">#</a></h2>
 <ol>
-<li data-bai-block="12">ในขั้น <strong>กลุ่มทรัพยากร</strong> คลิก <strong>การตั้งค่า</strong> ข้างกลุ่มทรัพยากร</li>
-<li data-bai-block="13">กำหนดค่าด้านล่าง</li>
-<li data-bai-block="14">คลิก <strong>OK</strong></li>
+<li data-bai-block="13">ในขั้น <strong>กลุ่มทรัพยากร</strong> คลิก <strong>การตั้งค่า</strong> ข้างกลุ่มทรัพยากร</li>
+<li data-bai-block="14">กำหนดค่าด้านล่าง</li>
+<li data-bai-block="15">คลิก <strong>OK</strong></li>
 </ol>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1596" /><figcaption>รูปที่ 44.1</figcaption></figure>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1596" /><figcaption>รูปที่ 44.1</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="16">
+<tr data-bai-block="17">
 <th>การตั้งค่า</th>
 <th>ความหมาย</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="17">
+<tbody><tr data-bai-block="18">
 <td><strong>ครึ่งชีวิต</strong></td>
-<td>จำนวนวันที่ผ่านไปแล้วการใช้งานจะนับเพียงครึ่งเดียว หากตั้งเป็น 7 วัน การใช้งานเมื่อ 7 วันก่อนนับ 50% และเมื่อ 14 วันก่อนนับ 25% ต้องเป็น 1 ขึ้นไป ให้ใช้จำนวนเท่าของ <strong>หน่วยการลดทอน</strong> ซึ่งคือจำนวนวันที่รวมการใช้งานเป็นค่าเดียว ตารางกลุ่มทรัพยากรแสดงหน่วยนี้ แต่เปลี่ยนใน WebUI ไม่ได้</td>
-</tr>
-<tr data-bai-block="18">
-<td><strong>ช่วงเวลาย้อนหลัง</strong></td>
-<td>จำนวนวันของการใช้งานที่นำมาคำนวณ การใช้งานที่เก่ากว่านั้นจะไม่นับ ต้องเป็น 1 ขึ้นไป ให้ใช้จำนวนเท่าของครึ่งชีวิต</td>
+<td>เมื่อผ่านไปครบจำนวนวันนี้ การใช้งานจะนับเพียงครึ่งเดียว หากตั้งเป็น 7 วัน การใช้งานเมื่อ 7 วันก่อนนับ 50% และเมื่อ 14 วันก่อนนับ 25% ต้องเป็น 1 ขึ้นไป ให้ใช้จำนวนเท่าของ <strong>หน่วยการลดทอน</strong> ซึ่งคือจำนวนวันที่รวมการใช้งานเป็นค่าเดียว ตารางกลุ่มทรัพยากรแสดง <strong>หน่วยการลดทอน</strong> แต่เปลี่ยนหน่วยนี้ใน WebUI ไม่ได้</td>
 </tr>
 <tr data-bai-block="19">
-<td><strong>น้ำหนักเริ่มต้น</strong></td>
-<td>น้ำหนักของโดเมน โปรเจกต์ และผู้ใช้ที่ไม่ได้กำหนดน้ำหนักของตัวเอง ตั้งแต่ 0 ขึ้นไป ทีละ 0.1</td>
+<td><strong>ช่วงเวลาย้อนหลัง</strong></td>
+<td>ระบบจะไม่นับการใช้งานที่เก่ากว่าจำนวนวันนี้ ต้องเป็น 1 ขึ้นไป ให้ใช้จำนวนเท่าของ <strong>ครึ่งชีวิต</strong></td>
 </tr>
 <tr data-bai-block="20">
+<td><strong>น้ำหนักเริ่มต้น</strong></td>
+<td>น้ำหนักของโดเมน โปรเจกต์ และผู้ใช้ที่ไม่ได้กำหนดน้ำหนักของตัวเอง ป้อนค่าที่มากกว่า 0 ทีละ 0.1</td>
+</tr>
+<tr data-bai-block="21">
 <td><strong>น้ำหนักทรัพยากร</strong></td>
-<td>ทรัพยากรแต่ละชนิดมีผลมากเพียงใด เช่น GPU เทียบกับคอร์ CPU ตั้งแต่ 0 ขึ้นไป ทีละ 0.1 แสดงเฉพาะเมื่อกลุ่มทรัพยากรมีทรัพยากรอยู่</td>
+<td>ทรัพยากรแต่ละชนิดมีผลมากเพียงใด เช่น GPU เทียบกับคอร์ CPU ยิ่งค่าสูง การใช้ทรัพยากรนั้นยิ่งลดลำดับความสำคัญลงมาก ตั้งแต่ 0 ขึ้นไป ทีละ 0.1 แสดงเฉพาะเมื่อกลุ่มทรัพยากรมีทรัพยากรอยู่</td>
 </tr>
 </tbody></table>
 <p><a id="fair-share-project"></a>
 <a id="editing-fair-share-weights"></a></p>
-<h2 data-bai-block="21" id="admin_scheduler-กำหนดนำหนกของโดเมน-โปรเจกต-หรอผใช">กำหนดน้ำหนักของโดเมน โปรเจกต์ หรือผู้ใช้<a class="hash-link" href="#admin_scheduler-กำหนดนำหนกของโดเมน-โปรเจกต-หรอผใช" aria-label="Direct link to กำหนดน้ำหนักของโดเมน โปรเจกต์ หรือผู้ใช้">#</a></h2>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>รูปที่ 44.2</figcaption></figure>
+<h2 data-bai-block="22" id="admin_scheduler-กำหนดนำหนกของโดเมน-โปรเจกต-หรอผใช">กำหนดน้ำหนักของโดเมน โปรเจกต์ หรือผู้ใช้<a class="hash-link" href="#admin_scheduler-กำหนดนำหนกของโดเมน-โปรเจกต-หรอผใช" aria-label="Direct link to กำหนดน้ำหนักของโดเมน โปรเจกต์ หรือผู้ใช้">#</a></h2>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>รูปที่ 44.2</figcaption></figure>
 </p>
+<p data-bai-block="24">ช่องนี้แสดงน้ำหนักที่ใช้อยู่เสมอ แม้จะเป็นค่าเริ่มต้น หากคลิก <strong>OK</strong> โดยไม่ล้างช่อง ระบบจะบันทึกตัวเลขนั้นเป็นน้ำหนักของรายการเอง แถวนั้นจะไม่เปลี่ยนตาม <strong>น้ำหนักเริ่มต้น</strong> อีก</p>
 <ol>
-<li data-bai-block="23">ไปที่ขั้นของโดเมน โปรเจกต์ หรือผู้ใช้</li>
-<li data-bai-block="24">คลิก <strong>การตั้งค่า</strong> ข้างชื่อ ในขั้น <strong>ผู้ใช้</strong> ปุ่มนี้อยู่ข้างอีเมล</li>
-<li data-bai-block="25">ป้อน <strong>น้ำหนัก</strong> ตั้งแต่ 0 ขึ้นไป ทีละ 0.1 หากต้องการใช้ <strong>น้ำหนักเริ่มต้น</strong> ของกลุ่มทรัพยากร ให้ล้างช่องนี้ให้ว่าง</li>
-<li data-bai-block="26">คลิก <strong>OK</strong></li>
+<li data-bai-block="25">ไปที่ขั้นของโดเมน โปรเจกต์ หรือผู้ใช้</li>
+<li data-bai-block="26">คลิก <strong>การตั้งค่า</strong> ข้างชื่อ ในขั้น <strong>ผู้ใช้</strong> ปุ่มนี้อยู่ข้างอีเมล</li>
+<li data-bai-block="27">ป้อน <strong>น้ำหนัก</strong> ที่มากกว่า 0 ทีละ 0.1 หากต้องการใช้ <strong>น้ำหนักเริ่มต้น</strong> ของกลุ่มทรัพยากร ให้ล้างช่องนี้</li>
+<li data-bai-block="28">คลิก <strong>OK</strong></li>
 </ol>
-<p data-bai-block="27">ช่องนี้แสดงน้ำหนักที่ใช้อยู่เสมอ แม้จะเป็นค่าเริ่มต้น หากคลิก <strong>OK</strong> โดยไม่ล้างช่อง ระบบจะบันทึกตัวเลขนั้นเป็นน้ำหนักของรายการเอง แถวนั้นจะไม่เปลี่ยนตาม <strong>น้ำหนักเริ่มต้น</strong> อีก</p>
-<p data-bai-block="28">หากต้องการกำหนดน้ำหนักเดียวกันให้หลายแถว ให้เลือกแถวเหล่านั้นแล้วคลิก <strong>แก้ไขเป็นชุด</strong> หากต้องการให้กลับไปใช้ค่าเริ่มต้น ให้คลิก <strong>ล้าง</strong> ในกล่องโต้ตอบ หากไม่ได้เปลี่ยนอะไร ให้คลิก <strong>ยกเลิก</strong> เพราะ <strong>OK</strong> จะบันทึกน้ำหนักที่ใช้อยู่ให้แต่ละแถว</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="988" /><figcaption>รูปที่ 44.3</figcaption></figure>
+<p data-bai-block="29">หากต้องการกำหนดน้ำหนักเดียวกันให้หลายแถว ให้เลือกแถวเหล่านั้นแล้วคลิก <strong>แก้ไขเป็นชุด</strong> หากต้องการให้กลับไปใช้ค่าเริ่มต้น ให้คลิก <strong>ล้าง</strong> ในกล่องโต้ตอบ แล้วคลิก <strong>OK</strong> หากไม่ได้เปลี่ยนอะไร ให้คลิก <strong>ยกเลิก</strong> เพราะ <strong>OK</strong> จะบันทึกน้ำหนักที่ใช้อยู่ให้แต่ละแถว</p>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="988" /><figcaption>รูปที่ 44.3</figcaption></figure>
 </p>
 <p><a id="fair-share-resource-group-warnings"></a></p>
-<h2 data-bai-block="30" id="admin_scheduler-ตรวจดคำเตอน">ตรวจดูคำเตือน<a class="hash-link" href="#admin_scheduler-ตรวจดคำเตอน" aria-label="Direct link to ตรวจดูคำเตือน">#</a></h2>
-<p data-bai-block="31">น้ำหนักจะไม่มีผลเมื่อใช้กลุ่มทรัพยากรนั้นไม่ได้ หน้านี้จะแจ้งให้ทราบ และกล่องโต้ตอบสำหรับกำหนดน้ำหนักทีละรายการจะแจ้งซ้ำ</p>
+<h2 data-bai-block="31" id="admin_scheduler-ตรวจดคำเตอน">ตรวจดูคำเตือน<a class="hash-link" href="#admin_scheduler-ตรวจดคำเตอน" aria-label="Direct link to ตรวจดูคำเตือน">#</a></h2>
+<p data-bai-block="32">น้ำหนักจะไม่มีผลขณะที่กลุ่มทรัพยากรใช้ตัวจัดกำหนดการอื่นหรือใช้กลุ่มทรัพยากรนั้นไม่ได้ หน้านี้จะแสดงคำเตือน และกล่องโต้ตอบสำหรับกำหนดน้ำหนักทีละรายการจะแสดงซ้ำ</p>
 <ul>
-<li data-bai-block="32"><strong>Fair Share Scheduler ยังไม่ได้เปิดใช้งานสำหรับกลุ่มทรัพยากรที่เลือก</strong>: กลุ่มนี้ใช้ตัวจัดกำหนดการแบบอื่น เปลี่ยนได้ใน<a href="./admin_resources.html#scheduling-methods">การตั้งค่ากลุ่มทรัพยากร</a> ขั้น <strong>กลุ่มทรัพยากร</strong> จะไม่แสดงข้อความนี้</li>
-<li data-bai-block="33">ไอคอนคำเตือนข้างชื่อในขั้น <strong>โดเมน</strong>: โดเมนนี้ใช้กลุ่มทรัพยากรไม่ได้ แต่โปรเจกต์ในโดเมนอาจยังใช้ได้</li>
-<li data-bai-block="34">ไอคอนคำเตือนข้างชื่อในขั้น <strong>โปรเจกต์</strong>: โปรเจกต์นี้ใช้กลุ่มทรัพยากรไม่ได้</li>
-<li data-bai-block="35">ข้อความในขั้น <strong>ผู้ใช้</strong>: ผู้ใช้ของโปรเจกต์นี้ใช้กลุ่มทรัพยากรไม่ได้</li>
+<li data-bai-block="33"><strong>Fair Share Scheduler ยังไม่ได้เปิดใช้งานสำหรับกลุ่มทรัพยากรที่เลือก</strong>: กลุ่มนี้ใช้ตัวจัดกำหนดการแบบอื่น เปลี่ยนได้ใน<a href="./admin_resources.html#scheduling-methods">การตั้งค่ากลุ่มทรัพยากร</a> ขั้น <strong>กลุ่มทรัพยากร</strong> จะไม่แสดงข้อความนี้</li>
+<li data-bai-block="34">ไอคอนคำเตือนข้างชื่อในขั้น <strong>โดเมน</strong>: โดเมนนี้ใช้กลุ่มทรัพยากรไม่ได้ หากโปรเจกต์ในโดเมนได้รับอนุญาตให้ใช้ จะปล่อยไว้ตามเดิมก็ได้</li>
+<li data-bai-block="35">ไอคอนคำเตือนข้างชื่อในขั้น <strong>โปรเจกต์</strong>: โปรเจกต์นี้ใช้กลุ่มทรัพยากรไม่ได้ ให้เพิ่มกลุ่มใน <strong>กลุ่มทรัพยากรที่ได้รับอนุญาต</strong> ของ<a href="./admin_projects.html#manage-projects">โปรเจกต์</a></li>
+<li data-bai-block="36">ข้อความในขั้น <strong>ผู้ใช้</strong>: ผู้ใช้ของโปรเจกต์นี้ใช้กลุ่มทรัพยากรไม่ได้ แก้ไขด้วยวิธีเดียวกับโปรเจกต์</li>
 </ul>
 <p><a id="fair-share-user"></a></p>
-<h2 data-bai-block="36" id="admin_scheduler-อานตาราง">อ่านตาราง<a class="hash-link" href="#admin_scheduler-อานตาราง" aria-label="Direct link to อ่านตาราง">#</a></h2>
-<p data-bai-block="37">ขั้น <strong>กลุ่มทรัพยากร</strong> แสดงการตั้งค่าข้างต้นและ <strong>การจัดสรร</strong> คือทรัพยากรที่ใช้อยู่และทรัพยากรทั้งหมด ขั้นอื่นแสดงคอลัมน์ต่อไปนี้</p>
+<h2 data-bai-block="37" id="admin_scheduler-อานตาราง">อ่านตาราง<a class="hash-link" href="#admin_scheduler-อานตาราง" aria-label="Direct link to อ่านตาราง">#</a></h2>
+<p data-bai-block="38">ขั้น <strong>กลุ่มทรัพยากร</strong> แสดงการตั้งค่าข้างต้นและ <strong>การจัดสรร</strong> คือทรัพยากรที่ใช้อยู่และทรัพยากรทั้งหมด ขั้นอื่นแสดงคอลัมน์ต่อไปนี้</p>
 <table>
 <thead>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <th>คอลัมน์</th>
 <th>ความหมาย</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="39">
+<tbody><tr data-bai-block="40">
 <td><strong>น้ำหนัก</strong></td>
 <td>น้ำหนักที่ใช้อยู่ <strong>ค่าเริ่มต้น</strong> หมายถึง <strong>น้ำหนักเริ่มต้น</strong> ของกลุ่มทรัพยากร</td>
 </tr>
-<tr data-bai-block="40">
-<td><strong>ตัวคูณการแบ่งสัดส่วนอย่างเป็นธรรม</strong></td>
-<td>ลำดับความสำคัญที่คำนวณได้ ค่าสูงกว่าเริ่มก่อน</td>
-</tr>
 <tr data-bai-block="41">
+<td><strong>ตัวคูณการแบ่งสัดส่วนอย่างเป็นธรรม</strong></td>
+<td>ลำดับความสำคัญที่คำนวณได้ของโดเมน โปรเจกต์ หรือผู้ใช้ในแถวนั้น ค่าสูงกว่าเริ่มก่อน</td>
+</tr>
+<tr data-bai-block="42">
 <td><strong>การจัดสรรทรัพยากร</strong></td>
 <td>การใช้งานเฉลี่ยต่อวันใน <strong>ช่วงเวลาย้อนหลัง</strong> การใช้งานที่เก่ากว่าจะนับน้อยลงตามที่ตั้งใน <strong>ครึ่งชีวิต</strong> ค่านี้จึงต่างจากกราฟใน <strong>ประวัติการใช้งาน</strong></td>
 </tr>
 </tbody></table>
 <p><a id="viewing-usage-history"></a></p>
-<h2 data-bai-block="42" id="admin_scheduler-ดประวตการใชงาน">ดูประวัติการใช้งาน<a class="hash-link" href="#admin_scheduler-ดประวตการใชงาน" aria-label="Direct link to ดูประวัติการใช้งาน">#</a></h2>
+<h2 data-bai-block="43" id="admin_scheduler-ดประวตการใชงาน">ดูประวัติการใช้งาน<a class="hash-link" href="#admin_scheduler-ดประวตการใชงาน" aria-label="Direct link to ดูประวัติการใช้งาน">#</a></h2>
 <ol>
-<li data-bai-block="43">ในขั้น <strong>โดเมน</strong> <strong>โปรเจกต์</strong> หรือ <strong>ผู้ใช้</strong> เลือกหนึ่งแถวขึ้นไป</li>
-<li data-bai-block="44">คลิก <strong>ดูการใช้งาน</strong> กล่องโต้ตอบ <strong>ประวัติการใช้งาน</strong> จะเปิดขึ้นพร้อมกราฟการใช้งานเฉลี่ยต่อวันใน 7 วันที่ผ่านมา</li>
-<li data-bai-block="45">หากต้องการดูช่วงเวลาอื่น ให้เลือกช่วงเวลา เช่น <strong>30 วันที่ผ่านมา</strong></li>
+<li data-bai-block="44">ในขั้น <strong>โดเมน</strong> <strong>โปรเจกต์</strong> หรือ <strong>ผู้ใช้</strong> เลือกหนึ่งแถวขึ้นไป</li>
+<li data-bai-block="45">คลิก <strong>ดูการใช้งาน</strong> กล่องโต้ตอบ <strong>ประวัติการใช้งาน</strong> จะเปิดขึ้นพร้อมกราฟการใช้งานเฉลี่ยต่อวันใน 7 วันที่ผ่านมา</li>
+<li data-bai-block="46">หากต้องการดูช่วงเวลาอื่น ให้เลือกช่วงเวลา เช่น <strong>30 วันที่ผ่านมา</strong></li>
 </ol>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>รูปที่ 44.4</figcaption></figure>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>รูปที่ 44.4</figcaption></figure>
 </p>
 
 </section>

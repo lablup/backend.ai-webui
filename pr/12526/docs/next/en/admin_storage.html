@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Storages" />
   <meta name="twitter:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T15:54:17.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T16:40:28.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -240,20 +240,20 @@
 <td>Set the permission of single users on a project folder</td>
 </tr>
 </tbody></table>
-<p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users can work with the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.</p>
+<p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users can read and change the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-set-the-permissions-for-project-folders">Set the permissions for project folders<a class="hash-link" href="#admin_storage-set-the-permissions-for-project-folders" aria-label="Direct link to Set the permissions for project folders">#</a></h2>
 <p data-bai-block="19">A project folder has every permission that its domain or its project grants. To take a permission away, remove it in both places.</p>
 <p><figure data-bai-block="20" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>Figure 47.2</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="21">Open the <strong>Project Folder Permissions</strong> tab. It shows your current domain and its projects.</li>
+<li data-bai-block="21">Open the <strong>Project Folder Permissions</strong> tab. It shows your current domain and its projects, not those of other domains.</li>
 <li data-bai-block="22">Click <strong>Edit Permissions</strong> next to the domain or a project.</li>
 <li data-bai-block="23">Select the permissions.</li>
 <li data-bai-block="24">Click <strong>Save</strong>.</li>
 </ol>
 <p data-bai-block="25">In the <strong>Projects</strong> table, the marks show where a permission comes from: <strong>Set on project</strong> or <strong>Inherited from domain</strong>. If both grant it, you see only <strong>Set on project</strong>.</p>
-<p data-bai-block="26">To give several projects the same permissions, select them and click <strong>Edit Permissions</strong>. You can select projects on one page of the list at a time.</p>
+<p data-bai-block="26">To give several projects the same permissions, select them and click <strong>Edit Permissions</strong>. You can select only projects that are on the same page of the list.</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
@@ -266,25 +266,25 @@
 <h2 data-bai-block="29" id="admin_storage-set-the-permissions-for-user-folders">Set the permissions for user folders<a class="hash-link" href="#admin_storage-set-the-permissions-for-user-folders" aria-label="Direct link to Set the permissions for user folders">#</a></h2>
 <p data-bai-block="30">For their own folders, users have every permission that at least one of these grants:</p>
 <ul>
-<li data-bai-block="31">the <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> of their main access key</li>
+<li data-bai-block="31">the <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> of their <a href="./admin_users.html#create-and-update-users">main access key</a></li>
 <li data-bai-block="32">their domain</li>
 <li data-bai-block="33">a project they belong to</li>
 </ul>
-<p data-bai-block="34">This tab changes the policies. To take a permission away, remove it from all three.</p>
+<p data-bai-block="34">This tab changes the keypair resource policies. To take a permission away, remove it from all three. Those of the domain and the projects are on the <strong>Project Folder Permissions</strong> tab. Removing them there also affects project folders.</p>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>Figure 47.3</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="36">Open the <strong>User Folder Permissions</strong> tab.</li>
-<li data-bai-block="37">To find the policy of one person, add a filter on <strong>User</strong>. It has only users of your current domain. <strong>Assigned Keypairs</strong> then shows which keypairs of this person use each policy, with the main access key first.</li>
+<li data-bai-block="37">To find the policy of one person, add a filter on <strong>User</strong>. The filter offers only users of your current domain. <strong>Assigned Keypairs</strong> then shows which keypairs of this person use each policy, with the main access key first.</li>
 <li data-bai-block="38">Click <strong>Edit Permissions</strong> next to the policy.</li>
 <li data-bai-block="39">Select the permissions.</li>
 <li data-bai-block="40">Click <strong>Save</strong>.</li>
 </ol>
-<p data-bai-block="41">The change applies to everyone with that policy. Users keep a permission that their domain or a project also grants.</p>
+<p data-bai-block="41">The change applies to everyone with that policy. To change one person only, <a href="./admin_resource_policies.html#create-a-resource-policy">create another policy</a> and assign it to that person&#39;s main access key.</p>
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-limit-the-space-of-a-user-or-project">Limit the space of a user or project<a class="hash-link" href="#admin_storage-limit-the-space-of-a-user-or-project" aria-label="Direct link to Limit the space of a user or project">#</a></h2>
 <p data-bai-block="43">A quota works only on storage that supports it, such as XFS, CephFS, NetApp or Pure Storage. On other hosts, the <strong>Capacity</strong> tab says that quotas are not supported.</p>
-<p data-bai-block="44">Without a quota of its own, a user or project has the <strong>Max Folder Size</strong> of its <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> or <a href="./admin_resource_policies.html#project-resource-policy">project policy</a>.</p>
+<p data-bai-block="44">Without a quota of its own, a user or project has the <strong>Max Folder Size</strong> of its <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> or <a href="./admin_resource_policies.html#project-resource-policy">project policy</a>. That limit is for all its folders together.</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
 <h3 data-bai-block="45" id="admin_storage-set-a-quota">Set a quota<a class="hash-link" href="#admin_storage-set-a-quota" aria-label="Direct link to Set a quota">#</a></h3>
@@ -293,7 +293,7 @@
 <li data-bai-block="47">Choose <strong>For User</strong> or <strong>For Project</strong>.</li>
 <li data-bai-block="48">Choose the user or project. The list of users has only those of your current domain.</li>
 <li data-bai-block="49">Click <strong>Edit</strong> next to the quota scope ID. <strong>Quota Settings</strong> opens.</li>
-<li data-bai-block="50">Enter the <strong>Hard Limit</strong> in GB (10⁹ bytes).</li>
+<li data-bai-block="50">Enter the <strong>Hard Limit</strong> in GB (10⁹ bytes). At the limit, no more data can be written. Files that are already there stay, even if you set less than is in use.</li>
 <li data-bai-block="51">Click <strong>OK</strong>.</li>
 </ol>
 <p><figure data-bai-block="52" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="546" /><figcaption>Figure 47.4</figcaption></figure>
@@ -310,9 +310,9 @@
 <p data-bai-block="58"><strong>Data</strong> in the <strong>Operations</strong> group of the admin console lists every storage folder of the cluster. The <strong>Data</strong> page of the user console shows only the folders you can use yourself.</p>
 <ul>
 <li data-bai-block="59">To find a folder, choose the usage mode, such as <strong>General</strong> or <strong>Models</strong>, or add a filter, for example on <strong>Name</strong>, <strong>Location</strong> or <strong>Status</strong>.</li>
-<li data-bai-block="60">To delete a folder, move it to the trash first. <strong>Restore</strong> and <strong>Delete</strong> are then on the <strong>Trash</strong> tab. The <a href="./vfolder.html#vfolders">Data page</a> describes these steps.</li>
+<li data-bai-block="60">To delete a folder, move it to the trash first. <strong>Restore</strong> and <strong>Delete</strong> are then on the <strong>Trash</strong> tab. A folder that you delete there cannot be restored. The <a href="./vfolder.html#vfolders">Data page</a> describes these steps.</li>
 <li data-bai-block="61"><strong>Create Folder</strong> always creates a project folder here, so you choose the project in the dialog.</li>
-<li data-bai-block="62">To deploy a model from a folder, use the <strong>Data</strong> page of its project. This page cannot create deployments.</li>
+<li data-bai-block="62">You cannot deploy a model from this list. To deploy one, use the <strong>Data</strong> page of the project that the folder belongs to.</li>
 </ul>
 
 </section>

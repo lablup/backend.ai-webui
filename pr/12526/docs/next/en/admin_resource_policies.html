@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="A resource policy limits what a keypair, a user or a project can use." />
+  <meta name="description" content="A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/admin_resource_policies.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Resource Policies" />
-  <meta property="og:description" content="A resource policy limits what a keypair, a user or a project can use." />
+  <meta property="og:description" content="A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/admin_resource_policies.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Resource Policies" />
-  <meta name="twitter:description" content="A resource policy limits what a keypair, a user or a project can use." />
+  <meta name="twitter:description" content="A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use.","dateModified":"2026-12-28T16:04:55.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T16:40:28.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
     <section class="chapter" id="chapter-admin_resource_policies">
 <p><a id="manage-resource-policy"></a></p>
 <h1 data-bai-block="0" id="admin_resource_policies-resource-policies">Resource Policies<a class="hash-link" href="#admin_resource_policies-resource-policies" aria-label="Direct link to Resource Policies">#</a></h1>
-<p data-bai-block="1">A resource policy limits what a keypair, a user or a project can use. To give people different limits, create several policies and assign each one where it fits.</p>
+<p data-bai-block="1">A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several. To give people different limits, create several policies and assign each one where it fits.</p>
 <p data-bai-block="2">Superadmins manage policies here. In the admin console, open <strong>Operations</strong> &gt; <strong>Resource Policies</strong>.</p>
 <p data-bai-block="3">There are three kinds of policy, one on each tab.</p>
 <table>
@@ -201,8 +201,8 @@
 </tr>
 <tr data-bai-block="6">
 <td><strong>User Resource Policy</strong></td>
-<td>A user, whatever number of keypairs they have</td>
-<td>Folders, logins, model service sessions and customized images</td>
+<td>A user, however many keypairs they have</td>
+<td>Folders, logins, sessions of a deployment and customized images</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>Project Resource Policy</strong></td>
@@ -222,9 +222,9 @@
 <li data-bai-block="14">Set the limits. They are described below for each kind: <a href="#keypair-resource-policy">keypair</a>, <a href="#user-resource-policy">user</a> and <a href="#project-resource-policy">project</a>.</li>
 <li data-bai-block="15">Click <strong>Create</strong>.</li>
 </ol>
-<p data-bai-block="16">A new policy limits nobody until you assign it.</p>
+<p data-bai-block="16">A new policy limits nobody until you assign it. A new user normally starts with the policies named <code>default</code>, so changing those affects many people.</p>
 <ul>
-<li data-bai-block="17"><strong>Keypair</strong>: on the <strong>Users</strong> page, open the <strong>Credentials</strong> tab, click <strong>Edit</strong> next to the keypair and choose the policy in <strong>Resource Policy</strong>.</li>
+<li data-bai-block="17"><strong>Keypair</strong>: on the <strong>Users</strong> page, open the <strong>Credentials</strong> tab, click <strong>Edit</strong> next to the keypair and choose the policy in <strong>Resource Policy</strong>. Limits on resources count only in the policy of the user&#39;s <a href="./admin_users.html#create-and-update-users">main access key</a>.</li>
 <li data-bai-block="18"><strong>User</strong>: choose the policy when you <a href="./admin_users.html#create-and-update-users">edit the user</a>.</li>
 <li data-bai-block="19"><strong>Project</strong>: choose the policy when you <a href="./admin_projects.html#manage-projects">edit the project</a>.</li>
 </ul>
@@ -235,10 +235,10 @@
 <li data-bai-block="22">Change the limits.</li>
 <li data-bai-block="23">Click <strong>Save</strong>.</li>
 </ol>
-<p data-bai-block="24">The change applies to every keypair, user or project that has the policy. To change the limits of only some of them, create another policy and assign it to them.</p>
+<p data-bai-block="24">The change applies to every keypair, user or project that has the policy. To change the limits of only some of them, create another policy and assign it to them. A shorter <strong>Session Lifetime (s)</strong> or <strong>Idle timeout (s)</strong> also applies to running sessions and can end them.</p>
 <p><a id="delete-a-resource-policy"></a></p>
 <h2 data-bai-block="25" id="admin_resource_policies-delete-a-policy">Delete a policy<a class="hash-link" href="#admin_resource_policies-delete-a-policy" aria-label="Direct link to Delete a policy">#</a></h2>
-<p data-bai-block="26">A policy that is still assigned cannot be deleted. Inactive keypairs and users count too, so assign another policy to them first.</p>
+<p data-bai-block="26">A policy that is still assigned cannot be deleted. Inactive keypairs and users count too, so assign another policy to them first. To find the keypairs, filter the <strong>Credentials</strong> tab by <strong>Resource Policy</strong>.</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
@@ -254,13 +254,13 @@
 </ol>
 <p><a id="export-resource-policies"></a></p>
 <h2 data-bai-block="32" id="admin_resource_policies-export-the-list">Export the list<a class="hash-link" href="#admin_resource_policies-export-the-list" aria-label="Direct link to Export the list">#</a></h2>
-<p data-bai-block="33">To save the list as a CSV file, click the export button next to the page numbers below the table and choose the columns. The file holds the policies that match the current filter, up to 1,000 rows.</p>
+<p data-bai-block="33">To save the list as a CSV file, click the <strong>Export CSV</strong> button next to the page numbers below the table and choose the columns. The file holds the policies that match the current filter, up to 1,000 rows.</p>
 <p><a id="keypair-resource-policy"></a></p>
 <h2 data-bai-block="34" id="admin_resource_policies-keypair-resource-policy-settings">Keypair resource policy settings<a class="hash-link" href="#admin_resource_policies-keypair-resource-policy-settings" aria-label="Direct link to Keypair resource policy settings">#</a></h2>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>Figure 45.2</figcaption></figure>
 </p>
 <p data-bai-block="36">To enter a limit, clear its <strong>Unlimited</strong> checkbox. <strong>Cluster Size</strong> always needs a number. A new policy starts with no limits, a cluster size of 1 and no storage host, so choose the <strong>Allowed hosts</strong> as well.</p>
-<p data-bai-block="37">In <strong>Session Lifetime (s)</strong>, <strong>Concurrent Sessions</strong>, <strong>Idle timeout (s)</strong> and <strong>Max Concurrent SFTP Sessions</strong>, 0 also means no limit. You cannot block sessions with 0.</p>
+<p data-bai-block="37">In <strong>Session Lifetime (s)</strong>, <strong>Concurrent Sessions</strong>, <strong>Idle timeout (s)</strong>, <strong>Max Concurrent SFTP Sessions</strong> and <strong>Max Pending Session Count</strong>, 0 also means no limit. You cannot block sessions with 0. For a resource such as CPU, 0 means that it cannot be used.</p>
 <table>
 <thead>
 <tr data-bai-block="38">
@@ -270,11 +270,11 @@
 </thead>
 <tbody><tr data-bai-block="39">
 <td><strong>Default For Unspecified</strong></td>
-<td>What applies to a resource that has no limit in this policy. With <code>UNLIMITED</code> it can be used without a limit. With <code>LIMITED</code> it cannot be used at all. <code>UNLIMITED</code> suits most cases.</td>
+<td>What applies to a resource left at <strong>Unlimited</strong> in this policy. With <code>UNLIMITED</code> it can be used without a limit. With <code>LIMITED</code> it cannot be used at all. <code>UNLIMITED</code> suits most cases.</td>
 </tr>
 <tr data-bai-block="40">
 <td><strong>Resource Policy</strong></td>
-<td>The total of each resource that can be in use at the same time, such as CPU, memory and accelerators. It counts everything the user runs, against the policy of the user&#39;s main access key. Memory can be at most 300 PiB.</td>
+<td>How much of each resource, such as CPU, memory and accelerators, can be in use at the same time. Everything the user runs counts together, against the policy of the user&#39;s main access key. Memory can be at most 300 PiB.</td>
 </tr>
 <tr data-bai-block="41">
 <td><strong>Cluster Size</strong></td>
@@ -305,8 +305,8 @@
 <td>The storage hosts that the keypair can use. In the table, this is the column <strong>Storage Nodes</strong>.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="48">Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect.</p>
-<p data-bai-block="49">A host that you add to <strong>Allowed hosts</strong> comes with every folder permission. To allow less, change the <a href="./admin_storage.html#user-folder-permission">user folder permissions</a> of the host. Removing a host here does not block it for users whose domain or project also allows it.</p>
+<p data-bai-block="48">Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect, so set the one for fGPU. The resources of an <a href="./admin_resources.html#manage-agent-nodes">agent</a> show which kind it has.</p>
+<p data-bai-block="49">A host that you add to <strong>Allowed hosts</strong> comes with every folder permission. To allow less, change the <a href="./admin_storage.html#user-folder-permission">user folder permissions</a> of the host. Removing a host here does not block it for users whose domain or project also allows it. Take it away there in the <a href="./admin_storage.html#project-folder-permission">project folder permissions</a>.</p>
 <p data-bai-block="50">The table also has the column <strong>Max Pending Session Resource Slots</strong>, the resources that waiting sessions can hold. You cannot change this value in the WebUI.</p>
 <p><a id="user-resource-policy"></a></p>
 <h2 data-bai-block="51" id="admin_resource_policies-user-resource-policy-settings">User resource policy settings<a class="hash-link" href="#admin_resource_policies-user-resource-policy-settings" aria-label="Direct link to User resource policy settings">#</a></h2>
@@ -325,15 +325,15 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage the user&#39;s folders can take, in GB (10⁹ bytes). A <a href="./admin_storage.html#set-user-quota">quota set for the user</a> on a storage host replaces this value.</td>
+<td>How much storage all folders of the user can take together, in GB (10⁹ bytes). A <a href="./admin_storage.html#set-user-quota">quota set for the user</a> on a storage host replaces this value.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>Max Concurrent Logins</strong></td>
-<td>How many login sessions the user can have at the same time.</td>
+<td>How many login sessions the user can have at the same time. With 0, the user cannot log in.</td>
 </tr>
 <tr data-bai-block="57">
 <td><strong>Max Session Count Per Model Session</strong></td>
-<td>How many sessions one model service of the user can have. A high value can overload the scheduler.</td>
+<td>How many sessions (replicas) one deployment of the user can have. A high value can overload the scheduler.</td>
 </tr>
 <tr data-bai-block="58">
 <td><strong>Max Customized Image Count</strong></td>
@@ -359,7 +359,7 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage the project&#39;s folders can take, in GB (10⁹ bytes). A <a href="./admin_storage.html#set-project-quota">quota set for the project</a> on a storage host replaces this value.</td>
+<td>How much storage all folders of the project can take together, in GB (10⁹ bytes). A <a href="./admin_storage.html#set-project-quota">quota set for the project</a> on a storage host replaces this value.</td>
 </tr>
 <tr data-bai-block="66">
 <td><strong>Max Network Count</strong></td>

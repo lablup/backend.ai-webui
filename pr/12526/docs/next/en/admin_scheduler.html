@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Scheduler" />
   <meta name="twitter:description" content="On this page you set how the fair share scheduler divides a resource group between domains, projects and users." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Scheduler","inLanguage":"en","description":"On this page you set how the fair share scheduler divides a resource group between domains, projects and users.","dateModified":"2026-12-28T16:12:02.000Z","url":"https://webui.docs.backend.ai/next/en/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Scheduler","inLanguage":"en","description":"On this page you set how the fair share scheduler divides a resource group between domains, projects and users.","dateModified":"2026-12-28T16:40:28.000Z","url":"https://webui.docs.backend.ai/next/en/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,107 +183,108 @@
     <section class="chapter" id="chapter-admin_scheduler">
 <p><a id="fair-share-scheduler"></a></p>
 <h1 data-bai-block="0" id="admin_scheduler-scheduler">Scheduler<a class="hash-link" href="#admin_scheduler-scheduler" aria-label="Direct link to Scheduler">#</a></h1>
-<p data-bai-block="1">On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Whoever used less recently starts sessions first. A higher weight raises the priority.</p>
+<p data-bai-block="1">On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Whoever has used less lately starts sessions first.</p>
 <p data-bai-block="2">Only superadmins can open it: in the admin console, <strong>Operations</strong> &gt; <strong>Scheduler</strong>. Changes can take about 5 minutes to show.</p>
 <p data-bai-block="3">You can open and edit every resource group here, but the settings take effect only where <strong>Scheduler</strong> is set to <code>Fair Share</code>. You choose it in the <a href="./admin_resources.html#scheduling-methods">resource group settings</a>.</p>
 <p data-bai-block="4">The page has four steps: <strong>Resource Group</strong>, <strong>Domain</strong>, <strong>Project</strong> and <strong>User</strong>. Click a name to go one step down. Click an earlier step at the top to go back.</p>
 <p><a id="how-priority-is-decided"></a></p>
 <h2 data-bai-block="5" id="admin_scheduler-how-the-priority-is-decided">How the priority is decided<a class="hash-link" href="#admin_scheduler-how-the-priority-is-decided" aria-label="Direct link to How the priority is decided">#</a></h2>
 <ul>
-<li data-bai-block="6">The scheduler gives each user a <strong>Fair Share Factor</strong> from 0.0 to 1.0 in each project. The higher it is, the sooner the user&#39;s sessions in that project start.</li>
+<li data-bai-block="6">Every domain, every project and every user in a project has a <strong>Fair Share Factor</strong> from 0.0 to 1.0. Higher starts sooner.</li>
 <li data-bai-block="7">The factor falls as usage grows. Older usage counts less and less, and after a set time it no longer counts.</li>
-<li data-bai-block="8">A higher weight raises the priority. A weight of 2.0 counts twice as much as 1.0.</li>
-<li data-bai-block="9">Domains, projects and users each have a weight, and all three go into the factor of the user. The weight of a user counts in one project only.</li>
-<li data-bai-block="10">Every resource group is calculated on its own. What somebody uses in one group does not change their priority in another.</li>
+<li data-bai-block="8">A higher weight raises the priority. With a weight of 2.0, usage counts half as much as with 1.0.</li>
+<li data-bai-block="9">Waiting sessions are ordered by the factor of the domain first. If it is equal, the factor of the project decides, and then that of the user. So a higher weight for a project helps all its users against other projects of the domain.</li>
+<li data-bai-block="10">A weight given to a user counts only in the project where you set it.</li>
+<li data-bai-block="11">Every resource group is calculated on its own. What somebody uses in one group does not change their priority in another.</li>
 </ul>
 <p><a id="set-up-a-resource-group"></a></p>
-<h2 data-bai-block="11" id="admin_scheduler-set-up-a-resource-group">Set up a resource group<a class="hash-link" href="#admin_scheduler-set-up-a-resource-group" aria-label="Direct link to Set up a resource group">#</a></h2>
+<h2 data-bai-block="12" id="admin_scheduler-set-up-a-resource-group">Set up a resource group<a class="hash-link" href="#admin_scheduler-set-up-a-resource-group" aria-label="Direct link to Set up a resource group">#</a></h2>
 <ol>
-<li data-bai-block="12">In the <strong>Resource Group</strong> step, click <strong>Settings</strong> next to the resource group.</li>
-<li data-bai-block="13">Set the values below.</li>
-<li data-bai-block="14">Click <strong>OK</strong>.</li>
+<li data-bai-block="13">In the <strong>Resource Group</strong> step, click <strong>Settings</strong> next to the resource group.</li>
+<li data-bai-block="14">Set the values below.</li>
+<li data-bai-block="15">Click <strong>OK</strong>.</li>
 </ol>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1684" /><figcaption>Figure 44.1</figcaption></figure>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1684" /><figcaption>Figure 44.1</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="16">
+<tr data-bai-block="17">
 <th>Setting</th>
 <th>What it does</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="17">
+<tbody><tr data-bai-block="18">
 <td><strong>Half Life</strong></td>
-<td>The number of days after which usage counts half. With 7 days, usage from 7 days ago counts 50% and usage from 14 days ago 25%. At least 1. Use a multiple of the <strong>Decay Unit</strong>, the number of days whose usage is added up into one value. The table of resource groups shows it, and you cannot change it in the WebUI.</td>
-</tr>
-<tr data-bai-block="18">
-<td><strong>Lookback</strong></td>
-<td>The number of days of usage that count at all. Older usage is left out. At least 1. Use a multiple of the half life.</td>
+<td>The number of days after which usage counts half. With 7 days, usage from 7 days ago counts 50% and usage from 14 days ago 25%. At least 1. Use a multiple of the <strong>Decay Unit</strong>, the number of days whose usage is added up into one value. The table of resource groups shows the <strong>Decay Unit</strong>, and you cannot change that unit in the WebUI.</td>
 </tr>
 <tr data-bai-block="19">
-<td><strong>Default Weight</strong></td>
-<td>The weight of every domain, project and user without a weight of their own. 0 or more, in steps of 0.1.</td>
+<td><strong>Lookback</strong></td>
+<td>Usage older than this number of days is left out. At least 1. Use a multiple of the <strong>Half Life</strong>.</td>
 </tr>
 <tr data-bai-block="20">
+<td><strong>Default Weight</strong></td>
+<td>The weight of every domain, project and user without a weight of their own. Enter a value above 0, in steps of 0.1.</td>
+</tr>
+<tr data-bai-block="21">
 <td><strong>Resource Weight</strong></td>
-<td>How much each type of resource counts, for example a GPU compared with a CPU core. 0 or more, in steps of 0.1. Shown only if the resource group has resources.</td>
+<td>How much each type of resource counts, for example a GPU compared with a CPU core. With a higher value, using that resource lowers the priority more. 0 or more, in steps of 0.1. Shown only if the resource group has resources.</td>
 </tr>
 </tbody></table>
 <p><a id="fair-share-project"></a>
 <a id="editing-fair-share-weights"></a></p>
-<h2 data-bai-block="21" id="admin_scheduler-set-the-weight-of-a-domain-project-or-user">Set the weight of a domain, project or user<a class="hash-link" href="#admin_scheduler-set-the-weight-of-a-domain-project-or-user" aria-label="Direct link to Set the weight of a domain, project or user">#</a></h2>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>Figure 44.2</figcaption></figure>
+<h2 data-bai-block="22" id="admin_scheduler-set-the-weight-of-a-domain-project-or-user">Set the weight of a domain, project or user<a class="hash-link" href="#admin_scheduler-set-the-weight-of-a-domain-project-or-user" aria-label="Direct link to Set the weight of a domain, project or user">#</a></h2>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>Figure 44.2</figcaption></figure>
 </p>
+<p data-bai-block="24">The field always shows the weight in use, even when that is the default. If you click <strong>OK</strong> without clearing it, the number is saved as a weight of its own. The row then no longer follows the <strong>Default Weight</strong>.</p>
 <ol>
-<li data-bai-block="23">Go to the step of the domain, project or user.</li>
-<li data-bai-block="24">Click <strong>Settings</strong> next to the name. In the <strong>User</strong> step it is next to the email.</li>
-<li data-bai-block="25">Enter the <strong>Weight</strong>, 0 or more in steps of 0.1. To use the <strong>Default Weight</strong> of the resource group, clear the field.</li>
-<li data-bai-block="26">Click <strong>OK</strong>.</li>
+<li data-bai-block="25">Go to the step of the domain, project or user.</li>
+<li data-bai-block="26">Click <strong>Settings</strong> next to the name. In the <strong>User</strong> step it is next to the email.</li>
+<li data-bai-block="27">Enter a <strong>Weight</strong> above 0, in steps of 0.1. To use the <strong>Default Weight</strong> of the resource group, clear the field.</li>
+<li data-bai-block="28">Click <strong>OK</strong>.</li>
 </ol>
-<p data-bai-block="27">The field always shows the weight in use, even when that is the default. If you click <strong>OK</strong> without clearing it, the number is saved as a weight of its own. The row then no longer follows the <strong>Default Weight</strong>.</p>
-<p data-bai-block="28">To give several rows the same weight, select them and click <strong>Bulk Edit</strong>. To return them to the default, click <strong>Clear</strong> in the dialog. If you change nothing, click <strong>Cancel</strong>, because <strong>OK</strong> saves the weight in use for each row.</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1076" /><figcaption>Figure 44.3</figcaption></figure>
+<p data-bai-block="29">To give several rows the same weight, select them and click <strong>Bulk Edit</strong>. To return them to the default, click <strong>Clear</strong> in the dialog and then <strong>OK</strong>. If you change nothing, click <strong>Cancel</strong>, because <strong>OK</strong> saves the weight in use for each row.</p>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1076" /><figcaption>Figure 44.3</figcaption></figure>
 </p>
 <p><a id="fair-share-resource-group-warnings"></a></p>
-<h2 data-bai-block="30" id="admin_scheduler-check-the-warnings">Check the warnings<a class="hash-link" href="#admin_scheduler-check-the-warnings" aria-label="Direct link to Check the warnings">#</a></h2>
-<p data-bai-block="31">A weight has no effect when the resource group cannot be used. The page points this out, and the dialog for a single weight repeats it:</p>
+<h2 data-bai-block="31" id="admin_scheduler-check-the-warnings">Check the warnings<a class="hash-link" href="#admin_scheduler-check-the-warnings" aria-label="Direct link to Check the warnings">#</a></h2>
+<p data-bai-block="32">A weight has no effect while the resource group uses another scheduler or cannot be used. The page shows a warning, and the dialog for a single weight repeats it:</p>
 <ul>
-<li data-bai-block="32"><strong>The Fair Share Scheduler is not enabled for the selected resource group</strong>: the group uses another scheduler. Change it in the <a href="./admin_resources.html#scheduling-methods">resource group settings</a>. The <strong>Resource Group</strong> step does not show this message.</li>
-<li data-bai-block="33">A warning icon next to the name in the <strong>Domain</strong> step: the domain cannot use the resource group. Its projects may still be allowed to.</li>
-<li data-bai-block="34">A warning icon next to the name in the <strong>Project</strong> step: the project cannot use the resource group.</li>
-<li data-bai-block="35">A message in the <strong>User</strong> step: users of the project cannot use the resource group.</li>
+<li data-bai-block="33"><strong>The Fair Share Scheduler is not enabled for the selected resource group</strong>: the group uses another scheduler. Change it in the <a href="./admin_resources.html#scheduling-methods">resource group settings</a>. The <strong>Resource Group</strong> step does not show this message.</li>
+<li data-bai-block="34">A warning icon next to the name in the <strong>Domain</strong> step: the domain cannot use the resource group. If its projects are allowed to, you can leave it as it is.</li>
+<li data-bai-block="35">A warning icon next to the name in the <strong>Project</strong> step: the project cannot use the resource group. Add the group to <strong>Allowed Resource Groups</strong> of the <a href="./admin_projects.html#manage-projects">project</a>.</li>
+<li data-bai-block="36">A message in the <strong>User</strong> step: users of the project cannot use the resource group. The remedy is the same as for the project.</li>
 </ul>
 <p><a id="fair-share-user"></a></p>
-<h2 data-bai-block="36" id="admin_scheduler-read-the-tables">Read the tables<a class="hash-link" href="#admin_scheduler-read-the-tables" aria-label="Direct link to Read the tables">#</a></h2>
-<p data-bai-block="37">The <strong>Resource Group</strong> step shows the settings above and <strong>Allocation</strong>, the resources in use and in total. The other steps show these columns:</p>
+<h2 data-bai-block="37" id="admin_scheduler-read-the-tables">Read the tables<a class="hash-link" href="#admin_scheduler-read-the-tables" aria-label="Direct link to Read the tables">#</a></h2>
+<p data-bai-block="38">The <strong>Resource Group</strong> step shows the settings above and <strong>Allocation</strong>, the resources in use and in total. The other steps show these columns:</p>
 <table>
 <thead>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <th>Column</th>
 <th>Meaning</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="39">
+<tbody><tr data-bai-block="40">
 <td><strong>Weight</strong></td>
 <td>The weight in use. <strong>default</strong> means the <strong>Default Weight</strong> of the resource group.</td>
 </tr>
-<tr data-bai-block="40">
-<td><strong>Fair Share Factor</strong></td>
-<td>The calculated priority. Higher starts sooner.</td>
-</tr>
 <tr data-bai-block="41">
+<td><strong>Fair Share Factor</strong></td>
+<td>The calculated priority of the domain, project or user in the row. Higher starts sooner.</td>
+</tr>
+<tr data-bai-block="42">
 <td><strong>Resource Allocation</strong></td>
-<td>Average use per day during the <strong>Lookback</strong> period. Older use counts less, as set in <strong>Half Life</strong>, so the value differs from the chart in <strong>Usage History</strong>.</td>
+<td>Average usage per day during the <strong>Lookback</strong> period. Older usage counts less, as set in <strong>Half Life</strong>, so the value differs from the chart in <strong>Usage History</strong>.</td>
 </tr>
 </tbody></table>
 <p><a id="viewing-usage-history"></a></p>
-<h2 data-bai-block="42" id="admin_scheduler-see-the-usage-history">See the usage history<a class="hash-link" href="#admin_scheduler-see-the-usage-history" aria-label="Direct link to See the usage history">#</a></h2>
+<h2 data-bai-block="43" id="admin_scheduler-see-the-usage-history">See the usage history<a class="hash-link" href="#admin_scheduler-see-the-usage-history" aria-label="Direct link to See the usage history">#</a></h2>
 <ol>
-<li data-bai-block="43">In the <strong>Domain</strong>, <strong>Project</strong> or <strong>User</strong> step, select one or more rows.</li>
-<li data-bai-block="44">Click <strong>Show Usage</strong>. <strong>Usage History</strong> opens with a chart of the average daily usage in the last 7 days.</li>
-<li data-bai-block="45">To see another period, choose it, for example <strong>Last 30 Days</strong>.</li>
+<li data-bai-block="44">In the <strong>Domain</strong>, <strong>Project</strong> or <strong>User</strong> step, select one or more rows.</li>
+<li data-bai-block="45">Click <strong>Show Usage</strong>. <strong>Usage History</strong> opens with a chart of the average daily usage in the last 7 days.</li>
+<li data-bai-block="46">To see another period, choose it, for example <strong>Last 30 Days</strong>.</li>
 </ol>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>Figure 44.4</figcaption></figure>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>Figure 44.4</figcaption></figure>
 </p>
 
 </section>

@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ หากต้องการให้แต่ละคนมีขีดจำกัดต่างกัน ให้สร้างหลายนโยบายแล้วกำหนดให้ตามความเหมาะสม" />
+  <meta name="description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/admin_resource_policies.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="นโยบายทรัพยากร" />
-  <meta property="og:description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ หากต้องการให้แต่ละคนมีขีดจำกัดต่างกัน ให้สร้างหลายนโยบายแล้วกำหนดให้ตามความเหมาะสม" />
+  <meta property="og:description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/admin_resource_policies.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="นโยบายทรัพยากร" />
-  <meta name="twitter:description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ หากต้องการให้แต่ละคนมีขีดจำกัดต่างกัน ให้สร้างหลายนโยบายแล้วกำหนดให้ตามความเหมาะสม" />
+  <meta name="twitter:description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ หากต้องการให้แต่ละคนมีขีดจำกัดต่างกัน ให้สร้างหลายนโยบายแล้วกำหนดให้ตามความเหมาะสม","dateModified":"2026-12-28T16:12:02.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…","dateModified":"2026-12-28T16:47:27.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1387494)">v26.11.0-alpha.0 (1387494)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
     <section class="chapter" id="chapter-admin_resource_policies">
 <p><a id="manage-resource-policy"></a></p>
 <h1 data-bai-block="0" id="admin_resource_policies-นโยบายทรพยากร">นโยบายทรัพยากร<a class="hash-link" href="#admin_resource_policies-นโยบายทรพยากร" aria-label="Direct link to นโยบายทรัพยากร">#</a></h1>
-<p data-bai-block="1">นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ หากต้องการให้แต่ละคนมีขีดจำกัดต่างกัน ให้สร้างหลายนโยบายแล้วกำหนดให้ตามความเหมาะสม</p>
+<p data-bai-block="1">นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ หากต้องการให้แต่ละคนมีขีดจำกัดต่างกัน ให้สร้างหลายนโยบายแล้วกำหนดให้ตามความเหมาะสม</p>
 <p data-bai-block="2">ผู้ดูแลระบบสูงสุดจัดการนโยบายได้ที่หน้านี้ ในคอนโซลผู้ดูแลระบบ เปิด <strong>การดำเนินงาน</strong> &gt; <strong>นโยบายทรัพยากร</strong></p>
 <p data-bai-block="3">นโยบายมีสามประเภท แต่ละประเภทอยู่ในแท็บของตัวเอง</p>
 <table>
@@ -202,7 +202,7 @@
 <tr data-bai-block="6">
 <td><strong>นโยบายทรัพยากรผู้ใช้</strong></td>
 <td>ผู้ใช้ ไม่ว่าจะมีคีย์แพร์กี่รายการ</td>
-<td>โฟลเดอร์ การเข้าสู่ระบบ เซสชันของบริการโมเดล และอิมเมจที่กำหนดเอง</td>
+<td>โฟลเดอร์ การเข้าสู่ระบบ เซสชันของการปรับใช้ และอิมเมจที่กำหนดเอง</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>นโยบายทรัพยากรโครงการ</strong></td>
@@ -222,9 +222,9 @@
 <li data-bai-block="14">กำหนดขีดจำกัด ดูคำอธิบายของแต่ละประเภทได้ด้านล่าง: <a href="#keypair-resource-policy">คีย์แพร์</a> <a href="#user-resource-policy">ผู้ใช้</a> และ<a href="#project-resource-policy">โปรเจกต์</a></li>
 <li data-bai-block="15">คลิก <strong>สร้าง</strong></li>
 </ol>
-<p data-bai-block="16">นโยบายใหม่จะยังไม่จำกัดใครจนกว่าจะกำหนดให้</p>
+<p data-bai-block="16">นโยบายใหม่จะยังไม่จำกัดใครจนกว่าจะกำหนดให้ โดยปกติผู้ใช้ใหม่จะเริ่มด้วยนโยบายชื่อ <code>default</code> การเปลี่ยนนโยบายเหล่านี้จึงมีผลกับคนจำนวนมาก</p>
 <ul>
-<li data-bai-block="17"><strong>คีย์แพร์</strong>: ในหน้า <strong>ผู้ใช้</strong> เปิดแท็บ <strong>ข้อมูลประจำตัว</strong> คลิก <strong>แก้ไข</strong> ข้างคีย์แพร์ แล้วเลือกนโยบายในช่อง <strong>นโยบายทรัพยากร</strong></li>
+<li data-bai-block="17"><strong>คีย์แพร์</strong>: ในหน้า <strong>ผู้ใช้</strong> เปิดแท็บ <strong>ข้อมูลประจำตัว</strong> คลิก <strong>แก้ไข</strong> ข้างคีย์แพร์ แล้วเลือกนโยบายในช่อง <strong>นโยบายทรัพยากร</strong> ขีดจำกัดของทรัพยากรมีผลเฉพาะในนโยบายของ <a href="./admin_users.html#create-and-update-users">access key หลัก</a>ของผู้ใช้</li>
 <li data-bai-block="18"><strong>ผู้ใช้</strong>: เลือกนโยบายเมื่อ<a href="./admin_users.html#create-and-update-users">แก้ไขผู้ใช้</a></li>
 <li data-bai-block="19"><strong>โปรเจกต์</strong>: เลือกนโยบายเมื่อ<a href="./admin_projects.html#manage-projects">แก้ไขโปรเจกต์</a></li>
 </ul>
@@ -235,10 +235,10 @@
 <li data-bai-block="22">เปลี่ยนขีดจำกัด</li>
 <li data-bai-block="23">คลิก <strong>บันทึก</strong></li>
 </ol>
-<p data-bai-block="24">การเปลี่ยนแปลงมีผลกับคีย์แพร์ ผู้ใช้ หรือโปรเจกต์ทั้งหมดที่ใช้นโยบายนี้ หากต้องการเปลี่ยนขีดจำกัดเพียงบางราย ให้สร้างอีกนโยบายแล้วกำหนดให้รายนั้น</p>
+<p data-bai-block="24">การเปลี่ยนแปลงมีผลกับคีย์แพร์ ผู้ใช้ หรือโปรเจกต์ทั้งหมดที่ใช้นโยบายนี้ หากต้องการเปลี่ยนขีดจำกัดเพียงบางราย ให้สร้างอีกนโยบายแล้วกำหนดให้รายนั้น หากลด <strong>อายุการใช้งานเซสชันสูงสุด (วินาที)</strong> หรือ <strong>หมดเวลาเมื่อไม่มีการใช้งาน (วินาที)</strong> ค่าใหม่จะมีผลกับเซสชันที่กำลังทำงานด้วย และอาจทำให้เซสชันเหล่านั้นจบลง</p>
 <p><a id="delete-a-resource-policy"></a></p>
 <h2 data-bai-block="25" id="admin_resource_policies-ลบนโยบาย">ลบนโยบาย<a class="hash-link" href="#admin_resource_policies-ลบนโยบาย" aria-label="Direct link to ลบนโยบาย">#</a></h2>
-<p data-bai-block="26">นโยบายที่ยังกำหนดให้ใครอยู่จะลบไม่ได้ ระบบนับคีย์แพร์และผู้ใช้ที่ปิดใช้งานแล้วด้วย จึงต้องกำหนดนโยบายอื่นให้ก่อน</p>
+<p data-bai-block="26">นโยบายที่ยังกำหนดให้ใครอยู่จะลบไม่ได้ ระบบนับคีย์แพร์และผู้ใช้ที่ปิดใช้งานแล้วด้วย จึงต้องกำหนดนโยบายอื่นให้ก่อน หากต้องการหาคีย์แพร์ ให้กรองแท็บ <strong>ข้อมูลประจำตัว</strong> ด้วย <strong>นโยบายทรัพยากร</strong></p>
 <div class="admonition admonition-danger">
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
@@ -254,13 +254,13 @@
 </ol>
 <p><a id="export-resource-policies"></a></p>
 <h2 data-bai-block="32" id="admin_resource_policies-สงออกรายการ">ส่งออกรายการ<a class="hash-link" href="#admin_resource_policies-สงออกรายการ" aria-label="Direct link to ส่งออกรายการ">#</a></h2>
-<p data-bai-block="33">หากต้องการบันทึกรายการเป็นไฟล์ CSV ให้คลิกปุ่มส่งออกข้างหมายเลขหน้าใต้ตารางแล้วเลือกคอลัมน์ ไฟล์จะมีนโยบายที่ตรงกับตัวกรองปัจจุบัน ไม่เกิน 1,000 แถว</p>
+<p data-bai-block="33">หากต้องการบันทึกรายการเป็นไฟล์ CSV ให้คลิก <strong>ส่งออก CSV</strong> ข้างหมายเลขหน้าใต้ตารางแล้วเลือกคอลัมน์ ไฟล์จะมีนโยบายที่ตรงกับตัวกรองปัจจุบัน ไม่เกิน 1,000 แถว</p>
 <p><a id="keypair-resource-policy"></a></p>
 <h2 data-bai-block="34" id="admin_resource_policies-การตงคานโยบายคยแพร">การตั้งค่านโยบายคีย์แพร์<a class="hash-link" href="#admin_resource_policies-การตงคานโยบายคยแพร" aria-label="Direct link to การตั้งค่านโยบายคีย์แพร์">#</a></h2>
 <p><figure data-bai-block="35" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1920" height="1952" /><figcaption>รูปที่ 45.2</figcaption></figure>
 </p>
 <p data-bai-block="36">หากต้องการป้อนขีดจำกัด ให้ยกเลิกการเลือกช่องทำเครื่องหมาย <strong>ไม่จำกัด</strong> ของรายการนั้น ส่วน <strong>ขนาดคลัสเตอร์</strong> ต้องระบุตัวเลขเสมอ นโยบายใหม่เริ่มต้นโดยไม่มีขีดจำกัด มีขนาดคลัสเตอร์เป็น 1 และไม่มีโฮสต์จัดเก็บ จึงต้องเลือก <strong>โฮสต์ที่อนุญาต</strong> ด้วย</p>
-<p data-bai-block="37">ใน <strong>อายุการใช้งานเซสชันสูงสุด (วินาที)</strong> <strong>เซสชันที่ทำงานพร้อมกัน</strong> <strong>หมดเวลาเมื่อไม่มีการใช้งาน (วินาที)</strong> และ <strong>เซสชัน SFTP ที่เกิดขึ้นพร้อมกันสูงสุด</strong> ค่า 0 ก็หมายถึงไม่จำกัดเช่นกัน จึงใช้ 0 เพื่อกันไม่ให้มีเซสชันไม่ได้</p>
+<p data-bai-block="37">ใน <strong>อายุการใช้งานเซสชันสูงสุด (วินาที)</strong> <strong>เซสชันที่ทำงานพร้อมกัน</strong> <strong>หมดเวลาเมื่อไม่มีการใช้งาน (วินาที)</strong> <strong>เซสชัน SFTP ที่เกิดขึ้นพร้อมกันสูงสุด</strong> และ <strong>จำนวนเซสชันที่ค้างอยู่สูงสุด</strong> ค่า 0 ก็หมายถึงไม่จำกัดเช่นกัน การตั้งค่าเป็น 0 จึงไม่ได้ปิดกั้นเซสชัน ส่วนทรัพยากร เช่น CPU ค่า 0 หมายความว่าใช้ทรัพยากรนั้นไม่ได้</p>
 <table>
 <thead>
 <tr data-bai-block="38">
@@ -270,11 +270,11 @@
 </thead>
 <tbody><tr data-bai-block="39">
 <td><strong>ค่าเริ่มต้นสำหรับการไม่ระบุ</strong></td>
-<td>สิ่งที่ใช้กับทรัพยากรซึ่งไม่มีขีดจำกัดในนโยบายนี้ หากเป็น <code>UNLIMITED</code> จะใช้ทรัพยากรนั้นได้ไม่จำกัด หากเป็น <code>LIMITED</code> จะใช้ทรัพยากรนั้นไม่ได้เลย กรณีส่วนใหญ่เหมาะกับ <code>UNLIMITED</code></td>
+<td>กำหนดว่าจะใช้ทรัพยากรที่ตั้งเป็น <strong>ไม่จำกัด</strong> ในนโยบายนี้ได้หรือไม่ หากเป็น <code>UNLIMITED</code> จะใช้ทรัพยากรนั้นได้ไม่จำกัด หากเป็น <code>LIMITED</code> จะใช้ทรัพยากรนั้นไม่ได้เลย กรณีส่วนใหญ่เหมาะกับ <code>UNLIMITED</code></td>
 </tr>
 <tr data-bai-block="40">
 <td><strong>นโยบายทรัพยากร</strong></td>
-<td>ปริมาณรวมของทรัพยากรแต่ละชนิดที่ใช้พร้อมกันได้ เช่น CPU หน่วยความจำ และตัวเร่ง ระบบนับทุกอย่างที่ผู้ใช้รันอยู่ แล้วเทียบกับนโยบายของ access key หลักของผู้ใช้ หน่วยความจำกำหนดได้ไม่เกิน 300 PiB</td>
+<td>ปริมาณทรัพยากรแต่ละชนิดที่ใช้พร้อมกันได้ เช่น CPU หน่วยความจำ และตัวเร่ง ระบบนับทุกอย่างที่ผู้ใช้รันอยู่รวมกัน แล้วเทียบกับนโยบายของ access key หลักของผู้ใช้ หน่วยความจำกำหนดได้ไม่เกิน 300 PiB</td>
 </tr>
 <tr data-bai-block="41">
 <td><strong>ขนาดคลัสเตอร์</strong></td>
@@ -305,8 +305,8 @@
 <td>โฮสต์จัดเก็บที่คีย์แพร์ใช้ได้ ในตารางคือคอลัมน์ <strong>โหนดจัดเก็บ</strong></td>
 </tr>
 </tbody></table>
-<p data-bai-block="48">เซิร์ฟเวอร์ที่ใช้ GPU แบบเศษส่วนนับ GPU เป็น fGPU ในกรณีนี้ ขีดจำกัดของ GPU แบบเต็มตัวจะไม่มีผล</p>
-<p data-bai-block="49">โฮสต์ที่เพิ่มใน <strong>โฮสต์ที่อนุญาต</strong> จะได้สิทธิ์ของโฟลเดอร์ครบทุกข้อ หากต้องการให้น้อยกว่านั้น ให้เปลี่ยน<a href="./admin_storage.html#user-folder-permission">สิทธิ์ของโฟลเดอร์ผู้ใช้</a>ของโฮสต์ แม้จะนำโฮสต์ออกจากช่องนี้แล้ว ผู้ใช้ก็ยังใช้โฮสต์ได้หากโดเมนหรือโปรเจกต์ของผู้ใช้อนุญาตโฮสต์นั้น</p>
+<p data-bai-block="48">เซิร์ฟเวอร์ที่ใช้ GPU แบบเศษส่วนนับ GPU เป็น fGPU ในกรณีนี้ ขีดจำกัดของ GPU แบบเต็มตัวจะไม่มีผล จึงต้องกำหนดขีดจำกัดของ fGPU ดูว่าเซิร์ฟเวอร์มี GPU แบบใดได้จากทรัพยากรของ<a href="./admin_resources.html#manage-agent-nodes">เอเจนต์</a></p>
+<p data-bai-block="49">โฮสต์ที่เพิ่มใน <strong>โฮสต์ที่อนุญาต</strong> จะได้สิทธิ์ของโฟลเดอร์ครบทุกข้อ หากต้องการให้น้อยกว่านั้น ให้เปลี่ยน<a href="./admin_storage.html#user-folder-permission">สิทธิ์ของโฟลเดอร์ผู้ใช้</a>ของโฮสต์ แม้จะนำโฮสต์ออกจากช่องนี้แล้ว ผู้ใช้ก็ยังใช้โฮสต์ได้หากโดเมนหรือโปรเจกต์ของผู้ใช้อนุญาตโฮสต์นั้น ให้นำออกจากที่นั่นใน<a href="./admin_storage.html#project-folder-permission">สิทธิ์ของโฟลเดอร์โปรเจกต์</a>ด้วย</p>
 <p data-bai-block="50">ตารางยังมีคอลัมน์ <strong>ช่องทรัพยากรเซสชันที่รออยู่สูงสุด</strong> คือปริมาณทรัพยากรที่เซสชันที่รออยู่จองไว้ได้ ค่านี้เปลี่ยนใน WebUI ไม่ได้</p>
 <p><a id="user-resource-policy"></a></p>
 <h2 data-bai-block="51" id="admin_resource_policies-การตงคานโยบายผใช">การตั้งค่านโยบายผู้ใช้<a class="hash-link" href="#admin_resource_policies-การตงคานโยบายผใช" aria-label="Direct link to การตั้งค่านโยบายผู้ใช้">#</a></h2>
@@ -325,15 +325,15 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>ขนาดโฟลเดอร์สูงสุด</strong></td>
-<td>พื้นที่จัดเก็บที่โฟลเดอร์ของผู้ใช้ใช้ได้ หน่วยเป็น GB (10⁹ ไบต์) <a href="./admin_storage.html#set-user-quota">โควตาที่กำหนดให้ผู้ใช้</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
+<td>พื้นที่จัดเก็บที่โฟลเดอร์ทั้งหมดของผู้ใช้ใช้รวมกันได้ หน่วยเป็น GB (10⁹ ไบต์) <a href="./admin_storage.html#set-user-quota">โควตาที่กำหนดให้ผู้ใช้</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>จำนวนการเข้าสู่ระบบพร้อมกันสูงสุด</strong></td>
-<td>จำนวนเซสชันการเข้าสู่ระบบที่ผู้ใช้มีพร้อมกันได้</td>
+<td>จำนวนเซสชันการเข้าสู่ระบบที่ผู้ใช้มีพร้อมกันได้ หากเป็น 0 ผู้ใช้จะเข้าสู่ระบบไม่ได้</td>
 </tr>
 <tr data-bai-block="57">
 <td><strong>จำนวนเซสชันสูงสุดต่อเซสชันโมเดล</strong></td>
-<td>จำนวนเซสชันที่บริการโมเดลหนึ่งรายการของผู้ใช้มีได้ ค่าที่สูงอาจทำให้ตัวจัดกำหนดการทำงานหนักเกินไป</td>
+<td>จำนวนเซสชัน (เรพลิกา) ที่การปรับใช้หนึ่งรายการของผู้ใช้มีได้ ค่าที่สูงอาจทำให้ตัวจัดกำหนดการทำงานหนักเกินไป</td>
 </tr>
 <tr data-bai-block="58">
 <td><strong>จำนวนอิมเมจที่กำหนดเองสูงสุด</strong></td>
@@ -359,7 +359,7 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>ขนาดโฟลเดอร์สูงสุด</strong></td>
-<td>พื้นที่จัดเก็บที่โฟลเดอร์ของโปรเจกต์ใช้ได้ หน่วยเป็น GB (10⁹ ไบต์) <a href="./admin_storage.html#set-project-quota">โควตาที่กำหนดให้โปรเจกต์</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
+<td>พื้นที่จัดเก็บที่โฟลเดอร์ทั้งหมดของโปรเจกต์ใช้รวมกันได้ หน่วยเป็น GB (10⁹ ไบต์) <a href="./admin_storage.html#set-project-quota">โควตาที่กำหนดให้โปรเจกต์</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
 </tr>
 <tr data-bai-block="66">
 <td><strong>จำนวนเครือข่ายสูงสุด</strong></td>

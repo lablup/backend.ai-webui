@@ -4,7 +4,7 @@ navTitle: Resources
 
 # Resources
 
-An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session. On this page you look after both.
+An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session. On this page you check, stop and restart agents, and you create, edit and delete resource groups.
 
 Only superadmins can open it: in the admin console, **Infrastructure** > **Resources**. This page covers the tabs **Agent** and **Resource Group**.
 
@@ -38,7 +38,7 @@ Do this before you maintain a machine: running sessions continue, and no new ses
 
 ![](images/agent_settings.webp)
 
-In the same dialog, **Resource Group** moves the agent to another resource group.
+In the same dialog, **Resource Group** moves the agent to another resource group. This is refused while sessions run on the agent.
 
 <a id="control-agent-service"></a>
 
@@ -47,17 +47,17 @@ In the same dialog, **Resource Group** moves the agent to another resource group
 These actions control the agent service on the machine, not single sessions.
 
 :::warning
-Sessions that are still running on the agent may be affected.
+Sessions that are still running on the agent may be affected. While the agent is stopped, their apps cannot be opened and they cannot be terminated.
 :::
 
 1. [Keep new sessions off the agent](#set-schedulable-status-of-agent-nodes).
-2. In **Agent Info**, open **Sessions** and wait until no session is running.
+2. In **Agent Info**, open **Sessions** and wait until no session is running. If you cannot wait, tell the owners and terminate the sessions.
 3. Click **Stop Agent** or **Restart Agent**. **Stop Agent** works only while the agent is connected.
 4. Click **Confirm**.
 5. If you stopped the agent, find it under **Inactive** after the maintenance and click **Start Agent**.
 6. Turn **Schedulable** on again.
 
-A message tells you that the request was sent. If the request fails, you see an error message instead.
+The message that follows confirms only that the request was sent. To see whether the agent stopped or started, look for it under **Inactive** or **Connected**.
 
 <a id="manage-resource-group"></a>
 
@@ -74,13 +74,13 @@ Use resource groups to offer different kinds of machines separately, for example
 3. Set the other fields. They are described under [resource group settings](#scheduling-methods).
 4. Click **Create**.
 5. Add agents: change **Resource Group** in the [settings of each agent](#set-schedulable-status-of-agent-nodes).
-6. Add the group to **Allowed Resource Groups** of the [projects](admin_projects.md#manage-projects) that should use it.
+6. For a project of another domain, add the group to **Allowed Resource Groups** of the [project](admin_projects.md#manage-projects).
 
-The new group belongs to your current domain from the start.
+Your current domain can use the new group from the start. If the group is public, that means everyone in the domain, in every project.
 
 ![](images/resource_group_page.webp)
 
-**Active** and **Inactive** above the list choose which groups you see. **Default** marks the group that an agent joins when it registers for the first time without the name of a known group. There is at most one, and you cannot change it in the WebUI.
+To choose which groups you see, click **Active** or **Inactive** above the list. **Default** marks the group that an agent joins when it registers for the first time without the name of a known group. There is at most one, and you cannot change it in the WebUI.
 
 To sort groups with labels of your own, point to the label cell of a row and click **Edit labels**. For several groups, select them and click **Add labels**. Older servers do not have these buttons.
 
@@ -102,25 +102,25 @@ To sort groups with labels of your own, point to the label cell of a row and cli
 | Setting | What it does |
 |---|---|
 | **Allowed session types** | The types of sessions that can run here. Choose at least one. A new group starts with **Interactive** and **Batch**. |
-| **App Proxy Server Address** | The address of the App Proxy. App traffic, for example of Jupyter, then goes through it straight to the agent and not through the manager. |
+| **App Proxy Server Address** | The address of the App Proxy. App traffic, for example of Jupyter, then goes through it straight to the agent and not through the manager. While it is empty, apps of sessions in this group may not open. For a new group, use the address of your other groups. |
 | **SFTP Storage Proxies** | The storage proxies whose upload sessions run in this group. With none selected, **Run SFTP server** does not use this group. A group with a proxy selected is no longer offered for other sessions. |
 | **Active** | Whether the group can be used. |
-| **Public** | Turn it off to keep the group for system sessions such as SFTP uploads. Regular users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: that depends on the domain, project and keypair. |
-| **Scheduler** | Which waiting session starts next. `FIFO`: the oldest. `LIFO`: the newest. `DRF`: shares the resources as evenly as possible between users. `Fair Share`: whoever used less recently, as set on the [Scheduler page](admin_scheduler.md#fair-share-scheduler). |
+| **Public** | Turn it off to keep the group for system sessions such as SFTP uploads. Regular users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: one of the domain, the project or the keypair must allow the group. |
+| **Scheduler** | Which waiting session starts next. `FIFO`: the oldest. `LIFO`: the newest. `DRF`: shares the resources as evenly as possible between users. `Fair Share`: that of whoever has used less lately, as set on the [Scheduler page](admin_scheduler.md#fair-share-scheduler). |
 | **Pending Timeout** | How long a session can wait, in seconds, before it is cancelled. 0 means no limit. |
-| **Retries to skip pending session** | How often the scheduler tries one waiting session before it goes on to the next. This keeps a session that does not fit from blocking the others. Empty means the value of the whole installation, normally 3. |
+| **Retries to skip pending session** | How often the scheduler tries one waiting session before it goes on to the next. Empty means the value of the whole installation from the [System Settings](admin_system_settings.md#system-settings), normally 3. |
 
 <a id="default-options-of-a-resource-group"></a>
 
 ### Default options
 
-**Resource Group Info** also has the tabs **Default Session Options** and **Default Deployment Options**. Their values apply to new sessions and deployments that do not set the value themselves. Point to a part to see its edit button.
+**Resource Group Info** also has the tabs **Default Session Options** and **Default Deployment Options**. Their values apply to new sessions and deployments that do not set the value themselves. Point to a group of options to see its edit button.
 
 ![=800px](images/resource_group_detail_drawer.webp)
 
 - **Session Execution Options**: image, resources, cluster mode and start settings, such as the bootstrap script. For batch sessions, also the start time and the time limit.
 - **Scheduler Options**: priority and whether a session can be preempted. **Failure Policy** decides what happens when a container does not start, and **Agent Selection Policy** how strictly a chosen agent is used.
-- **Handler Options**: the time limit and the number of retries, for all handlers or for single ones. An empty field means no limit. For a single handler, it means the value for all handlers. **Default Deployment Options** has only this part.
+- **Handler Options**: the time limit and the number of retries, for all handlers or for single ones. A handler is a step on the server, such as starting or ending a session. Leave the fields empty if you are not sure. For all handlers, an empty field means no limit. For a single handler, an empty field means the value for all handlers. **Default Deployment Options** has only **Handler Options**.
 
 <a id="bulk-edit-resource-groups"></a>
 
@@ -135,11 +135,15 @@ To sort groups with labels of your own, point to the label cell of a row and cli
 
 The proxies in the field then apply to every selected group, and cleared ones are removed from all of them. Other groups keep their proxies.
 
+:::warning
+A group with a proxy is no longer offered when people start a session. Select only groups that are meant for uploads.
+:::
+
 <a id="delete-resource-group"></a>
 
 ### Delete a resource group
 
-Only an inactive group can be deleted.
+Only an inactive group can be deleted, and only while no agent, deployment or session belongs to it. Records of ended sessions count too. Leave a group that has been in use inactive instead.
 
 :::danger
 A deleted resource group cannot be restored.
