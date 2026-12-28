@@ -56,11 +56,11 @@ The tables below list the approved term for each concept, per language, grouped 
 | model-store | Model Store | 모델 스토어 | モデルストア | คลังโมเดล | — | FR-3302 | The Model Store feature/page for browsing and importing published models into a project. |
 | rate-limit | Rate Limit | 최대 요청수 | レート制限 | ขีดจำกัดอัตรา | — | FR-3302 | The keypair/credential setting capping API request frequency. The KO UI label is "최대 요청수" (credential.RateLimit). |
 | rbac | RBAC | RBAC | RBAC | RBAC | — | — | Role-Based Access Control. Keep as abbreviation across all languages. |
-| rbac-permission | permission | 세부 권한 | 権限 | สิทธิ์ | — | — | A fine-grained access rule within a role. "세부 권한" is used specifically for fine-grained permissions within a role. |
+| rbac-permission | permission | 권한 | 権限 | สิทธิ์ | — | — | A fine-grained access rule within a role. |
 | rbac-permission-type | permission type | 권한 타입 | 権限タイプ | ประเภทสิทธิ์ | — | — | The category of resource a permission controls. |
-| rbac-role | role | 권한 | ロール | บทบาท | — | — | A named set of permissions assignable to users. The Korean i18n uses "권한" for both "Role" and "Permission" in different contexts. |
-| rbac-role-assignment | role assignment | 권한 할당 | ロール割り当て | การมอบหมายบทบาท | — | — | The association of a user to a role. |
-| rbac-scope-type | scope type | 적용 범위 타입 | スコープタイプ | ประเภทขอบเขต | — | — | The level at which a permission applies. |
+| rbac-role | role | 역할 | ロール | บทบาท | — | — | A named set of permissions assignable to users. |
+| rbac-role-assignment | role assignment | 역할 할당 | ロール割り当て | การมอบหมายบทบาท | — | — | The association of a user to a role. |
+| rbac-scope-type | scope type | 적용 범위 | スコープタイプ | ประเภทขอบเขต | — | — | The level at which a permission applies. |
 | replica | replica | 복제본 | レプリカ | เรพลิกา | — | — | An individual running instance of a deployed model service. The desired/active count of these is managed by the deployment and auto-scaling rules. Documentation section: deployment/deployment.md |
 | resource-policy | Resource Policy | 자원 정책 | リソースポリシー | นโยบายทรัพยากร | — | FR-3302 | A named policy defining resource limits (CPU, memory, GPU, session count). WebUI has distinct keypair, user, and project resource policies. KO uses "자원 정책" (consistent with 자원 그룹). |
 | runtime-parameter | Runtime Parameter | 런타임 파라미터 | ランタイムパラメータ | พารามิเตอร์ Runtime | — | FR-3840 | A single configurable parameter that an inference runtime (vLLM, SGLang, …) exposes. Administrators define them on the Deployment page's Runtime Parameters tab; users fill in their values in the deployment form's Runtime Parameters section. Definition and value share one term because they are the same entity at two stages — do NOT call the admin-side one a "preset". The GraphQL type is `RuntimeVariantPreset`; that name is an internal identifier only and must never surface as a UI label. Distinct from the Deployment Preset, which is a whole saved deployment template. KO uses "파라미터" (not "매개변수") and JA "パラメータ" (not "パラメーター"), matching the modelService.RuntimeParam* labels. Documentation section: admin_menu/admin_menu.md |
@@ -70,7 +70,7 @@ The tables below list the approved term for each concept, per language, grouped 
 | Concept | EN | KO | JA | TH | Description |
 |---|---|---|---|---|---|
 | role-domain-admin | domain admin | 도메인 관리자 | ドメイン管理者 | — | Manages users and resources within a domain. |
-| role-superadmin | superadmin | 슈퍼 관리자 | スーパー管理者 | — | Full system access across all domains. |
+| role-superadmin | superadmin | 슈퍼 관리자 | スーパー管理者 | ผู้ดูแลระบบสูงสุด | Full system access across all domains. |
 | role-user | user | 사용자 | ユーザー | — | Standard access. |
 
 ### UI Navigation Terms
@@ -164,7 +164,7 @@ A **Container** is the runtime environment of a compute session; a **Kernel imag
 
 The RBAC vocabulary (RBAC, role, permission, role assignment, scope type, permission type) is listed in the Feature-Specific Terms table above with per-language terms.
 
-**Note**: The Korean i18n uses "권한" for both "Role" and "Permission" in different contexts. "세부 권한" is used specifically for fine-grained permissions within a role. Always check `resources/i18n/ko.json` for the exact UI labels.
+**Note**: In Korean, "role" is "역할" and "permission" is "권한", as on the RBAC page. Always check `resources/i18n/ko.json` for the exact UI labels.
 
 ### UI Navigation Terms
 
