@@ -270,7 +270,7 @@ test.describe(
       }
 
       try {
-        await sweepVFolders(page);
+        await sweepVFolders(page, new RegExp(VFOLDER_NAME));
       } catch {
         console.log('Could not sweep vfolders');
       }
