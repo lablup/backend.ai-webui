@@ -41,7 +41,7 @@ A new **Key** or **Parameter Target** also affects deployments that already use 
 | **Value Type** | Required. **String**, **Integer**, **Float**, **Boolean**, or **Flag**. A Boolean passes `true` or `false`. A Flag passes only its key, and only when it is on; it works only with **Command-line Argument** |
 | **UI Type** | The [control](#runtime-parameter-ui-types) in the deployment form. Without one, users get a text field |
 | **Key** | Required. The name of the variable or argument, for example the variable `HF_TOKEN` or the argument `--max-model-len`. Include the `--` of an argument. The deployment form shows it as the title of the parameter |
-| **Default Value** | Tells users which value the runtime uses if they set none. It is only grey text in the form and is not passed to the runtime, so enter the real default of the runtime |
+| **Default Value** | Tells users which value the runtime uses if they set none. It is only grey text in the form and is not passed to the runtime, so enter the real default of the runtime. With a **Slider**, it is the starting value and is passed to the runtime |
 | **Required** | Every new deployment form for this runtime already contains the parameter, and users must enter a value, even if there is a **Default Value**. Only a slider starts with a value |
 | **Rank** | Only when you edit. Parameters with a lower number come first |
 

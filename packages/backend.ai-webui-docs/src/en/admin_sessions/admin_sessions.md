@@ -33,7 +33,7 @@ Terminating a session cannot be undone. Files outside mounted folders are lost, 
 2. Click **Terminate Session** (power icon) next to the number of selected sessions.
 3. Check that the number of sessions is right and click **Terminate**. The dialog shows a name only if you selected one session.
 
-Use **Force Terminate** in the same dialog only when you have already clicked **Terminate** and the status still does not change for an unusually long time. It does not delete the containers. The dialog lists their IDs by agent: write them down before you click **Force Terminate**, then remove the containers on those agents yourself.
+Use **Force Terminate** in the same dialog only when you have already clicked **Terminate** and the status still does not change for an unusually long time. It does not delete the containers. When you select the **Force Terminate** checkbox, the dialog lists their IDs by agent. Write them down, click the **Force Terminate** button, then remove the containers on those agents yourself.
 
 <a id="unified-view-for-pending-sessions"></a>
 
