@@ -190,7 +190,7 @@ A file that is missing one of these two columns is rejected, and the dialog expl
 
 - **password**: The initial password. The same password rules apply as for single user creation (at least 8 characters with at least 1 alphabet, special character, and number). A password is still required for every account, but it does not have to come from the file — see the note below.
 - **full_name**: The user's display name.
-- **role**: The user's role (`user`, `admin`, `superadmin`, or `monitor`). Defaults to `user` if omitted.
+- **role**: The user's role (`user`, `admin`, or `superadmin`). Defaults to `user` if omitted.
 - **status**: The user's initial status (`active`, `inactive`, `before-verification`, or `deleted`). Defaults to `active` if omitted.
 - **description**: An optional description for the user.
 - **need_password_change**: Whether the user must change their password on first login (`true` or `false`). If the file has no such column, the **Password change required** value of the **Defaults** panel applies, which is off by default. An empty cell means `false`.
