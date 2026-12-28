@@ -72,10 +72,16 @@ docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 
 실행 중인 세션의 이름이 필요합니다. 이름은 **세션** 페이지에서 확인합니다. 아래 예에서는 `my-session`입니다. 복사한 파일을 남기려면 [폴더를 마운트](#data-and-storage)한 세션을 쓰세요.
 
-세션의 셸을 열려면 다음 명령을 실행합니다. 이 명령에는 키를 등록하지 않아도 됩니다.
+세션의 셸을 열려면 다음 명령을 실행합니다. 키를 등록하지 않아도 접속됩니다.
 
 ```bash
 backend.ai ssh my-session
+```
+
+[사용자 설정](#user-ssh-keypair-management)에 공개 키를 등록했다면 개인 키의 경로를 덧붙입니다.
+
+```bash
+backend.ai ssh my-session -i ~/.ssh/id_ed25519
 ```
 
 <a id="use-your-own-ssh-and-scp-commands"></a>
