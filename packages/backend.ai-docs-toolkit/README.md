@@ -20,9 +20,9 @@ pnpm build:web
 
 ### Troubleshooting: `docs-toolkit: not found`
 
-`docs-toolkit` is the `bin` of this workspace package. pnpm creates the `node_modules/.bin/docs-toolkit` symlink **at install time**, and only if the toolkit's compiled entrypoint (`dist/cli.js`) already exists. In a fresh clone or new git worktree, `pnpm install` usually runs *before* the toolkit is built, so pnpm skips the symlink. Building the toolkit afterwards (`pnpm --filter backend.ai-docs-toolkit build`) produces `dist/cli.js` but does **not** re-link the bin — so every `docs-toolkit …` invocation (including the `preview:html`, `build:web`, `serve:web` scripts) fails with `docs-toolkit: not found`.
+`docs-toolkit` is the `bin` of this workspace package. pnpm creates the `node_modules/.bin/docs-toolkit` symlink **at install time**, and only if the toolkit's compiled entrypoint (`dist/cli.js`) already exists. In a fresh clone or new git worktree, `pnpm install` usually runs _before_ the toolkit is built, so pnpm skips the symlink. Building the toolkit afterwards (`pnpm --filter backend.ai-docs-toolkit build`) produces `dist/cli.js` but does **not** re-link the bin — so every `docs-toolkit …` invocation (including the `preview:html`, `build:web`, `serve:web` scripts) fails with `docs-toolkit: not found`.
 
-A plain `pnpm install` (even `pnpm install --force`) reports *"Already up to date"* and skips bin-linking, so it does not fix this. Re-link the bin by rebuilding the **consumer** package that depends on the toolkit:
+A plain `pnpm install` (even `pnpm install --force`) reports _"Already up to date"_ and skips bin-linking, so it does not fix this. Re-link the bin by rebuilding the **consumer** package that depends on the toolkit:
 
 ```bash
 # from the monorepo root — replace the package name with your docs package
@@ -217,21 +217,75 @@ leaves the blocks as they are.
 <!-- /diagram -->
 ```
 
+### Third level, footer and question panel
+
+Three parts of a page, website only. Each is off until you set it, and a site without
+them builds to the same files as before
+([ADR 0072](../../docs/adr/0072-optional-page-parts-in-the-docs-toolkit.md)).
+`packages/backend.ai-docs-toolkit-example/sections` uses the first two.
+
+```yaml
+website:
+  # Groups of links at the end of every page. `link` is a navigation path, with an
+  # optional #anchor, or an https:// address. Texts are one string or one per language.
+  footer:
+    groups:
+      - title: { en: Manual, ko: 매뉴얼 }
+        links:
+          - { label: { en: Quickstart, ko: 빠른 시작 }, link: quickstart.md }
+          - {
+              label: GitHub,
+              link: "https://github.com/lablup/backend.ai-webui",
+            }
+```
+
+**Footer.** A link to a page or an anchor that the language or version does not have is
+left out. `index.md` is the home page. Any other form of link stops the build.
+
+**Third level.** A page in `src/book.config.yaml` may have `items`, the pages under it:
+
+```yaml
+- category: Storage
+  items:
+    - path: folders.md
+      items:
+        - path: share.md
+```
+
+The sidebar then keeps categories and pages open and folds only this third level, except
+around the current page. Addresses, search, previous and next, `llms.txt` and the PDF
+stay as if the pages were in one list.
+
+**Question panel.** The panel sends a reader's question to an API of yours and shows the
+answer with its sources. It appears only when the build has an address:
+
+```bash
+DOCS_ASSISTANT_ENDPOINT=https://ask.example.com/v1 docs-toolkit build:web --lang all
+```
+
+`website.assistant.endpoint` in the config does the same; the environment variable wins,
+and an empty one turns the panel off. `website.assistant.timeoutSeconds` (default 60)
+limits the wait for the next sign of the answer. The address is written into public
+files, so the build stops at anything that looks like a key: keep keys on the server
+behind the address. ADR 0072 defines the request and the answer. The panel tells readers
+where the question goes and that answers can be wrong. An offline copy
+(`--standalone`) has no panel.
+
 ## CLI Commands
 
-| Command | Description |
-|---------|-------------|
-| `docs-toolkit pdf` | Generate PDF documents |
-| `docs-toolkit preview` | PDF preview server with live-reload |
-| `docs-toolkit preview:html` | HTML preview server with live-reload (no PDF) |
-| `docs-toolkit build:web` | Generate a static multi-page website |
-| `docs-toolkit serve:web` | Static website dev server with live-reload |
-| `docs-toolkit diff:web` | Diff two website builds and mark the changed blocks |
-| `docs-toolkit init` | Scaffold a new documentation project |
-| `docs-toolkit agents` | Generate Claude AI agent files from templates |
+| Command                      | Description                                                                                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs-toolkit pdf`           | Generate PDF documents                                                                                                                                                                                         |
+| `docs-toolkit preview`       | PDF preview server with live-reload                                                                                                                                                                            |
+| `docs-toolkit preview:html`  | HTML preview server with live-reload (no PDF)                                                                                                                                                                  |
+| `docs-toolkit build:web`     | Generate a static multi-page website                                                                                                                                                                           |
+| `docs-toolkit serve:web`     | Static website dev server with live-reload                                                                                                                                                                     |
+| `docs-toolkit diff:web`      | Diff two website builds and mark the changed blocks                                                                                                                                                            |
+| `docs-toolkit init`          | Scaffold a new documentation project                                                                                                                                                                           |
+| `docs-toolkit agents`        | Generate Claude AI agent files from templates                                                                                                                                                                  |
 | `docs-toolkit accept:images` | Store re-captured PNG screenshots in an images directory, as lossless WebP, only where they visibly changed (`--from`, `--to`, `--force <file>`, `--format <webp\|png>`, `--dry-run`, `--json`; needs `sharp`) |
-| `docs-toolkit image:size` | Print the pixel size of PNG / WebP files (`<width>x<height>  <file>`) |
-| `docs-toolkit help` | Show the CLI help message |
+| `docs-toolkit image:size`    | Print the pixel size of PNG / WebP files (`<width>x<height>  <file>`)                                                                                                                                          |
+| `docs-toolkit help`          | Show the CLI help message                                                                                                                                                                                      |
 
 ### Common Options
 
@@ -277,13 +331,13 @@ Notes:
 
 `build:web` writes UTF-8 text files, among them a `.md` copy of every page and `llms.txt`. Unlike HTML, plain text cannot declare its own encoding, so the host has to send it: without `charset=utf-8` in `Content-Type`, a browser that opens these files directly garbles non-ASCII text. Programs that read them as UTF-8 are not affected.
 
-| Host | What to do |
-|------|------------|
-| GitHub Pages | Nothing: it sends `charset=utf-8` for `.md` and `.txt`. |
-| AWS Amplify Hosting | Sends no charset. Set `Content-Type` for `**/*.md` and `**/*.txt` in `customHttp.yml`, as this repository's [`customHttp.yml`](https://github.com/lablup/backend.ai-webui/blob/main/customHttp.yml) does. |
-| Amazon S3 | Set the type at upload: `aws s3 cp dist/web s3://<bucket> --recursive --exclude "*" --include "*.md" --content-type "text/markdown; charset=utf-8"`, and the same for `*.txt` with `text/plain`. |
-| nginx | See below. |
-| `python -m http.server` | Sends no charset, and has no option for it. To look at a build locally, use `docs-toolkit serve:web --lang <lang>` or `npx serve dist/web`. |
+| Host                    | What to do                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub Pages            | Nothing: it sends `charset=utf-8` for `.md` and `.txt`.                                                                                                                                                   |
+| AWS Amplify Hosting     | Sends no charset. Set `Content-Type` for `**/*.md` and `**/*.txt` in `customHttp.yml`, as this repository's [`customHttp.yml`](https://github.com/lablup/backend.ai-webui/blob/main/customHttp.yml) does. |
+| Amazon S3               | Set the type at upload: `aws s3 cp dist/web s3://<bucket> --recursive --exclude "*" --include "*.md" --content-type "text/markdown; charset=utf-8"`, and the same for `*.txt` with `text/plain`.          |
+| nginx                   | See below.                                                                                                                                                                                                |
+| `python -m http.server` | Sends no charset, and has no option for it. To look at a build locally, use `docs-toolkit serve:web --lang <lang>` or `npx serve dist/web`.                                                               |
 
 ```nginx
 charset utf-8;
@@ -299,12 +353,12 @@ The `agents` command generates Claude Code agent files (`.claude/agents/`) and `
 
 Generated agents:
 
-| Agent | Purpose |
-|-------|---------|
-| `docs-update-planner` | Analyzes PR changes to create documentation update plans |
-| `docs-update-writer` | Writes documentation content across all languages |
-| `docs-update-reviewer` | Reviews for accuracy, consistency, and translation quality |
-| `docs-screenshot-capturer` | Captures screenshots using Playwright MCP |
+| Agent                      | Purpose                                                    |
+| -------------------------- | ---------------------------------------------------------- |
+| `docs-update-planner`      | Analyzes PR changes to create documentation update plans   |
+| `docs-update-writer`       | Writes documentation content across all languages          |
+| `docs-update-reviewer`     | Reviews for accuracy, consistency, and translation quality |
+| `docs-screenshot-capturer` | Captures screenshots using Playwright MCP                  |
 
 Generated files include a marker comment and can be customized after generation:
 
@@ -367,15 +421,15 @@ import {
   generateWebsite,
   startPreviewServer,
   startHtmlPreviewServer,
-} from 'backend.ai-docs-toolkit';
+} from "backend.ai-docs-toolkit";
 
 const config = resolveConfig(loadToolkitConfig(process.cwd()));
 
 // PDF (CLI equivalent: docs-toolkit pdf --lang en)
-await generatePdf(config, { lang: 'en' });
+await generatePdf(config, { lang: "en" });
 
 // Static website (CLI equivalent: docs-toolkit build:web --lang all)
-await generateWebsite(config, { lang: 'all', optimizeImages: true });
+await generateWebsite(config, { lang: "all", optimizeImages: true });
 ```
 
 ## Consumer Project Structure
