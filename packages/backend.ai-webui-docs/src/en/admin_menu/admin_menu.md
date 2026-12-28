@@ -714,7 +714,7 @@ Additional columns are hidden by default and can be shown using the column-setti
       * **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** and **Args (JSON)**.
       * **Image** (required): The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`), which helps distinguish images by CPU architecture on mixed-architecture clusters.
    - **Resources**: Resource slots (CPU, memory, GPU), shared memory, and resource options (key/value pairs).
-   - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
+   - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size. Select Multi Node only if your cluster is set up for it. Otherwise, sessions created from the preset fail to start.
    - **Deployment**:
       * **Replica Count** (required): Default number of replicas created from this preset.
       * **Revision History Limit**: Number of past revisions kept for each deployment created from this preset.
