@@ -1590,11 +1590,9 @@ The resource group edit dialog contains the following additional fields:
   PENDING indefinitely, set this time. Set this value to zero (0) if you do not
   want to apply the pending timeout feature.
 - **Retries to skip pending session**:
-  The number of retries the scheduler tries before skipping a PENDING session.
-  It can be configured to prevent the situation where one PENDING session blocks
-  the scheduling of the subsequent sessions indefinitely (Head-of-line blocking,
-  HOL). If no value is specified, the global value in Etcd will be used (`num
-retries to skip`, default three times).
+  The server keeps this number but does not use it. To limit how often a waiting session is tried
+  before its priority is lowered, set the maximum retry count in **Default Session Options** >
+  **Handler Options**.
 
 You can create a new resource group by clicking the **Create Resource Group** button.
 Likewise other creating options, you cannot create a resource group with the name
@@ -1877,9 +1875,10 @@ group-specific setting, this value will be ignored.
 
 Currently supported scheduling methods include `FIFO`, `LIFO`, `DRF`, and `Fair Share`.
 Each method of scheduling is exactly the same as the [scheduling methods](#scheduling-methods) above.
-Scheduler options include session creation retries. Session creation retries refers to the number
-of retries to create a session if it fails. If the session cannot be created within the trials,
-the request will be ignored and Backend.AI will process the next request. Currently, changes are
+Scheduler options include session creation retries. The server keeps this number but does not
+use it to decide when a session is tried again. The number that counts is set in
+**Default Session Options** > **Handler Options** of the resource group. After that many failed tries, a waiting
+session gets a lower priority, so that it does not block the others. Currently, changes are
 only possible when the scheduler is FIFO.
 
 ![=360px](../images/system_setting_dialog_scheduler_settings.webp)

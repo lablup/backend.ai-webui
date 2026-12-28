@@ -74,11 +74,8 @@ each FTP client manual for details.
 The SSH/SFTP connection port number is randomly assigned when you open the connection. If you want to use a specific SSH/SFTP port number, check
 **Try preferred port** in the app dialog and enter a port number between 1025
 and 65534 before you click the SSH / SFTP icon. If the option is not shown, ask
-your administrator to enable it. However, if
-SSH/SFTP connections are made by two or more compute sessions at the same
-time, the second SSH/SFTP connection cannot use the designated port (since
-the first SSH/SFTP connection has already taken it), so a random port number
-will be assigned.
+your administrator to enable it. If another connection already uses that port, or the port is not in the port
+pool, the connection does not open. Enter another port, or clear the option to get a random one.
 :::
 
 :::note
