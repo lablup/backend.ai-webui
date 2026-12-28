@@ -114,4 +114,4 @@ The **Deployments** page lists your own deployments in the current project. To e
 | **Paused** | Deployments with **Desired Replicas** of 0. They answer no requests. The **Lifecycle** column says whether you or an auto-scaling rule set it to 0. |
 | **Terminated** | Deployments that were deleted and have stopped. |
 
-To check on a deployment, change it or delete it, see [Manage a deployment](#deployment-detail-page).
+To check on a deployment, change it or delete it, see [Manage a deployment](#deployment-detail-page). To use the model from an app, see [Call a deployment](#accessing-your-deployment).

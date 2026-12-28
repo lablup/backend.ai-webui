@@ -53,7 +53,7 @@ README가 있는 모델은 맨 아래에 그 내용이 나옵니다.
 
 ![](../images/model_card_deploy_modal.webp)
 
-모델은 첫 번째 복제본이 실행된 뒤부터 응답합니다. 그때까지는 [배포 상태](#deployment-detail-page)를 확인하며 기다립니다.
+모델은 첫 번째 복제본이 실행된 뒤부터 응답합니다. 그때까지는 [배포 상태](#deployment-detail-page)를 확인하며 기다립니다. 준비되면 [앱에서 모델을 호출](#accessing-your-deployment)합니다.
 
 배포를 외부에 공개할지는 프리셋이 정합니다. 프리셋에 정해진 값이 없으면 비공개이고, [요청마다 액세스 토큰](#generating-tokens)이 필요합니다. 이 값은 나중에 바꿀 수 없습니다. 직접 정하려면 [배포 페이지에서 배포를 생성](#create-deployment)합니다.
 
