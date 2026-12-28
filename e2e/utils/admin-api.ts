@@ -293,9 +293,18 @@ export async function sweepLeftoverDeploymentsViaApi(
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
   const matches = await listLiveDeploymentsByPattern(api, pattern);
+  const stale = matches.filter(({ createdAt }) =>
+    isOlderThan(createdAt, minAgeMs),
+  );
+  const deadline = Date.now() + SWEEP_BUDGET_MS;
   let deleted = 0;
-  for (const { id, createdAt } of matches) {
-    if (!isOlderThan(createdAt, minAgeMs)) continue;
+  for (const [index, { id }] of stale.entries()) {
+    if (Date.now() > deadline) {
+      console.warn(
+        `[sweepLeftoverDeployments] out of time, ${stale.length - index} left`,
+      );
+      break;
+    }
     if (await deleteDeploymentViaApi(api, id)) deleted++;
   }
   if (deleted > 0) {
