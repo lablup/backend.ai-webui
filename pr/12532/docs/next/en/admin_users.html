@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Users" />
   <meta name="twitter:description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T16:15:55.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T16:27:27.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (347a340)">v26.11.0-alpha.0 (347a340)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b7021d)">v26.11.0-alpha.0 (0b7021d)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,7 +192,7 @@
 <li data-bai-block="5"><strong>Active</strong> and <strong>Inactive</strong> switch between the two lists. <strong>Inactive</strong> holds every account that is not active, including those waiting in <strong>Before Verification</strong>.</li>
 <li data-bai-block="6">The filter beside them searches by email, name, project, role, creation date, and other properties. Several conditions can be combined.</li>
 <li data-bai-block="7">To see one user&#39;s domain, projects, and settings, click the info icon next to the email address.</li>
-<li data-bai-block="8">To save the list as a file, use the CSV export under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table.</li>
+<li data-bai-block="8">To save the list as a file, use the CSV export under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table. From the <strong>Inactive</strong> list, the file holds only accounts with the status <strong>Inactive</strong>; those in <strong>Before Verification</strong> or recorded as deleted are missing.</li>
 </ul>
 <p data-bai-block="9">A column with several values, such as <strong>Allowed Client IPs</strong>, shows the first one and a <code>+N</code> tag. Hover over the tag to see them all.</p>
 <p><figure data-bai-block="10" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>Figure 34.2</figcaption></figure>
@@ -203,7 +203,7 @@
 <li data-bai-block="12">Click <strong>Create User</strong>.</li>
 <li data-bai-block="13">Fill in the <a href="#user-fields">fields</a>. <strong>Email</strong>, <strong>User Name</strong>, <strong>Password</strong>, <strong>Confirm Password</strong>, and <strong>Resource Policy</strong> are required.</li>
 <li data-bai-block="14">Click <strong>Create</strong>. <strong>Keypair for new users</strong> opens with the access key and the secret key of the new account.</li>
-<li data-bai-block="15">Click <strong>Download</strong>, and pass the file to the user in a safe way.</li>
+<li data-bai-block="15">Give the user the email address and the password. The keys are for the command line and the API; if the user needs them, click <strong>Download</strong> and pass the file on in a safe way.</li>
 </ol>
 <p><figure data-bai-block="16" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>Figure 34.3</figcaption></figure>
 </p>
@@ -277,7 +277,7 @@
 <tr data-bai-block="36">
 <td><strong>2FA Enabled</strong></td>
 <td>Whether the login also asks for a one-time code</td>
-<td>You can turn it off for other users, not on</td>
+<td>You can only turn it off for other users. They turn it on themselves</td>
 </tr>
 <tr data-bai-block="37">
 <td><strong>Resource Policy</strong></td>
@@ -334,11 +334,11 @@
 </tr>
 <tr data-bai-block="48">
 <td><strong>Inactive (include keypair)</strong></td>
-<td>The same effect. The server records the account as deleted</td>
+<td>The same effect; despite the name, the keypairs do not change. The server records the account as deleted and refuses edits until it is active again. <strong>Inactive</strong> is usually the better choice</td>
 </tr>
 <tr data-bai-block="49">
 <td><strong>Before Verification</strong></td>
-<td>The account waits for a confirmation by email or by an administrator. The user cannot log in</td>
+<td>The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click <a href="#inactivate-user-account"><strong>Activate</strong></a></td>
 </tr>
 </tbody></table>
 <p data-bai-block="50">None of these changes the user&#39;s keypairs. On the <strong>Credentials</strong> tab they stay active, but they do not work until the account is active again.</p>
@@ -351,7 +351,7 @@
 <li data-bai-block="55">Enter <strong>Number of users</strong>, from 1 to 100. The addresses that will be created appear under the field.</li>
 <li data-bai-block="56">Enter one <strong>Password</strong> for all accounts. <strong>Password change required</strong> is on by default.</li>
 <li data-bai-block="57">Set the other <a href="#user-fields">fields</a> and click <strong>Create</strong>.</li>
-<li data-bai-block="58">In <strong>Keypair for new users</strong>, click <strong>Download</strong>.</li>
+<li data-bai-block="58">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. The file holds the secret keys of all accounts, so do not pass it on as it is. Give each user only their own keys.</li>
 </ol>
 <p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>Figure 34.5</figcaption></figure>
 </p>
@@ -380,7 +380,7 @@
 <td><code>student10@example.com</code></td>
 </tr>
 </tbody></table>
-<p data-bai-block="66"><strong>Full Name</strong>, <strong>2FA Enabled</strong>, and the container IDs are not in this dialog. Set them afterwards by editing a user.</p>
+<p data-bai-block="66"><strong>Full Name</strong> and the container IDs are not in this dialog. Set them afterwards by editing a user.</p>
 <p data-bai-block="67">If some addresses or names are already taken, the other accounts are still created. A list shows which ones failed and why.</p>
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h2 data-bai-block="68" id="admin_users-create-users-from-a-csv-file">Create users from a CSV file<a class="hash-link" href="#admin_users-create-users-from-a-csv-file" aria-label="Direct link to Create users from a CSV file">#</a></h2>
@@ -392,153 +392,155 @@
 <li data-bai-block="73">Check the preview. A cell with an error turns red; hover over its icon to read the reason. To list only these rows, turn on <strong>Only show errors</strong>.</li>
 <li data-bai-block="74">Correct errors in the file and upload it again. A missing password can also come from <strong>Defaults</strong>; the preview updates at once.</li>
 <li data-bai-block="75">When no row has an error, click <strong>Create N user(s)</strong>.</li>
+<li data-bai-block="76">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. This file also holds the secret keys of all accounts: give each user only their own.</li>
 </ol>
-<p><figure data-bai-block="76" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 34.6</figcaption></figure>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 34.6</figcaption></figure>
 </p>
-<p data-bai-block="77">The file must be in UTF-8 with a header row. Upper and lower case in the header do not matter.</p>
+<p data-bai-block="78">The file must be in UTF-8 with a header row. Upper and lower case in the header do not matter.</p>
 <table>
 <thead>
-<tr data-bai-block="78">
+<tr data-bai-block="79">
 <th>Column</th>
 <th>Value</th>
 <th>If empty or missing</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="79">
+<tbody><tr data-bai-block="80">
 <td><code>email</code></td>
 <td>Login address</td>
 <td>Required</td>
 </tr>
-<tr data-bai-block="80">
+<tr data-bai-block="81">
 <td><code>username</code></td>
 <td>Unique user name, up to 64 characters</td>
 <td>Required</td>
 </tr>
-<tr data-bai-block="81">
+<tr data-bai-block="82">
 <td><code>password</code></td>
 <td>Follows the password rule in <a href="#user-fields">User fields</a></td>
 <td><strong>Password</strong> under <strong>Defaults</strong>. Every account needs one</td>
 </tr>
-<tr data-bai-block="82">
+<tr data-bai-block="83">
 <td><code>full_name</code></td>
 <td>Name shown for the user</td>
 <td>Left empty</td>
 </tr>
-<tr data-bai-block="83">
+<tr data-bai-block="84">
 <td><code>role</code></td>
 <td><code>user</code>, <code>superadmin</code>, <code>admin</code>, or <code>monitor</code></td>
 <td><code>user</code></td>
 </tr>
-<tr data-bai-block="84">
+<tr data-bai-block="85">
 <td><code>status</code></td>
 <td><code>active</code>, <code>inactive</code>, <code>before-verification</code>, or <code>deleted</code></td>
 <td><code>active</code></td>
 </tr>
-<tr data-bai-block="85">
+<tr data-bai-block="86">
 <td><code>description</code></td>
 <td>A note about the user</td>
 <td><strong>Description</strong> under <strong>Defaults</strong></td>
 </tr>
-<tr data-bai-block="86">
+<tr data-bai-block="87">
 <td><code>need_password_change</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td>Empty cell: <code>false</code>. No such column: the value under <strong>Defaults</strong></td>
 </tr>
-<tr data-bai-block="87">
+<tr data-bai-block="88">
 <td><code>resource_policy</code></td>
 <td>Name of a user resource policy</td>
 <td><strong>User Resource Policy</strong> under <strong>Defaults</strong>, at first <code>default</code></td>
 </tr>
-<tr data-bai-block="88">
+<tr data-bai-block="89">
 <td><code>project</code></td>
 <td>Name of one project in your domain</td>
 <td><strong>Project</strong> under <strong>Defaults</strong>, which takes several projects</td>
 </tr>
 </tbody></table>
-<p data-bai-block="89">The file accepts more roles and statuses than the <strong>Create User</strong> dialog offers.</p>
-<p data-bai-block="90">A file exported from the user list can be uploaded as it is. It has no passwords, so enter one under <strong>Defaults</strong>.</p>
-<p data-bai-block="91">If the server refuses some rows, the other accounts are kept. The new keypairs are shown first, then the list of failed rows with the reasons. Upload a file with only those rows to finish.</p>
-<p><figure data-bai-block="92" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 34.7</figcaption></figure>
+<p data-bai-block="90">The file accepts two roles that the <strong>Create User</strong> dialog does not offer. Use <code>user</code> or <code>superadmin</code> unless you have a special reason: <code>admin</code> is a domain admin, and a <code>monitor</code> user cannot log in to the WebUI.</p>
+<p data-bai-block="91">A file exported from the user list can be uploaded as it is. It has no passwords, so enter one under <strong>Defaults</strong>.</p>
+<p data-bai-block="92">If the server refuses some rows, the other accounts are kept. The new keypairs are shown first, then the list of failed rows with the reasons. Upload a file with only those rows to finish.</p>
+<p><figure data-bai-block="93" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 34.7</figcaption></figure>
 </p>
 <p><a id="bulk-edit-users"></a></p>
-<h2 data-bai-block="93" id="admin_users-edit-several-users-at-once">Edit several users at once<a class="hash-link" href="#admin_users-edit-several-users-at-once" aria-label="Direct link to Edit several users at once">#</a></h2>
+<h2 data-bai-block="94" id="admin_users-edit-several-users-at-once">Edit several users at once<a class="hash-link" href="#admin_users-edit-several-users-at-once" aria-label="Direct link to Edit several users at once">#</a></h2>
 <div class="admonition admonition-warning">
-<div data-bai-block="94" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="95" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="95"><strong>Projects</strong> replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there.</p>
+<p data-bai-block="96"><strong>Projects</strong> replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="96">Select the users with the checkboxes in the list.</li>
-<li data-bai-block="97">Click the edit button (pencil icon) next to the number of selected users.</li>
-<li data-bai-block="98">Fill in only the fields you want to change: <strong>Projects</strong>, <strong>User Status</strong>, <strong>Resource Policy</strong>, <strong>Container UID</strong>, <strong>Container GID</strong>, or <strong>Supplementary GID</strong>.</li>
-<li data-bai-block="99">Check the email addresses at the top of the dialog, then click <strong>Save</strong>.</li>
+<li data-bai-block="97">Select the users with the checkboxes in the list.</li>
+<li data-bai-block="98">Click the edit button (pencil icon) next to the number of selected users.</li>
+<li data-bai-block="99">Fill in only the fields you want to change: <strong>Projects</strong>, <strong>User Status</strong>, <strong>Resource Policy</strong>, <strong>Container UID</strong>, <strong>Container GID</strong>, or <strong>Supplementary GID</strong>.</li>
+<li data-bai-block="100">Check the email addresses at the top of the dialog, then click <strong>Save</strong>.</li>
 </ol>
-<p><figure data-bai-block="100" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>Figure 34.8</figcaption></figure>
+<p><figure data-bai-block="101" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>Figure 34.8</figcaption></figure>
 </p>
-<p data-bai-block="101">A field you leave empty stays as it is for every user. To clear a value, edit the user alone.</p>
-<p data-bai-block="102">Files made before you change a UID or GID still belong to the old ID, so the user may no longer be able to change them.</p>
-<p data-bai-block="103">A message shows how many users were updated. Error messages do not name the users that failed, so check the list afterwards.</p>
+<p data-bai-block="102">A field you leave empty stays as it is for every user. To clear a value, edit the user alone.</p>
+<p data-bai-block="103">Files made before you change a UID or GID still belong to the old ID, so the user may no longer be able to change them.</p>
+<p data-bai-block="104">A message shows how many users were updated. Error messages do not name the users that failed, so check the list afterwards.</p>
 <p><a id="use-as-this-user"></a></p>
-<h2 data-bai-block="104" id="admin_users-use-as-this-user">Use as this user<a class="hash-link" href="#admin_users-use-as-this-user" aria-label="Direct link to Use as this user">#</a></h2>
-<p data-bai-block="105">To see what a user sees, open the WebUI with their permissions. This works for active users other than yourself.</p>
+<h2 data-bai-block="105" id="admin_users-use-as-this-user">Use as this user<a class="hash-link" href="#admin_users-use-as-this-user" aria-label="Direct link to Use as this user">#</a></h2>
+<p data-bai-block="106">To see what a user sees, open the WebUI with their permissions. This works for active users other than yourself.</p>
 <ol>
-<li data-bai-block="106">Open the more menu in the user&#39;s row and select <strong>Use as this user</strong>.</li>
-<li data-bai-block="107">To show raw error details in the new tab, select <strong>Debug mode</strong>.</li>
-<li data-bai-block="108">Click <strong>Open in new tab</strong>. A banner in the tab shows whose account you are using.</li>
-<li data-bai-block="109">When you are done, click <strong>Exit</strong> in the banner. The tab returns to your own account.</li>
+<li data-bai-block="107">Open the more menu in the user&#39;s row and select <strong>Use as this user</strong>.</li>
+<li data-bai-block="108">To show raw error details in the new tab, select <strong>Debug mode</strong>.</li>
+<li data-bai-block="109">Click <strong>Open in new tab</strong>. A banner in the tab shows whose account you are using.</li>
+<li data-bai-block="110">When you are done, click <strong>Exit</strong> in the banner. The tab returns to your own account.</li>
 </ol>
-<p><figure data-bai-block="110" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 34.9</figcaption></figure>
+<p><figure data-bai-block="111" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 34.9</figcaption></figure>
 </p>
-<p data-bai-block="111">Everything you do in that tab is done as the user. The audit log also records that your account did it. Your other tabs do not change.</p>
+<p data-bai-block="112">Everything you do in that tab is done as the user. The audit log also records that your account did it. Your other tabs do not change.</p>
 <p><a id="inactivate-user-account"></a></p>
-<h2 data-bai-block="112" id="admin_users-deactivate-or-reactivate-a-user">Deactivate or reactivate a user<a class="hash-link" href="#admin_users-deactivate-or-reactivate-a-user" aria-label="Direct link to Deactivate or reactivate a user">#</a></h2>
-<p data-bai-block="113">Deactivate an account to stop its owner from logging in. Usage records, folders, and keypairs are kept.</p>
+<h2 data-bai-block="113" id="admin_users-deactivate-or-reactivate-a-user">Deactivate or reactivate a user<a class="hash-link" href="#admin_users-deactivate-or-reactivate-a-user" aria-label="Direct link to Deactivate or reactivate a user">#</a></h2>
+<p data-bai-block="114">Deactivate an account to stop its owner from logging in. Usage records, folders, and keypairs are kept. Running sessions do not stop; if they should, <a href="./admin_sessions.html#terminate-any-session">terminate them</a> yourself.</p>
 <ol>
-<li data-bai-block="114">In the <strong>Active</strong> list, click <strong>Deactivate</strong> next to the user&#39;s email address.</li>
-<li data-bai-block="115">Click <strong>Deactivate</strong> again to confirm.</li>
+<li data-bai-block="115">In the <strong>Active</strong> list, click <strong>Deactivate</strong> next to the user&#39;s email address.</li>
+<li data-bai-block="116">Click <strong>Deactivate</strong> again to confirm.</li>
 </ol>
-<p><figure data-bai-block="116" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>Figure 34.10</figcaption></figure>
+<p><figure data-bai-block="117" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>Figure 34.10</figcaption></figure>
 </p>
-<p data-bai-block="117">To reactivate the user:</p>
+<p data-bai-block="118">To reactivate the user:</p>
 <ol>
-<li data-bai-block="118">Open the <strong>Inactive</strong> list.</li>
-<li data-bai-block="119">Click <strong>Activate</strong> next to the email address and confirm.</li>
+<li data-bai-block="119">Open the <strong>Inactive</strong> list.</li>
+<li data-bai-block="120">Click <strong>Activate</strong> next to the email address and confirm.</li>
 </ol>
 <p><a id="unblock-login"></a></p>
-<h2 data-bai-block="120" id="admin_users-unblock-a-login">Unblock a login<a class="hash-link" href="#admin_users-unblock-a-login" aria-label="Direct link to Unblock a login">#</a></h2>
-<p data-bai-block="121">After repeated failed logins, an active user can be blocked for a while. To let them log in again at once:</p>
+<h2 data-bai-block="121" id="admin_users-unblock-a-login">Unblock a login<a class="hash-link" href="#admin_users-unblock-a-login" aria-label="Direct link to Unblock a login">#</a></h2>
+<p data-bai-block="122">After repeated failed logins, an active user can be blocked for a while. To let them log in again at once:</p>
 <ol>
-<li data-bai-block="122">Open the more menu in the user&#39;s row.</li>
-<li data-bai-block="123">Select <strong>Unblock login</strong> and confirm.</li>
+<li data-bai-block="123">Open the more menu in the user&#39;s row.</li>
+<li data-bai-block="124">Select <strong>Unblock login</strong> and confirm.</li>
 </ol>
 <p><a id="purge-inactive-users"></a></p>
-<h2 data-bai-block="124" id="admin_users-permanently-delete-users">Permanently delete users<a class="hash-link" href="#admin_users-permanently-delete-users" aria-label="Direct link to Permanently delete users">#</a></h2>
+<h2 data-bai-block="125" id="admin_users-permanently-delete-users">Permanently delete users<a class="hash-link" href="#admin_users-permanently-delete-users" aria-label="Direct link to Permanently delete users">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="125" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="126">This cannot be undone. The user&#39;s folders, session records, and keypairs are deleted with the account.</p>
+<p data-bai-block="127">This cannot be undone. The account is deleted with its session records, its keypairs, and every folder that is not shared with another user. You decide about shared folders in step 3.</p>
 </div></div>
 
 
-<p data-bai-block="127">If you still need files in a folder the user shared, copy them to another folder first.</p>
-<p data-bai-block="128">Only accounts in the <strong>Inactive</strong> list can be deleted. The list also holds accounts in <strong>Before Verification</strong>, so check that you have not selected someone who is waiting for approval.</p>
+<p data-bai-block="128">If you need files from the user&#39;s folders, copy them to another place <strong>before you deactivate the account</strong>. You can open the folders with <a href="#use-as-this-user">Use as this user</a>, which works only while the account is active. If it is already inactive, activate it again first.</p>
+<p data-bai-block="129">A user whose folders are mounted in a running session cannot be deleted. <a href="./admin_sessions.html#terminate-any-session">Terminate the session</a> first.</p>
+<p data-bai-block="130">Only accounts in the <strong>Inactive</strong> list can be deleted. The list also holds accounts in <strong>Before Verification</strong>, so check that you have not selected someone who is waiting for approval.</p>
 <ol>
-<li data-bai-block="129">Open the <strong>Inactive</strong> list.</li>
-<li data-bai-block="130">For one user, click <strong>Permanently Delete</strong> (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.</li>
-<li data-bai-block="131">Choose what happens to the things the users leave behind:<ul>
-<li data-bai-block="132"><strong>Delete shared virtual folders as well?</strong> If you select it, folders shared with other users are deleted too. If not, they move to your account.</li>
-<li data-bai-block="133"><strong>Delete created deployments as well?</strong> If you select it, their deployments are deleted too. If not, the deployments become yours.</li>
+<li data-bai-block="131">Open the <strong>Inactive</strong> list.</li>
+<li data-bai-block="132">For one user, click <strong>Permanently Delete</strong> (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.</li>
+<li data-bai-block="133">Choose what happens to the things the users leave behind:<ul>
+<li data-bai-block="134"><strong>Delete shared virtual folders as well?</strong> If you select it, folders that other users have accepted are deleted too. If not, they move to your account.</li>
+<li data-bai-block="135"><strong>Delete created deployments as well?</strong> If you select it, their deployments are deleted too. If not, the deployments become yours.</li>
 </ul>
 </li>
-<li data-bai-block="134">Type the phrase shown in the dialog and click <strong>Permanently Delete</strong>.</li>
+<li data-bai-block="136">Type the phrase shown in the dialog and click <strong>Permanently Delete</strong>.</li>
 </ol>
-<p><figure data-bai-block="135" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 34.11</figcaption></figure>
+<p><figure data-bai-block="137" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 34.11</figcaption></figure>
 </p>
-<p data-bai-block="136">A user whose folders are mounted in a running session cannot be deleted. If some users fail, a list shows their addresses and the reasons, and the others are deleted.</p>
+<p data-bai-block="138">If some users fail, a list shows their addresses and the reasons, and the others are deleted.</p>
 
 </section>
     <div class="page-footer">
