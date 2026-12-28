@@ -95,6 +95,10 @@ If the button is disabled, you do not have permission to leave the folder.
 
 Create the folder in the project, and every member can open and mount it without an invitation. You need permission to create folders in that project.
 
+:::warning
+In a project folder, every member of the project can by default change and delete the files in the folder explorer, and delete the folder itself. For files that others must not touch, create the folder in **My Project** and share it as **Read only**.
+:::
+
 1. In the project selector in the top bar, select the project.
 2. [Create a storage folder](#create-storage-folder). Under **Target Project**, select **Current Project**.
 

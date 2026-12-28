@@ -37,10 +37,14 @@ To see how much space is left on a storage host that supports quotas, click the 
 
 ## Create a storage folder
 
+:::warning
+In a project folder, every member of the project can by default change and delete the files in the folder explorer, and delete the folder itself. For files that others must not touch, create the folder in **My Project**.
+:::
+
 1. On the **Data** page, click **Create Folder**.
 2. Under **Target Project**, select who the folder is for.
-   - **Current Project**: every member of the project can open and mount it. At first, the other members can only read it in their sessions, and you can also write.
-   - **My Project**: only you and the people you [share it with](#share-storage-folders-with-other-users) can see it.
+   - **Current Project**: every member of the project can open and mount it. In sessions, the other members can only read it at first, and you can also write.
+   - **My Project**: only you, the people you [share it with](#share-storage-folders-with-other-users) and administrators can see it.
 3. Enter a **Folder name** of up to 64 characters. Use letters, numbers, hyphens (`-`), underscores (`_`) and dots (`.`). The name cannot start with a dot.
 4. Fill in the other fields if you need them.
 5. Click **Create**. If you are asked whether the other members of the project may see the folder, click **Create** again.
@@ -81,7 +85,7 @@ Deleted files cannot be restored. The **Trash** tab on the **Data** page is only
 - To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in **More actions** (⋮).
 - To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.
 
-**Upload**, **Create Folder** and **Create File** are disabled if you may not write to the folder. They also need a permission on its storage host: `upload-file` for **Upload**, `create-vfolder` for **Create Folder**, and both for **Create File**. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the missing permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
+**Upload**, **Create Folder** and **Create File** are disabled if you may not write to the folder. You also need permissions on its storage host: `upload-file` for **Upload**, `create-vfolder` and `modify-vfolder` for **Create Folder**, and `create-vfolder` and `upload-file` for **Create File**. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the missing permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
 
 If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.
 
@@ -130,7 +134,7 @@ New sessions mount the folder under its new name. If your scripts contain the ol
 
 ## Delete a folder
 
-A deleted folder goes to the **Trash** tab first. You can restore it until you delete it forever. To free the space its files take, [delete it permanently](#delete-a-folder-permanently).
+A deleted folder goes to the **Trash** tab first. You can restore it until it is deleted forever. Others who may delete it can do that too: in a project folder, by default every member of the project. To free the space its files take, [delete it permanently](#delete-a-folder-permanently).
 
 1. On the **Data** page, click **Move to trash bin** next to the folder's name.
 2. Click **Confirm**.
