@@ -1141,7 +1141,7 @@
       "Invited": "Προσκλήθηκε επιτυχώς",
       "LeaveProjectSharedFolderDesc": "Ο φάκελος ‘{{folderName}}’ θα αφαιρεθεί από όλα τα μέλη του έργου ‘{{projectName}}’. Θέλετε να αποχωρήσετε;",
       "LeaveSharedFolder": "Αφήστε το κοινόχρηστο φάκελο",
-      "LeaveSharedFolderDesc": "Θέλετε να αφήσετε τον κοινόχρηστο φάκελο '{{foldername}}';",
+      "LeaveSharedFolderDesc": "Θέλετε να αφήσετε τον κοινόχρηστο φάκελο '{{folderName}}';",
       "NoMoreInvitation": "Δεν υπάρχουν προσκλήσεις για αξιολόγηση.",
       "NoPermissionToLeaveSharedFolder": "Δεν έχετε δικαίωμα αποχώρησης από αυτόν τον κοινόχρηστο φάκελο.",
       "Pending": "Σε εκκρεμότητα",
@@ -1825,7 +1825,7 @@
     "Username": "Όνομα χρήστη",
     "ValidationIssues": "Υπάρχουν προβλήματα επικύρωσης",
     "Value": "Τιμή",
-    "ValueRequired": "Παρακαλώ εισάγετε {{ όνομα }}",
+    "ValueRequired": "Παρακαλώ εισάγετε {{ name }}",
     "validation": {
       "LetterNumber-_dot": "Επιτρέπει γράμματα, αριθμούς και -_.",
       "NumbersOnly": "Επιτρέπει μόνο τους αριθμούς"
@@ -1931,7 +1931,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Αυτή η διεύθυνση επιστροφής δεν επιτρέπεται. Επιτρέπονται μόνο διευθύνσεις στον ίδιο ιστότοπο με αυτόν τον διακομιστή.",
-    "ConfirmLoginMessage": "Θα θέλατε να συνδεθείτε με {{όνομα χρήστη}} ({{email}}) λογαριασμό?",
+    "ConfirmLoginMessage": "Θα θέλατε να συνδεθείτε με {{username}} ({{email}}) λογαριασμό?",
     "InteractiveLoginWithBackendAI": "Συνδεθείτε με το λογαριασμό σας Backend.AI",
     "RedirectDestination": "Προορισμός ανακατεύθυνσης",
     "ServiceName": "Όνομα υπηρεσίας",
