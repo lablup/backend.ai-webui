@@ -2174,7 +2174,7 @@
     "Manual": "マニュアル",
     "MaxValueNotification": "{{ name }}最大値は{{ max }}です",
     "ModifiedAt": "更新日",
-    "NSelected": "{count}}を選択",
+    "NSelected": "{{count}}を選択",
     "NavigateToDetailPage": "詳細ページへ",
     "NewPassword": "新しいパスワード",
     "None": "なし",
