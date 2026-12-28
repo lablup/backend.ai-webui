@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Model Store" />
   <meta name="twitter:description" content="The Model Store lists models that your administrator has prepared. Open one to read about it, then deploy it to get a running service of your own." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Model Store","inLanguage":"en","description":"The Model Store lists models that your administrator has prepared. Open one to read about it, then deploy it to get a running service of your own.","dateModified":"2026-12-28T16:18:27.000Z","url":"https://webui.docs.backend.ai/next/en/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Model Store","inLanguage":"en","description":"The Model Store lists models that your administrator has prepared. Open one to read about it, then deploy it to get a running service of your own.","dateModified":"2026-12-28T16:38:43.000Z","url":"https://webui.docs.backend.ai/next/en/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/model_store.html" />
   <link rel="alternate" hreflang="en" href="../en/model_store.html" />
   <link rel="alternate" hreflang="ja" href="../ja/model_store.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (25358d0)">v26.11.0-alpha.0 (25358d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -162,50 +162,47 @@
 <h2 data-bai-block="3" id="model_store-find-a-model">Find a model<a class="hash-link" href="#model_store-find-a-model" aria-label="Direct link to Find a model">#</a></h2>
 <ol>
 <li data-bai-block="4">In the sidebar, click <strong>Model Store</strong>.</li>
-<li data-bai-block="5">Narrow the list with the filter bar. A model must match every condition you add.<ul>
-<li data-bai-block="6"><strong>Model Name</strong> finds models by name.</li>
-<li data-bai-block="7"><strong>Storage Host</strong> shows only the models kept on one storage host, or with <strong>not equals</strong> all the others.</li>
-</ul>
-</li>
-<li data-bai-block="8">Click a card to read the details.</li>
+<li data-bai-block="5">Narrow the list with the filter bar, by <strong>Model Name</strong> or <strong>Storage Host</strong>. A model must match every condition you add. To leave out the models on one host, select <strong>not equals</strong>.</li>
+<li data-bai-block="6">Click a card to read the details.</li>
 </ol>
-<p data-bai-block="9">The newest models come first. To change the order, use the sort menu next to the filter bar.</p>
-<p data-bai-block="10">A faded card has no deployment preset that fits the model. You can read its details, but you cannot deploy it from here.</p>
-<p data-bai-block="11">If the page says <strong>Model Store project not found</strong>, the Model Store is not set up on this server, or your account has no access to it. Ask your administrator.</p>
+<p data-bai-block="7">The newest models come first. To change the order, use the sort menu next to the filter bar.</p>
+<p data-bai-block="8">A faded card has no deployment preset that fits the model. A preset is a set of deployment settings an administrator has prepared. You can read its details, but you cannot deploy it from here.</p>
+<p data-bai-block="9">If the page says <strong>Model Store project not found</strong>, the Model Store is not set up on this server, or your account has no access to it. Ask your administrator.</p>
 <p><a id="model-card-details"></a></p>
-<h2 data-bai-block="12" id="model_store-read-the-model-card">Read the model card<a class="hash-link" href="#model_store-read-the-model-card" aria-label="Direct link to Read the model card">#</a></h2>
-<p data-bai-block="13">The card opens on the right with the description, the labels and the license. Before you deploy, look at two items:</p>
+<h2 data-bai-block="10" id="model_store-read-the-model-card">Read the model card<a class="hash-link" href="#model_store-read-the-model-card" aria-label="Direct link to Read the model card">#</a></h2>
+<p data-bai-block="11">The card opens on the right with the description, the labels and the license. Before you deploy, look at two items:</p>
 <ul>
-<li data-bai-block="14"><strong>Min Resource</strong> is the least CPU, memory and GPU the model needs.</li>
-<li data-bai-block="15"><strong>Model Folder</strong> opens the folder, where you can see the files the model consists of.</li>
+<li data-bai-block="12"><strong>Min Resource</strong> is the least CPU, memory and GPU the model needs.</li>
+<li data-bai-block="13"><strong>Model Folder</strong> opens the folder with the files of the model.</li>
 </ul>
-<p data-bai-block="16">If the model has a README, it is shown at the bottom.</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 25.2</figcaption></figure>
+<p data-bai-block="14">If the model has a README, it is shown at the bottom.</p>
+<p><figure data-bai-block="15" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 25.2</figcaption></figure>
 </p>
 <p><a id="deploy-from-model-store"></a></p>
-<h2 data-bai-block="18" id="model_store-deploy-the-model">Deploy the model<a class="hash-link" href="#model_store-deploy-the-model" aria-label="Direct link to Deploy the model">#</a></h2>
+<h2 data-bai-block="16" id="model_store-deploy-the-model">Deploy the model<a class="hash-link" href="#model_store-deploy-the-model" aria-label="Direct link to Deploy the model">#</a></h2>
 <div class="admonition admonition-warning">
-<div data-bai-block="19" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="17" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="20">If only one preset fits the model and your project has only one resource group, the deployment is created as soon as you click <strong>Deploy</strong>. No dialog asks first.</p>
+<p data-bai-block="18">If only one preset fits the model and the project selected in the top bar has only one resource group, the deployment is created as soon as you click <strong>Deploy</strong>. No dialog asks first, and you cannot change later whether the deployment is open to the public. To decide that yourself, <a href="./deployment.html#create-deployment">create the deployment</a> on the <strong>Deployments</strong> page.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="21">In the model card, click <strong>Deploy</strong>. <strong>Create New Deployment with Preset</strong> opens.</li>
-<li data-bai-block="22">Check <strong>Preset</strong> and <strong>Resource Group</strong>. Both are already filled in. The ⓘ button next to <strong>Preset</strong> shows what the preset sets.</li>
-<li data-bai-block="23">Click <strong>Deploy</strong>. The page of the new deployment opens.</li>
+<li data-bai-block="19">In the model card, click <strong>Deploy</strong>. <strong>Create New Deployment with Preset</strong> opens.</li>
+<li data-bai-block="20">Check <strong>Preset</strong> and <strong>Resource Group</strong>. Both are already filled in. You cannot change the resource group later. The ⓘ button next to <strong>Preset</strong> shows what the preset sets, including public access.</li>
+<li data-bai-block="21">Click <strong>Deploy</strong>. The page of the new deployment opens.</li>
 </ol>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>Figure 25.3</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>Figure 25.3</figcaption></figure>
 </p>
-<p data-bai-block="25">The model answers once its first replica is running. Until then, watch <a href="./deployment_manage.html#deployment-detail-page">the state of your deployment</a>. Then <a href="./deployment_access.html#accessing-your-deployment">call it from your app</a>.</p>
-<p data-bai-block="26">The preset decides whether the deployment is open to the public. If the preset does not say, the deployment is private, and <a href="./deployment_access.html#generating-tokens">every request needs an access token</a>. You cannot change this later. To choose it yourself, <a href="./deployment.html#create-deployment">create the deployment on the Deployments page</a>.</p>
+<p data-bai-block="23">The model answers once the banner <strong>Deployment is ready</strong> appears on <a href="./deployment_manage.html#deployment-detail-page">the deployment&#39;s page</a>. Then <a href="./deployment_access.html#accessing-your-deployment">call it from your app</a>.</p>
+<p data-bai-block="24">If the preset does not say whether the deployment is open to the public, the deployment is private, and <a href="./deployment_access.html#generating-tokens">every request needs an access token</a>.</p>
+<p data-bai-block="25">The deployment uses resources until you pause or delete it. If you do not need it, <a href="./deployment_manage.html#terminating-a-deployment">delete it</a>.</p>
 <p><a id="cannot-deploy-from-model-store"></a></p>
-<h2 data-bai-block="27" id="model_store-if-you-cannot-deploy">If you cannot deploy<a class="hash-link" href="#model_store-if-you-cannot-deploy" aria-label="Direct link to If you cannot deploy">#</a></h2>
+<h2 data-bai-block="26" id="model_store-if-you-cannot-deploy">If you cannot deploy<a class="hash-link" href="#model_store-if-you-cannot-deploy" aria-label="Direct link to If you cannot deploy">#</a></h2>
 <ul>
-<li data-bai-block="28">If the dialog says <strong>No deployment presets available.</strong>, no preset fits this model. Click the <strong>Deployments page</strong> link in the message and create the deployment there with your own settings.</li>
-<li data-bai-block="29">If <strong>Deploy</strong> is disabled in the model card, your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.</li>
+<li data-bai-block="27">If the dialog says <strong>No deployment presets available.</strong>, no preset fits this model. Click the <strong>Deployments page</strong> link in the message and <a href="./deployment.html#create-deployment">create a deployment</a> there with your own settings. The model does not come along. If its folder is not in the list when you add the revision, ask your administrator to prepare a preset for the model.</li>
+<li data-bai-block="28">If <strong>Deploy</strong> is disabled in the model card, the project selected in the top bar has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.</li>
 </ul>
 
 </section>

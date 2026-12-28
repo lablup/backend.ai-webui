@@ -6,7 +6,9 @@ navTitle: Call a Deployment
 
 # Call a deployment
 
-To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token. Only the owner of the deployment can create and delete tokens.
+To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token. Both are on the deployment's page: on the **Deployments** page, click the deployment's name.
+
+Only the owner of the deployment can create and delete tokens. To use a private deployment of another user, ask its owner for a token.
 
 <a id="generating-tokens"></a>
 <a id="creating-an-access-token"></a>
@@ -32,22 +34,33 @@ A token with **No Expiration** is listed with a date at the end of 2099.
 
 ## Send a request
 
-1. In the **Basic Information** card, copy **Endpoint URL**.
-2. Send the token in the `Authorization` header:
+1. On the deployment's page, check that the banner **Deployment is ready** is there.
+2. In the **Basic Information** card, copy **Endpoint URL**.
+3. Send the token in the `Authorization` header. This example works for vLLM and SGLang and lists the names of the models:
 
-```bash
-export API_TOKEN="<token>"
-export MODEL_SERVICE_ENDPOINT="<endpoint URL>"
-curl -H "Content-Type: application/json" -X GET \
-  -H "Authorization: Bearer $API_TOKEN" \
-  "$MODEL_SERVICE_ENDPOINT"
-```
+   ```bash
+   export API_TOKEN="<token>"
+   export MODEL_SERVICE_ENDPOINT="<endpoint URL without a slash at the end>"
+   curl -H "Authorization: Bearer $API_TOKEN" \
+     "$MODEL_SERVICE_ENDPOINT/v1/models"
+   ```
 
-`BackendAI` in place of `Bearer` works too. For a public deployment, leave out the line with `Authorization`.
+4. Ask the model something. Put a name from the answer in place of `<model name>`:
 
-The paths after the endpoint URL depend on the program that runs your model. Look them up in its documentation.
+   ```bash
+   curl -H "Authorization: Bearer $API_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"model": "<model name>", "messages": [{"role": "user", "content": "Hello"}]}' \
+     "$MODEL_SERVICE_ENDPOINT/v1/chat/completions"
+   ```
 
-If the address does not answer at all, check the network first. The caller must be able to reach the address, which may not be possible from outside a closed network.
+`BackendAI` in place of `Bearer` works too. For a public deployment, leave out the `Authorization` header.
+
+Other programs use other paths after the endpoint URL. Look them up in the documentation of the program, which is **Runtime** in the **Current Revision** tab.
+
+If the answer is `401` or `403`, the token was refused. Check that you copied all of it, and that it has not expired or been deleted.
+
+If the address does not answer at all, check the network first. Your app or script must be able to reach the address, which may not be possible from outside a closed network.
 
 <a id="llm-chat-test"></a>
 
@@ -58,7 +71,7 @@ If the address does not answer at all, check the network first. The caller must 
 
 <a id="choosing-a-token-on-the-chat-page"></a>
 
-For a private deployment, Chat uses the newest valid token by itself. If Chat cannot reach the model with that token, choose another one in [the form that appears](chat.md#model-connection-settings).
+For a private deployment, [create a token](#creating-an-access-token) first. Chat uses the newest valid one by itself. If Chat cannot reach the model with that token, choose another one in [the form that appears](chat.md#model-connection-settings).
 
 <a id="deleting-an-access-token"></a>
 
@@ -69,4 +82,4 @@ Apps that still send the token are refused as soon as it is deleted. You cannot 
 :::
 
 1. In the **Access Tokens** card, click **Delete Access Token** next to the token.
-2. Type `delete` and confirm.
+2. Type `delete` and click **Delete**.

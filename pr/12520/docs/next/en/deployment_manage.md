@@ -12,7 +12,7 @@ Only the owner of a deployment can manage its auto-scaling rules and access toke
 
 <a id="deployment-alerts"></a>
 
-## Check whether it works
+## Check whether the deployment works
 
 A banner at the top of the page tells you the state and what to do next.
 
@@ -22,7 +22,7 @@ A banner at the top of the page tells you the state and what to do next.
 | **Private deployment - use an access token to access the endpoint.** | Click **Add Access Token** to [create the first token](deployment_access.md#generating-tokens). |
 | **No revision is deployed** | Click **Add Revision** to [add one](deployment.md#add-revision). |
 | **The desired replica count is 0** | Click **Edit** and set **Desired Replicas** to 1 or more. |
-| **No replicas are available** | Wait if the deployment has only started. Otherwise see [If a deployment does not start](#deployment-does-not-start). |
+| **No replicas are available** | If you started the deployment a moment ago, wait. Otherwise see [If a deployment does not start](#deployment-does-not-start). |
 | **This deployment belongs to a different project** | Click the button in the banner to switch to that project. You cannot add a revision before you do. |
 
 The address for your apps is **Endpoint URL** in the **Basic Information** card.
@@ -35,8 +35,12 @@ The address for your apps is **Endpoint URL** in the **Basic Information** card.
 
 1. In the **Replicas** card, select **Terminated**. Replicas that failed are listed here with **Failed to Start**, not under **Running**. If the list is empty, select **Running**. A replica in **Provisioning** is still waiting to start; go on with step 3.
 2. Click the name in the **Session** column and read the session's logs. They usually hold the reason.
-3. If there is no session or its logs say nothing, click the history button next to the replica's state. **Replica Scheduling History** shows which step failed, with an error code and a message.
-4. Correct the settings in [a new revision](#new-revision-based-on-this). If a large model needs longer to load, raise **Startup Grace Period**.
+3. If there is no session or its logs say nothing, click the history button next to the replica's state. **Replica Scheduling History** shows which step failed, with an error code and a message. If that does not help either, look at [the scheduling history of the deployment](#scheduling-history).
+4. Remove the cause:
+   - If a setting is wrong, correct it in [a new revision](#new-revision-based-on-this).
+   - If a large model needs longer to load, raise [Startup Grace Period](deployment_settings.md#health-check-and-pre-start-actions) in a new revision. A replica that does not answer within this time is stopped.
+   - If there are not enough resources, ask for less in a new revision, or wait until other sessions end.
+   - If you do not understand the message, send it to your administrator.
 
 <a id="replicas-tab-history"></a>
 
@@ -46,7 +50,9 @@ The address for your apps is **Endpoint URL** in the **Basic Information** card.
 
 ## Change what the deployment runs
 
-You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in **Revision History**, so you can go back. A deployment made from a preset keeps up to 10 of them, unless the preset sets another number.
+You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in **Revision History**, so you can go back. A deployment made from [a preset](deployment.md#using-a-preset-when-deploying-a-model) keeps up to 10 of them, unless the preset sets another number.
+
+When you apply a revision, the old replicas go on answering until new ones are running, unless a preset sets another way. During that time the extra replicas need free resources.
 
 <a id="new-revision-based-on-this"></a>
 
@@ -65,7 +71,7 @@ You cannot edit a revision. To change the model, the image, the resources or the
 
 ![](images/revision_history_tab.webp)
 
-**Apply** is disabled for the current revision, for one that is already being applied, and when the deployment is stopped.
+**Apply** is disabled for the current revision, for one that is already being applied, and when the deployment is being deleted or has been deleted.
 
 ### Compare two revisions
 
@@ -96,14 +102,14 @@ You can change the name and the tags in the same dialog. **Open to Public** is s
 A rule adds or removes replicas when a measured value crosses a threshold.
 
 :::warning
-**Min Replicas** starts at 0. With **Scale In** or **Scale In & Out**, such a rule can remove every replica, and the deployment stops answering. To keep it answering, set **Min Replicas** to 1 or more.
+**Min Replicas** starts at 0. If you leave it there, a rule with **Scale In** or **Scale In & Out** can remove every replica, and the deployment stops answering. To keep it answering, set **Min Replicas** to 1 or more.
 :::
 
 1. In the **Auto-scaling** card, click **Add Rules**.
 2. In **Metric Source**, select where the value comes from.
-   - **Kernel** measures the replicas themselves. Enter a **Metric Name** such as `cpu_util` or `mem`.
+   - **Kernel** measures the replicas themselves. In **Metric Name**, enter `cpu_util` for the CPU use or `mem` for the memory use. Both are measured in percent.
    - **Prometheus** uses a query that an administrator has prepared. Select it from the list.
-3. In **Condition**, select when the rule acts, and enter the threshold:
+3. In **Condition**, select when the rule acts, and enter the threshold, for example `80` for 80 percent of the memory:
    - **Scale In** removes replicas when the value is below the threshold.
    - **Scale Out** adds replicas when the value is above the threshold.
    - **Scale In & Out** removes them below the lower threshold and adds them above the upper one.
@@ -118,7 +124,7 @@ A rule adds or removes replicas when a measured value crosses a threshold.
 | **Min Replicas** | The rule never goes below this number | 0 |
 | **Max Replicas** | The rule never goes above this number | 5 |
 
-A rule changes **Desired Replicas** in the **Basic Information** card. The number you set in the **Edit** dialog stays as it was. **Last Triggered** in the list tells you when a rule last did so. To change or delete a rule, use the buttons next to it.
+A rule changes **Desired Replicas** in the **Basic Information** card, and that is how many replicas run. The **Edit** dialog still shows the number you set there. **Last Triggered** in the list tells you when a rule last changed the number of replicas. To change or delete a rule, use the buttons next to it.
 
 <a id="terminating-a-deployment"></a>
 
@@ -140,7 +146,7 @@ The deployment stays visible under **Terminated** on the **Deployments** page.
 
 ## Reference
 
-The **Audit Log** tab lists what was done to this deployment.
+To see who changed the deployment and when, open the **Audit Log** tab.
 
 <a id="replicas"></a>
 
@@ -151,7 +157,7 @@ Each replica has three separate states.
 | Column | Values | Meaning |
 |---|---|---|
 | **Lifecycle** | **Provisioning**, **Running**, **Terminating**, **Terminated**, **Failed to Start** | How far the replica has come. |
-| **Health Status** | **Healthy**, **Unhealthy**, **Degraded**, **Not Checked** | The last health check. **Not Checked** is not an error: no check has finished yet. |
+| **Health Status** | **Healthy**, **Unhealthy**, **Degraded**, **Not Checked** | The last health check. **Unhealthy**: it failed too often in a row, so the replica gets no requests. Read the logs of its session. **Degraded**: the check cannot reach the replica, so it gets no requests for now. **Not Checked** is not an error: no check has finished yet. |
 | **Traffic Status** | **Active**, **Inactive** | Whether the replica gets requests. |
 
 ![](images/replica_status_filter.webp)

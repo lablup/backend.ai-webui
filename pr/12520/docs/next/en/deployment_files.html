@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Deployment Configuration Files" />
   <meta name="twitter:description" content="You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set.","dateModified":"2026-12-28T15:54:35.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployment Configuration Files","inLanguage":"en","description":"You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set.","dateModified":"2026-12-28T16:38:43.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (25358d0)">v26.11.0-alpha.0 (25358d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -156,7 +156,7 @@
     <section class="chapter" id="chapter-deployment_files">
 <p><a id="custom-runtime-config-files"></a></p>
 <h1 data-bai-block="0" id="deployment_files-deployment-configuration-files">Deployment configuration files<a class="hash-link" href="#deployment_files-deployment-configuration-files" aria-label="Direct link to Deployment configuration files">#</a></h1>
-<p data-bai-block="1">You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set. Both files are optional.</p>
+<p data-bai-block="1">You can keep the settings of a deployment as files in the model folder, next to the model. Whoever deploys the folder then has less to set. There are two files, and both are optional.</p>
 <table>
 <thead>
 <tr data-bai-block="2">
@@ -186,7 +186,7 @@
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">-m</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">http.server</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">--directory</span></span>
-<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/home/work</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/models</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">"8000"</span></span>
 <span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span>
 <span class="line"><span style="color:#85E89D">      health_check</span><span style="color:#E1E4E8">:</span></span>
@@ -199,176 +199,183 @@
 <ol>
 <li data-bai-block="9">Save your version as <code>model-definition.yaml</code>. The name <code>model-definition.yml</code> works too.</li>
 <li data-bai-block="10"><a href="#uploading-model-definition-file-to-model-type-folder">Upload it</a> to the top level of the model folder.</li>
-<li data-bai-block="11"><a href="./deployment.html#add-revision">Add a revision</a> with the <strong>Custom</strong> runtime, and leave <strong>Command</strong>, <strong>Port</strong> and the pre-start actions empty.</li>
+<li data-bai-block="11"><a href="./deployment.html#create-deployment">Create a deployment</a> if you have none, and <a href="./deployment.html#add-revision">add a revision</a>, the settings it runs with. Choose the <strong>Custom</strong> runtime, and leave <strong>Command</strong>, <strong>Port</strong> and the pre-start actions empty.</li>
+<li data-bai-block="12">On the deployment&#39;s page, wait for the banner <strong>Deployment is ready</strong>. If it does not appear, see <a href="./deployment_manage.html#deployment-does-not-start">If a deployment does not start</a>.</li>
 </ol>
-<p data-bai-block="12">For a file with another name or in another place, enter its path in <a href="./deployment_settings.html#advanced-settings">Model Definition File Path</a>.</p>
+<p data-bai-block="13">For a file with another name or in another place, enter its path in <a href="./deployment_settings.html#advanced-settings">Model Definition File Path</a>.</p>
 <p><a id="model-definition-fields"></a></p>
-<h3 data-bai-block="13" id="deployment_files-fields">Fields<a class="hash-link" href="#deployment_files-fields" aria-label="Direct link to Fields">#</a></h3>
+<h3 data-bai-block="14" id="deployment_files-fields">Fields<a class="hash-link" href="#deployment_files-fields" aria-label="Direct link to Fields">#</a></h3>
 <table>
 <thead>
-<tr data-bai-block="14">
+<tr data-bai-block="15">
 <th>Field</th>
 <th>Required</th>
 <th>Meaning</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="15">
+<tbody><tr data-bai-block="16">
 <td><code>name</code></td>
 <td>yes</td>
 <td>The name of the model</td>
 </tr>
-<tr data-bai-block="16">
+<tr data-bai-block="17">
 <td><code>model_path</code></td>
 <td>yes</td>
-<td>Where the model is in the replica</td>
+<td>Where the replica finds the model folder. It is <code>/models</code>, unless you change <strong>Mount Destination For Model Folder</strong>.</td>
 </tr>
-<tr data-bai-block="17">
+<tr data-bai-block="18">
 <td><code>service</code></td>
 <td>to serve the model</td>
 <td>Holds the fields below</td>
 </tr>
-<tr data-bai-block="18">
+<tr data-bai-block="19">
 <td><code>service.start_command</code></td>
 <td>yes</td>
 <td>The command that starts your server. As text, it runs through a shell. As a list, it runs without one.</td>
 </tr>
-<tr data-bai-block="19">
+<tr data-bai-block="20">
 <td><code>service.shell</code></td>
 <td>no</td>
 <td>The shell for a command written as text, <code>/bin/bash</code> if you leave it out</td>
 </tr>
-<tr data-bai-block="20">
+<tr data-bai-block="21">
 <td><code>service.port</code></td>
 <td>yes</td>
 <td>The port your server listens on</td>
 </tr>
-<tr data-bai-block="21">
+<tr data-bai-block="22">
 <td><code>service.pre_start_actions</code></td>
 <td>no</td>
 <td><a href="#prestart-actions">Actions</a> that run before the server starts, one after another</td>
 </tr>
-<tr data-bai-block="22">
+<tr data-bai-block="23">
 <td><code>service.health_check</code></td>
 <td>no</td>
 <td>Holds the fields below. Without it, replicas are not checked.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="23">Under <code>health_check</code>:</p>
+<p data-bai-block="24">Under <code>health_check</code>:</p>
 <table>
 <thead>
-<tr data-bai-block="24">
+<tr data-bai-block="25">
 <th>Field</th>
 <th>Default</th>
 <th>Meaning</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="25">
+<tbody><tr data-bai-block="26">
 <td><code>path</code></td>
 <td>required</td>
 <td>The path that is called, for example <code>/health</code></td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="27">
 <td><code>interval</code></td>
 <td>10</td>
 <td>Seconds between two checks</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="28">
 <td><code>max_retries</code></td>
 <td>10</td>
 <td>Failed checks in a row that are allowed</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <td><code>max_wait_time</code></td>
 <td>15</td>
 <td>Seconds to wait for one answer</td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="30">
 <td><code>expected_status_code</code></td>
 <td>200</td>
 <td>The HTTP status of a healthy answer</td>
 </tr>
-<tr data-bai-block="30">
+<tr data-bai-block="31">
 <td><code>initial_delay</code></td>
 <td>60</td>
-<td>Seconds a starting replica has to pass its first check. If it does not, it is stopped. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more.</td>
+<td>Seconds a starting replica has to pass its first check. Failed checks do not count until then. If it does not pass in time, it is stopped. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more.</td>
 </tr>
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
-<h3 data-bai-block="31" id="deployment_files-what-a-health-check-does">What a health check does<a class="hash-link" href="#deployment_files-what-a-health-check-does" aria-label="Direct link to What a health check does">#</a></h3>
-<p data-bai-block="32">Users&#39; requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again. If it does not recover, it can be removed.</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.1</figcaption></figure>
+<h3 data-bai-block="32" id="deployment_files-what-a-health-check-does">What a health check does<a class="hash-link" href="#deployment_files-what-a-health-check-does" aria-label="Direct link to What a health check does">#</a></h3>
+<p data-bai-block="33">Users&#39; requests go only to healthy replicas. A replica that fails too often is taken out, and comes back when a check succeeds again. If it does not recover, it can be removed.</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.1</figcaption></figure>
 </p>
-<p data-bai-block="34">Each replica goes through these states:</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.2</figcaption></figure>
+<p data-bai-block="35">Each replica goes through these states:</p>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>Figure 28.2</figcaption></figure>
 </p>
-<p data-bai-block="36">The state on the screen can lag behind the one that decides about requests.</p>
+<p data-bai-block="37">The state on the screen can be older than the one that decides whether a replica gets requests.</p>
 <p><a id="time-to-unhealthy"></a></p>
-<p data-bai-block="37">A replica that does not answer is dealt with after this time:</p>
+<p data-bai-block="38">This is how long it takes until a replica that does not answer is stopped or counts as unhealthy:</p>
 <table>
 <thead>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <th>When</th>
 <th>After</th>
 <th>Default</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="39">
+<tbody><tr data-bai-block="40">
 <td>It never passed a check</td>
 <td><code>initial_delay</code>; the replica is stopped</td>
 <td>60 seconds</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="41">
 <td>It was healthy before</td>
 <td><code>interval × (max_retries + 1)</code>; it counts as unhealthy</td>
 <td>110 seconds</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>
-<h3 data-bai-block="41" id="deployment_files-pre-start-actions">Pre-start actions<a class="hash-link" href="#deployment_files-pre-start-actions" aria-label="Direct link to Pre-start actions">#</a></h3>
-<p data-bai-block="42">Each action has a name in <code>action</code> and its arguments in <code>args</code>:</p>
-<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
-<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
-<span class="line"><span style="color:#85E89D">    args</span><span style="color:#E1E4E8">:</span></span>
-<span class="line"><span style="color:#85E89D">      path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span></code></pre></div>
+<h3 data-bai-block="42" id="deployment_files-pre-start-actions">Pre-start actions<a class="hash-link" href="#deployment_files-pre-start-actions" aria-label="Direct link to Pre-start actions">#</a></h3>
+<p data-bai-block="43">Write the actions under <code>service</code>. Each one has a name in <code>action</code> and its arguments in <code>args</code>:</p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"my-model"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
+<span class="line"><span style="color:#85E89D">          args</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">            path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"python /models/server.py"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span></code></pre></div>
 <table>
 <thead>
-<tr data-bai-block="44">
+<tr data-bai-block="45">
 <th>Action</th>
 <th>What it does</th>
 <th>Arguments</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="45">
+<tbody><tr data-bai-block="46">
 <td><code>write_file</code></td>
 <td>Writes a file</td>
 <td><code>filename</code>, <code>body</code> (the content), <code>mode</code> (permissions, <code>644</code> if left out), <code>append</code> (<code>true</code> adds to the file, <code>false</code> replaces it)</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td><code>write_tempfile</code></td>
-<td>Writes a file with a temporary name that ends in <code>.py</code></td>
+<td>Writes a file with a temporary name that ends in <code>.py</code>. If another action needs the file, use <code>write_file</code>, where you choose the name.</td>
 <td><code>body</code>, <code>mode</code> (<code>644</code> if left out)</td>
 </tr>
-<tr data-bai-block="47">
-<td><code>run_command</code></td>
-<td>Runs a command and returns its output and errors</td>
-<td><code>command</code> as a list, for example <code>[&quot;python3&quot;, &quot;-m&quot;, &quot;http.server&quot;, &quot;8080&quot;]</code></td>
-</tr>
 <tr data-bai-block="48">
+<td><code>run_command</code></td>
+<td>Runs a command that ends by itself, for example to prepare data</td>
+<td><code>command</code> as a list, for example <code>[&quot;python3&quot;, &quot;/models/prepare.py&quot;]</code></td>
+</tr>
+<tr data-bai-block="49">
 <td><code>mkdir</code></td>
 <td>Creates a folder</td>
 <td><code>path</code></td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="50">
 <td><code>log</code></td>
 <td>Writes a message to the log</td>
 <td><code>message</code>, <code>debug</code> (<code>true</code> for a debug message)</td>
 </tr>
 </tbody></table>
 <p><a id="service-definition-file"></a></p>
-<h2 data-bai-block="50" id="deployment_files-set-defaults-with-deployment-configyaml">Set defaults with deployment-config.yaml<a class="hash-link" href="#deployment_files-set-defaults-with-deployment-configyaml" aria-label="Direct link to Set defaults with deployment-config.yaml">#</a></h2>
+<h2 data-bai-block="51" id="deployment_files-set-defaults-with-deployment-configyaml">Set defaults with deployment-config.yaml<a class="hash-link" href="#deployment_files-set-defaults-with-deployment-configyaml" aria-label="Direct link to Set defaults with deployment-config.yaml">#</a></h2>
 <ol>
-<li data-bai-block="51"><p>Save a file like this one as <code>deployment-config.yaml</code>:</p>
-<div data-bai-block="52" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
+<li data-bai-block="52"><p>Save a file like this one as <code>deployment-config.yaml</code>:</p>
+<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
 <span class="line"><span style="color:#85E89D">architecture</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"x86_64"</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#85E89D">resource_slots</span><span style="color:#E1E4E8">:</span></span>
@@ -382,59 +389,61 @@
 <span class="line"><span style="color:#85E89D">resource_opts</span><span style="color:#E1E4E8">:</span></span>
 <span class="line"><span style="color:#85E89D">  shmem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"8g"</span></span></code></pre></div>
 </li>
-<li data-bai-block="53"><p><a href="#uploading-model-definition-file-to-model-type-folder">Upload it</a> to the top level of the model folder.</p>
+<li data-bai-block="54"><p><a href="#uploading-model-definition-file-to-model-type-folder">Upload it</a> to the top level of the model folder.</p>
+</li>
+<li data-bai-block="55"><p><a href="./deployment.html#quick-deploy">Deploy the folder with a preset</a> whose runtime reads these files. In <strong>Advanced Mode</strong>, the image, CPU, memory and shared memory in the file are not used, because the form always sends its own.</p>
 </li>
 </ol>
 <table>
 <thead>
-<tr data-bai-block="54">
+<tr data-bai-block="56">
 <th>Field</th>
 <th>Meaning</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="55">
+<tbody><tr data-bai-block="57">
 <td><code>image</code></td>
-<td>The full name of the image. It counts only together with <code>architecture</code>.</td>
+<td>The full name of the image, as it is registered on this server. The ⓘ button next to a preset shows the name of the preset&#39;s image. For others, ask your administrator. It counts only together with <code>architecture</code>.</td>
 </tr>
-<tr data-bai-block="56">
+<tr data-bai-block="58">
 <td><code>architecture</code></td>
 <td>The CPU architecture of the image, for example <code>x86_64</code> or <code>aarch64</code></td>
 </tr>
-<tr data-bai-block="57">
+<tr data-bai-block="59">
 <td><code>resource_slots</code></td>
 <td>Resources for each replica: <code>cpu</code>, <code>mem</code> with a unit, and accelerators such as <code>&quot;cuda.shares&quot;</code> (parts of a GPU) or <code>&quot;cuda.device&quot;</code> (whole GPUs). Put quotes around a name that contains a dot.</td>
 </tr>
-<tr data-bai-block="58">
+<tr data-bai-block="60">
 <td><code>environ</code></td>
 <td>Environment variables. Every value must be text, so put quotes around numbers.</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="61">
 <td><code>resource_opts</code></td>
 <td>More options, such as <code>shmem</code> for the size of the shared memory</td>
 </tr>
 </tbody></table>
-<p data-bai-block="60">If the file has a syntax error or a value of the wrong type, no revision can be created from the folder.</p>
+<p data-bai-block="62">If the file has a syntax error or a value of the wrong type, no revision can be created from the folder.</p>
 <p><a id="deployment-config-priority"></a></p>
-<h3 data-bai-block="61" id="deployment_files-which-value-counts">Which value counts<a class="hash-link" href="#deployment_files-which-value-counts" aria-label="Direct link to Which value counts">#</a></h3>
-<p data-bai-block="62">If a value is set in more than one place, the later one in this list counts:</p>
+<h3 data-bai-block="63" id="deployment_files-which-value-counts">Which value counts<a class="hash-link" href="#deployment_files-which-value-counts" aria-label="Direct link to Which value counts">#</a></h3>
+<p data-bai-block="64">If a value is set in more than one place, the later one in this list counts:</p>
 <ol>
-<li data-bai-block="63">The deployment preset</li>
-<li data-bai-block="64"><code>deployment-config.yaml</code></li>
-<li data-bai-block="65">What you enter when you add the revision, or send through the API</li>
+<li data-bai-block="65">The deployment preset</li>
+<li data-bai-block="66"><code>deployment-config.yaml</code></li>
+<li data-bai-block="67">What you enter when you add the revision, or send through the API</li>
 </ol>
-<p data-bai-block="66"><code>resource_slots</code>, <code>resource_opts</code> and <code>environ</code> are combined entry by entry. An entry you do not set again keeps its value.</p>
-<p data-bai-block="67">In <strong>Advanced Mode</strong>, the form always sends its own image, CPU, memory and shared memory. The file&#39;s values for these count only when you deploy with a preset.</p>
-<p data-bai-block="68">A <code>service-definition.toml</code> file from an older setup is still read if there is no <code>deployment-config.yaml</code>. Use <code>deployment-config.yaml</code> for new folders.</p>
+<p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code> and <code>environ</code> are combined entry by entry. An entry you do not set again keeps its value.</p>
+<p data-bai-block="69">The command and the port that you enter when you add the revision count before those in <code>model-definition.yaml</code>.</p>
+<p data-bai-block="70">A <code>service-definition.toml</code> file from an older setup is still read if there is no <code>deployment-config.yaml</code>. Use <code>deployment-config.yaml</code> for new folders.</p>
 <p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
-<h2 data-bai-block="69" id="deployment_files-upload-the-files">Upload the files<a class="hash-link" href="#deployment_files-upload-the-files" aria-label="Direct link to Upload the files">#</a></h2>
+<h2 data-bai-block="71" id="deployment_files-upload-the-files">Upload the files<a class="hash-link" href="#deployment_files-upload-the-files" aria-label="Direct link to Upload the files">#</a></h2>
 <ol>
-<li data-bai-block="70">If you have no model folder yet, <a href="./vfolder.html#create-storage-folder">create one</a> with <strong>Usage Mode</strong> set to <strong>Models</strong>.</li>
-<li data-bai-block="71">On the <strong>Data</strong> page, click the folder&#39;s name. To find it, set the <strong>Usage Mode</strong> filter to <strong>Models</strong>.</li>
-<li data-bai-block="72"><a href="./vfolder.html#explore-folder">Upload the files</a> to the top level of the folder.</li>
+<li data-bai-block="72">If you have no model folder yet, <a href="./vfolder.html#create-storage-folder">create one</a> with <strong>Usage Mode</strong> set to <strong>Models</strong>.</li>
+<li data-bai-block="73">On the <strong>Data</strong> page, set the <strong>Usage Mode</strong> filter to <strong>Models</strong> to find the folder, then click its name.</li>
+<li data-bai-block="74"><a href="./vfolder.html#explore-folder">Upload the files</a> to the top level of the folder.</li>
 </ol>
-<p><figure data-bai-block="73" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>Figure 28.3</figcaption></figure>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>Figure 28.3</figcaption></figure>
 </p>
-<p data-bai-block="74">You can also edit the files there. The editor of the WebUI shows mistakes in their structure, and asks before it saves a file that has some.</p>
+<p data-bai-block="76">You can also edit the files there. The editor of the WebUI shows mistakes in their structure, and asks before it saves a file that has some.</p>
 
 </section>
     <div class="page-footer">
