@@ -36,7 +36,7 @@ On the **Storages** tab, click the name of a host. **Storage Host Info** opens w
 | **Invite** | Invite others to a user folder |
 | **Set Permission** | Set the permission of single users on a project folder |
 
-If **Mount** is on and **Download** or **Upload** is off, users can read and change the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.
+If **Mount** is on and **Download** or **Upload** is off, users cannot transfer files in that direction on the **Data** page. They can still read and change the files in a session, and these permissions do not cover transfers made inside a session. The dialog asks you to confirm this.
 
 <a id="project-folder-permission"></a>
 

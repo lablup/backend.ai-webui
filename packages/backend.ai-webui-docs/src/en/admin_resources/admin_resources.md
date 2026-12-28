@@ -47,7 +47,7 @@ In the same dialog, **Resource Group** moves the agent to another resource group
 These actions control the agent service on the machine, not single sessions.
 
 :::warning
-Sessions that are still running on the agent may be affected. While the agent is stopped, their apps cannot be opened and they cannot be terminated.
+Sessions that are still running on the agent may be affected. While the agent is stopped, their apps cannot be opened. A session that you terminate then ends only when the agent is back. Do not use **Force Terminate**: the session is then recorded as ended, but its programs may still run on the machine.
 :::
 
 1. [Keep new sessions off the agent](#set-schedulable-status-of-agent-nodes).
