@@ -4,7 +4,10 @@
  */
 import { listenToBackgroundTask } from './index';
 // jsdom has no ReadableStream.
-import { ReadableStream } from 'node:stream/web';
+import {
+  ReadableStream,
+  type ReadableStreamDefaultController,
+} from 'node:stream/web';
 
 const sse = (event: string, data: object = {}) =>
   `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -112,28 +115,71 @@ describe('listenToBackgroundTask', () => {
     expect(handlers.onConnectionLost).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['reports a lost connection when nothing is replayed', [], 1],
-    ['goes on when an event is replayed', [sse('bgtask_updated')], 0],
-  ])(
-    'after a break longer than the event cache, %s',
-    async (_name, replayed, lostCalls) => {
-      fetchMock
-        .mockRejectedValueOnce(new TypeError('offline'))
-        .mockImplementation(async () =>
-          streamOf([...replayed, KEEP_ALIVE], { keepOpen: true }),
-        );
-      const { handlers, stop } = listen();
+  describe('after a break', () => {
+    const MINUTE = 60 * 1000;
+
+    /** The next connections stay open; returns a function that sends to them. */
+    const mockOpenStream = () => {
+      let stream!: ReadableStreamDefaultController;
+      fetchMock.mockImplementation(async () => ({
+        ...streamOf([]),
+        body: new ReadableStream({ start: (c) => void (stream = c) }),
+      }));
+      return (chunk: string) => stream.enqueue(new TextEncoder().encode(chunk));
+    };
+
+    /** The computer sleeps: the clock moves on, the timers do not. */
+    const listenAndSleep = async (duration: number) => {
+      const listener = listen();
       await vi.advanceTimersByTimeAsync(0);
-      // The computer sleeps: the clock moves on, the timers do not.
-      vi.setSystemTime(Date.now() + TEN_MINUTES);
+      vi.setSystemTime(Date.now() + duration);
+      return listener;
+    };
+
+    it.each([
+      ['longer than the event cache, nothing replayed', 10, [], 1],
+      ['longer, an event replayed', 10, [sse('bgtask_updated')], 0],
+      ['shorter, nothing replayed', 4.8, [], 0],
+    ])('%s', async (_name, minutes, replayed, lostCalls) => {
+      fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+      const send = mockOpenStream();
+      const { handlers, stop } = await listenAndSleep(minutes * MINUTE);
+      await vi.advanceTimersByTimeAsync(1000);
+      replayed.forEach(send);
+      await vi.advanceTimersByTimeAsync(15_000);
+      send(KEEP_ALIVE);
       await vi.advanceTimersByTimeAsync(TEN_MINUTES);
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(handlers.onConnectionLost).toHaveBeenCalledTimes(lostCalls);
       stop();
-    },
-  );
+    });
+
+    it('still reports it when a reconnect in between brought no task event', async () => {
+      fetchMock
+        .mockRejectedValueOnce(new TypeError('offline'))
+        .mockImplementationOnce(async () => streamOf([sse('server_close')]))
+        .mockImplementation(async () =>
+          streamOf([KEEP_ALIVE], { keepOpen: true }),
+        );
+      const { handlers } = await listenAndSleep(10 * MINUTE);
+      await vi.advanceTimersByTimeAsync(TEN_MINUTES);
+
+      expect(handlers.onConnectionLost).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a stream that survived it', async () => {
+      const send = mockOpenStream();
+      const { handlers } = await listenAndSleep(10 * MINUTE);
+      send(KEEP_ALIVE);
+      send(sse('bgtask_done'));
+      await vi.advanceTimersByTimeAsync(TEN_MINUTES);
+
+      expect(handlers.onDone).toHaveBeenCalledTimes(1);
+      expect(handlers.onConnectionLost).not.toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
 
   it('keeps the connection on a keep-alive comment', async () => {
     fetchMock.mockImplementation(async () =>

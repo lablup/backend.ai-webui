@@ -6,7 +6,10 @@ import { CommittedImage } from '../components/CustomizedImageList';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { EnvironmentImage } from '../components/ImageList';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { fetchEventSource } from '@microsoft/fetch-event-source';
+import {
+  EventStreamContentType,
+  fetchEventSource,
+} from '@microsoft/fetch-event-source';
 import { compareNumberWithUnits, localeCompare } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { Duration } from 'dayjs/plugin/duration';
@@ -733,6 +736,7 @@ export function listenToBackgroundTask<
   const signal = controller.signal;
   let failedAttempts = 0;
   let lastMessageAt = Date.now();
+  let mayHaveMissedResult = false;
 
   const searchParams = new URLSearchParams({ task_id: taskID });
   const reqUrl = `/events/background-task?${searchParams.toString()}`;
@@ -754,14 +758,25 @@ export function listenToBackgroundTask<
         localStorage.getItem('backendaiwebui.sessionid') || '',
       ...(actAsUserId ? { 'x-backendai-act-as': actAsUserId } : {}),
     },
+    onopen: async (response) => {
+      // Replaces the library's own check.
+      const contentType = response.headers.get('content-type');
+      if (!contentType?.startsWith(EventStreamContentType)) {
+        throw new Error(`Not an event stream: ${contentType}`);
+      }
+      if (Date.now() - lastMessageAt > BGTASK_EVENT_CACHE_DURATION) {
+        mayHaveMissedResult = true;
+      }
+    },
     onmessage: (event) => {
-      const silence = Date.now() - lastMessageAt;
+      // The rest of a chunk still arrives after an abort.
+      if (signal.aborted) return;
       lastMessageAt = Date.now();
       // A keep-alive comment (every 15 s) arrives as a message without data.
       if (!event.data) {
         failedAttempts = 0;
-        // Nothing was replayed first, so the task may have ended unnoticed.
-        if (silence > BGTASK_EVENT_CACHE_DURATION) {
+        // A replayed event would have come before it.
+        if (mayHaveMissedResult) {
           controller.abort();
           handlers.onConnectionLost?.();
         }
@@ -773,6 +788,7 @@ export function listenToBackgroundTask<
         case 'bgtask_updated':
           handlers.onUpdated?.(data, controller);
           failedAttempts = 0;
+          mayHaveMissedResult = false;
           break;
         case 'bgtask_done':
           controller.abort();
