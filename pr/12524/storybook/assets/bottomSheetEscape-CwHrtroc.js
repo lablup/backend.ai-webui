@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{m as t,p as n}from"./layerScopedContext-CrLVWYo7.js";var r;function i(){return(i=e((()=>{t(),r=n(`BottomSheetEscapeContext`,1,!0),r.displayName=`BottomSheetEscapeContext`})))()}export{i as n,r as t};
