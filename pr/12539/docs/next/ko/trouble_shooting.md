@@ -41,8 +41,6 @@ navTitle: FAQ 및 문제 해결
 
 연산 세션 내에서 사용자는 보안상의 이유로 `root` 계정에 접근하거나 `sudo` 권한이 있어야 하는 작업을 수행할 수 없습니다. 그래서 `sudo` 권한이 필요한 `apt` 또는 `yum`을 이용한 패키지 설치는 허용되지 않습니다. 꼭 필요하면 관리자에게 `sudo` 권한 허용을 요청할 수 있습니다.
 
-또는 Homebrew를 이용하여 OS 패키지를 설치할 수 있습니다. 자세한 내용은 [자동 마운트 폴더에서 Homebrew 사용 가이드](mount_vfolder.md#using-linuxbrew-with-automountfolder)를 참고하십시오.
-
 
 <a id="install_pip_pkg"></a>
 

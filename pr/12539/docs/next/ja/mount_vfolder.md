@@ -110,25 +110,5 @@ pip install tqdm
 
 ### Homebrewでパッケージをインストールする
 
-Ubuntuの `apt` やCentOSの `yum` のようなパッケージマネージャーは通常 `root` 権限を必要とします。
-セキュリティ上の理由から、Backend.AIのコンピュートセッションではデフォルトで `sudo` と `root` のアクセスがブロックされているため（設定によっては許可される場合もあります）、`sudo` を必要としない [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) の使用を推奨します。
-
-Homebrewは以下のように設定できます。
-
-- データページでストレージフォルダを作成し、自動マウントの**マウントパス**に
-  `/home/linuxbrew/.linuxbrew` を指定します。
-- コンピュートセッションを作成します（そのフォルダは `/home/linuxbrew/.linuxbrew` に自動的にマウントされます）。
-- まだインストールされていない場合は、コンピュートセッション内でHomebrewをインストールします。
-
-   ```shell
-   $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
-- Homebrewパッケージは以下のようにインストールできます。
-
-   ```shell
-   $ brew install hello
-   $ hello
-   Hello, world!
-   ```
-`brew` は `/home/linuxbrew/.linuxbrew` 配下にパッケージをインストールします。このディレクトリには自動マウントされたフォルダが割り当てられます。
-したがって、コンピュートセッションを削除して新しいコンピュートセッションを作成しても、以前にインストールしたHomebrewパッケージを再利用できます。
+Homebrewのデフォルトのフォルダである `/home/linuxbrew/.linuxbrew` は、マウントパスとして使用できません。
+`/home` 配下のパスは、`/home/work` 配下にある場合にのみ使用できます。

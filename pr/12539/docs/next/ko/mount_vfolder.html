@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="스토리지 폴더 마운트" />
   <meta name="twitter:description" content="Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다.","dateModified":"2026-12-28T02:19:35.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다.","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -322,26 +322,8 @@
 
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
 <h3 data-bai-block="32" id="mount_vfolder-homebrew를-통한-패키지-설치">Homebrew를 통한 패키지 설치<a class="hash-link" href="#mount_vfolder-homebrew를-통한-패키지-설치" aria-label="Direct link to Homebrew를 통한 패키지 설치">#</a></h3>
-<p data-bai-block="33">Ubuntu의 <code>apt</code>나 CentOS의 <code>yum</code>과 같은 패키지 관리자는 일반적으로 <code>root</code> 권한이 필요합니다.
-보안상의 이유로 Backend.AI의 연산 세션에서는 기본적으로 <code>sudo</code> 및 <code>root</code> 접근이 차단되어 있으므로(설정에 따라 허용될 수 있음), <code>sudo</code>가 필요하지 않은 <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a>를 사용하는 것을 권장합니다.</p>
-<p data-bai-block="34">Homebrew는 다음과 같이 구성할 수 있습니다.</p>
-<ul>
-<li data-bai-block="35"><p>데이터 페이지에서 스토리지 폴더를 생성하고, 자동 마운트의 <strong>마운트 경로</strong>를
-<code>/home/linuxbrew/.linuxbrew</code>로 지정합니다.</p>
-</li>
-<li data-bai-block="36"><p>연산 세션을 생성합니다 (해당 폴더가 <code>/home/linuxbrew/.linuxbrew</code>에 자동으로 마운트됩니다).</p>
-</li>
-<li data-bai-block="37"><p>연산 세션에서 Homebrew가 아직 설치되지 않은 경우 설치합니다.</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> /bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="39"><p>Homebrew 패키지는 다음과 같이 설치할 수 있습니다.</p>
-<div data-bai-block="40" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">Hello,</span><span style="color:#9ECBFF"> world!</span></span></code></pre></div>
-</li>
-</ul>
-<p data-bai-block="41"><code>brew</code>는 <code>/home/linuxbrew/.linuxbrew</code> 아래에 패키지를 설치하며, 이 경로에 자동 마운트된 폴더가 연결됩니다.
-따라서 연산 세션을 삭제하고 새로운 연산 세션을 생성하더라도 이전에 설치한 Homebrew 패키지를 다시 사용할 수 있습니다.</p>
+<p data-bai-block="33">Homebrew의 기본 폴더인 <code>/home/linuxbrew/.linuxbrew</code>는 마운트 경로로 사용할 수 없습니다.
+<code>/home</code> 아래의 경로는 <code>/home/work</code> 아래에 있을 때만 사용할 수 있습니다.</p>
 
 </section>
     <div class="page-footer">

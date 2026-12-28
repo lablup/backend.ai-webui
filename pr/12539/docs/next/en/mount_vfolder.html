@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Mount Storage Folders" />
   <meta name="twitter:description" content="Backend.AI provides a function to mount storage folders when creating a compute session." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Backend.AI provides a function to mount storage folders when creating a compute session.","dateModified":"2026-12-28T02:19:35.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Backend.AI provides a function to mount storage folders when creating a compute session.","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -330,27 +330,8 @@ This is because the user&#39;s <code>pip</code> package is installed in the path
 
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
 <h3 data-bai-block="32" id="mount_vfolder-install-packages-via-homebrew">Install packages via Homebrew<a class="hash-link" href="#mount_vfolder-install-packages-via-homebrew" aria-label="Direct link to Install packages via Homebrew">#</a></h3>
-<p data-bai-block="33">Package managers like Ubuntu <code>apt</code> or CentOS <code>yum</code> usually require the <code>root</code> permission.
-For security reasons, <code>sudo</code> and <code>root</code> accesses are blocked by default in Backend.AI&#39;s compute session (Depending on the configuration, this may be allowed), so we recommend to use <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> which does not require <code>sudo</code>.</p>
-<p data-bai-block="34">Homebrew can be configured as follows:</p>
-<ul>
-<li data-bai-block="35"><p>Create a storage folder on the Data page with an auto-mount whose <strong>Mount path</strong> is
-<code>/home/linuxbrew/.linuxbrew</code>.</p>
-</li>
-<li data-bai-block="36"><p>Create a compute session (the folder is automatically mounted at
-<code>/home/linuxbrew/.linuxbrew</code>).</p>
-</li>
-<li data-bai-block="37"><p>Install Homebrew in the compute session, if not yet installed.</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> /bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="39"><p>Homebrew packages can be installed like following:</p>
-<div data-bai-block="40" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">Hello,</span><span style="color:#9ECBFF"> world!</span></span></code></pre></div>
-</li>
-</ul>
-<p data-bai-block="41"><code>brew</code> installs packages under <code>/home/linuxbrew/.linuxbrew</code>, which is where the auto-mounted folder appears.
-So the Homebrew packages previously installed can be used again, even if the compute session is deleted and a new compute session is created.</p>
+<p data-bai-block="33">The default folder of Homebrew, <code>/home/linuxbrew/.linuxbrew</code>, cannot be used as a mount path.
+A path under <code>/home</code> can be used only when it is under <code>/home/work</code>.</p>
 
 </section>
     <div class="page-footer">

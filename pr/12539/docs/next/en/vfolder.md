@@ -427,7 +427,7 @@ for each instance of work (computing session).
 
 A folder with an auto-mount configured is mounted into compute sessions on its
 own, without being selected when the session is created. Use it to configure
-user packages or environments — a `pip` prefix, Homebrew, `pyenv` — that stay
+user packages or environments — a `pip` prefix, `pyenv` — that stay
 the same across different kinds of compute session.
 
 An auto-mount is set either on a project, so the folder is mounted in every

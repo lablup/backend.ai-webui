@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การเมาท์โฟลเดอร์จัดเก็บ" />
   <meta name="twitter:description" content="Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเมาท์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…","dateModified":"2026-12-28T02:19:35.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเมาท์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -327,27 +327,8 @@
 
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
 <h3 data-bai-block="32" id="mount_vfolder-ตดตงแพกเกจผาน-homebrew">ติดตั้งแพ็กเกจผ่าน Homebrew<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจผาน-homebrew" aria-label="Direct link to ติดตั้งแพ็กเกจผ่าน Homebrew">#</a></h3>
-<p data-bai-block="33">ตัวจัดการแพ็กเกจ เช่น <code>apt</code> ของ Ubuntu หรือ <code>yum</code> ของ CentOS มักจะต้องใช้สิทธิ์ <code>root</code>
-ด้วยเหตุผลด้านความปลอดภัย การเข้าถึง <code>sudo</code> และ <code>root</code> ถูกบล็อกไว้โดยค่าเริ่มต้นในเซสชันการคำนวณของ Backend.AI (อาจได้รับอนุญาตขึ้นอยู่กับการตั้งค่า) ดังนั้นเราจึงแนะนำให้ใช้ <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> ซึ่งไม่ต้องใช้ <code>sudo</code></p>
-<p data-bai-block="34">สามารถตั้งค่า Homebrew ได้ดังนี้:</p>
-<ul>
-<li data-bai-block="35"><p>สร้างโฟลเดอร์จัดเก็บในหน้าข้อมูล และกำหนด <strong>พาธที่เมานต์</strong> ของการเมานต์อัตโนมัติเป็น
-<code>/home/linuxbrew/.linuxbrew</code></p>
-</li>
-<li data-bai-block="36"><p>สร้างเซสชันการคำนวณ (โฟลเดอร์ดังกล่าวจะถูกเมานต์โดยอัตโนมัติที่
-<code>/home/linuxbrew/.linuxbrew</code>)</p>
-</li>
-<li data-bai-block="37"><p>ติดตั้ง Homebrew ในเซสชันการคำนวณ หากยังไม่ได้ติดตั้ง</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> /bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="39"><p>สามารถติดตั้งแพ็กเกจ Homebrew ได้ดังนี้:</p>
-<div data-bai-block="40" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">Hello,</span><span style="color:#9ECBFF"> world!</span></span></code></pre></div>
-</li>
-</ul>
-<p data-bai-block="41"><code>brew</code> จะติดตั้งแพ็กเกจภายใต้ <code>/home/linuxbrew/.linuxbrew</code> ซึ่งเป็นตำแหน่งที่โฟลเดอร์ที่เมานต์อัตโนมัติปรากฏอยู่
-ดังนั้น แพ็กเกจ Homebrew ที่ติดตั้งไว้ก่อนหน้านี้จะสามารถใช้งานได้อีกครั้ง แม้ว่าจะลบเซสชันการคำนวณเดิมและสร้างเซสชันการคำนวณใหม่ก็ตาม</p>
+<p data-bai-block="33">โฟลเดอร์เริ่มต้นของ Homebrew (<code>/home/linuxbrew/.linuxbrew</code>) ไม่สามารถใช้เป็นพาธที่เมานต์ได้
+พาธภายใต้ <code>/home</code> ใช้ได้เฉพาะเมื่ออยู่ภายใต้ <code>/home/work</code> เท่านั้น</p>
 
 </section>
     <div class="page-footer">

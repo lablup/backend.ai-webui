@@ -68,9 +68,6 @@ is not allowed to install packages with `apt` or `yum` since they require
 `sudo`. If it is really required, you can request to admins to allow `sudo`
 permission.
 
-Alternatively, users may use Homebrew to install OS packages. Please refer to
-the [guide on using Homebrew with an auto-mounted folder](mount_vfolder.md#using-linuxbrew-with-automountfolder).
-
 
 <a id="install_pip_pkg"></a>
 

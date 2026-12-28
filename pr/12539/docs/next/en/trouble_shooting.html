@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Troubleshooting" />
   <meta name="twitter:description" content="Due to intermittent network problems and/or other various reasons, session list may not be displayed correctly." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Troubleshooting","inLanguage":"en","description":"Due to intermittent network problems and/or other various reasons, session list may not be displayed correctly.","dateModified":"2026-12-28T02:19:35.000Z","url":"https://webui.docs.backend.ai/next/en/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Troubleshooting","inLanguage":"en","description":"Due to intermittent network problems and/or other various reasons, session list may not be displayed correctly.","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/en/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
   <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
   <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
@@ -262,92 +262,90 @@ operations that require <code>sudo</code> privilege for security reasons. Theref
 is not allowed to install packages with <code>apt</code> or <code>yum</code> since they require
 <code>sudo</code>. If it is really required, you can request to admins to allow <code>sudo</code>
 permission.</p>
-<p data-bai-block="18">Alternatively, users may use Homebrew to install OS packages. Please refer to
-the <a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">guide on using Homebrew with an auto-mounted folder</a>.</p>
 <p><a id="install_pip_pkg"></a></p>
-<h3 data-bai-block="19" id="trouble_shooting-how-to-install-packages-with-pip">How to install packages with pip?<a class="hash-link" href="#trouble_shooting-how-to-install-packages-with-pip" aria-label="Direct link to How to install packages with pip?">#</a></h3>
-<p data-bai-block="20">By default, when you install a pip package, it will be installed under
+<h3 data-bai-block="18" id="trouble_shooting-how-to-install-packages-with-pip">How to install packages with pip?<a class="hash-link" href="#trouble_shooting-how-to-install-packages-with-pip" aria-label="Direct link to How to install packages with pip?">#</a></h3>
+<p data-bai-block="19">By default, when you install a pip package, it will be installed under
 <code>~/.local</code>. So, if you create a storage folder and configure an auto-mount whose
 <strong>Mount path</strong> is <code>/home/work/.local</code>, you can keep the installed packages after
 a compute session is destroyed, and then reuse them for the next compute session.
 Just install the packages with pip like:</p>
-<div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
-<p data-bai-block="22">For more information, please refer to the <a href="./mount_vfolder.html#using-pip-with-automountfolder">guide on installing Python
+<div data-bai-block="20" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
+<p data-bai-block="21">For more information, please refer to the <a href="./mount_vfolder.html#using-pip-with-automountfolder">guide on installing Python
 packages with an auto-mounted folder</a>.</p>
-<h3 data-bai-block="23" id="trouble_shooting-i-have-created-a-compute-session-but-cannot-launch-jupyter-notebook">I have created a compute session, but cannot launch Jupyter Notebook<a class="hash-link" href="#trouble_shooting-i-have-created-a-compute-session-but-cannot-launch-jupyter-notebook" aria-label="Direct link to I have created a compute session, but cannot launch Jupyter Notebook">#</a></h3>
-<p data-bai-block="24">If you installed a Jupyter package with pip by yourself, it may be conflict with
+<h3 data-bai-block="22" id="trouble_shooting-i-have-created-a-compute-session-but-cannot-launch-jupyter-notebook">I have created a compute session, but cannot launch Jupyter Notebook<a class="hash-link" href="#trouble_shooting-i-have-created-a-compute-session-but-cannot-launch-jupyter-notebook" aria-label="Direct link to I have created a compute session, but cannot launch Jupyter Notebook">#</a></h3>
+<p data-bai-block="23">If you installed a Jupyter package with pip by yourself, it may be conflict with
 the Jupyter package that a compute session provides by default. Especially, if you
 have created <code>~/.local</code> directory, the manually installed Jupyter packages
 persists for every compute session. In this case, try to remove the auto-mount
 on <code>/home/work/.local</code> (or the folder itself) and then try to launch Jupyter
 Notebook again.</p>
-<h3 data-bai-block="25" id="trouble_shooting-page-layout-is-broken">Page layout is broken<a class="hash-link" href="#trouble_shooting-page-layout-is-broken" aria-label="Direct link to Page layout is broken">#</a></h3>
-<p data-bai-block="26">Backend.AI WebUI utilizes the latest modern JavaScript and/or browser features.
+<h3 data-bai-block="24" id="trouble_shooting-page-layout-is-broken">Page layout is broken<a class="hash-link" href="#trouble_shooting-page-layout-is-broken" aria-label="Direct link to Page layout is broken">#</a></h3>
+<p data-bai-block="25">Backend.AI WebUI utilizes the latest modern JavaScript and/or browser features.
 Please use the LATEST versions of moder browsers (such as Chrome).</p>
 <p><a id="sftp-disconnection"></a></p>
-<h3 data-bai-block="27" id="trouble_shooting-sftp-disconnection">SFTP disconnection<a class="hash-link" href="#trouble_shooting-sftp-disconnection" aria-label="Direct link to SFTP disconnection">#</a></h3>
-<p data-bai-block="28">This entry covers transfers that stop after a connection was established. If no
+<h3 data-bai-block="26" id="trouble_shooting-sftp-disconnection">SFTP disconnection<a class="hash-link" href="#trouble_shooting-sftp-disconnection" aria-label="Direct link to SFTP disconnection">#</a></h3>
+<p data-bai-block="27">This entry covers transfers that stop after a connection was established. If no
 connection dialog opens at all and a notification reports an error instead, the
 connection information could not be resolved — see the
 <a href="./sftp_to_container.html#ssh-sftp-container">SSH/SFTP Connection to a Compute Session</a> chapter.</p>
-<p data-bai-block="29">When the WebUI App launches an SFTP connection, it uses a local proxy server
+<p data-bai-block="28">When the WebUI App launches an SFTP connection, it uses a local proxy server
 which is embedded in the App. If you exit the WebUI App during the file transfer
 with SFTP protocol, the transfer will immediately fail because the connection
 established through the local proxy server is disconnected. Therefore, even if
 you are not using a compute session, you should not quit the WebUI App while
 using SFTP. If you need to refresh the page, we recommend using the Ctrl-R
 shortcut.</p>
-<p data-bai-block="30">If the WebUI App is closed and restarted, the SFTP service is not
+<p data-bai-block="29">If the WebUI App is closed and restarted, the SFTP service is not
 automatically initiated for the existing compute session. You must explicitly
 start the SSH/SFTP service in the desired container to establish the SFTP
 connection.</p>
-<h2 data-bai-block="31" id="trouble_shooting-admin-troubleshooting-guide">Admin troubleshooting guide<a class="hash-link" href="#trouble_shooting-admin-troubleshooting-guide" aria-label="Direct link to Admin troubleshooting guide">#</a></h2>
-<h3 data-bai-block="32" id="trouble_shooting-users-cannot-launch-apps-like-jupyter-notebook">Users cannot launch apps like Jupyter Notebook<a class="hash-link" href="#trouble_shooting-users-cannot-launch-apps-like-jupyter-notebook" aria-label="Direct link to Users cannot launch apps like Jupyter Notebook">#</a></h3>
-<p data-bai-block="33">There may be a problem connecting to the App Proxy service.
+<h2 data-bai-block="30" id="trouble_shooting-admin-troubleshooting-guide">Admin troubleshooting guide<a class="hash-link" href="#trouble_shooting-admin-troubleshooting-guide" aria-label="Direct link to Admin troubleshooting guide">#</a></h2>
+<h3 data-bai-block="31" id="trouble_shooting-users-cannot-launch-apps-like-jupyter-notebook">Users cannot launch apps like Jupyter Notebook<a class="hash-link" href="#trouble_shooting-users-cannot-launch-apps-like-jupyter-notebook" aria-label="Direct link to Users cannot launch apps like Jupyter Notebook">#</a></h3>
+<p data-bai-block="32">There may be a problem connecting to the App Proxy service.
 Try stopping and restarting the App Proxy service on the server.</p>
-<p data-bai-block="34">When users report a failure to open SSH/SFTP rather than a web-based app, ask
+<p data-bai-block="33">When users report a failure to open SSH/SFTP rather than a web-based app, ask
 them for the exact message shown in the notification: each message points at a
 different part of the App Proxy path; see the
 <a href="./sftp_to_container.html#ssh-sftp-container">SSH/SFTP Connection to a Compute Session</a> chapter for details.</p>
-<h3 data-bai-block="35" id="trouble_shooting-indicated-resources-do-not-match-with-actual-allocation">Indicated resources do not match with actual allocation<a class="hash-link" href="#trouble_shooting-indicated-resources-do-not-match-with-actual-allocation" aria-label="Direct link to Indicated resources do not match with actual allocation">#</a></h3>
-<p data-bai-block="36">Occasionally, due to unstable network connections or container management
+<h3 data-bai-block="34" id="trouble_shooting-indicated-resources-do-not-match-with-actual-allocation">Indicated resources do not match with actual allocation<a class="hash-link" href="#trouble_shooting-indicated-resources-do-not-match-with-actual-allocation" aria-label="Direct link to Indicated resources do not match with actual allocation">#</a></h3>
+<p data-bai-block="35">Occasionally, due to unstable network connections or container management
 problem of Docker daemon, there may be a case where the resource occupied by
 Backend.AI does not match with the resource actually used by the container. In this
 case, follow the steps below.</p>
 <ul>
-<li data-bai-block="37">Log in with a superadmin account.</li>
-<li data-bai-block="38">Visit the <strong>Maintenance</strong> page.</li>
-<li data-bai-block="39">Click the <strong>Recalculate Usage</strong> button to manually correct the resource occupancy.</li>
+<li data-bai-block="36">Log in with a superadmin account.</li>
+<li data-bai-block="37">Visit the <strong>Maintenance</strong> page.</li>
+<li data-bai-block="38">Click the <strong>Recalculate Usage</strong> button to manually correct the resource occupancy.</li>
 </ul>
-<h3 data-bai-block="40" id="trouble_shooting-image-is-not-displayed-after-it-is-pushed-to-a-docker-registry">Image is not displayed after it is pushed to a docker registry<a class="hash-link" href="#trouble_shooting-image-is-not-displayed-after-it-is-pushed-to-a-docker-registry" aria-label="Direct link to Image is not displayed after it is pushed to a docker registry">#</a></h3>
+<h3 data-bai-block="39" id="trouble_shooting-image-is-not-displayed-after-it-is-pushed-to-a-docker-registry">Image is not displayed after it is pushed to a docker registry<a class="hash-link" href="#trouble_shooting-image-is-not-displayed-after-it-is-pushed-to-a-docker-registry" aria-label="Direct link to Image is not displayed after it is pushed to a docker registry">#</a></h3>
 <div class="admonition admonition-note">
-<div data-bai-block="41" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
 <div class="admonition-content">
 
-<p data-bai-block="42">This feature is only available for superadmins.</p>
+<p data-bai-block="41">This feature is only available for superadmins.</p>
 </div></div>
 
 
-<p data-bai-block="43">If a new image is pushed to one of the Backend.AI docker registries, the image
+<p data-bai-block="42">If a new image is pushed to one of the Backend.AI docker registries, the image
 metadata must be updated in Backend.AI to be used in creating a compute session.
 Metadata update can be performed by clicking the <strong>Rescan Images</strong> button on the
 <strong>Maintenance</strong> page. This will update metadata for every docker registry, if
 there are multiple registries.</p>
-<p data-bai-block="44">If you want to update the metadata for a specific docker registry, open the
+<p data-bai-block="43">If you want to update the metadata for a specific docker registry, open the
 <strong>Registries</strong> tab on the <strong>Environments</strong> page. Each registry is shown as a row
 with an action menu. Click the <strong>Rescan Images</strong> action for the desired
 registry&#39;s row to refresh only that registry&#39;s image metadata.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="45" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="44" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="46">The same row also has a <strong>Delete</strong> action (the trash icon). Deleting a registry
+<p data-bai-block="45">The same row also has a <strong>Delete</strong> action (the trash icon). Deleting a registry
 permanently removes it from Backend.AI — do not confuse it with the <strong>Rescan
 Images</strong> action.</p>
 </div></div>
 
 
-<p data-bai-block="47">To refresh the metadata of a single image that is already listed — a re-pushed
+<p data-bai-block="46">To refresh the metadata of a single image that is already listed — a re-pushed
 tag, for example — click the <strong>Rescan</strong> action in that image&#39;s row on the
 <strong>Images</strong> tab.</p>
 

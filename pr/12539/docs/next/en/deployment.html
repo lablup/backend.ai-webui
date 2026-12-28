@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Deployments" />
   <meta name="twitter:description" content="Backend.AI lets you deploy AI models as inference services through the Deployments feature." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-28T16:20:55.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-28T18:06:58.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -332,13 +332,13 @@
 <h4 data-bai-block="76" id="deployment-health-check-and-pre-start-actions">Health check and pre-start actions<a class="hash-link" href="#deployment-health-check-and-pre-start-actions" aria-label="Direct link to Health check and pre-start actions">#</a></h4>
 <p data-bai-block="77">The <strong>Enable Health Check</strong> and <strong>Pre-Start Actions</strong> fields follow the Service Configuration section and are shown for every runtime variant.</p>
 <ul>
-<li data-bai-block="78"><strong>Enable Health Check</strong>: When enabled, the system periodically sends HTTP requests to the inference server to verify it is responding correctly. When disabled (the default for new revisions), no health check is configured and unhealthy replicas are not automatically detected. Turn this on for production deployments. When <strong>Enable Health Check</strong> is checked, the following additional fields appear, all of them optional — a field left blank keeps its default value:<ul>
+<li data-bai-block="78"><strong>Enable Health Check</strong>: When enabled, the system periodically sends HTTP requests to the inference server to verify it is responding correctly. The checkbox is off for a new revision. <code>vLLM</code> and <code>SGLang</code> are checked even so, but not if you add a pre-start action and leave the checkbox off. For <code>Custom</code>, turn it on so that a replica that stops responding is detected. When <strong>Enable Health Check</strong> is checked, the following additional fields appear, all of them optional — a field left blank keeps its default value:<ul>
 <li data-bai-block="79"><strong>Path</strong>: The HTTP endpoint path called during service health checks (default: <code>/health</code>).</li>
 <li data-bai-block="80"><strong>Interval</strong>: Seconds between consecutive health checks.</li>
 <li data-bai-block="81"><strong>Max Retries</strong>: Maximum consecutive health check failures before the replica is marked <code>UNHEALTHY</code>.</li>
 <li data-bai-block="82"><strong>Max Wait Time</strong>: Timeout in seconds for each individual health check request.</li>
 <li data-bai-block="83"><strong>Expected Status Code</strong>: The HTTP response status code that indicates a healthy service.</li>
-<li data-bai-block="84"><strong>Startup Grace Period</strong>: Grace period in seconds after container startup during which failed health checks are tolerated; the replica becomes active on the first successful check. Increase this for large models that take longer to load.</li>
+<li data-bai-block="84"><strong>Startup Grace Period</strong>: Grace period in seconds after container startup during which failed health checks are tolerated; the replica becomes active on the first successful check. If you leave it blank, it is 1800 seconds for <code>vLLM</code>, <code>SGLang</code>, and <code>Custom</code>. Increase this for large models that take longer to load.</li>
 </ul>
 </li>
 <li data-bai-block="85"><strong>Pre-Start Actions</strong>: Actions to execute before the model service starts. Click <strong>Add Pre-Start Action</strong> to add a row, then fill in <strong>Action</strong> (the action name, for example <code>run_command</code>) and <strong>Args (JSON)</strong> (its arguments as a JSON object, for example <code>{&quot;command&quot;: [&quot;echo&quot;, &quot;ready&quot;]}</code>). Both fields are required on every row, and the arguments must be valid JSON. For the list of supported actions, refer to <a href="#prestart-actions">Description for Service Action Supported in Backend.AI Model Serving</a>.</li>
@@ -508,15 +508,15 @@ and removes unhealthy instances from traffic routing.</p>
 <ul>
 <li data-bai-block="159"><code>path</code> (Required): HTTP endpoint path for health check requests (e.g., <code>/health</code>, <code>/v1/health</code>).</li>
 <li data-bai-block="160"><code>interval</code> (default: <code>10.0</code>): Time in seconds between consecutive health checks.</li>
-<li data-bai-block="161"><code>max_retries</code> (default: <code>10</code>): Number of consecutive failures allowed before marking
-the service as <code>UNHEALTHY</code>. The service continues receiving traffic until this threshold is exceeded.</li>
+<li data-bai-block="161"><code>max_retries</code> (default: <code>10</code>): Number of consecutive failures after which the service
+is marked as <code>UNHEALTHY</code>. The service continues receiving traffic until this number is reached.</li>
 <li data-bai-block="162"><code>max_wait_time</code> (default: <code>15.0</code>): Timeout in seconds for each health check HTTP request.
 If no response is received within this time, the check is considered failed.</li>
 <li data-bai-block="163"><code>expected_status_code</code> (default: <code>200</code>): HTTP status code that indicates a healthy response.
 Common values: <code>200</code> (OK), <code>204</code> (No Content).</li>
-<li data-bai-block="164"><code>initial_delay</code> (default: <code>60.0</code>): Time in seconds that a new replica has to pass its first
+<li data-bai-block="164"><code>initial_delay</code> (default: <code>1800.0</code>): Time in seconds that a new replica has to pass its first
 health check. Checks start right away, and failed checks are tolerated during this time.
-Set higher values for large models (e.g., <code>300.0</code> for 70B+ LLMs).</li>
+If no check passes in this time, the replica is stopped. Set a higher value for a model that takes longer to load.</li>
 </ul>
 </li>
 </ul>
@@ -542,8 +542,8 @@ synchronized with the status displayed in the user interface.</p>
 
 <p data-bai-block="173"><strong>Time to UNHEALTHY</strong>:</p>
 <ul>
-<li data-bai-block="174"><p>During operation (after healthy): <code>interval × (max_retries + 1)</code></p>
-<p>Example with defaults: 10 × 11 = <strong>110 seconds</strong> (about 2 minutes)</p>
+<li data-bai-block="174"><p>During operation (after healthy): about <code>interval × max_retries</code></p>
+<p>Example with defaults: 10 × 10 = about <strong>100 seconds</strong></p>
 </li>
 </ul>
 <p><a id="prestart-actions"></a></p>
@@ -553,7 +553,7 @@ synchronized with the status displayed in the user interface.</p>
 file name and append control to it. the default access permission is <code>644</code>.</p>
 <ul>
 <li data-bai-block="177"><code>arg/filename</code>: Specify the file name</li>
-<li data-bai-block="178"><code>body</code>: Specify the content to be added to the file.</li>
+<li data-bai-block="178"><code>body</code>: Specify the content as a list of lines. Each item becomes one line of the file.</li>
 <li data-bai-block="179"><code>mode</code>: Specify the file&#39;s access permissions.</li>
 <li data-bai-block="180"><code>append</code>: Set whether to overwrite or append content to the file as <code>True</code> or <code>False</code> .</li>
 </ul>

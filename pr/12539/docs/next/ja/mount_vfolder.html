@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ストレージフォルダのマウント" />
   <meta name="twitter:description" content="Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。","dateModified":"2026-12-28T02:19:35.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -315,26 +315,8 @@
 
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
 <h3 data-bai-block="32" id="mount_vfolder-homebrewでパッケージをインストールする">Homebrewでパッケージをインストールする<a class="hash-link" href="#mount_vfolder-homebrewでパッケージをインストールする" aria-label="Direct link to Homebrewでパッケージをインストールする">#</a></h3>
-<p data-bai-block="33">Ubuntuの <code>apt</code> やCentOSの <code>yum</code> のようなパッケージマネージャーは通常 <code>root</code> 権限を必要とします。
-セキュリティ上の理由から、Backend.AIのコンピュートセッションではデフォルトで <code>sudo</code> と <code>root</code> のアクセスがブロックされているため（設定によっては許可される場合もあります）、<code>sudo</code> を必要としない <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> の使用を推奨します。</p>
-<p data-bai-block="34">Homebrewは以下のように設定できます。</p>
-<ul>
-<li data-bai-block="35"><p>データページでストレージフォルダを作成し、自動マウントの<strong>マウントパス</strong>に
-<code>/home/linuxbrew/.linuxbrew</code> を指定します。</p>
-</li>
-<li data-bai-block="36"><p>コンピュートセッションを作成します（そのフォルダは <code>/home/linuxbrew/.linuxbrew</code> に自動的にマウントされます）。</p>
-</li>
-<li data-bai-block="37"><p>まだインストールされていない場合は、コンピュートセッション内でHomebrewをインストールします。</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> /bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="39"><p>Homebrewパッケージは以下のようにインストールできます。</p>
-<div data-bai-block="40" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">Hello,</span><span style="color:#9ECBFF"> world!</span></span></code></pre></div>
-</li>
-</ul>
-<p data-bai-block="41"><code>brew</code> は <code>/home/linuxbrew/.linuxbrew</code> 配下にパッケージをインストールします。このディレクトリには自動マウントされたフォルダが割り当てられます。
-したがって、コンピュートセッションを削除して新しいコンピュートセッションを作成しても、以前にインストールしたHomebrewパッケージを再利用できます。</p>
+<p data-bai-block="33">Homebrewのデフォルトのフォルダである <code>/home/linuxbrew/.linuxbrew</code> は、マウントパスとして使用できません。
+<code>/home</code> 配下のパスは、<code>/home/work</code> 配下にある場合にのみ使用できます。</p>
 
 </section>
     <div class="page-footer">

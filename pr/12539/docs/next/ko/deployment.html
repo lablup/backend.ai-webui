@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-28T16:20:55.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-28T18:06:58.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -332,13 +332,13 @@
 <h4 data-bai-block="76" id="deployment-헬스-체크-및-시작-전-작업">헬스 체크 및 시작 전 작업<a class="hash-link" href="#deployment-헬스-체크-및-시작-전-작업" aria-label="Direct link to 헬스 체크 및 시작 전 작업">#</a></h4>
 <p data-bai-block="77"><strong>헬스 체크 활성화</strong> 와 <strong>시작 전 작업</strong> 필드는 서비스 구성 섹션 아래에 이어지며, 모든 런타임 변형에서 표시됩니다.</p>
 <ul>
-<li data-bai-block="78"><strong>헬스 체크 활성화</strong>: 활성화하면 시스템이 추론 서버에 주기적으로 HTTP 요청을 보내 정상적으로 응답하는지 확인합니다. 비활성화된 경우(새 리비전의 기본값) 헬스 체크가 구성되지 않으며, 비정상 복제본이 자동으로 감지되지 않습니다. 운영 환경 배포에서는 활성화하는 것을 권장합니다. <strong>헬스 체크 활성화</strong> 를 선택하면 다음 필드가 추가로 표시되며, 모든 필드는 선택 사항입니다. 비워 둔 필드는 기본값이 적용됩니다.<ul>
+<li data-bai-block="78"><strong>헬스 체크 활성화</strong>: 활성화하면 시스템이 추론 서버에 주기적으로 HTTP 요청을 보내 정상적으로 응답하는지 확인합니다. 새 리비전에서는 체크박스가 꺼져 있습니다. <code>vLLM</code>과 <code>SGLang</code>은 꺼져 있어도 헬스 체크를 하지만, 시작 전 작업을 추가하고 체크박스를 꺼 두면 하지 않습니다. <code>Custom</code>에서는 응답하지 않는 복제본을 감지할 수 있도록 활성화하세요. <strong>헬스 체크 활성화</strong> 를 선택하면 다음 필드가 추가로 표시되며, 모든 필드는 선택 사항입니다. 비워 둔 필드는 기본값이 적용됩니다.<ul>
 <li data-bai-block="79"><strong>경로</strong>: 서비스 헬스 체크 시 호출되는 HTTP 엔드포인트 경로입니다 (기본값: <code>/health</code>).</li>
 <li data-bai-block="80"><strong>간격</strong>: 연속된 헬스 체크 사이의 시간(초)입니다.</li>
 <li data-bai-block="81"><strong>최대 재시도 횟수</strong>: 복제본이 <code>UNHEALTHY</code>로 표시되기 전까지 허용되는 최대 연속 실패 횟수입니다.</li>
 <li data-bai-block="82"><strong>최대 대기 시간</strong>: 개별 헬스 체크 요청의 타임아웃 시간(초)입니다.</li>
 <li data-bai-block="83"><strong>상태 코드</strong>: 서비스가 정상임을 나타내는 HTTP 응답 상태 코드입니다.</li>
-<li data-bai-block="84"><strong>초기 헬스 체크 유예 시간</strong>: 컨테이너 시작 후 헬스 체크 실패를 허용하는 유예 시간(초)입니다. 첫 성공 응답 시점에 복제본이 활성화됩니다. 로딩에 오래 걸리는 대형 모델에서는 값을 늘리세요.</li>
+<li data-bai-block="84"><strong>초기 헬스 체크 유예 시간</strong>: 컨테이너 시작 후 헬스 체크 실패를 허용하는 유예 시간(초)입니다. 첫 성공 응답 시점에 복제본이 활성화됩니다. 비워 두면 <code>vLLM</code>, <code>SGLang</code>, <code>Custom</code>에서는 1800초입니다. 로딩에 오래 걸리는 대형 모델에서는 값을 늘리세요.</li>
 </ul>
 </li>
 <li data-bai-block="85"><strong>시작 전 작업</strong>: 모델 서비스가 시작되기 전에 실행할 작업입니다. <strong>사전 실행 동작 추가</strong> 를 클릭해 행을 추가한 뒤 <strong>동작</strong>(작업 이름, 예: <code>run_command</code>)과 <strong>인수 (JSON)</strong>(JSON 객체 형식의 인수, 예: <code>{&quot;command&quot;: [&quot;echo&quot;, &quot;ready&quot;]}</code>)를 입력합니다. 두 필드 모두 각 행에서 필수이며, 인수는 올바른 JSON이어야 합니다. 지원되는 작업 목록은 <a href="#prestart-actions">Backend.AI 모델 서빙에서 지원하는 서비스 동작 설명</a> 을 참고하세요.</li>
@@ -490,15 +490,15 @@
 <ul>
 <li data-bai-block="157"><code>path</code> (필수): 상태 확인 요청을 위한 HTTP 엔드포인트 경로입니다 (예: <code>/health</code>, <code>/v1/health</code>).</li>
 <li data-bai-block="158"><code>interval</code> (기본값: <code>10.0</code>): 연속적인 상태 확인 간의 시간(초 단위)입니다.</li>
-<li data-bai-block="159"><code>max_retries</code> (기본값: <code>10</code>): 서비스를 <code>UNHEALTHY</code>로 표시하기 전에
-허용되는 연속 실패 횟수입니다. 이 임계값을 초과하기 전까지 서비스는 계속 트래픽을 받습니다.</li>
+<li data-bai-block="159"><code>max_retries</code> (기본값: <code>10</code>): 연속 실패가 이 횟수에 이르면 서비스가
+<code>UNHEALTHY</code>로 표시됩니다. 이 횟수에 이르기 전까지 서비스는 계속 트래픽을 받습니다.</li>
 <li data-bai-block="160"><code>max_wait_time</code> (기본값: <code>15.0</code>): 각 상태 확인 HTTP 요청의 타임아웃 시간(초 단위)입니다.
 이 시간 내에 응답이 없으면 확인은 실패로 간주됩니다.</li>
 <li data-bai-block="161"><code>expected_status_code</code> (기본값: <code>200</code>): 정상 응답을 나타내는 HTTP 상태 코드입니다.
 일반적인 값: <code>200</code> (OK), <code>204</code> (No Content).</li>
-<li data-bai-block="162"><code>initial_delay</code> (기본값: <code>60.0</code>): 새 복제본이 첫 상태 확인을 통과해야 하는 시간(초 단위)입니다.
+<li data-bai-block="162"><code>initial_delay</code> (기본값: <code>1800.0</code>): 새 복제본이 첫 상태 확인을 통과해야 하는 시간(초 단위)입니다.
 확인은 바로 시작되며, 이 시간 동안에는 실패해도 허용됩니다.
-대형 모델의 경우 더 높은 값을 설정하세요 (예: 70B+ LLM의 경우 <code>300.0</code>).</li>
+이 시간 안에 한 번도 통과하지 못하면 복제본이 중지됩니다. 로딩이 더 오래 걸리는 모델에는 더 높은 값을 설정하세요.</li>
 </ul>
 </li>
 </ul>
@@ -523,8 +523,8 @@
 
 <p data-bai-block="171"><strong>UNHEALTHY가 되기까지의 시간</strong>:</p>
 <ul>
-<li data-bai-block="172"><p>운영 중(정상 상태 이후): <code>interval × (max_retries + 1)</code></p>
-<p>기본값 예시: 10 × 11 = <strong>110초</strong> (약 2분)</p>
+<li data-bai-block="172"><p>운영 중(정상 상태 이후): 약 <code>interval × max_retries</code></p>
+<p>기본값 예시: 10 × 10 = 약 <strong>100초</strong></p>
 </li>
 </ul>
 <p><a id="prestart-actions"></a></p>
@@ -534,7 +534,7 @@
 기본 액세스 권한은 <code>644</code>입니다.</p>
 <ul>
 <li data-bai-block="175"><code>arg/filename</code>: 파일 이름 지정</li>
-<li data-bai-block="176"><code>body</code>: 파일에 추가할 내용 지정</li>
+<li data-bai-block="176"><code>body</code>: 파일에 쓸 내용을 줄의 목록으로 지정. 항목 하나가 파일의 한 줄이 됩니다.</li>
 <li data-bai-block="177"><code>mode</code>: 파일의 액세스 권한 지정</li>
 <li data-bai-block="178"><code>append</code>: 파일 내용의 덮어쓰기 또는 추가를 <code>True</code> 또는 <code>False</code>로 설정</li>
 </ul>

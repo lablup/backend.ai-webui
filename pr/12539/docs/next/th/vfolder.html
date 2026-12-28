@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="โฟลเดอร์จัดเก็บ" />
   <meta name="twitter:description" content="Backend.AI มีพื้นที่จัดเก็บเฉพาะเพื่อเก็บไฟล์ของผู้ใช้ให้คงอยู่ เนื่องจากไฟล์และไดเรกทอรีของเซสชันการคำนวณจะถูกลบเมื่อเซสชันสิ้นสุดลง…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีพื้นที่จัดเก็บเฉพาะเพื่อเก็บไฟล์ของผู้ใช้ให้คงอยู่ เนื่องจากไฟล์และไดเรกทอรีของเซสชันการคำนวณจะถูกลบเมื่อเซสชันสิ้นสุดลง…","dateModified":"2026-12-28T16:25:19.000Z","url":"https://webui.docs.backend.ai/next/th/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีพื้นที่จัดเก็บเฉพาะเพื่อเก็บไฟล์ของผู้ใช้ให้คงอยู่ เนื่องจากไฟล์และไดเรกทอรีของเซสชันการคำนวณจะถูกลบเมื่อเซสชันสิ้นสุดลง…","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/th/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -530,7 +530,7 @@ storage host นั้น คุณจะสามารถอัปโหลด
 <p data-bai-block="156">โฟลเดอร์ไปป์ไลน์จะถูกสร้างขึ้นโดยอัตโนมัติเมื่อมีการดำเนินการไปป์ไลน์ใน FastTrack เมื่อมีการสร้างไปป์ไลน์ โฟลเดอร์ใหม่จะถูกสร้างและเมาท์ไว้ภายใต้ <code>/pipeline</code> สำหรับแต่ละอินสแตนซ์ของงาน (เซสชันการคำนวณ)</p>
 <p><a id="automount-folder"></a></p>
 <h2 data-bai-block="157" id="vfolder-โฟลเดอรทเมานตอตโนมต">โฟลเดอร์ที่เมานต์อัตโนมัติ<a class="hash-link" href="#vfolder-โฟลเดอรทเมานตอตโนมต" aria-label="Direct link to โฟลเดอร์ที่เมานต์อัตโนมัติ">#</a></h2>
-<p data-bai-block="158">โฟลเดอร์ที่ตั้งค่าการเมานต์อัตโนมัติไว้จะถูกเมานต์ในเซสชันการคำนวณเอง โดยไม่ต้องเลือกตอนสร้างเซสชัน การใช้ฟีเจอร์นี้จะช่วยให้คุณสามารถกำหนดค่าแพ็กเกจหรือสภาพแวดล้อมของผู้ใช้ เช่น ตำแหน่งติดตั้งของ <code>pip</code>, Homebrew หรือ <code>pyenv</code> ที่จะไม่เปลี่ยนแปลงไปตามชนิดของเซสชันการคำนวณ</p>
+<p data-bai-block="158">โฟลเดอร์ที่ตั้งค่าการเมานต์อัตโนมัติไว้จะถูกเมานต์ในเซสชันการคำนวณเอง โดยไม่ต้องเลือกตอนสร้างเซสชัน การใช้ฟีเจอร์นี้จะช่วยให้คุณสามารถกำหนดค่าแพ็กเกจหรือสภาพแวดล้อมของผู้ใช้ เช่น ตำแหน่งติดตั้งของ <code>pip</code> หรือ <code>pyenv</code> ที่จะไม่เปลี่ยนแปลงไปตามชนิดของเซสชันการคำนวณ</p>
 <p data-bai-block="159">การเมานต์อัตโนมัติตั้งค่าได้ทั้งในระดับโปรเจกต์ ซึ่งจะเมานต์โฟลเดอร์ในทุกเซสชันที่สร้างในโปรเจกต์นั้น และในระดับผู้ใช้ ซึ่งจะเมานต์ในทุกเซสชันที่ผู้ใช้นั้นสร้าง คอลัมน์ <strong>เมานต์อัตโนมัติ</strong> ในรายการโฟลเดอร์จะแสดงว่าโฟลเดอร์นั้นตั้งค่าไว้แล้วหรือไม่ ส่วนการเพิ่ม แก้ไข และลบนั้นทำได้โดยเปิดโฟลเดอร์แล้วไปที่ส่วน <strong>เมานต์อัตโนมัติ</strong> ในแผง <strong>ข้อมูลเมตา</strong></p>
 <p data-bai-block="160">สำหรับข้อมูลเพิ่มเติมเกี่ยวกับการใช้งานโฟลเดอร์ที่เมานต์อัตโนมัติ โปรดดูที่
 <a href="./mount_vfolder.html#using-automount-folder">ตัวอย่างการใช้งานโฟลเดอร์ที่เมานต์อัตโนมัติ</a></p>

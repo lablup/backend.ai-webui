@@ -44,9 +44,6 @@ navTitle: FAQ＆トラブルシューティング
 必要な`apt`や`yum`を利用したパッケージのインストールは許可されていません。
 どうしても必要な場合は、管理者に`sudo`権限の付与をリクエストすることができます。
 
-また、Homebrewを使用してOSパッケージをインストールすることもできます。詳細については、
-[自動マウントフォルダでHomebrewを使用するガイド](mount_vfolder.md#using-linuxbrew-with-automountfolder)を参照してください。
-
 
 <a id="install_pip_pkg"></a>
 

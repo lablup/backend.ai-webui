@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-28T16:20:55.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-28T18:06:58.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -332,13 +332,13 @@
 <h4 data-bai-block="76" id="deployment-ヘルスチェックと起動前アクション">ヘルスチェックと起動前アクション<a class="hash-link" href="#deployment-ヘルスチェックと起動前アクション" aria-label="Direct link to ヘルスチェックと起動前アクション">#</a></h4>
 <p data-bai-block="77"><strong>ヘルスチェックを有効化</strong> と <strong>起動前アクション</strong> のフィールドはサービス構成セクションの下に続き、すべてのランタイムバリアントで表示されます。</p>
 <ul>
-<li data-bai-block="78"><strong>ヘルスチェックを有効化</strong>: 有効にすると、システムは推論サーバへ定期的に HTTP リクエストを送信し、正しく応答しているか確認します。無効（新規 Revision のデフォルト）の場合、ヘルスチェックは設定されず、異常なレプリカは自動的に検出されません。本番デプロイでは有効にすることを推奨します。<strong>ヘルスチェックを有効化</strong> をオンにすると、以下のフィールドが追加で表示されます。いずれも任意で、空欄のままにするとデフォルト値が適用されます。<ul>
+<li data-bai-block="78"><strong>ヘルスチェックを有効化</strong>: 有効にすると、システムは推論サーバへ定期的に HTTP リクエストを送信し、正しく応答しているか確認します。新規 Revision ではチェックボックスはオフです。<code>vLLM</code> と <code>SGLang</code> はオフのままでもヘルスチェックを行いますが、起動前アクションを追加してチェックボックスをオフのままにすると行いません。<code>Custom</code> では、応答しなくなったレプリカを検出できるようにオンにしてください。<strong>ヘルスチェックを有効化</strong> をオンにすると、以下のフィールドが追加で表示されます。いずれも任意で、空欄のままにするとデフォルト値が適用されます。<ul>
 <li data-bai-block="79"><strong>パス</strong>: サービスのヘルスチェック時に呼び出される HTTP エンドポイントパスです（デフォルト: <code>/health</code>）。</li>
 <li data-bai-block="80"><strong>間隔</strong>: 連続するヘルスチェックの間隔（秒）です。</li>
 <li data-bai-block="81"><strong>最大リトライ回数</strong>: レプリカが <code>UNHEALTHY</code> とマークされるまでに許容される連続失敗回数です。</li>
 <li data-bai-block="82"><strong>最大待機時間</strong>: 個々のヘルスチェックリクエストのタイムアウト（秒）です。</li>
 <li data-bai-block="83"><strong>ステータスコード</strong>: サービスが正常であることを示す HTTP レスポンスステータスコードです。</li>
-<li data-bai-block="84"><strong>起動猶予期間</strong>: コンテナ起動後、ヘルスチェックの失敗を許容する猶予期間（秒）です。最初に成功した時点でレプリカがアクティブになります。読み込みに時間がかかる大規模モデルでは値を大きくしてください。</li>
+<li data-bai-block="84"><strong>起動猶予期間</strong>: コンテナ起動後、ヘルスチェックの失敗を許容する猶予期間（秒）です。最初に成功した時点でレプリカがアクティブになります。空欄のままにすると、<code>vLLM</code>、<code>SGLang</code>、<code>Custom</code> では 1800 秒になります。読み込みに時間がかかる大規模モデルでは値を大きくしてください。</li>
 </ul>
 </li>
 <li data-bai-block="85"><strong>起動前アクション</strong>: モデルサービスの起動前に実行するアクションです。<strong>起動前アクションを追加</strong> をクリックして行を追加し、<strong>アクション</strong>（アクション名。例: <code>run_command</code>）と <strong>引数 (JSON)</strong>（JSON オブジェクト形式の引数。例: <code>{&quot;command&quot;: [&quot;echo&quot;, &quot;ready&quot;]}</code>）を入力します。各行で両方のフィールドが必須で、引数は有効な JSON である必要があります。サポートされるアクションの一覧については、<a href="#prestart-actions">Backend.AI モデルサービングでサポートされるサービスアクションの説明</a> を参照してください。</li>
@@ -500,15 +500,15 @@
 <ul>
 <li data-bai-block="159"><code>path</code> (必須): ヘルスチェックリクエスト用のHTTPエンドポイントパスです（例：<code>/health</code>、<code>/v1/health</code>）。</li>
 <li data-bai-block="160"><code>interval</code> (デフォルト: <code>10.0</code>): 連続するヘルスチェック間の秒数です。</li>
-<li data-bai-block="161"><code>max_retries</code> (デフォルト: <code>10</code>): サービスを<code>UNHEALTHY</code>としてマークする前に
-許容される連続失敗回数です。このしきい値を超えるまでサービスはトラフィックを受け続けます。</li>
+<li data-bai-block="161"><code>max_retries</code> (デフォルト: <code>10</code>): 連続失敗がこの回数に達すると、サービスは
+<code>UNHEALTHY</code>としてマークされます。この回数に達するまでサービスはトラフィックを受け続けます。</li>
 <li data-bai-block="162"><code>max_wait_time</code> (デフォルト: <code>15.0</code>): 各ヘルスチェックHTTPリクエストのタイムアウト秒数です。
 この時間内に応答がない場合、チェックは失敗とみなされます。</li>
 <li data-bai-block="163"><code>expected_status_code</code> (デフォルト: <code>200</code>): 正常な応答を示すHTTPステータスコードです。
 一般的な値：<code>200</code>（OK）、<code>204</code>（No Content）。</li>
-<li data-bai-block="164"><code>initial_delay</code> (デフォルト: <code>60.0</code>): 新しいレプリカが最初のヘルスチェックに合格するまでの
+<li data-bai-block="164"><code>initial_delay</code> (デフォルト: <code>1800.0</code>): 新しいレプリカが最初のヘルスチェックに合格するまでの
 猶予時間（秒）です。チェックはすぐに始まり、この時間内の失敗は許容されます。
-大規模モデルの場合はより高い値を設定してください（例：70B+のLLMの場合<code>300.0</code>）。</li>
+この時間内に一度も合格しないと、レプリカは停止されます。読み込みにさらに時間がかかるモデルには、より高い値を設定してください。</li>
 </ul>
 </li>
 </ul>
@@ -533,8 +533,8 @@
 
 <p data-bai-block="173"><strong>UNHEALTHYまでの時間</strong>:</p>
 <ul>
-<li data-bai-block="174"><p>運用中（正常状態後）: <code>interval × (max_retries + 1)</code></p>
-<p>デフォルト値の例: 10 × 11 = <strong>110秒</strong>（約2分）</p>
+<li data-bai-block="174"><p>運用中（正常状態後）: 約 <code>interval × max_retries</code></p>
+<p>デフォルト値の例: 10 × 10 = 約<strong>100秒</strong></p>
 </li>
 </ul>
 <p><a id="prestart-actions"></a></p>
@@ -544,7 +544,7 @@
 デフォルトのアクセス権限は <code>644</code> です。</p>
 <ul>
 <li data-bai-block="177"><code>arg/filename</code>: ファイル名を指定</li>
-<li data-bai-block="178"><code>body</code>: ファイルに追加する内容を指定</li>
+<li data-bai-block="178"><code>body</code>: ファイルに書き込む内容を行のリストで指定します。1つの項目がファイルの1行になります。</li>
 <li data-bai-block="179"><code>mode</code>: ファイルのアクセス権限を指定</li>
 <li data-bai-block="180"><code>append</code>: ファイルへの内容の上書きまたは追加を <code>True</code> または <code>False</code> で設定</li>
 </ul>
