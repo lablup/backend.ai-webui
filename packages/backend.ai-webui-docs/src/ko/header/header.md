@@ -148,7 +148,7 @@ navTitle: 상단 바
 
 ![=618px](../images/session_monitor_popover.webp)
 
-세션 모니터 설정에서 **가장 가까운 유휴 종료와 알림**이 켜져 있으면, 서버가 [유휴 세션](#idleness-checks)을 종료하기 30분 전과 10분 전에 알림이 옵니다.
+세션 모니터 설정에서 **가장 가까운 유휴 종료와 알림**이 켜져 있으면, 서버가 [유휴 세션](#idleness-checks)을 종료하기 30분 전과 10분 전에 알림이 옵니다. 브라우저 탭에 WebUI가 열려 있을 때만 옵니다.
 
 <a id="announcement-banner"></a>
 
