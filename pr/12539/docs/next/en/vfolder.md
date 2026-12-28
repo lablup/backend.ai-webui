@@ -231,8 +231,6 @@ A folder that a **model card** uses cannot be deleted permanently. Delete the
 model card first.
 :::
 
-![](images/vfolder_cascading_delete_warning.webp)
-
 ## Using FileBrowser
 
 
