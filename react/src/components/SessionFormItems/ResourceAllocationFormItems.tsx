@@ -676,15 +676,26 @@ const ResourceAllocationFormItems: React.FC<
         checkPresetInfo?.presets,
         (preset) => preset.id === presetId,
       );
-      const slots = _.pick(preset?.resource_slots, _.keys(resourceSlotsInRG));
+      // Until the group's slots load, take every slot the preset requests;
+      // taking none would write 0 CPU / 0 memory.
+      const slots: Partial<Record<string, string>> = resourceSlotsInRG
+        ? _.pick(preset?.resource_slots, _.keys(resourceSlotsInRG))
+        : { ...preset?.resource_slots };
       const mem = convertToBinaryUnit(slots?.mem || 0, 'g', 2)?.value;
       const acceleratorObj = _.omit(slots, ['cpu', 'mem', 'shmem']);
 
       // Select the first matched AI accelerator type and value
-      const firstMatchedAcceleratorType = _.find(
-        _.keys(acceleratorSlotsInRG),
-        (value) => acceleratorObj[value] !== undefined,
-      );
+      const firstMatchedAcceleratorType = resourceSlotsInRG
+        ? _.find(
+            _.keys(acceleratorSlotsInRG),
+            (value) => acceleratorObj[value] !== undefined,
+          )
+        : (_.findKey(acceleratorObj, (value) => Number(value) > 0) ??
+          // A unified type tags the session even with no amount.
+          _.find(
+            _.keys(acceleratorObj),
+            (name) => !isUnifiedAcceleratorSlot(name),
+          ));
 
       let acceleratorSetting: {
         acceleratorType?: string;
