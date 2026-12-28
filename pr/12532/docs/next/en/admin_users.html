@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Users" />
   <meta name="twitter:description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f72206c)">v26.11.0-alpha.0 (f72206c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -213,7 +213,7 @@
 <h2 data-bai-block="19" id="admin_users-edit-a-user">Edit a user<a class="hash-link" href="#admin_users-edit-a-user" aria-label="Direct link to Edit a user">#</a></h2>
 <ol>
 <li data-bai-block="20">Click <strong>Edit</strong> (pencil icon) next to the user&#39;s email address.</li>
-<li data-bai-block="21">Change the <a href="#user-fields">fields</a>. The email address cannot be changed.</li>
+<li data-bai-block="21">Change the <a href="#user-fields">fields</a>. The email address cannot be changed. If the status is <strong>Before Verification</strong>, also choose another status, or the change is refused.</li>
 <li data-bai-block="22">Click <strong>Save</strong>.</li>
 </ol>
 <p><figure data-bai-block="23" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>Figure 34.4</figcaption></figure>
@@ -338,10 +338,10 @@
 </tr>
 <tr data-bai-block="49">
 <td><strong>Before Verification</strong></td>
-<td>The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click <a href="#inactivate-user-account"><strong>Activate</strong></a></td>
+<td>The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click <a href="#inactivate-user-account"><strong>Activate</strong></a>. You can choose this status only when you create an account</td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">None of these changes the user&#39;s keypairs. On the <strong>Credentials</strong> tab they stay active, but they do not work until the account is active again.</p>
+<p data-bai-block="50">Changing the status does not change the user&#39;s keypairs. When you deactivate an account, its keypairs stay active on the <strong>Credentials</strong> tab, but they do not work until the account is active again. An account that was created with another status than <strong>Active</strong>, for example by signing up, has an inactive keypair. Activating the account is not enough: the user can log in only after you also <a href="./admin_credentials.html#bulk-activate-deactivate-credentials">activate the keypair</a>.</p>
 <p><a id="bulk-create-users"></a></p>
 <h2 data-bai-block="51" id="admin_users-create-several-users-at-once">Create several users at once<a class="hash-link" href="#admin_users-create-several-users-at-once" aria-label="Direct link to Create several users at once">#</a></h2>
 <p data-bai-block="52">Use this when the accounts can have numbered names, for example for a class.</p>
@@ -457,7 +457,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="90">The file accepts two roles that the <strong>Create User</strong> dialog does not offer. Use <code>user</code> or <code>superadmin</code> unless you have a special reason: <code>admin</code> is a domain admin, and a <code>monitor</code> user cannot log in to the WebUI.</p>
-<p data-bai-block="91">A file exported from the user list can be uploaded as it is. It has no passwords, so enter one under <strong>Defaults</strong>.</p>
+<p data-bai-block="91">You can also upload a file exported from the user list, after two changes. Export it without the project columns, because they give one row per project and the same email address is refused twice. Rename the column with the name of the resource policy to <code>resource_policy</code>, or every account gets the policy under <strong>Defaults</strong>. The file has no passwords, so enter one under <strong>Defaults</strong>.</p>
 <p data-bai-block="92">If the server refuses some rows, the other accounts are kept. The new keypairs are shown first, then the list of failed rows with the reasons. Upload a file with only those rows to finish.</p>
 <p><figure data-bai-block="93" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 34.7</figcaption></figure>
 </p>
@@ -489,7 +489,7 @@
 <li data-bai-block="107">Open the more menu in the user&#39;s row and select <strong>Use as this user</strong>.</li>
 <li data-bai-block="108">To show raw error details in the new tab, select <strong>Debug mode</strong>.</li>
 <li data-bai-block="109">Click <strong>Open in new tab</strong>. A banner in the tab shows whose account you are using.</li>
-<li data-bai-block="110">When you are done, click <strong>Exit</strong> in the banner. The tab returns to your own account.</li>
+<li data-bai-block="110">When you are done, click <strong>Exit</strong> in the banner. The tab closes. Your own account is still open in the first tab.</li>
 </ol>
 <p><figure data-bai-block="111" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 34.9</figcaption></figure>
 </p>
@@ -506,7 +506,7 @@
 <p data-bai-block="118">To reactivate the user:</p>
 <ol>
 <li data-bai-block="119">Open the <strong>Inactive</strong> list.</li>
-<li data-bai-block="120">Click <strong>Activate</strong> next to the email address and confirm.</li>
+<li data-bai-block="120">Click <strong>Activate</strong> next to the email address and confirm. If the account was not created as <strong>Active</strong>, also <a href="#user-status">activate its keypair</a>.</li>
 </ol>
 <p><a id="unblock-login"></a></p>
 <h2 data-bai-block="121" id="admin_users-unblock-a-login">Unblock a login<a class="hash-link" href="#admin_users-unblock-a-login" aria-label="Direct link to Unblock a login">#</a></h2>
@@ -521,7 +521,7 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">This cannot be undone. The account is deleted with its session records, its keypairs, and its folders. Only folders that another user has accepted can be kept; you decide about them in step 3. A folder whose invitation is still unanswered is deleted.</p>
+<p data-bai-block="127">This cannot be undone. The account is deleted with its keypairs and its folders, and its running sessions are ended. The records of its sessions stay, without an owner. Only folders that another user has accepted can be kept; you decide about them in step 3. A folder whose invitation is still unanswered is deleted.</p>
 </div></div>
 
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ผู้ใช้" />
   <meta name="twitter:description" content="ผู้ดูแลระบบสูงสุดใช้หน้านี้จัดการบัญชีผู้ใช้ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน &gt; ผู้ใช้" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ผู้ใช้","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้จัดการบัญชีผู้ใช้ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน > ผู้ใช้","dateModified":"2026-12-28T17:00:07.000Z","url":"https://webui.docs.backend.ai/next/th/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ผู้ใช้","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้จัดการบัญชีผู้ใช้ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน > ผู้ใช้","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/th/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f72206c)">v26.11.0-alpha.0 (f72206c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -213,7 +213,7 @@
 <h2 data-bai-block="19" id="admin_users-แกไขผใช">แก้ไขผู้ใช้<a class="hash-link" href="#admin_users-แกไขผใช" aria-label="Direct link to แก้ไขผู้ใช้">#</a></h2>
 <ol>
 <li data-bai-block="20">คลิก <strong>แก้ไข</strong> (ไอคอนดินสอ) ข้างอีเมลของผู้ใช้</li>
-<li data-bai-block="21">เปลี่ยน<a href="#user-fields">ช่องต่าง ๆ</a> อีเมลเปลี่ยนไม่ได้</li>
+<li data-bai-block="21">เปลี่ยน<a href="#user-fields">ช่องต่าง ๆ</a> อีเมลเปลี่ยนไม่ได้ หากสถานะเป็น <strong>ก่อนการตรวจสอบ</strong> ต้องเลือกสถานะอื่นด้วย มิฉะนั้นจะบันทึกไม่ได้</li>
 <li data-bai-block="22">คลิก <strong>บันทึก</strong></li>
 </ol>
 <p><figure data-bai-block="23" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>รูปที่ 34.4</figcaption></figure>
@@ -338,10 +338,10 @@
 </tr>
 <tr data-bai-block="49">
 <td><strong>ก่อนการตรวจสอบ</strong></td>
-<td>บัญชีรอการยืนยันทางอีเมลหรือจากผู้ดูแลระบบ ผู้ใช้เข้าสู่ระบบไม่ได้ หากต้องการอนุมัติ ให้คลิก <a href="#inactivate-user-account"><strong>เปิดใช้งาน</strong></a></td>
+<td>บัญชีรอการยืนยันทางอีเมลหรือจากผู้ดูแลระบบ ผู้ใช้เข้าสู่ระบบไม่ได้ หากต้องการอนุมัติ ให้คลิก <a href="#inactivate-user-account"><strong>เปิดใช้งาน</strong></a> เลือกสถานะนี้ได้เฉพาะตอนสร้างบัญชี</td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">การเปลี่ยนสถานะไม่มีผลกับคีย์แพร์ของผู้ใช้ ในแท็บ <strong>ข้อมูลประจำตัว</strong> คีย์แพร์จะยังแสดงว่าใช้งานอยู่ แต่จะใช้ไม่ได้จริงจนกว่าบัญชีจะกลับมาใช้งาน</p>
+<p data-bai-block="50">การเปลี่ยนสถานะไม่มีผลกับคีย์แพร์ของผู้ใช้ เมื่อปิดการใช้งานบัญชี คีย์แพร์จะยังแสดงว่าใช้งานอยู่ในแท็บ <strong>ข้อมูลประจำตัว</strong> แต่จะใช้ไม่ได้จริงจนกว่าบัญชีจะกลับมาใช้งาน ส่วนบัญชีที่ตอนสร้างมีสถานะอื่นที่ไม่ใช่ <strong>ใช้งานอยู่</strong> เช่น บัญชีที่ผู้ใช้ลงทะเบียนเอง คีย์แพร์จะปิดใช้งานอยู่ด้วย การเปิดใช้งานบัญชีอย่างเดียวจึงไม่พอ ผู้ใช้จะเข้าสู่ระบบได้ก็ต่อเมื่อคุณ<a href="./admin_credentials.html#bulk-activate-deactivate-credentials">เปิดใช้งานคีย์แพร์</a>ด้วย</p>
 <p><a id="bulk-create-users"></a></p>
 <h2 data-bai-block="51" id="admin_users-สรางผใชหลายคนพรอมกน">สร้างผู้ใช้หลายคนพร้อมกัน<a class="hash-link" href="#admin_users-สรางผใชหลายคนพรอมกน" aria-label="Direct link to สร้างผู้ใช้หลายคนพร้อมกัน">#</a></h2>
 <p data-bai-block="52">ใช้วิธีนี้เมื่อตั้งชื่อบัญชีเป็นลำดับเลขได้ เช่น สำหรับชั้นเรียน</p>
@@ -457,7 +457,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="90">ไฟล์รับบทบาทได้มากกว่ากล่องโต้ตอบ <strong>สร้างผู้ใช้</strong> สองบทบาท คือ <code>admin</code> ซึ่งเป็นผู้ดูแลโดเมน และ <code>monitor</code> ซึ่งเข้าสู่ระบบ WebUI ไม่ได้ ให้ใช้ <code>user</code> หรือ <code>superadmin</code> เว้นแต่มีเหตุผลเฉพาะ</p>
-<p data-bai-block="91">ไฟล์ที่ได้จากการส่งออกรายการผู้ใช้ นำมาอัปโหลดได้โดยไม่ต้องแก้ไข แต่ไฟล์นั้นไม่มีรหัสผ่าน จึงต้องป้อนใน <strong>ค่าเริ่มต้น</strong></p>
+<p data-bai-block="91">ไฟล์ที่ได้จากการส่งออกรายการผู้ใช้ก็นำมาอัปโหลดได้ แต่ต้องปรับสองอย่างก่อน อย่างแรก ให้ส่งออกโดยไม่รวมคอลัมน์ของโปรเจกต์ เพราะคอลัมน์เหล่านี้ทำให้มีหนึ่งแถวต่อหนึ่งโปรเจกต์ และอีเมลที่ซ้ำกันจะอัปโหลดไม่ได้ อย่างที่สอง ให้เปลี่ยนชื่อคอลัมน์ที่เก็บชื่อนโยบายทรัพยากรเป็น <code>resource_policy</code> มิฉะนั้นทุกบัญชีจะได้นโยบายที่ตั้งไว้ใน <strong>ค่าเริ่มต้น</strong> ไฟล์นี้ไม่มีรหัสผ่าน จึงต้องป้อนใน <strong>ค่าเริ่มต้น</strong></p>
 <p data-bai-block="92">หากเซิร์ฟเวอร์ปฏิเสธบางแถว บัญชีที่เหลือจะยังอยู่ ระบบจะแสดงคีย์แพร์ใหม่ก่อน แล้วแสดงแถวที่ไม่สำเร็จพร้อมสาเหตุ ให้อัปโหลดไฟล์ที่มีเฉพาะแถวเหล่านั้นเพื่อทำให้ครบ</p>
 <p><figure data-bai-block="93" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>รูปที่ 34.7</figcaption></figure>
 </p>
@@ -489,7 +489,7 @@
 <li data-bai-block="107">เปิดเมนูเพิ่มเติมในแถวของผู้ใช้ แล้วเลือก <strong>ใช้งานในฐานะผู้ใช้นี้</strong></li>
 <li data-bai-block="108">หากต้องการให้แท็บใหม่แสดงข้อมูลดิบของข้อผิดพลาด ให้เลือก <strong>โหมดดีบัก</strong></li>
 <li data-bai-block="109">คลิก <strong>เปิดในแท็บใหม่</strong> แบนเนอร์ในแท็บจะบอกว่ากำลังใช้บัญชีของใคร</li>
-<li data-bai-block="110">เมื่อเสร็จแล้ว คลิก <strong>ออก</strong> ในแบนเนอร์ แท็บจะกลับมาเป็นบัญชีของคุณ</li>
+<li data-bai-block="110">เมื่อเสร็จแล้ว คลิก <strong>ออก</strong> ในแบนเนอร์ แท็บนี้จะปิดลง ส่วนบัญชีของคุณยังเปิดอยู่ในแท็บแรก</li>
 </ol>
 <p><figure data-bai-block="111" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>รูปที่ 34.9</figcaption></figure>
 </p>
@@ -506,7 +506,7 @@
 <p data-bai-block="118">หากต้องการเปิดใช้งานอีกครั้ง ให้ทำดังนี้</p>
 <ol>
 <li data-bai-block="119">เปิดรายการ <strong>ไม่ทำงาน</strong></li>
-<li data-bai-block="120">คลิก <strong>เปิดใช้งาน</strong> ข้างอีเมล แล้วยืนยัน</li>
+<li data-bai-block="120">คลิก <strong>เปิดใช้งาน</strong> ข้างอีเมล แล้วยืนยัน หากบัญชีมีสถานะอื่นที่ไม่ใช่ <strong>ใช้งานอยู่</strong> ตอนสร้าง ให้<a href="#user-status">เปิดใช้งานคีย์แพร์</a>ด้วย</li>
 </ol>
 <p><a id="unblock-login"></a></p>
 <h2 data-bai-block="121" id="admin_users-ปลดลอกการเขาสระบบ">ปลดล็อกการเข้าสู่ระบบ<a class="hash-link" href="#admin_users-ปลดลอกการเขาสระบบ" aria-label="Direct link to ปลดล็อกการเข้าสู่ระบบ">#</a></h2>
@@ -521,7 +521,7 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">การลบนี้ย้อนกลับไม่ได้ ระบบจะลบบัญชีพร้อมประวัติเซสชัน คีย์แพร์ และโฟลเดอร์ของบัญชี เก็บไว้ได้เฉพาะโฟลเดอร์ที่ผู้ใช้อื่นยอมรับการแชร์แล้ว โดยเลือกได้ในขั้นตอนที่ 3 ส่วนโฟลเดอร์ที่ผู้รับยังไม่ตอบคำเชิญจะถูกลบ</p>
+<p data-bai-block="127">การลบนี้ย้อนกลับไม่ได้ ระบบจะลบบัญชีพร้อมคีย์แพร์และโฟลเดอร์ของบัญชี และยุติเซสชันที่กำลังทำงาน ประวัติเซสชันจะยังอยู่ แต่ไม่มีเจ้าของ ส่วนโฟลเดอร์ เก็บไว้ได้เฉพาะโฟลเดอร์ที่ผู้ใช้อื่นยอมรับการแชร์แล้ว โดยเลือกได้ในขั้นตอนที่ 3 โฟลเดอร์ที่ผู้รับยังไม่ตอบคำเชิญจะถูกลบ</p>
 </div></div>
 
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="프로메테우스 프리셋" />
   <meta name="twitter:description" content="프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 오토스케일링 규칙에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 배포를 열고 프로메테우스 프리셋 탭을 선택합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로메테우스 프리셋","inLanguage":"ko","description":"프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 오토스케일링 규칙에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 배포를 열고 프로메테우스 프리셋 탭을 선택합니다.","dateModified":"2026-12-28T17:07:02.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로메테우스 프리셋","inLanguage":"ko","description":"프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 오토스케일링 규칙에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 배포를 열고 프로메테우스 프리셋 탭을 선택합니다.","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_prometheus_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f72206c)">v26.11.0-alpha.0 (f72206c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -195,8 +195,8 @@
 <h2 data-bai-block="5" id="admin_prometheus_presets-프리셋-생성하기">프리셋 생성하기<a class="hash-link" href="#admin_prometheus_presets-프리셋-생성하기" aria-label="Direct link to 프리셋 생성하기">#</a></h2>
 <ol>
 <li data-bai-block="6"><strong>프리셋 생성</strong>을 클릭합니다.</li>
-<li data-bai-block="7">다른 프리셋과 겹치지 않는 <strong>이름</strong>을 입력합니다.</li>
-<li data-bai-block="8">쿼리에 쓸 프로메테우스 메트릭의 이름을 <strong>메트릭 이름</strong>에 입력합니다. 오토스케일링 규칙에 이 이름으로 나옵니다.</li>
+<li data-bai-block="7">다른 프리셋과 겹치지 않는 <strong>이름</strong>을 입력합니다. 오토스케일링 규칙에 이 이름으로 나옵니다.</li>
+<li data-bai-block="8">쿼리에 쓸 프로메테우스 메트릭의 이름을 <strong>메트릭 이름</strong>에 입력합니다.</li>
 <li data-bai-block="9"><strong>쿼리 템플릿</strong>을 PromQL로 입력합니다. 입력란 아래에 지금 결과가 미리 나옵니다. 미리보기에는 아래에서 입력하는 <strong>시간 범위</strong>와 레이블이 반영되지 않습니다. 결과가 비어 있으면 <code>up</code>을 잠시 입력해 봅니다. 그때 값이 나오면 연결은 정상이므로, 자리 표시자 대신 실제 값을 넣어 쿼리를 확인합니다.</li>
 <li data-bai-block="10">오토스케일링 규칙에 쓸 프리셋이고 메트릭에 <code>deployment_id</code> 레이블이 있으면, <strong>필터 레이블</strong>에 <code>deployment_id</code>를 넣고 쿼리에 <code>${{labels}}</code>를 씁니다. 그러지 않으면 규칙이 다른 배포의 값까지 읽습니다. 나머지 항목은 필요할 때만 채웁니다.</li>
 <li data-bai-block="11"><strong>생성</strong>을 클릭합니다.</li>

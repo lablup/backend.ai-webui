@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Prometheusプリセット" />
   <meta name="twitter:description" content="Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheusプリセット","inLanguage":"ja","description":"Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。","dateModified":"2026-12-28T17:07:37.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheusプリセット","inLanguage":"ja","description":"Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_prometheus_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f72206c)">v26.11.0-alpha.0 (f72206c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -195,8 +195,8 @@
 <h2 data-bai-block="5" id="admin_prometheus_presets-プリセットを作成する">プリセットを作成する<a class="hash-link" href="#admin_prometheus_presets-プリセットを作成する" aria-label="Direct link to プリセットを作成する">#</a></h2>
 <ol>
 <li data-bai-block="6"><strong>プリセットを作成</strong>をクリックします。</li>
-<li data-bai-block="7"><strong>名前</strong>に、ほかのプリセットと重複しない名前を入力します。</li>
-<li data-bai-block="8"><strong>メトリクス名</strong>に、クエリで使うPrometheusのメトリクスの名前を入力します。自動スケーリングルールには、この名前でメトリクスが表示されます。</li>
+<li data-bai-block="7"><strong>名前</strong>に、ほかのプリセットと重複しない名前を入力します。自動スケーリングルールには、この名前でプリセットが表示されます。</li>
+<li data-bai-block="8"><strong>メトリクス名</strong>に、クエリで使うPrometheusのメトリクスの名前を入力します。</li>
 <li data-bai-block="9"><strong>クエリテンプレート</strong>に、PromQLでクエリを入力します。入力欄の下のプレビューに、現在の結果が表示されます。下で入力する<strong>時間ウィンドウ</strong>とラベルは、プレビューに反映されません。結果が空の場合は、一時的に<code>up</code>と入力します。値が表示されれば接続に問題はないため、プレースホルダーを実際の値に置き換えてクエリを確認します。</li>
 <li data-bai-block="10">プリセットを自動スケーリングルールで使い、メトリクスに<code>deployment_id</code>ラベルがある場合は、<strong>フィルタラベル</strong>に<code>deployment_id</code>を追加し、クエリで<code>${{labels}}</code>を使います。そうしないと、ルールはほかのデプロイの値も読み取ります。ほかの項目は、必要に応じて入力します。</li>
 <li data-bai-block="11"><strong>作成</strong>をクリックします。</li>

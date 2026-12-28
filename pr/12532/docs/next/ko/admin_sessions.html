@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="세션" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 > 세션을 엽니다.","dateModified":"2026-12-28T17:13:26.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 > 세션을 엽니다.","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f72206c)">v26.11.0-alpha.0 (f72206c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,7 +192,7 @@
 <li data-bai-block="5">소유자 이메일, 프로젝트, 자원 그룹, 에이전트, 생성일 등의 필터로 목록을 좁힙니다.</li>
 <li data-bai-block="6">세션 이름을 클릭하면 <a href="./session_page.html#session-detail-panel">상세 정보</a>가 열립니다.</li>
 </ol>
-<p data-bai-block="7">목록을 파일로 저장하려면 표 아래의 <strong>CSV로 내보내기</strong>를 클릭합니다. 일부 필터는 파일에 적용되지 않으므로 표보다 많은 세션이 들어갈 수 있습니다. 표에 나온 세션이 빠지는 일은 없습니다.</p>
+<p data-bai-block="7">목록을 파일로 저장하려면 표 아래의 <strong>CSV로 내보내기</strong>를 클릭합니다. 일부 필터는 파일에 적용되지 않으므로 표보다 많은 세션이 들어갈 수 있습니다. <strong>DEPRIORITIZING</strong>처럼 잠깐 거치는 몇 가지 상태의 세션은 파일에 들어가지 않습니다.</p>
 <p data-bai-block="8"><a href="./user_settings.html#experimental-features">실험적 기능</a>에서 <strong>세션 리소스 그리드 뷰</strong>를 켰다면 목록을 그리드로 바꿀 수 있습니다. 칸 하나가 세션 하나이며, <a href="./session_page.html#session-resource-grid">자원을 얼마나 쓰는지</a>에 따라 색이 달라집니다.</p>
 <p><a id="terminate-any-session"></a></p>
 <h2 data-bai-block="9" id="admin_sessions-세션-종료하기">세션 종료하기<a class="hash-link" href="#admin_sessions-세션-종료하기" aria-label="Direct link to 세션 종료하기">#</a></h2>

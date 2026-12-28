@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ユーザー管理" />
   <meta name="twitter:description" content="スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 &gt; ユーザー管理を開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f72206c)">v26.11.0-alpha.0 (f72206c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -213,7 +213,7 @@
 <h2 data-bai-block="19" id="admin_users-ユーザーを編集する">ユーザーを編集する<a class="hash-link" href="#admin_users-ユーザーを編集する" aria-label="Direct link to ユーザーを編集する">#</a></h2>
 <ol>
 <li data-bai-block="20">ユーザーのメールアドレスの横にある<strong>編集</strong>（鉛筆アイコン）をクリックします。</li>
-<li data-bai-block="21"><a href="#user-fields">各項目</a>を変更します。メールアドレスは変更できません。</li>
+<li data-bai-block="21"><a href="#user-fields">各項目</a>を変更します。メールアドレスは変更できません。ステータスが<strong>確認前</strong>の場合は、別のステータスも選択します。選択しないと、変更は拒否されます。</li>
 <li data-bai-block="22"><strong>保存</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="23" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>図 34.4</figcaption></figure>
@@ -338,10 +338,10 @@
 </tr>
 <tr data-bai-block="49">
 <td><strong>確認前</strong></td>
-<td>メールまたは管理者による確認を待っています。ログインできません。承認するには、<a href="#inactivate-user-account"><strong>活性化</strong></a>をクリックします</td>
+<td>メールまたは管理者による確認を待っています。ログインできません。承認するには、<a href="#inactivate-user-account"><strong>活性化</strong></a>をクリックします。このステータスを選択できるのは、アカウントを作成するときだけです</td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">どのステータスにしても、ユーザーのキーペアは変わりません。<strong>資格情報</strong>タブではアクティブのままですが、アカウントがアクティブに戻るまで使えません。</p>
+<p data-bai-block="50">ステータスを変えても、ユーザーのキーペアは変わりません。アカウントを非アクティブにすると、キーペアは<strong>資格情報</strong>タブではアクティブのままですが、アカウントがアクティブに戻るまで使えません。サインアップで作成されたアカウントなど、最初のステータスが<strong>アクティブ</strong>ではなかったアカウントでは、キーペアも非アクティブです。アカウントを活性化するだけでは、ユーザーはログインできません。<a href="./admin_credentials.html#bulk-activate-deactivate-credentials">キーペアも活性化</a>してください。</p>
 <p><a id="bulk-create-users"></a></p>
 <h2 data-bai-block="51" id="admin_users-複数のユーザーをまとめて作成する">複数のユーザーをまとめて作成する<a class="hash-link" href="#admin_users-複数のユーザーをまとめて作成する" aria-label="Direct link to 複数のユーザーをまとめて作成する">#</a></h2>
 <p data-bai-block="52">授業用など、番号付きの名前でよいアカウントに使います。</p>
@@ -457,7 +457,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="90">ファイルでは、<strong>ユーザーを作成</strong>のダイアログにないロールを2つ使えます。特別な理由がない限り、<code>user</code>または<code>superadmin</code>を使ってください。<code>admin</code>はドメイン管理者です。<code>monitor</code>のユーザーは、WebUIにログインできません。</p>
-<p data-bai-block="91">ユーザーの一覧から書き出したファイルは、そのままアップロードできます。パスワードは入っていないため、<strong>デフォルト</strong>で入力します。</p>
+<p data-bai-block="91">ユーザーの一覧から書き出したファイルも、次の2つを変えるとアップロードできます。まず、プロジェクトの列を外して書き出します。この列があると、プロジェクトごとに1行ずつになり、同じメールアドレスが2回あると拒否されます。次に、リソースポリシーの名前が入った列の名前を<code>resource_policy</code>に変えます。変えないと、すべてのアカウントに<strong>デフォルト</strong>のポリシーが設定されます。ファイルにパスワードは入っていないため、<strong>デフォルト</strong>で入力します。</p>
 <p data-bai-block="92">サーバーに拒否された行があっても、ほかのアカウントは作成されます。先に新しいキーペアが、次に、失敗した行とその理由の一覧が表示されます。失敗した行だけのファイルをアップロードすると、残りを作成できます。</p>
 <p><figure data-bai-block="93" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="278" /><figcaption>図 34.7</figcaption></figure>
 </p>
@@ -489,7 +489,7 @@
 <li data-bai-block="107">ユーザーの行のその他メニューを開き、<strong>このユーザーとして利用</strong>を選択します。</li>
 <li data-bai-block="108">新しいタブでエラーの詳細をそのまま表示するには、<strong>デバッグモード</strong>を選択します。</li>
 <li data-bai-block="109"><strong>新しいタブで開く</strong>をクリックします。誰のアカウントを使っているかが、タブのバナーに表示されます。</li>
-<li data-bai-block="110">終わったら、バナーの<strong>利用を終了</strong>をクリックします。タブが自分のアカウントに戻ります。</li>
+<li data-bai-block="110">終わったら、バナーの<strong>利用を終了</strong>をクリックします。タブが閉じます。自分のアカウントは、最初のタブで開いたままです。</li>
 </ol>
 <p><figure data-bai-block="111" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>図 34.9</figcaption></figure>
 </p>
@@ -506,7 +506,7 @@
 <p data-bai-block="118">ユーザーを元に戻すには、次のようにします。</p>
 <ol>
 <li data-bai-block="119"><strong>非アクティブ</strong>の一覧を開きます。</li>
-<li data-bai-block="120">メールアドレスの横の<strong>活性化</strong>をクリックし、確定します。</li>
+<li data-bai-block="120">メールアドレスの横の<strong>活性化</strong>をクリックし、確定します。最初のステータスが<strong>アクティブ</strong>ではなかったアカウントでは、<a href="#user-status">キーペアも活性化</a>します。</li>
 </ol>
 <p><a id="unblock-login"></a></p>
 <h2 data-bai-block="121" id="admin_users-ログインのブロックを解除する">ログインのブロックを解除する<a class="hash-link" href="#admin_users-ログインのブロックを解除する" aria-label="Direct link to ログインのブロックを解除する">#</a></h2>
@@ -521,7 +521,7 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">この操作は元に戻せません。アカウントと一緒に、セッションの記録、キーペア、フォルダも削除されます。残せるのは、ほかのユーザーが招待を承諾したフォルダだけです。残すかどうかは、手順3で選択します。招待にまだ返事がないフォルダは削除されます。</p>
+<p data-bai-block="127">この操作は元に戻せません。アカウントと一緒にキーペアとフォルダも削除され、実行中のセッションは終了します。セッションの記録は、所有者のない状態で残ります。残せるのは、ほかのユーザーが招待を承諾したフォルダだけです。残すかどうかは、手順3で選択します。招待にまだ返事がないフォルダは削除されます。</p>
 </div></div>
 
 
