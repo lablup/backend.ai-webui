@@ -3110,7 +3110,7 @@
       "settings": [
         {
           "key": "maintenance.SystemAnnouncement",
-          "tab": "configurations",
+          "tab": "settings",
           "groupKey": "maintenance.Announcement",
           "groupId": "webui-settings-group-announcement",
           "testId": "system-announcement",
