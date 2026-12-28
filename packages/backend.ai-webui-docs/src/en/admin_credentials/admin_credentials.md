@@ -2,9 +2,11 @@
 navTitle: Credentials
 ---
 
+# Credentials
+
 <a id="manage-users-keypairs"></a>
 
-# Manage user's keypairs
+## Manage user's keypairs
 
 Each user account usually have one or more keypairs. A keypair is used for API
 authentication to the Backend.AI server, after user logs in. Login requires
@@ -46,7 +48,7 @@ However, you cannot permanently delete a keypair if it is currently being used a
 
 <a id="bulk-activate-deactivate-credentials"></a>
 
-## Activate or deactivate several credentials at once
+### Activate or deactivate several credentials at once
 
 Instead of working through the rows one by one, you can change the status of many keypairs in a single
 step:
@@ -66,7 +68,7 @@ filter, sort the table, or move to another page.
 
 <a id="create-credential"></a>
 
-## Create a credential
+### Create a credential
 
 If you accidentally deleted a keypair, you can create a new one for the user by clicking the
 **Create Credential** button at the upper right corner.

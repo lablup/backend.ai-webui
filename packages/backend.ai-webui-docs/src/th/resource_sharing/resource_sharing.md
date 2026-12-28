@@ -1,8 +1,8 @@
 ---
-navTitle: การแบ่ง GPU และการจัดตารางเวลา
+navTitle: การแบ่ง GPU และการจัดกำหนดการ
 ---
 
-# การแบ่ง GPU และการจัดตารางเวลา
+# การแบ่ง GPU และการจัดกำหนดการ
 
 <a id="gpu-virtualization-and-fractional-gpu-allocation"></a>
 

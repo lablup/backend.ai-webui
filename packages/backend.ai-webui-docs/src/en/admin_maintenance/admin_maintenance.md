@@ -2,9 +2,11 @@
 navTitle: Maintenance
 ---
 
+# Maintenance
+
 <a id="server-management"></a>
 
-# Server management
+## Server management
 
 Go to the Maintenance page and you will see the server management actions, grouped by purpose. A search
 bar at the top of the page filters the list when you are looking for a specific entry.
@@ -33,7 +35,7 @@ removing unused images or registering periodic maintenance schedules.
 
 <a id="system-announcement"></a>
 
-## System announcement
+### System announcement
 
 Superadmins can publish a short message that every user sees as a banner at the top of
 every page — for example, a planned maintenance window. The announcement is written in Markdown and is
@@ -69,7 +71,7 @@ The footer holds four actions:
 
 <a id="data-retention"></a>
 
-## Data retention
+### Data retention
 
 Superadmins can control how long Backend.AI keeps each target's data on the **Data Retention Policy** tab of
 the Maintenance page. Only targets with an enabled policy have data past its retention period cleaned up.
@@ -86,7 +88,7 @@ Sessions, Usage Records, and Usage Buckets.
 
 <a id="client-ip-masking"></a>
 
-## Client IP masking
+### Client IP masking
 
 Superadmins can set how client IP addresses are masked before they are stored on the **Client IP Masking**
 tab of the Maintenance page. The available policy targets are Default, Login History, and Audit Logs. A

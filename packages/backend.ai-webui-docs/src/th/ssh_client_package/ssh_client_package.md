@@ -1,5 +1,5 @@
 ---
-navTitle: SSH ด้วยแพ็กเกจ Client
+navTitle: เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์
 ---
 
 <a id="establish-ssh-connection-with-backendai-client-package"></a>

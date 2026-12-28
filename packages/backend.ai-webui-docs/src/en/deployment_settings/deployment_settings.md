@@ -2,11 +2,13 @@
 navTitle: Revision Settings
 ---
 
-# Add revision: field reference
+# Revision Settings
+
+## Add revision: field reference
 
 The subsections below describe revision-level fields in detail. They apply both when adding a revision manually in **Advanced Mode** and when you want to understand what each field controls.
 
-## Model folder mount
+### Model folder mount
 
 Every revision mounts one model storage folder into each replica. The fields directly below the folder selector control where that folder appears inside the container.
 
@@ -18,7 +20,7 @@ Every revision mounts one model storage folder into each replica. The fields dir
 
 <a id="service-configuration"></a>
 
-## Service configuration (custom runtime only)
+### Service configuration (custom runtime only)
 
 Runtime variants that read their configuration from the model folder — the **Custom** variant, for example — show a **Service Configuration** section below the **Runtime** selector. The section is expanded by default and defines how the inference server process is started.
 
@@ -41,7 +43,7 @@ In **Exec** mode the same line is split into arguments and executed directly, so
 
 <a id="health-check-and-pre-start-actions"></a>
 
-## Health check and pre-start actions
+### Health check and pre-start actions
 
 The **Enable Health Check** and **Pre-Start Actions** fields follow the Service Configuration section and are shown for every runtime variant.
 
@@ -58,7 +60,7 @@ The path to the model definition file itself lives in the **Advanced Settings** 
 
 <a id="runtime-parameters"></a>
 
-## Runtime parameters (vLLM / SGLang)
+### Runtime parameters (vLLM / SGLang)
 
 When you select the `vLLM` or `SGLang` runtime variant, a **Runtime Parameters** section appears in place of the Service Configuration section. This section lets you configure the serving framework without editing configuration files manually.
 
@@ -86,7 +88,9 @@ The **Enable Health Check** and **Pre-Start Actions** fields sit below the Runti
 
 ![](../images/service_launcher_runtime_params_sglang.webp)
 
-## Environments
+<a id="revision-environments"></a>
+
+### Environments
 
 The **Environments** section is present for all runtime variants.
 
@@ -94,7 +98,7 @@ The **Environments** section is present for all runtime variants.
 - **Image Name (Manual)**: A free-text image reference, shown only when your administrator has enabled manual image names on the server. Typing here clears the **Environment / Version** selection, and vice versa — the two are alternative ways of choosing the same image.
 - **Environment Variables**: Key/value pairs passed to the inference server container. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY`. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`. Each value is passed exactly as you type it. When the whole value is wrapped in quotation marks, the field warns *"The quotation marks are part of the value."* — remove them unless the program reading the variable expects them.
 
-### Entering an image name manually
+#### Entering an image name manually
 
 When you type into **Image Name (Manual)** instead of picking from the dropdown, the reference you entered is looked up against the images registered on the server when you submit the form, and the revision is created from the image that matches.
 
@@ -105,13 +109,13 @@ If no registered image matches what you typed, the revision is **not** created a
 
    Because the lookup happens on submit, the error appears after you click the submit button rather than while you type.
 
-## Cluster and resources
+### Cluster and resources
 
 The **Cluster and Resources** section lets you specify the compute resources to allocate to each replica.
 
 - **Resource Preset**: A pre-configured bundle of CPU, memory, and accelerator allocations. Available presets are filtered by the deployment's resource group. You can also configure resources manually (CPU, memory, GPU) without selecting a preset.
 
-## Advanced settings
+### Advanced settings
 
 Expand the **Advanced Settings** collapse panel to point at the model definition file and to mount additional storage folders alongside the model storage folder.
 

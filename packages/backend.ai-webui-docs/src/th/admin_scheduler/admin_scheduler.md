@@ -1,5 +1,5 @@
 ---
-navTitle: ผู้กำหนดตารางเวลา
+navTitle: ตัวจัดกำหนดการ
 ---
 
 <a id="fair-share-scheduler"></a>
