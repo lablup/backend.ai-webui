@@ -173,7 +173,7 @@ models:
 
 `resource_slots`, `resource_opts` และ `environ` จะรวมกันทีละรายการ รายการที่ไม่ได้กำหนดใหม่จะคงค่าเดิม
 
-คำสั่งและพอร์ตที่ป้อนตอนเพิ่มรีวิชันจะมีผลก่อนค่าใน `model-definition.yaml`
+ระบบจะใช้คำสั่งและพอร์ตที่ป้อนตอนเพิ่มรีวิชันแทนค่าใน `model-definition.yaml`
 
 หากไม่มี `deployment-config.yaml` ระบบจะยังอ่านไฟล์ `service-definition.toml` จากการตั้งค่าแบบเก่า ส่วนโฟลเดอร์ใหม่ ให้ใช้ `deployment-config.yaml`
 
