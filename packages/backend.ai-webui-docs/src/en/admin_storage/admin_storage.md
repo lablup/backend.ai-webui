@@ -53,7 +53,11 @@ A project folder has every permission that its domain or its project grants. To 
 
 In the **Projects** table, the marks show where a permission comes from: **Set on project** or **Inherited from domain**.
 
-To give several projects the same permissions, select them and click **Edit Permissions**. The dialog then starts with everything selected, and saving replaces the permissions of all of them.
+To give several projects the same permissions, select them and click **Edit Permissions**.
+
+:::warning
+For several projects, the dialog starts with everything selected. Saving replaces the permissions of all of them.
+:::
 
 <a id="user-folder-permission"></a>
 

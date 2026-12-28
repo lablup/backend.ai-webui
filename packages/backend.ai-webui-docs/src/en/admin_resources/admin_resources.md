@@ -46,16 +46,16 @@ In the same dialog, **Resource Group** moves the agent to another resource group
 
 These actions control the agent service on the machine, not single sessions.
 
+:::warning
+Sessions that are still running on the agent may be affected.
+:::
+
 1. [Keep new sessions off the agent](#set-schedulable-status-of-agent-nodes).
 2. In **Agent Info**, open **Sessions** and wait until no session is running.
 3. Click **Stop Agent** or **Restart Agent**. **Stop Agent** works only while the agent is connected.
 4. Click **Confirm**.
 5. After the maintenance, click **Start Agent** if you stopped the agent.
 6. Turn **Schedulable** on again.
-
-:::warning
-Sessions that are still running on the agent may be affected.
-:::
 
 A message tells you that the request was sent. If the machine cannot carry it out, you see the reason instead.
 
@@ -80,7 +80,7 @@ The new group belongs to your current domain from the start.
 
 ![](../images/resource_group_page.webp)
 
-**Active** and **Inactive** above the list choose which groups you see. **Default** marks the group for agents that register without the name of a known group. There is at most one.
+**Active** and **Inactive** above the list choose which groups you see. **Default** marks the group that an agent joins when it names no group, or one that does not exist. There is at most one.
 
 To sort groups with labels of your own, click **Edit labels** in a row, or select several groups and click **Add labels**.
 
