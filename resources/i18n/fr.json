@@ -3579,7 +3579,7 @@
       "EnvironmentVariableValue": "Valeur",
       "EnvironmentVariableValueRequired": "Veuillez saisir une valeur.",
       "Environments": "Environnements",
-      "ErrorCanNotExceedRemaining": "Ne peut être supérieur aux ressources restantes ({{amount}}).",
+      "ErrorCanNotExceedRemaining": "Ne peut être supérieur aux ressources restantes ({{montant}}).",
       "FailedToConnectCoordinator": "Gagal terhubung ke administrasi aplikasi. Harap periksa koneksi jaringan dan pengaturan firewall Anda.",
       "FailedToLaunchTensorBoard": "Impossible de lancer l'application TensorBoard.",
       "FailedToStartNewSession": "La création de la session a échoué. \nVeuillez vérifier l'onglet « TERMINÉ » sur la page de la session.",

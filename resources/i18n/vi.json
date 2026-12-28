@@ -2168,7 +2168,7 @@
     "Manual": "Thủ công",
     "MaxValueNotification": "{{name}} phải tối đa {{max}}",
     "ModifiedAt": "Ngày chỉnh sửa",
-    "NSelected": "{{count}} Đã chọn",
+    "NSelected": "{{Count}} Đã chọn",
     "NavigateToDetailPage": "Chuyển đến trang chi tiết",
     "NewPassword": "mật khẩu mới",
     "None": "Không có",

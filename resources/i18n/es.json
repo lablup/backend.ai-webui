@@ -2166,7 +2166,7 @@
     "Manual": "Manual",
     "MaxValueNotification": "{{name}} debe ser máximo {{max}}",
     "ModifiedAt": "Fecha de modificación",
-    "NSelected": "{{count}} seleccionado",
+    "NSelected": "{{cuenta}} seleccionado",
     "NavigateToDetailPage": "Ir a la página de detalles",
     "NewPassword": "Nueva contraseña",
     "None": "Ninguno",

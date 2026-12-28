@@ -3580,7 +3580,7 @@
       "EnvironmentVariableValue": "Nilai",
       "EnvironmentVariableValueRequired": "Silakan masukkan nilai.",
       "Environments": "Lingkungan",
-      "ErrorCanNotExceedRemaining": "Tidak dapat diatur lebih besar dari sumber daya yang tersisa ({{amount}}).",
+      "ErrorCanNotExceedRemaining": "Tidak dapat diatur lebih besar dari sumber daya yang tersisa ({{jumlah}}).",
       "FailedToConnectCoordinator": "Gagal terhubung ke administrasi aplikasi. Harap periksa koneksi jaringan dan pengaturan firewall Anda.",
       "FailedToLaunchTensorBoard": "Gagal memulai aplikasi TensorBoard.",
       "FailedToStartNewSession": "Pembuatan sesi gagal. \nSilakan periksa tab 'SELESAI' di halaman sesi.",
