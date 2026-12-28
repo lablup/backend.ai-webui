@@ -189,16 +189,20 @@ describe("generateWebsite — link and image checks", () => {
     });
   }
 
+  let webDir = "";
+  const startMarkdown = () =>
+    fs.readFileSync(path.join(webDir, "en", "start.md"), "utf-8");
   /** The links of a strict build's two English pages, by their text. */
   const linksOf = async (start: string, sessions: string) => {
     const config = makeProject({
       "en/start.md": `# Start\n\n${start}\n`,
       "en/sessions/sessions.md": `# Sessions\n\n${sessions}\n`,
     });
+    webDir = path.join(config.distDir, "web");
     await generateWebsite(config, { lang: "all", strict: true });
     const links = ["start.html", "sessions.html"]
       .map((page) =>
-        fs.readFileSync(path.join(config.distDir, "web", "en", page), "utf-8"),
+        fs.readFileSync(path.join(webDir, "en", page), "utf-8"),
       )
       .join("\n")
       .matchAll(/<a\s[^<>]*?href="([^"]*#[^"]*)"[^<>]*>([^<>]+)<\/a>/g);
@@ -213,11 +217,14 @@ describe("generateWebsite — link and image checks", () => {
       '<a id="logs"></a>\n\n## Session logs',
     );
     assert.equal(links["Their logs"], "./sessions.html#logs");
+    // The page's Markdown copy agrees with it.
+    assert.match(startMarkdown(), /\[Their logs\]\(sessions\.md#logs\)/);
   });
 
   it("a link stays on its page when the name is only here, or an <a id> here too", async () => {
     const heading = await linksOf("[Our logs](#logs)\n\n## Logs", "Text.");
     assert.equal(heading["Our logs"], "#start-logs");
+    assert.match(startMarkdown(), /\[Our logs\]\(#logs\)/);
     const link = "[Our logs](#logs)\n\n";
     const id = '<a id="logs"></a>\n\n## Logs';
     assert.equal((await linksOf(link + id, "Text."))["Our logs"], "#logs");

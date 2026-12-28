@@ -11,6 +11,7 @@ import { execFileSync } from "child_process";
 import {
   processMarkdownFilesForWeb,
   reportLinkDiagnostics,
+  elementIds,
 } from "./markdown-processor-web.js";
 import { findMissingImages } from "./link-check.js";
 import type {
@@ -1613,7 +1614,11 @@ async function buildLanguage(args: {
             // With ids as written, `#id` means the page itself.
             resolveAnchorPage:
               anchorRegistry && config.markdown?.headingIds !== "source"
-                ? anchorPageResolver(anchorRegistry, chapters[i].slug)
+                ? anchorPageResolver(
+                    anchorRegistry,
+                    chapters[i].slug,
+                    new Set(elementIds(chapters[i].htmlContent)),
+                  )
                 : () => undefined,
             rootPrefix: markdownRoot(chapters[i].slug),
             callouts: config.markdown?.callouts,

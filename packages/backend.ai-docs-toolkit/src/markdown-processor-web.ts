@@ -173,7 +173,7 @@ interface RenderedChapter {
 const ELEMENT_ID_RE =
   /<[a-z][a-z0-9-]*\s(?:[^<>]*?\s)?id=(?:"([^"<>]+)"|'([^'<>]+)'|([^\s"'<>=`]+))/gi;
 
-function elementIds(html: string): string[] {
+export function elementIds(html: string): string[] {
   return Array.from(
     html.matchAll(ELEMENT_ID_RE),
     ([, double, single, bare]) => double ?? single ?? bare,
