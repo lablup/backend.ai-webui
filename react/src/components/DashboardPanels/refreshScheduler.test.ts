@@ -82,7 +82,7 @@ describe('RefreshScheduler', () => {
     expect(shown).toHaveBeenCalledWith(Date.now(), true);
     expect(offscreen).toHaveBeenCalledWith(Date.now(), true);
     expect(ticked).toHaveBeenCalledTimes(1);
-    expect(scheduler.getLastTickAt()).toBe(Date.now());
+    expect(scheduler.getLastRefreshAt()).toBe(Date.now());
   });
 
   it('stops refreshing an unregistered subscriber', () => {
