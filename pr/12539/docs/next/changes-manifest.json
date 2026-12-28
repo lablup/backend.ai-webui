@@ -1,0 +1,744 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-28T16:23:19.826Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 5,
+        "changes": 90,
+        "added": 60,
+        "modified": 19,
+        "removed": 11,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "Admin Features",
+          "status": "modified",
+          "url": "next/en/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 57,
+            "modified": 10,
+            "removed": 7,
+            "images": 3,
+            "total": 74
+          },
+          "fingerprints": [
+            "796138610635",
+            "af9913dbf8fa",
+            "32c9d6d4a3df",
+            "3df177557dd7",
+            "8b02b1069c0d",
+            "b010fc852a8c",
+            "c1e4eb3ceee0",
+            "d9b77eba9163",
+            "f9814b99ab17",
+            "ffc41d9aa577",
+            "a88640d31c90",
+            "bdd5b6c958d3",
+            "9c49054df689",
+            "077227bc4337",
+            "6f5101c3a370",
+            "8cd88b4229e9",
+            "f38435df45dc",
+            "b5aee55b44b1",
+            "617b12369639",
+            "eaa1deb7958d",
+            "c2acd7d3e663",
+            "00a4b3625da1",
+            "9f03b0b00f3a",
+            "2e27e6669c09",
+            "0a0efdaf68ca",
+            "7e9b6d98afc8",
+            "d094ad6b13a8",
+            "9801e836cf6e",
+            "ab766336f36e",
+            "8328f3fece9f",
+            "cb7095189fdd",
+            "db4f412bcbd5",
+            "043bb77559eb",
+            "1bd8b3505600",
+            "901fcc35bdb9",
+            "9f0ca46eb570",
+            "ad5eef698712",
+            "8031721b0c22",
+            "c2b9ce176eca",
+            "66ea2da0f43c",
+            "b452eb6492b9",
+            "4ede88c4d08a",
+            "f48a4f15b7dc",
+            "ae1dc9fada34",
+            "b06af41d4043",
+            "d0dcc96113d3",
+            "3d6c1b4fe77a",
+            "6e289304a562",
+            "d177f8feac5d",
+            "230b72f799e2",
+            "1fbdd6980808",
+            "2f1acf02f14d",
+            "2ce10256c337",
+            "193f1063f1f2",
+            "b9c7a5641b51",
+            "72e56c2d3c64",
+            "b11707794ed3",
+            "55ea3adbb1df",
+            "e2c23fe0e39a",
+            "4f0a4b972c3d",
+            "5c233ff91eee",
+            "005942af66ed",
+            "bddbdc87e0a9",
+            "1229675f88f9",
+            "951dfe4e984f",
+            "4c51b7f243fa",
+            "d894604df655",
+            "0977552093ef",
+            "bcdb9940ecd8",
+            "20a744f3d1d5",
+            "8858906589ff",
+            "9ddebf0fb72a",
+            "510fc5bbc469",
+            "9c87b239c5a3"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "Deployments",
+          "status": "modified",
+          "url": "next/en/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "db8ede25f4dc",
+            "aa14f556cde2",
+            "49ff42fc95ce",
+            "6c7e2c87b7a6",
+            "421132122aa0",
+            "11c0de063ef3"
+          ]
+        },
+        {
+          "slug": "header",
+          "title": "Top Bar",
+          "status": "modified",
+          "url": "next/en/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/header/header.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "d922b5be8c78",
+            "89604e709984"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "User Settings",
+          "status": "modified",
+          "url": "next/en/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/user_settings/user_settings.md",
+          "counts": {
+            "added": 1,
+            "modified": 2,
+            "removed": 1,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "e708661d9fb3",
+            "ab9d6df3a5a9",
+            "311d5143bf8c",
+            "70870f76f43f"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Storage Folders",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 2,
+            "modified": 0,
+            "removed": 2,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "36ff8ba5d6c5",
+            "93b329b7f064",
+            "1229675f88f9",
+            "728134831339"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 5,
+        "changes": 88,
+        "added": 58,
+        "modified": 21,
+        "removed": 9,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "管理者機能",
+          "status": "modified",
+          "url": "next/ja/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 55,
+            "modified": 12,
+            "removed": 5,
+            "images": 3,
+            "total": 72
+          },
+          "fingerprints": [
+            "7ad9ccefe673",
+            "2df84dd950a1",
+            "4bd1efe0f5e9",
+            "e09de0a89bb4",
+            "340291c9b7f2",
+            "99552b121b2d",
+            "ec627c6eb5a6",
+            "b2cfdc818f48",
+            "7e44556c3825",
+            "936208e7475a",
+            "951915571690",
+            "d3a05db1f387",
+            "785524c6ddc6",
+            "e41b2cdf6f3c",
+            "a38fc920aa93",
+            "130c293208f5",
+            "d42e2f630d38",
+            "c670384ec658",
+            "6f0626d2f363",
+            "94cc0e62a70d",
+            "f8bf8eaebe30",
+            "477c1a46b33a",
+            "705be3a9cb6e",
+            "cc4beac69160",
+            "29f8c2b7f890",
+            "cb5a871c734f",
+            "ba3aa82db87a",
+            "845bc023c065",
+            "7ae544255b44",
+            "7fec8626708d",
+            "5dbd50d9ea53",
+            "969901ce5bb3",
+            "abff0e4e7d20",
+            "6eced06f7ecf",
+            "fd7458fdcdc0",
+            "5f1219530e63",
+            "1fce41c795fa",
+            "7b995a7f0ddc",
+            "6446365a4131",
+            "27d56579d862",
+            "74e13a2a4d26",
+            "9a3b29cc4558",
+            "f8b3daa0ccc6",
+            "fd46dd87ba78",
+            "1b74c532360d",
+            "3e0c4c898bbd",
+            "f7b3d61daf48",
+            "5ae25ab7b362",
+            "b4f6670be8d4",
+            "cf510e0fabfc",
+            "610940e1ed58",
+            "261cec6f74fb",
+            "8f19f2e5aaa5",
+            "f0b015bb6ec4",
+            "154bbdc9f1e3",
+            "17f339184215",
+            "d1c53ff0d346",
+            "6447915016da",
+            "ae6ddeed9f06",
+            "08c1eb0ce256",
+            "d4df77767f7d",
+            "f01269a566cb",
+            "3d9c5244e9e2",
+            "8087f36b6b91",
+            "2884466ea82d",
+            "91b469c488b3",
+            "f18c9e155b73",
+            "4daa228490de",
+            "9815bdee48de",
+            "af96eb1c0486",
+            "b97322442b55",
+            "56d9ef8c8583"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "デプロイ",
+          "status": "modified",
+          "url": "next/ja/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "6fc8a3a8fe1c",
+            "7dd9bf379734",
+            "4d5781516c81",
+            "92b392a65c1a",
+            "2f8d2dcff556",
+            "db5ea81de4d6"
+          ]
+        },
+        {
+          "slug": "header",
+          "title": "トップバー",
+          "status": "modified",
+          "url": "next/ja/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/header/header.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "3fed953140ee",
+            "edd1f0cdff1d"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ユーザー設定",
+          "status": "modified",
+          "url": "next/ja/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/user_settings/user_settings.md",
+          "counts": {
+            "added": 1,
+            "modified": 2,
+            "removed": 1,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "fc27f0ad982d",
+            "ad9c5bf262d3",
+            "f10ee4e581b9",
+            "dbac618072fe"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ストレージフォルダ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 2,
+            "modified": 0,
+            "removed": 2,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "3c5d91a9ea7d",
+            "522ad79f36c3",
+            "f01269a566cb",
+            "451d62568b4e"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 5,
+        "changes": 87,
+        "added": 58,
+        "modified": 20,
+        "removed": 9,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "관리자 기능",
+          "status": "modified",
+          "url": "next/ko/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 55,
+            "modified": 12,
+            "removed": 5,
+            "images": 3,
+            "total": 72
+          },
+          "fingerprints": [
+            "c159d154ab80",
+            "16bfc6f7da5b",
+            "e6f58e796eb5",
+            "61482a139d9f",
+            "ecd0567a100b",
+            "70e6d745cf8d",
+            "dc1582aa0f9c",
+            "4bd6cf8d3570",
+            "81b3b2703e7c",
+            "599c4e322483",
+            "857aea59e60f",
+            "1351fd1c8fee",
+            "01ad8111c77f",
+            "6fac98a5c4a1",
+            "4496cb26ec40",
+            "f417e45a32cf",
+            "9f815379dfd9",
+            "9539586a09ba",
+            "ab2f19d4b147",
+            "19a2d7d94142",
+            "fbde1986a23f",
+            "79795d8d6170",
+            "fcbf6931ca77",
+            "e69890407ead",
+            "801cbdd138ba",
+            "001a2790e19c",
+            "7817424169bb",
+            "6dda32743fb3",
+            "9bf6e32cead8",
+            "5886b25eac0e",
+            "a31b3d266ac0",
+            "537c9e288685",
+            "db7e07c9f4e3",
+            "749cbd2726d8",
+            "072047f42904",
+            "1da1c8422c0a",
+            "cd714f1b9974",
+            "faf67c51bb38",
+            "1183046ac122",
+            "050d546cc934",
+            "5e11d689aa26",
+            "5b0c280ea8c9",
+            "156d8d12bee0",
+            "d77c76e98c9b",
+            "60c1450b2774",
+            "04ba3cc75b2a",
+            "e11b83781c62",
+            "8683536ec0c3",
+            "20833b741782",
+            "c998c3a2a064",
+            "47ed50227666",
+            "cb64ae4589d9",
+            "1ad29ef5a1e6",
+            "c4dbf8933882",
+            "7e63d629877f",
+            "384095a1a68a",
+            "b9ff40b59bc2",
+            "d435fa9a4301",
+            "91666f6628aa",
+            "ceee28d924ea",
+            "e168501eaf99",
+            "1cb9bc9daf22",
+            "f8717aad821e",
+            "703bda7d2285",
+            "d5e8f818e5db",
+            "029a8f0de438",
+            "1bf2ca8c1971",
+            "dc409688e7b4",
+            "ad379fec72dc",
+            "f99aca226ead",
+            "fcfff33a455b",
+            "396d8bda3bf6"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "배포",
+          "status": "modified",
+          "url": "next/ko/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "bc39307cf188",
+            "714b3bda9867",
+            "0d8b95333fb7",
+            "61007c79dd61",
+            "cd185096653b",
+            "a1024ba7ffdb"
+          ]
+        },
+        {
+          "slug": "header",
+          "title": "상단 바",
+          "status": "modified",
+          "url": "next/ko/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/header/header.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "dc09d93e0af3",
+            "f7faf54d2bf5"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "사용자 설정",
+          "status": "modified",
+          "url": "next/ko/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/user_settings/user_settings.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "f4304a457770",
+            "3e04d5141d79",
+            "9d42e0ff94cf"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "스토리지 폴더",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 2,
+            "modified": 0,
+            "removed": 2,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "cf55fb81d426",
+            "0461e0a36639",
+            "1cb9bc9daf22",
+            "8289cc781c7d"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 5,
+        "changes": 89,
+        "added": 59,
+        "modified": 20,
+        "removed": 10,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "ฟีเจอร์ผู้ดูแลระบบ",
+          "status": "modified",
+          "url": "next/th/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 57,
+            "modified": 10,
+            "removed": 7,
+            "images": 3,
+            "total": 74
+          },
+          "fingerprints": [
+            "1e3daa5ea88d",
+            "696e48928d7c",
+            "c5c18ee811ed",
+            "3657b1cb48f8",
+            "192f31de5720",
+            "f8229647d5d6",
+            "ed28013e7df0",
+            "b44008dba908",
+            "4d1ba44587b9",
+            "eeb28bac4d2f",
+            "02c82ce6b98f",
+            "c4e7b0620fba",
+            "cbfa52cdca71",
+            "016be9b61192",
+            "4901206ed61f",
+            "60faa329733e",
+            "d06dd7d0ed90",
+            "1e420b0a470b",
+            "5f0d5cc9856d",
+            "451d5936a130",
+            "612aa9e23739",
+            "262d6c83d8c6",
+            "7f8e53cafa85",
+            "a1ec7c6588ac",
+            "9c95a18018c4",
+            "a8047943133d",
+            "0896446341ae",
+            "fb83da0e44cf",
+            "4e203a160200",
+            "340e5fce43fc",
+            "bbc6869f8fb6",
+            "8cb7703445e2",
+            "f018ee995620",
+            "fed5b3027a8b",
+            "ffdf80448146",
+            "6f7286938556",
+            "3d4069c843ff",
+            "a56ddbae6efe",
+            "8812aeeb41d5",
+            "a0276702bbe2",
+            "e1e1a168caeb",
+            "f41c95cda1b9",
+            "64470accf724",
+            "03dabbe706e3",
+            "a2372c2ecd34",
+            "caf065777cff",
+            "7e57ee24a3ba",
+            "f8a71c78172b",
+            "e35256154a7e",
+            "366a0909c484",
+            "7f3ecea0e060",
+            "b7dc47f055fd",
+            "35143fc7a8aa",
+            "2150c5bf832f",
+            "ec694bdd0aac",
+            "00b60fe43898",
+            "9f0960199bcd",
+            "bc108ec13347",
+            "457a2820562d",
+            "b8bc3289a8e7",
+            "075415018b12",
+            "d96b84fa36fe",
+            "11a67f38036f",
+            "d07801ca98f9",
+            "1c1489595e58",
+            "ac3c1dec079a",
+            "74e5b0dbf42f",
+            "425f4c7cbe80",
+            "211905aa0377",
+            "2b636fd077dc",
+            "87a69bbae893",
+            "f78c2a2109f1",
+            "59ed88697811",
+            "82836e1c2fad"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "การปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "afea261bc58b",
+            "e1025ba32f94",
+            "ac722df22db8",
+            "8e810bb2a707",
+            "9e446276c8ee",
+            "15342218626c"
+          ]
+        },
+        {
+          "slug": "header",
+          "title": "แถบด้านบน",
+          "status": "modified",
+          "url": "next/th/header.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/header/header.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "1f864e551cc5",
+            "010fdafada57"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ตั้งค่าผู้ใช้",
+          "status": "modified",
+          "url": "next/th/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/user_settings/user_settings.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "94ef6c46b316",
+            "63269e5c83f7",
+            "08d762e37b8c"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 2,
+            "modified": 0,
+            "removed": 2,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "eeb7925f1399",
+            "701066e95ca9",
+            "d07801ca98f9",
+            "436053c38935"
+          ]
+        }
+      ]
+    }
+  }
+}
