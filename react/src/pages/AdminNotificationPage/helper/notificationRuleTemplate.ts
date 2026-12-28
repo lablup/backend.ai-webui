@@ -4,7 +4,7 @@
  */
 import * as _ from 'lodash-es';
 
-export type NotificationRuleTypeValue =
+type NotificationRuleTypeValue =
   | 'SESSION_STARTED'
   | 'SESSION_TERMINATED'
   | 'ARTIFACT_DOWNLOAD_COMPLETED'
@@ -18,7 +18,7 @@ export const NOTIFICATION_RULE_TYPES: ReadonlyArray<NotificationRuleTypeValue> =
     'ENDPOINT_LIFECYCLE_CHANGED',
   ];
 
-export type TemplateVariable = {
+type TemplateVariable = {
   name: string;
   title?: string;
   description?: string;

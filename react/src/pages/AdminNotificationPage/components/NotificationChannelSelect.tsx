@@ -4,11 +4,11 @@
  */
 import { NotificationChannelSelectPaginatedQuery } from '../../../__generated__/NotificationChannelSelectPaginatedQuery.graphql';
 import { NotificationChannelSelectValueQuery } from '../../../__generated__/NotificationChannelSelectValueQuery.graphql';
-import { useLazyPaginatedQuery } from '../../../hooks/usePaginatedQuery';
 import {
   BAIComplexSelect,
   type BAIComplexSelectProps,
   useControllableValue,
+  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
@@ -21,7 +21,7 @@ type ChannelNode = NonNullable<
   >['edges'][number]
 >['node'];
 
-export interface NotificationChannelSelectProps extends Omit<
+interface NotificationChannelSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
