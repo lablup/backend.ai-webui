@@ -43,7 +43,7 @@ To show, hide or reorder columns, click **Table Settings** below the table.
 
 ### Export the list to a CSV file
 
-Click **Export CSV** below the table. The file holds your own sessions of the selected type, **Running** or **Finished**. It ignores the selected project and the filters above the list. To export past sessions, select **Finished** first.
+Click **Export CSV** below the table. The file holds your own sessions, limited by the type tab and by your choice of **Running** or **Finished**. It ignores the selected project and the filters above the list. To export past sessions, select **Finished** first.
 
 <a id="session-resource-grid"></a>
 
@@ -58,7 +58,7 @@ Each session is a block of cells. The color shows how busy it is: neutral below 
 | Control | What it changes |
 |---|---|
 | **Grid mode** | **Resource**: one cell is one CPU core, one unit of memory or one accelerator. **Kernel**: one cell is one container. |
-| **Resource** | The resource to show. An accelerator can have two entries: `util` for its load and `mem` for its memory. |
+| **Resource** | The resource to show. An accelerator can have two entries: **util** for its load and **mem** for its memory. |
 | **Memory unit** | How much memory one cell stands for, from 1 to 8 GiB. |
 | **Metric** | In **Kernel** mode, the measurement that sets the color. |
 | **Layout** | **Serpentine** keeps the cells of a session connected across rows. **Word-wrap** starts every row at the left. |
@@ -77,11 +77,11 @@ The buttons at the top right [open apps](session_apps.md#use_session), show the 
 
 <a id="session-scheduling-history"></a>
 
-### Find out why a session does not start
+### See in the scheduling history why a session does not start
 
 A session that stays in **PENDING** or fails to start leaves the reason in its scheduling history.
 
-1. Click the clock icon next to the session status.
+1. Click the clock icon next to the session status. **Session Scheduling History** opens.
 2. Look at the top row, which is the latest step. **Phase** and **Message** say what the scheduler tried and what stopped it.
 3. If the row has an arrow at its left, click it. The sub-steps show the exact one that failed, with its **Error Code**.
 

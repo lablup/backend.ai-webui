@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Start a New Session" />
   <meta name="twitter:description" content="A compute session is a container that runs your code with the CPU, memory and accelerators you choose." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start a New Session","inLanguage":"en","description":"A compute session is a container that runs your code with the CPU, memory and accelerators you choose.","dateModified":"2026-12-28T16:02:28.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start a New Session","inLanguage":"en","description":"A compute session is a container that runs your code with the CPU, memory and accelerators you choose.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -173,7 +173,7 @@
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/launch_session_type.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="938" /><figcaption>Figure 9.1</figcaption></figure>
 </p>
 <p data-bai-block="9">If you selected no folder, <strong>No storage folder is mounted</strong> appears, even if you have auto-mounted folders. To go on, click <strong>Start</strong>.</p>
-<p data-bai-block="10">A notification at the bottom right shows the status of the session until you close it or the session ends. Its buttons open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click <strong>Notifications</strong> in the top bar.</p>
+<p data-bai-block="10">A notification at the bottom right shows the status of the session until you close it or the session ends. The session is ready when it says <strong>RUNNING</strong>; to open Jupyter or another app, see <a href="./session_apps.html#use_session">Open an app</a>. The buttons in the notification open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click <strong>Notifications</strong> in the top bar.</p>
 <p><figure data-bai-block="11" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:384px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>Figure 9.2</figcaption></figure>
 </p>
 <p data-bai-block="12"><strong>Start Session</strong> is disabled when the project has no resource group that can run sessions. Ask your administrator to <a href="./admin_resources.html#manage-resource-group">assign a resource group</a> to the project.</p>
@@ -201,130 +201,131 @@
 </tbody></table>
 <p data-bai-block="18">A batch session has three more fields:</p>
 <ul>
-<li data-bai-block="19"><strong>Startup Command</strong> (required): the command or script to run when the session is ready.</li>
+<li data-bai-block="19"><strong>Startup Command</strong> (required): the command or script to run when the session is ready. Keep a script in a folder that you mount, and enter its path inside the session, for example <code>python /home/work/my-folder/train.py</code>.</li>
 <li data-bai-block="20"><strong>Session Starts</strong>: select <strong>Enable</strong> to set the earliest start time. The session never starts before it, but it can start later if resources are short.</li>
 <li data-bai-block="21"><strong>Batch Job Timeout Duration</strong>: select <strong>Enable</strong> to set the longest run time. The session is terminated when it runs longer.</li>
 </ul>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/session_type_batch.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1876" /><figcaption>Figure 9.3</figcaption></figure>
+<p data-bai-block="22">After the command has ended, find the session under <strong>Finished</strong> on the <strong>Sessions</strong> page. Its <a href="./session_page.html#query-compute-session-log">log</a> holds the output and the errors. Save result files in a mounted folder.</p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/session_type_batch.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1876" /><figcaption>Figure 9.3</figcaption></figure>
 </p>
 <p><a id="session-naming-rule"></a></p>
-<p data-bai-block="23"><strong>Session Name</strong> is optional. Without one, the session gets a random name. A name has 4 to 64 characters: English letters, digits, hyphens (<code>-</code>), underscores (<code>_</code>) and periods (<code>.</code>). The first and last characters must be an English letter, a digit or an underscore.</p>
+<p data-bai-block="24"><strong>Session Name</strong> is optional. Without one, the session gets a random name. A name has 4 to 64 characters: English letters, digits, hyphens (<code>-</code>), underscores (<code>_</code>) and periods (<code>.</code>). The first and last characters must be an English letter, a digit or an underscore.</p>
 <p><a id="environments-and-resource-allocation"></a></p>
-<h2 data-bai-block="24" id="sessions_all-environments">Environments<a class="hash-link" href="#sessions_all-environments" aria-label="Direct link to Environments">#</a></h2>
-<p data-bai-block="25">In <strong>Environments / Version</strong>, select the software the session starts with, and its version. Each environment is a container image with its packages already installed.</p>
-<p data-bai-block="26">To use an image that is not in the list, enter its full name in <strong>Image Name (Manual)</strong>. The field is shown only if your administrator allows it.</p>
-<p><figure data-bai-block="27" class="doc-figure"><img src="./images/launch_session_environments.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="650" /><figcaption>Figure 9.4</figcaption></figure>
+<h2 data-bai-block="25" id="sessions_all-environments">Environments<a class="hash-link" href="#sessions_all-environments" aria-label="Direct link to Environments">#</a></h2>
+<p data-bai-block="26">In <strong>Environments / Version</strong>, select the software the session starts with, and its version. Each environment is a container image with its packages already installed.</p>
+<p data-bai-block="27">To use an image that is not in the list, enter its full name in <strong>Image Name (Manual)</strong>. The field is shown only if your administrator allows it.</p>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/launch_session_environments.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="650" /><figcaption>Figure 9.4</figcaption></figure>
 </p>
 <p><a id="how-to-add-environment-variable-before-creating-a-session"></a></p>
-<h3 data-bai-block="28" id="sessions_all-set-environment-variables">Set environment variables<a class="hash-link" href="#sessions_all-set-environment-variables" aria-label="Direct link to Set environment variables">#</a></h3>
+<h3 data-bai-block="29" id="sessions_all-set-environment-variables">Set environment variables<a class="hash-link" href="#sessions_all-set-environment-variables" aria-label="Direct link to Set environment variables">#</a></h3>
 <ol>
-<li data-bai-block="29">Under <strong>Variable</strong>, click <strong>Add environment variables</strong>. A row appears.</li>
-<li data-bai-block="30">Enter the name and the value. A name contains only English letters, digits and underscores, and does not start with a digit. The value cannot be empty, and each name can be used once.</li>
+<li data-bai-block="30">Under <strong>Variable</strong>, click <strong>Add environment variables</strong>. A row appears.</li>
+<li data-bai-block="31">Enter the name and the value. A name contains only English letters, digits and underscores, and does not start with a digit. The value cannot be empty, and each name can be used once.</li>
 </ol>
-<p data-bai-block="31">Do not put quotation marks around a value: they become part of it.</p>
-<p data-bai-block="32">The launcher does not remember the values of variables whose name looks secret, such as <code>HF_TOKEN</code> or <code>DB_PASSWORD</code>. Enter them again when you start a session from <strong>Recent History</strong> or reload the page.</p>
-<h2 data-bai-block="33" id="sessions_all-resource-allocation">Resource Allocation<a class="hash-link" href="#sessions_all-resource-allocation" aria-label="Direct link to Resource Allocation">#</a></h2>
+<p data-bai-block="32">Do not put quotation marks around a value: they become part of it.</p>
+<p data-bai-block="33">Variables whose name looks secret, such as <code>HF_TOKEN</code> or <code>DB_PASSWORD</code>, reach the session like the others, but the launcher does not remember their values. Enter them again when you start a session from <strong>Recent History</strong> or reload the page.</p>
+<h2 data-bai-block="34" id="sessions_all-resource-allocation">Resource Allocation<a class="hash-link" href="#sessions_all-resource-allocation" aria-label="Direct link to Resource Allocation">#</a></h2>
 <ol>
-<li data-bai-block="34">In <strong>Resource Group</strong>, select the group of servers that runs the session. The list shows the groups your administrator opened to you.</li>
-<li data-bai-block="35">In <strong>Resource Presets</strong>, select a set of resources.</li>
-<li data-bai-block="36">To use other amounts, change the fields below the preset. The fields for CPU, memory and accelerators are shown only if your administrator allows custom amounts.</li>
+<li data-bai-block="35">In <strong>Resource Group</strong>, select the group of servers that runs the session. The list shows the groups your administrator opened to you.</li>
+<li data-bai-block="36">In <strong>Resource Presets</strong>, select a set of resources.</li>
+<li data-bai-block="37">To use other amounts, change the fields below the preset. The fields for CPU, memory and accelerators are shown only if your administrator allows custom amounts.</li>
 </ol>
-<p><figure data-bai-block="37" class="doc-figure"><img src="./images/launch_session_resource.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="1892" /><figcaption>Figure 9.5</figcaption></figure>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/launch_session_resource.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="1892" /><figcaption>Figure 9.5</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <th>Field</th>
 <th>How to choose</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="39">
+<tbody><tr data-bai-block="40">
 <td><strong>CPU</strong></td>
 <td>More cores help only if your program uses several of them.</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="41">
 <td><strong>Memory</strong></td>
 <td>With a GPU, allocate at least twice the memory of the GPU.</td>
 </tr>
-<tr data-bai-block="41">
-<td><strong>Shared Memory (SHMEM)</strong></td>
-<td>Part of <strong>Memory</strong> that processes use to exchange data. Leave <strong>Auto</strong> on, or turn it off to set the amount. For training with several processes, 1 GB or more is recommended.</td>
-</tr>
 <tr data-bai-block="42">
+<td><strong>Shared Memory (SHMEM)</strong></td>
+<td>Part of <strong>Memory</strong> that processes use to exchange data. Leave <strong>Auto</strong> on, or turn it off to set the amount. <strong>Auto</strong> normally gives 1 GB from 4 GB of memory on, and 64 MB below that. For training with several processes, 1 GB or more is recommended.</td>
+</tr>
+<tr data-bai-block="43">
 <td><strong>AI Accelerator</strong></td>
 <td>The number of GPUs or NPUs, or a <a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">fraction of a GPU</a>.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="43">Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.</p>
-<h3 data-bai-block="44" id="sessions_all-select-an-agent">Select an agent<a class="hash-link" href="#sessions_all-select-an-agent" aria-label="Direct link to Select an agent">#</a></h3>
-<p data-bai-block="45">By default the scheduler chooses the server. If your administrator shows <strong>Select Agent</strong>, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.</p>
-<p data-bai-block="46">Selecting an agent is supported only for sessions with a single container.</p>
-<h3 data-bai-block="47" id="sessions_all-use-several-containers">Use several containers<a class="hash-link" href="#sessions_all-use-several-containers" aria-label="Direct link to Use several containers">#</a></h3>
-<p data-bai-block="48">To run one session on several containers, select <strong>Multi Node</strong> or <strong>Single Node</strong> in <strong>Cluster Mode</strong> and set the number of nodes or containers below it. With two or more, accelerators can be set only in whole numbers. <a href="./cluster_session.html#backendai-cluster-compute-session">Cluster sessions</a> explains which mode to choose.</p>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/cluster_mode.webp" alt="" class="doc-image" style="width:652px" loading="lazy" decoding="async" width="1304" height="340" /><figcaption>Figure 9.6</figcaption></figure>
+<p data-bai-block="44">Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.</p>
+<p data-bai-block="45">If you ask for more than what is free now, the session waits as <strong>PENDING</strong>.</p>
+<h3 data-bai-block="46" id="sessions_all-select-an-agent">Select an agent<a class="hash-link" href="#sessions_all-select-an-agent" aria-label="Direct link to Select an agent">#</a></h3>
+<p data-bai-block="47">By default the scheduler chooses the server. If your administrator shows <strong>Select Agent</strong>, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.</p>
+<p data-bai-block="48">Selecting an agent is supported only for sessions with a single container.</p>
+<h3 data-bai-block="49" id="sessions_all-use-several-containers">Use several containers<a class="hash-link" href="#sessions_all-use-several-containers" aria-label="Direct link to Use several containers">#</a></h3>
+<p data-bai-block="50">To run one session on several containers, select <strong>Multi Node</strong> or <strong>Single Node</strong> in <strong>Cluster Mode</strong> and set the number of nodes or containers below it. Each container gets the resources you set above. With two or more, accelerators can be set only in whole numbers. <a href="./cluster_session.html#backendai-cluster-compute-session">Cluster sessions</a> explains which mode to choose.</p>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/cluster_mode.webp" alt="" class="doc-image" style="width:652px" loading="lazy" decoding="async" width="1304" height="340" /><figcaption>Figure 9.6</figcaption></figure>
 </p>
-<p data-bai-block="50">If they need more than what is free now, the session waits as <strong>PENDING</strong>.</p>
-<h3 data-bai-block="51" id="sessions_all-limit-the-number-of-threads">Limit the number of threads<a class="hash-link" href="#sessions_all-limit-the-number-of-threads" aria-label="Direct link to Limit the number of threads">#</a></h3>
-<p data-bai-block="52">By default, every process in a session starts as many OpenMP and OpenBLAS threads as the session has CPU cores. If your program starts several processes, the threads compete and the program slows down. In that case:</p>
+<h3 data-bai-block="52" id="sessions_all-limit-the-number-of-threads">Limit the number of threads<a class="hash-link" href="#sessions_all-limit-the-number-of-threads" aria-label="Direct link to Limit the number of threads">#</a></h3>
+<p data-bai-block="53">By default, every process in a session starts as many OpenMP and OpenBLAS threads as the session has CPU cores. If your program starts several processes, the threads compete and the program slows down. In that case:</p>
 <ol>
-<li data-bai-block="53">In <strong>High-Performance Computing Optimizations</strong>, turn off <strong>Use automatic OpenMP optimization</strong>.</li>
-<li data-bai-block="54">Set <strong>Number of OpenMP threads</strong> and <strong>Number of OpenBLAS threads</strong> to 1 or 2.</li>
+<li data-bai-block="54">In <strong>High-Performance Computing Optimizations</strong>, turn off <strong>Use automatic OpenMP optimization</strong>.</li>
+<li data-bai-block="55">Set <strong>Number of OpenMP threads</strong> and <strong>Number of OpenBLAS threads</strong> to 1 or 2.</li>
 </ol>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/session_hpc_optimization.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="254" /><figcaption>Figure 9.7</figcaption></figure>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/session_hpc_optimization.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="254" /><figcaption>Figure 9.7</figcaption></figure>
 </p>
 <p><a id="data-and-storage"></a></p>
-<h2 data-bai-block="56" id="sessions_all-data-storage">Data &amp; Storage<a class="hash-link" href="#sessions_all-data-storage" aria-label="Direct link to Data &amp; Storage">#</a></h2>
-<p data-bai-block="57">Only files in a mounted folder survive the session. You can mount the same folder in other sessions.</p>
+<h2 data-bai-block="57" id="sessions_all-data-storage">Data &amp; Storage<a class="hash-link" href="#sessions_all-data-storage" aria-label="Direct link to Data &amp; Storage">#</a></h2>
+<p data-bai-block="58">Only files in a mounted folder survive the session. You can mount the same folder in other sessions.</p>
 <ol>
-<li data-bai-block="58">In <strong>Select Folder</strong>, select one or more folders. To make a new one, click <strong>Create a new storage folder</strong> beside the list.</li>
-<li data-bai-block="59">To mount only a part of a folder, select a subfolder in <strong>Path in folder (source)</strong>.</li>
-<li data-bai-block="60">To choose where the folder appears in the session, enter a path in <strong>Container path (destination)</strong>:<ul>
-<li data-bai-block="61">empty: <code>/home/work/&lt;folder name&gt;</code></li>
-<li data-bai-block="62">an absolute path, such as <code>/data</code>: that path</li>
-<li data-bai-block="63">a relative path, such as <code>data</code>: <code>/home/work/data</code></li>
+<li data-bai-block="59">In <strong>Select Folder</strong>, select one or more folders. To make a new one, click <strong>Create a new storage folder</strong> beside the list.</li>
+<li data-bai-block="60">To mount only a part of a folder, select a subfolder in <strong>Path in folder (source)</strong>.</li>
+<li data-bai-block="61">To choose where the folder appears in the session, enter a path in <strong>Container path (destination)</strong>:<ul>
+<li data-bai-block="62">empty: <code>/home/work/&lt;folder name&gt;</code></li>
+<li data-bai-block="63">an absolute path, such as <code>/data</code>: that path</li>
+<li data-bai-block="64">a relative path, such as <code>data</code>: <code>/home/work/data</code></li>
 </ul>
 </li>
 </ol>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>Figure 9.8</figcaption></figure>
+<p><figure data-bai-block="65" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>Figure 9.8</figcaption></figure>
 </p>
-<p data-bai-block="65">Two folders cannot have the same container path, and neither can a folder and an auto-mounted folder. The launcher shows an error until you change one of them.</p>
-<p data-bai-block="66">In the list, <strong>Invited</strong> marks a folder that was shared with you and belongs to neither the current project nor <strong>My Project</strong>. To look into a folder you selected, click its name. The <a href="./vfolder.html#explore-folder">folder explorer</a> opens.</p>
-<p data-bai-block="67">Folders with an <a href="./mount_vfolder.html#automount-folder">auto-mount setting</a> are mounted without being selected. They are listed under <strong>Automount Folders</strong>.</p>
-<p data-bai-block="68">If a folder can no longer be mounted, for example because its sharing has ended, it is removed from the selection and you are notified.</p>
+<p data-bai-block="66">Two folders cannot have the same container path, and neither can a folder and an auto-mounted folder. The launcher shows an error until you change one of them.</p>
+<p data-bai-block="67">In the list, <strong>Invited</strong> marks a folder that was shared with you and belongs to neither the current project nor <strong>My Project</strong>. To look into a folder you selected, or to upload files to it, click its name. The <a href="./vfolder.html#explore-folder">folder explorer</a> opens.</p>
+<p data-bai-block="68">Folders with an <a href="./mount_vfolder.html#automount-folder">auto-mount setting</a> are mounted without being selected. They are listed under <strong>Automount Folders</strong>.</p>
+<p data-bai-block="69">If a folder can no longer be mounted, for example because its sharing has ended, it is removed from the selection and you are notified.</p>
 <p><a id="network"></a>
 <a id="set-preopen-ports"></a></p>
-<h2 data-bai-block="69" id="sessions_all-network">Network<a class="hash-link" href="#sessions_all-network" aria-label="Direct link to Network">#</a></h2>
-<p data-bai-block="70">To reach a server that you run inside the session, enter its port in <strong>Preopen Ports</strong>.</p>
+<h2 data-bai-block="70" id="sessions_all-network">Network<a class="hash-link" href="#sessions_all-network" aria-label="Direct link to Network">#</a></h2>
+<p data-bai-block="71">To reach a server that you run inside the session, enter its port in <strong>Preopen Ports</strong>. You cannot add a port after the session has started.</p>
 <ul>
-<li data-bai-block="71">Enter ports from 1024 to 65535, or a range such as <code>8000:8005</code>. Press Enter, a comma or a space after each one.</li>
-<li data-bai-block="72">The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.</li>
-<li data-bai-block="73">Ports 2000, 2001, 2200, 7681 and 7682 are used by the system and cannot be opened.</li>
+<li data-bai-block="72">Enter ports from 1024 to 65535, or a range such as <code>8000:8005</code>. Press <code>Enter</code>, a comma or a space after each one.</li>
+<li data-bai-block="73">The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.</li>
+<li data-bai-block="74">Ports 2000, 2001, 2200, 7681 and 7682 are used by the system and cannot be opened.</li>
 </ul>
-<p><figure data-bai-block="74" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>Figure 9.9</figcaption></figure>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>Figure 9.9</figcaption></figure>
 </p>
-<p data-bai-block="75">When the session runs, each port is listed in the <a href="./session_apps.html#use_session">app launcher</a>. It opens an empty page until your server listens on that port.</p>
+<p data-bai-block="76">When the session runs, each port is listed in the <a href="./session_apps.html#use_session">app launcher</a>. It opens an empty page until your server listens on that port.</p>
 <p><a id="confirm-and-launch"></a></p>
-<h2 data-bai-block="76" id="sessions_all-confirm-and-launch">Confirm and Launch<a class="hash-link" href="#sessions_all-confirm-and-launch" aria-label="Direct link to Confirm and Launch">#</a></h2>
-<p data-bai-block="77">If a card reports an error, click <strong>Edit</strong> on it. <strong>Launch</strong> stays disabled until every error is gone. If it is disabled and no card reports an error, go back through the steps and look for a message under a field.</p>
-<p><figure data-bai-block="78" class="doc-figure"><img src="./images/launch_session_confirm.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1416" height="1984" /><figcaption>Figure 9.10</figcaption></figure>
+<h2 data-bai-block="77" id="sessions_all-confirm-and-launch">Confirm and Launch<a class="hash-link" href="#sessions_all-confirm-and-launch" aria-label="Direct link to Confirm and Launch">#</a></h2>
+<p data-bai-block="78">If a card reports an error, click <strong>Edit</strong> on it. <strong>Launch</strong> stays disabled until every error is gone. If it is disabled and no card reports an error, go back through the steps and look for a message under a field.</p>
+<p><figure data-bai-block="79" class="doc-figure"><img src="./images/launch_session_confirm.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1416" height="1984" /><figcaption>Figure 9.10</figcaption></figure>
 </p>
-<h3 data-bai-block="79" id="sessions_all-launch-several-sessions-at-once">Launch several sessions at once<a class="hash-link" href="#sessions_all-launch-several-sessions-at-once" aria-label="Direct link to Launch several sessions at once">#</a></h3>
+<h3 data-bai-block="80" id="sessions_all-launch-several-sessions-at-once">Launch several sessions at once<a class="hash-link" href="#sessions_all-launch-several-sessions-at-once" aria-label="Direct link to Launch several sessions at once">#</a></h3>
 <ol>
-<li data-bai-block="80">Click <strong>Launch Multiple Sessions</strong> in the menu next to <strong>Launch</strong>.</li>
-<li data-bai-block="81">Set <strong>Number of sessions</strong>, up to 10. Each session gets the resources shown.</li>
-<li data-bai-block="82">Click <strong>Start</strong>.</li>
+<li data-bai-block="81">Click <strong>Launch Multiple Sessions</strong> in the menu next to <strong>Launch</strong>.</li>
+<li data-bai-block="82">Set <strong>Number of sessions</strong>, up to 10. Each session gets the resources shown.</li>
+<li data-bai-block="83">Click <strong>Start</strong>.</li>
 </ol>
-<p><figure data-bai-block="83" class="doc-figure"><img src="./images/session_start_multiple_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="308" height="87" /><figcaption>Figure 9.11</figcaption></figure>
+<p><figure data-bai-block="84" class="doc-figure"><img src="./images/session_start_multiple_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="308" height="87" /><figcaption>Figure 9.11</figcaption></figure>
 </p>
-<p data-bai-block="84">If the total exceeds your remaining session quota or the free resources, a warning appears and some of the sessions can stay pending.</p>
-<h2 data-bai-block="85" id="sessions_all-recent-history">Recent History<a class="hash-link" href="#sessions_all-recent-history" aria-label="Direct link to Recent History">#</a></h2>
-<p data-bai-block="86">To start a session with the settings of an earlier one:</p>
+<p data-bai-block="85">If the total exceeds your remaining session quota or the free resources, a warning appears and some of the sessions can stay pending.</p>
+<h2 data-bai-block="86" id="sessions_all-recent-history">Recent History<a class="hash-link" href="#sessions_all-recent-history" aria-label="Direct link to Recent History">#</a></h2>
+<p data-bai-block="87">To start a session with the settings of an earlier one:</p>
 <ol>
-<li data-bai-block="87">At the top of the launcher, click <strong>Recent History</strong>.</li>
-<li data-bai-block="88">Click the name of a session. <strong>Confirm and Launch</strong> opens with its settings. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.</li>
+<li data-bai-block="88">At the top of the launcher, click <strong>Recent History</strong>.</li>
+<li data-bai-block="89">Click the name of a session. <strong>Confirm and Launch</strong> opens with its settings. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.</li>
 </ol>
-<p data-bai-block="89">The list holds your five latest launches. Sessions launched together are one entry. To keep an entry longer, pin it. You can also rename an entry; the name of the next session does not change. The history is saved with your account, so you see it in every browser.</p>
-<p><figure data-bai-block="90" class="doc-figure"><img src="./images/recent_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1680" height="594" /><figcaption>Figure 9.12</figcaption></figure>
+<p data-bai-block="90">The list holds your five latest launches. Sessions launched together are one entry. To keep an entry longer, pin it. You can also rename an entry; the name of the next session does not change. The history is saved with your account, so you see it in every browser.</p>
+<p><figure data-bai-block="91" class="doc-figure"><img src="./images/recent_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1680" height="594" /><figcaption>Figure 9.12</figcaption></figure>
 </p>
 
 </section>

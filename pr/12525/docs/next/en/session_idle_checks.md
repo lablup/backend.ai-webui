@@ -23,7 +23,7 @@ The first two checks below are listed by name. The **Utilization Checker** is sh
 | **Network Idle Timeout** | No app of the session was connected for the set time, even if a program is still running in it. Batch sessions are not checked. | Open an app of the session, such as Jupyter or the terminal, and keep it open. |
 | **Utilization Checker** | The average use of its resources stayed below the threshold. | Use the resources, or start a session with fewer of them. |
 
-The time left for the first two checks is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the [session monitor](header.md#session-monitor).
+The time left for **Max Session Lifetime** and **Network Idle Timeout** is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the [session monitor](header.md#session-monitor).
 
 ## How use of resources is measured
 

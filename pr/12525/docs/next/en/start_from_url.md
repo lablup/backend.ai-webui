@@ -41,9 +41,7 @@ A new folder is created and a batch session copies the files into it. When the s
 
 ## Copy a GitLab repository
 
-Follow the steps for GitHub in **Import GitLab Repository**, but enter a branch in **GitLab Branch Name**, not in the address.
-
-If the default branch of the project is not `master`, enter its name in **GitLab Branch Name**. Many newer projects use `main`. Without the right name, the session still finishes but the folder stays empty.
+Follow the steps for GitHub in **Import GitLab Repository**, but enter a branch in **GitLab Branch Name**, not in the address. Always enter it if the default branch of the project is not `master` but, for example, `main`. Without the right name, the session still finishes but the folder stays empty.
 
 <a id="import-hugging-face-model"></a>
 

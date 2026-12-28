@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="클라이언트 패키지로 SSH 접속" />
   <meta name="twitter:description" content="서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클라이언트 패키지로 SSH 접속","inLanguage":"ko","description":"서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/ko/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클라이언트 패키지로 SSH 접속","inLanguage":"ko","description":"서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/ko/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -175,7 +175,7 @@
 <span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> "backend.ai-client==${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span></span>
 <span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#79B8FF"> --help</span></span></code></pre></div>
 <p data-bai-block="7">관리자가 끄지 않았다면 WebUI의 사용자 메뉴에 <strong>다운로드</strong>가 있습니다. <strong>CLI</strong> 탭에 서버 버전이 채워진 설치 명령이 나옵니다. 그 아래의 <code>export</code> 줄은 액세스 키로 로그인하는 방법이므로, 이 페이지의 순서를 따를 때는 빼세요.</p>
-<p data-bai-block="8">이 탭에서 Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다. Linux용과 Apple Silicon Mac용이 있습니다. 보통 최신 버전이므로 서버 버전과 맞는지 확인하세요.</p>
+<p data-bai-block="8">이 탭에서 Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다. Linux용과 Apple 실리콘 Mac용이 있습니다. 보통 최신 버전이므로 서버 버전과 맞는지 확인하세요.</p>
 <p><a id="prepare-with-docker-image"></a></p>
 <h3 data-bai-block="9" id="ssh_client_package-docker로-실행하기">Docker로 실행하기<a class="hash-link" href="#ssh_client_package-docker로-실행하기" aria-label="Direct link to Docker로 실행하기">#</a></h3>
 <div data-bai-block="10" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;서버 버전>"</span></span>

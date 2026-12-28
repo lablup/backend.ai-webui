@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Sessions" />
   <meta name="twitter:description" content="On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -187,7 +187,7 @@
 </p>
 <p><a id="export-sessions"></a></p>
 <h3 data-bai-block="17" id="session_page-export-the-list-to-a-csv-file">Export the list to a CSV file<a class="hash-link" href="#session_page-export-the-list-to-a-csv-file" aria-label="Direct link to Export the list to a CSV file">#</a></h3>
-<p data-bai-block="18">Click <strong>Export CSV</strong> below the table. The file holds your own sessions of the selected type, <strong>Running</strong> or <strong>Finished</strong>. It ignores the selected project and the filters above the list. To export past sessions, select <strong>Finished</strong> first.</p>
+<p data-bai-block="18">Click <strong>Export CSV</strong> below the table. The file holds your own sessions, limited by the type tab and by your choice of <strong>Running</strong> or <strong>Finished</strong>. It ignores the selected project and the filters above the list. To export past sessions, select <strong>Finished</strong> first.</p>
 <p><a id="session-resource-grid"></a></p>
 <h3 data-bai-block="19" id="session_page-compare-sessions-in-a-grid">Compare sessions in a grid<a class="hash-link" href="#session_page-compare-sessions-in-a-grid" aria-label="Direct link to Compare sessions in a grid">#</a></h3>
 <p data-bai-block="20">The grid shows at a glance which sessions use their resources and which sit idle. It is an <a href="./user_settings.html#experimental-features">experimental feature</a>: turn on <strong>Session resource grid view</strong> in the user settings. Then select <strong>Grid</strong> next to the refresh button.</p>
@@ -207,7 +207,7 @@
 </tr>
 <tr data-bai-block="25">
 <td><strong>Resource</strong></td>
-<td>The resource to show. An accelerator can have two entries: <code>util</code> for its load and <code>mem</code> for its memory.</td>
+<td>The resource to show. An accelerator can have two entries: <strong>util</strong> for its load and <strong>mem</strong> for its memory.</td>
 </tr>
 <tr data-bai-block="26">
 <td><strong>Memory unit</strong></td>
@@ -230,10 +230,10 @@
 </p>
 <p data-bai-block="33">The buttons at the top right <a href="./session_apps.html#use_session">open apps</a>, show the logs and terminate the session. While an <a href="./session_idle_checks.html#idleness-checks">idleness check</a> applies to a running session, <strong>Reclamation Status</strong> tells you when the check will end it. A warning appears if the session got fewer resources than you requested.</p>
 <p><a id="session-scheduling-history"></a></p>
-<h3 data-bai-block="34" id="session_page-find-out-why-a-session-does-not-start">Find out why a session does not start<a class="hash-link" href="#session_page-find-out-why-a-session-does-not-start" aria-label="Direct link to Find out why a session does not start">#</a></h3>
+<h3 data-bai-block="34" id="session_page-see-in-the-scheduling-history-why-a-session-does-not-start">See in the scheduling history why a session does not start<a class="hash-link" href="#session_page-see-in-the-scheduling-history-why-a-session-does-not-start" aria-label="Direct link to See in the scheduling history why a session does not start">#</a></h3>
 <p data-bai-block="35">A session that stays in <strong>PENDING</strong> or fails to start leaves the reason in its scheduling history.</p>
 <ol>
-<li data-bai-block="36">Click the clock icon next to the session status.</li>
+<li data-bai-block="36">Click the clock icon next to the session status. <strong>Session Scheduling History</strong> opens.</li>
 <li data-bai-block="37">Look at the top row, which is the latest step. <strong>Phase</strong> and <strong>Message</strong> say what the scheduler tried and what stopped it.</li>
 <li data-bai-block="38">If the row has an arrow at its left, click it. The sub-steps show the exact one that failed, with its <strong>Error Code</strong>.</li>
 </ol>
@@ -359,7 +359,7 @@
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-export-the-list-to-a-csv-file" data-toc-target="session_page-export-the-list-to-a-csv-file">Export the list to a CSV file</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-compare-sessions-in-a-grid" data-toc-target="session_page-compare-sessions-in-a-grid">Compare sessions in a grid</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-see-the-details-of-a-session" data-toc-target="session_page-see-the-details-of-a-session">See the details of a session</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-find-out-why-a-session-does-not-start" data-toc-target="session_page-find-out-why-a-session-does-not-start">Find out why a session does not start</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-see-in-the-scheduling-history-why-a-session-does-not-start" data-toc-target="session_page-see-in-the-scheduling-history-why-a-session-does-not-start">See in the scheduling history why a session does not start</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-sessions-that-give-or-take-resources-by-priority" data-toc-target="session_page-sessions-that-give-or-take-resources-by-priority">Sessions that give or take resources by priority</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-see-who-did-what" data-toc-target="session_page-see-who-did-what">See who did what</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-read-the-logs" data-toc-target="session_page-read-the-logs">Read the logs</a></li>

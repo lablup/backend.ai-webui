@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การเชื่อมต่อ SSH / SFTP" />
   <meta name="twitter:description" content="เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SSH / SFTP","inLanguage":"th","description":"เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP","dateModified":"2026-12-28T16:08:30.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SSH / SFTP","inLanguage":"th","description":"เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP","dateModified":"2026-12-28T16:28:44.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -239,8 +239,8 @@
 </thead>
 <tbody><tr data-bai-block="44">
 <td><strong>เชื่อมต่อกับแอปไม่สำเร็จ</strong></td>
-<td>เบราว์เซอร์เข้าถึง App Proxy ซึ่งเป็นเซิร์ฟเวอร์ที่ส่งต่อการเชื่อมต่อไม่ได้</td>
-<td>ตรวจสอบเครือข่าย จากนั้นขอให้ผู้ดูแลระบบตรวจสอบว่า App Proxy ทำงานอยู่และ <strong>ที่อยู่เซิร์ฟเวอร์ App Proxy</strong> ถูกต้อง หาก WebUI ใช้ HTTPS App Proxy ก็ต้องใช้ด้วย</td>
+<td>เบราว์เซอร์เข้าถึง App Proxy ไม่ได้ App Proxy คือเซิร์ฟเวอร์ที่ส่งต่อการเชื่อมต่อ</td>
+<td>ตรวจสอบเครือข่าย จากนั้นขอให้ผู้ดูแลระบบตรวจสอบว่า App Proxy ทำงานอยู่และ <strong>ที่อยู่เซิร์ฟเวอร์ App Proxy</strong> ถูกต้อง หาก WebUI ใช้ HTTPS ต้องตั้งให้ App Proxy ใช้ HTTPS ด้วย</td>
 </tr>
 <tr data-bai-block="45">
 <td><strong>เซิร์ฟเวอร์ไม่ตอบสนอง (HTTP 504)</strong></td>
@@ -250,7 +250,7 @@
 <tr data-bai-block="46">
 <td><strong>เซิร์ฟเวอร์ไม่ตอบสนองภายในเวลาที่กำหนด</strong></td>
 <td>เซิร์ฟเวอร์มีงานมาก หรือไฟร์วอลล์ปิดกั้นการเชื่อมต่อ</td>
-<td>ขอให้ผู้ดูแลระบบตรวจสอบเซิร์ฟเวอร์ App Proxy และไฟร์วอลล์</td>
+<td>ขอให้ผู้ดูแลระบบตรวจสอบเซิร์ฟเวอร์, App Proxy และไฟร์วอลล์</td>
 </tr>
 <tr data-bai-block="47">
 <td><strong>พร็อกซียังไม่พร้อม</strong></td>

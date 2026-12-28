@@ -32,15 +32,13 @@ The containers are listed under **Kernels** in the session detail panel.
 
 ## Work in the containers
 
-Apps and the terminal open in `main1`. From there, log in to another container by its name:
+Apps and the terminal open in `main1`. There is no firewall between the containers. From `main1`, log in to another container by its name:
 
 ```bash
 ssh sub1
 ```
 
 ![=427px](images/terminal_on_sub1_container.webp)
-
-There is no firewall between the containers.
 
 Your program can read the shape of the cluster from these environment variables:
 

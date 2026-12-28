@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Cluster Sessions" />
   <meta name="twitter:description" content="A cluster session runs one session on several containers, so that you can train or compute on more resources than one container has." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session runs one session on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session runs one session on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -181,64 +181,63 @@
 </ol>
 <p data-bai-block="14">The containers are listed under <strong>Kernels</strong> in the session detail panel.</p>
 <h2 data-bai-block="15" id="cluster_session-work-in-the-containers">Work in the containers<a class="hash-link" href="#cluster_session-work-in-the-containers" aria-label="Direct link to Work in the containers">#</a></h2>
-<p data-bai-block="16">Apps and the terminal open in <code>main1</code>. From there, log in to another container by its name:</p>
+<p data-bai-block="16">Apps and the terminal open in <code>main1</code>. There is no firewall between the containers. From <code>main1</code>, log in to another container by its name:</p>
 <div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#9ECBFF"> sub1</span></span></code></pre></div>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>Figure 14.2</figcaption></figure>
 </p>
-<p data-bai-block="19">There is no firewall between the containers.</p>
-<p data-bai-block="20">Your program can read the shape of the cluster from these environment variables:</p>
+<p data-bai-block="19">Your program can read the shape of the cluster from these environment variables:</p>
 <table>
 <thead>
-<tr data-bai-block="21">
+<tr data-bai-block="20">
 <th>Variable</th>
 <th>Value</th>
 <th>Example</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="22">
+<tbody><tr data-bai-block="21">
 <td><code>BACKENDAI_CLUSTER_HOST</code></td>
 <td>Name of this container</td>
 <td><code>main1</code></td>
 </tr>
-<tr data-bai-block="23">
+<tr data-bai-block="22">
 <td><code>BACKENDAI_CLUSTER_HOSTS</code></td>
 <td>Names of all containers</td>
 <td><code>main1,sub1,sub2</code></td>
 </tr>
-<tr data-bai-block="24">
+<tr data-bai-block="23">
 <td><code>BACKENDAI_CLUSTER_IDX</code></td>
 <td>Number of this container within its role. <code>main1</code> and <code>sub1</code> both have <code>1</code>, so do not use it as a rank.</td>
 <td><code>1</code></td>
 </tr>
-<tr data-bai-block="25">
+<tr data-bai-block="24">
 <td><code>BACKENDAI_CLUSTER_MODE</code></td>
 <td>Cluster mode</td>
 <td><code>single-node</code></td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="25">
 <td><code>BACKENDAI_CLUSTER_ROLE</code></td>
 <td>Role of this container</td>
 <td><code>main</code></td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="26">
 <td><code>BACKENDAI_CLUSTER_SIZE</code></td>
 <td>Number of containers</td>
 <td><code>3</code></td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="27">
 <td><code>BACKENDAI_KERNEL_ID</code></td>
 <td>ID of this container</td>
 <td><code>3614fdf3-0e04-...</code></td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="28">
 <td><code>BACKENDAI_SESSION_ID</code></td>
 <td>ID of the session. It equals the ID of the main container.</td>
 <td><code>3614fdf3-0e04-...</code></td>
 </tr>
 </tbody></table>
 <p><a id="see-logs-per-container"></a></p>
-<h2 data-bai-block="30" id="cluster_session-read-the-log-of-one-container">Read the log of one container<a class="hash-link" href="#cluster_session-read-the-log-of-one-container" aria-label="Direct link to Read the log of one container">#</a></h2>
-<p data-bai-block="31">In the session detail panel, click <strong>See Container Logs</strong> and select the container at the top of the dialog. You can also click the log icon beside a hostname under <strong>Kernels</strong>.</p>
+<h2 data-bai-block="29" id="cluster_session-read-the-log-of-one-container">Read the log of one container<a class="hash-link" href="#cluster_session-read-the-log-of-one-container" aria-label="Direct link to Read the log of one container">#</a></h2>
+<p data-bai-block="30">In the session detail panel, click <strong>See Container Logs</strong> and select the container at the top of the dialog. You can also click the log icon beside a hostname under <strong>Kernels</strong>.</p>
 
 </section>
     <div class="page-footer">

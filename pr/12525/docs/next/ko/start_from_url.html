@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="URL로 시작" />
   <meta name="twitter:description" content="노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,29 +185,28 @@
 <p data-bai-block="16">새 폴더가 만들어지고 배치 세션이 그 폴더로 파일을 복사합니다. 세션이 끝나면 폴더를 열어 파일이 들어 있는지 확인하고 <a href="./sessions_all.html#data-and-storage">마운트</a>해 쓰세요. Git 기록은 없고, <code>.gitignore</code>처럼 맨 위 폴더에 있는 숨김 파일도 빠집니다.</p>
 <p><a id="import-gitlab-repository"></a></p>
 <h2 data-bai-block="17" id="start_from_url-gitlab-저장소-복사하기">GitLab 저장소 복사하기<a class="hash-link" href="#start_from_url-gitlab-저장소-복사하기" aria-label="Direct link to GitLab 저장소 복사하기">#</a></h2>
-<p data-bai-block="18"><strong>GitLab 저장소 가져오기</strong>에서 GitHub와 같은 순서로 합니다. 다만 브랜치는 주소가 아니라 <strong>GitLab 브랜치 이름</strong>에 입력합니다.</p>
-<p data-bai-block="19">프로젝트의 기본 브랜치가 <code>master</code>가 아니면 <strong>GitLab 브랜치 이름</strong>에 브랜치 이름을 입력하세요. 요즘은 <code>main</code>을 쓰는 프로젝트가 많습니다. 이름이 맞지 않으면 세션은 끝나도 폴더가 비어 있습니다.</p>
+<p data-bai-block="18"><strong>GitLab 저장소 가져오기</strong>에서 GitHub와 같은 순서로 합니다. 다만 브랜치는 주소가 아니라 <strong>GitLab 브랜치 이름</strong>에 입력합니다. 기본 브랜치가 <code>main</code>처럼 <code>master</code>가 아닌 프로젝트라면 꼭 입력하세요. 이름이 맞지 않으면 세션은 끝나도 폴더가 비어 있습니다.</p>
 <p><a id="import-hugging-face-model"></a></p>
-<h2 data-bai-block="20" id="start_from_url-hugging-face-모델-내려받기">Hugging Face 모델 내려받기<a class="hash-link" href="#start_from_url-hugging-face-모델-내려받기" aria-label="Direct link to Hugging Face 모델 내려받기">#</a></h2>
-<p data-bai-block="21">이 탭은 <a href="./user_settings.html#experimental-features">실험적 기능</a>입니다. 사용자 설정에서 <strong>Hugging Face에서 가져오기</strong>를 켜야 보입니다. 배포 기능도 켜져 있어야 하는데, 이것은 관리자가 정합니다.</p>
+<h2 data-bai-block="19" id="start_from_url-hugging-face-모델-내려받기">Hugging Face 모델 내려받기<a class="hash-link" href="#start_from_url-hugging-face-모델-내려받기" aria-label="Direct link to Hugging Face 모델 내려받기">#</a></h2>
+<p data-bai-block="20">이 탭은 <a href="./user_settings.html#experimental-features">실험적 기능</a>입니다. 사용자 설정에서 <strong>Hugging Face에서 가져오기</strong>를 켜야 보입니다. 관리자가 배포 기능도 켜 두어야 합니다.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div data-bai-block="21" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="23">여기에 입력한 토큰은 관리자가 볼 수 있습니다. 읽기 전용 토큰을 쓰세요.</p>
+<p data-bai-block="22">여기에 입력한 토큰은 관리자가 볼 수 있습니다. 읽기 전용 토큰을 쓰세요.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="24"><strong>Hugging Face 모델 가져오기</strong>에서 모델의 주소나 <code>openai/gpt-oss-20b</code> 같은 ID를 입력합니다. 모델의 크기와 마지막 수정 시각이 카드로 나옵니다.</li>
-<li data-bai-block="25">특정 브랜치, 태그, 커밋을 내려받으려면 <strong>리비전</strong>에 입력합니다.</li>
-<li data-bai-block="26">비공개 모델이나 접근 제한(gated) 모델이면 <strong>Hugging Face 토큰</strong>을 입력합니다. 접근 제한 모델은 Hugging Face에서 라이선스에도 동의해야 합니다. 비공개 모델이면 토큰을 입력해도 카드 대신 <strong>모델을 찾을 수 없거나 비공개 모델입니다.</strong> 메시지가 나오지만 그대로 내려받을 수 있습니다.</li>
-<li data-bai-block="27"><strong>모델 폴더</strong>에서 폴더를 선택하거나, 옆의 버튼으로 새 폴더를 만듭니다. 목록에는 현재 프로젝트에서 쓰기 권한이 있는 모델 폴더가 나옵니다.</li>
-<li data-bai-block="28"><strong>모델을 폴더로 다운로드</strong>를 클릭합니다.</li>
+<li data-bai-block="23"><strong>Hugging Face 모델 가져오기</strong>에서 모델의 주소나 <code>openai/gpt-oss-20b</code> 같은 ID를 입력합니다. 모델의 크기와 마지막 수정 시각이 카드로 나옵니다.</li>
+<li data-bai-block="24">특정 브랜치, 태그, 커밋을 내려받으려면 <strong>리비전</strong>에 입력합니다.</li>
+<li data-bai-block="25">비공개 모델이나 접근 제한(gated) 모델이면 <strong>Hugging Face 토큰</strong>을 입력합니다. 접근 제한 모델은 Hugging Face에서 라이선스에도 동의해야 합니다. 비공개 모델이면 토큰을 입력해도 카드 대신 <strong>모델을 찾을 수 없거나 비공개 모델입니다.</strong> 메시지가 나오지만 그대로 내려받을 수 있습니다.</li>
+<li data-bai-block="26"><strong>모델 폴더</strong>에서 폴더를 선택하거나, 옆의 버튼으로 새 폴더를 만듭니다. 목록에는 현재 프로젝트에서 쓰기 권한이 있는 모델 폴더가 나옵니다.</li>
+<li data-bai-block="27"><strong>모델을 폴더로 다운로드</strong>를 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>그림 17.2</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>그림 17.2</figcaption></figure>
 </p>
-<p data-bai-block="30">배치 세션이 <code>gpt-oss-20b/</code>처럼 모델 이름을 딴 하위 폴더로 모델을 내려받습니다. 진행 상황은 <a href="./session_page.html#session-page">세션 페이지</a>에 나오며, 세션이 오류 없이 끝나면 모델을 쓸 수 있습니다. 큰 모델은 시간이 오래 걸리고 폴더의 용량 한도를 많이 씁니다.</p>
+<p data-bai-block="29">배치 세션이 <code>gpt-oss-20b/</code>처럼 모델 이름을 딴 하위 폴더로 모델을 내려받습니다. 진행 상황은 <a href="./session_page.html#session-page">세션 페이지</a>에 나오며, 세션이 오류 없이 끝나면 모델을 쓸 수 있습니다. 큰 모델은 시간이 오래 걸리고 폴더의 용량 한도를 많이 씁니다.</p>
 
 </section>
     <div class="page-footer">

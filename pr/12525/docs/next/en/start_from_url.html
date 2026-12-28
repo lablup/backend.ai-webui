@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Start From URL" />
   <meta name="twitter:description" content="You can bring a notebook, a repository or a model into Backend.AI from its web address, without downloading it to your computer first." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start From URL","inLanguage":"en","description":"You can bring a notebook, a repository or a model into Backend.AI from its web address, without downloading it to your computer first.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/en/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start From URL","inLanguage":"en","description":"You can bring a notebook, a repository or a model into Backend.AI from its web address, without downloading it to your computer first.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/en/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,29 +185,28 @@
 <p data-bai-block="16">A new folder is created and a batch session copies the files into it. When the session has finished, open the folder to check that the files are there. You can then <a href="./sessions_all.html#data-and-storage">mount it</a>. It has no Git history, and hidden files at the top level, such as <code>.gitignore</code>, are missing.</p>
 <p><a id="import-gitlab-repository"></a></p>
 <h2 data-bai-block="17" id="start_from_url-copy-a-gitlab-repository">Copy a GitLab repository<a class="hash-link" href="#start_from_url-copy-a-gitlab-repository" aria-label="Direct link to Copy a GitLab repository">#</a></h2>
-<p data-bai-block="18">Follow the steps for GitHub in <strong>Import GitLab Repository</strong>, but enter a branch in <strong>GitLab Branch Name</strong>, not in the address.</p>
-<p data-bai-block="19">If the default branch of the project is not <code>master</code>, enter its name in <strong>GitLab Branch Name</strong>. Many newer projects use <code>main</code>. Without the right name, the session still finishes but the folder stays empty.</p>
+<p data-bai-block="18">Follow the steps for GitHub in <strong>Import GitLab Repository</strong>, but enter a branch in <strong>GitLab Branch Name</strong>, not in the address. Always enter it if the default branch of the project is not <code>master</code> but, for example, <code>main</code>. Without the right name, the session still finishes but the folder stays empty.</p>
 <p><a id="import-hugging-face-model"></a></p>
-<h2 data-bai-block="20" id="start_from_url-download-a-hugging-face-model">Download a Hugging Face model<a class="hash-link" href="#start_from_url-download-a-hugging-face-model" aria-label="Direct link to Download a Hugging Face model">#</a></h2>
-<p data-bai-block="21">This tab is an <a href="./user_settings.html#experimental-features">experimental feature</a>. Turn on <strong>Import from Hugging Face</strong> in the user settings to see it. It also needs the deployment feature, which your administrator controls.</p>
+<h2 data-bai-block="19" id="start_from_url-download-a-hugging-face-model">Download a Hugging Face model<a class="hash-link" href="#start_from_url-download-a-hugging-face-model" aria-label="Direct link to Download a Hugging Face model">#</a></h2>
+<p data-bai-block="20">This tab is an <a href="./user_settings.html#experimental-features">experimental feature</a>. Turn on <strong>Import from Hugging Face</strong> in the user settings to see it. It also needs the deployment feature, which your administrator controls.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="21" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="23">Administrators can see the token you enter here. Use a read-only token.</p>
+<p data-bai-block="22">Administrators can see the token you enter here. Use a read-only token.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="24">In <strong>Import Hugging Face Model</strong>, enter the address of the model or its ID, such as <code>openai/gpt-oss-20b</code>. A card shows the size of the model and when it was last updated.</li>
-<li data-bai-block="25">To download a certain branch, tag or commit, enter it in <strong>Revision</strong>.</li>
-<li data-bai-block="26">For a private or gated model, enter a <strong>Hugging Face Token</strong>. For a gated model, accept its license on Hugging Face too. For a private model you see <strong>Model not found, or it is private.</strong> instead of the card, even with a token. You can go on.</li>
-<li data-bai-block="27">In <strong>Model Folder</strong>, select a folder, or create one with the button next to the field. The list shows the model folders of the current project that you can write to.</li>
-<li data-bai-block="28">Click <strong>Download Model To Folder</strong>.</li>
+<li data-bai-block="23">In <strong>Import Hugging Face Model</strong>, enter the address of the model or its ID, such as <code>openai/gpt-oss-20b</code>. A card shows the size of the model and when it was last updated.</li>
+<li data-bai-block="24">To download a certain branch, tag or commit, enter it in <strong>Revision</strong>.</li>
+<li data-bai-block="25">For a private or gated model, enter a <strong>Hugging Face Token</strong>. For a gated model, accept its license on Hugging Face too. For a private model you see <strong>Model not found, or it is private.</strong> instead of the card, even with a token. You can go on.</li>
+<li data-bai-block="26">In <strong>Model Folder</strong>, select a folder, or create one with the button next to the field. The list shows the model folders of the current project that you can write to.</li>
+<li data-bai-block="27">Click <strong>Download Model To Folder</strong>.</li>
 </ol>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>Figure 17.2</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>Figure 17.2</figcaption></figure>
 </p>
-<p data-bai-block="30">A batch session downloads the model into a subfolder with its name, for example <code>gpt-oss-20b/</code>. Follow it on the <a href="./session_page.html#session-page">Sessions page</a>: the model is ready when the session has finished without an error. Large models take long and use up the quota of the folder.</p>
+<p data-bai-block="29">A batch session downloads the model into a subfolder with its name, for example <code>gpt-oss-20b/</code>. Follow it on the <a href="./session_page.html#session-page">Sessions page</a>: the model is ready when the session has finished without an error. Large models take long and use up the quota of the folder.</p>
 
 </section>
     <div class="page-footer">

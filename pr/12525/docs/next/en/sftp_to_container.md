@@ -8,7 +8,7 @@ navTitle: SSH / SFTP Connection
 
 You can connect to a running session over SSH to work in it from your own terminal or Visual Studio Code, or to copy files with an SFTP client.
 
-You need an SSH keypair whose public key is registered in the [user settings](my_account.md#user-ssh-keypair-management). Register it before you start the session. The private key stays on your computer.
+Before you start the session, register the public key of an SSH keypair in the [user settings](my_account.md#user-ssh-keypair-management). The private key stays on your computer.
 
 <a id="open-ssh-connection"></a>
 

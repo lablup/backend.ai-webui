@@ -10,8 +10,10 @@ You can open Jupyter, a terminal and other apps of a running session in your bro
 
 ## Open an app
 
+You can open apps only in your own sessions and only while they run. Upload sessions have no app button.
+
 1. On the **Sessions** page, click the session name.
-2. Click **See App Dialog**, the first icon at the top right of the panel. It is available for your own sessions while they run, but not for upload sessions.
+2. Click **See App Dialog**, the first icon at the top right of the panel. The app launcher opens.
 3. Click an app. It opens in a new tab.
 
 ![=450px](images/app_dialog.webp)

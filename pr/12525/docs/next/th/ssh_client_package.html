@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์" />
   <meta name="twitter:description" content="บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์","inLanguage":"th","description":"บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า","dateModified":"2026-12-28T16:08:30.000Z","url":"https://webui.docs.backend.ai/next/th/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์","inLanguage":"th","description":"บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า","dateModified":"2026-12-28T16:28:44.000Z","url":"https://webui.docs.backend.ai/next/th/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -174,7 +174,7 @@
 <span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> pip</span></span>
 <span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> "backend.ai-client==${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span></span>
 <span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#79B8FF"> --help</span></span></code></pre></div>
-<p data-bai-block="7">เมนูผู้ใช้ของ WebUI มี <strong>ดาวน์โหลด</strong> เว้นแต่ผู้ดูแลระบบจะปิดไว้ แท็บ <strong>CLI</strong> จะแสดงคำสั่งติดตั้งโดยใส่เวอร์ชันไว้ให้แล้ว ส่วนบรรทัด <code>export</code> ด้านล่างใช้เข้าสู่ระบบด้วย access key หากทำตามขั้นตอนในหน้านี้ ให้ข้ามบรรทัดเหล่านั้น</p>
+<p data-bai-block="7">เมนูผู้ใช้ของ WebUI มี <strong>ดาวน์โหลด</strong> เว้นแต่ผู้ดูแลระบบจะปิดไว้ แท็บ <strong>CLI</strong> จะแสดงคำสั่งติดตั้งโดยใส่เวอร์ชันไว้ให้แล้ว ส่วนบรรทัด <code>export</code> ที่อยู่ใต้คำสั่งติดตั้งในแท็บนั้นใช้เข้าสู่ระบบด้วย access key หากทำตามขั้นตอนในหน้านี้ ให้ข้ามบรรทัดเหล่านั้น</p>
 <p data-bai-block="8">แท็บนี้ยังมีไคลเอนต์แบบไฟล์เดียวที่ไม่ต้องใช้ Python สำหรับ Linux และ Mac ที่ใช้ Apple Silicon ไฟล์นี้มักเป็นเวอร์ชันใหม่ที่สุด จึงควรตรวจสอบว่าเข้ากับเซิร์ฟเวอร์ของคุณ</p>
 <p><a id="prepare-with-docker-image"></a></p>
 <h3 data-bai-block="9" id="ssh_client_package-รนดวย-docker">รันด้วย Docker<a class="hash-link" href="#ssh_client_package-รนดวย-docker" aria-label="Direct link to รันด้วย Docker">#</a></h3>

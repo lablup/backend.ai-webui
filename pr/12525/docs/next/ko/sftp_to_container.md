@@ -8,7 +8,7 @@ navTitle: SSH / SFTP 연결
 
 실행 중인 세션에 SSH로 연결하면 내 컴퓨터의 터미널이나 Visual Studio Code로 세션 안에서 작업하고, SFTP 프로그램으로 파일을 옮길 수 있습니다.
 
-먼저 [사용자 설정](my_account.md#user-ssh-keypair-management)에 SSH 키페어의 공개 키를 등록해야 합니다. 세션을 시작하기 전에 등록하세요. 개인 키는 내 컴퓨터에 둡니다.
+세션을 시작하기 전에 [사용자 설정](my_account.md#user-ssh-keypair-management)에서 SSH 키페어의 공개 키를 등록하세요. 개인 키는 내 컴퓨터에 둡니다.
 
 <a id="open-ssh-connection"></a>
 

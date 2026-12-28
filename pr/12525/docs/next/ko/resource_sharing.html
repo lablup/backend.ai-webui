@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="GPU 분할과 스케줄링" />
   <meta name="twitter:description" content="작은 작업은 GPU의 일부만 할당해 실행할 수 있습니다. 남은 자원보다 많은 세션을 시작해도 스케줄러가 차례로 실행합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPU 분할과 스케줄링","inLanguage":"ko","description":"작은 작업은 GPU의 일부만 할당해 실행할 수 있습니다. 남은 자원보다 많은 세션을 시작해도 스케줄러가 차례로 실행합니다.","dateModified":"2026-12-28T16:06:17.000Z","url":"https://webui.docs.backend.ai/next/ko/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPU 분할과 스케줄링","inLanguage":"ko","description":"작은 작업은 GPU의 일부만 할당해 실행할 수 있습니다. 남은 자원보다 많은 세션을 시작해도 스케줄러가 차례로 실행합니다.","dateModified":"2026-12-28T16:29:43.000Z","url":"https://webui.docs.backend.ai/next/ko/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/resource_sharing.html" />
   <link rel="alternate" hreflang="en" href="../en/resource_sharing.html" />
   <link rel="alternate" hreflang="ja" href="../ja/resource_sharing.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bf285d0)">v26.11.0-alpha.0 (bf285d0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2d8e9d8)">v26.11.0-alpha.0 (2d8e9d8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -171,8 +171,8 @@
 </p>
 <p data-bai-block="9">내 세션이 할당받은 만큼만 나옵니다. 이 예에서는 2GB입니다.</p>
 <p><a id="automated-job-scheduling"></a></p>
-<h2 data-bai-block="10" id="resource_sharing-자원이-빌-때까지-세션-기다리게-하기">자원이 빌 때까지 세션 기다리게 하기<a class="hash-link" href="#resource_sharing-자원이-빌-때까지-세션-기다리게-하기" aria-label="Direct link to 자원이 빌 때까지 세션 기다리게 하기">#</a></h2>
-<p data-bai-block="11">자원이 빌 때까지 기다렸다가 세션을 시작할 필요는 없습니다. 자원이 모자라면 세션이 <strong>PENDING</strong> 상태로 기다리고, 자원이 확보되면 스케줄러가 세션을 시작합니다. 관리자가 대기할 수 있는 시간을 제한해 두었을 수도 있습니다.</p>
+<h2 data-bai-block="10" id="resource_sharing-자원이-모자랄-때-세션-미리-시작해-두기">자원이 모자랄 때 세션 미리 시작해 두기<a class="hash-link" href="#resource_sharing-자원이-모자랄-때-세션-미리-시작해-두기" aria-label="Direct link to 자원이 모자랄 때 세션 미리 시작해 두기">#</a></h2>
+<p data-bai-block="11">자원이 모자라도 세션을 시작해 둘 수 있습니다. 세션은 <strong>PENDING</strong> 상태로 기다리다가 자원이 확보되면 실행됩니다. 관리자가 대기 시간을 제한해 두었을 수도 있습니다.</p>
 <p data-bai-block="12">예를 들어 2 fGPU가 남아 있을 때 1 fGPU씩 쓰는 세션을 세 개 시작하면 다음과 같이 됩니다.</p>
 <ol>
 <li data-bai-block="13"><p>두 세션은 <strong>RUNNING</strong>이 되고, 나머지 하나는 <strong>PENDING</strong>으로 남습니다.</p>
@@ -207,7 +207,7 @@
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-gpu%EC%9D%98-%EC%9D%BC%EB%B6%80%EB%A7%8C-%EC%93%B0%EA%B8%B0" data-toc-target="resource_sharing-gpu의-일부만-쓰기">GPU의 일부만 쓰기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%EC%9E%90%EC%9B%90%EC%9D%B4-%EB%B9%8C-%EB%95%8C%EA%B9%8C%EC%A7%80-%EC%84%B8%EC%85%98-%EA%B8%B0%EB%8B%A4%EB%A6%AC%EA%B2%8C-%ED%95%98%EA%B8%B0" data-toc-target="resource_sharing-자원이-빌-때까지-세션-기다리게-하기">자원이 빌 때까지 세션 기다리게 하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%EC%9E%90%EC%9B%90%EC%9D%B4-%EB%AA%A8%EC%9E%90%EB%9E%84-%EB%95%8C-%EC%84%B8%EC%85%98-%EB%AF%B8%EB%A6%AC-%EC%8B%9C%EC%9E%91%ED%95%B4-%EB%91%90%EA%B8%B0" data-toc-target="resource_sharing-자원이-모자랄-때-세션-미리-시작해-두기">자원이 모자랄 때 세션 미리 시작해 두기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
