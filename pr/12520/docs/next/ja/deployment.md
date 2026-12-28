@@ -114,4 +114,4 @@ navTitle: デプロイ
 | **一時停止中** | **希望レプリカ数**が0のデプロイ。リクエストには応答しません。自分で0にしたのか、オートスケーリングのルールが0にしたのかは、**ライフサイクル**列に表示されます。 |
 | **終了** | 削除され、停止が完了したデプロイ。 |
 
-デプロイの状態の確認、変更、削除については、[デプロイを管理する](deployment_manage.md#deployment-detail-page)をご覧ください。
+デプロイの状態の確認、変更、削除については、[デプロイを管理する](deployment_manage.md#deployment-detail-page)をご覧ください。アプリからモデルを使う方法は、[デプロイの呼び出し](deployment_access.md#accessing-your-deployment)をご覧ください。

@@ -58,7 +58,7 @@ curl -H "Content-Type: application/json" -X GET \
 
 <a id="choosing-a-token-on-the-chat-page"></a>
 
-비공개 배포에는 유효한 토큰 중 가장 최근에 만든 것이 자동으로 쓰입니다. 다른 토큰을 쓰려면 [모델 연결 설정](chat.md#model-connection-settings)에서 바꿉니다.
+비공개 배포에는 유효한 토큰 중 가장 최근에 만든 것이 자동으로 쓰입니다. 이 토큰으로 모델에 연결하지 못하면 [채팅에 나타나는 입력 양식](chat.md#model-connection-settings)에서 다른 토큰을 고릅니다.
 
 <a id="deleting-an-access-token"></a>
 

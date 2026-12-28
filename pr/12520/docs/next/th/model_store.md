@@ -53,7 +53,7 @@ navTitle: คลังโมเดล
 
 ![](images/model_card_deploy_modal.webp)
 
-โมเดลจะเริ่มตอบเมื่อเรพลิกาแรกทำงาน ระหว่างรอ ให้ดู[สถานะของการปรับใช้](deployment_manage.md#deployment-detail-page)
+โมเดลจะเริ่มตอบเมื่อเรพลิกาแรกทำงาน ระหว่างรอ ให้ดู[สถานะของการปรับใช้](deployment_manage.md#deployment-detail-page) เมื่อพร้อมแล้ว ให้[เรียกใช้โมเดลจากแอป](deployment_access.md#accessing-your-deployment)
 
 พรีเซ็ตเป็นตัวกำหนดว่าจะเปิดสาธารณะหรือไม่ หากพรีเซ็ตไม่ได้ระบุ การปรับใช้จะเป็นแบบส่วนตัว และ[ทุกคำขอต้องมีโทเค็นการเข้าถึง](deployment_access.md#generating-tokens) ค่านี้เปลี่ยนภายหลังไม่ได้ หากต้องการเลือกเอง ให้[สร้างการปรับใช้ในหน้าการปรับใช้](deployment.md#create-deployment)
 

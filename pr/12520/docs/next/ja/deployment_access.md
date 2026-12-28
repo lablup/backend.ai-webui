@@ -58,7 +58,7 @@ curl -H "Content-Type: application/json" -X GET \
 
 <a id="choosing-a-token-on-the-chat-page"></a>
 
-非公開のデプロイでは、有効なトークンのうち最も新しいものが自動的に使われます。別のトークンを使うには、[モデルの接続設定](chat.md#model-connection-settings)を変更します。
+非公開のデプロイでは、有効なトークンのうち最も新しいものが自動的に使われます。このトークンでモデルに接続できない場合は、[チャットに表示される入力フォーム](chat.md#model-connection-settings)で別のトークンを選びます。
 
 <a id="deleting-an-access-token"></a>
 

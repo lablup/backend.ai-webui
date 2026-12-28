@@ -53,7 +53,7 @@ navTitle: モデルストア
 
 ![](images/model_card_deploy_modal.webp)
 
-モデルが応答するのは、最初のレプリカが実行されてからです。それまでは、[デプロイの状態](deployment_manage.md#deployment-detail-page)を確認しながら待ちます。
+モデルが応答するのは、最初のレプリカが実行されてからです。それまでは、[デプロイの状態](deployment_manage.md#deployment-detail-page)を確認しながら待ちます。準備ができたら、[アプリからモデルを呼び出します](deployment_access.md#accessing-your-deployment)。
 
 デプロイを公開するかどうかは、プリセットで決まります。プリセットで決められていない場合は非公開になり、[リクエストごとにアクセストークンが必要です](deployment_access.md#generating-tokens)。これは後から変更できません。自分で決めるには、[デプロイページでデプロイを作成します](deployment.md#create-deployment)。
 

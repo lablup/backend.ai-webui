@@ -58,7 +58,7 @@ curl -H "Content-Type: application/json" -X GET \
 
 <a id="choosing-a-token-on-the-chat-page"></a>
 
-หากเป็นการปรับใช้แบบส่วนตัว แชทจะใช้โทเค็นล่าสุดที่ยังใช้ได้โดยอัตโนมัติ หากต้องการใช้โทเค็นอื่น ให้เปลี่ยน[การตั้งค่าการเชื่อมต่อโมเดล](chat.md#model-connection-settings)
+หากเป็นการปรับใช้แบบส่วนตัว แชทจะใช้โทเค็นล่าสุดที่ยังใช้ได้โดยอัตโนมัติ หากเชื่อมต่อโมเดลด้วยโทเค็นนี้ไม่ได้ ให้เลือกโทเค็นอื่นใน[แบบฟอร์มที่แสดงในแชท](chat.md#model-connection-settings)
 
 <a id="deleting-an-access-token"></a>
 

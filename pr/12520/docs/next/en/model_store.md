@@ -53,7 +53,7 @@ If only one preset fits the model and your project has only one resource group, 
 
 ![](images/model_card_deploy_modal.webp)
 
-The model answers once its first replica is running. Until then, watch [the state of your deployment](deployment_manage.md#deployment-detail-page).
+The model answers once its first replica is running. Until then, watch [the state of your deployment](deployment_manage.md#deployment-detail-page). Then [call it from your app](deployment_access.md#accessing-your-deployment).
 
 The preset decides whether the deployment is open to the public. If the preset does not say, the deployment is private, and [every request needs an access token](deployment_access.md#generating-tokens). You cannot change this later. To choose it yourself, [create the deployment on the Deployments page](deployment.md#create-deployment).
 
