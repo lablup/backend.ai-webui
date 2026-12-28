@@ -69,6 +69,8 @@ The user create/edit dialog contains the following fields:
   in. Before Verification is a status that indicates a user needs an additional
   step to activate the account such as email verification or an approval from an
   admin. Note that the inactive users are listed in the Inactive tab separately.
+  Choose Before Verification only when you create an account. When you edit an account that has this
+  status, set it to Active or Inactive in the same step.
 
   ![](../images/active_user_selection.webp)
 
@@ -106,8 +108,7 @@ in that tab.
 
 ![=520px](../images/admin_user_use_as_this_user.webp)
 
-The new tab runs as that user; click **Exit** in its banner to return the tab to your own
-account. Your other tabs keep your admin view, and the audit log records that your admin
+The new tab runs as that user; click **Exit** in its banner to close the tab. Your other tabs keep your admin view, and the audit log records that your admin
 account performed the actions.
 
 <a id="bulk-create-users"></a>
@@ -217,6 +218,10 @@ A CSV without a `password` column — for example a file exported from the Users
 normally. The rows simply show a per-row `Password is required.` error, and the create button stays
 disabled while any row carries one. Enter a password in the **Defaults** panel and the preview updates
 live: the errors clear and the button enables, with no need to re-upload the file.
+
+Before you load a file exported from the Users list, rename its resource policy column to
+`resource_policy`. Otherwise the value in the **Defaults** panel is used. Export the list without the project
+columns, because a user in several projects otherwise appears in several rows, which are refused.
 :::
 
 #### Creating the users
@@ -253,7 +258,8 @@ The dialog exposes the following fields. A field you leave untouched is not chan
 selected users:
 
 - **Projects**: Assign the selected users to one or more projects.
-- **User Status**: Set the accounts to Active, Inactive, Inactive (include keypair), or Before Verification.
+- **User Status**: Set the accounts to Active, Inactive, or Inactive (include keypair). Before Verification is
+  also in the list, but an existing account cannot be changed to it.
 - **Resource Policy**: Apply a user resource policy to every selected account.
 - **Container UID**, **Container GID**, **Supplementary GID**: Set the numeric IDs assigned to processes inside the container.
 
@@ -326,8 +332,8 @@ If some of the selected users cannot be permanently deleted, a failure dialog li
 user's email together with the error message, while the remaining users are purged normally.
 
 :::danger
-Purging a user is **irreversible**. The user's virtual folders, kernel history,
-and related keypairs are also deleted. Make sure you have selected the correct
+Purging a user is **irreversible**. The user's virtual folders and related keypairs
+are also deleted. The records of the user's sessions stay, without an owner. Make sure you have selected the correct
 users before confirming.
 :::
 
@@ -586,7 +592,7 @@ When a superadmin opens the Auto Scaling Rule editor for a deployment, sets **Me
 The preset table lists all Prometheus query presets across the cluster. The main columns are:
 
 - **Name**: A unique, human-readable identifier for the preset. The cell also exposes inline **Edit** and **Delete** actions.
-- **Metric Name**: The metric this preset reports (used as the display label by consumers such as auto-scaling rules).
+- **Metric Name**: The name of the metric that the query reports. Auto-scaling rules show the **Name** of the preset instead.
 - **Query Template**: The PromQL expression that will be executed. The cell is **copyable** — hover over the value and click the copy icon to copy the full template to the clipboard. This is useful when you want to paste the template into a Prometheus UI to verify the result.
 - **Time Window**: The default look-back window (for example, `5m`) used when the query references a range vector.
 - **Category Name**: The optional category the preset belongs to.
@@ -615,7 +621,7 @@ The modal contains the following fields:
 - **Name**: The preset's unique name. Must be unique across all Prometheus query presets.
 - **Description**: A free-form description shown alongside the preset in selectors.
 - **Category**: An optional category for grouping related presets. This is a dropdown listing the categories defined on the server, not a free-text field; leave it empty for **No category**. While the category list is still loading, the field shows a loading indicator and the rest of the form stays usable.
-- **Metric Name**: The metric label that consumers (for example, auto-scaling rules) will display.
+- **Metric Name**: The name of the Prometheus metric that the query uses.
 - **Query Template**: The PromQL expression to execute. As you type, a **live preview** area below the field shows what value the template returns against your Prometheus instance, so you can verify the template works before saving. The preview is debounced and updates automatically as you edit.
 - **Time Window**: The default range-vector window, for example `5m`. Leave empty if the query does not use a range vector.
 - **Filter Labels**: Optional list of label selectors that consumers can apply on top of the preset.
@@ -844,7 +850,8 @@ About details of each option in resource policy dialog, see the description belo
     from running indefinitely.
   - Max Pending Session Count: Maximum number of compute sessions that can be in
     the `PENDING` status simultaneously.
-  - Concurrent Sessions: Maximum number of concurrent compute session per keypair.
+  - Concurrent Sessions: Maximum number of concurrent compute sessions per user,
+    with all keypairs of the user together.
     If this value is set to 3, for example, users bound to this resource policy
     cannot create more than 3 compute sessions simultaneously.
   - Idle timeout (s): Configurable period of time during which the user can
@@ -852,7 +859,8 @@ About details of each option in resource policy dialog, see the description belo
     compute session for idle timeout, the session will be garbage collected
     and destroyed automatically. The criteria of the "idleness" can be
     various and set by the administrators.
-  - Max Concurrent SFTP Sessions: Maximum number of concurrent SFTP sessions.
+  - Max Concurrent SFTP Sessions: Maximum number of concurrent SFTP sessions per user,
+    with all keypairs of the user together.
 
 - Folders
   - Allowed hosts: Backend.AI supports many NFS mountpoint. This field limits
@@ -870,7 +878,8 @@ Each setting value is the same as described above.
 To create a resource policy and associate it with a keypair, go to the
 Credentials tab of the Users page, click the **Edit** (pencil) action located in the
 **User ID** column of the desired keypair, and select the policy in the
-**Resource Policy** field.
+**Resource Policy** field. Only the policy of the user's main access key counts.
+A policy on another keypair of the user has no effect.
 
 You can also delete a resource policy by clicking the trash can icon
 in the Name column. When you click the icon, a confirmation dialog appears. Type the
@@ -922,7 +931,7 @@ To create a new user resource policy, click the **Create** button.
   folder. If set to Unlimited, it is displayed as "∞".
 - Max Concurrent Logins: The maximum number of concurrent login sessions allowed for the user.
   If set to Unlimited, it is displayed as "∞".
-- Max Session Count Per Model Session: The maximum number of available sessions per model
+- Max Session Count Per Model Session: The maximum number of sessions per model
   service created by a user. Increasing this value can put a heavy load on the session
   scheduler and potentially lead to system downtime, so please caution when
   adjusting this setting.
@@ -1025,7 +1034,8 @@ attributes such as result, cluster mode, priority, and creation or termination t
 
 Exporting the list as a CSV file applies the property filter currently in effect, so you can narrow the
 list first and export only the sessions you need. Filter conditions the export does not support are
-ignored, so the exported file may contain more sessions than the table shows, never fewer.
+ignored, so the exported file may contain more sessions than the table shows. A few waiting
+sessions, for example with the status `DEPRIORITIZING`, are missing from it.
 
 When the experimental **Session resource grid view** feature is enabled in User Settings (refer to the
 [Experimental features](#experimental-features) section), the **Sessions** tab shows a **View mode**
@@ -1704,7 +1714,7 @@ condition instead of adding a second one.
 #### Quota settings
 
 Please note that quota setting is only available in storage that provides quota setting
-(e.g. XFS, CephFS, NetApp, Purestorage, etc.). The usage of the storage host is shown at the top
+(e.g. XFS, CephFS, NetApp, VAST, etc.). The usage of the storage host is shown at the top
 of the drawer, whether or not the host supports quotas.
 
 <a id="set-user-quota"></a>
