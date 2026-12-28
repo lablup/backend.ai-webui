@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Mount Storage Folders" />
   <meta name="twitter:description" content="Backend.AI provides a function to mount storage folders when creating a compute session." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Backend.AI provides a function to mount storage folders when creating a compute session.","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Backend.AI provides a function to mount storage folders when creating a compute session.","dateModified":"2026-12-28T18:28:34.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -272,7 +272,9 @@ are mounted under the home directory.</p>
 For example, if folder&#39;s name is <code>test</code>, it is mounted on <code>/home/work/test</code>.
 To customize the mount path, write an absolute path in the <strong>Container path (destination)</strong> field on the folder&#39;s row.
 Writing <code>/workspace</code> in the field of the <code>test</code> folder will mount to <code>/workspace</code> inside the session.
-Writing a relative path will mount the folder under <code>/home/work/</code> with the path.</p>
+Writing a relative path will mount the folder under <code>/home/work/</code> with the path.
+System paths such as <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code>, <code>/usr</code> or <code>/home</code> cannot be used, except inside <code>/home/work/</code>.
+Some names directly under <code>/home/work/</code> cannot be used either, such as <code>.ssh</code>, <code>.jupyter</code>, or <code>.bashrc</code>.</p>
 </div></div>
 
 

@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="コンピュートセッションへのSFTP接続" />
   <meta name="twitter:description" content="Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-28T02:19:35.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-28T18:36:39.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -403,106 +403,70 @@ Backend.AIクライアントパッケージを使用すると、このプロセ�
 <p><a id="prepare-backendai-client-package"></a></p>
 <h3 data-bai-block="59" id="sftp_to_container-backendai-クライアントパッケージの準備">Backend.AI クライアントパッケージの準備<a class="hash-link" href="#sftp_to_container-backendai-クライアントパッケージの準備" aria-label="Direct link to Backend.AI クライアントパッケージの準備">#</a></h3>
 <p><a id="prepare-with-docker-image"></a></p>
-<h4 data-bai-block="60" id="sftp_to_container-dockerイメージで準備する">Dockerイメージで準備する<a class="hash-link" href="#sftp_to_container-dockerイメージで準備する" aria-label="Direct link to Dockerイメージで準備する">#</a></h4>
-<p data-bai-block="61">Backend.AIクライアントパッケージは、Dockerイメージとして提供されています。
-次のコマンドでDocker Hubからイメージを取得できます。</p>
-<div data-bai-block="62" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client:</span><span style="color:#E1E4E8">${VERSION}</span></span></code></pre></div>
-<p data-bai-block="63">Backend.AIサーバーのバージョンは、Web UI右上の人物アイコンをクリックすると表示される
-「Backend.AIについて」メニューで確認できます。</p>
+<p><a id="sftp_to_container-dockerイメージで準備する"></a></p>
+<p><a id="prepare-directly-from-host-with-a-python-virtual-environment"></a></p>
+<h4 data-bai-block="60" id="sftp_to_container-python仮想環境でホストから直接準備する">Python仮想環境でホストから直接準備する<a class="hash-link" href="#sftp_to_container-python仮想環境でホストから直接準備する" aria-label="Direct link to Python仮想環境でホストから直接準備する">#</a></h4>
+<p data-bai-block="61">Backend.AIクライアントパッケージを、お使いのコンピューターのPython仮想環境にインストールします。
+パッケージのバージョンは、サーバーのバージョンと同じである必要があります。26.10ではPython 3.13が必要です。</p>
+<p data-bai-block="62">最も早い方法は、Web UIからコマンドをコピーすることです。右上の人物アイコンをクリックし、<strong>ダウンロード</strong>を
+選択して<strong>CLI</strong>タブを開きます。<strong>pipでインストール</strong>の下にあるコマンドには、サーバーのバージョンがすでに
+入っています。次のセクションでは別の方法で接続を設定するため、最後の<code>pip install</code>の行までコピーしてください。
+詳細については、<a href="./header.html#downloads">ダウンロード</a>を参照してください。</p>
+<p data-bai-block="63">このダイアログを使わずにインストールするには、人物アイコンをクリックすると表示される
+「Backend.AIについて」メニューでサーバーのバージョンを確認します。</p>
 <p><figure data-bai-block="64" class="doc-figure"><img src="./images/check_backend_server_version.webp" alt="" class="doc-image" style="width:350px" loading="lazy" decoding="async" width="700" height="610" /><figcaption>図 17.16</figcaption></figure>
 </p>
-<p data-bai-block="65">次のコマンドでDockerイメージを実行します。</p>
-<div data-bai-block="66" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
-<p data-bai-block="67">コンテナ内で<code>backend.ai</code>コマンドが利用可能かどうかを確認します。利用可能な場合は、
-ヘルプメッセージが表示されます。</p>
-<div data-bai-block="68" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span></span></code></pre></div>
-<p><a id="prepare-directly-from-host-with-a-python-virtual-environment"></a></p>
-<h4 data-bai-block="69" id="sftp_to_container-python仮想環境でホストから直接準備する">Python仮想環境でホストから直接準備する<a class="hash-link" href="#sftp_to_container-python仮想環境でホストから直接準備する" aria-label="Direct link to Python仮想環境でホストから直接準備する">#</a></h4>
-<p data-bai-block="70">Dockerが使用できない、または使用したくない場合は、ホストマシンに直接Backend.AIクライアント
-パッケージをインストールできます。前提条件は次のとおりです。</p>
-<ul>
-<li data-bai-block="71">必要なPythonのバージョンは、Backend.AIクライアントのバージョンによって異なる場合があります。
-互換性マトリクスは <a href="https://github.com/lablup/backend.ai#python-version-compatibility">https://github.com/lablup/backend.ai#python-version-compatibility</a> で確認できます。</li>
-<li data-bai-block="72"><code>clang</code>コンパイラが必要になる場合があります。</li>
-<li data-bai-block="73"><code>indygreg</code>のPythonバイナリを使用する場合は、<code>zstd</code>パッケージが必要になる場合があります。</li>
-</ul>
-<p data-bai-block="74">パッケージのインストールには、Python仮想環境を使用することをお勧めします。
-一つの方法として、<code>indygreg</code>リポジトリの静的ビルドされたPythonバイナリを使用する方法があります。
-次のページからローカルマシンのアーキテクチャに合ったバイナリをダウンロードして解凍します。</p>
-<ul>
-<li data-bai-block="75"><p><a href="https://github.com/indygreg/python-build-standalone/releases">https://github.com/indygreg/python-build-standalone/releases</a></p>
-</li>
-<li data-bai-block="76"><p>一般的なx86ベースのUbuntu環境を使用している場合、次のようにダウンロードして展開できます。</p>
-<div data-bai-block="77" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> wget</span><span style="color:#9ECBFF"> https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> tar</span><span style="color:#79B8FF"> -I</span><span style="color:#9ECBFF"> unzstd</span><span style="color:#79B8FF"> -xvf</span><span style="color:#79B8FF"> *</span><span style="color:#9ECBFF">.tar.zst</span></span></code></pre></div>
-</li>
-</ul>
-<p data-bai-block="78">バイナリを解凍すると、現在のディレクトリの下に<code>python</code>ディレクトリが作成されます。
-次のコマンドを実行することで、ダウンロードしたPythonのバージョンを確認できます。</p>
-<div data-bai-block="79" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">./python/install/bin/python3</span><span style="color:#79B8FF"> -V</span></span>
-<span class="line output-line">Python 3.11.8</span></code></pre></div>
-<p data-bai-block="80">システム上の他のPython環境に影響を与えないよう、別のPython仮想環境を作成することをお勧めします。
-次のコマンドを実行すると、<code>.venv</code>ディレクトリの下にPython仮想環境が作成されます。</p>
-<div data-bai-block="81" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">./python/install/bin/python3</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span></code></pre></div>
-<p data-bai-block="82">仮想環境をアクティブにします。新しい仮想環境がアクティブになっているため、
-<code>pip list</code>コマンドを実行すると<code>pip</code>と<code>setuptools</code>パッケージのみがインストールされていることが確認できます。</p>
-<div data-bai-block="83" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
-<span class="line output-line">(.venv) $ pip list</span>
-<span class="line output-line">Package    Version</span>
-<span class="line output-line">---------- -------</span>
-<span class="line output-line">pip        24.0</span>
-<span class="line output-line">setuptools 65.5.0</span></code></pre></div>
-<p data-bai-block="84">次に、Backend.AIクライアントパッケージをインストールします。サーバーのバージョンに合わせて
-クライアントパッケージをインストールします。ここでは、バージョンが23.09であると仮定します。
-<code>netifaces</code>パッケージでインストール関連のエラーが発生する場合は、<code>pip</code>と<code>setuptools</code>のバージョンを
-下げる必要があるかもしれません。<code>backend.ai</code>コマンドが利用可能かどうかを確認します。</p>
-<div data-bai-block="85" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> pip==</span><span style="color:#79B8FF">24.0</span><span style="color:#E1E4E8"> &#x26;&#x26; </span><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> setuptools==</span><span style="color:#79B8FF">65.5.0</span></span>
-<span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> backend.ai-client~=</span><span style="color:#79B8FF">23.09</span></span>
-<span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> backend.ai</span></span></code></pre></div>
+<p data-bai-block="65">次に、以下のコマンドを実行します。コンピューターにPython 3.13がない場合は、先に
+<a href="https://www.python.org/downloads/">https://www.python.org/downloads/</a> からインストールしてください。</p>
+<div data-bai-block="66" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"26.10.3"</span></span>
+<span class="line"><span style="color:#B392F0">python3.13</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span>
+<span class="line"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> pip</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> "backend.ai-client==${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span></span></code></pre></div>
+<p data-bai-block="67"><code>backend.ai</code>コマンドが利用可能かどうかを確認します。利用可能な場合は、ヘルプメッセージが表示されます。</p>
+<div data-bai-block="68" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#79B8FF"> --help</span></span></code></pre></div>
 <p><a id="setting-up-server-connection-for-cli"></a></p>
-<h3 data-bai-block="86" id="sftp_to_container-cliのサーバー接続設定">CLIのサーバー接続設定<a class="hash-link" href="#sftp_to_container-cliのサーバー接続設定" aria-label="Direct link to CLIのサーバー接続設定">#</a></h3>
-<p data-bai-block="87"><code>.env</code>ファイルを作成し、次の内容を追加します。<code>webserver-url</code>には、ブラウザからWeb UIサービスに
+<h3 data-bai-block="69" id="sftp_to_container-cliのサーバー接続設定">CLIのサーバー接続設定<a class="hash-link" href="#sftp_to_container-cliのサーバー接続設定" aria-label="Direct link to CLIのサーバー接続設定">#</a></h3>
+<p data-bai-block="70"><code>.env</code>ファイルを作成し、次の内容を追加します。<code>webserver-url</code>には、ブラウザからWeb UIサービスに
 接続するときに使用するアドレスと同じものを使用します。</p>
-<div data-bai-block="88" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
+<div data-bai-block="71" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
 <span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT</span><span style="color:#F97583">=&#x3C;</span><span style="color:#9ECBFF">webserver-url</span><span style="color:#F97583">></span></span></code></pre></div>
-<p data-bai-block="89">次のCLIコマンドを実行してサーバーに接続します。ブラウザからログインする際に使用する
+<p data-bai-block="72">次のCLIコマンドを実行してサーバーに接続します。ブラウザからログインする際に使用する
 メールアドレスとパスワードを入力します。問題がなければ、<code>Login succeeded</code>というメッセージが表示されます。</p>
-<div data-bai-block="90" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
+<div data-bai-block="73" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
 <span class="line output-line">User ID: myuser@test.com</span>
 <span class="line output-line">Password:</span>
 <span class="line output-line">✓ Login succeeded.</span></code></pre></div>
 <p><a id="sshscp-connection-to-computation-session"></a></p>
-<h3 data-bai-block="91" id="sftp_to_container-コンピュートセッションへのsshscp接続">コンピュートセッションへのSSH/SCP接続<a class="hash-link" href="#sftp_to_container-コンピュートセッションへのsshscp接続" aria-label="Direct link to コンピュートセッションへのSSH/SCP接続">#</a></h3>
-<p data-bai-block="92">ブラウザから、データをコピーしたいフォルダをマウントしてコンピュートセッションを作成します。
+<h3 data-bai-block="74" id="sftp_to_container-コンピュートセッションへのsshscp接続">コンピュートセッションへのSSH/SCP接続<a class="hash-link" href="#sftp_to_container-コンピュートセッションへのsshscp接続" aria-label="Direct link to コンピュートセッションへのSSH/SCP接続">#</a></h3>
+<p data-bai-block="75">ブラウザから、データをコピーしたいフォルダをマウントしてコンピュートセッションを作成します。
 CLIを使用してセッションを作成することも可能ですが、便宜上、ブラウザから作成したと仮定します。
 作成したコンピュートセッションの名前を覚えておきます。ここでは<code>ibnFmWim-session</code>と仮定します。</p>
-<p data-bai-block="93">単純にSSH接続したい場合は、次のコマンドを実行します。</p>
-<div data-bai-block="94" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> ibnFmWim-session</span></span>
+<p data-bai-block="76">単純にSSH接続したい場合は、次のコマンドを実行します。</p>
+<div data-bai-block="77" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> ibnFmWim-session</span></span>
 <span class="line output-line">∙ running a temporary sshd proxy at localhost:9922 ...</span>
 <span class="line output-line">work@main1[ibnFmWim-session]:~$</span></code></pre></div>
-<p data-bai-block="95">ご自身のSSH秘密鍵で明示的にsshコマンドを実行したい場合は、
+<p data-bai-block="78">ご自身のSSH秘密鍵で明示的にsshコマンドを実行したい場合は、
 まず次のコマンドを実行して、ローカルマシンからコンピュートセッションへの接続を中継する
 ローカルプロキシサービスを起動する必要があります。<code>-b</code>オプションを使用することで、
 ローカルマシンで使用するポート（9922）を指定できます。</p>
-<div data-bai-block="96" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> ibnFmWim-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span>
+<div data-bai-block="79" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> ibnFmWim-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span>
 <span class="line output-line">∙ A local proxy to the application &quot;sshd&quot; provided by the session &quot;ibnFmWim-session&quot; is available at:</span>
 <span class="line output-line">tcp://127.0.0.1:9922</span></code></pre></div>
-<p data-bai-block="97">ローカルマシンで別のターミナルウィンドウを開きます。
+<p data-bai-block="80">ローカルマシンで別のターミナルウィンドウを開きます。
 <a href="./user_settings.html#user-ssh-keypair-management">SSHキーペア管理</a>で登録したキーペアの秘密鍵を使用して、
 次のようにSSH接続できます。ローカルプロキシをポート9922で起動したため、
 接続先アドレスは127.0.0.1、ポートは9922にする必要があります。接続には、ユーザーアカウント<code>work</code>を使用します。</p>
-<div data-bai-block="98" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF">  -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF">  -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#9ECBFF">  work@127.0.0.1</span></span>
+<div data-bai-block="81" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF">  -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF">  -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#9ECBFF">  work@127.0.0.1</span></span>
 <span class="line output-line">Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.</span>
 <span class="line output-line">work@</span></code></pre></div>
-<p data-bai-block="99">同様に、<code>scp</code>コマンドを使用してファイルをコピーすることもできます。
+<p data-bai-block="82">同様に、<code>scp</code>コマンドを使用してファイルをコピーすることもできます。
 この場合は、セッションが終了した後もファイルを保持するために、コンピュートセッション内の
 マウントされたフォルダにファイルをコピーする必要があります。</p>
-<div data-bai-block="100" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">scp</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF">  -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF">  -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#9ECBFF">  test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span>
+<div data-bai-block="83" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">scp</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF">  -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF">  -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#9ECBFF">  test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span>
 <span class="line output-line">Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.</span>
 <span class="line output-line">test_file.xlsx</span></code></pre></div>
-<p data-bai-block="101">すべての作業が完了したら、最初のターミナルで<code>Ctrl-C</code>を押してローカルプロキシサービスをキャンセルします。</p>
+<p data-bai-block="84">すべての作業が完了したら、最初のターミナルで<code>Ctrl-C</code>を押してローカルプロキシサービスをキャンセルします。</p>
 
 </section>
     <div class="page-footer">

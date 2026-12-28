@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T18:10:19.121Z",
+  "generatedAt": "2026-12-28T18:39:00.809Z",
   "languages": [
     "en",
     "ja",
@@ -12,12 +12,12 @@
   "langs": {
     "en": {
       "totals": {
-        "pages": 7,
-        "changes": 110,
-        "added": 61,
-        "modified": 26,
-        "removed": 23,
-        "images": 5,
+        "pages": 10,
+        "changes": 150,
+        "added": 71,
+        "modified": 30,
+        "removed": 49,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -29,13 +29,14 @@
           "url": "next/en/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
           "counts": {
-            "added": 56,
-            "modified": 11,
+            "added": 57,
+            "modified": 12,
             "removed": 7,
             "images": 3,
-            "total": 74
+            "total": 76
           },
           "fingerprints": [
+            "79814d6700a7",
             "796138610635",
             "af9913dbf8fa",
             "32c9d6d4a3df",
@@ -109,7 +110,8 @@
             "8858906589ff",
             "9ddebf0fb72a",
             "510fc5bbc469",
-            "9c87b239c5a3"
+            "9c87b239c5a3",
+            "f2826fc04dc0"
           ]
         },
         {
@@ -128,8 +130,8 @@
           "fingerprints": [
             "db8ede25f4dc",
             "aa14f556cde2",
-            "9e9bb9235592",
-            "b48f907b130f",
+            "8f39270149f9",
+            "387a70cdc858",
             "49ff42fc95ce",
             "8f1f551ebe49",
             "8241d0a1360b",
@@ -160,6 +162,25 @@
           ]
         },
         {
+          "slug": "login",
+          "title": "Login",
+          "status": "modified",
+          "url": "next/en/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/login/login.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "53f3ec258e58",
+            "3330677497c5",
+            "ae98c7b62e4d"
+          ]
+        },
+        {
           "slug": "mount_vfolder",
           "title": "Mount Storage Folders",
           "status": "modified",
@@ -167,12 +188,13 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/en/mount_vfolder/mount_vfolder.md",
           "counts": {
             "added": 1,
-            "modified": 0,
+            "modified": 1,
             "removed": 9,
             "images": 0,
-            "total": 10
+            "total": 11
           },
           "fingerprints": [
+            "dce9e9f5c56a",
             "9661177a794e",
             "9af1a0c534c9",
             "420163afed1f",
@@ -183,6 +205,72 @@
             "f31683e06fa4",
             "1953288f5a54",
             "a96d2bf9da0d"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "Compute Sessions",
+          "status": "modified",
+          "url": "next/en/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "e23325cfaa99"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "SFTP to Container",
+          "status": "modified",
+          "url": "next/en/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 8,
+            "modified": 0,
+            "removed": 25,
+            "images": 2,
+            "total": 33
+          },
+          "fingerprints": [
+            "adb614b8b072",
+            "a38c2015a17a",
+            "fd6a141e7d4a",
+            "6e941fee3c1e",
+            "22444885335c",
+            "41f9d5984871",
+            "6c02a22bf26b",
+            "12dbfe521681",
+            "97bd53c67005",
+            "c6b719c94cb0",
+            "4a12606f1cc4",
+            "8c95671899a1",
+            "3602eb5c4187",
+            "c98ed32a749a",
+            "c7783c186fd6",
+            "245da75046d1",
+            "74cfc02e2053",
+            "16d094d5b426",
+            "7d3221d18e50",
+            "f76160ac9713",
+            "3f6945b07880",
+            "5210c6b539c1",
+            "22b578605584",
+            "a1855ded9e45",
+            "e94e2d0ac795",
+            "b94598c0ed9f",
+            "61502563df5c",
+            "581d09897701",
+            "164462e3e769",
+            "11e1c2efe60c",
+            "65f0ef734d09",
+            "685f963e585b",
+            "3cd8c5c12faa"
           ]
         },
         {
@@ -248,12 +336,12 @@
     },
     "ja": {
       "totals": {
-        "pages": 7,
-        "changes": 108,
-        "added": 59,
-        "modified": 28,
-        "removed": 21,
-        "images": 5,
+        "pages": 10,
+        "changes": 148,
+        "added": 69,
+        "modified": 32,
+        "removed": 47,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -265,13 +353,14 @@
           "url": "next/ja/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
           "counts": {
-            "added": 54,
-            "modified": 13,
+            "added": 55,
+            "modified": 14,
             "removed": 5,
             "images": 3,
-            "total": 72
+            "total": 74
           },
           "fingerprints": [
+            "979c968a6690",
             "7ad9ccefe673",
             "2df84dd950a1",
             "4bd1efe0f5e9",
@@ -343,7 +432,8 @@
             "9815bdee48de",
             "af96eb1c0486",
             "b97322442b55",
-            "56d9ef8c8583"
+            "56d9ef8c8583",
+            "07b2ec3c4a43"
           ]
         },
         {
@@ -362,8 +452,8 @@
           "fingerprints": [
             "6fc8a3a8fe1c",
             "7dd9bf379734",
-            "112bc133dea2",
-            "ed55636cbe2b",
+            "ee3c69a53ca7",
+            "c7ba97955037",
             "4d5781516c81",
             "76da6d57fb48",
             "1f962a858ac4",
@@ -394,6 +484,25 @@
           ]
         },
         {
+          "slug": "login",
+          "title": "ログイン",
+          "status": "modified",
+          "url": "next/ja/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/login/login.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "3f6b7d3a0e59",
+            "3ecc22ec9a7e",
+            "f72591b40232"
+          ]
+        },
+        {
           "slug": "mount_vfolder",
           "title": "ストレージフォルダのマウント",
           "status": "modified",
@@ -401,12 +510,13 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/mount_vfolder/mount_vfolder.md",
           "counts": {
             "added": 1,
-            "modified": 0,
+            "modified": 1,
             "removed": 9,
             "images": 0,
-            "total": 10
+            "total": 11
           },
           "fingerprints": [
+            "319d0c6c7755",
             "6f957a0e8dbe",
             "39e0691bea76",
             "fed3961c8c12",
@@ -417,6 +527,72 @@
             "f31683e06fa4",
             "52e5e6258a06",
             "2edc2b21b385"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "コンピュートセッション",
+          "status": "modified",
+          "url": "next/ja/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "b395bb334dc3"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "コンピュートセッションへのSFTP接続",
+          "status": "modified",
+          "url": "next/ja/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 8,
+            "modified": 0,
+            "removed": 25,
+            "images": 2,
+            "total": 33
+          },
+          "fingerprints": [
+            "fbcd6e36138b",
+            "65840d08efa9",
+            "fd6a141e7d4a",
+            "60caf9fc81fc",
+            "22444885335c",
+            "3a3a6b728cb4",
+            "6c02a22bf26b",
+            "80b4147b07bc",
+            "97bd53c67005",
+            "a94249cf882f",
+            "5e82e80a96a6",
+            "ebd1d8cf8b51",
+            "94b89369e44c",
+            "65077ac9dada",
+            "c7783c186fd6",
+            "7d835afda779",
+            "74cfc02e2053",
+            "3121ba025fe6",
+            "7d3221d18e50",
+            "e43745835be7",
+            "3f6945b07880",
+            "9eaab9fb3618",
+            "22b578605584",
+            "fccebf5111d6",
+            "e94e2d0ac795",
+            "0f49bd85fda9",
+            "15385992d957",
+            "9f1d8a8e099f",
+            "164462e3e769",
+            "ec802f293501",
+            "65f0ef734d09",
+            "487a3ad936c8",
+            "3cd8c5c12faa"
           ]
         },
         {
@@ -482,12 +658,12 @@
     },
     "ko": {
       "totals": {
-        "pages": 7,
-        "changes": 107,
-        "added": 59,
-        "modified": 27,
-        "removed": 21,
-        "images": 5,
+        "pages": 10,
+        "changes": 147,
+        "added": 69,
+        "modified": 31,
+        "removed": 47,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -499,13 +675,14 @@
           "url": "next/ko/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
           "counts": {
-            "added": 54,
-            "modified": 13,
+            "added": 55,
+            "modified": 14,
             "removed": 5,
             "images": 3,
-            "total": 72
+            "total": 74
           },
           "fingerprints": [
+            "45881a9f3daf",
             "c159d154ab80",
             "16bfc6f7da5b",
             "e6f58e796eb5",
@@ -577,7 +754,8 @@
             "ad379fec72dc",
             "f99aca226ead",
             "fcfff33a455b",
-            "396d8bda3bf6"
+            "396d8bda3bf6",
+            "e5c4944f1e95"
           ]
         },
         {
@@ -596,8 +774,8 @@
           "fingerprints": [
             "bc39307cf188",
             "714b3bda9867",
-            "7702c61470a4",
-            "bd15610a6146",
+            "801380144b5d",
+            "a6fc30bbe5fb",
             "0d8b95333fb7",
             "3fd790835fce",
             "f171b52f6530",
@@ -628,6 +806,25 @@
           ]
         },
         {
+          "slug": "login",
+          "title": "로그인",
+          "status": "modified",
+          "url": "next/ko/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/login/login.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "516b84e7ad4b",
+            "063793eedb1b",
+            "aee393ec1d1e"
+          ]
+        },
+        {
           "slug": "mount_vfolder",
           "title": "스토리지 폴더 마운트",
           "status": "modified",
@@ -635,12 +832,13 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/mount_vfolder/mount_vfolder.md",
           "counts": {
             "added": 1,
-            "modified": 0,
+            "modified": 1,
             "removed": 9,
             "images": 0,
-            "total": 10
+            "total": 11
           },
           "fingerprints": [
+            "877e28270e83",
             "86e31e9bf65a",
             "cd6f9f7f497c",
             "6bbb8874ecb1",
@@ -651,6 +849,72 @@
             "f31683e06fa4",
             "5044585c257c",
             "4f7373705546"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "연산 세션",
+          "status": "modified",
+          "url": "next/ko/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "8108ca1c4cfe"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "연산 세션에 대한 SFTP 연결",
+          "status": "modified",
+          "url": "next/ko/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 8,
+            "modified": 0,
+            "removed": 25,
+            "images": 2,
+            "total": 33
+          },
+          "fingerprints": [
+            "38d606930712",
+            "a7eee0d98211",
+            "fd6a141e7d4a",
+            "8a904e0c16dc",
+            "22444885335c",
+            "eda4ef1bc9fa",
+            "6c02a22bf26b",
+            "2b2c0f2148fb",
+            "97bd53c67005",
+            "208cb953c7b3",
+            "71d3567e54f7",
+            "5f2b92a58f1d",
+            "b31233c43b74",
+            "1c2b9ce03dd7",
+            "c7783c186fd6",
+            "4d9cb91155f1",
+            "74cfc02e2053",
+            "13dde4182e82",
+            "7d3221d18e50",
+            "99f22c87cdac",
+            "3f6945b07880",
+            "9567919988fe",
+            "22b578605584",
+            "7e7df6e6cebf",
+            "e94e2d0ac795",
+            "a8baba9c4be2",
+            "0124bb197266",
+            "81da4fe5101e",
+            "164462e3e769",
+            "fb709f320620",
+            "65f0ef734d09",
+            "5577adc75552",
+            "3cd8c5c12faa"
           ]
         },
         {
@@ -715,12 +979,12 @@
     },
     "th": {
       "totals": {
-        "pages": 7,
-        "changes": 109,
-        "added": 60,
-        "modified": 27,
-        "removed": 22,
-        "images": 5,
+        "pages": 10,
+        "changes": 149,
+        "added": 70,
+        "modified": 31,
+        "removed": 48,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -732,13 +996,14 @@
           "url": "next/th/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
           "counts": {
-            "added": 56,
-            "modified": 11,
+            "added": 57,
+            "modified": 12,
             "removed": 7,
             "images": 3,
-            "total": 74
+            "total": 76
           },
           "fingerprints": [
+            "a25e948fb2d5",
             "1e3daa5ea88d",
             "696e48928d7c",
             "c5c18ee811ed",
@@ -812,7 +1077,8 @@
             "87a69bbae893",
             "f78c2a2109f1",
             "59ed88697811",
-            "82836e1c2fad"
+            "82836e1c2fad",
+            "5acd3f7d2df5"
           ]
         },
         {
@@ -831,8 +1097,8 @@
           "fingerprints": [
             "afea261bc58b",
             "e1025ba32f94",
-            "a86c9f87ed5a",
-            "7ca79ef3ffa3",
+            "9cbf2c832592",
+            "97ebe0ea4ade",
             "ac722df22db8",
             "63601d123a38",
             "ab8f9f291e67",
@@ -863,6 +1129,25 @@
           ]
         },
         {
+          "slug": "login",
+          "title": "การเข้าสู่ระบบ",
+          "status": "modified",
+          "url": "next/th/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/login/login.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "4bc900d9ef39",
+            "487af11b685c",
+            "4a33926f6336"
+          ]
+        },
+        {
           "slug": "mount_vfolder",
           "title": "การเมาท์โฟลเดอร์จัดเก็บ",
           "status": "modified",
@@ -870,12 +1155,13 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/th/mount_vfolder/mount_vfolder.md",
           "counts": {
             "added": 1,
-            "modified": 0,
+            "modified": 1,
             "removed": 9,
             "images": 0,
-            "total": 10
+            "total": 11
           },
           "fingerprints": [
+            "eca4a41cbf7b",
             "1924c91452cd",
             "ddbc13ccc615",
             "087ae81697b3",
@@ -886,6 +1172,72 @@
             "f31683e06fa4",
             "665fdd956690",
             "c382cd0dd9d8"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "เซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "6a855870c72d"
+          ]
+        },
+        {
+          "slug": "sftp_to_container",
+          "title": "การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sftp_to_container.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sftp_to_container/sftp_to_container.md",
+          "counts": {
+            "added": 8,
+            "modified": 0,
+            "removed": 25,
+            "images": 2,
+            "total": 33
+          },
+          "fingerprints": [
+            "d424bd8bead2",
+            "dbc388f66232",
+            "fd6a141e7d4a",
+            "68c07b0b2345",
+            "22444885335c",
+            "e2987e6f429d",
+            "6c02a22bf26b",
+            "4ec812dff295",
+            "97bd53c67005",
+            "0570c455c531",
+            "7b9663cf25ea",
+            "64f802ee70ed",
+            "47785b8c9b82",
+            "d691c8e8c18d",
+            "c7783c186fd6",
+            "18aa61868b64",
+            "74cfc02e2053",
+            "10f78f9a1fcb",
+            "7d3221d18e50",
+            "0253f9013163",
+            "3f6945b07880",
+            "4ab54e69158b",
+            "22b578605584",
+            "f924993503e0",
+            "e94e2d0ac795",
+            "b3e7e156ddf2",
+            "4124e1ba22d7",
+            "d6ac4110f9c7",
+            "164462e3e769",
+            "3295978c5535",
+            "65f0ef734d09",
+            "078d3b2aa0a8",
+            "3cd8c5c12faa"
           ]
         },
         {

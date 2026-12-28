@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ストレージフォルダのマウント" />
   <meta name="twitter:description" content="Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。","dateModified":"2026-12-28T18:28:34.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -264,7 +264,8 @@
 例えば、フォルダ名が <code>test</code> の場合、<code>/home/work/test</code> にマウントされます。
 マウントパスをカスタマイズするには、該当フォルダの行の <strong>コンテナのパス (destination)</strong> フィールドに絶対パスを記入します。
 <code>test</code> フォルダのフィールドに <code>/workspace</code> と記入すると、セッション内の <code>/workspace</code> にマウントされます。
-相対パスを記入した場合は、そのパスを付けて <code>/home/work/</code> 配下にフォルダがマウントされます。</p>
+相対パスを記入した場合は、そのパスを付けて <code>/home/work/</code> 配下にフォルダがマウントされます。
+<code>/mnt</code>、<code>/opt</code>、<code>/tmp</code>、<code>/usr</code>、<code>/home</code> などのシステムパスは使用できません。ただし、<code>/home/work/</code> の中のパスは使用できます。<code>/home/work/</code> 直下の <code>.ssh</code>、<code>.jupyter</code>、<code>.bashrc</code> などの名前も使用できません。</p>
 </div></div>
 
 

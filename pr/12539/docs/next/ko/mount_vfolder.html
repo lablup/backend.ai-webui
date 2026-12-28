@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="스토리지 폴더 마운트" />
   <meta name="twitter:description" content="Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다.","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다.","dateModified":"2026-12-28T18:28:34.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -269,7 +269,8 @@
 예를 들어, 폴더 이름이 <code>test</code>인 경우 <code>/home/work/test</code>에 마운트됩니다.
 마운트 경로를 사용자 지정하려면 해당 폴더 행의 <strong>컨테이너 경로 (destination)</strong> 필드에 절대 경로를 입력합니다.
 <code>test</code> 폴더의 필드에 <code>/workspace</code>를 입력하면 세션 내부의 <code>/workspace</code>에 마운트됩니다.
-상대 경로를 입력하면 <code>/home/work/</code> 아래에 해당 경로로 폴더가 마운트됩니다.</p>
+상대 경로를 입력하면 <code>/home/work/</code> 아래에 해당 경로로 폴더가 마운트됩니다.
+<code>/mnt</code>, <code>/opt</code>, <code>/tmp</code>, <code>/usr</code>, <code>/home</code> 같은 시스템 경로는 사용할 수 없습니다. 단, <code>/home/work/</code> 안의 경로는 사용할 수 있습니다. <code>/home/work/</code> 바로 아래의 <code>.ssh</code>, <code>.jupyter</code>, <code>.bashrc</code> 같은 이름도 사용할 수 없습니다.</p>
 </div></div>
 
 

@@ -153,83 +153,35 @@ Visual Studio Code는 접속하려는 호스트 유형을 자동으로 감지합
 
 <a id="prepare-with-docker-image"></a>
 
-#### Docker 이미지로 준비
-
-Backend.AI Client 패키지는 Docker 이미지로 제공됩니다. 다음 명령으로 Docker Hub에서 이미지를 가져옵니다.
-
-```bash
-docker pull lablup/backend.ai-client
-
-# 특정 버전을 사용하려면 다음 명령으로 이미지를 가져올 수 있습니다:
-docker pull lablup/backend.ai-client:${VERSION}
-```
-
-Backend.AI 서버 버전은 Web UI 우측 상단의 사람 아이콘을 클릭하면 나타나는 "Backend.AI에 대하여" 메뉴에서 확인합니다.
-
-![=350px](images/check_backend_server_version.webp)
-
-다음 명령으로 Docker 이미지를 실행합니다.
-
-```bash
-docker run --rm -it lablup/backend.ai-client bash
-```
-
-컨테이너에서 `backend.ai` 명령을 사용할 수 있는지 확인합니다. 사용 가능하면 도움말 메시지가 표시됩니다.
-
-```bash
-backend.ai
-```
+<a id="sftp_to_container-docker-이미지로-준비"></a>
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 #### Python 가상 환경으로 호스트에서 직접 준비
 
-Docker를 사용할 수 없거나 사용하지 않으려면 Backend.AI Client 패키지를 호스트 머신에 직접 설치합니다. 사전 요구 사항은 다음과 같습니다.
+Backend.AI Client 패키지를 본인 컴퓨터의 Python 가상 환경에 설치합니다. 패키지의 버전은 서버의 버전과 같아야 합니다. 26.10 버전에는 Python 3.13이 필요합니다.
 
-- 필요한 Python 버전은 Backend.AI Client 버전에 따라 다를 수 있습니다. 호환성 매트릭스는 다음에서 확인하세요: https://github.com/lablup/backend.ai#python-version-compatibility.
-- `clang` 컴파일러가 필요할 수 있습니다.
-- `indygreg` Python 바이너리를 사용하는 경우 `zstd` 패키지가 필요할 수 있습니다.
+가장 빠른 방법은 Web UI에서 명령을 복사하는 것입니다. 우측 상단의 사람 아이콘을 클릭하고 **다운로드**를 선택한 뒤 **CLI** 탭을 엽니다. **pip로 설치** 아래의 명령에는 서버의 버전이 이미 들어 있습니다. 다음 절에서 다른 방법으로 접속을 설정하므로, 마지막 `pip install` 줄까지만 복사하세요. 자세한 내용은 [다운로드](header.md#downloads)를 참고하세요.
 
-패키지 설치에는 Python 가상 환경을 사용하는 것이 좋습니다. 한 가지 방법은 `indygreg` 리포지토리의 정적으로 빌드된 Python 바이너리를 사용하는 것입니다. 다음 페이지에서 로컬 머신 아키텍처에 맞는 바이너리를 다운로드하고 압축을 해제합니다.
+이 대화 상자 없이 설치하려면, 사람 아이콘을 클릭하면 나타나는 "Backend.AI에 대하여" 메뉴에서 서버 버전을 확인합니다.
 
-- https://github.com/indygreg/python-build-standalone/releases
-- 일반적인 x86 기반 Ubuntu 환경을 사용하는 경우, 다음과 같이 다운로드하고 압축을 해제합니다:
+![=350px](images/check_backend_server_version.webp)
 
-  ```bash
-  $ wget https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst
-  $ tar -I unzstd -xvf *.tar.zst
-  ```
-
-바이너리 압축을 해제하면 현재 디렉토리 아래에 `python` 디렉토리가 생성됩니다. 다음 명령으로 다운로드한 Python 버전을 확인합니다.
-
-```shellsession
-$ ./python/install/bin/python3 -V
-Python 3.11.8
-```
-
-시스템의 다른 Python 환경에 영향을 주지 않도록 별도의 Python 가상 환경을 생성하는 것이 좋습니다. 다음 명령을 실행하면 `.venv` 디렉토리 아래에 Python 가상 환경이 생성됩니다.
+그리고 다음 명령을 실행합니다. 컴퓨터에 Python 3.13이 없으면 먼저 https://www.python.org/downloads/ 에서 설치하세요.
 
 ```bash
-./python/install/bin/python3 -m venv .venv
+# 이 값을 서버의 버전으로 바꾸세요:
+export VERSION="26.10.3"
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install "backend.ai-client==${VERSION}"
 ```
 
-가상 환경을 활성화합니다. 새 가상 환경이 활성화되었으므로 `pip list` 명령을 실행하면 `pip`과 `setuptools` 패키지만 설치되어 있는 것을 확인할 수 있습니다.
-
-```shellsession
-$ source .venv/bin/activate
-(.venv) $ pip list
-Package    Version
----------- -------
-pip        24.0
-setuptools 65.5.0
-```
-
-이제 Backend.AI Client 패키지를 설치합니다. 서버 버전에 맞는 클라이언트 패키지를 설치합니다. 여기서는 버전이 23.09라고 가정합니다. `netifaces` 패키지와 관련된 설치 오류가 발생하면 `pip`과 `setuptools`의 버전을 낮춰야 할 수 있습니다. `backend.ai` 명령을 사용할 수 있는지 확인합니다.
+`backend.ai` 명령을 사용할 수 있는지 확인합니다. 사용할 수 있으면 도움말 메시지가 표시됩니다.
 
 ```bash
-(.venv) $ pip install -U pip==24.0 && pip install -U setuptools==65.5.0
-(.venv) $ pip install -U backend.ai-client~=23.09
-(.venv) $ backend.ai
+backend.ai --help
 ```
 
 <a id="setting-up-server-connection-for-cli"></a>

@@ -618,11 +618,9 @@ applies the following features, respectively:
   course, the user must have a network path to access the service.
 * Try preferred port: Without this option checked, a port number for the web service is randomly
   assigned from the port pool prepared in advance by Backend.AI.
-  If you check this item and enter a specific port number, the entered
-  port number will be tried first. However, there is no guarantee that the desired
-  port will always be assigned because the port may not exist at all in the port
-  pool or another service may already be using the port. In this case, the
-  port number is randomly assigned.
+  If you check this item and enter a port number, the app opens on that port.
+  If the port is already in use or is not in the port pool, the app does not
+  open. Enter another port, or clear this option to get a random one.
 
 Depending on the system configuration, these options may not be shown.
 :::

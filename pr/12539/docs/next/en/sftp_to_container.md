@@ -247,104 +247,44 @@ Backend.AI Client package, this process is relatively simple to configure.
 
 <a id="prepare-with-docker-image"></a>
 
-#### Prepare with Docker image
-
-The Backend.AI Client package is available as a Docker image. You can pull the
-image from the Docker Hub with the following command:
-
-```bash
-docker pull lablup/backend.ai-client
-
-# If you want to use the specific version, you can pull the image with the following command:
-docker pull lablup/backend.ai-client:${VERSION}
-```
-
-The version of Backend.AI server can be found in "About Backend.AI" menu that
-appears when you click on the person icon on the top right corner of the Web UI.
-
-![=350px](images/check_backend_server_version.webp)
-
-Run the Docker image with the following command:
-
-```bash
-docker run --rm -it lablup/backend.ai-client bash
-```
-
-Check if `backend.ai` command is available in the container. If it is
-available, the help message will be displayed.
-
-```bash
-backend.ai
-```
+<a id="sftp_to_container-prepare-with-docker-image"></a>
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 #### Prepare directly from host with a Python virtual environment
 
-If you cannot or do not want to use Docker, you can install the Backend.AI Client
-package directly on your host machine. Prerequisites are:
+Install the Backend.AI Client package on your computer, in a Python virtual
+environment. The package must have the same version as the server. Version 26.10
+needs Python 3.13.
 
-- The required version of Python may vary depending on the Backend.AI Client
-  version. You can check the compability matrix at
-  https://github.com/lablup/backend.ai#python-version-compatibility.
-- `clang` compiler might be needed
-- `zstd` package might be needed if you are using `indygreg` Python binary.
+The quickest way is to copy the commands from the Web UI. Click the person icon
+on the top right corner, select **Downloads**, and open the **CLI** tab. The
+commands under **Install via pip** already contain the version of your server.
+Copy them up to the last `pip install` line, because the next section sets up the
+connection in another way. For more information, refer to [Downloads](header.md#downloads).
 
-It is recommended to use a Python virtual environment to install the packages.
-One way is to use the statically-built Python binary from the `indygreg`
-repository. Download the binary that matches your local machine architecture
-from the following page and unzip it.
+To install the package without that dialog, find the version of the server in the
+"About Backend.AI" menu, which appears when you click the person icon.
 
-- https://github.com/indygreg/python-build-standalone/releases
-- If you are using a popular x86-based Ubuntu environment, you can download and
-  extract it as follows:
+![=350px](images/check_backend_server_version.webp)
 
-  ```bash
-  $ wget https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst
-  $ tar -I unzstd -xvf *.tar.zst
-  ```
-
-After unarchiving the binary, `python` directory will be created under the
-current directory. You can check the version of the downloaded Python by running
-the following command.
-
-```shellsession
-$ ./python/install/bin/python3 -V
-Python 3.11.8
-```
-
-To avoid affecting other Python environments on the system, it is recommended to
-create a separate Python virtual environment. When you run the following
-command, a Python virtual environment will be created under the directory
-`.venv.`.
+Then run the following commands. If Python 3.13 is not on your computer, install
+it from https://www.python.org/downloads/ first.
 
 ```bash
-./python/install/bin/python3 -m venv .venv
+# Replace this value with the version of your server:
+export VERSION="26.10.3"
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install "backend.ai-client==${VERSION}"
 ```
 
-Activate the virtual environment. Since a new virtual environment has been
-activated, only the `pip` and `setuptools` packages will be installed when
-you run the `pip list` command.
-
-```shellsession
-$ source .venv/bin/activate
-(.venv) $ pip list
-Package    Version
----------- -------
-pip        24.0
-setuptools 65.5.0
-```
-
-Now, install the Backend.AI Client package. Install the client package according
-to the server version. Here, we assume that the version is 23.09. If an
-installation-related error occurs with the `netifaces` package, you may need to
-lower the versions of `pip` and `setuptools`. Check if the `backend.ai`
-command is available.
+Check that the `backend.ai` command is available. If it is, the help message is
+displayed.
 
 ```bash
-(.venv) $ pip install -U pip==24.0 && pip install -U setuptools==65.5.0
-(.venv) $ pip install -U backend.ai-client~=23.09
-(.venv) $ backend.ai
+backend.ai --help
 ```
 
 <a id="setting-up-server-connection-for-cli"></a>

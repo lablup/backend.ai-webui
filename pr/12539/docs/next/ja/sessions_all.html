@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="コンピュートセッション" />
   <meta name="twitter:description" content="本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッション","inLanguage":"ja","description":"本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。","dateModified":"2026-12-28T02:38:46.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッション","inLanguage":"ja","description":"本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。","dateModified":"2026-12-28T18:18:51.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -778,10 +778,9 @@ Webサービスは未認証と見なされるため、サービスURLを知っ�
 もちろん、ユーザーはサービスにアクセスするためのネットワーク経路を持っている必要があります。</li>
 <li data-bai-block="211">優先ポートを試す: このオプションをチェックしない場合、WebサービスのポートはBackend.AIが事前に準備した
 ポートプールからランダムに割り当てられます。
-このオプションをチェックして特定のポート番号を入力すると、入力したポート番号が最初に試行されます。
-ただし、ポートがポートプールにまったく存在しない、または他のサービスが既にそのポートを使用している
-可能性があるため、常に希望のポートが割り当てられる保証はありません。
-この場合、ポート番号はランダムに割り当てられます。</li>
+このオプションをチェックしてポート番号を入力すると、アプリはそのポートで開きます。
+そのポートがすでに使用中の場合や、ポートプールにない場合、アプリは開きません。
+別のポートを入力するか、このオプションのチェックを外してランダムなポートを使用してください。</li>
 </ul>
 <p data-bai-block="212">システム構成によっては、これらのオプションが表示されない場合があります。</p>
 </div></div>

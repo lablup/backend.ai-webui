@@ -229,96 +229,41 @@ Backend.AIクライアントパッケージを使用すると、このプロセ�
 
 <a id="prepare-with-docker-image"></a>
 
-#### Dockerイメージで準備する
-
-Backend.AIクライアントパッケージは、Dockerイメージとして提供されています。
-次のコマンドでDocker Hubからイメージを取得できます。
-
-```bash
-docker pull lablup/backend.ai-client
-
-# 特定のバージョンを使用したい場合は、次のコマンドでイメージを取得できます:
-docker pull lablup/backend.ai-client:${VERSION}
-```
-
-Backend.AIサーバーのバージョンは、Web UI右上の人物アイコンをクリックすると表示される
-「Backend.AIについて」メニューで確認できます。
-
-![=350px](images/check_backend_server_version.webp)
-
-次のコマンドでDockerイメージを実行します。
-
-```bash
-docker run --rm -it lablup/backend.ai-client bash
-```
-
-コンテナ内で`backend.ai`コマンドが利用可能かどうかを確認します。利用可能な場合は、
-ヘルプメッセージが表示されます。
-
-```bash
-backend.ai
-```
+<a id="sftp_to_container-dockerイメージで準備する"></a>
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 #### Python仮想環境でホストから直接準備する
 
-Dockerが使用できない、または使用したくない場合は、ホストマシンに直接Backend.AIクライアント
-パッケージをインストールできます。前提条件は次のとおりです。
+Backend.AIクライアントパッケージを、お使いのコンピューターのPython仮想環境にインストールします。
+パッケージのバージョンは、サーバーのバージョンと同じである必要があります。26.10ではPython 3.13が必要です。
 
-- 必要なPythonのバージョンは、Backend.AIクライアントのバージョンによって異なる場合があります。
-  互換性マトリクスは https://github.com/lablup/backend.ai#python-version-compatibility で確認できます。
-- `clang`コンパイラが必要になる場合があります。
-- `indygreg`のPythonバイナリを使用する場合は、`zstd`パッケージが必要になる場合があります。
+最も早い方法は、Web UIからコマンドをコピーすることです。右上の人物アイコンをクリックし、**ダウンロード**を
+選択して**CLI**タブを開きます。**pipでインストール**の下にあるコマンドには、サーバーのバージョンがすでに
+入っています。次のセクションでは別の方法で接続を設定するため、最後の`pip install`の行までコピーしてください。
+詳細については、[ダウンロード](header.md#downloads)を参照してください。
 
-パッケージのインストールには、Python仮想環境を使用することをお勧めします。
-一つの方法として、`indygreg`リポジトリの静的ビルドされたPythonバイナリを使用する方法があります。
-次のページからローカルマシンのアーキテクチャに合ったバイナリをダウンロードして解凍します。
+このダイアログを使わずにインストールするには、人物アイコンをクリックすると表示される
+「Backend.AIについて」メニューでサーバーのバージョンを確認します。
 
-- https://github.com/indygreg/python-build-standalone/releases
-- 一般的なx86ベースのUbuntu環境を使用している場合、次のようにダウンロードして展開できます。
+![=350px](images/check_backend_server_version.webp)
 
-  ```bash
-  $ wget https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst
-  $ tar -I unzstd -xvf *.tar.zst
-  ```
-
-バイナリを解凍すると、現在のディレクトリの下に`python`ディレクトリが作成されます。
-次のコマンドを実行することで、ダウンロードしたPythonのバージョンを確認できます。
-
-```shellsession
-$ ./python/install/bin/python3 -V
-Python 3.11.8
-```
-
-システム上の他のPython環境に影響を与えないよう、別のPython仮想環境を作成することをお勧めします。
-次のコマンドを実行すると、`.venv`ディレクトリの下にPython仮想環境が作成されます。
+次に、以下のコマンドを実行します。コンピューターにPython 3.13がない場合は、先に
+https://www.python.org/downloads/ からインストールしてください。
 
 ```bash
-./python/install/bin/python3 -m venv .venv
+# この値をサーバーのバージョンに置き換えてください:
+export VERSION="26.10.3"
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install "backend.ai-client==${VERSION}"
 ```
 
-仮想環境をアクティブにします。新しい仮想環境がアクティブになっているため、
-`pip list`コマンドを実行すると`pip`と`setuptools`パッケージのみがインストールされていることが確認できます。
-
-```shellsession
-$ source .venv/bin/activate
-(.venv) $ pip list
-Package    Version
----------- -------
-pip        24.0
-setuptools 65.5.0
-```
-
-次に、Backend.AIクライアントパッケージをインストールします。サーバーのバージョンに合わせて
-クライアントパッケージをインストールします。ここでは、バージョンが23.09であると仮定します。
-`netifaces`パッケージでインストール関連のエラーが発生する場合は、`pip`と`setuptools`のバージョンを
-下げる必要があるかもしれません。`backend.ai`コマンドが利用可能かどうかを確認します。
+`backend.ai`コマンドが利用可能かどうかを確認します。利用可能な場合は、ヘルプメッセージが表示されます。
 
 ```bash
-(.venv) $ pip install -U pip==24.0 && pip install -U setuptools==65.5.0
-(.venv) $ pip install -U backend.ai-client~=23.09
-(.venv) $ backend.ai
+backend.ai --help
 ```
 
 <a id="setting-up-server-connection-for-cli"></a>

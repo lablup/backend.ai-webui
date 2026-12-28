@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Compute Sessions" />
   <meta name="twitter:description" content="This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compute Sessions","inLanguage":"en","description":"This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.","dateModified":"2026-12-28T02:38:46.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compute Sessions","inLanguage":"en","description":"This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.","dateModified":"2026-12-28T18:18:51.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -841,11 +841,9 @@ for anyone who knows the service URL (and port number) to access and use it. Of
 course, the user must have a network path to access the service.</li>
 <li data-bai-block="211">Try preferred port: Without this option checked, a port number for the web service is randomly
 assigned from the port pool prepared in advance by Backend.AI.
-If you check this item and enter a specific port number, the entered
-port number will be tried first. However, there is no guarantee that the desired
-port will always be assigned because the port may not exist at all in the port
-pool or another service may already be using the port. In this case, the
-port number is randomly assigned.</li>
+If you check this item and enter a port number, the app opens on that port.
+If the port is already in use or is not in the port pool, the app does not
+open. Enter another port, or clear this option to get a random one.</li>
 </ul>
 <p data-bai-block="212">Depending on the system configuration, these options may not be shown.</p>
 </div></div>

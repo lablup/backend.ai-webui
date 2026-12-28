@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การเมาท์โฟลเดอร์จัดเก็บ" />
   <meta name="twitter:description" content="Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเมาท์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…","dateModified":"2026-12-28T18:03:29.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเมาท์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…","dateModified":"2026-12-28T18:28:34.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -270,7 +270,8 @@
 ตัวอย่างเช่น หากชื่อโฟลเดอร์คือ <code>test</code> จะถูกเมาท์ที่ <code>/home/work/test</code>
 หากต้องการกำหนดพาธของการเมาท์เอง ให้ระบุพาธแบบสัมบูรณ์ในช่อง <strong>พาธในคอนเทนเนอร์ (destination)</strong> ที่แถวของโฟลเดอร์นั้น
 การระบุ <code>/workspace</code> ในช่องของโฟลเดอร์ <code>test</code> จะเมาท์ไปที่ <code>/workspace</code> ภายในเซสชัน
-การระบุพาธแบบสัมพัทธ์จะเมาท์โฟลเดอร์ภายใต้ <code>/home/work/</code> ด้วยพาธดังกล่าว</p>
+การระบุพาธแบบสัมพัทธ์จะเมาท์โฟลเดอร์ภายใต้ <code>/home/work/</code> ด้วยพาธดังกล่าว
+พาธของระบบ เช่น <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code>, <code>/usr</code> หรือ <code>/home</code> ใช้ไม่ได้ ยกเว้นพาธที่อยู่ภายใน <code>/home/work/</code> ชื่อบางชื่อที่อยู่ใต้ <code>/home/work/</code> โดยตรงก็ใช้ไม่ได้เช่นกัน เช่น <code>.ssh</code>, <code>.jupyter</code> หรือ <code>.bashrc</code></p>
 </div></div>
 
 

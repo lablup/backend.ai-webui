@@ -58,6 +58,8 @@ For example, if folder's name is `test`, it is mounted on `/home/work/test`.
 To customize the mount path, write an absolute path in the **Container path (destination)** field on the folder's row.
 Writing `/workspace` in the field of the `test` folder will mount to `/workspace` inside the session.
 Writing a relative path will mount the folder under `/home/work/` with the path.
+System paths such as `/mnt`, `/opt`, `/tmp`, `/usr` or `/home` cannot be used, except inside `/home/work/`.
+Some names directly under `/home/work/` cannot be used either, such as `.ssh`, `.jupyter`, or `.bashrc`.
 :::
 
 :::note
