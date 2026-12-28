@@ -67,9 +67,10 @@ navTitle: ストレージフォルダのマウント
 
 `pip`は、ユーザーのパッケージを`/home/work/.local`にインストールします。
 
-1. [ストレージフォルダを作成します](#create-storage-folder)。**自動マウント設定**をオンにし、**マウントパス**を`/home/work/.local`に設定します。
-2. 新しいセッションを開始し、ターミナルを開きます。
-3. パッケージをインストールします。
+1. [ストレージフォルダを作成します](#create-storage-folder)。自分のセッションにだけマウントされるように、**対象プロジェクト**で**マイプロジェクト**を選択します。
+2. 同じダイアログで**自動マウント設定**をオンにし、**マウントパス**を`/home/work/.local`に設定します。
+3. 新しいセッションを開始し、ターミナルを開きます。
+4. パッケージをインストールします。
 
    ```bash
    pip install tqdm
@@ -83,15 +84,16 @@ navTitle: ストレージフォルダのマウント
 
 `apt`と`yum`には`root`権限が必要ですが、管理者が許可しない限り、セッションでは使えません。[Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux)は`sudo`なしで動作します。
 
-1. [ストレージフォルダを作成します](#create-storage-folder)。**自動マウント設定**をオンにし、**マウントパス**を`/home/linuxbrew/.linuxbrew`に設定します。
-2. 新しいセッションを開始し、ターミナルを開きます。
-3. Homebrewをインストールします。
+1. [ストレージフォルダを作成します](#create-storage-folder)。自分のセッションにだけマウントされるように、**対象プロジェクト**で**マイプロジェクト**を選択します。
+2. 同じダイアログで**自動マウント設定**をオンにし、**マウントパス**を`/home/linuxbrew/.linuxbrew`に設定します。
+3. 新しいセッションを開始し、ターミナルを開きます。
+4. Homebrewをインストールします。
 
    ```bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-4. パッケージをインストールします。
+5. パッケージをインストールします。
 
    ```bash
    brew install hello
