@@ -437,6 +437,7 @@
     "Yes": "Sí"
   },
   "chatui": {
+    "AttachmentNotStored": "Adjunto no almacenado debido al límite de almacenamiento del navegador",
     "Attachments": "Adjuntos",
     "CannotFindModel": "Modelos LLM no encontrados. Verifica la ruta base y la compatibilidad de los tokens con OpenAI, después pulsa 'Actualizar información del modelo'.",
     "ChatTitle": "Título del chat",
@@ -447,6 +448,9 @@
     "Deployment": "Despliegue",
     "DeploymentModels": "Modelos de {{name}}",
     "History": "Historia",
+    "HistoryAttachmentsNotStored": "El almacenamiento del navegador para el historial de chat está lleno. Algunos adjuntos no se guardan en el historial de chat.",
+    "HistoryNotStored": "El almacenamiento del navegador para el historial de chat está lleno. Los cambios recientes de este chat se perderán al recargar.",
+    "HistoryOlderChatsNotStored": "El almacenamiento del navegador para el historial de chat está lleno. Los chats más antiguos ya no se guardan y se perderán al recargar.",
     "NewChat": "Nuevo chat",
     "NoDesiredReplicas": "El número deseado de réplicas para este despliegue es 0, por lo que no puede responder. Establezca el número deseado de réplicas en 1 o más para usarlo.",
     "SelectAgent": "Seleccionar agente",
@@ -1013,6 +1017,7 @@
     "User": "Usuario",
     "explorer": {
       "Actions": "Acciones",
+      "CouldNotCheckPermission": "No se pudo comprobar su permiso. Inténtelo de nuevo más tarde.",
       "EditFile": "Editar archivo",
       "EditFileUnsavedChangesDescription": "Los cambios se perderán si no los guarda.",
       "EditFileUnsavedChangesTitle": "¿Desea guardar los cambios realizados en {{fileName}}?",
@@ -2011,6 +2016,7 @@
     "PleaseInputLoginInfo": "Introduzca su nombre de usuario y contraseña para iniciar sesión.",
     "PleaseInputOTPCode": "Ingrese su código 2FA para iniciar sesión.",
     "PleaseWait": "Espere para iniciar sesión.",
+    "ReloadToContinue": "Ya ha iniciado sesión. Recargue la página para continuar.",
     "SecretKey": "Clave secreta",
     "SendChangePasswordEmail": "Enviar correo electrónico de cambio de contraseña",
     "ServerMaintenance": "El servidor está actualmente en mantenimiento. Por favor, inténtelo de nuevo más tarde.",

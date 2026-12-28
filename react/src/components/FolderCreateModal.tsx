@@ -45,6 +45,8 @@ import {
   BAIRadioListItem,
   BAISwitch,
   BAITextInput,
+  useIsRefreshFailed,
+  BAIRefreshFailureNotice,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -122,6 +124,45 @@ interface FolderCreateModalProps extends Omit<
   autoMountUser?: { id: string; email?: string | null };
 }
 
+const autoMountPermissionQuery = graphql`
+  query FolderCreateModalAutoMountPermissionQuery(
+    $scopeType: String!
+    $scopeId: UUID!
+  ) {
+    myScopePermissions(
+      input: {
+        target: {
+          scopeType: $scopeType
+          scopeId: $scopeId
+          entityType: "vfolder_auto_mount"
+        }
+      }
+    ) {
+      item {
+        permissions
+      }
+    }
+  }
+`;
+
+const createPermissionQuery = graphql`
+  query FolderCreateModalPermissionQuery($projectId: UUID!) {
+    myScopePermissions(
+      input: {
+        target: {
+          scopeType: "project"
+          scopeId: $projectId
+          entityType: "vfolder"
+        }
+      }
+    ) {
+      item {
+        permissions
+      }
+    }
+  }
+`;
+
 const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   onRequestClose,
   project,
@@ -167,7 +208,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     isSharedTarget && !baiClient?.is_superadmin;
   const [createPermission, setCreatePermission] = useState<{
     projectId: string;
-    canCreate: boolean;
+    canCreate: boolean | undefined;
   } | null>(null);
   // `undefined` until known, and for targets that need no notice.
   const canCreateInSharedProject: boolean | undefined = !isSharedTarget
@@ -177,10 +218,13 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       : createPermission?.projectId === effectiveProject?.id
         ? createPermission?.canCreate
         : undefined;
+  const isCreateCheckFailed =
+    shouldCheckCreatePermission &&
+    createPermission?.projectId === effectiveProject?.id &&
+    createPermission?.canCreate === undefined;
   // With a target choice, the choice's form item explains visibility instead of the banner.
   const showsSharedBanner =
     canCreateInSharedProject !== undefined && !hasProjectOptions;
-  const hasNotices = showsSharedBanner || !!alertMessage;
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -218,13 +262,20 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     : null;
   const [autoMountPermission, setAutoMountPermission] = useState<{
     key: string;
-    canCreate: boolean;
+    canCreate: boolean | undefined;
   } | null>(null);
   // `undefined` while the check for the current target is in flight.
   const canSetAutoMount: boolean | undefined =
     autoMountPermission && autoMountPermission.key === autoMountTargetKey
       ? autoMountPermission.canCreate
       : undefined;
+  const isAutoMountCheckFailed =
+    !!autoMountPermission &&
+    autoMountPermission.key === autoMountTargetKey &&
+    autoMountPermission.canCreate === undefined;
+  const isPermissionCheckFailed = isCreateCheckFailed || isAutoMountCheckFailed;
+  const hasNotices =
+    showsSharedBanner || !!alertMessage || isPermissionCheckFailed;
   // When folderType narrows the form, these preset values override any
   // user-passed initialValues for the affected fields.
   const folderTypePreset: Partial<FolderCreateFormItemsType> | undefined =
@@ -304,7 +355,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     const folderName = values.name;
 
     const wantsAutoMountSetting =
-      canSetAutoMount === true && !!values.auto_mount_enabled;
+      // After a failed check the manager decides; a refusal is reported.
+      (canSetAutoMount === true || isAutoMountCheckFailed) &&
+      !!values.auto_mount_enabled;
     let vfolderResults: FolderCreationResponse | undefined;
     try {
       // Every folder starts read-only for shared users (#10647); the default
@@ -408,7 +461,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         unmountOnClose
         okText={t('data.Create')}
         okButtonProps={{
-          disabled: canCreateInSharedProject === false,
+          disabled: canCreateInSharedProject === false || isCreateCheckFailed,
           'data-testid': 'create-folder-button',
         }}
         confirmLoading={isCreating}
@@ -447,7 +500,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                   key: autoMountTargetKey,
                   canCreate,
                 });
-                if (!canCreate) {
+                if (canCreate === false) {
                   formRef.current?.setFieldValue('auto_mount_enabled', false);
                 }
               }}
@@ -470,6 +523,11 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         <VStack align="stretch" gap={5}>
           {hasNotices ? (
             <VStack align="stretch" gap={5}>
+              {isPermissionCheckFailed ? (
+                <BAIRefreshFailureNotice
+                  title={t('data.explorer.CouldNotCheckPermission')}
+                />
+              ) : null}
               {showsSharedBanner ? (
                 <Banner
                   role="status"
@@ -737,15 +795,19 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                   <BAISwitch
                     aria-label={t('autoMount.AutoMountSettings')}
                     isLoading={
-                      !!autoMountTarget && canSetAutoMount === undefined
+                      !!autoMountTarget &&
+                      canSetAutoMount === undefined &&
+                      !isAutoMountCheckFailed
                     }
                     disabled={canSetAutoMount !== true}
                     disabledMessage={
-                      canSetAutoMount === false
-                        ? isPersonalTarget
-                          ? t('autoMount.NoPermissionToSetAutoMount')
-                          : t('autoMount.NoPermissionToSetProjectAutoMount')
-                        : undefined
+                      isAutoMountCheckFailed
+                        ? t('data.explorer.CouldNotCheckPermission')
+                        : canSetAutoMount === false
+                          ? isPersonalTarget
+                            ? t('autoMount.NoPermissionToSetAutoMount')
+                            : t('autoMount.NoPermissionToSetProjectAutoMount')
+                          : undefined
                     }
                   />
                 </Form.Item>
@@ -872,41 +934,31 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
 interface FolderCreatePermissionCheckProps {
   projectId: string;
-  onResolved: (canCreate: boolean) => void;
+  /** `undefined` when the check failed to refresh: the old answer no longer counts. */
+  onResolved: (canCreate: boolean | undefined) => void;
 }
 
 /** Reports whether the caller may create auto-mounts on the scope. */
 const AutoMountPermissionCheck: React.FC<{
   scopeType: string;
   scopeId: string;
-  onResolved: (canCreate: boolean) => void;
+  /** `undefined` when the check failed to refresh: the old answer no longer counts. */
+  onResolved: (canCreate: boolean | undefined) => void;
 }> = ({ scopeType, scopeId, onResolved }) => {
   const { myScopePermissions } =
     useLazyLoadQuery<FolderCreateModalAutoMountPermissionQuery>(
-      graphql`
-        query FolderCreateModalAutoMountPermissionQuery(
-          $scopeType: String!
-          $scopeId: UUID!
-        ) {
-          myScopePermissions(
-            input: {
-              target: {
-                scopeType: $scopeType
-                scopeId: $scopeId
-                entityType: "vfolder_auto_mount"
-              }
-            }
-          ) {
-            item {
-              permissions
-            }
-          }
-        }
-      `,
+      autoMountPermissionQuery,
       { scopeType, scopeId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
+  const isRefreshFailed =
+    useIsRefreshFailed<FolderCreateModalAutoMountPermissionQuery>(
+      autoMountPermissionQuery,
+      { scopeType, scopeId },
+    );
+  const canCreate = isRefreshFailed
+    ? undefined
+    : _.includes(myScopePermissions?.item.permissions, 'CREATE');
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {
@@ -922,27 +974,17 @@ const FolderCreatePermissionCheck: React.FC<
 > = ({ projectId, onResolved }) => {
   const { myScopePermissions } =
     useLazyLoadQuery<FolderCreateModalPermissionQuery>(
-      graphql`
-        query FolderCreateModalPermissionQuery($projectId: UUID!) {
-          myScopePermissions(
-            input: {
-              target: {
-                scopeType: "project"
-                scopeId: $projectId
-                entityType: "vfolder"
-              }
-            }
-          ) {
-            item {
-              permissions
-            }
-          }
-        }
-      `,
+      createPermissionQuery,
       { projectId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
+  const isRefreshFailed = useIsRefreshFailed<FolderCreateModalPermissionQuery>(
+    createPermissionQuery,
+    { projectId },
+  );
+  const canCreate = isRefreshFailed
+    ? undefined
+    : _.includes(myScopePermissions?.item.permissions, 'CREATE');
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {

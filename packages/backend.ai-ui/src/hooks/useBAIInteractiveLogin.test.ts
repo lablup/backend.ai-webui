@@ -184,17 +184,25 @@ describe('resolveCallbackUrl', () => {
 
 describe('resolveRegistrableDomain', () => {
   // Accepts a domain cookie only on the listed domains, as a browser does for
-  // the registrable domain and refuses for a public suffix.
-  const fakeJar = (accepted: Array<string>, initial = '') => {
-    let stored = initial;
+  // the registrable domain and refuses for a public suffix. On a host that is a
+  // public suffix itself, the browser stores a host-only cookie instead.
+  const fakeJar = (
+    accepted: Array<string>,
+    initial = '',
+    publicSuffixHost?: string,
+  ) => {
+    const stored = new Map<string, string>(initial ? [['other', initial]] : []);
     return {
       get cookie() {
-        return stored;
+        return [...stored.values()].join('; ');
       },
       set cookie(value: string) {
         const domain = /domain=([^;]+)/.exec(value)?.[1];
-        if (!domain || !accepted.includes(domain)) return;
-        stored = /max-age=0/.test(value) ? '' : value.split(';')[0];
+        if (domain && domain !== publicSuffixHost && !accepted.includes(domain))
+          return;
+        const scope = domain && domain !== publicSuffixHost ? domain : 'host';
+        if (/max-age=0/.test(value)) stored.delete(scope);
+        else stored.set(scope, value.split(';')[0]);
       },
     };
   };
@@ -216,6 +224,32 @@ describe('resolveRegistrableDomain', () => {
         fakeJar(['example.co.kr', 'bai.example.co.kr']),
       ),
     ).toBe('example.co.kr');
+  });
+
+  it('returns null for a host that is a public suffix itself', () => {
+    const jar = fakeJar([], '', 'dyndns.example');
+    expect(resolveRegistrableDomain('dyndns.example', jar)).toBeNull();
+    expect(jar.cookie).toBe('');
+    // Also when the suffix sits under a domain that accepts a cookie.
+    expect(
+      resolveRegistrableDomain(
+        'zone.cloud.example',
+        fakeJar(['cloud.example'], '', 'zone.cloud.example'),
+      ),
+    ).toBeNull();
+    // A host registered under that suffix has a site of its own.
+    expect(
+      resolveRegistrableDomain(
+        'me.dyndns.example',
+        fakeJar(['me.dyndns.example']),
+      ),
+    ).toBe('me.dyndns.example');
+    expect(
+      resolveRegistrableDomain(
+        'me.zone.cloud.example',
+        fakeJar(['cloud.example', 'me.zone.cloud.example']),
+      ),
+    ).toBe('me.zone.cloud.example');
   });
 
   it('is not fooled by a probe cookie another host left behind', () => {

@@ -437,6 +437,7 @@
     "Yes": "Kyllä"
   },
   "chatui": {
+    "AttachmentNotStored": "Liitettä ei tallennettu selaimen tallennusrajan vuoksi",
     "Attachments": "Liitteet",
     "CannotFindModel": "LLM-malleja ei löydy. Tarkista peruspolku ja tokenin yhteensopivuus OpenAI:n kanssa ja paina sitten 'Päivitä mallin tiedot'.",
     "ChatTitle": "Keskustelun otsikko",
@@ -447,6 +448,9 @@
     "Deployment": "Käyttöönotto",
     "DeploymentModels": "{{name}}:n mallit",
     "History": "Historia",
+    "HistoryAttachmentsNotStored": "Keskusteluhistorialle varattu selaimen tallennustila on täynnä. Joitakin liitteitä ei tallenneta keskusteluhistoriaan.",
+    "HistoryNotStored": "Keskusteluhistorialle varattu selaimen tallennustila on täynnä. Tämän keskustelun viimeisimmät muutokset katoavat sivun uudelleenlatauksen jälkeen.",
+    "HistoryOlderChatsNotStored": "Keskusteluhistorialle varattu selaimen tallennustila on täynnä. Vanhempia keskusteluja ei enää tallenneta, ja ne katoavat sivun uudelleenlatauksen jälkeen.",
     "NewChat": "Uusi keskustelu",
     "NoDesiredReplicas": "Tämän käyttöönoton haluttu replikoiden määrä on 0, joten se ei voi vastata. Aseta haluttu replikoiden määrä arvoon 1 tai enemmän käyttääksesi sitä.",
     "SelectAgent": "Valitse agentti",
@@ -1013,6 +1017,7 @@
     "User": "Käyttäjä",
     "explorer": {
       "Actions": "Toimet",
+      "CouldNotCheckPermission": "Oikeuttasi ei voitu tarkistaa. Yritä myöhemmin uudelleen.",
       "EditFile": "Muokkaa tiedostoa",
       "EditFileUnsavedChangesDescription": "Muutoksesi menetetään, jos et tallenna niitä.",
       "EditFileUnsavedChangesTitle": "Haluatko tallentaa tiedostoon {{fileName}} tekemäsi muutokset?",
@@ -2011,6 +2016,7 @@
     "PleaseInputLoginInfo": "Syötä tunnus ja salasana kirjautumista varten.",
     "PleaseInputOTPCode": "Anna 2FA -koodisi kirjautumista varten.",
     "PleaseWait": "Odota kirjautumista.",
+    "ReloadToContinue": "Olet jo kirjautunut sisään. Jatka lataamalla sivu uudelleen.",
     "SecretKey": "Salainen avain",
     "SendChangePasswordEmail": "Lähetä sähköpostiviesti salasanan vaihtamisesta",
     "ServerMaintenance": "Palvelin on tällä hetkellä huollossa. Yritä myöhemmin uudelleen.",

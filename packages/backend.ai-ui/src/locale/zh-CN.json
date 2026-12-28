@@ -1317,6 +1317,11 @@
     "WARNING": "警告",
     "YouAreAboutToCancelThisVersion": "您即将取消此版本"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "此内容刷新失败。",
+    "ShowingPreviousContent": "部分内容刷新失败，当前显示的是之前的内容。",
+    "TryAgain": "重试"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "选择资源组"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "已开始下载 {{count}} 个项目。",
     "ChangeFileExtension": "更改文件扩展名",
     "ChangeFileExtensionDesc": "更改文件扩展名可能会导致文件变得无法使用或不正确打开。\n你想继续吗？",
+    "CouldNotCheckPermission": "无法确认您的权限。请稍后重试。",
     "CreateANewFile": "创建新文件",
     "CreateANewFolder": "创建一个新文件夹",
     "CreateFile": "创建文件",
