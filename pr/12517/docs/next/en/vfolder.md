@@ -28,7 +28,7 @@ The **Project** column shows where a folder belongs. **Invited** next to the nam
 
 You can also filter by name, **Status**, **Location**, **Usage Mode**, **Cloneable** and **Auto-mount**. Two values of **Usage Mode** need an explanation:
 - <a id="models"></a>**Models**: folders with the files of a model. To deploy one, click **Deploy as Service** next to its name and follow [Quick deployment](deployment.md#quick-deploy). The button is disabled if the current project has no resource group for sessions or deployments. The value is shown only if your administrator has enabled model folders.
-- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at `/pipeline`. You cannot delete these folders here. The value is shown only if your server uses FastTrack.
+- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at `/pipeline`. **Move to trash bin** next to their name is disabled. Do not select them either when you delete several folders at once. The value is shown only if your server uses FastTrack.
 
 If a storage host supports quotas, click the icon in the title of the **Host** column. **Quota per storage volume** shows how much space is left. For the limits of one folder, open the folder and see **Max Size** and **Max Files** in the **Metadata** tab.
 

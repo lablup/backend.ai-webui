@@ -67,9 +67,10 @@ navTitle: 스토리지 폴더 마운트
 
 `pip`는 사용자 패키지를 `/home/work/.local`에 설치합니다.
 
-1. [스토리지 폴더를 만듭니다](vfolder.md#create-storage-folder). 이때 **자동 마운트 설정**을 켜고 **마운트 경로**를 `/home/work/.local`로 지정합니다.
-2. 새 세션을 시작하고 터미널을 엽니다.
-3. 패키지를 설치합니다.
+1. [스토리지 폴더를 만듭니다](vfolder.md#create-storage-folder). **대상 프로젝트**에서 **내 프로젝트**를 선택해야 내 세션에만 마운트됩니다.
+2. 같은 창에서 **자동 마운트 설정**을 켜고 **마운트 경로**를 `/home/work/.local`로 지정합니다.
+3. 새 세션을 시작하고 터미널을 엽니다.
+4. 패키지를 설치합니다.
 
    ```bash
    pip install tqdm
@@ -83,15 +84,16 @@ navTitle: 스토리지 폴더 마운트
 
 `apt`와 `yum`에는 `root` 권한이 필요한데, 관리자가 허용하지 않으면 세션에서 쓸 수 없습니다. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux)는 `sudo` 없이 동작합니다.
 
-1. [스토리지 폴더를 만듭니다](vfolder.md#create-storage-folder). 이때 **자동 마운트 설정**을 켜고 **마운트 경로**를 `/home/linuxbrew/.linuxbrew`로 지정합니다.
-2. 새 세션을 시작하고 터미널을 엽니다.
-3. Homebrew를 설치합니다.
+1. [스토리지 폴더를 만듭니다](vfolder.md#create-storage-folder). **대상 프로젝트**에서 **내 프로젝트**를 선택해야 내 세션에만 마운트됩니다.
+2. 같은 창에서 **자동 마운트 설정**을 켜고 **마운트 경로**를 `/home/linuxbrew/.linuxbrew`로 지정합니다.
+3. 새 세션을 시작하고 터미널을 엽니다.
+4. Homebrew를 설치합니다.
 
    ```bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-4. 패키지를 설치합니다.
+5. 패키지를 설치합니다.
 
    ```bash
    brew install hello

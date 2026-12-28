@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T16:10:26.393Z",
+  "generatedAt": "2026-12-28T16:21:24.949Z",
   "languages": [
     "en",
     "ja",
@@ -13,10 +13,10 @@
     "en": {
       "totals": {
         "pages": 5,
-        "changes": 551,
-        "added": 244,
-        "modified": 28,
-        "removed": 279,
+        "changes": 554,
+        "added": 247,
+        "modified": 27,
+        "removed": 280,
         "images": 52,
         "newPages": 0,
         "deletedPages": 0
@@ -29,11 +29,11 @@
           "url": "next/en/chat.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/chat/chat.md",
           "counts": {
-            "added": 53,
-            "modified": 7,
-            "removed": 47,
+            "added": 54,
+            "modified": 6,
+            "removed": 48,
             "images": 13,
-            "total": 107
+            "total": 108
           },
           "fingerprints": [
             "a4e8663d1f95",
@@ -53,9 +53,10 @@
             "98d05f34ce08",
             "1afb8f4eb52d",
             "5e0211f65341",
+            "28d5dbc3a886",
             "5f5b5826058a",
             "61b89a420caa",
-            "23c2f8677672",
+            "e571b0579a1e",
             "d9dbdabd2d4c",
             "7e7e3c09b6c7",
             "011261da902e",
@@ -270,11 +271,11 @@
           "url": "next/en/mount_vfolder.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/mount_vfolder/mount_vfolder.md",
           "counts": {
-            "added": 42,
+            "added": 44,
             "modified": 0,
             "removed": 42,
             "images": 4,
-            "total": 84
+            "total": 86
           },
           "fingerprints": [
             "6af85e606ade",
@@ -347,14 +348,16 @@
             "ecb4a5fb59d4",
             "7dfdcd8d85a9",
             "f170e51e44da",
-            "13dd4558a0a5",
+            "38e5e9e2bb16",
+            "554c9c4dda01",
             "1040e4c453fe",
             "2c010f64f856",
             "adcf12721419",
             "f5a80392a59c",
             "e6f03f567353",
             "2ede2f68e65b",
-            "c7dfcded7c60",
+            "38e5e9e2bb16-2",
+            "329939863460",
             "1040e4c453fe-2",
             "4ac9e55748d2",
             "f227762cf32e",
@@ -513,7 +516,7 @@
             "373172ad070c",
             "b998744a67b1",
             "5d0cdf382d98",
-            "05157c54bc57",
+            "ca2f821601c3",
             "7f3a237f386b",
             "66d22493bbed",
             "97efc9de0bfa",
@@ -658,10 +661,10 @@
     "ja": {
       "totals": {
         "pages": 5,
-        "changes": 537,
-        "added": 228,
-        "modified": 46,
-        "removed": 263,
+        "changes": 540,
+        "added": 231,
+        "modified": 45,
+        "removed": 264,
         "images": 49,
         "newPages": 0,
         "deletedPages": 0
@@ -674,11 +677,11 @@
           "url": "next/ja/chat.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/chat/chat.md",
           "counts": {
-            "added": 49,
-            "modified": 12,
-            "removed": 43,
+            "added": 50,
+            "modified": 11,
+            "removed": 44,
             "images": 9,
-            "total": 104
+            "total": 105
           },
           "fingerprints": [
             "ac47e1edcd15",
@@ -698,8 +701,9 @@
             "338e98f67057",
             "6fe8a946c2d1",
             "6d41745d9817",
+            "a744697fb269",
             "5bb9e5273f69",
-            "b9a65fa890df",
+            "e1a5c920be46",
             "402d48613fb9",
             "84cd9a7bf698",
             "c6c529aa1cca",
@@ -910,11 +914,11 @@
           "url": "next/ja/mount_vfolder.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/mount_vfolder/mount_vfolder.md",
           "counts": {
-            "added": 34,
+            "added": 36,
             "modified": 7,
             "removed": 34,
             "images": 5,
-            "total": 75
+            "total": 77
           },
           "fingerprints": [
             "969cc555605c",
@@ -968,7 +972,8 @@
             "d8aef04e61fb",
             "56de7bcee620",
             "5bfd7ce0c141",
-            "54e97732fee0",
+            "26d8792549a7",
+            "9e6e484a7fa7",
             "b502711558bd",
             "529369433811",
             "86ac266b9086",
@@ -978,7 +983,8 @@
             "6f957a0e8dbe",
             "39e0691bea76",
             "e2220ccc16de",
-            "cc363bcc6992",
+            "26d8792549a7-2",
+            "4b910f936c80",
             "d6d0925ff153",
             "b502711558bd-2",
             "9d74135e2741",
@@ -1143,7 +1149,7 @@
             "06bc139a913d",
             "cdc0be55c380",
             "ff409ac42315",
-            "6e81ab8f5ce7",
+            "668a11303fb2",
             "bb3d7780de94",
             "9e6486b093d1",
             "5adca0c2c00c",
@@ -1289,10 +1295,10 @@
     "ko": {
       "totals": {
         "pages": 5,
-        "changes": 547,
-        "added": 244,
-        "modified": 24,
-        "removed": 279,
+        "changes": 550,
+        "added": 247,
+        "modified": 23,
+        "removed": 280,
         "images": 49,
         "newPages": 0,
         "deletedPages": 0
@@ -1305,11 +1311,11 @@
           "url": "next/ko/chat.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/chat/chat.md",
           "counts": {
-            "added": 52,
-            "modified": 6,
-            "removed": 46,
+            "added": 53,
+            "modified": 5,
+            "removed": 47,
             "images": 10,
-            "total": 104
+            "total": 105
           },
           "fingerprints": [
             "5a1d76041398",
@@ -1327,9 +1333,10 @@
             "a3f9b4295f56",
             "e2ae0a9cfcc0",
             "324589c15d01",
+            "c01172758e41",
             "d5dac42cef68",
             "9cbf74e3dce1",
-            "b4f0ad6f4d45",
+            "71d5abea9044",
             "d620a6344fbf",
             "dbef10a11f53",
             "aae180fe459c",
@@ -1543,11 +1550,11 @@
           "url": "next/ko/mount_vfolder.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/mount_vfolder/mount_vfolder.md",
           "counts": {
-            "added": 41,
+            "added": 43,
             "modified": 1,
             "removed": 41,
             "images": 4,
-            "total": 83
+            "total": 85
           },
           "fingerprints": [
             "68ffba1d4e5a",
@@ -1619,14 +1626,16 @@
             "dab05f6c6b3e",
             "fcd7152879c2",
             "5ff1135f154e",
-            "0603e3dc2e01",
+            "c962f906aa0d",
+            "6079976efcf6",
             "22f40ad4e05c",
             "8bf80b0515d3",
             "adcf12721419",
             "ff3d5ad41a97",
             "87c76b88e95a",
             "8b21e1a0f34f",
-            "1820e152a45c",
+            "c962f906aa0d-2",
+            "5ff9a1d3c5c8",
             "22f40ad4e05c-2",
             "e547ff45bf71",
             "f227762cf32e",
@@ -1784,7 +1793,7 @@
             "9222122b8a95",
             "f77debd702c3",
             "f259f6ace947",
-            "58ce253db5c6",
+            "368324f0bec4",
             "807a4ef15142",
             "6f8de559550d",
             "bea8bad56065",
@@ -1930,10 +1939,10 @@
     "th": {
       "totals": {
         "pages": 5,
-        "changes": 547,
-        "added": 241,
-        "modified": 30,
-        "removed": 276,
+        "changes": 550,
+        "added": 244,
+        "modified": 29,
+        "removed": 277,
         "images": 52,
         "newPages": 0,
         "deletedPages": 0
@@ -1946,11 +1955,11 @@
           "url": "next/th/chat.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/chat/chat.md",
           "counts": {
-            "added": 51,
-            "modified": 10,
-            "removed": 45,
+            "added": 52,
+            "modified": 9,
+            "removed": 46,
             "images": 13,
-            "total": 106
+            "total": 107
           },
           "fingerprints": [
             "0f1fab0d2a95",
@@ -1970,8 +1979,9 @@
             "b4ff47ceb1f5",
             "288649a11154",
             "658ead03de68",
+            "3c528e41c4cd",
             "e3ff0d26c3eb",
-            "9abc058dd062",
+            "faf632b0b332",
             "ec23563ad3dc",
             "abbc2f02c3d0",
             "8ff4742f4b27",
@@ -2186,11 +2196,11 @@
           "url": "next/th/mount_vfolder.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/mount_vfolder/mount_vfolder.md",
           "counts": {
-            "added": 42,
+            "added": 44,
             "modified": 0,
             "removed": 42,
             "images": 4,
-            "total": 84
+            "total": 86
           },
           "fingerprints": [
             "3fe0cb8cc374",
@@ -2263,14 +2273,16 @@
             "f68733d3269e",
             "ac5ac44e66ed",
             "dc24cf27bff7",
-            "ff941a6ae7bd",
+            "9258600f5fce",
+            "449571cb73f1",
             "fe2a930cd49e",
             "5a3c6d74e7e6",
             "adcf12721419",
             "beebbc496f56",
             "35af55587fba",
             "5342f91c00fc",
-            "43ed5033ff29",
+            "9258600f5fce-2",
+            "2279757c1166",
             "fe2a930cd49e-2",
             "15d5f9007328",
             "f227762cf32e",
@@ -2428,7 +2440,7 @@
             "55c56b240f45",
             "2617f1a77c29",
             "92ad297881b1",
-            "0355260cf9f4",
+            "eb804aa9b67d",
             "09a421036a5a",
             "c4b45e8e5a4a",
             "0e142d9d7444",

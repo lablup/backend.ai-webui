@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="스토리지 폴더 마운트" />
   <meta name="twitter:description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다.","dateModified":"2026-12-28T15:59:14.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다.","dateModified":"2026-12-28T16:18:24.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4bfb254)">v26.11.0-alpha.0 (4bfb254)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ceddda)">v26.11.0-alpha.0 (0ceddda)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,31 +194,35 @@
 <h3 data-bai-block="29" id="mount_vfolder-pip로-파이썬-패키지-설치하기">pip로 파이썬 패키지 설치하기<a class="hash-link" href="#mount_vfolder-pip로-파이썬-패키지-설치하기" aria-label="Direct link to pip로 파이썬 패키지 설치하기">#</a></h3>
 <p data-bai-block="30"><code>pip</code>는 사용자 패키지를 <code>/home/work/.local</code>에 설치합니다.</p>
 <ol>
-<li data-bai-block="31"><p><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. 이때 <strong>자동 마운트 설정</strong>을 켜고 <strong>마운트 경로</strong>를 <code>/home/work/.local</code>로 지정합니다.</p>
+<li data-bai-block="31"><p><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. <strong>대상 프로젝트</strong>에서 <strong>내 프로젝트</strong>를 선택해야 내 세션에만 마운트됩니다.</p>
 </li>
-<li data-bai-block="32"><p>새 세션을 시작하고 터미널을 엽니다.</p>
+<li data-bai-block="32"><p>같은 창에서 <strong>자동 마운트 설정</strong>을 켜고 <strong>마운트 경로</strong>를 <code>/home/work/.local</code>로 지정합니다.</p>
 </li>
-<li data-bai-block="33"><p>패키지를 설치합니다.</p>
-<div data-bai-block="34" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
+<li data-bai-block="33"><p>새 세션을 시작하고 터미널을 엽니다.</p>
+</li>
+<li data-bai-block="34"><p>패키지를 설치합니다.</p>
+<div data-bai-block="35" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="35">그 뒤에 만드는 세션에서는 <code>tqdm</code>을 다시 설치하지 않아도 됩니다. 패키지는 파이썬 버전별로 따로 보관되므로, 버전이 다른 세션에서는 다시 설치합니다.</p>
+<p data-bai-block="36">그 뒤에 만드는 세션에서는 <code>tqdm</code>을 다시 설치하지 않아도 됩니다. 패키지는 파이썬 버전별로 따로 보관되므로, 버전이 다른 세션에서는 다시 설치합니다.</p>
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
-<h3 data-bai-block="36" id="mount_vfolder-homebrew로-패키지-설치하기">Homebrew로 패키지 설치하기<a class="hash-link" href="#mount_vfolder-homebrew로-패키지-설치하기" aria-label="Direct link to Homebrew로 패키지 설치하기">#</a></h3>
-<p data-bai-block="37"><code>apt</code>와 <code>yum</code>에는 <code>root</code> 권한이 필요한데, 관리자가 허용하지 않으면 세션에서 쓸 수 없습니다. <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a>는 <code>sudo</code> 없이 동작합니다.</p>
+<h3 data-bai-block="37" id="mount_vfolder-homebrew로-패키지-설치하기">Homebrew로 패키지 설치하기<a class="hash-link" href="#mount_vfolder-homebrew로-패키지-설치하기" aria-label="Direct link to Homebrew로 패키지 설치하기">#</a></h3>
+<p data-bai-block="38"><code>apt</code>와 <code>yum</code>에는 <code>root</code> 권한이 필요한데, 관리자가 허용하지 않으면 세션에서 쓸 수 없습니다. <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a>는 <code>sudo</code> 없이 동작합니다.</p>
 <ol>
-<li data-bai-block="38"><p><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. 이때 <strong>자동 마운트 설정</strong>을 켜고 <strong>마운트 경로</strong>를 <code>/home/linuxbrew/.linuxbrew</code>로 지정합니다.</p>
+<li data-bai-block="39"><p><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. <strong>대상 프로젝트</strong>에서 <strong>내 프로젝트</strong>를 선택해야 내 세션에만 마운트됩니다.</p>
 </li>
-<li data-bai-block="39"><p>새 세션을 시작하고 터미널을 엽니다.</p>
+<li data-bai-block="40"><p>같은 창에서 <strong>자동 마운트 설정</strong>을 켜고 <strong>마운트 경로</strong>를 <code>/home/linuxbrew/.linuxbrew</code>로 지정합니다.</p>
 </li>
-<li data-bai-block="40"><p>Homebrew를 설치합니다.</p>
-<div data-bai-block="41" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
+<li data-bai-block="41"><p>새 세션을 시작하고 터미널을 엽니다.</p>
 </li>
-<li data-bai-block="42"><p>패키지를 설치합니다.</p>
-<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
+<li data-bai-block="42"><p>Homebrew를 설치합니다.</p>
+<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
+</li>
+<li data-bai-block="44"><p>패키지를 설치합니다.</p>
+<div data-bai-block="45" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="44">그 뒤에 만드는 세션에서도 Homebrew와 설치한 패키지를 그대로 씁니다.</p>
+<p data-bai-block="46">그 뒤에 만드는 세션에서도 Homebrew와 설치한 패키지를 그대로 씁니다.</p>
 
 </section>
     <div class="page-footer">

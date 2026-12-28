@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ข้อมูล" />
   <meta name="twitter:description" content="เก็บไฟล์ไว้ในโฟลเดอร์จัดเก็บ เพราะระบบจะลบไฟล์อื่นทั้งหมดในเซสชันเมื่อเซสชันยุติ หากต้องการใช้โฟลเดอร์ในเซสชัน ให้เมานต์โฟลเดอร์ตอนเริ่มเซสชัน" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ข้อมูล","inLanguage":"th","description":"เก็บไฟล์ไว้ในโฟลเดอร์จัดเก็บ เพราะระบบจะลบไฟล์อื่นทั้งหมดในเซสชันเมื่อเซสชันยุติ หากต้องการใช้โฟลเดอร์ในเซสชัน ให้เมานต์โฟลเดอร์ตอนเริ่มเซสชัน","dateModified":"2026-12-28T16:01:03.000Z","url":"https://webui.docs.backend.ai/next/th/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ข้อมูล","inLanguage":"th","description":"เก็บไฟล์ไว้ในโฟลเดอร์จัดเก็บ เพราะระบบจะลบไฟล์อื่นทั้งหมดในเซสชันเมื่อเซสชันยุติ หากต้องการใช้โฟลเดอร์ในเซสชัน ให้เมานต์โฟลเดอร์ตอนเริ่มเซสชัน","dateModified":"2026-12-28T16:19:26.000Z","url":"https://webui.docs.backend.ai/next/th/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4bfb254)">v26.11.0-alpha.0 (4bfb254)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ceddda)">v26.11.0-alpha.0 (0ceddda)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,7 +165,7 @@
 <p data-bai-block="11">กรองรายการได้ด้วยชื่อ <strong>สถานะ</strong> <strong>ตำแหน่ง</strong> <strong>โหมดการใช้งาน</strong> <strong>สามารถโคลนได้</strong> และ <strong>เมานต์อัตโนมัติ</strong> ค่าของ <strong>โหมดการใช้งาน</strong> ที่ควรรู้มีสองค่า</p>
 <ul>
 <li data-bai-block="12"><a id="models"></a><strong>โมเดล</strong>: โฟลเดอร์ที่เก็บไฟล์ของโมเดล หากต้องการปรับใช้ ให้คลิก <strong>ปรับใช้เป็นบริการ</strong> ข้างชื่อโฟลเดอร์ แล้วทำตาม<a href="./deployment.html#quick-deploy">วิธีปรับใช้จากโฟลเดอร์โมเดล</a> ปุ่มนี้จะใช้ไม่ได้หากโปรเจกต์ปัจจุบันไม่มีกลุ่มทรัพยากรสำหรับเซสชันหรือการปรับใช้ ค่านี้จะแสดงเมื่อผู้ดูแลระบบเปิดใช้โฟลเดอร์โมเดลไว้เท่านั้น</li>
-<li data-bai-block="13"><a id="pipeline-folders"></a><strong>โฟลเดอร์ไปป์ไลน์</strong>: โฟลเดอร์ที่ FastTrack สร้างเมื่อรันไปป์ไลน์ แต่ละงานในไปป์ไลน์มีโฟลเดอร์ของตัวเอง ซึ่งเมานต์ที่ <code>/pipeline</code> โฟลเดอร์เหล่านี้ลบจากหน้านี้ไม่ได้ ค่านี้จะแสดงเมื่อเซิร์ฟเวอร์ใช้ FastTrack เท่านั้น</li>
+<li data-bai-block="13"><a id="pipeline-folders"></a><strong>โฟลเดอร์ไปป์ไลน์</strong>: โฟลเดอร์ที่ FastTrack สร้างเมื่อรันไปป์ไลน์ แต่ละงานในไปป์ไลน์มีโฟลเดอร์ของตัวเอง ซึ่งเมานต์ที่ <code>/pipeline</code> ปุ่ม <strong>ย้ายไปที่ถังขยะ</strong> ข้างชื่อโฟลเดอร์เหล่านี้จะใช้ไม่ได้ และเมื่อลบหลายโฟลเดอร์พร้อมกัน อย่าเลือกโฟลเดอร์เหล่านี้ ค่านี้จะแสดงเมื่อเซิร์ฟเวอร์ใช้ FastTrack เท่านั้น</li>
 </ul>
 <p data-bai-block="14">หากโฮสต์จัดเก็บรองรับโควตา ให้คลิกไอคอนที่หัวคอลัมน์ <strong>โฮสต์</strong> ส่วน <strong>โควตาต่อปริมาณการจัดเก็บ</strong> จะแสดงพื้นที่ที่เหลือ หากต้องการดูขีดจำกัดของโฟลเดอร์เดียว ให้เปิดโฟลเดอร์แล้วดู <strong>ขนาดสูงสุด</strong> และ <strong>จำนวนไฟล์สูงสุด</strong> ในแท็บ <strong>ข้อมูลเมตา</strong></p>
 <p><a id="create-storage-folder"></a>

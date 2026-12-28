@@ -28,7 +28,7 @@ The list shows your own deployments in the current project that can answer now. 
 
 While a new revision starts, the deployment stays in the list, and the replicas of the previous revision answer. A deployment you have already selected keeps its place in the chat card even if it can no longer answer.
 
-Administrators also find **Chat** in the admin console. There, a project admin sees every deployment of the project that can answer, and a superadmin every one in the domain.
+Administrators have one more **Chat** page, which lists other people's deployments too. A project admin opens **Project Settings** > **Chat** for the deployments of the project. A superadmin opens **Chat** in the admin console for those of the domain.
 
 <a id="connect-custom-endpoint"></a>
 

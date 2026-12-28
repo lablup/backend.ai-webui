@@ -131,6 +131,8 @@ are selected, two additional buttons appear:
 - **Show Usage** (chart icon): Opens the Usage History modal for the selected items.
 - **Bulk Edit** (pencil icon): Opens the weight setting modal to edit weights for all selected items at once.
 
+<a id="fair-share-project"></a>
+
 ## Project
 
 After selecting a domain, the Project step displays a table of projects with the same
