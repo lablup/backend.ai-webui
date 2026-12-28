@@ -15,6 +15,8 @@ import {
   BAIResourceNumberWithIcon,
   ResourceTypeIcon,
   convertToBinaryUnit,
+  toResourceSlotQuantity,
+  useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
@@ -106,6 +108,7 @@ export const ResourceNumbersOfSession: React.FC<FormOrResourceRequired> = ({
   showDividers = false,
 }) => {
   'use memo';
+  const { mergedResourceSlots } = useBAIResourceSlots();
   // `resource` is the primary value to display; `comparedResource` (when given)
   // is the reference to compare against (e.g. requested vs. allocated on the
   // session detail page). Each chip carries a stable identity key (slot type /
@@ -190,7 +193,12 @@ export const ResourceNumbersOfSession: React.FC<FormOrResourceRequired> = ({
               <BAIResourceNumberWithIcon
                 // @ts-ignore
                 type={resource.acceleratorType}
-                value={_.toString(resource.accelerator * containerCount)}
+                // A form amount; the chip reads the server's quantity.
+                value={toResourceSlotQuantity(
+                  resource.acceleratorType,
+                  resource.accelerator * containerCount,
+                  mergedResourceSlots,
+                )}
               />
             ),
           }

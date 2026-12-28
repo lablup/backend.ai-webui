@@ -74,6 +74,12 @@ import {
   useVFolderMountConfigFormRule,
   type VFolderMountConfigValue,
   convertToBinaryUnit,
+  formatResourceSlotAmount,
+  isBytesResourceSlot,
+  resourceSlotUnit,
+  toResourceSlotAmount,
+  toResourceSlotQuantity,
+  useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, {
@@ -219,6 +225,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
+  const { mergedResourceSlots } = useBAIResourceSlots();
   const { getFormFieldErrors } = useErrorMessageResolver();
   const relayEnvironment = useRelayEnvironment();
   const navigate = useWebUINavigate();
@@ -402,7 +409,11 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       (resource.accelerator ?? 0) > 0
         ? {
             slotName: resource.acceleratorType,
-            quantity: String(resource.accelerator),
+            quantity: toResourceSlotQuantity(
+              resource.acceleratorType,
+              resource.accelerator ?? 0,
+              mergedResourceSlots,
+            ),
           }
         : undefined;
     const previous = [
@@ -432,7 +443,14 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   };
   const slotList = (
     slots: ReadonlyArray<{ slotName: string; quantity?: unknown }>,
-  ) => slots.map((s) => `${s.slotName} ${Number(s.quantity)}`).join(', ');
+  ) =>
+    slots
+      .map((s) =>
+        isBytesResourceSlot(s.slotName, mergedResourceSlots)
+          ? `${s.slotName} ${formatResourceSlotAmount(s.slotName, String(s.quantity), mergedResourceSlots)} ${resourceSlotUnit(s.slotName, mergedResourceSlots)}`
+          : `${s.slotName} ${Number(s.quantity)}`,
+      )
+      .join(', ');
   // A purged folder has no id to mount again.
   const purgedMounts = (source?.mounts ?? []).filter(
     (mount) => !mount.vfolderId,
@@ -482,7 +500,11 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             ...(acceleratorSlot
               ? {
                   acceleratorType: acceleratorSlot.slotName,
-                  accelerator: Number(acceleratorSlot.quantity),
+                  accelerator: toResourceSlotAmount(
+                    acceleratorSlot.slotName,
+                    String(acceleratorSlot.quantity),
+                    mergedResourceSlots,
+                  ),
                 }
               : {}),
           },
@@ -1113,9 +1135,21 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             queueMicrotask(() => {
               if (request !== acceleratorChoice.current) return;
               const resource = formRef.current?.getFieldValue('resource');
+              const slotName = resource?.acceleratorType;
+              const amount = resource?.accelerator;
+              // Kept as the server's quantity, as a preset's is.
               setPickedAccelerator({
-                slotName: resource?.acceleratorType,
-                quantity: resource?.accelerator,
+                slotName,
+                quantity:
+                  slotName && amount !== undefined && amount !== null
+                    ? Number(
+                        toResourceSlotQuantity(
+                          slotName,
+                          amount,
+                          mergedResourceSlots,
+                        ),
+                      )
+                    : undefined,
               });
             });
           }

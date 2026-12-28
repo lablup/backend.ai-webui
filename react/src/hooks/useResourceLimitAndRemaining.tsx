@@ -8,7 +8,13 @@ import { AUTOMATIC_DEFAULT_SHMEM } from '../components/SessionFormItems/Resource
 import { useResourceSlots } from '../hooks/backendai';
 import { useResourceGroupIdByName } from './useSessionResourcePresets';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
-import { addNumberWithUnits, convertToBinaryUnit } from 'backend.ai-ui';
+import {
+  addNumberWithUnits,
+  convertToBinaryUnit,
+  isBytesResourceSlot,
+  toResourceSlotAmount,
+  useBAIResourceSlots,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -187,7 +193,14 @@ export const useResourceLimitAndRemaining = ({
 }: Props) => {
   const loginConfig = useEffectiveLoginConfig();
   const [resourceSlots] = useResourceSlots();
+  const { mergedResourceSlots } = useBAIResourceSlots();
   const acceleratorSlots = _.omit(resourceSlots, ['cpu', 'mem', 'shmem']);
+
+  // A slot quantity of the server in the unit of the form field.
+  const toFormAmount = (slot: string, quantity: number | undefined) =>
+    quantity === undefined
+      ? undefined
+      : toResourceSlotAmount(slot, quantity, mergedResourceSlots);
 
   const resourceGroupId = useResourceGroupIdByName({
     projectId: currentProjectId,
@@ -384,23 +397,27 @@ export const useResourceLimitAndRemaining = ({
     accelerators: _.reduce(
       acceleratorSlots,
       (result, _value, key) => {
-        const perContainerLimit =
-          _.find(perContainerConfigs, (_configValue, configName) => {
-            return isMatchingMaxPerContainer(configName, key);
-          }) ?? loginConfig.maxCUDADevicesPerContainer; // NOTE: Fallback to maxCUDADevicesPerContainer if no specific config found
+        // A per-container device count does not cap a slot counted in bytes.
+        const isBytes = isBytesResourceSlot(key, mergedResourceSlots);
+        const perContainerLimit = isBytes
+          ? undefined
+          : (_.find(perContainerConfigs, (_configValue, configName) => {
+              return isMatchingMaxPerContainer(configName, key);
+            }) ?? loginConfig.maxCUDADevicesPerContainer); // NOTE: Fallback to maxCUDADevicesPerContainer if no specific config found
+        const imageMin =
+          _.find(currentImage?.resource_limits, (supportedAcceleratorInfo) => {
+            return supportedAcceleratorInfo?.key === key;
+          })?.min || '0';
 
         result[key] = {
-          min: parseInt(
-            _.find(
-              currentImage?.resource_limits,
-              (supportedAcceleratorInfo) => {
-                return supportedAcceleratorInfo?.key === key;
-              },
-            )?.min || '0',
-          ),
+          min: isBytes
+            ? toResourceSlotAmount(key, imageMin, mergedResourceSlots)
+            : parseInt(imageMin),
           max: _.min([
-            ignorePerContainerConfig ? undefined : perContainerLimit || 8,
-            limitOf(key, includeResourceGroupLimits),
+            ignorePerContainerConfig || isBytes
+              ? undefined
+              : perContainerLimit || 8,
+            toFormAmount(key, limitOf(key, includeResourceGroupLimits)),
           ]),
         };
         return result;
@@ -438,7 +455,7 @@ export const useResourceLimitAndRemaining = ({
     accelerators: _.reduce(
       acceleratorSlots,
       (result, _value, key) => {
-        result[key] = remainingOf(key);
+        result[key] = toFormAmount(key, remainingOf(key));
         return result;
       },
       {} as RemainingSlots['accelerators'],

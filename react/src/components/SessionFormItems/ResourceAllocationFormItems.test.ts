@@ -366,3 +366,35 @@ describe('pickChangedResourceValues', () => {
     );
   });
 });
+
+describe('getAllocatablePresetIds with GPU memory', () => {
+  const GiB = 1024 ** 3;
+  const preset: ResourcePreset = {
+    id: 'gpu-mem',
+    name: 'gpu-mem',
+    resource_slots: {
+      cpu: '1',
+      mem: String(GiB),
+      'cuda.mem': String(16 * GiB),
+    },
+    shared_memory: null,
+    allocatable: true,
+  };
+  const image = {
+    resource_limits: [{ key: 'cuda.mem', min: '8g' }],
+  } as unknown as Image;
+
+  it.each([
+    [80, ['gpu-mem']],
+    [16, ['gpu-mem']],
+    [8, []],
+  ])('compares in GiB against a cap of %s GiB', (max, ids) => {
+    expect(
+      getAllocatablePresetIds(
+        [preset],
+        { accelerators: { 'cuda.mem': { max } } },
+        image,
+      ),
+    ).toEqual(ids);
+  });
+});

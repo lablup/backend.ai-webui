@@ -9,7 +9,8 @@ import ResourceAllocationFormItems, {
 } from './ResourceAllocationFormItems';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -104,7 +105,8 @@ const PASSED_PROJECT = {
 
 const renderFormItems = ({
   autoResolve = true,
-}: { autoResolve?: boolean } = {}) => {
+  cpuAssignable,
+}: { autoResolve?: boolean; cpuAssignable?: string } = {}) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const resolvedOperations: Array<{
     name: string;
@@ -125,6 +127,17 @@ const renderFormItems = ({
             ],
           }),
           ResourcePresetAvailabilitiesPayload: () => ({ presets: [] }),
+          EffectiveResourceLimits: () => ({
+            assignable: cpuAssignable
+              ? [{ slotName: 'cpu', quantity: cpuAssignable }]
+              : [],
+            breakdown: {
+              user: { limits: [], used: [], assignable: [] },
+              project: null,
+              domain: { limits: [], used: [], assignable: [] },
+              resourceGroup: null,
+            },
+          }),
         });
       }),
     );
@@ -143,6 +156,16 @@ const renderFormItems = ({
             }}
           >
             <ResourceAllocationFormItems project={PASSED_PROJECT} />
+            <Form.Item shouldUpdate noStyle>
+              {(form) => (
+                <button
+                  type="button"
+                  onClick={() => form.validateFields().catch(() => {})}
+                >
+                  validate
+                </button>
+              )}
+            </Form.Item>
           </Form>
         </Suspense>
       </QueryClientProvider>
@@ -209,5 +232,30 @@ describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
     });
     // Nothing is read for the ambient project.
     expect(JSON.stringify(resolvedOperations)).not.toContain('ambient-');
+  });
+});
+
+describe('ResourceAllocationFormItems CPU allocation warning', () => {
+  const WARNING = 'session.launcher.InsufficientAllocationOfResourcesWarning';
+
+  // Without an image the minimum is 1 core.
+  it.each([
+    ['1', 0],
+    ['0.5', 1],
+  ])('with %s core assignable', async (cpuAssignable, warnings) => {
+    const user = userEvent.setup();
+    const { resolvedOperations } = renderFormItems({ cpuAssignable });
+    await waitFor(() =>
+      expect(_.map(resolvedOperations, 'name')).toContain(
+        'useResourceLimitAndRemainingQuery',
+      ),
+    );
+    await screen.findByText('CPU');
+    await user.click(screen.getByRole('button', { name: 'validate' }));
+
+    // Once visible under the input and once for assistive tech.
+    await waitFor(() =>
+      expect(screen.queryAllByText(WARNING).length > 0 ? 1 : 0).toBe(warnings),
+    );
   });
 });

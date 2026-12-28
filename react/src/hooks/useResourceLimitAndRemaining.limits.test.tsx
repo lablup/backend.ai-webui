@@ -13,16 +13,34 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./backendai')>()),
-  useResourceSlots: () => [{ cpu: 'count', mem: 'bytes' }, vi.fn()],
+  useResourceSlots: () => [
+    {
+      cpu: 'count',
+      mem: 'bytes',
+      'cuda.mem': 'bytes',
+      'cuda.device': 'count',
+      'cuda.shares': 'count',
+    },
+    vi.fn(),
+  ],
 }));
 vi.mock('./useWebUIConfig', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./useWebUIConfig')>()),
-  useEffectiveLoginConfig: () => ({}),
+  useEffectiveLoginConfig: () => ({
+    maxCUDADevicesPerContainer: 16,
+    maxCUDASharesPerContainer: 16,
+  }),
 }));
 
 const GIB = 1024 ** 3;
 
-const renderLimits = (imageCpuMin?: string) => {
+const ACCELERATORS = [
+  { slotName: 'cuda.mem', quantity: String(80 * GIB) },
+  { slotName: 'cuda.device', quantity: '20' },
+  { slotName: 'cuda.shares', quantity: '2.5' },
+];
+
+const renderLimits = (imageCpuMin?: string, imageGpuMemMin?: string) => {
   const environment = createMockEnvironment();
   const resolve = (
     operation: Parameters<typeof MockPayloadGenerator.generate>[0],
@@ -45,10 +63,11 @@ const renderLimits = (imageCpuMin?: string) => {
           resourceGroup: {
             capacity: [],
             used: [],
-            free: [{ slotName: 'cpu', quantity: '16' }],
+            free: [{ slotName: 'cpu', quantity: '16' }, ...ACCELERATORS],
             maxPerNode: [
               { slotName: 'cpu', quantity: '4' },
               { slotName: 'mem', quantity: String(32 * GIB) },
+              ...ACCELERATORS,
             ],
           },
         },
@@ -67,7 +86,10 @@ const renderLimits = (imageCpuMin?: string) => {
         currentProjectId: 'project-id',
         currentResourceGroup: 'rg',
         currentImage: {
-          resource_limits: [{ key: 'cpu', min: imageCpuMin }],
+          resource_limits: [
+            { key: 'cpu', min: imageCpuMin },
+            { key: 'cuda.mem', min: imageGpuMemMin },
+          ],
         } as unknown as Image,
       }),
     { wrapper },
@@ -81,6 +103,30 @@ describe('useResourceLimitAndRemaining', () => {
     // user limit 8, used 6 -> assignable 2; maxPerNode 4 -> the cap is 2.
     expect(result.current?.[0].resourceLimits.cpu?.max).toBe(2);
     expect(result.current?.[0].remaining.cpu).toBe(2);
+  });
+
+  it('caps GPU memory by the server in GiB, not by the device-count cap', async () => {
+    const { result } = renderLimits();
+    await waitFor(() => expect(result.current).not.toBeNull());
+    const [{ resourceLimits, remaining }] = result.current!;
+    expect(resourceLimits.accelerators['cuda.mem']?.max).toBe(80);
+    expect(remaining.accelerators['cuda.mem']).toBe(80);
+    expect(resourceLimits.accelerators['cuda.device']?.max).toBe(16);
+    expect(resourceLimits.accelerators['cuda.shares']?.max).toBe(2.5);
+    expect(remaining.accelerators['cuda.device']).toBe(20);
+    expect(remaining.accelerators['cuda.shares']).toBe(2.5);
+  });
+
+  it.each([
+    [undefined, 0],
+    ['2g', 2],
+    [String(2 * GIB), 2],
+  ])('reads the GPU memory minimum %s of an image as %s', async (min, gib) => {
+    const { result } = renderLimits(undefined, min);
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(
+      result.current?.[0].resourceLimits.accelerators['cuda.mem']?.min,
+    ).toBe(gib);
   });
 
   it('caps a session at maxPerNode when the scopes limit the slot no further', async () => {

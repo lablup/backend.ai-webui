@@ -1434,3 +1434,35 @@ describe('getPresetUnavailableReason', () => {
     ).toBeUndefined();
   });
 });
+
+describe('accelerator counted in bytes', () => {
+  const gpuMemPreset: ResourcePreset = {
+    id: 'p-gpu-mem',
+    name: 'gpu-mem',
+    resource_slots: {
+      cpu: '1',
+      mem: String(GiB),
+      'cuda.mem': String(16 * GiB),
+    },
+    shared_memory: null,
+    allocatable: true,
+  };
+  const ctx = makeCtx({
+    slotsInRG: ['cpu', 'mem', 'cuda.mem'],
+    acceleratorSlotsInRG: ['cuda.mem'],
+    presets: [gpuMemPreset],
+  });
+
+  it('writes a preset to the form in GiB, and reads the form as that preset', () => {
+    const { resource } = getPresetResourceFields(gpuMemPreset, ctx);
+
+    expect(resource).toMatchObject({
+      acceleratorType: 'cuda.mem',
+      accelerator: 16,
+    });
+    expect(matchesPreset(resource, gpuMemPreset, ctx)).toBe(true);
+    expect(
+      matchesPreset({ ...resource, accelerator: 8 }, gpuMemPreset, ctx),
+    ).toBe(false);
+  });
+});

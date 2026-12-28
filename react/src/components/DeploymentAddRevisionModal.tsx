@@ -143,6 +143,10 @@ import {
   useVFolderMountConfigFormRule,
   type VFolderFilter,
   type VFolderMountConfigValue,
+  isBytesResourceSlot,
+  toResourceSlotAmount,
+  toResourceSlotQuantity,
+  useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
@@ -475,6 +479,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const { token } = useTheme();
   const { message } = App.useApp();
   const relayEnvironment = useRelayEnvironment();
+  const { mergedResourceSlots } = useBAIResourceSlots();
   const { isDirectorySizeVisible, allowCustomModelDefinitionPath } =
     useEffectiveLoginConfig();
   const hideModelDefinitionPath = !allowCustomModelDefinitionPath;
@@ -938,6 +943,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       }
     `);
 
+  // A stored accelerator quantity in the unit of the form field.
+  const toAcceleratorAmount = (slotName: string, quantity: string) => {
+    if (isBytesResourceSlot(slotName, mergedResourceSlots)) {
+      return toResourceSlotAmount(slotName, quantity, mergedResourceSlots);
+    }
+    return slotName === 'cuda.shares'
+      ? parseFloat(quantity)
+      : parseInt(quantity, 10);
+  };
+
   // Build a Custom-form prefill object from a preset node read off the
   // singular `deploymentRevisionPreset(id:)` query (resolved via
   // `fetchPresetData`).
@@ -983,10 +998,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         ...(acceleratorSlot
           ? {
               acceleratorType: acceleratorSlot.slotName,
-              accelerator:
-                acceleratorSlot.slotName === 'cuda.shares'
-                  ? parseFloat(String(acceleratorSlot.quantity))
-                  : parseInt(String(acceleratorSlot.quantity), 10),
+              accelerator: toAcceleratorAmount(
+                acceleratorSlot.slotName,
+                String(acceleratorSlot.quantity),
+              ),
             }
           : {}),
       },
@@ -1179,10 +1194,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         ...(acceleratorSlot
           ? {
               acceleratorType: acceleratorSlot.slotName,
-              accelerator:
-                acceleratorSlot.slotName === 'cuda.shares'
-                  ? parseFloat(String(acceleratorSlot.quantity))
-                  : parseInt(String(acceleratorSlot.quantity), 10),
+              accelerator: toAcceleratorAmount(
+                acceleratorSlot.slotName,
+                String(acceleratorSlot.quantity),
+              ),
             }
           : {}),
       },
@@ -1657,7 +1672,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     ) {
       slotEntries.push({
         slotName: values.resource.acceleratorType,
-        quantity: String(values.resource.accelerator),
+        quantity: toResourceSlotQuantity(
+          values.resource.acceleratorType,
+          values.resource.accelerator,
+          mergedResourceSlots,
+        ),
       });
     }
 

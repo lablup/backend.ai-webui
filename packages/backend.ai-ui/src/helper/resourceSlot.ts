@@ -28,6 +28,18 @@ export const toResourceSlotAmount = (
     ? (convertToBinaryUnit(String(quantity), 'g')?.number ?? 0)
     : Number(quantity);
 
+/** The quantity the server takes for a shown amount: GiB back to whole bytes. */
+export const toResourceSlotQuantity = (
+  slotName: string,
+  amount: number,
+  slots: ResourceSlotFormats | undefined,
+): string =>
+  String(
+    isBytesResourceSlot(slotName, slots)
+      ? Math.round(amount * 1024 ** 3)
+      : amount,
+  );
+
 export const formatResourceSlotAmount = (
   slotName: string,
   quantity: string | number,
