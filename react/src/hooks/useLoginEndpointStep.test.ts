@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { checkEndpoint } from '../helper/electronEndpoint';
-import { useElectronEndpointStep } from './useElectronEndpointStep';
+import { checkEndpoint } from '../helper/loginEndpoint';
+import { useLoginEndpointStep } from './useLoginEndpointStep';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../helper/electronEndpoint', () => ({ checkEndpoint: vi.fn() }));
+vi.mock('../helper/loginEndpoint', () => ({ checkEndpoint: vi.fn() }));
 
 const ok = (endpoint: string, hasDomain = true) => ({
   ok: true as const,
@@ -23,7 +23,7 @@ const render = (props: {
 }) =>
   renderHook(
     (p: typeof props) =>
-      useElectronEndpointStep({
+      useLoginEndpointStep({
         isEnabled: p.isEnabled ?? true,
         isPanelOpen: p.isPanelOpen ?? true,
         storedEndpoint: p.storedEndpoint ?? '',
@@ -32,12 +32,12 @@ const render = (props: {
     { initialProps: props },
   );
 
-describe('useElectronEndpointStep', () => {
+describe('useLoginEndpointStep', () => {
   beforeEach(() => {
     vi.mocked(checkEndpoint).mockReset();
   });
 
-  it('never opens the step outside Electron', () => {
+  it('never opens the step while it is disabled', () => {
     const { result } = render({
       isEnabled: false,
       storedEndpoint: 'https://a',
