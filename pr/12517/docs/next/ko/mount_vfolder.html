@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="스토리지 폴더 마운트" />
   <meta name="twitter:description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. 나머지 파일은 /home/work/ 바로 아래에 둔 것까지 모두 삭제됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. 나머지 파일은 /home/work/ 바로 아래에 둔 것까지 모두 삭제됩니다.","dateModified":"2026-12-28T18:12:58.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. 나머지 파일은 /home/work/ 바로 아래에 둔 것까지 모두 삭제됩니다.","dateModified":"2026-12-28T20:45:54.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (11d6c6f)">v26.11.0-alpha.0 (11d6c6f)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e5b7bd3)">v26.11.0-alpha.0 (e5b7bd3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -166,7 +166,7 @@
 <p data-bai-block="11">선택한 폴더마다 다음 두 항목을 입력할 수 있습니다. 비워 두어도 됩니다.</p>
 <ul>
 <li data-bai-block="12"><strong>폴더 안의 경로 (source)</strong>: 폴더 전체 대신 하위 폴더 하나를 마운트합니다. 입력란을 클릭하면 폴더를 둘러보며 고를 수 있습니다. 경로에 <code>..</code>은 쓸 수 없습니다.</li>
-<li data-bai-block="13"><strong>컨테이너 경로 (destination)</strong>: 다른 위치에 마운트합니다. <code>/workspace</code>를 입력하면 <code>/workspace</code>에, <code>data</code>를 입력하면 <code>/home/work/data</code>에 마운트됩니다. 확인할 때는 <code>ls</code> 뒤에 이 경로를 씁니다. <code>/home/work</code> 밖에서는 <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code>, <code>/usr</code> 같은 시스템 폴더 안의 경로를 쓸 수 없습니다. 입력할 때는 오류가 나타나지 않지만 세션이 시작되지 않습니다.</li>
+<li data-bai-block="13"><strong>컨테이너 경로 (destination)</strong>: 다른 위치에 마운트합니다. <code>/workspace</code>를 입력하면 <code>/workspace</code>에, <code>data</code>를 입력하면 <code>/home/work/data</code>에 마운트됩니다. 확인할 때는 <code>ls</code> 뒤에 이 경로를 씁니다. <code>/home/work</code> 밖에서는 <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code>, <code>/usr</code> 같은 시스템 폴더 안의 경로를 쓸 수 없습니다. 입력할 때는 오류가 나타나지 않지만, <strong>시작</strong>을 클릭하면 오류가 나타나고 세션이 시작되지 않습니다.</li>
 </ul>
 <p data-bai-block="14">두 폴더의 컨테이너 경로가 같으면 안 됩니다. 자동 마운트 폴더의 경로와도 달라야 합니다.</p>
 <p><a id="automount-folder"></a></p>

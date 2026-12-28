@@ -6,7 +6,7 @@ navTitle: Share Storage Folders
 
 # Share storage folders
 
-Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions. A folder can be shared by its owner, a superadmin, or an admin of the project it belongs to.
+Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions. You can share your own folders in **My Project**. A project folder can be shared only by an admin of the project or a superadmin, even if you created it.
 
 Members of the project that owns a folder need no invitation. The **Project** column on the **Data** page shows which project that is. See [how to share with the members of a project](#share-project-storage-folders-with-project-members).
 
@@ -60,7 +60,7 @@ An invitation to a project is shown only to members who are allowed to answer fo
 
 For someone invited by email, you can change **Mount Permission** after they accept.
 
-To change the **Default mount permission**, click the folder's name on the **Data** page and then **Edit** under **Folder Info**. It applies to every recipient without a mount permission of their own. The folder's creator always gets read and write.
+To change the **Default mount permission**, click **Edit** under **Folder Info** in the same dialog, select the permission and click **Save**. It applies to every recipient without a mount permission of their own. The folder's creator always gets read and write.
 
 <a id="stop-sharing-a-folder"></a>
 
@@ -69,6 +69,8 @@ To change the **Default mount permission**, click the folder's name on the **Dat
 1. On the **Data** page, click **Share** next to the folder's name.
 2. In **Shared Users**, click **Stop sharing** in the recipient's row. If the invitation is still **Pending**, click **Cancel invitation**.
 3. Click **Confirm**.
+
+A session of theirs that is already running can use the folder until it ends. If this is urgent, ask your administrator to terminate that session.
 
 ![=760px](images/modify_permission_and_stop_sharing.webp)
 

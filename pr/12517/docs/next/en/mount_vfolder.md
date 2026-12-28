@@ -30,7 +30,7 @@ The folder is mounted under its own name: a folder named `test` is at `/home/wor
 Each selected folder has two optional fields:
 
 - **Path in folder (source)**: mounts a directory inside the folder instead of the whole folder. Click the field to browse the folder. The path cannot contain `..`.
-- **Container path (destination)**: mounts the folder somewhere else. `/workspace` mounts it at `/workspace`, and `data` mounts it at `/home/work/data`. To check, run `ls` with this path. Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The launcher does not warn you, but the session does not start.
+- **Container path (destination)**: mounts the folder somewhere else. `/workspace` mounts it at `/workspace`, and `data` mounts it at `/home/work/data`. To check, run `ls` with this path. Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The field accepts such a path, but when you click **Launch**, an error appears and the session does not start.
 
 Two folders cannot use the same container path. The paths of auto-mounted folders count too.
 

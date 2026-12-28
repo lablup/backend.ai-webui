@@ -139,7 +139,7 @@ A deleted folder goes to the **Trash** tab first. You can restore it until it is
 1. On the **Data** page, click **Move to trash bin** next to the folder's name.
 2. Click **Confirm**.
 
-The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification lists the session under **Mounted Sessions**. [Terminate it](session_page.md#delete_session) first.
+The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification says that the folder cannot be deleted. Click **See Details** to find the session under **Mounted Sessions**, and [terminate it](session_page.md#delete_session) first.
 
 <a id="delete-several-folders-at-once"></a>
 
