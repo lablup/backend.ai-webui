@@ -6,3 +6,9 @@ admin_menu.md#user: admin_scheduler.md#fair-share-user
 quickstart.md#objectives: quickstart.md
 quickstart.md#part-1-basic-guide-to-using-backendai: quickstart.md
 quickstart.md#part-2-advanced-guide-to-using-backendai: quickstart.md#quickstart-next-steps
+login.md#resizing-the-sidebar: header.md#sidebar-menus
+login.md#pages-you-cannot-open: trouble_shooting.md#route-error-pages
+dashboard.md#customizing-the-dashboard-layout: dashboard.md#customizing-the-dashboard-layout
+dashboard.md#card-settings: dashboard.md#card-settings
+dashboard.md#custom-panels: dashboard.md#custom-panels
+dashboard.md#automatic-refresh: dashboard.md#automatic-refresh
