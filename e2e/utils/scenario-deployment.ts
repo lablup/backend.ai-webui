@@ -3,15 +3,12 @@
  * API (superadmin, `default` project). The kernel image of the stack only
  * sleeps, and the `nim` runtime has no start command, so replicas run.
  */
+import { findFolders, removeFolders, uniqueName } from './scenario-admin';
 import { apiGql } from './scenario-api';
-import { expect, test } from '@playwright/test';
+import { type Cleanup, imageId } from './scenario-project';
+import { expect, type Page, test } from '@playwright/test';
 
-type Cleanup = (remove: () => Promise<unknown>) => void;
-
-export const uniqueName = (label: string) =>
-  `e2e-${label}-${Date.now().toString(36)}${Math.random()
-    .toString(36)
-    .slice(2, 6)}`;
+export { uniqueName };
 
 /** The least a replica asks for: one CPU and 256 MiB. */
 const MEMORY_BYTES = '268435456';
@@ -22,14 +19,10 @@ const RESOURCE_SLOTS = [
 
 /** The IDs a deployment is made of. */
 export async function deploymentContext() {
-  const { myProjects, adminImages, adminRuntimeVariants } = await apiGql<{
+  const { myProjects, adminRuntimeVariants } = await apiGql<{
     myProjects: { items: { entityId: string; name: string }[] };
-    adminImages: { items: { entityId: string; image: string }[] };
     adminRuntimeVariants: { items: { entityId: string; name: string }[] };
-  }>(`{ myProjects { items { entityId name } }
-        adminImages(filter: { state: { equals: READY } }, limit: 20) {
-          items { entityId image }
-        }
+  }>(`{ myProjects(limit: 100) { items { entityId name } }
         adminRuntimeVariants(limit: 100) { items { entityId name } } }`);
   const projectId = myProjects.items.find(
     (p) => p.name === 'default',
@@ -49,8 +42,7 @@ export async function deploymentContext() {
     resourceGroupId: scopedResourceGroups.items.find(
       (group) => group.name === 'default',
     )!.entityId,
-    imageId: adminImages.items[0].entityId,
-    imageName: adminImages.items[0].image,
+    imageId: await imageId(),
     runtimeVariantId: adminRuntimeVariants.items.find(
       (variant) => variant.name === 'nim',
     )!.entityId,
@@ -64,6 +56,7 @@ export async function createModelFolder(cleanup: Cleanup) {
     myStorageVolumePermissions: { storageVolumeId: string }[];
   }>(`{ myStorageVolumePermissions { storageVolumeId } }`);
   const { projectId } = await deploymentContext();
+  cleanup(() => removeFolders(name));
   const { createVFolder } = await apiGql<{
     createVFolder: { entityId: string };
   }>(
@@ -79,47 +72,11 @@ export async function createModelFolder(cleanup: Cleanup) {
       },
     },
   );
-  const id = createVFolder.entityId;
-  cleanup(async () => {
-    // A folder still being created refuses the delete, so ask until it takes.
-    await expect
-      .poll(
-        () =>
-          apiGql(
-            `mutation ($id: UUID!) { deleteVFolder(id: $id) { entityId } }`,
-            { id },
-          ).then(
-            () => 'deleted',
-            (error: Error) => error.message,
-          ),
-        { timeout: 60_000 },
-      )
-      .toBe('deleted');
-    await apiGql(
-      `mutation ($id: UUID!) { purgeVFolder(id: $id) { entityId } }`,
-      { id },
-    );
-  });
   // A revision can mount only a folder that is ready.
   await expect
-    .poll(
-      async () => {
-        const { adminVFolders } = await apiGql<{
-          adminVFolders: { items: { state: string }[] };
-        }>(
-          `query ($name: String!) {
-             adminVFolders(filter: { name: { equals: $name } }, limit: 1) {
-               items { state }
-             }
-           }`,
-          { name },
-        );
-        return adminVFolders.items[0]?.state;
-      },
-      { timeout: 60_000 },
-    )
+    .poll(async () => (await findFolders(name))[0]?.state, { timeout: 60_000 })
     .toBe('READY');
-  return { id, name };
+  return { id: createVFolder.entityId, name };
 }
 
 export type ServerDeployment = {
@@ -151,13 +108,13 @@ export type ServerDeployment = {
 export type ServerRevision = {
   fieldId: string;
   revisionNumber: number;
-  image: { name: string } | null;
+  image: { name: string; architecture: string } | null;
   modelMountConfig: { vfolderId: string } | null;
   resourceSlots: { slotName: string; quantity: string }[] | null;
   environ: Record<string, string> | null;
 };
 
-const REVISION_FIELDS = `fieldId revisionNumber image { name }
+const REVISION_FIELDS = `fieldId revisionNumber image { name architecture }
   modelMountConfig { vfolderId }
   resourceSlots { slotName quantity }
   environ`;
@@ -362,6 +319,28 @@ export async function createRevisionPreset(cleanup: Cleanup) {
     ),
   );
   return { name, memoryBytes };
+}
+
+/** Picks an option of a searchable select in a deployment or chat form. */
+export async function pickOption(
+  page: Page,
+  fieldLabel: string,
+  optionName: string,
+) {
+  const field = page.getByRole('combobox', { name: fieldLabel, exact: true });
+  await field.click();
+  const popup = page.getByRole('dialog', { name: fieldLabel, exact: true });
+  await popup
+    .getByRole('combobox', { name: 'Search options' })
+    .fill(optionName);
+  // The server answers the search. A click before that misses the option,
+  // which moves as the list narrows, and closes the popup.
+  const options = popup.getByRole('option');
+  await expect(options).toHaveCount(1, { timeout: 15_000 });
+  await expect(options).toContainText(optionName);
+  await options.click();
+  await expect(popup).toBeHidden();
+  await expect(field).toContainText(optionName);
 }
 
 /** The deployment's detail page, as `navigateTo` takes it. */

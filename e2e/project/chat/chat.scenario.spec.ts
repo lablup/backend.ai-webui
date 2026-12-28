@@ -1,12 +1,12 @@
 // Scenario tests of the Chat feature (rules: e2e/README.md).
 // The stack serves no model, so the OpenAI-compatible API the page calls is
 // mocked (`@mock`). Chat history is the browser's own, new in every test.
-import { selectRevisionModalOption } from '../../utils/deployment-fixtures';
 import { test } from '../../utils/scenario-api';
 import {
   createDeployment,
   createModelFolder,
   findDeployment,
+  pickOption,
 } from '../../utils/scenario-deployment';
 import { loginAsAdmin, loginAsUser, navigateTo } from '../../utils/test-util';
 import {
@@ -201,7 +201,7 @@ test.describe('Chat scenarios', { tag: ['@chat'] }, () => {
       });
 
       await navigateTo(page, 'project/default/chat');
-      await selectRevisionModalOption(page, 'Deployment', deployment.name);
+      await pickOption(page, 'Deployment', deployment.name);
       await expect(modelSelect(page, MODELS[0])).toBeVisible(PAGE_LOAD);
       await converse(page, 'Which deployment is this?');
 

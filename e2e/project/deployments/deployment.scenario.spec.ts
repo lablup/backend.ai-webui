@@ -1,7 +1,6 @@
 // Scenario tests of the Deployment feature (rules: e2e/README.md).
 // The superadmin makes deployments: the everyday user of the stack cannot.
 import { resolveE2EParts } from '../../e2e-parts';
-import { selectRevisionModalOption } from '../../utils/deployment-fixtures';
 import { apiGql, test } from '../../utils/scenario-api';
 import {
   addRevision,
@@ -10,6 +9,7 @@ import {
   createRevisionPreset,
   detailPath,
   findDeployment,
+  pickOption,
   removeDeployment,
   uniqueName,
 } from '../../utils/scenario-deployment';
@@ -59,8 +59,8 @@ async function fillAdvancedRevision(
   folderName: string,
 ) {
   await dialog.getByRole('radio', { name: 'Advanced Mode' }).click();
-  await selectRevisionModalOption(page, 'Model Folder', folderName);
-  await selectRevisionModalOption(page, 'Runtime', 'nim');
+  await pickOption(page, 'Model Folder', folderName);
+  await pickOption(page, 'Runtime', 'nim');
   const preset = dialog.getByRole('button', { name: 'Resource Presets' });
   await preset.click(PAGE_LOAD);
   await page
@@ -146,7 +146,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await dialog
         .getByRole('textbox', { name: 'Deployment Name' })
         .fill(name, PAGE_LOAD);
-      await selectRevisionModalOption(page, 'Resource Group', 'default');
+      await pickOption(page, 'Resource Group', 'default');
       await fillAdvancedRevision(page, dialog, folder.name);
       await dialog.getByRole('button', { name: 'Create', exact: true }).click();
 
@@ -190,9 +190,9 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await expect(
         dialog.getByRole('textbox', { name: 'Deployment Name' }),
       ).toHaveValue(folder.name, PAGE_LOAD);
-      await selectRevisionModalOption(page, 'Runtime', 'nim');
-      await selectRevisionModalOption(page, 'Preset', preset.name);
-      await selectRevisionModalOption(page, 'Resource Group', 'default');
+      await pickOption(page, 'Runtime', 'nim');
+      await pickOption(page, 'Preset', preset.name);
+      await pickOption(page, 'Resource Group', 'default');
       await dialog.getByRole('button', { name: 'Deploy', exact: true }).click();
 
       await expect(page).toHaveURL(/\/deployments\/[0-9a-f-]{36}/, PAGE_LOAD);
@@ -231,7 +231,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await dialog
         .getByRole('textbox', { name: 'Deployment Name' })
         .fill(name, PAGE_LOAD);
-      await selectRevisionModalOption(page, 'Resource Group', 'default');
+      await pickOption(page, 'Resource Group', 'default');
       await dialog
         .getByRole('spinbutton', { name: 'Port 1' })
         .fill('8000', PAGE_LOAD);
@@ -247,14 +247,14 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await expect(
         page.getByRole('heading', { name, exact: true }),
       ).toBeVisible(PAGE_LOAD);
-      await expect(card(page, 'Execution')).toContainText(
-        'Bai Local Kernel',
-        PAGE_LOAD,
-      );
       await expect(card(page, 'Connection')).toContainText('8000 HTTP');
       await expectReady(page, name);
       const created = await findDeployment(name);
       expect(created?.managedBy).toBeNull();
+      // The form picks the image; the page shows the one the server stored.
+      await expect(card(page, 'Execution')).toContainText(
+        created!.currentRevision!.image!.architecture,
+      );
       expect(created?.currentRevision?.modelMountConfig).toBeNull();
     },
   );
@@ -345,7 +345,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await expect(
         dialog.getByRole('combobox', { name: 'Runtime' }),
       ).toContainText('nim', PAGE_LOAD);
-      await selectRevisionModalOption(page, 'Preset', preset.name);
+      await pickOption(page, 'Preset', preset.name);
       await dialog.getByRole('button', { name: 'Add Revision' }).click();
       await expect(dialog).toBeHidden(PAGE_LOAD);
 
