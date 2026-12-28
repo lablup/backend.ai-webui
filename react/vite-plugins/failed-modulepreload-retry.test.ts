@@ -40,9 +40,11 @@ describe('the retry of a failed modulepreload link in index.html', () => {
     vi.unstubAllGlobals();
   });
 
-  it('is a nonced script above the markup the build adds its links to', () => {
+  it('is a nonced script right after the browser check, above the links the build adds', () => {
     expect(script?.getAttribute('nonce')).toBe('{{nonce}}');
-    expect([...page.querySelectorAll('script, link')][0]).toBe(script);
+    expect(page.scripts[0].getAttribute('src')).toBe('manifest/app.js'); // ADR 0037: runs first
+    expect(page.scripts[1]).toBe(script);
+    expect(script?.closest('head')).not.toBeNull();
   });
 
   it('asks for the file exactly once, past the cache', () => {

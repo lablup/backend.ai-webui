@@ -109,7 +109,7 @@ is honored), which is exactly the prod delivery channel — making this a faithf
 ### `script-src 'self' 'nonce-{{nonce}}' 'strict-dynamic' 'wasm-unsafe-eval'` + `script-src-attr 'none'`
 
 - **`'nonce-{{nonce}}'`** authorizes the 6 nonced `<script>` tags in `index.html`
-  (`index.html:17,57,102,121,208,389`) and the Vite-injected entry module.
+  (`index.html:48,51,102,121,208,389`) and the Vite-injected entry module.
 - **`'strict-dynamic'`** propagates the nonce's trust to scripts the entry loads without a
   nonce of their own: Vite code-split chunks, `React.lazy` imports (`react/src/routes.tsx`),
   and the runtime plugin `import()` in `react/src/components/PluginLoader.tsx` and
@@ -198,7 +198,7 @@ beyond your own backend infra — an external image host would become a CSS-exfi
 
 ### `font-src 'self' data:`
 
-Self-hosted Roboto + Ubuntu woff/woff2 (`resources/fonts/*`, linked at `index.html:50-51`),
+Self-hosted Roboto + Ubuntu woff/woff2 (`resources/fonts/*`, linked at `index.html:41-42`),
 all same-origin → `'self'`. `data:` is not currently used but is a zero-cost margin against a
 future antd/icon-font upgrade inlining a base64 woff; data: fonts are not an XSS vector.
 
@@ -277,7 +277,7 @@ presence must be verified manually on the served response.
 
 `base-uri 'self'` closes the canonical `strict-dynamic` bypass: an injected
 `<base href="//evil">` would repoint Vite's relative chunk/modulepreload URLs (trusted via
-the nonced entry) onto an attacker origin. `index.html:24` ships a
+the nonced entry) onto an attacker origin. `index.html:15` ships a
 static `<base href="/">` and no code injects a `<base>` at runtime. `object-src 'none'`
 blocks `<object>/<embed>` plugin script execution (none used in source).
 
@@ -291,7 +291,7 @@ break SSO — verify a SAML/OpenID login during rollout.
 
 ### `manifest-src 'self'`
 
-Same-origin PWA `manifest.json` (`index.html:42`).
+Same-origin PWA `manifest.json` (`index.html:33`).
 
 ### `upgrade-insecure-requests` (PROD only)
 
@@ -305,7 +305,7 @@ Three coordinated mechanisms make every JS entry point either nonced or trusted 
 propagation:
 
 1. **`index.html` nonce placeholders.** All 6 `<script>` tags carry `nonce="{{nonce}}"`
-   (`index.html:17,57,102,121,208,389`), plus `<meta property="csp-nonce" nonce="{{nonce}}">`
+   (`index.html:48,51,102,121,208,389`), plus `<meta property="csp-nonce" nonce="{{nonce}}">`
    (`index.html:14`) as the runtime nonce source for Vite's `__vitePreload` helper, and
    `globalThis.baiNonce = "{{nonce}}"` (`index.html:111`) as the mirror that all runtime
    injectors read. The web server substitutes `{{nonce}}` per request (empty in dev).
