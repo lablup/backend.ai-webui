@@ -31,7 +31,7 @@ The checks run when you open **Diagnostics**. Most of them also run when you log
 | **Web Server Configuration** | The addresses, container images, menu names and plugin paths in `config.toml` and in System Settings are valid. The API address and the WebSocket proxy (`wsproxy.proxyURL`) both use HTTPS, or both use HTTP. |
 | **App Config** | The entries in which the WebUI keeps its settings and the theme are registered on the server. Without them, neither can be saved. |
 
-The web server creates `config.toml` from its own configuration file, which is `webserver.conf` unless your installation uses another name. To correct a value from `config.toml`, change it in that file, where its name can be different, and restart the web server. Correct a value from System Settings in [System Settings](#system-settings). If you do not run the web server yourself, ask whoever does.
+The web server creates `config.toml` from its own configuration file, which is `webserver.conf` unless your installation uses another name. To correct a value from `config.toml`, change it in the configuration file of the web server, where its name can be different, and restart the web server. Correct a value from System Settings in [System Settings](#system-settings). If you do not run the web server yourself, ask whoever does.
 
 <a id="repair-app-config"></a>
 
