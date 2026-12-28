@@ -35,6 +35,7 @@ import {
   publishedImagePath,
   sharedFolders,
 } from "./site-syntax.js";
+import { joinWideLines } from "./cjk-line-breaks.js";
 import { mapOutsideCode } from "./code-fences.js";
 import { mapProse } from "./markdown-publish.js";
 import {
@@ -975,7 +976,7 @@ export async function processMarkdownFilesForWeb(
       .relative(path.join(srcDir, lang), mdPath)
       .split(path.sep)
       .join("/");
-    let htmlContent = await marked.parse(markdown);
+    let htmlContent = joinWideLines(await marked.parse(markdown));
     if (multiPage && pageUrls === "folder") {
       htmlContent = rewriteHtmlImagePaths(htmlContent, sourcePath);
     }
