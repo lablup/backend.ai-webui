@@ -40,12 +40,12 @@ const DEPLOYED_ANCHORS: Array<[string, string, string]> = [
     'trouble_shooting/trouble_shooting.md',
     'trouble_shooting-faqs-troubleshooting',
   ],
-  ['ko', 'vfolder/vfolder.md', 'vfolder-데이터-폴더-활용하기'],
-  ['ko', 'vfolder/vfolder.md', 'vfolder-스토리지-폴더-생성'],
+  ['ko', 'vfolder/vfolder.md', 'vfolder-데이터'],
+  ['ko', 'vfolder/vfolder.md', 'vfolder-스토리지-폴더-생성하기'],
   [
     'ko',
     'folder_transfer/folder_transfer.md',
-    'folder_transfer-filebrowser-기본-사용법',
+    'folder_transfer-filebrowser-사용하기',
   ],
 ];
 

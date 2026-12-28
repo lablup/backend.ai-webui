@@ -48,4 +48,4 @@ fields:
     label: Model Folder
     meaning: The storage folder holding the model files a deployment mounts.
     concept: storage-folder
-    docs: vfolder#models
+    docs: vfolder#find-a-folder
