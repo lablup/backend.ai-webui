@@ -82,7 +82,7 @@ fields:
   status_info:
     label: Status Info
     meaning: A short reason string qualifying the status, shown as a second badge next to it.
-    docs: session_page#find-out-why-a-session-does-not-start
+    docs: session_page#see-in-the-scheduling-history-why-a-session-does-not-start
     values:
       scheduled:
         meaning: The scheduler accepted the session and assigned it an agent.
@@ -130,7 +130,7 @@ fields:
         variant: neutral
   priority:
     meaning: The scheduling priority the session was queued with; a higher number is served first.
-    docs: session_page#find-out-why-a-session-does-not-start
+    docs: session_page#see-in-the-scheduling-history-why-a-session-does-not-start
   scaling_group:
     meaning: The resource group whose agents the session was scheduled onto.
     concept: resource-group
@@ -138,7 +138,7 @@ fields:
   queue_position:
     label: Queue Position
     meaning: How far down the pending queue the session currently sits, counted from one in the UI.
-    docs: session_page#find-out-why-a-session-does-not-start
+    docs: session_page#see-in-the-scheduling-history-why-a-session-does-not-start
   occupied_slots:
     label: Allocated Resources
     meaning: The resource slots the session actually holds right now.

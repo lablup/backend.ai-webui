@@ -21,7 +21,7 @@ A compute session is a container that runs your code with the CPU, memory and ac
 
 If you selected no folder, **No storage folder is mounted** appears, even if you have auto-mounted folders. To go on, click **Start**.
 
-A notification at the bottom right shows the status of the session until you close it or the session ends. Its buttons open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the top bar.
+A notification at the bottom right shows the status of the session until you close it or the session ends. The session is ready when it says **RUNNING**; to open Jupyter or another app, see [Open an app](#use_session). The buttons in the notification open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the top bar.
 
 ![=384px](../images/session_notification.webp)
 
@@ -40,9 +40,11 @@ A superadmin can start a session for another user by [working as that user](#use
 
 A batch session has three more fields:
 
-- **Startup Command** (required): the command or script to run when the session is ready.
+- **Startup Command** (required): the command or script to run when the session is ready. Keep a script in a folder that you mount, and enter its path inside the session, for example `python /home/work/my-folder/train.py`.
 - **Session Starts**: select **Enable** to set the earliest start time. The session never starts before it, but it can start later if resources are short.
 - **Batch Job Timeout Duration**: select **Enable** to set the longest run time. The session is terminated when it runs longer.
+
+After the command has ended, find the session under **Finished** on the **Sessions** page. Its [log](#query-compute-session-log) holds the output and the errors. Save result files in a mounted folder.
 
 ![](../images/session_type_batch.webp)
 
@@ -69,7 +71,7 @@ To use an image that is not in the list, enter its full name in **Image Name (Ma
 
 Do not put quotation marks around a value: they become part of it.
 
-The launcher does not remember the values of variables whose name looks secret, such as `HF_TOKEN` or `DB_PASSWORD`. Enter them again when you start a session from **Recent History** or reload the page.
+Variables whose name looks secret, such as `HF_TOKEN` or `DB_PASSWORD`, reach the session like the others, but the launcher does not remember their values. Enter them again when you start a session from **Recent History** or reload the page.
 
 ## Resource Allocation
 
@@ -83,10 +85,12 @@ The launcher does not remember the values of variables whose name looks secret, 
 |---|---|
 | **CPU** | More cores help only if your program uses several of them. |
 | **Memory** | With a GPU, allocate at least twice the memory of the GPU. |
-| **Shared Memory (SHMEM)** | Part of **Memory** that processes use to exchange data. Leave **Auto** on, or turn it off to set the amount. For training with several processes, 1 GB or more is recommended. |
+| **Shared Memory (SHMEM)** | Part of **Memory** that processes use to exchange data. Leave **Auto** on, or turn it off to set the amount. **Auto** normally gives 1 GB from 4 GB of memory on, and 64 MB below that. For training with several processes, 1 GB or more is recommended. |
 | **AI Accelerator** | The number of GPUs or NPUs, or a [fraction of a GPU](#gpu-virtualization-and-fractional-gpu-allocation). |
 
 Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.
+
+If you ask for more than what is free now, the session waits as **PENDING**.
 
 ### Select an agent
 
@@ -96,11 +100,9 @@ Selecting an agent is supported only for sessions with a single container.
 
 ### Use several containers
 
-To run one session on several containers, select **Multi Node** or **Single Node** in **Cluster Mode** and set the number of nodes or containers below it. With two or more, accelerators can be set only in whole numbers. [Cluster sessions](#backendai-cluster-compute-session) explains which mode to choose.
+To run one session on several containers, select **Multi Node** or **Single Node** in **Cluster Mode** and set the number of nodes or containers below it. Each container gets the resources you set above. With two or more, accelerators can be set only in whole numbers. [Cluster sessions](#backendai-cluster-compute-session) explains which mode to choose.
 
 ![=652px](../images/cluster_mode.webp)
-
-If they need more than what is free now, the session waits as **PENDING**.
 
 ### Limit the number of threads
 
@@ -128,7 +130,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 Two folders cannot have the same container path, and neither can a folder and an auto-mounted folder. The launcher shows an error until you change one of them.
 
-In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, click its name. The [folder explorer](#explore-folder) opens.
+In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, or to upload files to it, click its name. The [folder explorer](#explore-folder) opens.
 
 Folders with an [auto-mount setting](#automount-folder) are mounted without being selected. They are listed under **Automount Folders**.
 
@@ -139,7 +141,7 @@ If a folder can no longer be mounted, for example because its sharing has ended,
 
 ## Network
 
-To reach a server that you run inside the session, enter its port in **Preopen Ports**.
+To reach a server that you run inside the session, enter its port in **Preopen Ports**. You cannot add a port after the session has started.
 
 - Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press Enter, a comma or a space after each one.
 - The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.
