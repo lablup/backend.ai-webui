@@ -158,7 +158,7 @@ place the panel on the board.
 
 ![](../images/dashboard_panel_modal.webp)
 
-**Deployments** panels list the project's model deployments, using the same
+**Deployments** panels list model deployments (only your own on your dashboard), using the same
 table as the Deployments page: name, status, replica summary, model, and
 created at. Clicking a deployment's name opens its detail page.
 

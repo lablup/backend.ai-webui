@@ -44,7 +44,7 @@ The table displays the following columns:
 
 Roles are categorized into two source types:
 
-- **System**: Automatically generated roles. You cannot edit their name, description, or permissions, but you can manage their user assignments.
+- **System**: Automatically generated roles. You cannot edit their name, description, or permissions, but you can manage their user assignments, except for the project admin role.
 - **Custom**: Roles created by superadmins. Their name, description, user assignments, and permissions are all editable.
 
 ## Create a role
@@ -171,7 +171,7 @@ The **Role Assignments** tab in the role detail drawer shows which users are ass
 
 ![](../images/rbac_add_user_modal.webp)
 
-Adding users is a bulk operation — you can select several users in a single pass and assign them all at once. If some assignments fail, the modal stays open and a bulk-error modal lists each failed user with an error message and success and failure counts. The users that were assigned successfully are cleared from the selection, so only the failed users remain selected and you can click **Add** again to retry just those.
+Adding users is a bulk operation — you can select several users in a single pass and assign them all at once. If some assignments fail, the modal stays open and a bulk-error modal lists each failed user with an error message. The users that were assigned successfully are cleared from the selection, so only the failed users remain selected and you can click **Add** again to retry just those.
 
 <!-- ![](../images/rbac_assign_user_partial_failure.webp) -->
 <!-- TODO: Capture the Add User modal with the bulk-error modal listing failed assignments -->
@@ -194,7 +194,7 @@ You can revoke a single user or several users at once.
 
 To revoke a single user:
 
-1. In the **Role Assignments** tab, hover over the user row and click the revoke (trash) icon next to the user.
+1. In the **Role Assignments** tab, click the revoke (trash) icon next to the user.
 2. A **Revoke User** confirmation modal opens. Review the listed user(s) and click **Revoke User** to confirm, or **Cancel** to dismiss.
 
 ![=520px](../images/rbac_revoke_confirm_modal.webp)

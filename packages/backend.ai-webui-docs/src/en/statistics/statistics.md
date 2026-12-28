@@ -64,8 +64,7 @@ Each metric card plots two lines over the selected period, identified in the cha
 - **Used**: The actual amount the sessions used over the period.
 
 A red dashed reference line labeled **Avg Used** marks the average used value across the selected range, so you
-can quickly compare the current usage against the period average. As on the Allocation History tab, hover the
-question-mark icon next to a metric title to see a description of what the metric measures.
+can quickly compare the current usage against the period average. As on the Allocation History tab, some metric titles have a question-mark icon; hover it to see a description of what the metric measures.
 
 The metric graph cards can be rearranged and resized by dragging, allowing you to customize the layout to
 your preference.

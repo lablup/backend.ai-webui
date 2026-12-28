@@ -65,7 +65,7 @@ To mount a subfolder instead of the whole folder, fill in the **Path in folder (
 Click the field to browse the folder and pick a path; leaving it empty mounts the folder root.
 :::
 
-Backend.AI gives an option to preserve files in folders when a compute session is deleted.
+Files in a mounted folder stay when the compute session is deleted.
 The example below illustrates what's happening.
 
 Under the `user2-vfolder`, create a `test_file`.

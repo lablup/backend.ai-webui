@@ -29,9 +29,7 @@ browser's cache and/or application data.
 ### The WebUI says I am offline
 
 A red **Offline: Not connected to any networks.** banner at the top of the page
-means the Backend.AI server could not be reached. Check your network
-connection, and confirm with your administrator that the Backend.AI server is
-running. The WebUI keeps re-checking while the banner is shown, so the banner
+means your computer has no network connection. Check the connection. If your computer is online but the server responds slowly, a yellow banner is shown instead; ask your administrator whether the Backend.AI server is running. The WebUI keeps re-checking while the banner is shown, so the banner
 disappears on its own within a few seconds once the server is reachable again.
 
 <a id="route-error-pages"></a>

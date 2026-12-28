@@ -151,7 +151,7 @@ The text file editor opens in a modal with a code editor interface. The editor a
 
 ![](../images/text_file_editor_modal.webp)
 
-The editor supports both light and dark themes matching your UI preferences. You can edit the file content, then click **Save** to upload the modified file, or **Cancel** to discard changes.
+The editor supports both light and dark themes matching your UI preferences. You can edit the file content, then click **Save** to upload the modified file, or **Cancel** to close the editor. If there are unsaved changes, a dialog asks whether to save them.
 
 :::note
 Saving from the editor uploads the modified file, so the **Edit File** action requires **both** permission to create and update content in this storage folder (granted via folder sharing permission or your role on the folder) **and** the upload and modify permissions on the storage host that hosts it. If either grant is missing, the action is unavailable. Files larger than 1 MB cannot be edited. If the file fails to load, an error message will be displayed.
@@ -372,9 +372,7 @@ You will see that moving operation is successfully finished.
 
 
 :::note
-FileBrowser is provided via application inside a compute session currently.
-We are planning to update FileBrowser so that it can run independently
-without creating a session.
+FileBrowser is provided via application inside a compute session.
 :::
 
 ## Using SFTP server

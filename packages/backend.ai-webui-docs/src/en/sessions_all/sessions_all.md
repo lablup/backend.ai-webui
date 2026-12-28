@@ -110,8 +110,7 @@ For detailed explanations of each item that can be set on the second page, pleas
 refer to the following:
 
 - Environments: Users can select the base environment for compute sessions such as
-  TensorFlow, PyTorch, C++, etc. The compute session will automatically included into the base environment library.
-  If users choose another environment, the corresponding packages will be installed by default.
+  TensorFlow, PyTorch, C++, etc. The session starts with the libraries of the selected environment installed.
 - Version: Users can specify the version of the environment.
   There are multiple versions in a single environment. For example, TensorFlow has multiple versions such as 1.15, 2.3, etc.,
 - Image Name: Users can specify the name of the image to be used for the
@@ -508,13 +507,12 @@ The scheduling history table displays records with the following columns:
 - **Attempts**: How many times this scheduling step was attempted
 - **Message**: A summary message for this scheduling step
 
-You can sort the table by the **Created At** or **Updated At** columns to view records in your
-preferred order.
+The newest record comes first.
 
 #### History table pagination
 
 The scheduling history table is paginated with offset-based pagination. The default page size is 10
-records per page. Changing a filter or the sort order automatically resets the view back to page 1.
+records per page. Changing a filter automatically resets the view back to page 1.
 
 #### Expandable sub-steps
 
@@ -530,8 +528,8 @@ The sub-steps table includes the following columns:
 - **Result**: The outcome of the sub-step, shown as a color-coded badge
 - **Error Code**: A specific error code if the step failed
 - **Message**: Detailed information or error description
-- **Started At**: When the sub-step began
-- **Ended At**: When the sub-step completed
+- **Duration**: How long the sub-step took
+- **Time**: When the sub-step started and ended
 
 #### Result badge colors
 
@@ -785,8 +783,8 @@ The same badge replaces the plain label of the utilization entry in the
 The badge has three levels, described in the popover legend as:
 
 - **Safe**: The current average utilization is comfortably above the threshold.
-- **Warning**: The current average is above the threshold, but close to it.
-- **At risk**: The current average is below the threshold.
+- **Warning**: The current average is below 10 times the threshold.
+- **At risk**: The current average is below 2 times the threshold.
 
 The badge changes level before the average actually falls below the threshold, so a
 session can show **At risk** while its current average is still above the configured

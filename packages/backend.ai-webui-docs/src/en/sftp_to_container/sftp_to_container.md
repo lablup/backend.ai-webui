@@ -71,8 +71,7 @@ file as the SSH private key. Each FTP client may adopt different way, so refer t
 each FTP client manual for details.
 
 :::note
-The SSH/SFTP connection port number is randomly assigned each time when a session
-is created. If you want to use a specific SSH/SFTP port number, check
+The SSH/SFTP connection port number is randomly assigned when you open the connection. If you want to use a specific SSH/SFTP port number, check
 **Try preferred port** in the app dialog and enter a port number between 1025
 and 65534 before you click the SSH / SFTP icon. If the option is not shown, ask
 your administrator to enable it. However, if
@@ -124,7 +123,7 @@ part of the path failed:
 
 ## For Windows / FileZilla
 
-Backend.AI WebUI app supports OpenSSH-based public key connection (RSA2048).
+Backend.AI WebUI app supports OpenSSH-based public key connection.
 To access with a client such as PuTTY on Windows, a private key must be
 converted into a `ppk` file through a program such as PuTTYgen. You can refer
 to the following link for the conversion method:
@@ -182,21 +181,16 @@ Link: https://aka.ms/vscode-remote/download/extension
 
 After installing the extension, you should configure the SSH connection for the
 compute session. In the VSCode Remote Connection dialog, click the copy icon button
-to copy the Visual Studio Code remote SSH password. Also, remember the host and
-the port number shown in the dialog.
+to copy the Visual Studio Code remote SSH password. Also copy the SSH config block shown in the dialog.
 
 ![=418px](../images/download_ssh_key.webp)
 
 Then, set the SSH config file. Edit the `~/.ssh/config` file (for Linux/Mac)
-or `C:\Users\[user name]\.ssh\config` (for Windows) and add the following block.
-Enter the host and the port number from the dialog in the `Hostname` and `Port`
-lines.
-For convenience, we set the hostname to `bai-vscode`. It can be changed to any alias.
+or `C:\Users\[user name]\.ssh\config` (for Windows) and paste the block you copied. It looks like the example below. For convenience, we set the hostname to `bai-vscode`. It can be changed to any alias.
 
 ```
 Host bai-vscode
 User work
-# write down the host and the port number that you remembered
 Hostname 127.0.0.1
 Port 49335
 StrictHostKeyChecking no

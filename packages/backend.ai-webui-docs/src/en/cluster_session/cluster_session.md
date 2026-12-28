@@ -9,8 +9,7 @@ navTitle: Cluster Session
 ### Overview of Backend.AI cluster compute session
 
 Backend.AI supports cluster compute session to support distributed computing /
-training tasks. A cluster session consists of multiple containers, each of which
-is created across multiple Agent nodes. Containers under a cluster session are
+training tasks. A cluster session consists of multiple containers, which are placed on one or more Agent nodes. Containers under a cluster session are
 automatically connected each other through a dynamically-created private
 network. Temporary domain names (`main1`, `sub1`, `sub2`, etc.) are also
 given, making it simple to execute networking tasks such as SSH connection. All
@@ -56,10 +55,6 @@ For detailed about Backend.AI cluster session, refer to the following.
      compute session. If there is no single agent with enough resources to
      create all containers at the same time, the session will stay in a pending
      (`PENDING`) state.
-   * “Multi Node” is selected for Cluster Mode, but there is a single agent with
-     enough resources that can create all containers at the same time, then, all
-     containers are deployed on that agent. This is to reduce network latency as
-     much as possible by excluding external network access.
 
 Each container in a cluster session has the following environment variables. You
 can refer to it to check the cluster configuration and currently connected

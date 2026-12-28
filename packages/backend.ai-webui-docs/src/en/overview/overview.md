@@ -37,8 +37,7 @@ achieves more intuitive use.
   Users are divided into normal users, domain admins, and superadmins according
   to their privileges. While ordinary users can only perform tasks related to
   their computing sessions, domain admins have the authority to perform
-  tasks within a domain, and superadmins perform almost all tasks throughout the
-  system. A user belongs to one domain and can belong to
+  tasks within a domain, and superadmins perform almost all tasks throughout the system. The WebUI has no separate administration pages for domain admins. A user belongs to one domain and can belong to
   multiple projects within a domain.
 - Compute session, container: An isolated virtual environment in which your
   code runs. It looks like a real Linux server with full user rights,

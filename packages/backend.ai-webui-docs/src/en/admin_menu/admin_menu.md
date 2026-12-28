@@ -6,7 +6,7 @@ navTitle: Admin Features
 
 # Admin Features
 
-Superadmins land on the administration pages right after logging in, and move between them and the user pages with **Switch to Admin Console** and **Switch to User Console** in the user menu. While you are on these pages, the sidebar lists only the administration menus. User information registered in Backend.AI is listed under the **Users** menu. A super-admin can see all users' information, and create or deactivate users.
+Superadmins land on the administration pages right after logging in, and move between them and the user pages with **Switch to Admin Console** and **Switch to User Console** in the user menu. While you are on these pages, the sidebar lists only the administration menus. User information registered in Backend.AI is listed under the **Users** menu. A super-admin can see the information of all users in the current domain, and create or deactivate users.
 
 ![](../images/admin_user_page.webp)
 
@@ -128,7 +128,7 @@ sequential numbers to the prefix.
 - **Email prefix (before @)**: The prefix portion of the auto-generated email addresses.
   Must contain only letters, numbers, dots, hyphens, or underscores (max 30 characters).
 - **Email suffix (after @)**: The domain portion of the auto-generated email addresses.
-  This field displays a `@` prefix automatically (max 30 characters).
+  Enter it without the `@` (max 30 characters).
 - **Number of users**: The number of user accounts to create (1 to 100). A live email
   preview is displayed below this field, showing the email addresses that will be generated.
   For 4 or fewer users, all emails are shown. For more than 4, the first two, an ellipsis,
@@ -190,8 +190,8 @@ A file that is missing one of these two columns is rejected, and the dialog expl
 
 - **password**: The initial password. The same password rules apply as for single user creation (at least 8 characters with at least 1 alphabet, special character, and number). A password is still required for every account, but it does not have to come from the file — see the note below.
 - **full_name**: The user's display name.
-- **role**: The user's role (`user`, `admin`, or `superadmin`). Defaults to `user` if omitted.
-- **status**: The user's initial status (`active` or `inactive`). Defaults to `active` if omitted.
+- **role**: The user's role (`user`, `admin`, `superadmin`, or `monitor`). Defaults to `user` if omitted.
+- **status**: The user's initial status (`active`, `inactive`, `before-verification`, or `deleted`). Defaults to `active` if omitted.
 - **description**: An optional description for the user.
 - **need_password_change**: Whether the user must change their password on first login (`true` or `false`). If the file has no such column, the **Password change required** value of the **Defaults** panel applies, which is off by default. An empty cell means `false`.
 - **resource_policy**: The name of the resource policy to assign.
@@ -202,7 +202,7 @@ A file that is missing one of these two columns is rejected, and the dialog expl
 The left side of the dialog holds a **Defaults** panel. Any value you set there fills in the matching
 field for every row that leaves it blank, so you do not have to repeat it in each CSV cell. The panel
 covers **Project**, **Resource Policy**, **Password**, **Password change required**, and
-**Description**. Fields you leave alone read `No default`.
+**Description**. Fields you leave alone read `No default`, except **Resource Policy**, which starts as `default`.
 
 After selecting your CSV file, the dialog shows a preview table listing all rows with the following indicators:
 
@@ -257,8 +257,7 @@ selected users:
 - **Resource Policy**: Apply a user resource policy to every selected account.
 - **Container UID**, **Container GID**, **Supplementary GID**: Set the numeric IDs assigned to processes inside the container.
 
-When the operation finishes, a message reports how many of the selected users were updated. Any account
-that could not be changed is reported separately with its own error.
+When the operation finishes, a message reports how many of the selected users were updated. If some accounts could not be changed, one message shows the errors together, without the account names.
 
 <a id="inactivate-user-account"></a>
 
@@ -480,8 +479,8 @@ URL changes to this path so that the deployment detail can be linked to or bookm
 
 When you open a deployment from the Admin Deployments page, the **Revisions** card on the Deployment Detail Page provides three tabs: **Current Revision**, **Revision History**, and **Audit Log**. These behave the same as on the user-facing Deployments page — for the full description of each tab, see the [Revisions Tab](#revisions-tab) section in the Model Deployment documentation.
 
-- **Current Revision**: Shows the full configuration of the revision currently serving traffic. This includes a **Runtime Parameters** row that lists the runtime-variant parameter values configured for the revision (for `vLLM` and `SGLang` runtimes).
-- **Revision History**: Lists every revision added to the deployment. Clicking a revision opens a detail view that shows the full configuration of that revision, including the **Runtime Parameters** row for `vLLM` and `SGLang` revisions.
+- **Current Revision**: Shows the full configuration of the revision currently serving traffic. This includes a **Runtime Parameters** row that lists the runtime-variant parameter values configured for the revision, or `-` when there are none.
+- **Revision History**: Lists every revision added to the deployment. Clicking a revision opens a detail view that shows the full configuration of that revision, including the **Runtime Parameters** row.
 - **Audit Log**: Shows a record of actions performed on the deployment.
 
 The **Audit Log** tab tracks all action history for the deployment. Each entry includes:
@@ -564,7 +563,7 @@ The deletion confirmation dialog includes an **Also delete the associated model 
 - When this option is checked, the storage folder (vfolder) linked to the model card is moved to the trash at the same time the model card is removed. A trash notification appears so superadmins can confirm that the linked folder was sent to the trash, and the folder can be restored (or permanently deleted) from **Data > Trash** if needed. Note that deleting the associated folder also removes every other model card that references the same folder.
 - When this option is unchecked, only the model card record is removed; the linked storage folder remains untouched and can be reused for another model card.
 
-The same behavior applies to **bulk deletion** (the label becomes **Also delete the associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and a trash notification is shown for each folder that was moved.
+The same behavior applies to **bulk deletion** (the label becomes **Also delete the associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and one trash notification is shown.
 
 <a id="prometheus-query-presets"></a>
 
@@ -595,13 +594,13 @@ The preset table lists all Prometheus query presets across the cluster. The main
 
 Other columns, such as **ID**, **Description**, and **Created At**, are hidden by default. Turn them on in the column settings.
 
-You can search and narrow the list with the property filter above the table, and click any column header to change the sort order. The **Category** property can be selected from the categories defined on this cluster instead of typing a category ID.
+You can search and narrow the list with the property filter above the table, and change the sort order by name, creation time, or update time. The **Category** property can be selected from the categories defined on this cluster instead of typing a category ID.
 
 <a id="prometheus-preset-column-settings"></a>
 
 ### Column settings persistence
 
-The table includes a column-settings control that lets you hide columns you do not need and reorder the visible columns. Your choices are **persisted across sessions** per browser, so the table opens with your preferred layout the next time you visit the tab. Resetting the column settings restores the default Backend.AI layout.
+The table includes a column-settings control that lets you hide columns you do not need and reorder the visible columns. Your choices are **saved to your account**, so the table opens with your preferred layout the next time you visit the tab. Resetting the column settings restores the default Backend.AI layout.
 
 <a id="prometheus-preset-create"></a>
 
@@ -761,7 +760,7 @@ End users apply a deployment preset through the **Create New Deployment with Pre
 
 ![](../images/vfolder_deploy_preset_detail.webp)
 
-The **Deployment Preset Detail** view shows every field that the preset will apply when used — image, runtime, resources, cluster mode, replica count, visibility, and so on. It also includes a **Health Check** card:
+The **Deployment Preset Detail** view shows the main settings of the preset — image, runtime, resources, cluster mode, replica count, and visibility. If the preset has a model definition, it also includes a **Health Check** card:
 
 - When health check is enabled in the preset: the card shows **Enabled** along with the configured Path, Interval, Max Retries, Max Wait Time, Status Code, and Startup Grace Period.
 - When health check is disabled: the card shows **Disabled**.
@@ -965,7 +964,7 @@ To create a new project resource policy, click the **Create** button at the top 
 ![=520px](../images/create_project_resource_policy.webp)
 
 - **Name**: The name of the project resource policy.
-- **Max Folder Count**: The maximum number of project folders that an administrator can create.
+- **Max Folder Count**: The maximum number of folders that one project can have.
   If the project folder count exceeds this value, the administrator will not be able to create
   a new project folder. If set to Unlimited, it will be displayed as "∞".
 - **Max Folder Size**: The maximum size of the project's storage space. If the project's storage
@@ -1038,8 +1037,7 @@ own controls, refer to the [Session List View](#session-list-view-and-refresh) s
 
 ## Fair share scheduler
 
-The Fair Share Scheduler page is available in the
-**Admin Settings** menu. This feature allows superadmins to manage fair share scheduling weights
+To open the Fair Share Scheduler page, select **Scheduler** in the admin sidebar menu. This feature allows superadmins to manage fair share scheduling weights
 across a hierarchical structure of resource groups, domains, projects, and users.
 
 Fair share scheduling allocates compute resources based on historical usage patterns,
@@ -1249,11 +1247,6 @@ nodes, there will be an `installed` tag in the Status column. Private images
 additionally show a `Private` tag in the Status column, and a private image
 cannot be selected in the session launcher even when it is installed.
 
-:::note
-The feature to install images by selecting specific agents is currently
-under development.
-:::
-
 ![](../images/image_list_page.webp)
 
 
@@ -1429,7 +1422,7 @@ would not be shown.
 
 The resource preset dialog includes:
 
-- **Preset Name**: A unique name for the preset (only alphanumeric characters, periods, hyphens, and underscores allowed).
+- **Preset Name**: A name for the preset, unique within its resource group (only alphanumeric characters, periods, hyphens, and underscores allowed).
 - **Resource Group**: Associate the preset with a specific resource group. This field is optional — leave it empty (or clear it) to keep the preset global, so it applies regardless of the resource group.
 - **Resource Preset**: Dynamic fields for each available resource type (CPU, Memory, GPU, etc.). Memory fields support dynamic unit input (`MiB`, `GiB`, `TiB`, `PiB`).
 - **Shared Memory**: The amount of shared memory allocated for the preset. This value must be less than the **Memory** value.
@@ -1437,8 +1430,7 @@ The resource preset dialog includes:
 ![=520px](../images/modify_resource_preset_dialog.webp)
 
 You can also create a resource preset by clicking the **Create Preset** button in the
-right top of the Resource Presets tab. Resource preset names must still be
-unique. If you enter a name that already exists, the server rejects the request
+right top of the Resource Presets tab. Resource preset names must be unique within a resource group. If you enter a name that already exists there, the server rejects the request
 when you click **Create** and an error message is displayed.
 
 ![=520px](../images/create_resource_preset_dialog.webp)
@@ -1721,7 +1713,7 @@ of the drawer, whether or not the host supports quotas.
 
 In Backend.AI, there are two types of vfolders created by user and admin(project). In this section,
 we would like to show how to check current quota setting per-user and how to configure it.
-First, on the Capacity tab, make sure the active sub-tab of the Quota Settings panel is `For User`. Then, select user you desire to
+First, on the **Capacity** tab, select `For User`. Then, select user you desire to
 check and edit the quota. You can see the quota id that corresponds to user's id and the configuration already set
 in the table, if you already set the quota.
 
@@ -1737,8 +1729,7 @@ Click the Edit button in the Quota Scope ID column to open the modal for configu
 
 #### Set project quota
 
-Setting a quota on project-folder is similar to setting a user quota. The only difference is that you
-set the active sub-tab of the Quota Settings panel to `For Project` and then select the project, as in
+Setting a quota on project-folder is similar to setting a user quota. The only difference is that you select `For Project` on the **Capacity** tab and then select the project, as in
 the picture below. The rest are the same.
 
 ![](../images/per_project_quota.webp)
@@ -1765,8 +1756,7 @@ is used as the default value.
 
 ## System settings
 
-Select **System Settings** from the admin sidebar menu to manage how the WebUI behaves for
-everyone on the server. The page has two tabs: **System Settings** and **Configurations**.
+Select **System Settings** from the admin sidebar menu to manage how the WebUI behaves for everyone in the current domain. The page has two tabs: **System Settings** and **Configurations**.
 
 On the **System Settings** tab, superadmins set the options the WebUI offers to every user in
 the domain, such as the available sign-in options, session creation options, and sidebar menus.
@@ -1885,10 +1875,6 @@ only possible when the scheduler is FIFO.
 ![=360px](../images/system_setting_dialog_scheduler_settings.webp)
 
 :::note
-We will continue to add broader range of setting controls.
-:::
-
-:::note
 System settings are default settings. If resource group has certain value,
 then it overrides configured value in system settings.
 :::
@@ -1917,16 +1903,11 @@ bar at the top of the page filters the list when you are looking for a specific 
   Backend.AI-connected docker registry. The scan can take a long time; progress is reported in the
   notification area.
 
-:::note
-We will continue to add other settings needed for management, such as
-removing unused images or registering periodic maintenance schedules.
-:::
-
 <a id="system-announcement"></a>
 
 ### System announcement
 
-Superadmins can publish a short message that every user sees as a banner at the top of
+Superadmins can publish a short message that every user in the current domain sees as a banner at the top of
 every page — for example, a planned maintenance window. The announcement is written in Markdown and is
 managed entirely from the WebUI, whether or not one has been published before.
 
@@ -1950,7 +1931,7 @@ message below it is optional; readers see it when they expand the banner. You wr
 
 The footer holds four actions:
 
-- **Publish**: Saves the announcement and makes the banner visible to every user.
+- **Publish**: Saves the announcement and makes the banner visible to every user in the current domain.
 - **Save as Draft**: An option in the **Publish** menu. It saves the announcement without showing it to
   users, and the dialog marks a saved draft as a **Draft**.
 - **Cancel**: Closes the dialog without saving.
@@ -2001,8 +1982,7 @@ addresses are stored as observed.
 The Information page shows the details of the Backend.AI installation:
 
 - **Core**: The Manager version and the API version.
-- **Security**: Whether the default administrator account has been changed, and whether the connection
-  uses SSL.
+- **Security**: Whether the connection uses SSL.
 - **Component**: The components that Backend.AI uses: Docker, PostgreSQL, ETCD, and Redis.
 - **License**: Whether the license is valid, with its type, licensee, key, and expiration date.
 
@@ -2124,7 +2104,7 @@ The toolbar provides:
 - `Apply`: Saves the current settings as the theme.
 - `Preview`: Opens a new window that previews the current theme changes.
 - `JSON Config`: Opens a modal where the theme configuration can be edited directly as JSON and exported. An imported file is loaded into the draft, which you then save with `Apply`.
-- A reset control that restores all branding settings to their defaults.
+- A reset control that returns all branding settings to the theme that is applied now.
 - A search bar to filter the settings.
 
 The settings are divided into the following groups:
