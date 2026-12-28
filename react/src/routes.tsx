@@ -1540,7 +1540,7 @@ const STokenGuard: React.FC<{
       sToken={sToken}
       onManagerSupported={preloadShell ? preloadAfterSignIn : undefined}
       onSuccess={(client) => {
-        persistPostLoginState(client);
+        persistPostLoginState(client, sToken);
         // Mirror LoginView's postConnectSetup so `PluginLoader` (which gates
         // on this atom) loads plugins on the sToken entry paths too. Without
         // this set, Electron and plugin-enabled deployments would leave
@@ -1681,7 +1681,7 @@ export const routes: RouteObject[] = [
               sToken={sToken ?? ''}
               extraParams={extraParams}
               onSuccess={(client) => {
-                persistPostLoginState(client);
+                persistPostLoginState(client, sToken);
                 clearSToken(null);
               }}
             >
@@ -1722,7 +1722,7 @@ export const routes: RouteObject[] = [
               sToken={sToken ?? ''}
               extraParams={extraParams}
               onSuccess={(client) => {
-                persistPostLoginState(client);
+                persistPostLoginState(client, sToken);
                 clearSToken(null);
               }}
             >
