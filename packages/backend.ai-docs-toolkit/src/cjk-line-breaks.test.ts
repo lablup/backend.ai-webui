@@ -27,7 +27,7 @@ describe("joinWideLines", () => {
     ["three lines", "一行\n二行\n三行", "一行二行三行"],
   ];
   for (const [name, html, joined] of cases) {
-    it(`joins ${name}`, () => assert.equal(joinWideLines(html), joined));
+    it(`joins ${name}`, () => assert.equal(joinWideLines(html, "ja"), joined));
   }
 
   const kept: Array<[name: string, html: string]> = [
@@ -43,12 +43,20 @@ describe("joinWideLines", () => {
     ["comments", "<!-- 一行\n二行 -->"],
   ];
   for (const [name, html] of kept) {
-    it(`leaves ${name} alone`, () => assert.equal(joinWideLines(html), html));
+    it(`leaves ${name} alone`, () => assert.equal(joinWideLines(html, "ja"), html));
   }
+
+  it("joins on Japanese and Chinese pages only", () => {
+    const html = "WebUI\n「설정」";
+    assert.equal(joinWideLines(html, "ja"), "WebUI「설정」");
+    for (const lang of ["ko", "en", "th"]) {
+      assert.equal(joinWideLines(html, lang), html);
+    }
+  });
 
   it("goes on after a code block", () => {
     assert.equal(
-      joinWideLines("一\n二<pre>三\n四</pre>五\n六"),
+      joinWideLines("一\n二<pre>三\n四</pre>五\n六", "zh-TW"),
       "一二<pre>三\n四</pre>五六",
     );
   });
@@ -59,6 +67,7 @@ describe("where a line may break", () => {
     const site = generateWebsiteStyles();
     assert.match(site, /:lang\(ko\) body \{\s*word-break: keep-all;/);
     assert.match(site, /:lang\(ja\) body \{\s*line-break: strict;/);
+    assert.match(site, /:lang\(ja\) :is\(th, td\)[^{]*\{\s*word-break: keep-all;/);
     const theme = defaultTheme;
     assert.match(generatePdfStyles(theme, "ko"), /word-break: keep-all;/);
     assert.doesNotMatch(generatePdfStyles(theme, "ja"), /keep-all/);

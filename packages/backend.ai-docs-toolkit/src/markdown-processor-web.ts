@@ -976,7 +976,7 @@ export async function processMarkdownFilesForWeb(
       .relative(path.join(srcDir, lang), mdPath)
       .split(path.sep)
       .join("/");
-    let htmlContent = joinWideLines(await marked.parse(markdown));
+    let htmlContent = joinWideLines(await marked.parse(markdown), lang);
     if (multiPage && pageUrls === "folder") {
       htmlContent = rewriteHtmlImagePaths(htmlContent, sourcePath);
     }

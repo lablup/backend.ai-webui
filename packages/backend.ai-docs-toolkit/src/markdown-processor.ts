@@ -569,7 +569,7 @@ export async function processMarkdownFiles(
 
     marked.use({ renderer });
 
-    let htmlContent = joinWideLines(await marked.parse(markdown));
+    let htmlContent = joinWideLines(await marked.parse(markdown), lang);
     htmlContent = processCrossReferences(htmlContent, chapterSlug);
 
     chapters.push({

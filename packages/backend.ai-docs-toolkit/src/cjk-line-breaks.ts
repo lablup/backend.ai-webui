@@ -39,7 +39,11 @@ export const LINE_BREAK_CSS: Readonly<Record<string, string>> = {
 const KEPT =
   /<(pre|script|style|svg|textarea)\b[\s\S]*?<\/\1\b[^>]*>|<!--[\s\S]*?--!?>/i;
 
-export function joinWideLines(html: string): string {
+/** Languages without spaces between words, whose wrapped lines are joined. */
+export const UNSPACED_LANGS: readonly string[] = ["ja", "zh", "zh-CN", "zh-TW"];
+
+export function joinWideLines(html: string, lang: string): string {
+  if (!UNSPACED_LANGS.includes(lang)) return html;
   let out = "";
   let rest = html;
   for (;;) {

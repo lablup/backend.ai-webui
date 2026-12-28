@@ -19,7 +19,7 @@ import {
   DEFAULT_PRIMARY_COLOR_SOFT,
   validateCssColor,
 } from "./config.js";
-import { LINE_BREAK_CSS } from "./cjk-line-breaks.js";
+import { LINE_BREAK_CSS, UNSPACED_LANGS } from "./cjk-line-breaks.js";
 import type { DarkBrandingColors } from "./config.js";
 
 /**
@@ -3286,6 +3286,10 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
   const lineBreakRules = Object.entries(LINE_BREAK_CSS)
     .map(([code, css]) => `:lang(${code}) body {\n  ${css}\n}`)
     .join("\n");
+  // A table scrolls on a narrow screen instead of wrapping its short labels.
+  const unspacedCells = UNSPACED_LANGS.map(
+    (code) => `:lang(${code}) :is(th, td)`,
+  ).join(",\n");
 
   return (
     baseStyles +
@@ -3529,6 +3533,9 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
    CJK Language Rules (via :lang() selectors for shared stylesheet)
    ========================================================================== */
 ${lineBreakRules}
+${unspacedCells} {
+  word-break: keep-all;
+}
 `
   );
 }
