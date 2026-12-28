@@ -9,7 +9,7 @@ navTitle: Deployments
 
 Superadmins find, edit, and delete the deployments of every project here. In the admin console, open **Deployments**.
 
-The other tabs of this page prepare what users deploy with:
+On the other tabs of this page, you prepare what users deploy with:
 
 | Tab | Use it to |
 |---|---|
@@ -23,7 +23,7 @@ The other tabs of this page prepare what users deploy with:
 ## Find a deployment
 
 1. Open the **Deployments** tab. It shows the deployments in **Serving**.
-2. If the deployment is missing, switch to **Paused** or **Terminated**. A paused deployment has its number of replicas set to 0.
+2. If the deployment is missing, switch to **Paused** or **Terminated**. A deployment is paused when its number of replicas is set to 0.
 3. Use the filter, for example by name or endpoint URL, or click a label in the **Labels** column.
 
 To see the resource group, the domain, or the project of each deployment, turn on these columns in the table settings.

@@ -8,7 +8,7 @@ navTitle: Runtime Parameters
 
 Superadmins decide here which parameters of a runtime users can find and set in a deployment. In the admin console, open **Deployments** and select the **Runtime Parameters** tab.
 
-A runtime is the program that serves a model, such as vLLM. Each entry describes one of its parameters. Users see the entries of their runtime under [Runtime Parameters](#runtime-parameters) when they add a revision.
+A runtime is the program that serves a model, such as vLLM. This list holds the parameters of every runtime. Users see the parameters of their runtime under [Runtime Parameters](#runtime-parameters) when they add a revision.
 
 ![](../images/runtime_variant_preset_list.webp)
 
@@ -33,14 +33,14 @@ To change a parameter later, click the pencil icon next to its name. You cannot 
 | **Runtime Variant** | Required. The runtime the parameter belongs to |
 | **Name** | Required. A readable name for administrators |
 | **Description** | Shown under the parameter in the deployment form |
-| **Category** | A word shown next to the parameter in the search list. Type it exactly as the other parameters have it |
+| **Category** | A word shown next to the parameter in the search list. To use a category that other parameters already have, type it exactly the same way |
 | **Display Name** | Shown in place of the name in the details of a revision |
 | **Parameter Target** | Required. How the value reaches the runtime: **Environment Variable** or **Command-line Argument** |
 | **Value Type** | Required. **String**, **Integer**, **Float**, **Boolean**, or **Flag** |
 | **UI Type** | The [control](#runtime-parameter-ui-types) in the deployment form. Without one, users get a text field |
 | **Key** | Required. The name of the variable or argument, for example `TENSOR_PARALLEL_SIZE`. The deployment form shows it as the title of the parameter |
 | **Default Value** | The value the runtime uses if the user sets none. The form shows it as grey text |
-| **Required** | The parameter is in every new form of this runtime, and users must enter a value |
+| **Required** | Every new deployment form for this runtime already contains the parameter, and users must enter a value |
 | **Rank** | Only when you edit. Parameters with a lower number come first |
 
 <a id="runtime-parameter-ui-types"></a>
@@ -55,9 +55,9 @@ You can choose only the types that fit the value type.
 | **Number Input** | Integer, Float | **Minimum** and **Maximum**. A value outside them causes a warning, but users can still send it |
 | **Checkbox** | Boolean, Flag | None |
 | **Select** | String | **Choices**: at least one, each with a value and a label |
-| **Slider** | Integer, Float | **Minimum** and **Maximum**, both required, and **Step**, 1 if empty. It starts at the default value, or at **Minimum** if there is none |
+| **Slider** | Integer, Float | **Minimum** and **Maximum**, both required, and **Step**, 1 if empty. The slider starts at the default value, or at **Minimum** if there is none |
 
-If an old entry has a UI type that does not fit its value type, a warning appears when you open it. Change one of the two before you save.
+If an older parameter has a UI type that does not fit its value type, a warning appears when you open it. Change one of the two before you save.
 
 <a id="delete-a-runtime-parameter"></a>
 

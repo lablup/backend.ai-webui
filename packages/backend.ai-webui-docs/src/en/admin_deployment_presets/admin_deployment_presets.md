@@ -22,7 +22,7 @@ If a deployment already works well, you can start from it: in its **Revision His
 
 1. Click **Create Preset**.
 2. Fill in **Basic Info**, then click **Next**.
-3. Fill in **Model & Execution** if the preset needs it, then click **Next**.
+3. If the preset needs it, fill in **Model & Execution**. Click **Next**.
 4. In **Review**, check the values. If a card is marked with an error, click **Edit** on it.
 5. Click **Create**.
 
@@ -55,7 +55,7 @@ If a deployment already works well, you can start from it: in its **Revision His
 | Field | What it does |
 |---|---|
 | **Startup Command** | Prepares the environment before the model server starts, for example `pip install vllm`. It runs in `/bin/bash`, so you can join commands, for example with `&&` |
-| **Bootstrap Script** | A script that runs before startup |
+| **Bootstrap Script** | A script that runs once in each replica, before the **Startup Command** |
 | **Environment Variables** | Names and values for the replicas |
 | **Model Definition** | When you turn it on, **Model Name** and **Model Path** are required. In **Metadata** you can describe the model |
 

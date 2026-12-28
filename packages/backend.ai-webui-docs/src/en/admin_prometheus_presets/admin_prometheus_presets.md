@@ -22,7 +22,7 @@ To try a query in Prometheus itself, copy it from the **Query Template** column.
 
 1. Click **Create Preset**.
 2. Enter a **Name** that no other preset has.
-3. Enter the **Metric Name**. Rules show it as the name of the metric.
+3. Enter the **Metric Name**. Auto-scaling rules show the metric under this name.
 4. Enter the **Query Template**, written in PromQL. A preview below the field shows the current result.
 5. Fill in the other fields if you need them.
 6. Click **Create**.

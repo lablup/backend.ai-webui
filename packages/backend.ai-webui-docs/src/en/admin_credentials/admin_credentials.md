@@ -31,7 +31,7 @@ Use this when a user needs another keypair, or when theirs was deleted.
 1. Click **Create Credential**.
 2. Select the **User**, a **Resource Policy**, and a **Rate Limit (for 15 min)**. All three are required.
 3. Click **Create**.
-4. To read the new keys, open [the details of the keypair](#manage-users-keypairs) and pass the keys to the user in a safe way.
+4. To read the new keys, open [the details of the keypair](#manage-users-keypairs). Then pass them to the user in a safe way.
 
 ![=500px](../images/add_keypair_dialog.webp)
 
@@ -57,7 +57,7 @@ Use this when a user needs another keypair, or when theirs was deleted.
 
 A deactivated keypair cannot be used for requests until you activate it again. The **Main Access Key** of a user cannot be deactivated; [choose another one](#edit-a-user) first.
 
-- For one credential, click **Deactivate** next to the user ID, then click **Deactivate** again to confirm. In the **Inactive** list, the button is **Activate**.
+- For one credential, click **Deactivate** next to the user ID, then click **Deactivate** again to confirm. To reactivate one, open the **Inactive** list and click **Activate** next to the user ID.
 - For several credentials, select them with the checkboxes, click the **Deactivate** or **Activate** button next to the number of selected items, and confirm.
 
 ![](../images/credential_bulk_deactivate.webp)
