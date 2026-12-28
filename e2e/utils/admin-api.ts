@@ -668,8 +668,15 @@ export async function sweepLeftoverDeploymentsViaApi(
   const stale = matches.filter(({ createdAt }) =>
     isOlderThan(createdAt, minAgeMs),
   );
+  const deadline = Date.now() + SWEEP_BUDGET_MS;
   let deleted = 0;
-  for (const { id } of stale) {
+  for (const [index, { id }] of stale.entries()) {
+    if (Date.now() > deadline) {
+      console.warn(
+        `[sweepLeftoverDeployments] out of time, ${stale.length - index} left`,
+      );
+      break;
+    }
     if (await deleteDeploymentViaApi(api, id)) deleted++;
   }
   if (deleted > 0) {
