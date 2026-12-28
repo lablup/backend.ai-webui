@@ -285,7 +285,7 @@ export function diagramsToImages(
 ): string {
   return replaceDiagrams(
     markdown,
-    (file, alt) => `![${alt.replace(/[[\]]/g, "\\$&")}](${baseUrl}/${file})`,
+    (file, alt) => `![${alt.replace(/[\\[\]]/g, "\\$&")}](${baseUrl}/${file})`,
     undefined,
     callouts,
   );
