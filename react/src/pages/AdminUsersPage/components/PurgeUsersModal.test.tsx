@@ -4,25 +4,32 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
+import type { PurgeUsersModalDeploymentsQuery as PurgeUsersModalDeploymentsQueryType } from '../../../__generated__/PurgeUsersModalDeploymentsQuery.graphql';
 import type { PurgeUsersModalTestQuery } from '../../../__generated__/PurgeUsersModalTestQuery.graphql';
-import PurgeUsersModal from './PurgeUsersModal';
+import PurgeUsersModal, {
+  PurgeUsersModalDeploymentsQuery,
+} from './PurgeUsersModal';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BAIUnmountAfterClose } from 'backend.ai-ui';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useEffectEvent, useState } from 'react';
 import {
   graphql,
   RelayEnvironmentProvider,
   useLazyLoadQuery,
+  useQueryLoader,
+  useRelayEnvironment,
 } from 'react-relay';
-import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+import {
+  createMockEnvironment,
+  type MockEnvironment,
+  MockPayloadGenerator,
+} from 'relay-test-utils';
 
 /**
  * FR-3990: the two "also delete" options are per-purge choices, so reopening
- * the modal must not carry the previous user's answers over. The reset is
- * `BAIUnmountAfterClose` dropping the modal after close (FR-4061), so every
- * harness renders through it, as AdminUserManagement does. `t` is
+ * the modal must not carry the previous user's answers over. The opener mounts
+ * a new modal on each open (ADR 0053), and so do the harnesses here. `t` is
  * identity-mapped, so the assertions read as i18n keys.
  */
 
@@ -60,78 +67,114 @@ const useUsers = () => {
     .filter((node): node is NonNullable<typeof node> => node != null);
 };
 
+const usePurgeQuery = () => {
+  const environment = useRelayEnvironment() as unknown as MockEnvironment;
+  const [queryRef, loadQuery] =
+    useQueryLoader<PurgeUsersModalDeploymentsQueryType>(
+      PurgeUsersModalDeploymentsQuery,
+    );
+  // `loadQuery` reaches the network before the mock environment knows the
+  // operation, so it is announced for the queued resolvers.
+  const load = useEffectEvent(() => {
+    const variables = { userIds: [USER_ID] };
+    environment.mock.queuePendingOperation(
+      PurgeUsersModalDeploymentsQuery,
+      variables,
+    );
+    loadQuery(variables, { fetchPolicy: 'network-only' });
+  });
+  useEffect(() => load(), []);
+  return queryRef;
+};
+
 const Harness: React.FC<{
   open: boolean;
   onOk?: () => void;
   onCancel?: () => void;
-  afterClose?: () => void;
-}> = ({ open, onOk, onCancel, afterClose }) => (
-  <BAIUnmountAfterClose>
+}> = ({ open, onOk, onCancel }) => {
+  const users = useUsers();
+  const queryRef = usePurgeQuery();
+  return open && queryRef != null ? (
     <PurgeUsersModal
-      usersFrgmt={useUsers()}
-      open={open}
+      usersFrgmt={users}
+      queryRef={queryRef}
       onOk={onOk}
       onCancel={onCancel}
-      afterClose={afterClose}
     />
-  </BAIUnmountAfterClose>
-);
+  ) : null;
+};
 
 // Closes itself on OK / cancel, as AdminUserManagement does.
-const SelfClosingHarness: React.FC<{
-  afterClose: () => void;
-  onOk?: () => void;
-}> = ({ afterClose, onOk }) => {
+const SelfClosingHarness: React.FC<{ onOk?: () => void }> = ({ onOk }) => {
   const [open, setOpen] = useState(true);
   return (
-    <BAIUnmountAfterClose>
-      <PurgeUsersModal
-        usersFrgmt={useUsers()}
-        open={open}
-        onOk={() => {
-          onOk?.();
-          setOpen(false);
-        }}
-        onCancel={() => setOpen(false)}
-        afterClose={afterClose}
-      />
-    </BAIUnmountAfterClose>
+    <Harness
+      open={open}
+      onOk={() => {
+        onOk?.();
+        setOpen(false);
+      }}
+      onCancel={() => setOpen(false)}
+    />
   );
 };
 
-// `toLocalId` decodes the global id, so it has to be a real one.
-const USER_GLOBAL_ID = btoa('UserV2:00000000-0000-0000-0000-000000000001');
+const USER_ID = '00000000-0000-0000-0000-000000000001';
+// The announced deployment lookup stays in the list, so only purges count.
+const purgeRequests = (environment: MockEnvironment) =>
+  environment.mock
+    .getAllOperations()
+    .filter(
+      (operation) =>
+        operation.request.node.operation.name === 'PurgeUsersModalBulkMutation',
+    );
 
-const renderModal = (afterClose?: () => void) => {
-  const environment = createMockEnvironment();
-  const onOk = vi.fn();
-  const onCancel = vi.fn();
+// `toLocalId` decodes the global id, so it has to be a real one.
+const USER_GLOBAL_ID = btoa(`UserV2:${USER_ID}`);
+
+const NO_DEPLOYMENTS = { count: 0, edges: [] };
+
+// The user query, then the deployment lookup.
+const queueQueries = (
+  environment: MockEnvironment,
+  deployments: { count: number; edges: Array<unknown> } | null = NO_DEPLOYMENTS,
+) => {
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       UserV2: () => ({
         id: USER_GLOBAL_ID,
+        entityId: USER_ID,
         basicInfo: { email: 'purge-target@example.com' },
       }),
     }),
   );
+  environment.mock.queueOperationResolver((operation) =>
+    MockPayloadGenerator.generate(operation, {
+      Query: () => ({ adminDeployments: deployments }),
+    }),
+  );
+};
+
+const renderModal = async (
+  deployments?: Parameters<typeof queueQueries>[1],
+) => {
+  const environment = createMockEnvironment();
+  const onOk = vi.fn();
+  const onCancel = vi.fn();
+  queueQueries(environment, deployments);
   const ui = (open: boolean) => (
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
-        <Harness
-          open={open}
-          onOk={onOk}
-          onCancel={onCancel}
-          afterClose={afterClose}
-        />
+        <Harness open={open} onOk={onOk} onCancel={onCancel} />
       </Suspense>
     </RelayEnvironmentProvider>
   );
   const { rerender } = render(ui(true));
+  await screen.findByRole('textbox');
   return {
     environment,
     onOk,
     onCancel,
-    close: () => rerender(ui(false)),
     reopen: async () => {
       rerender(ui(false));
       rerender(ui(true));
@@ -159,7 +202,7 @@ const confirmAndSubmit = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
   it('starts both purge options unchecked again on every open', async () => {
     const user = userEvent.setup();
-    const { reopen } = renderModal();
+    const { reopen } = await renderModal();
 
     for (const checkbox of optionCheckboxes()) {
       await user.click(checkbox);
@@ -173,37 +216,21 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
     }
   });
 
-  // `BAIUnmountAfterClose` injects `afterClose` and unmounts on it; a modal
-  // that swallowed the prop stayed mounted, which is how the leak above began.
-  it('forwards afterClose to the confirm modal', () => {
-    const afterClose = vi.fn();
-    const { close } = renderModal(afterClose);
-    optionCheckboxes();
-    expect(afterClose).not.toHaveBeenCalled();
-    close();
-    expect(afterClose).toHaveBeenCalledTimes(1);
-  });
-
   it('keeps the confirm open under a partial-failure report and closes on dismissal', async () => {
     const user = userEvent.setup();
-    const afterClose = vi.fn();
     const onOk = vi.fn();
     const environment = createMockEnvironment();
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        UserV2: () => ({ id: btoa('UserV2:u1') }),
-      }),
-    );
+    queueQueries(environment);
     render(
       <RelayEnvironmentProvider environment={environment}>
         <Suspense fallback={null}>
-          <SelfClosingHarness afterClose={afterClose} onOk={onOk} />
+          <SelfClosingHarness onOk={onOk} />
         </Suspense>
       </RelayEnvironmentProvider>,
     );
 
     await user.type(
-      screen.getByRole('textbox'),
+      await screen.findByRole('textbox'),
       'credential.PermanentlyDelete',
     );
     await user.click(
@@ -223,7 +250,6 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
 
     expect(await screen.findByText('boom')).toBeInTheDocument();
     expect(onOk).not.toHaveBeenCalled();
-    expect(afterClose).not.toHaveBeenCalled();
     optionCheckboxes();
 
     // Escape dismisses the topmost dialog only: the report closes, `onOk`
@@ -231,7 +257,6 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByText('boom')).toBeNull();
     expect(onOk).toHaveBeenCalledTimes(1);
-    expect(afterClose).toHaveBeenCalledTimes(1);
     expect(
       screen.queryByRole('checkbox', {
         name: 'credential.DeleteSharedVirtualFolders',
@@ -246,12 +271,12 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
 describe('PurgeUsersModal (FR-4008)', () => {
   it('calls onOk when the mutation reports no successes and no failures', async () => {
     const user = userEvent.setup();
-    const { environment, onOk } = renderModal();
+    const { environment, onOk } = await renderModal();
 
     await confirmAndSubmit(user);
 
     await waitFor(() => {
-      expect(environment.mock.getAllOperations()).toHaveLength(1);
+      expect(purgeRequests(environment)).toHaveLength(1);
     });
     environment.mock.resolveMostRecentOperation((operation) =>
       MockPayloadGenerator.generate(operation, {
@@ -273,7 +298,7 @@ describe('PurgeUsersModal (#12513)', () => {
     environment: ReturnType<typeof createMockEnvironment>,
   ) => {
     await waitFor(() => {
-      expect(environment.mock.getAllOperations()).toHaveLength(1);
+      expect(purgeRequests(environment)).toHaveLength(1);
     });
     return environment.mock.getMostRecentOperation().request.variables.input
       .options;
@@ -281,7 +306,7 @@ describe('PurgeUsersModal (#12513)', () => {
 
   it('keeps shared folders and deployments when both options stay unchecked', async () => {
     const user = userEvent.setup();
-    const { environment } = renderModal();
+    const { environment } = await renderModal();
     expect(
       screen.getByText('credential.DeleteSharedVirtualFoldersHint'),
     ).toBeInTheDocument();
@@ -299,7 +324,7 @@ describe('PurgeUsersModal (#12513)', () => {
 
   it('deletes only the shared folders when only that option is checked', async () => {
     const user = userEvent.setup();
-    const { environment } = renderModal();
+    const { environment } = await renderModal();
     const [sharedFolders] = optionCheckboxes();
     await user.click(sharedFolders);
 
@@ -313,7 +338,7 @@ describe('PurgeUsersModal (#12513)', () => {
 
   it('deletes only the deployments when only that option is checked', async () => {
     const user = userEvent.setup();
-    const { environment } = renderModal();
+    const { environment } = await renderModal();
     const [, deployments] = optionCheckboxes();
     await user.click(deployments);
 
@@ -323,5 +348,52 @@ describe('PurgeUsersModal (#12513)', () => {
       purgeSharedVfolders: true,
       delegateEndpointOwnership: false,
     });
+  });
+});
+
+describe('PurgeUsersModal (#12544)', () => {
+  const okButton = () =>
+    screen.getByRole('button', { name: 'credential.PermanentlyDelete' });
+  const typeConfirmText = (user: ReturnType<typeof userEvent.setup>) =>
+    user.type(screen.getByRole('textbox'), 'credential.PermanentlyDelete');
+
+  it('asks for a choice while a selected user still has a deployment', async () => {
+    const user = userEvent.setup();
+    const { environment } = await renderModal({
+      count: 1,
+      edges: [{ node: { createdUserId: USER_ID } }],
+    });
+    await typeConfirmText(user);
+
+    const alert = screen.getByText('credential.UsersStillHaveDeployments');
+    expect(alert).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .filter((item) => item.textContent === 'purge-target@example.com'),
+    ).toHaveLength(1);
+    expect(okButton()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(okButton());
+    expect(purgeRequests(environment)).toHaveLength(0);
+
+    await user.click(optionCheckboxes()[1]);
+    expect(alert).not.toBeInTheDocument();
+    expect(okButton()).not.toHaveAttribute('aria-disabled');
+    await user.click(okButton());
+    await waitFor(() => expect(purgeRequests(environment)).toHaveLength(1));
+  });
+
+  it('asks for a choice when the deployment lookup returns nothing', async () => {
+    const user = userEvent.setup();
+    await renderModal(null);
+    await typeConfirmText(user);
+
+    expect(
+      screen.getByText('credential.DeploymentCheckFailed'),
+    ).toBeInTheDocument();
+    expect(okButton()).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(optionCheckboxes()[1]);
+    expect(okButton()).not.toHaveAttribute('aria-disabled');
   });
 });

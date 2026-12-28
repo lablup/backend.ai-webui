@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { PurgeUsersModalBulkMutation } from '../../../__generated__/PurgeUsersModalBulkMutation.graphql';
+import { PurgeUsersModalDeploymentsQuery as PurgeUsersModalDeploymentsQueryType } from '../../../__generated__/PurgeUsersModalDeploymentsQuery.graphql';
 import { PurgeUsersModalFragment$key } from '../../../__generated__/PurgeUsersModalFragment.graphql';
 import { App } from '../../../app-shim';
 import { VStack } from '@lablup/ui-common/Stack';
@@ -10,7 +11,8 @@ import {
   BAIBulkErrorModal,
   type BAIColumnsType,
   BAIDeleteConfirmModal,
-  type BAIDeleteConfirmModalProps,
+  BAIListAlert,
+  BAIAlert,
   filterOutNullAndUndefined,
   useBAILogger,
   BAICheckboxInput,
@@ -19,38 +21,59 @@ import {
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  graphql,
+  type PreloadedQuery,
+  useFragment,
+  useMutation,
+  usePreloadedQuery,
+} from 'react-relay';
+
+// A deleted deployment stays listed as STOPPED.
+export const PurgeUsersModalDeploymentsQuery = graphql`
+  query PurgeUsersModalDeploymentsQuery($userIds: [UUID!]!) {
+    adminDeployments(
+      filter: {
+        createdUserId: { in: $userIds }
+        status: { notEquals: STOPPED }
+      }
+      limit: 100
+      offset: 0
+    ) {
+      count
+      edges {
+        node {
+          createdUserId
+        }
+      }
+    }
+  }
+`;
 
 // PILOT-DECISION (matches ticket-16 precedent DeleteForeverVFolderModalV2):
 // full component swap to BUI `BAIDeleteConfirmModal` rather than a
 // piecemeal Form/Checkbox rename. Purge is the permanent-delete flow
 // (`.claude/rules/destructive-confirmation.md`), and BAIDeleteConfirmModal
-// (BUI) has no Astryx equivalent to extend in place. The public prop
-// contract (`usersFrgmt`/`open`/`onOk`/`onCancel`) is kept unchanged so
-// AdminUserManagement.tsx's 2 call sites don't need to change.
+// (BUI) has no Astryx equivalent to extend in place.
 interface PurgeFailure {
   key: string;
   email: string;
   message: string;
 }
 
-interface PurgeUsersModalProps extends Pick<
-  BAIDeleteConfirmModalProps,
-  'afterOpenChange' | 'afterClose'
-> {
+interface PurgeUsersModalProps {
   usersFrgmt: PurgeUsersModalFragment$key;
-  open?: boolean;
+  /** Remaining deployments of the users in `usersFrgmt`. */
+  queryRef: PreloadedQuery<PurgeUsersModalDeploymentsQueryType>;
   onOk?: () => void;
   onCancel?: () => void;
 }
 
 const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   usersFrgmt,
-  open,
+  queryRef,
   onOk,
   onCancel,
-  afterOpenChange,
-  afterClose,
 }) => {
   const userList = filterOutNullAndUndefined(
     useFragment(
@@ -67,6 +90,17 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
     ),
   );
 
+  // `null` when the manager refused or failed the lookup.
+  const { adminDeployments } = usePreloadedQuery(
+    PurgeUsersModalDeploymentsQuery,
+    queryRef,
+  );
+  const usersWithDeployments = userList.filter((user) =>
+    adminDeployments?.edges.some(
+      ({ node }) => node.createdUserId === user.entityId,
+    ),
+  );
+
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -76,6 +110,8 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   // is the whole mechanism here too.
   const [deleteSharedFolders, setDeleteSharedFolders] = useState(false);
   const [deleteModelServices, setDeleteModelServices] = useState(false);
+  const isDeploymentChoiceMissing =
+    !deleteModelServices && adminDeployments?.count !== 0;
   // Per-user failures of the last request; `total` is what the request
   // carried, kept apart from the selection the parent clears on success.
   const [failureReport, setFailureReport] = useState<{
@@ -179,15 +215,14 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   return (
     <>
       <BAIDeleteConfirmModal
-        isOpen={!!open}
+        isOpen
         onOpenChange={(next) => {
           if (!next) onCancel?.();
         }}
-        afterOpenChange={afterOpenChange}
-        afterClose={afterClose}
         title={t('credential.PermanentlyDeleteUsers')}
         maskClosable={false}
         confirmLoading={isInFlightBulkPurge}
+        okButtonProps={{ disabled: isDeploymentChoiceMissing }}
         items={_.map(userList, (user) => ({
           key: user.id,
           label: user.basicInfo.email,
@@ -218,6 +253,22 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
             <BAIText type="secondary">
               {t('credential.DeleteDeploymentsAsWellHint')}
             </BAIText>
+            {isDeploymentChoiceMissing &&
+              (adminDeployments ? (
+                <BAIListAlert
+                  type="warning"
+                  title={t('credential.UsersStillHaveDeployments')}
+                  items={_.map(usersWithDeployments, (user) => ({
+                    key: user.id,
+                    content: user.basicInfo.email,
+                  }))}
+                />
+              ) : (
+                <BAIAlert
+                  type="error"
+                  title={t('credential.DeploymentCheckFailed')}
+                />
+              ))}
           </VStack>
         }
         onOk={handleAction}
