@@ -99,6 +99,73 @@ test("sends the question, the page and the language, and shows the answer with i
   expect(asked[0].headers.cookie).toBeUndefined();
 });
 
+test("keeps the numbers of steps that something separates", async ({
+  page,
+}) => {
+  const text =
+    "1. Open\n\n2. Run\n```\ncmd\n```\n3. Check\n   - detail\n4. Close";
+  await open(
+    page,
+    stream([
+      ["delta", { text }],
+      ["done", {}],
+    ]),
+  );
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await field(page).fill("How?");
+  await field(page).press("Enter");
+  const lists = panel(page).locator(".assistant__answer ol");
+  await expect(lists).toHaveCount(4);
+  expect(
+    await lists.evaluateAll((all) =>
+      all.map((list) => (list as HTMLOListElement).start),
+    ),
+  ).toEqual([1, 2, 3, 4]);
+});
+
+test("does not send the Enter that accepts a composition", async ({ page }) => {
+  const asked = await open(page, stream([["done", {}]]));
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await field(page).fill("にほん");
+  // What Safari sends: the composition has ended, and only keyCode tells.
+  await field(page).dispatchEvent("keydown", {
+    key: "Enter",
+    keyCode: 229,
+    isComposing: false,
+    bubbles: true,
+    cancelable: true,
+  });
+  await expect(field(page)).toHaveValue("にほん");
+  expect(asked).toHaveLength(0);
+});
+
+test("opens with the labelled key, wherever the layout has it", async ({
+  page,
+}) => {
+  await open(page, stream([["done", {}]]));
+  /* Returns true when the page leaves the key to the browser. */
+  const press = (key: string, code: string) =>
+    page.evaluate(
+      (init) =>
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            ...init,
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
+      { key, code },
+    );
+  // Ctrl+C on a Dvorak layout is the key that a QWERTY layout names I.
+  expect(await press("c", "KeyI")).toBe(true);
+  await expect(panel(page)).toBeHidden();
+  expect(await press("i", "KeyG")).toBe(false);
+  await expect(panel(page)).toBeVisible();
+  expect(await press("ㅑ", "KeyI")).toBe(false);
+  await expect(panel(page)).toBeHidden();
+});
+
 test("never turns an answer into markup or a script address", async ({
   page,
 }) => {
