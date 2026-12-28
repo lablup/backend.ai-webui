@@ -307,7 +307,7 @@ const DeploymentDetailPage: React.FC = () => {
     return sectionRefByHash[hash]?.current ?? null;
   });
   // Pressing Troubleshoot again, already on its hash, scrolls back to the card.
-  const arrivalKey = hash === STARTUP_DIAGNOSIS_HASH ? location.key : hash;
+  const [troubleshootCount, setTroubleshootCount] = useState(0);
   useEffect(() => {
     const section = findHashSection();
     if (!section) return;
@@ -328,7 +328,7 @@ const DeploymentDetailPage: React.FC = () => {
       section.removeEventListener('animationcancel', onAnimationEnd);
       clearArrival();
     };
-  }, [arrivalKey, deploymentId]);
+  }, [hash, troubleshootCount, deploymentId]);
 
   // Fragment ref of the revision just created via the Add Revision modal.
   // When set, its detail drawer opens automatically so the user can confirm
@@ -595,6 +595,7 @@ const DeploymentDetailPage: React.FC = () => {
                 variant="primary"
                 label={t('deployment.startupDiagnosis.Troubleshoot')}
                 onClick={() => {
+                  setTroubleshootCount((count) => count + 1);
                   webuiNavigate({
                     search: currentTab === 'events' ? location.search : '',
                     hash: STARTUP_DIAGNOSIS_HASH,

@@ -136,6 +136,20 @@ export const diagnoseReplicaStartup = ({
     (record) => record.updatedAt,
   );
 
+  // A replica that served and then ended did start: no startup stage failed.
+  const hasServed = routeHistory.some(
+    (record) =>
+      normalize(record.toStatus) === 'RUNNING' &&
+      normalize(record.result) === 'SUCCESS',
+  );
+  if (replicaEnded && hasServed) {
+    return {
+      outcome: 'unknown',
+      stages: statesAt(STARTUP_STAGES.length, 'done'),
+      detail,
+    };
+  }
+
   if (sessionStatus === null) {
     if (replica === 'PROVISIONING') {
       return { outcome: 'starting', stages: statesAt(0, 'inProgress'), detail };

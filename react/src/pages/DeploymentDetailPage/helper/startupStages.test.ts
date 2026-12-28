@@ -368,6 +368,32 @@ const cases: Array<{
     },
   },
   {
+    name: 'replica that served before it ended did not fail to start',
+    input: {
+      replicaStatus: 'TERMINATED',
+      sessionStatus: 'TERMINATED',
+      sessionHistory: [
+        ...startedSession,
+        record(60, 'RUNNING', 'TERMINATING'),
+        record(61, 'TERMINATING', 'TERMINATED'),
+      ],
+      routeHistory: [
+        record(6, 'provisioning', 'running'),
+        record(59, 'running', 'terminating'),
+      ],
+    },
+    expected: {
+      outcome: 'unknown',
+      stages: {
+        allocation: 'done',
+        image: 'done',
+        container: 'done',
+        healthCheck: 'done',
+      },
+      detail: null,
+    },
+  },
+  {
     name: 'ran but recorded no end leaves the stage unplaced',
     input: {
       replicaStatus: 'TERMINATED',
