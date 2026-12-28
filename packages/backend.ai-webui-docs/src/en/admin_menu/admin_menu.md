@@ -1673,8 +1673,8 @@ The drawer contains the following tabs:
 - **Project Folder Permissions**: View and manage which domains and projects can
   access the host's project folders. See the [Project Folder Permissions](#project-folder-permission) section below.
 - **User Folder Permissions**: View and manage the permissions that apply to user
-  folders on the host. User folder permissions are determined by the keypair
-  resource policy linked to a user's main access key.
+  folders on the host. They come from the keypair resource policy linked
+  to a user's main access key, and from what the domain and the project allow.
 - **Capacity**: Configure per-user and per-project storage quotas. For a storage host that does not
   support quotas, this tab only shows a message that says so.
 
@@ -1699,7 +1699,7 @@ In the Projects table, you can also edit several projects at once: select them w
 
 #### User folder permissions
 
-User folder permissions are the permissions configured in the keypair resource policy. To narrow the list
+User folder permissions are the permissions configured in the keypair resource policy. A permission that the domain or the project allows on the host still applies after you remove it from the policy. To narrow the list
 to one person, add a **User** condition in the filter bar above the table: the value is a searchable
 dropdown of user accounts rather than a free-text box, so you pick the account instead of typing an
 address. Only the keypair resource policies assigned to that user's keypairs are then shown, and the
