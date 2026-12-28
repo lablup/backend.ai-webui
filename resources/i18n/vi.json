@@ -633,6 +633,7 @@
     "DeleteDeploymentsAsWell": "Có xóa cả các triển khai đã tạo không?",
     "DeleteKeypair": "Xóa cặp khóa",
     "DeleteSharedVirtualFolders": "Có xóa cả các thư mục ảo được chia sẻ không?",
+    "DeleteSharedVirtualFoldersHint": "Nếu không chọn, các thư mục được chia sẻ với người dùng khác sẽ không bị xóa mà được chuyển sang tài khoản của bạn.",
     "DescActiveUser": "Người dùng đang hoạt động?",
     "DescRequirePasswordChange": "Yêu cầu đổi mật khẩu",
     "Description": "Sự miêu tả",

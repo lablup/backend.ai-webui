@@ -633,6 +633,7 @@
     "DeleteDeploymentsAsWell": "Үүсгэсэн байршуулалтуудыг ч устгах уу?",
     "DeleteKeypair": "Товчлуурыг устгах",
     "DeleteSharedVirtualFolders": "Хуваалцсан виртуал хавтаснуудыг ч устгах уу?",
+    "DeleteSharedVirtualFoldersHint": "Сонгоогүй бол бусад хэрэглэгчтэй хуваалцсан хавтаснууд устахгүй, таны бүртгэл рүү шилжинэ.",
     "DescActiveUser": "Идэвхтэй хэрэглэгч үү?",
     "DescRequirePasswordChange": "Нууц үгийг өөрчлөх шаардлагатай",
     "Description": "Тодорхойлолт",

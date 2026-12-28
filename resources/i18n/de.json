@@ -633,6 +633,7 @@
     "DeleteDeploymentsAsWell": "Erstellte Bereitstellungen ebenfalls löschen?",
     "DeleteKeypair": "Schlüsselpaar löschen",
     "DeleteSharedVirtualFolders": "Auch geteilte virtuelle Ordner löschen?",
+    "DeleteSharedVirtualFoldersHint": "Wenn nicht ausgewählt, werden mit anderen Benutzern geteilte Ordner nicht gelöscht, sondern auf Ihr Konto übertragen.",
     "DescActiveUser": "Aktiver Nutzer?",
     "DescRequirePasswordChange": "Passwortänderung erforderlich",
     "Description": "Beschreibung",

@@ -633,6 +633,7 @@
     "DeleteDeploymentsAsWell": "Supprimer également les déploiements créés ?",
     "DeleteKeypair": "Supprimer la paire de clés",
     "DeleteSharedVirtualFolders": "Supprimer également les dossiers virtuels partagés ?",
+    "DeleteSharedVirtualFoldersHint": "Si cette case n'est pas cochée, les dossiers partagés avec d'autres utilisateurs ne sont pas supprimés, mais transférés vers votre compte.",
     "DescActiveUser": "Utilisateur actif ?",
     "DescRequirePasswordChange": "Changement de mot de passe requis",
     "Description": "La description",

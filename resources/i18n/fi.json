@@ -633,6 +633,7 @@
     "DeleteDeploymentsAsWell": "Poistetaanko myös luodut käyttöönotot?",
     "DeleteKeypair": "Poista avainpari",
     "DeleteSharedVirtualFolders": "Poistetaanko myös jaetut virtuaalikansiot?",
+    "DeleteSharedVirtualFoldersHint": "Jos tätä ei valita, muiden käyttäjien kanssa jaettuja kansioita ei poisteta, vaan ne siirretään omalle tilillesi.",
     "DescActiveUser": "Aktiivinen käyttäjä?",
     "DescRequirePasswordChange": "Salasanan vaihto vaaditaan",
     "Description": "Kuvaus",

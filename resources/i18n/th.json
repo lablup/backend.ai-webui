@@ -633,6 +633,7 @@
     "DeleteDeploymentsAsWell": "ต้องการลบการปรับใช้ที่สร้างไว้ด้วยหรือไม่?",
     "DeleteKeypair": "ลบคู่คีย์",
     "DeleteSharedVirtualFolders": "ต้องการลบโฟลเดอร์เสมือนที่แชร์ด้วยหรือไม่?",
+    "DeleteSharedVirtualFoldersHint": "หากไม่เลือก โฟลเดอร์ที่แชร์กับผู้ใช้อื่นจะไม่ถูกลบ แต่จะย้ายไปยังบัญชีของคุณ",
     "DescActiveUser": "ผู้ใช้ที่ใช้งานอยู่?",
     "DescRequirePasswordChange": "ต้องเปลี่ยนรหัสผ่าน",
     "Description": "คำอธิบาย",

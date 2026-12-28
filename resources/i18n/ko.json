@@ -633,6 +633,7 @@
     "DeleteDeploymentsAsWell": "생성된 배포도 함께 삭제하시겠습니까?",
     "DeleteKeypair": "키페어 삭제",
     "DeleteSharedVirtualFolders": "공유된 가상 폴더도 함께 삭제하시겠습니까?",
+    "DeleteSharedVirtualFoldersHint": "선택하지 않으면 다른 사용자와 공유된 폴더는 삭제되지 않고 내 계정으로 옮겨집니다.",
     "DescActiveUser": "활성 사용자",
     "DescRequirePasswordChange": "비밀번호 변경 필요",
     "Description": "소개",

@@ -3673,6 +3673,7 @@
         "credential.DeleteCredential",
         "credential.DeleteDeploymentsAsWell",
         "credential.DeleteSharedVirtualFolders",
+        "credential.DeleteSharedVirtualFoldersHint",
         "credential.DescActiveUser",
         "credential.DescRequirePasswordChange",
         "credential.Description",
