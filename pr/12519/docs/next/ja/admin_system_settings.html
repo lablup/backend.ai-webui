@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="システム設定" />
   <meta name="twitter:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:54:06.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (847b7cc)">v26.11.0-alpha.0 (847b7cc)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c357213)">v26.11.0-alpha.0 (c357213)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -751,7 +751,7 @@
 <li data-bai-block="143"><strong>ディスカバリー URL (well-known)</strong> に、プロバイダーのディスカバリーのアドレス全体を入力します。例: <code>https://&lt;プロバイダー&gt;/.well-known/openid-configuration</code>。ない場合は、その下の発行者とエンドポイントを入力します。</li>
 <li data-bai-block="144"><strong>クライアント ID</strong>を入力し、<strong>クライアント認証</strong>を選択します。クライアントシークレットか、秘密鍵とその証明書を使います。</li>
 <li data-bai-block="145"><strong>WebUI アドレス</strong>に、ログインの後でユーザーが戻るアドレスを入力します。</li>
-<li data-bai-block="146"><strong>許可するリダイレクト先ホスト</strong>に、<strong>WebUI アドレス</strong>のホストのほかに、ユーザーが戻れるホストを入力します。空欄にすると、どのホストも許可されます。プロバイダーにも、各ホストの<code>/func/openid/redirect</code>を登録します。</li>
+<li data-bai-block="146"><strong>許可するリダイレクト先ホスト</strong>に、<strong>WebUI アドレス</strong>のホストのほかに、ユーザーが戻れるホストを入力します。プロバイダーにも、各ホストの<code>/func/openid/redirect</code>を登録します。空欄にすると、どのホストも許可されます。</li>
 <li data-bai-block="147"><strong>トークン署名シークレット</strong>に、自分で決めた長いランダムな文字列を入力します。ログインの後にマネージャーが発行するトークンの署名に使われます。</li>
 <li data-bai-block="148"><strong>プロバイダーグループのマッピング</strong>で、プロバイダーのグループごとにドメインとプロジェクトを設定します。ユーザーに当てはまる最初の行が使われます。どのグループにも属していないユーザーは、OpenID Connectではログインできません。</li>
 <li data-bai-block="149"><strong>保存</strong>をクリックします。</li>
