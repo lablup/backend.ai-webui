@@ -1,7 +1,7 @@
 // Scenario tests of the Resource policy feature (rules: e2e/README.md).
 import { resolveE2EParts } from '../../e2e-parts';
+import { uniqueName } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
-import { uniqueName } from '../../utils/scenario-environment';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { expect, type Page } from '@playwright/test';
 

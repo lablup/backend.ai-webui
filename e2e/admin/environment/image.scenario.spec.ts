@@ -1,19 +1,23 @@
 // Scenario tests of the Image feature (rules: e2e/README.md).
 import { resolveE2EParts } from '../../e2e-parts';
+import { createProject, uniqueName } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
 import {
   createNamespace,
-  createProject,
   createRegistry,
   createScannedImages,
   findImages,
+  isLoopbackEndpoint,
   removeRegistry,
   scanNamespace,
   sizeInput,
   startRegistry,
-  uniqueName,
 } from '../../utils/scenario-environment';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import {
+  loginAsAdmin,
+  navigateTo,
+  webServerEndpoint,
+} from '../../utils/test-util';
 import { expect, type Page } from '@playwright/test';
 
 const ROUTE = { type: 'route', description: '/admin/environment' };
@@ -68,13 +72,17 @@ test.describe('Image scenarios', { tag: ['@image'] }, () => {
     !resolveE2EParts(process.env.E2E_PART).includes('admin'),
     'changes server-global settings; runs only with E2E_PART=admin',
   );
+  test.skip(
+    !isLoopbackEndpoint(webServerEndpoint),
+    'the images come from a registry the test serves on 127.0.0.1, which a remote server cannot reach',
+  );
 
   test(
     'Admin can find images by name, status and project',
     { tag: ['@scenario', '@sc:image.list'], annotation: ROUTE },
     async ({ page, request, cleanup }) => {
       await loginAsAdmin(page, request);
-      const project = await createProject(cleanup);
+      const project = await createProject(cleanup, 'project');
       const inside = uniqueName('namespace');
       const outside = uniqueName('namespace');
       const { registryName, registryId, namespaceId } =
@@ -88,14 +96,21 @@ test.describe('Image scenarios', { tag: ['@image'] }, () => {
         `mutation ($input: ProjectContainerRegistryLinkInput!) {
            linkProjectContainerRegistry(input: $input) { projectId }
          }`,
-        { input: { projectId: project.id, namespaceId } },
+        { input: { projectId: project.entityId, namespaceId } },
       );
       const alpha = `${registryName}/${inside}/alpha:1`;
       const beta = `${registryName}/${inside}/beta:1`;
       const gamma = `${registryName}/${outside}/gamma:1`;
       await navigateTo(page, 'admin/environment');
 
-      // By name.
+      // By name: the other namespace's image goes.
+      await filterByName(page, inside);
+      await expect(imageRow(page, alpha)).toBeVisible();
+      await expect(imageRow(page, beta)).toBeVisible();
+      await expect(imageRow(page, gamma)).toHaveCount(0);
+      await page
+        .getByRole('button', { name: /^Remove Name: contains/ })
+        .click();
       await filterByName(page, registryName);
       for (const name of [alpha, beta, gamma]) {
         await expect(imageRow(page, name)).toBeVisible();

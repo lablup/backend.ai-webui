@@ -1,9 +1,10 @@
 // Scenario tests of the Resource preset feature (rules: e2e/README.md).
 import { resolveE2EParts } from '../../e2e-parts';
+import { uniqueName } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
-import { sizeInput, uniqueName } from '../../utils/scenario-environment';
+import { sizeInput } from '../../utils/scenario-environment';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 const ROUTE = { type: 'route', description: '/admin/environment' };
 
@@ -50,6 +51,10 @@ const slotsOf = async (name: string) =>
     ]) ?? [],
   );
 
+/** The cell of a preset row that lists its CPU and memory. */
+const resourcesOf = (row: Locator) =>
+  row.getByRole('cell').filter({ hasText: 'Core' });
+
 /** The list narrowed to one preset by the URL the filter writes. */
 const openPreset = (page: Page, name: string) =>
   navigateTo(
@@ -93,8 +98,9 @@ test.describe(
         await expect(modal).toBeHidden();
 
         const row = page.getByRole('row').filter({ hasText: name });
-        await expect(row).toContainText('3');
-        await expect(row).toContainText('2GiB');
+        const resources = resourcesOf(row);
+        await expect(resources.getByText('3', { exact: true })).toBeVisible();
+        await expect(resources).toContainText('2GiB');
         await expect(row).toContainText('1GiB');
         expect(await slotsOf(name)).toMatchObject({
           cpu: 3,
@@ -148,7 +154,9 @@ test.describe(
             .getByRole('status')
             .filter({ hasText: 'Resource preset updated' }),
         ).toBeVisible();
-        await expect(row).toContainText('2');
+        await expect(
+          resourcesOf(row).getByText('2', { exact: true }),
+        ).toBeVisible();
         expect(await slotsOf(name)).toMatchObject({ cpu: 2, mem: memory });
         expect(Number((await findPreset(name))?.sharedMemory)).toBe(
           sharedMemory,

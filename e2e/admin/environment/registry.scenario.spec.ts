@@ -1,14 +1,16 @@
 // Scenario tests of the Registry feature (rules: e2e/README.md).
 import { resolveE2EParts } from '../../e2e-parts';
+import {
+  createProject,
+  domainId,
+  uniqueName,
+} from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
 import {
   createNamespace,
-  createProject,
   createRegistry,
   findRegistry,
-  getDomainId,
   removeRegistry,
-  uniqueName,
 } from '../../utils/scenario-environment';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -157,7 +159,7 @@ test.describe('Registry scenarios', { tag: ['@registry'] }, () => {
       await loginAsAdmin(page, request);
       const { registryId, namespace, namespaceId } =
         await makeNamespace(cleanup);
-      const domainId = await getDomainId();
+      const domain = await domainId();
       const isRelated = async () => {
         const { adminDomainContainerRegistries } = await apiGql<{
           adminDomainContainerRegistries: { items: unknown[] };
@@ -170,7 +172,7 @@ test.describe('Registry scenarios', { tag: ['@registry'] }, () => {
                }
              ) { items { id } }
            }`,
-          { domain: domainId, id: namespaceId },
+          { domain, id: namespaceId },
         );
         return adminDomainContainerRegistries.items.length > 0;
       };
@@ -180,7 +182,7 @@ test.describe('Registry scenarios', { tag: ['@registry'] }, () => {
             `mutation ($input: DomainContainerRegistryPairInput!) {
                unlinkDomainContainerRegistry(input: $input) { purgedId }
              }`,
-            { input: { domainId, containerRegistryId: namespaceId } },
+            { input: { domainId: domain, containerRegistryId: namespaceId } },
           );
         }
       });
@@ -207,6 +209,31 @@ test.describe('Registry scenarios', { tag: ['@registry'] }, () => {
     async ({ page, request, cleanup }) => {
       await loginAsAdmin(page, request);
       const { registryId, namespace } = await makeNamespace(cleanup);
+      // A credential of the signed-in admin, so the cleanup can find it by name.
+      const { myUser } = await apiGql<{ myUser: { entityId: string } }>(
+        `{ myUser { entityId } }`,
+      );
+      const scope = { userId: myUser.entityId };
+      const credentialName = uniqueName('credential');
+      cleanup(async () => {
+        const { scopedCredentials } = await apiGql<{
+          scopedCredentials: { items: { entityId: string }[] };
+        }>(
+          `query ($scope: CredentialScope!, $name: String!) {
+             scopedCredentials(
+               scope: $scope
+               filter: { name: { equals: $name } }
+             ) { items { entityId } }
+           }`,
+          { scope, name: credentialName },
+        );
+        for (const { entityId } of scopedCredentials.items) {
+          await apiGql(
+            `mutation ($id: UUID!) { purgeCredential(id: $id) { entityId } }`,
+            { id: entityId },
+          );
+        }
+      });
       // Made-up values: the server is never reached with them.
       const { createCredential } = await apiGql<{
         createCredential: { entityId: string };
@@ -216,18 +243,13 @@ test.describe('Registry scenarios', { tag: ['@registry'] }, () => {
          }`,
         {
           input: {
-            name: uniqueName('credential'),
+            name: credentialName,
             type: 'basic',
             settings: { username: 'e2e-before' },
             secret: { password: uniqueName('secret') },
+            scope,
           },
         },
-      );
-      cleanup(() =>
-        apiGql(
-          `mutation ($id: UUID!) { purgeCredential(id: $id) { entityId } }`,
-          { id: createCredential.entityId },
-        ),
       );
       await apiGql(
         `mutation ($input: CredentialContainerRegistryPairInput!) {
@@ -287,7 +309,7 @@ test.describe('Registry scenarios', { tag: ['@registry'] }, () => {
       await loginAsAdmin(page, request);
       const registryName = `${uniqueName('registry')}.example.test`;
       const namespace = uniqueName('namespace');
-      const project = await createProject(cleanup);
+      const project = await createProject(cleanup, 'project');
       cleanup(() => removeRegistry(registryName));
       const registryId = await createRegistry(registryName);
       await openRegistry(page, registryId);
@@ -308,7 +330,9 @@ test.describe('Registry scenarios', { tag: ['@registry'] }, () => {
       await expect(row).toContainText(project.name);
       const created = await findNamespaces(registryId);
       expect(created.map((item) => item.namespace)).toEqual([namespace]);
-      expect(created[0].projects.items).toEqual([{ projectId: project.id }]);
+      expect(created[0].projects.items).toEqual([
+        { projectId: project.entityId },
+      ]);
     },
   );
 

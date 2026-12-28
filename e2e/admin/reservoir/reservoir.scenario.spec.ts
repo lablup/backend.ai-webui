@@ -1,10 +1,41 @@
 // Scenario tests of the Reservoir feature (rules: e2e/README.md).
+import { domainId } from '../../utils/scenario-admin';
+import { apiGql } from '../../utils/scenario-api';
 import {
   getSideNavItem,
   loginAsAdmin,
   navigateTo,
 } from '../../utils/test-util';
+import {
+  effectiveValuesOf,
+  rowByKey,
+  type SettingsDocument,
+} from '../../utils/webui-settings-util';
 import { expect, test } from '@playwright/test';
+
+/** Whether the domain's saved settings turn Reservoir on. */
+async function isReservoirOn(): Promise<boolean> {
+  const { scopedAppConfigFragments } = await apiGql<{
+    scopedAppConfigFragments: {
+      items: { name: string; settings: { settings?: SettingsDocument } }[];
+    };
+  }>(
+    `query ($scope: AppConfigFragmentScope!) {
+       scopedAppConfigFragments(scope: $scope, limit: 100) {
+         items { name settings }
+       }
+     }`,
+    { scope: { domainId: await domainId() } },
+  );
+  const domain = scopedAppConfigFragments.items.find(
+    (item) => item.name === 'domainConfig',
+  )?.settings.settings;
+  return (
+    effectiveValuesOf({ public: undefined, domain, global: undefined }, [
+      rowByKey('enableReservoir'),
+    ]).enableReservoir === true
+  );
+}
 
 test.describe('Reservoir scenarios', { tag: ['@reservoir'] }, () => {
   test(
@@ -14,7 +45,8 @@ test.describe('Reservoir scenarios', { tag: ['@reservoir'] }, () => {
       annotation: { type: 'route', description: '/admin/reservoir' },
     },
     async ({ page, request }) => {
-      // The local stack has the reservoir off; nothing is mocked or changed.
+      // Nothing is mocked or changed: the server's own setting decides.
+      test.skip(await isReservoirOn(), 'Reservoir is turned on on this server');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'admin/environment');
       await expect(getSideNavItem(page, 'Environments')).toBeVisible();

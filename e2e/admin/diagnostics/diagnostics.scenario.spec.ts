@@ -1,7 +1,7 @@
 // Scenario tests of the Diagnostics feature (rules: e2e/README.md).
 import { resolveE2EParts } from '../../e2e-parts';
-import { apiGql, purgeUser, test } from '../../utils/scenario-api';
-import { getDomainId, uniqueName } from '../../utils/scenario-environment';
+import { domainId, removeUser, uniqueName } from '../../utils/scenario-admin';
+import { apiGql, test } from '../../utils/scenario-api';
 import {
   loginAsAdmin,
   loginAsCreatedAccount,
@@ -101,15 +101,14 @@ test.describe('Diagnostics scenarios', { tag: ['@diagnostics'] }, () => {
       // A superadmin of the test's own, so no shared account's settings move.
       const email = `${uniqueName('admin')}@example.com`;
       const password = `E2e-${randomUUID()}`;
-      const { createUser } = await apiGql<{
-        createUser: { entityId: string };
-      }>(
+      cleanup(() => removeUser(email));
+      await apiGql(
         `mutation ($input: CreateUserInput!) {
            createUser(input: $input) { entityId }
          }`,
         {
           input: {
-            domainId: await getDomainId(),
+            domainId: await domainId(),
             email,
             username: email,
             password,
@@ -117,7 +116,6 @@ test.describe('Diagnostics scenarios', { tag: ['@diagnostics'] }, () => {
           },
         },
       );
-      cleanup(() => purgeUser(createUser.entityId));
       const name = await createStrayDefinition(cleanup);
       await loginAsCreatedAccount(page, request, email, password);
       await navigateTo(page, 'admin/diagnostics');

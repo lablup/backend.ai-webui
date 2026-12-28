@@ -3,15 +3,19 @@
  * no create mutation: a namespace scan writes them, so a small registry served
  * by the test process gives a test images of its own.
  */
+import { uniqueName } from './scenario-admin';
 import { apiGql } from './scenario-api';
 import type { Locator } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { createHash, randomUUID } from 'crypto';
+import { createHash } from 'crypto';
 import { createServer } from 'http';
 import type { AddressInfo } from 'net';
 
-export const uniqueName = (kind: string) =>
-  `e2e-${kind}-${randomUUID().slice(0, 8)}`;
+/** Whether a server at `endpoint` reaches what this host serves on loopback. */
+export function isLoopbackEndpoint(endpoint: string): boolean {
+  const { hostname } = new URL(endpoint);
+  return /^(localhost|.+\.localhost|127(\.\d+){3}|\[::1\])$/.test(hostname);
+}
 
 const MANIFEST = 'application/vnd.docker.distribution.manifest.v2+json';
 
@@ -250,37 +254,6 @@ export async function createScannedImages(
   const namespaceId = await createNamespace(registryId, namespace);
   await scanNamespace(namespaceId);
   return { registryName, registryId, namespaceId };
-}
-
-export async function getDomainId(): Promise<string> {
-  const { myUser } = await apiGql<{ myUser: { domainId: string } }>(
-    `{ myUser { domainId } }`,
-  );
-  return myUser.domainId;
-}
-
-/** A project of the test's own, removed by the cleanup. */
-export async function createProject(
-  cleanup: (remove: () => Promise<unknown>) => void,
-) {
-  const name = uniqueName('project');
-  const { createProject } = await apiGql<{
-    createProject: { entityId: string };
-  }>(
-    `mutation ($input: CreateProjectInput!) {
-       createProject(input: $input) { entityId }
-     }`,
-    { input: { domainId: await getDomainId(), name } },
-  );
-  cleanup(async () => {
-    for (const removal of ['deleteProject', 'purgeProject']) {
-      await apiGql(
-        `mutation ($id: UUID!) { ${removal}(id: $id) { entityId } }`,
-        { id: createProject.entityId },
-      );
-    }
-  });
-  return { name, id: createProject.entityId };
 }
 
 /**
