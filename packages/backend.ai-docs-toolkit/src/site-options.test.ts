@@ -250,6 +250,13 @@ describe("diagrams and shared images", () => {
     assert.equal(diagramsToImages(text, "/x"), text);
   });
 
+  it("escapes brackets and backslashes of the alt text in the published Markdown", () => {
+    assert.equal(
+      diagramsToImages(block("a.svg", "[x] C:\\"), "/x").trim(),
+      String.raw`![\[x\] C:\\](/x/a.svg)`,
+    );
+  });
+
   it("reports a block that is not closed and keeps the text after it", () => {
     const [html, found] = problems(
       `<!-- diagram: a.svg -->\n\n## Kept\n\n${block("b.svg")}`,

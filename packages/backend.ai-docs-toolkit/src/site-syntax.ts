@@ -14,7 +14,9 @@ import {
   type AdmonitionType,
 } from "./markdown-extensions.js";
 
-const CALLOUT_RE = /^([ \t]*)!!![ \t]+([A-Za-z][\w-]*)(.*)$/;
+// What follows the name cannot start with a name character, so a long name is read only once.
+const CALLOUT_RE =
+  /^([ \t]*)!!![ \t]+([A-Za-z][\w-]*)((?:[^\w\n\r\u2028\u2029-].*)?)$/;
 const LIST_ITEM_RE = /^[ \t]*([-*+]|\d+[.)])([ \t]+)/;
 
 /** Columns of leading white space; a tab goes to the next multiple of 4. */
@@ -285,7 +287,7 @@ export function diagramsToImages(
 ): string {
   return replaceDiagrams(
     markdown,
-    (file, alt) => `![${alt.replace(/[[\]]/g, "\\$&")}](${baseUrl}/${file})`,
+    (file, alt) => `![${alt.replace(/[\\[\]]/g, "\\$&")}](${baseUrl}/${file})`,
     undefined,
     callouts,
   );
@@ -293,8 +295,11 @@ export function diagramsToImages(
 
 /** Check a folder setting: a path inside the documents folder, without `..`. */
 export function imageFolder(name: string, value: unknown): string {
-  const folder =
-    typeof value === "string" ? value.replace(/^\.\/|\/+$/g, "") : "";
+  const given = typeof value === "string" ? value : "";
+  const start = given.startsWith("./") ? 2 : 0;
+  let end = given.length;
+  while (end > start && given[end - 1] === "/") end--;
+  const folder = given.slice(start, end);
   if (
     !/^[\w.~-]+(?:\/[\w.~-]+)*$/.test(folder) ||
     /(?:^|\/)\.\.?(?:\/|$)/.test(folder)

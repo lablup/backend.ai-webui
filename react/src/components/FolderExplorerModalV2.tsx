@@ -60,6 +60,7 @@ import {
   useInterval,
   VFolderFile,
   useBAIBreakpoint,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -191,39 +192,47 @@ const OwnershipProjectBanner: React.FC<{
 const toVFolderUuid = (vfolderID: string) =>
   vfolderID.length === 32 ? formatToUUID(vfolderID) : vfolderID;
 
+const folderExplorerQuery = graphql`
+  query FolderExplorerModalV2Query($vfolderId: UUID!) {
+    vfolderNode: vfolderV2(vfolderId: $vfolderId) @catch(to: RESULT) {
+      unmanagedPath
+      host
+      id
+      entityId
+      metadata {
+        name
+      }
+      permissions
+      ownership {
+        projectId
+      }
+      ...FolderExplorerModalV2OwnershipFragment
+      ...FolderExplorerHeaderV2Fragment
+      ...VFolderAutoMountMetadataSectionFragment
+      ...VFolderNodeDescriptionV2Fragment
+    }
+  }
+`;
+
 // Called by both the header and the body, each under its own Suspense
 // boundary; Relay serves the two readers from one request. `@catch` tells a
 // field error that nulled the node (FR-3997) apart from a folder the caller
 // cannot see, which comes back as a plain `null`.
 const useFolderExplorerQuery = (vfolderID: string) => {
+  const variables = { vfolderId: toVFolderUuid(vfolderID) };
   const { vfolderNode } = useLazyLoadQuery<FolderExplorerModalV2Query>(
-    graphql`
-      query FolderExplorerModalV2Query($vfolderId: UUID!) {
-        vfolderNode: vfolderV2(vfolderId: $vfolderId) @catch(to: RESULT) {
-          unmanagedPath
-          host
-          id
-          entityId
-          metadata {
-            name
-          }
-          permissions
-          ownership {
-            projectId
-          }
-          ...FolderExplorerModalV2OwnershipFragment
-          ...FolderExplorerHeaderV2Fragment
-          ...VFolderAutoMountMetadataSectionFragment
-          ...VFolderNodeDescriptionV2Fragment
-        }
-      }
-    `,
-    { vfolderId: toVFolderUuid(vfolderID) },
+    folderExplorerQuery,
+    variables,
     { fetchPolicy: 'store-and-network' },
+  );
+  const isRefreshFailed = useIsRefreshFailed<FolderExplorerModalV2Query>(
+    folderExplorerQuery,
+    variables,
   );
   return {
     vfolderNode: vfolderNode.ok ? vfolderNode.value : null,
     hasDetailError: !vfolderNode.ok,
+    isRefreshFailed,
   };
 };
 
@@ -356,7 +365,11 @@ const FolderExplorerBody: React.FC<{
   });
 
   const vfolderUuid = toVFolderUuid(vfolderID);
-  const { vfolderNode, hasDetailError } = useFolderExplorerQuery(vfolderID);
+  const {
+    vfolderNode,
+    hasDetailError,
+    isRefreshFailed: isFolderRefreshFailed,
+  } = useFolderExplorerQuery(vfolderID);
 
   const isFolderReadable = !!vfolderNode;
   const folderName = vfolderNode?.metadata?.name;
@@ -370,12 +383,14 @@ const FolderExplorerBody: React.FC<{
   // group-scope lookup entirely on super-admin routes (`null`).
   const permissionProjectId =
     vfolderNode?.ownership?.projectId ?? pageProject?.id ?? null;
-  const { unitedAllowedPermissionByVolume } =
-    useMergedAllowedStorageHostPermission(
-      currentDomain,
-      permissionProjectId,
-      currentUserAccessKey,
-    );
+  const {
+    unitedAllowedPermissionByVolume,
+    isRefreshFailed: isHostPermissionRefreshFailed,
+  } = useMergedAllowedStorageHostPermission(
+    currentDomain,
+    permissionProjectId,
+    currentUserAccessKey,
+  );
 
   // FIXME: This is a temporary workaround to notify file deletion to use WebUI Notification.
   const { upsertNotification, closeNotification } = useSetBAINotification();
@@ -450,11 +465,15 @@ const FolderExplorerBody: React.FC<{
   // for it (upload and mkdir are CREATE, rename is UPDATE, delete is
   // SOFT_DELETE) plus the storage host permission matching the operation
   // (FR-4140, #10647).
-  const hostPermissions = unitedAllowedPermissionByVolume[folderHost];
+  // An old permission must not keep an action enabled.
+  const hostPermissions = isHostPermissionRefreshFailed
+    ? undefined
+    : unitedAllowedPermissionByVolume[folderHost];
   const hasContentPermission = (
     permissionBit: 'CREATE' | 'UPDATE' | 'SOFT_DELETE',
     hostPermission: string,
   ) =>
+    !isFolderRefreshFailed &&
     _.includes(vfolderNode?.permissions, permissionBit) &&
     _.includes(hostPermissions, hostPermission);
   const hasDownloadContentPermission = _.includes(
@@ -546,6 +565,11 @@ const FolderExplorerBody: React.FC<{
       enableCreate={hasCreateContentPermission}
       enableRename={hasModifyContentPermission}
       enableUpload={hasUploadContentPermission}
+      disabledReason={
+        isFolderRefreshFailed || isHostPermissionRefreshFailed
+          ? t('data.explorer.CouldNotCheckPermission')
+          : undefined
+      }
       // The editor saves through the upload API.
       enableEdit={hasModifyContentPermission && hasUploadContentPermission}
       // NOTE: the legacy `tableProps.scroll` ({x:'max-content'} at `xl`,
