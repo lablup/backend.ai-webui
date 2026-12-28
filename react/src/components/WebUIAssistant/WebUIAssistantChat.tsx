@@ -429,7 +429,9 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     return {
       excerpts: mergeExcerpts(
         hits,
-        pageSections.find((s) => s.anchor === target?.anchor) ??
+        // Without an anchor the page itself is the target, not its first section that has none.
+        (target?.anchor &&
+          pageSections.find((s) => s.anchor === target.anchor)) ||
           pageSections[0],
       ),
       isSearchUnreadable: hits === null,

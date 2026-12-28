@@ -22,6 +22,7 @@ const effective = vi.hoisted(() => ({
 }));
 const route = vi.hoisted(() => ({
   menuKey: '',
+  helpKey: undefined as string | undefined,
   scope: 'project' as 'project' | 'projectAdmin' | 'admin',
 }));
 
@@ -32,6 +33,7 @@ vi.mock('./index', () => ({
   useWebUILocation: () => ({ search: '' }),
 }));
 vi.mock('./useRouteScope', () => ({
+  useCurrentHelpKey: () => route.helpKey,
   useCurrentMenuKey: () => route.menuKey,
   useRouteScope: () => route.scope,
 }));
@@ -176,6 +178,7 @@ describe('useHelpURL', () => {
     effective.manualUrl = null;
     effective.isManualUrlFixed = false;
     route.menuKey = '';
+    route.helpKey = undefined;
     route.scope = 'project';
   });
 
@@ -194,6 +197,17 @@ describe('useHelpURL', () => {
     globalThis.packageVersion = '26.10.1';
     route.menuKey = 'admin-dashboard';
     route.scope = scope;
+    const { result } = renderHook(() => useHelpURL());
+    expect(result.current).toBe(`${HOSTED_MANUAL_ROOT}/26.10/ko/${path}`);
+  });
+
+  it.each([
+    ['session', 'session-launcher', 'sessions_all.html'],
+    ['deployments', 'deployment-detail', 'deployment_manage.html'],
+  ])('opens the page of the %s child route %s', (menuKey, helpKey, path) => {
+    globalThis.packageVersion = '26.10.1';
+    route.menuKey = menuKey;
+    route.helpKey = helpKey;
     const { result } = renderHook(() => useHelpURL());
     expect(result.current).toBe(`${HOSTED_MANUAL_ROOT}/26.10/ko/${path}`);
   });

@@ -17,7 +17,8 @@ admin_menu.md#preparing-the-csv-file: admin_users.md#bulk-create-users-from-csv
 admin_menu.md#rbac-management: rbac_management.md
 admin_menu.md#uploading-and-reviewing: admin_users.md#bulk-create-users-from-csv
 admin_menu.md#creating-the-users: admin_users.md#bulk-create-users-from-csv
-admin_menu.md#project: admin_scheduler.md#editing-fair-share-weights
+admin_menu.md#model-deployment: admin_deployments.md
+admin_menu.md#project: admin_scheduler.md#fair-share-project
 admin_menu.md#user: admin_scheduler.md#fair-share-user
 project_admin.md#deployment-actions: project_admin.md#deployments
 project_admin.md#project-admin-set-project-admin: admin_projects.md#set-project-admin
