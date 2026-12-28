@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is deleted." />
+  <meta name="description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/mount_vfolder.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Mount Storage Folders" />
-  <meta property="og:description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is deleted." />
+  <meta property="og:description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/mount_vfolder.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mount Storage Folders" />
-  <meta name="twitter:description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is deleted." />
+  <meta name="twitter:description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is deleted.","dateModified":"2026-12-28T15:44:55.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated.","dateModified":"2026-12-28T15:48:37.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2412ef6)">v26.11.0-alpha.0 (2412ef6)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,7 @@
     <section class="chapter" id="chapter-mount_vfolder">
 <p><a id="mounting-folders-to-a-compute-session"></a></p>
 <h1 data-bai-block="0" id="mount_vfolder-mount-storage-folders-in-a-session">Mount storage folders in a session<a class="hash-link" href="#mount_vfolder-mount-storage-folders-in-a-session" aria-label="Direct link to Mount storage folders in a session">#</a></h1>
-<p data-bai-block="1">Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is deleted. All other files, including those directly under <code>/home/work/</code>, are lost.</p>
+<p data-bai-block="1">Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated. All other files, including those directly under <code>/home/work/</code>, are lost.</p>
 <p><a id="session-mounts"></a></p>
 <h2 data-bai-block="2" id="mount_vfolder-mount-a-folder">Mount a folder<a class="hash-link" href="#mount_vfolder-mount-a-folder" aria-label="Direct link to Mount a folder">#</a></h2>
 <ol>
@@ -191,7 +191,7 @@
 <h2 data-bai-block="27" id="mount_vfolder-keep-installed-packages-between-sessions">Keep installed packages between sessions<a class="hash-link" href="#mount_vfolder-keep-installed-packages-between-sessions" aria-label="Direct link to Keep installed packages between sessions">#</a></h2>
 <p data-bai-block="28">Packages you install in a session are lost with it. Install them in an auto-mounted folder to have them in every session.</p>
 <p><a id="using-pip-with-automountfolder"></a></p>
-<h3 data-bai-block="29" id="mount_vfolder-install-python-packages-via-pip">Install Python packages via pip<a class="hash-link" href="#mount_vfolder-install-python-packages-via-pip" aria-label="Direct link to Install Python packages via pip">#</a></h3>
+<h3 data-bai-block="29" id="mount_vfolder-install-python-packages-with-pip">Install Python packages with pip<a class="hash-link" href="#mount_vfolder-install-python-packages-with-pip" aria-label="Direct link to Install Python packages with pip">#</a></h3>
 <p data-bai-block="30"><code>pip</code> installs your own packages in <code>/home/work/.local</code>.</p>
 <ol>
 <li data-bai-block="31"><p><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Turn on <strong>Auto-mount settings</strong> and set <strong>Mount path</strong> to <code>/home/work/.local</code>.</p>
@@ -204,7 +204,7 @@
 </ol>
 <p data-bai-block="35">New sessions can use <code>tqdm</code> without installing it again. Packages are kept apart for each Python version, so install them again when you use a session with another version.</p>
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
-<h3 data-bai-block="36" id="mount_vfolder-install-packages-via-homebrew">Install packages via Homebrew<a class="hash-link" href="#mount_vfolder-install-packages-via-homebrew" aria-label="Direct link to Install packages via Homebrew">#</a></h3>
+<h3 data-bai-block="36" id="mount_vfolder-install-packages-with-homebrew">Install packages with Homebrew<a class="hash-link" href="#mount_vfolder-install-packages-with-homebrew" aria-label="Direct link to Install packages with Homebrew">#</a></h3>
 <p data-bai-block="37"><code>apt</code> and <code>yum</code> need <code>root</code>, which sessions do not give you unless your administrator allows it. <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> works without <code>sudo</code>.</p>
 <ol>
 <li data-bai-block="38"><p><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Turn on <strong>Auto-mount settings</strong> and set <strong>Mount path</strong> to <code>/home/linuxbrew/.linuxbrew</code>.</p>
@@ -246,8 +246,8 @@
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-choose-the-path" data-toc-target="mount_vfolder-choose-the-path">Choose the path</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-auto-mounted-folders" data-toc-target="mount_vfolder-auto-mounted-folders">Auto-mounted folders</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-keep-installed-packages-between-sessions" data-toc-target="mount_vfolder-keep-installed-packages-between-sessions">Keep installed packages between sessions</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-install-python-packages-via-pip" data-toc-target="mount_vfolder-install-python-packages-via-pip">Install Python packages via pip</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-install-packages-via-homebrew" data-toc-target="mount_vfolder-install-packages-via-homebrew">Install packages via Homebrew</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-install-python-packages-with-pip" data-toc-target="mount_vfolder-install-python-packages-with-pip">Install Python packages with pip</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-install-packages-with-homebrew" data-toc-target="mount_vfolder-install-packages-with-homebrew">Install packages with Homebrew</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -297,6 +297,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"mount_vfolder-configure-a-compute-session-environment-using-an-auto-mounted-folder":"#using-automount-folder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"mount_vfolder-configure-a-compute-session-environment-using-an-auto-mounted-folder":"#using-automount-folder","mount_vfolder-install-python-packages-via-pip":"#using-pip-with-automountfolder","mount_vfolder-install-packages-via-homebrew":"#using-linuxbrew-with-automountfolder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

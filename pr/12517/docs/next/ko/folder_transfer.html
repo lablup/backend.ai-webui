@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="파일 전송" />
   <meta name="twitter:description" content="내 컴퓨터와 스토리지 폴더 사이에서 파일을 옮기는 방법은 세 가지입니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"파일 전송","inLanguage":"ko","description":"내 컴퓨터와 스토리지 폴더 사이에서 파일을 옮기는 방법은 세 가지입니다.","dateModified":"2026-12-28T15:44:56.000Z","url":"https://webui.docs.backend.ai/next/ko/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"파일 전송","inLanguage":"ko","description":"내 컴퓨터와 스토리지 폴더 사이에서 파일을 옮기는 방법은 세 가지입니다.","dateModified":"2026-12-28T15:48:37.000Z","url":"https://webui.docs.backend.ai/next/ko/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/folder_transfer.html" />
   <link rel="alternate" hreflang="en" href="../en/folder_transfer.html" />
   <link rel="alternate" hreflang="ja" href="../ja/folder_transfer.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2412ef6)">v26.11.0-alpha.0 (2412ef6)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,11 +165,11 @@
 <td>FileBrowser</td>
 </tr>
 <tr data-bai-block="5">
-<td>큰 파일, 또는 <code>scp</code>나 <code>rsync</code> 같은 명령</td>
+<td>큰 파일, 또는 <code>scp</code>나 <code>rsync</code>로 복사할 파일</td>
 <td>SFTP 서버</td>
 </tr>
 </tbody></table>
-<p data-bai-block="6">FileBrowser와 SFTP 서버는 각각 별도의 세션에서 실행됩니다. 다 쓴 뒤에는 세션을 삭제합니다.</p>
+<p data-bai-block="6">FileBrowser와 SFTP 서버는 각각 별도의 세션에서 실행됩니다. 다 쓴 뒤에는 세션을 종료합니다.</p>
 <p><a id="using-filebrowser"></a></p>
 <h2 data-bai-block="7" id="folder_transfer-filebrowser-사용하기">FileBrowser 사용하기<a class="hash-link" href="#folder_transfer-filebrowser-사용하기" aria-label="Direct link to FileBrowser 사용하기">#</a></h2>
 <p data-bai-block="8"><a href="https://filebrowser.org">FileBrowser</a>를 쓰면 브라우저 창에서 스토리지 폴더의 파일을 관리합니다.</p>
@@ -223,7 +223,7 @@
 </div></div>
 
 
-<p data-bai-block="37">이 세션은 개수가 제한되어 있습니다. 한동안 전송이 없으면 자동으로 삭제될 수 있습니다. <strong>세션</strong> 페이지의 <strong>업로드 세션</strong>에서 관리합니다.</p>
+<p data-bai-block="37">이 세션은 개수가 제한되어 있습니다. 한동안 전송이 없으면 자동으로 종료될 수 있습니다. <strong>세션</strong> 페이지의 <strong>업로드 세션</strong>에서 관리합니다.</p>
 <p data-bai-block="38"><strong>SFTP 서버 사용</strong>이 비활성화되어 있으면 버튼에 마우스를 올려 이유를 확인합니다. 다음 조건이 필요합니다.</p>
 <ul>
 <li data-bai-block="39">현재 프로젝트에 내가 볼 수 있는 자원 그룹이 있어야 합니다.</li>

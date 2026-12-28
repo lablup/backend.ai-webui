@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="채팅" />
   <meta name="twitter:description" content="배포한 언어 모델과 대화하고, 여러 모델의 답을 나란히 비교합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"채팅","inLanguage":"ko","description":"배포한 언어 모델과 대화하고, 여러 모델의 답을 나란히 비교합니다.","dateModified":"2026-12-28T15:44:57.000Z","url":"https://webui.docs.backend.ai/next/ko/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"채팅","inLanguage":"ko","description":"배포한 언어 모델과 대화하고, 여러 모델의 답을 나란히 비교합니다.","dateModified":"2026-12-28T15:48:37.000Z","url":"https://webui.docs.backend.ai/next/ko/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2412ef6)">v26.11.0-alpha.0 (2412ef6)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -201,8 +201,8 @@
 <p><figure data-bai-block="29" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>그림 31.4</figcaption></figure>
 </p>
 <p><a id="synchronize-input"></a></p>
-<h3 data-bai-block="30" id="chat-입력-동기화">입력 동기화<a class="hash-link" href="#chat-입력-동기화" aria-label="Direct link to 입력 동기화">#</a></h3>
-<p data-bai-block="31">여러 모델에 같은 질문을 한 번에 보내려면 각 카드 오른쪽 위의 <strong>채팅 입력 동기화</strong>를 켭니다. 한 카드에 입력하거나 첨부한 내용이 다른 카드에도 나타나고, 한 카드에서 보내면 모든 카드에서 함께 보냅니다.</p>
+<h3 data-bai-block="30" id="chat-여러-모델에-한-번에-질문하기">여러 모델에 한 번에 질문하기<a class="hash-link" href="#chat-여러-모델에-한-번에-질문하기" aria-label="Direct link to 여러 모델에 한 번에 질문하기">#</a></h3>
+<p data-bai-block="31">각 카드 오른쪽 위의 <strong>채팅 입력 동기화</strong>를 켭니다. 한 카드에 입력하거나 첨부한 내용이 다른 카드에도 나타나고, 한 카드에서 보내면 모든 카드에서 함께 보냅니다.</p>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>그림 31.5</figcaption></figure>
 </p>
 <p><a id="clear-chat-history"></a></p>
@@ -221,50 +221,58 @@
 <li data-bai-block="40">채팅을 클릭하면 열립니다.</li>
 </ol>
 <p data-bai-block="41">새 채팅을 시작하려면 <strong>새 채팅</strong>(<code>+</code>)을 클릭합니다. 열린 채팅의 이름을 바꾸려면 제목 옆의 연필을 클릭합니다.</p>
-<p data-bai-block="42">채팅을 지우려면 <strong>히스토리</strong>에서 그 옆의 <strong>채팅 삭제</strong>를 클릭합니다. 확인 없이 바로 삭제됩니다.</p>
-<p data-bai-block="43">채팅은 이 브라우저에만 저장되므로 다른 컴퓨터에서는 보이지 않습니다. 저장 공간이 가득 차면 가장 오래된 채팅의 첨부 파일부터 지워지고, 그다음에 가장 오래된 채팅이 지워집니다.</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="43">삭제한 채팅은 복구할 수 없으며, 확인을 묻지 않습니다.</p>
+</div></div>
+
+
+<p data-bai-block="44">채팅을 지우려면 <strong>히스토리</strong>에서 그 옆의 <strong>채팅 삭제</strong>를 클릭합니다.</p>
+<p data-bai-block="45">채팅은 이 브라우저에만 저장되므로 다른 컴퓨터에서는 보이지 않습니다. 저장 공간이 가득 차면 가장 오래된 채팅의 첨부 파일부터 지워지고, 그다음에 가장 오래된 채팅이 지워집니다.</p>
 <p><a id="model-connection-settings"></a></p>
-<h2 data-bai-block="44" id="chat-모델이-답하지-않을-때">모델이 답하지 않을 때<a class="hash-link" href="#chat-모델이-답하지-않을-때" aria-label="Direct link to 모델이 답하지 않을 때">#</a></h2>
-<p data-bai-block="45">모델 목록을 읽지 못하면 채팅 카드의 메시지 위에 입력 양식이 나타납니다.</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>그림 31.7</figcaption></figure>
+<h2 data-bai-block="46" id="chat-모델이-답하지-않을-때">모델이 답하지 않을 때<a class="hash-link" href="#chat-모델이-답하지-않을-때" aria-label="Direct link to 모델이 답하지 않을 때">#</a></h2>
+<p data-bai-block="47">모델 목록을 읽지 못하면 채팅 카드의 메시지 위에 입력 양식이 나타납니다.</p>
+<p><figure data-bai-block="48" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>그림 31.7</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="47"><strong>모델 정보 새로고침</strong>의 로딩이 끝날 때까지 기다립니다. 목록을 읽는 동안에도 이 양식이 보입니다.</li>
-<li data-bai-block="48"><strong>기본 경로</strong>를 확인합니다. 배포 주소 뒤에 붙는 경로이며 버전이 들어 있어야 합니다. OpenAI 호환 API라면 <code>v1</code>입니다.</li>
-<li data-bai-block="49">배포에 접근할 때 쓰는 <strong>토큰</strong>을 확인합니다.</li>
-<li data-bai-block="50"><strong>모델 정보 새로고침</strong>을 클릭합니다.</li>
+<li data-bai-block="49"><strong>모델 정보 새로고침</strong>의 로딩이 끝날 때까지 기다립니다. 목록을 읽는 동안에도 이 양식이 보입니다.</li>
+<li data-bai-block="50"><strong>기본 경로</strong>를 확인합니다. 배포 주소 뒤에 붙는 경로이며 버전이 들어 있어야 합니다. OpenAI 호환 API라면 <code>v1</code>입니다.</li>
+<li data-bai-block="51">배포에 접근할 때 쓰는 <strong>토큰</strong>을 확인합니다.</li>
+<li data-bai-block="52"><strong>모델 정보 새로고침</strong>을 클릭합니다.</li>
 </ol>
-<p data-bai-block="51">메시지별로 할 일은 다음과 같습니다.</p>
+<p data-bai-block="53">메시지별로 할 일은 다음과 같습니다.</p>
 <table>
 <thead>
-<tr data-bai-block="52">
+<tr data-bai-block="54">
 <th>메시지</th>
 <th>할 일</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="53">
+<tbody><tr data-bai-block="55">
 <td>&quot;LLM 모델 정보를 찾을 수 없습니다.&quot;</td>
 <td>위와 같이 기본 경로나 토큰을 고칩니다.</td>
 </tr>
-<tr data-bai-block="54">
+<tr data-bai-block="56">
 <td>&quot;이 배포의 목표 복제본 수가 0이라 응답할 수 없습니다.&quot;</td>
 <td>배포의 <strong>목표 복제본 수</strong>를 1 이상으로 바꿉니다.</td>
 </tr>
-<tr data-bai-block="55">
+<tr data-bai-block="57">
 <td>&quot;Endpoint URL 이 유효하지 않습니다.&quot;</td>
 <td>배포가 실행 중이고 주소가 있는지 확인합니다.</td>
 </tr>
-<tr data-bai-block="56">
+<tr data-bai-block="58">
 <td>그 밖의 빨간 배너</td>
 <td>서버의 오류 메시지입니다. 원인을 해결하고 메시지를 다시 보냅니다.</td>
 </tr>
 </tbody></table>
 <p><a id="choose-a-token"></a></p>
-<h3 data-bai-block="57" id="chat-토큰-선택하기">토큰 선택하기<a class="hash-link" href="#chat-토큰-선택하기" aria-label="Direct link to 토큰 선택하기">#</a></h3>
-<p data-bai-block="58"><strong>토큰 선택</strong>에는 만료되지 않은 배포의 액세스 토큰이 나옵니다. 토큰마다 마지막 여섯 글자와 만료 날짜가 표시됩니다. 고르지 않으면 가장 최근에 만든 토큰이 쓰입니다.</p>
-<p data-bai-block="59"><strong>만료 없음</strong>으로 만든 토큰에는 <code>2099년 12월 31일</code>이 표시됩니다. <strong>만료 없음</strong>은 만료일이 아예 없는 토큰에만 표시됩니다.</p>
-<p data-bai-block="60">목록이 비어 있으면 <strong>액세스 토큰 설정</strong>(톱니바퀴 아이콘)을 클릭하고 <a href="./deployment_access.html#generating-tokens">토큰을 만듭니다</a>. 돌아오면 새 토큰이 목록에 있습니다.</p>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:340px" loading="lazy" decoding="async" width="680" height="302" /><figcaption>그림 31.8</figcaption></figure>
+<h3 data-bai-block="59" id="chat-토큰-선택하기">토큰 선택하기<a class="hash-link" href="#chat-토큰-선택하기" aria-label="Direct link to 토큰 선택하기">#</a></h3>
+<p data-bai-block="60"><strong>토큰 선택</strong>에는 만료되지 않은 배포의 액세스 토큰이 나옵니다. 토큰마다 마지막 여섯 글자와 만료 날짜가 표시됩니다. 고르지 않으면 가장 최근에 만든 토큰이 쓰입니다.</p>
+<p data-bai-block="61"><strong>만료 없음</strong>으로 만든 토큰에는 <code>2099년 12월 31일</code>이 표시됩니다.</p>
+<p data-bai-block="62">목록이 비어 있으면 <strong>액세스 토큰 설정</strong>(톱니바퀴 아이콘)을 클릭하고 <a href="./deployment_access.html#generating-tokens">토큰을 만듭니다</a>. 돌아오면 새 토큰이 목록에 있습니다.</p>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:340px" loading="lazy" decoding="async" width="680" height="302" /><figcaption>그림 31.8</figcaption></figure>
 </p>
 
 </section>
@@ -295,7 +303,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#chat-%ED%8C%8C%EC%9D%BC-%EC%B2%A8%EB%B6%80%ED%95%98%EA%B8%B0" data-toc-target="chat-파일-첨부하기">파일 첨부하기</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#chat-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%EC%A1%B0%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="chat-파라미터-조정하기">파라미터 조정하기</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#chat-%EB%AA%A8%EB%8D%B8-%EB%B9%84%EA%B5%90%ED%95%98%EA%B8%B0" data-toc-target="chat-모델-비교하기">모델 비교하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#chat-%EC%9E%85%EB%A0%A5-%EB%8F%99%EA%B8%B0%ED%99%94" data-toc-target="chat-입력-동기화">입력 동기화</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#chat-%EC%97%AC%EB%9F%AC-%EB%AA%A8%EB%8D%B8%EC%97%90-%ED%95%9C-%EB%B2%88%EC%97%90-%EC%A7%88%EB%AC%B8%ED%95%98%EA%B8%B0" data-toc-target="chat-여러-모델에-한-번에-질문하기">여러 모델에 한 번에 질문하기</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#chat-%EC%B1%84%ED%8C%85-%EC%B9%B4%EB%93%9C-%EB%B9%84%EC%9A%B0%EA%B8%B0%EC%99%80-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="chat-채팅-카드-비우기와-삭제하기">채팅 카드 비우기와 삭제하기</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#chat-%EC%9D%B4%EC%A0%84-%EC%B1%84%ED%8C%85%EC%9C%BC%EB%A1%9C-%EB%8F%8C%EC%95%84%EA%B0%80%EA%B8%B0" data-toc-target="chat-이전-채팅으로-돌아가기">이전 채팅으로 돌아가기</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#chat-%EB%AA%A8%EB%8D%B8%EC%9D%B4-%EB%8B%B5%ED%95%98%EC%A7%80-%EC%95%8A%EC%9D%84-%EB%95%8C" data-toc-target="chat-모델이-답하지-않을-때">모델이 답하지 않을 때</a></li>

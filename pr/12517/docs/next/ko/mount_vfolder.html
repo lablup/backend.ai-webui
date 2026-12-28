@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션을 삭제해도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다." />
+  <meta name="description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/mount_vfolder.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="스토리지 폴더 마운트" />
-  <meta property="og:description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션을 삭제해도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다." />
+  <meta property="og:description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/mount_vfolder.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="스토리지 폴더 마운트" />
-  <meta name="twitter:description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션을 삭제해도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다." />
+  <meta name="twitter:description" content="세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션을 삭제해도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다.","dateModified":"2026-12-28T15:44:55.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. /home/work/ 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다.","dateModified":"2026-12-28T15:48:37.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2412ef6)">v26.11.0-alpha.0 (2412ef6)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,13 +148,13 @@
     <section class="chapter" id="chapter-mount_vfolder">
 <p><a id="mounting-folders-to-a-compute-session"></a></p>
 <h1 data-bai-block="0" id="mount_vfolder-세션에-스토리지-폴더-마운트">세션에 스토리지 폴더 마운트<a class="hash-link" href="#mount_vfolder-세션에-스토리지-폴더-마운트" aria-label="Direct link to 세션에 스토리지 폴더 마운트">#</a></h1>
-<p data-bai-block="1">세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션을 삭제해도 남습니다. <code>/home/work/</code> 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다.</p>
+<p data-bai-block="1">세션을 시작할 때 스토리지 폴더를 마운트하면 세션 안에서 폴더의 파일을 읽고 씁니다. 마운트한 폴더의 파일은 세션이 종료되어도 남습니다. <code>/home/work/</code> 바로 아래에 둔 파일을 포함해 나머지 파일은 모두 없어집니다.</p>
 <p><a id="session-mounts"></a></p>
 <h2 data-bai-block="2" id="mount_vfolder-폴더-마운트하기">폴더 마운트하기<a class="hash-link" href="#mount_vfolder-폴더-마운트하기" aria-label="Direct link to 폴더 마운트하기">#</a></h2>
 <ol>
 <li data-bai-block="3"><strong>세션</strong> 페이지에서 <strong>세션 시작</strong>을 클릭합니다.</li>
 <li data-bai-block="4"><strong>데이터 &amp; 폴더</strong> 단계로 갑니다.</li>
-<li data-bai-block="5"><strong>폴더를 선택해주세요</strong>를 열고 폴더를 하나 이상 선택합니다. 새로 만들려면 <code>+</code> 버튼을 클릭합니다.</li>
+<li data-bai-block="5">폴더 선택란(<strong>폴더를 선택해주세요</strong>)을 열고 폴더를 하나 이상 선택합니다. 새로 만들려면 <code>+</code> 버튼을 클릭합니다.</li>
 <li data-bai-block="6">나머지 단계를 마치고 세션을 시작합니다.</li>
 </ol>
 <p><figure data-bai-block="7" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>그림 22.1</figcaption></figure>

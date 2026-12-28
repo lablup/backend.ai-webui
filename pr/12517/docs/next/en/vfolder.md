@@ -72,14 +72,14 @@ To transfer many files or large ones, use [FileBrowser or SFTP](folder_transfer.
 
 ### File operations
 
+:::danger
+Deleted files cannot be restored. The trash bin on the **Data** page is only for whole folders.
+:::
+
 - To upload, click **Upload** and choose **Upload Files** or **Upload Folder**, or drop files on the list. If an item with the same name exists, you choose whether to overwrite it.
 - To make a new directory or an empty file, click **Create Folder** or **Create File**. A name can have up to 255 characters.
 - To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in **More actions** (⋮).
 - To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.
-
-:::danger
-Deleted files cannot be restored. The trash bin on the **Data** page is only for whole folders.
-:::
 
 **Upload** is disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. Ask your administrator for this permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
 
@@ -101,20 +101,16 @@ The editor checks `model-definition.yaml`, `model-definition.yml`, `deployment-c
 
 <a id="audit-log-tab"></a>
 
-### Audit log tab
+### See who changed a folder
 
-To see who did what with a folder, open the **Audit Log** tab. You can filter the list by **Time**, **Action**, **Operation**, **Result** and **Triggered By**.
+Open the **Audit Log** tab. It lists what was done with the folder, by whom and with what result. You can filter the list by **Time**, **Action**, **Operation**, **Result** and **Triggered By**.
 
 ![](images/vfolder_audit_log_tab.webp)
 <!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 | Column | Meaning |
 |---|---|
-| **Action** | The name of the action that wrote the record |
-| **Operation** | The kind of action, for example create, update or delete |
-| **Result** | **Success**, **Failed**, **Denied**, **Running** or **Unknown** |
 | **Description** | Why the operation failed or was denied |
-| **Duration** | How long the operation took |
 | **Triggered By** | The e-mail address and ID of the user |
 | **Client IP** | The address the request came from. Your administrator can choose to hide a part of it. |
 
@@ -152,9 +148,14 @@ If some folders cannot be deleted, a dialog lists them with the reason under **E
 
 <a id="restore-or-permanently-delete"></a>
 
-### Restore or permanently delete
+### Restore a folder
 
-To restore a folder, open the **Trash** tab, click **Restore** next to its name and confirm. For several folders, select their checkboxes and click **Restore** above the list.
+1. In the **Trash** tab, click **Restore** next to the folder's name. For several folders, select their checkboxes and click **Restore** above the list.
+2. Click **Confirm**, or **Restore** if you selected several folders.
+
+<a id="delete-a-folder-permanently"></a>
+
+### Delete a folder permanently
 
 :::danger
 **Delete forever** removes the folder and all its files. Nobody can restore them.
