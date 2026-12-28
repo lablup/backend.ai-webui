@@ -1,17 +1,32 @@
 // Scenario tests of the Reservoir feature (rules: e2e/README.md).
-import { test } from '@playwright/test';
+import {
+  getSideNavItem,
+  loginAsAdmin,
+  navigateTo,
+} from '../../utils/test-util';
+import { expect, test } from '@playwright/test';
 
 test.describe('Reservoir scenarios', { tag: ['@reservoir'] }, () => {
-  test.fixme(
+  test(
     'Admin finds no menu and sees guidance when the server has the reservoir off',
     {
       tag: ['@scenario', '@sc:reservoir.disabled'],
-      annotation: [
-        { type: 'route', description: '/admin/reservoir' },
-        { type: 'fixme', description: 'Not written yet' },
-      ],
+      annotation: { type: 'route', description: '/admin/reservoir' },
     },
-    async () => {},
+    async ({ page, request }) => {
+      // The local stack has the reservoir off; nothing is mocked or changed.
+      await loginAsAdmin(page, request);
+      await navigateTo(page, 'admin/environment');
+      await expect(getSideNavItem(page, 'Environments')).toBeVisible();
+      await expect(getSideNavItem(page, 'Reservoir')).toHaveCount(0);
+
+      await navigateTo(page, 'admin/reservoir');
+
+      await expect(
+        page.getByText('This page is not available on this server.'),
+      ).toBeVisible();
+      await expect(page.getByRole('table')).toHaveCount(0);
+    },
   );
 
   test.fixme(
