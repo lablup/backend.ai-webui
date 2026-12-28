@@ -20,7 +20,14 @@
 
 import type { Chapter } from "./markdown-processor.js";
 import type { NavGroup, NavItem } from "./book-config.js";
-import { navSections, sectionTitleBySlug } from "./nav-sections.js";
+import {
+  hasSubpages,
+  navSections,
+  sectionTitleBySlug,
+} from "./nav-sections.js";
+import { buildAssistantButton, buildAssistantPanel } from "./assistant.js";
+import { buildSiteFooter } from "./site-footer.js";
+import { pageLookup } from "./site-links.js";
 import type { ResolvedBrandingConfig, ResolvedDocConfig } from "./config.js";
 import {
   DEFAULT_PRIMARY_COLOR,
@@ -290,6 +297,9 @@ export interface PageAssets {
    * topbar uses `<picture>` + `prefers-color-scheme: dark` to swap.
    */
   brandLogoDark?: string;
+  /** Stylesheets and scripts of the parts this page uses, in link order. */
+  extraStyles?: string[];
+  extraScripts?: string[];
 }
 
 /** Href of another page of this language, seen from the page being built. */
@@ -355,6 +365,82 @@ function buildSectionTabs(links: SectionLink[], lang: string): string {
   return `
 <nav class="bai-sections" aria-label="${escapeHtml(labels.sections ?? "Sections")}"><ul class="bai-sections__list">${renderSectionLinks(links, "bai-sections__link")}</ul></nav>
 <script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>`;
+}
+
+interface TreeContext {
+  lang: string;
+  currentSlug: string | undefined;
+  chapterOf: (navPath: string) => Chapter | undefined;
+  hrefTo: HrefTo;
+}
+
+/**
+ * Sidebar of a navigation with a third level: groups and pages stay open, and a
+ * page's own pages fold, except around the current page.
+ */
+function renderNavTree(groups: NavGroup[], ctx: TreeContext): string {
+  const labels = WEBSITE_LABELS[ctx.lang] ?? WEBSITE_LABELS.en;
+  const isCurrent = (navPath: string): boolean => {
+    const slug = ctx.chapterOf(navPath)?.slug;
+    return slug !== undefined && slug === ctx.currentSlug;
+  };
+  const label = (item: NavItem): string => {
+    const chapter = ctx.chapterOf(item.path);
+    return chapter?.title ?? item.title ?? item.path;
+  };
+  const link = (item: NavItem, text: string): string => {
+    const chapter = ctx.chapterOf(item.path);
+    if (!chapter) {
+      return `<span class="doc-tree__link">${escapeHtml(text)}</span>`;
+    }
+    const current = isCurrent(item.path) ? ' aria-current="page"' : "";
+    return `<a class="doc-tree__link" href="${ctx.hrefTo(chapter.slug)}"${current}>${escapeHtml(text)}</a>`;
+  };
+  let branches = 0;
+  return groups
+    .map((group, i) => {
+      const paths = new Set(group.items.map((item) => item.path));
+      const itemsHtml = group.items
+        .filter(
+          (item) =>
+            item.path !== group.indexPath &&
+            // Without its parent here, a page stays reachable one level up.
+            // So does a page under the category's own page, which is the heading.
+            !(
+              item.parentPath &&
+              item.parentPath !== group.indexPath &&
+              paths.has(item.parentPath)
+            ),
+        )
+        .map((item) => {
+          const subpages = group.items.filter(
+            (other) => other.parentPath === item.path,
+          );
+          if (subpages.length === 0) {
+            return `<li>${link(item, label(item))}</li>`;
+          }
+          const isOpen = [item, ...subpages].some((page) =>
+            isCurrent(page.path),
+          );
+          const id = `doc-tree-branch-${branches++}`;
+          const name = labels.subpagesOf.replace("{title}", label(item));
+          return `<li>
+        <div class="doc-tree__row">${link(item, label(item))}<button class="doc-tree__toggle" type="button" aria-expanded="${isOpen}" aria-controls="${id}" aria-label="${escapeHtml(name)}"></button></div>
+        <ul class="doc-tree__sub" id="${id}"${isOpen ? "" : " hidden"}>
+          ${subpages.map((page) => `<li>${link(page, label(page))}</li>`).join("\n          ")}
+        </ul>
+      </li>`;
+        })
+        .join("\n      ");
+      if (!group.category) return `<ul class="doc-tree">${itemsHtml}</ul>`;
+      const headingId = `doc-tree-group-${i}`;
+      const index = group.items.find((item) => item.path === group.indexPath);
+      return `<p class="doc-tree__heading" id="${headingId}">${index ? link(index, group.category) : escapeHtml(group.category)}</p>
+    <ul class="doc-tree" aria-labelledby="${headingId}">
+      ${itemsHtml}
+    </ul>`;
+    })
+    .join("\n    ");
 }
 
 /**
@@ -449,11 +535,17 @@ function buildWebsiteSidebar(
 
   const labels = WEBSITE_LABELS[metadata.lang] ?? WEBSITE_LABELS.en;
   const currentSection = sectionLinks.find((link) => link.current);
+  const isTree = hasSubpages(navGroups);
   let groupsHtml: string;
   let sectionMenuHtml = "";
   if (sectionLinks.length > 0 && !currentSection) {
     // The generated home page belongs to no section, so it lists them.
     groupsHtml = `<ul class="doc-sidebar-nav">${renderSectionLinks(sectionLinks, "doc-sidebar-section")}</ul>`;
+  } else if (isTree) {
+    groupsHtml = renderNavTree(
+      navGroups.filter((g) => g.section === currentSection?.title),
+      { lang: metadata.lang, currentSlug, chapterOf, hrefTo },
+    );
   } else {
     groupsHtml = navGroups
       .filter((g) => g.section === currentSection?.title)
@@ -688,7 +780,15 @@ function breadcrumbParents(
   );
   const section = sectionLinks.find((link) => link.current);
   const indexSlug = group?.indexPath && pageSlug(group.indexPath, pageUrls);
-  if (!section && !indexSlug) return [{ title: category }];
+  const parentPath = group?.items.find(
+    (item) => pageSlug(item.path, pageUrls) === chapter.slug,
+  )?.parentPath;
+  const parentPage =
+    // The category already links to its own page.
+    parentPath === undefined || parentPath === group?.indexPath
+      ? undefined
+      : chapters.find((c) => c.slug === pageSlug(parentPath, pageUrls));
+  if (!section && !indexSlug && !parentPage) return [{ title: category }];
   return [
     {
       title: section?.title ?? "",
@@ -703,6 +803,9 @@ function breadcrumbParents(
           ? hrefTo(indexSlug)
           : undefined,
     },
+    ...(parentPage
+      ? [{ title: parentPage.title, href: hrefTo(parentPage.slug) }]
+      : []),
   ].filter((parent) => parent.href || parent.title !== chapter.title);
 }
 
@@ -881,6 +984,14 @@ function buildPaginationNav(
  * own those today, so we ship just the copyright line.
  */
 function buildArticleFooter(config: ResolvedDocConfig): string {
+  const line = copyrightLine(config);
+  if (!line) return "";
+  return `<footer class="docfoot">
+  <div>${line}</div>
+</footer>`;
+}
+
+function copyrightLine(config: ResolvedDocConfig): string {
   const year = new Date().getFullYear();
   const rawCompany = (config.company || "").trim();
   const rawTitle = (config.title || "").trim();
@@ -898,10 +1009,23 @@ function buildArticleFooter(config: ResolvedDocConfig): string {
   ) {
     segments.push(escapeHtml(rawProductName));
   }
-  if (segments.length === 0) return "";
-  return `<footer class="docfoot">
-  <div>${segments.join(" &middot; ")}</div>
-</footer>`;
+  return segments.join(" &middot; ");
+}
+
+/** The configured footer of a page, or "" when the site has none. */
+function buildPageSiteFooter(
+  config: ResolvedDocConfig,
+  lang: string,
+  fromSlug: string,
+  chapters: Chapter[],
+): string {
+  return buildSiteFooter(
+    config,
+    lang,
+    fromSlug,
+    pageLookup(chapters, config.markdown?.headingIds),
+    copyrightLine(config),
+  );
 }
 
 const EDIT_ICON_SVG =
@@ -993,6 +1117,12 @@ function buildHeadAssetTags(
   if (assets.sections) {
     lines.push(
       `<link rel="stylesheet" href="${prefix}assets/${escapeHtml(assets.sections)}" />`,
+    );
+  }
+
+  for (const name of assets.extraStyles ?? []) {
+    lines.push(
+      `<link rel="stylesheet" href="${prefix}assets/${escapeHtml(name)}" />`,
     );
   }
 
@@ -1463,6 +1593,16 @@ function buildInteractionsScriptTag(
   return `<script defer src="${prefix}assets/${escapeHtml(assets.interactions)}"></script>`;
 }
 
+/** Script tags of the parts this page uses, each on a line of its own. */
+function buildExtraScriptTags(assets: PageAssets, prefix: string): string {
+  return (assets.extraScripts ?? [])
+    .map(
+      (name) =>
+        `\n<script defer src="${prefix}assets/${escapeHtml(name)}"></script>`,
+    )
+    .join("");
+}
+
 /**
  * Inline `<head>` bootstrap that sets `data-theme` on <html> before
  * the page paints (FR-2726 Phase 4 — anti-FOUC). Reads `docs-theme`
@@ -1714,7 +1854,7 @@ function buildBaiTopbar(
     </a>
     ${versionPillHtml}
   </div>
-  ${searchHtml}
+  ${searchHtml}${buildAssistantButton(config, metadata.lang)}
   <div class="bai-topbar__actions">
     ${langSwitcherHtml}
     ${themeToggleHtml}
@@ -1884,7 +2024,13 @@ export function buildWebPage(context: WebPageContext): string {
     hrefTo,
     sectionTitleBySlug(navGroups, pageUrls),
   );
-  const articleFooter = buildArticleFooter(config);
+  const siteFooter = buildPageSiteFooter(
+    config,
+    metadata.lang,
+    chapter.slug,
+    allChapters,
+  );
+  const articleFooter = siteFooter ? "" : buildArticleFooter(config);
   const langLabel = config.languageLabels[metadata.lang] || metadata.lang;
   const pageTitle = `${escapeHtml(chapter.title)} - ${escapeHtml(metadata.title)}`;
   const headTags = buildHeadAssetTags(
@@ -1961,13 +2107,13 @@ ${versionBanner}
     ${articleFooter}
   </main>
   ${rightRailToc}
-</div>
-${searchPalette}
+</div>${siteFooter && `\n${siteFooter}`}
+${searchPalette}${buildAssistantPanel(config, metadata.lang)}
 ${searchScript}
 ${codeCopyScript}
 ${tocScrollspyScript}
 ${versionBannerScript}
-${interactionsScript}
+${interactionsScript}${buildExtraScriptTags(assets, prefix)}
 </body>
 </html>`;
 }
@@ -2347,7 +2493,13 @@ export function buildHomePage(context: HomePageContext): string {
     buildSectionTabs(sectionLinks, metadata.lang);
   const versionBanner = buildVersionBanner(fakeWebContext);
   const versionNotice = buildVersionNotice(fakeWebContext);
-  const articleFooter = buildArticleFooter(config);
+  const siteFooter = buildPageSiteFooter(
+    config,
+    metadata.lang,
+    RESERVED_HOME_SLUG,
+    allChapters,
+  );
+  const articleFooter = siteFooter ? "" : buildArticleFooter(config);
   const searchPalette = buildSearchPalette(metadata);
 
   if (!assets.interactions) {
@@ -2488,11 +2640,11 @@ ${versionBanner}
     </article>
     ${articleFooter}
   </main>
-</div>
-${searchPalette}
+</div>${siteFooter && `\n${siteFooter}`}
+${searchPalette}${buildAssistantPanel(config, metadata.lang)}
 ${searchScript}
 ${versionBannerScript}
-${interactionsScript}
+${interactionsScript}${buildExtraScriptTags(assets, prefix)}
 </body>
 </html>`;
 }

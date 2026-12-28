@@ -139,13 +139,14 @@ export const useCurrentResourceGroupValue = () => {
     nextResourceGroupName = autoSelectedResourceGroup.name;
   }
 
-  useEffect(() => {
+  const persistSelectedResourceGroupName = useEffectEvent(() => {
     if (nextResourceGroupName && prevSelectedRGName !== nextResourceGroupName) {
       setPrevSelectedRGName(nextResourceGroupName);
     }
-    // do not need to consider the change of prevCurRGName
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextResourceGroupName, setPrevSelectedRGName]);
+  });
+  useEffect(() => {
+    persistSelectedResourceGroupName();
+  }, [nextResourceGroupName]);
 
   return nextResourceGroupName;
 };

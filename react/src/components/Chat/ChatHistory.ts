@@ -295,7 +295,7 @@ export function useHistory(
     [store],
   );
 
-  useEffect(() => {
+  const initializeChat = useEffectEvent(() => {
     const loadError = store.getLoadError();
     if (loadError) logger.error('Stored chats could not be read', loadError);
 
@@ -304,10 +304,12 @@ export function useHistory(
     const chat = cachedChat ? cachedChat : createChat({ provider });
 
     activeChatIdRef.current = chat.id;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- legacy id-change re-init kept as-is
     setChat(chat);
     setHistory(store.getSummaries());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- legacy id-change re-init kept as-is
+    initializeChat();
   }, [id]);
 
   // Only a new chat that is not stored yet takes a changed default deployment.
