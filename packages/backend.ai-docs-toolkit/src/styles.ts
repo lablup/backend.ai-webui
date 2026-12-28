@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'url';
-import { LINE_BREAK_CSS } from './cjk-line-breaks.js';
+import { lineBreakCss } from './cjk-line-breaks.js';
 import type { ResolvedPdfFontFace } from './config.js';
 import type { PdfTheme } from './theme.js';
 
@@ -64,7 +64,7 @@ body {
   padding: 0;
   text-align: justify;
   text-wrap: pretty;
-  ${LINE_BREAK_CSS[lang ?? ''] ?? '-webkit-hyphens: auto; hyphens: auto;'}
+  ${lineBreakCss(lang) ?? '-webkit-hyphens: auto; hyphens: auto;'}
   overflow-wrap: break-word;
 }
 

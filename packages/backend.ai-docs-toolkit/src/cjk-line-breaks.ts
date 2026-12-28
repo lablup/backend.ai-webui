@@ -31,19 +31,23 @@ export const LINE_BREAK_CSS: Readonly<Record<string, string>> = {
   ko: "word-break: keep-all;",
   ja: "line-break: strict;",
   zh: "line-break: strict;",
-  "zh-CN": "line-break: strict;",
-  "zh-TW": "line-break: strict;",
 };
+
+/** `zh` of `zh-HK`, as `:lang(zh)` matches it. */
+const primaryTag = (lang: string): string => lang.toLowerCase().split("-")[0];
+
+export const lineBreakCss = (lang: string | undefined): string | undefined =>
+  LINE_BREAK_CSS[primaryTag(lang ?? "")];
 
 /** Parts whose line breaks are shown or are code. */
 const KEPT =
   /<(pre|script|style|svg|textarea)\b[\s\S]*?<\/\1\b[^>]*>|<!--[\s\S]*?--!?>/i;
 
 /** Languages without spaces between words, whose wrapped lines are joined. */
-export const UNSPACED_LANGS: readonly string[] = ["ja", "zh", "zh-CN", "zh-TW"];
+export const UNSPACED_LANGS: readonly string[] = ["ja", "zh"];
 
 export function joinWideLines(html: string, lang: string): string {
-  if (!UNSPACED_LANGS.includes(lang)) return html;
+  if (!UNSPACED_LANGS.includes(primaryTag(lang))) return html;
   let out = "";
   let rest = html;
   for (;;) {

@@ -19,7 +19,11 @@ import {
   DEFAULT_PRIMARY_COLOR_SOFT,
   validateCssColor,
 } from "./config.js";
-import { LINE_BREAK_CSS, UNSPACED_LANGS } from "./cjk-line-breaks.js";
+import {
+  LINE_BREAK_CSS,
+  lineBreakCss,
+  UNSPACED_LANGS,
+} from "./cjk-line-breaks.js";
 import type { DarkBrandingColors } from "./config.js";
 
 /**
@@ -369,7 +373,7 @@ body {
   background: var(--bai-bg);
   margin: 0;
   padding: 0;
-  ${LINE_BREAK_CSS[lang ?? ""] ?? ""}
+  ${lineBreakCss(lang) ?? ""}
   overflow-wrap: break-word;
 }
 

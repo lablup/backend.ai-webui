@@ -48,7 +48,9 @@ describe("joinWideLines", () => {
 
   it("joins on Japanese and Chinese pages only", () => {
     const html = "WebUI\n「설정」";
-    assert.equal(joinWideLines(html, "ja"), "WebUI「설정」");
+    for (const lang of ["ja", "ja-JP", "zh-HK", "zh-cn"]) {
+      assert.equal(joinWideLines(html, lang), "WebUI「설정」");
+    }
     for (const lang of ["ko", "en", "th"]) {
       assert.equal(joinWideLines(html, lang), html);
     }
@@ -71,6 +73,7 @@ describe("where a line may break", () => {
     const theme = defaultTheme;
     assert.match(generatePdfStyles(theme, "ko"), /word-break: keep-all;/);
     assert.doesNotMatch(generatePdfStyles(theme, "ja"), /keep-all/);
+    assert.match(generatePdfStyles(theme, "zh-HK"), /line-break: strict;/);
   });
 });
 
