@@ -1469,6 +1469,8 @@
     "InviteByEmail": "เชิญทางอีเมล"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "ได้รับเชิญ",
+    "MyProject": "โปรเจกต์ของฉัน",
     "NoMountPermission": "คุณไม่มีสิทธิ์เมานต์โฟลเดอร์นี้",
     "SelectFolder": "เลือกโฟลเดอร์"
   },

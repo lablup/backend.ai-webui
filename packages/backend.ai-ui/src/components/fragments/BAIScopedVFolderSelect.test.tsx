@@ -144,4 +144,78 @@ describe('BAIScopedVFolderSelect options', () => {
     expect(screen.getByText(folder.name)).toBeInTheDocument();
     expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
+
+  it('names the owning project and marks folders of other projects invited', async () => {
+    const environment = createMockEnvironment();
+    const personalProjectId = '66666666-6666-6666-6666-666666666666';
+    const user = userEvent.setup();
+    const node = (
+      name: string,
+      projectId: string | null,
+      projectName: string | null,
+    ) => ({
+      entityId: `${name}-id`,
+      host: 'local:volume1',
+      metadata: { name, usageMode: 'GENERAL', createdAt: null },
+      mountPermission: 'READ_WRITE',
+      ownership: {
+        creatorEmail: null,
+        projectId,
+        project: projectName ? { basicInfo: { name: projectName } } : null,
+      },
+    });
+
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback="Suspended">
+          <BAIScopedVFolderSelect
+            label="Folders"
+            scope={MOCK_MOUNT_SCOPE}
+            personalProjectId={personalProjectId}
+          />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+
+    await user.click(screen.getByRole('combobox'));
+    await flush();
+    const operation = environment.mock.findOperation(
+      (op) => op.request.node.params.name === 'BAIScopedVFolderSelectQuery',
+    );
+    await act(async () => {
+      environment.mock.resolve(
+        operation,
+        MockPayloadGenerator.generate(operation, {
+          Query: () => ({
+            scopedVFoldersV2: {
+              count: 5,
+              edges: [
+                node('mine', personalProjectId, 'personal-name'),
+                node(
+                  'team',
+                  MOCK_MOUNT_SCOPE.project[0].value,
+                  'current-project',
+                ),
+                node('shared', 'other-project-id', 'other-project'),
+                node('user-owned', null, null),
+                node('unnamed', 'hidden-project-id', null),
+              ].map((n) => ({ node: n })),
+            },
+          }),
+        }),
+      );
+    });
+    await flush();
+
+    const optionText = (name: string) =>
+      screen.getByRole('option', { name: new RegExp(`^${name}`) }).textContent;
+    expect(optionText('mine')).toContain('My Project');
+    expect(optionText('mine')).not.toContain('personal-name');
+    expect(optionText('team')).toContain('current-project');
+    expect(optionText('team')).not.toContain('Invited');
+    expect(optionText('shared')).toContain('other-project');
+    expect(optionText('shared')).toContain('Invited');
+    expect(optionText('user-owned')).not.toContain('Invited');
+    expect(optionText('unnamed')).toContain('Invited');
+  });
 });

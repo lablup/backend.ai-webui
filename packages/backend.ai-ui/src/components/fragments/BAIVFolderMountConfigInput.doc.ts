@@ -141,6 +141,12 @@ export const docs = {
       description:
         "Shows each directory's size in the subpath picker; the host passes its `isDirectorySizeVisible` setting.",
     },
+    {
+      name: 'personalProjectId',
+      type: 'string',
+      description:
+        "The viewer's personal project, passed to the folder select so each option names its owning project and marks invited folders.",
+    },
   ],
   examples: [
     {

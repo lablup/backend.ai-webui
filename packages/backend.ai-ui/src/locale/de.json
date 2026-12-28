@@ -1469,6 +1469,8 @@
     "InviteByEmail": "Per E-Mail einladen"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Eingeladen",
+    "MyProject": "Mein Projekt",
     "NoMountPermission": "Sie haben keine Berechtigung, diesen Ordner einzuhängen.",
     "SelectFolder": "Ordner auswählen"
   },

@@ -1469,6 +1469,8 @@
     "InviteByEmail": "Zaproś przez e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Zaproszony",
+    "MyProject": "Mój projekt",
     "NoMountPermission": "Nie masz uprawnień do zamontowania tego folderu.",
     "SelectFolder": "Wybierz folder"
   },

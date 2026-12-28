@@ -57,6 +57,7 @@ const SessionLauncherStorageStep: React.FC<{
             ref={mountConfigInputRef}
             isDirectorySizeVisible={isDirectorySizeVisible}
             scope={scope}
+            personalProjectId={personalProject?.id}
             mountableHosts={mountableHosts}
             folderExplorerPath={generateFolderPath}
             onClickCreateFolder={() => setIsCreateModalOpen(true)}

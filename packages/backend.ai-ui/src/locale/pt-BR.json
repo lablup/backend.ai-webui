@@ -1475,6 +1475,8 @@
     "InviteByEmail": "Convidar por e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Convidado",
+    "MyProject": "Meu projeto",
     "NoMountPermission": "Você não tem permissão para montar esta pasta.",
     "SelectFolder": "Selecionar pasta"
   },

@@ -1469,6 +1469,8 @@
     "InviteByEmail": "Undang melalui e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Diundang",
+    "MyProject": "Proyek Saya",
     "NoMountPermission": "Anda tidak memiliki izin untuk me-mount folder ini.",
     "SelectFolder": "Pilih Folder"
   },

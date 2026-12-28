@@ -1469,6 +1469,8 @@
     "InviteByEmail": "メールで招待"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "招待済み",
+    "MyProject": "マイプロジェクト",
     "NoMountPermission": "このフォルダーをマウントする権限がありません。",
     "SelectFolder": "フォルダを選択"
   },

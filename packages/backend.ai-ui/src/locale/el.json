@@ -1469,6 +1469,8 @@
     "InviteByEmail": "Πρόσκληση μέσω e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Προσκεκλημένος",
+    "MyProject": "Το έργο μου",
     "NoMountPermission": "Δεν έχετε δικαίωμα προσάρτησης αυτού του φακέλου.",
     "SelectFolder": "Επιλογή φακέλου"
   },
