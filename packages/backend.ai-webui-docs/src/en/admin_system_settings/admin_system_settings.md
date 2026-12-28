@@ -256,7 +256,7 @@ Sessions on several nodes talk to each other over an overlay network. See [clust
 
 ### Session creation retries
 
-This dialog saves a number of retries for each scheduler. The server keeps the number but does not use it to decide when a session is tried again. That is set in **Default Session Options** > **Handler Options** of the [resource group](#manage-resource-group): after that many failed tries, a waiting session gets a lower priority, so that it does not block the others.
+This dialog saves a number of retries for each scheduler. The server keeps the number but does not use it to decide when a session is tried again. The number that counts is set in **Default Session Options** > **Handler Options** of the [resource group](#manage-resource-group): after that many failed tries, a waiting session gets a lower priority, so that it does not block the others.
 
 1. Next to **Scheduler**, click **Config**.
 2. Select the scheduler: **FIFO**, **LIFO**, **DRF** or **Fair Share**. This does not change which scheduler a resource group uses.
