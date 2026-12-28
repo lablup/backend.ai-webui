@@ -1,0 +1,974 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-28T21:29:51.442Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 13,
+        "changes": 18,
+        "added": 0,
+        "modified": 18,
+        "removed": 0,
+        "images": 18,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_credentials",
+          "title": "Credentials",
+          "status": "modified",
+          "url": "next/en/admin_credentials.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_credentials/admin_credentials.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "8796330bd19b"
+          ]
+        },
+        {
+          "slug": "admin_diagnostics",
+          "title": "Diagnostics and Information",
+          "status": "modified",
+          "url": "next/en/admin_diagnostics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_diagnostics/admin_diagnostics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "20f2a5291769"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "Environments",
+          "status": "modified",
+          "url": "next/en/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "6eabb350bf71"
+          ]
+        },
+        {
+          "slug": "admin_menu",
+          "title": "Admin Features",
+          "status": "modified",
+          "url": "next/en/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "da2e5eef10fd"
+          ]
+        },
+        {
+          "slug": "admin_model_store",
+          "title": "Model Store Management",
+          "status": "modified",
+          "url": "next/en/admin_model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_model_store/admin_model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "e6585d82b911"
+          ]
+        },
+        {
+          "slug": "admin_resource_policies",
+          "title": "Resource Policies",
+          "status": "modified",
+          "url": "next/en/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "10155a711cca"
+          ]
+        },
+        {
+          "slug": "admin_resources",
+          "title": "Agents and Resource Groups",
+          "status": "modified",
+          "url": "next/en/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 2,
+            "total": 2
+          },
+          "fingerprints": [
+            "5586449e824e",
+            "048be7c22656"
+          ]
+        },
+        {
+          "slug": "admin_sessions",
+          "title": "Sessions of All Users",
+          "status": "modified",
+          "url": "next/en/admin_sessions.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_sessions/admin_sessions.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "b90129444a6c"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "Users",
+          "status": "modified",
+          "url": "next/en/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "5e4a7ced9fa7"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "Deployments",
+          "status": "modified",
+          "url": "next/en/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "c12449debe70"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "RBAC Management",
+          "status": "modified",
+          "url": "next/en/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 0,
+            "images": 5,
+            "total": 5
+          },
+          "fingerprints": [
+            "4bce9a4c2eb5",
+            "186976ed31ce",
+            "3017e364842b",
+            "6e0fa087af85",
+            "e5dc3e3d66c9"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "Session Page",
+          "status": "modified",
+          "url": "next/en/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "ddf40d978f24"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "Compute Sessions",
+          "status": "modified",
+          "url": "next/en/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "ddf40d978f24"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 13,
+        "changes": 18,
+        "added": 0,
+        "modified": 18,
+        "removed": 0,
+        "images": 18,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_credentials",
+          "title": "資格情報",
+          "status": "modified",
+          "url": "next/ja/admin_credentials.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_credentials/admin_credentials.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "556889bfdd81"
+          ]
+        },
+        {
+          "slug": "admin_diagnostics",
+          "title": "診断とシステム情報",
+          "status": "modified",
+          "url": "next/ja/admin_diagnostics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_diagnostics/admin_diagnostics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "8153d28fddf1"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "環境設定",
+          "status": "modified",
+          "url": "next/ja/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "56956d5476cb"
+          ]
+        },
+        {
+          "slug": "admin_menu",
+          "title": "管理者機能",
+          "status": "modified",
+          "url": "next/ja/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "efcc96ec29a9"
+          ]
+        },
+        {
+          "slug": "admin_model_store",
+          "title": "モデルストア管理",
+          "status": "modified",
+          "url": "next/ja/admin_model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_model_store/admin_model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "d597ff069b27"
+          ]
+        },
+        {
+          "slug": "admin_resource_policies",
+          "title": "リソースポリシー",
+          "status": "modified",
+          "url": "next/ja/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "b6b011fca661"
+          ]
+        },
+        {
+          "slug": "admin_resources",
+          "title": "エージェントとリソースグループ",
+          "status": "modified",
+          "url": "next/ja/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 2,
+            "total": 2
+          },
+          "fingerprints": [
+            "873f5065668b",
+            "bd9fb8f15eff"
+          ]
+        },
+        {
+          "slug": "admin_sessions",
+          "title": "全ユーザーのセッション",
+          "status": "modified",
+          "url": "next/ja/admin_sessions.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_sessions/admin_sessions.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "8d108c75d2ef"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "ユーザー",
+          "status": "modified",
+          "url": "next/ja/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "52b77686fce5"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "デプロイ",
+          "status": "modified",
+          "url": "next/ja/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "81a40e7a9c7a"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "RBAC管理",
+          "status": "modified",
+          "url": "next/ja/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 0,
+            "images": 5,
+            "total": 5
+          },
+          "fingerprints": [
+            "9fc8c7d8025f",
+            "8dddb2e3857a",
+            "e5a39f0548e8",
+            "3fa9d935da0f",
+            "7dc25ededf3c"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "セッションページ",
+          "status": "modified",
+          "url": "next/ja/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "edf99016976f"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "コンピュートセッション",
+          "status": "modified",
+          "url": "next/ja/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "edf99016976f"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 13,
+        "changes": 18,
+        "added": 0,
+        "modified": 18,
+        "removed": 0,
+        "images": 18,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_credentials",
+          "title": "자격증명",
+          "status": "modified",
+          "url": "next/ko/admin_credentials.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_credentials/admin_credentials.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "96d20f76c7b0"
+          ]
+        },
+        {
+          "slug": "admin_diagnostics",
+          "title": "진단과 시스템 정보",
+          "status": "modified",
+          "url": "next/ko/admin_diagnostics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_diagnostics/admin_diagnostics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "7c94923eb9d5"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "실행 환경",
+          "status": "modified",
+          "url": "next/ko/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "96bb19804226"
+          ]
+        },
+        {
+          "slug": "admin_menu",
+          "title": "관리자 기능",
+          "status": "modified",
+          "url": "next/ko/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "3a1c84e631fb"
+          ]
+        },
+        {
+          "slug": "admin_model_store",
+          "title": "모델 스토어 관리",
+          "status": "modified",
+          "url": "next/ko/admin_model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_model_store/admin_model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "b366e5f29f63"
+          ]
+        },
+        {
+          "slug": "admin_resource_policies",
+          "title": "자원 정책",
+          "status": "modified",
+          "url": "next/ko/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "5403d8b14ecb"
+          ]
+        },
+        {
+          "slug": "admin_resources",
+          "title": "에이전트와 자원 그룹",
+          "status": "modified",
+          "url": "next/ko/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 2,
+            "total": 2
+          },
+          "fingerprints": [
+            "c8cee5702e19",
+            "bc40abe6b90b"
+          ]
+        },
+        {
+          "slug": "admin_sessions",
+          "title": "전체 사용자의 세션",
+          "status": "modified",
+          "url": "next/ko/admin_sessions.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_sessions/admin_sessions.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "54e2300223d7"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "사용자",
+          "status": "modified",
+          "url": "next/ko/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "31f832d381c7"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "배포",
+          "status": "modified",
+          "url": "next/ko/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "6b1d8359888f"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "RBAC 관리",
+          "status": "modified",
+          "url": "next/ko/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 0,
+            "images": 5,
+            "total": 5
+          },
+          "fingerprints": [
+            "58c83a811fe7",
+            "62d2215cf80c",
+            "90ee4abf430a",
+            "b467d0107f6b",
+            "b4beb2c930cb"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "세션 페이지",
+          "status": "modified",
+          "url": "next/ko/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "0800b06f90ac"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "연산 세션",
+          "status": "modified",
+          "url": "next/ko/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "0800b06f90ac"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 13,
+        "changes": 18,
+        "added": 0,
+        "modified": 18,
+        "removed": 0,
+        "images": 18,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_credentials",
+          "title": "ข้อมูลประจำตัว",
+          "status": "modified",
+          "url": "next/th/admin_credentials.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_credentials/admin_credentials.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "af2a80a67818"
+          ]
+        },
+        {
+          "slug": "admin_diagnostics",
+          "title": "การวินิจฉัยและข้อมูลระบบ",
+          "status": "modified",
+          "url": "next/th/admin_diagnostics.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_diagnostics/admin_diagnostics.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "1493c90524e9"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "สภาพแวดล้อม",
+          "status": "modified",
+          "url": "next/th/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "24a49881069f"
+          ]
+        },
+        {
+          "slug": "admin_menu",
+          "title": "ฟีเจอร์ผู้ดูแลระบบ",
+          "status": "modified",
+          "url": "next/th/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "4120025f3ad4"
+          ]
+        },
+        {
+          "slug": "admin_model_store",
+          "title": "การจัดการร้านค้าโมเดล",
+          "status": "modified",
+          "url": "next/th/admin_model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_model_store/admin_model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "2ca01acdd870"
+          ]
+        },
+        {
+          "slug": "admin_resource_policies",
+          "title": "นโยบายทรัพยากร",
+          "status": "modified",
+          "url": "next/th/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "13adb5d5fc52"
+          ]
+        },
+        {
+          "slug": "admin_resources",
+          "title": "เอเจนต์และกลุ่มทรัพยากร",
+          "status": "modified",
+          "url": "next/th/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 2,
+            "total": 2
+          },
+          "fingerprints": [
+            "0f2fef0899a3",
+            "c86be64dc826"
+          ]
+        },
+        {
+          "slug": "admin_sessions",
+          "title": "เซสชันของผู้ใช้ทั้งหมด",
+          "status": "modified",
+          "url": "next/th/admin_sessions.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_sessions/admin_sessions.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "a3c8d99553d1"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "ผู้ใช้",
+          "status": "modified",
+          "url": "next/th/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "6583fdfe1115"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "การปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "76f039a70203"
+          ]
+        },
+        {
+          "slug": "rbac_management",
+          "title": "การจัดการ RBAC",
+          "status": "modified",
+          "url": "next/th/rbac_management.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/rbac_management/rbac_management.md",
+          "counts": {
+            "added": 0,
+            "modified": 5,
+            "removed": 0,
+            "images": 5,
+            "total": 5
+          },
+          "fingerprints": [
+            "440e4425a114",
+            "01aed0c5dfc7",
+            "31b7a288446c",
+            "999be7c8df17",
+            "0abf3068e2d5"
+          ]
+        },
+        {
+          "slug": "session_page",
+          "title": "หน้าเซสชัน",
+          "status": "modified",
+          "url": "next/th/session_page.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/session_page/session_page.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "0d1180b073b7"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "เซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "0d1180b073b7"
+          ]
+        }
+      ]
+    }
+  }
+}

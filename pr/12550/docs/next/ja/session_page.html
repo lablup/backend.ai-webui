@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>セッションページ - Backend.AI WebUI User Guide - 日本語</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Backend.AIにおけるセッションは、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/session_page.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="セッションページ" />
+  <meta property="og:description" content="Backend.AIにおけるセッションは、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/session_page.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ja" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="セッションページ" />
+  <meta name="twitter:description" content="Backend.AIにおけるセッションは、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッションページ","inLanguage":"ja","description":"Backend.AIにおけるセッションは、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
+  <link rel="alternate" hreflang="en" href="../en/session_page.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
+  <link rel="alternate" hreflang="th" href="../th/session_page.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/session_page.html" />
+  <link rel="alternate" type="text/markdown" href="./session_page.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="session_page"></script>
+</head>
+<body data-copy-label="コピー" data-copied-label="コピーしました!" data-copy-failed-label="コピーに失敗しました" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d145b50)">v26.11.0-alpha.0 (d145b50)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ドキュメント検索...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ドキュメント検索..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/session_page.html" lang="ko">한국어</option><option value="../en/session_page.html" lang="en">English</option><option value="../ja/session_page.html" lang="ja" selected>日本語</option><option value="../th/session_page.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="セクション"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="bai-sections__link" href="./sessions_all.html" aria-current="true">セッション</a></li><li><a class="bai-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="bai-sections__link" href="./model_store.html">モデル</a></li><li><a class="bai-sections__link" href="./project_admin.html">管理</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 次期バージョン (Next) の未公開ドキュメントです。</span>
+    <span class="docs-banner__desc">最新のドキュメントは<a class="docs-banner__link" href="../../26.10/ja/index.html">最新バージョン(26.10)</a>をご覧ください。</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">バージョン</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ja"
+      data-slug="session_page"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">以前のバージョン</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">セクション</span><span class="doc-sidebar-sections__current">セッション</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">コンピュートセッション</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html" aria-current="page">セッションページ</a></li>
+      <li><a class="doc-tree__link" href="./session_apps.html">セッション内のアプリ</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">コンピュートセッションへのSFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「コンピュートセッションへのSFTP接続」の下位ページ"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッションの回収</a></li>
+      <li><a class="doc-tree__link" href="./my_environments.html">利用環境</a></li>
+      <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの分割とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./agent_summary.html">リソース概要</a></li>
+      <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="このページはバージョン {version} には存在しません。代わりにバージョンのインデックスを表示しています。">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="閉じる" title="閉じる">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">セッション</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">セッションページ</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-session_page">
+<p><a id="session-page"></a></p>
+<h1 data-bai-block="0" id="session_page-セッションページ">セッションページ<a class="hash-link" href="#session_page-セッションページ" aria-label="Direct link to セッションページ">#</a></h1>
+<p data-bai-block="1">Backend.AIにおける<code>セッション</code>は、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。
+各セッションは、ランタイムイメージ、リソースサイズ、環境設定など、ユーザーが定義した構成に基づいて作成されます。
+セッションが開始されると、インタラクティブアプリケーション、ターミナル、ログにアクセスでき、ワークロードを効率的に管理・監視できます。</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 10.1</figcaption></figure>
+</p>
+<p><a id="resource-summary-panels"></a></p>
+<h2 data-bai-block="3" id="session_page-リソースサマリーパネル">リソースサマリーパネル<a class="hash-link" href="#session_page-リソースサマリーパネル" aria-label="Direct link to リソースサマリーパネル">#</a></h2>
+<p data-bai-block="4">「セッション」ページの上部には、CPU、RAM、AIアクセラレータなどのコンピューティングリソースを表示するパネルがあります。
+必要な情報に応じて、<strong>私の総リソース使用量</strong>、<strong>リソースグループの私のリソース</strong>、<strong>リソースグループの総リソース</strong>など、さまざまなパネルビューを選択できます。表示するパネルを変更するには、パネルヘッダーの設定（歯車）アイコンをクリックし、<strong>パネル設定</strong>からビューを選択してください。</p>
+<p><figure data-bai-block="5" class="doc-figure"><img src="./images/panel_settings.webp" alt="" class="doc-image" style="width:228px" loading="lazy" decoding="async" width="456" height="264" /><figcaption>図 10.2</figcaption></figure>
+</p>
+<p data-bai-block="6"><strong>私の総リソース使用量</strong>パネルには、すべてのプロジェクトで現在使用しているリソースが表示されます。
+各リソースに適用される制限を確認するには、数値の下のステータスバーにマウスを合わせてください。複数の制限（ドメイン、プロジェクト、キーペアなど）が適用されている場合は、最も厳しい制限が適用されます。</p>
+<p data-bai-block="7">リソースパネルとその指標に関する詳細については、<a href="./dashboard.html#dashboard">ダッシュボード</a>ページを参照してください。</p>
+<p><a id="session-list"></a></p>
+<h2 data-bai-block="8" id="session_page-セッション一覧">セッション一覧<a class="hash-link" href="#session_page-セッション一覧" aria-label="Direct link to セッション一覧">#</a></h2>
+<p data-bai-block="9">個人の「セッション」ページには、自分自身のアクティブおよび完了したコンピュートセッションのみが表示されます。
+<code>全体</code>、<code>インタラクティブ</code>、<code>バッチ</code>、<code>推論</code>、または<code>アップロードセッション</code>のタイプ別にセッションをフィルタリングでき、
+<code>実行中</code>タブと<code>終了セッション</code>タブを切り替えてセッションを管理できます。</p>
+<div class="admonition admonition-note">
+<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div class="admonition-content">
+
+<p data-bai-block="11">個人の「セッション」ページには、トップバーのプロジェクトセレクターで選択したプロジェクトのセッションのみが表示され、アドレスは
+<code>/project/&lt;プロジェクト名&gt;/session</code> の形式になります。このページは、ロールに関わらず常に自分自身のセッションのみを表示します。
+プロジェクト内のすべてのユーザーのセッションを表示・管理するには、サイドバーの<strong>プロジェクト設定</strong>にある
+<strong>セッション</strong>ページを使用してください。</p>
+</div></div>
+
+
+<p data-bai-block="12">デフォルトでは、セッション名、ステータス、割り当てられたリソース（AIアクセラレータ、CPU、メモリ）、経過時間を確認できます。
+テーブル右下の「設定」ボタンをクリックすると、追加のカラムを表示したり、特定のカラムを非表示にしたりして、ビューをカスタマイズできます。
+また、カラム設定ダイアログ内でカラムをドラッグして、テーブルに表示される順序を変更することもできます。</p>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/session_table_settings.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1096" /><figcaption>図 10.3</figcaption></figure>
+</p>
+<div class="admonition admonition-tip">
+<div data-bai-block="14" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
+<div class="admonition-content">
+
+<p data-bai-block="15">セッション詳細パネルから各セッションの詳細なスケジューリング履歴を確認できます。これにより、スケジューリングの決定、遅延、失敗の原因を把握できます。詳細については、<a href="#session-scheduling-history">セッションスケジューリング履歴</a>を参照してください。</p>
+</div></div>
+
+
+<div class="admonition admonition-note">
+<div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div class="admonition-content">
+
+<p data-bai-block="17">セッションランチャーの<strong>ローンチ</strong>ボタンは、既定で 1 つのセッションを作成します。
+同一の設定で複数のセッションを一度に起動するには、<strong>ローンチ</strong>ボタンの隣にある
+その他(<code>...</code>)アイコンをクリックしてドロップダウンメニューを開き、<strong>複数セッションを起動</strong>
+を選択します。詳細は<a href="./sessions_all.html#confirm-and-launch">レビューと開始</a>セクションを参照してください。</p>
+</div></div>
+
+
+<div class="admonition admonition-note">
+<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div class="admonition-content">
+
+<p data-bai-block="19">セッション一覧ツールバーのダウンロードボタンを使用して、セッション一覧をCSVファイルとしてエクスポートできます。
+エクスポートは管理者だけでなくすべてのユーザーが利用でき、各ユーザーは自分自身のセッション履歴をエクスポートできます。
+個人の「セッション」ページからのCSVエクスポートには、常に自分自身のセッションのみが含まれます。</p>
+</div></div>
+
+
+<p><a id="session-list-view-and-refresh"></a></p>
+<h2 data-bai-block="20" id="session_page-セッションリストの表示">セッションリストの表示<a class="hash-link" href="#session_page-セッションリストの表示" aria-label="Direct link to セッションリストの表示">#</a></h2>
+<p data-bai-block="21">セッションリストはセッションタイプごとに <strong>全体</strong>、<strong>インタラクティブ</strong>、<strong>バッチ</strong>、
+<strong>推論</strong>、<strong>アップロードセッション</strong> のタブに分かれており、各タブには
+<strong>実行中</strong> / <strong>終了セッション</strong> の切り替えと、<strong>セッション名</strong>、<strong>リソースグループ</strong>、
+<strong>エージェント</strong> のプロパティフィルターが用意されています。</p>
+<p><a id="session-resource-grid"></a></p>
+<h3 data-bai-block="22" id="session_page-リソースグリッド表示">リソースグリッド表示<a class="hash-link" href="#session_page-リソースグリッド表示" aria-label="Direct link to リソースグリッド表示">#</a></h3>
+<p data-bai-block="23">ユーザー設定で実験的機能の <strong>セッションリソースグリッド表示</strong> を有効にすると、リスト上部の
+更新ボタンの隣に <strong>表示モード</strong> の切り替えが表示され、リストを <strong>テーブル</strong> と <strong>グリッド</strong> で
+切り替えられます。機能を有効にする方法については、<a href="./user_settings.html#experimental-features">実験的特徴</a>
+セクションを参照してください。グリッド表示はテーブルと同じタイプタブ、<strong>実行中</strong> /
+<strong>終了セッション</strong> の切り替え、プロパティフィルターを使用するため、リストを絞り込んでから
+表示を切り替えることができます。</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/session_resource_grid.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="582" /><figcaption>図 10.4</figcaption></figure>
+</p>
+<p data-bai-block="25">グリッドでは、各セッションが小さなセルの集まった1枚のプレートとして表示され、セルの色は
+そのセッションのリアルタイムの利用率を表します。利用率が50%未満の場合は通常の色、50%以上
+80%未満の範囲では段階的に濃くなる警告色、80%以上の場合は赤色で表示されます。まだ実行されて
+いないセッションなどリアルタイムデータがないセッションは <strong>データなし</strong> の色のままとなり、
+リソースがまだ要求中のセッションは破線の枠線で表示されます。各色の意味は、グリッド上部の
+凡例で確認できます。</p>
+<p data-bai-block="26">プレートにマウスを重ねると、そのセッションのステータス、タイプ、クラスターモード、
+リソースグループ、実行環境、開始時刻と経過時間、割り当てられた各リソースの利用率、
+ディスクI/Oの概要が表示されます。プレートをクリックすると、セッション詳細パネルが開きます。</p>
+<p data-bai-block="27">グリッド上部のコントロールで、セル1つが何を表すかを指定します。</p>
+<ul>
+<li data-bai-block="28"><strong>グリッドモード</strong>: <strong>リソース</strong> を選択すると、選択したリソース1単位につきセル1つを、
+<strong>カーネル</strong> を選択すると、セッションのカーネル1つにつきセル1つを表示します。</li>
+<li data-bai-block="29"><strong>リソース</strong>（リソースモードのみ）: 可視化するリソースを選択します。<strong>CPU</strong>、
+<strong>メモリ</strong>、またはリスト内のセッションが使用しているアクセラレータを選択できます。
+セル1つはCPUコア1つ、メモリ1単位、アクセラレータ1台に相当し、アクセラレータを分割して
+使用している場合は一部だけが塗られたセルで表示されます。デバイスメモリを報告する
+アクセラレータには、利用率（<code>util</code>）とデバイスメモリ（<code>mem</code>）の2つの項目が用意されます。</li>
+<li data-bai-block="30"><strong>メモリ単位</strong>（リソースモードでメモリ系リソースを選択した場合のみ）: セル1つが表す
+メモリ容量を 1、2、4、8 GiB から選択します。</li>
+<li data-bai-block="31"><strong>メトリック</strong>（カーネルモードのみ）: カーネルセルの色付けに使用するリアルタイム統計項目を
+選択します。リストに表示されているセッションのいずれもライブメトリクスを報告していない
+場合は、この選択欄は無効になり、<strong>ライブメトリクスなし</strong> と表示されます。</li>
+<li data-bai-block="32"><strong>レイアウト</strong>: <strong>蛇行</strong> は1行ごとに向きを交互にして、折り返したセッションのセルが
+つながって見えるように配置します。<strong>折り返し</strong> はすべての行を左端から開始します。</li>
+</ul>
+<p data-bai-block="33">グリッド上部には、表示されていないセッションに関する案内も表示されます。</p>
+<ul>
+<li data-bai-block="34">現在のフィルターに一致するセッションがグリッドに表示できる数を超える場合は、最初の100件
+のみが表示され、全体の件数を知らせる案内が表示されます。</li>
+<li data-bai-block="35">リソースモードでは、選択したリソースを割り当てられていないセッションは表示されず、
+非表示にした件数を知らせる案内が表示されます。</li>
+</ul>
+<p><a id="session-detail-panel"></a></p>
+<h2 data-bai-block="36" id="session_page-セッション詳細パネル">セッション詳細パネル<a class="hash-link" href="#session_page-セッション詳細パネル" aria-label="Direct link to セッション詳細パネル">#</a></h2>
+<p data-bai-block="37">セッションの詳細情報を確認するには、セッションリストでセッション名をクリックします。
+セッション詳細パネルには、セッションID、ユーザーID、ステータス、タイプ、実行環境、マウント情報、
+リソース割り当て、予約時間、経過時間、エージェント、クラスターモード、ネットワークI/Oを含む
+リソース使用量、カーネル情報などのセッション情報が表示されます。</p>
+<p data-bai-block="38">「カーネル」の「ホスト名」の横にある「ログ」ボタンをクリックすると、そのカーネルのログを直接確認できます。</p>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/session_detail.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1678" /><figcaption>図 10.5</figcaption></figure>
+</p>
+<p data-bai-block="40">セッションが<code>PENDING</code>状態のままである理由や、起動に失敗した理由を調べるには、スケジュール履歴を確認します。</p>
+<p data-bai-block="41">セッション詳細パネルのセッションステータスタグの横に時計アイコンボタンが表示されます。このアイコンをクリックすると、セッションのスケジュール履歴モーダルが開き、そのセッションに対してシステムが行ったすべてのスケジューリング決定の詳細ログを確認できます。詳細については、<a href="#session-scheduling-history">セッションのスケジュール履歴</a>セクションを参照してください。</p>
+<p><figure data-bai-block="42" class="doc-figure"><img src="./images/session_scheduling_history_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="751" height="516" /><figcaption>図 10.6</figcaption></figure>
+</p>
+<p><a id="preemption-statuses"></a></p>
+<h3 data-bai-block="43" id="session_page-プリエンプション関連のステータス">プリエンプション関連のステータス<a class="hash-link" href="#session_page-プリエンプション関連のステータス" aria-label="Direct link to プリエンプション関連のステータス">#</a></h3>
+<p data-bai-block="44">セッションは<code>RESERVED</code>、<code>PREEMPTED</code>、<code>RESCHEDULING</code>のステータスでも表示されることがあります。これらは、スケジューラーが優先度の高いジョブのためにリソースを解放する必要があるときに使用されます。</p>
+<ul>
+<li data-bai-block="45"><code>RESERVED</code>: リソースの予約を保持し、必要なリソースが解放されるのを待っているセッションです。</li>
+<li data-bai-block="46"><code>PREEMPTED</code>: 優先度の高いジョブがリソースを使用できるように、プリエンプションの対象として選択されたセッションです。</li>
+<li data-bai-block="47"><code>RESCHEDULING</code>: プリエンプションによりキューに戻されたセッションで、自動的に再スケジュールされます。</li>
+</ul>
+<p data-bai-block="48">これら3つのステータスのセッションはいずれもリソースを占有しているため、<strong>終了セッション</strong> ではなく <strong>実行中</strong> の一覧に表示されます。</p>
+<p data-bai-block="49">スケジューラーがセッションにプリエンプションの理由を記録している場合、セッションステータスタグにマウスを合わせると、内部の値ではなく次のような説明が表示されます。</p>
+<table>
+<thead>
+<tr data-bai-block="50">
+<th>理由</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="51">
+<td><code>PREEMPTED_BY_SCHEDULER</code></td>
+<td>このセッションは、優先度の高いジョブのためにリソースを解放する目的で、スケジューラーによって終了されました。</td>
+</tr>
+<tr data-bai-block="52">
+<td><code>preempted-by-reservation</code></td>
+<td>このセッションは、優先度の高いジョブのためにリソースを解放する目的で、プリエンプション対象として選択されました。</td>
+</tr>
+<tr data-bai-block="53">
+<td><code>preemption-reservation</code></td>
+<td>このセッションはリソースの予約を保持しており、リソースが解放されるのを待っています。</td>
+</tr>
+<tr data-bai-block="54">
+<td><code>RESCHEDULED</code></td>
+<td>このセッションはプリエンプションによりキューに戻されました。自動的に再スケジュールされます。</td>
+</tr>
+</tbody></table>
+<p><a id="session-scheduling-history"></a></p>
+<h3 data-bai-block="55" id="session_page-セッションのスケジュール履歴">セッションのスケジュール履歴<a class="hash-link" href="#session_page-セッションのスケジュール履歴" aria-label="Direct link to セッションのスケジュール履歴">#</a></h3>
+<p data-bai-block="56">セッションのスケジュール履歴モーダルは、コンピュートセッションの内部スケジューリングライフサイクルを透明に表示します。セッションが経たすべてのスケジューリングフェーズの詳細な記録を表示し、ステータス遷移、結果、リトライ回数、発生したエラーなどの情報を含みます。この機能は、セッションが遅延している理由、<code>PENDING</code>状態に留まっている理由、または開始に失敗した理由を理解するのに特に役立ちます。</p>
+<p><figure data-bai-block="57" class="doc-figure"><img src="./images/session_scheduling_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 10.7</figcaption></figure>
+</p>
+<h4 data-bai-block="58" id="session_page-フィルターバー">フィルターバー<a class="hash-link" href="#session_page-フィルターバー" aria-label="Direct link to フィルターバー">#</a></h4>
+<p data-bai-block="59">モーダル上部のフィルターバーを使用して、スケジュール履歴レコードを絞り込むことができます。以下のプロパティでフィルタリングできます：</p>
+<ul>
+<li data-bai-block="60"><strong>ID</strong>: 履歴レコードID（UUID、完全一致）でフィルタリング</li>
+<li data-bai-block="61"><strong>フェーズ</strong>: スケジューリングフェーズ名でフィルタリング</li>
+<li data-bai-block="62"><strong>結果</strong>: 結果タイプ（SUCCESS、FAILURE、STALE、NEED_RETRY、EXPIRED、GIVE_UP、SKIPPED）でフィルタリング</li>
+<li data-bai-block="63"><strong>遷移元ステータス</strong>: スケジューリングステップ前のセッションステータスでフィルタリング</li>
+<li data-bai-block="64"><strong>遷移先ステータス</strong>: スケジューリングステップ後のセッションステータスでフィルタリング</li>
+<li data-bai-block="65"><strong>エラーコード</strong>: エラーコードでフィルタリング</li>
+<li data-bai-block="66"><strong>メッセージ</strong>: メッセージ内容でフィルタリング</li>
+<li data-bai-block="67"><strong>作成日時</strong>: レコードの作成日時でフィルタリング</li>
+<li data-bai-block="68"><strong>更新日時</strong>: レコードの更新日時でフィルタリング</li>
+</ul>
+<p data-bai-block="69">フィルターバーの横にあるリフレッシュボタンを使用して、スケジュール履歴データを再読み込みできます。</p>
+<h4 data-bai-block="70" id="session_page-履歴テーブル">履歴テーブル<a class="hash-link" href="#session_page-履歴テーブル" aria-label="Direct link to 履歴テーブル">#</a></h4>
+<p data-bai-block="71">スケジュール履歴テーブルには、以下のカラムが表示されます：</p>
+<ul>
+<li data-bai-block="72"><strong>更新日時</strong>: このレコードが最後に更新された日時</li>
+<li data-bai-block="73"><strong>作成日時</strong>: このレコードが作成された日時</li>
+<li data-bai-block="74"><strong>フェーズ</strong>: スケジューリングフェーズの名前</li>
+<li data-bai-block="75"><strong>結果</strong>: このスケジューリングステップの結果で、色分けされたバッジで表示されます</li>
+<li data-bai-block="76"><strong>遷移元ステータス</strong>: このスケジューリングステップ前のセッションステータス</li>
+<li data-bai-block="77"><strong>遷移先ステータス</strong>: このスケジューリングステップ後のセッションステータス</li>
+<li data-bai-block="78"><strong>試行回数</strong>: このスケジューリングステップが試行された回数</li>
+<li data-bai-block="79"><strong>メッセージ</strong>: このスケジューリングステップの概要メッセージ</li>
+</ul>
+<p data-bai-block="80"><strong>作成日時</strong>または<strong>更新日時</strong>カラムでテーブルをソートして、お好みの順序でレコードを表示できます。</p>
+<h4 data-bai-block="81" id="session_page-履歴テーブルのページネーション">履歴テーブルのページネーション<a class="hash-link" href="#session_page-履歴テーブルのページネーション" aria-label="Direct link to 履歴テーブルのページネーション">#</a></h4>
+<p data-bai-block="82">スケジュール履歴テーブルはオフセットベースのページネーションを使用しており、既定のページサイズは1ページあたり10件です。フィルターまたはソート順を変更すると、表示は自動的に1ページ目にリセットされます。</p>
+<h4 data-bai-block="83" id="session_page-展開可能なサブステップ">展開可能なサブステップ<a class="hash-link" href="#session_page-展開可能なサブステップ" aria-label="Direct link to 展開可能なサブステップ">#</a></h4>
+<p data-bai-block="84">一部の履歴レコードには詳細なサブステップが含まれています。サブステップがある場合、行の左側に展開矢印が表示されます。クリックすると、そのスケジューリングフェーズの個別のサブステップを表示するネストされたテーブルが表示されます。</p>
+<p><figure data-bai-block="85" class="doc-figure"><img src="./images/session_scheduling_history_substeps.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 10.8</figcaption></figure>
+</p>
+<p data-bai-block="86">サブステップテーブルには、以下のカラムが含まれます：</p>
+<ul>
+<li data-bai-block="87"><strong>ステップ</strong>: サブステップの名前</li>
+<li data-bai-block="88"><strong>結果</strong>: サブステップの結果で、色分けされたバッジで表示されます</li>
+<li data-bai-block="89"><strong>エラーコード</strong>: ステップが失敗した場合の特定のエラーコード</li>
+<li data-bai-block="90"><strong>メッセージ</strong>: 詳細情報またはエラーの説明</li>
+<li data-bai-block="91"><strong>開始日時</strong>: サブステップが開始された日時</li>
+<li data-bai-block="92"><strong>終了日時</strong>: サブステップが完了した日時</li>
+</ul>
+<h4 data-bai-block="93" id="session_page-結果バッジの色">結果バッジの色<a class="hash-link" href="#session_page-結果バッジの色" aria-label="Direct link to 結果バッジの色">#</a></h4>
+<p data-bai-block="94">各スケジューリングステップとサブステップには、結果を示す色分けされたバッジが表示されます：</p>
+<table>
+<thead>
+<tr data-bai-block="95">
+<th>結果</th>
+<th>色</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="96">
+<td>SUCCESS</td>
+<td>緑</td>
+<td>ステップが正常に完了しました</td>
+</tr>
+<tr data-bai-block="97">
+<td>FAILURE</td>
+<td>赤</td>
+<td>ステップが失敗しました</td>
+</tr>
+<tr data-bai-block="98">
+<td>STALE</td>
+<td>グレー</td>
+<td>レコードが古くなっているか最新ではありません</td>
+</tr>
+<tr data-bai-block="99">
+<td>NEED_RETRY</td>
+<td>黄</td>
+<td>ステップの再試行が必要です</td>
+</tr>
+<tr data-bai-block="100">
+<td>EXPIRED</td>
+<td>赤</td>
+<td>スケジューリングの試行が期限切れになりました</td>
+</tr>
+<tr data-bai-block="101">
+<td>GIVE_UP</td>
+<td>赤</td>
+<td>システムがスケジューリングを断念しました</td>
+</tr>
+<tr data-bai-block="102">
+<td>SKIPPED</td>
+<td>グレー</td>
+<td>ステップがスキップされました</td>
+</tr>
+</tbody></table>
+<p><a id="session-audit-log"></a></p>
+<h3 data-bai-block="103" id="session_page-セッション監査ログ">セッション監査ログ<a class="hash-link" href="#session_page-セッション監査ログ" aria-label="Direct link to セッション監査ログ">#</a></h3>
+<p data-bai-block="104"><strong>監査ログ</strong>タブは、セッション詳細パネルの下部に<strong>カーネル</strong>タブと並んで表示されます。セッションに対して実行されたすべてのアクション（ステータス変更、リソース変更、管理操作など）の時系列記録と、各アクションを誰がいつ実行したかを提供します。</p>
+<p><figure data-bai-block="105" class="doc-figure"><img src="./images/session_audit_log.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1880" /><figcaption>図 10.9</figcaption></figure>
+</p>
+<!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
+
+<div class="admonition admonition-note">
+<div data-bai-block="106" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div class="admonition-content">
+
+<p data-bai-block="107">監査ログはバックエンドによって管理されており、スーパー管理者のみに表示される場合があります。一般ユーザーは、タブにアクセスできる場合でも空の結果が表示されることがあります。</p>
+</div></div>
+
+
+<h4 data-bai-block="108" id="session_page-監査ログのカラム">監査ログのカラム<a class="hash-link" href="#session_page-監査ログのカラム" aria-label="Direct link to 監査ログのカラム">#</a></h4>
+<p data-bai-block="109">監査ログテーブルには以下のカラムが含まれます：</p>
+<ul>
+<li data-bai-block="110"><strong>起動者</strong>: アクションを開始したアクターのメールアドレスとアカウントID</li>
+<li data-bai-block="111"><strong>クライアントIP</strong>: アクションを要求したIPアドレス。サーバーが報告したまま表示され、管理者のクライアントIPマスキングポリシーによっては一部がマスクされ、記録されていない場合は<code>-</code>と表示されます</li>
+<li data-bai-block="112"><strong>操作</strong>: 実行されたアクションの種類（例：セッション作成、終了、リソース変更）</li>
+<li data-bai-block="113"><strong>アクション</strong>: 記録を書き込んだアクションの名前</li>
+<li data-bai-block="114"><strong>結果</strong>: アクションの結果（<strong>成功</strong>、<strong>失敗</strong>、<strong>拒否</strong>、<strong>実行中</strong>、または<strong>不明</strong>）。<strong>拒否</strong>は、エラーで失敗したのではなく、ポリシーによって意図的に拒否されたことを意味します</li>
+<li data-bai-block="115"><strong>時刻</strong>: アクションが発生した日時</li>
+</ul>
+<h4 data-bai-block="116" id="session_page-監査ログのフィルター">監査ログのフィルター<a class="hash-link" href="#session_page-監査ログのフィルター" aria-label="Direct link to 監査ログのフィルター">#</a></h4>
+<p data-bai-block="117">テーブル上部のフィルターバーを使用して、ログエントリを絞り込むことができます：</p>
+<ul>
+<li data-bai-block="118"><strong>結果</strong>: アクションの結果でフィルタリング（<strong>成功</strong>、<strong>失敗</strong>、<strong>拒否</strong>、<strong>実行中</strong>、<strong>不明</strong>）</li>
+<li data-bai-block="119"><strong>操作</strong>: 操作名またはキーワードで検索</li>
+<li data-bai-block="120"><strong>アクション</strong>: アクション名またはキーワードで検索</li>
+<li data-bai-block="121"><strong>実行者</strong>: アクターIDで検索</li>
+<li data-bai-block="122"><strong>時刻</strong>: 日付範囲ピッカーでフィルタリング</li>
+</ul>
+<p data-bai-block="123"><strong>更新</strong>ボタンでログを再読み込みできます。監査ログのクエリは遅延実行され、<strong>監査ログ</strong>タブを初めてアクティブにしたときにのみ送信されます。</p>
+<h2 data-bai-block="124" id="session_page-コンピュートセッションのログを照会する">コンピュートセッションのログを照会する<a class="hash-link" href="#session_page-コンピュートセッションのログを照会する" aria-label="Direct link to コンピュートセッションのログを照会する">#</a></h2>
+<p data-bai-block="125">セッション詳細パネルで<code>コンテナログを見る</code>アイコンをクリックすると、
+コンピュートセッションのログを確認できます。</p>
+<p><figure data-bai-block="126" class="doc-figure"><img src="./images/session_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2816" height="1740" /><figcaption>図 10.10</figcaption></figure>
+</p>
+<p data-bai-block="127">ログウィンドウのログ表示領域の上には、次のコントロールが用意されています。</p>
+<ul>
+<li data-bai-block="128"><strong>カーネルセレクター</strong>: ログを確認するセッションのカーネルを選択します。単一コンテナの
+セッションでは項目は1つだけですが、クラスターセッションでは各コンテナがホスト名とIDの
+先頭数文字とともに一覧表示されます。</li>
+<li data-bai-block="129"><strong>ダウンロード</strong>: 現在表示されているログをテキストファイルとして保存します。</li>
+</ul>
+<p data-bai-block="130">ログ表示に組み込まれた検索ボックスを使って、表示中のログ内を検索することもできます。</p>
+<p><a id="rename-running-session"></a></p>
+<h2 data-bai-block="131" id="session_page-実行中のセッションの名前を変更する">実行中のセッションの名前を変更する<a class="hash-link" href="#session_page-実行中のセッションの名前を変更する" aria-label="Direct link to 実行中のセッションの名前を変更する">#</a></h2>
+<p data-bai-block="132">実行中のセッションの名前を変更できます。セッション詳細パネルで<strong>編集</strong>ボタンをクリックして、
+セッション名を変更します。
+新しいセッション名も<a href="./sessions_all.html#session-naming-rule">セッション名の命名規則</a>に従う必要があります。</p>
+<p><figure data-bai-block="133" class="doc-figure"><img src="./images/session_renaming.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="800" height="160" /><figcaption>図 10.11</figcaption></figure>
+</p>
+<p><a id="delete_session"></a></p>
+<h2 data-bai-block="134" id="session_page-コンピュートセッションを削除する">コンピュートセッションを削除する<a class="hash-link" href="#session_page-コンピュートセッションを削除する" aria-label="Direct link to コンピュートセッションを削除する">#</a></h2>
+<p data-bai-block="135">特定のセッションを終了するには、赤い電源ボタンをクリックし、ダイアログで「終了する」ボタンをクリックします。
+コンピュートセッションが終了すると同時にセッション内のフォルダのデータは削除されるため、
+データはマウントされたフォルダに移動するか、最初からマウントされたフォルダにアップロードすることをお勧めします。
+複数のセッションを一度に終了するには、セッションリストのチェックボックスでセッションを選択し、
+リストの上にある「セッションを終了する」ボタンをクリックします。</p>
+<p><figure data-bai-block="136" class="doc-figure"><img src="./images/session_destroy_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="460" /><figcaption>図 10.12</figcaption></figure>
+</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="137" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div class="admonition-content">
+
+<p data-bai-block="138">ダイアログで<strong>強制終了</strong>をチェックすると、現在のステータスに関係なくセッションが終了またはキャンセルされます。
+セッションのステータスが異常に長い時間変化しない場合にのみ使用してください。
+エージェント上の実際のコンテナは削除されないため、手動でのクリーンアップが必要になる場合があります。</p>
+</div></div>
+
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/session_page/session_page.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
+  <span class="last-updated">最終更新日 2026年12月28日</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./sessions_all.html">
+        <div class="pagination-nav__sublabel">前へ</div>
+        <div class="pagination-nav__label">&laquo; コンピュートセッション</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./session_apps.html">
+        <div class="pagination-nav__sublabel">次へ</div>
+        <div class="pagination-nav__label">セッション内のアプリ &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%82%B5%E3%83%9E%E3%83%AA%E3%83%BC%E3%83%91%E3%83%8D%E3%83%AB" data-toc-target="session_page-リソースサマリーパネル">リソースサマリーパネル</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E4%B8%80%E8%A6%A7" data-toc-target="session_page-セッション一覧">セッション一覧</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%AA%E3%82%B9%E3%83%88%E3%81%AE%E8%A1%A8%E7%A4%BA" data-toc-target="session_page-セッションリストの表示">セッションリストの表示</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%82%B0%E3%83%AA%E3%83%83%E3%83%89%E8%A1%A8%E7%A4%BA" data-toc-target="session_page-リソースグリッド表示">リソースグリッド表示</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E8%A9%B3%E7%B4%B0%E3%83%91%E3%83%8D%E3%83%AB" data-toc-target="session_page-セッション詳細パネル">セッション詳細パネル</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E3%83%97%E3%83%AA%E3%82%A8%E3%83%B3%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%A2%E9%80%A3%E3%81%AE%E3%82%B9%E3%83%86%E3%83%BC%E3%82%BF%E3%82%B9" data-toc-target="session_page-プリエンプション関連のステータス">プリエンプション関連のステータス</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E3%82%B9%E3%82%B1%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E5%B1%A5%E6%AD%B4" data-toc-target="session_page-セッションのスケジュール履歴">セッションのスケジュール履歴</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E7%9B%A3%E6%9F%BB%E3%83%AD%E3%82%B0" data-toc-target="session_page-セッション監査ログ">セッション監査ログ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%82%B3%E3%83%B3%E3%83%94%E3%83%A5%E3%83%BC%E3%83%88%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E3%83%AD%E3%82%B0%E3%82%92%E7%85%A7%E4%BC%9A%E3%81%99%E3%82%8B" data-toc-target="session_page-コンピュートセッションのログを照会する">コンピュートセッションのログを照会する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E5%AE%9F%E8%A1%8C%E4%B8%AD%E3%81%AE%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E5%90%8D%E5%89%8D%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="session_page-実行中のセッションの名前を変更する">実行中のセッションの名前を変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%82%B3%E3%83%B3%E3%83%94%E3%83%A5%E3%83%BC%E3%83%88%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="session_page-コンピュートセッションを削除する">コンピュートセッションを削除する</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ヘルプ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/session_page/session_page.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>このページを編集</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">マニュアル</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">クイックスタート</a></li><li><a href="./overview.html">概要</a></li><li><a href="./trouble_shooting.html">FAQ＆トラブルシューティング</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">その他のドキュメント</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI ドキュメント<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python クライアント SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">以前のマニュアル<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">コミュニティ</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI の GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">リリース<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">問題を報告<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">ブログ<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">会社情報<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ドキュメント検索..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ドキュメント検索..." data-no-results="結果が見つかりません" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

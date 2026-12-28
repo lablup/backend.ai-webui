@@ -1,0 +1,124 @@
+/* Sidebar with a third level. Linked only by sites whose navigation has one. */
+.doc-tree,
+.doc-tree__sub {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-tree li {
+  margin: 0;
+}
+.doc-tree__heading {
+  /* 8px of scrollport padding + 16px puts the text on the 24px rail line. */
+  margin: 22px 16px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--bai-text);
+}
+.doc-tree__heading .doc-tree__link {
+  padding: 0;
+}
+.doc-tree__link {
+  position: relative;
+  display: block;
+  padding: 6px 12px 6px 16px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--bai-text-2);
+  text-decoration: none;
+}
+a.doc-tree__link:hover {
+  background: var(--bai-bg-subtle);
+  color: var(--bai-text);
+  text-decoration: none;
+}
+.doc-tree__link[aria-current="page"] {
+  background: var(--bai-primary-soft);
+  color: var(--bai-text);
+  font-weight: 600;
+}
+.doc-tree__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 5px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--bai-primary);
+}
+.doc-tree__row {
+  position: relative;
+}
+.doc-tree__row .doc-tree__link {
+  padding-right: 40px;
+}
+.doc-tree__toggle {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bai-text-2);
+  cursor: pointer;
+}
+.doc-tree__toggle:hover {
+  background: var(--bai-border);
+  color: var(--bai-text);
+}
+.doc-tree__toggle::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 9px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+.doc-tree__toggle[aria-expanded="true"]::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.doc-tree__sub {
+  margin: 2px 0 6px 20px;
+  border-left: 1px solid var(--bai-border);
+}
+.doc-tree__sub[hidden] {
+  display: none;
+}
+.doc-tree__sub .doc-tree__link {
+  padding-block: 5px;
+  padding-left: 14px;
+  border-radius: 0 6px 6px 0;
+}
+.doc-tree__sub .doc-tree__link[aria-current="page"]::before {
+  inset-block: 0;
+  left: -2px;
+}
+.doc-tree__link:focus-visible,
+.doc-tree__toggle:focus-visible {
+  outline: 2px solid var(--bai-primary-active);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .doc-tree__toggle::before {
+    transition: none;
+  }
+}
+/* Without scripts nothing can unfold a branch, so all of them are open. */
+@media (scripting: none) {
+  .doc-tree__sub[hidden] {
+    display: block;
+  }
+  .doc-tree__toggle {
+    display: none;
+  }
+}
