@@ -58,7 +58,6 @@ export const DashboardResourceGroupsProvider: React.FC<{
   fetchKey?: string;
   children: React.ReactNode;
 }> = ({ scope, fetchKey, children }) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const projectId = projectIdOf(scope);
   const hasScope = scope.kind !== 'mine' || !!scope.projectId;

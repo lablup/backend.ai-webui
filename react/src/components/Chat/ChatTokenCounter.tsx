@@ -26,8 +26,6 @@ const ChatTokenCounter: React.FC<ChatTokenCounterProps> = ({
   startTime,
   endTime,
 }) => {
-  'use memo';
-
   const inputTokenCount = useTokenCount(input);
   const allChatMessageString = _.map(messages, (message) =>
     message?.parts
@@ -67,7 +65,7 @@ const ChatTokenCounter: React.FC<ChatTokenCounterProps> = ({
       : estimatedLastAssistantTokenCount;
 
   // The elapsed denominator needs a current timestamp, but reading `Date.now()`
-  // directly in render does not work: under the React Compiler ('use memo'),
+  // directly in render does not work: under the React Compiler,
   // the elapsed expression is memoized on its tracked deps (startTime/endTime)
   // only — `Date.now()` is an untracked impure call, so the denominator would
   // freeze at ~0s from when startTime was first set, inflating TPS until

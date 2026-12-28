@@ -26,7 +26,6 @@ const SessionResourceGridPanel: React.FC<PanelKindProps> = ({
   onEdit,
   onRemove,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const title = resolvePanelTitle(descriptor, t);
 
@@ -58,7 +57,6 @@ export const SessionResourceGridContent: React.FC<{
   /** Modal preview: keep cells inert (no detail-drawer navigation). */
   disableSessionDetail?: boolean;
 }> = ({ descriptor, fetchKey, onChangeViewParams, disableSessionDetail }) => {
-  'use memo';
   const { projectId, domainName } = useDashboardQueryScope();
   const webUINavigate = useWebUINavigate();
   const location = useLocation();

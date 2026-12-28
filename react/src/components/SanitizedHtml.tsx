@@ -21,7 +21,6 @@ const SanitizedHtmlContent: React.FC<SanitizedHtmlProps> = ({
   html,
   ...props
 }) => {
-  'use memo';
   const purify = use(loadPurify());
   return (
     <div
@@ -33,7 +32,6 @@ const SanitizedHtmlContent: React.FC<SanitizedHtmlProps> = ({
 
 /** A `<div>` holding `html` after `DOMPurify.sanitize` (default config). */
 const SanitizedHtml: React.FC<SanitizedHtmlProps> = ({ html, ...props }) => {
-  'use memo';
   return (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense fallback={<div {...props} />}>

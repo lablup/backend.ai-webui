@@ -8,7 +8,6 @@ import { use } from 'react';
  * asset URL, so callers must handle the no-`imagePath` case.
  */
 const useBAIIconPath = () => {
-  'use memo';
   const imagePath = use(BAIImagePathContext);
 
   return (fileName?: string | null) => {

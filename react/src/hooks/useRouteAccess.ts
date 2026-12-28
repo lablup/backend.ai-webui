@@ -51,7 +51,6 @@ interface AccessRouteHandle {
  * the corresponding `Response`) and MainLayout's breadcrumb gate.
  */
 export const useRouteAccessDecision = (): RouteAccessDecision => {
-  'use memo';
   const matches = useMatches();
   const effectiveAdminRole = useEffectiveAdminRole();
   const { isInvalid: isUrlProjectInvalid } = useUrlProjectValidity();

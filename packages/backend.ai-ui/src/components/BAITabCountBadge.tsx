@@ -31,8 +31,6 @@ const BAITabCountBadge: React.FC<BAITabCountBadgeProps> = ({
   className,
   ...badgeProps
 }) => {
-  'use memo';
-
   if (count === undefined || count === null || (count === 0 && !showZero)) {
     return null;
   }

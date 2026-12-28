@@ -21,8 +21,6 @@ const AgentStatusBadge: React.FC<AgentStatusBadgeProps> = ({
   agentNodeFrgmt,
   ...doubleBadgeProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const agent = useFragment(

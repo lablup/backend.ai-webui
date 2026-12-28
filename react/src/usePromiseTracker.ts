@@ -25,7 +25,6 @@ const initialStatus = {
 };
 
 export function usePromiseTracker<TData = any, TError = Error>() {
-  'use memo';
   const [status, setStatus] =
     useState<PromiseStatus<TData, TError>>(initialStatus);
 

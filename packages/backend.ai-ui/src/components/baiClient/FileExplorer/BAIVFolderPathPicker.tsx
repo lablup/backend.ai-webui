@@ -67,8 +67,6 @@ const PopoverToModalRedirect: React.FC<{
   close: () => void;
   openPicker: () => void;
 }> = ({ isOpen, close, openPicker }) => {
-  'use memo';
-
   const redirect = useEffectEvent(() => {
     close();
     openPicker();
@@ -92,8 +90,6 @@ const PopoverToModalRedirect: React.FC<{
  * typing); files are visible but not selectable there.
  */
 const BAIVFolderPathPicker: React.FC<BAIVFolderPathPickerProps> = (props) => {
-  'use memo';
-
   const {
     vfolderUuid,
     disabled,

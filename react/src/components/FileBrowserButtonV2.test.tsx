@@ -152,7 +152,6 @@ const TestRenderer: React.FC<{
   noProjectTooltip?: string;
   disabledReason?: string;
 }> = ({ project, noProjectTooltip, disabledReason }) => {
-  'use memo';
   const data = useLazyLoadQuery<FileBrowserButtonV2TestQuery>(
     graphql`
       query FileBrowserButtonV2TestQuery($vfolderId: UUID!)

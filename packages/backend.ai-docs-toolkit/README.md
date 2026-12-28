@@ -165,11 +165,31 @@ Notes:
 - `pdf --chapters` limits the build to the listed chapter names (default: all chapters).
 - `pdf --note` prints a short note on the cover page (e.g. `"Draft — internal review"`).
 - `pdf --min` builds the low-size variant `<name>.min.pdf` for email attachments. Each raster image is re-encoded as a JPEG (quality 70) just wide enough for the width it is drawn at, starting at 120 dpi and stepping down to 110, 96 and 80 dpi until the file fits `--min-max-mb` (default 10 MiB). A language that does not fit even at 80 dpi fails and leaves no file. Layout, outline and tagged structure match the full PDF. Requires the optional `sharp` peer dependency.
-- `build:web --strict` (default) fails the build on broken links; `--no-strict` downgrades them to warnings.
+- `build:web --strict` (default) fails the build on broken links and on two pages with the same address (`a/x.md` and `b/x.md` both become `x.html`); `--no-strict` downgrades them to warnings.
 - `accept:images` stores a capture `foo.png` as `foo.webp` (lossless: identical pixels, about a third of the bytes), so pages reference `images/foo.webp`. `--format png` copies the capture unchanged. It refuses to write `foo.webp` next to an existing `foo.png`, and with `--format png` to write `foo.png` next to an existing `foo.webp`.
 - `build:web --optimize-images` generates `.webp` variants for PNGs over 50 KB and wraps them in `<picture>`; `--optimize-images-avif` adds `.avif` variants. Both require the optional `sharp` peer dependency.
 - Default ports: `preview` → `3456`, `preview:html` → `3457`, `serve:web` → `3458`.
 - `diff:web` compares two `dist/web` roots at markdown-block level and writes into the head build: a `<slug>.changes.json` sidecar per page, a `changes-manifest.json` per channel, `base-images/` copies of the replaced images, and the `pr-preview` overlay that marks the changed blocks in the browser. The overlay's popover takes a comment per change (kept in the browser's `localStorage`, scoped to the deployment); the change navigator copies every comment of the preview — reference block plus quoted note, in reading order — as one PR comment. Every built page carries the navigator, the language index included, and its panel lists every pin of the language being read: a row opens that pin on its own page, so what changed is reachable from wherever the reviewer landed. `--json` prints the manifest to stdout (the summary then goes to stderr).
+
+## Hosting the Website Build
+
+`build:web` writes UTF-8 text files, among them a `.md` copy of every page and `llms.txt`. Unlike HTML, plain text cannot declare its own encoding, so the host has to send it: without `charset=utf-8` in `Content-Type`, a browser that opens these files directly garbles non-ASCII text. Programs that read them as UTF-8 are not affected.
+
+| Host | What to do |
+|------|------------|
+| GitHub Pages | Nothing: it sends `charset=utf-8` for `.md` and `.txt`. |
+| AWS Amplify Hosting | Sends no charset. Set `Content-Type` for `**/*.md` and `**/*.txt` in `customHttp.yml`, as this repository's [`customHttp.yml`](https://github.com/lablup/backend.ai-webui/blob/main/customHttp.yml) does. |
+| Amazon S3 | Set the type at upload: `aws s3 cp dist/web s3://<bucket> --recursive --exclude "*" --include "*.md" --content-type "text/markdown; charset=utf-8"`, and the same for `*.txt` with `text/plain`. |
+| nginx | See below. |
+| `python -m http.server` | Sends no charset, and has no option for it. To look at a build locally, use `docs-toolkit serve:web --lang <lang>` or `npx serve dist/web`. |
+
+```nginx
+charset utf-8;
+location ~ \.md$ {
+  types {}
+  default_type "text/markdown; charset=utf-8";
+}
+```
 
 ## Agent Template System
 

@@ -41,7 +41,6 @@ const ChatInput: React.FC<ChatInputProps> = ({
   disabled,
   dropContainerRef,
 }) => {
-  'use memo';
   const { token } = useTheme();
 
   const ChatInputStyle: CSSProperties = {

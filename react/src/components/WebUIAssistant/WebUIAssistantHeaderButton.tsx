@@ -21,7 +21,6 @@ interface WebUIAssistantHeaderButtonProps {
 const WebUIAssistantHeaderButton: React.FC<WebUIAssistantHeaderButtonProps> = (
   props,
 ) => {
-  'use memo';
   const { t } = useTranslation();
   const isOpen = useAtomValue(webUIAssistantDrawerOpenState);
   const requestToggle = useSetAtom(webUIAssistantToggleRequestState);

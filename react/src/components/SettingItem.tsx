@@ -96,8 +96,6 @@ const SettingItem: React.FC<SettingItemProps> = ({
   showResetButton = true,
   isArrivalTarget = false,
 }) => {
-  'use memo';
-
   const rootRef = useRef<HTMLDivElement>(null);
   const [isRowHovered, setIsRowHovered] = useState(false);
 

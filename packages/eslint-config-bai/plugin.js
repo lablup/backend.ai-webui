@@ -39,12 +39,12 @@ const noManualMemoization = {
     type: "suggestion",
     docs: {
       description:
-        "Disallow useMemo and useCallback from react; the React Compiler ('use memo') memoizes.",
+        "Disallow useMemo and useCallback from react; the React Compiler memoizes.",
     },
     schema: [],
     messages: {
       banned:
-        "Do not use {{name}}: add 'use memo' to the component or hook body and write a plain value or function (.claude/rules/react-compiler-memoization.md).",
+        "Do not use {{name}}: write a plain value or function, which the React Compiler memoizes (.claude/rules/react-compiler-memoization.md).",
       reexport:
         "Do not re-export {{name}} from react; it would let other modules import it past this rule.",
     },
@@ -254,6 +254,100 @@ const lodashNamespaceImport = {
   },
 };
 
+// Rule 6 of .claude/rules/extracting-functions-and-hooks.md (ADR 0062).
+const isFunction = (node) =>
+  node?.type === "ArrowFunctionExpression" ||
+  node?.type === "FunctionExpression" ||
+  node?.type === "FunctionDeclaration";
+
+const isComponentName = (name) => /^[A-Z](?![A-Z0-9_]*$)/.test(name ?? "");
+const isRenderName = (name) => /^render([A-Z0-9_]|$)/.test(name ?? "");
+
+const wrappers = new Set(["memo", "forwardRef", "useCallback"]);
+const isWrapperCall = (call, arg) => {
+  if (call?.type !== "CallExpression" || call.arguments[0] !== arg)
+    return false;
+  const callee = call.callee;
+  const name =
+    callee.type === "Identifier"
+      ? callee.name
+      : callee.type === "MemberExpression" && !callee.computed
+        ? callee.property.name
+        : undefined;
+  return wrappers.has(name);
+};
+
+const tsWrappers = new Set([
+  "TSAsExpression",
+  "TSSatisfiesExpression",
+  "TSNonNullExpression",
+  "TSTypeAssertion",
+]);
+
+// The name a function is bound to: `function Foo`, `const Foo = () =>`,
+// `const Foo = memo(() =>)` / `useCallback(() =>)`, `(() => {}) as FC`, or the
+// function expression's own name (`forwardRef(function Foo() {})`).
+const boundName = (fn) => {
+  if (fn.type === "FunctionDeclaration") return fn.id?.name;
+  let node = fn;
+  while (
+    isWrapperCall(node.parent, node) ||
+    tsWrappers.has(node.parent?.type)
+  ) {
+    node = node.parent;
+  }
+  const parent = node.parent;
+  if (
+    parent?.type === "VariableDeclarator" &&
+    parent.init === node &&
+    parent.id.type === "Identifier"
+  ) {
+    return parent.id.name;
+  }
+  return isWrapperCall(fn.parent, fn) ? fn.id?.name : undefined;
+};
+
+const noNestedComponent = {
+  meta: {
+    type: "suggestion",
+    docs: {
+      description:
+        "Disallow components and renderX() functions defined inside a component body.",
+    },
+    messages: {
+      component:
+        "`{{name}}` is defined inside the component `{{outer}}`, so a component of that name remounts on every render. Write the JSX where it renders, or move it out as a real component with its own props (.claude/rules/extracting-functions-and-hooks.md, rule 6).",
+      render:
+        "`{{name}}` is a render function inside the component `{{outer}}`. Write the JSX where it renders, or make a real component with its own props (.claude/rules/extracting-functions-and-hooks.md, rule 6).",
+    },
+    schema: [],
+  },
+  create(context) {
+    const check = (fn) => {
+      const name = boundName(fn);
+      const kind = isRenderName(name)
+        ? "render"
+        : isComponentName(name)
+          ? "component"
+          : null;
+      if (!kind) return;
+      for (let node = fn.parent; node; node = node.parent) {
+        if (!isFunction(node)) continue;
+        const outer = boundName(node);
+        if (isComponentName(outer)) {
+          context.report({ node: fn, messageId: kind, data: { name, outer } });
+          return;
+        }
+      }
+    };
+    return {
+      FunctionDeclaration: check,
+      FunctionExpression: check,
+      ArrowFunctionExpression: check,
+    };
+  },
+};
+
 export const baiPlugin = {
   meta: {
     name: "eslint-plugin-bai",
@@ -266,6 +360,7 @@ export const baiPlugin = {
   rules: {
     "lodash-namespace-import": lodashNamespaceImport,
     "no-manual-memoization": noManualMemoization,
+    "no-nested-component": noNestedComponent,
   },
 };
 

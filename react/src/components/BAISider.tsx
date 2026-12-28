@@ -106,7 +106,6 @@ const BAISider: React.FC<BAISiderProps> = ({
   overlay,
   className,
 }) => {
-  'use memo';
   return (
     <div
       ref={ref as React.Ref<HTMLDivElement>}

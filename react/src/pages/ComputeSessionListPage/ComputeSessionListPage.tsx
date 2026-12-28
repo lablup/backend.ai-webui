@@ -94,7 +94,6 @@ const styles = stylex.create({
 });
 
 const ComputeSessionListPage = () => {
-  'use memo';
   const currentProject = useCurrentProjectValue();
 
   const [currentUser] = useCurrentUserInfo();
@@ -747,7 +746,7 @@ const ComputeSessionListPage = () => {
       </BAICard>
       <TerminateSessionModal
         open={isOpenTerminateModal}
-        sessionFrgmts={selectedSessionList}
+        sessionsFrgmt={selectedSessionList}
         onRequestClose={(success) => {
           setOpenTerminateModal(false);
           if (success) {

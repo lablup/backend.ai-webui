@@ -20,7 +20,6 @@ const MyDeploymentSelect: React.FC<DeploymentListSelectProps> = ({
   isLoading,
   ...props
 }) => {
-  'use memo';
   const [open, setOpen] = useState(false);
   const deferredOpen = useDeferredValue(open);
   const [searchStr, setSearchStr] = useState<string>('');

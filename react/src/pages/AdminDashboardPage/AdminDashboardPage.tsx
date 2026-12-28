@@ -17,7 +17,6 @@ export interface AdminDashboardPageProps {
 const AdminDashboardPageContent: React.FC<AdminDashboardPageProps> = ({
   page,
 }) => {
-  'use memo';
   // The project admin page takes its project from the URL only (ADR 0001); the
   // superadmin page has none and reads the current domain (ADR 0012).
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
@@ -45,7 +44,6 @@ const AdminDashboardPageContent: React.FC<AdminDashboardPageProps> = ({
 };
 
 const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ page }) => {
-  'use memo';
   return (
     <DashboardRefreshProvider>
       <AdminDashboardPageContent page={page} />

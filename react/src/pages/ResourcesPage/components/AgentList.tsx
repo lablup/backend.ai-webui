@@ -120,7 +120,6 @@ const AgentList: React.FC<AgentListProps> = ({
   listState,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { isDarkMode } = useThemeMode();
   const { showAgentNetworkStats } = useEffectiveLoginConfig();
@@ -323,7 +322,7 @@ const AgentList: React.FC<AgentListProps> = ({
       />
       <BAIAgentTable
         resizable
-        agentsFragment={agentNodes}
+        agentsFrgmt={agentNodes}
         hiddenLiveStatKeys={
           showAgentNetworkStats ? undefined : AGENT_NETWORK_STAT_KEYS
         }

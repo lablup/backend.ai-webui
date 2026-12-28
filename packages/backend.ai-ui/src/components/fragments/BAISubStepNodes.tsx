@@ -146,7 +146,6 @@ const BAISubStepNodes = ({
   className,
   ...divProps
 }: BAISubStepNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const subSteps = useFragment<BAISubStepNodesFragment$key>(

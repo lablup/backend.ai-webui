@@ -62,7 +62,6 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
   pending,
   viewParams,
 }) => {
-  'use memo';
   const { pathname, search } = useLocation();
 
   const vfolders = useFragment(
@@ -164,7 +163,6 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
 const WebMCPVFolderListTools: React.FC<WebMCPVFolderListToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <VFolderListToolsRegistrar {...props} /> : null;
 };

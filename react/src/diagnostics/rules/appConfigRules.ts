@@ -182,7 +182,7 @@ export function checkAppConfigFixture(
 }
 
 /** Each step touches only what deviates from the fixture; only the purges delete stored fragments. */
-export interface AppConfigFixtureRepairPlan {
+interface AppConfigFixtureRepairPlan {
   purgeDefinitions: RegisteredAppConfigDefinition[];
   purgeAllowList: RegisteredAppConfigAllowListEntry[];
   createDefinitions: string[];

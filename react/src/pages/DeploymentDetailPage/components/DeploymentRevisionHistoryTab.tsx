@@ -136,7 +136,6 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
   onClose,
   ...drawerProps
 }) => {
-  'use memo';
   const { deployment } =
     useLazyLoadQuery<DeploymentRevisionHistoryTabComparePairQuery>(
       graphql`
@@ -203,7 +202,6 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
 const DeploymentRevisionHistoryTab: React.FC<
   DeploymentRevisionHistoryTabProps
 > = ({ deploymentFrgmt, deploymentId, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const { personalProject } = useAccessibleProjects();
@@ -739,7 +737,7 @@ const DeploymentRevisionHistoryTab: React.FC<
         const vfolderId = record.modelMountConfig?.vfolderId;
         if (!vfolder && !vfolderId) return '-';
         if (vfolder) {
-          return <FolderLink vfolderNodeFragment={vfolder} />;
+          return <FolderLink vfolderNodeFrgmt={vfolder} />;
         }
         return <Text color="secondary">{vfolderId}</Text>;
       },

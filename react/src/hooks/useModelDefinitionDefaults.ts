@@ -31,7 +31,6 @@ export const useModelDefinitionPlaceholders = (
   defaults: Partial<ParsedModelDefinition> | null;
   isLoading: boolean;
 } => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   // `modelFolderId` is a global id; the download API is keyed by the raw

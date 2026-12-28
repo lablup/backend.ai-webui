@@ -31,7 +31,6 @@ export const useSessionResourcePresets = ({
   fetchKey?: string | number;
   fetchPolicy?: FetchPolicy;
 }): ReadonlyArray<PresetAvailabilityV2> => {
-  'use memo';
   const { checkPresetAvailabilityV2 } =
     useLazyLoadQuery<useSessionResourcePresetsQuery>(
       graphql`

@@ -17,8 +17,6 @@ export function useEndpointDiagnostics(fetchKey?: string): {
   results: DiagnosticResult[];
   isLoading: boolean;
 } {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const apiEndpoint: string = baiClient?._config?.endpoint ?? '';

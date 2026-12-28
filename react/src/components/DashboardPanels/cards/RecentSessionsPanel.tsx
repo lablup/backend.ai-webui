@@ -22,7 +22,6 @@ const RecentSessionsTable: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const openSessionDetail = useOpenSessionDetail();
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.DashboardMyRecentSessions',
@@ -110,7 +109,6 @@ const RecentSessionsPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

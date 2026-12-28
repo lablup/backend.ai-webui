@@ -49,8 +49,6 @@ interface GlobalSearchSource extends SearchSource<SearchHit> {
  * bootstrap rows come from `searchArtifacts`, whose cache outlives this hook.
  */
 export const useGlobalSearchSource = (): GlobalSearchSource => {
-  'use memo';
-
   const { i18n } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();

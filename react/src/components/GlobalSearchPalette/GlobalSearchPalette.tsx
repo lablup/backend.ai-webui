@@ -85,8 +85,6 @@ const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
   open,
   onRequestClose,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const navigate = useWebUINavigate();

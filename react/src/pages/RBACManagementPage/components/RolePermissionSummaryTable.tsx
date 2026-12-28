@@ -50,7 +50,6 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
   scopeName,
   scopeId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
 

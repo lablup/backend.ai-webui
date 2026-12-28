@@ -723,7 +723,6 @@ export function listenToBackgroundTask<
   const searchParams = new URLSearchParams({ task_id: taskID });
   const reqUrl = `/events/background-task?${searchParams.toString()}`;
 
-  // @ts-ignore
   const req = globalThis.backendaiclient?.newSignedRequest('GET', reqUrl, null);
 
   if (!req) {

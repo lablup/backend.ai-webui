@@ -20,7 +20,7 @@ export default defineConfig({
     lightningcss: { exclude: Features.LightDark },
   },
   plugins: [
-    react({ compiler: { compilationMode: 'annotation' } }),
+    react({ compiler: true }),
     relay({ module: 'esmodule', codegen: false }),
     svgr(),
   ],

@@ -221,8 +221,6 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
   onReload,
   onChangeView,
 }) => {
-  'use memo';
-
   const userRole = useCurrentUserRole();
 
   const { t } = useTranslation();
@@ -745,7 +743,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
       </BAIFlex>
       <TerminateSessionModal
         open={isOpenTerminateModal}
-        sessionFrgmts={selectedSessionList}
+        sessionsFrgmt={selectedSessionList}
         onRequestClose={(success) => {
           setOpenTerminateModal(false);
           if (success) {

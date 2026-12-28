@@ -71,7 +71,6 @@ export interface BAIAdminKeypairResourcePolicySelectProps extends Omit<
 const BAIAdminKeypairResourcePolicySelect: React.FC<
   BAIAdminKeypairResourcePolicySelectProps
 > = ({ multiple = false, isLoading, ref, ...selectProps }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
     string | Array<string> | null | undefined

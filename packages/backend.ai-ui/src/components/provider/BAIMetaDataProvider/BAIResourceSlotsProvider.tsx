@@ -20,7 +20,6 @@ const BAIResourceSlotsProvider = ({
   resourceSlots,
   children,
 }: BAIResourceSlotsProviderProps) => {
-  'use memo';
   const deviceMetaData = use(BAIDeviceMetaDataContext);
   const value = {
     resourceSlots,

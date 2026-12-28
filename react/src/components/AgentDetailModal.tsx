@@ -42,7 +42,6 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();

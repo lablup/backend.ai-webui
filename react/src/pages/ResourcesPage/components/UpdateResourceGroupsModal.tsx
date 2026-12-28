@@ -40,7 +40,6 @@ const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
   open,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { logger } = useBAILogger();

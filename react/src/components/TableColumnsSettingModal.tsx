@@ -70,7 +70,6 @@ const TableColumnsSettingModal: React.FC<TableColumnsSettingProps> = ({
   columns,
   hiddenColumnKeys,
 }) => {
-  'use memo';
   const settingColumns = _.map(columns, (column) => {
     const key = _.toString(column.key);
     return {

@@ -47,7 +47,6 @@ import { Outlet, useLocation } from 'react-router-dom';
  *     convention `use-effect-event.md`).
  */
 const ProjectScopeLayout: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const location = useLocation();
   const currentProject = useCurrentProjectValue();

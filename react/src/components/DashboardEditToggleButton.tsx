@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
  * the edit sider, "Close" hides it. Sized like the refresh control beside it.
  */
 const DashboardEditToggleButton: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const [editMode, setEditMode] = useAtom(dashboardEditModeAtom);
 

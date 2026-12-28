@@ -19,7 +19,6 @@ import { useQueryLoader } from 'react-relay';
 const UserSettingsModalPane: React.FC<{
   category: UserSettingsCategory;
 }> = ({ category }) => {
-  'use memo';
   const [loginSessionQueryRef, loadLoginSessionQuery] =
     useQueryLoader<LoginSessionQueryType>(LoginSessionQuery);
   const [loginHistoryQueryRef, loadLoginHistoryQuery] =

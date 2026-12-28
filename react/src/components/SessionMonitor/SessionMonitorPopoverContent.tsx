@@ -40,7 +40,6 @@ interface SessionMonitorPopoverContentProps {
 const SessionMonitorPopoverContent: React.FC<
   SessionMonitorPopoverContentProps
 > = ({ onNavigate, onOpenSessionDetail }) => {
-  'use memo';
   // Deferred so editing the condition keeps the open view instead of
   // suspending the popover back to a skeleton.
   const scope = useDeferredValue(useAtomValue(sessionMonitorScopeAtom));
@@ -67,7 +66,6 @@ const SessionMonitorSettingsView: React.FC<{
   onNavigate?: () => void;
   onBack: () => void;
 }> = ({ onNavigate, onBack }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   return (
@@ -109,7 +107,6 @@ const ScopedSessionMonitorPopoverContent: React.FC<
     onOpenSettings: () => void;
   }
 > = ({ scope, onOpenSessionDetail, onOpenSettings }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [fetchKey, setFetchKey] = useAtom(sessionMonitorFetchKeyAtom);

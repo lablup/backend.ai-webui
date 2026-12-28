@@ -36,7 +36,6 @@ const StorageHostDetailDrawer: React.FC<StorageHostDetailDrawerProps> = ({
   onRequestClose,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
 

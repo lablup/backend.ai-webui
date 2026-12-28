@@ -54,7 +54,6 @@ const clientIpMaskingFilterParser = parseAsJson<ClientIPMaskingPolicyFilter>(
 );
 
 const AdminClientIpMaskingPolicyList: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [isRefetchPending, startRefetchTransition] = useTransition();

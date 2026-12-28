@@ -16,8 +16,6 @@ export const RECENT_SEARCH_HITS_LIMIT = 5;
  * the visibility gate are re-resolved live from the current index.
  */
 export const useRecentSearchHits = () => {
-  'use memo';
-
   const [recentSearchHits, setRecentSearchHits] =
     useBAISettingUserState('recentSearchHits');
 

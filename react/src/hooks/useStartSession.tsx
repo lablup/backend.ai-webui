@@ -126,8 +126,6 @@ type StartSessionResults = {
 };
 
 export const useSessionCreationNotification = () => {
-  'use memo';
-
   const { upsertNotification } = useSetBAINotification();
   const relayEnv = useRelayEnvironment();
 
@@ -158,7 +156,7 @@ export const useSessionCreationNotification = () => {
             upsertNotification(
               {
                 key: `${SESSION_LAUNCHER_NOTI_PREFIX}${session.sessionId}`,
-                node: createdSession,
+                nodeFrgmt: createdSession,
                 open: true,
                 duration: 0,
                 ...upsertNotificationOverrides?.[0],
@@ -175,8 +173,6 @@ export const useSessionCreationNotification = () => {
 };
 
 export const useStartSession = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
   const { upsertSessionNotification } = useSessionCreationNotification();

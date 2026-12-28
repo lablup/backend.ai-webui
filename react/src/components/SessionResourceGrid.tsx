@@ -159,7 +159,6 @@ const SessionResourceGrid = ({
   viewParams,
   onChangeViewParams,
 }: SessionResourceGridProps) => {
-  'use memo';
   const { t } = useTranslation();
   // Human-friendly names/units for dynamic accelerator slot keys
   // (e.g. `cuda.shares` → "fGPU"), same source as the session list/detail.

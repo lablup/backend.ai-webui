@@ -22,8 +22,6 @@ const TCPConnectionInfoModal: React.FC<TCPConnectionInfoModalProps> = ({
   port,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   return (

@@ -22,7 +22,6 @@ const BAIImageMetaIcon: React.FC<BAIImageMetaIconProps> = ({
   style,
   alt = '',
 }) => {
-  'use memo';
   const [, { getImageIcon, hasImageIcon }] = useBAIImageMetaData();
   const src = getImageIcon(image);
   const iconStyle: React.CSSProperties = {

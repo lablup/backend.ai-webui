@@ -18,7 +18,6 @@ const BAIOverlayScrollbar: React.FC<BAIOverlayScrollbarProps> = ({
   className,
   ...props
 }) => {
-  'use memo';
   return (
     <OverlayScrollbar
       {...props}

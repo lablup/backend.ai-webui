@@ -39,8 +39,6 @@ interface DeploymentPresetDetailModalProps extends BAIModalProps {
 const DeploymentPresetDetailModal: React.FC<
   DeploymentPresetDetailModalProps
 > = ({ presetFrgmt, ...modalProps }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('deployment_preset');
 

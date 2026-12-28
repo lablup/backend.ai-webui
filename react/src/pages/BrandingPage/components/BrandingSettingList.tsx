@@ -36,8 +36,6 @@ import { useBlocker } from 'react-router-dom';
 interface BrandingSettingListProps {}
 
 const BrandingSettingList: React.FC<BrandingSettingListProps> = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

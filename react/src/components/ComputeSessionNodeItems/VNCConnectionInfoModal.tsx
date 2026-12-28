@@ -23,7 +23,6 @@ const VNCConnectionInfoModal: React.FC<VNCConnectionInfoModalProps> = ({
   port,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const vncDisplayUrl = `vnc://${host}:${port}`;
   const vncHref = `vnc://${host}:${port}`;

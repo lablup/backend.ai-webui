@@ -80,7 +80,6 @@ const BAIAuditLogNodes = ({
   onChangeOrder,
   ...tableProps
 }: BAIAuditLogNodesProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const actionLabel = useAuditLogActionLabel();
 

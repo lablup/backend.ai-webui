@@ -181,7 +181,6 @@ const useOverflow = (
   rows: number,
   children: ReactNode,
 ) => {
-  'use memo';
   const [isOverflowing, setIsOverflowing] = useState(false);
 
   useLayoutEffect(() => {
@@ -208,7 +207,6 @@ const CopyControl: React.FC<{
   copyable: true | BAITextCopyConfig;
   children: ReactNode;
 }> = ({ copyable, children }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -308,7 +306,6 @@ const BAIText: React.FC<BAITextProps> = ({
   children,
   ...restProps
 }) => {
-  'use memo';
   const ellipsisConfig = typeof ellipsis === 'object' ? ellipsis : undefined;
   const rows = ellipsisConfig?.rows || 1;
   const tooltipContent = resolveTooltipContent(ellipsis, children);

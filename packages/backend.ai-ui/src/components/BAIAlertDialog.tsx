@@ -17,7 +17,6 @@ import React from 'react';
 export type BAIAlertDialogProps = AlertModalProps;
 
 const BAIAlertDialog: React.FC<BAIAlertDialogProps> = (props) => {
-  'use memo';
   return <AlertModal {...props} />;
 };
 

@@ -119,8 +119,6 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
   sToken = null,
   extraParams = {},
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { upsertNotification } = useSetBAINotification();
@@ -130,9 +128,6 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
   /**
    * Surface a user-facing notification via the React notification system
    * using `useSetBAINotification` on the EduAppLauncher page.
-   *
-   * No `useCallback`: `'use memo'` directive at the top lets the React
-   * Compiler memoize this callback automatically.
    */
   const notify = (
     message: string,
@@ -205,7 +200,6 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
 
   /**
    * Handle API errors and show notification messages.
-   * No `useCallback` — `'use memo'` directive memoizes automatically.
    */
   const _handleError = (err: any) => {
     if (err?.message) {
@@ -220,12 +214,6 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
    * Transition the state machine to the launch error state and surface
    * the error via the React notification system. FR-2487 renders this
    * state in the Card UI.
-   *
-   * Not wrapped in `useCallback`: the outer component uses `'use memo'`
-   * so the React Compiler handles memoization. This avoids the stale-dep
-   * hazard flagged by reviewers (closes over `_handleError`, which is
-   * declared lower in the body and would otherwise be TDZ-unsafe in a
-   * useCallback deps array).
    */
   const handleLaunchError = (err: unknown) => {
     logger.error('Failed to launch app:', err);
@@ -753,8 +741,6 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
   //   and the error step matches.
   // - Stages after the current step are 'wait'.
   // - On 'done', both steps are 'finish'.
-  // No `useMemo` needed: `'use memo'` directive at the top of this
-  // component lets the React Compiler memoize derived values automatically.
   const STEP_SESSION = 0;
   const STEP_LAUNCH = 1;
   let currentStep = STEP_SESSION;
@@ -802,8 +788,6 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
   // The Alert description shows the underlying technical `stage.message`
   // (when it adds information) plus the `RefreshToRetry` hint so power
   // users can still see the raw API error detail.
-  // No `useMemo`: `'use memo'` directive at the top lets React Compiler
-  // memoize this derived value automatically.
   let errorTitle: string | null = null;
   let errorDetail: string | null = null;
   if (stage.name === 'error') {
@@ -998,8 +982,6 @@ const EduAppSessionRelayLoader: React.FC<{
   onLoaded: (sessionFrgmt: useBackendAIAppLauncherFragment$key) => void;
   onError: (err: unknown) => void;
 }> = ({ sessionRowId, onLoaded, onError }) => {
-  'use memo';
-
   const { logger } = useBAILogger();
 
   const data = useLazyLoadQuery<EduAppLauncherSessionQuery>(
@@ -1064,8 +1046,6 @@ const EduAppSessionLauncher: React.FC<{
   onLaunched: (appConnectUrl: string) => void;
   onError: (err: unknown) => void;
 }> = ({ sessionFrgmt, requestedApp, onLaunched, onError }) => {
-  'use memo';
-
   const { logger } = useBAILogger();
   const { launchApp } = useBackendAIAppLauncher(sessionFrgmt);
   // React.StrictMode in development invokes the empty-dep effect below

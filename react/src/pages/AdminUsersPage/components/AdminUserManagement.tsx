@@ -124,8 +124,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
-
   const { logger } = useBAILogger();
   const { t } = useTranslation();
   const { token } = useTheme();

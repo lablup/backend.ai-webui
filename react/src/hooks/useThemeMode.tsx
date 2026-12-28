@@ -36,8 +36,6 @@ const ThemeModeContext = createContext<ThemeModeContextType | undefined>(
 export const ThemeModeProvider: React.FC<PropsWithChildren> = ({
   children,
 }) => {
-  'use memo';
-
   const [rawThemeMode, setThemeMode] =
     useLocalStorageGlobalState<themeModeValue>(
       'backendaiwebui.settings.themeMode',

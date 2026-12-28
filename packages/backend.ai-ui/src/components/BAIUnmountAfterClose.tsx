@@ -26,7 +26,6 @@ interface BAIUnmountModalAfterCloseProps {
 const BAIUnmountAfterClose: React.FC<BAIUnmountModalAfterCloseProps> = ({
   children,
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
   const childElement = React.Children.only(children);
   const isOpen = childElement.props.open ?? childElement.props.isOpen;

@@ -19,7 +19,6 @@ interface UnblockTarget {
  * or the username, so both are cleared.
  */
 export const useUnblockUserLogin = () => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

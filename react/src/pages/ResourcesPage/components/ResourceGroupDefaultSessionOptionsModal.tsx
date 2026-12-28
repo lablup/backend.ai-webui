@@ -91,7 +91,6 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isInitiallyOpen = (
     section: ResourceGroupDefaultSessionOptionsSection,

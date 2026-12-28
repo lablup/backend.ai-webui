@@ -27,8 +27,6 @@ interface ThemeColorPickerSettingItemProps {
 const ThemeColorPicker: React.FC<ThemeColorPickerSettingItemProps> = ({
   seedPath,
 }) => {
-  'use memo';
-
   const { getThemeConfigValue, updateThemeConfigValue } =
     usePreviewThemeConfig();
 

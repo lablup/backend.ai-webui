@@ -107,7 +107,6 @@ const BAIEntityLabelSettingModalContent = ({
   onRequestClose,
   ...modalProps
 }: BAIEntityLabelSettingModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<LabelFormValues>>(null);

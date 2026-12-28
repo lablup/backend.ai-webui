@@ -90,7 +90,6 @@ export const useSuspendedAutoMountedVFolders = ({
   scope,
   mountableHosts,
 }: VFolderMountScope) => {
-  'use memo';
   const [fetchKey, updateFetchKey] = useFetchKey();
   const { scopedVfolderAutoMounts } =
     useLazyLoadQuery<useMountableVFoldersAutoMountedQuery>(

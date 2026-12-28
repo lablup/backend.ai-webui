@@ -12,7 +12,6 @@ const NS = 'backend.ai-ui';
 const reactGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 
 const CopyLabel = () => {
-  'use memo';
   const { t, ready } = useBAIi18n();
   return (
     <span data-testid="copy">{`${ready}:${t('general.button.Copy')}`}</span>
@@ -125,6 +124,8 @@ describe('BUI lazy locale catalogs', () => {
     const root = createRoot(container);
     let fallbacks = 0;
     const Fallback = () => {
+      // Writes a variable of the test body; the compiler would move that effect out of its reach.
+      'use no memo';
       useLayoutEffect(() => {
         fallbacks += 1;
       }, []);

@@ -307,7 +307,6 @@ export const toMountCreationConfig = (
 export const useVFolderMountConfigFormRule = (
   options?: VFolderMountConfigStatusOptions,
 ): RuleObject => {
-  'use memo';
   const { t } = useBAIi18n();
 
   return {
@@ -354,7 +353,6 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
   ref,
   ...props
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const { token } = useTheme();

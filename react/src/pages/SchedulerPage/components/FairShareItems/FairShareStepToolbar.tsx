@@ -41,8 +41,6 @@ const FairShareStepToolbar: React.FC<FairShareStepToolbarProps> = ({
   onRefresh,
   selection,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 

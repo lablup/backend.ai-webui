@@ -39,8 +39,6 @@ const AnnouncementEditModal = React.lazy(
  * publication, so a re-published announcement resurfaces the banner.
  */
 const AnnouncementBanner: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const userRole = useCurrentUserRole();

@@ -67,7 +67,6 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
   onLabelClick,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role');
   const [hiddenColumnKeys, setHiddenColumnKeys] =

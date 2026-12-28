@@ -80,7 +80,6 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
   onCancel,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);

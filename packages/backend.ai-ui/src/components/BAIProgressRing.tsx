@@ -120,7 +120,6 @@ const BAIProgressRing: React.FC<BAIProgressRingProps> = ({
   'aria-label': ariaLabel,
   ...svgProps
 }) => {
-  'use memo';
   const radius = ringRadius(strokeWidth);
   const circumference = 2 * Math.PI * radius;
 

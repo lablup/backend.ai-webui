@@ -113,7 +113,6 @@ export const computeProxyDelta = (
  * the proxy that this operation isn't touching.
  */
 export const useSFTPResourceGroups = () => {
-  'use memo';
   const baiSignedRequest = useBaiSignedRequestWithPromise();
   const queryClient = useQueryClient();
 
@@ -197,7 +196,6 @@ export type SFTPProxyMapState = Pick<
 export const useSFTPProxyResourceGroupsQuery = (options?: {
   enabled?: boolean;
 }) => {
-  'use memo';
   const baiSignedRequest = useBaiSignedRequestWithPromise();
   return useTanQuery({
     ...sftpProxyResourceGroupsQueryOptions(baiSignedRequest),

@@ -14,8 +14,6 @@ interface DomainResourceGroupWarningIconProps {
 const DomainResourceGroupWarningIcon: React.FC<
   DomainResourceGroupWarningIconProps
 > = ({ domainFairShareFrgmt }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 

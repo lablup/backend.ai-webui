@@ -4,7 +4,6 @@ import { Text } from '@lablup/ui-common/Text';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const EchoTool = () => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   useWebMCPTool({
     name: 'bai_story_echo',

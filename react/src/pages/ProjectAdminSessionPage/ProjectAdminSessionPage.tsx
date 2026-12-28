@@ -65,7 +65,6 @@ interface ProjectAdminSessionContentProps {
 const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
   projectId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const [selectedSessionList, setSelectedSessionList] = useState<
@@ -438,7 +437,6 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
 };
 
 const ProjectAdminSessionPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
 

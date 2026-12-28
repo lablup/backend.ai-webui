@@ -43,7 +43,6 @@ interface UrlProjectValidity {
  * route (e.g. MainLayout), where `useParams` cannot see child params.
  */
 export const useUrlProjectValidity = (): UrlProjectValidity => {
-  'use memo';
   const { accessibleProjects: memberProjects, personalProject } =
     useAccessibleProjects();
   const accessibleProjects =

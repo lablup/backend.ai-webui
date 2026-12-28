@@ -75,7 +75,6 @@ const labelWithTooltip = (label: string, tooltip: React.ReactNode) => (
 
 // Mounted inside the Form, so the watch is fresh on every open of the modal.
 const MaskingModeFormItems: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const form = Form.useFormInstance<ClientIpMaskingPolicyFormValues>();
   const watchedMode = Form.useWatch('mode', form);
@@ -181,7 +180,6 @@ const ClientIpMaskingPolicySettingModal: React.FC<
   onViewExistingPolicy,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

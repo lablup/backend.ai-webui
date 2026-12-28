@@ -62,7 +62,6 @@ interface ProjectAdminDeploymentsContentProps {
 const ProjectAdminDeploymentsContent: React.FC<
   ProjectAdminDeploymentsContentProps
 > = ({ projectId }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -485,7 +484,6 @@ const ProjectAdminDeploymentsContent: React.FC<
 };
 
 const ProjectAdminDeploymentsPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
 

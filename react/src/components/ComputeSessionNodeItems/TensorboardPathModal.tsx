@@ -38,8 +38,6 @@ const TensorboardPathModal: React.FC<TensorboardPathModalProps> = ({
   allowedClientIps,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const baiClient = useSuspendedBackendaiClient();

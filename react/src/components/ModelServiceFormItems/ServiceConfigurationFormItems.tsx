@@ -54,7 +54,6 @@ interface ServiceConfigurationFormItemsProps {
 const ServiceConfigurationFormItems: React.FC<
   ServiceConfigurationFormItemsProps
 > = ({ namePrefix, placeholders, portTooltipExtra }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

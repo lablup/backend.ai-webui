@@ -15,7 +15,6 @@ const CodeHighlighterModal = ({
   language,
   ...modalProps
 }: CodeHighlighterModalProps) => {
-  'use memo';
   return (
     <BAIModal {...modalProps}>
       <SourceCodeView language={language}>{content}</SourceCodeView>

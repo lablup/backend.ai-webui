@@ -20,7 +20,6 @@ const useTourTargets = <T>(
   isActive: boolean,
   resolve: () => T | null,
 ): T | null => {
-  'use memo';
   const [targets, setTargets] = useState<T | null>(null);
   const resolveTargets = useEffectEvent(() => resolve());
 

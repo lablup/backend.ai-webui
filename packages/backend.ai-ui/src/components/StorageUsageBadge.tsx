@@ -22,7 +22,6 @@ const StorageUsageBadge: React.FC<StorageUsageBadgeProps> = ({
   percent,
   ...badgeProps
 }) => {
-  'use memo';
   return <BAIBadge {...badgeProps} color={percentToSemantic(percent)} />;
 };
 

@@ -22,7 +22,6 @@ const BAIRowWrapWithDividers: React.FC<BAIRowWrapWithDividersProps> = ({
   wrap = true,
   ...rowProps
 }) => {
-  'use memo';
   return <DividedRow {...rowProps} wrap={wrap ? 'wrap' : 'nowrap'} />;
 };
 

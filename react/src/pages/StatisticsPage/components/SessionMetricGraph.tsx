@@ -56,7 +56,6 @@ interface PrometheusMetricGraphProps {
 // The title renders in the board header beside the drag handle, as on the
 // dashboard cards. Only the body suspends, keeping the title up during a fetch.
 const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
-  'use memo';
   const {
     queryProps: { metricName },
     tooltip,
@@ -115,7 +114,6 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
   queryProps: { startDate, endDate, metricName, userId, dayDiff },
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

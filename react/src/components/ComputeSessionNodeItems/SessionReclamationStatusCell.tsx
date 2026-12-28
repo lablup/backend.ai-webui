@@ -20,7 +20,6 @@ interface SessionReclamationStatusCellProps {
 const SessionReclamationStatusCell: React.FC<
   SessionReclamationStatusCellProps
 > = ({ sessionFrgmt }) => {
-  'use memo';
   const colorMap = useReclamationColorMap();
 
   const session = useFragment(

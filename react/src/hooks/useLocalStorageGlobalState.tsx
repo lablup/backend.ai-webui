@@ -90,14 +90,12 @@ export const createGlobalStorageStateHook = (
   });
 
   return function useGlobalStorageState<T>(key: string, defaultValue: T) {
-    'use memo';
     const [stored, setStored] = useAtom(storedAtomFamily(key));
     const value = stored === undefined ? defaultValue : (stored as T);
 
-    // `undefined` removes the entry.
-    const setGlobalValue = (next: T) => {
-      setStored(next);
-    };
+    // `undefined` removes the entry. The compiler skips this nested hook, so
+    // hand back jotai's setter, whose identity is already stable.
+    const setGlobalValue: (next: T) => void = setStored;
 
     return [value, setGlobalValue] as const;
   };

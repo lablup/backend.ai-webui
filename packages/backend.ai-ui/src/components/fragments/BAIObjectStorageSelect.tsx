@@ -80,7 +80,6 @@ const BAIObjectStorageSelect: React.FC<BAIObjectStorageSelectProps> = ({
   isLoading,
   ...selectProps
 }) => {
-  'use memo';
   const [controllableValue, setControllableValue] = useControllableValue<
     string | null | undefined
   >(selectProps as Record<string, unknown>, {

@@ -38,7 +38,6 @@ const BAIAuditLogStatusBadge = ({
   status,
   ...badgeProps
 }: BAIAuditLogStatusBadgeProps) => {
-  'use memo';
   const semanticColor = status ? _.get(statusSemanticMap, status) : undefined;
 
   return (

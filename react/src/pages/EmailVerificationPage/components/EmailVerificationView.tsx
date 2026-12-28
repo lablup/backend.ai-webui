@@ -26,8 +26,6 @@ const EmailVerificationView: React.FC<EmailVerificationViewProps> = ({
   apiEndpoint,
   active,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [form] = Form.useForm<ResendFormValues>();

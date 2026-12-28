@@ -27,6 +27,5 @@ import { useTranslation } from 'react-i18next';
  * call sites only need to swap the hook name.
  */
 export const useBAIi18n = () => {
-  'use memo';
   return useTranslation(undefined, { i18n: buiI18n });
 };

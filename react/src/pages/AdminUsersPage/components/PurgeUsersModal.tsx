@@ -51,8 +51,6 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   afterOpenChange,
   afterClose,
 }) => {
-  'use memo';
-
   const userList = filterOutNullAndUndefined(
     useFragment(
       graphql`

@@ -161,7 +161,6 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   afterClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
@@ -1382,7 +1381,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       <BAIUnmountAfterClose>
         <GeneratedKeypairListModal
           open={!!createdKeypairs}
-          keypairFragment={filterOutNullAndUndefined(createdKeypairs)}
+          keypairsFrgmt={filterOutNullAndUndefined(createdKeypairs)}
           onRequestClose={() => {
             const hadFailures = !_.isEmpty(failedUsers);
             setCreatedKeypairs(null);

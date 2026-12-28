@@ -15,7 +15,6 @@ interface AgentComputePluginsProps {
 const AgentComputePlugins: React.FC<AgentComputePluginsProps> = ({
   agentNodeFrgmt,
 }) => {
-  'use memo';
   const agent = useFragment(
     graphql`
       fragment AgentComputePluginsFragment on AgentNode {

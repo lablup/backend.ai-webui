@@ -532,7 +532,6 @@ const BAIPropertyFilter: React.FC<BAIPropertyFilterProps> = ({
   loading,
   'data-testid': dataTestId,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const [value, setValue] = useControllableValue<string | undefined>({

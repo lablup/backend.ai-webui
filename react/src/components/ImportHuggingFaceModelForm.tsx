@@ -157,7 +157,6 @@ const WRITABLE_FOLDER_LIMIT = 100;
 const WritableModelFolderSelect: React.FC<
   Omit<BAIScopedVFolderSelectProps, 'scope' | 'filter'> & { projectId?: string }
 > = ({ projectId, ref, onOpenChange, ...selectProps }) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const { personalProject } = useAccessibleProjects();
   const [fetchKey, updateFetchKey] = useFetchKey();
@@ -235,7 +234,6 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
   onRequestClose,
   ...formProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const app = App.useApp();

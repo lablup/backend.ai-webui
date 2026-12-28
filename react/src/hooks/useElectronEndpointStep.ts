@@ -37,7 +37,6 @@ export function useElectronEndpointStep({
   storedEndpoint: string;
   onConfirmed: (endpoint: string) => void;
 }): ElectronEndpointStep {
-  'use memo';
   const [confirmed, setConfirmed] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<EndpointError | null>(null);

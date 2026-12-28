@@ -68,7 +68,6 @@ const StoragePermissionEditModal: React.FC<Props> = ({
   title,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
 

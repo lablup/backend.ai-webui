@@ -18,7 +18,6 @@ interface ResourceGroupOptionsCollapsibleProps {
 const ResourceGroupOptionsCollapsible: React.FC<
   ResourceGroupOptionsCollapsibleProps
 > = ({ title, defaultIsOpen = true, children }) => {
-  'use memo';
   return (
     <BAICard padding={0}>
       <Collapsible

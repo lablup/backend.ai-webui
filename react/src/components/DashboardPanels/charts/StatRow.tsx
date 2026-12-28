@@ -42,7 +42,6 @@ const StatRow: React.FC<{
   /** Tighter columns that keep four small counts on one line in a 2-column card. */
   compact?: boolean;
 }> = ({ items, compact }) => {
-  'use memo';
   return (
     <BAIFlex
       direction="row"

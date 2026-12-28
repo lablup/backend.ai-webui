@@ -28,7 +28,6 @@ export const SFTPStorageProxyTokens: React.FC<{
   sftpProxyMap: SFTPProxyMapState;
   groupName: string;
 }> = ({ sftpProxyMap, groupName }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (sftpProxyMap.isError) {
@@ -63,7 +62,6 @@ const SFTPStorageProxyUnavailableField: React.FC<{
   validateStatus: 'error' | 'warning';
   help: ReactNode;
 }> = ({ proxies, validateStatus, help }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIFormItem
@@ -88,7 +86,6 @@ export const SFTPStorageProxyMapErrorField: React.FC<{
   proxies: string[];
   onRefresh?: () => Promise<unknown>;
 }> = ({ proxies, onRefresh }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <SFTPStorageProxyUnavailableField
@@ -119,7 +116,6 @@ export const SFTPStorageProxyMapErrorField: React.FC<{
 export const SFTPStorageProxyMapErrorAlert: React.FC<{
   onRefresh?: () => Promise<unknown>;
 }> = ({ onRefresh }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIAlert
@@ -149,7 +145,6 @@ export const SFTPStorageProxySelectField: React.FC<{
   /** A hidden field registered with the select, holding the save baseline. */
   baselineName?: string;
 }> = ({ name, initialValue, baselineName }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ErrorBoundary

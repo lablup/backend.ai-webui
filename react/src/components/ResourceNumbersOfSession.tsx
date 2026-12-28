@@ -66,7 +66,6 @@ const unifiedChipStyles = stylex.create({
 // component so a long description wraps gracefully: the icon + text wrap as a
 // unit, and the text breaks onto multiple lines instead of overflowing.
 const UnifiedAcceleratorChip: React.FC<{ type: string }> = ({ type }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   // The description lives only in the backend slot-details response, not in
@@ -105,7 +104,6 @@ export const ResourceNumbersOfSession: React.FC<FormOrResourceRequired> = ({
   comparedResource,
   showDividers = false,
 }) => {
-  'use memo';
   // `resource` is the primary value to display; `comparedResource` (when given)
   // is the reference to compare against (e.g. requested vs. allocated on the
   // session detail page). Each chip carries a stable identity key (slot type /

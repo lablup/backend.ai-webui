@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 
 /** The card header's "View all" button; renders nothing when the card has no detail link. */
 const PanelDetailLinkButton: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const navigate = useWebUINavigate();
   const buildPath = useProjectPath();

@@ -13,7 +13,6 @@ export const useResetPageOn = (
   key: unknown,
   resetPage: (option: { current: number }) => void,
 ) => {
-  'use memo';
   const serialized = JSON.stringify(key);
   const [pagedKey, setPagedKey] = useState(serialized);
   if (pagedKey !== serialized) {

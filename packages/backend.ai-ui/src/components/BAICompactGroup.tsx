@@ -72,7 +72,6 @@ const BAICompactGroup: React.FC<BAICompactGroupProps> = ({
   children,
   ...stackProps
 }) => {
-  'use memo';
   return (
     <HStack
       {...stackProps}

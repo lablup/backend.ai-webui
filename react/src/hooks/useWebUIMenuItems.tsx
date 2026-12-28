@@ -235,8 +235,6 @@ interface UseWebUIMenuItemsProps {
 }
 
 export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
-  'use memo';
-
   // `hideGroupName` is now consumed by the RENDERER (`BAIMenu` passes it
   // to `SideNavSection.isHeaderHidden`); the grouped data always carries
   // its title string. Kept on the props type for call-site compatibility.

@@ -13,7 +13,6 @@ interface WebUIThemes {
 }
 
 export const useWebUIThemes = (): WebUIThemes => {
-  'use memo';
   const { rawThemeConfig, activeThemeFamily } = useCustomThemeConfig();
   const config = rawThemeConfig?.theme;
   return {

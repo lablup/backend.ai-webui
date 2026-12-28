@@ -40,7 +40,7 @@ const meta: Meta<typeof BAIArtifactTable> = {
 ## BAI-Specific Props
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| \`artifactFragment\` | \`BAIArtifactTableArtifactFragment$key\` | - | GraphQL fragment reference (required) |
+| \`artifactFrgmt\` | \`BAIArtifactTableArtifactFragment$key\` | - | GraphQL fragment reference (required) |
 | \`onClickPull\` | \`(artifactId: string, revisionId: string) => void\` | - | Callback when pull button is clicked |
 | \`onClickDelete\` | \`(artifactId: string) => void\` | - | Callback when deactivate button is clicked |
 | \`onClickRestore\` | \`(artifactId: string) => void\` | - | Callback when activate button is clicked |
@@ -69,7 +69,7 @@ For other props (loading, pagination, etc.), refer to [BAITable](?path=/docs/tab
     },
   },
   argTypes: {
-    artifactFragment: {
+    artifactFrgmt: {
       control: false,
       description: 'GraphQL fragment reference for artifact data',
       table: {
@@ -160,7 +160,7 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
 
   return (
     <BAIArtifactTable
-      artifactFragment={artifactNodes}
+      artifactFrgmt={artifactNodes}
       order={order}
       onChangeOrder={setOrder}
       onClickPull={onClickPull}

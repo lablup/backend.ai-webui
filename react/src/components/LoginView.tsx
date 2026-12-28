@@ -60,8 +60,14 @@ import {
 } from '../helper/loginSessionAuth';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
+import { forgetSharedLoginSessionExpiry } from '../hooks/useLoginSessionExpiration';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
@@ -136,8 +142,6 @@ const LoginView: React.FC<{
    */
   waitForMainLayout?: boolean;
 }> = ({ waitForMainLayout = true }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { modal } = App.useApp();
   const { logger } = useBAILogger();
@@ -916,8 +920,24 @@ const LoginView: React.FC<{
     )
       .trim()
       .replace(/\/+$/, '');
-    if (endpoint === '') return;
+    if (endpoint === '' || isLogoutUnconfirmed(endpoint)) return;
     sessionProbeRef.current = startSessionProbe(endpoint);
+  };
+
+  const warnLogoutUnconfirmed = () =>
+    document.dispatchEvent(
+      new CustomEvent('add-bai-notification', {
+        detail: {
+          open: true,
+          type: 'warning',
+          message: t('webui.ServerLogoutFailed'),
+        },
+      }),
+    );
+
+  const openAfterPageLoad = () => {
+    open();
+    if (isLogoutUnconfirmed(resolveEndpoint())) warnLogoutUnconfirmed();
   };
 
   const connectUsingSession = async (
@@ -929,6 +949,13 @@ const LoginView: React.FC<{
     if (ep === '') {
       setIsBlockPanelOpen(false);
       open();
+      return;
+    }
+    if (!showError && isLogoutUnconfirmed(ep)) {
+      setIsBlockPanelOpen(false);
+      open();
+      setIsLoading(false);
+      warnLogoutUnconfirmed();
       return;
     }
     const attempt = loginAttemptRef.current;
@@ -990,6 +1017,7 @@ const LoginView: React.FC<{
       await probe.managerVersion;
       try {
         await doGQLConnect(client, bootstrap, attempt);
+        if (showError) clearUnconfirmedLogout(ep);
       } catch (err: unknown) {
         if (!isCancelled()) handleGQLError(err, showError);
       }
@@ -1019,6 +1047,7 @@ const LoginView: React.FC<{
     // with structured info from _wrapWithPromise.
     try {
       await client.login(otp, forceLoginApprovedRef.current);
+      clearUnconfirmedLogout(ep);
       await doGQLConnect(client, undefined, attempt);
       return;
     } catch (err: unknown) {
@@ -1123,6 +1152,8 @@ const LoginView: React.FC<{
           setIsLoading(false);
           return;
         }
+        // Signing in to a session that is still live extends it.
+        forgetSharedLoginSessionExpiry();
         await connectUsingSession(true, ep, isReloginAfterPasswordChange);
       } else {
         const apiKey = form.getFieldValue('api_key') || '';
@@ -1219,7 +1250,10 @@ const LoginView: React.FC<{
   const logoutSession = async (): Promise<void> => {
     sessionProbeRef.current = null;
     if (clientRef.current) {
+      const { endpoint } = clientRef.current._config;
+      markLogoutUnconfirmed(endpoint);
       await clientRef.current.logout();
+      clearUnconfirmedLogout(endpoint);
     }
   };
 
@@ -1227,7 +1261,7 @@ const LoginView: React.FC<{
   // This replaces the Lit shell's firstUpdated() login orchestration.
   useLoginOrchestration({
     onLogin: login,
-    onOpen: open,
+    onOpen: openAfterPageLoad,
     onBlock: block,
     onCheckLogin: checkLogin,
     onServerUnreachable: showServerUnreachable,
@@ -1349,16 +1383,34 @@ const LoginView: React.FC<{
     }
   };
 
-  const handleSAMLLogin = () => {
-    const ep = apiEndpoint.trim();
-    const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithSAML(client);
+  // An SSO sign-in comes back as a page load, which an unconfirmed logout would
+  // stop at the login panel, so do not leave for one until it is confirmed.
+  const confirmLogoutBeforeSSO = async (
+    client: ReturnType<typeof createBackendAIClient>['client'],
+  ): Promise<boolean> => {
+    const { endpoint } = client._config;
+    if (!isLogoutUnconfirmed(endpoint)) return true;
+    try {
+      await client.logout();
+      clearUnconfirmedLogout(endpoint);
+      return true;
+    } catch (err) {
+      logger.warn('[LoginView] logout before the SSO sign-in failed', err);
+      warnLogoutUnconfirmed();
+      return false;
+    }
   };
 
-  const handleOpenIDLogin = () => {
+  const handleSAMLLogin = async () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithOpenID(client);
+    if (await confirmLogoutBeforeSSO(client)) loginWithSAML(client);
+  };
+
+  const handleOpenIDLogin = async () => {
+    const ep = apiEndpoint.trim();
+    const { client } = createBackendAIClient('', '', ep, 'SESSION');
+    if (await confirmLogoutBeforeSSO(client)) loginWithOpenID(client);
   };
 
   // Credentials are intentionally held in a ref (not state) to keep plaintext

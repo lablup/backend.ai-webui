@@ -43,7 +43,6 @@ export const toFailedUserCreations = (
   }));
 
 const useFailedUserColumns = (): BAIColumnsType<FailedUserCreation> => {
-  'use memo';
   const { t } = useTranslation();
 
   return [
@@ -91,7 +90,6 @@ interface BulkCreateUserErrorModalProps extends Omit<
 export const BulkCreateUserErrorModal: React.FC<
   BulkCreateUserErrorModalProps
 > = ({ failedUsers, createdCount, ...bulkErrorModalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const columns = useFailedUserColumns();
 

@@ -26,7 +26,6 @@ const BAIBoardItemTitle: React.FC<BAIBoardItemTitleProps> = ({
   tooltipIcon = <CircleHelp size="1em" />,
   ...titleProps
 }) => {
-  'use memo';
   const { title } = titleProps;
   return (
     <BoardItemTitle

@@ -21,7 +21,6 @@ import {
 export const useAuditLogQueryScope = (
   source: ResourceKey,
 ): AuditLogScope | null => {
-  'use memo';
   const filters = useDashboardFilterContext();
   const { ownerId } = useDashboardQueryScope();
   if (source !== 'auditLog' || !filters) return null;

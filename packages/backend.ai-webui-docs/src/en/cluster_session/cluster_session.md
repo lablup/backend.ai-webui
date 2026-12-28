@@ -86,7 +86,7 @@ container information.
 In this section, we will take a look at how to actually create and use cluster
 compute sessions through the user GUI.
 
-In the Sessions page, open the session creation dialog and set it in the same
+In the Sessions page, click the `Start Session` button and set it in the same
 way as creating a normal compute session. The amount of resources set at this
 time is the amount allocated to **one container**. For example, if you set 4
 CPUs, 4 cores are allocated to each container under a cluster session. Please
@@ -97,8 +97,8 @@ size). Also, don't forget to mount the storage folder for data safekeeping.
 
 ![](../images/session_launch_dialog.webp)
 
-In the "Cluster Mode" field at the bottom, you can choose what type of cluster
-you want to create.
+In the **Cluster Mode** field of the [Resource Allocation](#environments-and-resource-allocation)
+settings, you can choose what type of cluster you want to create.
 
 - Single Node: All containers are created on one Agent node.
 - Multi Node: Containers are created across multiple Agent nodes within a
@@ -106,13 +106,13 @@ you want to create.
   all of them are created on that node. This is to minimize network latency
   between the containers.
 
-Set the "Cluster Size" below it. If set to 3, a total of three containers will
+Then set the **Cluster Size**. If set to 3, a total of three containers will
 be created including the main container. These three containers are bound under
 a private network to form one compute session.
 
 Click the Launch button to send a request to create a compute session, and wait
 for a while to get a cluster session. After the session is created, you can view
-the created containers on the session details page.
+the created containers in the **Kernels** tab of the session detail panel.
 
 ![=751px](../images/cluster_session_created.webp)
 

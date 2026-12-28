@@ -19,8 +19,6 @@ import { useProxyUrl } from './useWebUIConfig';
  * Synchronous — no suspense needed.
  */
 export function useCspDiagnostics(_fetchKey?: string): DiagnosticResult[] {
-  'use memo';
-
   const baiClient = useSuspendedBackendaiClient();
   const proxyUrl = useProxyUrl();
 

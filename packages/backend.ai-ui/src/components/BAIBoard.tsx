@@ -57,7 +57,6 @@ const BAIBoard = <T extends BAIBoardDataType = BAIBoardDataType>({
   className,
   ...boardProps
 }: BAIBoardProps<T>) => {
-  'use memo';
   return (
     <Board<T>
       {...boardProps}

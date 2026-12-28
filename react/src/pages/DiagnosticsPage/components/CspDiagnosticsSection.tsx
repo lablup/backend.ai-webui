@@ -20,8 +20,6 @@ const CspDiagnosticsSection: React.FC<CspDiagnosticsSectionProps> = ({
   onHasIssues,
   onResultsChange,
 }) => {
-  'use memo';
-
   const results = useCspDiagnostics(fetchKey);
   const hasIssues = results.some((r) => r.severity !== 'passed');
 

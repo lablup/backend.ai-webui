@@ -27,7 +27,6 @@ const PanelEditControls: React.FC<PanelEditControlsProps> = ({
   onEdit,
   onRemove,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const editMode = useAtomValue(dashboardEditModeAtom);
 

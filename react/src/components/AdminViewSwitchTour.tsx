@@ -20,7 +20,6 @@ import { useTranslation } from 'react-i18next';
  * system admin pages and the user view.
  */
 const AdminViewSwitchTour: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const isSuperAdmin = useEffectiveAdminRole() === 'superadmin';
   const scope = useRouteScope();

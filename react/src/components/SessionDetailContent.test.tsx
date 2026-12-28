@@ -127,10 +127,6 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
 });
 vi.mock('./MountedVFolderLinks', stubComponent('mock-mounted-vfolder-links'));
 vi.mock('./SessionUsageMonitor', stubComponent('mock-session-usage-monitor'));
-vi.mock(
-  './SessionSchedulingHistoryModal',
-  stubComponent('mock-session-scheduling-history-modal'),
-);
 
 const renderSessionDetail = (project: ProjectContextOrNull) => {
   const environment: RelayMockEnvironment = createMockEnvironment();

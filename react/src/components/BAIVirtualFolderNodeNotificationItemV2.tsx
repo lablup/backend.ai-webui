@@ -37,8 +37,6 @@ interface BAIVirtualFolderNodeNotificationItemV2Props {
 const BAIVirtualFolderNodeNotificationItemV2: React.FC<
   BAIVirtualFolderNodeNotificationItemV2Props
 > = ({ notification, vfolderFrgmt, showDate }) => {
-  'use memo';
-
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const { t } = useTranslation();
   const { token } = useTheme();

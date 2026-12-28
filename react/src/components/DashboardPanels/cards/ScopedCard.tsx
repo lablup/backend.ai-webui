@@ -31,7 +31,6 @@ const ScopedCard: React.FC<ScopedCardProps> = ({
   fetchKey,
   children,
 }) => {
-  'use memo';
   const cardScope = resolveCardScope(scope);
   const { title, tooltip } = heading[cardScopeKind(scope)] ?? heading.project;
   return (

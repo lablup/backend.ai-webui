@@ -22,7 +22,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const COLUMN_KEYS = ['row_id', 'scaling_group', 'status', 'schedulable'];
 
 const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const {
     baiPaginationOption,
@@ -108,7 +107,7 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
       />
       <BAIAgentTable
         size="small"
-        agentsFragment={nodes}
+        agentsFrgmt={nodes}
         loading={deferredVariables !== variables}
         customizeColumns={(columns) => [
           ...columns
@@ -136,7 +135,6 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
 
 /** Every agent of the cluster by status, and the agents themselves. */
 const AgentsPanel: React.FC<PanelComponentProps> = ({ scope, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.Agents'),

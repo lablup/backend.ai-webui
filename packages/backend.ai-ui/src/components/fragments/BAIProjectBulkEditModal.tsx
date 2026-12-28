@@ -13,11 +13,11 @@ import { Suspense, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export interface BAIProjectBulkEditModalProps extends BAIModalProps {
-  selectedProjectFragments: BAIProjectBulkEditModalFragment$key;
+  selectedProjectsFrgmt: BAIProjectBulkEditModalFragment$key;
 }
 
 const BAIProjectBulkEditModal = ({
-  selectedProjectFragments,
+  selectedProjectsFrgmt,
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
@@ -43,7 +43,7 @@ const BAIProjectBulkEditModal = ({
         row_id
       }
     `,
-    selectedProjectFragments,
+    selectedProjectsFrgmt,
   );
 
   return (

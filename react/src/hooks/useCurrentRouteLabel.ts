@@ -25,7 +25,6 @@ export const routeLabelOf = (
 
 /** The translated label of the current page, or `undefined` for unlabelled routes. */
 export const useCurrentRouteLabel = (): string | undefined => {
-  'use memo';
   const matches = useMatches();
   const { t } = useTranslation();
   return routeLabelOf(matches, t);

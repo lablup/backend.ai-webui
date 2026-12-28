@@ -34,7 +34,7 @@ const meta: Meta<typeof BAIDeactivateArtifactsModal> = {
 ## BAI-Specific Props
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| \`selectedArtifactsFragment\` | \`BAIDeactivateArtifactsModalArtifactsFragment$key\` | - | GraphQL fragment reference for selected artifacts (required) |
+| \`selectedArtifactsFrgmt\` | \`BAIDeactivateArtifactsModalArtifactsFragment$key\` | - | GraphQL fragment reference for selected artifacts (required) |
 | \`onOk\` | \`(e: React.MouseEvent) => void\` | - | Called after successful mutation completion (not on button click) |
 | \`onCancel\` | \`(e: React.MouseEvent) => void\` | - | Called when modal is cancelled |
 
@@ -61,7 +61,7 @@ Mutation is mocked and will execute successfully, closing the modal on completio
     },
   },
   argTypes: {
-    selectedArtifactsFragment: {
+    selectedArtifactsFrgmt: {
       control: false,
       description: 'GraphQL fragment reference for selected artifacts',
       table: {
@@ -124,7 +124,7 @@ const QueryResolver = () => {
       <BAIFlex direction="column" gap="md">
         <BAIButton onClick={() => setOpen(true)}>Open Modal</BAIButton>
         <BAIDeactivateArtifactsModal
-          selectedArtifactsFragment={artifactNodes}
+          selectedArtifactsFrgmt={artifactNodes}
           open={open}
           onOk={() => setOpen(false)}
           onCancel={() => setOpen(false)}

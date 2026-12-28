@@ -96,7 +96,6 @@ interface ImageEnvironmentSelectFormItemsProps {
 const ImageEnvironmentSelectFormItems: React.FC<
   ImageEnvironmentSelectFormItemsProps
 > = ({ filter, showPrivate }) => {
-  'use memo';
   const form = Form.useFormInstance<ImageEnvironmentFormInput>();
   const environments = Form.useWatch('environments', { form, preserve: true });
   const loginConfig = useEffectiveLoginConfig();

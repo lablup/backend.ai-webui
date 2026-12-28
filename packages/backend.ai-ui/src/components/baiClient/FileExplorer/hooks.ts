@@ -177,7 +177,6 @@ export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
  * browser cannot reach reads the same either way.
  */
 export const useDownloadErrorMessage = () => {
-  'use memo';
   const { t } = useBAIi18n();
 
   return (error: unknown): string | undefined => {
@@ -242,7 +241,6 @@ export const useUploadVFolderFiles = ({
   currentPath: string;
   onUpload: (files: Array<RcFile>, currentPath: string) => void;
 }) => {
-  'use memo';
   const baiClient = useConnectedBAIClient();
   const [pendingUpload, setPendingUpload] = useState<{
     fileList: Array<RcFile>;

@@ -41,7 +41,6 @@ const useThemeFamilyGlobalState = createGlobalStorageStateHook(() =>
  * catalog. For the sign-in sync in `AccountThemeFamilyGate` (ADR 0043).
  */
 export const useThemeFamilyMirror = () => {
-  'use memo';
   return useThemeFamilyGlobalState<string | undefined>(
     THEME_FAMILY_STORAGE_KEY,
     undefined,
@@ -58,7 +57,6 @@ export const useThemeFamilyMirror = () => {
  * page's edits). Safe outside RelayEnvironmentProvider.
  */
 export const useRawCustomThemeConfig = (): BAIAppearanceConfig | undefined => {
-  'use memo';
   // Read the store through useSyncExternalStore rather than a useState
   // snapshot: theme.json can settle between the first render and the passive
   // effect that would subscribe, and this provider never remounts.
@@ -140,7 +138,6 @@ type UseCustomThemeConfigResult = {
  * keys the signature effect CSS in `resources/theme-families.css`).
  */
 export const useCustomThemeConfig = (): UseCustomThemeConfigResult => {
-  'use memo';
   const rawThemeConfig = useRawCustomThemeConfig();
   const [storedFamily, setStoredFamily] = useThemeFamilyMirror();
   const [isThemePreviewMode] = useSessionStorageState('isThemePreviewMode', {

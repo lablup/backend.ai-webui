@@ -15,7 +15,6 @@ interface DashboardBoardTabsProps {
 
 /** Switches an admin dashboard's boards; the edit sider manages them. */
 const DashboardBoardTabs: React.FC<DashboardBoardTabsProps> = ({ boards }) => {
-  'use memo';
   const { t } = useTranslation();
   const { config, activeBoard, update } = boards;
 

@@ -32,7 +32,6 @@ export const PanelHeaderSettingsContext =
  * temporary; the edit-mode card settings keep the saved default.
  */
 const PanelSettingsHeaderControls: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const settings = use(PanelHeaderSettingsContext);
   const filters = useDashboardFilterContext();

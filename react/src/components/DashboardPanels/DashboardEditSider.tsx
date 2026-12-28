@@ -91,7 +91,6 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
   onRequestSettings,
   boardSection,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const role = useCurrentUserRole();

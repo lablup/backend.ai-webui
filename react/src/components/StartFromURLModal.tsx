@@ -33,7 +33,6 @@ const StartFromURLModal: React.FC<StartFromURLModalProps> = ({
   initialData,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
   const [experimentalImportFromHuggingFace] = useBAISettingUserState(

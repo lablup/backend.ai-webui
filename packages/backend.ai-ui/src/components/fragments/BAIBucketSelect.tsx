@@ -70,7 +70,6 @@ const BAIBucketSelect: React.FC<BAIBucketSelectProps> = ({
   isLoading,
   ...selectProps
 }) => {
-  'use memo';
   const [controllableValue, setControllableValue] = useControllableValue<
     string | Array<string> | null | undefined
   >(selectProps as Record<string, unknown>, {

@@ -217,8 +217,6 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
   showHeader = true,
   ...dataGridProps
 }: BAITableProps<RecordType>): React.ReactElement => {
-  'use memo';
-
   // A table that wires `onChangeOrder` or drives `order` is server-sorted: its
   // columns report intent only. Otherwise comparator `sorter`s sort locally.
   const isOrderControlled = !!onChangeOrder || order != null;

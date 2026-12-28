@@ -31,8 +31,6 @@ export const useBackendAIAppLauncher = (
     subdomain?: string;
   },
 ) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -77,6 +75,27 @@ export const useBackendAIAppLauncher = (
     return (
       stageKeyMap[stage] || t('session.appLauncher.LaunchingApp', { appName })
     );
+  };
+
+  /**
+   * Message for a failure where no server answered, or `undefined` for a
+   * failure that carries its own message.
+   */
+  const getUnresponsiveServerMessage = (
+    failure: unknown,
+  ): string | undefined => {
+    const status = getNonJsonServerFailureStatus(failure);
+    if (status !== undefined) {
+      return t('session.appLauncher.ServerDidNotRespond', { status });
+    }
+    if (isServerUnresponsiveFailure(failure)) {
+      return t('session.appLauncher.ServerDidNotRespondInTime');
+    }
+    // The browser reports a gateway's 504 page without CORS headers as a
+    // network failure, so this text mentions the commit too.
+    return isProxyNetworkFailure(failure)
+      ? t('session.appLauncher.CouldNotConnectToApp')
+      : undefined;
   };
 
   const getWSProxyVersion = async (): Promise<'v1' | 'v2'> => {
@@ -288,11 +307,12 @@ export const useBackendAIAppLauncher = (
       // `instanceof Error` — that check made every start-service failure
       // surface as "Proxy configurator is not responding." (FR-3478).
       throw new AppLaunchError(
-        resolveStartServiceErrorMessage(
-          err,
-          getErrorMessage,
-          t('session.appLauncher.FailedToStartAppService'),
-        ),
+        getUnresponsiveServerMessage(err) ??
+          resolveStartServiceErrorMessage(
+            err,
+            getErrorMessage,
+            t('session.appLauncher.FailedToStartAppService'),
+          ),
         'configuring',
         err,
       );
@@ -440,7 +460,8 @@ export const useBackendAIAppLauncher = (
       return await sendRequest(rqst_proxy);
     } catch (err) {
       throw new AppLaunchError(
-        getErrorMessage(err, 'Failed to connect to coordinator'),
+        getUnresponsiveServerMessage(err) ??
+          getErrorMessage(err, 'Failed to connect to coordinator'),
         'requesting',
         err,
       );
@@ -523,6 +544,15 @@ export const useBackendAIAppLauncher = (
         response && typeof response === 'object' ? response.status : undefined,
     });
 
+    if (isSendRequestErrorResponse(response)) {
+      throw new AppLaunchError(
+        getUnresponsiveServerMessage(response) ??
+          getAppProxyErrorMessage(response, 'Failed to configure proxy'),
+        'connecting',
+        response,
+      );
+    }
+
     if (!response || typeof response === 'boolean') {
       logger.error(
         '[_launchApp] _open_wsproxy returned falsy/boolean — throwing AppLaunchError',
@@ -538,7 +568,13 @@ export const useBackendAIAppLauncher = (
       response.url,
       '',
       !TCP_APPS.includes(app) || globalThis.isElectron, // Enable direct TCP for non-TCP apps, or when running in Electron
-    );
+    ).catch((err: unknown) => {
+      // An unanswered request rejects with sendRequest's own error.
+      const message = getUnresponsiveServerMessage(err);
+      throw message === undefined
+        ? err
+        : new AppLaunchError(message, 'connecting', err);
+    });
     logger.info('[_launchApp] _connectToProxyWorker returned:', {
       appConnectUrl: appConnectUrl?.href,
       reused,
@@ -571,15 +607,19 @@ export const useBackendAIAppLauncher = (
           // (FR-3359)
           let redirectURI: string | undefined;
           try {
-            const result = await fetch(redirectCheckUrl.href);
-            const body = await result.json();
-            redirectURI = body?.redirectURI;
+            const result = await sendRequest({
+              method: 'GET',
+              uri: redirectCheckUrl.href,
+            });
+            if (isSendRequestErrorResponse(result)) throw result;
+            redirectURI = result?.redirectURI;
           } catch (error) {
             logger.error('Failed to fetch TCP connection info:', error);
             throw new AppLaunchError(
-              t('session.launcher.ProxyNotReady'),
+              getUnresponsiveServerMessage(error) ??
+                t('session.launcher.ProxyNotReady'),
               'connecting',
-              error instanceof Error ? error : undefined,
+              error,
             );
           }
           if (!redirectURI) {
@@ -648,8 +688,11 @@ export const useBackendAIAppLauncher = (
       redirectUrl
     ) {
       try {
-        const redirectResponse = await fetch(redirectUrl);
-        const redirectBody = await redirectResponse.json();
+        const redirectBody = await sendRequest({
+          method: 'GET',
+          uri: redirectUrl,
+        });
+        if (isSendRequestErrorResponse(redirectBody)) throw redirectBody;
         const finalUrl = redirectBody?.redirect;
 
         if (finalUrl) {
@@ -673,9 +716,10 @@ export const useBackendAIAppLauncher = (
       } catch (error) {
         logger.error('Failed to parse generic TCP app URL:', error);
         throw new AppLaunchError(
-          t('session.launcher.ProxyNotReady'),
+          getUnresponsiveServerMessage(error) ??
+            t('session.launcher.ProxyNotReady'),
           'connecting',
-          error instanceof Error ? error : undefined,
+          error,
         );
       }
       // The TCP connection dialog is useless without a resolved gateway —
@@ -927,11 +971,13 @@ export const useBackendAIAppLauncher = (
     // backend message instead. (FR-3027)
     if (isSendRequestErrorResponse(response)) {
       throw new AppLaunchError(
-        getAppProxyErrorMessage(
-          response,
-          'Failed to allocate an app proxy worker.',
-        ),
+        getUnresponsiveServerMessage(response) ??
+          getAppProxyErrorMessage(
+            response,
+            'Failed to allocate an app proxy worker.',
+          ),
         'connecting',
+        response,
       );
     }
 
@@ -1192,6 +1238,9 @@ export function resolveStartServiceErrorMessage(
  * statusCode/error_code/traceback) over the AppLaunchError wrapper stack.
  * `requestParameters` is omitted: it echoes the raw start-service request
  * body — login_session_token and possibly secret-bearing app envs/args.
+ * The server's answer (`body` of a {@link sendRequest} error response,
+ * `response` of a client rejection) stays only when it is JSON: a gateway's
+ * error page can quote the request URL and its proxy token.
  */
 export function buildAppLaunchFailureExtraDescription(
   error: unknown,
@@ -1204,7 +1253,14 @@ export function buildAppLaunchFailureExtraDescription(
     return original.stack;
   }
   if (original && typeof original === 'object') {
-    return JSON.stringify(_.omit(original, 'requestParameters'), null, 2);
+    const nonJsonAnswers = ['body', 'response'].filter(
+      (key) => !_.isPlainObject(_.get(original, key)),
+    );
+    return JSON.stringify(
+      _.omit(original, ['requestParameters', ...nonJsonAnswers]),
+      null,
+      2,
+    );
   }
   if (original) {
     return JSON.stringify(original, null, 2);
@@ -1233,12 +1289,61 @@ export function isSendRequestErrorResponse(
 }
 
 /**
+ * The HTTP status of a 5xx failure whose body is not a JSON object (e.g. a
+ * gateway's 504 page, HTML or plain text), or `undefined` for any other failure.
+ * Takes either the Backend.AI client's rejection (`statusCode`, `response`)
+ * or a {@link sendRequest} error response (`status`, `body`).
+ */
+export function getNonJsonServerFailureStatus(
+  failure: unknown,
+): number | undefined {
+  if (!failure || typeof failure !== 'object' || failure instanceof Error) {
+    return undefined;
+  }
+  const f = failure as {
+    statusCode?: unknown;
+    response?: unknown;
+    status?: unknown;
+    body?: unknown;
+  };
+  const isClientRejection = 'statusCode' in f;
+  const status = isClientRejection ? f.statusCode : f.status;
+  const body = isClientRejection ? f.response : f.body;
+  if (typeof status !== 'number' || status < 500) return undefined;
+  return _.isPlainObject(body) ? undefined : status;
+}
+
+/**
+ * Whether a launch failure is one a server under an image commit produces:
+ * a 5xx without a JSON body, a {@link sendRequest} timeout, or the client's
+ * own timeout (408 without a JSON body; with one, a server did answer).
+ */
+export function isServerUnresponsiveFailure(failure: unknown): boolean {
+  if (failure instanceof Error) {
+    return failure.name === PROXY_REQUEST_TIMEOUT_ERROR_NAME;
+  }
+  if (getNonJsonServerFailureStatus(failure) !== undefined) return true;
+  return (
+    _.isPlainObject(failure) &&
+    (failure as { statusCode?: unknown }).statusCode === 408 &&
+    !_.isPlainObject((failure as { response?: unknown }).response)
+  );
+}
+
+/** Whether {@link sendRequest} failed without the browser seeing a response. */
+function isProxyNetworkFailure(failure: unknown): boolean {
+  return failure instanceof Error && failure.name === PROXY_NETWORK_ERROR_NAME;
+}
+
+/**
  * Extract a human-readable message from a {@link sendRequest} error response.
  *
  * App Proxy errors are Backend.AI problem+json bodies
  * (`{ type, title, error_code, msg? }`), e.g. HTTP 503 `WorkerNotAvailable`
  * with `title: "Worker not available."`. Prefer `msg` / `title` / `message`
  * from the parsed body, then fall back to `statusText`, then the default.
+ * A text body is a gateway's page, which can quote the request URL and its
+ * proxy token, so it is never the message.
  */
 export function getAppProxyErrorMessage(
   response: { status: number; statusText?: string; body?: unknown },
@@ -1256,9 +1361,6 @@ export function getAppProxyErrorMessage(
       return candidate;
     }
   }
-  if (typeof body === 'string' && body.length > 0) {
-    return body;
-  }
   if (response.statusText && response.statusText.length > 0) {
     return response.statusText;
   }
@@ -1271,6 +1373,8 @@ export function getAppProxyErrorMessage(
 // stuck on "Adding kernel to socket queue..." forever. Bound every proxy
 // request so a dead target fails visibly instead.
 const PROXY_REQUEST_TIMEOUT_MS = 30000;
+const PROXY_REQUEST_TIMEOUT_ERROR_NAME = 'ProxyRequestTimeoutError';
+const PROXY_NETWORK_ERROR_NAME = 'ProxyNetworkError';
 
 /**
  * Send a request and return the response body.
@@ -1321,17 +1425,26 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
-      throw new Error(
-        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
+      // request.uri carries the proxy token and permit_key, so it is not
+      // repeated (#11956).
+      const timeoutError = new Error(
+        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS / 1000} seconds.`,
         { cause: e },
       );
+      timeoutError.name = PROXY_REQUEST_TIMEOUT_ERROR_NAME;
+      throw timeoutError;
     }
-    // fetch's TypeError can quote the request URL, which carries the proxy
-    // token and permit_key, so its message is not repeated (#11960).
+    if (e instanceof TypeError) {
+      // fetch's TypeError can quote the request URL, which carries the proxy
+      // token and permit_key, so its message is not repeated (#11960).
+      const networkError = new Error('Request failed: network error.', {
+        cause: e,
+      });
+      networkError.name = PROXY_NETWORK_ERROR_NAME;
+      throw networkError;
+    }
     throw new Error(
-      e instanceof TypeError
-        ? 'Request failed: network error.'
-        : `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
       { cause: e },
     );
   }

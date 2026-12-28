@@ -24,8 +24,6 @@ import { BAIAlert } from 'backend.ai-ui';
  * translated i18n bundles.
  */
 const DevApiEndpointMismatchAlert: React.FC = () => {
-  'use memo';
-
   const baiClient = useSuspendedBackendaiClient();
 
   // Bail out entirely (and let the bundler drop everything below) when the dev

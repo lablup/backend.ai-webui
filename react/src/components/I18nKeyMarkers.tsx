@@ -77,7 +77,6 @@ const I18nKeyIcon: React.FC<{
   i18nKey: string;
   onHoverChange: (hovered: HoveredKey | null) => void;
 }> = ({ i18nKey, onHoverChange }) => {
-  'use memo';
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -122,7 +121,6 @@ const I18nKeyIcon: React.FC<{
  * next to the text node, so React-owned nodes are never moved.
  */
 const I18nKeyMarkers: React.FC = () => {
-  'use memo';
   const [active, setActive] = useState(markerAnnounced);
   const [anchors, setAnchors] = useState<Anchor[]>([]);
   const [hovered, setHovered] = useState<HoveredKey | null>(null);

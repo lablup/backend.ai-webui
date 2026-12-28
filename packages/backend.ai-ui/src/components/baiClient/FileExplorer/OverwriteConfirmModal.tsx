@@ -46,7 +46,6 @@ const OverwriteConfirmModal: React.FC<OverwriteConfirmModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [overwritingNames, setOverwritingNames] = useState<Array<string>>(() =>
     _.map(duplicatedEntries, 'name'),

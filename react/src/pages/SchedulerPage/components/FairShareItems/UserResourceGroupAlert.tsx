@@ -22,8 +22,6 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
   projectId,
   ...bannerProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const { domain, group } = useLazyLoadQuery<UserResourceGroupAlertQuery>(

@@ -22,7 +22,6 @@ const BAIEntityLabelCell = ({
   editDisabledReason,
   onLabelClick,
 }: BAIEntityLabelCellProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   return (
     <BAINameActionCell

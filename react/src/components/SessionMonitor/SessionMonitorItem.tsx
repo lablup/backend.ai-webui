@@ -42,7 +42,6 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
   entry,
   onOpenDetail,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();

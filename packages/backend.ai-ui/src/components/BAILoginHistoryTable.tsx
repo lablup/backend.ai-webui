@@ -90,7 +90,6 @@ const BAILoginHistoryTable = ({
   onChangeOrder,
   ...tableProps
 }: BAILoginHistoryTableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const loginHistory = useFragment<BAILoginHistoryTableFragment$key>(

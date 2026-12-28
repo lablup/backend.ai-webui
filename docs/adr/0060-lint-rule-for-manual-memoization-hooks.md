@@ -1,5 +1,7 @@
 # 0060 — Lint rule for manual memoization hooks
 
+> [ADR 0061](0061-react-compiler-in-infer-mode.md) replaces the **Compiler mode** item of Context and the React Compiler row of the Glossary: the compiler runs in its default infer mode and compiles every component and hook without a `'use memo'` directive. The lint rule and the remaining decisions stay in force.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.

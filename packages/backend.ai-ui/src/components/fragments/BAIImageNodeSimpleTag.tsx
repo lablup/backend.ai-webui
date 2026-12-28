@@ -22,7 +22,6 @@ const BAIImageNodeSimpleTag: React.FC<BAIImageNodeSimpleTagProps> = ({
   withoutTag = false,
   copyable = true,
 }) => {
-  'use memo';
   const [, { tagAlias }] = useBAIImageMetaData();
   const image = useFragment(
     graphql`

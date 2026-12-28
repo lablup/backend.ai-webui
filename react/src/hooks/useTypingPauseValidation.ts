@@ -27,7 +27,6 @@ export const useTypingPauseValidation = <
   formRef: RefObject<FormInstance<Values> | null>,
   name: Name,
 ) => {
-  'use memo';
   const { t } = useTranslation();
   const announce = useAnnounce({ hasReplace: true });
   // Submits being checked: Export and OK can overlap.

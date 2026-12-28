@@ -50,7 +50,6 @@ type TabKey = 'resources' | 'sessions';
 const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
   agentNodeFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const { token } = useTheme();

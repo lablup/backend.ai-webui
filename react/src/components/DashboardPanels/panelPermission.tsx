@@ -134,7 +134,6 @@ const DENIED_PANELS_SUBSCRIBER = 'denied-panels';
  * so a permission granted since shows again; each panel is logged once.
  */
 export const useDeniedPanels = () => {
-  'use memo';
   const { logger } = useBAILogger();
   const scheduler = useDashboardRefreshScheduler();
   const [state, setState] = useState<DeniedPanelsState>({
@@ -209,7 +208,6 @@ export const deniedNoticeKeyOf = ({
 };
 
 const DeniedPanelBody: React.FC<{ code: string }> = ({ code }) => {
-  'use memo';
   const { t } = useTranslation();
   const permission = use(PanelPermissionContext);
   const report = use(DeniedPanelsContext);

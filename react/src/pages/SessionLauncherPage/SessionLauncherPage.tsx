@@ -230,7 +230,6 @@ const StepCard: React.FC<{
   hidden?: boolean;
   children?: React.ReactNode;
 }> = ({ title, hidden, children }) => {
-  'use memo';
   return (
     <BAICard title={title} style={{ display: hidden ? 'none' : undefined }}>
       {children}
@@ -1524,7 +1523,6 @@ export { ResourceNumbersOfSession };
  * fresh form, exactly as loading its URL would.
  */
 const SessionLauncherPage: React.FC = () => {
-  'use memo';
   const { pathname, search } = useWebUILocation();
   const webuiNavigate = useWebUINavigate();
   const isWebMCPActive = useBAIWebMCPActive();

@@ -55,7 +55,6 @@ const RouteErrorContent: React.FC<RouteErrorContentProps> = ({
   description,
   extra,
 }) => {
-  'use memo';
   const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
   const setRouteErrorScreen = useSetAtom(routeErrorScreenAtom);

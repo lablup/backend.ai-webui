@@ -34,7 +34,6 @@ const DragAndDrop: React.FC<DragAndDropProps> = ({
   portalContainer,
   onDragEnd,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const lastFileListRef = useRef<Array<RcFile>>([]);
 

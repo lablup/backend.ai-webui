@@ -30,8 +30,6 @@ const BAIDeploymentTagTokens: React.FC<BAIDeploymentTagTokensProps> = ({
   stopRowClick = false,
   fallback = null,
 }) => {
-  'use memo';
-
   const metadata = useFragment(
     graphql`
       fragment BAIDeploymentTagTokens_metadata on ModelDeploymentMetadata {

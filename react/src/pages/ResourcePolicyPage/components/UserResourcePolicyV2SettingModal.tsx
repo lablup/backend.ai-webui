@@ -44,7 +44,6 @@ interface UserResourcePolicyV2SettingModalProps extends Omit<
 const UserResourcePolicyV2SettingModal: React.FC<
   UserResourcePolicyV2SettingModalProps
 > = ({ userResourcePolicyFrgmt = null, onOk, onCancel, ...baiModalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

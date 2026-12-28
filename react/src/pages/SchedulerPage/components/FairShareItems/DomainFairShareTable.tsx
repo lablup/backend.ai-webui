@@ -55,7 +55,7 @@ const isEnableSorter = (key: string) => {
 };
 
 interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
-  domainFairShareNodeFragment: DomainFairShareTableFragment$key | null;
+  domainFairShareNodeFrgmt: DomainFairShareTableFragment$key | null;
   selectedRows: Array<DomainFairShare>;
   onRowSelect: (
     selectedRowKeys: React.Key[],
@@ -66,15 +66,13 @@ interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
 }
 
 const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
-  domainFairShareNodeFragment,
+  domainFairShareNodeFrgmt,
   selectedRows,
   onRowSelect,
   onOpenWeightSetting,
   onClickDomainName,
   ...tableProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -124,7 +122,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
         ...UsageBucketModal_DomainFragment
       }
     `,
-    domainFairShareNodeFragment,
+    domainFairShareNodeFrgmt,
   );
 
   const columns: BAIColumnsType<DomainFairShare> = [

@@ -34,7 +34,6 @@ import {
   BAISegmentedControlItem,
   BAITable,
   BAIText,
-  INITIAL_FETCH_KEY,
   filterOutEmpty,
   filterOutNullAndUndefined,
   useBAILogger,
@@ -54,7 +53,57 @@ import {
 } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import {
+  graphql,
+  PreloadedQuery,
+  useMutation,
+  usePreloadedQuery,
+  UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
+
+export const MyKeypairManagementQuery = graphql`
+  query MyKeypairManagementModalQuery(
+    $filter: KeypairFilter
+    $orderBy: [KeypairOrderBy!]
+    $limit: Int
+    $offset: Int
+  ) {
+    myKeypairs(
+      filter: $filter
+      orderBy: $orderBy
+      limit: $limit
+      offset: $offset
+    ) {
+      edges {
+        node {
+          id
+          accessKey
+          isActive
+          isAdmin
+          isDefault
+          createdAt
+          modifiedAt
+          lastUsed
+          rateLimit
+          numQueries
+          resourcePolicy
+          sshPublicKey
+        }
+      }
+      count
+    }
+    # The banner shows the main key even when the table page or filter
+    # leaves it out, so it is read on its own.
+    defaultKeypair: myKeypairs(filter: { isDefault: true }, limit: 1) {
+      edges {
+        node {
+          id
+          accessKey
+        }
+      }
+    }
+  }
+`;
 
 type ActiveFilter = 'active' | 'inactive';
 
@@ -69,6 +118,11 @@ interface KeypairCredential {
 }
 
 interface MyKeypairManagementModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<MyKeypairManagementModalQuery>;
+  onReload: (
+    variables: MyKeypairManagementModalQuery['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
   onRequestClose: () => void;
 }
 
@@ -101,11 +155,11 @@ const downloadCredentialCSV = (credential: KeypairCredential) => {
 };
 
 const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
+  queryRef,
+  onReload,
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message, modal } = App.useApp();
@@ -127,16 +181,13 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
     'table_column_overrides.MyKeypairManagementModal',
   );
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionState({
-    current: 1,
-    pageSize: 10,
-  });
+  const { tablePaginationOption, setTablePaginationOption } =
+    useBAIPaginationOptionState({
+      current: 1,
+      pageSize: 10,
+    });
 
-  const [issueMyKeypair] =
+  const [issueMyKeypair, isIssuingKeypair] =
     useMutation<MyKeypairManagementModalIssueMyKeypairMutation>(graphql`
       mutation MyKeypairManagementModalIssueMyKeypairMutation {
         issueMyKeypair {
@@ -184,80 +235,18 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
       }
     `);
 
-  const queryVariables = {
-    filter: {
-      isActive: activeFilter === 'active',
-      ...graphqlFilter,
-    },
-    orderBy: convertToOrderBy<Required<KeypairOrderBy>>(order),
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
-  };
-
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-  // The table renders the dataset fetched with deferredQueryVariables, which
-  // lags activeFilter during the tab-switch transition. Row-level UI (Controls
-  // cell, empty text) must follow the rendered dataset, not the pending
-  // filter — otherwise still-rendered Active rows briefly show the Inactive
-  // controls (Restore/Delete) and vice versa.
-  const deferredActiveFilter: ActiveFilter = deferredQueryVariables.filter
-    .isActive
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isRefetching = deferredQueryRef !== queryRef;
+  // Row-level UI (Controls cell, empty text) follows the rendered dataset,
+  // not the pending filter.
+  const deferredActiveFilter: ActiveFilter = deferredQueryRef.variables.filter
+    ?.isActive
     ? 'active'
     : 'inactive';
 
-  const data = useLazyLoadQuery<MyKeypairManagementModalQuery>(
-    graphql`
-      query MyKeypairManagementModalQuery(
-        $filter: KeypairFilter
-        $orderBy: [KeypairOrderBy!]
-        $limit: Int
-        $offset: Int
-      ) {
-        myKeypairs(
-          filter: $filter
-          orderBy: $orderBy
-          limit: $limit
-          offset: $offset
-        ) {
-          edges {
-            node {
-              id
-              accessKey
-              isActive
-              isAdmin
-              isDefault
-              createdAt
-              modifiedAt
-              lastUsed
-              rateLimit
-              numQueries
-              resourcePolicy
-              sshPublicKey
-            }
-          }
-          count
-        }
-        # The banner shows the main key even when the table page or filter
-        # leaves it out, so it is read on its own.
-        defaultKeypair: myKeypairs(filter: { isDefault: true }, limit: 1) {
-          edges {
-            node {
-              id
-              accessKey
-            }
-          }
-        }
-      }
-    `,
-    deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+  const data = usePreloadedQuery<MyKeypairManagementModalQuery>(
+    MyKeypairManagementQuery,
+    deferredQueryRef,
   );
 
   const mainAccessKey = data.defaultKeypair?.edges?.[0]?.node?.accessKey;
@@ -280,8 +269,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
           secretKey: payload.secretKey,
           sshPublicKey: payload.keypair.sshPublicKey ?? '',
         });
-        setActiveFilter('active');
-        updateFetchKey();
         message.success(t('credential.KeypairCreated'));
       },
       onError: (error) => {
@@ -322,7 +309,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: false },
       },
       onCompleted: () => {
-        updateFetchKey();
+        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
         message.success(t('credential.KeypairDeactivated'));
       },
       onError: (error) => {
@@ -338,7 +325,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: true },
       },
       onCompleted: () => {
-        updateFetchKey();
+        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
         message.success(t('credential.KeypairRestored'));
       },
       onError: (error) => {
@@ -354,7 +341,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey },
       },
       onCompleted: () => {
-        updateFetchKey();
+        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
         message.success(t('credential.KeypairDeleted'));
       },
       onError: (error) => {
@@ -371,6 +358,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         title={t('credential.MyKeypairManagement')}
         centered
         onCancel={onRequestClose}
+        confirmLoading={isIssuingKeypair || credentialResult !== null}
         width={1100}
         footer={null}
       >
@@ -415,6 +403,17 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                 onChange={(value) => {
                   setActiveFilter(value as ActiveFilter);
                   setTablePaginationOption({ current: 1 });
+                  onReload(
+                    {
+                      ...queryRef.variables,
+                      filter: {
+                        isActive: value === 'active',
+                        ...graphqlFilter,
+                      },
+                      offset: 0,
+                    },
+                    { fetchPolicy: 'store-and-network' },
+                  );
                 }}
               >
                 <BAISegmentedControlItem
@@ -443,24 +442,36 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                 onChange={(value) => {
                   setGraphqlFilter(value ?? undefined);
                   setTablePaginationOption({ current: 1 });
+                  onReload(
+                    {
+                      ...queryRef.variables,
+                      filter: {
+                        isActive: activeFilter === 'active',
+                        ...value,
+                      },
+                      offset: 0,
+                    },
+                    { fetchPolicy: 'store-and-network' },
+                  );
                 }}
               />
             </BAIFlex>
             <BAIFlex gap="xs">
               <BAIFetchKeyButton
-                loading={
-                  deferredQueryVariables !== queryVariables ||
-                  deferredFetchKey !== fetchKey
-                }
+                loading={isRefetching}
                 value={fetchKey}
                 onChange={(newFetchKey) => {
                   updateFetchKey(newFetchKey);
+                  onReload(queryRef.variables, {
+                    fetchPolicy: 'network-only',
+                  });
                 }}
               />
               <Button
                 variant="primary"
                 icon={<PlusIcon size="1em" />}
                 label={t('credential.IssueNewKeypair')}
+                isLoading={isIssuingKeypair}
                 onClick={handleIssueKeypair}
               />
             </BAIFlex>
@@ -468,12 +479,22 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
           <BAITable<KeypairNode>
             scroll={{ x: 'max-content' }}
             rowKey="id"
-            loading={deferredQueryVariables !== queryVariables}
+            loading={isRefetching}
             dataSource={keypairNodes}
             order={order}
             onChangeOrder={(newOrder) => {
               setOrder(newOrder as KeypairSorterValue);
               setTablePaginationOption({ current: 1 });
+              onReload(
+                {
+                  ...queryRef.variables,
+                  orderBy: convertToOrderBy<Required<KeypairOrderBy>>(
+                    newOrder as KeypairSorterValue,
+                  ),
+                  offset: 0,
+                },
+                { fetchPolicy: 'store-and-network' },
+              );
             }}
             tableSettings={{
               columnOverrides,
@@ -669,6 +690,14 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
               total: data.myKeypairs?.count ?? 0,
               onChange: (current, pageSize) => {
                 setTablePaginationOption({ current, pageSize });
+                onReload(
+                  {
+                    ...queryRef.variables,
+                    limit: pageSize,
+                    offset: current > 1 ? (current - 1) * pageSize : 0,
+                  },
+                  { fetchPolicy: 'store-and-network' },
+                );
               },
             }}
           />
@@ -678,7 +707,17 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         open={credentialResult !== null}
         title={t('credential.KeypairCredentialInfo')}
         keyboard={false}
-        onCancel={() => setCredentialResult(null)}
+        onCancel={() => {
+          setCredentialResult(null);
+          setActiveFilter('active');
+          onReload(
+            {
+              ...queryRef.variables,
+              filter: { isActive: true, ...graphqlFilter },
+            },
+            { fetchPolicy: 'network-only' },
+          );
+        }}
         width={640}
         okText={t('credential.DownloadCSV')}
         okButtonProps={{ icon: <DownloadIcon size="1em" /> }}

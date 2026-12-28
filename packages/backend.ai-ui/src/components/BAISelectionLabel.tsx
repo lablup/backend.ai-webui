@@ -24,7 +24,6 @@ const BAISelectionLabel: React.FC<BAISelectionLabelProps> = ({
   clearIcon = <CircleXIcon />,
   ...selectionLabelProps
 }) => {
-  'use memo';
   return (
     <SelectionLabel
       {...selectionLabelProps}

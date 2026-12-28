@@ -89,8 +89,6 @@ const useUploadStatusAtomStatus = (
 };
 
 const FileUploadManager: React.FC = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const { upsertNotification, closeNotification } = useSetBAINotification();
@@ -397,8 +395,6 @@ export default FileUploadManager;
 const DEFAULT_CHUNK_SIZE_MIB = getDefaultLoginConfig().fileUploadChunkSize;
 
 export const useFileUploadManager = (id?: string, folderName?: string) => {
-  'use memo';
-
   const baiClient = useConnectedBAIClient();
   const loginConfig = useEffectiveLoginConfig();
   const store = useStore();

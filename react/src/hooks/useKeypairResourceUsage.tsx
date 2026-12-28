@@ -33,7 +33,6 @@ const toDisplay = (key: string, raw: string | number | null | undefined) => {
  * project, so keep it off project-agnostic pages.
  */
 export const useKeypairResourceUsage = (fetchKey: string) => {
-  'use memo';
   const currentProject = useCurrentProjectValue();
   const { resourceSlotsInRG } = useResourceSlotsDetails();
   const [{ checkPresetInfo, resourceLimitsWithoutResourceGroup }] =

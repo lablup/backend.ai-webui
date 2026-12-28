@@ -25,7 +25,6 @@ import { useTranslation } from 'react-i18next';
 // dashboard slot is always shown (unlike the row-level modal trigger that
 // hides itself entirely when no quota host exists).
 const QuotaPerStorageVolumeDashboardItem: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();

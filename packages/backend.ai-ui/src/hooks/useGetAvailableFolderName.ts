@@ -3,7 +3,6 @@ import { generateRandomString } from '../helper';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 export const useGetAvailableFolderName = () => {
-  'use memo';
   const relayEnv = useRelayEnvironment();
   return async (seedName: string) => {
     // Limit folder name length to 64 characters

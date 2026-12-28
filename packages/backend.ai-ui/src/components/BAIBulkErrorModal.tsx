@@ -41,7 +41,6 @@ const BAIBulkErrorModal = <RecordType extends BAIAnyObject = BAIAnyObject>({
   headerClassName,
   ...modalProps
 }: BAIBulkErrorModalProps<RecordType>) => {
-  'use memo';
   return (
     <BulkErrorModal<RecordType>
       {...modalProps}

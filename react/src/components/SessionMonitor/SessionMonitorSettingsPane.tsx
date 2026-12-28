@@ -93,7 +93,6 @@ const CHIP_ITEM_LABEL_KEYS: Record<SessionMonitorChipItem, string> = {
 const SessionMonitorSettingsPane: React.FC<{
   onNavigate?: () => void;
 }> = ({ onNavigate }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [sort, setSort] = useBAISettingUserState('session_monitor_sort');

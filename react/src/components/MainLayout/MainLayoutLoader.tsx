@@ -34,7 +34,6 @@ const reloadPage = () => window.location.reload();
 const MainLayoutLoader: React.FC<{ onReload?: () => void }> = ({
   onReload = reloadPage,
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
   return (
     <ErrorBoundary
@@ -59,7 +58,6 @@ const MainLayoutLoader: React.FC<{ onReload?: () => void }> = ({
 const ShellLoadErrorModal: React.FC<{ onReload: () => void }> = ({
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIModal

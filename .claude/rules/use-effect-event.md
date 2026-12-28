@@ -49,7 +49,7 @@ of the surrounding `useEffect` only needs the values that actually represent
    move the access into a `useEffectEvent` callback.
 4. `useEffectEvent` callbacks are **not** safe to call outside of effects.
    Treat them as effect-internal helpers, not as event handlers passed to JSX
-   (use a plain function under `'use memo'` for that — see
+   (use a plain function for that, which the React Compiler memoizes — see
    `react-compiler-memoization.md`).
 5. Prefer `useEffectEvent` over any "stable callback that reads the latest
    closure" helper. BUI has one — `useLatestCallback` in
@@ -130,13 +130,9 @@ prop to remount cleanly so identity is the synchronization key.
 - **For values the effect *should* react to**. Example: a query parameter that,
   when changed, must trigger a re-fetch. Keep these in deps.
 - **For event handlers passed to JSX** (`onClick`, `onChange`, etc.). The
-  React Compiler under `'use memo'` already memoizes regular functions, so
-  write a plain function. `useEffectEvent` callbacks are documented
+  React Compiler already memoizes regular functions, so write a plain
+  function. `useEffectEvent` callbacks are documented
   as effect-internal and have undefined behavior outside of effects.
-- **In components without `'use memo'`**: prefer adding the directive (per
-  `react.instructions.md`) before adopting `useEffectEvent`. The two work
-  together; using one without the other is a partial solution and you will
-  still be re-creating helper functions on every render.
 
 ## Verification
 
@@ -151,7 +147,7 @@ After editing a file that uses `useEffect`, ensure:
 
 ## Related
 
-- `'use memo'` directive (`react.instructions.md`): the React Compiler removes
+- React Compiler (`react-compiler-memoization.md`, ADR 0061): it removes
   the need for `useCallback`/`useMemo` for regular values and JSX-passed
   callbacks. `useEffectEvent` complements this for the effect-internal case
   where the compiler cannot express "ignore this dep for re-synchronization".

@@ -44,8 +44,6 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs]>([

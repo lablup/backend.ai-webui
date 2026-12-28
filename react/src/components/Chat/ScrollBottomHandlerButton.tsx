@@ -18,7 +18,6 @@ const ScrollBottomHandlerButton: React.FC<ScrollBottomHandlerButtonProps> = ({
   atBottom,
   ...props
 }) => {
-  'use memo';
   const onScrollToBottom = useEventNotStable(props.onScrollToBottom);
 
   useEffect(() => {

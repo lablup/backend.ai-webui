@@ -51,7 +51,6 @@ const BAIInteractiveLoginButton = ({
   icon = <LogIn size="1em" />,
   ...buttonProps
 }: BAIInteractiveLoginButtonProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const {
     probe,

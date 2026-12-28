@@ -200,7 +200,6 @@ const ImageSelectField: React.FC<{
   value?: string | null;
   onChange?: (value: string | Array<string> | undefined) => void;
 }> = ({ value, onChange }) => {
-  'use memo';
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
@@ -244,7 +243,6 @@ const FixedNameRow: React.FC<{
   label: string;
   children: React.ReactNode;
 }> = ({ name, label, children }) => {
-  'use memo';
   return (
     <BAIFlex direction="row" align="start" gap="xs">
       <BAIFormItem style={{ marginBottom: 0, ...NAME_COLUMN_STYLE }}>
@@ -263,7 +261,6 @@ export const SessionExecutionSpecFormFields: React.FC<{
   resourceGroupName: string;
   defaultIsOpen?: boolean;
 }> = ({ name, clusterModeName, resourceGroupName, defaultIsOpen }) => {
-  'use memo';
   const { t } = useTranslation();
   const { resourceSlotsInRG } = useResourceSlotsDetails(resourceGroupName);
   const form = Form.useFormInstance();
@@ -389,6 +386,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
           >
             <BAIFormItem name={[name, 'mem']} style={{ marginBottom: 0 }}>
               <BAIDynamicUnitInputNumber
+                aria-label="MEM"
                 defaultUnit="g"
                 hasClear
                 style={{ width: '100%' }}
@@ -497,6 +495,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
         >
           <BAIFormItem name={[name, 'shmem']} style={{ marginBottom: 0 }}>
             <BAIDynamicUnitInputNumber
+              aria-label="SHMEM"
               defaultUnit="m"
               hasClear
               style={{ width: '100%' }}
