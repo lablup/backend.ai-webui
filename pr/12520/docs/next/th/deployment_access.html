@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เรียกใช้เอนด์พอยต์ของการปรับใช้" />
   <meta name="twitter:description" content="การเรียกใช้โมเดลจากแอปหรือสคริปต์ต้องมี URL ของเอนด์พอยต์ และหากเป็นการปรับใช้แบบส่วนตัว ต้องมีโทเค็นการเข้าถึงด้วย ทั้งสองอย่างอยู่ในหน้าของการปรับใช้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เรียกใช้เอนด์พอยต์ของการปรับใช้","inLanguage":"th","description":"การเรียกใช้โมเดลจากแอปหรือสคริปต์ต้องมี URL ของเอนด์พอยต์ และหากเป็นการปรับใช้แบบส่วนตัว ต้องมีโทเค็นการเข้าถึงด้วย ทั้งสองอย่างอยู่ในหน้าของการปรับใช้…","dateModified":"2026-12-28T16:51:55.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เรียกใช้เอนด์พอยต์ของการปรับใช้","inLanguage":"th","description":"การเรียกใช้โมเดลจากแอปหรือสคริปต์ต้องมี URL ของเอนด์พอยต์ และหากเป็นการปรับใช้แบบส่วนตัว ต้องมีโทเค็นการเข้าถึงด้วย ทั้งสองอย่างอยู่ในหน้าของการปรับใช้…","dateModified":"2026-12-28T16:58:27.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (59e577a)">v26.11.0-alpha.0 (59e577a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b63122)">v26.11.0-alpha.0 (0b63122)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -179,7 +179,7 @@
 </li>
 <li data-bai-block="15"><p>ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> คัดลอก <strong>URL ปลายทาง</strong></p>
 </li>
-<li data-bai-block="16"><p>ส่งโทเค็นในส่วนหัว <code>Authorization</code> ตัวอย่างนี้ใช้ได้กับ vLLM และ SGLang และจะแสดงชื่อของโมเดล</p>
+<li data-bai-block="16"><p>ส่งโทเค็นในส่วนหัว <code>Authorization</code> ตัวอย่างนี้ใช้ได้กับ vLLM และ SGLang และจะแสดงชื่อของโมเดล หาก URL ของเอนด์พอยต์ลงท้ายด้วย <code>/</code> ให้ตัด <code>/</code> ออกก่อนใส่</p>
 <div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
 <span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;endpoint URL without a slash at the end>"</span></span>
 <span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。","dateModified":"2026-12-28T16:44:26.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。","dateModified":"2026-12-28T17:00:02.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (59e577a)">v26.11.0-alpha.0 (59e577a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b63122)">v26.11.0-alpha.0 (0b63122)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,7 +194,7 @@
 <ol>
 <li data-bai-block="13"><strong>データ</strong>ページで、モデルが入っているフォルダを探します。モデルフォルダだけを表示するには、<strong>使用モード</strong>フィルターを<strong>モデル</strong>に設定します。</li>
 <li data-bai-block="14">フォルダ名の横の<strong>サービスとしてデプロイ</strong>をクリックします。<strong>プリセットで新規デプロイメント作成</strong>が開きます。</li>
-<li data-bai-block="15"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。リソースグループは後から変更できません。デプロイが公開されるかどうかは、<a href="#using-a-preset-when-deploying-a-model">プリセットの内容</a>で確認できます。</li>
+<li data-bai-block="15"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。リソースグループと公開の設定は、後から変更できません。デプロイが公開されるかどうかは、<a href="#using-a-preset-when-deploying-a-model">プリセットの内容</a>で確認できます。</li>
 <li data-bai-block="16"><strong>デプロイ</strong>をクリックします。新しいデプロイのページが開きます。そのページに<strong>デプロイの準備が完了しました</strong>というバナーが表示されると、モデルがリクエストに応答します。表示されない場合は、<a href="./deployment_manage.html#deployment-does-not-start">デプロイが開始されないとき</a>をご覧ください。</li>
 </ol>
 <p data-bai-block="17">ダイアログに<strong>利用可能なデプロイプリセットがありません。</strong> と表示された場合は、自分で<a href="#create-deployment">デプロイを作成</a>します。</p>
@@ -205,7 +205,7 @@
 <p data-bai-block="21">公開するかどうかがプリセットで決められていない場合、デプロイは非公開になり、リクエストごとに<a href="./deployment_access.html#generating-tokens">アクセストークン</a>が必要です。これは後から変更できません。自分で決めるには、<strong>デプロイ</strong>ページで<a href="#create-deployment">デプロイを作成</a>します。</p>
 <p><a id="create-deployment"></a></p>
 <h2 data-bai-block="22" id="deployment-デプロイを作成する">デプロイを作成する<a class="hash-link" href="#deployment-デプロイを作成する" aria-label="Direct link to デプロイを作成する">#</a></h2>
-<p data-bai-block="23">デプロイには名前とアドレスがあります。実行する内容は、リビジョンに含まれます。モデル、リソースと、vLLMなどモデルを提供するプログラムであるランタイムです。最初のリビジョンを追加するまで、何も実行されません。</p>
+<p data-bai-block="23">デプロイには名前とアドレスがあります。実行する内容は、リビジョンで決まります。リビジョンには、モデル、リソース、ランタイム（vLLMなど、モデルを提供するプログラム）が含まれます。最初のリビジョンを追加するまで、何も実行されません。</p>
 <ol>
 <li data-bai-block="24">サイドバーで<strong>デプロイ</strong>をクリックし、<strong>デプロイを作成</strong>をクリックします。</li>
 <li data-bai-block="25">ダイアログに入力します。必須項目のうち、最初に空欄になっているのは<strong>デプロイ名</strong>だけです。</li>
@@ -266,7 +266,7 @@
 <p><a id="advanced-mode"></a></p>
 <h3 data-bai-block="49" id="deployment-プリセットの値を調整する">プリセットの値を調整する<a class="hash-link" href="#deployment-プリセットの値を調整する" aria-label="Direct link to プリセットの値を調整する">#</a></h3>
 <p data-bai-block="50"><strong>プリセットモード</strong>でプリセットを選んでから、<strong>高度な設定モード</strong>に切り替えます。フォームにはプリセットのイメージ、ランタイム、リソース、環境変数が引き継がれ、変更できます。プリセット自体は変わりません。</p>
-<p data-bai-block="51">起動コマンド、ヘルスチェック、ランタイムパラメータ、起動前アクションは引き継がれません。空欄のままにすると、<a href="./deployment_files.html#custom-runtime-config-files">設定ファイル</a>の値か、ランタイム自体のデフォルト値が使われます。プリセットとまったく同じようにモデルを実行するには、自分で入力します。ヘルスチェックの内容は、ⓘボタンで確認できます。それ以外は、プリセットを作成した管理者に確認してください。</p>
+<p data-bai-block="51">起動コマンド、ヘルスチェック、ランタイムパラメータ、起動前アクションは引き継がれません。空欄のままにすると、<a href="./deployment_files.html#custom-runtime-config-files">設定ファイル</a>の値か、ランタイム自体のデフォルト値が使われます。プリセットとまったく同じようにモデルを実行するには、自分で入力します。ヘルスチェックの内容は、ⓘボタンで確認できます。このボタンは<strong>プリセットモード</strong>にしかないため、切り替える前に書き留めてください。それ以外は、プリセットを作成した管理者に確認してください。</p>
 <p data-bai-block="52">モデルカードのモデルは、通常、<strong>モデルフォルダー</strong>の一覧にありません。一覧に表示されるのは、自分のフォルダとプロジェクトのフォルダだけです。その場合は、<strong>プリセットモード</strong>に戻って別のプリセットを選択するか、必要な値のプリセットを用意するよう管理者に依頼してください。</p>
 <p data-bai-block="53"><strong>プリセットモード</strong>に戻すと、変更した内容は失われます。</p>
 <p><a id="deployments-page"></a></p>

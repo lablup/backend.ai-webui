@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…","dateModified":"2026-12-28T16:45:34.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…","dateModified":"2026-12-28T17:01:09.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (59e577a)">v26.11.0-alpha.0 (59e577a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b63122)">v26.11.0-alpha.0 (0b63122)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -194,7 +194,7 @@
 <ol>
 <li data-bai-block="13">ในหน้า <strong>ข้อมูล</strong> หาโฟลเดอร์ที่มีโมเดล หากต้องการดูเฉพาะโฟลเดอร์โมเดล ให้ตั้งตัวกรอง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong></li>
 <li data-bai-block="14">คลิก <strong>ปรับใช้เป็นบริการ</strong> ข้างชื่อโฟลเดอร์ กล่องโต้ตอบ <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้น</li>
-<li data-bai-block="15">ตรวจดู <strong>พรีเซ็ต</strong> และ <strong>กลุ่มทรัพยากร</strong> ซึ่งเลือกค่าไว้ให้แล้ว กลุ่มทรัพยากรเปลี่ยนภายหลังไม่ได้ หากต้องการรู้ว่าการปรับใช้จะเป็นสาธารณะหรือไม่ ให้<a href="#using-a-preset-when-deploying-a-model">ดูที่พรีเซ็ต</a></li>
+<li data-bai-block="15">ตรวจดู <strong>พรีเซ็ต</strong> และ <strong>กลุ่มทรัพยากร</strong> ซึ่งเลือกค่าไว้ให้แล้ว กลุ่มทรัพยากรและการเปิดเป็นสาธารณะเปลี่ยนภายหลังไม่ได้ หากต้องการรู้ว่าการปรับใช้จะเป็นสาธารณะหรือไม่ ให้<a href="#using-a-preset-when-deploying-a-model">ดูที่พรีเซ็ต</a></li>
 <li data-bai-block="16">คลิก <strong>ปรับใช้</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้น โมเดลจะตอบคำขอได้เมื่อแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดงในหน้านั้น หากแบนเนอร์ไม่แสดง ดู<a href="./deployment_manage.html#deployment-does-not-start">หากการปรับใช้ไม่เริ่มทำงาน</a></li>
 </ol>
 <p data-bai-block="17">หากกล่องโต้ตอบแสดง <strong>ไม่มีพรีเซตการปรับใช้ที่พร้อมใช้งาน</strong> ให้<a href="#create-deployment">สร้างการปรับใช้</a>เอง</p>
@@ -266,7 +266,7 @@
 <p><a id="advanced-mode"></a></p>
 <h3 data-bai-block="49" id="deployment-ปรบคาของพรเซต">ปรับค่าของพรีเซ็ต<a class="hash-link" href="#deployment-ปรบคาของพรเซต" aria-label="Direct link to ปรับค่าของพรีเซ็ต">#</a></h3>
 <p data-bai-block="50">เลือกพรีเซ็ตใน <strong>โหมดพรีเซต</strong> แล้วเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong> แบบฟอร์มจะรับอิมเมจ รันไทม์ ทรัพยากร และตัวแปรสภาพแวดล้อมของพรีเซ็ตมาให้แก้ไขได้ โดยตัวพรีเซ็ตเองไม่เปลี่ยน</p>
-<p data-bai-block="51">แบบฟอร์มไม่รับคำสั่งเริ่มต้น การตรวจสอบสุขภาพ พารามิเตอร์รันไทม์ และการกระทำก่อนเริ่มของพรีเซ็ตมาด้วย หากเว้นว่างไว้ ระบบจะใช้ค่าจาก<a href="./deployment_files.html#custom-runtime-config-files">ไฟล์การกำหนดค่า</a>หรือค่าเริ่มต้นของรันไทม์ หากต้องการให้โมเดลทำงานเหมือนกับพรีเซ็ตทุกอย่าง ให้ป้อนค่าเหล่านี้เอง ปุ่ม ⓘ แสดงการตรวจสอบสุขภาพ ส่วนค่าอื่น ให้สอบถามผู้ดูแลระบบที่สร้างพรีเซ็ต</p>
+<p data-bai-block="51">แบบฟอร์มไม่รับคำสั่งเริ่มต้น การตรวจสอบสุขภาพ พารามิเตอร์รันไทม์ และการกระทำก่อนเริ่มของพรีเซ็ตมาด้วย หากเว้นว่างไว้ ระบบจะใช้ค่าจาก<a href="./deployment_files.html#custom-runtime-config-files">ไฟล์การกำหนดค่า</a>หรือค่าเริ่มต้นของรันไทม์ หากต้องการให้โมเดลทำงานเหมือนกับพรีเซ็ตทุกอย่าง ให้ป้อนค่าเหล่านี้เอง ดูการตรวจสอบสุขภาพได้จากปุ่ม ⓘ ซึ่งมีเฉพาะใน <strong>โหมดพรีเซต</strong> จึงควรจดไว้ก่อนเปลี่ยนโหมด ส่วนค่าอื่น ให้สอบถามผู้ดูแลระบบที่สร้างพรีเซ็ต</p>
 <p data-bai-block="52">รายการ <strong>โฟลเดอร์โมเดล</strong> มักไม่มีโมเดลของการ์ดโมเดล เพราะมีเฉพาะโฟลเดอร์ของคุณและของโปรเจกต์ ในกรณีนี้ ให้กลับไปที่ <strong>โหมดพรีเซต</strong> แล้วเลือกพรีเซ็ตอื่น หรือขอพรีเซ็ตที่มีค่าที่ต้องการจากผู้ดูแลระบบ</p>
 <p data-bai-block="53">เมื่อเปลี่ยนกลับเป็น <strong>โหมดพรีเซต</strong> สิ่งที่แก้ไขไว้จะหายไป</p>
 <p><a id="deployments-page"></a></p>

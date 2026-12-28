@@ -124,7 +124,7 @@ A rule adds or removes replicas when a measured value crosses a threshold.
 | **Min Replicas** | The rule never goes below this number | 0 |
 | **Max Replicas** | The rule never goes above this number | 5 |
 
-A rule changes **Desired Replicas** in the **Basic Information** card, and that is how many replicas run. The **Edit** dialog still shows the number you set there. **Last Triggered** in the list tells you when a rule last changed the number of replicas. To change or delete a rule, use the buttons next to it.
+A rule changes **Desired Replicas** in the **Basic Information** card, and that is how many replicas run. The **Edit** dialog still shows the number you set there, and sends it again whenever you save, even if you changed only a tag. After saving, check **Desired Replicas** in the card. **Last Triggered** in the list tells you when a rule last changed the number of replicas. To change or delete a rule, use the buttons next to it.
 
 <a id="terminating-a-deployment"></a>
 
