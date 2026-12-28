@@ -2,7 +2,11 @@ import { BAIProjectBulkEditModalFragment$key } from '../../__generated__/BAIProj
 import { BAIProjectBulkEditModalProjectMutation } from '../../__generated__/BAIProjectBulkEditModalProjectMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
-import { useErrorMessageResolver, useMutationWithPromise } from '../../hooks';
+import {
+  useBAILogger,
+  useErrorMessageResolver,
+  useMutationWithPromise,
+} from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIFlex from '../BAIFlex';
 import BAIListAlert from '../BAIListAlert';
@@ -26,6 +30,7 @@ const BAIProjectBulkEditModal = ({
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { logger } = useBAILogger();
   const { getErrorMessage } = useErrorMessageResolver();
   const [form] = Form.useForm();
   const savedProjectIdsRef = useRef(new Set<string>());
@@ -68,36 +73,41 @@ const BAIProjectBulkEditModal = ({
         }
       }}
       onOk={(e) =>
-        form.validateFields().then(async (values) => {
-          const results = await Promise.allSettled(
-            _.map(
-              _.filter(selectedProjects, (project) => !!project.row_id),
-              async ({ id, row_id }) => {
-                const { modify_group } = await mutateProjectWithPromise({
-                  gid: row_id ?? '',
-                  props: {
-                    resource_policy: values.resource_policy,
-                  },
-                });
-                if (!modify_group?.ok) {
-                  throw new Error(modify_group?.msg ?? '');
-                }
-                savedProjectIdsRef.current.add(id);
-              },
-            ),
-          );
-          const failures = results.filter(
-            (result) => result.status === 'rejected',
-          );
-          if (failures.length > 0) {
-            _.uniq(
-              failures.map(({ reason }) => getErrorMessage(reason)),
-            ).forEach((reason) => message.error(reason));
-            return;
-          }
-          savedProjectIdsRef.current.clear();
-          tableProps.onOk?.(e);
-        })
+        form
+          .validateFields()
+          .then(async (values) => {
+            const results = await Promise.allSettled(
+              _.map(
+                _.filter(selectedProjects, (project) => !!project.row_id),
+                async ({ id, row_id }) => {
+                  const { modify_group } = await mutateProjectWithPromise({
+                    gid: row_id ?? '',
+                    props: {
+                      resource_policy: values.resource_policy,
+                    },
+                  });
+                  if (!modify_group?.ok) {
+                    throw new Error(modify_group?.msg ?? '');
+                  }
+                  savedProjectIdsRef.current.add(id);
+                },
+              ),
+            );
+            const failures = results.filter(
+              (result) => result.status === 'rejected',
+            );
+            if (failures.length > 0) {
+              _.uniq(
+                failures.map(({ reason }) => getErrorMessage(reason)),
+              ).forEach((reason) => message.error(reason));
+              return;
+            }
+            savedProjectIdsRef.current.clear();
+            tableProps.onOk?.(e);
+          })
+          .catch((error) => {
+            logger.warn('Bulk project update was not submitted', error);
+          })
       }
     >
       <BAIFlex direction="column" align="stretch" gap="md">

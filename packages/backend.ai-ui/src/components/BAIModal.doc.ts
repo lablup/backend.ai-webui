@@ -312,10 +312,14 @@ export const docs = {
   open={open}
   title={t('settings.ConfigPerJobScheduler')}
   okText={t('button.Save')}
-  onOk={async () => {
-    const values = await formRef.current?.validateFields();
-    await saveSetting(values);
-  }}
+  onOk={() =>
+    formRef.current
+      ?.validateFields()
+      .then((values) => saveSetting(values))
+      .catch((error) => {
+        logger.warn(error);
+      })
+  }
   onCancel={onRequestClose}
 >
   <SchedulerSettingForm ref={formRef} />
