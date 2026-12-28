@@ -11,6 +11,7 @@ import {
   LoginAttemptCancelledError,
   probeLoginSessionForLogin,
 } from '../helper/loginSessionAuth';
+import { recordSTokenLogin } from '../hooks/useSToken';
 import LoginView from './LoginView';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -104,136 +105,151 @@ const openLoginView = () =>
     </MemoryRouter>,
   );
 
-describe('the token of the last sToken login', () => {
-  const login = vi.fn();
-  const logout = vi.fn();
-  const onConnected = vi.fn();
+const FINGERPRINT_KEY = 'backendaiwebui.login.stoken_fingerprint';
+// What the login keeps of `token-of-launch-a` for a launcher tab's reload.
+const stored = {
+  https: () => document.cookie.includes('sToken=token-of-launch-a'),
+  http: () => localStorage.getItem(FINGERPRINT_KEY) !== null,
+};
 
-  beforeEach(() => {
-    jsdom.reconfigure({ url: 'https://webui.example/' });
-    vi.stubGlobal('backendaioptions', {
-      get: (_key: string, fallback?: unknown) => fallback,
-      set: vi.fn(),
+describe.each(['https', 'http'] as const)(
+  'the last sToken login on %s',
+  (protocol) => {
+    const login = vi.fn();
+    const logout = vi.fn();
+    const onConnected = vi.fn();
+
+    beforeEach(() => {
+      jsdom.reconfigure({ url: `${protocol}://webui.example/` });
+      vi.stubGlobal('backendaioptions', {
+        get: (_key: string, fallback?: unknown) => fallback,
+        set: vi.fn(),
+      });
+      vi.mocked(createBackendAIClient).mockReturnValue({
+        client: {
+          login,
+          logout,
+          _config: { endpoint: 'https://manager.example' },
+        },
+      } as unknown as ReturnType<typeof createBackendAIClient>);
+      vi.mocked(connectViaGQL).mockReset().mockResolvedValue([]);
+      login.mockReset().mockResolvedValue(true);
+      logout.mockReset();
+      onConnected.mockReset();
+      document.addEventListener('backend-ai-connected', onConnected);
+      // As STokenLoginBoundary sets it.
+      document.cookie =
+        'sToken=token-of-launch-a; path=/; Secure; SameSite=Lax';
+      recordSTokenLogin('token-of-launch-a');
+      expect(stored[protocol]()).toBe(true);
+      openLoginView();
     });
-    vi.mocked(createBackendAIClient).mockReturnValue({
-      client: {
-        login,
-        logout,
-        _config: { endpoint: 'https://manager.example' },
-      },
-    } as unknown as ReturnType<typeof createBackendAIClient>);
-    vi.mocked(connectViaGQL).mockReset().mockResolvedValue([]);
-    login.mockReset().mockResolvedValue(true);
-    logout.mockReset();
-    onConnected.mockReset();
-    document.addEventListener('backend-ai-connected', onConnected);
-    // As STokenLoginBoundary sets it.
-    document.cookie = 'sToken=token-of-launch-a; path=/; Secure; SameSite=Lax';
-    openLoginView();
-  });
-  afterEach(() => {
-    document.removeEventListener('backend-ai-connected', onConnected);
-    Object.assign(loginConfig, pinnedServer);
-    localStorage.clear();
-    vi.unstubAllGlobals();
-  });
+    afterEach(() => {
+      document.removeEventListener('backend-ai-connected', onConnected);
+      Object.assign(loginConfig, pinnedServer);
+      localStorage.clear();
+      vi.unstubAllGlobals();
+    });
 
-  const signInWithPassword = async () => {
-    vi.mocked(probeLoginSessionForLogin).mockResolvedValue(null);
-    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
-    await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
-  };
+    const signInWithPassword = async () => {
+      vi.mocked(probeLoginSessionForLogin).mockResolvedValue(null);
+      await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+      await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
+    };
 
-  it('is forgotten after a login with a password', async () => {
-    await signInWithPassword();
-    await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
-    expect(document.cookie).not.toContain('sToken');
-  });
+    it('is forgotten after a login with a password', async () => {
+      await signInWithPassword();
+      await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
+      expect(stored[protocol]()).toBe(false);
+    });
 
-  it('is kept when the password is refused', async () => {
-    login.mockRejectedValue(new Error('refused'));
-    await signInWithPassword();
-    expect(document.cookie).toContain('sToken=token-of-launch-a');
-  });
+    it('is kept when the password is refused', async () => {
+      login.mockRejectedValue(new Error('refused'));
+      await signInWithPassword();
+      expect(stored[protocol]()).toBe(true);
+    });
 
-  it('is kept when a page opens with a live session', async () => {
-    vi.mocked(probeLoginSessionForLogin).mockResolvedValue(
-      {} as Awaited<ReturnType<typeof probeLoginSessionForLogin>>,
-    );
-    await act(async () => orchestration.current?.onLogin(false));
-    await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
-    expect(login).not.toHaveBeenCalled();
-    expect(document.cookie).toContain('sToken=token-of-launch-a');
-  });
-
-  it.each([
-    ['answers', () => logout.mockResolvedValue(undefined)],
-    ['fails', () => logout.mockRejectedValue(new Error('unreachable'))],
-  ])(
-    'is forgotten after a logout from the login screen when the server %s',
-    async (_, arrange) => {
-      arrange();
+    it('is kept when a page opens with a live session', async () => {
       vi.mocked(probeLoginSessionForLogin).mockResolvedValue(
         {} as Awaited<ReturnType<typeof probeLoginSessionForLogin>>,
       );
       await act(async () => orchestration.current?.onLogin(false));
-      await act(async () => {
-        await orchestration.current?.onLogoutSession().catch(() => {});
-      });
-      expect(logout).toHaveBeenCalledTimes(1);
-      expect(document.cookie).not.toContain('sToken');
-    },
-  );
-
-  it('is forgotten when another account ends the live session, even if its password is refused', async () => {
-    vi.mocked(probeLoginSessionForLogin).mockResolvedValue({
-      myUserV2: { basicInfo: { email: 'a@example.com' } },
-    } as Awaited<ReturnType<typeof probeLoginSessionForLogin>>);
-    logout.mockResolvedValue(undefined);
-    login.mockRejectedValue(new Error('refused'));
-    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
-    await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
-    expect(logout).toHaveBeenCalledTimes(1);
-    expect(document.cookie).not.toContain('sToken');
-  });
-
-  const signInWithAPIKey = async () => {
-    // The API key form is offered only when the config names no server.
-    cleanup();
-    Object.assign(loginConfig, {
-      api_endpoint: '',
-      change_signin_support: true,
+      await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
+      expect(login).not.toHaveBeenCalled();
+      expect(stored[protocol]()).toBe(true);
     });
-    openLoginView();
-    await userEvent.click(screen.getByRole('button', { name: 'Use API key' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
-    await waitFor(() => expect(connectViaGQL).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(createBackendAIClient).mock.lastCall).toEqual([
-      'access-key-of-b',
-      'secret-key-of-b',
-      'https://manager.example',
-      'API',
-    ]);
-  };
 
-  it('is forgotten after a login with an API key', async () => {
-    await signInWithAPIKey();
-    await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
-    expect(document.cookie).not.toContain('sToken');
-  });
+    it.each([
+      ['answers', () => logout.mockResolvedValue(undefined)],
+      ['fails', () => logout.mockRejectedValue(new Error('unreachable'))],
+    ])(
+      'is forgotten after a logout from the login screen when the server %s',
+      async (_, arrange) => {
+        arrange();
+        vi.mocked(probeLoginSessionForLogin).mockResolvedValue(
+          {} as Awaited<ReturnType<typeof probeLoginSessionForLogin>>,
+        );
+        await act(async () => orchestration.current?.onLogin(false));
+        await act(async () => {
+          await orchestration.current?.onLogoutSession().catch(() => {});
+        });
+        expect(logout).toHaveBeenCalledTimes(1);
+        expect(stored[protocol]()).toBe(false);
+      },
+    );
 
-  it.each([
-    ['is refused', new Error('refused')],
-    ['is cancelled', new LoginAttemptCancelledError()],
-    [
-      'finds an unsupported manager',
-      new UnsupportedManagerVersionError('25.1.0', '26.4'),
-    ],
-  ])('is kept when the login with an API key %s', async (_, error) => {
-    vi.mocked(connectViaGQL).mockRejectedValue(error);
-    await signInWithAPIKey();
-    await act(async () => {});
-    expect(onConnected).not.toHaveBeenCalled();
-    expect(document.cookie).toContain('sToken=token-of-launch-a');
-  });
-});
+    it('is forgotten when another account ends the live session, even if its password is refused', async () => {
+      vi.mocked(probeLoginSessionForLogin).mockResolvedValue({
+        myUserV2: { basicInfo: { email: 'a@example.com' } },
+      } as Awaited<ReturnType<typeof probeLoginSessionForLogin>>);
+      logout.mockResolvedValue(undefined);
+      login.mockRejectedValue(new Error('refused'));
+      await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+      await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
+      expect(logout).toHaveBeenCalledTimes(1);
+      expect(stored[protocol]()).toBe(false);
+    });
+
+    const signInWithAPIKey = async () => {
+      // The API key form is offered only when the config names no server.
+      cleanup();
+      Object.assign(loginConfig, {
+        api_endpoint: '',
+        change_signin_support: true,
+      });
+      openLoginView();
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Use API key' }),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+      await waitFor(() => expect(connectViaGQL).toHaveBeenCalledTimes(1));
+      expect(vi.mocked(createBackendAIClient).mock.lastCall).toEqual([
+        'access-key-of-b',
+        'secret-key-of-b',
+        'https://manager.example',
+        'API',
+      ]);
+    };
+
+    it('is forgotten after a login with an API key', async () => {
+      await signInWithAPIKey();
+      await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
+      expect(stored[protocol]()).toBe(false);
+    });
+
+    it.each([
+      ['is refused', new Error('refused')],
+      ['is cancelled', new LoginAttemptCancelledError()],
+      [
+        'finds an unsupported manager',
+        new UnsupportedManagerVersionError('25.1.0', '26.4'),
+      ],
+    ])('is kept when the login with an API key %s', async (_, error) => {
+      vi.mocked(connectViaGQL).mockRejectedValue(error);
+      await signInWithAPIKey();
+      await act(async () => {});
+      expect(onConnected).not.toHaveBeenCalled();
+      expect(stored[protocol]()).toBe(true);
+    });
+  },
+);
