@@ -600,7 +600,9 @@ describe('search, docs and schema commands', () => {
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);
-    expect(JSON.parse(stdout).data.id).toBe('docs:vfolder#vfolder-find-a-folder');
+    expect(JSON.parse(stdout).data.id).toBe(
+      'docs:vfolder#vfolder-find-a-folder',
+    );
   });
 
   it('exits 5 with suggestions on an unknown id', async () => {
