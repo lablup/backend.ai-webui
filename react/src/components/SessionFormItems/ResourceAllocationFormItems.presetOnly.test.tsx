@@ -500,6 +500,32 @@ describe('CPU limit', () => {
   });
 });
 
+describe('an image with no CPU minimum', () => {
+  it('fills 1 CPU and rejects 0', async () => {
+    allowCustomResourceAllocation = true;
+    const form = renderRestored({
+      label: 'minimum-required',
+      image: {
+        ...makeImage([]),
+        resource_limits: [{ key: 'mem', min: '1g', max: null }],
+      },
+    });
+    act(() => form.setFieldValue(['resource', 'cpu'], 0));
+    await validate(form);
+    await waitFor(() =>
+      expect(form.getFieldValue(['resource', 'cpu'])).toBe(1),
+    );
+    // `custom`, so the minimum is not written over the typed value.
+    await act(async () => {
+      form.setFieldValue('allocationPreset', 'custom');
+      form.setFieldValue(['resource', 'cpu'], 0);
+      await form.validateFields([['resource', 'cpu']]).catch(() => {});
+    });
+    expect(form.getFieldValue(['resource', 'cpu'])).toBe(0);
+    expect(form.getFieldError(['resource', 'cpu'])).toHaveLength(1);
+  });
+});
+
 describe('a preset whose memory and shared memory are close', () => {
   const SHMEM_ERROR = 'resourcePreset.SHMEMShouldBeSmallerThanMemory';
 

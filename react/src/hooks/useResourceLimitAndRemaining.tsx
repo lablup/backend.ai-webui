@@ -339,10 +339,12 @@ export const useResourceLimitAndRemaining = ({
       resourceSlots?.cpu === undefined
         ? undefined
         : {
+            // A session with 0 CPU runs unbounded, so the floor is 1.
             min: _.max([
+              1,
               _.toNumber(
                 _.find(currentImage?.resource_limits, (i) => i?.key === 'cpu')
-                  ?.min || '0',
+                  ?.min,
               ),
             ]),
             max: _.min([
