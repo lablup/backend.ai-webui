@@ -294,7 +294,9 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   // A stored key that is not one of the deployment's valid tokens (none,
   // expired, deleted) yields to the newest valid one. DeploymentTokenSelect
   // refetches the same field, so a token created later joins this list.
-  const now = dayjs();
+  // The clock is a state: read during render, it could change the token, and so
+  // start `useChat` over, while a request runs.
+  const [now, setNow] = useState(() => dayjs());
   const validDeploymentTokens = deployment?.accessTokens
     ? filterOutNullAndUndefined(
         deployment.accessTokens.edges?.map((edge) => edge?.node),
@@ -303,11 +305,20 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
       )
     : undefined;
+  // The token in use stays while it is valid: another one starts `useChat` over.
+  const [tokenInUse, setTokenInUse] = useState(chat.provider.apiKey);
+  const isValidToken = (token?: string) =>
+    !!validDeploymentTokens?.some((node) => node.token === token);
   const deploymentApiKey =
-    validDeploymentTokens &&
-    !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
-      ? _.maxBy(validDeploymentTokens, 'createdAt')?.token
-      : chat.provider.apiKey;
+    !validDeploymentTokens || isValidToken(chat.provider.apiKey)
+      ? chat.provider.apiKey
+      : isValidToken(tokenInUse)
+        ? tokenInUse
+        : _.maxBy(validDeploymentTokens, 'createdAt')?.token;
+  if (deploymentApiKey !== tokenInUse) setTokenInUse(deploymentApiKey);
+  const tokenExpiresAt = validDeploymentTokens?.find(
+    (node) => node.token === deploymentApiKey,
+  )?.expiresAt;
   const isAgentDeployment =
     !!deploymentId &&
     normalizeDeploymentId(agentEndpoint?.endpoint_id) === deploymentId;
@@ -476,6 +487,14 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   });
 
   const isStreaming = status === 'streaming' || status === 'submitted';
+
+  useEffect(() => {
+    if (!tokenExpiresAt || isStreaming) return;
+    // A longer delay overflows setTimeout; `now` then starts the next one.
+    const delay = _.clamp(dayjs(tokenExpiresAt).diff(), 0, 2 ** 31 - 1);
+    const timer = setTimeout(() => setNow(dayjs()), delay);
+    return () => clearTimeout(timer);
+  }, [tokenExpiresAt, isStreaming, now]);
 
   // TPS measurement window follows the standard LLM inference convention:
   // start when the first output token arrives (status transitions to
