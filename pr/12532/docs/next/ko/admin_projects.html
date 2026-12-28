@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="프로젝트" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 함께 일하는 사용자의 묶음인 프로젝트를 만들고, 프로젝트가 쓸 자원 그룹과 스토리지 호스트, 한도를 정합니다. 관리자 콘솔에서 운영 &gt; 프로젝트를 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트","inLanguage":"ko","description":"슈퍼 관리자는 여기서 함께 일하는 사용자의 묶음인 프로젝트를 만들고, 프로젝트가 쓸 자원 그룹과 스토리지 호스트, 한도를 정합니다. 관리자 콘솔에서 운영 > 프로젝트를 엽니다.","dateModified":"2026-12-28T19:26:43.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트","inLanguage":"ko","description":"슈퍼 관리자는 여기서 함께 일하는 사용자의 묶음인 프로젝트를 만들고, 프로젝트가 쓸 자원 그룹과 스토리지 호스트, 한도를 정합니다. 관리자 콘솔에서 운영 > 프로젝트를 엽니다.","dateModified":"2026-12-28T21:11:38.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_projects.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_projects.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_projects.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (87fdef3)">v26.11.0-alpha.0 (87fdef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -278,7 +278,7 @@
 
 <p data-bai-block="37">비활성 프로젝트만 삭제할 수 있습니다.</p>
 <ol>
-<li data-bai-block="38">프로젝트의 <a href="./admin_deployments.html#admin-delete-a-deployment">배포를 삭제</a>하고 <a href="./admin_sessions.html#terminate-any-session">세션을 종료</a>한 뒤 모두 끝날 때까지 기다립니다. 세션은 프로젝트 필터로 찾습니다. 배포의 세션을 포함해 프로젝트의 세션이 하나라도 실행 중이거나 삭제 중인 배포가 있으면 프로젝트를 삭제할 수 없습니다. 배포가 있었던 프로젝트는 그 배포가 남긴 기록 때문에 삭제가 거절될 수도 있습니다. 이때는 아무것도 지워지지 않으며, 프로젝트를 비활성 상태로 두면 됩니다.</li>
+<li data-bai-block="38">프로젝트의 <a href="./admin_deployments.html#admin-delete-a-deployment">배포를 삭제</a>하고 <a href="./admin_sessions.html#terminate-any-session">세션을 종료</a>한 뒤 모두 끝날 때까지 기다립니다. 세션은 프로젝트 필터로 찾습니다. 배포의 세션을 포함해 프로젝트의 세션이 하나라도 실행 중이거나 삭제 중인 배포가 있으면 프로젝트를 삭제할 수 없습니다. 세션을 실행한 적이 있는 프로젝트는 보통 서버가 삭제를 거절합니다. 이때는 아무것도 지워지지 않으며, 프로젝트를 비활성 상태로 두면 됩니다.</li>
 <li data-bai-block="39"><strong>비활성</strong> 목록을 열고 프로젝트 이름 옆의 <strong>삭제</strong>(휴지통 아이콘)를 클릭합니다.</li>
 <li data-bai-block="40">프로젝트 이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
 </ol>

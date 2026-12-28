@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Prometheus Preset" />
   <meta name="twitter:description" content="With a Prometheus preset, an auto-scaling rule can use a metric from Prometheus without anyone writing the query again." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheus Preset","inLanguage":"en","description":"With a Prometheus preset, an auto-scaling rule can use a metric from Prometheus without anyone writing the query again.","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/en/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheus Preset","inLanguage":"en","description":"With a Prometheus preset, an auto-scaling rule can use a metric from Prometheus without anyone writing the query again.","dateModified":"2026-12-28T21:11:38.000Z","url":"https://webui.docs.backend.ai/next/en/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_prometheus_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (87fdef3)">v26.11.0-alpha.0 (87fdef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -197,7 +197,7 @@
 <li data-bai-block="6">Click <strong>Create Preset</strong>.</li>
 <li data-bai-block="7">Enter a <strong>Name</strong> that no other preset has. Auto-scaling rules show the preset under this name.</li>
 <li data-bai-block="8">In <strong>Metric Name</strong>, enter the name of the Prometheus metric that the query uses.</li>
-<li data-bai-block="9">Enter the <strong>Query Template</strong>, written in PromQL. A preview below the field shows the current result, without the <strong>Time Window</strong> and the labels you enter below. If it is empty, enter <code>up</code> for a moment. If that shows a value, the connection works; then test your query with real values in place of the placeholders.</li>
+<li data-bai-block="9">Enter the <strong>Query Template</strong>, written in PromQL. A preview below the field shows the current result, without the <strong>Time Window</strong> and the labels you enter below. If it is empty or shows <strong>Query execution failed</strong>, enter <code>up</code> for a moment. If that shows a value, the connection works; then test your query with real values in place of the placeholders.</li>
 <li data-bai-block="10">If an auto-scaling rule will use the preset and the metric has the label <code>deployment_id</code>, add that label to <strong>Filter Labels</strong> and use <code>${{labels}}</code> in the query. Without it, the rule also reads the values of other deployments. Fill in the other fields if you need them.</li>
 <li data-bai-block="11">Click <strong>Create</strong>.</li>
 </ol>

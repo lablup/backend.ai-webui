@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Sessions" />
   <meta name="twitter:description" content="Superadmins find and end the sessions of all users here. In the admin console, open Operations &gt; Sessions." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"Superadmins find and end the sessions of all users here. In the admin console, open Operations > Sessions.","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/en/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"Superadmins find and end the sessions of all users here. In the admin console, open Operations > Sessions.","dateModified":"2026-12-28T21:11:38.000Z","url":"https://webui.docs.backend.ai/next/en/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (87fdef3)">v26.11.0-alpha.0 (87fdef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -205,8 +205,8 @@
 
 
 <ol>
-<li data-bai-block="12">In the <strong>Running</strong> list, select the sessions with the checkboxes.</li>
-<li data-bai-block="13">Click <strong>Terminate Session</strong> (power icon) next to the number of selected sessions.</li>
+<li data-bai-block="12">Find the session in the <strong>Running</strong> list.</li>
+<li data-bai-block="13">For one session, click <strong>Terminate Session</strong> (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.</li>
 <li data-bai-block="14">Check that the number of sessions is right and click <strong>Terminate</strong>. The dialog shows a name only if you selected one session.</li>
 </ol>
 <p data-bai-block="15">Click the normal <strong>Terminate</strong> first and wait, because removing the containers can take a while. Use <strong>Force Terminate</strong> in the same dialog only if the status still does not change for an unusually long time. After a forced end, containers can stay on the agents. When you select the <strong>Force Terminate</strong> checkbox, the dialog lists their IDs by agent. Write them down, click the <strong>Force Terminate</strong> button, then connect to those agents, the servers that run the sessions, and remove the containers that are still there. The details of an <a href="./admin_resources.html#manage-agent-nodes">agent</a> show its address.</p>
@@ -222,7 +222,7 @@
 <p data-bai-block="21">The address of the page keeps the selected group, so you can bookmark or share it.</p>
 <p><a id="change-session-priority"></a></p>
 <h3 data-bai-block="22" id="admin_sessions-change-the-priority">Change the priority<a class="hash-link" href="#admin_sessions-change-the-priority" aria-label="Direct link to Change the priority">#</a></h3>
-<p data-bai-block="23">The priority of a session decides its place in the queue. A higher number goes first. You can change it only while the session is <strong>PENDING</strong>.</p>
+<p data-bai-block="23">The priority of a session decides its place in the queue. A higher number goes first. You can change it only while the session is <strong>PENDING</strong>. If the server tries several times and cannot start the session, it lowers the priority by 10, so the number can become lower than the one you set.</p>
 <ol>
 <li data-bai-block="24">Click <strong>Settings</strong> (gear icon) on the session. To change several, select them and click <strong>Settings</strong> above the list.</li>
 <li data-bai-block="25">Enter a <strong>Priority</strong> from 0 to 100.</li>

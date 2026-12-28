@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Projects" />
   <meta name="twitter:description" content="Superadmins create and manage projects here. In the admin console, open Operations &gt; Projects." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Projects","inLanguage":"en","description":"Superadmins create and manage projects here. In the admin console, open Operations > Projects.","dateModified":"2026-12-28T19:26:43.000Z","url":"https://webui.docs.backend.ai/next/en/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Projects","inLanguage":"en","description":"Superadmins create and manage projects here. In the admin console, open Operations > Projects.","dateModified":"2026-12-28T21:11:38.000Z","url":"https://webui.docs.backend.ai/next/en/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_projects.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_projects.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_projects.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (87fdef3)">v26.11.0-alpha.0 (87fdef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -279,7 +279,7 @@
 
 <p data-bai-block="38">Only inactive projects can be purged.</p>
 <ol>
-<li data-bai-block="39"><a href="./admin_deployments.html#admin-delete-a-deployment">Delete the deployments</a> and <a href="./admin_sessions.html#terminate-any-session">terminate the sessions</a> of the project, and wait until all of them have ended. To find the sessions, filter by project. The purge is refused while a session of the project is still running, also a session of a deployment, or while a deployment is still being deleted. If the project has had deployments, the purge can still be refused because of the records they left. Nothing is deleted then, and you can leave the project inactive.</li>
+<li data-bai-block="39"><a href="./admin_deployments.html#admin-delete-a-deployment">Delete the deployments</a> and <a href="./admin_sessions.html#terminate-any-session">terminate the sessions</a> of the project, and wait until all of them have ended. To find the sessions, filter by project. The purge is refused while a session of the project is still running, also a session of a deployment, or while a deployment is still being deleted. The server usually refuses a project in which sessions have run. Nothing is deleted then, and you can leave the project inactive.</li>
 <li data-bai-block="40">Open the <strong>Inactive</strong> list and click <strong>Purge</strong> (trash icon) next to the project&#39;s name.</li>
 <li data-bai-block="41">Type the project name and click <strong>Purge</strong>.</li>
 </ol>

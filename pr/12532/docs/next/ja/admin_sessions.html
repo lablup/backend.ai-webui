@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="セッション" />
   <meta name="twitter:description" content="スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 &gt; セッションを開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 > セッションを開きます。","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 > セッションを開きます。","dateModified":"2026-12-28T21:11:38.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (87fdef3)">v26.11.0-alpha.0 (87fdef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -205,8 +205,8 @@
 
 
 <ol>
-<li data-bai-block="12"><strong>実行中</strong>の一覧で、チェックボックスを使ってセッションを選択します。</li>
-<li data-bai-block="13">選択した件数の横の<strong>セッションを終了する</strong>（電源アイコン）をクリックします。</li>
+<li data-bai-block="12"><strong>実行中</strong>の一覧で、セッションを探します。</li>
+<li data-bai-block="13">1つの場合は、セッション名の横の<strong>セッションを終了する</strong>（電源アイコン）をクリックします。複数の場合は、チェックボックスで選択し、一覧の上の同じアイコンをクリックします。</li>
 <li data-bai-block="14">セッションの数が正しいことを確認し、<strong>終了する</strong>をクリックします。名前が表示されるのは、1つだけ選択した場合です。</li>
 </ol>
 <p data-bai-block="15">まず通常の<strong>終了する</strong>をクリックして待ちます。コンテナの削除には時間がかかることがあります。それでもセッションの状態が異常に長い間変わらない場合にだけ、同じダイアログの<strong>強制終了</strong>を使ってください。強制終了すると、コンテナがエージェントに残ることがあります。<strong>強制終了</strong>のチェックボックスにチェックを入れると、ダイアログにコンテナのIDがエージェントごとに表示されます。IDを書き留めてから<strong>強制終了</strong>ボタンをクリックし、その後、セッションを実行しているサーバーであるエージェントに接続して、残っているコンテナを自分で削除します。サーバーのアドレスは、<a href="./admin_resources.html#manage-agent-nodes">エージェント</a>の詳細に表示されます。</p>
@@ -222,7 +222,7 @@
 <p data-bai-block="21">選択したグループはページのアドレスに残るため、ブックマークしたり、共有したりできます。</p>
 <p><a id="change-session-priority"></a></p>
 <h3 data-bai-block="22" id="admin_sessions-優先度を変更する">優先度を変更する<a class="hash-link" href="#admin_sessions-優先度を変更する" aria-label="Direct link to 優先度を変更する">#</a></h3>
-<p data-bai-block="23">待ち行列での順番は、セッションの優先度で決まります。数字の大きいほうが先です。変更できるのは、セッションが<strong>PENDING</strong>の間だけです。</p>
+<p data-bai-block="23">待ち行列での順番は、セッションの優先度で決まります。数字の大きいほうが先です。変更できるのは、セッションが<strong>PENDING</strong>の間だけです。サーバーが何度か試してもセッションを開始できないと、優先度は10下がります。そのため、設定した値より小さくなることがあります。</p>
 <ol>
 <li data-bai-block="24">セッションの<strong>設定</strong>（歯車アイコン）をクリックします。複数のセッションを変更するには、選択してから一覧の上の<strong>設定</strong>をクリックします。</li>
 <li data-bai-block="25"><strong>優先度</strong>に0～100を入力します。</li>

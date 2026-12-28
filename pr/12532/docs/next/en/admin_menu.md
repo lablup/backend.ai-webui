@@ -66,7 +66,7 @@ Your organization can hide menus, or add its own through plugins.
 
 ## Dashboard
 
-**Dashboard** shows the whole cluster: running and waiting sessions, deployments, agents, failures, and the audit log. You arrange cards, set their time range, and refresh them as on the [user dashboard](#dashboard). Some cards are not shown at first. Add them from the list of cards.
+**Dashboard** shows the whole cluster: running and waiting sessions, deployments, agents, failures, and the audit log. You arrange cards, set their time range, and refresh them as on the [user dashboard](#dashboard). Some cards are not shown at first. To add them, click **Edit** and select them in the list of cards.
 
 ![](images/admin_dashboard.webp)
 

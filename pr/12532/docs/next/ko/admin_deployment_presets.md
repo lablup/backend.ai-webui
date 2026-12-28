@@ -13,7 +13,7 @@ navTitle: 배포 프리셋
 
 ![](images/admin_deployment_preset_list.webp)
 
-이미 잘 동작하는 배포가 있으면 그 설정으로 시작할 수 있습니다. 배포의 **리비전 히스토리**에서 **이 리비전으로 프리셋 생성**을 클릭합니다.
+이미 잘 동작하는 배포가 있으면 그 설정으로 시작할 수 있습니다. 배포의 **리비전 히스토리**에서 리비전의 더보기 메뉴(`...`)를 열고 **이 리비전으로 프리셋 생성**을 선택합니다.
 
 <a id="preset-review-step"></a>
 <a id="create-a-deployment-preset"></a>

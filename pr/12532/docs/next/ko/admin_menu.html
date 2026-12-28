@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="관리자 기능" />
   <meta name="twitter:description" content="슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다.","dateModified":"2026-12-28T17:07:02.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다.","dateModified":"2026-12-28T21:11:38.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (359748c)">v26.11.0-alpha.0 (359748c)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (87fdef3)">v26.11.0-alpha.0 (87fdef3)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -309,7 +309,7 @@
 <p data-bai-block="33">조직에 따라 일부 메뉴가 보이지 않거나, 플러그인으로 추가한 메뉴가 있을 수 있습니다.</p>
 <p><a id="admin-dashboard"></a></p>
 <h2 data-bai-block="34" id="admin_menu-대시보드">대시보드<a class="hash-link" href="#admin_menu-대시보드" aria-label="Direct link to 대시보드">#</a></h2>
-<p data-bai-block="35"><strong>대시보드</strong>는 실행 중이거나 대기 중인 세션, 배포, 에이전트, 실패, 감사로그 등 클러스터 전체의 상태를 보여 줍니다. 카드를 배치하고 기간을 정하고 새로고침하는 방법은 <a href="./dashboard.html#dashboard">사용자 대시보드</a>와 같습니다. 처음에 보이지 않는 카드도 있으니, 필요하면 카드 목록에서 추가하세요.</p>
+<p data-bai-block="35"><strong>대시보드</strong>는 실행 중이거나 대기 중인 세션, 배포, 에이전트, 실패, 감사로그 등 클러스터 전체의 상태를 보여 줍니다. 카드를 배치하고 기간을 정하고 새로고침하는 방법은 <a href="./dashboard.html#dashboard">사용자 대시보드</a>와 같습니다. 처음에 보이지 않는 카드도 있습니다. 추가하려면 <strong>수정</strong>을 클릭하고 카드 목록에서 선택합니다.</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.2</figcaption></figure>
 </p>
 <p data-bai-block="37"><strong>노드별 GPU 사용률</strong> 카드는 노드마다 선 하나로 실제 GPU 사용률(%)을 그립니다. CUDA GPU만 지원하며, 데이터는 <a href="./admin_prometheus_presets.html#prometheus-query-presets">프로메테우스 프리셋</a>에서 읽습니다. 프리셋이 없으면 카드에 <strong>프리셋 생성</strong> 버튼이 나옵니다. 클릭하면 바로 쓸 수 있는 쿼리가 채워진 창이 열립니다. 프리셋이 있는데도 그래프가 없으면 그 기간의 데이터가 프로메테우스에 없는 것입니다.</p>
