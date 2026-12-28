@@ -1,4 +1,9 @@
 # Old address: new address, for all languages. See docs-toolkit README.
+agent_summary.md#columns: agent_summary.md#columns
+dashboard.md#import-github-repository: start_from_url.md#import-github-repository
+dashboard.md#import-gitlab-repository: start_from_url.md#import-gitlab-repository
+dashboard.md#import-hugging-face-model: start_from_url.md#import-hugging-face-model
+dashboard.md#import-notebook: start_from_url.md#import-notebook
 deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page

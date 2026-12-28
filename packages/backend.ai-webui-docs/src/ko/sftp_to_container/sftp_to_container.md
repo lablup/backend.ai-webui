@@ -17,19 +17,19 @@ navTitle: SSH / SFTP 연결
 1. **세션** 페이지에서 세션 이름을 클릭하고 **앱 다이얼로그 보기**를 클릭합니다.
 2. **SSH / SFTP**를 클릭합니다. 연결에 쓸 **사용자**, **호스트**, **포트**와 바로 쓸 수 있는 `sftp`, `scp`, `rsync` 명령이 나옵니다.
 
-**SSH / SFTP**를 클릭해야 연결이 열립니다. 다시 열면 호스트와 포트가 바뀔 수 있으므로 늘 대화 상자에 나온 값을 쓰세요. 매번 같은 포트를 쓰려면 [**선호 포트**](#use_session)를 지정합니다.
+**SSH / SFTP**를 클릭해야 연결이 열립니다. 다시 열면 호스트와 포트가 바뀔 수 있으므로 늘 창에 나온 값을 쓰세요. 매번 같은 포트를 쓰려면 [**선호 포트**](#use_session)를 지정합니다.
 
-대화 상자가 열리지 않으면 [연결 오류](#connection-errors)를 확인하세요.
+창이 열리지 않으면 [연결 오류](#connection-errors)를 확인하세요.
 
 <a id="for-linux-mac"></a>
 
 ## 터미널로 연결하기
 
-대화 상자에 나온 호스트와 포트, 개인 키의 경로를 넣어 실행합니다.
+창에 나온 호스트와 포트, 개인 키의 경로를 넣어 실행합니다.
 
 ```bash
-export SESSION_HOST="<대화 상자의 호스트>"
-export SESSION_PORT="<대화 상자의 포트>"
+export SESSION_HOST="<창에 나온 호스트>"
+export SESSION_PORT="<창에 나온 포트>"
 ssh -i ~/.ssh/id_ed25519 -p "$SESSION_PORT" \
   -o StrictHostKeyChecking=no \
   -o UserKnownHostsFile=/dev/null \
@@ -59,7 +59,7 @@ Windows에서 하는 방법입니다. `.ppk` 키만 받는 프로그램을 쓴�
 
    ![=628px](../images/filezilla_setting.webp)
 
-2. 사이트 관리자를 열고 대화 상자에 나온 호스트, 포트, 사용자로 새 사이트를 만듭니다.
+2. 사이트 관리자를 열고 창에 나온 호스트, 포트, 사용자로 새 사이트를 만듭니다.
 
    ![=798px](../images/filezilla_site_setting.webp)
 
@@ -82,7 +82,7 @@ Windows에서 하는 방법입니다. `.ppk` 키만 받는 프로그램을 쓴�
 
 ### 버튼 없이 연결하기
 
-1. 같은 대화 상자에서 `Host bai-vscode`로 시작하는 블록을 복사합니다.
+1. 같은 창에서 `Host bai-vscode`로 시작하는 블록을 복사합니다.
 2. `~/.ssh/config` 파일에 붙여넣습니다. Windows에서는 `C:\Users\<사용자 이름>\.ssh\config`입니다.
 3. Visual Studio Code의 **View** 메뉴에서 **Command Palette...** 항목을 클릭하고 **Remote-SSH: Connect to Host...** 명령을 실행합니다.
 4. `bai-vscode`를 선택합니다.

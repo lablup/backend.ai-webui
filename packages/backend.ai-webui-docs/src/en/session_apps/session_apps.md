@@ -28,11 +28,13 @@ Some apps need one more step:
 
 ### Let other people open the app
 
-Normally only you can open the apps of your session. To share an app, select **Open app to public** before you click it, then give the address of the app to the others.
+Normally only you can open the apps of your session.
 
 :::warning
-Anyone on the network who knows the address can then use the app, and with it the files and the terminal of your session. Enter the client IP addresses you want to allow, separated by commas.
+Anyone on the network who knows the address of a public app can use it, and with it the files and the terminal of your session. Enter the client IP addresses you want to allow, separated by commas.
 :::
+
+To share an app, select **Open app to public** before you click it, then give the address of the app to the others.
 
 ### Use a port of your choice
 
@@ -44,13 +46,13 @@ Your administrator decides whether **Open app to public** and **Try preferred po
 
 ## Write code in Jupyter Notebook
 
-1. In the app launcher, click **Jupyter Notebook**.
-2. In Jupyter, open the **New** menu and select the environment of your session. An empty notebook opens.
-3. Enter your code and run it.
-
 :::warning
 A new notebook is saved in the folder you opened in Jupyter. If that is not a [mounted folder](#data-and-storage), the notebook is deleted when the session ends.
 :::
+
+1. In the app launcher, click **Jupyter Notebook**.
+2. In Jupyter, open the **New** menu and select the environment of your session. An empty notebook opens.
+3. Enter your code and run it.
 
 <a id="use-web-terminal"></a>
 
@@ -67,9 +69,9 @@ The terminal runs [tmux](https://github.com/tmux/tmux/wiki), which changes how y
 
 tmux keeps copied text to itself. To copy to the clipboard of your computer, turn off its mouse support first:
 
-1. Press `Ctrl-B`, type `:set -g mouse off` and press Enter. The text you type appears at the bottom of the screen.
+1. Press `Ctrl-B`, type `:set -g mouse off` and press `Enter`. The text you type appears at the bottom of the screen.
 2. Select the text with the mouse and press `Ctrl-C`, or `Cmd-C` on a Mac.
-3. To scroll with the mouse wheel again, press `Ctrl-B`, type `:set -g mouse on` and press Enter.
+3. To scroll with the mouse wheel again, press `Ctrl-B`, type `:set -g mouse on` and press `Enter`.
 
 On Windows there is a shorter way. To copy, hold down `Shift` and drag with the right mouse button. To paste, press `Ctrl-Shift-V`.
 
@@ -88,7 +90,7 @@ One terminal can hold several shells. A shell you do not see keeps running.
 | Keys | What they do |
 |---|---|
 | `Ctrl-B`, then `c` | Open a new shell |
-| `Ctrl-B`, then `w` | List the shells. Choose one with the arrow keys and press Enter. |
+| `Ctrl-B`, then `w` | List the shells. Choose one with the arrow keys and press `Enter`. |
 | `Ctrl-B`, then `x`, then `y` | Close the shell. Typing `exit` does the same. |
 
 ![](../images/tmux_multi_session_pane.webp)

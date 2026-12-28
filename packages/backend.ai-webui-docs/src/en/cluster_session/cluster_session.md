@@ -21,11 +21,11 @@ A cluster session gives you the containers and the network. Your code has to div
 ## Start a cluster session
 
 1. [Start a new session](#start-a-new-session) as usual and mount a folder for your data.
-2. In **Resource Allocation**, set the resources of **one** container. Every container gets the same amount: with 4 CPU cores and a cluster size of 3, the session uses 12 cores.
+2. In **Resource Allocation**, set the resources of **one** container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.
 3. In **Cluster Mode**, select a mode:
    - **Single Node**: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays **PENDING**.
    - **Multi Node**: each container is placed by itself, on one or several agents. Choose this when one agent is too small.
-4. Set **Cluster Size** to the number of containers, including the main one. With size 1, you get a normal session.
+4. Below **Cluster Mode**, set the number of containers, including the main one. With 1, you get a normal session.
 5. Launch the session.
 
 The containers are listed under **Kernels** in the session detail panel.

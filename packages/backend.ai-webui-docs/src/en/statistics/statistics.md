@@ -2,74 +2,34 @@
 navTitle: Statistics
 ---
 
-# Statistics Page
+# Statistics
+
+You can see how many resources your sessions were given and how much of them they used. If they use much less than they get, you can start the next ones with less.
 
 <a id="allocation-history"></a>
 
-## Allocation history
+## See what your sessions were given
 
-On the Statistics page, under the Allocation History tab, you can check simple statistics related to the use of
-compute sessions via graphs. You can select the display period using the **Period**
-dropdown at the upper left. The available options are **1 Day** and **1 Week**. You can also click the refresh
-button next to the dropdown to reload the statistics data. The displayed items are as follows.
-
-- Sessions: The number of compute sessions created.
-- CPU: The number of CPU cores allocated to the compute sessions.
-- Memory: The amount of memory allocated to the compute sessions.
-- GPU: The number of GPU units allocated to the compute sessions.
-  If the fractional GPU (fGPU) feature is enabled, it may not match the physical GPU.
-
-Each metric card shows a question-mark icon next to its title. Hover over the icon to see a short description of
-what that metric measures.
-
-:::note
-The statistics shown here are based on terminated compute sessions.
-Also, one week statistics may not be shown for users whose account was created less than a week ago.
-:::
+**Allocation History** shows the number of sessions and the CPU cores, memory and GPUs allocated to them. In **Period**, select **1 Day** or **1 Week**.
 
 ![](../images/usage_panel.webp)
 
+Only finished sessions are counted. If your account is less than a week old, **1 Week** may show nothing. With [fractional GPUs](#gpu-virtualization-and-fractional-gpu-allocation), the GPU number can differ from the number of physical GPUs.
+
 <a id="user-session-history"></a>
 
-## User session history
+## See what your sessions used
 
-In the User Session History tab of the Statistics page, you can view statistics on various resources used by
-sessions through graphs. You can select a custom date range using the date range picker at the upper
-left. The date range picker also provides the following preset options for quick selection:
+**User Session History** compares, for each resource, what the sessions had with what they used:
 
-- **Today**
-- **Last 1 Day**
-- **Last 7 Days**
+- `capacity`: the amount allocated.
+- `used`: the amount used.
+- `Avg Used`, the red dashed line: the average use over the period.
 
-You can also click the refresh button next to the date range picker to reload the statistics data.
-
-:::warning
-If the selected date range exceeds 30 days, data for some dates may not be available when usage is low.
-Try again with a shorter date range if you encounter missing data.
-:::
-
-The metric graphs displayed are dynamically determined by the backend based on the resources available in
-your environment. Common metrics include:
-
-- CPU Util: The amount of CPU time used by the sessions.
-- Memory: The amount of memory used by the sessions.
-- Net Rx: The rate at which the container is receiving network data.
-- Net Tx: The rate at which the container is sending network data.
-
-Depending on the available resources, additional metrics such as GPU Util and GPU Mem may also be displayed.
-
-Each metric card plots two lines over the selected period, identified in the chart legend:
-
-- **Capacity**: The total amount allocated for the metric over the selected period.
-- **Used**: The actual amount the sessions used over the period.
-
-A red dashed reference line labeled **Avg Used** marks the average used value across the selected range, so you
-can quickly compare the current usage against the period average. As on the Allocation History tab, hover the
-question-mark icon next to a metric title to see a description of what the metric measures.
-
-The metric graph cards can be rearranged and resized by dragging, allowing you to customize the layout to
-your preference.
-
-More detailed statistics are shown in the admin-only Control-Panel.
+Select the dates at the upper left. If data is missing in a period of more than 30 days, select a shorter one: days with little use can be left out.
 
 ![](../images/user_session_history.webp)
+
+**CPU Util** counts each core as 100%, so four busy cores show 400%. **Net Rx** and **Net Tx** are the network traffic the containers receive and send. Which other graphs you see depends on the resources of your system.
+
+You can move the graphs and change their size by dragging.

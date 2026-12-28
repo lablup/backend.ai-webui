@@ -79,7 +79,7 @@ The buttons at the top right [open apps](#use_session), show the logs and termin
 
 ### Find out why a session does not start
 
-A session that stays in `PENDING` or fails to start leaves the reason in its scheduling history.
+A session that stays in **PENDING** or fails to start leaves the reason in its scheduling history.
 
 1. Click the clock icon next to the session status.
 2. Look at the top row, which is the latest step. **Phase** and **Message** say what the scheduler tried and what stopped it.
@@ -87,17 +87,15 @@ A session that stays in `PENDING` or fails to start leaves the reason in its sch
 
 ![](../images/session_scheduling_history_modal.webp)
 
-**Result** tells you how a step ended:
+**Result** tells you how a step ended. Apart from **SUCCESS** and **FAILURE**, you can see:
 
 | Result | Meaning |
 |---|---|
-| `SUCCESS` | The step is complete. |
-| `FAILURE` | The step failed. |
-| `NEED_RETRY` | The step has to be tried again. |
-| `EXPIRED` | The attempt took too long. |
-| `GIVE_UP` | The scheduler stopped trying. |
-| `STALE` | The record is out of date. |
-| `SKIPPED` | The step was not needed. |
+| **NEED_RETRY** | The step has to be tried again. |
+| **EXPIRED** | The attempt took too long. |
+| **GIVE_UP** | The scheduler stopped trying. |
+| **STALE** | The record is out of date. |
+| **SKIPPED** | The step was not needed. |
 
 <a id="preemption-statuses"></a>
 
@@ -105,9 +103,9 @@ A session that stays in `PENDING` or fails to start leaves the reason in its sch
 
 When a job with a higher priority needs resources, the scheduler can take them from a running session. You then see one of these statuses:
 
-- `RESERVED`: the session has reserved resources and waits until they are free.
-- `PREEMPTED`: the session was chosen to give up its resources.
-- `RESCHEDULING`: the session gave up its resources and is back in the queue. It is scheduled again automatically.
+- **RESERVED**: the session has reserved resources and waits until they are free.
+- **PREEMPTED**: the session was chosen to give up its resources.
+- **RESCHEDULING**: the session gave up its resources and is back in the queue. It is scheduled again automatically.
 
 These sessions are listed under **Running**. Hover over the status to read the reason.
 

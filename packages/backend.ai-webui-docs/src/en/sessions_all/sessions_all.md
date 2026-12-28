@@ -19,9 +19,9 @@ A compute session is a container that runs your code with the CPU, memory and ac
 
 ![](../images/launch_session_type.webp)
 
-If you mounted no folder, **No storage folder is mounted** appears. To go on without one, click **Start**.
+If you selected no folder, **No storage folder is mounted** appears, even if you have auto-mounted folders. To go on, click **Start**.
 
-A notification at the bottom right follows the session until it runs. Its buttons open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the header.
+A notification at the bottom right shows the status of the session until you close it or the session ends. Its buttons open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the header.
 
 ![=384px](../images/session_notification.webp)
 
@@ -48,7 +48,7 @@ A batch session has three more fields:
 
 <a id="session-naming-rule"></a>
 
-**Session Name** is optional. Without one, the session gets a random name. A name has 4 to 64 characters: letters, digits, hyphens (`-`), underscores (`_`) and periods (`.`). The first and last characters must be a letter, a digit or an underscore.
+**Session Name** is optional. Without one, the session gets a random name. A name has 4 to 64 characters: English letters, digits, hyphens (`-`), underscores (`_`) and periods (`.`). The first and last characters must be an English letter, a digit or an underscore.
 
 <a id="environments-and-resource-allocation"></a>
 
@@ -65,17 +65,17 @@ To use an image that is not in the list, enter its full name in **Image Name (Ma
 ### Set environment variables
 
 1. Under **Variable**, click **Add environment variables**. A row appears.
-2. Enter the name and the value. A name contains only letters, digits and underscores, and does not start with a digit.
+2. Enter the name and the value. A name contains only English letters, digits and underscores, and does not start with a digit. The value cannot be empty, and each name can be used once.
 
 Do not put quotation marks around a value: they become part of it.
 
-The launcher does not remember values that look secret, such as those of `HF_TOKEN` or `DB_PASSWORD`. Enter them again when you start a session from **Recent History** or reload the page.
+The launcher does not remember the values of variables whose name looks secret, such as `HF_TOKEN` or `DB_PASSWORD`. Enter them again when you start a session from **Recent History** or reload the page.
 
 ## Resource Allocation
 
 1. In **Resource Group**, select the group of servers that runs the session. The list shows the groups your administrator opened to you.
 2. In **Resource Presets**, select a set of resources.
-3. To use other amounts, change the fields below the preset. They are shown only if your administrator allows custom amounts.
+3. To use other amounts, change the fields below the preset. The fields for CPU, memory and accelerators are shown only if your administrator allows custom amounts.
 
 ![=700px](../images/launch_session_resource.webp)
 
@@ -96,11 +96,11 @@ Selecting an agent is supported only for sessions with a single container.
 
 ### Use several containers
 
-To run one session on several containers, select **Multi Node** or **Single Node** in **Cluster Mode** and set **Cluster Size**. [Cluster sessions](#backendai-cluster-compute-session) explains which mode to choose.
+To run one session on several containers, select **Multi Node** or **Single Node** in **Cluster Mode** and set the number of nodes or containers below it. With two or more, accelerators can be set only in whole numbers. [Cluster sessions](#backendai-cluster-compute-session) explains which mode to choose.
 
 ![=652px](../images/cluster_mode.webp)
 
-If the size needs more than what is free now, the session waits as **PENDING**.
+If they need more than what is free now, the session waits as **PENDING**.
 
 ### Limit the number of threads
 
@@ -126,7 +126,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 ![=700px](../images/launch_session_data.webp)
 
-Two folders cannot have overlapping container paths. The launcher shows an error until you change one of them.
+Two folders cannot have the same container path, and neither can a folder and an auto-mounted folder. The launcher shows an error until you change one of them.
 
 In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, click its name. The [folder explorer](#explore-folder) opens.
 
@@ -141,8 +141,9 @@ If a folder can no longer be mounted, for example because its sharing has ended,
 
 To reach a server that you run inside the session, enter its port in **Preopen Ports**.
 
-- Enter ports from 1024 to 65535, or a range such as `8000:8010`. Press Enter, a comma or a space after each one.
-- The same port cannot be entered twice, and your administrator sets how many are allowed.
+- Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press Enter, a comma or a space after each one.
+- The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.
+- Ports 2000, 2001, 2200, 7681 and 7682 are used by the system and cannot be opened.
 
 ![=700px](../images/launch_session_network.webp)
 
@@ -152,7 +153,7 @@ When the session runs, each port is listed in the [app launcher](#use_session). 
 
 ## Confirm and Launch
 
-If a card reports an error, click **Edit** on it. **Launch** stays disabled until every error is gone.
+If a card reports an error, click **Edit** on it. **Launch** stays disabled until every error is gone. If it is disabled and no card reports an error, go back through the steps and look for a message under a field.
 
 ![=708px](../images/launch_session_confirm.webp)
 
@@ -164,15 +165,15 @@ If a card reports an error, click **Edit** on it. **Launch** stays disabled unti
 
 ![](../images/session_start_multiple_dropdown.webp)
 
-If the total exceeds your remaining session quota, a warning appears and some of the sessions can stay pending.
+If the total exceeds your remaining session quota or the free resources, a warning appears and some of the sessions can stay pending.
 
 ## Recent History
 
 To start a session with the settings of an earlier one:
 
 1. At the top of the launcher, click **Recent History**.
-2. Click the name of a session. **Confirm and Launch** opens with its settings. The new session gets a name based on the old one.
+2. Click the name of a session. **Confirm and Launch** opens with its settings. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.
 
-The list holds the five latest sessions. To keep an entry longer, pin it. You can also rename an entry. The history is saved with your account, so you see it in every browser.
+The list holds your five latest launches. Sessions launched together are one entry. To keep an entry longer, pin it. You can also rename an entry; the name of the next session does not change. The history is saved with your account, so you see it in every browser.
 
 ![](../images/recent_history_modal.webp)

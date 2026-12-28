@@ -4,26 +4,18 @@ navTitle: Agent Summary
 
 # Agent Summary
 
-The Agent Summary page gives you a read-only overview of the compute **agents** (agent nodes) available to your project and how their resources are currently allocated. Use it to check how much CPU, memory, and accelerator capacity remains before you create a compute session.
+You can see how much CPU, memory and accelerators are free on each agent before you start a session. An agent is a server that runs sessions.
+
+The page is hidden by default. Your administrator can turn it on.
 
 ![](../images/agent_summary.webp)
 
-:::note
-Depending on the server configuration, the Agent Summary feature may not be available. In that case, please contact the administrator of your system.
-:::
+The list shows the agents you can use. Agents that only transfer files are left out. To see agents that are no longer connected, select **Terminated**.
 
-## Columns
+<a id="columns"></a>
 
-The agent list displays the following columns:
+## Find an agent with free resources
 
-- **ID**: The unique identifier of the agent.
-- **Architecture**: The CPU architecture of the agent (for example, `x86_64`).
-- **Allocation**: The occupied and available capacity for each resource slot on the agent, shown with a utilization progress bar.
-   * CPU is shown as the number of cores, memory in GiB, and any accelerators (such as GPU or fGPU) present on the agent are listed as additional slots.
-   * The progress bar turns red when utilization exceeds 80%.
-- **Resource Group**: The resource group the agent belongs to.
-- **Schedulable**: Whether the agent can accept new sessions. A check icon indicates the agent is schedulable, while a dimmed minus icon indicates it is not.
-
-:::note
-Agents that belong to SFTP-dedicated resource groups are automatically excluded from this list, so storage-only agents do not appear here.
-:::
+1. Look at **Allocation**. It shows how much of each resource is in use. The bar turns red above 80%.
+2. Check that **Schedulable** has a check mark. An agent without one takes no new sessions.
+3. Note the **Resource Group** of the agent, and select it when you [start your session](#start-a-new-session).
