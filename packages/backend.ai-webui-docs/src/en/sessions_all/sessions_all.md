@@ -94,9 +94,9 @@ If you ask for more than what is free now, the session waits as **PENDING** unti
 
 ### Select an agent
 
-By default the scheduler chooses the agent, the server that runs the session. If your administrator shows **Select Agent**, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.
+By default the scheduler chooses the agent, the server that runs the session. If your administrator shows **Select Agent**, you can name the agents you prefer. The list shows what is free on each agent.
 
-Selecting an agent is supported only for sessions with a single container.
+The scheduler uses the agents you selected if they have enough free resources. If not, the session runs on another agent, or waits if your administrator allows only the selected ones.
 
 ### Use several containers
 
