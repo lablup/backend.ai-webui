@@ -127,7 +127,7 @@ Some Windows programs, such as PuTTY, need the private key in PPK format. Conver
 
 ## See where you are logged in
 
-**Login Sessions** in **Preferences** lists every place where your account is logged in, and when it was last used there.
+**Login Sessions** in **Preferences** lists every place where your account is logged in, and when you logged in there.
 
 ![](../images/login_sessions_tab.webp)
 

@@ -12,7 +12,7 @@ To log in you need the address of your WebUI and an account. If you have no acco
 ## Log in
 
 1. Open the address of your WebUI. If you are asked for a **Login Endpoint**, [enter the server address](#api-endpoint) first.
-2. Enter your email or username and your password.
+2. Enter your email address and your password. A username works only if your administrator says so.
 3. Click **Login**.
 
 ![](../images/login_dialog.webp)
@@ -118,7 +118,7 @@ Click your name in the upper-right corner and select **Log Out**. If the top bar
 
 | Message | What it means | What to do |
 |---|---|---|
-| **Login information mismatch. Check your information** | The email, username or password is wrong. | Type them again. If you forgot the password, [reset it](#when-you-forgot-your-password). |
+| **Login information mismatch. Check your information** | The email or password is wrong, or you entered a username. | Type them again, with your email address. If you forgot the password, [reset it](#when-you-forgot-your-password). |
 | **There have been too many login failures in a short time. Login is blocked for a while.** | The server blocks more attempts for some time. | Wait, then try again. If it is urgent, ask your administrator to lift the block. |
 | **Cannot connect to the server.** and a hint | The server is down, or your network does not reach it. | Check your network. If other sites open, tell your administrator. |
 | **Login failed. Check login information.** | The server refused the login for another reason. | Read the reason below the message, and send it to your administrator if it does not help. |
