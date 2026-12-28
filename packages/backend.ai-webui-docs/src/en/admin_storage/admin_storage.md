@@ -42,7 +42,7 @@ If **Mount** is on and **Download** or **Upload** is off, users can read and cha
 
 ## Set the permissions for project folders
 
-In a project folder, users have every permission that the domain, the project, or the [keypair resource policy](#keypair-resource-policy) of their [main access key](#create-and-update-users) grants. To take a permission away, you have to remove it from all three. The permissions of the domain and the project also apply to users' own folders.
+In a project folder, permissions come from the domain, from projects, and from the [keypair resource policy](#keypair-resource-policy) of the user's [main access key](#create-and-update-users). To take a permission away, remove it everywhere it is granted: in the domain, in the projects the user belongs to, and in that policy. **Create** is different: only the domain and the project of the new folder count. The permissions of the domain and the projects also apply to users' own folders.
 
 ![](../images/project_folder_permission_tab.webp)
 
@@ -69,7 +69,7 @@ For their own folders, users have every permission that at least one of these gr
 - their domain
 - a project they belong to
 
-This tab changes the keypair resource policies. To take a permission away, remove it from all three. You change the permissions of the domain and the projects on the **Project Folder Permissions** tab. They apply to project folders too.
+This tab changes the keypair resource policies. To take a permission away, remove it everywhere it is granted. You change the permissions of the domain and the projects on the **Project Folder Permissions** tab. They apply to project folders too.
 
 ![](../images/user_folder_permission_tab.webp)
 
@@ -85,9 +85,9 @@ The change applies to everyone with that policy, in project folders too. To chan
 
 ## Limit the space of a user or project
 
-A quota works only on storage that supports it, such as XFS, CephFS, NetApp or Pure Storage. On other hosts, the **Capacity** tab says that quotas are not supported.
+A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the **Capacity** tab says that quotas are not supported.
 
-Without a quota of its own, a user or project has the **Max Folder Size** of its [user policy](#user-resource-policy) or [project policy](#project-resource-policy). That limit is for all its folders together. It does not apply either on storage without quota support.
+When the first folder of a user or project is created on a host, the **Max Folder Size** of the [user policy](#user-resource-policy) or [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit, so set a quota here instead. On storage without quota support, there is no limit.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>
@@ -110,7 +110,7 @@ Without a quota of its own, a user or project has the **Max Folder Size** of its
 1. On the **Capacity** tab, choose the user or project.
 2. Click **Unset** next to the quota scope ID and confirm.
 
-The **Max Folder Size** of the policy applies again.
+The user or project then has no limit on this host. The **Max Folder Size** of the policy does not come back, so set a new quota if you need a limit. On some storage, such as XFS and NetApp, a quota cannot be removed and **Unset** shows an error. Set a larger **Hard Limit** there instead.
 
 <a id="admin-storage-folders"></a>
 
