@@ -1,11 +1,11 @@
 ---
-navTitle: 전체 프로젝트의 배포
+navTitle: 배포
 ---
 
 <a id="admin-deployments-page"></a>
 <a id="admin-serving-page"></a>
 
-# 전체 프로젝트의 배포
+# 배포
 
 슈퍼 관리자가 모든 프로젝트의 배포를 찾고 수정하고 삭제하는 곳입니다. 관리자 콘솔에서 **배포**를 엽니다.
 

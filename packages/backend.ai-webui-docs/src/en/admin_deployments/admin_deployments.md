@@ -1,11 +1,11 @@
 ---
-navTitle: Deployments of All Projects
+navTitle: Deployments
 ---
 
 <a id="admin-deployments-page"></a>
 <a id="admin-serving-page"></a>
 
-# Deployments of all projects
+# Deployments
 
 Superadmins find, edit, and delete the deployments of every project here. In the admin console, open **Deployments**.
 

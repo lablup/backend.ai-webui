@@ -36,7 +36,7 @@ If a deployment already works well, you can start from it: in its **Revision His
 | **Name** | Required, without spaces. A name such as `vLLM-GPU-Large` helps users choose |
 | **Description** | What the preset is meant for |
 | **Runtime** | Required. The program that serves the model, such as vLLM or SGLang |
-| **Runtime Parameters** | [Values for the runtime](#runtime-parameters). Not shown for **Custom** |
+| **Runtime Parameters** | Values for the [parameters of the runtime](#runtime-variant-presets). Not shown for **Custom** |
 | **Service Configuration** | [How the server is started](#service-configuration). Shown for **Custom** and other runtimes that read files from the model folder |
 | **Enable Health Check**, **Pre-Start Actions** | The same as in the [revision settings](#health-check-and-pre-start-actions). The health check is off at first |
 | **Image** | Required. The image the replicas run |

@@ -3,6 +3,7 @@ deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#admin-only-dashboard-card: admin_menu.md#admin-dashboard
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#deployment-detail-page-revisions: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#creating-a-model-card: admin_model_store.md#creating-a-model-card
 admin_menu.md#editing-a-model-card: admin_model_store.md#creating-a-model-card
 admin_menu.md#deleting-model-cards: admin_model_store.md#deleting-model-cards
