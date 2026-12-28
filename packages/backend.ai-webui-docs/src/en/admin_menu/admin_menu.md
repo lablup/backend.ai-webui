@@ -982,9 +982,9 @@ The meaning of each field is similar to the user resource policy. The difference
 project resource policy is applied to the project folders, while the user resource policy is
 applied to the folders created without choosing a project. The folders created in **My Project** are
 project folders of the user's personal project. To change how many can be created, assign a project
-resource policy to that project on the [Projects page](#manage-projects). **Max Folder Size** is used only
-when the first folder of the project is created on a storage host. After that,
-[set a quota](#set-project-quota).
+resource policy to that project on the [Projects page](#manage-projects). **Max Folder Count** then counts
+all folders in **My Project**. **Max Folder Size** is used only when the first folder of the project is
+created on a storage host. After that, [set a quota](#set-project-quota).
 
 If you want to make changes, click the **Edit** (pencil) action in the Name column; the dialog is titled
 **Edit Project Resource Policy** and its submit button reads **Save**. Resource policy
