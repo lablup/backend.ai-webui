@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-28T16:02:35.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-28T18:07:42.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -543,13 +543,13 @@
 <p><a id="prestart-actions"></a></p>
 <p data-bai-block="176"><strong>คำอธิบายการดำเนินการบริการที่รองรับใน Backend.AI การให้บริการโมเดล</strong></p>
 <ul>
-<li data-bai-block="177"><p><code>write_file</code>: การดำเนินการเพื่อสร้างไฟล์ด้วยชื่อไฟล์ที่กำหนดและเพิ่มเนื้อหา
+<li data-bai-block="177"><p><code>write_file</code>: การดำเนินการเพื่อสร้างไฟล์ด้วยชื่อไฟล์ที่กำหนด หากมีไฟล์อยู่แล้ว เนื้อหาเดิมจะถูกแทนที่
 สิทธิ์การเข้าถึงเริ่มต้นคือ <code>644</code></p>
 <ul>
 <li data-bai-block="178"><code>arg/filename</code>: ระบุชื่อไฟล์</li>
 <li data-bai-block="179"><code>body</code>: ระบุเนื้อหาที่จะเพิ่มลงในไฟล์</li>
 <li data-bai-block="180"><code>mode</code>: ระบุสิทธิ์การเข้าถึงไฟล์</li>
-<li data-bai-block="181"><code>append</code>: ตั้งค่าว่าจะเขียนทับหรือผนวกเนื้อหาลงในไฟล์เป็น <code>True</code> หรือ <code>False</code></li>
+<li data-bai-block="181"><code>append</code>: ไม่ว่าค่านี้จะเป็นอะไร ไฟล์จะถูกเขียนใหม่เสมอ และเนื้อหาเดิมจะหายไป หากต้องการเก็บเนื้อหาเดิมไว้ ให้ใช้ชื่อไฟล์อื่น</li>
 </ul>
 </li>
 <li data-bai-block="182"><p><code>write_tempfile</code>: การดำเนินการเพื่อสร้างไฟล์ด้วยชื่อไฟล์ชั่วคราว (<code>.py</code>) และผนวกเนื้อหา

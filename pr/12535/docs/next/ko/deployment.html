@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-28T16:02:35.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-28T18:07:42.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -533,13 +533,13 @@
 <p><a id="prestart-actions"></a></p>
 <p data-bai-block="174"><strong>Backend.AI 배포에서 지원되는 서비스 작업 설명</strong></p>
 <ul>
-<li data-bai-block="175"><p><code>write_file</code>: 지정된 파일 이름으로 파일을 생성하고 내용을 추가하는 작업입니다.
+<li data-bai-block="175"><p><code>write_file</code>: 지정된 파일 이름으로 파일을 생성하는 작업입니다. 파일이 이미 있으면 내용이 대체됩니다.
 기본 액세스 권한은 <code>644</code>입니다.</p>
 <ul>
 <li data-bai-block="176"><code>arg/filename</code>: 파일 이름 지정</li>
 <li data-bai-block="177"><code>body</code>: 파일에 추가할 내용 지정</li>
 <li data-bai-block="178"><code>mode</code>: 파일의 액세스 권한 지정</li>
-<li data-bai-block="179"><code>append</code>: 파일 내용의 덮어쓰기 또는 추가를 <code>True</code> 또는 <code>False</code>로 설정</li>
+<li data-bai-block="179"><code>append</code>: 이 값과 관계없이 파일은 항상 새로 쓰이며, 이전 내용은 사라집니다. 이전 내용을 유지하려면 다른 파일 이름을 사용하세요.</li>
 </ul>
 </li>
 <li data-bai-block="180"><p><code>write_tempfile</code>: 임시 파일 이름(<code>.py</code>)으로 파일을 생성하고 내용을 추가하는 작업입니다.

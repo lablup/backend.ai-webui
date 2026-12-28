@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-28T16:02:35.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-28T18:07:42.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -543,13 +543,13 @@
 <p><a id="prestart-actions"></a></p>
 <p data-bai-block="176"><strong>Backend.AIモデルサービングでサポートされているサービスアクションの説明</strong></p>
 <ul>
-<li data-bai-block="177"><p><code>write_file</code>: 指定されたファイル名でファイルを作成し、内容を追加するアクションです。
+<li data-bai-block="177"><p><code>write_file</code>: 指定されたファイル名でファイルを作成するアクションです。ファイルがすでにある場合、その内容は置き換えられます。
 デフォルトのアクセス権限は <code>644</code> です。</p>
 <ul>
 <li data-bai-block="178"><code>arg/filename</code>: ファイル名を指定</li>
 <li data-bai-block="179"><code>body</code>: ファイルに追加する内容を指定</li>
 <li data-bai-block="180"><code>mode</code>: ファイルのアクセス権限を指定</li>
-<li data-bai-block="181"><code>append</code>: ファイルへの内容の上書きまたは追加を <code>True</code> または <code>False</code> で設定</li>
+<li data-bai-block="181"><code>append</code>: この値に関係なく、ファイルは常に新しく書き込まれ、以前の内容は失われます。以前の内容を残すには、別のファイル名を使用してください。</li>
 </ul>
 </li>
 <li data-bai-block="182"><p><code>write_tempfile</code>: 一時ファイル名（<code>.py</code>）でファイルを作成し、内容を追加するアクションです。

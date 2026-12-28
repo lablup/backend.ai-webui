@@ -1972,10 +1972,17 @@ Sessions, Usage Records, and Usage Buckets.
 ![](images/admin_data_retention_policy_list.webp)
 
 - **Create Policy**: Click **Create Policy**, choose a **Policy Target**, enter a retention period of at least
-  1 day, and choose whether the policy is enabled. Only one policy can exist per target.
+  1 day, and set **Enabled**. It is already on for a new policy, so turn it off if nothing may be deleted yet.
+  Only one policy can exist per target.
 - **Edit**: Use the edit action in the row to change the **Policy Target**, the retention period, or the
   enabled setting.
 - **Delete**: Use the delete action in the row.
+
+:::danger
+The list also has a **PROJECTS** policy, which is off at first. If you turn it on, the personal projects of
+purged users are deleted when the retention period is over. Their sessions, deployments, and folders are
+deleted with them, including the files in the folders. This cannot be undone.
+:::
 
 <a id="client-ip-masking"></a>
 

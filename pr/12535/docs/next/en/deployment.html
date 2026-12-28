@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Deployments" />
   <meta name="twitter:description" content="Backend.AI lets you deploy AI models as inference services through the Deployments feature." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-28T16:02:35.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-28T18:07:42.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -553,12 +553,12 @@ synchronized with the status displayed in the user interface.</p>
 <p data-bai-block="176"><strong>Description for Service Action Supported in Backend.AI Model Serving</strong></p>
 <ul>
 <li data-bai-block="177"><p><code>write_file</code>: This is an action to create a file with the given
-file name and append control to it. the default access permission is <code>644</code>.</p>
+file name. If the file already exists, its content is replaced. The default access permission is <code>644</code>.</p>
 <ul>
 <li data-bai-block="178"><code>arg/filename</code>: Specify the file name</li>
 <li data-bai-block="179"><code>body</code>: Specify the content to be added to the file.</li>
 <li data-bai-block="180"><code>mode</code>: Specify the file&#39;s access permissions.</li>
-<li data-bai-block="181"><code>append</code>: Set whether to overwrite or append content to the file as <code>True</code> or <code>False</code> .</li>
+<li data-bai-block="181"><code>append</code>: The file is always written new, whatever this value is, and its earlier content is lost. To keep that content, use another file name.</li>
 </ul>
 </li>
 <li data-bai-block="182"><p><code>write_tempfile</code>: This is an action to create a file with
