@@ -169,4 +169,4 @@ If some folders cannot be deleted, a dialog lists them with the reason under **E
 
 ![=520px](../images/vfolder_delete_dialog.webp)
 
-The deletion is refused while something uses the folder. [Terminate the session](#delete_session), [delete the deployment](#deployment-detail-page), or ask your administrator to delete the model card. Then try again. Once it has started, **Restore** and **Delete** are disabled.
+The deletion is refused while a session, an active deployment or a model card uses the folder. [Terminate the session](#delete_session), [delete the deployment](#deployment-detail-page), or ask your administrator to delete the model card. Then try again. Once the deletion has started, **Restore** and **Delete** are disabled.
