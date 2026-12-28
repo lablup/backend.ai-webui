@@ -260,7 +260,7 @@ If a session cannot be started, the scheduler tries again. After the number of t
 
 1. Next to **Scheduler**, click **Config**.
 2. Select the scheduler whose retries you want to set: **FIFO**, **LIFO**, **DRF** or **Fair Share**. This does not change which scheduler a resource group uses.
-3. In **Session creation retries**, enter a number, or select **Unset** to remove the value. For schedulers other than **FIFO**, only 0 and **Unset** are accepted.
+3. In **Session creation retries**, enter a number, or select **Unset** to remove the value. For schedulers other than **FIFO**, only **Unset** can be saved.
 4. Click **Save**.
 
 ![=360px](../images/system_setting_dialog_scheduler_settings.webp)
