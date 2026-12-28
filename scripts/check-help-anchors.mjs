@@ -363,6 +363,11 @@ export function checkEntries(entries, index, kept = new Map()) {
   return problems;
 }
 
+/** Entries whose target moved: the link forwards, but the entry is out of date. */
+export function forwardedEntries(entries, index) {
+  return entries.filter((entry) => checkEntries([entry], index).length > 0);
+}
+
 function main() {
   const { entries } = JSON.parse(fs.readFileSync(HELP_ANCHORS_PATH, "utf8"));
   const indexes = new Map(
@@ -387,6 +392,20 @@ function main() {
   console.log(
     `Checked ${entries.length} help-anchor entries against published manual pages (${pageCounts}).`,
   );
+  if (problems.length === 0) {
+    const moved = new Set(
+      DOCS_LANGUAGES.flatMap((lang) =>
+        forwardedEntries(entries, indexes.get(lang)).map(entryLabel),
+      ),
+    );
+    // The assistant looks the page up in the search index, which has no forwards.
+    for (const label of moved) {
+      const message = `${label}: the manual address moved. The help button follows the forward, but the WebUI Assistant does not find the page. Update the entry.`;
+      console.log(
+        process.env.GITHUB_ACTIONS ? `::warning::${message}` : `  ${message}`,
+      );
+    }
+  }
   const welcomeProblems = DOCS_LANGUAGES.flatMap((lang) => {
     const file = path.join(DOCS_ROOT, lang, "welcome.yaml");
     if (!fs.existsSync(file)) return [];
