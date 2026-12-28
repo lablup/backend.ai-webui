@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="스토리지 폴더 공유" />
   <meta name="twitter:description" content="폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 폴더 소유자, 슈퍼 관리자, 폴더가 속한 프로젝트의 관리자만 공유할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 공유","inLanguage":"ko","description":"폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 폴더 소유자, 슈퍼 관리자, 폴더가 속한 프로젝트의 관리자만 공유할 수 있습니다.","dateModified":"2026-12-28T17:04:04.000Z","url":"https://webui.docs.backend.ai/next/ko/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 공유","inLanguage":"ko","description":"폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 폴더 소유자, 슈퍼 관리자, 폴더가 속한 프로젝트의 관리자만 공유할 수 있습니다.","dateModified":"2026-12-28T19:28:59.000Z","url":"https://webui.docs.backend.ai/next/ko/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ce21fe)">v26.11.0-alpha.0 (2ce21fe)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,12 +243,20 @@
 <p><a id="share-project-storage-folders-with-project-members"></a></p>
 <h2 data-bai-block="46" id="share_vfolder-프로젝트-구성원과-공유하기">프로젝트 구성원과 공유하기<a class="hash-link" href="#share_vfolder-프로젝트-구성원과-공유하기" aria-label="Direct link to 프로젝트 구성원과 공유하기">#</a></h2>
 <p data-bai-block="47">프로젝트에 폴더를 만들면 초대하지 않아도 모든 구성원이 그 폴더를 열고 마운트할 수 있습니다. 그 프로젝트에 폴더를 만들 권한이 있어야 합니다.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="49">프로젝트 폴더에서는 기본적으로 프로젝트의 모든 구성원이 폴더 탐색기에서 파일을 바꾸거나 지울 수 있고, 폴더 자체도 삭제할 수 있습니다. 다른 사람이 바꾸거나 지우면 안 되는 파일은 <strong>내 프로젝트</strong>에 폴더를 만들어 <strong>읽기 전용</strong>으로 공유합니다.</p>
+</div></div>
+
+
 <ol>
-<li data-bai-block="48">상단 바의 프로젝트 선택기에서 프로젝트를 선택합니다.</li>
-<li data-bai-block="49"><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. <strong>대상 프로젝트</strong>에서 <strong>현재 프로젝트</strong>를 선택합니다.</li>
+<li data-bai-block="50">상단 바의 프로젝트 선택기에서 프로젝트를 선택합니다.</li>
+<li data-bai-block="51"><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. <strong>대상 프로젝트</strong>에서 <strong>현재 프로젝트</strong>를 선택합니다.</li>
 </ol>
-<p data-bai-block="50">처음에는 다른 구성원이 세션에서 폴더를 읽기만 할 수 있습니다. 쓸 수 있게 하려면 프로젝트 관리자나 슈퍼 관리자가 <a href="#adjust-permission-for-shared-folders">권한 바꾸기</a>처럼 <strong>기본 마운트 권한</strong>을 <strong>읽기 및 쓰기</strong>로 바꿉니다. <strong>모델</strong> 폴더에서는 <strong>읽기 및 쓰기</strong>를 고를 수 없으므로, 다른 구성원에게는 계속 읽기 전용입니다.</p>
-<p data-bai-block="51">프로젝트의 모든 세션에 폴더를 마운트하려면 폴더를 만들 때 <a href="./mount_vfolder.html#automount-folder"><strong>자동 마운트 설정</strong></a>을 켭니다.</p>
+<p data-bai-block="52">처음에는 다른 구성원이 세션에서 폴더를 읽기만 할 수 있습니다. 쓸 수 있게 하려면 프로젝트 관리자나 슈퍼 관리자가 <a href="#adjust-permission-for-shared-folders">권한 바꾸기</a>처럼 <strong>기본 마운트 권한</strong>을 <strong>읽기 및 쓰기</strong>로 바꿉니다. <strong>모델</strong> 폴더에서는 <strong>읽기 및 쓰기</strong>를 고를 수 없으므로, 다른 구성원에게는 계속 읽기 전용입니다.</p>
+<p data-bai-block="53">프로젝트의 모든 세션에 폴더를 마운트하려면 폴더를 만들 때 <a href="./mount_vfolder.html#automount-folder"><strong>자동 마운트 설정</strong></a>을 켭니다.</p>
 
 </section>
     <div class="page-footer">

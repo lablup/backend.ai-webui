@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Share Storage Folders" />
   <meta name="twitter:description" content="Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions.","dateModified":"2026-12-28T17:04:04.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions.","dateModified":"2026-12-28T19:28:59.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ce21fe)">v26.11.0-alpha.0 (2ce21fe)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,12 +243,20 @@
 <p><a id="share-project-storage-folders-with-project-members"></a></p>
 <h2 data-bai-block="46" id="share_vfolder-share-with-the-members-of-a-project">Share with the members of a project<a class="hash-link" href="#share_vfolder-share-with-the-members-of-a-project" aria-label="Direct link to Share with the members of a project">#</a></h2>
 <p data-bai-block="47">Create the folder in the project, and every member can open and mount it without an invitation. You need permission to create folders in that project.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div class="admonition-content">
+
+<p data-bai-block="49">In a project folder, every member of the project can by default change and delete the files in the folder explorer, and delete the folder itself. For files that others must not touch, create the folder in <strong>My Project</strong> and share it as <strong>Read only</strong>.</p>
+</div></div>
+
+
 <ol>
-<li data-bai-block="48">In the project selector in the top bar, select the project.</li>
-<li data-bai-block="49"><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Under <strong>Target Project</strong>, select <strong>Current Project</strong>.</li>
+<li data-bai-block="50">In the project selector in the top bar, select the project.</li>
+<li data-bai-block="51"><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Under <strong>Target Project</strong>, select <strong>Current Project</strong>.</li>
 </ol>
-<p data-bai-block="50">At first, the other members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the <strong>Default mount permission</strong> to <strong>Read &amp; Write</strong> as in <a href="#adjust-permission-for-shared-folders">Change permissions</a>. For a <strong>Models</strong> folder, <strong>Read &amp; Write</strong> cannot be selected there, so it stays read-only for the other members.</p>
-<p data-bai-block="51">To mount the folder in every session of the project, turn on <strong>Auto-mount settings</strong> when you create the folder. See <a href="./mount_vfolder.html#automount-folder">Auto-mounted folders</a>.</p>
+<p data-bai-block="52">At first, the other members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the <strong>Default mount permission</strong> to <strong>Read &amp; Write</strong> as in <a href="#adjust-permission-for-shared-folders">Change permissions</a>. For a <strong>Models</strong> folder, <strong>Read &amp; Write</strong> cannot be selected there, so it stays read-only for the other members.</p>
+<p data-bai-block="53">To mount the folder in every session of the project, turn on <strong>Auto-mount settings</strong> when you create the folder. See <a href="./mount_vfolder.html#automount-folder">Auto-mounted folders</a>.</p>
 
 </section>
     <div class="page-footer">

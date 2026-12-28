@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージフォルダの共有" />
   <meta name="twitter:description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。共有できるのは、フォルダの所有者、スーパー管理者、フォルダが属するプロジェクトの管理者です。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。共有できるのは、フォルダの所有者、スーパー管理者、フォルダが属するプロジェクトの管理者です。","dateModified":"2026-12-28T17:04:50.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。共有できるのは、フォルダの所有者、スーパー管理者、フォルダが属するプロジェクトの管理者です。","dateModified":"2026-12-28T19:28:59.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ce21fe)">v26.11.0-alpha.0 (2ce21fe)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,12 +243,20 @@
 <p><a id="share-project-storage-folders-with-project-members"></a></p>
 <h2 data-bai-block="46" id="share_vfolder-プロジェクトのメンバーと共有する">プロジェクトのメンバーと共有する<a class="hash-link" href="#share_vfolder-プロジェクトのメンバーと共有する" aria-label="Direct link to プロジェクトのメンバーと共有する">#</a></h2>
 <p data-bai-block="47">プロジェクトにフォルダを作成すると、招待しなくてもメンバー全員がそのフォルダを開いてマウントできます。そのプロジェクトにフォルダを作成する権限が必要です。</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div class="admonition-content">
+
+<p data-bai-block="49">プロジェクトのフォルダでは、デフォルトで、プロジェクトのメンバー全員がフォルダエクスプローラーでファイルを変更、削除でき、フォルダ自体も削除できます。ほかの人に変更、削除されたくないファイルは、<strong>マイプロジェクト</strong>にフォルダを作成して、<strong>読み取り専用</strong>で共有してください。</p>
+</div></div>
+
+
 <ol>
-<li data-bai-block="48">トップバーのプロジェクトセレクターで、プロジェクトを選択します。</li>
-<li data-bai-block="49"><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。<strong>対象プロジェクト</strong>で<strong>現在のプロジェクト</strong>を選択します。</li>
+<li data-bai-block="50">トップバーのプロジェクトセレクターで、プロジェクトを選択します。</li>
+<li data-bai-block="51"><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。<strong>対象プロジェクト</strong>で<strong>現在のプロジェクト</strong>を選択します。</li>
 </ol>
-<p data-bai-block="50">最初は、ほかのメンバーはセッションでフォルダを読み取ることしかできません。書き込めるようにするには、プロジェクト管理者またはスーパー管理者が、<a href="#adjust-permission-for-shared-folders">権限を変更する</a>の手順で<strong>デフォルトのマウント権限</strong>を<strong>読み書き可能</strong>に変更します。<strong>モデル</strong>フォルダでは<strong>読み書き可能</strong>を選択できないため、ほかのメンバーは読み取りしかできません。</p>
-<p data-bai-block="51">プロジェクトのすべてのセッションにフォルダをマウントするには、フォルダを作成するときに<strong>自動マウント設定</strong>をオンにします。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</p>
+<p data-bai-block="52">最初は、ほかのメンバーはセッションでフォルダを読み取ることしかできません。書き込めるようにするには、プロジェクト管理者またはスーパー管理者が、<a href="#adjust-permission-for-shared-folders">権限を変更する</a>の手順で<strong>デフォルトのマウント権限</strong>を<strong>読み書き可能</strong>に変更します。<strong>モデル</strong>フォルダでは<strong>読み書き可能</strong>を選択できないため、ほかのメンバーは読み取りしかできません。</p>
+<p data-bai-block="53">プロジェクトのすべてのセッションにフォルダをマウントするには、フォルダを作成するときに<strong>自動マウント設定</strong>をオンにします。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</p>
 
 </section>
     <div class="page-footer">

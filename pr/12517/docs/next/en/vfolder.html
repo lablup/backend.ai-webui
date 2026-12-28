@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Data" />
   <meta name="twitter:description" content="Keep your files in a storage folder, because everything else in a session is deleted when the session ends." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Data","inLanguage":"en","description":"Keep your files in a storage folder, because everything else in a session is deleted when the session ends.","dateModified":"2026-12-28T18:12:58.000Z","url":"https://webui.docs.backend.ai/next/en/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Data","inLanguage":"en","description":"Keep your files in a storage folder, because everything else in a session is deleted when the session ends.","dateModified":"2026-12-28T19:30:47.000Z","url":"https://webui.docs.backend.ai/next/en/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ce21fe)">v26.11.0-alpha.0 (2ce21fe)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -171,157 +171,165 @@
 <p><a id="create-storage-folder"></a>
 <a id="create_storage_folder"></a></p>
 <h2 data-bai-block="15" id="vfolder-create-a-storage-folder">Create a storage folder<a class="hash-link" href="#vfolder-create-a-storage-folder" aria-label="Direct link to Create a storage folder">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div class="admonition-content">
+
+<p data-bai-block="17">In a project folder, every member of the project can by default change and delete the files in the folder explorer, and delete the folder itself. For files that others must not touch, create the folder in <strong>My Project</strong>.</p>
+</div></div>
+
+
 <ol>
-<li data-bai-block="16">On the <strong>Data</strong> page, click <strong>Create Folder</strong>.</li>
-<li data-bai-block="17">Under <strong>Target Project</strong>, select who the folder is for.<ul>
-<li data-bai-block="18"><strong>Current Project</strong>: every member of the project can open and mount it. At first, the other members can only read it in their sessions, and you can also write.</li>
-<li data-bai-block="19"><strong>My Project</strong>: only you and the people you <a href="./share_vfolder.html#share-storage-folders-with-other-users">share it with</a> can see it.</li>
+<li data-bai-block="18">On the <strong>Data</strong> page, click <strong>Create Folder</strong>.</li>
+<li data-bai-block="19">Under <strong>Target Project</strong>, select who the folder is for.<ul>
+<li data-bai-block="20"><strong>Current Project</strong>: every member of the project can open and mount it. In sessions, the other members can only read it at first, and you can also write.</li>
+<li data-bai-block="21"><strong>My Project</strong>: only you, the people you <a href="./share_vfolder.html#share-storage-folders-with-other-users">share it with</a> and administrators can see it.</li>
 </ul>
 </li>
-<li data-bai-block="20">Enter a <strong>Folder name</strong> of up to 64 characters. Use letters, numbers, hyphens (<code>-</code>), underscores (<code>_</code>) and dots (<code>.</code>). The name cannot start with a dot.</li>
-<li data-bai-block="21">Fill in the other fields if you need them.</li>
-<li data-bai-block="22">Click <strong>Create</strong>. If you are asked whether the other members of the project may see the folder, click <strong>Create</strong> again.</li>
+<li data-bai-block="22">Enter a <strong>Folder name</strong> of up to 64 characters. Use letters, numbers, hyphens (<code>-</code>), underscores (<code>_</code>) and dots (<code>.</code>). The name cannot start with a dot.</li>
+<li data-bai-block="23">Fill in the other fields if you need them.</li>
+<li data-bai-block="24">Click <strong>Create</strong>. If you are asked whether the other members of the project may see the folder, click <strong>Create</strong> again.</li>
 </ol>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1298" /><figcaption>Figure 21.2</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1298" /><figcaption>Figure 21.2</figcaption></figure>
 </p>
-<p data-bai-block="24">If <strong>Target Project</strong> is not shown, the folder is created in the project selected in the top bar. If you are not allowed to create folders in the current project, an error appears under <strong>Target Project</strong> and no folder is created. Select <strong>My Project</strong> instead.</p>
+<p data-bai-block="26">If <strong>Target Project</strong> is not shown, the folder is created in the project selected in the top bar. If you are not allowed to create folders in the current project, an error appears under <strong>Target Project</strong> and no folder is created. Select <strong>My Project</strong> instead.</p>
 <table>
 <thead>
-<tr data-bai-block="25">
+<tr data-bai-block="27">
 <th>Field</th>
 <th>What it does</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="26">
+<tbody><tr data-bai-block="28">
 <td><strong>Usage Mode</strong></td>
 <td><strong>General</strong> is for any data. <strong>Models</strong> is for the files of a model that you want to deploy. You cannot change this later.</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="29">
 <td><strong>Location</strong></td>
 <td>The storage host that keeps the folder. The indicator shows whether it has enough free space.</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="30">
 <td><strong>Cloneable</strong></td>
 <td>Whether the folder can be copied. Shown only for <strong>Models</strong>.</td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="31">
 <td><strong>Auto-mount settings</strong></td>
 <td>Mounts the folder in new sessions, so that you do not have to select it. You need permission to set auto-mounts in the target project. See <a href="./mount_vfolder.html#automount-folder">Auto-mounted folders</a>.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="30">A new folder&#39;s <strong>Default mount permission</strong> is <strong>Read only</strong>: the people you share it with can read it in their sessions but not write to it. To change this, see <a href="./share_vfolder.html#adjust-permission-for-shared-folders">Change permissions</a>.</p>
+<p data-bai-block="32">A new folder&#39;s <strong>Default mount permission</strong> is <strong>Read only</strong>: the people you share it with can read it in their sessions but not write to it. To change this, see <a href="./share_vfolder.html#adjust-permission-for-shared-folders">Change permissions</a>.</p>
 <p><a id="explore-folder"></a></p>
-<h2 data-bai-block="31" id="vfolder-work-with-the-files-in-a-folder">Work with the files in a folder<a class="hash-link" href="#vfolder-work-with-the-files-in-a-folder" aria-label="Direct link to Work with the files in a folder">#</a></h2>
-<p data-bai-block="32">On the <strong>Data</strong> page, click the folder&#39;s name. The folder explorer opens, with the files on one side and the <strong>Metadata</strong> and <strong>Audit Log</strong> tabs on the other.</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>Figure 21.3</figcaption></figure>
+<h2 data-bai-block="33" id="vfolder-work-with-the-files-in-a-folder">Work with the files in a folder<a class="hash-link" href="#vfolder-work-with-the-files-in-a-folder" aria-label="Direct link to Work with the files in a folder">#</a></h2>
+<p data-bai-block="34">On the <strong>Data</strong> page, click the folder&#39;s name. The folder explorer opens, with the files on one side and the <strong>Metadata</strong> and <strong>Audit Log</strong> tabs on the other.</p>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>Figure 21.3</figcaption></figure>
 </p>
-<p data-bai-block="34">To transfer many files or large ones, use <a href="./folder_transfer.html#transfer-files">FileBrowser or SFTP</a>.</p>
+<p data-bai-block="36">To transfer many files or large ones, use <a href="./folder_transfer.html#transfer-files">FileBrowser or SFTP</a>.</p>
 <p><a id="file-operations"></a></p>
-<h3 data-bai-block="35" id="vfolder-upload-download-rename-or-delete-files">Upload, download, rename or delete files<a class="hash-link" href="#vfolder-upload-download-rename-or-delete-files" aria-label="Direct link to Upload, download, rename or delete files">#</a></h3>
+<h3 data-bai-block="37" id="vfolder-upload-download-rename-or-delete-files">Upload, download, rename or delete files<a class="hash-link" href="#vfolder-upload-download-rename-or-delete-files" aria-label="Direct link to Upload, download, rename or delete files">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="38" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="37">Deleted files cannot be restored. The <strong>Trash</strong> tab on the <strong>Data</strong> page is only for whole folders.</p>
+<p data-bai-block="39">Deleted files cannot be restored. The <strong>Trash</strong> tab on the <strong>Data</strong> page is only for whole folders.</p>
 </div></div>
 
 
 <ul>
-<li data-bai-block="38">To upload, click <strong>Upload</strong> and choose <strong>Upload Files</strong> or <strong>Upload Folder</strong>, or drop files on the list. If an item with the same name exists, you choose whether to overwrite it.</li>
-<li data-bai-block="39">To make a new directory or an empty file, click <strong>Create Folder</strong> or <strong>Create File</strong>. A name can have up to 255 characters.</li>
-<li data-bai-block="40">To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in <strong>More actions</strong> (⋮).</li>
-<li data-bai-block="41">To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.</li>
+<li data-bai-block="40">To upload, click <strong>Upload</strong> and choose <strong>Upload Files</strong> or <strong>Upload Folder</strong>, or drop files on the list. If an item with the same name exists, you choose whether to overwrite it.</li>
+<li data-bai-block="41">To make a new directory or an empty file, click <strong>Create Folder</strong> or <strong>Create File</strong>. A name can have up to 255 characters.</li>
+<li data-bai-block="42">To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in <strong>More actions</strong> (⋮).</li>
+<li data-bai-block="43">To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.</li>
 </ul>
-<p data-bai-block="42"><strong>Upload</strong>, <strong>Create Folder</strong> and <strong>Create File</strong> are disabled if you may not write to the folder. They also need a permission on its storage host: <code>upload-file</code> for <strong>Upload</strong>, <code>create-vfolder</code> for <strong>Create Folder</strong>, and both for <strong>Create File</strong>. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the missing permission and name the <strong>Host</strong> shown in the <strong>Metadata</strong> tab. It is enough if your domain, your project or your keypair resource policy grants it.</p>
-<p data-bai-block="43">If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.</p>
+<p data-bai-block="44"><strong>Upload</strong>, <strong>Create Folder</strong> and <strong>Create File</strong> are disabled if you may not write to the folder. You also need permissions on its storage host: <code>upload-file</code> for <strong>Upload</strong>, <code>create-vfolder</code> and <code>modify-vfolder</code> for <strong>Create Folder</strong>, and <code>create-vfolder</code> and <code>upload-file</code> for <strong>Create File</strong>. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the missing permission and name the <strong>Host</strong> shown in the <strong>Metadata</strong> tab. It is enough if your domain, your project or your keypair resource policy grants it.</p>
+<p data-bai-block="45">If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.</p>
 <p><a id="edit-text-files"></a></p>
-<h3 data-bai-block="44" id="vfolder-edit-text-files">Edit text files<a class="hash-link" href="#vfolder-edit-text-files" aria-label="Direct link to Edit text files">#</a></h3>
+<h3 data-bai-block="46" id="vfolder-edit-text-files">Edit text files<a class="hash-link" href="#vfolder-edit-text-files" aria-label="Direct link to Edit text files">#</a></h3>
 <ol>
-<li data-bai-block="45">Next to the file&#39;s name, open <strong>More actions</strong> (⋮) and select <strong>Edit File</strong>.</li>
-<li data-bai-block="46">Change the text.</li>
-<li data-bai-block="47">Click <strong>Save</strong>. If you click <strong>Cancel</strong> after a change, you are asked whether to save it.</li>
+<li data-bai-block="47">Next to the file&#39;s name, open <strong>More actions</strong> (⋮) and select <strong>Edit File</strong>.</li>
+<li data-bai-block="48">Change the text.</li>
+<li data-bai-block="49">Click <strong>Save</strong>. If you click <strong>Cancel</strong> after a change, you are asked whether to save it.</li>
 </ol>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/text_file_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1660" /><figcaption>Figure 21.4</figcaption></figure>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/text_file_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1660" /><figcaption>Figure 21.4</figcaption></figure>
 </p>
-<p data-bai-block="49">You can edit files of up to 1 MB. You need permission to add and change files in the folder, and to upload and modify files on its storage host.</p>
-<p data-bai-block="50">The editor checks <code>model-definition.yaml</code>, <code>model-definition.yml</code>, <code>deployment-config.yaml</code> and <code>service-definition.toml</code> while you type, and lists the problems it finds. You can save such a file anyway after you confirm.</p>
+<p data-bai-block="51">You can edit files of up to 1 MB. You need permission to add and change files in the folder, and to upload and modify files on its storage host.</p>
+<p data-bai-block="52">The editor checks <code>model-definition.yaml</code>, <code>model-definition.yml</code>, <code>deployment-config.yaml</code> and <code>service-definition.toml</code> while you type, and lists the problems it finds. You can save such a file anyway after you confirm.</p>
 <p><a id="audit-log-tab"></a></p>
-<h3 data-bai-block="51" id="vfolder-see-who-changed-a-folder">See who changed a folder<a class="hash-link" href="#vfolder-see-who-changed-a-folder" aria-label="Direct link to See who changed a folder">#</a></h3>
-<p data-bai-block="52">Open the <strong>Audit Log</strong> tab. It lists what was done with the folder, by whom and with what result. You can filter the list by <strong>Time</strong>, <strong>Action</strong>, <strong>Operation</strong>, <strong>Result</strong> and <strong>Triggered By</strong>.</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/vfolder_audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2600" height="1800" /><figcaption>Figure 21.5</figcaption></figure>
+<h3 data-bai-block="53" id="vfolder-see-who-changed-a-folder">See who changed a folder<a class="hash-link" href="#vfolder-see-who-changed-a-folder" aria-label="Direct link to See who changed a folder">#</a></h3>
+<p data-bai-block="54">Open the <strong>Audit Log</strong> tab. It lists what was done with the folder, by whom and with what result. You can filter the list by <strong>Time</strong>, <strong>Action</strong>, <strong>Operation</strong>, <strong>Result</strong> and <strong>Triggered By</strong>.</p>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vfolder_audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2600" height="1800" /><figcaption>Figure 21.5</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 <table>
 <thead>
-<tr data-bai-block="54">
+<tr data-bai-block="56">
 <th>Column</th>
 <th>Meaning</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="55">
+<tbody><tr data-bai-block="57">
 <td><strong>Description</strong></td>
 <td>Why the operation failed or was denied</td>
 </tr>
-<tr data-bai-block="56">
+<tr data-bai-block="58">
 <td><strong>Triggered By</strong></td>
 <td>The email address and ID of the user</td>
 </tr>
-<tr data-bai-block="57">
+<tr data-bai-block="59">
 <td><strong>Client IP</strong></td>
 <td>The address the request came from. Your administrator can choose to hide a part of it.</td>
 </tr>
 </tbody></table>
 <p><a id="rename-folder"></a></p>
-<h2 data-bai-block="58" id="vfolder-rename-a-folder">Rename a folder<a class="hash-link" href="#vfolder-rename-a-folder" aria-label="Direct link to Rename a folder">#</a></h2>
+<h2 data-bai-block="60" id="vfolder-rename-a-folder">Rename a folder<a class="hash-link" href="#vfolder-rename-a-folder" aria-label="Direct link to Rename a folder">#</a></h2>
 <ol>
-<li data-bai-block="59">On the <strong>Data</strong> page, click the folder&#39;s name.</li>
-<li data-bai-block="60">At the top of the folder explorer, click <strong>Edit</strong> (the pencil) next to the name.</li>
-<li data-bai-block="61">Type the new name and press <code>Enter</code>.</li>
+<li data-bai-block="61">On the <strong>Data</strong> page, click the folder&#39;s name.</li>
+<li data-bai-block="62">At the top of the folder explorer, click <strong>Edit</strong> (the pencil) next to the name.</li>
+<li data-bai-block="63">Type the new name and press <code>Enter</code>.</li>
 </ol>
-<p data-bai-block="62">You need permission to update the folder. Someone you share a folder with can rename it if their <strong>Permission</strong> includes <strong>Update</strong>.</p>
-<p data-bai-block="63">New sessions mount the folder under its new name. If your scripts contain the old path, correct it.</p>
+<p data-bai-block="64">You need permission to update the folder. Someone you share a folder with can rename it if their <strong>Permission</strong> includes <strong>Update</strong>.</p>
+<p data-bai-block="65">New sessions mount the folder under its new name. If your scripts contain the old path, correct it.</p>
 <p><a id="delete-folder"></a></p>
-<h2 data-bai-block="64" id="vfolder-delete-a-folder">Delete a folder<a class="hash-link" href="#vfolder-delete-a-folder" aria-label="Direct link to Delete a folder">#</a></h2>
-<p data-bai-block="65">A deleted folder goes to the <strong>Trash</strong> tab first. You can restore it until you delete it forever. To free the space its files take, <a href="#delete-a-folder-permanently">delete it permanently</a>.</p>
+<h2 data-bai-block="66" id="vfolder-delete-a-folder">Delete a folder<a class="hash-link" href="#vfolder-delete-a-folder" aria-label="Direct link to Delete a folder">#</a></h2>
+<p data-bai-block="67">A deleted folder goes to the <strong>Trash</strong> tab first. You can restore it until it is deleted forever. Anyone else who may delete the folder can also delete it forever: in a project folder, by default every member of the project. To free the space its files take, <a href="#delete-a-folder-permanently">delete it permanently</a>.</p>
 <ol>
-<li data-bai-block="66">On the <strong>Data</strong> page, click <strong>Move to trash bin</strong> next to the folder&#39;s name.</li>
-<li data-bai-block="67">Click <strong>Confirm</strong>.</li>
+<li data-bai-block="68">On the <strong>Data</strong> page, click <strong>Move to trash bin</strong> next to the folder&#39;s name.</li>
+<li data-bai-block="69">Click <strong>Confirm</strong>.</li>
 </ol>
-<p data-bai-block="68">The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification lists the session under <strong>Mounted Sessions</strong>. <a href="./session_page.html#delete_session">Terminate it</a> first.</p>
+<p data-bai-block="70">The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification lists the session under <strong>Mounted Sessions</strong>. <a href="./session_page.html#delete_session">Terminate it</a> first.</p>
 <p><a id="delete-several-folders-at-once"></a></p>
-<h3 data-bai-block="69" id="vfolder-delete-several-folders-at-once">Delete several folders at once<a class="hash-link" href="#vfolder-delete-several-folders-at-once" aria-label="Direct link to Delete several folders at once">#</a></h3>
+<h3 data-bai-block="71" id="vfolder-delete-several-folders-at-once">Delete several folders at once<a class="hash-link" href="#vfolder-delete-several-folders-at-once" aria-label="Direct link to Delete several folders at once">#</a></h3>
 <ol>
-<li data-bai-block="70">Select the checkboxes of the folders.</li>
-<li data-bai-block="71">Above the list, click <strong>Move to trash bin</strong>.</li>
-<li data-bai-block="72">Check the dialog. It names the folders that you may not delete, and these stay where they are. It does not leave out <a href="#pipeline-folders">pipeline folders</a>, so do not select them.</li>
-<li data-bai-block="73">Click <strong>Delete</strong>. The folders move to the <strong>Trash</strong> tab.</li>
+<li data-bai-block="72">Select the checkboxes of the folders.</li>
+<li data-bai-block="73">Above the list, click <strong>Move to trash bin</strong>.</li>
+<li data-bai-block="74">Check the dialog. It names the folders that you may not delete, and these stay where they are. It does not leave out <a href="#pipeline-folders">pipeline folders</a>, so do not select them.</li>
+<li data-bai-block="75">Click <strong>Delete</strong>. The folders move to the <strong>Trash</strong> tab.</li>
 </ol>
-<p data-bai-block="74">If some folders cannot be deleted, a dialog lists them with the reason under <strong>Error Message</strong>. The others are in the <strong>Trash</strong> tab.</p>
+<p data-bai-block="76">If some folders cannot be deleted, a dialog lists them with the reason under <strong>Error Message</strong>. The others are in the <strong>Trash</strong> tab.</p>
 <p><a id="restore-or-permanently-delete"></a></p>
-<h3 data-bai-block="75" id="vfolder-restore-a-folder">Restore a folder<a class="hash-link" href="#vfolder-restore-a-folder" aria-label="Direct link to Restore a folder">#</a></h3>
+<h3 data-bai-block="77" id="vfolder-restore-a-folder">Restore a folder<a class="hash-link" href="#vfolder-restore-a-folder" aria-label="Direct link to Restore a folder">#</a></h3>
 <ol>
-<li data-bai-block="76">In the <strong>Trash</strong> tab, click <strong>Restore</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Restore</strong> above the list. For a <a href="#pipeline-folders">pipeline folder</a>, the button next to the name is disabled.</li>
-<li data-bai-block="77">Click <strong>Confirm</strong>, or <strong>Restore</strong> if you selected several folders.</li>
+<li data-bai-block="78">In the <strong>Trash</strong> tab, click <strong>Restore</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Restore</strong> above the list. For a <a href="#pipeline-folders">pipeline folder</a>, the button next to the name is disabled.</li>
+<li data-bai-block="79">Click <strong>Confirm</strong>, or <strong>Restore</strong> if you selected several folders.</li>
 </ol>
 <p><a id="delete-a-folder-permanently"></a></p>
-<h3 data-bai-block="78" id="vfolder-delete-a-folder-permanently">Delete a folder permanently<a class="hash-link" href="#vfolder-delete-a-folder-permanently" aria-label="Direct link to Delete a folder permanently">#</a></h3>
+<h3 data-bai-block="80" id="vfolder-delete-a-folder-permanently">Delete a folder permanently<a class="hash-link" href="#vfolder-delete-a-folder-permanently" aria-label="Direct link to Delete a folder permanently">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="79" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="81" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="80"><strong>Delete forever</strong> removes the folder and all its files. Nobody can restore them.</p>
+<p data-bai-block="82"><strong>Delete forever</strong> removes the folder and all its files. Nobody can restore them.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="81">In the <strong>Trash</strong> tab, click <strong>Delete</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Delete</strong> above the list.</li>
-<li data-bai-block="82">Type the folder&#39;s name. For several folders, type <code>Delete</code>.</li>
-<li data-bai-block="83">Click <strong>Delete forever</strong>.</li>
+<li data-bai-block="83">In the <strong>Trash</strong> tab, click <strong>Delete</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Delete</strong> above the list.</li>
+<li data-bai-block="84">Type the folder&#39;s name. For several folders, type <code>Delete</code>.</li>
+<li data-bai-block="85">Click <strong>Delete forever</strong>.</li>
 </ol>
-<p><figure data-bai-block="84" class="doc-figure"><img src="./images/vfolder_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="564" /><figcaption>Figure 21.6</figcaption></figure>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/vfolder_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="564" /><figcaption>Figure 21.6</figcaption></figure>
 </p>
-<p data-bai-block="85">The deletion is refused while a session, an active deployment or a model card uses the folder. <a href="./session_page.html#delete_session">Terminate the session</a>, <a href="./deployment_manage.html#deployment-detail-page">delete the deployment</a>, or ask your administrator to delete the model card. Then try again. Once the deletion has started, <strong>Restore</strong> and <strong>Delete</strong> are disabled.</p>
+<p data-bai-block="87">The deletion is refused while a session, an active deployment or a model card uses the folder. <a href="./session_page.html#delete_session">Terminate the session</a>, <a href="./deployment_manage.html#deployment-detail-page">delete the deployment</a>, or ask your administrator to delete the model card. Then try again. Once the deletion has started, <strong>Restore</strong> and <strong>Delete</strong> are disabled.</p>
 
 </section>
     <div class="page-footer">
