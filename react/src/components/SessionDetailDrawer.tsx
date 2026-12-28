@@ -14,7 +14,7 @@ import {
   useFetchKey,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import React, { Suspense, useMemo, useTransition } from 'react';
+import React, { Suspense, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -63,16 +63,13 @@ const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
     sessionFrgmtFromLocation,
   );
 
-  // eslint-disable-next-line bai/no-manual-memoization -- the value of the first render only; compares with the current time
-  const cachedSessionFrgmt = useMemo(() => {
-    // If createdAt is within 1 minute, use sessionDetailDrawerFrgmt; otherwise return null to fetch fresh data in SessionDetailContent.
+  // Decided on the first render only: a session older than a minute is fetched fresh in SessionDetailContent.
+  const [cachedSessionFrgmt] = useState(() => {
     if (createdAt && dayjs().diff(dayjs(createdAt), 'second') < 60) {
       return session;
     }
     return null;
-    // only for the first render
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
 
   return (
     <BAIDrawer

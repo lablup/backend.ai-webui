@@ -12,22 +12,17 @@ export const useMemoWithPrevious = <T,>(
   const prevRef = useRef(initialPrev);
   const [prevResetKey, setPrevResetKey] = useState({});
 
-  // Generic utility: `deps` is caller-provided and dynamic, so it cannot be an
-  // array literal as react-hooks/use-memo requires.
   // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo, bai/no-manual-memoization -- the caller passes the dependency list
   const current = useMemo(factory, deps);
   // eslint-disable-next-line bai/no-manual-memoization -- reads a ref, keyed by the caller's dependency list
   const memoizedPrev = useMemo(() => {
     return prevRef.current;
-    // Only update when the reset key changes and deps change.
-    // `deps` is caller-provided and dynamic, so this cannot be an array literal.
-    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo -- the caller passes the dependency list; `prevResetKey` re-reads the ref after a reset
   }, [...deps, prevResetKey]);
 
   useEffect(() => {
     prevRef.current = current;
-    // Only update when deps change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller passes the dependency list
   }, deps);
 
   return [

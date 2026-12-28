@@ -17,6 +17,7 @@ import {
   BAIModalProps,
   toLocalId,
   BAISwitch,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +49,7 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const formRef = useRef<FormInstance<AgentSettingModalFragment$data> | null>(
     null,
@@ -103,7 +105,8 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
                   scaling_group: values.scaling_group,
                 },
               },
-              updater: (store) => {
+              updater: (store, data) => {
+                if (!data?.modify_agent?.ok) return;
                 const agentRecord = store.get(agent?.id || '');
                 if (agentRecord) {
                   agentRecord.setValue(values.schedulable, 'schedulable');
@@ -111,16 +114,19 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
                 }
               },
               onCompleted(res, errors) {
-                if (!res?.modify_agent?.ok || errors) {
-                  message.error(res?.modify_agent?.msg);
-                  onRequestClose();
-                } else {
-                  message.success(t('agent.AgentSettingUpdated'));
-                  onRequestClose(true);
+                if (!res?.modify_agent?.ok || errors?.length) {
+                  message.error(
+                    errors?.[0]?.message ||
+                      res?.modify_agent?.msg ||
+                      t('general.ErrorOccurred'),
+                  );
+                  return;
                 }
+                message.success(t('agent.AgentSettingUpdated'));
+                onRequestClose(true);
               },
               onError(err) {
-                message.error(err?.message);
+                message.error(getErrorMessage(err));
               },
             });
           })

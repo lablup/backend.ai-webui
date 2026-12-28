@@ -269,7 +269,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       relayEnvironment,
       groupsQuery,
       { domain_name: currentDomainName, type: ['GENERAL', 'MODEL_STORE'] },
-      { fetchPolicy: 'store-or-network' },
+      { fetchPolicy: 'network-only' },
     )
       .toPromise()
       .then((result) => {
@@ -1381,7 +1381,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       <BAIUnmountAfterClose>
         <GeneratedKeypairListModal
           open={!!createdKeypairs}
-          keypairFragment={filterOutNullAndUndefined(createdKeypairs)}
+          keypairsFrgmt={filterOutNullAndUndefined(createdKeypairs)}
           onRequestClose={() => {
             const hadFailures = !_.isEmpty(failedUsers);
             setCreatedKeypairs(null);

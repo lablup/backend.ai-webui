@@ -51,6 +51,7 @@ import {
 // and every control and every piece of chrome below is Astryx now.
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { VStack } from '@lablup/ui-common/Stack';
+import { VisuallyHidden } from '@lablup/ui-common/VisuallyHidden';
 import { useTheme } from '@lablup/ui-common/theme';
 import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -74,7 +75,7 @@ import React, {
   useDeferredValue,
   useEffect,
   useEffectEvent,
-  useTransition,
+  useId,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -193,6 +194,7 @@ const ClusterModeSegmented: React.FC<{
   /** Injected by `Form.Item`. */
   onChange?: (value: string) => void;
 }> = ({ label, onValueChange, items, value, onChange }) => {
+  const id = useId();
   return (
     <BAISegmentedControl
       aria-label={label}
@@ -209,13 +211,19 @@ const ClusterModeSegmented: React.FC<{
         <BAISegmentedControlItem
           key={item.value}
           value={item.value}
+          // The help sentence describes the segment instead of joining its name.
+          aria-labelledby={`${id}-${item.value}-label`}
+          aria-describedby={`${id}-${item.value}-help`}
           label={
             <span {...stylex.props(clusterModeSegmentedStyles.label)}>
-              {item.label}
+              <span id={`${id}-${item.value}-label`}>{item.label}</span>
               <BAIQuestionIconWithTooltip
                 title={item.tooltip}
                 focusable={false}
               />
+              <VisuallyHidden id={`${id}-${item.value}-help`}>
+                {item.tooltip}
+              </VisuallyHidden>
             </span>
           }
         />
@@ -249,7 +257,6 @@ const ResourceAllocationFormItems: React.FC<
     useCurrentKeyPairResourcePolicyLazyLoadQuery();
 
   const [agentFetchKey, updateAgentFetchKey] = useUpdatableState('first');
-  const [isPendingAgentList, startAgentListTransition] = useTransition();
 
   const currentResourceGroupInForm =
     Form.useWatch(['resourceGroup'], {
@@ -314,7 +321,7 @@ const ResourceAllocationFormItems: React.FC<
       currentProjectName: project.name,
       currentProjectId: project.id,
       currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
-      currentResourceGroupFrgmtForLimit: currentResourceGroupInfo,
+      currentResourceGroupFrgmt: currentResourceGroupInfo,
       currentImage: currentImage,
       accessibleResourceGroupNames,
     });
@@ -1308,10 +1315,7 @@ const ResourceAllocationFormItems: React.FC<
               {/* MAPPING §3.3: icon-only, no children -> `IconButton`, whose
                   required `label` finally names this refresh control. */}
               <IconButton
-                isLoading={isPendingAgentList}
-                onClick={() => {
-                  startAgentListTransition(() => updateAgentFetchKey());
-                }}
+                clickAction={() => updateAgentFetchKey()}
                 icon={<RotateCw size="1em" />}
                 label={t('button.Refresh')}
                 tooltip={t('button.Refresh')}

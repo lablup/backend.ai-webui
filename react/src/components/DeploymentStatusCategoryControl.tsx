@@ -77,6 +77,7 @@ const DeploymentStatusCategoryControl: React.FC<
   const pausedId = useId();
   return (
     <BAISegmentedControl
+      aria-label={t('general.Status')}
       value={value}
       onChange={(next) => onChange(next as DeploymentStatusCategory)}
     >

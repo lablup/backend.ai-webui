@@ -6,7 +6,7 @@ import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
 import MyResource from './MyResource';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
 import { describe, expect, it, vi } from 'vitest';
@@ -25,7 +25,9 @@ vi.mock('../hooks/useCurrentProject', () => ({
 // Only the statistics the card hands over matter here.
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
-  BAIBoardItemTitle: () => null,
+  BAIBoardItemTitle: ({ extra }: { extra: React.ReactNode }) => extra,
+  BAIFetchKeyButton: ({ loading }: { loading?: boolean }) =>
+    loading ? 'refreshing' : null,
   useBAIResourceSlots: () => ({
     mergedResourceSlots: {
       cpu: { human_readable_name: 'CPU', display_unit: 'Core' },
@@ -170,5 +172,59 @@ describe('MyResource', () => {
       memory: null,
       accelerators: [],
     });
+  });
+
+  const openTwice = async () => {
+    const environment = createMockEnvironment();
+    const card = (
+      <RelayEnvironmentProvider environment={environment}>
+        <MyResource />
+      </RelayEnvironmentProvider>
+    );
+    const answer = (used: string) =>
+      act(async () => {
+        environment.mock.resolveMostRecentOperation({
+          data: {
+            myUserResourceAllocationV2: {
+              user: {
+                used: [{ resourceType: 'cpu', quantity: used }],
+                assignable: [],
+              },
+            },
+            projectResourceAllocationV2: null,
+            scopedResourceGroups: { edges: [] },
+          },
+        });
+      });
+    const first = render(card);
+    expect(environment.mock.getAllOperations()).toHaveLength(1);
+    await answer('3');
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+    expect(screen.queryByText('refreshing')).toBeNull();
+    first.unmount();
+
+    render(card);
+    await act(async () => {});
+    return { environment, answer };
+  };
+
+  it('shows the last numbers as refreshing when it is opened again', async () => {
+    const { environment, answer } = await openTwice();
+    expect((await readResourceData()).cpu.used.current).toBe(3);
+    expect(screen.getByText('refreshing')).toBeInTheDocument();
+    expect(environment.mock.getAllOperations()).toHaveLength(1);
+    await answer('5');
+    expect((await readResourceData()).cpu.used.current).toBe(5);
+    expect(screen.queryByText('refreshing')).toBeNull();
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+  });
+
+  it('does not keep the last numbers when the request for new ones fails', async () => {
+    const { environment } = await openTwice();
+    await act(async () => {
+      environment.mock.rejectMostRecentOperation(new Error('502'));
+    });
+    expect((await readResourceData()).cpu).toBeNull();
+    expect(screen.queryByText('refreshing')).toBeNull();
   });
 });

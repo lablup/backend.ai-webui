@@ -36,6 +36,7 @@ import {
   useFetchKey,
   useMutationWithPromise,
   useErrorMessageResolver,
+  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -241,7 +242,7 @@ const DeploymentAutoScalingCardContent: React.FC<
   );
 
   const { prometheusQueryPresets } =
-    useLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
+    useRefreshedLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
       graphql`
         query DeploymentAutoScalingCardPresetsQuery($limit: Int!) {
           prometheusQueryPresets(limit: $limit) {

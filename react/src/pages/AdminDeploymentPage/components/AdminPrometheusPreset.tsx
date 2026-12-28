@@ -157,6 +157,7 @@ const AdminPrometheusPreset = ({
                   fallback={
                     <BAISelect
                       loading
+                      disabled
                       label={t('prometheusQueryPreset.Category')}
                       isLabelHidden
                       style={{ width: '100%' }}

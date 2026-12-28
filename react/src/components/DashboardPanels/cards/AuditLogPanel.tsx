@@ -23,6 +23,7 @@ import {
   successFailureVariables,
   type Outcome,
 } from '../countAliases';
+import { useRangeQuery } from '../lastRange';
 import {
   AUDIT_FAILURE_STATUSES,
   FAILURES_ONLY_FILTER,
@@ -44,7 +45,7 @@ import {
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 const CLIENT_IP_MAX_WIDTH = 120;
 // Seven columns at this width fit a 6-column card on a 1024px window.
@@ -117,7 +118,7 @@ export const DomainAuditScope: React.FC<{
 const ScopedAuditLogHistory: React.FC<
   QueryProps<HistoryVariables, CountData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  const data = useLazyLoadQuery<AuditLogPanelScopedHistoryQuery>(
+  const data = useRangeQuery<AuditLogPanelScopedHistoryQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterHistoryQuery(
@@ -387,7 +388,7 @@ const ScopedAuditLogHistory: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   return children(data);
 };
@@ -395,7 +396,7 @@ const ScopedAuditLogHistory: React.FC<
 const ScopedAuditLog: React.FC<
   QueryProps<LiveVariables, LiveData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  const data = useLazyLoadQuery<AuditLogPanelScopedQuery>(
+  const data = useRangeQuery<AuditLogPanelScopedQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterQuery(
@@ -493,7 +494,7 @@ const ScopedAuditLog: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   return children(data);
 };
@@ -504,7 +505,7 @@ type ListData = AuditLogPanelScopedListQuery$data;
 export const ScopedAuditLogList: React.FC<
   QueryProps<ListVariables, ListData> & { scope: AuditLogScope }
 > = ({ scope, variables, fetchKey, children }) => {
-  const data = useLazyLoadQuery<AuditLogPanelScopedListQuery>(
+  const data = useRangeQuery<AuditLogPanelScopedListQuery>(
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterListQuery(
@@ -551,7 +552,7 @@ export const ScopedAuditLogList: React.FC<
           }
         `,
     { scope, ...variables },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   return children(data);
 };
@@ -748,13 +749,6 @@ const AuditLogTable: React.FC<{
   // Deferred together, so a page change keeps the current rows until the next page arrives.
   const deferredList = useDeferredValue(listVariables);
 
-  const renderStats = (historyData: CountData | null, data: CountData) => (
-    <SuccessFailureStats
-      counts={readSuccessFailure(counts.plan, historyData, data)}
-      buckets={counts.plan.buckets}
-    />
-  );
-
   const withHistory = (
     children: (data: CountData | null) => React.ReactNode,
   ) =>
@@ -771,30 +765,27 @@ const AuditLogTable: React.FC<{
     );
 
   const stats = !hasLiveCounts(counts.live) ? (
-    withHistory((historyData) => renderStats(historyData, {}))
+    withHistory((historyData) => (
+      <SuccessFailureStats
+        counts={readSuccessFailure(counts.plan, historyData, {})}
+        buckets={counts.plan.buckets}
+      />
+    ))
   ) : (
     <>
       {/* A sibling, so the history request starts alongside the live one instead of after it. */}
       {withHistory(() => null)}
       <ScopedAuditLog scope={scope} variables={counts.live} fetchKey={fetchKey}>
-        {(data) => withHistory((historyData) => renderStats(historyData, data))}
+        {(data) =>
+          withHistory((historyData) => (
+            <SuccessFailureStats
+              counts={readSuccessFailure(counts.plan, historyData, data)}
+              buckets={counts.plan.buckets}
+            />
+          ))
+        }
       </ScopedAuditLog>
     </>
-  );
-
-  const renderList = (data: ListData) => (
-    <AuditLogRows
-      data={data}
-      hideTriggeredBy={hideTriggeredBy}
-      fitCardWidth
-      showSizeChanger={false}
-      loading={deferredList !== listVariables}
-      current={tablePaginationOption.current}
-      pageSize={tablePaginationOption.pageSize}
-      onChangePage={(current, pageSize) =>
-        setTablePaginationOption({ current, pageSize })
-      }
-    />
   );
 
   return (
@@ -806,7 +797,20 @@ const AuditLogTable: React.FC<{
           variables={deferredList}
           fetchKey={fetchKey}
         >
-          {renderList}
+          {(data) => (
+            <AuditLogRows
+              data={data}
+              hideTriggeredBy={hideTriggeredBy}
+              fitCardWidth
+              showSizeChanger={false}
+              loading={deferredList !== listVariables}
+              current={tablePaginationOption.current}
+              pageSize={tablePaginationOption.pageSize}
+              onChangePage={(current, pageSize) =>
+                setTablePaginationOption({ current, pageSize })
+              }
+            />
+          )}
         </ScopedAuditLogList>
       </Suspense>
     </BAIFlex>

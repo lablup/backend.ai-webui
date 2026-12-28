@@ -197,6 +197,12 @@ overrides:
   "browserslist@^4": ^4.28.7 # prototype write via custom stats (#473 high)
   "compression@^1": ^1.8.2 # memory leak on premature close (#524 high); serve pins 1.8.1
   "cross-spawn@^7": ^7.1.1 # command injection on Windows (GHSA-ghv9-86vm-4v8m critical, <7.1.0; GHSA-w3gc-668g-rf8f high, <7.1.1)
+  "semver@^5": ^5.7.3 # GHSA-rfgr-cjwv-66j6 (#581); make-dir 2 ranges ^5.6.0
+  "semver@^6": ^6.3.2 # same; @babel/* range ^6.3.1
+  "semver@^7": ^7.8.6 # same (#583); @rushstack/node-core-library and @microsoft/api-extractor hold 7.7.4
+  "css-what@^8": ^8.1.0 # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (#578-580); css-select 7 ranges ^8.0.0
+  "terser@^5": ^5.51.3 # GHSA-6jpm-p5cq-9q44 (#555); @rollup/plugin-terser and terser-webpack-plugin range ^5
+  "minimatch@^11": ^11.0.10 # GHSA-3924-r96c-gp9w (#575); eslint and glob 14 range ^11.0.x
   "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
   # #11307. An optional peer of vitest that nothing here uses. A fresh
   # resolution leaves it out, but a branch carrying an older lockfile keeps

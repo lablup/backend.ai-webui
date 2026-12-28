@@ -84,6 +84,7 @@ export default [
       bai: baiPlugin,
     },
     rules: {
+      "bai/no-manual-button-loading": "error",
       "bai/no-manual-memoization": "error",
     },
   },
@@ -234,6 +235,7 @@ export default [
         suspenseRootRestriction,
         suspenseWithPreloadedModalRestriction,
       ],
+      "bai/no-nested-component": "error",
     },
   },
 

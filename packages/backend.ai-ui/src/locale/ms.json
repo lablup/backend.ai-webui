@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Sila masukkan kedua-dua registri dan projek.",
     "Project": "Projek",
     "ProjectCreated": "Projek telah berjaya dibuat",
+    "ProjectCreatedWithoutResourceGroups": "Projek telah dibuat, tetapi kumpulan sumbernya tidak disimpan.",
     "ProjectResourcePolicy": "Dasar Sumber",
     "ProjectUpdated": "Projek telah dikemas kini.",
     "Registry": "Registry",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "Tarik versi {{version}} dibatalkan dengan jayanya.",
     "WARNING": "Amaran",
     "YouAreAboutToCancelThisVersion": "Anda akan membatalkan versi ini"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Kandungan ini tidak dapat dimuat semula.",
+    "ShowingPreviousContent": "Sebahagian kandungan tidak dapat dimuat semula. Kandungan sebelumnya dipaparkan.",
+    "TryAgain": "Cuba lagi"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Pilih Kumpulan Sumber"
@@ -1563,6 +1569,7 @@
     "ArchiveDownloadStarted": "Muat turun untuk {{count}} item telah bermula.",
     "ChangeFileExtension": "Tukar Sambungan Fail",
     "ChangeFileExtensionDesc": "Menukar sambungan fail boleh menyebabkan fail menjadi tidak dapat digunakan atau dibuka dengan tidak betul. \nAdakah anda mahu meneruskan?",
+    "CouldNotCheckPermission": "Tidak dapat menyemak kebenaran anda. Cuba lagi nanti.",
     "CreateANewFile": "Cipta fail baharu",
     "CreateANewFolder": "Buat folder baru",
     "CreateFile": "Cipta Fail",

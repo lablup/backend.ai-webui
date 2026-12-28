@@ -82,6 +82,8 @@ export interface BAIFileExplorerProps {
   // Gates upload entry points (upload dropdown + drag-drop).
   enableUpload?: boolean;
   enableEdit?: boolean;
+  /** Why the actions that are off are off, when it is not a missing permission. */
+  disabledReason?: string;
   onChangeFetchKey?: (fetchKey: string) => void;
   ref?: React.Ref<BAIFileExplorerRef>;
   onDeleteFilesInBackground?: (
@@ -113,6 +115,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   enableRename = enableWrite,
   enableUpload = false,
   enableEdit = false,
+  disabledReason,
   onDeleteFilesInBackground,
   deletingFilePaths,
   onClickEditFile,
@@ -300,6 +303,8 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               enableDownload={!isDirectoryPicker && enableDownload}
               enableDelete={enableDelete}
               enableEdit={!isDirectoryPicker && enableEdit}
+              disabledReason={disabledReason}
+              isDirectoryPicker={isDirectoryPicker}
               isPendingDelete={isPendingDelete}
             />
           </Suspense>
@@ -387,6 +392,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             enableDelete={enableDelete}
             enableCreate={enableCreate}
             enableUpload={enableUpload}
+            disabledReason={disabledReason}
             onUpload={requestUpload}
             onDeleteFilesInBackground={onDeleteFilesInBackground}
             onClearSelection={() => setSelectedItems([])}

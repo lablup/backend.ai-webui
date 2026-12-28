@@ -5,6 +5,7 @@
 import type { AIAgent } from '../../hooks/useAIAgent';
 import { APICallError } from 'ai';
 import type { UIMessage } from 'ai';
+import * as _ from 'lodash-es';
 
 export interface ChatProviderData {
   basePath?: string;
@@ -87,6 +88,9 @@ export const DEFAULT_CHAT_PARAMETERS = {
   presencePenalty: 1,
 };
 
+/** Where an OpenAI-compatible API starts on a deployment or an agent's URL. */
+export const DEFAULT_BASE_PATH = 'v1';
+
 export function isCustomEndpointProvider(provider: ChatProviderData) {
   return !!provider.baseURL;
 }
@@ -117,4 +121,28 @@ export function getCustomEndpointHost(baseURL?: string) {
 export function getLatestUserMessage(messages: Array<ChatMessage>) {
   const userMessages = messages.filter((message) => message.role === 'user');
   return userMessages.at(-1);
+}
+
+/**
+ * Drops the `file` parts whose attachment is no longer stored (`url: ''`). The
+ * message list shows them, but a provider rejects an empty image.
+ */
+export function withoutStorageDroppedAttachments(
+  messages: Array<ChatMessage>,
+): Array<ChatMessage> {
+  return messages.map((message) => {
+    const [dropped, parts] = _.partition(
+      message.parts,
+      (part) => part.type === 'file' && part.url === '',
+    );
+    if (dropped.length === 0) return message;
+    return {
+      ...message,
+      // A provider can reject a message without content, and many reject two
+      // turns of the same role in a row, so the message is not left out.
+      parts: parts.length
+        ? parts
+        : [{ type: 'text', text: '[Attachment no longer available]' }],
+    };
+  });
 }

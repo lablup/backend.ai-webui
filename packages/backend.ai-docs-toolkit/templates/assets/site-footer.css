@@ -1,0 +1,75 @@
+/* Footer with groups of links. Linked only by sites that set website.footer. */
+.site-footer {
+  border-top: 1px solid var(--bai-border);
+  background: var(--bai-bg-muted);
+  color: var(--bai-text-2);
+  font-size: 13.5px;
+}
+.site-footer__inner {
+  max-width: var(--bai-layout-max);
+  margin-inline: auto;
+  padding: 40px var(--bai-rail-inset) 32px;
+}
+.site-footer__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 32px 24px;
+}
+.site-footer__title {
+  margin: 0 0 10px;
+  font-weight: 600;
+  color: var(--bai-text);
+}
+.site-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer li {
+  margin: 0;
+}
+.site-footer li a {
+  display: inline-block;
+  padding: 5px 0;
+}
+.site-footer a {
+  color: var(--bai-text-2);
+  text-decoration: none;
+}
+.site-footer a:hover {
+  color: var(--bai-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-footer a:focus-visible {
+  outline: 2px solid var(--bai-primary-active);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.site-footer__legal {
+  margin: 32px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--bai-border);
+  font-size: 12.5px;
+}
+.site-footer .ext-mark {
+  margin-left: 5px;
+}
+.site-footer .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .site-footer__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media print {
+  .site-footer {
+    display: none;
+  }
+}

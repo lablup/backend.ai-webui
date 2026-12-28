@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Anna sekä rekisteri että projekti.",
     "Project": "Projekti",
     "ProjectCreated": "Projekti on luotu.",
+    "ProjectCreatedWithoutResourceGroups": "Projekti luotiin, mutta sen resurssiryhmiä ei tallennettu.",
     "ProjectResourcePolicy": "Resurssipolitiikka",
     "ProjectUpdated": "Projekti on päivitetty.",
     "Registry": "Rekisteri",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "{{version}} versio peruutettu onnistuneesti.",
     "WARNING": "VAROITUS",
     "YouAreAboutToCancelThisVersion": "Olet peruuttanut tämän version"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Tätä sisältöä ei voitu päivittää.",
+    "ShowingPreviousContent": "Osaa sisällöstä ei voitu päivittää. Näytetään aiempi sisältö.",
+    "TryAgain": "Yritä uudelleen"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Valitse resurssiryhmä"
@@ -1563,6 +1569,7 @@
     "ArchiveDownloadStarted": "Lataus aloitettu: {{count}} kohdetta.",
     "ChangeFileExtension": "Vaihda tiedoston laajennus",
     "ChangeFileExtensionDesc": "Tiedoston laajennuksen muuttaminen voi aiheuttaa tiedoston käyttökelvottoman tai avoimen väärin. \nHaluatko edetä?",
+    "CouldNotCheckPermission": "Oikeuttasi ei voitu tarkistaa. Yritä myöhemmin uudelleen.",
     "CreateANewFile": "Luo uusi tiedosto",
     "CreateANewFolder": "Luo uusi kansio",
     "CreateFile": "Luo tiedosto",

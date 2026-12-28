@@ -80,7 +80,14 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
         const filename =
           part.filename || part.url?.split('/').pop() || `file-${index}`;
 
-        return part.mediaType?.toLowerCase().startsWith('image/') ? (
+        const hasPayload = !_.isEmpty(part.url);
+        // An empty (not missing) url is exactly what `persist()` in
+        // ChatHistory.ts writes when the storage quota forced the inlined
+        // payload out of the stored history.
+        const isDroppedForStorage = part.url === '';
+
+        return hasPayload &&
+          part.mediaType?.toLowerCase().startsWith('image/') ? (
           <BAIFlex
             key={`${message?.id}-${index}`}
             style={{
@@ -106,13 +113,24 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
           // affordances (leading icon, file name, `href` to the attachment)
           // in a smaller, list-friendly shape. The redundant `description`
           // (it repeated the file name) is dropped.
-          <Token
+          <BAIFlex
             key={`${message?.id}-${index}`}
-            label={filename}
-            description={filename}
-            icon={<PaperclipIcon size="1em" />}
-            href={part?.url}
-          />
+            direction="column"
+            align={placement?.right ? 'end' : 'start'}
+            gap="xxs"
+          >
+            <Token
+              label={filename}
+              description={isDroppedForStorage ? undefined : filename}
+              icon={<PaperclipIcon size="1em" />}
+              href={hasPayload ? part?.url : undefined}
+            />
+            {isDroppedForStorage && (
+              <Text type="supporting" color="secondary">
+                {t('chatui.AttachmentNotStored')}
+              </Text>
+            )}
+          </BAIFlex>
         );
       })}
       <BAIFlex
