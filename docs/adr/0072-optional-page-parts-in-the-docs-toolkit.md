@@ -4,12 +4,12 @@
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- A docs site can add four parts: a full-width welcome page, a third sidebar level, a footer with groups of links, and a [question panel](#glossary). Each is off by default under the rules of ADR 0071.
-- The welcome page and the third level are content. They follow the version and the language that hold them, so an archived version without them keeps its look.
+- A docs site can add three parts: a third sidebar level, a footer with groups of links, and a [question panel](#glossary). Each is off by default under the rules of ADR 0071.
+- The third level is content. It follows the version and the language that hold it, so an archived version without it keeps its look.
 - The question panel is a thin client. It sends the question, the page address and the language to one address that the deployment sets, and shows the answer. The model, its key and its limits belong to the server behind that address.
 - No secret can be in the settings: a setting that looks like one stops the build.
 - The answer is untrusted. The panel adds it as text nodes, and only `http` and `https` addresses become links.
-- Out of scope: the server that answers, and the PDF pipeline, which ignores all four parts.
+- Out of scope: the server that answers, and the PDF pipeline, which ignores all three parts.
 
 ## Context
 
@@ -39,41 +39,36 @@ sequenceDiagram
 
 ### 1. Each part has its own files, written only when it is used
 
-- **Assets**: `welcome.css`, `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `assistant.css` and `assistant.js` in `templates/assets/` are written and linked only for pages that use the part. Shared stylesheets and scripts do not change, so other sites build to the same files.
+- **Assets**: `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `assistant.css` and `assistant.js` in `templates/assets/` are written and linked only for pages that use the part. Shared stylesheets and scripts do not change, so other sites build to the same files.
 - **Look**: the parts use the `--bai-*` tokens and define no color of their own.
 
-### 2. The welcome page is a file in the language folder
-
-- **Setting**: `website.welcomePage: welcome.yaml` names a file in `src/<lang>/`. A language or version without the file gets the generated home page.
-- **Content**: `src/welcome-page.ts` defines the format: a title, tasks with an optional heading, and sections of the types `cards`, `goals`, `steps` and `links`. An unknown key, type or icon stops the build.
-- **Links**: a link is a navigation path with an optional `#anchor`, or an `https://` address. The anchor is the one a Markdown link uses, and `index.md` is the home page of the language. A page or anchor that the language does not have is a `broken-link` diagnostic.
-
-### 3. A page can hold pages in the navigation, one level deep
+### 2. A page can hold pages in the navigation, one level deep
 
 - **Form**: a page entry in `src/book.config.yaml` may have `items`. There is no separate setting.
 - **Flat list**: the loader keeps `NavGroup.items` flat, parent first, and marks a lower page with `parentPath`. Previous and next, search, the sitemap, `llms.txt` and the PDF read the flat list and do not change. Only the sidebar and the breadcrumb read `parentPath`.
 - **Sidebar**: once a language of a version nests a page, all its groups and pages stay open and only the third level folds. The branch of the current page is open. The parent is a link, and a separate button with `aria-expanded` unfolds its pages without leaving the page.
 
-### 4. The navigation of each version decides whether its first level is in the header
+### 3. The navigation of each version decides whether its first level is in the header
 
 - **Rule**: an entry written `section:` in the version's own `src/book.config.yaml` is a tab in the header, and an entry written `category:` is a group in the sidebar. No setting turns groups into sections, so an archived version that has only categories keeps its look.
 - **Empty tabs**: a section without a page that was built has no tab.
 - **Unchanged**: section names are not part of an address. The flat list stays the same, so page addresses, the order of previous and next, and the PDF stay the same.
-- **Welcome page**: it belongs to no section and has no tab. The logo and the first item of the breadcrumb open it, and a sidebar with sections has no Introduction entry.
+- **Home page**: it belongs to no section and has no tab. The logo and the first item of the breadcrumb open it, and a sidebar with sections has no Introduction entry.
 
-### 5. The footer is a setting for all versions
+### 4. The footer is a setting for all versions
 
 - **Setting**: `website.footer.groups` holds the links, with one text per language. The groups replace the copyright line at the end of the article and include it.
-- **Missing pages**: a link to a page that a version or language does not have is left out, because one footer serves them all.
+- **Links**: a link is a navigation path with an optional `#anchor`, or an `https://` address. The anchor is the one a Markdown link uses, and `index.md` is the home page of the language. Any other form stops the build.
+- **Missing pages**: a link to a page or anchor that a version or language does not have is left out, because one footer serves them all.
 
-### 6. The question panel exists only with an endpoint
+### 5. The question panel exists only with an endpoint
 
 - **Setting**: `website.assistant.endpoint`, or the environment variable `DOCS_ASSISTANT_ENDPOINT`, which wins. An empty variable turns the panel off. Without an endpoint the output holds no trace of the panel.
 - **Address**: `https://`, a path on the same server, or `http://` on the same computer. A user name, a `?` part or a `#` part stops the build.
 - **Secrets**: `src/assistant.ts` accepts `endpoint` and `timeoutSeconds` only. A name or value that looks like a key stops the build, and the message does not repeat the value.
 - **Offline copy**: a standalone build has no panel and no links to other sites in the footer.
 
-### 7. The panel and the server speak one small format
+### 6. The panel and the server speak one small format
 
 - **Request**: `POST` with JSON, without cookies or a referrer.
 
@@ -106,7 +101,6 @@ sequenceDiagram
 
 - **The widget of one vendor**: it needs no code of ours. It is rejected because its script runs in every page, and it does not work in an air-gapped network.
 - **A call from the page to a model API**: it needs no server. It is rejected because the key would be in a public file.
-- **The welcome page as a Markdown file with HTML**: it needs no new format. It is rejected because each language would repeat the markup, and a broken link would not be reported.
 - **A setting for the third level**: it would follow ADR 0071 to the letter. It is rejected because an archived version has no nested pages, so the navigation already says whether to show them.
 - **A setting that turns every group into a header section**: it is one line and covers all versions. It is rejected because it would also change archived versions, whose groups were not chosen as tabs.
 

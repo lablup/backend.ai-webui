@@ -1,4 +1,4 @@
-/** Links and texts that a site writes in its settings: the footer and the welcome page. */
+/** Links and texts that a site writes in its settings: the footer. */
 import type { LocalizedText } from "./config.js";
 import { WEBSITE_LABELS } from "./config.js";
 import { escapeHtml } from "./markdown-extensions.js";
@@ -42,7 +42,7 @@ export interface SiteLink {
 }
 
 /**
- * Read a `link` value: an `http(s)://` address, or a navigation path with an
+ * Read a `link` value: an `https://` address, or a navigation path with an
  * optional `#anchor`. Null when this language has no such page or anchor. Any
  * other form stops the build.
  */
@@ -54,7 +54,7 @@ export function resolveSiteLink(
   pageUrls: PageUrls,
 ): SiteLink | null {
   if (typeof link === "string") {
-    if (/^https?:\/\/[^\s/]/i.test(link)) {
+    if (/^https:\/\/[^\s/]/i.test(link)) {
       return { href: new URL(link).href, external: true };
     }
     const page = /^(?!\/)([^:#?\\]+\.md)(?:#([^#\s]+))?$/i.exec(link);
@@ -82,7 +82,7 @@ export function resolveSiteLink(
 }
 
 export function isExternalLink(link: unknown): boolean {
-  return typeof link === "string" && /^https?:\/\//i.test(link);
+  return typeof link === "string" && /^https:\/\//i.test(link);
 }
 
 /** The attributes of an `<a>` to `link`. */

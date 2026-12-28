@@ -47,8 +47,7 @@ import type {
 } from "./website-builder.js";
 import { hasSubpages, sectionTitleBySlug } from "./nav-sections.js";
 import { withResolvedAssistant } from "./assistant.js";
-import { isExternalLink, pageLookup } from "./site-links.js";
-import { loadWelcomePage } from "./welcome-page.js";
+import { isExternalLink } from "./site-links.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
 import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
@@ -824,7 +823,6 @@ export async function generateWebsite(
           optimizeImagesAvif,
           optimizeStats,
           optimizerCacheDir,
-          standalone: standalone !== undefined,
         });
       }
 
@@ -863,7 +861,6 @@ export async function generateWebsite(
         optimizeImagesAvif,
         optimizeStats,
         optimizerCacheDir,
-        standalone: standalone !== undefined,
       });
     }
   }
@@ -1167,7 +1164,6 @@ async function buildLanguage(args: {
   optimizeImagesAvif: boolean;
   optimizeStats: OptimizeImageStats;
   optimizerCacheDir: string;
-  standalone: boolean;
 }): Promise<void> {
   const {
     lang,
@@ -1678,15 +1674,6 @@ async function buildLanguage(args: {
   // with no chapters yet) so partial translations still produce a
   // visible page rather than crashing the build.
   let indexHtml: string | undefined;
-  if (
-    homeChapter &&
-    config.website?.welcomePage &&
-    fs.existsSync(path.join(config.srcDir, lang, config.website.welcomePage))
-  ) {
-    throw new Error(
-      `Language "${lang}" has two home pages: a root index.md and ${config.website.welcomePage}. Remove one of them.`,
-    );
-  }
   if (homeChapter) {
     // Written above, as one of the pages.
   } else if (chapters.length === 0) {
@@ -1735,43 +1722,12 @@ async function buildLanguage(args: {
       canonicalPath: homeCanonicalPath,
       ogImageRelUrl: seoBase.ogImageRelUrl,
     };
-    const welcome = config.website?.welcomePage
-      ? loadWelcomePage(
-          path.join(config.srcDir, lang),
-          config.website.welcomePage,
-          {
-            findPage: pageLookup(chapters, config.markdown?.headingIds),
-            pageUrls,
-            offline: args.standalone,
-            onMissingPage: (link, where) => {
-              const message = `${where}: no page or anchor "${link}" in this language`;
-              console.warn(`${labelPrefix} ${message}`);
-              allDiagnostics.push({
-                type: "broken-link",
-                anchorId: "",
-                href: link,
-                sourceFile: config.website!.welcomePage!,
-                message,
-              });
-            },
-          },
-        )
-      : undefined;
     indexHtml = buildHomePage({
       metadata,
       config,
       navGroups,
       allChapters: chapters,
-      welcome,
-      assets: welcome
-        ? {
-            ...pageAssets,
-            extraStyles: [
-              asset("welcome.css"),
-              ...(pageAssets.extraStyles ?? []),
-            ],
-          }
-        : pageAssets,
+      assets: pageAssets,
       peers: homePeers,
       versionContext: homeVersionContext,
       seo: homeSeo,
