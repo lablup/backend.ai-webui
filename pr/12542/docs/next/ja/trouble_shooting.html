@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="FAQ＆トラブルシューティング" />
   <meta name="twitter:description" content="断続的なネットワークの問題やその他の様々な理由により、セッションリストが正しく表示されない場合があります。ほとんどの場合、この問題はブラウザをリフレッシュするだけで解消されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ＆トラブルシューティング","inLanguage":"ja","description":"断続的なネットワークの問題やその他の様々な理由により、セッションリストが正しく表示されない場合があります。ほとんどの場合、この問題はブラウザをリフレッシュするだけで解消されます。","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/ja/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ＆トラブルシューティング","inLanguage":"ja","description":"断続的なネットワークの問題やその他の様々な理由により、セッションリストが正しく表示されない場合があります。ほとんどの場合、この問題はブラウザをリフレッシュするだけで解消されます。","dateModified":"2026-12-28T16:40:57.000Z","url":"https://webui.docs.backend.ai/next/ja/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
   <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
   <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
@@ -221,79 +221,80 @@
 <p data-bai-block="7">認証クッキーの認識に問題がある場合、ユーザーは一時的にログインできないことがあります。プライベートブラウザウィンドウを使用してログインしてみてください。もし成功した場合は、ブラウザのキャッシュおよび/またはアプリケーションデータをクリアしてください。</p>
 <p><a id="offline-banner"></a></p>
 <h3 data-bai-block="8" id="trouble_shooting-オフラインであるというバナーが表示されます">オフラインであるというバナーが表示されます<a class="hash-link" href="#trouble_shooting-オフラインであるというバナーが表示されます" aria-label="Direct link to オフラインであるというバナーが表示されます">#</a></h3>
-<p data-bai-block="9">ページ上部に赤い**オフライン：どのネットワークにも接続されていない。**バナーが表示された場合は、コンピューターがネットワークに接続されていないことを意味します。ネットワーク接続を確認してください。コンピューターは接続されていてもサーバーの応答が遅い場合は、代わりに黄色のバナーが表示されます。その場合は、Backend.AIサーバーが稼働しているかどうかを管理者に確認してください。バナーが表示されている間もWebUIは確認を繰り返すため、サーバーに再び到達できるようになると数秒以内にバナーは自動的に消えます。</p>
+<p data-bai-block="9">ページ上部に赤い**オフライン：どのネットワークにも接続されていない。**バナーが表示された場合は、コンピューターがネットワークに接続されていないことを意味します。ネットワーク接続を確認してください。このバナーが表示されている間もWebUIは確認を繰り返すため、サーバーに再び到達できるようになると数秒以内にバナーは自動的に消えます。</p>
+<p data-bai-block="10">コンピューターは接続されていてもサーバーの応答が遅い場合は、代わりに黄色のバナーが表示されます。その場合は、Backend.AIサーバーが稼働しているかどうかを管理者に確認してください。</p>
 <p><a id="route-error-pages"></a></p>
-<h3 data-bai-block="10" id="trouble_shooting-リンクを開くと目的のページではなくエラーページが表示されます">リンクを開くと目的のページではなくエラーページが表示されます<a class="hash-link" href="#trouble_shooting-リンクを開くと目的のページではなくエラーページが表示されます" aria-label="Direct link to リンクを開くと目的のページではなくエラーページが表示されます">#</a></h3>
-<p data-bai-block="11">アドレスを開けない場合でも、WebUIは空白のページを残さずアプリケーション内でその理由を説明します。エラーページには開こうとしたアドレスと、利用可能な最初のページへ移動するボタン（<strong>...ページに戻る</strong>）が表示されます。メッセージから次のどの状況かを判断できます。</p>
+<h3 data-bai-block="11" id="trouble_shooting-リンクを開くと目的のページではなくエラーページが表示されます">リンクを開くと目的のページではなくエラーページが表示されます<a class="hash-link" href="#trouble_shooting-リンクを開くと目的のページではなくエラーページが表示されます" aria-label="Direct link to リンクを開くと目的のページではなくエラーページが表示されます">#</a></h3>
+<p data-bai-block="12">アドレスを開けない場合でも、WebUIは空白のページを残さずアプリケーション内でその理由を説明します。エラーページには開こうとしたアドレスと、利用可能な最初のページへ移動するボタン（<strong>...ページに戻る</strong>）が表示されます。メッセージから次のどの状況かを判断できます。</p>
 <ul>
-<li data-bai-block="12"><strong>おっと！ページが見つかりません...</strong> — アドレスがWebUIのどのページとも一致しない場合です。アドレスの入力ミス、古いリンク、ページ名が変更される前に保存したブックマークであることがほとんどです。</li>
-<li data-bai-block="13"><strong>プロジェクト &#39;...&#39; が見つからないか、アクセス権がありません。</strong> — アドレスで指定されたプロジェクトが存在しないか、ユーザーがそのプロジェクトのメンバーでない場合です。アドレスのうちプロジェクトにあたる部分が示されるため、どの名前が誤っているかをすぐに確認できます。ページ上部のプロジェクトセレクターから利用可能なプロジェクトを選択すると、同じ機能がそのプロジェクトで開きます。</li>
-<li data-bai-block="14"><strong>アクセス可能なプロジェクトがありません。</strong> — アカウントがまだどのプロジェクトにも所属していない場合です。メッセージの案内どおり、管理者にプロジェクトへのアクセス権を依頼してください。</li>
-<li data-bai-block="15"><strong>不正アクセス</strong> — アドレス自体は有効ですが、ユーザーのロールでは開けない場合です。</li>
+<li data-bai-block="13"><strong>おっと！ページが見つかりません...</strong> — アドレスがWebUIのどのページとも一致しない場合です。アドレスの入力ミス、古いリンク、ページ名が変更される前に保存したブックマークであることがほとんどです。</li>
+<li data-bai-block="14"><strong>プロジェクト &#39;...&#39; が見つからないか、アクセス権がありません。</strong> — アドレスで指定されたプロジェクトが存在しないか、ユーザーがそのプロジェクトのメンバーでない場合です。アドレスのうちプロジェクトにあたる部分が示されるため、どの名前が誤っているかをすぐに確認できます。ページ上部のプロジェクトセレクターから利用可能なプロジェクトを選択すると、同じ機能がそのプロジェクトで開きます。</li>
+<li data-bai-block="15"><strong>アクセス可能なプロジェクトがありません。</strong> — アカウントがまだどのプロジェクトにも所属していない場合です。メッセージの案内どおり、管理者にプロジェクトへのアクセス権を依頼してください。</li>
+<li data-bai-block="16"><strong>不正アクセス</strong> — アドレス自体は有効ですが、ユーザーのロールでは開けない場合です。</li>
 </ul>
 <p><a id="installing_apt_pkg"></a></p>
-<h3 data-bai-block="16" id="trouble_shooting-aptパッケージのインストール方法">aptパッケージのインストール方法?<a class="hash-link" href="#trouble_shooting-aptパッケージのインストール方法" aria-label="Direct link to aptパッケージのインストール方法?">#</a></h3>
-<p data-bai-block="17">コンピュートセッション内では、セキュリティ上の理由からユーザーは<code>root</code>アカウントにアクセスしたり、
+<h3 data-bai-block="17" id="trouble_shooting-aptパッケージのインストール方法">aptパッケージのインストール方法?<a class="hash-link" href="#trouble_shooting-aptパッケージのインストール方法" aria-label="Direct link to aptパッケージのインストール方法?">#</a></h3>
+<p data-bai-block="18">コンピュートセッション内では、セキュリティ上の理由からユーザーは<code>root</code>アカウントにアクセスしたり、
 <code>sudo</code>権限が必要な操作を実行したりすることはできません。そのため、<code>sudo</code>権限が
 必要な<code>apt</code>や<code>yum</code>を利用したパッケージのインストールは許可されていません。
 どうしても必要な場合は、管理者に<code>sudo</code>権限の付与をリクエストすることができます。</p>
-<p data-bai-block="18">また、Homebrewを使用してOSパッケージをインストールすることもできます。詳細については、
+<p data-bai-block="19">また、Homebrewを使用してOSパッケージをインストールすることもできます。詳細については、
 <a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">自動マウントフォルダでHomebrewを使用するガイド</a>を参照してください。</p>
 <p><a id="install_pip_pkg"></a></p>
-<h3 data-bai-block="19" id="trouble_shooting-pipでパッケージをインストールする方法">pipでパッケージをインストールする方法<a class="hash-link" href="#trouble_shooting-pipでパッケージをインストールする方法" aria-label="Direct link to pipでパッケージをインストールする方法">#</a></h3>
-<p data-bai-block="20">pipパッケージをインストールすると、デフォルトで<code>~/.local</code>配下にインストールされます。
+<h3 data-bai-block="20" id="trouble_shooting-pipでパッケージをインストールする方法">pipでパッケージをインストールする方法<a class="hash-link" href="#trouble_shooting-pipでパッケージをインストールする方法" aria-label="Direct link to pipでパッケージをインストールする方法">#</a></h3>
+<p data-bai-block="21">pipパッケージをインストールすると、デフォルトで<code>~/.local</code>配下にインストールされます。
 そのため、ストレージフォルダを作成し、<strong>マウントパス</strong>を<code>/home/work/.local</code>とする
 自動マウントを設定すれば、コンピュートセッションが削除された後もインストールした
 パッケージを保持し、次のコンピュートセッションで再利用できます。次のようにpipで
 パッケージをインストールしてください：</p>
-<div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
-<p data-bai-block="22">詳細については、<a href="./mount_vfolder.html#using-pip-with-automountfolder">自動マウントフォルダでPythonパッケージをインストールするガイド</a>を参照してください。</p>
-<h3 data-bai-block="23" id="trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません">コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません<a class="hash-link" href="#trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません" aria-label="Direct link to コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません">#</a></h3>
-<p data-bai-block="24">pipを使用してJupyterパッケージを手動でインストールした場合、コンピュートセッションが
+<div data-bai-block="22" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
+<p data-bai-block="23">詳細については、<a href="./mount_vfolder.html#using-pip-with-automountfolder">自動マウントフォルダでPythonパッケージをインストールするガイド</a>を参照してください。</p>
+<h3 data-bai-block="24" id="trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません">コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません<a class="hash-link" href="#trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません" aria-label="Direct link to コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません">#</a></h3>
+<p data-bai-block="25">pipを使用してJupyterパッケージを手動でインストールした場合、コンピュートセッションが
 デフォルトで提供するJupyterパッケージと競合する可能性があります。特に、
 <code>~/.local</code>ディレクトリを作成している場合、手動でインストールしたJupyterパッケージが
 すべてのコンピュートセッションで保持されます。この場合は、<code>/home/work/.local</code>への
 自動マウント（またはそのフォルダ自体）を削除してから、再度Jupyter Notebookの起動を
 試みてください。</p>
-<h3 data-bai-block="25" id="trouble_shooting-ページのレイアウトが崩れている">ページのレイアウトが崩れている<a class="hash-link" href="#trouble_shooting-ページのレイアウトが崩れている" aria-label="Direct link to ページのレイアウトが崩れている">#</a></h3>
-<p data-bai-block="26">Backend.AI WebUIは、最新のモダンJavaScriptおよび/またはブラウザ機能を利用しています。最新のモダンブラウザ（Chromeなど）を使用してください。</p>
+<h3 data-bai-block="26" id="trouble_shooting-ページのレイアウトが崩れている">ページのレイアウトが崩れている<a class="hash-link" href="#trouble_shooting-ページのレイアウトが崩れている" aria-label="Direct link to ページのレイアウトが崩れている">#</a></h3>
+<p data-bai-block="27">Backend.AI WebUIは、最新のモダンJavaScriptおよび/またはブラウザ機能を利用しています。最新のモダンブラウザ（Chromeなど）を使用してください。</p>
 <p><a id="sftp-disconnection"></a></p>
-<h3 data-bai-block="27" id="trouble_shooting-sftp-切断">SFTP 切断<a class="hash-link" href="#trouble_shooting-sftp-切断" aria-label="Direct link to SFTP 切断">#</a></h3>
-<p data-bai-block="28">この項目は、接続が確立された後に転送が中断される場合を扱います。接続ダイアログがまったく開かず、代わりにエラー通知が表示される場合は、接続情報を解決できなかったということなので、<a href="./sftp_to_container.html#ssh-sftp-container">SSH/SFTP によるコンピュートセッションへの接続</a>章を参照してください。</p>
-<p data-bai-block="29">WebUIアプリがSFTP接続を起動するとき、それはアプリに埋め込まれたローカルプロキシサーバーを使用します。SFTPプロトコルによるファイル転送中にWebUIアプリを終了すると、ローカルプロキシサーバーを介して確立された接続が切断されるため、転送は即座に失敗します。このため、コンピュートセッションを使用していない場合でも、SFTPを使用している間はWebUIアプリを終了しないでください。ページをリフレッシュする必要がある場合は、Ctrl-Rショートカットを使用することをお勧めします。</p>
-<p data-bai-block="30">WebUIアプリが閉じられ再起動されても、既存のコンピュートセッションに対してSFTPサービスは自動的に開始されません。希望するコンテナでSSH/SFTPサービスを明示的に開始して、SFTP接続を確立する必要があります。</p>
-<h2 data-bai-block="31" id="trouble_shooting-管理者向けトラブルシューティングガイド">管理者向けトラブルシューティングガイド<a class="hash-link" href="#trouble_shooting-管理者向けトラブルシューティングガイド" aria-label="Direct link to 管理者向けトラブルシューティングガイド">#</a></h2>
-<h3 data-bai-block="32" id="trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません">ユーザーは Jupyter Notebook のようなアプリを起動できません。<a class="hash-link" href="#trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません" aria-label="Direct link to ユーザーは Jupyter Notebook のようなアプリを起動できません。">#</a></h3>
-<p data-bai-block="33">App Proxyサービスの接続に問題がある可能性があります。
+<h3 data-bai-block="28" id="trouble_shooting-sftp-切断">SFTP 切断<a class="hash-link" href="#trouble_shooting-sftp-切断" aria-label="Direct link to SFTP 切断">#</a></h3>
+<p data-bai-block="29">この項目は、接続が確立された後に転送が中断される場合を扱います。接続ダイアログがまったく開かず、代わりにエラー通知が表示される場合は、接続情報を解決できなかったということなので、<a href="./sftp_to_container.html#ssh-sftp-container">SSH/SFTP によるコンピュートセッションへの接続</a>章を参照してください。</p>
+<p data-bai-block="30">WebUIアプリがSFTP接続を起動するとき、それはアプリに埋め込まれたローカルプロキシサーバーを使用します。SFTPプロトコルによるファイル転送中にWebUIアプリを終了すると、ローカルプロキシサーバーを介して確立された接続が切断されるため、転送は即座に失敗します。このため、コンピュートセッションを使用していない場合でも、SFTPを使用している間はWebUIアプリを終了しないでください。ページをリフレッシュする必要がある場合は、Ctrl-Rショートカットを使用することをお勧めします。</p>
+<p data-bai-block="31">WebUIアプリが閉じられ再起動されても、既存のコンピュートセッションに対してSFTPサービスは自動的に開始されません。希望するコンテナでSSH/SFTPサービスを明示的に開始して、SFTP接続を確立する必要があります。</p>
+<h2 data-bai-block="32" id="trouble_shooting-管理者向けトラブルシューティングガイド">管理者向けトラブルシューティングガイド<a class="hash-link" href="#trouble_shooting-管理者向けトラブルシューティングガイド" aria-label="Direct link to 管理者向けトラブルシューティングガイド">#</a></h2>
+<h3 data-bai-block="33" id="trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません">ユーザーは Jupyter Notebook のようなアプリを起動できません。<a class="hash-link" href="#trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません" aria-label="Direct link to ユーザーは Jupyter Notebook のようなアプリを起動できません。">#</a></h3>
+<p data-bai-block="34">App Proxyサービスの接続に問題がある可能性があります。
 サーバーでApp Proxyサービスを停止してから再起動してみてください。</p>
-<p data-bai-block="34">Webベースのアプリではなく SSH/SFTP を開けないという報告を受けた場合は、通知に表示されたメッセージの正確な文言をユーザーに確認してください。メッセージごとに App Proxy 経路の異なる段階を示しており、詳細は<a href="./sftp_to_container.html#ssh-sftp-container">SSH/SFTP によるコンピュートセッションへの接続</a>章を参照してください。</p>
-<h3 data-bai-block="35" id="trouble_shooting-指定されたリソースが実際の割り当てと一致しません">指定されたリソースが実際の割り当てと一致しません。<a class="hash-link" href="#trouble_shooting-指定されたリソースが実際の割り当てと一致しません" aria-label="Direct link to 指定されたリソースが実際の割り当てと一致しません。">#</a></h3>
-<p data-bai-block="36">時々、不安定なネットワーク接続やDockerデーモンのコンテナ管理問題により、Backend.AIによって占有されているリソースとコンテナが実際に使用しているリソースが一致しない場合があります。この場合は、以下の手順に従ってください。</p>
+<p data-bai-block="35">Webベースのアプリではなく SSH/SFTP を開けないという報告を受けた場合は、通知に表示されたメッセージの正確な文言をユーザーに確認してください。メッセージごとに App Proxy 経路の異なる段階を示しており、詳細は<a href="./sftp_to_container.html#ssh-sftp-container">SSH/SFTP によるコンピュートセッションへの接続</a>章を参照してください。</p>
+<h3 data-bai-block="36" id="trouble_shooting-指定されたリソースが実際の割り当てと一致しません">指定されたリソースが実際の割り当てと一致しません。<a class="hash-link" href="#trouble_shooting-指定されたリソースが実際の割り当てと一致しません" aria-label="Direct link to 指定されたリソースが実際の割り当てと一致しません。">#</a></h3>
+<p data-bai-block="37">時々、不安定なネットワーク接続やDockerデーモンのコンテナ管理問題により、Backend.AIによって占有されているリソースとコンテナが実際に使用しているリソースが一致しない場合があります。この場合は、以下の手順に従ってください。</p>
 <ul>
-<li data-bai-block="37">スーパー管理者アカウントでログインします。</li>
-<li data-bai-block="38">**補修(メンテナンス)**ページを開きます。</li>
-<li data-bai-block="39"><strong>使用量を再計算する</strong>ボタンをクリックしてリソースの占有状況を手動で修正します。</li>
+<li data-bai-block="38">スーパー管理者アカウントでログインします。</li>
+<li data-bai-block="39">**補修(メンテナンス)**ページを開きます。</li>
+<li data-bai-block="40"><strong>使用量を再計算する</strong>ボタンをクリックしてリソースの占有状況を手動で修正します。</li>
 </ul>
-<h3 data-bai-block="40" id="trouble_shooting-dockerレジストリにプッシュされた後イメージが表示されません">Dockerレジストリにプッシュされた後、イメージが表示されません<a class="hash-link" href="#trouble_shooting-dockerレジストリにプッシュされた後イメージが表示されません" aria-label="Direct link to Dockerレジストリにプッシュされた後、イメージが表示されません">#</a></h3>
+<h3 data-bai-block="41" id="trouble_shooting-dockerレジストリにプッシュされた後イメージが表示されません">Dockerレジストリにプッシュされた後、イメージが表示されません<a class="hash-link" href="#trouble_shooting-dockerレジストリにプッシュされた後イメージが表示されません" aria-label="Direct link to Dockerレジストリにプッシュされた後、イメージが表示されません">#</a></h3>
 <div class="admonition admonition-note">
-<div data-bai-block="41" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="42">この機能はスーパ管理者にのみ利用可能です。</p>
+<p data-bai-block="43">この機能はスーパ管理者にのみ利用可能です。</p>
 </div></div>
 
 
-<p data-bai-block="43">新しいイメージがBackend.AIのdockerレジストリの1つにプッシュされた場合、そのイメージのメタデータを更新してコンピュートセッションの作成に使用できるようにする必要があります。メタデータの更新は、<strong>補修(メンテナンス)<strong>ページで</strong>画像を再スキャンする</strong>ボタンをクリックすることで実行できます。複数のレジストリがある場合、それに属するすべてのdockerレジストリのメタデータが更新されます。</p>
-<p data-bai-block="44">特定のDockerレジストリのメタデータを更新したい場合は、<strong>環境設定</strong>ページの<strong>レジストリ</strong>タブを開きます。各レジストリは行（row）として表示され、アクションメニューが付いています。目的のレジストリの行にある<strong>画像を再スキャンする</strong>アクションをクリックすると、そのレジストリのイメージメタデータのみを更新できます。</p>
+<p data-bai-block="44">新しいイメージがBackend.AIのdockerレジストリの1つにプッシュされた場合、そのイメージのメタデータを更新してコンピュートセッションの作成に使用できるようにする必要があります。メタデータの更新は、<strong>補修(メンテナンス)<strong>ページで</strong>画像を再スキャンする</strong>ボタンをクリックすることで実行できます。複数のレジストリがある場合、それに属するすべてのdockerレジストリのメタデータが更新されます。</p>
+<p data-bai-block="45">特定のDockerレジストリのメタデータを更新したい場合は、<strong>環境設定</strong>ページの<strong>レジストリ</strong>タブを開きます。各レジストリは行（row）として表示され、アクションメニューが付いています。目的のレジストリの行にある<strong>画像を再スキャンする</strong>アクションをクリックすると、そのレジストリのイメージメタデータのみを更新できます。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="45" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="46" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="46">同じ行には<strong>削除</strong>アクション（ゴミ箱アイコン）もあります。レジストリを削除するとBackend.AIから完全に削除されるため、<strong>画像を再スキャンする</strong>アクションと混同しないように注意してください。</p>
+<p data-bai-block="47">同じ行には<strong>削除</strong>アクション（ゴミ箱アイコン）もあります。レジストリを削除するとBackend.AIから完全に削除されるため、<strong>画像を再スキャンする</strong>アクションと混同しないように注意してください。</p>
 </div></div>
 
 
-<p data-bai-block="47">すでに一覧にある個別のイメージのメタデータを更新したい場合（タグを再プッシュしたときなど）は、<strong>イメージ</strong>タブで該当するイメージの行の<strong>再スキャン</strong>アクションをクリックします。</p>
+<p data-bai-block="48">すでに一覧にある個別のイメージのメタデータを更新したい場合（タグを再プッシュしたときなど）は、<strong>イメージ</strong>タブで該当するイメージの行の<strong>再スキャン</strong>アクションをクリックします。</p>
 
 </section>
     <div class="page-footer">

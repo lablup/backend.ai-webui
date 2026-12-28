@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-28T16:40:57.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -949,7 +949,7 @@ endpoint ได้ หากบริการถูกสร้างในเ�
 <h4 data-bai-block="393" id="deployment-การเลอกโทเคนในหนา-chat">การเลือกโทเค็นในหน้า Chat<a class="hash-link" href="#deployment-การเลอกโทเคนในหนา-chat" aria-label="Direct link to การเลือกโทเค็นในหน้า Chat">#</a></h4>
 <p data-bai-block="394">เมื่อหน้า Chat เชื่อมต่อกับการปรับใช้ของ Backend.AI ช่องโทเค็นจะไม่ใช่ช่องข้อความธรรมดา แต่เป็นตัวเลือกที่แสดงรายการโทเค็นการเข้าถึงของการปรับใช้นั้น</p>
 <ul>
-<li data-bai-block="395">แต่ละตัวเลือกจะแสดง <strong>อักขระ 6 ตัวสุดท้าย</strong> ของโทเค็นในรูปแบบโค้ด พร้อมวันหมดอายุ (เช่น <code>~ 26 ส.ค. 2026</code>) หรือ <strong>ไม่มีวันหมดอายุ</strong> เนื่องจากโทเค็นทุกตัวขึ้นต้นด้วยส่วนหัว JWT เหมือนกัน ส่วนท้ายจึงเป็นสิ่งที่ใช้แยกความแตกต่างได้จริง</li>
+<li data-bai-block="395">แต่ละตัวเลือกจะแสดง <strong>อักขระ 6 ตัวสุดท้าย</strong> ของโทเค็นในรูปแบบโค้ด พร้อมวันหมดอายุ (เช่น <code>~ 26 ส.ค. 2026</code> หรือ <code>~ 31 ธ.ค. 2099</code> สำหรับโทเค็นที่สร้างด้วย <strong>ไม่มีวันหมดอายุ</strong>) เนื่องจากโทเค็นทุกตัวขึ้นต้นด้วยส่วนหัว JWT เหมือนกัน ส่วนท้ายจึงเป็นสิ่งที่ใช้แยกความแตกต่างได้จริง</li>
 <li data-bai-block="396"><strong>โทเค็นที่หมดอายุแล้วจะไม่ถูกแสดง</strong> รายการจะมีเฉพาะโทเค็นที่ยังใช้ได้เท่านั้น</li>
 <li data-bai-block="397">เมื่อช่องยังว่าง ระบบจะเลือก <strong>โทเค็นที่ใช้ได้ซึ่งสร้างล่าสุด</strong> ให้โดยอัตโนมัติ หากคุณล้างการเลือกเอง ระบบจะไม่เลือกให้ใหม่อีก</li>
 <li data-bai-block="398">ไอคอนรูปเฟืองถัดจากช่อง (<strong>การตั้งค่าโทเค็นการเข้าถึง</strong>) จะพาไปยังส่วนโทเค็นการเข้าถึงของการปรับใช้นั้น เพื่อให้คุณออกโทเค็นใหม่ได้โดยไม่เสียบริบทเดิม เมื่อกลับมา รายการจะถูกโหลดใหม่ คุณจึงเลือกโทเค็นที่เพิ่งสร้างได้ทันที</li>
@@ -1021,27 +1021,28 @@ endpoint ได้ หากบริการถูกสร้างในเ�
 </li>
 <li data-bai-block="434"><p><strong>โมดอล สร้าง Deployment ใหม่ด้วย Preset</strong>: มิฉะนั้น โมดอล <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้นพร้อมด้วยฟิลด์ที่จำเป็นต่อไปนี้</p>
 <ul>
-<li data-bai-block="435"><strong>Preset</strong>: เลือกพรีเซตการปรับใช้ที่จะนำไปใช้จากรายการพรีเซตที่ใช้งานได้* <strong>Resource Group</strong>: กลุ่มทรัพยากรที่บริการจะทำงาน</li>
+<li data-bai-block="435"><strong>Preset</strong>: เลือกพรีเซตการปรับใช้ที่จะนำไปใช้จากรายการพรีเซตที่ใช้งานได้</li>
+<li data-bai-block="436"><strong>Resource Group</strong>: กลุ่มทรัพยากรที่บริการจะทำงาน</li>
 </ul>
 <p> คลิกปุ่ม <code>Deploy</code> ในโมดอลเพื่อเริ่มการ deploy จะมีการแสดง toast แสดงความสำเร็จที่ยืนยันว่าโมเดลได้รับการ deploy แล้ว และคุณจะถูกนำไปยังหน้าข้อมูลรายละเอียดการปรับใช้</p>
 </li>
 </ul>
-<p><figure data-bai-block="436" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>รูปที่ 11.33</figcaption></figure>
+<p><figure data-bai-block="437" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>รูปที่ 11.33</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="437" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
+<div data-bai-block="438" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
 <div class="admonition-content">
 
-<p data-bai-block="438">หากโมเดลที่เลือกไม่มี preset ที่เข้ากันได้สำหรับโปรเจกต์ปัจจุบัน ปุ่ม <code>ปรับใช้</code> ของโมดอล
+<p data-bai-block="439">หากโมเดลที่เลือกไม่มี preset ที่เข้ากันได้สำหรับโปรเจกต์ปัจจุบัน ปุ่ม <code>ปรับใช้</code> ของโมดอล
 จะถูกปิดใช้งาน และการ deploy จะถูกปิดกั้นจนกว่าจะมี preset ที่เข้ากันได้</p>
 </div></div>
 
 
 <div class="admonition admonition-note">
-<div data-bai-block="439" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
+<div data-bai-block="440" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
 <div class="admonition-content">
 
-<p data-bai-block="440">หากโปรเจกต์ปัจจุบันไม่มีกลุ่มทรัพยากรที่ใช้รันการปรับใช้ได้ (ไม่นับกลุ่มทรัพยากรที่ใช้สำหรับ SFTP เท่านั้น) ปุ่ม <code>ปรับใช้</code> ใน Drawer จะถูกปิดใช้งาน โปรดขอให้ผู้ดูแลระบบกำหนดกลุ่มทรัพยากรให้กับโปรเจกต์</p>
+<p data-bai-block="441">หากโปรเจกต์ปัจจุบันไม่มีกลุ่มทรัพยากรที่ใช้รันการปรับใช้ได้ (ไม่นับกลุ่มทรัพยากรที่ใช้สำหรับ SFTP เท่านั้น) ปุ่ม <code>ปรับใช้</code> ใน Drawer จะถูกปิดใช้งาน โปรดขอให้ผู้ดูแลระบบกำหนดกลุ่มทรัพยากรให้กับโปรเจกต์</p>
 </div></div>
 
 

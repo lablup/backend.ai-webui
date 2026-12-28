@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-28T16:40:57.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -945,7 +945,7 @@
 <h4 data-bai-block="391" id="deployment-채팅-페이지에서-토큰-선택하기">채팅 페이지에서 토큰 선택하기<a class="hash-link" href="#deployment-채팅-페이지에서-토큰-선택하기" aria-label="Direct link to 채팅 페이지에서 토큰 선택하기">#</a></h4>
 <p data-bai-block="392">채팅 페이지가 Backend.AI 배포에 연결되어 있으면, 토큰 입력란은 일반 텍스트 입력창이 아니라 해당 배포의 액세스 토큰 목록을 보여주는 선택기로 표시됩니다.</p>
 <ul>
-<li data-bai-block="393">각 항목에는 토큰의 <strong>마지막 6자리</strong>가 코드 형태로 표시되고, 그 옆에 만료일(예: <code>~ 2026년 8월 26일</code>) 또는 <strong>만료 없음</strong>이 함께 표시됩니다. 모든 토큰은 동일한 JWT 헤더로 시작하므로, 실제로 서로를 구분해 주는 부분은 끝부분입니다.</li>
+<li data-bai-block="393">각 항목에는 토큰의 <strong>마지막 6자리</strong>가 코드 형태로 표시되고, 그 옆에 만료일(예: <code>~ 2026년 8월 26일</code>, <strong>만료 없음</strong>으로 생성한 토큰은 <code>~ 2099년 12월 31일</code>)이 함께 표시됩니다. 모든 토큰은 동일한 JWT 헤더로 시작하므로, 실제로 서로를 구분해 주는 부분은 끝부분입니다.</li>
 <li data-bai-block="394"><strong>만료된 토큰은 표시되지 않습니다.</strong> 아직 유효한 토큰만 목록에 나타납니다.</li>
 <li data-bai-block="395">입력란이 비어 있으면 <strong>가장 최근에 생성된 유효한 토큰</strong>이 자동으로 선택됩니다. 사용자가 직접 선택을 해제한 경우에는 다시 채워지지 않습니다.</li>
 <li data-bai-block="396">입력란 옆의 톱니바퀴 아이콘(<strong>액세스 토큰 설정</strong>)을 클릭하면 해당 배포의 액세스 토큰 영역으로 이동하여 새 토큰을 발급할 수 있습니다. 돌아오면 목록이 다시 로드되므로 방금 생성한 토큰을 바로 선택할 수 있습니다.</li>

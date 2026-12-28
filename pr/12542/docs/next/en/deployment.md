@@ -793,7 +793,7 @@ For more information about the chat feature, please refer to the [Chat page](cha
 
 When the Chat page is talking to a Backend.AI deployment, the token field is a selector listing that deployment's access tokens rather than a plain text box:
 
-- Every option shows the **last six characters** of the token as a code chip, plus its expiry date (for example `~ Aug 26, 2026`) or **No Expiration**. All tokens begin with the same JWT header, so the tail is the part that actually tells them apart.
+- Every option shows the **last six characters** of the token as a code chip, plus its expiry date (for example `~ Aug 26, 2026`, or `~ Dec 31, 2099` for tokens created with **No Expiration**). All tokens begin with the same JWT header, so the tail is the part that actually tells them apart.
 - **Expired tokens are hidden.** Only tokens that are still valid appear in the list.
 - When the field is empty, the **most recently created valid token** is selected for you. If you clear the selection deliberately, it is not re-applied.
 - The gear icon next to the field (**Access Token Settings**) opens the deployment's Access Tokens section, so you can issue a new token without losing your place. The list reloads when you come back, so a token you just created is immediately selectable.

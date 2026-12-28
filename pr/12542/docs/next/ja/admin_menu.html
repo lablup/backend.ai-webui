@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T16:40:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -652,8 +652,8 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <h4 data-bai-block="176" id="admin_menu-デプロイメント詳細ページ">デプロイメント詳細ページ<a class="hash-link" href="#admin_menu-デプロイメント詳細ページ" aria-label="Direct link to デプロイメント詳細ページ">#</a></h4>
 <p data-bai-block="177">管理者デプロイページからデプロイメントを開くと、デプロイメント詳細ページの <strong>Revisions</strong> カードに <strong>現在の Revision</strong>、<strong>Revision 履歴</strong>、<strong>監査ログ</strong> の 3 つのタブが表示されます。これらはユーザー向けのデプロイページと同じように動作します。各タブの詳しい説明については、モデルデプロイのドキュメントの <a href="./deployment.html#revisions-tab">Revisions タブ</a> セクションを参照してください。</p>
 <ul>
-<li data-bai-block="178"><strong>現在の Revision</strong>: 現在稼働中のリビジョンの構成を表示します。イメージ、リソース、クラスター設定などに加え、vLLM／SGLang のリビジョンでは <strong>ランタイムパラメータ（Runtime Parameters）</strong> 行が表示され、このリビジョンに設定されたランタイムパラメータを確認できます。</li>
-<li data-bai-block="179"><strong>Revision 履歴</strong>: 過去のリビジョンを一覧表示します。任意のリビジョンをクリックすると詳細ビューが開き、そのリビジョンの構成全体を確認できます。vLLM／SGLang のリビジョンでは、こちらにも <strong>ランタイムパラメータ（Runtime Parameters）</strong> 行が表示されます。</li>
+<li data-bai-block="178"><strong>現在の Revision</strong>: 現在稼働中のリビジョンの構成を表示します。イメージ、リソース、クラスター設定などに加え、このリビジョンに設定された値を示す <strong>ランタイムパラメータ（Runtime Parameters）</strong> 行が表示されます。値がない場合は <code>-</code> と表示されます。</li>
+<li data-bai-block="179"><strong>Revision 履歴</strong>: 過去のリビジョンを一覧表示します。任意のリビジョンをクリックすると詳細ビューが開き、そのリビジョンの構成全体を確認できます。こちらにも <strong>ランタイムパラメータ（Runtime Parameters）</strong> 行が表示されます。</li>
 <li data-bai-block="180"><strong>監査ログ</strong>: このデプロイメントに対して実行されたアクションの記録を表示します。</li>
 </ul>
 <p data-bai-block="181"><strong>監査ログ</strong>タブはデプロイメントに関するすべてのアクション履歴を追跡します。各エントリには次の情報が含まれます。</p>

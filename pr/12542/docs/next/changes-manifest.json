@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T16:37:08.982Z",
+  "generatedAt": "2026-12-28T16:42:33.092Z",
   "languages": [
     "en",
     "ja",
@@ -13,8 +13,8 @@
     "en": {
       "totals": {
         "pages": 14,
-        "changes": 68,
-        "added": 3,
+        "changes": 69,
+        "added": 4,
         "modified": 54,
         "removed": 11,
         "images": 0,
@@ -159,7 +159,7 @@
             "c132c427600c",
             "b08984c51d55",
             "28900af19c83",
-            "292cc94d83a0",
+            "93e4c834a85c",
             "869e203c29c3",
             "7c6b09accddf"
           ]
@@ -286,14 +286,15 @@
           "url": "next/en/trouble_shooting.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/trouble_shooting/trouble_shooting.md",
           "counts": {
-            "added": 0,
+            "added": 1,
             "modified": 1,
             "removed": 0,
             "images": 0,
-            "total": 1
+            "total": 2
           },
           "fingerprints": [
-            "8a79ccc8b889"
+            "db81615a2897",
+            "8ea809b4b73e"
           ]
         },
         {
@@ -319,10 +320,10 @@
     "ja": {
       "totals": {
         "pages": 14,
-        "changes": 65,
-        "added": 2,
-        "modified": 51,
-        "removed": 12,
+        "changes": 67,
+        "added": 4,
+        "modified": 52,
+        "removed": 11,
         "images": 0,
         "newPages": 0,
         "deletedPages": 0
@@ -336,10 +337,10 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
           "counts": {
             "added": 0,
-            "modified": 20,
+            "modified": 22,
             "removed": 6,
             "images": 0,
-            "total": 26
+            "total": 28
           },
           "fingerprints": [
             "e10b18022aca",
@@ -348,6 +349,8 @@
             "8e3712e69321",
             "f03dbd4a48a9",
             "9cb836ca3856",
+            "91eb5ae15e2f",
+            "bd01742953d6",
             "6fd0f1079490",
             "b17e7347fc8b",
             "08746360194e",
@@ -396,14 +399,13 @@
           "counts": {
             "added": 0,
             "modified": 2,
-            "removed": 2,
+            "removed": 1,
             "images": 0,
-            "total": 4
+            "total": 3
           },
           "fingerprints": [
             "7bded65674cc",
             "762505eb2c43",
-            "122a8783a1ea",
             "90238c22dd2b"
           ]
         },
@@ -449,8 +451,8 @@
           "url": "next/ja/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
           "counts": {
-            "added": 0,
-            "modified": 8,
+            "added": 1,
+            "modified": 7,
             "removed": 1,
             "images": 0,
             "total": 9
@@ -462,9 +464,9 @@
             "021e4954aa60",
             "97d948fa6839",
             "f570b1a08a9c",
-            "2cca7c086ec7",
+            "bed78cf2e107",
             "8655d0d4686f",
-            "70327e42403a"
+            "7a8554a27c1f"
           ]
         },
         {
@@ -589,14 +591,15 @@
           "url": "next/ja/trouble_shooting.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/trouble_shooting/trouble_shooting.md",
           "counts": {
-            "added": 0,
+            "added": 1,
             "modified": 1,
             "removed": 0,
             "images": 0,
-            "total": 1
+            "total": 2
           },
           "fingerprints": [
-            "bd364f684942"
+            "d292ff658574",
+            "5e2d080cdbad"
           ]
         },
         {
@@ -622,8 +625,8 @@
     "ko": {
       "totals": {
         "pages": 14,
-        "changes": 65,
-        "added": 3,
+        "changes": 66,
+        "added": 4,
         "modified": 51,
         "removed": 11,
         "images": 0,
@@ -766,7 +769,7 @@
             "dd716a80cc4b",
             "e047a029a886",
             "5466e97d207a",
-            "cc6d5534d3c0",
+            "95b5f7f3d674",
             "707886c62301",
             "2024c2dfc300"
           ]
@@ -892,14 +895,15 @@
           "url": "next/ko/trouble_shooting.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/trouble_shooting/trouble_shooting.md",
           "counts": {
-            "added": 0,
+            "added": 1,
             "modified": 1,
             "removed": 0,
             "images": 0,
-            "total": 1
+            "total": 2
           },
           "fingerprints": [
-            "d513c1a83bb8"
+            "debbda1ba4c1",
+            "25643dd07394"
           ]
         },
         {
@@ -926,9 +930,9 @@
       "totals": {
         "pages": 14,
         "changes": 67,
-        "added": 2,
-        "modified": 53,
-        "removed": 12,
+        "added": 4,
+        "modified": 52,
+        "removed": 11,
         "images": 0,
         "newPages": 0,
         "deletedPages": 0
@@ -1004,14 +1008,13 @@
           "counts": {
             "added": 0,
             "modified": 2,
-            "removed": 2,
+            "removed": 1,
             "images": 0,
-            "total": 4
+            "total": 3
           },
           "fingerprints": [
             "8aed59539d53",
             "53ae8720a120",
-            "b9cf11c3bab8",
             "8a643b253a2f"
           ]
         },
@@ -1057,8 +1060,8 @@
           "url": "next/th/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
           "counts": {
-            "added": 0,
-            "modified": 8,
+            "added": 1,
+            "modified": 7,
             "removed": 1,
             "images": 0,
             "total": 9
@@ -1070,9 +1073,9 @@
             "41a4a55990b4",
             "266311485a68",
             "e809c6b9a757",
-            "310e390ebeec",
+            "99d23705d9c3",
             "9498d5c0e6d8",
-            "5ce89a99531a"
+            "974235c904d8"
           ]
         },
         {
@@ -1197,14 +1200,15 @@
           "url": "next/th/trouble_shooting.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/trouble_shooting/trouble_shooting.md",
           "counts": {
-            "added": 0,
+            "added": 1,
             "modified": 1,
             "removed": 0,
             "images": 0,
-            "total": 1
+            "total": 2
           },
           "fingerprints": [
-            "6c79ca855267"
+            "3de0dafcd185",
+            "aa7531c54daf"
           ]
         },
         {

@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-28T16:40:57.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -955,7 +955,7 @@ Chatページで提供されるチャットインターフェースを使用し�
 <h4 data-bai-block="393" id="deployment-chat-ページでのトークン選択">Chat ページでのトークン選択<a class="hash-link" href="#deployment-chat-ページでのトークン選択" aria-label="Direct link to Chat ページでのトークン選択">#</a></h4>
 <p data-bai-block="394">Chat ページが Backend.AI のデプロイメントに接続している場合、トークン欄は単なるテキスト入力ではなく、そのデプロイメントのアクセストークン一覧を表示するセレクタになります。</p>
 <ul>
-<li data-bai-block="395">各選択肢にはトークンの <strong>末尾 6 文字</strong> がコードチップとして表示され、その横に有効期限（例: <code>~ 2026年8月26日</code>）または <strong>有効期限なし</strong> が表示されます。すべてのトークンは同じ JWT ヘッダーで始まるため、実際に区別できるのは末尾の部分です。</li>
+<li data-bai-block="395">各選択肢にはトークンの <strong>末尾 6 文字</strong> がコードチップとして表示され、その横に有効期限（例: <code>~ 2026年8月26日</code>、<strong>有効期限なし</strong> で作成したトークンは <code>~ 2099年12月31日</code>）が表示されます。すべてのトークンは同じ JWT ヘッダーで始まるため、実際に区別できるのは末尾の部分です。</li>
 <li data-bai-block="396"><strong>期限切れのトークンは表示されません。</strong> 有効なトークンのみが一覧に表示されます。</li>
 <li data-bai-block="397">欄が空の場合は、<strong>最後に作成された有効なトークン</strong> が自動的に選択されます。利用者が意図的に選択を解除した場合は、再び自動選択されることはありません。</li>
 <li data-bai-block="398">欄の横の歯車アイコン（<strong>アクセストークンの設定</strong>）をクリックすると、そのデプロイメントのアクセストークン領域が開き、作業を中断せずに新しいトークンを発行できます。戻ると一覧が再読み込みされるため、作成したばかりのトークンをすぐに選択できます。</li>
@@ -1027,28 +1027,29 @@ Backend.AIだけでなく、さまざまなサービスから生成できます�
 </li>
 <li data-bai-block="434"><p><strong>プリセットで新規デプロイメント作成モーダル</strong>: それ以外の場合、<strong>プリセットで新規デプロイメント作成</strong> モーダルが次の必須フィールドとともに開きます。</p>
 <ul>
-<li data-bai-block="435"><strong>プリセット（Preset）</strong>: 適用するデプロイメントプリセットを、使用可能なプリセットの一覧から選択します。* <strong>リソースグループ（Resource Group）</strong>: サービスが実行されるリソースグループです。</li>
+<li data-bai-block="435"><strong>プリセット（Preset）</strong>: 適用するデプロイメントプリセットを、使用可能なプリセットの一覧から選択します。</li>
+<li data-bai-block="436"><strong>リソースグループ（Resource Group）</strong>: サービスが実行されるリソースグループです。</li>
 </ul>
 <p> モーダルの <code>デプロイ（Deploy）</code> ボタンをクリックしてデプロイを開始します。モデルがデプロイされたことを確認する成功トーストが表示され、デプロイ詳細ページに遷移します。</p>
 </li>
 </ul>
-<p><figure data-bai-block="436" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>図 11.33</figcaption></figure>
+<p><figure data-bai-block="437" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>図 11.33</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="437" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="438" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="438">選択したモデルに現在のプロジェクトと互換性のあるプリセットがない場合、モーダルの
+<p data-bai-block="439">選択したモデルに現在のプロジェクトと互換性のあるプリセットがない場合、モーダルの
 <code>デプロイ</code> ボタンは無効化され、互換性のあるプリセットが利用可能になるまで
 デプロイはブロックされます。</p>
 </div></div>
 
 
 <div class="admonition admonition-note">
-<div data-bai-block="439" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="440" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="440">現在のプロジェクトにデプロイを実行できるリソースグループがない場合（SFTP 専用のリソースグループは対象外）、ドロワーの <code>デプロイ</code> ボタンは無効になります。管理者にプロジェクトへのリソースグループの割り当てを依頼してください。</p>
+<p data-bai-block="441">現在のプロジェクトにデプロイを実行できるリソースグループがない場合（SFTP 専用のリソースグループは対象外）、ドロワーの <code>デプロイ</code> ボタンは無効になります。管理者にプロジェクトへのリソースグループの割り当てを依頼してください。</p>
 </div></div>
 
 
