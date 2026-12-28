@@ -53,7 +53,7 @@ Colors and logos have separate values for light mode and dark mode.
 | | **Light Mode Logo**, **Dark Mode Logo** | The logo in the sidebar |
 | | **Collapsed Sider Logo Size** | The logo in the collapsed sidebar. 35 × 35 pixels is recommended, 74 × 60 is the maximum. |
 | | **Collapsed Sider Logo (light mode)**, **Collapsed Sider Logo (dark mode)** | The logo in the collapsed sidebar |
-| **Detail Logo CI** | **Login Logo Size**, **Login Logo (light mode)**, **Login Logo (dark mode)** | The logo on the sign-in page |
+| **Detail Logo CI** | **Login Logo Size**, **Login Logo (light mode)**, **Login Logo (dark mode)** | The logo on the login page |
 | | **About Backend.AI Modal Logo Size**, **About Backend.AI Modal Logo (light mode)**, **About Backend.AI Modal Logo (dark mode)** | The logo in the **About Backend.AI** dialog |
 | **Font** | **Font Family** | The font of the WebUI. Users see it only if it is installed on their computer. |
 

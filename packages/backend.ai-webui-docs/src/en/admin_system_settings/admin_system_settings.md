@@ -6,7 +6,7 @@ navTitle: System Settings
 
 # System Settings
 
-Choose what the WebUI offers to the users of your domain: ways to sign in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click **System Settings** in the sidebar.
+Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click **System Settings** in the sidebar.
 
 The page has two tabs. **System Settings** holds the options of the WebUI and is saved per domain. **Configurations** holds [settings of the Backend.AI server](#server-configuration).
 
@@ -23,7 +23,7 @@ You see the change right away. Other users of the domain get it the next time th
 
 If a value cannot be saved, it goes back to the previous one and a message appears.
 
-In an installation with several domains, everything that shows before sign-in follows one domain: the one named by `general.apiDomainName` in `config.toml`. This covers the **Sign-in** and **Plugins** groups and the two settings for the user manual.
+In an installation with several domains, everything that shows before login follows one domain: the one named by `general.apiDomainName` in `config.toml`. This covers the **Sign-in** and **Plugins** groups and the two settings for the user manual.
 
 <a id="reset-system-settings"></a>
 
@@ -59,12 +59,12 @@ The groups and names follow the page. "Default" is the value while nothing is sa
 
 | Setting | What it does | Values | Default |
 |---|---|---|---|
-| **Automatic sign-out** | Users who close the last WebUI tab have to sign in again. Reloading the page does not sign them out. | On, off | Off |
-| **API key sign-in** | Adds a choice between **Session** and **API** to the sign-in form. **API** stays unavailable while `general.apiEndpoint` is set in `config.toml`. | On, off | Off |
-| **Password reset** | Adds a link to the sign-in form that sends a password change e-mail. Needs a manager plugin. | On, off | Off |
+| **Automatic sign-out** | Users who close the last WebUI tab have to log in again. Reloading the page does not log them out. | On, off | Off |
+| **API key sign-in** | Adds a choice between **Session** and **API** to the login form. **API** stays unavailable while `general.apiEndpoint` is set in `config.toml`. | On, off | Off |
+| **Password reset** | Adds a link to the login form that sends a password change e-mail. Needs a manager plugin. | On, off | Off |
 | **Auto-approve sign-ups** | On: anyone can sign up. Off: signing up needs an invitation token. The sign-up link itself is turned on in `config.toml`. | On, off | Off |
-| **Account switch on SSO sign-in to an external service** | When users confirm sign-in to another service with their Backend.AI account, they can choose a different account. | On, off | On |
-| **SSO sign-in** | Shows the SSO buttons on the sign-in form. Needs a manager plugin; for OpenID, see [how to set it up](#set-up-openid-connect). | SAML, OpenID | None |
+| **Account switch on SSO sign-in to an external service** | When users confirm logging in to another service with their Backend.AI account, they can choose a different account. | On, off | On |
+| **SSO sign-in** | Shows the SSO buttons on the login form. Needs a manager plugin; for OpenID, see [how to set it up](#set-up-openid-connect). | SAML, OpenID | None |
 | **SSO OpenID button label** | The name in the button "Login with …". | Text | Empty: "OpenID" |
 
 <a id="system-settings-session"></a>
@@ -179,10 +179,10 @@ Files on your own server need these names under the address:
 
 | Setting | What it does | Values | Default |
 |---|---|---|---|
-| **Mask user information** | Hides the signed-in user's own name and e-mail address except the first two characters and the mail domain. Other people's names in admin lists stay readable. | On, off | Off |
+| **Mask user information** | Hides the logged-in user's own name and e-mail address except the first two characters and the mail domain. Other people's names in admin lists stay readable. | On, off | Off |
 | **Leaving the service** | Shows **Leave Service** at the bottom of the sidebar. Needs a manager plugin. | On, off | Off |
 | **Theme customization** | Users can choose a **Theme** in their settings, if the installed theme offers more than one. Light and dark mode are always available. | On, off | Off |
-| **Enable login session extension** | Shows the time left until sign-out in the top bar, with a button to extend it, if the server supports it. | On, off | Off |
+| **Enable login session extension** | Shows the time left until logout in the top bar, with a button to extend it, if the server supports it. | On, off | Off |
 
 <a id="system-settings-diagnostics"></a>
 
@@ -198,7 +198,7 @@ Files on your own server need these names under the address:
 
 | Setting | What it does | Values | Default |
 |---|---|---|---|
-| **Login plugin path** | A plugin for the sign-in page. | One path | Empty |
+| **Login plugin path** | A plugin for the login page. | One path | Empty |
 | **Page plugin paths** | Plugins that add pages to the menu. | Paths, separated by commas | Empty |
 
 A path is relative to `/dist/plugins/` on the web server and is written without `.js`. Letters, digits, `-` and `_` are allowed, and `/` between folders. A path that breaks this rule is marked and not saved.
@@ -269,21 +269,21 @@ If a session cannot be started, the scheduler tries again. After the number of t
 
 <a id="set-up-openid-connect"></a>
 
-### Set up sign-in with OpenID Connect
+### Set up login with OpenID Connect
 
-Users can sign in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager.
+Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager.
 
 1. At your provider, register `<WebUI address>/func/openid/redirect` as a redirect URI. Have the provider include the `groups` claim in the ID token.
 2. Under **SSO Providers**, next to **OpenID Connect**, click **Config**.
 3. In **Discovery URL (well-known)**, enter the address of your provider. Without it, fill in the issuer and the endpoints below.
 4. Enter the **Client ID** and choose the **Client Authentication**: a client secret, or a private key with its certificate.
-5. In **WebUI Address**, enter the address users return to after they sign in.
+5. In **WebUI Address**, enter the address users return to after they log in.
 6. If users may return to other hosts too, list them in **Allowed Redirect Hosts**. Register `/func/openid/redirect` on each of these hosts at your provider too. An empty field accepts any host.
 7. Enter a **Token Signing Secret**.
-8. In **Provider Group Mapping**, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot sign in with OpenID Connect.
+8. In **Provider Group Mapping**, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.
 9. Click **Save**.
 10. Restart the manager. This is needed after the first setup and after a change of the provider's endpoints.
-11. On the **System Settings** tab, select **OpenID** in **SSO sign-in**. This shows the button on the sign-in page.
+11. On the **System Settings** tab, select **OpenID** in **SSO sign-in**. This shows the button on the login page.
 
 ![](../images/openid_connect_setting_modal.webp)
 
