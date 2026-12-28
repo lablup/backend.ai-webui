@@ -24,7 +24,7 @@ import BAIDynamicUnitInputNumber, {
 import BAIFlex from './BAIFlex';
 import BAISlider from './BAISlider';
 import * as _ from 'lodash-es';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 /**
  * antd's `SliderMarks`, restated locally (the antd type import is what kept
@@ -102,7 +102,10 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
   // 190px leaves 83px for the number (~8px a character); 242px is the input's
   // share at the 1280px session launcher, which keeps one line there.
   const numberLength = value ? String(parseValueWithUnit(value)[0]).length : 0;
-  const inputColumnMinWidth = _.clamp(107 + 8 * numberLength, 190, 242);
+  const fittedMinWidth = _.clamp(107 + 8 * numberLength, 190, 242);
+  // A slider that changes lines under a pressed pointer jumps to another value.
+  const [pressedMinWidth, setPressedMinWidth] = useState<number>();
+  const inputColumnMinWidth = pressedMinWidth ?? fittedMinWidth;
   const isLongNumber = inputColumnMinWidth > 190;
 
   const isMinOversMaxValue =
@@ -160,6 +163,18 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
       <BAIFlex
         direction="column"
         align="stretch"
+        onPointerDownCapture={({ pointerId }) => {
+          setPressedMinWidth(fittedMinWidth);
+          // On `window`: the pointer may be let go anywhere.
+          const listeners = new AbortController();
+          const release = (event: PointerEvent) => {
+            if (event.pointerId !== pointerId) return;
+            listeners.abort();
+            setPressedMinWidth(undefined);
+          };
+          window.addEventListener('pointerup', release, listeners);
+          window.addEventListener('pointercancel', release, listeners);
+        }}
         style={{
           flex: 3,
           // For a long number, one line only while the 2:3 split still gives the
