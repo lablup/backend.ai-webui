@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AIが対応しているものと、WebUI以外の部分についての資料を調べます。" />
+  <meta name="description" content="Backend.AIが対応しているアクセラレータと機能を確認し、サーバーとPythonクライアントのドキュメントを探します。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/appendix.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="付録" />
-  <meta property="og:description" content="Backend.AIが対応しているものと、WebUI以外の部分についての資料を調べます。" />
+  <meta property="og:description" content="Backend.AIが対応しているアクセラレータと機能を確認し、サーバーとPythonクライアントのドキュメントを探します。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/appendix.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="付録" />
-  <meta name="twitter:description" content="Backend.AIが対応しているものと、WebUI以外の部分についての資料を調べます。" />
+  <meta name="twitter:description" content="Backend.AIが対応しているアクセラレータと機能を確認し、サーバーとPythonクライアントのドキュメントを探します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"付録","inLanguage":"ja","description":"Backend.AIが対応しているものと、WebUI以外の部分についての資料を調べます。","dateModified":"2026-12-28T15:58:17.000Z","url":"https://webui.docs.backend.ai/next/ja/appendix.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"付録","inLanguage":"ja","description":"Backend.AIが対応しているアクセラレータと機能を確認し、サーバーとPythonクライアントのドキュメントを探します。","dateModified":"2026-12-28T16:37:27.000Z","url":"https://webui.docs.backend.ai/next/ja/appendix.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/appendix.html" />
   <link rel="alternate" hreflang="en" href="../en/appendix.html" />
   <link rel="alternate" hreflang="ja" href="../ja/appendix.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a6cd090)">v26.11.0-alpha.0 (a6cd090)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -147,227 +147,227 @@
 </nav>
     <section class="chapter" id="chapter-appendix">
 <h1 data-bai-block="0" id="appendix-付録">付録<a class="hash-link" href="#appendix-付録" aria-label="Direct link to 付録">#</a></h1>
-<p data-bai-block="1">Backend.AIが対応しているものと、WebUI以外の部分についての資料を調べます。</p>
+<p data-bai-block="1">Backend.AIが対応しているアクセラレータと機能を確認し、サーバーとPythonクライアントのドキュメントを探します。</p>
 <p><a id="backend-ai-feature-details"></a></p>
 <h2 data-bai-block="2" id="appendix-backendaiの機能の詳細">Backend.AIの機能の詳細<a class="hash-link" href="#appendix-backendaiの機能の詳細" aria-label="Direct link to Backend.AIの機能の詳細">#</a></h2>
-<p data-bai-block="3"><strong>アクセラレータサポート</strong></p>
+<p data-bai-block="3">（エンタープライズ）と書かれた機能は、エンタープライズ版でだけ使えます。</p>
+<p data-bai-block="4"><strong>アクセラレータサポート</strong></p>
 <table>
 <thead>
-<tr data-bai-block="4">
+<tr data-bai-block="5">
 <th>カテゴリー</th>
 <th>最小要件</th>
 <th>専用機能</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="5">
+<tbody><tr data-bai-block="6">
 <td>AMD</td>
 <td>MI250X 以降</td>
 <td></td>
 </tr>
-<tr data-bai-block="6">
+<tr data-bai-block="7">
 <td>Furiosa</td>
 <td>Warboy / RNGD</td>
 <td></td>
 </tr>
-<tr data-bai-block="7">
+<tr data-bai-block="8">
 <td>Google</td>
 <td>TPU</td>
 <td></td>
 </tr>
-<tr data-bai-block="8">
+<tr data-bai-block="9">
 <td>Graphcore</td>
 <td>IPU</td>
 <td></td>
 </tr>
-<tr data-bai-block="9">
+<tr data-bai-block="10">
 <td>Groq</td>
 <td>Groqcard</td>
 <td></td>
 </tr>
-<tr data-bai-block="10">
+<tr data-bai-block="11">
 <td>HyperAccel</td>
 <td>LPU</td>
 <td></td>
 </tr>
-<tr data-bai-block="11">
+<tr data-bai-block="12">
 <td>Intel</td>
 <td>Gaudi 2 および 3</td>
 <td>メモリ使用量に基づく自動アイドルリソース回収</td>
 </tr>
-<tr data-bai-block="12">
+<tr data-bai-block="13">
 <td>NVIDIAサポート</td>
 <td>CUDA compute capability 7.5 以降<br>- モデル推論: NVIDIA Hopper 以降 (対象量子化に依存)<br>- モデル学習: NVIDIA Ampere 以降</td>
 <td>(エンタープライズ) コンテナ向けフラクショナルGPU (fGPU) 仮想化と共有<br>コンテナレベルのマルチGPU<br>複数のCUDAライブラリバージョンサポート<br>GPUDirectストレージサポート<br>NGC (NVIDIA GPU Cloud) イメージ統合<br>GPU-GPUネットワーク自動構成</td>
 </tr>
-<tr data-bai-block="13">
+<tr data-bai-block="14">
 <td>Rebellions</td>
 <td>ATOM / ATOM+ / ATOM-Max</td>
 <td></td>
 </tr>
-<tr data-bai-block="14">
+<tr data-bai-block="15">
 <td>Sapeon</td>
 <td>X220 / X330</td>
 <td></td>
 </tr>
-<tr data-bai-block="15">
+<tr data-bai-block="16">
 <td>Tenstorrent</td>
 <td>Wormhole</td>
 <td></td>
 </tr>
 </tbody></table>
-<p data-bai-block="16"><strong>その他の機能</strong></p>
+<p data-bai-block="17"><strong>その他の機能</strong></p>
 <table>
 <thead>
-<tr data-bai-block="17">
+<tr data-bai-block="18">
 <th>カテゴリー</th>
 <th>機能</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="18">
+<tbody><tr data-bai-block="19">
 <td>スケーリング</td>
 <td>ベアメタル / VM のオンプレミスインストール</td>
 </tr>
-<tr data-bai-block="19">
+<tr data-bai-block="20">
 <td></td>
 <td>ハイブリッドクラウド（オンプレミス + クラウド）</td>
 </tr>
-<tr data-bai-block="20">
+<tr data-bai-block="21">
 <td></td>
 <td>ポリクラウド（マルチクラウドフェデレーション）</td>
 </tr>
-<tr data-bai-block="21">
+<tr data-bai-block="22">
 <td>スケジューリング</td>
 <td>GUI管理を用いた統合スケジューリングとモニタリング</td>
 </tr>
-<tr data-bai-block="22">
+<tr data-bai-block="23">
 <td></td>
 <td>ユーザーごとのリソースポリシー</td>
 </tr>
-<tr data-bai-block="23">
+<tr data-bai-block="24">
 <td></td>
 <td>キーペアごとのリソースポリシー</td>
 </tr>
-<tr data-bai-block="24">
+<tr data-bai-block="25">
 <td></td>
 <td>プロジェクトごとのリソースポリシー</td>
 </tr>
-<tr data-bai-block="25">
+<tr data-bai-block="26">
 <td></td>
 <td>利用可能スロットベースのスケジューリング</td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="27">
 <td></td>
 <td>(エンタープライズ) 利用率に基づくリソース管理</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="28">
 <td>クラスターパーティショニング</td>
 <td>H/W仕様と使用状況によるリソースグループ</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <td></td>
 <td>(エンタープライズ) リソースグループへのユーザーアクセス制御</td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="30">
 <td></td>
 <td>(エンタープライズ) リソースグループへのプロジェクトアクセス制御</td>
 </tr>
-<tr data-bai-block="30">
+<tr data-bai-block="31">
 <td>セキュリティ</td>
 <td>ハイパーバイザー/コンテナによるサンドボックス化</td>
 </tr>
-<tr data-bai-block="31">
+<tr data-bai-block="32">
 <td></td>
 <td>各ユーザーのアクセスログ</td>
 </tr>
-<tr data-bai-block="32">
+<tr data-bai-block="33">
 <td></td>
 <td>セッション（コンテナ）ごとのログ</td>
 </tr>
-<tr data-bai-block="33">
+<tr data-bai-block="34">
 <td>UI / UX</td>
 <td>GUIウェブインターフェース</td>
 </tr>
-<tr data-bai-block="34">
+<tr data-bai-block="35">
 <td></td>
 <td>(エンタープライズ) 管理者GUIウェブインターフェース</td>
 </tr>
-<tr data-bai-block="35">
+<tr data-bai-block="36">
 <td></td>
 <td>(エンタープライズ) MLOpsパイプラインWebインターフェース</td>
 </tr>
-<tr data-bai-block="36">
+<tr data-bai-block="37">
 <td>データ管理</td>
 <td>EFS、NFS、SMBおよび分散ファイルシステム（CephFS、GlusterFS、HDFSなど）</td>
 </tr>
-<tr data-bai-block="37">
+<tr data-bai-block="38">
 <td></td>
 <td>(エンタープライズ) ストレージソリューションの統合: CephFS、Dell PowerScale、IBM SpectrumScale、NetApp、PureStorage、WEKA</td>
 </tr>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <td></td>
 <td>ユーザー/プロジェクトによるデータへの細かいアクセス制御</td>
 </tr>
-<tr data-bai-block="39">
+<tr data-bai-block="40">
 <td></td>
 <td>ユーザー/プロジェクトごとのストレージクォータ管理*</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="41">
 <td>開発者サポート</td>
 <td>ユニバーサルプログラミング言語（Python、C/C++など）</td>
 </tr>
-<tr data-bai-block="41">
+<tr data-bai-block="42">
 <td></td>
 <td>インタラクティブWebアプリ（Terminal、Jupyter、VSCode、MLFlow、Microsoft NNI、R Studioなど）</td>
 </tr>
-<tr data-bai-block="42">
+<tr data-bai-block="43">
 <td></td>
 <td>多様なタイプのコンピュートセッション提供（インタラクティブ、バッチ、推論）</td>
 </tr>
-<tr data-bai-block="43">
+<tr data-bai-block="44">
 <td>データサイエンティスト向け</td>
 <td>複数バージョンのライブラリを実行するユーザー（例: TensorFlow、PyTorch）</td>
 </tr>
-<tr data-bai-block="44">
+<tr data-bai-block="45">
 <td></td>
 <td>複数バージョンのライブラリの同時使用者</td>
 </tr>
-<tr data-bai-block="45">
+<tr data-bai-block="46">
 <td></td>
 <td>MLライブラリの定期的な更新</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td>カスタマーサポート（エンタープライズ）</td>
 <td>オンサイトインストール（ベアメタル / VM）</td>
 </tr>
-<tr data-bai-block="47">
+<tr data-bai-block="48">
 <td></td>
 <td>設定サポート（オンプレミス + クラウド）</td>
 </tr>
-<tr data-bai-block="48">
+<tr data-bai-block="49">
 <td></td>
 <td>管理者 / ユーザートレーニング</td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="50">
 <td></td>
 <td>最新バージョンへの更新サポート</td>
 </tr>
-<tr data-bai-block="50">
+<tr data-bai-block="51">
 <td></td>
 <td>優先開発とエスカレーション</td>
 </tr>
-<tr data-bai-block="51">
+<tr data-bai-block="52">
 <td></td>
 <td>カスタマイズされたコンテナイメージ / カーネルまたはカーネルリポジトリ</td>
 </tr>
 </tbody></table>
-<p data-bai-block="52">* ディレクトリクォータ管理をサポートするストレージでのみ利用可能</p>
+<p data-bai-block="53">* ディレクトリクォータ管理をサポートするストレージでのみ利用可能</p>
 <p><a id="backend-ai-server-installation-guide"></a></p>
-<h2 data-bai-block="53" id="appendix-backendaiサーバーをインストールする">Backend.AIサーバーをインストールする<a class="hash-link" href="#appendix-backendaiサーバーをインストールする" aria-label="Direct link to Backend.AIサーバーをインストールする">#</a></h2>
-<p data-bai-block="54">このマニュアルはWebUIについて説明しています。サーバーのインストールと運用については、<a href="https://docs.backend.ai/en/latest/">Backend.AIのドキュメント</a>（英語）をご覧ください。</p>
+<h2 data-bai-block="54" id="appendix-backendaiサーバーをインストールする">Backend.AIサーバーをインストールする<a class="hash-link" href="#appendix-backendaiサーバーをインストールする" aria-label="Direct link to Backend.AIサーバーをインストールする">#</a></h2>
+<p data-bai-block="55">このマニュアルはWebUIについて説明しています。サーバーのインストールと運用については、<a href="https://docs.backend.ai/en/latest/">Backend.AIのドキュメント</a>（英語）をご覧ください。</p>
 <p><a id="references"></a></p>
-<h2 data-bai-block="55" id="appendix-参考資料">参考資料<a class="hash-link" href="#appendix-参考資料" aria-label="Direct link to 参考資料">#</a></h2>
+<h2 data-bai-block="56" id="appendix-参考資料">参考資料<a class="hash-link" href="#appendix-参考資料" aria-label="Direct link to 参考資料">#</a></h2>
 <ul>
-<li data-bai-block="56"><a href="https://docs.backend.ai/en/latest/">Backend.AIのドキュメント</a>: サーバーのインストールと運用（英語）</li>
 <li data-bai-block="57"><a href="https://client-py.docs.backend.ai/en/latest/">Python用クライアントSDK</a>: Pythonとコマンドラインからの利用（英語）</li>
 <li data-bai-block="58"><a href="https://github.com/lablup/backend.ai-webui/releases">WebUIのリリース</a>: バージョンごとの変更点（英語）</li>
 </ul>

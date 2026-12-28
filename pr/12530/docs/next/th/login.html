@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การเข้าสู่ระบบ" />
   <meta name="twitter:description" content="การเข้าสู่ระบบต้องใช้ที่อยู่ของ WebUI และบัญชีผู้ใช้ หากยังไม่มีบัญชี ดูลงทะเบียน" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเข้าสู่ระบบ","inLanguage":"th","description":"การเข้าสู่ระบบต้องใช้ที่อยู่ของ WebUI และบัญชีผู้ใช้ หากยังไม่มีบัญชี ดูลงทะเบียน","dateModified":"2026-12-28T16:05:34.000Z","url":"https://webui.docs.backend.ai/next/th/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเข้าสู่ระบบ","inLanguage":"th","description":"การเข้าสู่ระบบต้องใช้ที่อยู่ของ WebUI และบัญชีผู้ใช้ หากยังไม่มีบัญชี ดูลงทะเบียน","dateModified":"2026-12-28T16:39:07.000Z","url":"https://webui.docs.backend.ai/next/th/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/login.html" />
   <link rel="alternate" hreflang="en" href="../en/login.html" />
   <link rel="alternate" hreflang="ja" href="../ja/login.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a6cd090)">v26.11.0-alpha.0 (a6cd090)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,22 +165,22 @@
 <p data-bai-block="7">หากบัญชีของคุณเปิดใช้การยืนยันตัวตนสองขั้นตอน ระบบจะขอ<a href="#otp-login">รหัสผ่านแบบใช้ครั้งเดียว</a>ต่อ</p>
 <p><a id="api-endpoint"></a></p>
 <h3 data-bai-block="8" id="login-เลอกเซรฟเวอร">เลือกเซิร์ฟเวอร์<a class="hash-link" href="#login-เลอกเซรฟเวอร" aria-label="Direct link to เลือกเซิร์ฟเวอร์">#</a></h3>
-<p data-bai-block="9">หน้าเข้าสู่ระบบจะถามเซิร์ฟเวอร์เฉพาะเมื่อผู้ดูแลระบบไม่ได้กำหนดไว้</p>
+<p data-bai-block="9">หากผู้ดูแลระบบไม่ได้กำหนดเซิร์ฟเวอร์ไว้ ระบบจะถามที่อยู่ของเซิร์ฟเวอร์ก่อนเข้าสู่ระบบ</p>
 <ol>
-<li data-bai-block="10">ใน <strong>เอนด์พอยต์สำหรับเข้าสู่ระบบ</strong> ป้อนที่อยู่ของ Backend.AI Webserver ที่ขึ้นต้นด้วย <code>http://</code> หรือ <code>https://</code></li>
+<li data-bai-block="10">ใน <strong>เอนด์พอยต์สำหรับเข้าสู่ระบบ</strong> ป้อนที่อยู่ของ Backend.AI Webserver ที่ขึ้นต้นด้วย <code>http://</code> หรือ <code>https://</code> ที่อยู่นี้อาจไม่ตรงกับที่อยู่ของ WebUI หากไม่ทราบ ให้สอบถามผู้ดูแลระบบ</li>
 <li data-bai-block="11">คลิก <strong>ดำเนินการต่อ</strong> หน้าเข้าสู่ระบบของเซิร์ฟเวอร์นั้นจะเปิดขึ้น</li>
 </ol>
 <p data-bai-block="12">WebUI จะจำที่อยู่นี้ไว้และข้ามขั้นตอนนี้ในครั้งต่อไป ที่อยู่ที่เคยใช้จะแสดงใต้ช่อง หากต้องการใช้เซิร์ฟเวอร์อื่น ให้คลิก <strong>เปลี่ยนเอ็นด์พอยต์</strong> ในหน้าเข้าสู่ระบบ</p>
 <p><a id="connection-mode"></a></p>
 <h3 data-bai-block="13" id="login-เขาสระบบดวยคย-api">เข้าสู่ระบบด้วยคีย์ API<a class="hash-link" href="#login-เขาสระบบดวยคย-api" aria-label="Direct link to เข้าสู่ระบบด้วยคีย์ API">#</a></h3>
-<p data-bai-block="14">หากผู้ดูแลระบบอนุญาต หน้าเข้าสู่ระบบจะให้เลือกระหว่าง <strong>เซสชัน</strong> (อีเมลและรหัสผ่าน) กับ <strong>API</strong> (คีย์แพร์)</p>
+<p data-bai-block="14">หากผู้ดูแลระบบอนุญาต หน้าเข้าสู่ระบบจะให้เลือกระหว่าง <strong>เซสชัน</strong> (อีเมลและรหัสผ่าน) กับ <strong>API</strong> (คีย์แพร์) หาก WebUI เชื่อมต่อผ่าน Backend.AI Webserver จะเลือก <strong>API</strong> ไม่ได้</p>
+<p data-bai-block="15">สอบถามที่อยู่ของ Backend.AI Manager ได้จากผู้ดูแลระบบ ส่วนคีย์ดูได้ใน<a href="./my_account.html#my-keypair-information">คีย์แพร์ของคุณ</a> หากยังเข้าสู่ระบบไม่ได้ ให้ขอคีย์จากผู้ดูแลระบบ</p>
 <ol>
-<li data-bai-block="15">เลือก <strong>API</strong></li>
-<li data-bai-block="16">ใน <strong>เอนด์พอยต์</strong> ป้อนที่อยู่ของ Backend.AI Manager หากไม่เห็นช่องนี้ ให้คลิก <strong>ขั้นสูง</strong></li>
-<li data-bai-block="17">ป้อน <strong>คีย์ API</strong> และ <strong>คีย์ลับ</strong> ของคีย์แพร์</li>
-<li data-bai-block="18">คลิก <strong>เข้าสู่ระบบ</strong></li>
+<li data-bai-block="16">เลือก <strong>API</strong></li>
+<li data-bai-block="17">ใน <strong>เอนด์พอยต์</strong> ป้อนที่อยู่ของ Manager หากไม่เห็นช่องนี้ ให้คลิก <strong>ขั้นสูง</strong></li>
+<li data-bai-block="18">ป้อน <strong>คีย์ API</strong> และ <strong>คีย์ลับ</strong> ของคีย์แพร์</li>
+<li data-bai-block="19">คลิก <strong>เข้าสู่ระบบ</strong></li>
 </ol>
-<p data-bai-block="19">หาก WebUI เชื่อมต่อผ่าน Backend.AI Webserver จะเลือก <strong>API</strong> ไม่ได้</p>
 <p><a id="sso-login"></a></p>
 <h3 data-bai-block="20" id="login-เขาสระบบดวยบญชขององคกร">เข้าสู่ระบบด้วยบัญชีขององค์กร<a class="hash-link" href="#login-เขาสระบบดวยบญชขององคกร" aria-label="Direct link to เข้าสู่ระบบด้วยบัญชีขององค์กร">#</a></h3>
 <p data-bai-block="21">หากผู้ดูแลระบบตั้งค่าการลงชื่อเข้าใช้ครั้งเดียว (SSO) ไว้ จะมีปุ่มเพิ่มใต้ปุ่ม <strong>เข้าสู่ระบบ</strong></p>
@@ -203,10 +203,10 @@
 <p data-bai-block="31">หากผู้ดูแลระบบบังคับใช้ 2FA และคุณยังไม่ได้ตั้งค่า กล่องโต้ตอบสำหรับตั้งค่าจะเปิดขึ้นหลังจากคลิก <strong>เข้าสู่ระบบ</strong></p>
 <ol>
 <li data-bai-block="32">สแกนคิวอาร์โค้ดด้วยแอปยืนยันตัวตน หรือพิมพ์คีย์ที่แสดงใต้คิวอาร์โค้ดลงในแอป</li>
-<li data-bai-block="33">ป้อนรหัส 6 หลักจากแอป หน้าเข้าสู่ระบบจะกลับมาและขอรหัสผ่านแบบใช้ครั้งเดียว</li>
+<li data-bai-block="33">ป้อนรหัส 6 หลักจากแอป แล้วคลิก <strong>OK</strong> หน้าเข้าสู่ระบบจะกลับมาและขอรหัสผ่านแบบใช้ครั้งเดียว</li>
 <li data-bai-block="34">ป้อนรหัสถัดไปจากแอป แล้วคลิก <strong>เข้าสู่ระบบ</strong></li>
 </ol>
-<p data-bai-block="35">หลังจากนั้นต้องใช้รหัสทุกครั้งที่เข้าสู่ระบบ <a href="./my_account.html#2fa-setup">เปิดหรือปิด 2FA ได้ในการตั้งค่าบัญชี</a></p>
+<p data-bai-block="35">หลังจากนั้นต้องใช้รหัสทุกครั้งที่เข้าสู่ระบบ <a href="./my_account.html#2fa-setup">เปิดหรือปิด 2FA ได้ในการตั้งค่าบัญชี</a> หากแอปยืนยันตัวตนหายไป ให้ขอผู้ดูแลระบบปิด 2FA</p>
 <p><a id="sign-up"></a></p>
 <h2 data-bai-block="36" id="login-ลงทะเบยน">ลงทะเบียน<a class="hash-link" href="#login-ลงทะเบยน" aria-label="Direct link to ลงทะเบียน">#</a></h2>
 <p data-bai-block="37">หากหน้าเข้าสู่ระบบมีลิงก์ <strong>ลงทะเบียน</strong> จะสร้างบัญชีเองได้ หากไม่มี ให้ขอบัญชีจากผู้ดูแลระบบ</p>
@@ -220,7 +220,7 @@
 </ol>
 <p><figure data-bai-block="44" class="doc-figure"><img src="./images/signup_dialog.webp" alt="" class="doc-image" style="width:400px" loading="lazy" decoding="async" width="800" height="1336" /><figcaption>รูปที่ 4.3</figcaption></figure>
 </p>
-<p data-bai-block="45">หากได้รับอีเมลยืนยัน ให้เปิดลิงก์ในอีเมลก่อนเข้าสู่ระบบ</p>
+<p data-bai-block="45">หากได้รับอีเมลยืนยัน ให้เปิดลิงก์ในอีเมลก่อนเข้าสู่ระบบ หากไม่มีอีเมลส่งมาและเข้าสู่ระบบไม่ได้ ให้สอบถามผู้ดูแลระบบว่าบัญชีต้องได้รับการอนุมัติหรือไม่</p>
 <p><a id="when-you-forgot-your-password"></a></p>
 <h2 data-bai-block="46" id="login-ตงรหสผานใหมเมอลม">ตั้งรหัสผ่านใหม่เมื่อลืม<a class="hash-link" href="#login-ตงรหสผานใหมเมอลม" aria-label="Direct link to ตั้งรหัสผ่านใหม่เมื่อลืม">#</a></h2>
 <ol>
@@ -252,7 +252,7 @@
 <tr data-bai-block="57">
 <td><strong>มีความพยายามเข้าสู่ระบบล้มเหลวมากเกินไปในเวลาอันสั้น การเข้าสู่ระบบถูกบล็อกชั่วคราว</strong></td>
 <td>เซิร์ฟเวอร์ไม่รับการเข้าสู่ระบบช่วงหนึ่ง</td>
-<td>รอสักครู่แล้วลองใหม่</td>
+<td>รอสักครู่แล้วลองใหม่ หากเร่งด่วน ให้ขอผู้ดูแลระบบยกเลิกการบล็อก</td>
 </tr>
 <tr data-bai-block="58">
 <td><strong>ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้</strong> พร้อมคำแนะนำ</td>
@@ -272,12 +272,12 @@
 </tbody></table>
 <p><a id="concurrent-session-detection"></a></p>
 <h3 data-bai-block="61" id="login-เขาสระบบจากทอนอยแลว">เข้าสู่ระบบจากที่อื่นอยู่แล้ว<a class="hash-link" href="#login-เขาสระบบจากทอนอยแลว" aria-label="Direct link to เข้าสู่ระบบจากที่อื่นอยู่แล้ว">#</a></h3>
-<p data-bai-block="62">หากบัญชีเข้าสู่ระบบอยู่แล้วในเบราว์เซอร์หรือคอมพิวเตอร์เครื่องอื่น กล่องโต้ตอบ <strong>กำลังเข้าสู่ระบบจากที่อื่น</strong> จะเปิดขึ้น <strong>เข้าสู่ระบบ</strong> จะปิดการเข้าสู่ระบบจากที่อื่นแล้วเข้าสู่ระบบที่นี่ ส่วน <strong>ยกเลิก</strong> จะไม่เปลี่ยนแปลงอะไร</p>
+<p data-bai-block="62">หากบัญชีเข้าสู่ระบบอยู่แล้วในเบราว์เซอร์หรือคอมพิวเตอร์เครื่องอื่น กล่องโต้ตอบ <strong>กำลังเข้าสู่ระบบจากที่อื่น</strong> จะเปิดขึ้น <strong>เข้าสู่ระบบ</strong> จะปิดการเข้าสู่ระบบจากที่อื่นแล้วเข้าสู่ระบบที่นี่ โดยเซสชันการคำนวณของคุณจะยังทำงานต่อไป ส่วน <strong>ยกเลิก</strong> จะปล่อยให้การเข้าสู่ระบบจากที่อื่นอยู่ตามเดิม</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="63" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="64">หากคุณไม่ได้เข้าสู่ระบบจากที่อื่น อาจมีคนรู้รหัสผ่านของคุณ ให้คลิก <strong>เข้าสู่ระบบ</strong> เพื่อปิดการเข้าสู่ระบบจากที่อื่น แล้ว<a href="./my_account.html#my-account">เปลี่ยนรหัสผ่าน</a></p>
+<p data-bai-block="64">การเข้าสู่ระบบจากที่อื่นอาจเป็นเบราว์เซอร์ที่คุณปิดไปโดยไม่ได้ออกจากระบบ หากหาสาเหตุไม่ได้ อาจมีคนรู้รหัสผ่านของคุณ ให้คลิก <strong>เข้าสู่ระบบ</strong> เพื่อปิดการเข้าสู่ระบบจากที่อื่น แล้ว<a href="./my_account.html#my-account">เปลี่ยนรหัสผ่าน</a></p>
 </div></div>
 
 
@@ -290,9 +290,9 @@
 </ol>
 <p><a id="unsupported-manager-version"></a></p>
 <h3 data-bai-block="69" id="login-เวอรชน-backendai-ทไมรองรบ">เวอร์ชัน Backend.AI ที่ไม่รองรับ<a class="hash-link" href="#login-เวอรชน-backendai-ทไมรองรบ" aria-label="Direct link to เวอร์ชัน Backend.AI ที่ไม่รองรับ">#</a></h3>
-<p data-bai-block="70">WebUI แต่ละเวอร์ชันใช้ได้กับ Backend.AI Manager ตั้งแต่เวอร์ชันหนึ่งขึ้นไปเท่านั้น หากเซิร์ฟเวอร์เก่ากว่านั้น กล่องโต้ตอบ <strong>เวอร์ชัน Backend.AI ที่ไม่รองรับ</strong> จะเปิดขึ้นและเข้าสู่ระบบไม่ได้ หากเข้าสู่ระบบค้างอยู่ ระบบจะนำออกจากระบบ</p>
+<p data-bai-block="70">WebUI แต่ละเวอร์ชันใช้ได้กับ Backend.AI Manager ตั้งแต่เวอร์ชันหนึ่งขึ้นไปเท่านั้น หาก Manager ของเซิร์ฟเวอร์เก่ากว่านั้น กล่องโต้ตอบ <strong>เวอร์ชัน Backend.AI ที่ไม่รองรับ</strong> จะเปิดขึ้นและเข้าสู่ระบบไม่ได้ หากคุณยังเข้าสู่ระบบอยู่ ระบบจะนำคุณออกจากระบบ</p>
 <p data-bai-block="71">กล่องโต้ตอบจะแสดงเวอร์ชันของ WebUI นี้ เวอร์ชันเก่าที่สุดของ Manager ที่เข้าสู่ระบบได้ (ดูเฉพาะตัวเลขสองชุดแรก) และเวอร์ชันของเซิร์ฟเวอร์ ผู้ดูแลระบบต้องใช้ข้อมูลทั้งสามอย่างนี้</p>
-<p data-bai-block="72">หากกล่องโต้ตอบมีปุ่ม <strong>เปลี่ยนเอ็นด์พอยต์</strong> ให้คลิกแล้วเชื่อมต่อเซิร์ฟเวอร์ที่ใหม่กว่า หากไม่มี ให้ขอผู้ดูแลระบบอัปเกรด Backend.AI หรือขอ WebUI ที่ตรงกับเวอร์ชันของเซิร์ฟเวอร์</p>
+<p data-bai-block="72">หากกล่องโต้ตอบมีปุ่ม <strong>เปลี่ยนเอ็นด์พอยต์</strong> ให้คลิกแล้วเชื่อมต่อเซิร์ฟเวอร์ที่ใหม่กว่า หากไม่มี ให้ขอผู้ดูแลระบบอัปเกรด Backend.AI หรือขอ WebUI ที่ใช้กับเวอร์ชันปัจจุบันได้</p>
 <p data-bai-block="73">หากเปิดจากลิงก์ในพอร์ทัลอื่น ข้อมูลเดียวกันจะแสดงเป็นหน้าที่ไม่มีปุ่ม ในกรณีนี้ให้ติดต่อผู้ดูแลระบบเช่นกัน</p>
 
 </section>

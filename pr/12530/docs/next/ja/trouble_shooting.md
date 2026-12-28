@@ -4,13 +4,13 @@ navTitle: トラブルシューティング
 
 # トラブルシューティング
 
-画面に表示された内容から、原因と対処を探します。次の問題は、それぞれのページで説明しています。
+画面に表示された内容を、以下の見出しから探します。次の問題は、ほかのページで説明しています。
 
 - [ログインできない](login.md#if-you-cannot-log-in)
 - [SSHまたはSFTPで接続できない](sftp_to_container.md#connection-errors)
 - [チャットのモデルが応答しない](chat.md#model-connection-settings)
 
-それ以外の場合は、[設定とログ](user_settings.md#logs-tab)の**ログ**を開きます。サーバーの応答が表示されるので、管理者に送ってください。
+それ以外の場合は、何をしたか、それがいつだったか、画面のメッセージに何と書かれていたかを管理者に伝えてください。
 
 <a id="offline-banner"></a>
 
@@ -53,16 +53,17 @@ navTitle: トラブルシューティング
 
 ターミナルなど、ほかのアプリが開く場合は、自分でインストールしたJupyterが原因の可能性があります。すべてのセッションで`/home/work/.local`にマウントされるフォルダに、pipでJupyterをインストールすると起こります。
 
-1. そのフォルダの[自動マウント](mount_vfolder.md#automount-folder)をオフにします。
+1. セッションのターミナルを開き、`pip uninstall jupyter notebook jupyterlab`を実行します。フォルダにあるほかのパッケージは残ります。
 2. 新しいセッションを開始し、Jupyter Notebookを開きます。
+3. それでも開かない場合は、そのフォルダの[自動マウント](mount_vfolder.md#automount-folder)をオフにし、もう一度新しいセッションを開始します。この場合、フォルダにあるパッケージは、セッションで1つも使えなくなります。
 
-どのセッションでもアプリが1つも開かない場合は、管理者に知らせてください。
+Jupyterを自分でインストールしたことがない場合や、ほかのアプリも開かない場合は、管理者に知らせてください。
 
 <a id="install_pip_pkg"></a>
 
 ## インストールしたPythonパッケージが次のセッションで消えている
 
-pipでインストールしたパッケージは`~/.local`に入り、セッションと一緒に削除されます。すべてのセッションにマウントされる[フォルダに保存](mount_vfolder.md#using-pip-with-automountfolder)してください。
+pipでインストールしたパッケージは`/home/work/.local`に入り、セッションと一緒に削除されます。すべてのセッションにマウントされる[フォルダに保存](mount_vfolder.md#using-pip-with-automountfolder)してください。
 
 <a id="installing_apt_pkg"></a>
 
@@ -77,7 +78,7 @@ pipでインストールしたパッケージは`~/.local`に入り、セッシ�
 
 ## SFTPの転送が途中で止まる
 
-デスクトップアプリから開いた接続は、アプリを経由します。アプリを閉じると、転送も止まります。
+デスクトップアプリから開いた接続は、アプリを経由します。アプリを閉じると、転送も止まります。アプリを閉じていない場合は、[接続エラー](sftp_to_container.md#connection-errors)をご覧ください。
 
 1. デスクトップアプリをもう一度起動し、ログインします。
 2. セッションで[SSH / SFTP](sftp_to_container.md#ssh-sftp-container)を開き直します。接続は自動では戻りません。
@@ -91,7 +92,7 @@ pipでインストールしたパッケージは`~/.local`に入り、セッシ�
 
 ### ユーザーがアプリを開けない
 
-誰もアプリを開けない場合は、まずApp Proxyを確認します。サーバーで再起動してください。SSHまたはSFTPだけが失敗する場合は、メッセージを正確に教えてもらい、[接続エラー](sftp_to_container.md#connection-errors)で調べます。
+誰もアプリを開けない場合は、まずApp Proxyを確認します。App Proxyは、ブラウザをセッションの中のアプリに接続するサーバープログラムです。再起動するか、サーバーをインストールした担当者に依頼してください。SSHまたはSFTPだけが失敗する場合は、メッセージを正確に教えてもらい、[接続エラー](sftp_to_container.md#connection-errors)で調べます。
 
 <a id="used-resources-do-not-match"></a>
 

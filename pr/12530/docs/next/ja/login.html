@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ログイン" />
   <meta name="twitter:description" content="ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ログイン","inLanguage":"ja","description":"ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。","dateModified":"2026-12-28T16:02:47.000Z","url":"https://webui.docs.backend.ai/next/ja/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ログイン","inLanguage":"ja","description":"ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。","dateModified":"2026-12-28T16:37:27.000Z","url":"https://webui.docs.backend.ai/next/ja/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/login.html" />
   <link rel="alternate" hreflang="en" href="../en/login.html" />
   <link rel="alternate" hreflang="ja" href="../ja/login.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1c531b0)">v26.11.0-alpha.0 (1c531b0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a6cd090)">v26.11.0-alpha.0 (a6cd090)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,22 +165,22 @@
 <p data-bai-block="7">アカウントで二要素認証が有効になっている場合は、続けて<a href="#otp-login">ワンタイムパスワード</a>を求められます。</p>
 <p><a id="api-endpoint"></a></p>
 <h3 data-bai-block="8" id="login-サーバーを選ぶ">サーバーを選ぶ<a class="hash-link" href="#login-サーバーを選ぶ" aria-label="Direct link to サーバーを選ぶ">#</a></h3>
-<p data-bai-block="9">ログイン画面でサーバーを求められるのは、管理者がサーバーを設定していない場合だけです。</p>
+<p data-bai-block="9">管理者がサーバーを設定していない場合は、ログインする前にサーバーのアドレスを求められます。</p>
 <ol>
-<li data-bai-block="10"><strong>ログインエンドポイント</strong>に、Backend.AI Webサーバーのアドレスを<code>http://</code>または<code>https://</code>から入力します。</li>
+<li data-bai-block="10"><strong>ログインエンドポイント</strong>に、Backend.AI Webサーバーのアドレスを<code>http://</code>または<code>https://</code>から入力します。WebUIのアドレスとは異なることがあります。わからない場合は、管理者に問い合わせてください。</li>
 <li data-bai-block="11"><strong>続行</strong>をクリックします。そのサーバーのログイン画面が表示されます。</li>
 </ol>
 <p data-bai-block="12">アドレスはWebUIに保存されるため、次回からこの手順は不要です。以前に使ったアドレスは、入力欄の下に表示されます。別のサーバーを使うには、ログイン画面で<strong>エンドポイントを変更</strong>をクリックします。</p>
 <p><a id="connection-mode"></a></p>
 <h3 data-bai-block="13" id="login-apiキーでログインする">APIキーでログインする<a class="hash-link" href="#login-apiキーでログインする" aria-label="Direct link to APIキーでログインする">#</a></h3>
-<p data-bai-block="14">管理者が許可している場合は、ログイン画面で<strong>セッション</strong>（メールアドレスとパスワード）と<strong>API</strong>（キーペア）のどちらかを選択できます。</p>
+<p data-bai-block="14">管理者が許可している場合は、ログイン画面で<strong>セッション</strong>（メールアドレスとパスワード）と<strong>API</strong>（キーペア）のどちらかを選択できます。WebUIがBackend.AI Webサーバーを使って接続する設定の場合は、<strong>API</strong>を選択できません。</p>
+<p data-bai-block="15">Backend.AI Managerのアドレスは、管理者に確認してください。キーは<a href="./my_account.html#my-keypair-information">自分のキーペア</a>で確認できます。まだログインできない場合は、管理者に依頼してください。</p>
 <ol>
-<li data-bai-block="15"><strong>API</strong>を選択します。</li>
-<li data-bai-block="16"><strong>エンドポイント</strong>に、Backend.AI Managerのアドレスを入力します。入力欄が見えない場合は、<strong>詳細設定</strong>をクリックします。</li>
-<li data-bai-block="17">キーペアの<strong>APIキー</strong>と<strong>シークレットキー</strong>を入力します。</li>
-<li data-bai-block="18"><strong>ログイン</strong>をクリックします。</li>
+<li data-bai-block="16"><strong>API</strong>を選択します。</li>
+<li data-bai-block="17"><strong>エンドポイント</strong>に、Managerのアドレスを入力します。入力欄が見えない場合は、<strong>詳細設定</strong>をクリックします。</li>
+<li data-bai-block="18">キーペアの<strong>APIキー</strong>と<strong>シークレットキー</strong>を入力します。</li>
+<li data-bai-block="19"><strong>ログイン</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="19">WebUIがBackend.AI Webサーバーを使って接続する設定の場合は、<strong>API</strong>を選択できません。</p>
 <p><a id="sso-login"></a></p>
 <h3 data-bai-block="20" id="login-組織のアカウントでログインする">組織のアカウントでログインする<a class="hash-link" href="#login-組織のアカウントでログインする" aria-label="Direct link to 組織のアカウントでログインする">#</a></h3>
 <p data-bai-block="21">管理者がシングルサインオン（SSO）を設定している場合は、<strong>ログイン</strong>の下にボタンが追加されます。</p>
@@ -200,13 +200,13 @@
 </p>
 <p><a id="totp-setup-on-login"></a></p>
 <h3 data-bai-block="30" id="login-初回ログイン時に二要素認証を設定する">初回ログイン時に二要素認証を設定する<a class="hash-link" href="#login-初回ログイン時に二要素認証を設定する" aria-label="Direct link to 初回ログイン時に二要素認証を設定する">#</a></h3>
-<p data-bai-block="31">管理者が二要素認証を必須にしていて、まだ設定していない場合は、<strong>ログイン</strong>をクリックした後に設定ダイアログが表示されます。</p>
+<p data-bai-block="31">管理者が二要素認証を必須にしていて、自分のアカウントでまだ設定していない場合は、<strong>ログイン</strong>をクリックした後に設定ダイアログが表示されます。</p>
 <ol>
 <li data-bai-block="32">認証アプリでQRコードを読み取るか、QRコードの下に表示されているキーをアプリに入力します。</li>
-<li data-bai-block="33">アプリに表示された6桁のコードを入力します。ログイン画面に戻り、ワンタイムパスワードを求められます。</li>
+<li data-bai-block="33">アプリに表示された6桁のコードを入力し、<strong>OK</strong>をクリックします。ログイン画面に戻り、ワンタイムパスワードを求められます。</li>
 <li data-bai-block="34">アプリに新しく表示されたコードを入力し、<strong>ログイン</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="35">以後、ログインのたびにコードを求められます。<a href="./my_account.html#2fa-setup">二要素認証のオンとオフは、アカウントの設定で切り替えます</a>。</p>
+<p data-bai-block="35">以後、ログインのたびにコードを求められます。<a href="./my_account.html#2fa-setup">二要素認証のオンとオフは、アカウントの設定で切り替えます</a>。認証アプリを使えなくなった場合は、二要素認証をオフにするよう管理者に依頼してください。</p>
 <p><a id="sign-up"></a></p>
 <h2 data-bai-block="36" id="login-サインアップする">サインアップする<a class="hash-link" href="#login-サインアップする" aria-label="Direct link to サインアップする">#</a></h2>
 <p data-bai-block="37">ログイン画面に<strong>サインアップ</strong>のリンクがあれば、自分でアカウントを作成できます。リンクがない場合は、管理者にアカウントを依頼してください。</p>
@@ -215,12 +215,12 @@
 <li data-bai-block="39"><strong>Eメール</strong>を入力します。<strong>ユーザー名</strong>は省略できます。</li>
 <li data-bai-block="40"><strong>招待トークン</strong>が表示されている場合は、管理者から受け取ったトークンを入力します。</li>
 <li data-bai-block="41"><strong>パスワード</strong>と<strong>パスワード（再び）</strong> に、同じパスワードを入力します。8文字以上で、英字、数字、記号をそれぞれ1文字以上含める必要があります。</li>
-<li data-bai-block="42"><strong>利用規約</strong>と<strong>個人情報保護方針</strong>を読み、同意のチェックボックスをオンにします。</li>
+<li data-bai-block="42"><strong>利用規約</strong>と<strong>個人情報保護方針</strong>を読み、同意のチェックボックスにチェックを入れます。</li>
 <li data-bai-block="43"><strong>サインアップ</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="44" class="doc-figure"><img src="./images/signup_dialog.webp" alt="" class="doc-image" style="width:400px" loading="lazy" decoding="async" width="800" height="1336" /><figcaption>図 4.3</figcaption></figure>
 </p>
-<p data-bai-block="45">確認メールが届いた場合は、メールのリンクを開いてからログインします。</p>
+<p data-bai-block="45">確認メールが届いた場合は、メールのリンクを開いてからログインします。メールが届かず、ログインもできない場合は、アカウントに承認が必要かどうかを管理者に確認してください。</p>
 <p><a id="when-you-forgot-your-password"></a></p>
 <h2 data-bai-block="46" id="login-忘れたパスワードを再設定する">忘れたパスワードを再設定する<a class="hash-link" href="#login-忘れたパスワードを再設定する" aria-label="Direct link to 忘れたパスワードを再設定する">#</a></h2>
 <ol>
@@ -252,10 +252,10 @@
 <tr data-bai-block="57">
 <td><strong>短時間にログイン失敗が多すぎます。しばらくログインがブロックされます。</strong></td>
 <td>サーバーがしばらくログインを受け付けません。</td>
-<td>時間を置いてからやり直します。</td>
+<td>時間を置いてからやり直します。急ぐ場合は、ブロックの解除を管理者に依頼します。</td>
 </tr>
 <tr data-bai-block="58">
-<td><strong>サーバーに接続できません。</strong> と案内</td>
+<td><strong>サーバーに接続できません。</strong> とヒントの表示</td>
 <td>サーバーが停止しているか、ネットワークがサーバーに届いていません。</td>
 <td>ネットワークを確認します。ほかのサイトが開く場合は、管理者に知らせます。</td>
 </tr>
@@ -272,12 +272,12 @@
 </tbody></table>
 <p><a id="concurrent-session-detection"></a></p>
 <h3 data-bai-block="61" id="login-別の場所でログイン中">別の場所でログイン中<a class="hash-link" href="#login-別の場所でログイン中" aria-label="Direct link to 別の場所でログイン中">#</a></h3>
-<p data-bai-block="62">アカウントが別のブラウザやコンピューターですでにログインしている場合は、<strong>別の場所でログイン中</strong>が開きます。<strong>ログイン</strong>をクリックすると、もう一方のログインが終了し、ここでログインします。<strong>キャンセル</strong>をクリックすると、もう一方のログインはそのまま残ります。</p>
+<p data-bai-block="62">アカウントが別のブラウザやコンピューターですでにログインしている場合は、<strong>別の場所でログイン中</strong>が開きます。<strong>ログイン</strong>をクリックすると、もう一方のログインが終了し、ここでログインします。コンピュートセッションは実行されたままです。<strong>キャンセル</strong>をクリックすると、もう一方のログインはそのまま残ります。</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="63" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="64">ほかの場所でログインした覚えがない場合は、パスワードをほかの人に知られているおそれがあります。<strong>ログイン</strong>をクリックしてもう一方のログインを終了し、<a href="./my_account.html#my-account">パスワードを変更</a>してください。</p>
+<p data-bai-block="64">もう一方のログインは、ログアウトせずに閉じたブラウザのものである場合があります。心当たりがない場合は、パスワードをほかの人に知られているおそれがあります。<strong>ログイン</strong>をクリックしてもう一方のログインを終了し、<a href="./my_account.html#my-account">パスワードを変更</a>してください。</p>
 </div></div>
 
 
@@ -290,9 +290,9 @@
 </ol>
 <p><a id="unsupported-manager-version"></a></p>
 <h3 data-bai-block="69" id="login-サポートされていないbackendaiのバージョン">サポートされていないBackend.AIのバージョン<a class="hash-link" href="#login-サポートされていないbackendaiのバージョン" aria-label="Direct link to サポートされていないBackend.AIのバージョン">#</a></h3>
-<p data-bai-block="70">WebUIは、バージョンごとに決まったバージョン以降のBackend.AI Managerでだけ動作します。マネージャーがそれより古いと、<strong>サポートされていない Backend.AI バージョン</strong>が開き、ログインできません。ログイン中だった場合は、ログアウトされます。</p>
+<p data-bai-block="70">WebUIが対応するBackend.AI Managerの最低バージョンは、WebUIのバージョンごとに決まっています。サーバーのマネージャーがそれより古いと、<strong>サポートされていない Backend.AI バージョン</strong>が開き、ログインできません。ログイン中だった場合は、ログアウトされます。</p>
 <p data-bai-block="71">ダイアログには、このWebUIのバージョン、ログインできる最も古いマネージャーのバージョン（最初の2つの数字だけを比較します）、サーバーのバージョンが表示されます。管理者に問い合わせるときは、3つすべてを伝えてください。</p>
-<p data-bai-block="72">ダイアログに<strong>エンドポイントを変更</strong>ボタンがある場合は、クリックして新しいサーバーに接続します。ない場合は、Backend.AIのアップグレードか、バージョンに合うWebUIの提供を管理者に依頼してください。</p>
+<p data-bai-block="72">ダイアログに<strong>エンドポイントを変更</strong>ボタンがある場合は、クリックして、より新しいバージョンのサーバーに接続します。ない場合は、Backend.AIのアップグレードか、現在のバージョンで動作するWebUIの提供を管理者に依頼してください。</p>
 <p data-bai-block="73">別のポータルのリンクから開いた場合は、同じ情報がボタンのないページに表示されます。この場合も管理者に問い合わせてください。</p>
 
 </section>
