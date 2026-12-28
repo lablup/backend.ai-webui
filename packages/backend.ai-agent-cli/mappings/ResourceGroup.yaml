@@ -29,11 +29,11 @@ fields:
   resourceInfo:
     label: Resources
     meaning: The total and allocated resource slots across the group's agents.
-    docs: agent_summary#columns
+    docs: agent_summary#find-an-agent-with-free-resources
   defaultSessionOptions:
     label: Default Session Options
     meaning: The launcher defaults a session created in this group starts from.
-    docs: sessions_all#start-a-new-session
+    docs: sessions_all#start-a-session
   defaultDeploymentOptions:
     label: Default Deployment Options
     meaning: The defaults a deployment created in this group starts from.

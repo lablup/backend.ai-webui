@@ -22,9 +22,9 @@ Only finished sessions are counted. If your account is less than a week old, **1
 
 **User Session History** compares, for each resource, what the sessions had with what they used:
 
-- `capacity`: the amount allocated.
-- `used`: the amount used.
-- `Avg Used`, the red dashed line: the average use over the period.
+- **capacity**: the amount allocated.
+- **used**: the amount used.
+- **Avg Used**, the red dashed line: the average use over the period.
 
 Select the dates at the upper left. If data is missing in a period of more than 30 days, select a shorter one: days with little use can be left out.
 

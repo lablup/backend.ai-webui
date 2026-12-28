@@ -12,13 +12,13 @@ navTitle: 클라이언트 패키지로 SSH 접속
 
 ## 클라이언트 설치하기
 
-클라이언트의 버전은 서버의 버전과 같아야 합니다. 서버 버전은 WebUI 오른쪽 위의 사용자 아이콘을 클릭하고 **Backend.AI에 대하여**를 클릭하면 나옵니다.
+클라이언트의 버전은 서버의 버전과 같아야 합니다. 서버 버전은 WebUI 오른쪽 위의 내 이름을 클릭하고 **Backend.AI에 대하여**를 클릭하면 나옵니다.
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 ### pip로 설치하기
 
-지금 클라이언트에는 Python 3.13이 필요합니다. 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요.
+최신 클라이언트에는 Python 3.13이 필요합니다. 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요.
 
 ```bash
 export VERSION="<서버 버전>"
@@ -100,4 +100,4 @@ backend.ai ssh my-session
      test_file.xlsx work@127.0.0.1:/home/work/myfolder/
    ```
 
-4. 다 쓰면 첫 번째 터미널에서 `Ctrl-C`를 눌러 연결을 닫습니다.
+4. 다 쓰면 첫 번째 터미널에서 `Ctrl+C`를 눌러 연결을 닫습니다.
