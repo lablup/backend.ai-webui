@@ -11,6 +11,7 @@
  *   - POST /func/admin/gql   → mock 401 auth-failed (no session; show login form)
  *   - POST /server/login       → per-test mock (409, TOTP-required, etc.)
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import {
   fillLoginEndpoint,
   loginEndpointRow,
@@ -31,10 +32,13 @@ import {
 // Mock response fixtures
 // ---------------------------------------------------------------------------
 
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /**

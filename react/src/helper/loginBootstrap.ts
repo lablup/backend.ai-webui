@@ -8,6 +8,10 @@ import type {
   loginBootstrapQuery$data,
 } from '../__generated__/loginBootstrapQuery.graphql';
 import type { BackendAIClient } from '../hooks';
+import {
+  MIN_SUPPORTED_MANAGER_LINE,
+  isSupportedManagerVersion,
+} from 'backend.ai-client';
 import { graphql } from 'react-relay';
 import {
   fetchQuery,
@@ -138,6 +142,20 @@ export class SessionAuthFailureError extends Error {
   }
 }
 
+/** Thrown for a manager below the supported line (ADR 0052). */
+export class UnsupportedManagerVersionError extends Error {
+  readonly managerVersion: string;
+  readonly minManagerLine: string;
+  constructor(managerVersion: string, minManagerLine: string) {
+    super(
+      `Backend.AI manager ${managerVersion} is older than ${minManagerLine}, the oldest version this WebUI supports.`,
+    );
+    this.name = 'UnsupportedManagerVersionError';
+    this.managerVersion = managerVersion;
+    this.minManagerLine = minManagerLine;
+  }
+}
+
 /**
  * The session is live but the manager failed to resolve `myKeypairs` or `myUserV2`
  * (an `errors[]` entry that is not a refusal). Not a reason to log out.
@@ -234,6 +252,19 @@ export async function probeLoginSession(
     bootstrap = await fetchLoginBootstrap(client);
   } catch (err) {
     if (err instanceof SessionAuthFailureError) return null;
+    if (err instanceof LoginBootstrapIncompleteError) {
+      // A manager below the floor fails the bootstrap query itself (ADR 0052).
+      const managerVersion = await client
+        .get_manager_version()
+        .catch(() => undefined);
+      if (!isSupportedManagerVersion(managerVersion)) {
+        if (!client.actAsUserId) await client.logout().catch(() => {});
+        throw new UnsupportedManagerVersionError(
+          String(managerVersion),
+          MIN_SUPPORTED_MANAGER_LINE,
+        );
+      }
+    }
     throw err;
   }
   if (!client.adoptLoginSession(bootstrapAccessKey(bootstrap))) {

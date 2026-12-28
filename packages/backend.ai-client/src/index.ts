@@ -6,6 +6,10 @@ export { Client } from './client';
 export { ClientConfig } from './client-config';
 export type { SessionResources, requestInfo } from './types';
 export * from './resources';
+export {
+  MIN_SUPPORTED_MANAGER_LINE,
+  isSupportedManagerVersion,
+} from './manager-compat';
 
 const backend = { Client, ClientConfig };
 export { backend };
