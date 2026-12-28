@@ -79,6 +79,6 @@ Purging a project cannot be undone. Its folders, deployments, and session record
 
 Only inactive projects can be purged.
 
-1. [Delete the deployments](#admin-delete-a-deployment) and [terminate the sessions](#terminate-any-session) of the project. To find the sessions, filter by project. A deployment, or a session that mounts a project folder, blocks the purge.
+1. [Delete the deployments](#admin-delete-a-deployment) and [terminate the sessions](#terminate-any-session) of the project, and wait until all of them have ended. To find the sessions, filter by project. The purge is refused while a session of the project is still running, also a session of a deployment, or while a deployment is still being deleted.
 2. Open the **Inactive** list and click **Purge** (trash icon) next to the project's name.
 3. Type the project name and click **Purge**.
