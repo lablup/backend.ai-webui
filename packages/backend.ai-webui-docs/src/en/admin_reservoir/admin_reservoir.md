@@ -25,13 +25,13 @@ Reservoir keeps each model as an artifact with one or more versions. A model goe
 3. If you need a certain version, enter it in **Version**.
 4. Click **Scan**.
 
-The page of the artifact opens. Its version has the status `SCANNED`.
+The page of the artifact opens. Its version has the status **SCANNED**.
 
 <a id="pull-a-model-version"></a>
 
 ## Pull a version
 
-Pulling downloads the files of a version to Reservoir. This is possible while the version is `SCANNED`.
+Pulling downloads the files of a version to Reservoir. This is possible while the version is **SCANNED**.
 
 1. On the **Reservoir** page, click the name of the model.
 2. In **Available List**, click **Pull this version** in the row of the version. To pull several, select them and click **Pull Selected Versions**.
@@ -45,7 +45,7 @@ To stop, click **Cancel** in the notice on the page of the artifact, and confirm
 
 ## Import a version to a folder
 
-This downloads the files of a version to a model folder in a model store project. The version must be `SCANNED`, and the server needs a model store project.
+This downloads the files of a version to a model folder in a model store project. The version must be **SCANNED**, and the server needs a model store project.
 
 :::warning
 Files in the folder that have the same name are overwritten.
@@ -62,7 +62,7 @@ A notification shows the progress and has a link to the folder.
 
 ## Remove a version
 
-This deletes the downloaded files of a version. The version stays in the list as `SCANNED`, so you can pull it again.
+This deletes the downloaded files of a version. The version stays in the list as **SCANNED**, so you can pull it again.
 
 1. On the page of the artifact, click **Remove this version** in the row of the version. To remove several, select them and click **Remove Selected Versions**.
 2. Check the versions and click **Remove**.
@@ -79,10 +79,10 @@ To take a model out of the list without deleting it, click **Deactivate** in its
 
 | Status | Meaning | What you can do |
 |---|---|---|
-| `SCANNED` | Registered, no files yet | Pull, import to a folder |
-| `PULLING` | The files are being downloaded | Cancel the pull |
-| `VERIFYING` | The files are downloaded and being checked. What is checked depends on the storage configuration. | Wait |
-| `NEEDS_APPROVAL` | The files are downloaded, and the server is set up to ask for an approval | Remove. The approval itself is not part of the WebUI. |
-| `AVAILABLE` | The files are ready | Remove |
-| `REJECTED` | The approval was refused | Remove, then pull again |
-| `FAILED` | The download or the check failed | Remove, then pull again |
+| **SCANNED** | Registered, no files yet | Pull, import to a folder |
+| **PULLING** | The files are being downloaded | Cancel the pull |
+| **VERIFYING** | The files are downloaded and being checked. What is checked depends on the storage configuration. | Wait |
+| **NEEDS_APPROVAL** | The files are downloaded, and the server is set up to ask for an approval | Remove. The approval itself is not part of the WebUI. |
+| **AVAILABLE** | The files are ready | Remove |
+| **REJECTED** | The approval was refused | Remove, then pull again |
+| **FAILED** | The download or the check failed | Remove, then pull again |

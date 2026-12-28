@@ -10,7 +10,7 @@ Check whether the WebUI and the server are set up correctly, and look up version
 
 ## Run diagnostics
 
-The checks run when you open **Diagnostics**. A red dot on the icon in the sidebar means that something is broken; a yellow dot is a warning.
+The checks run when you open **Diagnostics**. Most of them also run when you sign in: a red dot on the icon in the sidebar means that something is broken, and a yellow dot is a warning. Problems in **App Config** show only on the page.
 
 1. Open **Diagnostics**.
 2. Turn on **Show only failed items**. If nothing is wrong, you see "No failed items. All diagnostics passed."
@@ -27,19 +27,19 @@ The checks run when you open **Diagnostics**. A red dot on the icon in the sideb
 |---|---|
 | **Content Security Policy** | The browser rules of the web server let the WebUI reach the API and the proxy, and load its scripts and styles. |
 | **Storage Proxy** | No storage volume is fuller than the **Storage usage warning threshold** in [System Settings](#system-settings-diagnostics). |
-| **Endpoint Connectivity** | The API address answers, and it uses HTTPS or HTTP like the proxy. |
-| **Web Server Configuration** | The addresses, images, menu names and plugin paths in `config.toml` and in System Settings are valid. |
+| **Endpoint Connectivity** | The API address answers. |
+| **Web Server Configuration** | The addresses, images, menu names and plugin paths in `config.toml` and in System Settings are valid. The API address and the proxy both use HTTPS, or both use HTTP. |
 | **App Config** | The server knows the entries under which the WebUI saves its settings. Without them, settings and the theme cannot be saved. |
 
 <a id="repair-app-config"></a>
 
 ### Repair the app config
 
-If **App Config** reports missing, unexpected or wrong entries, click **Repair App Config**. It adds what is missing and corrects what is wrong.
-
 :::danger
-Entries the WebUI does not use are deleted together with the settings saved in them. A dialog lists them before anything is deleted.
+The repair deletes entries the WebUI does not use, together with the settings saved in them. A dialog lists them before anything is deleted.
 :::
+
+If **App Config** reports missing, unexpected or wrong entries, click **Repair App Config**. It adds what is missing and corrects what is wrong.
 
 <a id="export-diagnostics"></a>
 

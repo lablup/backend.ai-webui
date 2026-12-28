@@ -17,7 +17,7 @@ The page has two tabs. **System Settings** holds the options of the WebUI and is
 ## Change a setting
 
 1. On the **System Settings** tab, find the setting. The search box looks in names and descriptions.
-2. Change the value. A switch or a selection is saved at once. A number or a text is saved when you press Enter or leave the field.
+2. Change the value. A switch or a selection is saved at once. A number or a text is saved when you press `Enter` or leave the field.
 
 You see the change right away. Other users of the domain get it the next time they load the page. Plugins are loaded only at that moment, for you too.
 
@@ -29,13 +29,13 @@ In an installation with several domains, everything that shows before sign-in fo
 
 ## Reset settings
 
-- To reset one setting, click the reset button in its row.
-- To see what differs from the defaults, select **Display Only Changes**.
-- To reset everything, click **Reset**, type the confirmation text, and confirm.
-
 :::warning
 **Reset** deletes every value saved for the domain. To be able to go back, export the settings first. The system announcement is kept.
 :::
+
+- To reset one setting, click the reset button in its row.
+- To see what differs from the defaults, select **Display Only Changes**.
+- To reset everything, click **Reset**, type the confirmation text, and confirm.
 
 <a id="system-settings-json"></a>
 
@@ -278,16 +278,12 @@ Users can sign in through an identity provider such as Keycloak, Microsoft Entra
 3. In **Discovery URL (well-known)**, enter the address of your provider. Without it, fill in the issuer and the endpoints below.
 4. Enter the **Client ID** and choose the **Client Authentication**: a client secret, or a private key with its certificate.
 5. In **WebUI Address**, enter the address users return to after they sign in.
-6. If users may return to other hosts too, list them in **Allowed Redirect Hosts**. An empty field accepts any host.
+6. If users may return to other hosts too, list them in **Allowed Redirect Hosts**. Register `/func/openid/redirect` on each of these hosts at your provider too. An empty field accepts any host.
 7. Enter a **Token Signing Secret**.
-8. In **Provider Group Mapping**, assign each provider group to a domain and a project. The first row that matches a user counts.
+8. In **Provider Group Mapping**, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot sign in with OpenID Connect.
 9. Click **Save**.
 10. Restart the manager. This is needed after the first setup and after a change of the provider's endpoints.
 11. On the **System Settings** tab, select **OpenID** in **SSO sign-in**. This shows the button on the sign-in page.
-
-:::warning
-A user who is in none of the mapped groups cannot sign in with OpenID Connect.
-:::
 
 ![](../images/openid_connect_setting_modal.webp)
 
