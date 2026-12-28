@@ -44,7 +44,7 @@ To change a project later, click **Edit** (pencil icon) next to its name.
 
 To give several projects the same resource policy, select them with the checkboxes and click **Bulk Edit**.
 
-Model Store projects cannot be edited, deactivated, or purged here. The personal project of a user cannot be deactivated or purged either; it is deleted with the user.
+Model Store projects cannot be edited, deactivated, or purged here. The personal project of a user cannot be deactivated or purged either.
 
 <a id="set-project-admin"></a>
 <a id="project-admin-set-project-admin"></a>
