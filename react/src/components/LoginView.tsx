@@ -1621,7 +1621,12 @@ const LoginView: React.FC<{
                 loginAttemptRef.current += 1;
                 sessionProbeRef.current = null;
                 open();
-                notification(t('error.CannotConnectToServer'));
+                // The endpoint just failed, so the step shows that instead of checking it again.
+                if (usesEndpointStep) {
+                  endpointStep.changeEndpoint('unreachable');
+                } else {
+                  notification(t('error.CannotConnectToServer'));
+                }
               }}
               label={t('login.GoToLogin')}
             />
