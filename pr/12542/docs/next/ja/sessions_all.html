@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="コンピュートセッション" />
   <meta name="twitter:description" content="本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッション","inLanguage":"ja","description":"本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッション","inLanguage":"ja","description":"本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。","dateModified":"2026-12-28T18:19:52.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -288,7 +288,7 @@
 <p data-bai-block="25">操作を確認すると、選択したユーザーの権限と画面で動作する新しいタブが開きます。
 そのタブで作成したセッションはそのユーザーのものになり、
 操作内容は両方のアカウントで監査ログに記録されます。
-<strong>利用を終了</strong>をクリックすると、自分のアカウントに戻ります。</p>
+<strong>利用を終了</strong>をクリックすると、そのタブが閉じます。自分のアカウントは最初のタブで開いたままです。</p>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/act_as_banner.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="132" /><figcaption>図 9.5</figcaption></figure>
 </p>
 <p><a id="environments-and-resource-allocation"></a></p>
@@ -662,7 +662,7 @@ Backend.AIは既定で、この値をセッションのCPUコア数と同じに�
 <h4 data-bai-block="162" id="sessions_all-履歴テーブルのページネーション">履歴テーブルのページネーション<a class="hash-link" href="#sessions_all-履歴テーブルのページネーション" aria-label="Direct link to 履歴テーブルのページネーション">#</a></h4>
 <p data-bai-block="163">スケジュール履歴テーブルはオフセットベースのページネーションを使用しており、既定のページサイズは1ページあたり10件です。フィルターを変更すると、表示は自動的に1ページ目にリセットされます。</p>
 <h4 data-bai-block="164" id="sessions_all-展開可能なサブステップ">展開可能なサブステップ<a class="hash-link" href="#sessions_all-展開可能なサブステップ" aria-label="Direct link to 展開可能なサブステップ">#</a></h4>
-<p data-bai-block="165">一部の履歴レコードには詳細なサブステップが含まれています。サブステップがある場合、行の左側に展開矢印が表示されます。クリックすると、そのスケジューリングフェーズの個別のサブステップを表示するネストされたテーブルが表示されます。</p>
+<p data-bai-block="165">一部の履歴レコードには詳細なサブステップが含まれており、行の下のネストされたテーブルに表示されます。成功しなかった行は最初から展開されています。行の左側の矢印をクリックすると、展開または折りたたみができます。</p>
 <p><figure data-bai-block="166" class="doc-figure"><img src="./images/session_scheduling_history_substeps.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 9.29</figcaption></figure>
 </p>
 <p data-bai-block="167">サブステップテーブルには、以下のカラムが含まれます：</p>
@@ -717,7 +717,7 @@ Backend.AIは既定で、この値をセッションのCPUコア数と同じに�
 <tr data-bai-block="183">
 <td>SKIPPED</td>
 <td>グレー</td>
-<td>ステップがスキップされました</td>
+<td>空きリソースが足りない場合など、今回はステップが試行されませんでした。セッションは待機を続けます</td>
 </tr>
 </tbody></table>
 <p><a id="session-audit-log"></a></p>

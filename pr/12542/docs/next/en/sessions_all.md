@@ -86,8 +86,8 @@ To create a session on behalf of another user, a superadmin uses the
 
 Confirming it opens a new tab that works with the selected user's permissions
 and view, so a session you start there belongs to that user, and the audit log
-records the work under both accounts. Click **Exit** to return to your own
-account.
+records the work under both accounts. Click **Exit** to close the tab. Your
+own account is still open in the first tab.
 
 ![](images/act_as_banner.webp)
 
@@ -516,9 +516,8 @@ records per page. Changing a filter automatically resets the view back to page 1
 
 #### Expandable sub-steps
 
-Some history records contain detailed sub-steps. When sub-steps are available, an expand arrow appears
-on the left side of the row. Click it to reveal a nested table showing the individual sub-steps of
-that scheduling phase.
+Some history records contain detailed sub-steps, which appear in a nested table under the row. Rows that
+did not succeed are already open. Click the arrow on the left side of a row to open or close it.
 
 ![](images/session_scheduling_history_substeps.webp)
 
@@ -543,7 +542,7 @@ Each scheduling step and sub-step displays a color-coded result badge indicating
 | NEED_RETRY | Yellow | The step needs to be retried |
 | EXPIRED | Red | The scheduling attempt expired |
 | GIVE_UP | Red | The system gave up on scheduling |
-| SKIPPED | Gray | The step was skipped |
+| SKIPPED | Gray | The step was not tried this time, for example because there were not enough free resources. The session keeps waiting |
 
 <a id="session-audit-log"></a>
 

@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="เซสชันการคำนวณ" />
   <meta name="twitter:description" content="เอกสารนี้จะครอบคลุมวิธีการค้นหาและสร้างเซสชันการคำนวณที่ใช้คอนเทนเนอร์ รวมถึงการใช้งานแอปพลิเคชันเว็บต่าง ๆ ในหน้า 'เซสชัน'" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันการคำนวณ","inLanguage":"th","description":"เอกสารนี้จะครอบคลุมวิธีการค้นหาและสร้างเซสชันการคำนวณที่ใช้คอนเทนเนอร์ รวมถึงการใช้งานแอปพลิเคชันเว็บต่าง ๆ ในหน้า 'เซสชัน'","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/th/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันการคำนวณ","inLanguage":"th","description":"เอกสารนี้จะครอบคลุมวิธีการค้นหาและสร้างเซสชันการคำนวณที่ใช้คอนเทนเนอร์ รวมถึงการใช้งานแอปพลิเคชันเว็บต่าง ๆ ในหน้า 'เซสชัน'","dateModified":"2026-12-28T18:19:52.000Z","url":"https://webui.docs.backend.ai/next/th/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -281,7 +281,7 @@ Superadmin กำหนดได้โดยแก้ไขโปรเจกต
 <p data-bai-block="25">เมื่อยืนยันแล้ว ระบบจะเปิดแท็บใหม่ที่ทำงานด้วยสิทธิ์และมุมมองของผู้ใช้ที่เลือก
 เซสชันที่คุณสร้างในแท็บนั้นจึงเป็นของผู้ใช้รายนั้น
 และบันทึกการตรวจสอบจะบันทึกการทำงานไว้ทั้งสองบัญชี
-คลิก <strong>ออก</strong> เพื่อกลับไปยังบัญชีของคุณเอง</p>
+คลิก <strong>ออก</strong> เพื่อปิดแท็บ บัญชีของคุณเองยังเปิดอยู่ในแท็บแรก</p>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/act_as_banner.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="132" /><figcaption>รูปที่ 9.5</figcaption></figure>
 </p>
 <p><a id="environments-and-resource-allocation"></a></p>
@@ -654,7 +654,7 @@ ID เซสชัน ID ผู้ใช้ สถานะ ประเภท �
 <h4 data-bai-block="162" id="sessions_all-การแบงหนาตารางประวต">การแบ่งหน้าตารางประวัติ<a class="hash-link" href="#sessions_all-การแบงหนาตารางประวต" aria-label="Direct link to การแบ่งหน้าตารางประวัติ">#</a></h4>
 <p data-bai-block="163">ตารางประวัติการจัดตารางใช้การแบ่งหน้าแบบ offset โดยมีขนาดหน้าเริ่มต้น 10 รายการต่อหน้า การเปลี่ยนตัวกรองจะรีเซ็ตมุมมองกลับไปที่หน้า 1 โดยอัตโนมัติ</p>
 <h4 data-bai-block="164" id="sessions_all-ขนตอนยอยทขยายได">ขั้นตอนย่อยที่ขยายได้<a class="hash-link" href="#sessions_all-ขนตอนยอยทขยายได" aria-label="Direct link to ขั้นตอนย่อยที่ขยายได้">#</a></h4>
-<p data-bai-block="165">บันทึกประวัติบางรายการมีขั้นตอนย่อยอย่างละเอียด เมื่อมีขั้นตอนย่อย ลูกศรขยายจะปรากฏที่ด้านซ้ายของแถว คลิกเพื่อแสดงตารางซ้อนที่แสดงขั้นตอนย่อยแต่ละขั้นตอนของระยะการจัดตารางนั้น</p>
+<p data-bai-block="165">บันทึกประวัติบางรายการมีขั้นตอนย่อยอย่างละเอียด ซึ่งแสดงในตารางซ้อนใต้แถว แถวที่ไม่สำเร็จจะเปิดอยู่แล้ว คลิกลูกศรที่ด้านซ้ายของแถวเพื่อเปิดหรือปิด</p>
 <p><figure data-bai-block="166" class="doc-figure"><img src="./images/session_scheduling_history_substeps.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 9.29</figcaption></figure>
 </p>
 <p data-bai-block="167">ตารางขั้นตอนย่อยประกอบด้วยคอลัมน์ต่อไปนี้:</p>
@@ -709,7 +709,7 @@ ID เซสชัน ID ผู้ใช้ สถานะ ประเภท �
 <tr data-bai-block="183">
 <td>SKIPPED</td>
 <td>เทา</td>
-<td>ขั้นตอนถูกข้าม</td>
+<td>ครั้งนี้ไม่ได้ลองทำขั้นตอนนี้ เช่น เมื่อทรัพยากรว่างไม่เพียงพอ เซสชันจะรอต่อไป</td>
 </tr>
 </tbody></table>
 <p><a id="session-audit-log"></a></p>

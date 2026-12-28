@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Compute Sessions" />
   <meta name="twitter:description" content="This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compute Sessions","inLanguage":"en","description":"This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compute Sessions","inLanguage":"en","description":"This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.","dateModified":"2026-12-28T18:19:52.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -290,8 +290,8 @@ alphanumeric character or an underscore.</li>
 </p>
 <p data-bai-block="25">Confirming it opens a new tab that works with the selected user&#39;s permissions
 and view, so a session you start there belongs to that user, and the audit log
-records the work under both accounts. Click <strong>Exit</strong> to return to your own
-account.</p>
+records the work under both accounts. Click <strong>Exit</strong> to close the tab. Your
+own account is still open in the first tab.</p>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/act_as_banner.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="132" /><figcaption>Figure 9.5</figcaption></figure>
 </p>
 <p><a id="environments-and-resource-allocation"></a></p>
@@ -711,9 +711,8 @@ filter by the following properties:</p>
 <p data-bai-block="163">The scheduling history table is paginated with offset-based pagination. The default page size is 10
 records per page. Changing a filter automatically resets the view back to page 1.</p>
 <h4 data-bai-block="164" id="sessions_all-expandable-sub-steps">Expandable sub-steps<a class="hash-link" href="#sessions_all-expandable-sub-steps" aria-label="Direct link to Expandable sub-steps">#</a></h4>
-<p data-bai-block="165">Some history records contain detailed sub-steps. When sub-steps are available, an expand arrow appears
-on the left side of the row. Click it to reveal a nested table showing the individual sub-steps of
-that scheduling phase.</p>
+<p data-bai-block="165">Some history records contain detailed sub-steps, which appear in a nested table under the row. Rows that
+did not succeed are already open. Click the arrow on the left side of a row to open or close it.</p>
 <p><figure data-bai-block="166" class="doc-figure"><img src="./images/session_scheduling_history_substeps.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 9.29</figcaption></figure>
 </p>
 <p data-bai-block="167">The sub-steps table includes the following columns:</p>
@@ -768,7 +767,7 @@ that scheduling phase.</p>
 <tr data-bai-block="183">
 <td>SKIPPED</td>
 <td>Gray</td>
-<td>The step was skipped</td>
+<td>The step was not tried this time, for example because there were not enough free resources. The session keeps waiting</td>
 </tr>
 </tbody></table>
 <p><a id="session-audit-log"></a></p>

@@ -48,9 +48,8 @@ To restore all settings to their default values, click the **Reset** button at
 the top of the settings area. A confirmation dialog appears before the reset is
 applied, warning you that the action cannot be undone.
 
-Each individual setting also has its own reset button (displayed when the value
-differs from the default), allowing you to reset a single setting without
-affecting others.
+To reset one setting, point at it, click the gear button (**Reset**) that appears
+next to its name, and confirm. The other settings are not changed.
 
 ### Theme mode
 

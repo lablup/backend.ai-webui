@@ -274,9 +274,12 @@ stand-alone app gives you the same WebUI outside a browser.
 The `CLI` tab offers two ways to start using the command-line client:
 
 - **Download standalone executable**: Select your operating system, then click
-  the button for your CPU architecture. Linux and macOS builds are offered.
+  the button for your CPU architecture. Builds exist for Linux and
+  for Macs with Apple silicon.
   After downloading, run the commands shown below the buttons to make the file
-  executable and, optionally, install it as `backend.ai` on your `PATH`. On
+  executable and, optionally, install it as `backend.ai` on your `PATH`. In the
+  commands for Linux, replace `<os>-<arch>` with the end of the name of the file
+  you downloaded, for example `linux-x86_64`. On
   macOS, the dialog instead shows how to clear the quarantine flag first,
   because the build is not signed yet.
 - **Install via pip**: A ready-to-run snippet that creates a Python virtual
