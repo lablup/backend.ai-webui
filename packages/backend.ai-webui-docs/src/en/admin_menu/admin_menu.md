@@ -18,7 +18,7 @@ Superadmins land on the administration pages right after logging in, and move be
 
 Superadmins can view the system-wide status at a glance from **Dashboard** in the administration sidebar and freely configure which cards to display in the edit sidebar.
 
-Boards, card settings, and the refresh control work the same way as on the user [Dashboard](#dashboard).
+Boards, card settings, and the refresh control work the same way as on the user [Dashboard](#user-dashboard).
 
 ![](../images/admin_dashboard.webp)
 
