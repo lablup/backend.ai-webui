@@ -298,3 +298,47 @@ WebUI가 모르거나 쓸 수 없는 항목은 빠지고, 빠진 항목은 목�
 **플러그인**과 **엔터프라이즈 기능**에는 WebUI가 아는 가속기 종류가 나옵니다. 매니저가 보고한 가속기에 체크 표시가 붙습니다. 그 가속기의 플러그인이 설치되어 있다는 뜻입니다. 여기에서 바꿀 수는 없습니다.
 
 ![](../images/system_setting_about_scaling_plugins.webp)
+
+Backend.AI는 다음 제조사의 가속기를 지원합니다.
+
+- **NVIDIA**
+  - Spark (GB10)
+  - Blackwell (B300, B200, RTX PRO 6000 등)
+  - Hopper (H200, H100 NVL 등)
+  - Grace Superchip (GB300, GB200, GH200 등)
+  - Turing (Titan RTX, RTX 8000, T4)
+  - Ampere (A100, A40, A10 등)
+  - Ada Lovelace (L40S, L4)
+  - Jetson (TX, Xavier, Orin, Thor 등)
+- **Intel**
+  - Gaudi 3
+  - Gaudi 2
+  - Gaudi 1
+  - Arc
+- **AMD**
+  - Instinct MI 시리즈 (MI300X 포함)
+  - MI300A
+  - MI250
+- **Rebellions**
+  - ATOM Max
+  - ATOM+
+  - REBEL
+- **FuriosaAI**
+  - RNGD
+- **Tenstorrent**
+  - Wormhole n150s
+  - Wormhole n300s
+- **Google**
+  - TPU v7 (Ironwood)
+  - Coral TPU v5p
+  - Coral TPU v5e
+  - TPU v4
+- **Graphcore**
+  - C600 IPU
+  - Bow IPU
+- **HyperAccel**
+  - LPU
+- **Groq**
+  - LPU
+- **Cerebras**
+  - WSE-3

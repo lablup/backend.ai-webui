@@ -298,3 +298,47 @@ A user who is in none of the mapped groups cannot sign in with OpenID Connect.
 **Plugins** and **Enterprise Features** list the kinds of accelerators the WebUI knows. A row is checked when the manager reports that accelerator, which means its plugin is installed. You cannot change these rows here.
 
 ![](../images/system_setting_about_scaling_plugins.webp)
+
+Backend.AI supports accelerators from these vendors:
+
+- **NVIDIA**
+  - Spark (GB10)
+  - Blackwell (B300, B200, RTX PRO 6000, etc.)
+  - Hopper (H200, H100 NVL, etc.)
+  - Grace Superchip (GB300, GB200, GH200, etc.)
+  - Turing (Titan RTX, RTX 8000, T4)
+  - Ampere (A100, A40, A10, etc.)
+  - Ada Lovelace (L40S, L4)
+  - Jetson (TX, Xavier, Orin, Thor, etc.)
+- **Intel**
+  - Gaudi 3
+  - Gaudi 2
+  - Gaudi 1
+  - Arc
+- **AMD**
+  - Instinct MI Series (including MI300X)
+  - MI300A
+  - MI250
+- **Rebellions**
+  - ATOM Max
+  - ATOM+
+  - REBEL
+- **FuriosaAI**
+  - RNGD
+- **Tenstorrent**
+  - Wormhole n150s
+  - Wormhole n300s
+- **Google**
+  - TPU v7 (Ironwood)
+  - Coral TPU v5p
+  - Coral TPU v5e
+  - TPU v4
+- **Graphcore**
+  - C600 IPU
+  - Bow IPU
+- **HyperAccel**
+  - LPU
+- **Groq**
+  - LPU
+- **Cerebras**
+  - WSE-3
