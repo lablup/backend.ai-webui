@@ -283,6 +283,12 @@ account can have multiple keypairs, which brings it hard to decide which credent
 should be reactivated.
 :::
 
+An account that was created with another status than **Active**, for example by
+signing up, has an inactive keypair. So has an account whose owner used **Leave
+Service**. After you activate the account, open the **Credentials** tab, click
+**Inactive**, and click **Activate** in the row of the keypair. Until then the
+user cannot log in.
+
 Repeated failed sign-in attempts can block a user from signing in even though
 the account is still active. To let the user sign in again, select **Unblock
 login** from the more (`...`) menu in the user's row and confirm.
@@ -2091,6 +2097,7 @@ Superadmins can view every project in the cluster on the Projects page and creat
 activate, and purge them. Each row also carries a shortcut for granting Project Admin authority.
 
 The list excludes personal projects by default; remove the pre-applied **Type** filter to include them.
+The personal project of a user cannot be deactivated or purged here.
 
 ![](../images/projects_page.webp)
 
