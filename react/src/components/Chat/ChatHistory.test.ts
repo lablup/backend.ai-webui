@@ -34,11 +34,11 @@ const renderHistory = (id: string) =>
  * that has not seen anything saved afterwards.
  */
 const setupStoredChat = () => {
-  const { result } = renderHistory('new');
+  const { result, unmount } = renderHistory('new');
   const panelId = result.current.chat!.chats[0].id;
   act(() => result.current.saveChatMessage(panelId, question));
   const stale = result.current;
-  return { result, stale, panelId, chatId: stale.chat!.id };
+  return { result, unmount, stale, panelId, chatId: stale.chat!.id };
 };
 
 const storedMessageIds = (chatId: string, panelIndex = 0) =>
@@ -155,6 +155,22 @@ describe('useHistory', () => {
     expect(mockNavigate).toHaveBeenCalledWith(`/project/default/chat/${id}`, {
       replace: true,
     });
+  });
+
+  it('shows an answer that lands after the page was left and opened again', () => {
+    const { unmount, stale, panelId, chatId } = setupStoredChat();
+    unmount();
+    const { result: reopened } = renderHistory(chatId);
+    const { result: other } = renderHistory('new');
+    const otherChatId = other.current.chat!.id;
+
+    act(() => stale.saveChatMessage(panelId, answer));
+
+    expect(
+      reopened.current.chat?.chats[0].messages.map(({ id }) => id),
+    ).toEqual(['m1', 'm2']);
+    expect(reopened.current.chat).toEqual(getChatById(chatId));
+    expect(other.current.chat?.id).toBe(otherChatId);
   });
 
   it('does not bring back a chat removed from the history', () => {
