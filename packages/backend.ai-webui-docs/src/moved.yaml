@@ -5,6 +5,9 @@ admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-deta
 admin_menu.md#model-deployment: admin_deployments.md
 admin_menu.md#project: admin_scheduler.md#fair-share-project
 admin_menu.md#user: admin_scheduler.md#fair-share-user
+
+
+# Getting started
 quickstart.md#objectives: quickstart.md
 quickstart.md#part-1-basic-guide-to-using-backendai: quickstart.md
 quickstart.md#part-2-advanced-guide-to-using-backendai: quickstart.md#quickstart-next-steps
@@ -48,3 +51,21 @@ trouble_shooting.md#indicated-resources-do-not-match-with-actual-allocation: tro
 trouble_shooting.md#image-is-not-displayed-after-it-is-pushed-to-a-docker-registry: trouble_shooting.md#pushed-image-does-not-appear
 references.md: appendix.md#references
 appendix.md#multi-version-machine-learning-container-support: sessions_all.md#environments-and-resource-allocation
+
+
+# Sessions
+
+
+# Storage and chat
+
+
+# Deployments
+
+
+# Administration: people, projects and sessions
+
+
+# Administration: resources and environments
+
+
+# Administration: system pages
