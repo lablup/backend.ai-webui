@@ -22,6 +22,7 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import {
+  UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
   tokenLogin,
@@ -73,6 +74,14 @@ vi.mock('../helper/loginSessionAuth', () => ({
   createBackendAIClient: vi.fn(),
   tokenLogin: vi.fn(),
   connectViaGQL: vi.fn(),
+  UnsupportedManagerVersionError: class UnsupportedManagerVersionError extends Error {
+    constructor(
+      readonly managerVersion: string,
+      readonly minManagerLine: string,
+    ) {
+      super();
+    }
+  },
 }));
 
 vi.mock('backend.ai-ui', async () => {
@@ -320,6 +329,41 @@ describe('STokenLoginBoundary', () => {
       mockedTokenLogin.mock.invocationCallOrder[0],
     );
   });
+
+  test.each([
+    ['a new token login', false],
+    ['a live session', true],
+  ])(
+    'stops %s on a manager below the supported line, with no retry',
+    async (_label, isLive) => {
+      mockedCreateBackendAIClient.mockImplementation(() => ({
+        client: buildFakeClient({
+          check_login: vi.fn().mockResolvedValue(isLive),
+        }),
+        clientConfig: {},
+      }));
+      (isLive ? mockedConnectViaGQL : mockedTokenLogin).mockRejectedValueOnce(
+        new UnsupportedManagerVersionError('26.3.3', '26.4'),
+      );
+      const onError = vi.fn();
+      const onSuccess = vi.fn();
+      renderBoundary({ onError, onSuccess });
+
+      await waitFor(() => {
+        expect(onError).toHaveBeenCalledWith({
+          kind: 'unsupported-manager',
+          managerVersion: '26.3.3',
+          minManagerLine: '26.4',
+        });
+      });
+      expect(connectedEventCount).toBe(0);
+      expect(onSuccess).not.toHaveBeenCalled();
+      expect(screen.queryByText('children-rendered')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /retry/i })).toBeNull();
+      expect(await screen.findByText('26.3.3')).toBeInTheDocument();
+      expect(screen.getByText('26.4')).toBeInTheDocument();
+    },
+  );
 
   test('errorFallback replaces the built-in card for every kind', async () => {
     const tokenErr = new Error('bad token');

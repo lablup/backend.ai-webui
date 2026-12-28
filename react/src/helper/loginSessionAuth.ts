@@ -16,6 +16,10 @@ import {
   webServerConfigUrl,
 } from '../hooks/useWebUIConfig';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
+import {
+  MIN_SUPPORTED_MANAGER_LINE,
+  isSupportedManagerVersion,
+} from 'backend.ai-client';
 import i18n from 'i18next';
 
 /**
@@ -55,6 +59,20 @@ export async function checkLoginSession(apiEndpoint: string): Promise<boolean> {
   }
 }
 
+/** The manager is below the line this WebUI supports; the session is ended. */
+export class UnsupportedManagerVersionError extends Error {
+  readonly managerVersion: string;
+  readonly minManagerLine: string;
+  constructor(managerVersion: string, minManagerLine: string) {
+    super(
+      `Manager ${managerVersion} is older than the supported line ${minManagerLine}.`,
+    );
+    this.name = 'UnsupportedManagerVersionError';
+    this.managerVersion = managerVersion;
+    this.minManagerLine = minManagerLine;
+  }
+}
+
 /**
  * Perform GQL connection after successful authentication.
  * Sets up globalThis.backendaiclient with user info, groups, and config.
@@ -74,7 +92,17 @@ export async function connectViaGQL(
   try {
     // The manager tells its version only to an authenticated caller; the
     // queries below need it to keep version-gated fields.
-    await client.get_manager_version();
+    const managerVersion = await client.get_manager_version();
+    if (!isSupportedManagerVersion(managerVersion)) {
+      // The app does not open on this manager, so its session ends here.
+      if (client._config?.connectionMode === 'SESSION') {
+        await client.logout().catch(() => {});
+      }
+      throw new UnsupportedManagerVersionError(
+        String(managerVersion),
+        MIN_SUPPORTED_MANAGER_LINE,
+      );
+    }
     response = await client.query(q, v);
   } catch (err) {
     // A refused session is cleaned up like an empty keypair; a network blip is not.

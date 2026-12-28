@@ -13,9 +13,7 @@
  * (`Client._wrapWithPromise`) with only `fetch` stubbed, because the client's
  * error transformation — rejecting with a plain object instead of an `Error` —
  * is the root cause of FR-3478. Re-implementing that transformation in the
- * test would let the two drift apart. The real client is imported by relative
- * path on purpose: the bare `backend.ai-client` specifier is aliased to a stub
- * in vitest.config.ts.
+ * test would let the two drift apart.
  *
  * On the frontend side the tests call the same exported helpers the hook
  * uses in production (`resolveStartServiceErrorMessage`,
