@@ -39,7 +39,7 @@ To see how much space is left on a storage host that supports quotas, click the 
 
 1. On the **Data** page, click **Create Folder**.
 2. Under **Target Project**, select who the folder is for.
-   - **Current Project**: every member of the project can open and mount it. At first, they can only read it in their sessions.
+   - **Current Project**: every member of the project can open and mount it. At first, the other members can only read it in their sessions, and you can also write.
    - **My Project**: only you and the people you [share it with](#share-storage-folders-with-other-users) can see it.
 3. Enter a **Folder name** of up to 64 characters. Use letters, numbers, hyphens (`-`), underscores (`_`) and dots (`.`). The name cannot start with a dot.
 4. Fill in the other fields if you need them.
@@ -81,7 +81,7 @@ Deleted files cannot be restored. The **Trash** tab on the **Data** page is only
 - To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in **More actions** (⋮).
 - To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.
 
-**Upload** and **Create File** are disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. If someone shared the folder with you, ask them for write permission. Otherwise, ask your administrator for the `upload-file` permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
+**Upload** and **Create File** are disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the `upload-file` permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
 
 If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.
 
@@ -135,7 +135,7 @@ A deleted folder goes to the **Trash** tab first. You can restore it until you d
 1. On the **Data** page, click **Move to trash bin** next to the folder's name.
 2. Click **Confirm**.
 
-The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification lists the session under **Mounted Sessions**. Terminate it first.
+The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification lists the session under **Mounted Sessions**. [Terminate it](#delete_session) first.
 
 <a id="delete-several-folders-at-once"></a>
 
@@ -143,7 +143,7 @@ The button is disabled if you do not have permission to delete the folder. If a 
 
 1. Select the checkboxes of the folders.
 2. Above the list, click **Move to trash bin**.
-3. Check the dialog. It names the folders that you may not delete, and these stay where they are.
+3. Check the dialog. It names the folders that you may not delete, and these stay where they are. It does not leave out [pipeline folders](#pipeline-folders), so do not select them.
 4. Click **Delete**. The folders move to the **Trash** tab.
 
 If some folders cannot be deleted, a dialog lists them with the reason under **Error Message**. The others are in the **Trash** tab.
@@ -169,4 +169,4 @@ If some folders cannot be deleted, a dialog lists them with the reason under **E
 
 ![=520px](../images/vfolder_delete_dialog.webp)
 
-The deletion is refused while something uses the folder. Terminate the session, [delete the deployment](#terminating-a-deployment), or ask your administrator to delete the model card. Then try again. Once it has started, **Restore** and **Delete** are disabled.
+The deletion is refused while something uses the folder. [Terminate the session](#delete_session), [delete the deployment](#terminating-a-deployment), or ask your administrator to delete the model card. Then try again. Once it has started, **Restore** and **Delete** are disabled.

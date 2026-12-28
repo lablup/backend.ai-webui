@@ -98,6 +98,6 @@ Create the folder in the project, and every member can open and mount it without
 1. In the project selector in the top bar, select the project.
 2. [Create a storage folder](#create-storage-folder). Under **Target Project**, select **Current Project**.
 
-At first, the members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders). A **Models** folder stays read-only.
+At first, the other members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders). A **Models** folder stays read-only.
 
 To mount the folder in every session of the project, turn on **Auto-mount settings** when you create the folder. See [Auto-mounted folders](#automount-folder).
