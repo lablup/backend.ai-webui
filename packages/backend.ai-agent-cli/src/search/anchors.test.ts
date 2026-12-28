@@ -19,13 +19,21 @@ const cache = new Map<string, DocsPage | null>();
  * the entity-decoded apostrophe and the raw Korean heading slug.
  */
 const DEPLOYED_ANCHORS: Array<[string, string, string]> = [
-  ['en', 'admin_menu/admin_menu.md', 'admin_menu-manage-users-keypairs'],
-  ['en', 'admin_menu/admin_menu.md', 'admin_menu-manage-images'],
-  ['en', 'admin_menu/admin_menu.md', 'admin_menu-browse-and-manage-users'],
   [
     'en',
-    'deployment/deployment.md',
-    'deployment-pre-configuring-a-deployment-deployment-configyaml',
+    'admin_credentials/admin_credentials.md',
+    'admin_credentials-manage-users-keypairs',
+  ],
+  [
+    'en',
+    'admin_environments/admin_environments.md',
+    'admin_environments-manage-images',
+  ],
+  ['en', 'admin_users/admin_users.md', 'admin_users-browse-and-manage-users'],
+  [
+    'en',
+    'deployment_files/deployment_files.md',
+    'deployment_files-pre-configuring-a-deployment-deployment-configyaml',
   ],
   [
     'en',
@@ -34,7 +42,11 @@ const DEPLOYED_ANCHORS: Array<[string, string, string]> = [
   ],
   ['ko', 'vfolder/vfolder.md', 'vfolder-데이터-폴더-활용하기'],
   ['ko', 'vfolder/vfolder.md', 'vfolder-스토리지-폴더-생성'],
-  ['ko', 'vfolder/vfolder.md', 'vfolder-filebrowser-기본-사용법'],
+  [
+    'ko',
+    'folder_transfer/folder_transfer.md',
+    'folder_transfer-filebrowser-기본-사용법',
+  ],
 ];
 
 describe('deployed anchor parity', () => {

@@ -252,7 +252,7 @@ navigation:
         - path: deployment_access/deployment_access.md
         - path: chat/chat.md
         - path: ai_agents/ai_agents.md
-    - section: 관리
+    - section: 관리자
       items:
         - path: project_admin/project_admin.md
         - path: admin_menu/admin_menu.md
