@@ -221,7 +221,8 @@ live: the errors clear and the button enables, with no need to re-upload the fil
 
 Before you load a file exported from the Users list, rename its resource policy column to
 `resource_policy`. Otherwise the value in the **Defaults** panel is used. Export the list without the project
-columns, because a user in several projects otherwise appears in several rows, which are refused.
+columns, because a user in several projects otherwise appears in several rows, which are refused. Then select the
+project in the **Defaults** panel, or the new users belong to no project.
 :::
 
 #### Creating the users
