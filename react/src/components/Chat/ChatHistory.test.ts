@@ -125,6 +125,21 @@ describe('useHistory', () => {
     expect(storedMessageIds(chatId, 1)).toEqual([]);
   });
 
+  it('titles a chat with the first non-empty line of its first message', () => {
+    const { result } = renderHistory('new');
+    const { id, chats } = result.current.chat!;
+    const longQuestion = textMessage(
+      'm1',
+      'user',
+      '\n  \r\n  Review this file \r\nline 2\nline 3',
+    );
+
+    act(() => result.current.saveChatMessage(chats[0].id, longQuestion));
+    act(() => result.current.saveChatMessage(chats[0].id, answer));
+
+    expect(getChatById(id)?.label).toBe('Review this file');
+  });
+
   it('stores a new chat on its first change and opens its own URL', () => {
     const { result } = renderHistory('new');
     const { id, chats } = result.current.chat!;
