@@ -103,7 +103,7 @@ The role takes effect at once. If a menu or button is still missing for the user
 
 ![=520px](../images/rbac_revoke_confirm_modal.webp)
 
-The user loses the permissions at once. The role itself and its other users stay as they are. If the role belongs to a project, the user stays a member of the project.
+The user loses the permissions of this role at once. The role itself and its other users stay as they are. To take the user out of a project as well, change **Projects** of the [user](#create-and-update-users).
 
 <a id="system-roles-and-assignment-restrictions"></a>
 <a id="grant-project-admin"></a>
@@ -128,7 +128,7 @@ You can change the name, the description and **Auto Assign** of a custom role.
 
 ## Deactivate or delete a role
 
-To stop a role from being used, click **Deactivate** in its row and confirm. Its users lose the permissions at once, and the role moves to the **Inactive** list. There, **Activate** brings it back with the same users and permissions. System roles cannot be deactivated or deleted.
+To stop a role from being used, click **Deactivate** in its row and confirm. Its users lose the permissions of the role at once, and the role moves to the **Inactive** list. There, **Activate** brings it back with the same users and permissions. System roles cannot be deactivated or deleted.
 
 Only an inactive role can be deleted.
 

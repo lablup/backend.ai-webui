@@ -33,7 +33,7 @@ In **Chat**, you can also change the agent at the top of the chat. The conversat
 
 ## Create an agent
 
-Your own agents and their API keys are saved only in this browser. In another browser, you do not see them. They stay in the browser after you log out, so do not enter an API key on a computer you share with others.
+Your own agents and their API keys are saved only in this browser. In another browser, you do not see them. They stay there until you delete them, so do not enter an API key on a computer you share with others.
 
 1. On **AI Agents**, click **Add**.
 2. Enter a **Name** and a **System Prompt**. The system prompt tells the model how to behave.
