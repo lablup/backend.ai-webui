@@ -254,6 +254,23 @@ function collectLastModifiedDates(
 }
 
 /**
+ * The day an archived version's docs were snapshotted: the last commit of its
+ * own worktree. Undefined when git does not know the folder.
+ */
+function archiveSnapshotDate(srcDir: string): Date | undefined {
+  try {
+    const iso = execFileSync(
+      "git",
+      ["-C", srcDir, "log", "-1", "--format=%aI", "--", "."],
+      { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] },
+    ).trim();
+    return iso ? new Date(iso) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Format a date for display in the specified locale.
  */
 function formatDate(date: Date, lang: string): string {
@@ -1211,6 +1228,23 @@ async function buildLanguage(args: {
   const langDir = path.join(outRoot, lang);
   fs.mkdirSync(langDir, { recursive: true });
 
+  // FR-2754 Fix 2: choose what the brand version pill shows for THIS
+  // version. See `pickDisplayVersion` for the exact rule. The pages show the
+  // same value for `|version|`.
+  const versionEntry = versionLabel
+    ? (loadedVersions.entries.find((v) => v.label === versionLabel) ?? null)
+    : null;
+  const pillVersionArgs = {
+    workspaceVersion: version,
+    versionLabel,
+    versionEntry,
+  };
+  const displayVersion = pickDisplayVersion(pillVersionArgs);
+  const textDate =
+    versionEntry?.source.kind === "archive-branch"
+      ? archiveSnapshotDate(config.srcDir)
+      : undefined;
+
   // Process markdown files (multi-page mode)
   console.log(`${labelPrefix} Processing ${navigation.length} chapters...`);
   const langDiagnostics: LinkDiagnostic[] = [];
@@ -1219,27 +1253,18 @@ async function buildLanguage(args: {
     lang,
     navigation,
     config.srcDir,
-    version,
+    displayVersion,
     config,
     {
       multiPage: true,
       diagnosticsSink: langDiagnostics,
       onAnchorRegistry: (r) => (anchorRegistry = r),
+      now: textDate,
     },
   );
   for (const d of langDiagnostics) allDiagnostics.push(d);
 
   const availableLanguages = bookConfig.languages;
-  // FR-2754 Fix 2: choose what the brand version pill shows for THIS
-  // version. See `pickDisplayVersion` for the exact rule.
-  const pillVersionArgs = {
-    workspaceVersion: version,
-    versionLabel,
-    versionEntry: versionLabel
-      ? (loadedVersions.entries.find((v) => v.label === versionLabel) ?? null)
-      : null,
-  };
-  const displayVersion = pickDisplayVersion(pillVersionArgs);
   const metadata: WebsiteMetadata = {
     title,
     version: displayVersion,
@@ -1609,7 +1634,8 @@ async function buildLanguage(args: {
           fs.readFileSync(sourcePath, "utf-8"),
           {
             sourcePath: sourceFile,
-            version,
+            version: displayVersion,
+            now: textDate,
             // With ids as written, `#id` means the page itself.
             resolveAnchorPage:
               anchorRegistry && config.markdown?.headingIds !== "source"

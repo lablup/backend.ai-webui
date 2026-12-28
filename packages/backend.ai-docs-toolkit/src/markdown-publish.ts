@@ -112,6 +112,12 @@ function mapOutsideInlineCode(
   return result + rewrite(text.slice(proseStart));
 }
 
+/** `v|version|` (the 26.4 manual) with a version such as `v26.4.10` shows one `v`. */
+export const dropDoubledV = (text: string, version: string): string =>
+  version.startsWith("v")
+    ? text.replace(/(?<![|\w])v(?=\|version\|(?![|\w]))/g, "")
+    : text;
+
 function substituteVariables(text: string, version: string, now: Date): string {
   const year = String(now.getFullYear());
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -126,7 +132,10 @@ function substituteVariables(text: string, version: string, now: Date): string {
     .map((line) =>
       /^\s*\|/.test(line)
         ? line
-        : line.replace(TEMPLATE_VAR_RE, (_, name: string) => values[name]),
+        : dropDoubledV(line, version).replace(
+            TEMPLATE_VAR_RE,
+            (_, name: string) => values[name],
+          ),
     )
     .join("");
 }

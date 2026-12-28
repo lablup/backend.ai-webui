@@ -333,8 +333,8 @@ export function normalizeRstTables(markdown: string): string {
 export function substituteTemplateVars(
   markdown: string,
   version: string,
+  now: Date = new Date(),
 ): string {
-  const now = new Date();
   const year = String(now.getFullYear());
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
