@@ -34,7 +34,7 @@ To keep someone from changing your files, select **Read only** in both **Permiss
 | **Read only** | **Read**: open and download files |
 | **Custom** | Only what you select |
 
-**Create** covers uploading files and making folders. **Update** also lets the recipient rename the shared folder itself. **Soft delete** moves the folder to the trash, and also deletes files in the folder, which cannot be restored. **Hard delete** removes the folder for good.
+**Create** covers uploading files and making folders. **Update** also lets the recipient rename the shared folder itself. **Soft delete** lets the recipient move the folder to the trash and delete files in it. Deleted files cannot be restored. **Hard delete** lets them delete the folder for good.
 
 If the recipient already has the folder or an open invitation, you are asked whether to overwrite it.
 

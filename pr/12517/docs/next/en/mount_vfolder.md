@@ -41,7 +41,7 @@ Two folders cannot use the same container path. The paths of auto-mounted folder
 An auto-mounted folder is mounted in new sessions without being selected. Which sessions depends on the project of the folder:
 
 - A folder in **My Project**, your personal project, is mounted in every session you create, in any project.
-- A folder in any other project is mounted in every session created in that project. You need permission to set auto-mounts there; ask your administrator for it.
+- A folder in any other project is mounted in every session created in that project. You need permission to set auto-mounts there. If you do not have it, ask your administrator.
 
 To auto-mount an existing folder:
 
@@ -69,7 +69,7 @@ Packages you install in a session are lost with it. To have them in later sessio
 
 `pip` installs your own packages in `/home/work/.local`.
 
-1. [Create a storage folder](vfolder.md#create-storage-folder). Under **Target Project**, select **My Project**, your personal project, so that it is mounted only in your own sessions.
+1. [Create a storage folder](vfolder.md#create-storage-folder). Under **Target Project**, select **My Project**, so that it is mounted only in your own sessions.
 2. In the same dialog, turn on **Auto-mount settings** and set **Mount path** to `/home/work/.local`. Leave **Mount permission** at **Read & Write**.
 3. Start a new session and open a terminal.
 4. Install the package:
@@ -86,7 +86,7 @@ New sessions can use `tqdm` without installing it again. Packages are kept apart
 
 `apt` and `yum` need `sudo`, which you cannot use in a session unless your administrator allows it. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) works without it.
 
-1. [Create a storage folder](vfolder.md#create-storage-folder). Under **Target Project**, select **My Project**, your personal project, so that it is mounted only in your own sessions.
+1. [Create a storage folder](vfolder.md#create-storage-folder). Under **Target Project**, select **My Project**, so that it is mounted only in your own sessions.
 2. In the same dialog, turn on **Auto-mount settings** and set **Mount path** to `/home/linuxbrew/.linuxbrew`. Leave **Mount permission** at **Read & Write**.
 3. Start a new session and open a terminal.
 4. Install Homebrew:

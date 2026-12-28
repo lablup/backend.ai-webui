@@ -125,7 +125,7 @@ If the chat card cannot read the list of models, a form appears above the messag
 
 If the form stays, check that the page of the deployment shows **Deployment is ready**. The chat works only with models that have an OpenAI-compatible API.
 
-If you see one of these messages:
+If you see one of these messages, do what the table says:
 
 | Message | What to do |
 |---|---|
