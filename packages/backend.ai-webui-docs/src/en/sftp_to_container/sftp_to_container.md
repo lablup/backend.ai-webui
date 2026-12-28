@@ -247,6 +247,8 @@ Backend.AI Client package, this process is relatively simple to configure.
 
 <a id="prepare-with-docker-image"></a>
 
+<a id="sftp_to_container-prepare-with-docker-image"></a>
+
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 #### Prepare directly from host with a Python virtual environment

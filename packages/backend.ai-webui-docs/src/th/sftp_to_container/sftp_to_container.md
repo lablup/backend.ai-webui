@@ -232,6 +232,8 @@ Open...` หรือ `File > Open Workspace...` เหมือนที่ค�
 
 <a id="prepare-with-docker-image"></a>
 
+<a id="sftp_to_container-เตรยมดวยอมเมจ-docker"></a>
+
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 #### เตรียมโดยตรงจากโฮสต์ด้วยสภาพแวดล้อมเสมือน Python

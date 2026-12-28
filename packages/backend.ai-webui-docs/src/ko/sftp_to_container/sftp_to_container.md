@@ -153,6 +153,8 @@ Visual Studio Code는 접속하려는 호스트 유형을 자동으로 감지합
 
 <a id="prepare-with-docker-image"></a>
 
+<a id="sftp_to_container-docker-이미지로-준비"></a>
+
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 #### Python 가상 환경으로 호스트에서 직접 준비
