@@ -6,7 +6,7 @@ navTitle: Scheduler
 
 # Scheduler
 
-On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Whoever used less recently starts sessions first. A higher weight raises the priority.
+On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Whoever has used less lately starts sessions first.
 
 Only superadmins can open it: in the admin console, **Operations** > **Scheduler**. Changes can take about 5 minutes to show.
 
@@ -21,7 +21,7 @@ The page has four steps: **Resource Group**, **Domain**, **Project** and **User*
 - The scheduler gives each user a **Fair Share Factor** from 0.0 to 1.0 in each project. The higher it is, the sooner the user's sessions in that project start.
 - The factor falls as usage grows. Older usage counts less and less, and after a set time it no longer counts.
 - A higher weight raises the priority. A weight of 2.0 counts twice as much as 1.0.
-- Domains, projects and users each have a weight, and all three go into the factor of the user. The weight of a user counts in one project only.
+- Domains, projects and users each have a weight, and all three go into the factor of the user. A weight given to a user counts only in the project where you set it.
 - Every resource group is calculated on its own. What somebody uses in one group does not change their priority in another.
 
 <a id="set-up-a-resource-group"></a>
@@ -36,8 +36,8 @@ The page has four steps: **Resource Group**, **Domain**, **Project** and **User*
 
 | Setting | What it does |
 |---|---|
-| **Half Life** | The number of days after which usage counts half. With 7 days, usage from 7 days ago counts 50% and usage from 14 days ago 25%. At least 1. Use a multiple of the **Decay Unit**, the number of days whose usage is added up into one value. The table of resource groups shows it, and you cannot change it in the WebUI. |
-| **Lookback** | The number of days of usage that count at all. Older usage is left out. At least 1. Use a multiple of the half life. |
+| **Half Life** | The number of days after which usage counts half. With 7 days, usage from 7 days ago counts 50% and usage from 14 days ago 25%. At least 1. Use a multiple of the **Decay Unit**, the number of days whose usage is added up into one value. The table of resource groups shows the **Decay Unit**, and you cannot change that unit in the WebUI. |
+| **Lookback** | Usage older than this number of days is left out. At least 1. Use a multiple of the **Half Life**. |
 | **Default Weight** | The weight of every domain, project and user without a weight of their own. 0 or more, in steps of 0.1. |
 | **Resource Weight** | How much each type of resource counts, for example a GPU compared with a CPU core. 0 or more, in steps of 0.1. Shown only if the resource group has resources. |
 
@@ -63,7 +63,7 @@ To give several rows the same weight, select them and click **Bulk Edit**. To re
 
 ## Check the warnings
 
-A weight has no effect when the resource group cannot be used. The page points this out, and the dialog for a single weight repeats it:
+A weight has no effect while the resource group uses another scheduler or cannot be used. The page shows a warning, and the dialog for a single weight repeats it:
 
 - **The Fair Share Scheduler is not enabled for the selected resource group**: the group uses another scheduler. Change it in the [resource group settings](#scheduling-methods). The **Resource Group** step does not show this message.
 - A warning icon next to the name in the **Domain** step: the domain cannot use the resource group. Its projects may still be allowed to.
@@ -80,7 +80,7 @@ The **Resource Group** step shows the settings above and **Allocation**, the res
 |---|---|
 | **Weight** | The weight in use. **default** means the **Default Weight** of the resource group. |
 | **Fair Share Factor** | The calculated priority. Higher starts sooner. |
-| **Resource Allocation** | Average use per day during the **Lookback** period. Older use counts less, as set in **Half Life**, so the value differs from the chart in **Usage History**. |
+| **Resource Allocation** | Average usage per day during the **Lookback** period. Older usage counts less, as set in **Half Life**, so the value differs from the chart in **Usage History**. |
 
 <a id="viewing-usage-history"></a>
 

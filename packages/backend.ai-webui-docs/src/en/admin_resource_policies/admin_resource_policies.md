@@ -15,7 +15,7 @@ There are three kinds of policy, one on each tab.
 | Tab | Assigned to | Limits |
 |---|---|---|
 | **Keypair Resource Policy** | A keypair | Resources, sessions and storage hosts |
-| **User Resource Policy** | A user, whatever number of keypairs they have | Folders, logins, model service sessions and customized images |
+| **User Resource Policy** | A user, however many keypairs they have | Folders, logins, sessions of a deployment and customized images |
 | **Project Resource Policy** | A project | Folders and networks of the project |
 
 ![](../images/resource_policy_page.webp)
@@ -81,7 +81,7 @@ In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)** and *
 | Setting | What it does |
 |---|---|
 | **Default For Unspecified** | What applies to a resource that has no limit in this policy. With `UNLIMITED` it can be used without a limit. With `LIMITED` it cannot be used at all. `UNLIMITED` suits most cases. |
-| **Resource Policy** | The total of each resource that can be in use at the same time, such as CPU, memory and accelerators. It counts everything the user runs, against the policy of the user's main access key. Memory can be at most 300 PiB. |
+| **Resource Policy** | How much of each resource, such as CPU, memory and accelerators, can be in use at the same time. Everything the user runs counts together, against the policy of the user's main access key. Memory can be at most 300 PiB. |
 | **Cluster Size** | The largest number of containers in one session. |
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
 | **Max Pending Session Count** | How many sessions can wait in the **PENDING** status at the same time. |
@@ -107,7 +107,7 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 | **Max Folder Count** | How many folders the user can create. 0 means no limit. |
 | **Max Folder Size** | How much storage the user's folders can take, in GB (10⁹ bytes). A [quota set for the user](#set-user-quota) on a storage host replaces this value. |
 | **Max Concurrent Logins** | How many login sessions the user can have at the same time. |
-| **Max Session Count Per Model Session** | How many sessions one model service of the user can have. A high value can overload the scheduler. |
+| **Max Session Count Per Model Session** | How many sessions (replicas) one deployment of the user can have. A high value can overload the scheduler. |
 | **Max Customized Image Count** | How many [customized images](#my-environments) the user can create. |
 
 The first three have an **Unlimited** checkbox. The last two always need a number.

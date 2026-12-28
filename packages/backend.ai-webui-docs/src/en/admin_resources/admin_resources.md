@@ -4,7 +4,7 @@ navTitle: Resources
 
 # Resources
 
-An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session. On this page you look after both.
+An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session. On this page you check, stop and restart agents, and you create, edit and delete resource groups.
 
 Only superadmins can open it: in the admin console, **Infrastructure** > **Resources**. This page covers the tabs **Agent** and **Resource Group**.
 
@@ -57,7 +57,7 @@ Sessions that are still running on the agent may be affected.
 5. If you stopped the agent, find it under **Inactive** after the maintenance and click **Start Agent**.
 6. Turn **Schedulable** on again.
 
-A message tells you that the request was sent. If the request fails, you see an error message instead.
+The message that follows confirms only that the request was sent. To see whether the agent stopped or started, look for it under **Inactive** or **Connected**.
 
 <a id="manage-resource-group"></a>
 
@@ -80,7 +80,7 @@ The new group belongs to your current domain from the start.
 
 ![](../images/resource_group_page.webp)
 
-**Active** and **Inactive** above the list choose which groups you see. **Default** marks the group that an agent joins when it registers for the first time without the name of a known group. There is at most one, and you cannot change it in the WebUI.
+To choose which groups you see, click **Active** or **Inactive** above the list. **Default** marks the group that an agent joins when it registers for the first time without the name of a known group. There is at most one, and you cannot change it in the WebUI.
 
 To sort groups with labels of your own, point to the label cell of a row and click **Edit labels**. For several groups, select them and click **Add labels**. Older servers do not have these buttons.
 
@@ -106,21 +106,21 @@ To sort groups with labels of your own, point to the label cell of a row and cli
 | **SFTP Storage Proxies** | The storage proxies whose upload sessions run in this group. With none selected, **Run SFTP server** does not use this group. A group with a proxy selected is no longer offered for other sessions. |
 | **Active** | Whether the group can be used. |
 | **Public** | Turn it off to keep the group for system sessions such as SFTP uploads. Regular users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: that depends on the domain, project and keypair. |
-| **Scheduler** | Which waiting session starts next. `FIFO`: the oldest. `LIFO`: the newest. `DRF`: shares the resources as evenly as possible between users. `Fair Share`: whoever used less recently, as set on the [Scheduler page](#fair-share-scheduler). |
+| **Scheduler** | Which waiting session starts next. `FIFO`: the oldest. `LIFO`: the newest. `DRF`: shares the resources as evenly as possible between users. `Fair Share`: that of whoever has used less lately, as set on the [Scheduler page](#fair-share-scheduler). |
 | **Pending Timeout** | How long a session can wait, in seconds, before it is cancelled. 0 means no limit. |
-| **Retries to skip pending session** | How often the scheduler tries one waiting session before it goes on to the next. This keeps a session that does not fit from blocking the others. Empty means the value of the whole installation, normally 3. |
+| **Retries to skip pending session** | How often the scheduler tries one waiting session before it goes on to the next. Empty means the [value of the whole installation](#scheduler-default-options), normally 3. |
 
 <a id="default-options-of-a-resource-group"></a>
 
 ### Default options
 
-**Resource Group Info** also has the tabs **Default Session Options** and **Default Deployment Options**. Their values apply to new sessions and deployments that do not set the value themselves. Point to a part to see its edit button.
+**Resource Group Info** also has the tabs **Default Session Options** and **Default Deployment Options**. Their values apply to new sessions and deployments that do not set the value themselves. Point to a group of options to see its edit button.
 
 ![=800px](../images/resource_group_detail_drawer.webp)
 
 - **Session Execution Options**: image, resources, cluster mode and start settings, such as the bootstrap script. For batch sessions, also the start time and the time limit.
 - **Scheduler Options**: priority and whether a session can be preempted. **Failure Policy** decides what happens when a container does not start, and **Agent Selection Policy** how strictly a chosen agent is used.
-- **Handler Options**: the time limit and the number of retries, for all handlers or for single ones. An empty field means no limit. For a single handler, it means the value for all handlers. **Default Deployment Options** has only this part.
+- **Handler Options**: the time limit and the number of retries, for all handlers or for single ones. For all handlers, an empty field means no limit. For a single handler, an empty field means the value for all handlers. **Default Deployment Options** has only **Handler Options**.
 
 <a id="bulk-edit-resource-groups"></a>
 

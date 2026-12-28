@@ -42,7 +42,7 @@ The list leaves out deleted images. To see them, add a filter on **Image Status*
 
 ## Install images
 
-Installing downloads an image to one agent, and the session launcher then offers the image. It runs a short session of your own for each image. Other agents download the image when a session first needs it there, and that session starts slowly.
+Installing downloads an image to one agent, and the session launcher then offers the image. For each image, the installation runs a short session of your own. Other agents download the image when a session first needs it there, and that session starts slowly.
 
 1. On the **Images** tab, select the images.
 2. Click **Install Image**.
@@ -108,7 +108,7 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 ![](../images/image_registries_page.webp)
 
 - To change a registry, click **Edit** next to its name. The name itself cannot be changed.
-- After new images were pushed to the registry, click **Rescan Images**. Images without Backend.AI labels are not updated.
+- When new images have been pushed to the registry, click **Rescan Images**. Images without Backend.AI labels are not updated.
 - To hide the images of a registry from your current domain, turn off **Enabled**.
 - To remove a registry, click **Delete** and type the registry name. On a site without internet access, remove `cr.backend.ai`, because it cannot be reached.
 

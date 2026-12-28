@@ -53,7 +53,7 @@ A project folder has every permission that its domain or its project grants. To 
 
 In the **Projects** table, the marks show where a permission comes from: **Set on project** or **Inherited from domain**. If both grant it, you see only **Set on project**.
 
-To give several projects the same permissions, select them and click **Edit Permissions**. You can select projects on one page of the list at a time.
+To give several projects the same permissions, select them and click **Edit Permissions**. You can select only projects that are on the same page of the list.
 
 :::warning
 For several projects, the dialog starts with everything selected. Saving replaces the permissions of all of them.
@@ -69,17 +69,17 @@ For their own folders, users have every permission that at least one of these gr
 - their domain
 - a project they belong to
 
-This tab changes the policies. To take a permission away, remove it from all three.
+This tab changes the keypair resource policies. To take a permission away, remove it from all three.
 
 ![](../images/user_folder_permission_tab.webp)
 
 1. Open the **User Folder Permissions** tab.
-2. To find the policy of one person, add a filter on **User**. It has only users of your current domain. **Assigned Keypairs** then shows which keypairs of this person use each policy, with the main access key first.
+2. To find the policy of one person, add a filter on **User**. The filter offers only users of your current domain. **Assigned Keypairs** then shows which keypairs of this person use each policy, with the main access key first.
 3. Click **Edit Permissions** next to the policy.
 4. Select the permissions.
 5. Click **Save**.
 
-The change applies to everyone with that policy. Users keep a permission that their domain or a project also grants.
+The change applies to everyone with that policy.
 
 <a id="quota-settings"></a>
 
@@ -121,4 +121,4 @@ The **Max Folder Size** of the policy applies again.
 - To find a folder, choose the usage mode, such as **General** or **Models**, or add a filter, for example on **Name**, **Location** or **Status**.
 - To delete a folder, move it to the trash first. **Restore** and **Delete** are then on the **Trash** tab. The [Data page](#vfolders) describes these steps.
 - **Create Folder** always creates a project folder here, so you choose the project in the dialog.
-- To deploy a model from a folder, use the **Data** page of its project. This page cannot create deployments.
+- You cannot deploy a model from this list. To deploy one, use the **Data** page of the project that the folder belongs to.
