@@ -2247,7 +2247,8 @@
     "StepFailed": "ขั้นตอนล้มเหลว",
     "StepProgress": "ขั้นตอน {{current}}/{{total}}: {{label}}",
     "StepWarning": "ต้องดำเนินการ",
-    "SuccessfullyUpdated": "อัปเดตสำเร็จแล้ว"
+    "SuccessfullyUpdated": "อัปเดตสำเร็จแล้ว",
+    "TaskConnectionLost": "การเชื่อมต่อขาดหายขณะติดตามงานนี้ งานอาจยังทำงานอยู่"
   },
   "project": {
     "Activate": "เปิดใช้งาน",

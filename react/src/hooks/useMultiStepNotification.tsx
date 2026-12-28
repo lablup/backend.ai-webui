@@ -330,6 +330,7 @@ const executeStep = async (
   step: StepDefinition,
   prevResult: unknown,
   signal: AbortSignal,
+  connectionLostMessage: string,
   onProgress?: (percent: number) => void,
 ): Promise<unknown> => {
   const returned = step.executor(prevResult, signal);
@@ -358,6 +359,7 @@ const executeStep = async (
         onTaskFailed: fail,
         onFailed: fail,
         onTaskCancelled: () => reject(new Error('Background task cancelled')),
+        onConnectionLost: () => reject(new Error(connectionLostMessage)),
       },
     );
     signal.addEventListener(
@@ -508,7 +510,12 @@ export function useMultiStepNotification(
   const startEagerStep = (index: number, signal: AbortSignal) => {
     stepStatesRef.current[index] = { status: 'pending' };
     const run: EagerRun = {
-      promise: executeStep(config.steps[index], undefined, signal),
+      promise: executeStep(
+        config.steps[index],
+        undefined,
+        signal,
+        t('notification.TaskConnectionLost'),
+      ),
       hasFailed: false,
     };
     eagerRunsRef.current.set(index, run);
@@ -581,17 +588,26 @@ export function useMultiStepNotification(
 
       try {
         const result = await (eagerRunsRef.current.get(i)?.promise ??
-          executeStep(step, prevResult, signal, (percent) => {
-            if (signal.aborted) return;
-            stepStatesRef.current[i] = { status: 'pending', progress: percent };
-            syncState('running', i);
-            // No `open`: a notice the user closed stays closed.
-            notify('running', i, {
-              ...pendingNotice,
-              percent,
-              skipDesktopNotification: true,
-            });
-          }));
+          executeStep(
+            step,
+            prevResult,
+            signal,
+            t('notification.TaskConnectionLost'),
+            (percent) => {
+              if (signal.aborted) return;
+              stepStatesRef.current[i] = {
+                status: 'pending',
+                progress: percent,
+              };
+              syncState('running', i);
+              // No `open`: a notice the user closed stays closed.
+              notify('running', i, {
+                ...pendingNotice,
+                percent,
+                skipDesktopNotification: true,
+              });
+            },
+          ));
         if (signal.aborted) return;
 
         eagerRunsRef.current.delete(i);

@@ -268,6 +268,27 @@ export const useBAINotificationEffect = () => {
   const listeningPromiseKeysRef = useRef<NotificationState['key'][]>([]);
   const { upsertNotification } = useSetBAINotification();
 
+  const notifyConnectionLost = useEffectEvent(
+    (notification: NotificationState) => {
+      // Runs the caller's `onChange.rejected`, which releases its pending UI.
+      upsertNotification({
+        key: notification.key,
+        backgroundTask: { status: 'rejected' },
+        duration: CLOSING_DURATION,
+        open: true,
+        skipDesktopNotification: notification.skipDesktopNotification,
+      });
+      // Its text says the task failed, which is not known here.
+      upsertNotification(
+        {
+          key: notification.key,
+          description: t('notification.TaskConnectionLost'),
+        },
+        { skipOverrideByStatus: true },
+      );
+    },
+  );
+
   // Desktop mirror. A side effect, so it stays out of the render path: it
   // fires once per key, the first time that key asks to be shown.
   const mirrorToDesktop = useEffectEvent(
@@ -448,6 +469,13 @@ export const useBAINotificationEffect = () => {
               open: true,
               skipDesktopNotification: notification.skipDesktopNotification,
             });
+          },
+          onConnectionLost: () => {
+            listeningTaskIdsRef.current = _.without(
+              listeningTaskIdsRef.current,
+              notification.backgroundTask?.taskId,
+            );
+            notifyConnectionLost(notification);
           },
         };
 

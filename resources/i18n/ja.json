@@ -2256,7 +2256,8 @@
     "StepFailed": "ステップが失敗しました",
     "StepProgress": "ステップ {{current}}/{{total}}: {{label}}",
     "StepWarning": "対応が必要です",
-    "SuccessfullyUpdated": "正常に更新されました"
+    "SuccessfullyUpdated": "正常に更新されました",
+    "TaskConnectionLost": "タスクの追跡中に接続が切断されました。タスクはまだ実行中の可能性があります。"
   },
   "project": {
     "Activate": "有効化",

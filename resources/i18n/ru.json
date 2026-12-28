@@ -2256,7 +2256,8 @@
     "StepFailed": "Шаг не выполнен",
     "StepProgress": "Шаг {{current}}/{{total}}: {{label}}",
     "StepWarning": "Требуется действие",
-    "SuccessfullyUpdated": "Успешно обновлено"
+    "SuccessfullyUpdated": "Успешно обновлено",
+    "TaskConnectionLost": "Соединение потеряно во время отслеживания этой задачи. Возможно, она всё ещё выполняется."
   },
   "project": {
     "Activate": "Активировать",

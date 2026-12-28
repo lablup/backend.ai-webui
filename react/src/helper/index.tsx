@@ -703,12 +703,21 @@ export type SSEEventHandlerTypes<
     data: K extends keyof Overrides ? Overrides[K] : BaseType,
     controller?: AbortController,
   ) => void;
+} & {
+  /** The task is no longer followed; it may still be running on the server. */
+  onConnectionLost: () => void;
 };
+
+/** Waits (ms) before each reconnect; about a minute in total. */
+const SSE_RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 16000, 30000];
+
 /**
  * Listens to background task events using Server-Sent Events (SSE).
- * @param taskID
- * @param handlers
- * @returns
+ *
+ * A dropped stream is connected again: the manager first replays the task's last
+ * event, so a result missed in between still arrives. When every attempt fails,
+ * `onConnectionLost` is called.
+ * @returns a function that stops listening
  */
 export function listenToBackgroundTask<
   BaseType = unknown,
@@ -719,6 +728,7 @@ export function listenToBackgroundTask<
 ): () => void {
   const controller = new AbortController();
   const signal = controller.signal;
+  let failedAttempts = 0;
 
   const searchParams = new URLSearchParams({ task_id: taskID });
   const reqUrl = `/events/background-task?${searchParams.toString()}`;
@@ -741,33 +751,44 @@ export function listenToBackgroundTask<
       ...(actAsUserId ? { 'x-backendai-act-as': actAsUserId } : {}),
     },
     onmessage: (event) => {
+      // A keep-alive comment arrives as a message without data.
+      if (!event.data) return;
       const data = JSON.parse(event.data);
 
       switch (event.event) {
         case 'bgtask_updated':
           handlers.onUpdated?.(data, controller);
+          failedAttempts = 0;
           break;
         case 'bgtask_done':
-          handlers.onDone?.(data, controller);
           controller.abort();
+          handlers.onDone?.(data, controller);
           break;
         case 'bgtask_failed':
-          handlers.onTaskFailed?.(data, controller);
           controller.abort();
+          handlers.onTaskFailed?.(data, controller);
           break;
         case 'task_failed':
-          handlers.onFailed?.(data, controller);
           controller.abort();
+          handlers.onFailed?.(data, controller);
           break;
         case 'bgtask_cancelled':
-          handlers.onTaskCancelled?.(data, controller);
           controller.abort();
+          handlers.onTaskCancelled?.(data, controller);
           break;
       }
     },
-    onerror: (_error) => {
+    onclose: () => {
+      // The task's last event aborts the stream, so this one ended too early.
+      if (!signal.aborted) throw new Error('Background task stream closed');
+    },
+    onerror: (error) => {
+      const delay = SSE_RECONNECT_DELAYS[failedAttempts++];
+      if (delay !== undefined) return delay;
       controller.abort();
-      // Don't throw error here. If you throw error, it will not retry automatically.
+      handlers.onConnectionLost?.();
+      // Only a throw ends the retries: they go on after an abort in here.
+      throw error;
     },
   });
 

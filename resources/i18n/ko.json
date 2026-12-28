@@ -2256,7 +2256,8 @@
     "StepFailed": "단계 실패",
     "StepProgress": "{{current}}/{{total}} 단계: {{label}}",
     "StepWarning": "조치 필요",
-    "SuccessfullyUpdated": "수정되었습니다."
+    "SuccessfullyUpdated": "수정되었습니다.",
+    "TaskConnectionLost": "작업을 추적하던 중 연결이 끊어졌습니다. 작업은 계속 실행 중일 수 있습니다."
   },
   "project": {
     "Activate": "활성화",
