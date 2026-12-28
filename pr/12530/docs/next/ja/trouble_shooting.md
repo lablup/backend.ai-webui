@@ -72,8 +72,7 @@ pipでインストールしたパッケージは`/home/work/.local`に入り、�
 
 これらのコマンドには`sudo`が必要ですが、通常、セッションでは許可されていません。
 
-- `sudo`が不要な[Homebrewでパッケージをインストール](mount_vfolder.md#using-linuxbrew-with-automountfolder)します。
-- `apt`や`yum`でなければならない場合は、管理者に依頼してください。
+パッケージが必要な場合は、管理者に依頼してください。
 
 <a id="sftp-disconnection"></a>
 

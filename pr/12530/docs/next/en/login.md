@@ -128,10 +128,10 @@ Click your name in the upper-right corner and select **Log Out**. If the top bar
 
 ### Logged in elsewhere
 
-If your account is already logged in on another browser or computer, **Logged in elsewhere** opens. **Login** ends the other login and logs you in here. Your compute sessions keep running. **Cancel** leaves the other login as it is.
+**Logged in elsewhere** opens when you have reached the number of logins your administrator allows at one time. **Login** ends your oldest login and logs you in here. Your compute sessions keep running. **Cancel** leaves your other logins as they are. Without this window, you can still be logged in elsewhere: see [Login Sessions](my_account.md#login-sessions-tab).
 
 :::warning
-The other login can be a browser that you closed without logging out. If you cannot explain it, someone may know your password. Click **Login** to end the other login, then [change your password](my_account.md#my-account).
+Another login can be a browser that you closed without logging out. If you cannot explain it, someone may know your password. Click **Login**, [change your password](my_account.md#my-account), and [end the logins](my_account.md#revoking-a-login-session) you do not recognize.
 :::
 
 <a id="expired-password"></a>

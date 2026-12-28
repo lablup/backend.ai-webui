@@ -160,7 +160,7 @@ If it is the login you are using now, you have to log in again. If you did not r
 | **FAILED_BLOCKED** | Logins were blocked for a while after too many failed attempts. |
 | **FAILED_PASSWORD_EXPIRED** | The password has expired. |
 | **FAILED_REJECTED_BY_HOOK** | An extra check on the server refused the login. |
-| **FAILED_SESSION_ALREADY_EXISTS** | The account was already logged in [elsewhere](login.md#concurrent-session-detection). |
+| **FAILED_SESSION_ALREADY_EXISTS** | The account had reached its [number of logins at one time](login.md#concurrent-session-detection). |
 | **LOGOUT** | You logged out. |
 | **REVOKED_BY_USER** | You ended the login yourself. |
 | **REVOKED_BY_ADMIN** | An administrator ended it. |
