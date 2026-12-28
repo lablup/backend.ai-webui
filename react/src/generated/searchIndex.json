@@ -607,7 +607,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -3964,7 +3965,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -4754,7 +4756,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {

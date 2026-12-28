@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Form } from '../../form-engine';
+import { Form, type FormInstance } from '../../form-engine';
 import BAIFormItem from '../BAIFormItem';
 import { normalizeCustomEndpointURL, type ChatModel } from './ChatModel';
 import { fetchOpenAIModels, type ModelsFetchError } from './openAIModels';
@@ -11,7 +11,7 @@ import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { LinkIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type CustomEndpointFormValues = {
@@ -34,6 +34,11 @@ interface CustomEndpointFormProps {
 
 type ProbeFailure = ModelsFetchError | { kind: 'no-models' };
 
+function getOrigin(baseURL?: string) {
+  const normalized = normalizeCustomEndpointURL(baseURL ?? '');
+  return normalized && new URL(normalized).origin;
+}
+
 function suggestV1(baseURL: string) {
   const url = new URL(baseURL);
   return /\/v1$/.test(url.pathname) ? undefined : `${baseURL}/v1`;
@@ -50,13 +55,37 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
 }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
-  const [form] = Form.useForm<CustomEndpointFormValues>();
+  const formRef = useRef<FormInstance<CustomEndpointFormValues>>(null);
   const [isProbing, setIsProbing] = useState(false);
   const [failure, setFailure] = useState<
     { error: ProbeFailure; baseURL: string } | undefined
   >(initialFailure && baseURL ? { error: initialFailure, baseURL } : undefined);
 
   const isBusy = !!loading || isProbing;
+  // The server that the key in the field was typed for or sent to.
+  const keyOriginRef = useRef(apiKey ? getOrigin(baseURL) : undefined);
+
+  // Run when the address is complete: a half-typed one names other servers.
+  const clearKeyOfOtherServer = () => {
+    const form = formRef.current;
+    const origin = getOrigin(form?.getFieldValue('baseURL'));
+    if (!form || !origin) return;
+    if (keyOriginRef.current && origin !== keyOriginRef.current) {
+      keyOriginRef.current = undefined;
+      form.setFieldsValue({ apiKey: '' });
+    } else if (form.getFieldValue('apiKey')) {
+      keyOriginRef.current = origin;
+    }
+  };
+
+  const handleValuesChange = (changed: Partial<CustomEndpointFormValues>) => {
+    if ('baseURL' in changed) setFailure(undefined);
+    if ('apiKey' in changed) {
+      keyOriginRef.current = changed.apiKey
+        ? getOrigin(formRef.current?.getFieldValue('baseURL'))
+        : undefined;
+    }
+  };
 
   const connect = async (values: CustomEndpointFormValues) => {
     const normalized = normalizeCustomEndpointURL(values.baseURL) ?? '';
@@ -80,12 +109,16 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   };
 
   const submit = () => {
-    form.validateFields().then(connect);
+    clearKeyOfOtherServer();
+    formRef.current?.validateFields().then(connect);
   };
 
   const retryWithV1 = (url: string) => {
-    form.setFieldsValue({ baseURL: url });
-    connect({ baseURL: url, apiKey: form.getFieldValue('apiKey') });
+    formRef.current?.setFieldsValue({ baseURL: url });
+    connect({
+      baseURL: url,
+      apiKey: formRef.current?.getFieldValue('apiKey'),
+    });
   };
 
   const describeFailure = ({
@@ -159,11 +192,12 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
       }}
     >
       <Form
-        form={form}
+        ref={formRef}
         layout="vertical"
         size="small"
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
+        onValuesChange={handleValuesChange}
       >
         {failureView ? (
           <Banner
@@ -216,6 +250,7 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
             placeholder="https://api.example.com/v1"
             disabled={isBusy}
             hasAutoFocus={!baseURL}
+            onBlur={clearKeyOfOtherServer}
             onEnter={submit}
           />
         </BAIFormItem>
