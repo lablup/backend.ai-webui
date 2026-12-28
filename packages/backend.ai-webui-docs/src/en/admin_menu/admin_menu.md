@@ -412,9 +412,8 @@ The dialog contains the following fields:
 - **Resource Policy**: The keypair resource policy to apply to the new keypair.
 - **Rate Limit (for 15 min)**: The maximum number of requests that can be sent to the Backend.AI server
   in 15 minutes. For example, if set to 1000 and the keypair sends more than 1000 API requests in 15
-  minutes, the server throws an error and does not accept the request. It is recommended to use the
-  default value and increase it when the API request frequency goes up high according to the user's
-  pattern.
+  minutes, the server throws an error and does not accept the request. This field is required and has no
+  default value.
 
    The maximum accepted value is 50000. Entering a larger number shows the validation message
    `Rate Limit should be greater than zero and below 50000.` and blocks the submission, so the value you
@@ -434,8 +433,9 @@ its members.
 Creating a folder in a shared project may be restricted based on user permissions.
 :::
 
-On the Data page of the user console, click `Create Folder` to open the folder creation dialog, choose the project that
-will own the folder in the **Target Project** field, then enter the folder name.
+In the user console, first switch to the project that will own the folder. On the Data page, click `Create Folder` to
+open the folder creation dialog, choose that project in the **Target Project** field, then enter the folder name. The
+field offers only the current project and **My Project**.
 A new folder is created read-only; its default mount permission is changed
 afterwards from the folder's **Share Folder** modal, under **Folder Info** →
 **Edit**. The dialog can also set an [auto-mount](#automount-folder) for the new
@@ -542,11 +542,11 @@ Click the `Create Model Card` button to open the creation modal. Fill in the fol
 - **License**: The license under which the model is distributed.
 - **Architecture**: The model architecture (e.g., Transformer).
 - **README**: A markdown README for the model.
-- **Model Storage Folder** (required): The storage folder containing the model files.
+- **Model Storage Folder** (required): The storage folder containing the model files. Only folders of the Model Store project can be selected. If there is no such project, an error is shown instead of the list.
 - **Access Level**: Controls who can see the model card in the user-facing Model Store.
 
-   * `Private`: Visible only to administrators of the owning project. Regular users cannot see private cards in their Model Store.
-   * `Public`: Visible to all users who have access to the owning project.
+   * `Private` (default): Not listed in the Model Store. Superadmins can see the card on this tab.
+   * `Public`: Listed in the Model Store.
 
 ![=520px](../images/model_card_create_modal.webp)
 
@@ -762,7 +762,7 @@ Deleting a deployment preset is **irreversible**. The preset itself is removed, 
 
 End users apply a deployment preset through the **Create New Deployment with Preset** modal, which opens when you deploy a model from a storage folder on the Data page.
 
-1. From the Data page, locate the model folder you want to deploy.
+1. From the Data page of a project, not of the admin console, locate the model folder you want to deploy.
 2. Click **Deploy as Service** on the folder row.
 3. The **Create New Deployment with Preset** modal opens. Select the deployment preset to apply and the target resource group. If only one preset and one resource group are available, the deployment is created right away without the modal.
 4. To inspect the preset's configuration before deploying, click the **ⓘ** (Info) button next to the preset selector to open the **Deployment Preset Detail** view.
@@ -1376,10 +1376,8 @@ You can change the minimum resource requirements for each image by clicking the
 **Edit Minimum Image Resource Limit** dialog. Each image has hardware and resource
 requirements for minimal operation. (For example, for GPU-only images, there
 must be a minimum allocated GPU.) The default value for the minimum resource
-amount is provided as embedded in the image's metadata. If an attempt is made to
-create a compute session with a resource that is less than the amount of
-resources specified in each image, the request is automatically adjusted to the
-minimum resource requirements for the image and then generated, not cancelled.
+amount is provided as embedded in the image's metadata. A request to create a
+compute session with fewer resources than the image's minimum is refused.
 
 ![=640px](../images/update_image_resource_setting.webp)
 
@@ -1475,7 +1473,8 @@ Registry Name, from the **Edit Registry** dialog.
 After creating a registry and updating the image metadata, users still cannot
 use the images immediately. You must enable the registry by toggling the
 Enabled switch in the registry list to allow users to access images from
-the registry.
+the registry. Also select the projects in **Allowed Projects**: a new registry
+with no project selected cannot be used by any project.
 
 <a id="manage-resource-preset"></a>
 
@@ -1498,8 +1497,8 @@ The **Create Resource Preset** / **Edit Resource Preset** modal shows fields of 
 available. Depending on your server's settings, certain resources may not be visible.
 After setting the resources with the desired values, click **Save** and check if the corresponding preset is displayed
 when creating a compute session. If available resources are less
-than the amount of resources defined in the preset, the corresponding preset
-would not be shown.
+than the amount of resources defined in the preset, the preset is listed but
+cannot be selected.
 
 The resource preset dialog includes:
 

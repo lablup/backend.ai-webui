@@ -211,8 +211,8 @@ Each item has the following meaning. Enter the desired value and click the
 - **Allowed client IPs**: Restrict login access to specific IP addresses or CIDR
   ranges. Enter one or more IP addresses or CIDR notations (e.g.,
   `10.20.30.40`, `10.20.30.0/24`). Below the field, your current client IP
-  address is displayed with a copy button for convenience. If the configured
-  list does not include your current IP, a warning is shown.
+  address is displayed with a copy button for convenience. If the list does not
+  include your current IP, an error is shown and your changes are not saved.
 - **2FA Enabled**: Enable or disable two-factor authentication. When enabled,
   you must enter an OTP code at login.
 
@@ -237,8 +237,8 @@ If you activate the `2FA Enabled` switch, the following dialog appears.
 
 ![=520px](../images/2fa_setup.webp)
 
-Turn on the 2FA application you use and scan the QR code or manually enter the verification
-code. There are many 2FA-enabled applications, such as Google Authenticator, 2STP, 1Password,
+Turn on the 2FA application you use and scan the QR code, or type the key shown below the
+QR code into the application. There are many 2FA-enabled applications, such as Google Authenticator, 2STP, 1Password,
 and Bitwarden.
 
 Then enter the 6-digit code from the item added to your 2FA application into the dialog above.

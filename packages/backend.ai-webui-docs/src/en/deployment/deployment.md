@@ -53,8 +53,8 @@ The modal contains the following fields:
 
 - **Deployment Name**: A unique name used to identify the deployment across the dashboard, API, and the endpoint URL.
 - **Resource Group**: The resource group where the deployment will run. If only one resource group is available to your project, the field is auto-selected and you can proceed without choosing one manually.
-- **Desired Replicas**: The number of replicas you set for this deployment. Auto-scaling rules can change the running target without changing this value, and setting it to 0 pauses the deployment.
-- **Tags**: Optional labels for organizing and filtering deployments. Press Enter or comma to add.
+- **Desired Replicas**: The number of replicas you set for this deployment. Auto-scaling rules can change the running target without changing this value. Enter 1 or more here. To pause the deployment, set the value to 0 later in the **Edit Deployment** dialog.
+- **Tags**: Optional labels for organizing deployments. Press Enter or comma to add.
 - **Open to Public**: When enabled, the endpoint is reachable without an access token. When disabled, every request must carry a token. See [Access Tokens](#generating-tokens).
 
 :::warning[The resource group and public access are fixed at creation]
@@ -156,7 +156,7 @@ The **Enable Health Check** and **Pre-Start Actions** fields follow the Service 
    * **Max Wait Time**: Timeout in seconds for each individual health check request.
    * **Expected Status Code**: The HTTP response status code that indicates a healthy service.
    * **Startup Grace Period**: Grace period in seconds after container startup during which failed health checks are tolerated; the replica becomes active on the first successful check. Increase this for large models that take longer to load.
-- **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** (the action name, for example `wait_for_file`) and **Args (JSON)** (its arguments as a JSON object, for example `{}`). Both fields are required on every row, and the arguments must be valid JSON. For the list of supported actions, refer to [Description for Service Action Supported in Backend.AI Model Serving](#prestart-actions).
+- **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** (the action name, for example `run_command`) and **Args (JSON)** (its arguments as a JSON object, for example `{"command": ["echo", "ready"]}`). Both fields are required on every row, and the arguments must be valid JSON. For the list of supported actions, refer to [Description for Service Action Supported in Backend.AI Model Serving](#prestart-actions).
 
 The path to the model definition file itself lives in the **Advanced Settings** panel at the bottom of the form. For instructions on creating that file, refer to the [Creating a Model Definition File](#model-definition-guide) section.
 
@@ -333,9 +333,9 @@ Fields without "(Required)" mark are optional.
         If no response is received within this time, the check is considered failed.
       - `expected_status_code` (default: `200`): HTTP status code that indicates a healthy response.
         Common values: `200` (OK), `204` (No Content).
-      - `initial_delay` (default: `60.0`): Time in seconds to wait after container creation
-        before starting health checks. This allows time for model loading, GPU initialization,
-        and service warmup. Set higher values for large models (e.g., `300.0` for 70B+ LLMs).
+      - `initial_delay` (default: `60.0`): Time in seconds that a new replica has to pass its first
+        health check. Checks start right away, and failed checks are tolerated during this time.
+        Set higher values for large models (e.g., `300.0` for 70B+ LLMs).
 
 **Understanding Health Check Behavior**
 
@@ -356,10 +356,6 @@ synchronized with the status displayed in the user interface.
 :::
 
 **Time to UNHEALTHY**:
-
-- Initial startup: `initial_delay + interval × (max_retries + 1)`
-
-  Example with defaults: 60 + 10 × 11 = **170 seconds** (about 3 minutes)
 
 - During operation (after healthy): `interval × (max_retries + 1)`
 
@@ -485,7 +481,7 @@ For a vLLM deployment, the root defaults are merged with the `vllm` section (var
 Preset-based quick deploy lets you create a deployment without a separate configuration file. You can start a quick deploy from two entry points:
 
 - Browse a pre-configured model card in the [Model Store](#model-store) and click the `Deploy` button to deploy it immediately using a preset.
-- On the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration. To list only model folders, set the **Usage Mode** filter to **Models**. The button is disabled if the current project has no resource group that can run deployments (SFTP-only resource groups do not count).
+- On the Data page, click a model folder's `Deploy as Service` button to open the **Create New Deployment with Preset** modal, then select a preset and resource group to deploy without any further configuration. If only one preset and one resource group are available, the deployment is created right away without this modal. To list only model folders, set the **Usage Mode** filter to **Models**. The button is disabled if the current project has no resource group that can run deployments (SFTP-only resource groups do not count).
 
 For the full model deployment flow, see [Model Store](#model-store).
 
