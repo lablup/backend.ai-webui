@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="시스템 설정" />
   <meta name="twitter:description" content="로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-28T17:04:49.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-28T17:13:41.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (505aad2)">v26.11.0-alpha.0 (505aad2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -679,7 +679,7 @@
 <td>비어 있음</td>
 </tr>
 </tbody></table>
-<p data-bai-block="107">경로는 웹 서버의 <code>/dist/plugins/</code>를 기준으로 하며 <code>.js</code>를 빼고 적습니다. 영문자, 숫자, <code>-</code>, <code>_</code>를 쓸 수 있고, 폴더는 <code>/</code>로 구분합니다. 이 규칙에 맞지 않는 경로는 표시가 붙고 저장되지 않습니다.</p>
+<p data-bai-block="107">WebUI는 <code>&lt;WebUI 주소&gt;/dist/plugins/&lt;경로&gt;.js</code>에서 플러그인을 불러옵니다. 이것은 웹 주소이며, 서버 디스크의 최상위 폴더가 아닙니다. 설정에는 경로만 <code>.js</code>를 빼고 적습니다. 영문자, 숫자, <code>-</code>, <code>_</code>를 쓸 수 있고, 폴더는 <code>/</code>로 구분합니다. 이 규칙에 맞지 않는 경로는 표시가 붙고 저장되지 않습니다.</p>
 <p><a id="system-announcement"></a></p>
 <h2 data-bai-block="108" id="admin_system_settings-공지사항-발행하기">공지사항 발행하기<a class="hash-link" href="#admin_system_settings-공지사항-발행하기" aria-label="Direct link to 공지사항 발행하기">#</a></h2>
 <p data-bai-block="109">공지사항은 모든 페이지 맨 위에 나타나는 배너입니다. 점검 일정 등을 알릴 때 쓰며, 도메인의 모든 사용자가 봅니다.</p>
@@ -732,11 +732,11 @@
 <p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="488" /><figcaption>그림 54.4</figcaption></figure>
 </p>
 <p><a id="scheduler-default-options"></a></p>
-<h3 data-bai-block="132" id="admin_system_settings-세션-재시도-횟수-정하기">세션 재시도 횟수 정하기<a class="hash-link" href="#admin_system_settings-세션-재시도-횟수-정하기" aria-label="Direct link to 세션 재시도 횟수 정하기">#</a></h3>
-<p data-bai-block="133">세션을 시작하지 못하면 스케줄러가 다시 시도합니다. 여기서 정한 횟수만큼 시도한 뒤에는 대기열의 다음 세션으로 넘어가므로, 한 세션이 다른 세션을 막지 않습니다. <a href="./admin_resources.html#scheduling-methods">자원 그룹</a>에 따로 정한 값이 있으면 이 값은 쓰이지 않습니다.</p>
+<h3 data-bai-block="132" id="admin_system_settings-세션-재시도-횟수">세션 재시도 횟수<a class="hash-link" href="#admin_system_settings-세션-재시도-횟수" aria-label="Direct link to 세션 재시도 횟수">#</a></h3>
+<p data-bai-block="133">이 창에서는 스케줄러마다 재시도 횟수를 저장합니다. 서버는 이 값을 보관하지만, 세션을 언제 다시 시도할지 정할 때는 쓰지 않습니다. 실제 재시도 횟수는 <a href="./admin_resources.html#manage-resource-group">자원 그룹</a>의 <strong>기본 세션 옵션</strong> &gt; <strong>Handler 옵션</strong>에서 정합니다. 그 횟수만큼 실패한 대기 세션은 우선순위가 낮아지므로 다른 세션을 막지 않습니다. <strong>Handler 옵션</strong>에서 횟수를 정하지 않으면 시도 횟수에 제한이 없고 우선순위도 그대로입니다.</p>
 <ol>
 <li data-bai-block="134"><strong>스케줄러</strong> 옆의 <strong>설정</strong>을 클릭합니다.</li>
-<li data-bai-block="135">재시도 횟수를 정할 스케줄러를 고릅니다. <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong>, <strong>Fair Share</strong>가 있습니다. 여기서 골라도 자원 그룹이 쓰는 스케줄러는 바뀌지 않습니다.</li>
+<li data-bai-block="135">스케줄러를 고릅니다. <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong>, <strong>Fair Share</strong>가 있습니다. 여기서 골라도 자원 그룹이 쓰는 스케줄러는 바뀌지 않습니다.</li>
 <li data-bai-block="136"><strong>세션 재시도 횟수</strong>에 숫자를 입력합니다. 값을 없애려면 <strong>지정 안함</strong>을 선택합니다. <strong>FIFO</strong>가 아닌 스케줄러에는 <strong>지정 안함</strong>만 저장할 수 있습니다.</li>
 <li data-bai-block="137"><strong>저장</strong>을 클릭합니다.</li>
 </ol>
@@ -873,7 +873,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%EC%84%9C%EB%B2%84-%EC%84%A4%EC%A0%95-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="admin_system_settings-서버-설정-바꾸기">서버 설정 바꾸기</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EA%B0%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A5%BC-%EB%82%B4%EB%A0%A4%EB%B0%9B%EB%8A%94-%EC%A1%B0%EA%B1%B4-%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="admin_system_settings-에이전트가-이미지를-내려받는-조건-정하기">에이전트가 이미지를 내려받는 조건 정하기</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%EC%98%A4%EB%B2%84%EB%A0%88%EC%9D%B4-%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%EC%9D%98-mtu-%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="admin_system_settings-오버레이-네트워크의-mtu-정하기">오버레이 네트워크의 MTU 정하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%EC%84%B8%EC%85%98-%EC%9E%AC%EC%8B%9C%EB%8F%84-%ED%9A%9F%EC%88%98-%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="admin_system_settings-세션-재시도-횟수-정하기">세션 재시도 횟수 정하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%EC%84%B8%EC%85%98-%EC%9E%AC%EC%8B%9C%EB%8F%84-%ED%9A%9F%EC%88%98" data-toc-target="admin_system_settings-세션-재시도-횟수">세션 재시도 횟수</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-openid-connect-%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EC%84%A4%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="admin_system_settings-openid-connect-로그인-설정하기">OpenID Connect 로그인 설정하기</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%EC%A7%80%EC%9B%90%ED%95%98%EB%8A%94-%EA%B0%80%EC%86%8D%EA%B8%B0-%ED%99%95%EC%9D%B8%ED%95%98%EA%B8%B0" data-toc-target="admin_system_settings-지원하는-가속기-확인하기">지원하는 가속기 확인하기</a></li>
   </ul>

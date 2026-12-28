@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="システム設定" />
   <meta name="twitter:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T17:04:49.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T17:13:41.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (505aad2)">v26.11.0-alpha.0 (505aad2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -679,7 +679,7 @@
 <td>空欄</td>
 </tr>
 </tbody></table>
-<p data-bai-block="107">パスは、Webサーバーの<code>/dist/plugins/</code>からの相対パスで、<code>.js</code>を付けずに入力します。使えるのは、半角の英数字、<code>-</code>、<code>_</code>と、フォルダを区切る<code>/</code>です。この規則に合わないパスには印が付き、保存されません。</p>
+<p data-bai-block="107">WebUIは、<code>&lt;WebUIのアドレス&gt;/dist/plugins/&lt;パス&gt;.js</code>からプラグインを読み込みます。これはWebのアドレスで、サーバーのディスクの最上位にあるフォルダではありません。設定には、パスだけを<code>.js</code>を付けずに入力します。使えるのは、半角の英数字、<code>-</code>、<code>_</code>と、フォルダを区切る<code>/</code>です。この規則に合わないパスには印が付き、保存されません。</p>
 <p><a id="system-announcement"></a></p>
 <h2 data-bai-block="108" id="admin_system_settings-お知らせを公開する">お知らせを公開する<a class="hash-link" href="#admin_system_settings-お知らせを公開する" aria-label="Direct link to お知らせを公開する">#</a></h2>
 <p data-bai-block="109">お知らせは、すべてのページの上部に表示されるバナーです。メンテナンスの予定などを知らせるのに使います。ドメインの全ユーザーに表示されます。</p>
@@ -732,11 +732,11 @@
 <p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 54.4</figcaption></figure>
 </p>
 <p><a id="scheduler-default-options"></a></p>
-<h3 data-bai-block="132" id="admin_system_settings-セッションの開始を再試行する回数を設定する">セッションの開始を再試行する回数を設定する<a class="hash-link" href="#admin_system_settings-セッションの開始を再試行する回数を設定する" aria-label="Direct link to セッションの開始を再試行する回数を設定する">#</a></h3>
-<p data-bai-block="133">セッションを開始できない場合、スケジューラは再試行します。ここで設定した回数を超えると、1つのセッションがほかのセッションを妨げないように、待ち行列の次のセッションに移ります。<a href="./admin_resources.html#scheduling-methods">リソースグループ</a>に独自の値がある場合、この値は使われません。</p>
+<h3 data-bai-block="132" id="admin_system_settings-セッション作成の再試行">セッション作成の再試行<a class="hash-link" href="#admin_system_settings-セッション作成の再試行" aria-label="Direct link to セッション作成の再試行">#</a></h3>
+<p data-bai-block="133">このダイアログでは、スケジューラごとに再試行の回数を保存します。サーバーはこの値を保管しますが、セッションをいつ再試行するかの判断には使いません。実際に使われる回数は、<a href="./admin_resources.html#manage-resource-group">リソースグループ</a>の<strong>デフォルトセッションオプション</strong> &gt; <strong>Handler オプション</strong>で設定します。その回数だけ失敗した待機中のセッションは優先度が下がるため、ほかのセッションを妨げません。<strong>Handler オプション</strong>で回数を設定していない場合は、再試行の回数に制限はなく、優先度も変わりません。</p>
 <ol>
 <li data-bai-block="134"><strong>スケジューラー</strong>の横の<strong>構成</strong>をクリックします。</li>
-<li data-bai-block="135">再試行の回数を設定するスケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。リソースグループが使うスケジューラは変わりません。</li>
+<li data-bai-block="135">スケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。リソースグループが使うスケジューラは変わりません。</li>
 <li data-bai-block="136"><strong>セッション作成の再試行</strong>に数値を入力します。値を消すには、<strong>設定を解除</strong>を選択します。<strong>FIFO</strong>以外のスケジューラで保存できるのは、<strong>設定を解除</strong>だけです。</li>
 <li data-bai-block="137"><strong>保存</strong>をクリックします。</li>
 </ol>
@@ -873,7 +873,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E3%81%AE%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-サーバーの設定を変更する">サーバーの設定を変更する</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%8C%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B%E6%9D%A1%E4%BB%B6%E3%82%92%E9%81%B8%E6%8A%9E%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-エージェントがイメージをダウンロードする条件を選択する">エージェントがイメージをダウンロードする条件を選択する</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%AC%E3%82%A4%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E3%81%AEmtu%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-オーバーレイネットワークのmtuを設定する">オーバーレイネットワークのMTUを設定する</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E9%96%8B%E5%A7%8B%E3%82%92%E5%86%8D%E8%A9%A6%E8%A1%8C%E3%81%99%E3%82%8B%E5%9B%9E%E6%95%B0%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-セッションの開始を再試行する回数を設定する">セッションの開始を再試行する回数を設定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E4%BD%9C%E6%88%90%E3%81%AE%E5%86%8D%E8%A9%A6%E8%A1%8C" data-toc-target="admin_system_settings-セッション作成の再試行">セッション作成の再試行</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-openid-connect%E3%81%A7%E3%81%AE%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-openid-connectでのログインを設定する">OpenID Connectでのログインを設定する</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E5%AF%BE%E5%BF%9C%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%82%A2%E3%82%AF%E3%82%BB%E3%83%A9%E3%83%AC%E3%83%BC%E3%82%BF%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-対応しているアクセラレータを確認する">対応しているアクセラレータを確認する</a></li>
   </ul>

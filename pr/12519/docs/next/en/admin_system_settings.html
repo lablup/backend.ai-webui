@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="System Settings" />
   <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T17:04:49.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T17:12:48.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (505aad2)">v26.11.0-alpha.0 (505aad2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -679,7 +679,7 @@
 <td>Empty</td>
 </tr>
 </tbody></table>
-<p data-bai-block="107">A path is relative to <code>/dist/plugins/</code> on the web server and is written without <code>.js</code>. Letters, digits, <code>-</code> and <code>_</code> are allowed, and <code>/</code> between folders. A path that breaks this rule is marked and not saved.</p>
+<p data-bai-block="107">The WebUI loads a plugin from <code>&lt;WebUI address&gt;/dist/plugins/&lt;path&gt;.js</code>. This is a web address, not a folder at the root of the server&#39;s disk. Enter only the path, without <code>.js</code>. Letters, digits, <code>-</code> and <code>_</code> are allowed, and <code>/</code> between folders. A path that breaks this rule is marked and not saved.</p>
 <p><a id="system-announcement"></a></p>
 <h2 data-bai-block="108" id="admin_system_settings-publish-an-announcement">Publish an announcement<a class="hash-link" href="#admin_system_settings-publish-an-announcement" aria-label="Direct link to Publish an announcement">#</a></h2>
 <p data-bai-block="109">An announcement is a banner at the top of every page, for example about planned maintenance. Every user of the domain sees it.</p>
@@ -732,11 +732,11 @@
 <p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 54.4</figcaption></figure>
 </p>
 <p><a id="scheduler-default-options"></a></p>
-<h3 data-bai-block="132" id="admin_system_settings-set-how-often-a-session-is-retried">Set how often a session is retried<a class="hash-link" href="#admin_system_settings-set-how-often-a-session-is-retried" aria-label="Direct link to Set how often a session is retried">#</a></h3>
-<p data-bai-block="133">If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue, so that one session does not block the others. A <a href="./admin_resources.html#scheduling-methods">resource group</a> with a value of its own ignores this one.</p>
+<h3 data-bai-block="132" id="admin_system_settings-session-creation-retries">Session creation retries<a class="hash-link" href="#admin_system_settings-session-creation-retries" aria-label="Direct link to Session creation retries">#</a></h3>
+<p data-bai-block="133">This dialog saves a number of retries for each scheduler. The server keeps the number but does not use it to decide when a session is tried again. The number that counts is set in <strong>Default Session Options</strong> &gt; <strong>Handler Options</strong> of the <a href="./admin_resources.html#manage-resource-group">resource group</a>: after that many failed tries, a waiting session gets a lower priority, so that it does not block the others. If no number is set there, the number of tries has no limit and the priority stays the same.</p>
 <ol>
 <li data-bai-block="134">Next to <strong>Scheduler</strong>, click <strong>Config</strong>.</li>
-<li data-bai-block="135">Select the scheduler whose retries you want to set: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>. This does not change which scheduler a resource group uses.</li>
+<li data-bai-block="135">Select the scheduler: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>. This does not change which scheduler a resource group uses.</li>
 <li data-bai-block="136">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only <strong>Unset</strong> can be saved.</li>
 <li data-bai-block="137">Click <strong>Save</strong>.</li>
 </ol>
@@ -873,7 +873,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-change-server-settings" data-toc-target="admin_system_settings-change-server-settings">Change server settings</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-choose-when-agents-download-images" data-toc-target="admin_system_settings-choose-when-agents-download-images">Choose when agents download images</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-set-the-mtu-of-the-overlay-network" data-toc-target="admin_system_settings-set-the-mtu-of-the-overlay-network">Set the MTU of the overlay network</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-set-how-often-a-session-is-retried" data-toc-target="admin_system_settings-set-how-often-a-session-is-retried">Set how often a session is retried</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-session-creation-retries" data-toc-target="admin_system_settings-session-creation-retries">Session creation retries</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-set-up-login-with-openid-connect" data-toc-target="admin_system_settings-set-up-login-with-openid-connect">Set up login with OpenID Connect</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-check-which-accelerators-are-supported" data-toc-target="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported</a></li>
   </ul>

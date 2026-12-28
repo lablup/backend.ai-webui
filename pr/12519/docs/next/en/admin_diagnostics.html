@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Diagnostics and Information" />
   <meta name="twitter:description" content="Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics and Information","inLanguage":"en","description":"Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages.","dateModified":"2026-12-28T16:51:47.000Z","url":"https://webui.docs.backend.ai/next/en/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics and Information","inLanguage":"en","description":"Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages.","dateModified":"2026-12-28T17:13:41.000Z","url":"https://webui.docs.backend.ai/next/en/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_diagnostics.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_diagnostics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_diagnostics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (505aad2)">v26.11.0-alpha.0 (505aad2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -225,7 +225,7 @@
 <td>The entries in which the WebUI keeps its settings and the theme are registered on the server. Without them, neither can be saved.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="16">The web server creates <code>config.toml</code> from its own configuration. To correct a value in it, change that configuration and restart the web server.</p>
+<p data-bai-block="16">The web server creates <code>config.toml</code> from its own configuration file, which is <code>webserver.conf</code> unless your installation uses another name. To correct a value from <code>config.toml</code>, change it in the configuration file of the web server, where its name can be different, and restart the web server. Correct a value from System Settings in <a href="./admin_system_settings.html#system-settings">System Settings</a>. If you do not run the web server yourself, ask whoever does.</p>
 <p><a id="repair-app-config"></a></p>
 <h3 data-bai-block="17" id="admin_diagnostics-repair-the-app-config">Repair the app config<a class="hash-link" href="#admin_diagnostics-repair-the-app-config" aria-label="Direct link to Repair the app config">#</a></h3>
 <div class="admonition admonition-danger">

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่าระบบ" />
   <meta name="twitter:description" content="ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T17:04:49.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T17:13:41.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (505aad2)">v26.11.0-alpha.0 (505aad2)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -679,7 +679,7 @@
 <td>ว่าง</td>
 </tr>
 </tbody></table>
-<p data-bai-block="107">พาธเริ่มนับจาก <code>/dist/plugins/</code> บนเว็บเซิร์ฟเวอร์ และเขียนโดยไม่ใส่ <code>.js</code> ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข <code>-</code> และ <code>_</code> ได้ และใช้ <code>/</code> คั่นระหว่างโฟลเดอร์ หากพาธผิดกฎนี้ ระบบจะทำเครื่องหมายไว้และไม่บันทึก</p>
+<p data-bai-block="107">WebUI โหลดปลั๊กอินจาก <code>&lt;ที่อยู่ WebUI&gt;/dist/plugins/&lt;พาธ&gt;.js</code> ซึ่งเป็นที่อยู่เว็บ ไม่ใช่โฟลเดอร์ที่ระดับบนสุดของดิสก์เซิร์ฟเวอร์ ในการตั้งค่า ให้ป้อนเฉพาะพาธโดยไม่ใส่ <code>.js</code> ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข <code>-</code> และ <code>_</code> ได้ และใช้ <code>/</code> คั่นระหว่างโฟลเดอร์ หากพาธผิดกฎนี้ ระบบจะทำเครื่องหมายไว้และไม่บันทึก</p>
 <p><a id="system-announcement"></a></p>
 <h2 data-bai-block="108" id="admin_system_settings-เผยแพรประกาศ">เผยแพร่ประกาศ<a class="hash-link" href="#admin_system_settings-เผยแพรประกาศ" aria-label="Direct link to เผยแพร่ประกาศ">#</a></h2>
 <p data-bai-block="109">ประกาศคือแบนเนอร์ที่ด้านบนของทุกหน้า เช่น ใช้แจ้งกำหนดการบำรุงรักษา ผู้ใช้ทุกคนในโดเมนจะเห็นประกาศนี้</p>
@@ -732,11 +732,11 @@
 <p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="776" height="488" /><figcaption>รูปที่ 54.4</figcaption></figure>
 </p>
 <p><a id="scheduler-default-options"></a></p>
-<h3 data-bai-block="132" id="admin_system_settings-กำหนดจำนวนครงทลองเรมเซสชนซำ">กำหนดจำนวนครั้งที่ลองเริ่มเซสชันซ้ำ<a class="hash-link" href="#admin_system_settings-กำหนดจำนวนครงทลองเรมเซสชนซำ" aria-label="Direct link to กำหนดจำนวนครั้งที่ลองเริ่มเซสชันซ้ำ">#</a></h3>
-<p data-bai-block="133">หากเริ่มเซสชันไม่ได้ ตัวจัดกำหนดการจะลองอีกครั้ง เมื่อลองครบจำนวนที่กำหนดไว้ที่นี่ ตัวจัดกำหนดการจะไปยังเซสชันถัดไปในคิว เพื่อไม่ให้เซสชันเดียวขวางเซสชันอื่น <a href="./admin_resources.html#scheduling-methods">กลุ่มทรัพยากร</a>ที่กำหนดค่าของตัวเองไว้จะไม่ใช้ค่านี้</p>
+<h3 data-bai-block="132" id="admin_system_settings-จำนวนครงทลองสรางเซสชนใหม">จำนวนครั้งที่ลองสร้างเซสชันใหม่<a class="hash-link" href="#admin_system_settings-จำนวนครงทลองสรางเซสชนใหม" aria-label="Direct link to จำนวนครั้งที่ลองสร้างเซสชันใหม่">#</a></h3>
+<p data-bai-block="133">กล่องโต้ตอบนี้บันทึกจำนวนครั้งที่ลองใหม่ของตัวจัดกำหนดการแต่ละตัว เซิร์ฟเวอร์เก็บค่านี้ไว้ แต่ไม่ได้ใช้ตัดสินว่าจะลองเริ่มเซสชันอีกครั้งเมื่อใด จำนวนครั้งที่ใช้จริงกำหนดใน <strong>ตัวเลือกเซสชันเริ่มต้น</strong> &gt; <strong>ตัวเลือก Handler</strong> ของ<a href="./admin_resources.html#manage-resource-group">กลุ่มทรัพยากร</a> เมื่อลองเริ่มไม่สำเร็จครบจำนวนนั้น เซสชันที่รออยู่จะมีลำดับความสำคัญต่ำลง จึงไม่ขวางเซสชันอื่น หากไม่ได้กำหนดจำนวนครั้งไว้ที่นั่น จะไม่จำกัดจำนวนครั้งที่ลองใหม่และลำดับความสำคัญจะไม่เปลี่ยน</p>
 <ol>
 <li data-bai-block="134">ข้าง <strong>ตัวจัดกำหนดการ</strong> คลิก <strong>กำหนดค่า</strong></li>
-<li data-bai-block="135">เลือกตัวจัดกำหนดการที่ต้องการกำหนดจำนวนครั้ง: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> หรือ <strong>Fair Share</strong> การเลือกนี้ไม่เปลี่ยนตัวจัดกำหนดการที่กลุ่มทรัพยากรใช้อยู่</li>
+<li data-bai-block="135">เลือกตัวจัดกำหนดการ: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> หรือ <strong>Fair Share</strong> การเลือกนี้ไม่เปลี่ยนตัวจัดกำหนดการที่กลุ่มทรัพยากรใช้อยู่</li>
 <li data-bai-block="136">ใน <strong>จำนวนครั้งที่ลองสร้างเซสชันใหม่</strong> ป้อนตัวเลข หรือเลือก <strong>ทำให้ไม่ได้</strong> เพื่อลบค่าออก สำหรับตัวจัดกำหนดการอื่นนอกจาก <strong>FIFO</strong> บันทึกได้เฉพาะ <strong>ทำให้ไม่ได้</strong></li>
 <li data-bai-block="137">คลิก <strong>บันทึก</strong></li>
 </ol>
@@ -873,7 +873,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E0%B9%80%E0%B8%9B%E0%B8%A5%E0%B8%A2%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B9%80%E0%B8%8B%E0%B8%A3%E0%B8%9F%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3" data-toc-target="admin_system_settings-เปลยนการตงคาเซรฟเวอร">เปลี่ยนการตั้งค่าเซิร์ฟเวอร์</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E0%B9%80%E0%B8%A5%E0%B8%AD%E0%B8%81%E0%B8%A7%E0%B8%B2%E0%B9%80%E0%B8%AD%E0%B9%80%E0%B8%88%E0%B8%99%E0%B8%95%E0%B8%88%E0%B8%B0%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B8%99%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94%E0%B8%AD%E0%B8%A1%E0%B9%80%E0%B8%A1%E0%B8%88%E0%B9%80%E0%B8%A1%E0%B8%AD%E0%B9%83%E0%B8%94" data-toc-target="admin_system_settings-เลอกวาเอเจนตจะดาวนโหลดอมเมจเมอใด">เลือกว่าเอเจนต์จะดาวน์โหลดอิมเมจเมื่อใด</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94-mtu-%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%82%E0%B8%B2%E0%B8%A2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3%E0%B9%80%E0%B8%A5%E0%B8%A2" data-toc-target="admin_system_settings-กำหนด-mtu-ของเครอขายโอเวอรเลย">กำหนด MTU ของเครือข่ายโอเวอร์เลย์</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%88%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%99%E0%B8%84%E0%B8%A3%E0%B8%87%E0%B8%97%E0%B8%A5%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%A3%E0%B8%A1%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%8B%E0%B8%B3" data-toc-target="admin_system_settings-กำหนดจำนวนครงทลองเรมเซสชนซำ">กำหนดจำนวนครั้งที่ลองเริ่มเซสชันซ้ำ</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E0%B8%88%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%99%E0%B8%84%E0%B8%A3%E0%B8%87%E0%B8%97%E0%B8%A5%E0%B8%AD%E0%B8%87%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B9%83%E0%B8%AB%E0%B8%A1" data-toc-target="admin_system_settings-จำนวนครงทลองสรางเซสชนใหม">จำนวนครั้งที่ลองสร้างเซสชันใหม่</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%AA%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B8%94%E0%B8%A7%E0%B8%A2-openid-connect" data-toc-target="admin_system_settings-ตงคาการเขาสระบบดวย-openid-connect">ตั้งค่าการเข้าสู่ระบบด้วย OpenID Connect</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%94%E0%B8%A7%E0%B8%B2%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B8%9A%E0%B8%95%E0%B8%A7%E0%B9%80%E0%B8%A3%E0%B8%87%E0%B9%83%E0%B8%94%E0%B8%9A%E0%B8%B2%E0%B8%87" data-toc-target="admin_system_settings-ตรวจดวารองรบตวเรงใดบาง">ตรวจดูว่ารองรับตัวเร่งใดบ้าง</a></li>
   </ul>
