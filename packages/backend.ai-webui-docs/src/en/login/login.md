@@ -4,7 +4,7 @@ navTitle: Login
 
 # Login and sign-up
 
-To log in you need the address of your WebUI and an account. If the login form has no **Sign up** link, only an administrator can create the account for you.
+To log in you need the address of your WebUI and an account. If you have no account, see [Sign up](#sign-up).
 
 <a id="log-in"></a>
 
@@ -16,13 +16,13 @@ To log in you need the address of your WebUI and an account. If the login form h
 
 ![](../images/login_dialog.webp)
 
-If the server uses two-factor authentication, it then asks for [a one-time password](#otp-login).
+If two-factor authentication is on for your account, you are then asked for [a one-time password](#otp-login).
 
 <a id="api-endpoint"></a>
 
 ### Choose the server
 
-The login form asks for a server only when your administrator has not set one, and in the desktop app.
+The login form asks for a server only when your administrator has not set one.
 
 1. In **Login Endpoint**, enter the address of the Backend.AI Webserver, starting with `http://` or `https://`.
 2. Click **Continue**. The login form for that server appears.
@@ -33,7 +33,14 @@ The WebUI remembers the address and skips this step next time. Addresses you use
 
 ### Log in with an API key
 
-If your administrator allows it, you can switch the login form between **Session** and **API**. **Session** is the normal login with a password. With **API**, you enter the address of a Backend.AI Manager and a keypair, its **API Key** and **Secret Key**. You cannot select **API** when the WebUI connects through a Backend.AI Webserver.
+If your administrator allows it, the login form lets you choose between **Session** (email and password) and **API** (a keypair).
+
+1. Select **API**.
+2. In **Endpoint**, enter the address of the Backend.AI Manager. If you do not see the field, click **Advanced**.
+3. Enter the **API Key** and the **Secret Key** of your keypair.
+4. Click **Login**.
+
+You cannot select **API** when the WebUI connects through a Backend.AI Webserver.
 
 <a id="sso-login"></a>
 
@@ -50,7 +57,7 @@ Click the button and log in on the page of the provider. You then return to the 
 
 ### Log in with a one-time password
 
-If two-factor authentication (2FA) is on for your account, **One-time password** appears after you enter your email and password.
+If two-factor authentication (2FA) is on for your account, **One-time password** appears after you click **Login**.
 
 1. Open your authenticator app, for example Google Authenticator, 1Password or Bitwarden.
 2. Enter the 6-digit code it shows for Backend.AI and click **Login**.
@@ -76,7 +83,7 @@ From then on, every login asks for a code. You can [turn 2FA on or off in your a
 You can create an account yourself if the login form has a **Sign up** link. If it does not, ask your administrator for an account.
 
 1. On the login form, click **Sign up**.
-2. Enter your **Email** and a **User Name**.
+2. Enter your **Email**. **User Name** is optional.
 3. If **Invitation Token** is shown, enter the token your administrator gave you.
 4. Enter a password in **Password** and again in **Verify Password**. It needs at least 8 characters, with a letter, a number and a symbol.
 5. Read the **Terms of Service** and the **Privacy Policy**, and select the checkbox to agree.
@@ -112,11 +119,9 @@ Click your name in the upper-right corner and select **Log Out**. If the top bar
 |---|---|---|
 | **Login information mismatch. Check your information** | The email, username or password is wrong. | Type them again. If you forgot the password, [reset it](#when-you-forgot-your-password). |
 | **There have been too many login failures in a short time. Login is blocked for a while.** | The server blocks more attempts for some time. | Wait, then try again. |
-| **Email verification is required. Please check your inbox and verify your email address.** | You have not opened the link in the verification email. | Open the link, then log in. |
-| **Can't connect to this server. Check the address and your network, then try again.** | The server address is wrong, or the server cannot be reached. | Check the address and your network. |
+| **Cannot connect to the server.** and a hint | The server is down, or your network does not reach it. | Check your network. If other sites open, tell your administrator. |
+| **Login failed. Check login information.** | The server refused the login for another reason. | Read the reason below the message, and send it to your administrator if it does not help. |
 | **This server serves no config.toml. Check that the address is a Backend.AI Webserver.** | The address belongs to something other than a Backend.AI Webserver. | Ask your administrator for the right address. |
-| **The server is currently under maintenance. Please try again later.** | An administrator has closed the server for maintenance. | Try again later. |
-| **Monitor role users are not allowed to log in.** | Accounts with the monitor role cannot use the WebUI. | Use another account. |
 
 <a id="concurrent-session-detection"></a>
 
@@ -132,17 +137,18 @@ If you did not log in anywhere else, someone may know your password. Click **Log
 
 ### Expired password
 
-If your password has expired, **Please change your password.** opens when you click **Login**. Enter a password different from the current one in **New Password** and **New password (again)**, then click **Update**. You are logged in with the new password.
+If your password has expired, **Please change your password.** opens when you click **Login**.
+
+1. In **New Password** and **New password (again)**, enter a password different from the current one. It needs at least 8 characters, with a letter, a number and a symbol.
+2. Click **Update**. You are logged in with the new password.
 
 <a id="unsupported-manager-version"></a>
 
 ### Unsupported Backend.AI version
 
-A WebUI version works only with Backend.AI managers of a certain version or later. If yours is older, **Unsupported Backend.AI version** opens and you cannot log in. If you were still logged in, you are logged out. The dialog shows:
+A WebUI version works only with Backend.AI managers of a certain version or later. If yours is older, **Unsupported Backend.AI version** opens and you cannot log in. If you were still logged in, you are logged out.
 
-- **WebUI version**: the version of this WebUI.
-- **Minimum compatible Backend.AI version**: the oldest version this WebUI can log in to, for example `26.10`. Only the first two numbers count.
-- **Current Backend.AI manager version**: the version of the server you connected to.
+The dialog shows the version of this WebUI, the oldest manager version it can log in to (only the first two numbers count), and the version of your server. Your administrator needs all three.
 
 If the dialog has a **Change endpoint** button, click it and connect to a newer server. Otherwise ask your administrator to upgrade Backend.AI, or for a WebUI that fits its version.
 

@@ -53,7 +53,7 @@ If a dialog says **No storage folder is mounted**, click **Cancel**, go back to 
 
 ## 4. Run code in Jupyter Notebook
 
-1. In the notification, click **See App Dialog**, the first of the four buttons. If the notification is gone, click the name of your session in the list. The same buttons are at the top of **Session Info**.
+1. In the notification, click **See App Dialog**, the first of the four buttons. If the notification is gone, click the name of your session in the list. You find the button at the top of **Session Info** too.
 
    ![=480px](images/session_notification.webp)
 
