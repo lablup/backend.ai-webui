@@ -58,7 +58,7 @@ A token with **No Expiration** is listed with a date at the end of 2099.
 
 Other programs use other paths after the endpoint URL. **Runtime** in the **Current Revision** tab names the program. Look up its paths in its documentation.
 
-If the answer is `401` or `403`, the token was refused. Check that you copied all of it, and that it has not expired or been deleted.
+If the answer is `401`, the token was refused. Check that you copied all of it, and that it has not expired or been deleted. If it is `403`, the IP address you call from is not allowed. Ask your administrator.
 
 If the address does not answer at all, check the network first. Your app or script must be able to reach the address, which may not be possible from outside a closed network.
 
