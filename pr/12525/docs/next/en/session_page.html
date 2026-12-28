@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Sessions" />
   <meta name="twitter:description" content="On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them.","dateModified":"2026-12-28T18:14:45.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them.","dateModified":"2026-12-28T19:30:35.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d70494f)">v26.11.0-alpha.0 (d70494f)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5b3be72)">v26.11.0-alpha.0 (5b3be72)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -258,7 +258,7 @@
 </tr>
 <tr data-bai-block="45">
 <td><strong>GIVE_UP</strong></td>
-<td>The scheduler stopped trying.</td>
+<td>The step failed too many times. Depending on the step, the session is terminated or goes back to the queue, where its priority may be lower.</td>
 </tr>
 <tr data-bai-block="46">
 <td><strong>STALE</strong></td>
@@ -292,10 +292,10 @@
 <p><figure data-bai-block="61" class="doc-figure"><img src="./images/session_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2816" height="1740" /><figcaption>Figure 10.6</figcaption></figure>
 </p>
 <p data-bai-block="62">You can search in the log and download it as a text file. The log refreshes every 10 seconds until you choose another interval. To go straight to the log of one container, click the log icon beside its hostname under <strong>Kernels</strong>.</p>
-<p data-bai-block="63">There is no log until the resources of the session are allocated and its containers start. The log stays after the session has ended. To see why a session does not start, read its <a href="#session-scheduling-history">scheduling history</a>.</p>
+<p data-bai-block="63">There is no log until the resources of the session are allocated and its containers start. The log stays after the session has ended. If your administrator has old sessions removed automatically, their logs are removed too, so download a log you want to keep. To see why a session does not start, read its <a href="#session-scheduling-history">scheduling history</a>.</p>
 <p><a id="rename-running-session"></a></p>
 <h2 data-bai-block="64" id="session_page-rename-a-session">Rename a session<a class="hash-link" href="#session_page-rename-a-session" aria-label="Direct link to Rename a session">#</a></h2>
-<p data-bai-block="65">You can rename your own sessions, except while they are being prepared or restarted, and after they have ended.</p>
+<p data-bai-block="65">You can rename your own sessions, but only while they are <strong>RUNNING</strong>.</p>
 <ol>
 <li data-bai-block="66">In the session detail panel, click the pencil icon next to the name.</li>
 <li data-bai-block="67">Enter a name that follows the <a href="./sessions_all.html#session-naming-rule">naming rule</a> and press <code>Enter</code>. To cancel, press <code>Esc</code>.</li>

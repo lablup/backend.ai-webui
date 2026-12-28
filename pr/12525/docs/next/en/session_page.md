@@ -95,7 +95,7 @@ If resources are short, wait, or start a session with fewer. If you do not under
 |---|---|
 | **NEED_RETRY** | The step has to be tried again. |
 | **EXPIRED** | The attempt took too long. |
-| **GIVE_UP** | The scheduler stopped trying. |
+| **GIVE_UP** | The step failed too many times. Depending on the step, the session is terminated or goes back to the queue, where its priority may be lower. |
 | **STALE** | The record is out of date. |
 | **SKIPPED** | The step was not tried this time, for example because there were not enough free resources. The session keeps waiting. |
 
@@ -132,13 +132,13 @@ You need read permission for the session to see these records. By default you ha
 
 You can search in the log and download it as a text file. The log refreshes every 10 seconds until you choose another interval. To go straight to the log of one container, click the log icon beside its hostname under **Kernels**.
 
-There is no log until the resources of the session are allocated and its containers start. The log stays after the session has ended. To see why a session does not start, read its [scheduling history](#session-scheduling-history).
+There is no log until the resources of the session are allocated and its containers start. The log stays after the session has ended. If your administrator has old sessions removed automatically, their logs are removed too, so download a log you want to keep. To see why a session does not start, read its [scheduling history](#session-scheduling-history).
 
 <a id="rename-running-session"></a>
 
 ## Rename a session
 
-You can rename your own sessions, except while they are being prepared or restarted, and after they have ended.
+You can rename your own sessions, but only while they are **RUNNING**.
 
 1. In the session detail panel, click the pencil icon next to the name.
 2. Enter a name that follows the [naming rule](sessions_all.md#session-naming-rule) and press `Enter`. To cancel, press `Esc`.
