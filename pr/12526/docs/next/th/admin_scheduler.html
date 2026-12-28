@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ตัวจัดกำหนดการ" />
   <meta name="twitter:description" content="ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ตัวจัดกำหนดการ","inLanguage":"th","description":"ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…","dateModified":"2026-12-28T16:54:16.000Z","url":"https://webui.docs.backend.ai/next/th/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ตัวจัดกำหนดการ","inLanguage":"th","description":"ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…","dateModified":"2026-12-28T17:04:31.000Z","url":"https://webui.docs.backend.ai/next/th/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (40ecf61)">v26.11.0-alpha.0 (40ecf61)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
     <section class="chapter" id="chapter-admin_scheduler">
 <p><a id="fair-share-scheduler"></a></p>
 <h1 data-bai-block="0" id="admin_scheduler-ตวจดกำหนดการ">ตัวจัดกำหนดการ<a class="hash-link" href="#admin_scheduler-ตวจดกำหนดการ" aria-label="Direct link to ตัวจัดกำหนดการ">#</a></h1>
-<p data-bai-block="1">ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร ผู้ที่ใช้น้อยกว่าในช่วงที่ผ่านมาจะได้เริ่มเซสชันก่อน</p>
+<p data-bai-block="1">ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร เซสชันของฝ่ายที่ใช้น้อยกว่าในช่วงที่ผ่านมาจะเริ่มก่อน โดยเทียบโดเมนก่อน แล้วจึงเทียบโปรเจกต์และผู้ใช้</p>
 <p data-bai-block="2">เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ เปิด <strong>การดำเนินงาน</strong> &gt; <strong>ตัวจัดกำหนดการ</strong> การเปลี่ยนแปลงอาจใช้เวลาประมาณ 5 นาทีจึงจะแสดงผล</p>
 <p data-bai-block="3">หน้านี้เปิดและแก้ไขกลุ่มทรัพยากรได้ทุกกลุ่ม แต่การตั้งค่าจะมีผลเฉพาะกลุ่มที่ตั้ง <strong>ตัวจัดกำหนดการ</strong> เป็น <code>Fair Share</code> ซึ่งเลือกได้ใน<a href="./admin_resources.html#scheduling-methods">การตั้งค่ากลุ่มทรัพยากร</a></p>
 <p data-bai-block="4">หน้านี้มีสี่ขั้น: <strong>กลุ่มทรัพยากร</strong> <strong>โดเมน</strong> <strong>โปรเจกต์</strong> และ <strong>ผู้ใช้</strong> คลิกชื่อเพื่อลงไปอีกหนึ่งขั้น คลิกขั้นก่อนหน้าที่ด้านบนเพื่อย้อนกลับ</p>

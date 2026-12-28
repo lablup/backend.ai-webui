@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始されます。" />
+  <meta name="description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_scheduler.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="スケジューラ" />
-  <meta property="og:description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始されます。" />
+  <meta property="og:description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_scheduler.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="スケジューラ" />
-  <meta name="twitter:description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始されます。" />
+  <meta name="twitter:description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"スケジューラ","inLanguage":"ja","description":"このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始されます。","dateModified":"2026-12-28T16:54:14.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"スケジューラ","inLanguage":"ja","description":"このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。","dateModified":"2026-12-28T17:04:31.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (40ecf61)">v26.11.0-alpha.0 (40ecf61)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
     <section class="chapter" id="chapter-admin_scheduler">
 <p><a id="fair-share-scheduler"></a></p>
 <h1 data-bai-block="0" id="admin_scheduler-スケジューラ">スケジューラ<a class="hash-link" href="#admin_scheduler-スケジューラ" aria-label="Direct link to スケジューラ">#</a></h1>
-<p data-bai-block="1">このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ない人のセッションほど先に開始されます。</p>
+<p data-bai-block="1">このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。</p>
 <p data-bai-block="2">開けるのはスーパー管理者だけです。管理者コンソールの<strong>運用</strong> &gt; <strong>スケジューラ</strong>にあります。変更が反映されるまで、5分ほどかかることがあります。</p>
 <p data-bai-block="3">すべてのリソースグループをここで開いて編集できますが、設定が効くのは<strong>スケジューラー</strong>が<code>Fair Share</code>のものだけです。スケジューラは<a href="./admin_resources.html#scheduling-methods">リソースグループの設定</a>で選択します。</p>
 <p data-bai-block="4">ページは、<strong>リソースグループ</strong>、<strong>ドメイン</strong>、<strong>プロジェクト</strong>、<strong>ユーザー</strong>の4段階に分かれています。名前をクリックすると1つ下の段階に進み、上部にある前の段階をクリックすると戻ります。</p>

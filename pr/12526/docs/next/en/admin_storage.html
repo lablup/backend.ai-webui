@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Storages" />
   <meta name="twitter:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T16:53:36.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T17:04:31.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (40ecf61)">v26.11.0-alpha.0 (40ecf61)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,7 +243,7 @@
 <p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users can read and change the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-set-the-permissions-for-project-folders">Set the permissions for project folders<a class="hash-link" href="#admin_storage-set-the-permissions-for-project-folders" aria-label="Direct link to Set the permissions for project folders">#</a></h2>
-<p data-bai-block="19">In a project folder, users have every permission that the domain, the project, or their own <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> grants. To take a permission away, you have to remove it from all three.</p>
+<p data-bai-block="19">In a project folder, users have every permission that the domain, the project, or their own <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> grants. To take a permission away, you have to remove it from all three. The permissions of the domain and the project also apply to users&#39; own folders.</p>
 <p><figure data-bai-block="20" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>Figure 47.2</figcaption></figure>
 </p>
 <ol>
@@ -280,7 +280,7 @@
 <li data-bai-block="39">Select the permissions.</li>
 <li data-bai-block="40">Click <strong>Save</strong>.</li>
 </ol>
-<p data-bai-block="41">The change applies to everyone with that policy. To change one person only, <a href="./admin_resource_policies.html#create-a-resource-policy">create another policy</a> and assign it to that person&#39;s main access key.</p>
+<p data-bai-block="41">The change applies to everyone with that policy, in project folders too. To change one person only, <a href="./admin_resource_policies.html#create-a-resource-policy">create another policy</a> and assign it to that person&#39;s main access key.</p>
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-limit-the-space-of-a-user-or-project">Limit the space of a user or project<a class="hash-link" href="#admin_storage-limit-the-space-of-a-user-or-project" aria-label="Direct link to Limit the space of a user or project">#</a></h2>
 <p data-bai-block="43">A quota works only on storage that supports it, such as XFS, CephFS, NetApp or Pure Storage. On other hosts, the <strong>Capacity</strong> tab says that quotas are not supported.</p>

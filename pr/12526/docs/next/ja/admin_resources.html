@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リソース管理" />
   <meta name="twitter:description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。","dateModified":"2026-12-28T16:55:25.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。","dateModified":"2026-12-28T17:04:55.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (40ecf61)">v26.11.0-alpha.0 (40ecf61)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -227,7 +227,7 @@
 <li data-bai-block="26">エージェントを停止した場合は、メンテナンスの後に<strong>非アクティブ</strong>の一覧で探し、<strong>エージェントを起動</strong>をクリックします。</li>
 <li data-bai-block="27"><strong>スケジューリング可能かどうか</strong>をオンに戻します。</li>
 </ol>
-<p data-bai-block="28"><strong>確認</strong>をクリックした後に表示されるメッセージは、リクエストが送信されたことだけを示します。エージェントが停止または起動したかどうかは、<strong>非アクティブ</strong>または<strong>接続済み</strong>の一覧で確認します。</p>
+<p data-bai-block="28"><strong>確認</strong>をクリックした後に表示される成功メッセージは、リクエストが送信されたことだけを示します。リクエストが失敗した場合は、警告またはエラーメッセージが表示されます。エージェントが停止または起動したかどうかは、<strong>非アクティブ</strong>または<strong>接続済み</strong>の一覧で確認します。</p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="29" id="admin_resources-リソースグループ">リソースグループ<a class="hash-link" href="#admin_resources-リソースグループ" aria-label="Direct link to リソースグループ">#</a></h2>
 <p data-bai-block="30">リソースグループを使うと、種類の異なるマシンを分けて提供できます。たとえば、V100 GPUのエージェントとP100 GPUのエージェントを別々のグループにします。</p>
@@ -271,7 +271,7 @@
 </tr>
 <tr data-bai-block="51">
 <td><strong>App Proxy サーバアドレス</strong></td>
-<td>App Proxyのアドレス。設定すると、Jupyterなどのアプリの通信が、マネージャーを経由せずにApp Proxyからエージェントに直接届きます。空欄の間は、このグループのセッションのアプリが開かないことがあります。新しいグループでは、ほかのグループと同じアドレスを使います。</td>
+<td>App Proxyのアドレス。設定すると、Jupyterなどのアプリの通信が、マネージャーを経由せずにApp Proxyからエージェントに直接届きます。空欄の間は、このグループのセッションのアプリが開かないことがあります。新しいグループを作成するときは、ほかのグループに設定してあるアドレスと同じものを入力してください。</td>
 </tr>
 <tr data-bai-block="52">
 <td><strong>SFTPストレージプロキシ</strong></td>
@@ -287,7 +287,7 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>スケジューラー</strong></td>
-<td>待機中のセッションのうち、どれを次に開始するか。<code>FIFO</code>: 最も古いもの。<code>LIFO</code>: 最も新しいもの。<code>DRF</code>: ユーザー間でリソースができるだけ均等になるように分けます。<code>Fair Share</code>: <a href="./admin_scheduler.html#fair-share-scheduler">スケジューラページ</a>の設定に従い、最近の使用量が少ない人のもの。</td>
+<td>待機中のセッションのうち、どれを次に開始するか。<code>FIFO</code>: 最も古いもの。<code>LIFO</code>: 最も新しいもの。<code>DRF</code>: ユーザー間でリソースができるだけ均等になるように分けます。<code>Fair Share</code>: <a href="./admin_scheduler.html#fair-share-scheduler">スケジューラページ</a>の設定に従い、最近の使用量が少ないドメイン、プロジェクト、ユーザーのもの。</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>保留中のタイムアウト</strong></td>

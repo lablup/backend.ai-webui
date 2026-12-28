@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 사용자의 세션이 먼저 시작됩니다." />
+  <meta name="description" content="Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 쪽의 세션이 먼저 시작되며, 도메인, 프로젝트, 사용자 순서로 비교합니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/admin_scheduler.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="스케줄러" />
-  <meta property="og:description" content="Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 사용자의 세션이 먼저 시작됩니다." />
+  <meta property="og:description" content="Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 쪽의 세션이 먼저 시작되며, 도메인, 프로젝트, 사용자 순서로 비교합니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/admin_scheduler.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="스케줄러" />
-  <meta name="twitter:description" content="Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 사용자의 세션이 먼저 시작됩니다." />
+  <meta name="twitter:description" content="Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 쪽의 세션이 먼저 시작되며, 도메인, 프로젝트, 사용자 순서로 비교합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스케줄러","inLanguage":"ko","description":"Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 사용자의 세션이 먼저 시작됩니다.","dateModified":"2026-12-28T16:52:21.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스케줄러","inLanguage":"ko","description":"Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 쪽의 세션이 먼저 시작되며, 도메인, 프로젝트, 사용자 순서로 비교합니다.","dateModified":"2026-12-28T17:04:31.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (40ecf61)">v26.11.0-alpha.0 (40ecf61)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
     <section class="chapter" id="chapter-admin_scheduler">
 <p><a id="fair-share-scheduler"></a></p>
 <h1 data-bai-block="0" id="admin_scheduler-스케줄러">스케줄러<a class="hash-link" href="#admin_scheduler-스케줄러" aria-label="Direct link to 스케줄러">#</a></h1>
-<p data-bai-block="1">Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 사용자의 세션이 먼저 시작됩니다.</p>
+<p data-bai-block="1">Fair Share 스케줄러가 자원 그룹을 도메인, 프로젝트, 사용자에게 어떻게 나눌지 정합니다. 최근에 적게 쓴 쪽의 세션이 먼저 시작되며, 도메인, 프로젝트, 사용자 순서로 비교합니다.</p>
 <p data-bai-block="2">슈퍼 관리자만 쓸 수 있으며, 관리자 콘솔의 <strong>운영</strong> &gt; <strong>스케줄러</strong>에 있습니다. 바꾼 값이 반영되기까지 5분쯤 걸릴 수 있습니다.</p>
 <p data-bai-block="3">모든 자원 그룹을 여기서 열고 수정할 수 있지만, 설정은 <strong>스케줄</strong>이 <code>Fair Share</code>인 자원 그룹에만 적용됩니다. 스케줄러는 <a href="./admin_resources.html#scheduling-methods">자원 그룹 설정</a>에서 고릅니다.</p>
 <p data-bai-block="4">페이지는 <strong>자원 그룹</strong>, <strong>도메인</strong>, <strong>프로젝트</strong>, <strong>사용자</strong>의 네 단계입니다. 이름을 클릭하면 한 단계 내려가고, 위쪽의 앞 단계를 클릭하면 돌아갑니다.</p>

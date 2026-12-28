@@ -6,7 +6,7 @@ navTitle: Scheduler
 
 # Scheduler
 
-On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Whoever has used less lately starts sessions first.
+On this page you set how the fair share scheduler divides a resource group between domains, projects and users. Sessions of those who have used less lately start first: domains are compared first, then projects, then users.
 
 Only superadmins can open it: in the admin console, **Operations** > **Scheduler**. Changes can take about 5 minutes to show.
 

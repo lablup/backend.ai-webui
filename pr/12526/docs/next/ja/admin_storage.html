@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージ" />
   <meta name="twitter:description" content="ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T16:53:36.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージ","inLanguage":"ja","description":"ストレージホストは、ストレージフォルダの保管場所です。このページでは、ホストを使える人、ホストのフォルダでできる操作、使える容量を決めます。","dateModified":"2026-12-28T17:04:31.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (40ecf61)">v26.11.0-alpha.0 (40ecf61)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,7 +243,7 @@
 <p data-bai-block="17"><strong>マウント</strong>がオンで<strong>ダウンロード</strong>または<strong>アップロード</strong>がオフの場合、ユーザーはセッションの中でファイルの読み取りと変更ができますが、オフにした方向の転送はできません。この組み合わせにすると、ダイアログで確認を求められます。</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-プロジェクトフォルダの権限を設定する">プロジェクトフォルダの権限を設定する<a class="hash-link" href="#admin_storage-プロジェクトフォルダの権限を設定する" aria-label="Direct link to プロジェクトフォルダの権限を設定する">#</a></h2>
-<p data-bai-block="19">プロジェクトフォルダでは、ドメイン、プロジェクト、ユーザー自身の<a href="./admin_resource_policies.html#keypair-resource-policy">キーペアリソースポリシー</a>のうち1つ以上が許可している権限をすべて使えます。権限をなくすには、3つすべてから外す必要があります。</p>
+<p data-bai-block="19">プロジェクトフォルダでは、ドメイン、プロジェクト、ユーザー自身の<a href="./admin_resource_policies.html#keypair-resource-policy">キーペアリソースポリシー</a>のうち1つ以上が許可している権限をすべて使えます。権限をなくすには、3つすべてから外す必要があります。ドメインとプロジェクトの権限は、ユーザー自身のフォルダにも適用されます。</p>
 <p><figure data-bai-block="20" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>図 47.2</figcaption></figure>
 </p>
 <ol>
@@ -280,7 +280,7 @@
 <li data-bai-block="39">権限を選択します。</li>
 <li data-bai-block="40"><strong>更新</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="41">変更は、そのポリシーを使うすべての人に適用されます。1人だけ変更するには、<a href="./admin_resource_policies.html#create-a-resource-policy">別のポリシーを作成</a>し、その人のメインアクセスキーに割り当てます。</p>
+<p data-bai-block="41">変更は、そのポリシーを使うすべての人に適用されます。プロジェクトフォルダでも同じです。1人だけ変更するには、<a href="./admin_resource_policies.html#create-a-resource-policy">別のポリシーを作成</a>し、その人のメインアクセスキーに割り当てます。</p>
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-ユーザーまたはプロジェクトの容量を制限する">ユーザーまたはプロジェクトの容量を制限する<a class="hash-link" href="#admin_storage-ユーザーまたはプロジェクトの容量を制限する" aria-label="Direct link to ユーザーまたはプロジェクトの容量を制限する">#</a></h2>
 <p data-bai-block="43">クォータを使えるのは、XFS、CephFS、NetApp、Pure Storageなど、クォータに対応したストレージだけです。それ以外のホストでは、<strong>容量</strong>タブに、クォータに対応していないことを示すメッセージが表示されます。</p>
