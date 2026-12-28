@@ -148,7 +148,7 @@ When only part of a page is for administrators, put it in a section of its own a
 | H3 `###` | Subsections under H2 | `### Manage SSH keypairs` |
 
 - Use sentence case (rule 13). A heading in the old Title Case changes when its page is rewritten
-- When you reword a heading, keep its published address. The site builds it from the page and the heading, in each language: `## Create storage folder` in `vfolder.md` is `vfolder.html#vfolder-create-storage-folder`. Put that address in front of the new heading as `<a id="vfolder-create-storage-folder"></a>`, and leave an `<a id>` that is already there (see [HTML Anchors](#html-anchors-for-non-heading-targets))
+- When you reword a heading, keep its published address. The site builds it from the page and the heading, in each language: `## Create storage folder` in `vfolder.md` is `vfolder.html#vfolder-create-storage-folder`. Put that address in front of the new heading as `<a id="vfolder-create-storage-folder"></a>`. Links in the manual use the short id: leave an `<a id>` that is already there, and if there is none, add `<a id="create-storage-folder"></a>` as well (see [HTML Anchors](#html-anchors-for-non-heading-targets))
 - Always leave a blank line before and after headings
 - Never skip heading levels (e.g., H1 directly to H3)
 
