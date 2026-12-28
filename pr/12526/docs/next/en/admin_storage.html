@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Storages" />
   <meta name="twitter:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T19:28:04.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T19:31:03.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (25f3751)">v26.11.0-alpha.0 (25f3751)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d1bea34)">v26.11.0-alpha.0 (d1bea34)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -240,7 +240,7 @@
 <td>Set the permission of single users on a project folder</td>
 </tr>
 </tbody></table>
-<p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users cannot transfer files in that direction on the <strong>Data</strong> page. They can still read and change the files in a session, and these permissions do not limit transfers made inside a session. The dialog asks you to confirm this combination.</p>
+<p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users cannot transfer files in that direction on the <strong>Data</strong> page. They can still read and change the files in a session. The dialog asks you to confirm this combination.</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-set-the-permissions-for-project-folders">Set the permissions for project folders<a class="hash-link" href="#admin_storage-set-the-permissions-for-project-folders" aria-label="Direct link to Set the permissions for project folders">#</a></h2>
 <p data-bai-block="19">In a project folder, permissions come from the domain, from projects, and from the <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> of the user&#39;s <a href="./admin_users.html#create-and-update-users">main access key</a>. To take a permission away, remove it everywhere it is granted: in the domain, in the projects the user belongs to, and in that policy. <strong>Create</strong> is different: only the domain and the project of the new folder count. The permissions of the domain and the projects also apply to users&#39; own folders.</p>
