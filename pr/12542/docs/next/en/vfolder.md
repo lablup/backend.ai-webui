@@ -112,7 +112,7 @@ On wide (xl) screens a draggable divider separates the two panels so you can res
 
 Inside the left panel you can see all directories and files in the folder. Click a directory name in the **Name** column to navigate into it. The actions for each row sit in the **Name** column, next to the item's name: click **Download** to download a file or directory, **Delete** to delete it, or the pencil (**Rename**) button beside the name to rename it in place. When the column is too narrow to show every button, the remaining actions move into the **More actions** (⋮) menu on the same row. For more detailed file operations, you can mount this folder when creating a compute session and then use a service like Terminal or Jupyter Notebook.
 
-You can create a new folder on the current path with the **Create Folder** button, or upload a local file or folder with the **Upload** button. **Create Folder** needs the `create-vfolder` permission on the storage host and write permission on the folder. All of these file operations can also be performed using the above-described method of mounting folders into a compute session.
+You can create a new folder on the current path with the **Create Folder** button, or upload a local file or folder with the **Upload** button. **Create Folder** needs the `create-vfolder` and `modify-vfolder` permissions on the storage host and write permission on the folder. All of these file operations can also be performed using the above-described method of mounting folders into a compute session.
 
 :::warning
 The **Upload** button (and drag-and-drop upload) is **disabled** unless you have
@@ -218,7 +218,7 @@ folder that failed with the reason in the **Error Message** column.
 ### Restore or permanently delete
 
 In this status, you can restore the folder by clicking the restore button on the folder's row in the **Name** column. If you want to permanently delete the folder,
-please click the `trash bin` button on the same row. A pipeline folder cannot be restored. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."*
+please click the `trash bin` button on the same row. The restore button on the row is disabled for a pipeline folder. Once permanent deletion has actually started, the folder can no longer be restored or deleted again: both buttons on its row become unavailable and report *"Deletion has already started for this folder."*
 
 ![](images/vfolder_trash_list.webp)
 

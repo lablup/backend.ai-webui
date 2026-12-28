@@ -779,7 +779,7 @@ glance how close each session is to being reclaimed by the utilization checker.
 The same badge replaces the plain label of the utilization entry in the
 **Reclamation Status** row of the session detail panel.
 
-The badge has three levels, described in the popover legend as:
+The badge has three levels:
 
 - **Safe**: The current average utilization is comfortably above the threshold.
 - **Warning**: The current average is below 10 times the threshold.
@@ -882,8 +882,7 @@ the final image. Remember that `/home/work` is a mount folder (scratch directory
 
 :::note
 Currently, Backend.AI supports "Convert Session to Image" only when the session is in `INTERACTIVE` mode.
-To prevent unexpected error, users may not be able to terminate the session during committing process.
-To stop the ongoing process, check the session, and force-terminate it.
+Do not terminate the session until the image is finished. If you terminate it before that, the image may not be saved.
 :::
 
 :::note

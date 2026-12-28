@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="コンピュートセッションへのSFTP接続" />
   <meta name="twitter:description" content="Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-28T19:13:01.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -265,9 +265,8 @@ SSH秘密鍵としてご自身の秘密鍵ファイルを指定するだけで�
 特定のSSH/SFTPポート番号を使用したい場合は、SSH / SFTPアイコンをクリックする前に、
 アプリダイアログで<strong>優先ポートを試す</strong>にチェックを入れ、1025～65534のポート番号を入力します。
 このオプションが表示されない場合は、管理者に有効化を依頼してください。
-ただし、2つ以上のコンピュートセッションから同時にSSH/SFTP接続が行われた場合、
-2番目のSSH/SFTP接続では指定されたポートを使用できないため（最初のSSH/SFTP接続が既に使用しているため）、
-ランダムなポート番号が割り当てられます。</p>
+他の接続がすでにそのポートを使用している場合や、ポートがポートプールに含まれていない場合、接続は開きません。
+別のポートを入力するか、オプションのチェックを外してランダムなポートを使用してください。</p>
 </div></div>
 
 

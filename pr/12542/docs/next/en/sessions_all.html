@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Compute Sessions" />
   <meta name="twitter:description" content="This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compute Sessions","inLanguage":"en","description":"This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.","dateModified":"2026-12-28T18:19:52.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compute Sessions","inLanguage":"en","description":"This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.","dateModified":"2026-12-28T19:13:01.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -987,7 +987,7 @@ resource types listed for the utilization checker may be different.</p>
 glance how close each session is to being reclaimed by the utilization checker.
 The same badge replaces the plain label of the utilization entry in the
 <strong>Reclamation Status</strong> row of the session detail panel.</p>
-<p data-bai-block="256">The badge has three levels, described in the popover legend as:</p>
+<p data-bai-block="256">The badge has three levels:</p>
 <ul>
 <li data-bai-block="257"><strong>Safe</strong>: The current average utilization is comfortably above the threshold.</li>
 <li data-bai-block="258"><strong>Warning</strong>: The current average is below 10 times the threshold.</li>
@@ -1074,8 +1074,7 @@ the final image. Remember that <code>/home/work</code> is a mount folder (scratc
 <div class="admonition-content">
 
 <p data-bai-block="289">Currently, Backend.AI supports &quot;Convert Session to Image&quot; only when the session is in <code>INTERACTIVE</code> mode.
-To prevent unexpected error, users may not be able to terminate the session during committing process.
-To stop the ongoing process, check the session, and force-terminate it.</p>
+Do not terminate the session until the image is finished. If you terminate it before that, the image may not be saved.</p>
 </div></div>
 
 

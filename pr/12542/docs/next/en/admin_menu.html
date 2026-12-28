@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Admin Features" />
   <meta name="twitter:description" content="Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-12-28T18:28:33.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-12-28T19:13:01.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -1731,10 +1731,9 @@ than the Pending Timeout. When you wish to prevent a session from remaining
 PENDING indefinitely, set this time. Set this value to zero (0) if you do not
 want to apply the pending timeout feature.</li>
 <li data-bai-block="655"><strong>Retries to skip pending session</strong>:
-The number of retries the scheduler tries before skipping a PENDING session.
-It can be configured to prevent the situation where one PENDING session blocks
-the scheduling of the subsequent sessions indefinitely (Head-of-line blocking,
-HOL). If no value is specified, the global value in Etcd will be used (<code>num retries to skip</code>, default three times).</li>
+The server keeps this number but does not use it. To limit how often a waiting session is tried
+before its priority is lowered, set the maximum retry count in <strong>Default Session Options</strong> &gt;
+<strong>Handler Options</strong>.</li>
 </ul>
 <p data-bai-block="656">You can create a new resource group by clicking the <strong>Create Resource Group</strong> button.
 Likewise other creating options, you cannot create a resource group with the name
@@ -2009,9 +2008,10 @@ setting in each <a href="#scheduling-methods">resource group</a>. If there is a 
 group-specific setting, this value will be ignored.</p>
 <p data-bai-block="777">Currently supported scheduling methods include <code>FIFO</code>, <code>LIFO</code>, <code>DRF</code>, and <code>Fair Share</code>.
 Each method of scheduling is exactly the same as the <a href="#scheduling-methods">scheduling methods</a> above.
-Scheduler options include session creation retries. Session creation retries refers to the number
-of retries to create a session if it fails. If the session cannot be created within the trials,
-the request will be ignored and Backend.AI will process the next request. Currently, changes are
+Scheduler options include session creation retries. The server keeps this number but does not
+use it to decide when a session is tried again. The number that counts is set in
+<strong>Default Session Options</strong> &gt; <strong>Handler Options</strong> of the resource group. After that many failed tries, a waiting
+session gets a lower priority, so that it does not block the others. Currently, changes are
 only possible when the scheduler is FIFO.</p>
 <p><figure data-bai-block="778" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 23.97</figcaption></figure>
 </p>

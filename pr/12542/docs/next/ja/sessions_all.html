@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="コンピュートセッション" />
   <meta name="twitter:description" content="本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッション","inLanguage":"ja","description":"本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。","dateModified":"2026-12-28T18:19:52.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッション","inLanguage":"ja","description":"本ドキュメントでは、「セッション」ページでコンテナベースのコンピュートセッションを照会・作成し、各種Webアプリケーションを活用する方法について説明します。","dateModified":"2026-12-28T19:13:01.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -916,7 +916,7 @@ TensorBoardやJupyter LabなどのWebベースのサービスを利用できま�
 <p data-bai-block="255">セッションリストには、各セッションが使用量ベースの資源回収の対象にどれだけ近づいているかを
 一目で把握できる <strong>リクレイム状態</strong> カラムがあります。セッション詳細パネルの
 <strong>リクレイム状態</strong> 項目でも、使用量ベースの資源回収の項目名に代わって同じバッジが表示されます。</p>
-<p data-bai-block="256">バッジには次の3つのレベルがあり、ポップオーバーの凡例にも同じ説明が表示されます。</p>
+<p data-bai-block="256">バッジには次の3つのレベルがあります。</p>
 <ul>
 <li data-bai-block="257"><strong>安全</strong>: 現在の平均使用率がしきい値を十分に上回っています。</li>
 <li data-bai-block="258"><strong>警告</strong>: 現在の平均使用率がしきい値の 10 倍を下回っています。</li>
@@ -1001,8 +1001,7 @@ TensorBoardやJupyter LabなどのWebベースのサービスを利用できま�
 <div class="admonition-content">
 
 <p data-bai-block="289">現在、Backend.AIはセッションが<code>INTERACTIVE</code>モードの場合にのみ「セッションをイメージに変換」機能をサポートしています。
-予期しないエラーを防ぐため、コミット処理中はセッションを終了できない場合があります。
-進行中の処理を停止するには、該当セッションを確認して強制終了してください。</p>
+イメージが完成するまで、セッションを終了しないでください。途中で終了すると、イメージが保存されないことがあります。</p>
 </div></div>
 
 

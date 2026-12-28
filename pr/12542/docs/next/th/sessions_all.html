@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="เซสชันการคำนวณ" />
   <meta name="twitter:description" content="เอกสารนี้จะครอบคลุมวิธีการค้นหาและสร้างเซสชันการคำนวณที่ใช้คอนเทนเนอร์ รวมถึงการใช้งานแอปพลิเคชันเว็บต่าง ๆ ในหน้า 'เซสชัน'" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันการคำนวณ","inLanguage":"th","description":"เอกสารนี้จะครอบคลุมวิธีการค้นหาและสร้างเซสชันการคำนวณที่ใช้คอนเทนเนอร์ รวมถึงการใช้งานแอปพลิเคชันเว็บต่าง ๆ ในหน้า 'เซสชัน'","dateModified":"2026-12-28T18:19:52.000Z","url":"https://webui.docs.backend.ai/next/th/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันการคำนวณ","inLanguage":"th","description":"เอกสารนี้จะครอบคลุมวิธีการค้นหาและสร้างเซสชันการคำนวณที่ใช้คอนเทนเนอร์ รวมถึงการใช้งานแอปพลิเคชันเว็บต่าง ๆ ในหน้า 'เซสชัน'","dateModified":"2026-12-28T19:13:01.000Z","url":"https://webui.docs.backend.ai/next/th/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -882,7 +882,7 @@ Lab เป็นต้น ขึ้นอยู่กับประเภทข
 <p data-bai-block="255">รายการเซสชันมีคอลัมน์ <strong>สถานะการเรียกคืน</strong> ที่บอกให้คุณทราบได้ในทันทีว่าแต่ละเซสชัน
 ใกล้จะถูกเรียกคืนโดยตัวตรวจสอบการใช้งานมากเพียงใด ป้ายเดียวกันนี้ยังแทนที่ชื่อของรายการ
 ตัวตรวจสอบการใช้งานในแถว <strong>สถานะการเรียกคืน</strong> ของแผงรายละเอียดเซสชันด้วย</p>
-<p data-bai-block="256">ป้ายมีสามระดับ ตามที่ระบุไว้ในคำอธิบายสัญลักษณ์ของป๊อปโอเวอร์:</p>
+<p data-bai-block="256">ป้ายมีสามระดับ:</p>
 <ul>
 <li data-bai-block="257"><strong>ปลอดภัย</strong>: การใช้งานเฉลี่ยในปัจจุบันสูงกว่าเกณฑ์อย่างเพียงพอ</li>
 <li data-bai-block="258"><strong>คำเตือน</strong>: การใช้งานเฉลี่ยในปัจจุบันต่ำกว่า 10 เท่าของเกณฑ์</li>
@@ -959,8 +959,7 @@ Lab เป็นต้น ขึ้นอยู่กับประเภทข
 <div class="admonition-content">
 
 <p data-bai-block="289">ปัจจุบัน Backend.AI รองรับ &quot;Convert Session to Image&quot; เฉพาะเมื่อเซสชันอยู่ในโหมด <code>INTERACTIVE</code> เท่านั้น
-เพื่อป้องกันข้อผิดพลาดที่ไม่คาดคิด ผู้ใช้อาจไม่สามารถยุติเซสชันในระหว่างขั้นตอนการคอมมิตได้
-หากต้องการหยุดขั้นตอนที่กำลังดำเนินการ ให้เลือกเซสชันและบังคับยุติ</p>
+อย่ายุติเซสชันจนกว่าอิมเมจจะเสร็จ หากยุติก่อนหน้านั้น อิมเมจอาจไม่ถูกบันทึก</p>
 </div></div>
 
 

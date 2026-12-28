@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="스토리지 폴더" />
   <meta name="twitter:description" content="Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더","inLanguage":"ko","description":"Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다.","dateModified":"2026-12-28T18:10:47.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더","inLanguage":"ko","description":"Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다.","dateModified":"2026-12-28T19:34:41.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -290,7 +290,7 @@
 </p>
 <h3 data-bai-block="41" id="vfolder-파일-작업">파일 작업<a class="hash-link" href="#vfolder-파일-작업" aria-label="Direct link to 파일 작업">#</a></h3>
 <p data-bai-block="42">왼쪽 패널에서 폴더 내의 모든 디렉토리와 파일을 확인합니다. <strong>이름</strong> 열에 있는 디렉토리 이름을 클릭하면 해당 디렉토리로 이동합니다. 각 행의 작업 버튼은 <strong>이름</strong> 열의 항목 이름 옆에 있습니다. <strong>다운로드</strong> 버튼을 클릭하면 파일이나 디렉토리를 다운로드하고, <strong>삭제</strong> 버튼을 클릭하면 삭제하며, 이름 옆의 연필(<strong>이름 변경</strong>) 버튼을 클릭하면 이름을 그 자리에서 변경합니다. 열 너비가 좁아 모든 버튼을 표시할 수 없는 경우, 나머지 작업은 같은 행의 <strong>추가 작업</strong>(⋮) 메뉴로 이동합니다. 보다 세밀한 파일 작업이 필요하다면 이 폴더를 연산 세션 생성 시 마운트한 뒤 터미널이나 Jupyter Notebook 등과 같은 서비스로 수행하세요.</p>
-<p data-bai-block="43"><strong>폴더 생성</strong> 버튼으로 현재 경로에 새로운 폴더를 생성하고, <strong>업로드</strong> 버튼으로 현재 경로에 로컬 파일 혹은 폴더를 업로드합니다. <strong>폴더 생성</strong>에는 스토리지 호스트에 대한 <code>create-vfolder</code> 권한과 폴더에 대한 쓰기 권한이 필요합니다. 이러한 파일 작업은 앞서 설명한 연산 세션 마운트 방식으로도 모두 수행할 수 있습니다.</p>
+<p data-bai-block="43"><strong>폴더 생성</strong> 버튼으로 현재 경로에 새로운 폴더를 생성하고, <strong>업로드</strong> 버튼으로 현재 경로에 로컬 파일 혹은 폴더를 업로드합니다. <strong>폴더 생성</strong>에는 스토리지 호스트에 대한 <code>create-vfolder</code> 및 <code>modify-vfolder</code> 권한과 폴더에 대한 쓰기 권한이 필요합니다. 이러한 파일 작업은 앞서 설명한 연산 세션 마운트 방식으로도 모두 수행할 수 있습니다.</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="44" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
@@ -375,7 +375,7 @@
 옮겨지고 실패한 폴더는 <strong>오류 메시지</strong> 열에 사유와 함께 별도의 실패 안내 창에
 표시됩니다.</p>
 <h3 data-bai-block="83" id="vfolder-폴더-복원-및-영구-삭제">폴더 복원 및 영구 삭제<a class="hash-link" href="#vfolder-폴더-복원-및-영구-삭제" aria-label="Direct link to 폴더 복원 및 영구 삭제">#</a></h3>
-<p data-bai-block="84">이 상태에서 <strong>이름</strong> 열에 있는 해당 폴더 행의 복원 버튼을 클릭하면 폴더가 복원됩니다. 폴더를 영구적으로 삭제하려면 같은 행의 <code>휴지통</code> 버튼을 클릭합니다. 파이프라인 폴더는 복원할 수 없습니다. 영구 삭제가 실제로 시작된 이후에는 폴더를 복원하거나 다시 삭제할 수 없으며, 해당 행의 두 버튼은 *&quot;이 폴더는 이미 삭제가 시작되었습니다.&quot;*라는 사유와 함께 비활성화됩니다.</p>
+<p data-bai-block="84">이 상태에서 <strong>이름</strong> 열에 있는 해당 폴더 행의 복원 버튼을 클릭하면 폴더가 복원됩니다. 폴더를 영구적으로 삭제하려면 같은 행의 <code>휴지통</code> 버튼을 클릭합니다. 파이프라인 폴더에서는 행의 복원 버튼이 비활성화되어 있습니다. 영구 삭제가 실제로 시작된 이후에는 폴더를 복원하거나 다시 삭제할 수 없으며, 해당 행의 두 버튼은 *&quot;이 폴더는 이미 삭제가 시작되었습니다.&quot;*라는 사유와 함께 비활성화됩니다.</p>
 <p><figure data-bai-block="85" class="doc-figure"><img src="./images/vfolder_trash_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 14.14</figcaption></figure>
 </p>
 <p data-bai-block="86">폴더 이름을 입력하라는 확인 모달이 나타납니다. 폴더 이름을 정확하게 입력하면 <strong>영구 삭제</strong> 버튼이 활성화되며, 이를 클릭하면 폴더가 완전히 삭제됩니다.</p>
