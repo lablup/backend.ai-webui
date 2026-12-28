@@ -860,6 +860,7 @@ About details of each option in resource policy dialog, see the description belo
   - Allowed hosts: The storage hosts that this policy opens to its users.
     Users can also access the hosts that their domain or project allows, so
     removing a host here does not block it while one of those still allows it.
+    To block a host, remove it everywhere it is allowed.
     A host you add starts with every permission. To narrow them, see
     [User folder permissions](#user-folder-permission).
 
@@ -921,9 +922,10 @@ To create a new user resource policy, click the **Create** button.
 - Max Folder Count: The maximum number of folders that the user can create.
   If the user's folder count exceeds this value, user cannot create a new folder.
   If set to Unlimited, it is displayed as "∞".
-- Max Folder Size: The maximum size of the user's storage space. If
-  user's storage space exceeds this value, user cannot create a new data
-  folder. If set to Unlimited, it is displayed as "∞".
+- Max Folder Size: The maximum size of all folders of the user together on a storage host. At the
+  limit, no more data can be written. It applies only on storage that supports quotas, and a change does
+  not reach hosts where the user already has a folder. There, [set the quota](#set-user-quota) instead.
+  If set to Unlimited, it is displayed as "∞".
 - Max Concurrent Logins: The maximum number of concurrent login sessions allowed for the user.
   If set to Unlimited, it is displayed as "∞".
 - Max Session Count Per Model Session: The maximum number of available sessions per model
@@ -971,9 +973,10 @@ To create a new project resource policy, click the **Create** button at the top 
 - **Max Folder Count**: The maximum number of project folders that an administrator can create.
   If the project folder count exceeds this value, the administrator will not be able to create
   a new project folder. If set to Unlimited, it will be displayed as "∞".
-- **Max Folder Size**: The maximum size of the project's storage space. If the project's storage
-  space exceeds this value, the administrator cannot create a new project folder. If set to
-  Unlimited, it is displayed as "∞".
+- **Max Folder Size**: The maximum size of all folders of the project together on a storage host. At the
+  limit, no more data can be written. It applies only on storage that supports quotas, and a change does
+  not reach hosts where the project already has a folder. There, [set the quota](#set-project-quota) instead.
+  If set to Unlimited, it is displayed as "∞".
 - **Max Network Count**: The maximum number of networks that can be created for the project. If set to Unlimited, it is displayed as "∞".
 
 The meaning of each field is similar to the user resource policy. The difference is that the
@@ -1360,7 +1363,9 @@ button. The registry creation dialog contains the following fields:
 - **Project Name**: The project or namespace in the registry (required). Use the full path including namespace and project name for GitLab registries.
 - **Extra Information**: A JSON string for additional configuration needed for each registry type.
 - **SSL Verification**: Toggles whether Backend.AI verifies the registry's SSL certificate when connecting. **Enabled by default**, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.
-- **Allowed Projects**: Select the projects allowed to use the registry.
+- **Allowed Projects**: Select the projects allowed to use the registry. Registries that came with the
+  installation, such as `cr.backend.ai`, are open to every project, and choosing projects here does not
+  limit them.
 
 ![=520px](../images/container_registry_editor_modal.webp)
 
@@ -1689,7 +1694,7 @@ The **Project Folder Permissions** tab of the [Storage Host Detail Drawer](#stor
 
 Project folder permissions consist of permissions for the current domain and permissions for the projects under that domain.
 
-In the Backend.AI structure, a project belongs under a specific domain. Project folders get the permissions of the domain and those of the project together, so a permission that the domain grants cannot be taken away in the project.
+In the Backend.AI structure, a project belongs under a specific domain. Project folders get the permissions of the domain and those of the project together, so a permission that the domain grants cannot be taken away in the project. To take a permission away, remove it everywhere it is granted.
 
 To change the permissions of one domain, project, or keypair resource policy, click the **Edit Permissions** action in its row. The modal opens with the current permissions selected.
 
@@ -1699,7 +1704,9 @@ In the Projects table, you can also edit several projects at once: select them w
 
 #### User folder permissions
 
-User folder permissions are the permissions configured in the keypair resource policy. A permission that the domain or the project allows on the host still applies after you remove it from the policy. To narrow the list
+User folder permissions are the permissions configured in the keypair resource policy. A permission that the domain or the project allows on the host still applies after you remove it from the policy. To take a permission away, remove it everywhere it is granted: in the keypair resource policy of the user's main access key, in the domain, and in the user's projects.
+
+To narrow the list
 to one person, add a **User** condition in the filter bar above the table: the value is a searchable
 dropdown of user accounts rather than a free-text box, so you pick the account instead of typing an
 address. Only the keypair resource policies assigned to that user's keypairs are then shown, and the
@@ -1752,16 +1759,19 @@ the picture below. The rest are the same.
 #### Unset quota
 
 You can also unset the quota. Click the `Unset` button in the Quota Scope ID column and confirm. The quota
-setting is deleted, and the user or project uses the default quota again. The default quota is the
-**Max Folder Size** of the [user resource policy](#user-resource-policy) or the
-[project resource policy](#project-resource-policy).
+setting is deleted, and nothing limits the space of the user or project on this storage host any more.
+**Max Folder Size** does not come back by itself, so set a new quota if a limit is still needed.
+
+On XFS and NetApp storage, a quota cannot be unset and an error appears. Set a larger quota instead.
 
 ![](../images/unset_quota.webp)
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 :::note
-If a user or project has no quota setting of its own, the **Max Folder Size** value in its resource policy
-is used as the default value.
+The **Max Folder Size** of the [user resource policy](#user-resource-policy) or the
+[project resource policy](#project-resource-policy) becomes the quota when the first folder of the user or
+project is created on a storage host. A later change of the policy does not change that quota. Set the quota
+here instead.
 :::
 
 <a id="system-settings"></a>
@@ -1971,17 +1981,20 @@ Sessions, Usage Records, and Usage Buckets.
 
 ![](../images/admin_data_retention_policy_list.webp)
 
-- **Create Policy**: Click **Create Policy**, choose a **Policy Target**, enter a retention period of at least
-  1 day, and set **Enabled**. It is already on for a new policy, so turn it off if nothing may be deleted yet.
-  Only one policy can exist per target.
-- **Edit**: Use the edit action in the row to change the **Policy Target**, the retention period, or the
-  enabled setting.
+- **Edit**: The list already has a policy for each target, and it is turned off at first. To start cleaning
+  up a target, click **Edit** in its row, set a retention period of at least 1 day, and turn on **Enabled**.
+- **Create Policy**: Needed only for a target whose policy was deleted, because each target can have only one
+  policy. Click **Create Policy**, choose a **Policy Target**, and enter a retention period. **Enabled** is
+  already on for a new policy, so turn it off if nothing may be deleted yet.
 - **Delete**: Use the delete action in the row.
 
 :::danger
 The list also has a **PROJECTS** policy, which is off at first. If you turn it on, the personal projects of
-purged users are deleted when the retention period is over. Their sessions, deployments, and folders are
-deleted with them, including the files in the folders. This cannot be undone.
+purged users are deleted when the retention period is over. Every folder of such a project is deleted with
+it, including the files. This also covers the shared folders that an administrator took over when the user
+was purged. The sessions and deployments created in that project are deleted too. This cannot be undone.
+
+A project with a running deployment is deleted only after that deployment is terminated.
 :::
 
 <a id="client-ip-masking"></a>
