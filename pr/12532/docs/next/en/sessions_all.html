@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compute Sessions - Backend.AI WebUI User Guide - English</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/sessions_all.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Compute Sessions" />
+  <meta property="og:description" content="This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/en/sessions_all.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="en" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Compute Sessions" />
+  <meta name="twitter:description" content="This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compute Sessions","inLanguage":"en","description":"This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
+  <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
+  <link rel="alternate" hreflang="th" href="../th/sessions_all.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/sessions_all.html" />
+  <link rel="alternate" type="text/markdown" href="./sessions_all.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="sessions_all"></script>
+</head>
+<body data-copy-label="Copy" data-copied-label="Copied!" data-copy-failed-label="Copy failed" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb4ec6f)">v26.11.0-alpha.0 (fb4ec6f)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">Search docs...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="Search docs..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/sessions_all.html" lang="ko">한국어</option><option value="../en/sessions_all.html" lang="en" selected>English</option><option value="../ja/sessions_all.html" lang="ja">日本語</option><option value="../th/sessions_all.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html" aria-current="page">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">This is unreleased documentation for WebUI Next version.</span>
+    <span class="docs-banner__desc">For up-to-date documentation, see the <a class="docs-banner__link" href="../../26.10/en/index.html">latest version (26.10)</a>.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">Version</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="en"
+      data-slug="sessions_all"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">Previous versions</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Sessions</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="page">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html" aria-current="page">Compute Sessions</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">Session Page</a></li>
+      <li><a class="doc-tree__link" href="./session_apps.html">Apps in a Session</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SFTP to Container</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under SFTP to Container"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./ssh_client_package.html">SSH with the Client Package</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./cluster_session.html">Cluster Session</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">Idle Sessions</a></li>
+      <li><a class="doc-tree__link" href="./my_environments.html">My Environments</a></li>
+      <li><a class="doc-tree__link" href="./start_from_url.html">Start From URL</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPU Sharing and Scheduling</a></li>
+      <li><a class="doc-tree__link" href="./agent_summary.html">Agent Summary</a></li>
+      <li><a class="doc-tree__link" href="./statistics.html">Statistics</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="This page is not available in version {version}. You are viewing the version index instead.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="Dismiss" title="Dismiss">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">Sessions</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Compute Sessions</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-sessions_all">
+<h1 data-bai-block="0" id="sessions_all-compute-sessions">Compute Sessions<a class="hash-link" href="#sessions_all-compute-sessions" aria-label="Direct link to Compute Sessions">#</a></h1>
+<p data-bai-block="1">This document will cover how to query and create container-based compute sessions and utilize various web applications on the &#39;Sessions&#39; page.</p>
+<p><a id="start-a-new-session"></a>
+<a id="create_session"></a></p>
+<h2 data-bai-block="2" id="sessions_all-start-a-new-session">Start a new session<a class="hash-link" href="#sessions_all-start-a-new-session" aria-label="Direct link to Start a new session">#</a></h2>
+<p data-bai-block="3">After logging in with a user account, click <code>Sessions</code> on the left sidebar.
+&#39;Sessions&#39; page lets you start new sessions or use and manage existing running sessions.</p>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 9.1</figcaption></figure>
+</p>
+<p data-bai-block="5">For how the list is organized and filtered, see
+<a href="./session_page.html#session-list-view-and-refresh">Session List View</a>.</p>
+<p data-bai-block="6">Click the <code>Start Session</code> button to start a new compute session.</p>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/launch_session_type.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="938" /><figcaption>Figure 9.2</figcaption></figure>
+</p>
+<div class="admonition admonition-note">
+<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="9">If no resource group that can run sessions is assigned to the current project
+(SFTP-only resource groups do not count), the start button on the &#39;Create a Session&#39; card and the <code>Start Session</code> button above the session list
+are disabled. Hovering over either button shows &quot;Unavailable because no resource
+group is assigned to this project.&quot; Ask your administrator to assign a resource
+group to the project. Administrators can find how to do this in
+<a href="./admin_resources.html#manage-resource-group">Manage resource group</a>.</p>
+</div></div>
+
+
+<p><a id="session-type"></a></p>
+<h3 data-bai-block="10" id="sessions_all-session-type">Session Type<a class="hash-link" href="#sessions_all-session-type" aria-label="Direct link to Session Type">#</a></h3>
+<p data-bai-block="11">In the first page, users can select the type of session, &#39;interactive&#39; or &#39;batch&#39;.
+If needed, setting the name of the session (optional) is also available.</p>
+<ul>
+<li data-bai-block="12"><p>Session type: Determines the type of the session. There are two different types of session, &quot;Interactive&quot; and &quot;Batch&quot;.
+The following are the primary distinctions between the two types:</p>
+<ul>
+<li data-bai-block="13"><p>Interactive compute session</p>
+<ul>
+<li data-bai-block="14">The compute session is used in a way that the user interacts with after
+creating a session without specifying a pre-defined execution script or
+command.</li>
+<li data-bai-block="15">The session is not terminated automatically unless user explicitly destroys
+the session or session garbage collectors are set by the admin.</li>
+</ul>
+</li>
+<li data-bai-block="16"><p>Batch compute session</p>
+<ul>
+<li data-bai-block="17"><strong>Startup Command</strong> (required): Pre-define the script or command that
+will be executed when a compute session is ready.</li>
+<li data-bai-block="18">This session will execute the script as soon as the compute session is ready, and then
+automatically terminates the session as soon as the execution finishes.
+It will utilize the server farm&#39;s resources efficiently and flexibly if a user can write the execution script in advance or is
+building a pipeline of workloads.</li>
+<li data-bai-block="19"><strong>Session Starts</strong>: Check <code>Enable</code> to set the start time of a batch-type compute session.
+However, keep in mind that this feature does not guarantee that the session will start at the registered time.
+It may still stay at &#39;PENDING&#39; due to the lack of resources, etc. Rather, it guarantees that
+the session WILL NOT run until the start time.</li>
+<li data-bai-block="20"><strong>Batch Job Timeout Duration</strong>: Check <code>Enable</code> to set the timeout duration of a batch-type compute session.
+The session will automatically terminate if the specified time is exceeded.</li>
+</ul>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/session_type_batch.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1876" /><figcaption>Figure 9.3</figcaption></figure>
+</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><a id="session-naming-rule"></a></p>
+<ul>
+<li data-bai-block="22">Session name: Users can specify the name of the compute session to be
+created. If set, this name appears in Session Info, so it is
+distinguishable among multiple compute sessions. If not specified, random
+word will be assigned automatically. Session names must be 4 to 64 characters
+long and can contain only alphanumeric characters, hyphens (<code>-</code>), underscores
+(<code>_</code>), and periods (<code>.</code>). The first and last characters must be an
+alphanumeric character or an underscore.</li>
+</ul>
+<p data-bai-block="23">To create a session on behalf of another user, a superadmin uses the
+<strong>Use as this user</strong> action on the Users page.</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/admin_user_act_as_menu.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="832" /><figcaption>Figure 9.4</figcaption></figure>
+</p>
+<p data-bai-block="25">Confirming it opens a new tab that works with the selected user&#39;s permissions
+and view, so a session you start there belongs to that user, and the audit log
+records the work under both accounts. Click <strong>Exit</strong> to return to your own
+account.</p>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/act_as_banner.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="132" /><figcaption>Figure 9.5</figcaption></figure>
+</p>
+<p><a id="environments-and-resource-allocation"></a></p>
+<h3 data-bai-block="27" id="sessions_all-environments-resource-allocation">Environments &amp; Resource Allocation<a class="hash-link" href="#sessions_all-environments-resource-allocation" aria-label="Direct link to Environments &amp; Resource Allocation">#</a></h3>
+<p data-bai-block="28">Click the <code>Next</code> button below, or the <code>Environments &amp; Resource Allocation</code> menu on the right
+to proceed to the next page. If you want to create a session without any further
+settings, press the <code>Skip to review</code> button. In this case, settings on the
+other pages will all use the default values.</p>
+<p>  <figure data-bai-block="29" class="doc-figure"><img src="./images/launch_session_environments_and_resource.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1416" height="2970" /><figcaption>Figure 9.6</figcaption></figure>
+</p>
+<h3 data-bai-block="30" id="sessions_all-environments">Environments<a class="hash-link" href="#sessions_all-environments" aria-label="Direct link to Environments">#</a></h3>
+<p data-bai-block="31">For detailed explanations of each item that can be set on the second page, please
+refer to the following:</p>
+<ul>
+<li data-bai-block="32"><p>Environments: Users can select the base environment for compute sessions such as
+TensorFlow, PyTorch, C++, etc. The compute session will automatically included into the base environment library.
+If users choose another environment, the corresponding packages will be installed by default.</p>
+</li>
+<li data-bai-block="33"><p>Version: Users can specify the version of the environment.
+There are multiple versions in a single environment. For example, TensorFlow has multiple versions such as 1.15, 2.3, etc.,</p>
+</li>
+<li data-bai-block="34"><p>Image Name: Users can specify the name of the image to be used for the
+compute session. This configuration may not be available depending on the environment settings.</p>
+</li>
+<li data-bai-block="35"><p>Set Environment Variable: To give more convenient workspace for users, Backend.AI supports environment variable setting
+in session launching. In this feature, users can add any envs such as <code>PATH</code> by filling out
+variable name and value in environment configuration dialog.</p>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/launch_session_environments.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="650" /><figcaption>Figure 9.7</figcaption></figure>
+</p>
+</li>
+</ul>
+<h3 data-bai-block="37" id="sessions_all-resource-allocation">Resource Allocation<a class="hash-link" href="#sessions_all-resource-allocation" aria-label="Direct link to Resource Allocation">#</a></h3>
+<ul>
+<li data-bai-block="38"><p>Resource Group: Specifies the resource group in which to create a compute
+session. A resource group is a unit that groups host servers that each user
+can access. Usually, servers in a resource group would have the same type of
+GPU resources. Administrators can classify servers by any criteria, group them
+into one or more resource groups, configure which resource groups a user
+can use. Users can launch a compute session only on servers in resource groups
+allowed by the administrator. If multiple resource groups are allowed, users could select any group they want.
+However, it cannot be changed when system only allows single-setting.</p>
+</li>
+<li data-bai-block="39"><p>Resource Presets: These templates have pre-defined resource sets, such as
+CPU, memory, and GPU, to be allocated to a compute session. Administrators can
+define frequently used resource settings in advance. By adjusting the numerical
+input or sliding the slider, users can allocate the desired amount of resources.</p>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/launch_session_resource.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="1892" /><figcaption>Figure 9.8</figcaption></figure>
+</p>
+<p>The meaning of each item is as follows.
+Clicking the <code>Help (?)</code> button will also give more information.</p>
+<ul>
+<li data-bai-block="41">CPU: The CPU performs basic arithmetic, logic, controlling, and input/output
+(I/O) operations specified by the instructions. In general, more CPUs are beneficial for high-performance computing workloads.
+But, to reflect the advantage of more CPUs, program code must be written to adapt multiple CPUs.</li>
+<li data-bai-block="42">Memory: Computer memory is a temporary storage area. It holds the data and
+instructions that the Central Processing Unit (CPU) needs. When using a GPU in
+a machine learning workload, at least twice the memory of the
+GPU to memory need to be allocated. Otherwise, GPU&#39;s idle time will increase, resulting
+penalty in a performance.</li>
+<li data-bai-block="43">Shared Memory: The amount of shared memory in GB to allocate for the compute
+session. Shared memory will use some part of the memory set in RAM. Therefore,
+it cannot be greater than the amount specified in RAM.</li>
+<li data-bai-block="44">AI Accelerator: AI accelerators (GPUs or NPUs) are well-suited for the
+matrix/vector computations involved in machine learning. AI accelerators speed
+up training / inference algorithms by orders of magnitude, reducing running
+times from weeks to days.
+<figure data-bai-block="45" class="doc-figure"><img src="./images/launch_session_resource_2.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="1892" /><figcaption>Figure 9.9</figcaption></figure>
+</li>
+</ul>
+</li>
+</ul>
+<div class="admonition admonition-note">
+<div data-bai-block="46" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="47">Some AI accelerators use <strong>unified memory</strong> — they do not have their own dedicated
+memory and share the host memory pool instead. When you select such an accelerator,
+a separate accelerator-memory amount cannot be set; the accelerator automatically
+draws from the host memory pool.</p>
+</div></div>
+
+
+<div class="admonition admonition-note">
+<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="49">The <strong>Number of sessions</strong> option is no longer set in this form. To launch
+multiple sessions with the same configuration, use the start button&#39;s
+dropdown menu on the <strong>Confirm and Launch</strong> step. See
+<a href="#confirm-and-launch">Confirm and Launch</a> for details.</p>
+</div></div>
+
+
+<ul>
+<li data-bai-block="50"><p>Select Agent: Select the agent to be assigned. By default, the agent is automatically selected
+by the scheduler. The agent selector displays the actual amount of available resources for each agent.
+Currently, this feature is only supported in single-node, single-container environments.</p>
+</li>
+<li data-bai-block="51"><p>Cluster Mode: Choose how a single compute session is laid out across
+agents. <strong>Single Node</strong> places the main node and all worker nodes on one
+agent (a physical node or virtual machine), while <strong>Multi Node</strong> splits one
+main node and one or more worker nodes across several agents. Hover the
+(<code>?</code>) icon next to each option for a short description. After choosing a
+mode, set the <strong>Cluster Size</strong> with the slider or number input: in
+Single Node mode the size counts <strong>containers</strong> on one agent, and in
+Multi Node mode it counts <strong>nodes</strong> spread across agents. You can set a size
+larger than the currently available resources allow, but the session may
+stay pending until enough resources free up. A Multi Node
+session with a size of 1 is created as a Single Node session. For more
+information, refer to the
+<a href="./cluster_session.html#backendai-cluster-compute-session">Overview of Backend.AI cluster compute session</a>.</p>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/cluster_mode.webp" alt="" class="doc-image" style="width:652px" loading="lazy" decoding="async" width="1304" height="340" /><figcaption>Figure 9.10</figcaption></figure>
+</p>
+</li>
+</ul>
+<div class="admonition admonition-note">
+<div data-bai-block="53" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="54">The Agent Select feature may not be available depending on the server environment.</p>
+</div></div>
+
+
+<ul>
+<li data-bai-block="55"><p>High-Performance Computing Optimizations: Backend.AI provides configuring values
+related to HPC Optimizations.</p>
+<p>Backend.AI provides configuration UI for internal control variable in <code>nthreads-var</code>.
+Backend.AI sets this value equal to the number of session&#39;s CPU cores by default,
+which has the effect of accelerating typical high-performance computing workloads.
+Nevertheless, for some multi-thread workloads, multiple processes using OpenMP are used at same time,
+resulting in an abnormally large number of threads and significant performance degradation.
+To resolve this issue, turn off <strong>Use automatic OpenMP optimization</strong>, which is on by default,
+and set <strong>Number of OpenMP threads</strong> and <strong>Number of OpenBLAS threads</strong> to 1 or 2.</p>
+</li>
+</ul>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/session_hpc_optimization.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="254" /><figcaption>Figure 9.11</figcaption></figure>
+</p>
+<p><a id="data-and-storage"></a></p>
+<h3 data-bai-block="57" id="sessions_all-data-storage">Data &amp; Storage<a class="hash-link" href="#sessions_all-data-storage" aria-label="Direct link to Data &amp; Storage">#</a></h3>
+<p data-bai-block="58">Click the <code>Next</code> button below, or the <code>Data &amp; Storage</code> menu on the right to proceed to the next page.</p>
+<p data-bai-block="59">When a compute session is destroyed, data deletion is set to default.
+However, data stored in the mounted folders will survive.
+Data in those folders can also be reused by mounting it when creating another compute session.</p>
+<p><figure data-bai-block="60" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>Figure 9.12</figcaption></figure>
+</p>
+<p data-bai-block="61">Users can specify the storage folders to mount in the compute session with the
+folder selector.</p>
+<p data-bai-block="62">The folder list shows the project that owns each folder. An <strong>Invited</strong> label
+marks a folder shared from a project other than the current project and your
+personal project. If you have no access to that project, <code>-</code> appears instead
+of its name.</p>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/launch_session_folder_selector.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="824" /><figcaption>Figure 9.13</figcaption></figure>
+</p>
+<p data-bai-block="64">Each selected folder is listed as a row with two path fields:</p>
+<ul>
+<li data-bai-block="65"><strong>Path in folder (source)</strong>: The subfolder inside the storage folder to mount.
+ Click the field to browse the folder and pick a directory; leave it empty to
+ mount the folder root.</li>
+<li data-bai-block="66"><strong>Container path (destination)</strong>: The path inside the container where the folder
+ is mounted. Leave it empty to mount the folder on <code>/home/work/&lt;folder name&gt;</code>,
+ enter an absolute path to mount it on that path, or enter a relative path to
+ mount it under <code>/home/work/</code>. A path that overlaps another mounted folder or an
+ auto-mounted folder is reported as an error, and the session cannot be launched
+ until the overlap is resolved.</li>
+</ul>
+<p data-bai-block="67">Click the remove (<code>X</code>) button at the end of a row to drop that folder from the
+mount list. Folder explorer can be used by clicking folder name. For further
+information, please refer <a href="./vfolder.html#explore-folder">Explore Folder</a> section.</p>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>Figure 9.14</figcaption></figure>
+</p>
+<p data-bai-block="69">Folders with an <a href="./mount_vfolder.html#automount-folder">auto-mount setting</a> are listed as
+<code>Automount Folders</code> below the rows. They do not need to be selected.</p>
+<div class="admonition admonition-note">
+<div data-bai-block="70" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="71">If a folder in the selection can no longer be mounted, for example when its
+sharing has been revoked, it is removed from the selection and a notification
+is shown.</p>
+</div></div>
+
+
+<p><a id="network"></a></p>
+<h3 data-bai-block="72" id="sessions_all-network">Network<a class="hash-link" href="#sessions_all-network" aria-label="Direct link to Network">#</a></h3>
+<p data-bai-block="73">Click the <code>Next</code> button below, or the <code>Network</code> menu on the right to proceed to the next page.
+On this page, Network configuration can be done such as Preopen Ports.</p>
+<ul>
+<li data-bai-block="74">Set Preopen Ports: Provides an interface for users to set preopen ports in a
+compute session. Refer to the <a href="#set-preopen-ports">How to add preopen ports before session creation</a> for further information.</li>
+</ul>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>Figure 9.15</figcaption></figure>
+</p>
+<p><a id="confirm-and-launch"></a></p>
+<h3 data-bai-block="76" id="sessions_all-confirm-and-launch">Confirm and Launch<a class="hash-link" href="#sessions_all-confirm-and-launch" aria-label="Direct link to Confirm and Launch">#</a></h3>
+<p data-bai-block="77">If you are done with the network setting, click the <code>Next</code> button below, or
+<code>Confirm and Launch</code> button on the right to proceed to the last page.</p>
+<p data-bai-block="78">On the last page, users could view information of session(s) to create,
+such as environment itself, allocated resources, mount information,
+environment variables set on the previous pages, preopen ports, etc.,
+Review the settings, then click the <code>Launch</code> button to launch the session.
+Click the <code>Edit</code> button located at the top right of each card to redirect to relevant page.</p>
+<p><figure data-bai-block="79" class="doc-figure"><img src="./images/launch_session_confirm.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1416" height="1984" /><figcaption>Figure 9.16</figcaption></figure>
+</p>
+<p data-bai-block="80">To launch more than one session at once with the same configuration, click the
+more (<code>...</code>) icon next to the <code>Launch</code> button to open its dropdown menu and
+select <strong>Launch Multiple Sessions</strong>. A dialog appears where you can set the
+<strong>Number of sessions</strong> to create; each session is created independently with
+the resources shown on the form. The single-click <code>Launch</code> action still starts
+one session by default.</p>
+<p><figure data-bai-block="81" class="doc-figure"><img src="./images/session_start_multiple_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="308" height="87" /><figcaption>Figure 9.17</figcaption></figure>
+</p>
+<p><figure data-bai-block="82" class="doc-figure"><img src="./images/session_start_dropdown.webp" alt="" class="doc-image" style="width:750px" loading="lazy" decoding="async" width="1500" height="1000" /><figcaption>Figure 9.18</figcaption></figure>
+</p>
+<div class="admonition admonition-note">
+<div data-bai-block="83" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="84">You can launch up to 10 sessions at once. If the requested total
+exceeds your remaining session quota, a warning is shown and some sessions may
+be queued until resources become available.</p>
+</div></div>
+
+
+<p data-bai-block="85">If there is an issue with the settings, an error message will be displayed as follows.
+Users can edit their settings when this happens.</p>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/launch_session_error_card.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="386" /><figcaption>Figure 9.19</figcaption></figure>
+</p>
+<p data-bai-block="87">If you click the <code>Launch</code> button without mounting any folder, a warning dialog appears stating that there are no mounted folders.
+If folder mounting is not required, you can ignore the warning and click the <code>Start</code> button in the dialog to proceed.</p>
+<p><figure data-bai-block="88" class="doc-figure"><img src="./images/no_folder_notification_dialog.webp" alt="" class="doc-image" style="width:400px" loading="lazy" decoding="async" width="800" height="704" /><figcaption>Figure 9.20</figcaption></figure>
+</p>
+<p data-bai-block="89">When a new compute session is added in the <strong>Running</strong> tab, a notification appears at the bottom-right corner of the screen.
+The bottom-left area of the notification displays the session status, while the bottom-right area includes buttons for opening the app dialog,
+launching the terminal, viewing container logs, and terminating the session.
+You can also view this session creation notification by clicking <strong>Notifications</strong> in the header.</p>
+<p><figure data-bai-block="90" class="doc-figure"><img src="./images/session_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 9.21</figcaption></figure>
+</p>
+<p><figure data-bai-block="91" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:384px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>Figure 9.22</figcaption></figure>
+</p>
+<p data-bai-block="92">By clicking the app dialog button on the far left, you can view the available app services.</p>
+<p><figure data-bai-block="93" class="doc-figure"><img src="./images/app_dialog.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1402" /><figcaption>Figure 9.23</figcaption></figure>
+</p>
+<h3 data-bai-block="94" id="sessions_all-recent-history">Recent History<a class="hash-link" href="#sessions_all-recent-history" aria-label="Direct link to Recent History">#</a></h3>
+<p data-bai-block="95">&#39;Session Launcher&#39; page provides a set of options for creating sessions. The
+<code>Recent History</code> feature remembers information about previously created sessions.</p>
+<p><figure data-bai-block="96" class="doc-figure"><img src="./images/recent_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 9.24</figcaption></figure>
+</p>
+<p><figure data-bai-block="97" class="doc-figure"><img src="./images/recent_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1680" height="594" /><figcaption>Figure 9.25</figcaption></figure>
+</p>
+<p data-bai-block="98">The <code>Recent History</code> modal stores information about the five most recently created sessions.
+Clicking a session name takes you to the &#39;Confirm and Launch&#39; page, which is the final step of session creation.
+Each item can be renamed or pinned for easier access.</p>
+<div class="admonition admonition-note">
+<div data-bai-block="99" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="100">The session list on the &#39;Sessions&#39; page always shows only the sessions you
+have created, regardless of your role. Project admins can view the sessions of
+other users in the project on the <strong>Sessions</strong> page under <strong>Project Settings</strong>.
+Administrators can view the sessions of other users on the <strong>Sessions</strong> page of
+the admin console (<strong>Switch to Admin Console</strong> in the user menu).</p>
+</div></div>
+
+
+<div class="admonition admonition-note">
+<div data-bai-block="101" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="102">Compute session list may not be displayed normally due to intermittent
+network connection problems, and etc. This can be solved by refreshing the
+browser.</p>
+</div></div>
+
+
+<p><a id="how-to-add-environment-variable-before-creating-a-session"></a></p>
+<h2 data-bai-block="103" id="sessions_all-how-to-add-environment-variable-before-creating-a-session">How to add environment variable before creating a session<a class="hash-link" href="#sessions_all-how-to-add-environment-variable-before-creating-a-session" aria-label="Direct link to How to add environment variable before creating a session">#</a></h2>
+<p data-bai-block="104">To give more convenient workspace for users, Backend.AI supports environment variable setting
+in session launching. In this feature, users can add any envs such as <code>PATH</code> by filling out
+variable name and value in environment configuration dialog.</p>
+<p data-bai-block="105">To add environment variable, simply click <code>+ Add environment variables</code> button of the Variable.
+Also, you can remove the variable by clicking <code>-</code> button of the row that you want to get rid of.</p>
+<p><figure data-bai-block="106" class="doc-figure"><img src="./images/launch_session_env.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="650" /><figcaption>Figure 9.26</figcaption></figure>
+</p>
+<p data-bai-block="107">You can write down variable name and value in the same line of the input fields.</p>
+<p><a id="set-preopen-ports"></a></p>
+<h2 data-bai-block="108" id="sessions_all-how-to-add-preopen-ports-before-creating-a-session">How to add preopen ports before creating a session<a class="hash-link" href="#sessions_all-how-to-add-preopen-ports-before-creating-a-session" aria-label="Direct link to How to add preopen ports before creating a session">#</a></h2>
+<p data-bai-block="109">Backend.AI supports preopen ports setting at container startup. When using this feature, there is no need to build
+separate images when you want to expose the serving port.</p>
+<p data-bai-block="110">To add preopen ports, simply enter multiple values separated by either a comma (,) or a space.
+You can also enter a port range in the form <code>start:end</code>, such as <code>8000:8010</code>.</p>
+<p><figure data-bai-block="111" class="doc-figure"><img src="./images/preopen-ports-config.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="430" /><figcaption>Figure 9.27</figcaption></figure>
+</p>
+<p data-bai-block="112">On the fourth page of the session creation page, users can add, update and delete written preopen ports. To see more detailed
+information, please click the <code>Help (?)</code> button.</p>
+<p data-bai-block="113">Users can put port numbers in between 1024 ~ 65535, to the input fields. Then, press <code>Enter</code>. Users can specify multiple ports, separated by commas (,) or spaces.
+The number of ports you can add is limited by the system configuration, and the same port cannot be added twice.
+Users can check the configured preopen ports in the session app launcher.</p>
+<p><figure data-bai-block="114" class="doc-figure"><img src="./images/session_app_launcher.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="450" height="722" /><figcaption>Figure 9.28</figcaption></figure>
+</p>
+<div class="admonition admonition-note">
+<div data-bai-block="115" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="116">The preopen ports are <strong>the internal ports within the container</strong>. Therefore, unlike other apps, when users click the
+preopen ports in the session app launcher, a blank page will appear. Please bind a server to the respective port
+before use.</p>
+</div></div>
+
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
+  <span class="last-updated">Last updated on Dec 28, 2026</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./user_settings.html">
+        <div class="pagination-nav__sublabel">Previous &middot; Getting Started</div>
+        <div class="pagination-nav__label">&laquo; User Settings</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./session_page.html">
+        <div class="pagination-nav__sublabel">Next</div>
+        <div class="pagination-nav__label">Session Page &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-start-a-new-session" data-toc-target="sessions_all-start-a-new-session">Start a new session</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-session-type" data-toc-target="sessions_all-session-type">Session Type</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-environments-resource-allocation" data-toc-target="sessions_all-environments-resource-allocation">Environments &amp; Resource Allocation</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-environments" data-toc-target="sessions_all-environments">Environments</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-resource-allocation" data-toc-target="sessions_all-resource-allocation">Resource Allocation</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-data-storage" data-toc-target="sessions_all-data-storage">Data &amp; Storage</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-network" data-toc-target="sessions_all-network">Network</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-confirm-and-launch" data-toc-target="sessions_all-confirm-and-launch">Confirm and Launch</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-recent-history" data-toc-target="sessions_all-recent-history">Recent History</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-how-to-add-environment-variable-before-creating-a-session" data-toc-target="sessions_all-how-to-add-environment-variable-before-creating-a-session">How to add environment variable before creating a session</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-how-to-add-preopen-ports-before-creating-a-session" data-toc-target="sessions_all-how-to-add-preopen-ports-before-creating-a-session">How to add preopen ports before creating a session</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">Get help</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">Manual</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">Quickstart</a></li><li><a href="./overview.html">Overview</a></li><li><a href="./trouble_shooting.html">Troubleshooting</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">Documentation</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI documentation<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">Previous manuals<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">Community</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI on GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">Report an issue<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">Blog<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">Company<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="Search docs..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search docs..." data-no-results="No results found" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"session-list-view-and-refresh":"./session_page.html#session-list-view-and-refresh","sessions_all-session-list-view":"./session_page.html#session-list-view-and-refresh","session-resource-grid":"./session_page.html#session-resource-grid","sessions_all-resource-grid-view":"./session_page.html#session-resource-grid","session-detail-panel":"./session_page.html#session-detail-panel","sessions_all-session-detail-panel":"./session_page.html#session-detail-panel","preemption-statuses":"./session_page.html#preemption-statuses","sessions_all-preemption-statuses":"./session_page.html#preemption-statuses","session-scheduling-history":"./session_page.html#session-scheduling-history","sessions_all-session-scheduling-history":"./session_page.html#session-scheduling-history","sessions_all-filter-bar":"./session_page.html#session_page-filter-bar","sessions_all-history-table":"./session_page.html#session_page-history-table","sessions_all-history-table-pagination":"./session_page.html#session_page-history-table-pagination","sessions_all-expandable-sub-steps":"./session_page.html#session_page-expandable-sub-steps","sessions_all-result-badge-colors":"./session_page.html#session_page-result-badge-colors","session-audit-log":"./session_page.html#session-audit-log","sessions_all-session-audit-log":"./session_page.html#session-audit-log","sessions_all-audit-log-columns":"./session_page.html#session_page-audit-log-columns","sessions_all-audit-log-filters":"./session_page.html#session_page-audit-log-filters","use_session":"./session_apps.html#use_session","sessions_all-use-jupyter-notebook":"./session_apps.html#use_session","open-app-to-public":"./session_apps.html#open-app-to-public","sessions_all-use-web-terminal":"./session_apps.html#session_apps-use-web-terminal","sessions_all-query-compute-session-log":"./session_page.html#session_page-query-compute-session-log","rename-running-session":"./session_page.html#rename-running-session","sessions_all-rename-running-session":"./session_page.html#rename-running-session","delete_session":"./session_page.html#delete_session","sessions_all-delete-a-compute-session":"./session_page.html#delete_session","idleness-checks":"./session_idle_checks.html#idleness-checks","sessions_all-idleness-checks":"./session_idle_checks.html#idleness-checks","reclamation-status":"./session_idle_checks.html#reclamation-status","sessions_all-reclamation-status":"./session_idle_checks.html#reclamation-status","save-session-commit":"./my_environments.html#save-session-commit","sessions_all-save-session-commit":"./my_environments.html#save-session-commit","sessions_all-utilizing-converted-images-of-ongoing-sessions":"./my_environments.html#my_environments-utilizing-converted-images-of-ongoing-sessions","sessions_all-advanced-web-terminal-usage":"./session_apps.html#session_apps-advanced-web-terminal-usage","sessions_all-copy-terminal-contents":"./session_apps.html#session_apps-copy-terminal-contents","sessions_all-check-the-terminal-history-using-keyboard":"./session_apps.html#session_apps-check-the-terminal-history-using-keyboard","tmux_guide":"./session_apps.html#tmux_guide","sessions_all-spawn-multiple-shells":"./session_apps.html#tmux_guide"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>

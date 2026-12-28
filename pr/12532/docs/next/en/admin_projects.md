@@ -1,0 +1,82 @@
+---
+navTitle: Projects
+---
+
+<a id="manage-projects"></a>
+
+# Projects
+
+Superadmins create and manage projects here. In the admin console, open **Operations** > **Projects**.
+
+A project groups users who work together. It decides which resource groups and storage hosts they can use, and how much.
+
+![](images/projects_page.webp)
+
+**Active** and **Inactive** switch between the two lists. The filter searches by name, type, resource policy, project ID, and the dates of creation and change. For a project ID, enter the complete ID.
+
+Personal projects are hidden by a **Type** filter that is already set. Remove it to see them.
+
+<a id="create-and-edit-projects"></a>
+
+## Create a project
+
+1. Click **Create Project**.
+2. Enter a **Name** and fill in the other [fields](#project-fields).
+3. Click **OK**.
+4. Add users: [edit the user](admin_users.md#edit-a-user) and select the project, or [edit several users at once](admin_users.md#bulk-edit-users).
+
+To change a project later, click **Edit** (pencil icon) next to its name.
+
+<a id="project-fields"></a>
+
+### Project fields
+
+| Field | What it does | Values and limits |
+|---|---|---|
+| **Name** | Identifies the project | Required. Letters and numbers, with single `-`, `_`, or `.` between them |
+| **Description** | A note about the project | Optional |
+| **Resource Policy** | The [project resource policy](admin_resource_policies.md#project-resource-policy) that limits the project's folders | One policy |
+| **Allowed Resource Groups** | The resource groups in which members can start sessions | Without one, members cannot start sessions unless another setting gives them a group |
+| **Allowed Folder Hosts** | The storage hosts for folders. Members can also use the hosts their domain or keypair policy allows | Any number |
+| **Max allowed** CPU, memory, and accelerators | The most the project can use at the same time | Memory up to 300 PiB |
+| **Container Registry for Image Commit** | Where images that members save from their sessions are stored | Fill in both the registry and its project, or neither |
+| **Is Active?** | Whether the project can be used | On for a new project |
+
+To give several projects the same resource policy, select them with the checkboxes and click **Bulk Edit**.
+
+Model Store projects cannot be edited, deactivated, or purged here.
+
+<a id="set-project-admin"></a>
+<a id="project-admin-set-project-admin"></a>
+
+## Choose project admins
+
+A project admin manages one project without being a superadmin: its users, sessions, and deployments. [Project admin features](project_admin.md#project-admin-features) describes what they see.
+
+1. Click **Set Project Admin** (shield icon) next to the project's name. Model Store projects have no project admins.
+2. In **Search and select users**, select one or more users of your domain.
+3. Click **Add**. The users appear in the list below. If they were not in the project, they are added to it.
+
+![=600px](images/set_project_admin_modal.webp)
+
+If some users cannot be added, a list shows the reasons. They stay selected, so you can click **Add** again.
+
+To take the permission away, click **Revoke admin permission** at the end of the user's row. The user stays in the project. To remove them from it as well, [edit the user](admin_users.md#edit-a-user).
+
+To see the role behind this permission, click **View RBAC permissions** next to the title of the dialog.
+
+<a id="purge-projects"></a>
+
+## Deactivate or purge a project
+
+Click **Deactivate** next to the project's name and confirm. The project moves to the **Inactive** list. To bring it back, click **Activate** there.
+
+:::danger
+Purging a project cannot be undone. Its folders, deployments, and session records are deleted with it.
+:::
+
+To remove an inactive project permanently:
+
+1. End the deployments and sessions of the project. A deployment, or a session that mounts a project folder, blocks the purge.
+2. Open the **Inactive** list and click **Purge** (trash icon) next to the project's name.
+3. Type the project name and click **Purge**.
