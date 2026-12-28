@@ -1,0 +1,8 @@
+/* The look of ui-common DeleteConfirmModal's own item list. */
+.purge-users-modal__items {
+  background-color: var(--color-background-muted);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-inner);
+  padding-block: var(--spacing-2);
+  padding-inline: var(--spacing-3);
+}

@@ -3788,6 +3788,7 @@
         "credential.validation.PleaseEnterValidNumber",
         "data.ModelStore",
         "dialog.ErrorOccurred",
+        "dialog.ask.DoYouWantToDelete",
         "dialog.error.Error",
         "dialog.warning.CannotBeUndone",
         "dialog.warning.Required",

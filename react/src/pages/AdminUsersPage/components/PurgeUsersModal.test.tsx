@@ -352,6 +352,13 @@ describe('PurgeUsersModal (#12513)', () => {
 });
 
 describe('PurgeUsersModal (#12544)', () => {
+  it('names the user when only one is deleted', async () => {
+    await renderModal();
+    expect(screen.getByRole('listitem')).toHaveTextContent(
+      'purge-target@example.com',
+    );
+  });
+
   const okButton = () =>
     screen.getByRole('button', { name: 'credential.PermanentlyDelete' });
   const typeConfirmText = (user: ReturnType<typeof userEvent.setup>) =>
@@ -371,7 +378,7 @@ describe('PurgeUsersModal (#12544)', () => {
       screen
         .getAllByRole('listitem')
         .filter((item) => item.textContent === 'purge-target@example.com'),
-    ).toHaveLength(1);
+    ).toHaveLength(2); // the users to delete, and the warning
     expect(okButton()).toHaveAttribute('aria-disabled', 'true');
     await user.click(okButton());
     expect(purgeRequests(environment)).toHaveLength(0);

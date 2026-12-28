@@ -6,6 +6,7 @@ import { PurgeUsersModalBulkMutation } from '../../../__generated__/PurgeUsersMo
 import { PurgeUsersModalDeploymentsQuery as PurgeUsersModalDeploymentsQueryType } from '../../../__generated__/PurgeUsersModalDeploymentsQuery.graphql';
 import { PurgeUsersModalFragment$key } from '../../../__generated__/PurgeUsersModalFragment.graphql';
 import { App } from '../../../app-shim';
+import './PurgeUsersModal.css';
 import { VStack } from '@lablup/ui-common/Stack';
 import {
   BAIBulkErrorModal,
@@ -223,6 +224,18 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
         maskClosable={false}
         confirmLoading={isInFlightBulkPurge}
         okButtonProps={{ disabled: isDeploymentChoiceMissing }}
+        // The dialog lists a single item only as its confirm text, which is a
+        // fixed phrase here.
+        description={
+          userList.length === 1 ? (
+            <VStack gap={2} align="stretch">
+              {t('dialog.ask.DoYouWantToDelete')}
+              <div role="list" className="purge-users-modal__items">
+                <div role="listitem">{userList[0].basicInfo.email}</div>
+              </div>
+            </VStack>
+          ) : undefined
+        }
         items={_.map(userList, (user) => ({
           key: user.id,
           label: user.basicInfo.email,
