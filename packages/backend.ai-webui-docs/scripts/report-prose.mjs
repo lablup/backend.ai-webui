@@ -4,7 +4,7 @@
  * Delete" table in DOCUMENTATION-STYLE-GUIDE.md and long English sentences.
  * Report only: a hit is not an error, and the exit code is 0.
  *
- * Usage: node scripts/report-prose.mjs [file.md…]   (default: pages changed from origin/main)
+ * Usage: node scripts/report-prose.mjs [file.md…]   (default: the pages the branch changed)
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -90,19 +90,27 @@ export function reportPage(markdown, lang, phrases) {
   return hits.sort((a, b) => a.line - b.line);
 }
 
+/** Pages changed since the branch left origin/main, new files included. */
 function changedPages() {
   const git = (...args) =>
     execFileSync("git", args, { cwd: pkgRoot, encoding: "utf8" });
-  const base = git("merge-base", "origin/main", "HEAD").trim();
-  return git(
-    "diff",
-    "--name-only",
-    "--relative",
-    "--diff-filter=d",
-    base,
-    "--",
-    "src",
-  )
+  let base = "HEAD";
+  try {
+    base = git("merge-base", "origin/main", "HEAD").trim();
+  } catch {
+    console.log("no origin/main here: only uncommitted pages are listed");
+  }
+  const names =
+    git(
+      "diff",
+      "--name-only",
+      "--relative",
+      "--diff-filter=d",
+      base,
+      "--",
+      "src",
+    ) + git("ls-files", "--others", "--exclude-standard", "--", "src");
+  return names
     .split("\n")
     .filter((file) => file.endsWith(".md"))
     .map((file) => path.join(pkgRoot, file));
@@ -122,8 +130,10 @@ function main(args) {
     const lang = path
       .relative(path.join(pkgRoot, "src"), file)
       .split(path.sep)[0];
-    if (!phrases[lang]) {
-      console.log(`${file}: skipped, not under src/{${LANGS.join(",")}}`);
+    if (!phrases[lang] || !fs.existsSync(file)) {
+      console.log(
+        `${file}: skipped, not a page under src/{${LANGS.join(",")}}`,
+      );
       continue;
     }
     const hits = reportPage(fs.readFileSync(file, "utf8"), lang, phrases[lang]);

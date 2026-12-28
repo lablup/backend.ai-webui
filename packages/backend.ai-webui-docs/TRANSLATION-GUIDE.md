@@ -98,7 +98,7 @@ Keep common technical terms in English: GPU, API, CPU, RAM, fGPU.
   Bad: "さまざまなLLMモデルを一か所で便利に比較し、対話することができます。" Good: "既存のポリシーを変更するには、名前列の **編集**（鉛筆）アクションをクリックします。"
 - **J2. Is it free of を通じて, あなた, ユーザーは for the reader, and かもしれません for "may"?**
   Bad: "共同作業を行う必要があるかもしれません。" Good: "フォルダを共有すると、ほかのユーザーと同じファイルを使えます。"
-- **J3. Do descriptions and steps end in ます, with ください only for advice?**
+- **J3. Do descriptions and steps end in ます, with ください only for advice?** A task heading ends in a verb (〜する), a concept heading in a noun.
   Bad: "共有する方法を学びましょう。" Good: "リストの`tests`フォルダ名の横にある共有ボタンをクリックします。"
 - **J4. Does the notation follow the JTF style guide?** サーバー and ユーザー with ー (but フォルダ and パラメータ, as in `terminology.json`), half-width letters and digits, no space between Japanese and Latin text. A space next to `**` may stay where the bold text does not render without it.
 
@@ -106,13 +106,13 @@ Keep acronyms in Roman letters: GPU, CPU, API, fGPU, RAM.
 
 ### Thai (th)
 
-- **T1. Is คุณสามารถ…ได้โดย gone?** Start with the goal: หากต้องการ… ให้…
+- **T1. Is คุณสามารถ…ได้โดย gone?** Start with the goal: หากต้องการ… ให้… A numbered step starts with the bare verb, without ให้.
   Bad: "หากจำเป็น คุณสามารถคัดลอก secret key ได้โดยคลิกปุ่มคัดลอก" Good: "หากต้องการเพิ่มการ์ดแชทเปรียบเทียบใหม่ ให้คลิกปุ่ม **เพิ่มแชทเปรียบเทียบ**"
 - **T2. Is the verb bare, without ทำการ, ดำเนินการ or มีความ?**
   Bad: "ผู้ใช้จะทำการทำลายเซสชันอย่างชัดเจน" Good: "คลิก **ตกลง** เพื่อบันทึกการเปลี่ยนแปลง"
 - **T3. Is ถูก kept for something bad that happens to someone?**
   Bad: "ชื่อผู้ใช้และที่อยู่อีเมลจะถูกสร้างโดยอัตโนมัติ" Good: "ระบบจะสร้างชื่อผู้ใช้และที่อยู่อีเมลให้อัตโนมัติ"
-- **T4. Is there at most one ซึ่ง or ที่ clause per sentence, no ครับ/ค่ะ, and a space on both sides of Latin text?** The tone is semi-formal: correct written Thai without official wording.
+- **T4. Is there at most one ซึ่ง or ที่ clause per sentence, no ครับ/ค่ะ, and a space on both sides of Latin text?** The name of a button or field has no English in brackets after it. The tone is semi-formal: correct written Thai without official wording.
 
 Keep common IT terms in English: GPU, API, CPU.
 
