@@ -79,8 +79,6 @@ A new folder's **Default mount permission** is **Read only**. To change it, clic
 
 :::note
 To create a folder for yourself only, select **My Project** as the **Target Project**. If the field is not shown, the folder is created in the project selected in the top bar.
-
-If you do not have permission to create folders in the current project, a warning appears and **Create** is disabled. If the **Target Project** field is shown, select **My Project** to create the folder there instead.
 :::
 
 The folders created here can be [mounted](#session-mounts) when creating a compute session. Folders are mounted
@@ -429,8 +427,7 @@ refer to [managing user's SSH keypair](#user-ssh-keypair-management).
 
 Pipeline folders are created automatically when you run a pipeline in FastTrack.
 When a pipeline is created, a new folder is created and mounted under `/pipeline`
-for each instance of work (computing session). To list these folders, set the
-**Usage Mode** filter on the Data page to **Pipeline**.
+for each instance of work (computing session).
 
 <a id="automount-folder"></a>
 
@@ -459,7 +456,6 @@ For more detailed information on the usage of auto-mounted folders, refer to
 
 
 Model folders hold the data needed for [model serving](#model-serving), including input data and training data.
-To list them, set the **Usage Mode** filter on the Data page to **Models**. This value is available when model folders are enabled.
 
 ![](../images/models.webp)
 
