@@ -1141,7 +1141,7 @@
       "Invited": "已成功邀請",
       "LeaveProjectSharedFolderDesc": "資料夾「{{folderName}}」將從專案「{{projectName}}」的所有成員中移除。要退出嗎？",
       "LeaveSharedFolder": "留下共享文件夾",
-      "LeaveSharedFolderDesc": "您要留下共享文件夾“ {{foldername}}”？",
+      "LeaveSharedFolderDesc": "您要留下共享文件夾“ {{folderName}}”？",
       "NoMoreInvitation": "沒有審查邀請。",
       "NoPermissionToLeaveSharedFolder": "您沒有退出此共用資料夾的權限。",
       "Pending": "待處理",
@@ -1496,7 +1496,7 @@
     "PleaseTypeToConfirm": "請鍵入{{confirmText}}以確認。",
     "ask": {
       "DoYouWantToDelete": "您確定要刪除嗎？",
-      "DoYouWantToDeleteSomething": "您确定要删除\"{{ 名称 }}}\"吗？",
+      "DoYouWantToDeleteSomething": "您确定要删除\"{{ name }}\"吗？",
       "DoYouWantToProceed": "您要繼續嗎？",
       "DoYouWantToResetChanges": "您想重置您的變更嗎？"
     },

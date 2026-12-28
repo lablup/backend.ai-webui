@@ -1068,7 +1068,7 @@
       "FolderCreationOpenPersonalProject": "Projeye git",
       "FolderDeleted": "{{ folderName }} klasörü silindi.",
       "FolderDeletedForever": "{{ folderName }} klasörü kalıcı olarak silindi.",
-      "FolderRestored": "{{ klasörAdı }} klasörü geri yüklendi.",
+      "FolderRestored": "{{ folderName }} klasörü geri yüklendi.",
       "FolderSharePermission": "Klasör paylaşım izni",
       "Invite": "Davet et",
       "InviteSentMountPermissionFailed": "Davet gönderildi, ancak bağlama izni ayarlanamadı; klasörün varsayılan bağlama izni ({{permission}}) geçerlidir.",
@@ -1692,7 +1692,7 @@
   },
   "explorer": {
     "DeletingSelectedItems": "Seçili dosyalar siliniyor. Lütfen bekleyin.",
-    "FileUploadFailed": "Bazı dosyaları '{{{folderName}}' klasörüne yükleyemedi.",
+    "FileUploadFailed": "Bazı dosyaları '{{folderName}}' klasörüne yükleyemedi.",
     "FolderDetailUnavailable": "Klasör ayrıntıları kullanılamıyor",
     "FolderNotFoundOrNoAccess": "Klasör bulunamadı veya erişim reddedildi",
     "Metadata": "Meta Veri",
@@ -1931,7 +1931,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Bu dönüş adresine izin verilmiyor. Yalnızca bu sunucuyla aynı sitedeki adresler kullanılabilir.",
-    "ConfirmLoginMessage": "{{kullanıcı adı}} ile giriş yapmak ister misiniz? ({{email}}) hesabınız var mı?",
+    "ConfirmLoginMessage": "{{username}} ile giriş yapmak ister misiniz? ({{email}}) hesabınız var mı?",
     "InteractiveLoginWithBackendAI": "Backend.AI hesabınızla giriş yapın",
     "RedirectDestination": "Yönlendirme hedefi",
     "ServiceName": "Hizmet adı",
