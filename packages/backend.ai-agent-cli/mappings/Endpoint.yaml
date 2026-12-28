@@ -1,15 +1,15 @@
 # yaml-language-server: $schema=./schema.json
 type: Endpoint
 concept: endpoint
-docs: deployment_manage#deployment-detail-page
+docs: deployment_manage#manage-a-deployment
 meaning: One model deployment — the served endpoint a model is reachable at, plus the replicas behind it.
 fields:
   name:
     meaning: The deployment's name, which is what the Deployments page lists it under.
-    docs: deployment#deployments-page
+    docs: deployment#find-your-deployments
   status:
     meaning: Health and lifecycle of the deployment as a whole, aggregated over its replicas.
-    docs: deployment_manage#basic-information
+    docs: deployment_manage#check-whether-it-works
     values:
       PENDING:
         label: Pending
@@ -60,28 +60,28 @@ fields:
     label: Endpoint URL
     meaning: The address clients send inference requests to, served through the App Proxy.
     concept: app-proxy
-    docs: deployment_access#accessing-your-deployment
+    docs: deployment_access#send-a-request
   routings:
     label: Routings
     meaning: The routes traffic is spread across, one per replica session behind the endpoint.
     concept: replica
-    docs: deployment_manage#replicas
+    docs: deployment_manage#replica-states
   replicas:
     meaning: How many replica sessions the deployment is asked to keep running.
     concept: replica
-    docs: deployment_manage#replicas
+    docs: deployment_manage#change-the-number-of-replicas
   open_to_public:
     label: Open To Public
     meaning: Whether the endpoint answers without an authentication token.
-    docs: deployment_access#generating-tokens
+    docs: deployment_access#create-an-access-token
   runtime_variant:
     label: Runtime Variant
     meaning: The inference runtime serving the model, such as vLLM or a custom command.
-    docs: deployment#add-revision
+    docs: deployment_settings#model-runtime
   model:
     meaning: The storage folder holding the model files the endpoint serves.
     concept: storage-folder
-    docs: deployment#add-revision
+    docs: deployment_settings#model-runtime
   resource_group:
     meaning: The resource group whose agents the endpoint's replica sessions run on.
     concept: resource-group
@@ -89,4 +89,4 @@ fields:
   errors:
     label: Errors
     meaning: The failures reported by replica sessions that could not start, shown as the deployment's alerts.
-    docs: deployment_manage#deployment-alerts
+    docs: deployment_manage#if-a-deployment-does-not-start

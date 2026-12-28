@@ -33,7 +33,7 @@ const DEPLOYED_ANCHORS: Array<[string, string, string]> = [
   [
     'en',
     'deployment_files/deployment_files.md',
-    'deployment_files-pre-configuring-a-deployment-deployment-configyaml',
+    'deployment_files-set-defaults-with-deployment-configyaml',
   ],
   [
     'en',
