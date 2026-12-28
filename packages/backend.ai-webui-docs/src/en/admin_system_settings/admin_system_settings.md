@@ -69,7 +69,7 @@ The groups and names follow the page. "Default" is the value while nothing is sa
 
 <a id="system-settings-session"></a>
 
-### Session
+### Session settings
 
 | Setting | What it does | Values | Default |
 |---|---|---|---|
