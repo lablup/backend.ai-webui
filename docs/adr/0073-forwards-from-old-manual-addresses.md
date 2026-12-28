@@ -50,7 +50,7 @@ flowchart LR
 ### 2. The build finds a moved section by its id or its title
 
 - **Order**: a line of `moved.yaml` wins. Without one, the section is looked for on its own page, then on all pages, by `<a id>` first and by heading second.
-- **One match only**: a section found on several pages is a problem to solve with a line, never a guess.
+- **One match only**: a section found on several pages is a problem to solve with a line, never a guess. So is a title that sections of two pages lost and one page gained.
 - **Old sections do not count**: a heading that the list already has on another page is a section of its own, so "Overview" on one page never receives the visitors of a deleted "Overview" on another.
 
 ### 3. `src/moved.yaml` holds the exceptions
@@ -76,7 +76,7 @@ admin_menu.md#manage-users: admin_users.md#user-accounts
 ### 5. An address that leads nowhere fails a check
 
 - **Check**: `check:addresses` renders the Markdown without building the site and prints the line to add. `build:web` reports the same problems and fails in strict mode.
-- **Help buttons**: `scripts/check-help-anchors.mjs` accepts a target of `react/src/helper/helpAnchors.json` that `src/addresses.json` lists.
+- **Help buttons**: `scripts/check-help-anchors.mjs` accepts a target of `react/src/helper/helpAnchors.json` that `src/addresses.json` lists. It prints a warning when the address is an old one, because the WebUI Assistant looks the page up in the search index, which has no forwards. Update the entry in the PR that moves the page.
 
 ## Rejected alternatives
 

@@ -95,8 +95,9 @@ const read = (...parts: string[]) =>
 
 /** Run the page's forward script the way a browser opening `hash` would. */
 function open(html: string, hash = ""): string | undefined {
-  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map((m) => m[1])
+  const script = html
+    .split("<script>")
+    .map((part) => part.split("</script>")[0])
     .find((s) => s.includes("new Map("));
   assert.ok(script, "the page has no forward script");
   let target: string | undefined;
@@ -208,14 +209,76 @@ describe("check:addresses", () => {
     ]);
   });
 
+  it("asks which section moved when two pages lost one of the same title", async () => {
+    const root = await movedManual();
+    // Both old pages had "Limits"; one of the two is now on policy.md.
+    const list = JSON.parse(read(root, "src/addresses.json"));
+    list.start.push({ headings: { en: "limits", ko: "제한" } });
+    write(root, {
+      "addresses.json": JSON.stringify(list),
+      "moved.yaml": "admin.md: users.md\n",
+      "en/policy.md": `${NEW["en/policy.md"]}\n## Limits\n`,
+      "ko/policy.md": `${NEW["ko/policy.md"]}\n## 제한\n`,
+    });
+    assert.deepEqual(await check(root), [
+      '[en ko] moved.yaml: the section has the title of one from admin, now on policy, add "start.md#limits: <new page>.md"',
+      '[en ko] moved.yaml: the section has the title of one from start, now on policy, add "admin.md#limits: <new page>.md"',
+    ]);
+    // A line for the one that was cut settles both.
+    write(root, { "moved.yaml": "admin.md: users.md\nstart.md#limits: start.md\n" });
+    assert.deepEqual(await check(root), []);
+    const site = await build(root);
+    assert.equal(
+      open(read(site, "en/admin.html"), "#admin-limits"),
+      "./policy.html#policy-limits",
+    );
+  });
+
+  it("lets a page be in some languages only", async () => {
+    const root = await movedManual();
+    const nav = (en: string, ko: string) =>
+      `title: Fixture\nlanguages: [en, ko]\nnavigation:\n  en:\n${en}  ko:\n${ko}`;
+    const item = (p: string) => `    - path: ${p}\n`;
+    const all = ["start.md", "users.md", "policy.md"].map(item).join("");
+    write(root, {
+      "en/extra.md": "# Extra\n\n## More\n",
+      "ko/extra.md": "# 추가\n\n## 더\n",
+      "book.config.yaml": nav(all + item("extra.md"), all),
+    });
+    await quiet(() => checkAddresses(configOf(root), { write: true }));
+    assert.deepEqual(await check(root), []);
+
+    // A page that was in both leaves one: its line is needed there only.
+    write(root, { "book.config.yaml": nav(all + item("extra.md"), all + item("extra.md")) });
+    await quiet(() => checkAddresses(configOf(root), { write: true }));
+    write(root, {
+      "book.config.yaml": nav(all + item("extra.md"), all),
+      "moved.yaml": `${LINES}extra.md: users.md\nextra.md#more: users.md\n`,
+    });
+    assert.deepEqual(await check(root), []);
+  });
+
+  it("lists an <a id> that a language gained later", async () => {
+    const root = await movedManual();
+    const extra = '\n<a id="late"></a>\n';
+    write(root, { "ko/start.md": OLD["ko/start.md"] + extra });
+    await quiet(() => checkAddresses(configOf(root), { write: true }));
+    write(root, { "en/start.md": OLD["en/start.md"] + extra });
+    await quiet(() => checkAddresses(configOf(root), { write: true }));
+    write(root, { "en/start.md": OLD["en/start.md"] });
+    assert.deepEqual(await check(root), [
+      '[en] moved.yaml: the section was not found, add "start.md#late: <new page>.md"',
+    ]);
+  });
+
   it("reports lines that are wrong or not needed", async () => {
     const root = await movedManual(
       `${LINES}start.md: users.md\nadmin.md#typo: users.md\nadmin.md#roles: policy.md#nowhere\n`,
     );
     assert.deepEqual(await check(root), [
       "[en ko] moved.yaml: admin.md#roles: the new address is not in the manual",
-      "[en ko] moved.yaml: start.md: the page is still in the navigation",
       "[en ko] moved.yaml: admin.md#typo: addresses.json has no such address",
+      "[en ko] moved.yaml: start.md: the page is still in the navigation",
     ]);
     write(root, { "moved.yaml": "admin.md: [users.md]\n" });
     await assert.rejects(check(root), /must have one new address/);
