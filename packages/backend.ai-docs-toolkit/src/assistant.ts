@@ -261,7 +261,7 @@ export function buildAssistantPanel(
   const t = labelsOf(lang);
   const e = escapeHtml;
   return `
-<aside class="assistant" data-assistant data-endpoint="${e(assistant.endpoint)}" data-timeout="${assistant.timeoutSeconds ?? 60}" data-strings="${e(JSON.stringify(t))}" aria-label="${e(t.title)}" hidden>
+<aside class="assistant" data-assistant data-endpoint="${e(assistant.endpoint)}" data-timeout="${assistant.timeoutSeconds ?? 60}" data-strings="${e(JSON.stringify(t))}" aria-label="${e(t.title)}" tabindex="-1" hidden>
   <div class="assistant__head">
     ${SPARK}<h2 class="assistant__title">${e(t.title)}</h2>
     <button class="assistant__clear" type="button" data-assistant-clear hidden>${e(t.clear)}</button>

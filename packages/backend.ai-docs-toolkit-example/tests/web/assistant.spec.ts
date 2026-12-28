@@ -54,7 +54,7 @@ async function open(
 const cors = { "access-control-allow-origin": "*" };
 const stream = (events: Array<[string, unknown]>) => (route: Route) =>
   route.fulfill({
-    headers: { ...cors, "content-type": "text/event-stream; charset=utf-8" },
+    headers: { ...cors, "content-type": "Text/Event-Stream; charset=utf-8" },
     body: events
       .map(
         ([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`,
@@ -295,6 +295,68 @@ test("closes with Escape, returns the focus, and keeps the conversation until it
   await panel(page).getByRole("button", { name: "Clear" }).click();
   await expect(panel(page).locator(".assistant__turn")).toHaveCount(0);
   await expect(field(page)).toBeFocused();
+});
+
+test("closes with Escape after a click on its texts or on Try again", async ({
+  page,
+}) => {
+  await open(page, (r) => r.fulfill({ headers: cors, status: 500 }));
+  const opener = page.getByRole("button", { name: "Ask AI" });
+  await opener.click();
+  await panel(page).getByText("Answers are written by AI").click();
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toBeHidden();
+
+  await opener.click();
+  await field(page).fill("x");
+  await field(page).press("Enter");
+  await panel(page).getByRole("button", { name: "Try again" }).click();
+  await expect(
+    panel(page).getByRole("button", { name: "Try again" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toBeHidden();
+});
+
+test("draws an answer in small pieces once per frame, not once per piece", async ({
+  page,
+}) => {
+  await open(page, stream([]));
+  await page.evaluate(() => {
+    const encoder = new TextEncoder();
+    const event = (name: string, data: unknown) =>
+      encoder.encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
+    window.fetch = async () => {
+      let sent = 0;
+      const body = new ReadableStream({
+        pull(controller) {
+          if (sent++ < 500) controller.enqueue(event("delta", { text: "a " }));
+          else controller.enqueue(event("done", {}));
+        },
+      });
+      return new Response(body, {
+        headers: { "content-type": "text/event-stream" },
+      });
+    };
+    const counter = { draws: 0 };
+    Object.assign(window, { counter });
+    new MutationObserver((records) => {
+      const isDraw = (r: MutationRecord) =>
+        (r.target as Element).className === "assistant__answer";
+      if (records.some(isDraw)) counter.draws++;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await field(page).fill("x");
+  await field(page).press("Enter");
+  await expect(page.getByRole("status")).toHaveText("The answer is complete.");
+  await expect(panel(page).locator(".assistant__answer")).toHaveText(
+    "a ".repeat(500).trim(),
+  );
+  const draws = await page.evaluate(
+    () => (window as unknown as { counter: { draws: number } }).counter.draws,
+  );
+  expect(draws).toBeLessThan(100);
 });
 
 /** Adds the panel and a footer of four groups to a page of the built example. */

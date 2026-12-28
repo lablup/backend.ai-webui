@@ -65,7 +65,7 @@ sequenceDiagram
 
 - **Setting**: `website.assistant.endpoint` 또는 환경 변수 `DOCS_ASSISTANT_ENDPOINT`이며, 환경 변수가 우선한다. 빈 환경 변수는 panel을 끈다. endpoint가 없으면 결과에 panel의 흔적이 없다.
 - **Address**: `https://`, 같은 server의 path, 또는 같은 컴퓨터의 `http://`다. 사용자 이름, `?` 부분, `#` 부분이 있으면 build가 멈춘다.
-- **Secrets**: `src/assistant.ts`는 `endpoint`와 `timeoutSeconds`만 받는다. key처럼 보이는 이름이나 값이 있으면 build가 멈추고, 오류 문구는 그 값을 되풀이하지 않는다.
+- **Secrets**: `src/assistant.ts`는 `endpoint`와 `timeoutSeconds`만 받는다. key처럼 보이는 이름이나 값이 있으면 build가 멈추고(endpoint의 host name은 key처럼 시작할 수 있어 검사하지 않는다), 오류 문구는 그 값을 되풀이하지 않는다.
 - **Offline copy**: standalone build에는 panel이 없고 footer에 다른 site로 가는 link가 없다.
 
 ### 6. panel과 server는 작은 형식 하나로 주고받는다
