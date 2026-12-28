@@ -6,7 +6,7 @@ navTitle: Installation
 
 Backend.AI WebUI can be used in two different forms.
 It can be used as a web service by connecting to a separate web address provided by the admins,
-or as an form of app provided as a stand-alone executable file which does not require separate installation.
+or as a stand-alone desktop app, Backend.AI Desktop, for Windows, macOS, and Linux.
 
 With web-based form of WebUI, users just need the latest versions of web browsers, no need to install platform-dependent desktop applications.
 
@@ -24,6 +24,8 @@ The stand-alone WebUI app ships with its own browser engine, so this check does 
 
 The stand-alone WebUI app can be downloaded from following link:
 https://github.com/lablup/backend.ai-webui/releases
+
+Release files are named `backend.ai-desktop-<version>-<os>-<arch>`. Download the file for your operating system.
 
 
 :::note
