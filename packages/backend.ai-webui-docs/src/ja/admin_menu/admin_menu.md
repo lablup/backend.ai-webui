@@ -33,7 +33,7 @@ navTitle: 管理者機能
 | **セッション** | [全ユーザーのセッションを探して終了する](#admin-sessions)、[待機中のセッションの順番を決める](#unified-view-for-pending-sessions) |
 | **デプロイ** | [デプロイ](#admin-deployments-page)、[モデルストア](#admin-model-store-management)、[デプロイメントプリセット](#deployment-presets)、[ランタイムパラメータ](#runtime-variant-presets)、[Prometheusプリセット](#prometheus-query-presets)を管理する |
 | **実行環境** | [イメージ、リソースプリセット、レジストリ](#manage-images)を管理する |
-| **Reservoir** | Hugging Faceのモデルをモデルフォルダに取り込む。クラスターで有効な場合にだけ表示されます |
+| **Reservoir** | Hugging Faceのモデルをモデルフォルダに取り込む。[システム設定](#system-settings)で**Reservoir を有効化**をオンにすると表示されます |
 | **スケジューラ** | [リソースをユーザーに公平に分ける](#fair-share-scheduler) |
 | **リソースポリシー** | [キーペアのリソースとセッション、ユーザーやプロジェクトのフォルダを制限する](#manage-resource-policy) |
 
