@@ -134,12 +134,6 @@ notification reports the reason instead. The main messages are:
   if the message persists, report it to your administrator together with the
   name of the session's resource group.
 
-The first three messages also ask you to try again later if an image commit is in
-progress. They say so whether or not one is running, so this is only a possible
-cause. If you are [saving the session as an image](#save-session-commit), wait
-until it finishes and then click the SSH/SFTP icon again. Otherwise, follow the
-advice for the message above.
-
 <a id="for-windows-filezilla"></a>
 
 ## For Windows / FileZilla
