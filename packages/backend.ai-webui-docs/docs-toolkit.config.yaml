@@ -105,6 +105,9 @@ productName: "Backend.AI WebUI Docs"
 website:
   editBaseUrl: "https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src"
   repoUrl: "https://github.com/lablup/backend.ai-webui"
+  # The first page of each language: src/<lang>/welcome.yaml. An archived version
+  # without that file keeps the generated home page.
+  welcomePage: welcome.yaml
   # The question panel is off. A deployment turns it on with the environment
   # variable DOCS_ASSISTANT_ENDPOINT (ADR 0072); never put a key in this file.
   footer:

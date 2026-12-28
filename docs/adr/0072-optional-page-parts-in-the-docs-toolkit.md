@@ -4,12 +4,12 @@
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- A docs site can add three parts: a third sidebar level, a footer with groups of links, and a [question panel](#glossary). Each is off by default under the rules of ADR 0071.
-- The third level is content. It follows the version and the language that hold it, so an archived version without it keeps its look.
+- A docs site can add four parts: a full-width welcome page, a third sidebar level, a footer with groups of links, and a [question panel](#glossary). Each is off by default under the rules of ADR 0071.
+- The welcome page and the third level are content. They follow the version and the language that hold them, so an archived version without them keeps its look.
 - The question panel is a thin client. It sends the question, the page address and the language to one address that the deployment sets, and shows the answer. The model, its key and its limits belong to the server behind that address.
 - No secret can be in the settings: a setting that looks like one stops the build.
 - The answer is untrusted. The panel adds it as text nodes, and only `http` and `https` addresses become links.
-- Out of scope: the server that answers, and the PDF pipeline, which ignores all three parts.
+- Out of scope: the server that answers, and the PDF pipeline, which ignores all four parts.
 
 ## Context
 
@@ -39,7 +39,7 @@ sequenceDiagram
 
 ### 1. Each part has its own files, written only when it is used
 
-- **Assets**: `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `assistant.css` and `assistant.js` in `templates/assets/` are written and linked only for pages that use the part. Shared stylesheets and scripts do not change, so other sites build to the same files.
+- **Assets**: `welcome.css`, `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `assistant.css` and `assistant.js` in `templates/assets/` are written and linked only for pages that use the part. Shared stylesheets and scripts do not change, so other sites build to the same files.
 - **Look**: the parts use the `--bai-*` tokens and define no color of their own.
 
 ### 2. A page can hold pages in the navigation, one level deep
@@ -97,12 +97,20 @@ sequenceDiagram
 - **Text**: the panel shows paragraphs, lists, bold, code and links of Markdown. HTML in an answer stays visible as characters.
 - **Duties of the server**: it allows the site's origin when it is another one, limits the number and the length of questions, and treats the page address as input that anyone can forge.
 
+### 7. The welcome page is a file in the language folder
+
+- **Setting**: `website.welcomePage: welcome.yaml` names a file in `src/<lang>/`. A language or version without the file gets the generated home page. A language that has both this file and a root `index.md` stops the build.
+- **Content**: `src/welcome-page.ts` defines the format: a title, tasks with an optional heading, and sections of the types `cards`, `goals`, `steps` and `links`. An unknown key, type or icon stops the build.
+- **Links**: the form is the one of the footer. A page or anchor that the language does not have is left out and is a `broken-link` diagnostic, because the file belongs to one language.
+- **Layout**: the page has no sidebar beside it. The narrow-screen drawer still lists the pages, and the version switcher stands at the top of the page.
+
 ## Rejected alternatives
 
 - **The widget of one vendor**: it needs no code of ours. It is rejected because its script runs in every page, and it does not work in an air-gapped network.
 - **A call from the page to a model API**: it needs no server. It is rejected because the key would be in a public file.
 - **A setting for the third level**: it would follow ADR 0071 to the letter. It is rejected because an archived version has no nested pages, so the navigation already says whether to show them.
 - **A setting that turns every group into a header section**: it is one line and covers all versions. It is rejected because it would also change archived versions, whose groups were not chosen as tabs.
+- **The welcome page as a Markdown file with HTML**: it needs no new format. It is rejected because each language would repeat the markup, and a broken link would not be reported.
 
 ## Consequences
 
@@ -114,6 +122,7 @@ sequenceDiagram
 ## Sources
 
 - #12404, decided on 2026-12-25.
+- #12438, the welcome page, decided on 2026-12-28.
 - [Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html), the format of the streamed answer.
 
 Related: [0071 — Opt-in site settings in the docs toolkit](0071-opt-in-site-settings-in-the-docs-toolkit.md), [0023 — Multi-version docs site from source archive branches](0023-multi-version-docs-site-from-source-archive-branches.md)
