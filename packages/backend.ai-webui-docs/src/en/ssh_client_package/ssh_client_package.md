@@ -18,7 +18,7 @@ The client must have the same version as your server. To see the version, click 
 
 ### Install it with pip
 
-The current client needs Python 3.13. Newer versions do not work yet. The [client documentation](https://client-py.docs.backend.ai) covers other versions of the client.
+The current client needs Python 3.13. Newer versions of Python do not work yet. The [client documentation](https://client-py.docs.backend.ai) covers other versions of the client. If your server is older, replace `python3.13` below with the Python version its client needs.
 
 ```bash
 export VERSION="<version of your server>"
@@ -31,7 +31,7 @@ backend.ai --help
 
 The user menu of the WebUI has **Downloads**, unless your administrator turned it off. Its **CLI** tab shows the install commands with your version filled in. The `export` lines below them log in with an access key instead; leave them out if you follow the steps here.
 
-The tab also offers the client as one file for Linux and for Macs with Apple Silicon, which needs no Python. This file is normally the newest version, so check that it fits your server.
+The tab also offers the client as one file for Linux and for Macs with Apple Silicon, which needs no Python. This file is normally the newest version, so check that it fits your server. Make the file executable with `chmod +x` and run it in place of `backend.ai`.
 
 <a id="prepare-with-docker-image"></a>
 
@@ -42,11 +42,13 @@ export VERSION="<version of your server>"
 docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 ```
 
+Follow the steps below inside the container. The container and the files in it are deleted when you leave it. [Your own SSH and SCP commands](#use-your-own-ssh-and-scp-commands) cannot reach a tunnel in the container; install the client with pip for them.
+
 <a id="setting-up-server-connection-for-cli"></a>
 
 ## Log in
 
-1. Create a file named `.env` in the folder where you run the client. Use the address you open in the browser for the WebUI:
+1. Create a file named `.env` in the folder where you run the client. Use the address you open in the browser for the WebUI, without the path after it, for example `https://webui.example.com`:
 
    ```bash
    BACKEND_ENDPOINT_TYPE=session
@@ -66,13 +68,15 @@ docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 
 ## Connect to a session
 
-You need the name of a running session. In these examples it is `my-session`. To keep the files you copy, start the session with a [mounted folder](#data-and-storage).
+You need the name of a running session. In these examples it is `my-session`. You find the name on the **Sessions** page. To keep the files you copy, start the session with a [mounted folder](#data-and-storage).
 
-To open a shell in the session:
+To open a shell in the session, run this command. You do not have to register a key for it.
 
 ```bash
 backend.ai ssh my-session
 ```
+
+<a id="use-your-own-ssh-and-scp-commands"></a>
 
 ### Use your own SSH and SCP commands
 
@@ -93,7 +97,7 @@ The private key must belong to the public key you registered in the [user settin
      work@127.0.0.1
    ```
 
-3. To copy a file into a mounted folder, use `scp` with the same port:
+3. To copy a file into a mounted folder, use `scp` with the same port. Replace `myfolder` with the name of your folder:
 
    ```bash
    scp -i ~/.ssh/id_ed25519 -P 9922 \

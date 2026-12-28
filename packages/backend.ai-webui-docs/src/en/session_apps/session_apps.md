@@ -32,7 +32,7 @@ In a browser, **SSH / SFTP** and **Visual Studio Code (Desktop)** appear only if
 
 ### Let other people open the app
 
-Normally only you can open the apps of your session.
+Normally only you can open the apps of your session. Your administrator decides whether **Open app to public** is shown. The desktop app never shows it.
 
 :::warning
 Anyone on the network who knows the address of a public app can use it, and with it the files and the terminal of your session. If you leave the address field empty, every IP address is allowed.
@@ -40,15 +40,15 @@ Anyone on the network who knows the address of a public app can use it, and with
 
 1. In the app launcher, select **Open app to public**.
 2. Enter the client IP addresses or ranges you want to allow, separated by commas, for example `10.0.0.0/24`.
-3. Click the app and give its address to the others.
+3. Click the app and give its address to the others. If the app was already open, it now gets a new address; only this one is public.
+
+To stop sharing, terminate the session. Opening the app again without the option does not close the public address.
 
 ### Use a port of your choice
 
-An app normally gets a random port. To ask for a certain one, select **Try preferred port** and enter a port from 1025 to 65534 before you click the app. If that port is taken or not allowed, the app does not open. Try another port, or clear **Try preferred port** to get a random one.
+An app normally gets a random port. Your administrator decides whether **Try preferred port** is shown. To ask for a certain one, select **Try preferred port** and enter a port from 1025 to 65534 before you click the app. If that port is taken or not allowed, the app does not open. Try another port, or clear **Try preferred port** to get a random one.
 
 The port counts only when the app is opened for the first time. An app that is already open keeps its port.
-
-Your administrator decides whether **Open app to public** and **Try preferred port** are shown. The desktop app never shows **Open app to public**.
 
 <a id="use-jupyter-notebook"></a>
 
@@ -59,8 +59,9 @@ A new notebook is saved in the folder you opened in Jupyter. If that is not a [m
 :::
 
 1. In the app launcher, click **Jupyter Notebook**.
-2. In Jupyter, open the **New** menu and select the environment of your session. An empty notebook opens.
-3. Enter your code and run it.
+2. In the file list of Jupyter, open a mounted folder. It has the name of the folder you selected when you started the session.
+3. Open the **New** menu and select the environment of your session. An empty notebook opens.
+4. Enter your code and run it.
 
 <a id="use-web-terminal"></a>
 
@@ -75,7 +76,7 @@ The terminal runs [tmux](https://github.com/tmux/tmux/wiki), which changes how y
 
 ### Copy text from the terminal
 
-tmux keeps copied text to itself. To copy to the clipboard of your computer, turn off its mouse support first:
+tmux keeps copied text to itself. To copy to the clipboard of your computer, turn off the mouse support of tmux first:
 
 1. Press `Ctrl+B`, type `:set -g mouse off` and press `Enter`. The text you type appears at the bottom of the screen.
 2. Select the text with the mouse and press `Ctrl+C`, or `Cmd+C` on a Mac.
@@ -110,18 +111,20 @@ If you set another prefix key in `.tmux.conf`, press that key instead of `Ctrl+B
 
 ## Track experiments with MLFlow
 
-If the environment of your session contains MLFlow, you can compare the parameters and results of your training runs in **MLFlow UI**.
+If the app launcher of your session lists **MLFlow UI**, you can compare the parameters and results of your training runs in it. If not, start a session with another environment.
 
-1. Open the terminal and start the MLFlow server:
+1. Open the terminal and start the MLFlow server in a mounted folder, so that the records are kept when the session ends:
 
    ```bash
+   cd "/home/work/<folder name>"
    mlflow ui --host 0.0.0.0
    ```
 
 2. In the app launcher, click **MLFlow UI**, then **I checked and I'll start**. The page of MLFlow opens in a new tab. If you see an error page, the MLFlow server is not running.
-3. Open a second shell with `Ctrl+B`, then `c`, and run the training example of MLFlow:
+3. Open a second shell with `Ctrl+B`, then `c`, and run the training example of MLFlow in the same folder:
 
    ```bash
+   cd "/home/work/<folder name>"
    wget https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py
    python train_diabetes.py
    ```

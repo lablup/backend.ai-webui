@@ -6,9 +6,9 @@ navTitle: SSH / SFTP 연결
 
 # SSH / SFTP 연결
 
-실행 중인 세션에 SSH로 연결하면 내 컴퓨터의 터미널이나 Visual Studio Code로 세션 안에서 작업하고, SFTP 프로그램으로 파일을 옮길 수 있습니다.
+실행 중인 세션에 SSH로 연결하면 내 컴퓨터의 터미널이나 Visual Studio Code로 세션 안에서 작업하고, SFTP 프로그램으로 파일을 옮길 수 있습니다. [마운트한 폴더](#data-and-storage)(`/home/work/<폴더 이름>`)에 둔 파일만 세션이 끝난 뒤에도 남습니다.
 
-세션을 시작하기 전에 [사용자 설정](#user-ssh-keypair-management)에서 SSH 키페어의 공개 키를 등록하세요. 개인 키는 내 컴퓨터에 둡니다.
+세션을 시작하기 전에 [사용자 설정](#user-ssh-keypair-management)에서 SSH 키페어의 공개 키를 등록하세요. 개인 키는 내 컴퓨터에 둡니다. 이미 실행 중인 세션에는 새로 등록한 키가 들어가지 않으므로 세션을 새로 시작합니다. [Visual Studio Code](#for-visual-studio-code)는 비밀번호로 연결하므로 키가 없어도 됩니다.
 
 <a id="open-ssh-connection"></a>
 
@@ -40,9 +40,9 @@ ssh -i ~/.ssh/id_ed25519 -p "$SESSION_PORT" \
 
 세션의 계정은 보통 `work`이며 창에도 늘 `work`로 나옵니다. 세션의 이미지가 다른 계정을 쓴다면 이 부분을 바꿉니다.
 
-키 파일의 권한이 너무 열려 있다는 경고가 나오면 `chmod 600 ~/.ssh/id_ed25519`를 실행하고 다시 연결합니다.
+키 파일의 권한이 너무 열려 있다는 경고가 나오면 `chmod 600 ~/.ssh/id_ed25519`를 실행하고 다시 연결합니다. `Permission denied (publickey)`가 나오면 개인 키가 등록한 공개 키와 짝인지, 키를 등록한 뒤에 시작한 세션인지 확인하세요.
 
-다른 키로도 로그인하려면 이름이 `.ssh`인 사용자 폴더를 만들고, 그 안의 `authorized_keys` 파일에 공개 키를 추가합니다. 사용자 설정에 등록한 공개 키도 이 파일에 함께 넣으세요. 이 폴더를 쓰는 세션에는 등록한 키가 자동으로 들어가지 않습니다.
+다른 키로도 로그인하려면 세션의 터미널에서 `/home/work/.ssh/authorized_keys` 파일에 그 공개 키를 추가합니다. 이 파일은 세션이 끝나면 없어집니다.
 
 <a id="for-windows-filezilla"></a>
 
@@ -57,17 +57,15 @@ Windows에서 하는 방법입니다. `.ppk` 키만 받는 프로그램을 쓴�
 
 이제 FileZilla를 설정합니다.
 
-1. FileZilla 설정의 연결 항목에서 **SFTP**를 열고 키 파일을 추가합니다.
+1. FileZilla의 **설정**에서 **연결**, **SFTP**를 차례로 열고 개인 키 파일을 추가합니다. 키를 변환했다면 `.ppk` 파일을 추가합니다.
 
    ![=628px](../images/filezilla_setting.webp)
 
-2. 사이트 관리자를 열고 창에 나온 호스트, 포트, 사용자로 새 사이트를 만듭니다.
+2. **사이트 관리자**를 열고 새 사이트를 만듭니다. 프로토콜은 **SFTP**로 정하고, 호스트, 포트, 사용자는 창에 나온 값을 입력합니다.
 
    ![=798px](../images/filezilla_site_setting.webp)
 
 3. 연결합니다. 처음에는 호스트 키를 믿을지 묻습니다. **OK**를 클릭합니다.
-
-파일은 [마운트한 폴더](#data-and-storage)로 옮기세요. 그래야 세션이 끝나도 남습니다.
 
 <a id="for-visual-studio-code"></a>
 
@@ -91,7 +89,7 @@ Windows에서 하는 방법입니다. `.ppk` 키만 받는 프로그램을 쓴�
 
 ![](../images/vscode_remote_ssh_select_host.webp)
 
-포트는 바뀔 수 있습니다. 나중에 연결이 되지 않으면 블록을 다시 복사하세요.
+포트는 바뀔 수 있습니다. 나중에 연결이 되지 않으면 파일에서 예전 블록을 지우고 새 블록을 붙여넣으세요.
 
 <a id="connection-errors"></a>
 

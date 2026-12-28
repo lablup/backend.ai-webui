@@ -94,7 +94,7 @@ If you ask for more than what is free now, the session waits as **PENDING**.
 
 ### Select an agent
 
-By default the scheduler chooses the server. If your administrator shows **Select Agent**, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.
+By default the scheduler chooses the agent, the server that runs the session. If your administrator shows **Select Agent**, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.
 
 Selecting an agent is supported only for sessions with a single container.
 
@@ -128,7 +128,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 ![=700px](../images/launch_session_data.webp)
 
-Two folders cannot have the same container path, and neither can a folder and an auto-mounted folder. The launcher shows an error until you change one of them.
+Each folder, including the auto-mounted ones, needs its own container path. The launcher shows an error until you change one of them.
 
 In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, or to upload files to it, click its name. The [folder explorer](#explore-folder) opens.
 
@@ -143,13 +143,13 @@ If a folder can no longer be mounted, for example because its sharing has ended,
 
 To reach a server that you run inside the session, enter its port in **Preopen Ports**. You cannot add a port after the session has started.
 
-- Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press `Enter`, a comma or a space after each one.
+- Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press `Enter`, or type a comma or a space, after each one.
 - The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.
 - Ports 2000, 2001, 2200, 7681 and 7682 are used by the system and cannot be opened.
 
 ![=700px](../images/launch_session_network.webp)
 
-When the session runs, each port is listed in the [app launcher](#use_session). It opens an empty page until your server listens on that port.
+When the session runs, each port is listed in the [app launcher](#use_session). A port opens an empty page until your server listens on it.
 
 <a id="confirm-and-launch"></a>
 
