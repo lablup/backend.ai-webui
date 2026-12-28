@@ -85,6 +85,8 @@ Before you start, register your SSH public key in [SSH Keypair Management](my_ac
 3. Click **Run SFTP server** in the notification. **SSH / SFTP Connection** opens.
 4. Connect with the **Host** and **Port** shown there, or copy a command from **Connection Example**. An SFTP program also asks for a user name, which is `work`, and for your private key file.
 
+If you closed the dialog, do not start another session. On the **Sessions** page, select **Upload Sessions**, click the session's name, and click **Run SFTP server** at the top right of the panel.
+
 :::warning
 Copy your files into `/home/work/<folder name>`. Files in any other place are lost when the session ends. Before you terminate it, check in the folder explorer that your files are there.
 :::

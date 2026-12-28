@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="แชท" />
   <meta name="twitter:description" content="คุยกับโมเดลภาษาที่คุณปรับใช้ไว้ และเปรียบเทียบคำตอบของหลายโมเดลแบบเคียงข้างกัน" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แชท","inLanguage":"th","description":"คุยกับโมเดลภาษาที่คุณปรับใช้ไว้ และเปรียบเทียบคำตอบของหลายโมเดลแบบเคียงข้างกัน","dateModified":"2026-12-28T16:36:11.000Z","url":"https://webui.docs.backend.ai/next/th/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แชท","inLanguage":"th","description":"คุยกับโมเดลภาษาที่คุณปรับใช้ไว้ และเปรียบเทียบคำตอบของหลายโมเดลแบบเคียงข้างกัน","dateModified":"2026-12-28T17:04:48.000Z","url":"https://webui.docs.backend.ai/next/th/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d7ca8ce)">v26.11.0-alpha.0 (d7ca8ce)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (116b377)">v26.11.0-alpha.0 (116b377)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -177,8 +177,8 @@
 <p data-bai-block="14">แชทใช้กับบริการนอก Backend.AI ที่เข้ากันได้กับ OpenAI ได้ด้วย และใช้กับการปรับใช้ของคนอื่นได้หากได้รับที่อยู่และโทเค็นการเข้าถึง บริการนั้นต้องยอมรับคำขอจากเบราว์เซอร์ของคุณ (CORS)</p>
 <ol>
 <li data-bai-block="15">เปิดรายการ <strong>การปรับใช้</strong> แล้วเลือก <strong>เชื่อมต่อการปรับใช้ที่กำหนดเอง…</strong></li>
-<li data-bai-block="16">ป้อน <strong>Base URL</strong> ของบริการ ซึ่งมักลงท้ายด้วย <code>/v1</code></li>
-<li data-bai-block="17">หากบริการต้องใช้ <strong>คีย์ API</strong> ให้ป้อนคีย์</li>
+<li data-bai-block="16">ป้อน <strong>Base URL</strong> ของบริการ ซึ่งมักลงท้ายด้วย <code>/v1</code> หากเป็นที่อยู่ของการปรับใช้ ให้เติม <code>/v1</code> ต่อท้าย</li>
+<li data-bai-block="17">หากบริการต้องใช้ <strong>คีย์ API</strong> ให้ป้อนคีย์ หากเป็นการปรับใช้ ให้ป้อนโทเค็นการเข้าถึง</li>
 <li data-bai-block="18">คลิก <strong>เชื่อมต่อ</strong></li>
 </ol>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>รูปที่ 31.2</figcaption></figure>
@@ -218,7 +218,7 @@
 
 <p data-bai-block="37">คลิก <strong>การดำเนินการเพิ่มเติม</strong> (⋮) ที่มุมขวาบนของการ์ด แล้วเลือก</p>
 <ul>
-<li data-bai-block="38"><strong>เคลียร์แชท</strong> ลบข้อความ รวมถึงข้อความใน <strong>ประวัติ</strong> แต่เก็บการ์ดไว้</li>
+<li data-bai-block="38"><strong>เคลียร์แชท</strong> ลบข้อความของการ์ดนี้ ซึ่งจะหายไปจาก <strong>ประวัติ</strong> ด้วย แต่เก็บการ์ดไว้</li>
 <li data-bai-block="39"><strong>ลบแชท</strong> ลบการ์ดพร้อมข้อความ แสดงเมื่อเปิดการ์ดไว้ตั้งแต่สองการ์ดขึ้นไป</li>
 </ul>
 <p><figure data-bai-block="40" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="336" height="314" /><figcaption>รูปที่ 31.6</figcaption></figure>

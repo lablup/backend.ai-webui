@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="チャット" />
   <meta name="twitter:description" content="デプロイした言語モデルと会話し、複数のモデルの回答を並べて比較できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"デプロイした言語モデルと会話し、複数のモデルの回答を並べて比較できます。","dateModified":"2026-12-28T16:37:55.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"デプロイした言語モデルと会話し、複数のモデルの回答を並べて比較できます。","dateModified":"2026-12-28T17:04:50.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d7ca8ce)">v26.11.0-alpha.0 (d7ca8ce)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (116b377)">v26.11.0-alpha.0 (116b377)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -177,8 +177,8 @@
 <p data-bai-block="14">Backend.AIの外にあるOpenAI互換のサービスとも会話できます。ほかのユーザーのデプロイも、アドレスとアクセストークンを教えてもらえば使えます。接続先のサービスが、ブラウザからのリクエストを受け付ける設定（CORS）になっている必要があります。</p>
 <ol>
 <li data-bai-block="15"><strong>デプロイ</strong>の一覧を開き、<strong>カスタムデプロイに接続…</strong> を選択します。</li>
-<li data-bai-block="16">サービスの<strong>Base URL</strong>を入力します。通常は<code>/v1</code>で終わります。</li>
-<li data-bai-block="17">サービスに<strong>APIキー</strong>が必要な場合は入力します。</li>
+<li data-bai-block="16">サービスの<strong>Base URL</strong>を入力します。通常は<code>/v1</code>で終わります。デプロイのアドレスの場合は、末尾に<code>/v1</code>を付けます。</li>
+<li data-bai-block="17">サービスに<strong>APIキー</strong>が必要な場合は入力します。デプロイの場合は、アクセストークンを入力します。</li>
 <li data-bai-block="18"><strong>接続</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="19" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>図 31.2</figcaption></figure>
@@ -218,7 +218,7 @@
 
 <p data-bai-block="37">カードの右上の<strong>その他の操作</strong>（⋮）をクリックし、次のどちらかを選択します。</p>
 <ul>
-<li data-bai-block="38"><strong>クリア・チャット</strong>: メッセージだけを削除します。<strong>履歴</strong>からも消えますが、カードは残ります。</li>
+<li data-bai-block="38"><strong>クリア・チャット</strong>: このカードのメッセージだけを削除します。<strong>履歴</strong>からも消えますが、カードは残ります。</li>
 <li data-bai-block="39"><strong>チャット削除</strong>: カードをメッセージごと削除します。カードが2つ以上開いているときに表示されます。</li>
 </ul>
 <p><figure data-bai-block="40" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 31.6</figcaption></figure>
