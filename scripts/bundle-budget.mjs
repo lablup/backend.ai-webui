@@ -76,11 +76,10 @@ function eagerChunks(dir, html) {
 
 // A link that fails before the script listens stays broken in Safari (#12455).
 function linksBeforeRetryScript(html) {
-  const tags = html.replace(/<!--[\s\S]*?-->/g, "");
-  const link = tags.search(/<link[^>]+rel="modulepreload"/);
-  const script = tags.search(
-    /<script\b[^>]*>(?:(?!<\/script>)[\s\S])*?=== 'modulepreload'/,
+  const link = html.search(
+    /<link(?=[^>]*\shref=)[^>]*\srel="modulepreload"/, // a link named in a comment has no href
   );
+  const script = html.indexOf("target.rel === 'modulepreload'");
   return link !== -1 && (script === -1 || link < script);
 }
 
