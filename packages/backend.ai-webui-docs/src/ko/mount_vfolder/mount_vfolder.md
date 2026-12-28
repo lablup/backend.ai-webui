@@ -30,7 +30,7 @@ navTitle: 스토리지 폴더 마운트
 선택한 폴더마다 다음 두 항목을 입력할 수 있습니다. 비워 두어도 됩니다.
 
 - **폴더 안의 경로 (source)**: 폴더 전체 대신 하위 폴더 하나를 마운트합니다. 입력란을 클릭하면 폴더를 둘러보며 고를 수 있습니다. 경로에 `..`은 쓸 수 없습니다.
-- **컨테이너 경로 (destination)**: 다른 위치에 마운트합니다. `/workspace`를 입력하면 `/workspace`에, `data`를 입력하면 `/home/work/data`에 마운트됩니다. 확인할 때는 `ls` 뒤에 이 경로를 씁니다.
+- **컨테이너 경로 (destination)**: 다른 위치에 마운트합니다. `/workspace`를 입력하면 `/workspace`에, `data`를 입력하면 `/home/work/data`에 마운트됩니다. 확인할 때는 `ls` 뒤에 이 경로를 씁니다. `/home/work` 밖에서는 `/home`, `/mnt`, `/opt`, `/tmp`, `/usr` 같은 시스템 폴더 안의 경로를 쓸 수 없습니다. 입력할 때는 오류가 나타나지 않지만 세션이 시작되지 않습니다.
 
 두 폴더의 컨테이너 경로가 같으면 안 됩니다. 자동 마운트 폴더의 경로와도 달라야 합니다.
 
@@ -47,7 +47,7 @@ navTitle: 스토리지 폴더 마운트
 
 1. **데이터** 페이지에서 폴더 이름을 클릭합니다.
 2. **메타데이터** 탭의 **자동 마운트**에서 **자동 마운트 추가**를 클릭합니다.
-3. **마운트 경로**에 세션 안의 경로를 입력합니다. 예: `/home/work/datasets`
+3. **마운트 경로**에 세션 안의 경로를 입력합니다. 예: `/home/work/datasets`. `/home/work` 밖에서는 `/home`, `/mnt`, `/opt`, `/tmp`, `/usr` 같은 시스템 폴더 안의 경로를 쓸 수 없고, 이런 경로로는 자동 마운트가 저장되지 않습니다.
 4. 폴더의 일부만 마운트하려면 **하위 경로**에 입력합니다. 마침표(`.`)는 폴더 전체를 뜻합니다.
 5. **마운트 권한**을 선택하고 **추가**를 클릭합니다.
 
@@ -61,7 +61,7 @@ navTitle: 스토리지 폴더 마운트
 
 ## 설치한 패키지를 세션이 바뀌어도 유지하기
 
-세션에 설치한 패키지는 세션과 함께 없어집니다. 폴더를 아래에 나오는 경로에 자동 마운트하고 거기에 설치하면 다음 세션에서도 쓸 수 있습니다.
+세션에 설치한 패키지는 세션과 함께 없어집니다. Python 패키지는 폴더를 아래에 나오는 경로에 자동 마운트하고 거기에 설치하면 다음 세션에서도 쓸 수 있습니다.
 
 <a id="using-pip-with-automountfolder"></a>
 
@@ -82,29 +82,6 @@ navTitle: 스토리지 폴더 마운트
 
 <a id="using-linuxbrew-with-automountfolder"></a>
 
-### Homebrew로 패키지 설치하기
+### Homebrew로 설치한 패키지
 
-`apt`와 `yum`에는 `sudo`가 필요한데, 관리자가 허용하지 않으면 세션에서 쓸 수 없습니다. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux)는 `sudo` 없이 동작합니다.
-
-1. [스토리지 폴더를 만듭니다](#create-storage-folder). **대상 프로젝트**에서 **내 프로젝트**를 선택해야 내 세션에만 마운트됩니다.
-2. 같은 창에서 **자동 마운트 설정**을 켜고 **마운트 경로**를 `/home/linuxbrew/.linuxbrew`로 지정합니다. **마운트 권한**은 **읽기 및 쓰기**로 둡니다.
-3. 새 세션을 시작하고 터미널을 엽니다.
-4. Homebrew를 설치합니다.
-
-   ```bash
-   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
-
-5. 이 터미널에서 `brew` 명령을 쓸 수 있게 합니다.
-
-   ```bash
-   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-   ```
-
-6. 패키지를 설치합니다.
-
-   ```bash
-   brew install hello
-   ```
-
-그 뒤에 만드는 세션에서도 Homebrew와 설치한 패키지를 그대로 씁니다. 새 세션에서 `brew`를 찾지 못하면 5단계의 명령을 다시 실행합니다. 세션마다 실행되게 하려면 [사용자 설정](#general-tab)의 `.bashrc`에 넣습니다.
+[Homebrew](https://docs.brew.sh/Homebrew-on-Linux)는 패키지를 `/home/linuxbrew`에 보관합니다. 이 경로에는 스토리지 폴더를 마운트할 수 없으므로 패키지는 세션과 함께 없어집니다. 패키지를 모든 세션에서 쓰려면 관리자에게 이미지에 넣어 달라고 요청합니다.

@@ -30,7 +30,7 @@ The folder is mounted under its own name: a folder named `test` is at `/home/wor
 Each selected folder has two optional fields:
 
 - **Path in folder (source)**: mounts a directory inside the folder instead of the whole folder. Click the field to browse the folder. The path cannot contain `..`.
-- **Container path (destination)**: mounts the folder somewhere else. `/workspace` mounts it at `/workspace`, and `data` mounts it at `/home/work/data`. To check, run `ls` with this path.
+- **Container path (destination)**: mounts the folder somewhere else. `/workspace` mounts it at `/workspace`, and `data` mounts it at `/home/work/data`. To check, run `ls` with this path. Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The launcher does not warn you, but the session does not start.
 
 Two folders cannot use the same container path. The paths of auto-mounted folders count too.
 
@@ -47,7 +47,7 @@ To auto-mount an existing folder:
 
 1. On the **Data** page, click the folder's name.
 2. In the **Metadata** tab, find **Auto-mount** and click **Add auto-mount**.
-3. Enter the **Mount path** in the session, for example `/home/work/datasets`.
+3. Enter the **Mount path** in the session, for example `/home/work/datasets`. A path in a system folder outside `/home/work`, such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`, is refused and the auto-mount is not saved.
 4. To mount only a part of the folder, enter it in **Subpath**. A dot (`.`) mounts the whole folder.
 5. Select the **Mount permission** and click **Add**.
 
@@ -61,7 +61,7 @@ The **Auto-mount** column on the **Data** page shows which folders are auto-moun
 
 ## Keep installed packages between sessions
 
-Packages you install in a session are lost with it. To have them in later sessions, install them in a folder that is auto-mounted at the path given below.
+Packages you install in a session are lost with it. To have Python packages in later sessions, install them in a folder that is auto-mounted at the path given below.
 
 <a id="using-pip-with-automountfolder"></a>
 
@@ -82,29 +82,6 @@ New sessions can use `tqdm` without installing it again. Packages are kept apart
 
 <a id="using-linuxbrew-with-automountfolder"></a>
 
-### Install packages with Homebrew
+### Packages installed with Homebrew
 
-`apt` and `yum` need `sudo`, which you cannot use in a session unless your administrator allows it. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) works without it.
-
-1. [Create a storage folder](#create-storage-folder). Under **Target Project**, select **My Project**, so that it is mounted only in your own sessions.
-2. In the same dialog, turn on **Auto-mount settings** and set **Mount path** to `/home/linuxbrew/.linuxbrew`. Leave **Mount permission** at **Read & Write**.
-3. Start a new session and open a terminal.
-4. Install Homebrew:
-
-   ```bash
-   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
-
-5. Make the `brew` command available in this terminal:
-
-   ```bash
-   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-   ```
-
-6. Install a package:
-
-   ```bash
-   brew install hello
-   ```
-
-New sessions can use Homebrew and the packages you installed with it. If a new session does not find `brew`, run the command of step 5 again. To run it in every session, add it to `.bashrc` in the [user settings](#general-tab).
+[Homebrew](https://docs.brew.sh/Homebrew-on-Linux) keeps its packages in `/home/linuxbrew`. A storage folder cannot be mounted there, so the packages are lost with the session. To have a package in every session, ask your administrator to add it to the image.
