@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T18:33:43.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T19:13:02.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -441,7 +441,7 @@
 警告も表示されます。</p>
 <p data-bai-block="102">ダイアログには次のフィールドがあります。触れなかったフィールドは、選択したどのユーザーでも変更されません。</p>
 <ul>
-<li data-bai-block="103"><strong>プロジェクト</strong>: 選択したすべてのユーザーのプロジェクト一覧を、ここで選択したプロジェクトに置き換えます。選択しなかったプロジェクトからは、ユーザーが外れます。</li>
+<li data-bai-block="103"><strong>プロジェクト</strong>: 選択したすべてのユーザーのプロジェクト一覧を、ここで選択したプロジェクトに置き換えます。選択しなかったプロジェクトからは、ユーザーが外れます。個人プロジェクトはそのまま残ります。ドメインにモデルストアのプロジェクトがある場合は、それも選択してください。ユーザーはこのプロジェクトから外れることができないため、選択しないと変更が拒否されます。</li>
 <li data-bai-block="104"><strong>ユーザーステータス</strong>: アカウントをアクティブ、非アクティブ、非アクティブ（キーペアを含む）のいずれかに設定します。確認前も一覧にありますが、既存のアカウントをこの状態に変更することはできません。</li>
 <li data-bai-block="105"><strong>リソースポリシー</strong>: 選択したすべてのアカウントにユーザーリソースポリシーを適用します。</li>
 <li data-bai-block="106"><strong>コンテナUID</strong>、<strong>コンテナGID</strong>、<strong>補助GID</strong>: コンテナ内のプロセスに割り当てられる数値IDを設定します。</li>
@@ -506,8 +506,9 @@
 <li data-bai-block="124"><strong>共有された仮想フォルダも削除しますか？</strong>: 完全削除されるユーザーが
 ほかのユーザーと共有していた仮想フォルダに適用されます。</li>
 <li data-bai-block="125"><strong>作成されたデプロイも削除しますか？</strong>: チェックすると、完全削除されるユーザーが
-作成したデプロイメントも併せて削除されます。チェックしない場合、それらのデプロイメントは
-削除されず、所有権が委任されます。</li>
+作成したデプロイメントも併せて削除されます。チェックしない場合、デプロイメントが
+残っているユーザーは完全に削除されません。ユーザーを完全に削除する前に、そのユーザーの
+デプロイメントを削除し、セッションが終了するまで待ってください。</li>
 </ul>
 <p><figure data-bai-block="126" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 23.18</figcaption></figure>
 </p>
@@ -2008,7 +2009,8 @@ Dockerレジストリからイメージのメタ情報を更新します。Backe
 <p data-bai-block="814">保持期間は、ユーザーを完全に削除した日から数えます。26.10へのアップグレードより前に削除した場合は、
 アップグレードした日から数えます。期間がすでに過ぎている場合は、ポリシーをオンにした後、まもなく
 プロジェクトが削除されます。</p>
-<p data-bai-block="815">実行中のデプロイメントがあるプロジェクトは、そのデプロイメントを終了した後にのみ削除されます。</p>
+<p data-bai-block="815">このようなプロジェクトのセッションが実行中の間、プロジェクトは削除されません。セッションが終了した後に削除され
+ます。ポリシーをオンにする前に、引き続き必要なファイルを他のプロジェクトのフォルダにコピーしてください。</p>
 </div></div>
 
 
