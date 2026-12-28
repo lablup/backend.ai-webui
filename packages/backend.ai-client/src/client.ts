@@ -46,11 +46,12 @@ import CryptoES from 'crypto-es';
 
 /**
  * Key stems whose values may carry secrets (passwords, API secret keys,
- * tokens, one-time codes, etc.). Request bodies are persisted to localStorage
- * as part of the debug log (`backendaiwebui.logs`); any value stored under a
- * key containing one of these stems (case-insensitive) is masked first so
- * credentials are never written in clear text — covering snake_case and
- * camelCase spellings alike (`new_password2`, `refreshToken`, `clientSecret`).
+ * tokens, one-time codes, etc.). Request bodies and URLs are persisted to
+ * localStorage as part of the debug log (`backendaiwebui.logs`); any value
+ * stored under a key containing one of these stems (case-insensitive) is
+ * masked first so credentials are never written in clear text — covering
+ * snake_case and camelCase spellings alike (`new_password2`, `refreshToken`,
+ * `clientSecret`).
  */
 const SENSITIVE_LOG_KEY_STEMS = [
   'password',
@@ -61,9 +62,15 @@ const SENSITIVE_LOG_KEY_STEMS = [
   'passphrase',
   'private_key',
   'privatekey',
+  'verification_code',
 ];
 
 const REDACTED_PLACEHOLDER = '********';
+
+const isSensitiveLogKey = (key: string) => {
+  const lowerKey = key.toLowerCase();
+  return SENSITIVE_LOG_KEY_STEMS.some((stem) => lowerKey.includes(stem));
+};
 
 /**
  * Recursively replaces the values of sensitive keys with a placeholder.
@@ -81,10 +88,7 @@ function redactSensitiveValues(value: unknown): unknown {
       if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
         continue;
       }
-      const lowerKey = key.toLowerCase();
-      redacted[key] = SENSITIVE_LOG_KEY_STEMS.some((stem) =>
-        lowerKey.includes(stem),
-      )
+      redacted[key] = isSensitiveLogKey(key)
         ? REDACTED_PLACEHOLDER
         : redactSensitiveValues(val);
     }
@@ -114,6 +118,51 @@ export function redactRequestParameters(params: unknown): unknown {
   return redactSensitiveValues(params);
 }
 
+/**
+ * Masks the values of sensitive query parameters in a request URL before it is
+ * written to the persisted debug log. Works on the text, not on `URL`, so a
+ * relative or malformed URL never throws and every other character is kept.
+ * A URL nested inside another parameter's value is not looked into.
+ */
+export function redactRequestUrl(url: string): string {
+  if (typeof url !== 'string') return url;
+  const queryStart = url.indexOf('?');
+  if (queryStart < 0) return url;
+  const query = url
+    .slice(queryStart + 1)
+    .split(/([&#])/)
+    .map((pair) => {
+      const keyEnd = pair.indexOf('=');
+      if (keyEnd < 1) return pair;
+      const rawKey = pair.slice(0, keyEnd);
+      let key = rawKey;
+      try {
+        key = decodeURIComponent(rawKey);
+      } catch {
+        // Malformed escape: judge the key as written.
+      }
+      return isSensitiveLogKey(key)
+        ? `${rawKey}=${REDACTED_PLACEHOLDER}`
+        : pair;
+    })
+    .join('');
+  return `${url.slice(0, queryStart)}?${query}`;
+}
+
+/** Applies the same masking to the entries already in the log. */
+function redactStoredLogs(logs: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(logs)) return [];
+  return logs.map((log) =>
+    typeof log?.requestUrl === 'string'
+      ? {
+          ...log,
+          requestUrl: redactRequestUrl(log.requestUrl),
+          requestParameters: redactRequestParameters(log.requestParameters),
+        }
+      : log,
+  );
+}
+
 export class Client {
   public code: string | null;
   public sessionId: string | null;
@@ -125,6 +174,7 @@ export class Client {
   public _apiVersion: string | null;
   public _apiVersionMajor: string | null;
   public _loginSessionId: string | null;
+  private _storedLogsRedacted = false;
   public is_admin: boolean;
   public is_superadmin: boolean;
   public kernelPrefix: string;
@@ -483,9 +533,9 @@ export class Client {
         isError: true,
         timestamp: new Date().toUTCString(),
         type: errorType,
-        requestUrl: rqst.uri,
-        requestMethod: rqst.method,
         // Re-thrown to consumers that may log it, so redact like the debug log.
+        requestUrl: redactRequestUrl(rqst.uri),
+        requestMethod: rqst.method,
         requestParameters: redactRequestParameters(rqst.body),
         statusCode: respOverlay.status,
         statusText: respOverlay.statusText,
@@ -539,7 +589,7 @@ export class Client {
       isError: false,
       timestamp: new Date().toUTCString(),
       type: '',
-      requestUrl: rqst.uri,
+      requestUrl: redactRequestUrl(rqst.uri),
       requestMethod: rqst.method,
       requestParameters: rqst.body,
       statusCode: respView.status,
@@ -558,17 +608,25 @@ export class Client {
     log_stack.push(current_log);
 
     if (previous_log) {
-      log_stack = log_stack.concat(previous_log);
+      // Later entries are masked when written, so one pass per client is enough.
+      log_stack = log_stack.concat(
+        this._storedLogsRedacted
+          ? previous_log
+          : redactStoredLogs(previous_log),
+      );
     }
     try {
       safeStorage.setItem('backendaiwebui.logs', JSON.stringify(log_stack));
+      this._storedLogsRedacted = true;
     } catch (e) {
       // console.warn('Local storage is full. Clearing part of the logs.');
       // localStorage is full, we will keep the recent 2/3 of the logs.
       let webuiLogs = JSON.parse(
         safeStorage.getItem('backendaiwebui.logs') || '[]',
       );
-      webuiLogs = webuiLogs.slice(0, Math.round((webuiLogs.length * 2) / 3));
+      webuiLogs = redactStoredLogs(
+        webuiLogs.slice(0, Math.round((webuiLogs.length * 2) / 3)),
+      );
       safeStorage.setItem('backendaiwebui.logs', JSON.stringify(webuiLogs));
       // Will not throw exception here since the request should be proceeded
       // even if it is not possible to write log to localStorage.
