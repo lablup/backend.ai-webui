@@ -12,7 +12,7 @@ Allow selected users to do more than ordinary users can, without making them sup
 
 A role consists of three things:
 
-- a scope: one domain, project or user the role is valid for. A domain is the largest unit and contains projects and users,
+- a scope: one domain, project or user the role is valid for (a domain is the largest unit and contains projects and users),
 - permissions: what may be done there, for example create folders,
 - the users who have the role.
 

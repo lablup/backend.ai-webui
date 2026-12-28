@@ -47,7 +47,7 @@ To stop, click **Cancel** in the notice on the page of the artifact, and confirm
 
 ## Import a version to a folder
 
-Importing downloads the files of a version to a model folder in a model store project. The version must be **SCANNED**, and the server needs a [Model Store project](#admin-model-store-management). This project cannot be created in the WebUI.
+Importing downloads the files of a version to a model folder in a Model Store project. The version must be **SCANNED**, and the server needs a [Model Store project](#admin-model-store-management). This project cannot be created in the WebUI.
 
 :::warning
 Files in the folder that have the same name are overwritten.
