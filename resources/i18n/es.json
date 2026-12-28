@@ -2194,7 +2194,7 @@
     "User": "Usuario",
     "Username": "Nombre de usuario",
     "Value": "Valor",
-    "ValueRequired": "Por favor, introduzca {{ nombre }}",
+    "ValueRequired": "Por favor, introduzca {{ name }}",
     "validation": {
       "InvalidEmailAddress": "Dirección de correo electrónico no válida.",
       "LetterNumber-_dot": "Permite letras, números y -_.",

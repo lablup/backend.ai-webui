@@ -1353,7 +1353,7 @@
       "Invited": "Kutsuttu onnistuneesti",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ poistuu projektin ‘{{projectName}}’ kaikilta jäseniltä. Haluatko poistua?",
       "LeaveSharedFolder": "Jätä jaettu kansio",
-      "LeaveSharedFolderDesc": "Haluatko jättää jaetun kansion '{{Folderinimi}}'?",
+      "LeaveSharedFolderDesc": "Haluatko jättää jaetun kansion '{{folderName}}'?",
       "NoMoreInvitation": "Arvostelukutsuja ei ole.",
       "NoOneWasInvited": "Ketään ei ole kutsuttu, koska kutsu on jo olemassa",
       "NoOneWasShared": "Ryhmäkansion jakaminen epäonnistui",
@@ -2194,7 +2194,7 @@
     "User": "Käyttäjä",
     "Username": "Käyttäjätunnus",
     "Value": "Arvo",
-    "ValueRequired": "Kirjoita {{ nimi }}",
+    "ValueRequired": "Kirjoita {{ name }}",
     "validation": {
       "InvalidEmailAddress": "Virheellinen sähköpostiosoite.",
       "LetterNumber-_dot": "Sallii kirjaimet, numerot ja -_.",
@@ -2327,7 +2327,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Tämä paluuosoite ei ole sallittu. Vain tämän palvelimen kanssa samalla sivustolla olevia osoitteita voi käyttää.",
-    "ConfirmLoginMessage": "Haluatko kirjautua sisään {{käyttäjätunnus}} ({{email}}) tilille?",
+    "ConfirmLoginMessage": "Haluatko kirjautua sisään {{username}} ({{email}}) tilille?",
     "InteractiveLoginWithBackendAI": "Kirjaudu sisään Backend.AI-tililläsi",
     "RedirectDestination": "Uudelleenohjauksen kohde",
     "ServiceName": "Palvelunimi",

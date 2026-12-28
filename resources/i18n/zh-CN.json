@@ -1353,7 +1353,7 @@
       "Invited": "已成功邀请",
       "LeaveProjectSharedFolderDesc": "文件夹“{{folderName}}”将从项目“{{projectName}}”的所有成员中移除。要退出吗？",
       "LeaveSharedFolder": "留下共享文件夹",
-      "LeaveSharedFolderDesc": "您要留下共享文件夹“ {{foldername}}”？",
+      "LeaveSharedFolderDesc": "您要留下共享文件夹“ {{folderName}}”？",
       "NoMoreInvitation": "没有审查邀请。",
       "NoOneWasInvited": "没有人被邀请，因为邀请已经存在",
       "NoOneWasShared": "无法共享群组文件夹",
@@ -1815,7 +1815,7 @@
     "TypeNameToConfirmDeletion": "请输入名称以确认删除。",
     "ask": {
       "DoYouWantToDelete": "您确定要删除吗？",
-      "DoYouWantToDeleteSomething": "您确定要删除\"{{ 名称 }}}\"吗？",
+      "DoYouWantToDeleteSomething": "您确定要删除\"{{ name }}\"吗？",
       "DoYouWantToProceed": "您要继续吗？",
       "DoYouWantToResetChanges": "您想重置您的更改吗？"
     },

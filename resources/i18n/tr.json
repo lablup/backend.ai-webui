@@ -1256,7 +1256,7 @@
       "FolderNameMismatched": "Klasör adı eşleşmiyor. Lütfen giriş alanında boşluk karakteri olup olmadığını kontrol edin.",
       "FolderQuota": "Kapasite",
       "FolderRenamed": "Klasör yeniden adlandırıldı",
-      "FolderRestored": "{{ klasörAdı }} klasörü geri yüklendi.",
+      "FolderRestored": "{{ folderName }} klasörü geri yüklendi.",
       "FolderSharePermission": "Klasör paylaşım izni",
       "FolderUpdated": "Klasör seçenekleri güncellendi",
       "FolderUsing": "Kullanma",
@@ -2047,7 +2047,7 @@
   "explorer": {
     "DeletingSelectedItems": "Seçili dosyalar siliniyor. Lütfen bekleyin.",
     "FileUploadCancelled": "Dosya yükleme kullanıcı isteği ile iptal edildi.",
-    "FileUploadFailed": "Bazı dosyaları '{{{folderName}}' klasörüne yükleyemedi.",
+    "FileUploadFailed": "Bazı dosyaları '{{folderName}}' klasörüne yükleyemedi.",
     "Filename": "Dosya adı",
     "FolderDetailUnavailable": "Klasör ayrıntıları kullanılamıyor",
     "FolderNotFoundOrNoAccess": "Klasör bulunamadı veya erişim reddedildi",
@@ -2327,7 +2327,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Bu dönüş adresine izin verilmiyor. Yalnızca bu sunucuyla aynı sitedeki adresler kullanılabilir.",
-    "ConfirmLoginMessage": "{{kullanıcı adı}} ile giriş yapmak ister misiniz? ({{email}}) hesabınız var mı?",
+    "ConfirmLoginMessage": "{{username}} ile giriş yapmak ister misiniz? ({{email}}) hesabınız var mı?",
     "InteractiveLoginWithBackendAI": "Backend.AI hesabınızla giriş yapın",
     "RedirectDestination": "Yönlendirme hedefi",
     "ServiceName": "Hizmet adı",

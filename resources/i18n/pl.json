@@ -1353,7 +1353,7 @@
       "Invited": "Pomyślnie zaproszono",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ zostanie usunięty z projektu ‘{{projectName}}’ dla wszystkich jego członków. Czy chcesz go opuścić?",
       "LeaveSharedFolder": "Zostaw wspólny folder",
-      "LeaveSharedFolderDesc": "Czy chcesz zostawić udostępniony folder „{{foldername}}”?",
+      "LeaveSharedFolderDesc": "Czy chcesz zostawić udostępniony folder „{{folderName}}”?",
       "NoMoreInvitation": "Brak zaproszeń do recenzji.",
       "NoOneWasInvited": "Nikt nie został zaproszony, ponieważ zaproszenie już istnieje",
       "NoOneWasShared": "Nie udało się udostępnić folderu grupy",
@@ -2195,7 +2195,7 @@
     "User": "Użytkownik",
     "Username": "Nazwa Użytkownika",
     "Value": "Wartość",
-    "ValueRequired": "Wprowadź {{ imię }}",
+    "ValueRequired": "Wprowadź {{ name }}",
     "validation": {
       "InvalidEmailAddress": "Nieprawidłowy adres e -mail.",
       "LetterNumber-_dot": "Umożliwia litery, cyfry i -_.",

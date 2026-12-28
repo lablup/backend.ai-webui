@@ -1311,7 +1311,7 @@
     "CancelPull": "Çekmeyi iptal et",
     "CancelingWillRestartThePulling": "İptal etme, çekmeyi yeniden başlatacak",
     "FailedToCancelThePulling": "Çekmeyi iptal edemedi.",
-    "VersionIsPullingNow": "{{sürümversion} sürüm şimdi çekiliyor.",
+    "VersionIsPullingNow": "{{version}} sürüm şimdi çekiliyor.",
     "VersionPullCanceledSuccessfully": "{{version}} sürümünün çekilmesi başarıyla iptal edildi.",
     "WARNING": "UYARI",
     "YouAreAboutToCancelThisVersion": "Bu sürümü iptal etmek üzeresiniz"
