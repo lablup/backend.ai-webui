@@ -144,16 +144,14 @@ refer to the [2FA Setup](#2fa-setup) section in Top Bar Features.
 
 ### Concurrent session detection
 
-If you attempt to log in while your account is already logged in from another
-browser or device, a confirmation dialog will appear informing you that an
-existing session is active. You can choose to end the existing session and
-proceed with the new login, or cancel to keep the existing session.
+Your administrator can limit how many logins your account has at once. If you
+have reached the limit, the **Logged in elsewhere** dialog appears when you log
+in. **Login** ends your oldest login and logs you in here. **Cancel** keeps it.
+Without a limit no dialog appears, even if you are logged in elsewhere.
 
 :::note
-This feature helps prevent unintended concurrent access to your account. If you
-see this dialog unexpectedly, it may indicate that someone else is using your
-credentials. In that case, proceed with the login to terminate the other session
-and consider changing your password.
+If you see this dialog unexpectedly, someone else may be using your credentials.
+In that case, consider changing your password.
 :::
 
 After logging in, you can check the information of the current resource usage on
