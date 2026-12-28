@@ -201,7 +201,7 @@ Files on your own server need these names under the address:
 | **Login plugin path** | A plugin for the login page. | One path | Empty |
 | **Page plugin paths** | Plugins that add pages to the menu. | Paths, separated by commas | Empty |
 
-A path is relative to `/dist/plugins/` on the web server and is written without `.js`. Letters, digits, `-` and `_` are allowed, and `/` between folders. A path that breaks this rule is marked and not saved.
+The WebUI loads a plugin from `<WebUI address>/dist/plugins/<path>.js`. This is a web address, not a folder at the root of the server's disk. Enter only the path, without `.js`. Letters, digits, `-` and `_` are allowed, and `/` between folders. A path that breaks this rule is marked and not saved.
 
 <a id="system-announcement"></a>
 
@@ -254,12 +254,12 @@ Sessions on several nodes talk to each other over an overlay network. See [clust
 
 <a id="scheduler-default-options"></a>
 
-### Set how often a session is retried
+### Session creation retries
 
-If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue, so that one session does not block the others. A [resource group](#scheduling-methods) with a value of its own ignores this one.
+This dialog saves a number of retries for each scheduler. The server keeps the number but does not use it to decide when a session is tried again. That is set in **Default Session Options** > **Handler Options** of the [resource group](#manage-resource-group): after that many failed tries, a waiting session gets a lower priority, so that it does not block the others.
 
 1. Next to **Scheduler**, click **Config**.
-2. Select the scheduler whose retries you want to set: **FIFO**, **LIFO**, **DRF** or **Fair Share**. This does not change which scheduler a resource group uses.
+2. Select the scheduler: **FIFO**, **LIFO**, **DRF** or **Fair Share**. This does not change which scheduler a resource group uses.
 3. In **Session creation retries**, enter a number, or select **Unset** to remove the value. For schedulers other than **FIFO**, only **Unset** can be saved.
 4. Click **Save**.
 
