@@ -73,11 +73,17 @@ export function createSchemaValidator(
 
       if (!valid && validate.errors) {
         for (const err of validate.errors) {
+          // An `if` error only repeats that the `then` errors beside it exist.
+          if (err.keyword === 'if') continue;
+          const unknownKey =
+            err.keyword === 'additionalProperties'
+              ? ` ('${err.params.additionalProperty}')`
+              : '';
           const line = config.findLineForPath(model, err.instancePath);
           const path = formatPath(err.instancePath);
           markers.push({
             severity: monaco.MarkerSeverity.Warning,
-            message: `${path}: ${err.message ?? 'Schema validation error'}`,
+            message: `${path}: ${err.message ?? 'Schema validation error'}${unknownKey}`,
             startLineNumber: line,
             startColumn: 1,
             endLineNumber: line,
