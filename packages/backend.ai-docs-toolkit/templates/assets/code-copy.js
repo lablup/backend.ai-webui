@@ -1,4 +1,5 @@
-/* docs-toolkit code-block "Copy" button (F4).
+/* docs-toolkit clipboard script: the code-block "Copy" button (F4), and the
+ * heading "#" link, whose click also copies the heading's address.
  *
  * For every <pre> rendered by Shiki (marked with .doc-code-block, or any
  * <pre><code>) we inject a small button. Click → copy the raw code text to
@@ -55,6 +56,7 @@
     ta.setAttribute("readonly", "");
     ta.style.position = "absolute";
     ta.style.left = "-9999px";
+    var prevFocus = document.activeElement;
     document.body.appendChild(ta);
     var prevSelection = document.getSelection();
     var prevRange =
@@ -72,6 +74,10 @@
     if (prevRange && prevSelection) {
       prevSelection.removeAllRanges();
       prevSelection.addRange(prevRange);
+    }
+    /* Selecting the textarea took the focus; give it back to the control. */
+    if (prevFocus && typeof prevFocus.focus === "function") {
+      prevFocus.focus({ preventScroll: true });
     }
     return ok
       ? Promise.resolve()
@@ -233,11 +239,88 @@
     window.addEventListener("resize", syncOverflow, { passive: true });
   }
 
+  /* The heading's address as the address bar shows it, without the query. */
+  function headingUrl(link) {
+    var url = new URL(link.href);
+    url.search = "";
+    return url.href;
+  }
+
+  /* The label lives in <body>, not in the heading, so the heading's text and
+   * accessible name stay as they are. Empty means hidden. */
+  function makeHeadingStatus(copiedLabel) {
+    var status = document.createElement("div");
+    status.className = "doc-heading-copied";
+    status.setAttribute("role", "status");
+    document.body.appendChild(status);
+    var timer = 0;
+    var current = null;
+
+    function hide() {
+      clearTimeout(timer);
+      status.textContent = "";
+      /* Back to the corner: a hidden box still counts in the page's width. */
+      status.style.left = "";
+      status.style.top = "";
+      if (current) current.removeAttribute("data-copied");
+      current = null;
+    }
+
+    function show(link) {
+      link.setAttribute("data-copied", "");
+      current = link;
+      status.textContent = copiedLabel;
+      /* Page coordinates, so the label moves with the jump to the heading. */
+      var gap = 8;
+      var at = link.getBoundingClientRect();
+      var left = at.right + gap;
+      var top = at.top + (at.height - status.offsetHeight) / 2;
+      var maxLeft =
+        document.documentElement.clientWidth - status.offsetWidth - gap;
+      if (left > maxLeft) {
+        /* No room beside the "#": above it, inside the viewport. */
+        left = Math.max(gap, maxLeft);
+        top = at.top - status.offsetHeight;
+      }
+      status.style.left = left + window.scrollX + "px";
+      status.style.top = top + window.scrollY + "px";
+      timer = setTimeout(hide, 1500);
+    }
+
+    return function (link) {
+      hide();
+      /* A new task between emptying and filling, so a repeated press is
+       * announced again. */
+      timer = setTimeout(function () {
+        show(link);
+      }, 50);
+    };
+  }
+
+  /* Never calls preventDefault: the jump to the heading is the browser's. */
+  function initHeadingLinks(labels) {
+    var showCopied = makeHeadingStatus(labels.copied);
+    document.addEventListener("click", function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      var link = e.target.closest("a.hash-link");
+      if (!link) return;
+      copyText(headingUrl(link)).then(
+        function () {
+          showCopied(link);
+        },
+        function () {},
+      );
+    });
+  }
+
   function init() {
     var root =
       document.querySelector("[data-copy-label], [data-copied-label]") ||
       document.body;
     var labels = getLabels(root);
+    initHeadingLinks(labels);
     /* Target every <pre> the markdown renderer produced. Shiki output uses
      * <pre class="shiki ..."><code>…</code></pre>; legacy non-highlighted
      * code blocks are plain <pre><code>. Both shapes match this query. */

@@ -30,8 +30,10 @@ const runsOnOneWorker =
   process.env.VITEST_MAX_WORKERS === '1' || availableParallelism() < 4;
 const forkPoolTests = [
   'src/components/Chat/ChatCardMessages.test.tsx',
+  'src/components/Chat/ChatCard.test.tsx',
   'src/components/Chat/ChatHistory.test.ts',
   'src/components/Chat/ChatModel.test.ts',
+  'src/components/Chat/CustomEndpointForm.test.tsx',
   'src/components/Chat/customEndpointKeyStore.test.ts',
   'src/components/GlobalSearchPalette/GlobalSearchPalette.test.tsx',
   'src/components/WebUIAssistant/WebUIAssistantConnectModal.test.tsx',
