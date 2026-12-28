@@ -1,8 +1,8 @@
 {
-  "base": "fix/gh-12477-skip-failed-endpoint-recheck",
+  "base": "main",
   "head": "refactor/gh-12485-login-endpoint-step-name",
-  "baseSha": "866edea69b43fe6ee8a840791a41d9375acfb229",
-  "headSha": "3bfba3313b0e5938cd679930c67432d057394fb0",
+  "baseSha": "7af20a7b11c0baffa97a631876194a3523626a26",
+  "headSha": "a136717fb5b19b2d18b4fec547bd2f735bbab419",
   "adrs": [
     {
       "id": "0052",

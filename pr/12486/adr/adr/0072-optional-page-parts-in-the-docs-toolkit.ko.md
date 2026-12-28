@@ -4,12 +4,12 @@
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
-- docs site는 세 부분을 더할 수 있다: sidebar의 3단, link 묶음이 있는 footer, [question panel](#용어). 각각은 ADR 0071의 규칙에 따라 기본값이 꺼짐이다.
-- 3단은 내용이다. 그 내용을 가진 version과 언어를 따르므로, 내용이 없는 archive된 version은 모습을 유지한다.
+- docs site는 네 부분을 더할 수 있다: 전체 폭 welcome page, sidebar의 3단, link 묶음이 있는 footer, [question panel](#용어). 각각은 ADR 0071의 규칙에 따라 기본값이 꺼짐이다.
+- welcome page와 3단은 내용이다. 그 내용을 가진 version과 언어를 따르므로, 내용이 없는 archive된 version은 모습을 유지한다.
 - question panel은 얇은 client다. 질문, page 주소, 언어를 배포가 정한 주소 하나로 보내고 답을 보여 준다. model과 그 key, 사용 한도는 그 주소 뒤의 server가 맡는다.
 - 설정에는 비밀값을 넣을 수 없다. 비밀값처럼 보이는 설정이 있으면 build가 멈춘다.
 - 답은 신뢰하지 않는다. panel은 답을 text node로만 넣고, `http`와 `https` 주소만 link로 만든다.
-- 범위 밖: 답하는 server, 그리고 세 부분을 모두 무시하는 PDF pipeline.
+- 범위 밖: 답하는 server, 그리고 네 부분을 모두 무시하는 PDF pipeline.
 
 ## Context
 
@@ -39,7 +39,7 @@ sequenceDiagram
 
 ### 1. 각 부분은 자기 파일을 가지며 쓸 때만 만든다
 
-- **Assets**: `templates/assets/`의 `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `assistant.css`, `assistant.js`는 그 부분을 쓰는 page가 있을 때만 쓰이고 link된다. 공유 stylesheet와 script는 바뀌지 않으므로 다른 site는 같은 파일로 build된다.
+- **Assets**: `templates/assets/`의 `welcome.css`, `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `assistant.css`, `assistant.js`는 그 부분을 쓰는 page가 있을 때만 쓰이고 link된다. 공유 stylesheet와 script는 바뀌지 않으므로 다른 site는 같은 파일로 build된다.
 - **Look**: 각 부분은 `--bai-*` token을 쓰고 자기 색을 정의하지 않는다.
 
 ### 2. navigation의 page는 한 단계 아래에 page를 가질 수 있다
@@ -97,12 +97,20 @@ sequenceDiagram
 - **Text**: panel은 Markdown의 문단, 목록, 굵은 글씨, code, link를 보여 준다. 답에 든 HTML은 글자 그대로 보인다.
 - **Duties of the server**: server는 site의 origin이 자신과 다르면 그 origin을 허용하고, 질문의 수와 길이를 제한하고, page 주소를 누구나 꾸밀 수 있는 입력으로 다룬다.
 
+### 7. welcome page는 언어 폴더의 파일이다
+
+- **Setting**: `website.welcomePage: welcome.yaml`은 `src/<lang>/`에 있는 파일의 이름이다. 파일이 없는 언어나 version은 생성된 home page를 얻는다. 한 언어에 이 파일과 최상위 `index.md`가 모두 있으면 build가 멈춘다.
+- **Content**: 형식은 `src/welcome-page.ts`가 정의한다: 제목, heading을 붙일 수 있는 할 일, 그리고 `cards`, `goals`, `steps`, `links` 유형의 section이다. 모르는 key, 유형, icon이 있으면 build가 멈춘다.
+- **Links**: 형태는 footer의 link와 같다. 그 언어에 없는 page나 anchor는 빼고 `broken-link` diagnostic으로 알린다. 파일이 한 언어에만 속하기 때문이다. 배포는 이를 경고만 하므로 매뉴얼의 link는 CI에서 `scripts/check-help-anchors.mjs`가 검사한다. 오프라인 사본에는 다른 site로 가는 link가 없다: step은 글을 남기고 다른 항목은 뺀다.
+- **Layout**: 이 page 옆에는 sidebar가 없다. 좁은 화면의 drawer는 그대로 page를 나열하고, version 선택은 page 위쪽에 있다.
+
 ## 대안과 기각 사유
 
 - **한 업체의 widget**: 우리 code가 필요 없다. 그 업체의 script가 모든 page에서 실행되고, 외부와 끊긴 network에서는 동작하지 않아서 기각한다.
 - **page에서 model API를 바로 호출**: server가 필요 없다. key가 공개 파일에 들어가므로 기각한다.
 - **3단을 켜는 설정**: ADR 0071을 글자 그대로 따른다. archive된 version에는 중첩된 page가 없어서 navigation이 이미 표시 여부를 말해 주므로 기각한다.
 - **모든 묶음을 header의 section으로 바꾸는 설정**: 한 줄로 모든 version에 적용된다. tab으로 쓰려고 고른 묶음이 아닌 archive된 version의 모습까지 바꾸므로 기각한다.
+- **HTML을 넣은 Markdown 파일로 만든 welcome page**: 새 형식이 필요 없다. 언어마다 markup을 되풀이해야 하고 깨진 link가 보고되지 않아서 기각한다.
 
 ## Consequences
 
@@ -114,6 +122,7 @@ sequenceDiagram
 ## 출처
 
 - #12404, 2026-12-25에 결정했다.
+- #12438의 welcome page, 2026-12-28에 결정했다.
 - [Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html), 나누어 오는 답의 형식이다.
 
 관련: [0071 — Opt-in site settings in the docs toolkit](0071-opt-in-site-settings-in-the-docs-toolkit.ko.md), [0023 — Multi-version docs site from source archive branches](0023-multi-version-docs-site-from-source-archive-branches.ko.md)
