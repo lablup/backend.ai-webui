@@ -1,7 +1,12 @@
 import type { RepoContext } from '../repo-context.js';
 import { loadBookConfig } from './docs-config.js';
 import type { MarkdownHeading, ParsedMarkdown } from './markdown.js';
-import { parseMarkdown, searchableText, sliceSection } from './markdown.js';
+import {
+  parseMarkdown,
+  searchableText,
+  sliceIntroduction,
+  sliceSection,
+} from './markdown.js';
 import { slugFromPath } from './slug.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -9,8 +14,8 @@ import { join, relative, sep } from 'node:path';
 /** The language the index is built from. Recall never depends on `--lang`. */
 export const INDEX_LANG = 'en';
 
-/** Result unit: the deepest heading. h1 is the page container, h5+ is body. */
-export const SECTION_LEVELS = [2, 3, 4];
+/** Result unit: the deepest heading. An h1 covers the page's introduction; h5+ is body. */
+export const SECTION_LEVELS = [1, 2, 3, 4];
 
 export interface DocsPage {
   /** URL slug, e.g. `admin_menu`. */
@@ -99,7 +104,10 @@ export function loadDocsSections(pages: DocsPage[]): DocsSection[] {
   for (const page of pages) {
     page.parsed.headings.forEach((heading, index) => {
       if (!SECTION_LEVELS.includes(heading.level)) return;
-      const { body } = sliceSection(page.parsed, index);
+      const { body } =
+        heading.level === 1
+          ? sliceIntroduction(page.parsed, index)
+          : sliceSection(page.parsed, index);
       sections.push({
         page,
         heading,

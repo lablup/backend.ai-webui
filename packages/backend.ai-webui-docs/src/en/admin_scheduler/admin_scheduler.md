@@ -41,6 +41,7 @@ The page has four steps: **Resource Group**, **Domain**, **Project** and **User*
 | **Default Weight** | The weight of every domain, project and user without a weight of their own. 0 or more, in steps of 0.1. |
 | **Resource Weight** | How much each type of resource counts, for example a GPU compared with a CPU core. 0 or more, in steps of 0.1. Shown only if the resource group has resources. |
 
+<a id="fair-share-project"></a>
 <a id="editing-fair-share-weights"></a>
 
 ## Set the weight of a domain, project or user

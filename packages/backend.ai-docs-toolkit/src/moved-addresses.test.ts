@@ -224,6 +224,9 @@ describe("check:addresses", () => {
       '[en ko] moved.yaml: the section has the title of one from admin, now on policy, add "start.md#limits: <new page>.md"',
       '[en ko] moved.yaml: the section has the title of one from start, now on policy, add "admin.md#limits: <new page>.md"',
     ]);
+    // So does a line that sends the rival to another section of that page.
+    write(root, { "moved.yaml": LINES });
+    assert.deepEqual(await check(root), []);
     // A line for the one that was cut settles both.
     write(root, { "moved.yaml": "admin.md: users.md\nstart.md#limits: start.md\n" });
     assert.deepEqual(await check(root), []);
@@ -248,6 +251,18 @@ describe("check:addresses", () => {
     await quiet(() => checkAddresses(configOf(root), { write: true }));
     assert.deepEqual(await check(root), []);
 
+    // Renamed in its language: the other one never had it and needs nothing.
+    write(root, {
+      "en/extra2.md": "# Extra\n\n## More\n",
+      "book.config.yaml": nav(all + item("extra2.md"), all),
+    });
+    assert.deepEqual(await check(root), [
+      '[en] moved.yaml: the page is gone, add "extra.md: <new page>.md"',
+    ]);
+    write(root, { "moved.yaml": `${LINES}extra.md: extra2.md\n` });
+    assert.deepEqual(await check(root), []);
+    write(root, { "moved.yaml": LINES });
+
     // A page that was in both leaves one: its line is needed there only.
     write(root, { "book.config.yaml": nav(all + item("extra.md"), all + item("extra.md")) });
     await quiet(() => checkAddresses(configOf(root), { write: true }));
@@ -256,6 +271,19 @@ describe("check:addresses", () => {
       "moved.yaml": `${LINES}extra.md: users.md\nextra.md#more: users.md\n`,
     });
     assert.deepEqual(await check(root), []);
+
+    // A page with only a title in one language is an address there too.
+    write(root, {
+      "ko/title.md": "# 제목\n",
+      "en/title.md": "# Title\n\n## Body\n",
+      "book.config.yaml": nav(all + item("title.md"), all + item("title.md")),
+      "moved.yaml": LINES + "extra.md: users.md\nextra.md#more: users.md\n",
+    });
+    await quiet(() => checkAddresses(configOf(root), { write: true }));
+    write(root, { "book.config.yaml": nav(all + item("title.md"), all) });
+    assert.deepEqual(await check(root), [
+      '[ko] moved.yaml: the page is gone, add "title.md: <new page>.md"',
+    ]);
   });
 
   it("lists an <a id> that a language gained later", async () => {
@@ -280,6 +308,18 @@ describe("check:addresses", () => {
       "[en ko] moved.yaml: admin.md#typo: addresses.json has no such address",
       "[en ko] moved.yaml: start.md: the page is still in the navigation",
     ]);
+    // The build says the same, once.
+    write(root, { "moved.yaml": `${LINES}start.md: users.md\n` });
+    const printed: string[] = [];
+    const mocks = (["log", "warn", "error"] as const).map((m) =>
+      mock.method(console, m, (...args: unknown[]) => printed.push(args.join(" "))),
+    );
+    try {
+      await generateWebsite(configOf(root), { lang: "all", strict: false });
+    } finally {
+      for (const m of mocks) m.mock.restore();
+    }
+    assert.equal(printed.join("\n").split("still in the navigation").length, 2);
     write(root, { "moved.yaml": "admin.md: [users.md]\n" });
     await assert.rejects(check(root), /must have one new address/);
     write(root, { "moved.yaml": "admin.html: users.md\n" });

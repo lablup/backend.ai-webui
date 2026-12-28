@@ -42,7 +42,7 @@ flowchart LR
 
 ### 1. 유지할 주소의 목록은 docs source의 파일이다
 
-- **Content**: `src/addresses.json`은 page [slug](#용어)마다 section을 적는다. section에는 `<a id>`와 언어별 heading id가 들어 있고, heading id 앞의 page 이름은 뺀다. page 제목은 그 주소가 page 자체를 열기 때문에 목록에 없다.
+- **Content**: `src/addresses.json`은 page [slug](#용어)마다 section을 적는다. section에는 `<a id>`와 언어별 heading id가 들어 있고, heading id 앞의 page 이름은 뺀다. page 제목은 그 주소가 page 자체를 열기 때문에 목록에 없다. 일부 언어에만 있는 page는 그 언어를 적은 항목으로 시작한다.
 - **Opt-in**: 이 파일이 없는 source 폴더는 전과 같은 파일로 build된다. archive된 version과 다른 site가 그렇다.
 - **Updating**: `check:addresses --write`는 오늘의 주소를 더하고 아무것도 빼지 않는다. 옮겨진 section에는 지금 있는 page를 `page`로 적으므로, 두 번째로 옮겨도 따라간다.
 - **When**: page를 재배치하기 전에 실행하고 작업 중에는 실행하지 않는다. 작업 중에 실행하면 공개된 적 없는 주소가 목록에 들어간다.

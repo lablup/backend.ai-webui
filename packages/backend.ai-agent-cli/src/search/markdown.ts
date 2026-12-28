@@ -85,6 +85,20 @@ export function sliceSection(
   };
 }
 
+/** A page title with the text up to the first heading below it. */
+export function sliceIntroduction(
+  parsed: ParsedMarkdown,
+  index: number,
+): { body: string } {
+  const end = parsed.headings[index + 1]?.line ?? parsed.lines.length;
+  return {
+    body: parsed.lines
+      .slice(parsed.headings[index].line, end)
+      .join('\n')
+      .trimEnd(),
+  };
+}
+
 /** The whole page after frontmatter, for `docs show --full`. */
 export function pageBody(parsed: ParsedMarkdown): string {
   return parsed.lines.slice(parsed.bodyStart).join('\n').trim();
