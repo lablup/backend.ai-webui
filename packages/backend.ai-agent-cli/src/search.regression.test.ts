@@ -28,6 +28,20 @@ const context = resolveRepoContext(import.meta.dirname);
 const search = (query: string, limit = 10): SearchData =>
   runSearch(context, { query, lang: 'en', domains: [...DOMAINS], limit });
 
+/**
+ * The first ten hits, and the hits of the same domain that score no less. Which
+ * of the equal sections make the ten depends on the other pages of the manual.
+ */
+const topHits = (query: string): string[] => {
+  const lowest = new Map<string, number>();
+  for (const { domain, score } of search(query).hits) {
+    lowest.set(domain, Math.min(score, lowest.get(domain) ?? score));
+  }
+  return search(query, 100)
+    .hits.filter((hit) => hit.score >= (lowest.get(hit.domain) ?? Infinity))
+    .map((hit) => hit.id);
+};
+
 interface Expectation {
   query: string;
   /** The id that must rank first. */
@@ -219,7 +233,7 @@ describe.each(EXPECTATIONS.map((one) => [one.query, one] as const))(
 
     if (expectation.contains) {
       it.each(expectation.contains)('also returns %s', (id) => {
-        expect(ids).toContain(id);
+        expect(topHits(expectation.query)).toContain(id);
       });
     }
 
@@ -252,9 +266,7 @@ describe('terminology verbs', () => {
     expect(verb!.reason).toBe('exact-title');
     expect(verb!.score).toBe(SCORE.exactTitle);
     expect(verb!.title).toBe('Delete');
-    expect(data.hits.map((hit) => hit.id)).toContain(
-      'docs:vfolder#vfolder-delete-folder',
-    );
+    expect(topHits('delete')).toContain('docs:vfolder#vfolder-delete-folder');
   });
 
   it('resolves a verb through its avoid[] spellings', () => {
@@ -276,13 +288,13 @@ describe('page title as a field', () => {
       domains: ['docs'],
       limit: 5,
     });
-    // The title's own section comes first, then the sections under it.
-    const [title, ...rest] = data.hits;
+    // A heading of another page may be the same words, so read this page's hits.
+    const [title, ...rest] = data.hits.filter((hit) =>
+      hit.id.startsWith('docs:vfolder#'),
+    );
     expect(title.reason).toBe('exact-title');
-    expect(title.id.startsWith('docs:vfolder#')).toBe(true);
     expect(rest.length).toBeGreaterThan(0);
     for (const hit of rest) {
-      expect(hit.id.startsWith('docs:vfolder#')).toBe(true);
       expect(hit.reason).toBe('page-title');
       expect(hit.score).toBe(SCORE.exactField);
     }
@@ -595,6 +607,23 @@ describe('search, docs and schema commands', () => {
     expect(JSON.parse(alias.stdout).data.hits).toEqual(
       JSON.parse(explicit.stdout).data.hits,
     );
+  });
+
+  it('shows the introduction of a page for the id of its title', async () => {
+    const page = loadDocsPages(context, 'en').find(
+      (entry) => entry.slug === 'vfolder',
+    );
+    const [title, next] = page!.parsed.headings;
+    const shown = await invoke([
+      'docs',
+      'show',
+      `docs:vfolder#${title.anchor}`,
+      '--json',
+    ]);
+    const { content, full } = JSON.parse(shown.stdout).data;
+    expect(full).toBe(false);
+    expect(content.startsWith(`# ${title.text}`)).toBe(true);
+    expect(content).not.toContain(`# ${next.text}`);
   });
 
   it('shows exactly one section, and the whole page with --full', async () => {
