@@ -8,11 +8,11 @@ navTitle: Transfer Files
 
 Move files between your computer and a storage folder in one of three ways:
 
-| To transfer | Use |
+| You want to | Use |
 |---|---|
-| A few files | **Upload** and **Download** in the [folder explorer](#explore-folder) |
-| Whole directories, or to move files between directories | FileBrowser |
-| Large files, or files you copy with `scp` or `rsync` | The SFTP server |
+| Transfer a few files | **Upload** and **Download** in the [folder explorer](#explore-folder) |
+| Transfer whole directories, or move files between directories | FileBrowser |
+| Transfer large files, or copy files with `scp` or `rsync` | The SFTP server |
 
 FileBrowser and the SFTP server each run in a session of their own. Terminate the session when you are done.
 
