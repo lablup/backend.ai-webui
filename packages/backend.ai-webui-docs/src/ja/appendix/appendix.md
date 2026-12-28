@@ -4,80 +4,11 @@ navTitle: 付録
 
 # 付録
 
-<a id="multi-version-machine-learning-container-support"></a>
-
-## マルチバージョン機械学習コンテナサポート
-
-Backend.AIは、さまざまなプリビルドのMLおよびHPCカーネルイメージを提供しています。したがって、ユーザーは主要なライブラリやパッケージを自分でインストールすることなく、すぐに利用することができます。ここでは、複数バージョンの複数のMLライブラリを即座に活用する例を説明します。
-
-セッションページに移動し、セッション起動ダイアログを開きます。インストール設定によっては、さまざまなカーネルイメージがあるかもしれません。
-
-![=700px](../images/various_kernel_images.webp)
-
-ここでは、TensorFlow 2.3 環境を選択してセッションを作成してみましょう。
-
-![=700px](../images/session_launch_dialog_tf23.webp)
-
-作成したセッションのWebターミナルを開き、以下のPythonコマンドを実行します。TensorFlow 2.3 がインストールされていることを確認できます。
-
-![](../images/tf23_version_print.webp)
-
-今度は、TensorFlow 1.15 環境を選択してコンピュートセッションを作成しましょう。リソースが不足している場合は、先に作成したセッションを削除してください。
-
-![=700px](../images/session_launch_dialog_tf115.webp)
-
-作成したセッションのWebターミナルを開き、先ほどと同じPythonコマンドを実行します。TensorFlow 1.15(.4) がインストールされていることを確認できます。
-
-![](../images/tf115_version_print.webp)
-
-最後に、PyTorch 1.9 を使用してコンピュートセッションを作成します。
-
-![=740px](../images/session_launch_dialog_pytorch17.webp)
-
-作成したセッションのWebターミナルを開き、以下のPythonコマンドを実行します。PyTorch 1.9 がインストールされていることを確認できます。
-
-![](../images/pytorch17_version_print.webp)
-
-このように、TensorFlowやPyTorchなどの主要なライブラリのさまざまなバージョンを、Backend.AIを通じてインストールの手間をかけずに利用することができます。
-
-<a id="backend-ai-server-installation-guide"></a>
-
-## Backend.AI サーバーインストールガイド
-
-Backend.AIサーバーデーモン/サービスには、以下のハードウェア仕様を満たす必要があります。最適なパフォーマンスを得るためには、各リソースの量を2倍にすることをお勧めします。
-
-- Manager: 2コア、4 GiBメモリ
-- Agent: 4コア、32 GiBメモリ、NVIDIA GPU（GPUワークロード用）、> 512 GiB SSD
-- Webserver: 2コア、4 GiBメモリ
-- App Proxy: 2コア、4 GiBメモリ
-- PostgreSQL DB: 2コア、4 GiBメモリ
-- Redis: 1コア、2 GiBメモリ
-- Etcd: 1コア、2 GiBメモリ
-
-各サービスをインストールする前に事前にインストールする必要がある必須ホスト依存パッケージは以下の通りです：
-
-- WebUI: 最新のブラウザを実行できるオペレーティングシステム（Windows、Mac OS、Ubuntuなど）
-- Manager: Python (≥3.8)、pyenv/pyenv-virtualenv (≥1.2)
-- Agent: docker (≥19.03)、CUDA/CUDA Toolkit (≥8、11推奨)、nvidia-docker v2、Python (≥3.8)、pyenv/pyenv-virtualenv (≥1.2)
-- Webserver: Python (≥3.8)、pyenv/pyenv-virtualenv (≥1.2)
-- App Proxy: docker (≥19.03)、docker-compose (≥1.24)
-- PostgreSQL DB: docker (≥19.03)、docker-compose (≥1.24)
-- Redis: docker (≥19.03)、docker-compose (≥1.24)
-- Etcd: docker (≥19.03)、docker-compose (≥1.24)
-
-エンタープライズ版については、Backend.AIサーバーデーモンはLablupサポートチームによってインストールされ、初回インストール後に以下の資料/サービスが提供されます：
-
-- DVD 1枚（Backend.AIパッケージを含む）
-- ユーザーGUIガイドマニュアル
-- 管理者GUIガイドマニュアル
-- インストールレポート
-- 初回ユーザー/管理者オンサイトチュートリアル（3-5時間）
-
-製品メンテナンスおよびサポート情報：商用契約にはデフォルトでエンタープライズ版の月額/年額サブスクリプション料金が含まれています。初回インストール後約2週間、初回ユーザー/管理者トレーニング（1-2回）および有線/無線カスタマーサポートサービスが提供され、3-6ヶ月間マイナーリリースアップデートサポートおよびオンラインチャネルを通じたカスタマーサポートサービスが提供されます。その後提供されるメンテナンスおよびサポートサービスは、契約条件に応じて詳細が異なる場合があります。
+Backend.AIが対応しているものと、WebUI以外の部分についての資料を調べます。
 
 <a id="backend-ai-feature-details"></a>
 
-## Backend.AI 機能の詳細
+## Backend.AIの機能の詳細
 
 **アクセラレータサポート**
 
@@ -135,3 +66,17 @@ Backend.AIサーバーデーモン/サービスには、以下のハードウェ
 |  | カスタマイズされたコンテナイメージ / カーネルまたはカーネルリポジトリ |
 
 \* ディレクトリクォータ管理をサポートするストレージでのみ利用可能
+
+<a id="backend-ai-server-installation-guide"></a>
+
+## Backend.AIサーバーをインストールする
+
+このマニュアルはWebUIについて説明しています。サーバーのインストールと運用については、[Backend.AIのドキュメント](https://docs.backend.ai/en/latest/)（英語）をご覧ください。
+
+<a id="references"></a>
+
+## 参考資料
+
+- [Backend.AIのドキュメント](https://docs.backend.ai/en/latest/): サーバーのインストールと運用（英語）
+- [Python用クライアントSDK](https://client-py.docs.backend.ai/en/latest/): Pythonとコマンドラインからの利用（英語）
+- [WebUIのリリース](https://github.com/lablup/backend.ai-webui/releases): バージョンごとの変更点（英語）
