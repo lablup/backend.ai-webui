@@ -343,6 +343,27 @@ body {
   margin: 0 auto;
   padding: 22px var(--welcome-side) 40px;
 }
+/* The question panel: the bands keep their left edge and give up what it covers. */
+@media (min-width: 1181px) {
+  body[data-assistant-open] .doc-page.doc-page--welcome {
+    padding-right: 0;
+  }
+  body[data-assistant-open] .welcome-hero__inner,
+  body[data-assistant-open] .welcome-band,
+  body[data-assistant-open]
+    .doc-page--welcome
+    + .site-footer
+    .site-footer__inner {
+    padding-right: calc(
+      var(--welcome-side) +
+        max(0px, var(--assistant-w) - max(0px, (100% - var(--welcome-max)) / 2))
+    );
+  }
+  body[data-assistant-open] .doc-page--welcome + .site-footer {
+    --bai-layout-max: var(--welcome-max);
+    --bai-rail-inset: var(--welcome-side);
+  }
+}
 @media (max-width: 640px) {
   .welcome-goal {
     grid-template-columns: minmax(0, 1fr) 16px;
