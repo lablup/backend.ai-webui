@@ -139,13 +139,13 @@ The image must be registered on this server. Ask your administrator for the name
 
 ## Cluster & Resources
 
-These resources are for each replica. A deployment with three replicas needs three times as much.
+These resources are for each replica. A deployment with three replicas needs three times as much. Nothing is selected at first: choose a resource preset or enter your own amounts.
 
 | Field | What it does |
 |---|---|
 | **Resource Presets** | A fixed set of CPU, memory and accelerators. A preset that does not fit is disabled, and the list says why. It is not the deployment preset of **Preset Mode**. |
 | CPU, memory and accelerators | Your own amounts. They are hidden if your administrator allows presets only. |
-| **Cluster Mode** | Whether the containers of one replica run on one node (**Single Node**) or on several (**Multi Node**). **Cluster Size** is the number of containers. Leave it at 1 unless your model is spread over several. |
+| **Cluster Mode** | Whether the containers of one replica run on one node (**Single Node**) or on several (**Multi Node**). The number under this choice is how many containers one replica uses. Leave it at 1 unless your model is spread over several. |
 
 The resource group is not in this form. It belongs to the deployment and cannot be changed.
 
