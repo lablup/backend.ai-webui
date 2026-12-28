@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="클라이언트 패키지로 SSH 접속" />
   <meta name="twitter:description" content="서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클라이언트 패키지로 SSH 접속","inLanguage":"ko","description":"서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/ko/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클라이언트 패키지로 SSH 접속","inLanguage":"ko","description":"서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/ko/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -167,7 +167,7 @@
 <p data-bai-block="3">클라이언트의 버전은 서버의 버전과 같아야 합니다. 서버 버전은 WebUI 오른쪽 위의 내 이름을 클릭하고 <strong>Backend.AI에 대하여</strong>를 클릭하면 나옵니다. Web UI 버전이 아니라 <strong>Backend.AI Cluster</strong> 뒤의 번호입니다.</p>
 <p><a id="prepare-directly-from-host-with-a-python-virtual-environment"></a></p>
 <h3 data-bai-block="4" id="ssh_client_package-pip로-설치하기">pip로 설치하기<a class="hash-link" href="#ssh_client_package-pip로-설치하기" aria-label="Direct link to pip로 설치하기">#</a></h3>
-<p data-bai-block="5">최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 Python 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 <a href="https://client-py.docs.backend.ai">클라이언트 문서</a>에서 확인하세요. 서버가 최신이 아니면 아래의 <code>python3.13</code>을 그 버전의 클라이언트에 맞는 Python으로 바꿉니다.</p>
+<p data-bai-block="5">최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 Python 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 <a href="https://client-py.docs.backend.ai">클라이언트 문서</a>에서 확인하세요. 서버가 최신이 아니면 아래의 <code>python3.13</code>을 서버 버전의 클라이언트에 필요한 Python 버전으로 바꿉니다.</p>
 <div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;서버 버전>"</span></span>
 <span class="line"><span style="color:#B392F0">python3.13</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span>
 <span class="line"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
@@ -180,7 +180,7 @@
 <h3 data-bai-block="9" id="ssh_client_package-docker로-실행하기">Docker로 실행하기<a class="hash-link" href="#ssh_client_package-docker로-실행하기" aria-label="Direct link to Docker로 실행하기">#</a></h3>
 <div data-bai-block="10" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;서버 버전>"</span></span>
 <span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> "lablup/backend.ai-client:${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
-<p data-bai-block="11">아래 순서는 컨테이너 안에서 따라 합니다. 컨테이너에서 나오면 컨테이너와 그 안의 파일이 삭제됩니다. <a href="#use-your-own-ssh-and-scp-commands">SSH와 SCP 명령을 직접 쓰려면</a> 컨테이너 안에 연 포트에 접속할 수 없으므로 pip로 설치하세요.</p>
+<p data-bai-block="11">아래 순서는 컨테이너 안에서 따라 합니다. 컨테이너에서 나오면 컨테이너와 그 안의 파일이 삭제됩니다. 컨테이너 안에 연 포트에는 접속할 수 없으므로, <a href="#use-your-own-ssh-and-scp-commands">SSH와 SCP 명령을 직접 쓰려면</a> 클라이언트를 pip로 설치하세요.</p>
 <p><a id="setting-up-server-connection-for-cli"></a></p>
 <h2 data-bai-block="12" id="ssh_client_package-로그인하기">로그인하기<a class="hash-link" href="#ssh_client_package-로그인하기" aria-label="Direct link to 로그인하기">#</a></h2>
 <ol>

@@ -21,7 +21,7 @@ A compute session is a container that runs your code with the CPU, memory and ac
 
 If you selected no folder, **No storage folder is mounted** appears, even if you have auto-mounted folders. Files outside a mounted folder are deleted when the session ends. To add a folder, click **Cancel** and go back to **Data & Storage**. To go on without one, click **Start**.
 
-A notification at the bottom right shows the status of the session until you close it or the session ends. The session is ready when it says **RUNNING**; to open Jupyter or another app, see [Open an app](session_apps.md#use_session). The buttons in the notification open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the top bar.
+A notification at the bottom right shows the status of the session until you close it or the session ends. The session is ready when its status is **RUNNING**. To open Jupyter or another app, see [Open an app](session_apps.md#use_session). The buttons in the notification open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the top bar.
 
 ![=384px](images/session_notification.webp)
 
@@ -85,7 +85,7 @@ Variables whose name looks secret, such as `HF_TOKEN` or `DB_PASSWORD`, reach th
 |---|---|
 | **CPU** | More cores help only if your program uses several of them. |
 | **Memory** | With a GPU, allocate at least twice the memory of the GPU. |
-| **Shared Memory (SHMEM)** | Part of **Memory** that processes use to exchange data. Leave **Auto** on, or turn it off to set the amount. **Auto** normally gives 1 GB from 4 GB of memory on, and 64 MB below that. For training with several processes, 1 GB or more is recommended. |
+| **Shared Memory (SHMEM)** | Part of **Memory** that processes use to exchange data. Leave **Auto** on, or turn it off to set the amount. With 4 GB of memory or more, **Auto** normally gives 1 GB. With less, it gives 64 MB. For training with several processes, 1 GB or more is recommended. |
 | **AI Accelerator** | The number of GPUs or NPUs, or a [fraction of a GPU](resource_sharing.md#gpu-virtualization-and-fractional-gpu-allocation). |
 
 Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.

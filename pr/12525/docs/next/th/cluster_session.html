@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เซสชันคลัสเตอร์" />
   <meta name="twitter:description" content="เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…","dateModified":"2026-12-28T16:44:54.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -181,63 +181,64 @@
 </ol>
 <p data-bai-block="14">คอนเทนเนอร์จะแสดงใน <strong>เมล็ด</strong> ในแผงรายละเอียดของเซสชัน</p>
 <h2 data-bai-block="15" id="cluster_session-ทำงานในคอนเทนเนอร">ทำงานในคอนเทนเนอร์<a class="hash-link" href="#cluster_session-ทำงานในคอนเทนเนอร" aria-label="Direct link to ทำงานในคอนเทนเนอร์">#</a></h2>
-<p data-bai-block="16">แอปและ<a href="./session_apps.html#use-web-terminal">เทอร์มินัล</a>จะเปิดใน <code>main1</code> ระหว่างคอนเทนเนอร์ไม่มีไฟร์วอลล์ หากต้องการเข้าสู่ระบบคอนเทนเนอร์อื่นจาก <code>main1</code> ให้ใช้ชื่อของคอนเทนเนอร์นั้น</p>
+<p data-bai-block="16">แอปและ<a href="./session_apps.html#use-web-terminal">เทอร์มินัล</a>จะเปิดใน <code>main1</code> หากต้องการเข้าสู่ระบบคอนเทนเนอร์อื่นจาก <code>main1</code> ให้ใช้ชื่อของคอนเทนเนอร์นั้น</p>
 <div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#9ECBFF"> sub1</span></span></code></pre></div>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>รูปที่ 14.2</figcaption></figure>
 </p>
-<p data-bai-block="19">ให้เริ่มโปรแกรมในทุกคอนเทนเนอร์ โปรแกรมอ่านโครงสร้างของคลัสเตอร์ได้จากตัวแปรสภาพแวดล้อมด้านล่าง สำหรับ rank ของคอนเทนเนอร์ ให้ใช้ลำดับของ <code>BACKENDAI_CLUSTER_HOST</code> ใน <code>BACKENDAI_CLUSTER_HOSTS</code></p>
+<p data-bai-block="19">ระหว่างคอนเทนเนอร์ไม่มีไฟร์วอลล์</p>
+<p data-bai-block="20">ให้เริ่มโปรแกรมในทุกคอนเทนเนอร์ โปรแกรมอ่านโครงสร้างของคลัสเตอร์ได้จากตัวแปรสภาพแวดล้อมด้านล่าง สำหรับ rank ของคอนเทนเนอร์ ให้ใช้ลำดับของ <code>BACKENDAI_CLUSTER_HOST</code> ใน <code>BACKENDAI_CLUSTER_HOSTS</code></p>
 <table>
 <thead>
-<tr data-bai-block="20">
+<tr data-bai-block="21">
 <th>ตัวแปร</th>
 <th>ค่า</th>
 <th>ตัวอย่าง</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="21">
+<tbody><tr data-bai-block="22">
 <td><code>BACKENDAI_CLUSTER_HOST</code></td>
 <td>ชื่อของคอนเทนเนอร์นี้</td>
 <td><code>main1</code></td>
 </tr>
-<tr data-bai-block="22">
+<tr data-bai-block="23">
 <td><code>BACKENDAI_CLUSTER_HOSTS</code></td>
 <td>ชื่อของทุกคอนเทนเนอร์</td>
 <td><code>main1,sub1,sub2</code></td>
 </tr>
-<tr data-bai-block="23">
+<tr data-bai-block="24">
 <td><code>BACKENDAI_CLUSTER_IDX</code></td>
 <td>หมายเลขของคอนเทนเนอร์นี้ภายในบทบาทเดียวกัน ทั้ง <code>main1</code> และ <code>sub1</code> มีค่าเป็น <code>1</code> จึงใช้เป็น rank ไม่ได้</td>
 <td><code>1</code></td>
 </tr>
-<tr data-bai-block="24">
+<tr data-bai-block="25">
 <td><code>BACKENDAI_CLUSTER_MODE</code></td>
 <td>โหมดคลัสเตอร์</td>
 <td><code>single-node</code></td>
 </tr>
-<tr data-bai-block="25">
+<tr data-bai-block="26">
 <td><code>BACKENDAI_CLUSTER_ROLE</code></td>
 <td>บทบาทของคอนเทนเนอร์นี้</td>
 <td><code>main</code></td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="27">
 <td><code>BACKENDAI_CLUSTER_SIZE</code></td>
 <td>จำนวนคอนเทนเนอร์</td>
 <td><code>3</code></td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="28">
 <td><code>BACKENDAI_KERNEL_ID</code></td>
 <td>ID ของคอนเทนเนอร์นี้</td>
 <td><code>3614fdf3-0e04-...</code></td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <td><code>BACKENDAI_SESSION_ID</code></td>
 <td>ID ของเซสชัน ซึ่งตรงกับ ID ของคอนเทนเนอร์หลัก</td>
 <td><code>3614fdf3-0e04-...</code></td>
 </tr>
 </tbody></table>
 <p><a id="see-logs-per-container"></a></p>
-<h2 data-bai-block="29" id="cluster_session-อานบนทกของคอนเทนเนอรเดยว">อ่านบันทึกของคอนเทนเนอร์เดียว<a class="hash-link" href="#cluster_session-อานบนทกของคอนเทนเนอรเดยว" aria-label="Direct link to อ่านบันทึกของคอนเทนเนอร์เดียว">#</a></h2>
-<p data-bai-block="30">ในแผงรายละเอียดของเซสชัน คลิก <strong>ดูบันทึกคอนเทนเนอร์</strong> แล้วเลือกคอนเทนเนอร์ที่ด้านบนของกล่องโต้ตอบ จะคลิกไอคอนบันทึกข้างชื่อโฮสต์ใน <strong>เมล็ด</strong> ก็ได้</p>
+<h2 data-bai-block="30" id="cluster_session-อานบนทกของคอนเทนเนอรเดยว">อ่านบันทึกของคอนเทนเนอร์เดียว<a class="hash-link" href="#cluster_session-อานบนทกของคอนเทนเนอรเดยว" aria-label="Direct link to อ่านบันทึกของคอนเทนเนอร์เดียว">#</a></h2>
+<p data-bai-block="31">ในแผงรายละเอียดของเซสชัน คลิก <strong>ดูบันทึกคอนเทนเนอร์</strong> แล้วเลือกคอนเทนเนอร์ที่ด้านบนของกล่องโต้ตอบ จะคลิกไอคอนบันทึกข้างชื่อโฮสต์ใน <strong>เมล็ด</strong> ก็ได้</p>
 
 </section>
     <div class="page-footer">

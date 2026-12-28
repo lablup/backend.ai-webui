@@ -38,11 +38,11 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/session_page.html</loc>
-    <lastmod>2026-12-28T16:41:12.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/session_apps.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/sftp_to_container.html</loc>
@@ -50,15 +50,15 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/ssh_client_package.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/cluster_session.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/session_idle_checks.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/my_environments.html</loc>
@@ -66,7 +66,7 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/start_from_url.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/resource_sharing.html</loc>
@@ -74,7 +74,7 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/agent_summary.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ko/statistics.html</loc>
@@ -265,7 +265,7 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/sessions_all.html</loc>
-    <lastmod>2026-12-28T16:42:50.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/session_page.html</loc>
@@ -273,7 +273,7 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/session_apps.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/sftp_to_container.html</loc>
@@ -281,19 +281,19 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/ssh_client_package.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/cluster_session.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/session_idle_checks.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:55:41.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/my_environments.html</loc>
-    <lastmod>2026-12-28T16:39:32.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/en/start_from_url.html</loc>
@@ -500,7 +500,7 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ja/session_page.html</loc>
-    <lastmod>2026-12-28T16:43:56.000Z</lastmod>
+    <lastmod>2026-12-28T16:57:46.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ja/session_apps.html</loc>
@@ -516,11 +516,11 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ja/cluster_session.html</loc>
-    <lastmod>2026-12-28T16:43:56.000Z</lastmod>
+    <lastmod>2026-12-28T16:56:20.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ja/session_idle_checks.html</loc>
-    <lastmod>2026-12-28T16:43:56.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/ja/my_environments.html</loc>
@@ -727,19 +727,19 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/sessions_all.html</loc>
-    <lastmod>2026-12-28T16:44:54.000Z</lastmod>
+    <lastmod>2026-12-28T16:58:02.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/session_page.html</loc>
-    <lastmod>2026-12-28T16:44:54.000Z</lastmod>
+    <lastmod>2026-12-28T16:58:02.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/session_apps.html</loc>
-    <lastmod>2026-12-28T16:44:54.000Z</lastmod>
+    <lastmod>2026-12-28T16:58:02.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/sftp_to_container.html</loc>
-    <lastmod>2026-12-28T16:44:54.000Z</lastmod>
+    <lastmod>2026-12-28T16:58:02.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/ssh_client_package.html</loc>
@@ -747,15 +747,15 @@
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/cluster_session.html</loc>
-    <lastmod>2026-12-28T16:44:54.000Z</lastmod>
+    <lastmod>2026-12-28T16:54:59.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/session_idle_checks.html</loc>
-    <lastmod>2026-12-28T16:44:54.000Z</lastmod>
+    <lastmod>2026-12-28T16:55:32.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/my_environments.html</loc>
-    <lastmod>2026-12-28T16:44:54.000Z</lastmod>
+    <lastmod>2026-12-28T16:55:32.000Z</lastmod>
   </url>
   <url>
     <loc>https://webui.docs.backend.ai/next/th/start_from_url.html</loc>

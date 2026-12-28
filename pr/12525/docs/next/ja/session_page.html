@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="セッション" />
   <meta name="twitter:description" content="セッションページでは、自分のコンピュートセッションを探し、使用量やログを確認し、名前の変更や終了ができます。新しく開始する方法は、セッションを開始するをご覧ください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"セッションページでは、自分のコンピュートセッションを探し、使用量やログを確認し、名前の変更や終了ができます。新しく開始する方法は、セッションを開始するをご覧ください。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"セッションページでは、自分のコンピュートセッションを探し、使用量やログを確認し、名前の変更や終了ができます。新しく開始する方法は、セッションを開始するをご覧ください。","dateModified":"2026-12-28T16:57:46.000Z","url":"https://webui.docs.backend.ai/next/ja/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -228,7 +228,7 @@
 <p data-bai-block="31">セッション名をクリックします。セッションの詳細パネルに、環境、マウントしたフォルダ、割り当てられたリソースと使用量が表示され、<strong>カーネル</strong>にコンテナが表示されます。</p>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/session_detail.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1678" /><figcaption>図 10.4</figcaption></figure>
 </p>
-<p data-bai-block="33">右上のボタンで、<a href="./session_apps.html#use_session">アプリを開いたり</a>、ログを見たり、セッションを終了したりできます。実行中のセッションに<a href="./session_idle_checks.html#idleness-checks">アイドルチェック</a>が適用されている間は、残り時間、またはしきい値にどれだけ近いかが<strong>リクレイム状態</strong>に表示されます。割り当てられたリソースが要求より少ない場合は、警告が表示されます。</p>
+<p data-bai-block="33">右上のボタンで、<a href="./session_apps.html#use_session">アプリを開いたり</a>、ログを見たり、セッションを終了したりできます。実行中のセッションに<a href="./session_idle_checks.html#idleness-checks">アイドルチェック</a>が適用されている間は、セッションが自動的に終了するまでの残り時間、または終了の基準となるしきい値にどれだけ近いかが、<strong>リクレイム状態</strong>に表示されます。割り当てられたリソースが要求より少ない場合は、警告が表示されます。</p>
 <p><a id="session-scheduling-history"></a></p>
 <h3 data-bai-block="34" id="session_page-セッションが開始されない理由をスケジュール履歴で調べる">セッションが開始されない理由をスケジュール履歴で調べる<a class="hash-link" href="#session_page-セッションが開始されない理由をスケジュール履歴で調べる" aria-label="Direct link to セッションが開始されない理由をスケジュール履歴で調べる">#</a></h3>
 <p data-bai-block="35"><strong>PENDING</strong>のまま変わらないセッションや、開始に失敗したセッションでは、スケジュール履歴に理由が残ります。</p>

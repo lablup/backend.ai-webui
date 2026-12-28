@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="SSH with the Client Package" />
   <meta name="twitter:description" content="On a computer without a browser, such as a server, you can connect to a session with the command-line client of Backend.AI." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH with the Client Package","inLanguage":"en","description":"On a computer without a browser, such as a server, you can connect to a session with the command-line client of Backend.AI.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH with the Client Package","inLanguage":"en","description":"On a computer without a browser, such as a server, you can connect to a session with the command-line client of Backend.AI.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/en/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -180,7 +180,7 @@
 <h3 data-bai-block="9" id="ssh_client_package-run-it-with-docker">Run it with Docker<a class="hash-link" href="#ssh_client_package-run-it-with-docker" aria-label="Direct link to Run it with Docker">#</a></h3>
 <div data-bai-block="10" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;version of your server>"</span></span>
 <span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> "lablup/backend.ai-client:${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
-<p data-bai-block="11">Follow the steps below inside the container. The container and the files in it are deleted when you leave it. <a href="#use-your-own-ssh-and-scp-commands">Your own SSH and SCP commands</a> cannot reach a tunnel in the container; install the client with pip for them.</p>
+<p data-bai-block="11">Follow the steps below inside the container. The container and the files in it are deleted when you leave it. To use <a href="#use-your-own-ssh-and-scp-commands">your own SSH and SCP commands</a>, install the client with pip instead: they cannot reach a tunnel in the container.</p>
 <p><a id="setting-up-server-connection-for-cli"></a></p>
 <h2 data-bai-block="12" id="ssh_client_package-log-in">Log in<a class="hash-link" href="#ssh_client_package-log-in" aria-label="Direct link to Log in">#</a></h2>
 <ol>

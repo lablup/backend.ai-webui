@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="URL로 시작" />
   <meta name="twitter:description" content="노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -179,14 +179,14 @@
 <p data-bai-block="12">github.com과 gitlab.com의 공개 저장소만 가져올 수 있습니다. GitLab의 하위 그룹에 있는 프로젝트는 가져올 수 없습니다.</p>
 <ol>
 <li data-bai-block="13"><strong>GitHub 저장소 가져오기</strong>의 <strong>GitHub 주소</strong>에 저장소 주소를 입력합니다. 기본 브랜치가 아닌 브랜치를 가져오려면 그 브랜치의 주소를 입력합니다.</li>
-<li data-bai-block="14">새 폴더를 만들 저장소를 <strong>스토리지 호스트</strong>에서 선택합니다. 잘 모르면 선택되어 있는 것을 그대로 둡니다.</li>
+<li data-bai-block="14">새 폴더를 둘 <strong>스토리지 호스트</strong>를 선택합니다. 잘 모르면 선택되어 있는 것을 그대로 둡니다.</li>
 <li data-bai-block="15"><strong>폴더 사용 방식</strong>이 보이면 <strong>일반</strong>을 선택합니다. 배포할 모델이라면 <strong>모델</strong>을 선택합니다.</li>
 <li data-bai-block="16"><strong>가져오기</strong>를 클릭합니다.</li>
 </ol>
 <p data-bai-block="17">새 폴더가 만들어지고 배치 세션이 그 폴더로 파일을 복사합니다. 세션이 끝나면 폴더를 열어 파일이 들어 있는지 확인하고 <a href="./sessions_all.html#data-and-storage">마운트</a>해 쓰세요. Git 기록은 없고, <code>.gitignore</code>처럼 맨 위 폴더에 있는 숨김 파일도 빠집니다.</p>
 <p><a id="import-gitlab-repository"></a></p>
 <h2 data-bai-block="18" id="start_from_url-gitlab-저장소-복사하기">GitLab 저장소 복사하기<a class="hash-link" href="#start_from_url-gitlab-저장소-복사하기" aria-label="Direct link to GitLab 저장소 복사하기">#</a></h2>
-<p data-bai-block="19"><strong>GitLab 저장소 가져오기</strong>에서 GitHub와 같은 순서로 합니다. 다만 브랜치는 주소가 아니라 <strong>GitLab 브랜치 이름</strong>에 입력합니다. 기본 브랜치가 <code>main</code>처럼 <code>master</code>가 아닌 프로젝트라면 꼭 입력하세요. 이름이 맞지 않으면 세션은 끝나도 폴더가 비어 있습니다.</p>
+<p data-bai-block="19"><strong>GitLab 저장소 가져오기</strong>에서 GitHub와 같은 순서로 합니다. 다만 브랜치는 주소가 아니라 <strong>GitLab 브랜치 이름</strong>에 입력합니다. 프로젝트의 기본 브랜치가 <code>master</code>가 아니면(예: <code>main</code>) 꼭 입력하세요. 이름이 맞지 않으면 세션은 끝나도 폴더가 비어 있습니다.</p>
 <p><a id="import-hugging-face-model"></a></p>
 <h2 data-bai-block="20" id="start_from_url-hugging-face-모델-내려받기">Hugging Face 모델 내려받기<a class="hash-link" href="#start_from_url-hugging-face-모델-내려받기" aria-label="Direct link to Hugging Face 모델 내려받기">#</a></h2>
 <p data-bai-block="21">이 탭은 <a href="./user_settings.html#experimental-features">실험적 기능</a>입니다. 사용자 설정에서 <strong>Hugging Face에서 가져오기</strong>를 켜야 보입니다. 관리자가 배포 기능도 켜 두어야 합니다.</p>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="แอปในเซสชัน" />
   <meta name="twitter:description" content="เปิด Jupyter เทอร์มินัล และแอปอื่นของเซสชันที่กำลังทำงานได้ในเบราว์เซอร์ โดยไม่ต้องตั้งค่าอะไรในคอมพิวเตอร์…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แอปในเซสชัน","inLanguage":"th","description":"เปิด Jupyter เทอร์มินัล และแอปอื่นของเซสชันที่กำลังทำงานได้ในเบราว์เซอร์ โดยไม่ต้องตั้งค่าอะไรในคอมพิวเตอร์…","dateModified":"2026-12-28T16:44:54.000Z","url":"https://webui.docs.backend.ai/next/th/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แอปในเซสชัน","inLanguage":"th","description":"เปิด Jupyter เทอร์มินัล และแอปอื่นของเซสชันที่กำลังทำงานได้ในเบราว์เซอร์ โดยไม่ต้องตั้งค่าอะไรในคอมพิวเตอร์…","dateModified":"2026-12-28T16:58:02.000Z","url":"https://webui.docs.backend.ai/next/th/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_apps.html" />
   <link rel="alternate" hreflang="en" href="../en/session_apps.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_apps.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -177,10 +177,10 @@
 <li data-bai-block="11"><strong>MLFlow UI</strong> และ <strong>NNI Board</strong> จะใช้ได้หลังจากเริ่มแอปในเทอร์มินัลแล้วเท่านั้น ดู<a href="#using-mlflow">ติดตามการทดลองด้วย MLFlow</a></li>
 <li data-bai-block="12"><strong>SSH / SFTP</strong>, <strong>Visual Studio Code (Desktop)</strong>, VNC และ RDP ใช้เชื่อมต่อจากโปรแกรมในคอมพิวเตอร์ของคุณ ดู<a href="./sftp_to_container.html#ssh-sftp-container">การเชื่อมต่อ SSH / SFTP</a></li>
 </ul>
-<p data-bai-block="13">ในเบราว์เซอร์ <strong>SSH / SFTP</strong> และ <strong>Visual Studio Code (Desktop)</strong> จะแสดงเฉพาะเมื่อผู้ดูแลระบบเปิด <strong>แสดงแอป TCP</strong> ส่วนแอปเดสก์ท็อปจะแสดงเสมอ</p>
+<p data-bai-block="13">ในเบราว์เซอร์ <strong>SSH / SFTP</strong> และ <strong>Visual Studio Code (Desktop)</strong> จะแสดงเฉพาะเมื่อผู้ดูแลระบบเปิด <strong>แสดงแอป TCP</strong> ส่วนแอปเดสก์ท็อปของ WebUI จะแสดงเสมอ</p>
 <p><a id="open-app-to-public"></a></p>
 <h3 data-bai-block="14" id="session_apps-ใหผอนเปดแอป">ให้ผู้อื่นเปิดแอป<a class="hash-link" href="#session_apps-ใหผอนเปดแอป" aria-label="Direct link to ให้ผู้อื่นเปิดแอป">#</a></h3>
-<p data-bai-block="15">โดยปกติคุณเท่านั้นที่เปิดแอปในเซสชันของคุณได้ ผู้ดูแลระบบเป็นผู้กำหนดว่าจะแสดง <strong>เปิดแอปให้สาธารณะ</strong> หรือไม่ ส่วนแอปเดสก์ท็อปจะไม่แสดงตัวเลือกนี้</p>
+<p data-bai-block="15">โดยปกติคุณเท่านั้นที่เปิดแอปในเซสชันของคุณได้ ผู้ดูแลระบบเป็นผู้กำหนดว่าจะแสดง <strong>เปิดแอปให้สาธารณะ</strong> หรือไม่ ส่วนแอปเดสก์ท็อปของ WebUI จะไม่แสดงตัวเลือกนี้</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">

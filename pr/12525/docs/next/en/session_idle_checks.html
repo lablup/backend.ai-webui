@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Idle Sessions" />
   <meta name="twitter:description" content="You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens.","dateModified":"2026-12-28T16:55:41.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,7 +165,7 @@
 <h2 data-bai-block="3" id="session_idle_checks-see-when-your-session-will-end">See when your session will end<a class="hash-link" href="#session_idle_checks-see-when-your-session-will-end" aria-label="Direct link to See when your session will end">#</a></h2>
 <ol>
 <li data-bai-block="4">On the <a href="./session_page.html#session-page">Sessions page</a>, click the name of a running session.</li>
-<li data-bai-block="5">Look at <strong>Reclamation Status</strong>. It shows the checks that apply to the session, and for the first two below also the time left. If no check applies, the row is not shown.</li>
+<li data-bai-block="5">Look at <strong>Reclamation Status</strong>. It shows the checks that apply to the session, and for the first two below also the time left until the session ends. If no check applies, the row is not shown.</li>
 </ol>
 <p data-bai-block="6">The first two checks below are listed by name. The <strong>Utilization Checker</strong> is shown by its <a href="#reclamation-status">level</a>, such as <strong>Safe</strong>.</p>
 <table>
@@ -194,7 +194,7 @@
 </tbody></table>
 <p data-bai-block="11">The time left for <strong>Max Session Lifetime</strong> and <strong>Network Idle Timeout</strong> is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the <a href="./header.html#session-monitor">session monitor</a>. It gives no such notification for the <strong>Utilization Checker</strong>.</p>
 <h2 data-bai-block="12" id="session_idle_checks-how-resource-use-is-measured">How resource use is measured<a class="hash-link" href="#session_idle_checks-how-resource-use-is-measured" aria-label="Direct link to How resource use is measured">#</a></h2>
-<p data-bai-block="13">A new session has a <strong>Grace Period</strong>. The <strong>Utilization Checker</strong> does not terminate it during this time, even if it is idle.</p>
+<p data-bai-block="13">A new session has a <strong>Grace Period</strong>, and you see how much of it is left. The <strong>Utilization Checker</strong> does not terminate it during this time, even if it is idle.</p>
 <p data-bai-block="14">After that, the checker looks at the average use over a recent period. Your administrator sets how long it is and can tell you. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold, or that the session does not have, are not checked.</p>
 <p data-bai-block="15">This check has no countdown after the grace period. You see <strong>Checking reclamation status</strong> as long as the session runs, and the <a href="#reclamation-status">level</a> tells you how safe it is.</p>
 <p><a id="reclamation-status"></a></p>

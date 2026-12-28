@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การเชื่อมต่อ SSH / SFTP" />
   <meta name="twitter:description" content="เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SSH / SFTP","inLanguage":"th","description":"เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง…","dateModified":"2026-12-28T16:44:54.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SSH / SFTP","inLanguage":"th","description":"เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง…","dateModified":"2026-12-28T16:58:02.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4adf226)">v26.11.0-alpha.0 (4adf226)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -164,7 +164,7 @@
 <p data-bai-block="2">ก่อนเริ่มเซสชัน ให้ลงทะเบียนคีย์สาธารณะของคีย์แพร์ SSH ใน<a href="./my_account.html#user-ssh-keypair-management">การตั้งค่าผู้ใช้</a> ส่วนคีย์ส่วนตัวจะอยู่ในคอมพิวเตอร์ของคุณ เซสชันที่ทำงานอยู่แล้วจะไม่ได้รับคีย์ที่ลงทะเบียนในตอนนี้ จึงต้องเริ่มเซสชันใหม่ ส่วน <a href="#for-visual-studio-code">Visual Studio Code</a> เชื่อมต่อด้วยรหัสผ่าน จึงไม่ต้องใช้คีย์</p>
 <p><a id="open-ssh-connection"></a></p>
 <h2 data-bai-block="3" id="sftp_to_container-เปดการเชอมตอ">เปิดการเชื่อมต่อ<a class="hash-link" href="#sftp_to_container-เปดการเชอมตอ" aria-label="Direct link to เปิดการเชื่อมต่อ">#</a></h2>
-<p data-bai-block="4">ในเบราว์เซอร์ <strong>SSH / SFTP</strong> และ <strong>Visual Studio Code (Desktop)</strong> จะแสดงเฉพาะเมื่อผู้ดูแลระบบเปิด <strong>แสดงแอป TCP</strong> ส่วนแอปเดสก์ท็อปจะแสดงเสมอ</p>
+<p data-bai-block="4">ในเบราว์เซอร์ <strong>SSH / SFTP</strong> และ <strong>Visual Studio Code (Desktop)</strong> จะแสดงเฉพาะเมื่อผู้ดูแลระบบเปิด <strong>แสดงแอป TCP</strong> ส่วนแอปเดสก์ท็อปของ WebUI จะแสดงเสมอ</p>
 <ol>
 <li data-bai-block="5">ในหน้า <strong>เซสชัน</strong> คลิกชื่อเซสชัน แล้วคลิก <strong>ดูกล่องโต้ตอบแอป</strong> ในเซสชันอัปโหลด คลิก <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> แทน แล้วข้ามขั้นตอนถัดไป</li>
 <li data-bai-block="6">คลิก <strong>SSH / SFTP</strong> กล่องโต้ตอบจะแสดง <strong>ผู้ใช้</strong> <strong>โฮสต์</strong> และ <strong>พอร์ต</strong> ของการเชื่อมต่อ พร้อมคำสั่ง <code>sftp</code>, <code>scp</code> และ <code>rsync</code> เปลี่ยนพาธของคีย์ส่วนตัวและของไฟล์ก่อนรันคำสั่ง</li>
@@ -253,8 +253,8 @@
 </tr>
 <tr data-bai-block="46">
 <td><strong>พร็อกซียังไม่พร้อม</strong></td>
-<td>App Proxy ไม่ได้ให้การเชื่อมต่อที่ใช้ได้ ในแอปเดสก์ท็อป พร็อกซีภายในแอปอาจยังเริ่มทำงานไม่เสร็จ</td>
-<td>ในแอปเดสก์ท็อป รอสักครู่หรือเปิดแอปใหม่ ในกรณีอื่น ขอให้ผู้ดูแลระบบตรวจสอบ App Proxy</td>
+<td>App Proxy ไม่ได้ให้การเชื่อมต่อที่ใช้ได้ ในแอปเดสก์ท็อปของ WebUI พร็อกซีภายในแอปอาจยังเริ่มทำงานไม่เสร็จ</td>
+<td>ในแอปเดสก์ท็อปของ WebUI รอสักครู่หรือเปิดแอปใหม่ ในกรณีอื่น ขอให้ผู้ดูแลระบบตรวจสอบ App Proxy</td>
 </tr>
 <tr data-bai-block="47">
 <td><strong>ยังไม่รองรับการเชื่อมต่อ TCP โดยตรงผ่านพร็อกซี</strong></td>

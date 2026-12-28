@@ -73,7 +73,7 @@ navTitle: セッション
 
 ![=799px](images/session_detail.webp)
 
-右上のボタンで、[アプリを開いたり](session_apps.md#use_session)、ログを見たり、セッションを終了したりできます。実行中のセッションに[アイドルチェック](session_idle_checks.md#idleness-checks)が適用されている間は、残り時間、またはしきい値にどれだけ近いかが**リクレイム状態**に表示されます。割り当てられたリソースが要求より少ない場合は、警告が表示されます。
+右上のボタンで、[アプリを開いたり](session_apps.md#use_session)、ログを見たり、セッションを終了したりできます。実行中のセッションに[アイドルチェック](session_idle_checks.md#idleness-checks)が適用されている間は、セッションが自動的に終了するまでの残り時間、または終了の基準となるしきい値にどれだけ近いかが、**リクレイム状態**に表示されます。割り当てられたリソースが要求より少ない場合は、警告が表示されます。
 
 <a id="session-scheduling-history"></a>
 
