@@ -11,6 +11,8 @@ import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';
 import { List, ListItem } from '@lablup/ui-common/List';
 import { Text } from '@lablup/ui-common/Text';
+import { typeScaleVars } from '@lablup/ui-common/theme/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAIFlex,
   BAIPopconfirm,
@@ -20,6 +22,14 @@ import {
 import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+// The theme's level 6 heading is 10px; a sub-section title takes the label size.
+const styles = stylex.create({
+  sectionTitle: {
+    fontSize: typeScaleVars['--text-label-size'],
+    lineHeight: typeScaleVars['--text-label-leading'],
+  },
+});
 
 export interface DeploymentStartupDiagnosisProps {
   /** Relay global id of the deployment. */
@@ -312,7 +322,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
           </BAIFlex>
           {thingsToTry && (
             <BAIFlex direction="column" align="stretch" gap="xs">
-              <Heading level={6}>
+              <Heading level={6} xstyle={styles.sectionTitle}>
                 {t('deployment.startupDiagnosis.ThingsToTry')}
               </Heading>
               <List hasDividers density="compact" edge="flush">
