@@ -1,6 +1,22 @@
 # Old address: new address, for all languages. See docs-toolkit README.
 deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
+admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#model-deployment: admin_deployments.md
+admin_menu.md#project: admin_scheduler.md#fair-share-project
+admin_menu.md#user: admin_scheduler.md#fair-share-user
+
+
+# Getting started
+
+
+# Sessions
+
+
+# Storage and chat
+
+
+# Deployments
 deployment.md#deployment-overview: deployment.md#model-serving
 deployment.md#deployments-page: deployment.md#deployments-page
 deployment.md#create-deployment-modal: deployment.md#create-deployment
@@ -29,22 +45,6 @@ deployment.md#llm-chat-test: deployment_access.md#llm-chat-test
 deployment.md#choosing-a-token-on-the-chat-page: deployment_access.md#choosing-a-token-on-the-chat-page
 deployment.md#browsing-and-searching-models: model_store.md#browsing-and-searching-models
 deployment.md#model-card-details: model_store.md#model-card-details
-admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
-admin_menu.md#model-deployment: admin_deployments.md
-admin_menu.md#project: admin_scheduler.md#fair-share-project
-admin_menu.md#user: admin_scheduler.md#fair-share-user
-
-
-# Getting started
-
-
-# Sessions
-
-
-# Storage and chat
-
-
-# Deployments
 
 
 # Administration: people, projects and sessions
