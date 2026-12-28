@@ -3,33 +3,73 @@ navTitle: Admin Features
 ---
 
 <a id="admin-features"></a>
-
 <a id="admin-menus"></a>
 
-# Admin Features
+# Admin features
 
-Superadmins land on the administration pages right after logging in, and move between them and the user pages with **Switch to Admin Console** and **Switch to User Console** in the user menu. While you are on these pages, the sidebar lists only the administration menus. User information registered in Backend.AI is listed under the **Users** menu. A super-admin can see all users' information, and create or deactivate users.
+The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in.
+
+To go to the pages every user has, open the user menu at the top right and click **Switch to User Console**. To come back, click **Switch to Admin Console** in the same menu.
 
 ![](../images/admin_user_page.webp)
+
+Project admins do not use this console. They manage their project under [**Project Settings**](#project-admin-features) in the user console.
+
+<a id="admin-console-menu"></a>
+
+## Menu of the admin console
+
+| Menu | Use it to |
+|---|---|
+| **Dashboard** | [See the state of the whole cluster](#admin-dashboard) |
+
+**Operations**
+
+| Menu | Use it to |
+|---|---|
+| **Users** | [Create, edit, and delete users](#create-and-update-users), and manage [their keypairs](#manage-users-keypairs) |
+| **Projects** | [Create projects, set their limits, and choose project admins](#manage-projects) |
+| **Data** | See the [storage folders](#vfolders) of all users |
+| **Sessions** | [Find and end any user's session](#admin-sessions), and set the order of waiting sessions |
+| **Deployments** | Manage [deployments](#admin-deployments-page), the [model store](#admin-model-store-management), [deployment presets](#deployment-presets), [runtime parameters](#runtime-variant-presets), and [Prometheus presets](#prometheus-query-presets) |
+| **Environments** | Manage [images, resource presets, and registries](#manage-images) |
+| **Reservoir** | Manage model artifacts. Shown only if it is enabled for your cluster |
+| **Scheduler** | [Share resources fairly between users](#fair-share-scheduler) |
+| **Resource Policies** | [Limit what a keypair, user, or project can use](#manage-resource-policy) |
+
+**Playground**
+
+| Menu | Use it to |
+|---|---|
+| **Chat** | [Try a deployed model in a chat](#chat-page) |
+
+**Infrastructure**
+
+| Menu | Use it to |
+|---|---|
+| **Resources** | Check [servers and resource groups](#manage-agent-nodes), and [storage hosts](#storages) |
+| **Maintenance** | [Correct the usage numbers, rescan images, and clean up old data](#server-management) |
+| **Diagnostics** | [Check the settings of the cluster for problems](#diagnostics) |
+
+**System**
+
+| Menu | Use it to |
+|---|---|
+| **RBAC Management** | [Define roles and give them to users](#rbac-management) |
+| **Branding** | [Change logos, colors, and names](#branding) |
+| **Information** | [See versions and connection details](#detailed-information) |
+| **System Settings** | [Change settings of the whole cluster](#system-settings) |
+
+Your organization can hide menus, or add its own through plugins.
 
 <a id="admin-dashboard"></a>
 
 ## Dashboard
 
-Superadmins can view the system-wide status at a glance from **Dashboard** in the administration sidebar and freely configure which cards to display in the edit sidebar.
-
-Boards, card settings, and the refresh control work the same way as on the user [Dashboard](#dashboard).
+**Dashboard** shows the whole cluster: running and waiting sessions, deployments, agents, failures, and the audit log. You arrange cards, set their time range, and refresh them as on the [user dashboard](#dashboard). More cards than the ones shown at first are in the list of cards you can add.
 
 ![](../images/admin_dashboard.webp)
 
-### Admin-only dashboard card
-
-The **GPU Utilization by Node** card displays one line per node showing the actual GPU utilization (%) over the time range set on the card. The card gets its data from a [Prometheus query preset](#prometheus-query-presets) that queries GPU utilization. If there is no such preset, click **Create Preset** on the card to open the preset creation dialog with a working query filled in. Only CUDA GPUs are currently supported.
+**GPU Utilization by Node** draws one line per node with the real GPU usage in percent. It works for CUDA GPUs and reads its data from a [Prometheus query preset](#prometheus-query-presets). If the card is empty because there is no such preset, click **Create Preset** on it. The dialog opens with a working query already filled in.
 
 ![=775px](../images/admin_dashboard_gpu_utilization_card.webp)
-
-## RBAC management
-
-RBAC (Role-Based Access Control) Management allows superadmins to define roles with fine-grained permissions and assign them to users. You can control which actions specific users are allowed to perform on various resources throughout the Backend.AI system.
-
-For detailed information about managing roles, permissions, and user assignments, refer to the dedicated [RBAC Management](#rbac-management) page.

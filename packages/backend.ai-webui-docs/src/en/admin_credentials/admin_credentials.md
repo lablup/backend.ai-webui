@@ -4,15 +4,15 @@ navTitle: Credentials
 
 # Credentials
 
-**Who**: superadmin. **Where**: **Operations** > **Users** > **Credentials** tab in the admin console. **Affects**: API access and session limits of the user who owns the keypair.
+Superadmins manage the keypairs of users here. In the admin console, open **Operations** > **Users** and select the **Credentials** tab.
+
+A keypair is an access key and a secret key. The buttons on this page call it a credential. Users log in with an email address and a password, but the server checks each of their requests by keypair. Every new user gets one automatically.
+
+A user can have several keypairs. The WebUI sends requests with the one marked as **Main Access Key**. To choose another one, [edit the user](#edit-a-user).
 
 <a id="manage-users-keypairs"></a>
 
 ## View a keypair
-
-A keypair is an access key and a secret key. Users log in with an email address and a password, but the server checks each of their requests by keypair. Every new user gets one automatically.
-
-A user can have several keypairs. The WebUI sends requests with the one marked as **Main Access Key**. To choose another one, [edit the user](#edit-a-user).
 
 1. Open the **Credentials** tab. The list shows active keypairs; click **Inactive** to see the others.
 2. Click the info icon next to the user ID. **Keypair Detail** shows both keys, the resource policy, and the usage.
@@ -55,10 +55,10 @@ Use this when a user needs another keypair, or when theirs was deleted.
 
 ## Deactivate or reactivate credentials
 
-A deactivated keypair cannot be used for requests until you activate it again.
+A deactivated keypair cannot be used for requests until you activate it again. The **Main Access Key** of a user cannot be deactivated; [choose another one](#edit-a-user) first.
 
-- **One credential**: click **Deactivate** next to the user ID, then click **Deactivate** again to confirm. In the **Inactive** list, the button is **Activate**.
-- **Several credentials**: select them with the checkboxes, click the **Deactivate** or **Activate** button next to the number of selected items, and confirm.
+- For one credential, click **Deactivate** next to the user ID, then click **Deactivate** again to confirm. In the **Inactive** list, the button is **Activate**.
+- For several credentials, select them with the checkboxes, click the **Deactivate** or **Activate** button next to the number of selected items, and confirm.
 
 ![](../images/credential_bulk_deactivate.webp)
 
@@ -68,11 +68,11 @@ If some of them fail, a message shows how many were changed and how many were no
 
 ## Delete a credential
 
-:::warning
+:::danger
 A deleted keypair cannot be restored. Scripts and tools that use it stop working.
 :::
 
-You can delete only inactive keypairs. A keypair that is the user's **Main Access Key** cannot be deleted; choose another main access key for the user first.
+You can delete only inactive keypairs, and never the **Main Access Key** of a user.
 
 1. Open the **Inactive** list.
 2. Click **Delete** (trash icon) next to the user ID.

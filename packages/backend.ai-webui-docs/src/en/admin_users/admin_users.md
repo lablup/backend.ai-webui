@@ -4,9 +4,9 @@ navTitle: Users
 
 # Users
 
-**Who**: superadmin. **Where**: **Operations** > **Users** in the admin console. **Affects**: the accounts of the domain you are signed in to.
+Superadmins manage user accounts here. In the admin console, open **Operations** > **Users**.
 
-The page lists the users of your domain on the **Users** tab and their keypairs on the [**Credentials**](#manage-users-keypairs) tab. New users are created in the same domain.
+The **Users** tab lists the users of the domain you are signed in to, and the [**Credentials**](#manage-users-keypairs) tab lists their keypairs. New users are created in the same domain.
 
 ![](../images/admin_user_page.webp)
 
@@ -100,8 +100,6 @@ Use this when the accounts can have numbered names, for example for a class.
 5. Set the other [fields](#user-fields) and click **Create**.
 6. In **Keypair for new users**, click **Download**.
 
-![](../images/bulk_create_user_csv_dropdown.webp)
-
 ![](../images/bulk_create_user_dialog.webp)
 
 The prefix `student`, the suffix `example.com`, and 10 users give these accounts. The numbers get as many digits as the last one needs.
@@ -165,13 +163,13 @@ If the server refuses some rows, the other accounts are kept. The new keypairs a
 1. Select the users with the checkboxes in the list.
 2. Click the edit button (pencil icon) next to the number of selected users.
 3. Fill in only the fields you want to change: **Projects**, **User Status**, **Resource Policy**, **Container UID**, **Container GID**, or **Supplementary GID**.
-4. Check the email addresses at the top of the dialog, then click **OK**.
+4. Check the email addresses at the top of the dialog, then click **Save**.
 
 ![=520px](../images/bulk_edit_users_modal.webp)
 
 A field you leave empty stays as it is for every user. To clear a value, edit the user alone.
 
-A new UID or GID can make folders that were mounted before harder to use, because the files still belong to the old ID.
+Files made before you change a UID or GID still belong to the old ID, so the user may no longer be able to change them.
 
 A message shows how many users were updated. Error messages do not name the users that failed, so check the list afterwards.
 
@@ -201,13 +199,19 @@ Deactivate an account to stop its owner from logging in. Usage records, folders,
 
 ![=588px](../images/user_deactivate_confirmation.webp)
 
-To reactivate the user, open the **Inactive** list, click **Activate** next to the email address, and confirm.
+To reactivate the user:
+
+1. Open the **Inactive** list.
+2. Click **Activate** next to the email address and confirm.
 
 <a id="unblock-login"></a>
 
 ## Unblock a login
 
-After repeated failed logins, an active user can be blocked for a while. To let them log in again at once, open the more menu in the user's row, select **Unblock login**, and confirm.
+After repeated failed logins, an active user can be blocked for a while. To let them log in again at once:
+
+1. Open the more menu in the user's row.
+2. Select **Unblock login** and confirm.
 
 <a id="purge-inactive-users"></a>
 
@@ -217,12 +221,14 @@ After repeated failed logins, an active user can be blocked for a while. To let 
 This cannot be undone. The user's folders, session records, and keypairs are deleted with the account.
 :::
 
+If you still need files in a folder the user shared, copy them to another folder first.
+
 Only accounts in the **Inactive** list can be deleted. The list also holds accounts in **Before Verification**, so check that you have not selected someone who is waiting for approval.
 
 1. Open the **Inactive** list.
 2. For one user, click **Permanently Delete** (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.
 3. Choose what happens to the things the users leave behind:
-   - **Delete shared virtual folders as well?** If you select it, folders they shared with others are deleted too. If not, those folders become yours.
+   - **Delete shared virtual folders as well?** If you select it, folders shared with other users are deleted too. If not, they move to your account.
    - **Delete created deployments as well?** If you select it, their deployments are deleted too. If not, the deployments become yours.
 4. Type the phrase shown in the dialog and click **Permanently Delete**.
 
