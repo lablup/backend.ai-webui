@@ -2011,6 +2011,7 @@
     "PleaseInputLoginInfo": "ログイン用のIDとパスワードを入力してください。",
     "PleaseInputOTPCode": "ログインのために2FAコードを入力してください。",
     "PleaseWait": "ログインするまでお待ちください。",
+    "ReloadToContinue": "すでにログインしています。続けるにはページを再読み込みしてください。",
     "SecretKey": "シークレットキー",
     "SendChangePasswordEmail": "パスワード変更メールを送信する",
     "ServerMaintenance": "サーバーは現在メンテナンス中です。後でもう一度お試しください。",

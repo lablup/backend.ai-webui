@@ -191,6 +191,52 @@ describe("applyImageAttributes", () => {
   });
 });
 
+describe("header logo loading", () => {
+  const logoTags = (assets: Partial<PageAssets>) => {
+    const context = makeContext();
+    context.assets = { ...context.assets, ...assets };
+    // The same post-processing the website generator applies to a page.
+    const html = applyImageAttributes(buildWebPage(context), new Map());
+    return html.match(/<img class="bai-brand-logo[^>]*>/g) ?? [];
+  };
+
+  it("loads a light/dark logo pair eagerly and decodes it with the page", () => {
+    const tags = logoTags({});
+    assert.equal(tags.length, 2);
+    for (const tag of tags) {
+      assert.match(tag, / loading="eager" decoding="sync" \/>$/);
+      assert.doesNotMatch(tag, /lazy|async/);
+    }
+  });
+
+  it("loads a single logo eagerly and decodes it with the page", () => {
+    const tags = logoTags({
+      brandLogoLight: "brand-logo-light.abcd.png",
+      brandLogoDark: undefined,
+    });
+    assert.equal(tags.length, 1);
+    assert.match(tags[0], / loading="eager" decoding="sync" \/>$/);
+    assert.doesNotMatch(tags[0], /lazy|async/);
+  });
+
+  it("renders the title, not an image, without a logo", () => {
+    assert.deepEqual(
+      logoTags({ brandLogoLight: undefined, brandLogoDark: undefined }),
+      [],
+    );
+  });
+
+  it("keeps images in the page body lazy and async", () => {
+    const context = makeContext();
+    context.chapter.htmlContent += `<img src="./images/foo.png" alt="" />`;
+    const html = applyImageAttributes(buildWebPage(context), new Map());
+    assert.match(
+      html,
+      /<img src="\.\/images\/foo\.png" alt="" loading="lazy" decoding="async" \/>/,
+    );
+  });
+});
+
 describe("buildWebPage — FR-2726 surfaces", () => {
   it("emits the BAI topbar with brand, sub-label, version pill", () => {
     const html = buildWebPage(makeContext());

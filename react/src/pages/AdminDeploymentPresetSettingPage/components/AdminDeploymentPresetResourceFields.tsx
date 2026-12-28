@@ -168,6 +168,7 @@ export const FixedResourceSlotField: React.FC<{
           rules={[{ required, message: '' }]}
         >
           <BAIDynamicUnitInputNumber
+            aria-label={slotType?.displayName ?? slotName.toUpperCase()}
             defaultUnit="g"
             style={{ width: '100%' }}
           />

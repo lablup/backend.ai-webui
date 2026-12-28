@@ -386,6 +386,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
           >
             <BAIFormItem name={[name, 'mem']} style={{ marginBottom: 0 }}>
               <BAIDynamicUnitInputNumber
+                aria-label="MEM"
                 defaultUnit="g"
                 hasClear
                 style={{ width: '100%' }}
@@ -494,6 +495,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
         >
           <BAIFormItem name={[name, 'shmem']} style={{ marginBottom: 0 }}>
             <BAIDynamicUnitInputNumber
+              aria-label="SHMEM"
               defaultUnit="m"
               hasClear
               style={{ width: '100%' }}
