@@ -5,12 +5,14 @@ import {
   uniqueName,
 } from '../../utils/scenario-account';
 import { gql, test } from '../../utils/scenario-api';
-import {
-  addIpTags,
-  openProfileModal,
-  profileModal,
-} from '../../utils/user-profile-util';
-import { expect } from '@playwright/test';
+import { addIpTags, profileModal } from '../../utils/user-profile-util';
+import { expect, type Page } from '@playwright/test';
+
+async function openMyAccount(page: Page) {
+  await page.getByTestId('user-dropdown-button').click();
+  await page.getByRole('menuitem', { name: 'My Account' }).click();
+  await expect(profileModal(page)).toBeVisible();
+}
 
 test.describe('Profile scenarios', { tag: ['@profile'] }, () => {
   test(
@@ -35,7 +37,7 @@ test.describe('Profile scenarios', { tag: ['@profile'] }, () => {
       const stored = addresses.map((address) => `${address}/32`);
       const fullName = uniqueName('name');
 
-      await openProfileModal(page);
+      await openMyAccount(page);
       const modal = profileModal(page);
       await modal.getByRole('textbox', { name: 'Full Name' }).fill(fullName);
       await addIpTags(modal, addresses);
@@ -49,10 +51,12 @@ test.describe('Profile scenarios', { tag: ['@profile'] }, () => {
         });
 
       await page.reload();
+      // A reload boots the whole app again.
       await expect(page.getByTestId('user-dropdown-button')).toContainText(
         fullName.slice(0, 20),
+        { timeout: 30_000 },
       );
-      await openProfileModal(page);
+      await openMyAccount(page);
       await expect(
         modal.getByRole('textbox', { name: 'Full Name' }),
       ).toHaveValue(fullName);

@@ -3,10 +3,13 @@
  * (preferences, profile, dashboard, SSH keys, login sessions). A shared
  * account is never changed.
  */
+import { uniqueName } from './scenario-admin';
 import { apiGql, purgeUser } from './scenario-api';
 import { loginAsCreatedAccount } from './test-util';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
+
+export { uniqueName };
 
 export type Cleanup = (remove: () => Promise<unknown>) => void;
 
@@ -18,10 +21,6 @@ export interface ScenarioAccount {
   projectId: string;
   domainId: string;
 }
-
-/** A name no other test, worker or run uses. */
-export const uniqueName = (label: string) =>
-  `e2e-${label}-${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
 
 /**
  * Creates an account in the `default` project (and in `extraProjectIds`) and

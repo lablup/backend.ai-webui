@@ -157,7 +157,8 @@ test.describe('Settings scenarios', { tag: ['@settings'] }, () => {
       // All three are kept in the browser, so a reload is what shows it.
       await page.reload();
       const dialog = page.getByTestId('user-settings-modal');
-      await expect(dialog).toBeVisible();
+      // A reload boots the whole app again.
+      await expect(dialog).toBeVisible({ timeout: 30_000 });
       await expect(page.locator('body')).toHaveClass(/dark-theme/);
       await expect(
         dialog.getByTestId('items-theme-mode').getByRole('combobox'),

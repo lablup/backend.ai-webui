@@ -227,7 +227,8 @@ test.describe('Header scenarios', { tag: ['@header'] }, () => {
       expect(await background()).not.toBe(light);
 
       await page.reload();
-      await expect(body).toHaveClass(/dark-theme/);
+      // A reload boots the whole app again.
+      await expect(body).toHaveClass(/dark-theme/, { timeout: 30_000 });
 
       await header.getByRole('button', { name: 'Light Mode' }).click();
       await expect(body).not.toHaveClass(/dark-theme/);

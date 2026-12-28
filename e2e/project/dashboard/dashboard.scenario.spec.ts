@@ -44,6 +44,39 @@ async function readUserConfig(
 }
 
 /**
+ * An image the `default` resource group can run: ready, of its agent's
+ * architecture, and not one another scenario registers (named `e2e-…`).
+ */
+async function serverImage(): Promise<{ entityId: string; name: string }> {
+  const { adminAgents } = await apiGql<{
+    adminAgents: {
+      items: { architecture: string; resourceGroup: { name: string } }[];
+    };
+  }>(
+    `{ adminAgents(limit: 100) { items { architecture resourceGroup { name } } } }`,
+  );
+  const { architecture } = adminAgents.items.find(
+    (agent) => agent.resourceGroup.name === 'default',
+  )!;
+  const { adminImages } = await apiGql<{
+    adminImages: { items: { entityId: string; name: string }[] };
+  }>(
+    `query ($architecture: String!) {
+       adminImages(
+         filter: {
+           architecture: { equals: $architecture }
+           state: { equals: READY }
+           NOT: [{ name: { startsWith: "e2e-" } }]
+         }
+         limit: 1
+       ) { items { entityId name } }
+     }`,
+    { architecture },
+  );
+  return adminImages.items[0];
+}
+
+/**
  * Creates a session as the signed-in (superadmin) account, registers its
  * termination and waits until it runs.
  */
@@ -52,9 +85,7 @@ async function createRunningSession(
   cleanup: Cleanup,
   { projectId }: ScenarioAccount,
 ): Promise<{ id: string; name: string }> {
-  const { adminImages } = await gql<{
-    adminImages: { items: { entityId: string }[] };
-  }>(page, `{ adminImages(limit: 1) { items { entityId } } }`);
+  const image = await serverImage();
   const name = uniqueName('session');
   const { createSession } = await gql<{
     createSession: { entityId: string };
@@ -66,7 +97,7 @@ async function createRunningSession(
     {
       input: {
         projectId,
-        imageId: adminImages.items[0].entityId,
+        imageId: image.entityId,
         name,
         sessionType: 'INTERACTIVE',
         resources: [
@@ -157,7 +188,10 @@ test.describe('Dashboard scenarios', { tag: ['@dashboard'] }, () => {
       const session = await createRunningSession(page, cleanup, account);
       await page.reload();
 
-      await expect(card(page, 'mySession')).toContainText(/Running\s*1/);
+      // A reload boots the whole app again.
+      await expect(card(page, 'mySession')).toContainText(/Running\s*1/, {
+        timeout: 30_000,
+      });
       await expect(card(page, 'myRecentSessions')).toContainText(session.name);
       await expect(card(page, 'myTotalResource')).toContainText(
         /CPU\s*1\s*Core/,
@@ -186,7 +220,10 @@ test.describe('Dashboard scenarios', { tag: ['@dashboard'] }, () => {
         .toContain('"key":"resourcePresets"');
 
       await page.reload();
-      await expect(card(page, 'resourcePresets')).toBeVisible();
+      // A reload boots the whole app again.
+      await expect(card(page, 'resourcePresets')).toBeVisible({
+        timeout: 30_000,
+      });
       await expect(card(page, 'mySession')).toHaveCount(0);
 
       await editToggle(page).click();
@@ -215,7 +252,8 @@ test.describe('Dashboard scenarios', { tag: ['@dashboard'] }, () => {
       await expect.poll(() => storedDashboard(page, account)).toContain(title);
 
       await page.reload();
-      await expect(panel(page, title)).toBeVisible();
+      // A reload boots the whole app again.
+      await expect(panel(page, title)).toBeVisible({ timeout: 30_000 });
     },
   );
 
@@ -400,11 +438,9 @@ test.describe('Dashboard scenarios', { tag: ['@dashboard'] }, () => {
       annotation: [ROUTE, START_ROUTE],
     },
     async ({ page, request, cleanup }) => {
-      // Only a superadmin may launch the test server's one image.
+      // Only a superadmin may launch the test server's image.
       const account = await createAccount(cleanup, { role: 'SUPERADMIN' });
-      const { adminImages } = await apiGql<{
-        adminImages: { items: { name: string }[] };
-      }>(`{ adminImages(limit: 1) { items { name } } }`);
+      const image = await serverImage();
       await signIn(page, request, account);
 
       // The import needs GitHub, and its sessions download from outside: the
@@ -425,10 +461,10 @@ test.describe('Dashboard scenarios', { tag: ['@dashboard'] }, () => {
       await page.route('**/api/admin/gql', async (route) => {
         const body = route.request().postDataJSON();
         // The configured import image is not on the test server: its lookup
-        // asks for the server's one image instead.
+        // asks for the server's own image instead.
         if (body?.query?.includes('query useStartSessionImageIdQuery')) {
           body.variables.filter = {
-            name: { equals: adminImages.items[0].name },
+            name: { equals: image.name },
           };
           return route.continue({ postData: JSON.stringify(body) });
         }
