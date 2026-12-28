@@ -12,7 +12,7 @@ Allow selected users to do more than ordinary users can, without making them sup
 
 A role consists of three things:
 
-- a scope: one domain, project or user the role is valid for,
+- a scope: one domain, project or user the role is valid for. A domain is the largest unit and contains projects and users,
 - permissions: what may be done there, for example create folders,
 - the users who have the role.
 
@@ -30,6 +30,7 @@ The column **Source** on the **Roles** tab shows where a role comes from.
 | Name, description, auto assign | Fixed | Can be edited |
 | Permissions | Changed in the preset | Can be edited |
 | Users | Can be added and revoked, except for the [admin role of a project](#system-roles-and-assignment-restrictions) | Can be added and revoked |
+| Deactivate, delete | Not possible | Possible |
 
 <a id="create-a-role"></a>
 
@@ -40,8 +41,8 @@ A new role has no permissions and no users. You add both after you have created 
 1. On the **Roles** tab, click **Create Role**.
 2. Enter a **Role Name** that no other role has, and a **Description** if you like.
 3. To give the role to everyone who joins its scope from now on, select **Enable** under **Auto Assign**.
-4. In **Scope Type**, select domain, project or user. You cannot change the scope later; for another scope, create another role.
-5. In **Target**, select the project or the user. For a domain, this field is missing, and the role belongs to the current domain.
+4. In **Scope Type**, select domain, project or user. With a user, the role is valid for what belongs to that user; this is not the person who gets the role. You cannot change the scope later; for another scope, create another role.
+5. In **Target**, select the project or the user. For a domain, this field is missing, and the role belongs to the current domain, which is the domain of your account.
 6. Click **OK**.
 
 ![](../images/rbac_create_role_modal.webp)
@@ -54,7 +55,7 @@ Next, [set the permissions](#manage-permissions) and [add users](#add-users-to-a
 ## Set the permissions of a role
 
 1. On the **Roles** tab, click the name of the role.
-2. On the **Permissions** tab, select what the role allows. Each row is a type of object. **Read** lets users see it; the boxes under **Write** let them create, change or delete it.
+2. On the **Permissions** tab, select what the role allows. Each row is a type of object. The box under **Read** lets users see it; the boxes under **Write** let them create, change or delete it. No box includes another, so select **Read** too if users must see what they change.
 3. Click **Save**.
 
 ![](../images/rbac_permissions_tab.webp)
@@ -69,10 +70,10 @@ For a system role, the tab is read-only. Click **View Presets** to go to the pre
 
 | Goal | Scope of the role | Row | Boxes |
 |---|---|---|---|
-| Create storage folders in one project | Project | **Folder** | **Create** |
+| Create storage folders in one project | Project | **Folder** | **Read**, **Create** |
 | See all sessions of a domain | Domain | **Session** | **Read** |
-| Manage the deployments of a domain | Domain | **Deployment** | **Create**, **Read**, **Update** |
-| Delete container images of a domain | Domain | **Image** | **Soft Delete** |
+| Manage the deployments of a domain | Domain | **Deployment** | **Read**, **Create**, **Update** |
+| Delete container images of a domain | Domain | **Image** | **Read**, **Soft Delete** |
 
 <a id="manage-user-assignments"></a>
 
@@ -91,6 +92,8 @@ For a system role, the tab is read-only. Click **View Presets** to go to the pre
 
 Users who already have the role are skipped. If some users could not be added, a list shows them with the reason. They stay selected, so you can click **Add** again.
 
+The role takes effect at once. If a menu or button is still missing for the user, they reload the page. With a role of a project, users also become members of the project, so only users of the project's domain can be added.
+
 <a id="revoke-users-from-a-role"></a>
 
 ### Take the role away
@@ -100,7 +103,7 @@ Users who already have the role are skipped. If some users could not be added, a
 
 ![=520px](../images/rbac_revoke_confirm_modal.webp)
 
-The role itself and its other users stay as they are.
+The user loses the permissions at once. The role itself and its other users stay as they are. If the role belongs to a project, the user stays a member of the project.
 
 <a id="system-roles-and-assignment-restrictions"></a>
 <a id="grant-project-admin"></a>
@@ -125,7 +128,7 @@ You can change the name, the description and **Auto Assign** of a custom role.
 
 ## Deactivate or delete a role
 
-To stop a role from being used, click **Deactivate** in its row and confirm. The role moves to the **Inactive** list. There, **Activate** brings it back.
+To stop a role from being used, click **Deactivate** in its row and confirm. Its users lose the permissions at once, and the role moves to the **Inactive** list. There, **Activate** brings it back with the same users and permissions. System roles cannot be deactivated or deleted.
 
 Only an inactive role can be deleted.
 

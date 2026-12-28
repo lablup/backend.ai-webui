@@ -16,7 +16,7 @@ On the **Maintenance** tab, click the button of the task. It runs in the backgro
 
 | Task | Button | When you need it |
 |---|---|---|
-| **Match usage database with current state** | **Recalculate Usage** | The resources shown as in use do not match the running sessions, for example after a network or Docker failure. |
+| **Match usage database with current state** | **Recalculate Usage** | The resources shown as in use do not match the running sessions, for example after a network or Docker failure. Only the records are corrected; running sessions go on. |
 | **Rescan image list from repository** | **Rescan Images** | New images were pushed to a registered container registry and do not show up yet. Rescanning can take a long time. To rescan one registry only, see [Manage registries](#manage-docker-registry). |
 
 To write an announcement for all users, see [Publish an announcement](#system-announcement).
@@ -25,14 +25,14 @@ To write an announcement for all users, see [Publish an announcement](#system-an
 
 ## Set how long data is kept
 
-A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise.
+A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise. The WebUI does not show what was deleted.
 
 :::danger
-Data that is older than the retention period is deleted for good, soon after you save an enabled policy.
+Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy.
 :::
 
 1. On the **Data Retention Policy** tab, click **Create Policy**.
-2. In **Policy Target**, select the kind of data: **Logs**, **Login History**, **Reconcile History**, **Roles & Invitations**, **Deployments**, **Sessions**, **Usage Records** or **Usage Buckets**. Each kind can have one policy.
+2. In **Policy Target**, select the [kind of data](#retention-targets). Each kind can have one policy.
 3. Enter the **Retention Period (Days)**, 1 or more.
 4. Turn on **Enabled**. While it is off, nothing is deleted.
 5. Click **Create**.
@@ -40,6 +40,23 @@ Data that is older than the retention period is deleted for good, soon after you
 ![](../images/admin_data_retention_policy_list.webp)
 
 To change a policy, click **Edit** in its row. To remove it, click **Delete** and type the name of the target.
+
+<a id="retention-targets"></a>
+
+### What each policy deletes
+
+A policy deletes records in the database, not files in storage folders. Sessions and deployments that are running stay.
+
+| Target | What is deleted | The period starts when |
+|---|---|---|
+| **Logs** | Event logs, audit logs and error logs | the log is written |
+| **Login History** | The login history, and login sessions that have ended | the entry is written, or the login session ends |
+| **Reconcile History** | The history of how the server scheduled sessions and deployments | the entry last changes |
+| **Roles & Invitations** | Inactive roles, and folder invitations that have expired, were declined or were withdrawn | the role is deactivated, the invitation expires or its status last changes |
+| **Deployments** | Ended deployments with their revisions, and expired access tokens | the deployment ends or the token expires |
+| **Sessions** | Ended sessions | the session ends |
+| **Usage Records** | The detailed usage of each container | the recorded time span ends |
+| **Usage Buckets** | The usage totals per domain, project and user | the recorded time span ends |
 
 <a id="client-ip-masking"></a>
 

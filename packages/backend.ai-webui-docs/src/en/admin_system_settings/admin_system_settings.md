@@ -8,7 +8,7 @@ navTitle: System Settings
 
 Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click **System Settings** in the sidebar.
 
-The page has two tabs. **System Settings** holds the options of the WebUI and is saved per domain. **Configurations** holds [settings of the Backend.AI server](#server-configuration).
+The page has two tabs. **System Settings** holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, log in with a superadmin account of that domain. **Configurations** holds [settings of the Backend.AI server](#server-configuration).
 
 ![](../images/system_settings_page.webp)
 
@@ -23,7 +23,7 @@ You see the change right away. Other users of the domain get it the next time th
 
 If a value cannot be saved, it goes back to the previous one and a message appears.
 
-In an installation with several domains, everything that shows before login follows one domain: the one named by `general.apiDomainName` in `config.toml`. This covers the **Sign-in** and **Plugins** groups and the two settings for the user manual.
+In an installation with several domains, everything that shows before login follows one domain: the one named by `general.apiDomainName` in `config.toml`. This covers the **Sign-in** and **Plugins** groups and the two settings for the user manual. The web server creates `config.toml` from its own configuration, so ask whoever runs the web server to change a value in it.
 
 <a id="reset-system-settings"></a>
 
@@ -45,7 +45,7 @@ In an installation with several domains, everything that shows before login foll
 2. To keep a copy, click **Export JSON**. To load a file of up to 1 MB, click **Import JSON**.
 3. To save what the dialog shows, click **Apply**.
 
-Entries the WebUI does not know or cannot use are left out and listed.
+A setting that is not in the JSON keeps its value. Entries the WebUI does not know are left out and listed. If a value is not valid, nothing is applied, and the dialog shows which one it is.
 
 <a id="system-settings-reference"></a>
 
@@ -62,7 +62,7 @@ Entries the WebUI does not know or cannot use are left out and listed.
 | **Automatic sign-out** | Users who close the last WebUI tab have to log in again. Reloading the page does not log them out. | On, off | Off |
 | **API key sign-in** | Adds a choice between **Session** and **API** to the login form. **API** stays unavailable while `general.apiEndpoint` is set in `config.toml`. | On, off | Off |
 | **Password reset** | Adds a link to the login form that sends a password change email. Needs a manager plugin. | On, off | Off |
-| **Auto-approve sign-ups** | On: anyone can sign up. Off: signing up needs an invitation token. The sign-up link itself is turned on in `config.toml`. | On, off | Off |
+| **Auto-approve sign-ups** | On: anyone can sign up. Off: signing up needs an invitation token. The sign-up link itself is turned on with `general.signupSupport` in `config.toml`. | On, off | Off |
 | **Account switch on SSO sign-in to an external service** | When users confirm logging in to another service with their Backend.AI account, they can choose a different account. | On, off | On |
 | **SSO sign-in** | Shows the SSO buttons on the login form. Needs a manager plugin; for OpenID, see [how to set it up](#set-up-openid-connect). | SAML, OpenID | None |
 | **SSO OpenID button label** | The name in the button "Login with …". | Text | Empty: "OpenID" |
@@ -75,7 +75,7 @@ Entries the WebUI does not know or cannot use are left out and listed.
 |---|---|---|---|
 | **Default session image** | The image selected when the session launcher opens. | Image name | Empty: the first image in the list |
 | **Custom image** | Adds a field where users type an image name. | On, off | Off |
-| **Custom resource allocation** | Off: users can choose resource presets only. | On, off | On |
+| **Custom resource allocation** | Off: users can choose [resource presets](#manage-resource-preset) only. | On, off | On |
 | **Enable container commit** | Owners can save a running session as an image. | On, off | Off |
 | **Maximum preopen ports** | The number of preopen ports a session can have. With 0, the launcher accepts none. | 0 to 100 | 10 |
 | **Maximum CPU cores per session** | The upper end of the CPU field. | Whole number, 1 or more | 64 |
@@ -259,7 +259,7 @@ Sessions on several nodes talk to each other over an overlay network. See [clust
 If a session cannot be started, the scheduler tries again. After the number of tries set here, it moves on to the next session in the queue, so that one session does not block the others. A [resource group](#scheduling-methods) with a value of its own ignores this one.
 
 1. Next to **Scheduler**, click **Config**.
-2. Select the scheduler whose retries you want to set: **FIFO**, **LIFO**, **DRF** or **Fair Share**.
+2. Select the scheduler whose retries you want to set: **FIFO**, **LIFO**, **DRF** or **Fair Share**. This does not change which scheduler a resource group uses.
 3. In **Session creation retries**, enter a number, or select **Unset** to remove the value. For schedulers other than **FIFO**, only 0 and **Unset** are accepted.
 4. Click **Save**.
 
@@ -269,15 +269,15 @@ If a session cannot be started, the scheduler tries again. After the number of t
 
 ### Set up login with OpenID Connect
 
-Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager.
+Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager. If you do not know whether it is, ask whoever runs the manager.
 
 1. At your provider, register `<WebUI address>/func/openid/redirect` as a redirect URI. Have the provider include the `groups` claim in the ID token.
 2. Under **SSO Providers**, next to **OpenID Connect**, click **Config**.
-3. In **Discovery URL (well-known)**, enter the address of your provider. Without it, fill in the issuer and the endpoints below.
+3. In **Discovery URL (well-known)**, enter the complete discovery address of your provider, for example `https://<provider>/.well-known/openid-configuration`. Without it, fill in the issuer and the endpoints below.
 4. Enter the **Client ID** and choose the **Client Authentication**: a client secret, or a private key with its certificate.
 5. In **WebUI Address**, enter the address users return to after they log in.
-6. If users may return to other hosts too, list them in **Allowed Redirect Hosts**. Register `/func/openid/redirect` on each of these hosts at your provider too. An empty field accepts any host.
-7. Enter a **Token Signing Secret**.
+6. In **Allowed Redirect Hosts**, list the hosts users may return to besides the one in **WebUI Address**. If the field is empty, any host is accepted. Register `/func/openid/redirect` on each of these hosts at your provider too.
+7. Enter a **Token Signing Secret**: a long random text that you make up. It signs the token the manager issues after the login.
 8. In **Provider Group Mapping**, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.
 9. Click **Save**.
 10. Restart the manager. This is needed after the first setup and after a change of the provider's endpoints.
