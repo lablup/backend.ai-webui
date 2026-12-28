@@ -33,19 +33,11 @@ Also, one week statistics may not be shown for users whose account was created l
 
 ## User session history
 
-:::note
-The User Session History tab is only available when the backend supports user metrics.
-If you do not see this tab, contact your administrator.
-:::
-
 In the User Session History tab of the Statistics page, you can view statistics on various resources used by
-sessions through graphs. You can select a custom date and time range using the date range picker at the upper
+sessions through graphs. You can select a custom date range using the date range picker at the upper
 left. The date range picker also provides the following preset options for quick selection:
 
 - **Today**
-- **Last 1 Hour**
-- **Last 3 Hours**
-- **Last 12 Hours**
 - **Last 1 Day**
 - **Last 7 Days**
 

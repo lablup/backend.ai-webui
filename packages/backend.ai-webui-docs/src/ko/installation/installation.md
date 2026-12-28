@@ -4,7 +4,7 @@ navTitle: 설치
 
 # 설치
 
-Backend.AI WebUI는 두 가지 형태로 사용할 수 있습니다. 관리자가 제공하는 별도의 웹 주소에 접속하여 웹 서비스 형태로 사용하거나, 별도의 설치가 필요 없는 단독 실행 파일 형태의 앱으로 사용할 수 있습니다.
+Backend.AI WebUI는 두 가지 형태로 사용할 수 있습니다. 관리자가 제공하는 별도의 웹 주소에 접속하여 웹 서비스 형태로 사용하거나, Windows, macOS, Linux용 단독 실행형 데스크톱 앱인 Backend.AI Desktop으로 사용할 수 있습니다.
 
 웹 서비스 형태의 WebUI는 플랫폼 의존적인 데스크톱 앱을 따로 설치할 필요 없이 최신 웹 브라우저만 있으면 됩니다.
 
@@ -22,6 +22,8 @@ WebUI 단독 실행 파일 앱은 자체 브라우저 엔진을 포함하므로 
 
 WebUI 단독 실행 파일 앱은 다음 링크에서 다운로드할 수 있습니다:
 https://github.com/lablup/backend.ai-webui/releases
+
+릴리스 파일 이름은 `backend.ai-desktop-<version>-<os>-<arch>` 형식입니다. 사용하는 운영체제에 맞는 파일을 다운로드합니다.
 
 
 :::note
