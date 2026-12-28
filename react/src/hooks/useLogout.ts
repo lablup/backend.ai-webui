@@ -5,6 +5,11 @@
 import { useWebUINavigate } from '.';
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import { exitActAs, getActAsTarget } from '../helper/actAs';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
 import { useBAILogger } from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent } from 'react';
@@ -27,15 +32,23 @@ function clearLoginStorage() {
 }
 
 /**
- * Logs out the backendaiclient in SESSION mode and nullifies the global
- * reference either way. Resolves false when the server-side logout failed.
+ * Flushes the settings, logs out the backendaiclient in SESSION mode and
+ * nullifies the global reference either way. Resolves false when the
+ * server-side logout failed; the next page load then shows the login panel
+ * (`isLogoutUnconfirmed`).
  */
 async function logoutBackendAIClient(): Promise<boolean> {
   const client = globalThis.backendaiclient;
   if (typeof client === 'undefined' || client === null) return true;
   try {
-    if (client._config.connectionMode === 'SESSION') {
+    const { connectionMode, endpoint } = client._config;
+    // Before the flush: Electron may quit while it is still waiting.
+    if (connectionMode === 'SESSION') markLogoutUnconfirmed(endpoint);
+    // Send the debounced account settings while the client can still write.
+    await flushUserSettingsSyncWithin();
+    if (connectionMode === 'SESSION') {
       await client.logout();
+      clearUnconfirmedLogout(endpoint);
     }
     return true;
   } catch {
@@ -55,9 +68,6 @@ async function logoutBackendAIClient(): Promise<boolean> {
  */
 export const INTENTIONAL_LOGOUT_FLAG = 'backendai_intentional_logout';
 
-/** Set beside the intentional-logout flag when the server-side logout failed. */
-export const SERVER_LOGOUT_FAILED_FLAG = 'backendai_server_logout_failed';
-
 /**
  * Perform the full logout flow (framework-agnostic core):
  * 1. Delete recent project group info
@@ -66,8 +76,7 @@ export const SERVER_LOGOUT_FAILED_FLAG = 'backendai_server_logout_failed';
  * 4. Clear localStorage/sessionStorage
  * 5. Set intentional-logout flag so the next page load skips auto-login
  *
- * A failed server-side logout still completes steps 4-5 locally and marks
- * the failure for the next page load to report.
+ * A failed server-side logout still completes steps 4-5 locally.
  *
  * Returns true if cleanup was performed, false if there was no client to
  * clean up.
@@ -96,17 +105,18 @@ async function performLogoutCleanup(notificationMessage: string) {
       }),
     );
 
-    // Send the debounced account settings while the client can still write.
-    await flushUserSettingsSyncWithin();
-    const serverLoggedOut = await logoutBackendAIClient();
+    const endpoint = globalThis.backendaiclient._config?.endpoint ?? '';
+    await logoutBackendAIClient();
+    // Read after the request: another tab may have signed in meanwhile.
+    const isUnconfirmed = isLogoutUnconfirmed(endpoint);
     clearLoginStorage();
+    // Again: the clear removes a record kept in sessionStorage, and may have
+    // made room for it in localStorage.
+    if (isUnconfirmed) markLogoutUnconfirmed(endpoint);
 
-    // Set the flags AFTER clearLoginStorage() so its sessionStorage.clear()
-    // does not erase them; useLoginOrchestration consumes them after the reload.
+    // Set the flag AFTER clearLoginStorage() so its sessionStorage.clear()
+    // does not erase it; useLoginOrchestration consumes it after the reload.
     sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
-    if (!serverLoggedOut) {
-      sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
-    }
 
     return true;
   }
@@ -135,7 +145,6 @@ async function performAppCloseCleanup(
     );
 
     clearLoginStorage();
-    await flushUserSettingsSyncWithin();
     const serverLoggedOut = await logoutBackendAIClient();
     if (!serverLoggedOut) {
       document.dispatchEvent(
