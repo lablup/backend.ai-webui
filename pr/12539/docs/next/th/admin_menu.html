@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลระบบ" />
   <meta name="twitter:description" content="ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-28T16:25:19.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-28T16:29:25.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -842,7 +842,7 @@ Backend.AI ได้ใน 15 นาที ตัวอย่างเช่น 
 </ul>
 </li>
 <li data-bai-block="315"><strong>ทรัพยากร (Resources)</strong>: resource slots (CPU, memory, GPU), หน่วยความจำที่แชร์ (shared memory) และตัวเลือกทรัพยากร (คู่ key/value)</li>
-<li data-bai-block="316"><strong>คลัสเตอร์ (Cluster)</strong>: cluster mode (Single Node หรือ Multi Node) และขนาดคลัสเตอร์</li>
+<li data-bai-block="316"><strong>คลัสเตอร์ (Cluster)</strong>: cluster mode (Single Node หรือ Multi Node) และขนาดคลัสเตอร์ เลือก Multi Node เฉพาะเมื่อคลัสเตอร์ตั้งค่าให้รองรับหลายโหนดแล้ว มิฉะนั้นเซสชันที่สร้างจากพรีเซ็ตนี้จะเริ่มทำงานไม่สำเร็จ</li>
 <li data-bai-block="317"><strong>โมเดลและการเรียกใช้งาน (Model &amp; Execution)</strong>: <strong>คำสั่งเตรียมสภาพแวดล้อม</strong>, bootstrap script และ environment variables ฟิลด์ <strong>คำสั่งเตรียมสภาพแวดล้อม</strong> จะแสดงคำใบ้ไวยากรณ์เชลล์ คำสั่งจะถูกเรียกใช้งานในรูปแบบ <code>/bin/bash -c &lt;command&gt;</code> คุณจึงสามารถใช้ไวยากรณ์ของเชลล์ เช่น การคั่นคำสั่งหลายคำสั่งด้วย <code>;</code> ได้</li>
 <li data-bai-block="318"><strong>คำจำกัดความโมเดล</strong> (ตัวเลือกเสริม): สวิตช์ที่ส่วนหัวของการ์ดใช้เปิดคำจำกัดความโมเดล เมื่อเปิดใช้งาน ให้กรอก <strong>ชื่อโมเดล</strong> และ <strong>เส้นทางโมเดล</strong> (จำเป็นทั้งคู่) และหากต้องการ สามารถขยายส่วน <strong>ข้อมูลเมตา</strong> เพื่อกรอกชื่อเรื่อง ผู้เขียน เวอร์ชัน สัญญาอนุญาต คำอธิบาย งาน หมวดหมู่ สถาปัตยกรรม เฟรมเวิร์ก และป้ายกำกับของโมเดลที่ให้บริการ</li>
 <li data-bai-block="319"><strong>การดีพลอย (Deployment)</strong>:<ul>
