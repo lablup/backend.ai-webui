@@ -22,6 +22,7 @@ import {
   readNavigationPaths,
   buildManualIndex,
   checkEntries,
+  forwardedEntries,
   checkWelcomeLinks,
   readKeptAddresses,
   stripHtmlTags,
@@ -400,6 +401,13 @@ describe("readKeptAddresses", () => {
     expect(check("old.html", "roles")).toBe(0);
     expect(check("old.html", "extra")).toBe(1);
     expect(check("other.html")).toBe(1);
+  });
+
+  it("finds the entries that rely on a forward", () => {
+    const now = { path: "x", docPage: "new.html", anchor: "roles" };
+    const old = { path: "x", docPage: "old.html", anchor: "roles" };
+    const index = new Map([["new.html", { anchors: new Set(["roles"]) }]]);
+    expect(forwardedEntries([now, old], index)).toEqual([old]);
   });
 });
 

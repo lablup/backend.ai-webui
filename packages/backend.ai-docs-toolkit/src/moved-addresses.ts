@@ -145,6 +145,8 @@ interface Located {
   ids: Map<string, Set<string>>;
   /** What the list already had on a page, so that it is not taken for a moved section. */
   listed: Map<string, Set<string>>;
+  /** Both anchors of a section by page, to the one that names it. */
+  names: Map<string, Map<string, string>>;
   lang: string;
   sourceIds: boolean;
 }
@@ -194,25 +196,54 @@ function idsOn(
   ];
 }
 
-/** Every forward one language needs, and the listed addresses that lead nowhere. */
+/** Whether the page had an address in the language when the list was written. */
+function hadPage(sections: readonly Section[], lang: string): boolean {
+  return (
+    sections.length === 0 ||
+    sections.some((s) => idsOn("", s, lang, true).length > 0)
+  );
+}
+
+export interface ResolvedForwards {
+  forwards: Map<string, Forwards>;
+  /** Listed addresses that lead nowhere, and wrong lines. */
+  problems: string[];
+  /** Page lines this language does not need. Wrong when no language does. */
+  unused: string[];
+  kept: number;
+}
+
+/** Every forward one language needs. */
 export function resolveForwards(args: {
   moved: MovedAddresses;
   lang: string;
   chapters: readonly PageContent[];
   sourceIds: boolean;
-}): { forwards: Map<string, Forwards>; problems: string[]; kept: number } {
+}): ResolvedForwards {
   const { moved, lang, chapters, sourceIds } = args;
   const { addresses, lines } = moved;
   const problems: string[] = [];
   const forwards = new Map<string, Forwards>();
 
-  const at: Located = { ids: new Map(), listed: new Map(), lang, sourceIds };
+  const at: Located = {
+    ids: new Map(),
+    listed: new Map(),
+    names: new Map(),
+    lang,
+    sourceIds,
+  };
   for (const chapter of chapters) {
     const ids = new Set<string>();
     for (const m of chapter.htmlContent.matchAll(/\sid="([^"<>]+)"/g)) {
       ids.add(m[1]);
     }
     at.ids.set(chapter.slug, ids);
+    const names = new Map<string, string>();
+    for (const section of sectionsOf(chapter, lang, sourceIds)) {
+      const anchors = idsOn(chapter.slug, section, lang, sourceIds);
+      for (const anchor of anchors) names.set(anchor, anchors[0]);
+    }
+    at.names.set(chapter.slug, names);
   }
   const oldIds = (slug: string, section: Section): string[] =>
     idsOn(slug, section, lang, sourceIds);
@@ -239,8 +270,40 @@ export function resolveForwards(args: {
     return line.target;
   };
 
+  // Any listed id may stand on the left of a line, in any language.
+  const namesOf = (slug: string, section: Section): string[] => [
+    ...(section.id !== undefined ? [section.id] : []),
+    ...Object.values(section.headings ?? {}).flatMap((h) => [
+      h,
+      prefixOf(slug, sourceIds) + h,
+    ]),
+  ];
+  const lineOf = (slug: string, section: Section): string | undefined =>
+    namesOf(slug, section)
+      .map((name) => `${slug}#${name}`)
+      .find((key) => lines.has(key));
+  const locate = (slug: string, section: Section): Target[] =>
+    findSection(section.page ?? slug, section, at);
+  const placeOf = ({ slug, anchor }: Target): string =>
+    keyOf({ slug, anchor: at.names.get(slug)?.get(anchor ?? "") ?? anchor });
+
+  // Pages whose sections claim the same place: a title alone cannot tell which moved.
+  const claims = new Map<string, Set<string>>();
+  for (const [slug, sections] of Object.entries(addresses)) {
+    for (const section of sections) {
+      if (oldIds(slug, section).every((id) => at.ids.get(slug)?.has(id))) continue;
+      const found = locate(slug, section);
+      if (found.length !== 1) continue;
+      const line = lineOf(slug, section);
+      if (line && lines.get(line)?.target.slug !== found[0].slug) continue;
+      const place = placeOf(found[0]);
+      claims.set(place, (claims.get(place) ?? new Set()).add(section.page ?? slug));
+    }
+  }
+
   for (const [slug, sections] of Object.entries(addresses)) {
     const current = at.ids.get(slug);
+    if (!current && !lines.has(slug) && !hadPage(sections, lang)) continue;
     const entry: Forwards = { anchors: new Map() };
     if (!current) {
       entry.page = follow(slug);
@@ -251,47 +314,45 @@ export function resolveForwards(args: {
       }
     }
     for (const section of sections) {
-      // Any listed id may stand on the left of a line, in any language.
-      const names = [
-        ...(section.id !== undefined ? [section.id] : []),
-        ...Object.values(section.headings ?? {}).flatMap((h) => [
-          h,
-          prefixOf(slug, sourceIds) + h,
-        ]),
-      ];
-      const key = names.map((n) => `${slug}#${n}`).find((k) => lines.has(k));
+      const key = lineOf(slug, section);
       const line = key === undefined ? undefined : follow(key);
       const missing = oldIds(slug, section).filter((id) => !current?.has(id));
       if (missing.length === 0) continue;
-      const found = line ? [line] : findSection(section.page ?? slug, section, at);
-      if (found.length === 1) {
+      const found = line ? [line] : locate(slug, section);
+      const rivals =
+        line || found.length !== 1 || found[0].anchor === section.id
+          ? []
+          : [...(claims.get(placeOf(found[0])) ?? [])].filter(
+              (home) => home !== (section.page ?? slug),
+            );
+      if (found.length === 1 && rivals.length === 0) {
         for (const id of missing) entry.anchors.set(id, found[0]);
         continue;
       }
       const why =
         found.length === 0
           ? "was not found"
-          : `is on several pages (${found.map((t) => t.slug).join(", ")})`;
+          : rivals.length > 0
+            ? `has the title of one from ${rivals.join(", ")}, now on ${found[0].slug}`
+            : `is on several pages (${found.map((t) => t.slug).join(", ")})`;
       problems.push(
-        `the section ${why}, add "${slug}.md#${names[0]}: <new page>.md"`,
+        `the section ${why}, add "${slug}.md#${namesOf(slug, section)[0]}: <new page>.md"`,
       );
     }
     if (entry.page || entry.anchors.size > 0) forwards.set(slug, entry);
   }
 
+  const unused: string[] = [];
   for (const [key, line] of lines) {
     if (used.has(key)) continue;
-    problems.push(
-      at.ids.has(key)
-        ? `${line.text}: the page is still in the navigation`
-        : `${line.text}: ${ADDRESSES_FILE} has no such address`,
-    );
+    if (at.ids.has(key)) {
+      unused.push(`${line.text}: the page is still in the navigation`);
+    } else {
+      problems.push(`${line.text}: ${ADDRESSES_FILE} has no such address`);
+    }
   }
-  return {
-    kept,
-    forwards,
-    problems: problems.map((p) => `${MOVED_FILE}: ${p}`),
-  };
+  const named = (list: string[]) => list.map((p) => `${MOVED_FILE}: ${p}`);
+  return { kept, forwards, problems: named(problems), unused: named(unused) };
 }
 
 /** Pair the languages' sections: by `<a id>`, and by position between two of those. */
@@ -360,6 +421,8 @@ export function updateAddresses(args: {
       }
     }
   }
+  const languagesOf = ({ id, idLanguages }: Section): string[] =>
+    id === undefined ? [] : (idLanguages ?? [...chaptersByLang.keys()]);
   const slugs = new Set(
     [...chaptersByLang.values()].flatMap((c) => c.map((p) => p.slug)),
   );
@@ -371,7 +434,8 @@ export function updateAddresses(args: {
           s.id === section.id &&
           Object.entries(section.headings ?? {}).every(
             ([lang, h]) => s.headings?.[lang] === h,
-          ),
+          ) &&
+          languagesOf(section).every((lang) => languagesOf(s).includes(lang)),
       );
     // A page a language lacks counts as an empty one.
     const today = pairLanguages(
