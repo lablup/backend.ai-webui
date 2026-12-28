@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="관리자 기능" />
   <meta name="twitter:description" content="슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-28T21:32:16.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-28T21:39:30.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -960,7 +960,7 @@ CSV의 모든 셀에 같은 값을 반복해서 입력할 필요가 없습니다
 <p><a id="user-resource-policy"></a></p>
 <h4 data-bai-block="389" id="admin_menu-사용자-자원-정책">사용자 자원 정책<a class="hash-link" href="#admin_menu-사용자-자원-정책" aria-label="Direct link to 사용자 자원 정책">#</a></h4>
 <p data-bai-block="390">Backend.AI는 사용자 자원 정책 관리를 지원합니다. 각 사용자는 여러 키페어를 가질 수 있지만, 사용자는 하나의 사용자 자원 정책만 가질 수 있습니다. 사용자 자원 정책 페이지에서는 Max Folder Count 및 Max Folder Size와 같은 폴더 관련 다양한 설정에 대한 제한뿐만 아니라 Max Session Count Per Model Session 및 Max Customized Image Count와 같은 개별 자원 제한도 설정할 수 있습니다.</p>
-<p data-bai-block="391">이 정책의 최대 폴더 수와 최대 폴더 크기는 프로젝트를 선택하지 않고 만든 폴더에 적용됩니다. GitHub 또는 GitLab 저장소를 가져와 만든 폴더, API로 복제한 폴더, API에서 프로젝트를 지정하지 않고 만든 폴더가 여기에 해당합니다. <strong>내 프로젝트</strong>에 만든 폴더의 두 제한은 그 사용자의 개인 프로젝트에 지정된 <a href="#project-resource-policy">프로젝트 자원 정책</a>에서 정합니다.</p>
+<p data-bai-block="391">이 정책의 최대 폴더 수와 최대 폴더 크기는 프로젝트를 선택하지 않고 만든 폴더에 적용됩니다. GitHub 또는 GitLab 저장소를 가져와 만든 폴더와 API에서 프로젝트를 지정하지 않고 만든 폴더가 여기에 해당합니다. 최대 폴더 수에는 API로 복제한 폴더와 사용자가 26.10 이전 버전에서 만든 자신의 폴더도 포함됩니다. 최대 폴더 크기는 스토리지 호스트에 프로젝트를 선택하지 않은 첫 폴더를 만들 때만 사용됩니다. 그 뒤에는 <a href="#set-user-quota">가용량을 설정</a>합니다. <strong>내 프로젝트</strong>에 만든 폴더에는 그 사용자의 개인 프로젝트에 지정된 <a href="#project-resource-policy">프로젝트 자원 정책</a>을 사용합니다.</p>
 <p><figure data-bai-block="392" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 23.46</figcaption></figure>
 </p>
 <p data-bai-block="393">테이블에는 각 정책의 제한 값이 표시되며, 각 제한은 아래에서 설명합니다. <strong>이름</strong> 컬럼에는 인라인 <strong>수정</strong> 및 <strong>삭제</strong> 액션이 있습니다.
@@ -1005,7 +1005,7 @@ CSV의 모든 셀에 같은 값을 반복해서 입력할 필요가 없습니다
 <li data-bai-block="416"><strong>최대 폴더 크기</strong>: 프로젝트의 스토리지 공간의 최대 크기입니다. 프로젝트의 스토리지 공간이 이 값을 초과하면 관리자는 새 프로젝트 폴더를 생성할 수 없습니다. 무제한으로 설정하면 &quot;∞&quot;로 표시됩니다.</li>
 <li data-bai-block="417"><strong>최대 네트워크 수</strong>: 프로젝트에 생성할 수 있는 최대 네트워크 수입니다. 무제한으로 설정하면 &quot;∞&quot;로 표시됩니다.</li>
 </ul>
-<p data-bai-block="418">각 필드의 의미는 사용자 자원 정책과 유사합니다. 차이점은 프로젝트 자원 정책은 프로젝트 폴더에 적용되고 사용자 자원 정책은 프로젝트를 선택하지 않고 만든 폴더에 적용된다는 점입니다. <strong>내 프로젝트</strong>에 만든 폴더는 그 사용자의 개인 프로젝트에 속한 프로젝트 폴더입니다. 만들 수 있는 폴더 수를 바꾸려면 <a href="#manage-projects">프로젝트 페이지</a>에서 개인 프로젝트에 프로젝트 자원 정책을 지정합니다. 이때 <strong>최대 폴더 수</strong>는 <strong>내 프로젝트</strong>의 모든 폴더를 셉니다. <strong>최대 폴더 크기</strong>는 스토리지 호스트에 그 프로젝트의 첫 폴더를 만들 때만 사용됩니다. 그 뒤에는 <a href="#set-project-quota">가용량을 설정</a>합니다.</p>
+<p data-bai-block="418">각 필드의 의미는 사용자 자원 정책과 유사합니다. 차이점은 프로젝트 자원 정책은 프로젝트 폴더에 적용되고 사용자 자원 정책은 프로젝트를 선택하지 않고 만든 폴더에 적용된다는 점입니다. <strong>내 프로젝트</strong>에 만든 폴더는 그 사용자의 개인 프로젝트에 속한 프로젝트 폴더입니다. 만들 수 있는 폴더 수를 바꾸려면 <a href="#manage-projects">프로젝트 페이지</a>에서 개인 프로젝트에 프로젝트 자원 정책을 지정합니다. 서버 26.10.3부터 이 정책의 <strong>최대 폴더 수</strong>는 <strong>내 프로젝트</strong>의 모든 폴더를 셉니다. <strong>최대 폴더 크기</strong>는 스토리지 호스트에 그 프로젝트의 첫 폴더를 만들 때만 사용됩니다. 그 뒤에는 <a href="#set-project-quota">가용량을 설정</a>합니다.</p>
 <p data-bai-block="419">변경하려면 이름 열의 <strong>수정</strong>(연필) 액션을 클릭합니다. 대화 상자의 제목은 <strong>프로젝트 자원 정책 수정</strong>이며 제출 버튼은 <strong>저장</strong>입니다. 자원 정책 이름은 수정할 수 없습니다. 정책을 삭제하려면 <strong>삭제</strong>(휴지통) 액션을 클릭하고 정책 이름을 입력하여 확인합니다.</p>
 <div class="admonition admonition-note">
 <div data-bai-block="420" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
@@ -1591,7 +1591,7 @@ CSV의 모든 셀에 같은 값을 반복해서 입력할 필요가 없습니다
 </div></div>
 
 
-<p data-bai-block="710"><strong>내 프로젝트</strong>에 만든 폴더에는 그 사용자의 개인 프로젝트 가용량이 적용됩니다. 이 가용량을 설정하려면 <code>프로젝트</code>를 선택한 다음 그 사용자의 개인 프로젝트를 선택합니다. 사용자가 26.10 이전 버전에서 만든 자신의 폴더와 프로젝트를 선택하지 않고 만든 폴더에는 <code>사용자</code>에서 설정한 가용량이 적용됩니다.</p>
+<p data-bai-block="710"><strong>내 프로젝트</strong>에 만든 폴더에는 그 사용자의 개인 프로젝트 가용량이 적용됩니다. 이 가용량을 설정하려면 <code>프로젝트</code>를 선택한 다음 그 사용자의 개인 프로젝트를 선택합니다. 사용자가 26.10 이전 버전에서 만든 자신의 폴더와 프로젝트를 선택하지 않고 만든 폴더에는 <code>사용자</code>에서 설정한 가용량이 적용됩니다. 이러한 폴더도 <strong>내 프로젝트</strong>에 표시되며, <strong>가용량 범위 ID</strong>가 <code>user</code>로 시작합니다. 이 열은 <strong>데이터</strong> 페이지에서 처음에는 숨겨져 있습니다.</p>
 <p><a id="system-settings"></a></p>
 <h2 data-bai-block="711" id="admin_menu-시스템-설정">시스템 설정<a class="hash-link" href="#admin_menu-시스템-설정" aria-label="Direct link to 시스템 설정">#</a></h2>
 <p data-bai-block="712">관리자 사이드바 메뉴에서 <strong>시스템 설정</strong>을 선택하면 WebUI가 모든 사용자에게 어떻게 동작할지 관리할 수 있습니다. 이 페이지는 <strong>시스템 설정</strong>과 <strong>환경 설정</strong> 두 개의 탭으로 구성됩니다.</p>
