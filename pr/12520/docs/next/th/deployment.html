@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="การปรับใช้จะรันโมเดลเป็นบริการและให้ที่อยู่หนึ่งแห่ง คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
+  <meta name="description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/deployment.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="การปรับใช้" />
-  <meta property="og:description" content="การปรับใช้จะรันโมเดลเป็นบริการและให้ที่อยู่หนึ่งแห่ง คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
+  <meta property="og:description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/deployment.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="การปรับใช้" />
-  <meta name="twitter:description" content="การปรับใช้จะรันโมเดลเป็นบริการและให้ที่อยู่หนึ่งแห่ง คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
+  <meta name="twitter:description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"การปรับใช้จะรันโมเดลเป็นบริการและให้ที่อยู่หนึ่งแห่ง คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…","dateModified":"2026-12-28T16:18:27.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…","dateModified":"2026-12-28T16:42:11.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9b7e856)">v26.11.0-alpha.0 (9b7e856)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,7 +155,7 @@
     <section class="chapter" id="chapter-deployment">
 <p><a id="model-serving"></a></p>
 <h1 data-bai-block="0" id="deployment-การปรบใช">การปรับใช้<a class="hash-link" href="#deployment-การปรบใช" aria-label="Direct link to การปรับใช้">#</a></h1>
-<p data-bai-block="1">การปรับใช้จะรันโมเดลเป็นบริการและให้ที่อยู่หนึ่งแห่ง คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น และที่อยู่จะคงเดิมแม้เรพลิกาซึ่งเป็นสำเนาของโมเดลจะเริ่มหรือหยุดทำงาน</p>
+<p data-bai-block="1">การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น และที่อยู่จะคงเดิมแม้เรพลิกาซึ่งเป็นสำเนาของโมเดลจะเริ่มหรือหยุดทำงาน</p>
 <p><figure data-bai-block="2" class="doc-figure"><img src="./images/model-serving-diagram.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3113" height="1500" /><figcaption>รูปที่ 26.1</figcaption></figure>
 </p>
 <p data-bai-block="3">การปรับใช้โมเดลทำได้สามวิธี</p>
@@ -179,119 +179,120 @@
 <td><a href="#create-deployment">สร้างการปรับใช้เอง</a></td>
 </tr>
 </tbody></table>
-<p data-bai-block="8">สองวิธีแรกใช้พรีเซ็ตการปรับใช้ ซึ่งเป็นชุดค่าที่ผู้ดูแลระบบเตรียมไว้ ทั้งสามวิธีต้องมีกลุ่มทรัพยากรที่รันการปรับใช้ได้ในโปรเจกต์</p>
+<p data-bai-block="8">สองวิธีแรกใช้พรีเซ็ตการปรับใช้ ซึ่งเป็นชุดค่าที่ผู้ดูแลระบบเตรียมไว้ ทุกวิธีต้องมีกลุ่มทรัพยากรที่รันการปรับใช้ได้ในโปรเจกต์ของคุณ</p>
 <p><a id="quick-deploy"></a></p>
 <h2 data-bai-block="9" id="deployment-ปรบใชจากโฟลเดอรโมเดล">ปรับใช้จากโฟลเดอร์โมเดล<a class="hash-link" href="#deployment-ปรบใชจากโฟลเดอรโมเดล" aria-label="Direct link to ปรับใช้จากโฟลเดอร์โมเดล">#</a></h2>
+<p data-bai-block="10">สำหรับ vLLM หรือ SGLang โฟลเดอร์มีเพียงไฟล์ของโมเดลก็พอ ส่วนรันไทม์ <strong>Custom</strong> มักต้องมี<a href="./deployment_files.html#custom-runtime-config-files">ไฟล์การกำหนดค่า</a>ด้วย</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="11">หากมีพรีเซ็ตเพียงรายการเดียวและโปรเจกต์มีกลุ่มทรัพยากรเพียงกลุ่มเดียว ระบบจะสร้างการปรับใช้ทันทีที่คลิก <strong>ปรับใช้เป็นบริการ</strong> โดยไม่ถามก่อน</p>
+<p data-bai-block="12">หากมีพรีเซ็ตเพียงรายการเดียวและโปรเจกต์มีกลุ่มทรัพยากรเพียงกลุ่มเดียว ระบบจะสร้างการปรับใช้ทันทีที่คลิก <strong>ปรับใช้เป็นบริการ</strong> โดยไม่ถามก่อน และเปลี่ยนภายหลังไม่ได้ว่าจะเปิดสาธารณะหรือไม่ หากต้องการกำหนดเอง ให้<a href="#create-deployment">สร้างการปรับใช้</a>ในหน้า <strong>การปรับใช้</strong></p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="12">ในหน้า <strong>ข้อมูล</strong> หาโฟลเดอร์ที่มีโมเดล หากต้องการดูเฉพาะโฟลเดอร์โมเดล ให้ตั้งตัวกรอง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong></li>
-<li data-bai-block="13">คลิก <strong>ปรับใช้เป็นบริการ</strong> ข้างชื่อโฟลเดอร์ กล่องโต้ตอบ <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้น</li>
-<li data-bai-block="14">ตรวจดู <strong>พรีเซ็ต</strong> และ <strong>กลุ่มทรัพยากร</strong> ซึ่งเลือกค่าไว้ให้แล้ว</li>
-<li data-bai-block="15">คลิก <strong>ปรับใช้</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้น</li>
+<li data-bai-block="13">ในหน้า <strong>ข้อมูล</strong> หาโฟลเดอร์ที่มีโมเดล หากต้องการดูเฉพาะโฟลเดอร์โมเดล ให้ตั้งตัวกรอง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong></li>
+<li data-bai-block="14">คลิก <strong>ปรับใช้เป็นบริการ</strong> ข้างชื่อโฟลเดอร์ กล่องโต้ตอบ <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้น</li>
+<li data-bai-block="15">ตรวจดู <strong>พรีเซ็ต</strong> และ <strong>กลุ่มทรัพยากร</strong> ซึ่งเลือกค่าไว้ให้แล้ว กลุ่มทรัพยากรเปลี่ยนภายหลังไม่ได้ หากต้องการรู้ว่าการปรับใช้จะเป็นสาธารณะหรือไม่ ให้<a href="#using-a-preset-when-deploying-a-model">ดูที่พรีเซ็ต</a></li>
+<li data-bai-block="16">คลิก <strong>ปรับใช้</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้น โมเดลจะตอบคำขอได้เมื่อแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดงในหน้านั้น</li>
 </ol>
-<p data-bai-block="16">หากกล่องโต้ตอบแสดง <strong>ไม่มีพรีเซตการปรับใช้ที่พร้อมใช้งาน</strong> ให้<a href="#create-deployment">สร้างการปรับใช้</a>เอง</p>
-<p data-bai-block="17">ปุ่มนี้มีเฉพาะในโฟลเดอร์ที่มีโหมดการใช้งานเป็น <strong>โมเดล</strong> และจะใช้ไม่ได้หากโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้</p>
+<p data-bai-block="17">หากกล่องโต้ตอบแสดง <strong>ไม่มีพรีเซตการปรับใช้ที่พร้อมใช้งาน</strong> ให้<a href="#create-deployment">สร้างการปรับใช้</a>เอง</p>
+<p data-bai-block="18">ปุ่ม <strong>ปรับใช้เป็นบริการ</strong> มีเฉพาะในโฟลเดอร์ที่มีโหมดการใช้งานเป็น <strong>โมเดล</strong> หากโมเดลอยู่ในโฟลเดอร์อื่น ให้<a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์</a>ที่ใช้โหมดนี้ แล้วอัปโหลดไฟล์ไปไว้ที่นั่น ปุ่มนี้จะใช้ไม่ได้หากโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้</p>
 <p><a id="using-a-preset-when-deploying-a-model"></a></p>
-<h3 data-bai-block="18" id="deployment-ดวาพรเซตกำหนดอะไรไว">ดูว่าพรีเซ็ตกำหนดอะไรไว้<a class="hash-link" href="#deployment-ดวาพรเซตกำหนดอะไรไว" aria-label="Direct link to ดูว่าพรีเซ็ตกำหนดอะไรไว้">#</a></h3>
-<p data-bai-block="19">คลิกปุ่ม ⓘ ข้าง <strong>พรีเซ็ต</strong> กล่องโต้ตอบ <strong>รายละเอียดพรีเซตการปรับใช้</strong> จะแสดงอิมเมจ รันไทม์ ทรัพยากร จำนวนเรพลิกา การเปิดสาธารณะ และการตรวจสอบสุขภาพที่การปรับใช้จะได้รับ</p>
-<p data-bai-block="20">หากพรีเซ็ตไม่ได้ระบุว่าจะเปิดสาธารณะหรือไม่ การปรับใช้จะเป็นแบบส่วนตัวและเปลี่ยนภายหลังไม่ได้ หากต้องการเลือกเอง ให้<a href="#create-deployment">สร้างการปรับใช้</a>โดยไม่ใช้ทางลัดนี้</p>
+<h3 data-bai-block="19" id="deployment-ดวาพรเซตกำหนดอะไรไว">ดูว่าพรีเซ็ตกำหนดอะไรไว้<a class="hash-link" href="#deployment-ดวาพรเซตกำหนดอะไรไว" aria-label="Direct link to ดูว่าพรีเซ็ตกำหนดอะไรไว้">#</a></h3>
+<p data-bai-block="20">คลิกปุ่ม ⓘ ข้าง <strong>พรีเซ็ต</strong> กล่องโต้ตอบ <strong>รายละเอียดพรีเซตการปรับใช้</strong> จะแสดงอิมเมจ รันไทม์ ทรัพยากร จำนวนเรพลิกา การเปิดสาธารณะ และการตรวจสอบสุขภาพที่การปรับใช้จะได้รับ</p>
+<p data-bai-block="21">หากพรีเซ็ตไม่ได้ระบุว่าจะเปิดสาธารณะหรือไม่ การปรับใช้จะเป็นแบบส่วนตัว และทุกคำขอต้องมี<a href="./deployment_access.html#generating-tokens">โทเค็นการเข้าถึง</a> ค่านี้เปลี่ยนภายหลังไม่ได้ หากต้องการเลือกเอง ให้<a href="#create-deployment">สร้างการปรับใช้</a>ในหน้า <strong>การปรับใช้</strong></p>
 <p><a id="create-deployment"></a></p>
-<h2 data-bai-block="21" id="deployment-สรางการปรบใช">สร้างการปรับใช้<a class="hash-link" href="#deployment-สรางการปรบใช" aria-label="Direct link to สร้างการปรับใช้">#</a></h2>
-<p data-bai-block="22">การปรับใช้มีสองส่วน ตัวการปรับใช้เก็บชื่อและที่อยู่ ส่วนรีวิชันกำหนดสิ่งที่จะรัน ได้แก่ โมเดล รันไทม์ และทรัพยากร จะยังไม่มีอะไรทำงานจนกว่าจะเพิ่มรีวิชันแรก</p>
+<h2 data-bai-block="22" id="deployment-สรางการปรบใช">สร้างการปรับใช้<a class="hash-link" href="#deployment-สรางการปรบใช" aria-label="Direct link to สร้างการปรับใช้">#</a></h2>
+<p data-bai-block="23">การปรับใช้มีชื่อและที่อยู่ ส่วนสิ่งที่จะรันอยู่ในรีวิชัน ได้แก่ โมเดล ทรัพยากร และรันไทม์ ซึ่งเป็นโปรแกรมที่ให้บริการโมเดล เช่น vLLM จะยังไม่มีอะไรทำงานจนกว่าจะเพิ่มรีวิชันแรก</p>
 <ol>
-<li data-bai-block="23">ในแถบด้านข้าง คลิก <strong>การปรับใช้</strong> แล้วคลิก <strong>สร้างการปรับใช้</strong></li>
-<li data-bai-block="24">กรอกข้อมูลในกล่องโต้ตอบ ช่องที่ต้องระบุและยังว่างอยู่มีเพียง <strong>ชื่อการปรับใช้</strong></li>
-<li data-bai-block="25">คลิก <strong>สร้าง</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้นและขอให้เพิ่มรีวิชันแรก</li>
-<li data-bai-block="26">คลิก <strong>เพิ่ม Revision</strong> แล้ว<a href="#add-revision">เพิ่มรีวิชัน</a> หากจะทำภายหลัง ให้คลิก <strong>ภายหลัง</strong></li>
+<li data-bai-block="24">ในแถบด้านข้าง คลิก <strong>การปรับใช้</strong> แล้วคลิก <strong>สร้างการปรับใช้</strong></li>
+<li data-bai-block="25">กรอกข้อมูลในกล่องโต้ตอบ ช่องที่ต้องระบุและยังว่างอยู่มีเพียง <strong>ชื่อการปรับใช้</strong></li>
+<li data-bai-block="26">คลิก <strong>สร้าง</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้นและขอให้เพิ่มรีวิชันแรก</li>
+<li data-bai-block="27">คลิก <strong>เพิ่ม Revision</strong> แล้ว<a href="#add-revision">เพิ่มรีวิชัน</a> หากจะทำภายหลัง ให้คลิก <strong>ภายหลัง</strong></li>
 </ol>
-<p><figure data-bai-block="27" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.2</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.2</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <th>ช่อง</th>
 <th>สิ่งที่ต้องป้อน</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="29">
+<tbody><tr data-bai-block="30">
 <td><strong>ชื่อการปรับใช้</strong></td>
 <td>ชื่อที่ไม่ซ้ำกัน ไม่เกิน 91 อักขระ ชื่อนี้ใช้ใน URL ของเอนด์พอยต์ด้วย</td>
 </tr>
-<tr data-bai-block="30">
+<tr data-bai-block="31">
 <td><strong>กลุ่มทรัพยากร</strong></td>
 <td>ที่ที่จะรันการปรับใช้ เปลี่ยนภายหลังไม่ได้ แม้จะเพิ่มรีวิชันใหม่</td>
 </tr>
-<tr data-bai-block="31">
+<tr data-bai-block="32">
 <td><strong>จำนวนเรพลิกาที่ต้องการ</strong></td>
 <td>จำนวนสำเนาของโมเดลที่จะรัน อย่างน้อย 1</td>
 </tr>
-<tr data-bai-block="32">
+<tr data-bai-block="33">
 <td><strong>แท็ก</strong></td>
 <td>คำที่ใช้อธิบายการปรับใช้ ไม่บังคับ กด <code>Enter</code> หรือพิมพ์จุลภาคหรือเว้นวรรคหลังแต่ละคำ</td>
 </tr>
-<tr data-bai-block="33">
+<tr data-bai-block="34">
 <td><strong>เปิดสาธารณะ</strong></td>
 <td>เปิด: ทุกคนที่เข้าถึงที่อยู่ได้จะใช้ได้ ปิด: ทุกคำขอต้องมี<a href="./deployment_access.html#generating-tokens">โทเค็นการเข้าถึง</a> เปลี่ยนภายหลังไม่ได้</td>
 </tr>
 </tbody></table>
-<p data-bai-block="34">หาก <strong>สร้างการปรับใช้</strong> ใช้ไม่ได้ แสดงว่าโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้ กลุ่มที่ให้บริการเฉพาะ SFTP ไม่นับรวม ให้ขอผู้ดูแลระบบ<a href="./admin_resources.html#manage-resource-group">กำหนดกลุ่มทรัพยากร</a>ให้</p>
+<p data-bai-block="35">หาก <strong>สร้างการปรับใช้</strong> ใช้ไม่ได้ แสดงว่าโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้ กลุ่มที่ให้บริการเฉพาะ SFTP ไม่นับรวม ให้ขอผู้ดูแลระบบ<a href="./admin_resources.html#manage-resource-group">กำหนดกลุ่มทรัพยากร</a>ให้</p>
 <p><a id="add-revision"></a></p>
-<h2 data-bai-block="35" id="deployment-เพมรวชน">เพิ่มรีวิชัน<a class="hash-link" href="#deployment-เพมรวชน" aria-label="Direct link to เพิ่มรีวิชัน">#</a></h2>
+<h2 data-bai-block="36" id="deployment-เพมรวชน">เพิ่มรีวิชัน<a class="hash-link" href="#deployment-เพมรวชน" aria-label="Direct link to เพิ่มรีวิชัน">#</a></h2>
 <ol>
-<li data-bai-block="36">ในหน้าของการปรับใช้ คลิก <strong>เพิ่ม Revision</strong></li>
-<li data-bai-block="37">ที่ชื่อของกล่องโต้ตอบ เลือก <strong>โหมดพรีเซต</strong> หรือ <strong>โหมดขั้นสูง</strong></li>
-<li data-bai-block="38">กรอกแบบฟอร์ม<ul>
-<li data-bai-block="39">ใน <strong>โหมดพรีเซต</strong> เลือกที่มาของโมเดลใน <strong>แหล่งที่มาของโมเดล</strong> แล้วเลือกโฟลเดอร์หรือการ์ดโมเดล จากนั้นเลือก <strong>พรีเซ็ต</strong></li>
-<li data-bai-block="40">ใน <strong>โหมดขั้นสูง</strong> กำหนดทุกอย่างเอง ดูคำอธิบายของแต่ละช่องได้ที่<a href="./deployment_settings.html#add-revision-field-reference">การตั้งค่ารีวิชัน</a></li>
+<li data-bai-block="37">ในหน้า <strong>การปรับใช้</strong> คลิกชื่อการปรับใช้ แล้วคลิก <strong>เพิ่ม Revision</strong></li>
+<li data-bai-block="38">ที่ชื่อของกล่องโต้ตอบ เลือก <strong>โหมดพรีเซต</strong> หรือ <strong>โหมดขั้นสูง</strong></li>
+<li data-bai-block="39">กรอกแบบฟอร์ม<ul>
+<li data-bai-block="40">ใน <strong>โหมดพรีเซต</strong> เลือกที่มาของโมเดลใน <strong>แหล่งที่มาของโมเดล</strong> แล้วเลือกโฟลเดอร์ หรือเลือกการ์ดโมเดลจากคลังโมเดล จากนั้นเลือก <strong>พรีเซ็ต</strong></li>
+<li data-bai-block="41">ใน <strong>โหมดขั้นสูง</strong> กำหนดทุกอย่างเอง ดูคำอธิบายของแต่ละช่องได้ที่<a href="./deployment_settings.html#add-revision-field-reference">การตั้งค่ารีวิชัน</a></li>
 </ul>
 </li>
-<li data-bai-block="41">เลือกว่าจะเปิด <strong>เปิดใช้งานอัตโนมัติหลังจากเพิ่ม</strong> ไว้หรือไม่ หากเปิดไว้ รีวิชันใหม่จะแทนที่รีวิชันปัจจุบัน หากปิด ระบบจะบันทึกรีวิชันไว้เท่านั้น และ<a href="./deployment_manage.html#revisions-tab">นำมาใช้ภายหลัง</a>ได้</li>
-<li data-bai-block="42">คลิก <strong>เพิ่ม Revision</strong> รายละเอียดของรีวิชันใหม่จะเปิดขึ้น</li>
+<li data-bai-block="42">เลือกว่าจะเปิด <strong>เปิดใช้งานอัตโนมัติหลังจากเพิ่ม</strong> ไว้หรือไม่ หากเปิดไว้ รีวิชันใหม่จะแทนที่รีวิชันปัจจุบัน หากปิด ระบบจะบันทึกรีวิชันไว้เท่านั้น และ<a href="./deployment_manage.html#revisions-tab">นำมาใช้ภายหลัง</a>ได้ สำหรับรีวิชันแรก ให้เปิดไว้ เพราะการปรับใช้จะยังไม่ทำงานจนกว่าจะนำรีวิชันมาใช้</li>
+<li data-bai-block="43">คลิก <strong>เพิ่ม Revision</strong> รายละเอียดของรีวิชันใหม่จะเปิดขึ้น โมเดลจะตอบคำขอได้เมื่อแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดงในหน้าของการปรับใช้</li>
 </ol>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>รูปที่ 26.3</figcaption></figure>
+<p><figure data-bai-block="44" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>รูปที่ 26.3</figcaption></figure>
 </p>
-<p data-bai-block="44">หากต้องการเริ่มจากรีวิชันที่ทำงานอยู่ ให้คลิก <strong>โหลด Revision ปัจจุบัน</strong> ที่ด้านบนของแบบฟอร์ม ระบบจะกรอกค่าให้และเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong></p>
+<p data-bai-block="45">หากต้องการเริ่มจากรีวิชันที่ทำงานอยู่ ให้คลิก <strong>โหลด Revision ปัจจุบัน</strong> ที่ด้านบนของแบบฟอร์ม ระบบจะกรอกค่าให้และเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong></p>
 <p><a id="preset-mode"></a></p>
-<h3 data-bai-block="45" id="deployment-พรเซตทเลอกได">พรีเซ็ตที่เลือกได้<a class="hash-link" href="#deployment-พรเซตทเลอกได" aria-label="Direct link to พรีเซ็ตที่เลือกได้">#</a></h3>
-<p data-bai-block="46">หากเลือกโฟลเดอร์โมเดล รายการจะมีพรีเซ็ตทั้งหมด หากเลือกการ์ดโมเดล จะมีเฉพาะพรีเซ็ตที่เข้ากับการ์ดนั้น พรีเซ็ตอาจต้องใช้ทรัพยากรมากกว่าที่กลุ่มทรัพยากรมี จึงควรตรวจดูด้วยปุ่ม ⓘ ก่อน</p>
-<p data-bai-block="47">หากไม่มีพรีเซ็ตเลย ให้คลิก <strong>สลับไปยังโหมดขั้นสูง</strong> ในข้อความที่แสดง</p>
+<h3 data-bai-block="46" id="deployment-พรเซตทเลอกได">พรีเซ็ตที่เลือกได้<a class="hash-link" href="#deployment-พรเซตทเลอกได" aria-label="Direct link to พรีเซ็ตที่เลือกได้">#</a></h3>
+<p data-bai-block="47">หากเลือกโฟลเดอร์โมเดล รายการจะมีพรีเซ็ตทั้งหมด หากเลือกการ์ดโมเดล จะมีเฉพาะพรีเซ็ตที่เข้ากับการ์ดนั้น พรีเซ็ตอาจต้องใช้ทรัพยากรมากกว่าที่กลุ่มทรัพยากรมี จึงควรตรวจดูด้วยปุ่ม ⓘ ก่อน</p>
+<p data-bai-block="48">หากไม่มีพรีเซ็ตเลย ให้คลิก <strong>สลับไปยังโหมดขั้นสูง</strong> ในข้อความที่แสดง</p>
 <p><a id="advanced-mode"></a></p>
-<h3 data-bai-block="48" id="deployment-ปรบคาของพรเซต">ปรับค่าของพรีเซ็ต<a class="hash-link" href="#deployment-ปรบคาของพรเซต" aria-label="Direct link to ปรับค่าของพรีเซ็ต">#</a></h3>
-<p data-bai-block="49">เลือกพรีเซ็ตใน <strong>โหมดพรีเซต</strong> แล้วเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong> แบบฟอร์มจะรับอิมเมจ รันไทม์ ทรัพยากร และตัวแปรสภาพแวดล้อมของพรีเซ็ตมาให้แก้ไขได้ โดยตัวพรีเซ็ตเองไม่เปลี่ยน</p>
-<p data-bai-block="50">แบบฟอร์มไม่รับคำสั่งเริ่มต้น การตรวจสอบสุขภาพ พารามิเตอร์รันไทม์ และการกระทำก่อนเริ่มของพรีเซ็ตมาด้วย จึงต้องกำหนดเอง หากเลือกการ์ดโมเดลไว้ ให้เลือกโฟลเดอร์โมเดลใหม่ เมื่อเปลี่ยนกลับเป็น <strong>โหมดพรีเซต</strong> สิ่งที่แก้ไขไว้จะหายไป</p>
+<h3 data-bai-block="49" id="deployment-ปรบคาของพรเซต">ปรับค่าของพรีเซ็ต<a class="hash-link" href="#deployment-ปรบคาของพรเซต" aria-label="Direct link to ปรับค่าของพรีเซ็ต">#</a></h3>
+<p data-bai-block="50">เลือกพรีเซ็ตใน <strong>โหมดพรีเซต</strong> แล้วเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong> แบบฟอร์มจะรับอิมเมจ รันไทม์ ทรัพยากร และตัวแปรสภาพแวดล้อมของพรีเซ็ตมาให้แก้ไขได้ โดยตัวพรีเซ็ตเองไม่เปลี่ยน</p>
+<p data-bai-block="51">แบบฟอร์มไม่รับคำสั่งเริ่มต้น การตรวจสอบสุขภาพ พารามิเตอร์รันไทม์ และการกระทำก่อนเริ่มของพรีเซ็ตมาด้วย จึงต้องกำหนดเอง ปุ่ม ⓘ แสดงการตรวจสอบสุขภาพ ส่วนค่าอื่น ให้สอบถามผู้ดูแลระบบที่สร้างพรีเซ็ต ช่องที่เว้นว่างไว้จะใช้ค่าจาก<a href="./deployment_files.html#custom-runtime-config-files">ไฟล์การกำหนดค่า</a>หรือค่าเริ่มต้นของรันไทม์ หากเลือกการ์ดโมเดลไว้ ต้องเลือกโฟลเดอร์ที่มีโมเดลเอง ซึ่งรายการมีเฉพาะโฟลเดอร์ของคุณและของโปรเจกต์ เมื่อเปลี่ยนกลับเป็น <strong>โหมดพรีเซต</strong> สิ่งที่แก้ไขไว้จะหายไป</p>
 <p><a id="deployments-page"></a></p>
-<h2 data-bai-block="51" id="deployment-คนหาการปรบใชของคณ">ค้นหาการปรับใช้ของคุณ<a class="hash-link" href="#deployment-คนหาการปรบใชของคณ" aria-label="Direct link to ค้นหาการปรับใช้ของคุณ">#</a></h2>
-<p data-bai-block="52">หน้า <strong>การปรับใช้</strong> แสดงการปรับใช้ของคุณในโปรเจกต์ปัจจุบัน หากต้องการแก้ไขหรือลบ ให้ใช้ปุ่มข้างชื่อ</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.4</figcaption></figure>
+<h2 data-bai-block="52" id="deployment-คนหาการปรบใชของคณ">ค้นหาการปรับใช้ของคุณ<a class="hash-link" href="#deployment-คนหาการปรบใชของคณ" aria-label="Direct link to ค้นหาการปรับใช้ของคุณ">#</a></h2>
+<p data-bai-block="53">หน้า <strong>การปรับใช้</strong> แสดงการปรับใช้ของคุณในโปรเจกต์ปัจจุบัน หากต้องการแก้ไขหรือลบ ให้ใช้ปุ่มข้างชื่อ</p>
+<p><figure data-bai-block="54" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.4</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="54">
+<tr data-bai-block="55">
 <th>แท็บ</th>
 <th>แสดง</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="55">
+<tbody><tr data-bai-block="56">
 <td><strong>กำลังให้บริการ</strong></td>
-<td>การปรับใช้ที่มี <strong>จำนวนเรพลิกาที่ต้องการ</strong> ตั้งแต่ 1 ขึ้นไป เรพลิกาอาจกำลังเริ่มทำงานหรืออาจล้มเหลว</td>
+<td>การปรับใช้ที่มี <strong>จำนวนเรพลิกาที่ต้องการ</strong> ตั้งแต่ 1 ขึ้นไป เรพลิกาอาจยังเริ่มทำงานไม่เสร็จ หรืออาจล้มเหลวไปแล้ว</td>
 </tr>
-<tr data-bai-block="56">
+<tr data-bai-block="57">
 <td><strong>หยุดชั่วคราว</strong></td>
 <td>การปรับใช้ที่มี <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 0 จะไม่ตอบคำขอ คอลัมน์ <strong>วงจรชีวิต</strong> บอกว่าคุณหรือกฎการปรับขนาดอัตโนมัติเป็นผู้ตั้งให้เป็น 0</td>
 </tr>
-<tr data-bai-block="57">
+<tr data-bai-block="58">
 <td><strong>สิ้นสุดแล้ว</strong></td>
 <td>การปรับใช้ที่ลบและหยุดทำงานแล้ว</td>
 </tr>
 </tbody></table>
-<p data-bai-block="58">หากต้องการตรวจดู เปลี่ยน หรือลบการปรับใช้ ดู<a href="./deployment_manage.html#deployment-detail-page">จัดการการปรับใช้</a> หากต้องการใช้โมเดลจากแอป ดู<a href="./deployment_access.html#accessing-your-deployment">เรียกใช้เอนด์พอยต์ของการปรับใช้</a></p>
+<p data-bai-block="59">หากต้องการตรวจดู เปลี่ยน หรือลบการปรับใช้ ดู<a href="./deployment_manage.html#deployment-detail-page">จัดการการปรับใช้</a> หากต้องการใช้โมเดลจากแอป ดู<a href="./deployment_access.html#accessing-your-deployment">เรียกใช้เอนด์พอยต์ของการปรับใช้</a></p>
 
 </section>
     <div class="page-footer">

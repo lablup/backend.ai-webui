@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="モデルストア" />
   <meta name="twitter:description" content="モデルストアには、管理者が用意したモデルが並んでいます。モデルを開いて説明を読み、デプロイすると、自分専用のサービスとして実行できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"モデルストア","inLanguage":"ja","description":"モデルストアには、管理者が用意したモデルが並んでいます。モデルを開いて説明を読み、デプロイすると、自分専用のサービスとして実行できます。","dateModified":"2026-12-28T16:18:27.000Z","url":"https://webui.docs.backend.ai/next/ja/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"モデルストア","inLanguage":"ja","description":"モデルストアには、管理者が用意したモデルが並んでいます。モデルを開いて説明を読み、デプロイすると、自分専用のサービスとして実行できます。","dateModified":"2026-12-28T16:41:16.000Z","url":"https://webui.docs.backend.ai/next/ja/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/model_store.html" />
   <link rel="alternate" hreflang="en" href="../en/model_store.html" />
   <link rel="alternate" hreflang="ja" href="../ja/model_store.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9b7e856)">v26.11.0-alpha.0 (9b7e856)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -162,50 +162,47 @@
 <h2 data-bai-block="3" id="model_store-モデルを探す">モデルを探す<a class="hash-link" href="#model_store-モデルを探す" aria-label="Direct link to モデルを探す">#</a></h2>
 <ol>
 <li data-bai-block="4">サイドバーで<strong>モデルストア</strong>をクリックします。</li>
-<li data-bai-block="5">フィルターバーで一覧を絞り込みます。条件を複数追加すると、すべてに一致するモデルだけが表示されます。<ul>
-<li data-bai-block="6"><strong>モデル名</strong>は、名前でモデルを探します。</li>
-<li data-bai-block="7"><strong>ストレージホスト</strong>は、選択したストレージホストにあるモデルだけを表示します。<strong>等しくない</strong>を選択すると、それ以外のホストのモデルを表示します。</li>
-</ul>
-</li>
-<li data-bai-block="8">カードをクリックして詳細を読みます。</li>
+<li data-bai-block="5">フィルターバーで、<strong>モデル名</strong>または<strong>ストレージホスト</strong>を使って一覧を絞り込みます。条件を複数追加すると、すべてに一致するモデルだけが表示されます。特定のホストのモデルを除くには、<strong>等しくない</strong>を選択します。</li>
+<li data-bai-block="6">カードをクリックして詳細を読みます。</li>
 </ol>
-<p data-bai-block="9">モデルは新しい順に並びます。順序を変えるには、フィルターバーの横の並べ替えメニューを使います。</p>
-<p data-bai-block="10">薄く表示されるカードには、そのモデルに合うデプロイプリセットがありません。詳細は読めますが、ここからデプロイすることはできません。</p>
-<p data-bai-block="11"><strong>モデルストアプロジェクトが見つかりません</strong>と表示される場合、このサーバーでモデルストアが設定されていないか、自分のアカウントにアクセス権がありません。管理者に問い合わせてください。</p>
+<p data-bai-block="7">モデルは新しい順に並びます。順序を変えるには、フィルターバーの横の並べ替えメニューを使います。</p>
+<p data-bai-block="8">薄く表示されるカードには、そのモデルに合うデプロイプリセットがありません。プリセットは、管理者が用意したデプロイの設定のまとまりです。詳細は読めますが、ここからデプロイすることはできません。</p>
+<p data-bai-block="9"><strong>モデルストアプロジェクトが見つかりません</strong>と表示される場合、このサーバーでモデルストアが設定されていないか、自分のアカウントにアクセス権がありません。管理者に問い合わせてください。</p>
 <p><a id="model-card-details"></a></p>
-<h2 data-bai-block="12" id="model_store-モデルカードを読む">モデルカードを読む<a class="hash-link" href="#model_store-モデルカードを読む" aria-label="Direct link to モデルカードを読む">#</a></h2>
-<p data-bai-block="13">カードをクリックすると、右側に説明、ラベル、ライセンスが表示されます。デプロイする前に、次の2つを確認します。</p>
+<h2 data-bai-block="10" id="model_store-モデルカードを読む">モデルカードを読む<a class="hash-link" href="#model_store-モデルカードを読む" aria-label="Direct link to モデルカードを読む">#</a></h2>
+<p data-bai-block="11">カードをクリックすると、右側に説明、ラベル、ライセンスが表示されます。デプロイする前に、次の2つを確認します。</p>
 <ul>
-<li data-bai-block="14"><strong>最小リソース</strong>は、モデルに必要なCPU、メモリ、GPUの最小量です。</li>
-<li data-bai-block="15"><strong>モデルフォルダ</strong>をクリックすると、フォルダが開き、モデルを構成するファイルを確認できます。</li>
+<li data-bai-block="12"><strong>最小リソース</strong>は、モデルに必要なCPU、メモリ、GPUの最小量です。</li>
+<li data-bai-block="13"><strong>モデルフォルダ</strong>をクリックすると、モデルのファイルが入ったフォルダが開きます。</li>
 </ul>
-<p data-bai-block="16">モデルにREADMEがある場合は、一番下に表示されます。</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 25.2</figcaption></figure>
+<p data-bai-block="14">モデルにREADMEがある場合は、一番下に表示されます。</p>
+<p><figure data-bai-block="15" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 25.2</figcaption></figure>
 </p>
 <p><a id="deploy-from-model-store"></a></p>
-<h2 data-bai-block="18" id="model_store-モデルをデプロイする">モデルをデプロイする<a class="hash-link" href="#model_store-モデルをデプロイする" aria-label="Direct link to モデルをデプロイする">#</a></h2>
+<h2 data-bai-block="16" id="model_store-モデルをデプロイする">モデルをデプロイする<a class="hash-link" href="#model_store-モデルをデプロイする" aria-label="Direct link to モデルをデプロイする">#</a></h2>
 <div class="admonition admonition-warning">
-<div data-bai-block="19" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="17" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="20">モデルに合うプリセットが1つだけで、プロジェクトのリソースグループも1つだけの場合、<strong>デプロイ</strong>をクリックするとすぐにデプロイが作成されます。確認のダイアログは表示されません。</p>
+<p data-bai-block="18">モデルに合うプリセットが1つだけで、トップバーで選択したプロジェクトのリソースグループも1つだけの場合、<strong>デプロイ</strong>をクリックするとすぐにデプロイが作成されます。確認のダイアログは表示されず、デプロイを公開するかどうかも後から変更できません。自分で決めるには、<strong>デプロイ</strong>ページで<a href="./deployment.html#create-deployment">デプロイを作成</a>します。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="21">モデルカードで<strong>デプロイ</strong>をクリックします。<strong>プリセットで新規デプロイメント作成</strong>が開きます。</li>
-<li data-bai-block="22"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。<strong>プリセット</strong>の横のⓘボタンで、プリセットの内容を確認できます。</li>
-<li data-bai-block="23"><strong>デプロイ</strong>をクリックします。新しいデプロイのページが開きます。</li>
+<li data-bai-block="19">モデルカードで<strong>デプロイ</strong>をクリックします。<strong>プリセットで新規デプロイメント作成</strong>が開きます。</li>
+<li data-bai-block="20"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。リソースグループは後から変更できません。<strong>プリセット</strong>の横のⓘボタンで、公開するかどうかを含め、プリセットの内容を確認できます。</li>
+<li data-bai-block="21"><strong>デプロイ</strong>をクリックします。新しいデプロイのページが開きます。</li>
 </ol>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>図 25.3</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>図 25.3</figcaption></figure>
 </p>
-<p data-bai-block="25">モデルが応答するのは、最初のレプリカが実行されてからです。それまでは、<a href="./deployment_manage.html#deployment-detail-page">デプロイの状態</a>を確認しながら待ちます。準備ができたら、<a href="./deployment_access.html#accessing-your-deployment">アプリからモデルを呼び出します</a>。</p>
-<p data-bai-block="26">デプロイを公開するかどうかは、プリセットで決まります。プリセットで決められていない場合は非公開になり、<a href="./deployment_access.html#generating-tokens">リクエストごとにアクセストークンが必要です</a>。これは後から変更できません。自分で決めるには、<a href="./deployment.html#create-deployment">デプロイページでデプロイを作成します</a>。</p>
+<p data-bai-block="23">モデルが応答するのは、<a href="./deployment_manage.html#deployment-detail-page">デプロイのページ</a>に<strong>デプロイの準備が完了しました</strong>というバナーが表示されてからです。その後、<a href="./deployment_access.html#accessing-your-deployment">アプリからモデルを呼び出します</a>。</p>
+<p data-bai-block="24">公開するかどうかがプリセットで決められていない場合、デプロイは非公開になり、<a href="./deployment_access.html#generating-tokens">リクエストごとにアクセストークンが必要です</a>。</p>
+<p data-bai-block="25">デプロイは、一時停止または削除するまでリソースを使います。不要になったら<a href="./deployment_manage.html#terminating-a-deployment">削除</a>してください。</p>
 <p><a id="cannot-deploy-from-model-store"></a></p>
-<h2 data-bai-block="27" id="model_store-デプロイできないとき">デプロイできないとき<a class="hash-link" href="#model_store-デプロイできないとき" aria-label="Direct link to デプロイできないとき">#</a></h2>
+<h2 data-bai-block="26" id="model_store-デプロイできないとき">デプロイできないとき<a class="hash-link" href="#model_store-デプロイできないとき" aria-label="Direct link to デプロイできないとき">#</a></h2>
 <ul>
-<li data-bai-block="28">ダイアログに<strong>利用可能なデプロイプリセットがありません。</strong> と表示された場合は、このモデルに合うプリセットがありません。メッセージの中の<strong>デプロイページ</strong>のリンクをクリックし、そこで自分で設定してデプロイを作成します。</li>
-<li data-bai-block="29">モデルカードの<strong>デプロイ</strong>が無効になっている場合は、デプロイを実行できるリソースグループがプロジェクトにありません。SFTP専用のリソースグループは対象外です。リソースグループの割り当てを管理者に依頼してください。</li>
+<li data-bai-block="27">ダイアログに<strong>利用可能なデプロイプリセットがありません。</strong> と表示された場合は、このモデルに合うプリセットがありません。メッセージの中の<strong>デプロイページ</strong>のリンクをクリックし、そこで自分で設定して<a href="./deployment.html#create-deployment">デプロイを作成</a>します。モデルは引き継がれません。リビジョンを追加するときに、モデルのフォルダが一覧にない場合は、このモデル用のプリセットを用意するよう管理者に依頼してください。</li>
+<li data-bai-block="28">モデルカードの<strong>デプロイ</strong>が無効になっている場合は、トップバーで選択したプロジェクトに、デプロイを実行できるリソースグループがありません。SFTP専用のリソースグループは対象外です。リソースグループの割り当てを管理者に依頼してください。</li>
 </ul>
 
 </section>

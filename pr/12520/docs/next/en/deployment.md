@@ -24,16 +24,16 @@ The first two use a deployment preset, a set of values an administrator has prep
 
 ## Deploy from a model folder
 
-For vLLM or SGLang, the folder needs only the files of the model. For the **Custom** runtime, it usually needs [configuration files](deployment_files.md#custom-runtime-config-files) too.
+The preset decides the runtime, the program that serves the model. For vLLM or SGLang, the folder needs only the files of the model. For the **Custom** runtime, it usually needs [configuration files](deployment_files.md#custom-runtime-config-files) too.
 
 :::warning
-If there is only one preset and your project has only one resource group, the deployment is created as soon as you click **Deploy as Service**. No dialog asks first, and you cannot change later whether the deployment is open to the public. To decide that yourself, [create the deployment](#create-deployment) on the **Deployments** page.
+If there is only one preset and your project has only one resource group, the deployment is created as soon as you click **Deploy as Service**. No dialog asks first, and you cannot change later whether the deployment is open to the public. If you do not know how many there are, or want to decide about public access yourself, [create the deployment](#create-deployment) on the **Deployments** page.
 :::
 
 1. On the **Data** page, find the folder that holds your model. To see only model folders, set the **Usage Mode** filter to **Models**.
 2. Click **Deploy as Service** next to the folder's name. **Create New Deployment with Preset** opens.
 3. Check **Preset** and **Resource Group**. Both are already filled in. You cannot change the resource group later. To see whether the deployment will be public, [look at the preset](#using-a-preset-when-deploying-a-model).
-4. Click **Deploy**. The page of the new deployment opens. The model answers requests once the banner **Deployment is ready** appears there.
+4. Click **Deploy**. The page of the new deployment opens. The model answers requests once the banner **Deployment is ready** appears there. If it does not appear, see [If a deployment does not start](deployment_manage.md#deployment-does-not-start).
 
 If the dialog says **No deployment presets available.**, [create the deployment](#create-deployment) yourself.
 
@@ -80,7 +80,7 @@ If **Create Deployment** is disabled, your project has no resource group that ca
    - In **Preset Mode**, choose where the model comes from in **Model Source**, then the folder or a model card from the Model Store, then a **Preset**.
    - In **Advanced Mode**, set everything yourself. [Revision settings](deployment_settings.md#add-revision-field-reference) explains the fields.
 4. Decide whether to keep **Apply immediately after adding** on. If it is on, the new revision replaces the current one. If you turn it off, the revision is only saved, and you can [apply it later](deployment_manage.md#revisions-tab). Leave it on for the first revision, because a deployment does not run until a revision is applied.
-5. Click **Add Revision**. The details of the new revision open. The model answers requests once the banner **Deployment is ready** appears on the deployment's page.
+5. Click **Add Revision**. The details of the new revision open. The model answers requests once the banner **Deployment is ready** appears on the deployment's page. If it does not appear, see [If a deployment does not start](deployment_manage.md#deployment-does-not-start).
 
 ![=800px](images/model_serving_add_revision_modal.webp)
 
@@ -100,7 +100,11 @@ If there is no preset at all, click **Switch to Advanced Mode** in the message.
 
 Choose a preset in **Preset Mode**, then switch to **Advanced Mode**. The form takes over the preset's image, runtime, resources and environment variables, and you can change them. The preset itself does not change.
 
-The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over, so set them yourself. The ⓘ button shows the health check. For the others, ask the administrator who made the preset. What you leave empty comes from the [configuration files](deployment_files.md#custom-runtime-config-files) or the runtime's own defaults. If you had chosen a model card, choose a folder with the model yourself: the list has only your own folders and those of the project. When you switch back to **Preset Mode**, your changes are lost.
+The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over. If you leave them empty, the values of the [configuration files](deployment_files.md#custom-runtime-config-files) or the runtime's own defaults are used. To run the model exactly as the preset does, enter them yourself. The ⓘ button shows the health check. For the others, ask the administrator who made the preset.
+
+The model of a model card is usually not in the **Model Folder** list, which has only your own folders and those of the project. In that case, go back to **Preset Mode** and choose another preset, or ask your administrator for a preset with the values you need.
+
+When you switch back to **Preset Mode**, your changes are lost.
 
 <a id="deployments-page"></a>
 

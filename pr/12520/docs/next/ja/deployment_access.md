@@ -6,7 +6,9 @@ navTitle: デプロイの呼び出し
 
 # デプロイの呼び出し
 
-アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。トークンを作成、削除できるのは、デプロイの所有者だけです。
+アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。**デプロイ**ページで、デプロイの名前をクリックします。
+
+トークンを作成、削除できるのは、デプロイの所有者だけです。ほかのユーザーの非公開のデプロイを使うには、所有者にトークンを依頼してください。
 
 <a id="generating-tokens"></a>
 <a id="creating-an-access-token"></a>
@@ -22,7 +24,7 @@ navTitle: デプロイの呼び出し
 
 ![=460px](images/token_generation_dialog.webp)
 
-トークンを持っている人は、トークンの期限が切れるか削除されるまで、誰でもデプロイを使えます。アプリごとに別のトークンを作成しておくと、1つを削除してもほかのアプリは止まりません。
+トークンを持っている人は、トークンが期限切れになるか削除されるまで、誰でもデプロイを使えます。アプリごとに別のトークンを作成しておくと、1つを削除してもほかのアプリは止まりません。
 
 **有効期限なし**のトークンは、一覧に2099年末の日付で表示されます。
 
@@ -32,22 +34,33 @@ navTitle: デプロイの呼び出し
 
 ## リクエストを送る
 
-1. **基本情報**カードで**エンドポイントURL**をコピーします。
-2. トークンを`Authorization`ヘッダーに入れて送ります。
+1. デプロイのページに、**デプロイの準備が完了しました**というバナーが表示されていることを確認します。
+2. **基本情報**カードで**エンドポイントURL**をコピーします。
+3. トークンを`Authorization`ヘッダーに入れて送ります。次の例はvLLMとSGLangで使え、モデルの名前の一覧を表示します。
 
-```bash
-export API_TOKEN="<token>"
-export MODEL_SERVICE_ENDPOINT="<endpoint URL>"
-curl -H "Content-Type: application/json" -X GET \
-  -H "Authorization: Bearer $API_TOKEN" \
-  "$MODEL_SERVICE_ENDPOINT"
-```
+   ```bash
+   export API_TOKEN="<token>"
+   export MODEL_SERVICE_ENDPOINT="<endpoint URL without a slash at the end>"
+   curl -H "Authorization: Bearer $API_TOKEN" \
+     "$MODEL_SERVICE_ENDPOINT/v1/models"
+   ```
 
-`Bearer`の代わりに`BackendAI`も使えます。公開されているデプロイの場合は、`Authorization`の行を省きます。
+4. モデルに質問します。`<model name>`を、応答に含まれるモデルの名前に置き換えます。
 
-エンドポイントURLの後に続くパスは、モデルを実行するプログラムによって異なります。そのプログラムのドキュメントで確認してください。
+   ```bash
+   curl -H "Authorization: Bearer $API_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"model": "<model name>", "messages": [{"role": "user", "content": "Hello"}]}' \
+     "$MODEL_SERVICE_ENDPOINT/v1/chat/completions"
+   ```
 
-アドレスがまったく応答しない場合は、まずネットワークを確認します。リクエストの送信元からこのアドレスに接続できる必要がありますが、閉域網の外からは接続できないことがあります。
+`Bearer`の代わりに`BackendAI`も使えます。公開されているデプロイの場合は、`Authorization`ヘッダーを省きます。
+
+ほかのプログラムでは、エンドポイントURLの後に続くパスが異なります。プログラムのドキュメントで確認してください。プログラムの名前は、**現在の Revision**タブの**ランタイム**に表示されます。
+
+応答が`401`または`403`の場合は、トークンが拒否されています。トークン全体をコピーしたか、期限が切れたり削除されたりしていないかを確認します。
+
+アドレスがまったく応答しない場合は、まずネットワークを確認します。アプリやスクリプトからこのアドレスに接続できる必要がありますが、閉域網の外からは接続できないことがあります。
 
 <a id="llm-chat-test"></a>
 
@@ -58,7 +71,7 @@ curl -H "Content-Type: application/json" -X GET \
 
 <a id="choosing-a-token-on-the-chat-page"></a>
 
-非公開のデプロイでは、有効なトークンのうち最も新しいものが自動的に使われます。このトークンでモデルに接続できない場合は、[チャットに表示される入力フォーム](chat.md#model-connection-settings)で別のトークンを選びます。
+非公開のデプロイの場合は、先に[トークンを作成](#creating-an-access-token)します。チャットでは、有効なトークンのうち最も新しいものが自動的に使われます。このトークンでモデルに接続できない場合は、[チャットに表示される入力フォーム](chat.md#model-connection-settings)で別のトークンを選びます。
 
 <a id="deleting-an-access-token"></a>
 
@@ -69,4 +82,4 @@ curl -H "Content-Type: application/json" -X GET \
 :::
 
 1. **アクセストークン**カードで、トークンの横の**アクセストークンを削除**をクリックします。
-2. `削除`と入力して確定します。
+2. `削除`と入力し、**削除**をクリックします。

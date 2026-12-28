@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
+  <meta name="description" content="デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/deployment.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="デプロイ" />
-  <meta property="og:description" content="デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
+  <meta property="og:description" content="デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/deployment.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="デプロイ" />
-  <meta name="twitter:description" content="デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
+  <meta name="twitter:description" content="デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。","dateModified":"2026-12-28T16:18:27.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。","dateModified":"2026-12-28T16:41:16.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9b7e856)">v26.11.0-alpha.0 (9b7e856)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,7 +155,7 @@
     <section class="chapter" id="chapter-deployment">
 <p><a id="model-serving"></a></p>
 <h1 data-bai-block="0" id="deployment-デプロイ">デプロイ<a class="hash-link" href="#deployment-デプロイ" aria-label="Direct link to デプロイ">#</a></h1>
-<p data-bai-block="1">デプロイは、モデルをサービスとして実行し、エンドポイントURLという1つのアドレスを割り当てます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。</p>
+<p data-bai-block="1">デプロイすると、モデルがサービスとして実行され、エンドポイントURLという1つのアドレスが割り当てられます。アプリはこのアドレスにリクエストを送ります。レプリカと呼ばれるモデルのコピーが起動したり停止したりしても、アドレスは変わりません。</p>
 <p><figure data-bai-block="2" class="doc-figure"><img src="./images/model-serving-diagram.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3113" height="1500" /><figcaption>図 26.1</figcaption></figure>
 </p>
 <p data-bai-block="3">モデルをデプロイする方法は3つあります。</p>
@@ -182,116 +182,117 @@
 <p data-bai-block="8">最初の2つでは、管理者が用意した設定のまとまりであるデプロイプリセットを使います。どの方法でも、デプロイを実行できるリソースグループがプロジェクトに必要です。</p>
 <p><a id="quick-deploy"></a></p>
 <h2 data-bai-block="9" id="deployment-モデルフォルダからデプロイする">モデルフォルダからデプロイする<a class="hash-link" href="#deployment-モデルフォルダからデプロイする" aria-label="Direct link to モデルフォルダからデプロイする">#</a></h2>
+<p data-bai-block="10">vLLMまたはSGLangでは、フォルダにモデルのファイルだけがあれば十分です。<strong>Custom</strong>ランタイムでは、通常、<a href="./deployment_files.html#custom-runtime-config-files">設定ファイル</a>も必要です。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="11">プリセットが1つだけで、プロジェクトのリソースグループも1つだけの場合、<strong>サービスとしてデプロイ</strong>をクリックするとすぐにデプロイが作成されます。確認のダイアログは表示されません。</p>
+<p data-bai-block="12">プリセットが1つだけで、プロジェクトのリソースグループも1つだけの場合、<strong>サービスとしてデプロイ</strong>をクリックするとすぐにデプロイが作成されます。確認のダイアログは表示されず、デプロイを公開するかどうかも後から変更できません。自分で決めるには、<strong>デプロイ</strong>ページで<a href="#create-deployment">デプロイを作成</a>します。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="12"><strong>データ</strong>ページで、モデルが入っているフォルダを探します。モデルフォルダだけを表示するには、<strong>使用モード</strong>フィルターを<strong>モデル</strong>に設定します。</li>
-<li data-bai-block="13">フォルダ名の横の<strong>サービスとしてデプロイ</strong>をクリックします。<strong>プリセットで新規デプロイメント作成</strong>が開きます。</li>
-<li data-bai-block="14"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。</li>
-<li data-bai-block="15"><strong>デプロイ</strong>をクリックします。新しいデプロイのページが開きます。</li>
+<li data-bai-block="13"><strong>データ</strong>ページで、モデルが入っているフォルダを探します。モデルフォルダだけを表示するには、<strong>使用モード</strong>フィルターを<strong>モデル</strong>に設定します。</li>
+<li data-bai-block="14">フォルダ名の横の<strong>サービスとしてデプロイ</strong>をクリックします。<strong>プリセットで新規デプロイメント作成</strong>が開きます。</li>
+<li data-bai-block="15"><strong>プリセット</strong>と<strong>リソースグループ</strong>を確認します。どちらも入力済みです。リソースグループは後から変更できません。デプロイが公開されるかどうかは、<a href="#using-a-preset-when-deploying-a-model">プリセットの内容</a>で確認できます。</li>
+<li data-bai-block="16"><strong>デプロイ</strong>をクリックします。新しいデプロイのページが開きます。そのページに<strong>デプロイの準備が完了しました</strong>というバナーが表示されると、モデルがリクエストに応答します。</li>
 </ol>
-<p data-bai-block="16">ダイアログに<strong>利用可能なデプロイプリセットがありません。</strong> と表示された場合は、自分で<a href="#create-deployment">デプロイを作成</a>します。</p>
-<p data-bai-block="17">このボタンは、使用モードが<strong>モデル</strong>のフォルダにだけ表示されます。デプロイを実行できるリソースグループがプロジェクトにない場合は、無効になります。</p>
+<p data-bai-block="17">ダイアログに<strong>利用可能なデプロイプリセットがありません。</strong> と表示された場合は、自分で<a href="#create-deployment">デプロイを作成</a>します。</p>
+<p data-bai-block="18"><strong>サービスとしてデプロイ</strong>は、使用モードが<strong>モデル</strong>のフォルダにだけ表示されます。モデルが別のフォルダにある場合は、この使用モードで<a href="./vfolder.html#create-storage-folder">フォルダを作成</a>し、ファイルをアップロードします。デプロイを実行できるリソースグループがプロジェクトにない場合、ボタンは無効になります。</p>
 <p><a id="using-a-preset-when-deploying-a-model"></a></p>
-<h3 data-bai-block="18" id="deployment-プリセットの内容を確認する">プリセットの内容を確認する<a class="hash-link" href="#deployment-プリセットの内容を確認する" aria-label="Direct link to プリセットの内容を確認する">#</a></h3>
-<p data-bai-block="19"><strong>プリセット</strong>の横のⓘボタンをクリックします。<strong>デプロイメントプリセット詳細</strong>に、デプロイに適用されるイメージ、ランタイム、リソース、レプリカ数、公開するかどうか、ヘルスチェックが表示されます。</p>
-<p data-bai-block="20">公開するかどうかがプリセットで決められていない場合、デプロイは非公開になります。これは後から変更できません。自分で決めるには、このボタンを使わずに<a href="#create-deployment">デプロイを作成</a>します。</p>
+<h3 data-bai-block="19" id="deployment-プリセットの内容を確認する">プリセットの内容を確認する<a class="hash-link" href="#deployment-プリセットの内容を確認する" aria-label="Direct link to プリセットの内容を確認する">#</a></h3>
+<p data-bai-block="20"><strong>プリセット</strong>の横のⓘボタンをクリックします。<strong>デプロイメントプリセット詳細</strong>に、デプロイに適用されるイメージ、ランタイム、リソース、レプリカ数、公開するかどうか、ヘルスチェックが表示されます。</p>
+<p data-bai-block="21">公開するかどうかがプリセットで決められていない場合、デプロイは非公開になり、リクエストごとに<a href="./deployment_access.html#generating-tokens">アクセストークン</a>が必要です。これは後から変更できません。自分で決めるには、<strong>デプロイ</strong>ページで<a href="#create-deployment">デプロイを作成</a>します。</p>
 <p><a id="create-deployment"></a></p>
-<h2 data-bai-block="21" id="deployment-デプロイを作成する">デプロイを作成する<a class="hash-link" href="#deployment-デプロイを作成する" aria-label="Direct link to デプロイを作成する">#</a></h2>
-<p data-bai-block="22">デプロイは2つの部分からなります。デプロイそのものには名前とアドレスがあり、リビジョンには実行するモデル、ランタイム、リソースが含まれます。最初のリビジョンを追加するまで、何も実行されません。</p>
+<h2 data-bai-block="22" id="deployment-デプロイを作成する">デプロイを作成する<a class="hash-link" href="#deployment-デプロイを作成する" aria-label="Direct link to デプロイを作成する">#</a></h2>
+<p data-bai-block="23">デプロイには名前とアドレスがあります。実行する内容は、リビジョンに含まれます。モデル、リソースと、vLLMなどモデルを提供するプログラムであるランタイムです。最初のリビジョンを追加するまで、何も実行されません。</p>
 <ol>
-<li data-bai-block="23">サイドバーで<strong>デプロイ</strong>をクリックし、<strong>デプロイを作成</strong>をクリックします。</li>
-<li data-bai-block="24">ダイアログに入力します。必須項目のうち、最初に空欄になっているのは<strong>デプロイ名</strong>だけです。</li>
-<li data-bai-block="25"><strong>作成</strong>をクリックします。新しいデプロイのページが開き、最初のリビジョンを追加するかどうかを尋ねられます。</li>
-<li data-bai-block="26"><strong>Revision を追加</strong>をクリックし、<a href="#add-revision">リビジョンを追加</a>します。後で追加する場合は、<strong>後で</strong>をクリックします。</li>
+<li data-bai-block="24">サイドバーで<strong>デプロイ</strong>をクリックし、<strong>デプロイを作成</strong>をクリックします。</li>
+<li data-bai-block="25">ダイアログに入力します。必須項目のうち、最初に空欄になっているのは<strong>デプロイ名</strong>だけです。</li>
+<li data-bai-block="26"><strong>作成</strong>をクリックします。新しいデプロイのページが開き、最初のリビジョンを追加するかどうかを尋ねられます。</li>
+<li data-bai-block="27"><strong>Revision を追加</strong>をクリックし、<a href="#add-revision">リビジョンを追加</a>します。後で追加する場合は、<strong>後で</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="27" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.2</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.2</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <th>項目</th>
 <th>入力する内容</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="29">
+<tbody><tr data-bai-block="30">
 <td><strong>デプロイ名</strong></td>
 <td>ほかと重複しない91文字以内の名前。エンドポイントURLにも使われます。</td>
 </tr>
-<tr data-bai-block="30">
+<tr data-bai-block="31">
 <td><strong>リソースグループ</strong></td>
 <td>デプロイを実行する場所。新しいリビジョンを追加しても、後から変更できません。</td>
 </tr>
-<tr data-bai-block="31">
+<tr data-bai-block="32">
 <td><strong>希望レプリカ数</strong></td>
 <td>実行するモデルのコピーの数。1以上にします。</td>
 </tr>
-<tr data-bai-block="32">
+<tr data-bai-block="33">
 <td><strong>タグ</strong></td>
 <td>デプロイを説明する語句（省略可）。1つ入力するごとに、<code>Enter</code>、カンマ、スペースのいずれかを押します。</td>
 </tr>
-<tr data-bai-block="33">
+<tr data-bai-block="34">
 <td><strong>公開</strong></td>
 <td>オン: アドレスに接続できる人なら誰でも使えます。オフ: リクエストごとに<a href="./deployment_access.html#generating-tokens">アクセストークン</a>が必要です。後から変更できません。</td>
 </tr>
 </tbody></table>
-<p data-bai-block="34"><strong>デプロイを作成</strong>が無効になっている場合は、デプロイを実行できるリソースグループがプロジェクトにありません。SFTP専用のリソースグループは対象外です。<a href="./admin_resources.html#manage-resource-group">リソースグループの割り当て</a>を管理者に依頼してください。</p>
+<p data-bai-block="35"><strong>デプロイを作成</strong>が無効になっている場合は、デプロイを実行できるリソースグループがプロジェクトにありません。SFTP専用のリソースグループは対象外です。<a href="./admin_resources.html#manage-resource-group">リソースグループの割り当て</a>を管理者に依頼してください。</p>
 <p><a id="add-revision"></a></p>
-<h2 data-bai-block="35" id="deployment-リビジョンを追加する">リビジョンを追加する<a class="hash-link" href="#deployment-リビジョンを追加する" aria-label="Direct link to リビジョンを追加する">#</a></h2>
+<h2 data-bai-block="36" id="deployment-リビジョンを追加する">リビジョンを追加する<a class="hash-link" href="#deployment-リビジョンを追加する" aria-label="Direct link to リビジョンを追加する">#</a></h2>
 <ol>
-<li data-bai-block="36">デプロイのページで<strong>Revision を追加</strong>をクリックします。</li>
-<li data-bai-block="37">ダイアログのタイトル部分で、<strong>プリセットモード</strong>または<strong>高度な設定モード</strong>を選択します。</li>
-<li data-bai-block="38">フォームに入力します。<ul>
-<li data-bai-block="39"><strong>プリセットモード</strong>では、<strong>モデルソース</strong>でモデルの取得元を選び、フォルダまたはモデルカードを選んでから、<strong>プリセット</strong>を選びます。</li>
-<li data-bai-block="40"><strong>高度な設定モード</strong>では、すべて自分で設定します。各項目は<a href="./deployment_settings.html#add-revision-field-reference">リビジョン設定</a>で説明しています。</li>
+<li data-bai-block="37"><strong>デプロイ</strong>ページでデプロイの名前をクリックし、<strong>Revision を追加</strong>をクリックします。</li>
+<li data-bai-block="38">ダイアログのタイトル部分で、<strong>プリセットモード</strong>または<strong>高度な設定モード</strong>を選択します。</li>
+<li data-bai-block="39">フォームに入力します。<ul>
+<li data-bai-block="40"><strong>プリセットモード</strong>では、<strong>モデルソース</strong>でモデルの取得元を選び、フォルダまたはモデルストアのモデルカードを選んでから、<strong>プリセット</strong>を選びます。</li>
+<li data-bai-block="41"><strong>高度な設定モード</strong>では、すべて自分で設定します。各項目は<a href="./deployment_settings.html#add-revision-field-reference">リビジョン設定</a>で説明しています。</li>
 </ul>
 </li>
-<li data-bai-block="41"><strong>追加後に自動的にアクティブにする</strong>をオンのままにするかどうかを決めます。オンの場合、新しいリビジョンが現在のリビジョンと入れ替わります。オフにすると保存だけが行われ、<a href="./deployment_manage.html#revisions-tab">後で適用</a>できます。</li>
-<li data-bai-block="42"><strong>Revision を追加</strong>をクリックします。新しいリビジョンの詳細が開きます。</li>
+<li data-bai-block="42"><strong>追加後に自動的にアクティブにする</strong>をオンのままにするかどうかを決めます。オンの場合、新しいリビジョンが現在のリビジョンと入れ替わります。オフにすると保存だけが行われ、<a href="./deployment_manage.html#revisions-tab">後で適用</a>できます。リビジョンを適用するまでデプロイは実行されないため、最初のリビジョンではオンのままにします。</li>
+<li data-bai-block="43"><strong>Revision を追加</strong>をクリックします。新しいリビジョンの詳細が開きます。デプロイのページに<strong>デプロイの準備が完了しました</strong>というバナーが表示されると、モデルがリクエストに応答します。</li>
 </ol>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>図 26.3</figcaption></figure>
+<p><figure data-bai-block="44" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>図 26.3</figcaption></figure>
 </p>
-<p data-bai-block="44">現在実行中のリビジョンをもとにするには、フォームの上部にある<strong>現在の Revision を読み込む</strong>をクリックします。フォームに値が入り、<strong>高度な設定モード</strong>に切り替わります。</p>
+<p data-bai-block="45">現在実行中のリビジョンをもとにするには、フォームの上部にある<strong>現在の Revision を読み込む</strong>をクリックします。フォームに値が入り、<strong>高度な設定モード</strong>に切り替わります。</p>
 <p><a id="preset-mode"></a></p>
-<h3 data-bai-block="45" id="deployment-選択できるプリセット">選択できるプリセット<a class="hash-link" href="#deployment-選択できるプリセット" aria-label="Direct link to 選択できるプリセット">#</a></h3>
-<p data-bai-block="46">モデルフォルダを選ぶと、すべてのプリセットが表示されます。モデルカードを選ぶと、そのカードに合うものだけが表示されます。リソースグループにある量より多くのリソースを必要とするプリセットもあるため、先にⓘボタンで確認してください。</p>
-<p data-bai-block="47">プリセットが1つもない場合は、メッセージの中の<strong>高度な設定モードに切り替え</strong>をクリックします。</p>
+<h3 data-bai-block="46" id="deployment-選択できるプリセット">選択できるプリセット<a class="hash-link" href="#deployment-選択できるプリセット" aria-label="Direct link to 選択できるプリセット">#</a></h3>
+<p data-bai-block="47">モデルフォルダを選ぶと、すべてのプリセットが表示されます。モデルカードを選ぶと、そのカードに合うものだけが表示されます。リソースグループにある量より多くのリソースを必要とするプリセットもあるため、先にⓘボタンで確認してください。</p>
+<p data-bai-block="48">プリセットが1つもない場合は、メッセージの中の<strong>高度な設定モードに切り替え</strong>をクリックします。</p>
 <p><a id="advanced-mode"></a></p>
-<h3 data-bai-block="48" id="deployment-プリセットの値を調整する">プリセットの値を調整する<a class="hash-link" href="#deployment-プリセットの値を調整する" aria-label="Direct link to プリセットの値を調整する">#</a></h3>
-<p data-bai-block="49"><strong>プリセットモード</strong>でプリセットを選んでから、<strong>高度な設定モード</strong>に切り替えます。フォームにはプリセットのイメージ、ランタイム、リソース、環境変数が引き継がれ、変更できます。プリセット自体は変わりません。</p>
-<p data-bai-block="50">起動コマンド、ヘルスチェック、ランタイムパラメータ、起動前アクションは引き継がれないため、自分で設定します。モデルカードを選択していた場合は、モデルフォルダを選択し直します。<strong>プリセットモード</strong>に戻すと、変更した内容は失われます。</p>
+<h3 data-bai-block="49" id="deployment-プリセットの値を調整する">プリセットの値を調整する<a class="hash-link" href="#deployment-プリセットの値を調整する" aria-label="Direct link to プリセットの値を調整する">#</a></h3>
+<p data-bai-block="50"><strong>プリセットモード</strong>でプリセットを選んでから、<strong>高度な設定モード</strong>に切り替えます。フォームにはプリセットのイメージ、ランタイム、リソース、環境変数が引き継がれ、変更できます。プリセット自体は変わりません。</p>
+<p data-bai-block="51">起動コマンド、ヘルスチェック、ランタイムパラメータ、起動前アクションは引き継がれないため、自分で設定します。ヘルスチェックの内容は、ⓘボタンで確認できます。それ以外は、プリセットを作成した管理者に確認してください。空欄にした項目には、<a href="./deployment_files.html#custom-runtime-config-files">設定ファイル</a>の値か、ランタイム自体のデフォルト値が使われます。モデルカードを選択していた場合は、モデルのあるフォルダを自分で選択します。一覧に表示されるのは、自分のフォルダとプロジェクトのフォルダだけです。<strong>プリセットモード</strong>に戻すと、変更した内容は失われます。</p>
 <p><a id="deployments-page"></a></p>
-<h2 data-bai-block="51" id="deployment-自分のデプロイを探す">自分のデプロイを探す<a class="hash-link" href="#deployment-自分のデプロイを探す" aria-label="Direct link to 自分のデプロイを探す">#</a></h2>
-<p data-bai-block="52"><strong>デプロイ</strong>ページには、現在のプロジェクトにある自分のデプロイが表示されます。編集と削除は、名前の横のボタンで行います。</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.4</figcaption></figure>
+<h2 data-bai-block="52" id="deployment-自分のデプロイを探す">自分のデプロイを探す<a class="hash-link" href="#deployment-自分のデプロイを探す" aria-label="Direct link to 自分のデプロイを探す">#</a></h2>
+<p data-bai-block="53"><strong>デプロイ</strong>ページには、現在のプロジェクトにある自分のデプロイが表示されます。編集と削除は、名前の横のボタンで行います。</p>
+<p><figure data-bai-block="54" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 26.4</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="54">
+<tr data-bai-block="55">
 <th>タブ</th>
 <th>表示されるデプロイ</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="55">
+<tbody><tr data-bai-block="56">
 <td><strong>サービス中</strong></td>
 <td><strong>希望レプリカ数</strong>が1以上のデプロイ。レプリカが起動の途中だったり、起動に失敗していたりすることもあります。</td>
 </tr>
-<tr data-bai-block="56">
-<td><strong>一時停止中</strong></td>
-<td><strong>希望レプリカ数</strong>が0のデプロイ。リクエストには応答しません。自分で0にしたのか、オートスケーリングのルールが0にしたのかは、<strong>ライフサイクル</strong>列に表示されます。</td>
-</tr>
 <tr data-bai-block="57">
+<td><strong>一時停止中</strong></td>
+<td><strong>希望レプリカ数</strong>が0のデプロイ。リクエストには応答しません。自分で0にしたのか、自動スケーリングルールによって0になったのかは、<strong>ライフサイクル</strong>列に表示されます。</td>
+</tr>
+<tr data-bai-block="58">
 <td><strong>終了</strong></td>
 <td>削除され、停止が完了したデプロイ。</td>
 </tr>
 </tbody></table>
-<p data-bai-block="58">デプロイの状態の確認、変更、削除については、<a href="./deployment_manage.html#deployment-detail-page">デプロイを管理する</a>をご覧ください。アプリからモデルを使う方法は、<a href="./deployment_access.html#accessing-your-deployment">デプロイの呼び出し</a>をご覧ください。</p>
+<p data-bai-block="59">デプロイの状態の確認、変更、削除については、<a href="./deployment_manage.html#deployment-detail-page">デプロイを管理する</a>をご覧ください。アプリからモデルを使う方法は、<a href="./deployment_access.html#accessing-your-deployment">デプロイの呼び出し</a>をご覧ください。</p>
 
 </section>
     <div class="page-footer">

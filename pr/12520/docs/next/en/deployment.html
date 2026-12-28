@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Deployments" />
   <meta name="twitter:description" content="A deployment runs your model as a service and gives it one address, the endpoint URL." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"A deployment runs your model as a service and gives it one address, the endpoint URL.","dateModified":"2026-12-28T16:38:43.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"A deployment runs your model as a service and gives it one address, the endpoint URL.","dateModified":"2026-12-28T16:42:26.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9b7e856)">v26.11.0-alpha.0 (9b7e856)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -182,12 +182,12 @@
 <p data-bai-block="8">The first two use a deployment preset, a set of values an administrator has prepared. For all three, your project needs a resource group that can run deployments.</p>
 <p><a id="quick-deploy"></a></p>
 <h2 data-bai-block="9" id="deployment-deploy-from-a-model-folder">Deploy from a model folder<a class="hash-link" href="#deployment-deploy-from-a-model-folder" aria-label="Direct link to Deploy from a model folder">#</a></h2>
-<p data-bai-block="10">For vLLM or SGLang, the folder needs only the files of the model. For the <strong>Custom</strong> runtime, it usually needs <a href="./deployment_files.html#custom-runtime-config-files">configuration files</a> too.</p>
+<p data-bai-block="10">The preset decides the runtime, the program that serves the model. For vLLM or SGLang, the folder needs only the files of the model. For the <strong>Custom</strong> runtime, it usually needs <a href="./deployment_files.html#custom-runtime-config-files">configuration files</a> too.</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">If there is only one preset and your project has only one resource group, the deployment is created as soon as you click <strong>Deploy as Service</strong>. No dialog asks first, and you cannot change later whether the deployment is open to the public. To decide that yourself, <a href="#create-deployment">create the deployment</a> on the <strong>Deployments</strong> page.</p>
+<p data-bai-block="12">If there is only one preset and your project has only one resource group, the deployment is created as soon as you click <strong>Deploy as Service</strong>. No dialog asks first, and you cannot change later whether the deployment is open to the public. If you do not know how many there are, or want to decide about public access yourself, <a href="#create-deployment">create the deployment</a> on the <strong>Deployments</strong> page.</p>
 </div></div>
 
 
@@ -195,7 +195,7 @@
 <li data-bai-block="13">On the <strong>Data</strong> page, find the folder that holds your model. To see only model folders, set the <strong>Usage Mode</strong> filter to <strong>Models</strong>.</li>
 <li data-bai-block="14">Click <strong>Deploy as Service</strong> next to the folder&#39;s name. <strong>Create New Deployment with Preset</strong> opens.</li>
 <li data-bai-block="15">Check <strong>Preset</strong> and <strong>Resource Group</strong>. Both are already filled in. You cannot change the resource group later. To see whether the deployment will be public, <a href="#using-a-preset-when-deploying-a-model">look at the preset</a>.</li>
-<li data-bai-block="16">Click <strong>Deploy</strong>. The page of the new deployment opens. The model answers requests once the banner <strong>Deployment is ready</strong> appears there.</li>
+<li data-bai-block="16">Click <strong>Deploy</strong>. The page of the new deployment opens. The model answers requests once the banner <strong>Deployment is ready</strong> appears there. If it does not appear, see <a href="./deployment_manage.html#deployment-does-not-start">If a deployment does not start</a>.</li>
 </ol>
 <p data-bai-block="17">If the dialog says <strong>No deployment presets available.</strong>, <a href="#create-deployment">create the deployment</a> yourself.</p>
 <p data-bai-block="18"><strong>Deploy as Service</strong> is there only for folders whose usage mode is <strong>Models</strong>. If your model is in another folder, <a href="./vfolder.html#create-storage-folder">create a folder</a> with that usage mode and upload the files there. The button is disabled if your project has no resource group that can run deployments.</p>
@@ -254,7 +254,7 @@
 </ul>
 </li>
 <li data-bai-block="42">Decide whether to keep <strong>Apply immediately after adding</strong> on. If it is on, the new revision replaces the current one. If you turn it off, the revision is only saved, and you can <a href="./deployment_manage.html#revisions-tab">apply it later</a>. Leave it on for the first revision, because a deployment does not run until a revision is applied.</li>
-<li data-bai-block="43">Click <strong>Add Revision</strong>. The details of the new revision open. The model answers requests once the banner <strong>Deployment is ready</strong> appears on the deployment&#39;s page.</li>
+<li data-bai-block="43">Click <strong>Add Revision</strong>. The details of the new revision open. The model answers requests once the banner <strong>Deployment is ready</strong> appears on the deployment&#39;s page. If it does not appear, see <a href="./deployment_manage.html#deployment-does-not-start">If a deployment does not start</a>.</li>
 </ol>
 <p><figure data-bai-block="44" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>Figure 26.3</figcaption></figure>
 </p>
@@ -266,33 +266,35 @@
 <p><a id="advanced-mode"></a></p>
 <h3 data-bai-block="49" id="deployment-adjust-a-presets-values">Adjust a preset&#39;s values<a class="hash-link" href="#deployment-adjust-a-presets-values" aria-label="Direct link to Adjust a preset's values">#</a></h3>
 <p data-bai-block="50">Choose a preset in <strong>Preset Mode</strong>, then switch to <strong>Advanced Mode</strong>. The form takes over the preset&#39;s image, runtime, resources and environment variables, and you can change them. The preset itself does not change.</p>
-<p data-bai-block="51">The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over, so set them yourself. The ⓘ button shows the health check. For the others, ask the administrator who made the preset. What you leave empty comes from the <a href="./deployment_files.html#custom-runtime-config-files">configuration files</a> or the runtime&#39;s own defaults. If you had chosen a model card, choose a folder with the model yourself: the list has only your own folders and those of the project. When you switch back to <strong>Preset Mode</strong>, your changes are lost.</p>
+<p data-bai-block="51">The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over. If you leave them empty, the values of the <a href="./deployment_files.html#custom-runtime-config-files">configuration files</a> or the runtime&#39;s own defaults are used. To run the model exactly as the preset does, enter them yourself. The ⓘ button shows the health check. For the others, ask the administrator who made the preset.</p>
+<p data-bai-block="52">The model of a model card is usually not in the <strong>Model Folder</strong> list, which has only your own folders and those of the project. In that case, go back to <strong>Preset Mode</strong> and choose another preset, or ask your administrator for a preset with the values you need.</p>
+<p data-bai-block="53">When you switch back to <strong>Preset Mode</strong>, your changes are lost.</p>
 <p><a id="deployments-page"></a></p>
-<h2 data-bai-block="52" id="deployment-find-your-deployments">Find your deployments<a class="hash-link" href="#deployment-find-your-deployments" aria-label="Direct link to Find your deployments">#</a></h2>
-<p data-bai-block="53">The <strong>Deployments</strong> page lists your own deployments in the current project. To edit or delete one, use the buttons next to its name.</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 26.4</figcaption></figure>
+<h2 data-bai-block="54" id="deployment-find-your-deployments">Find your deployments<a class="hash-link" href="#deployment-find-your-deployments" aria-label="Direct link to Find your deployments">#</a></h2>
+<p data-bai-block="55">The <strong>Deployments</strong> page lists your own deployments in the current project. To edit or delete one, use the buttons next to its name.</p>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 26.4</figcaption></figure>
 </p>
 <table>
 <thead>
-<tr data-bai-block="55">
+<tr data-bai-block="57">
 <th>Tab</th>
 <th>Shows</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="56">
+<tbody><tr data-bai-block="58">
 <td><strong>Serving</strong></td>
 <td>Deployments with <strong>Desired Replicas</strong> of 1 or more. Their replicas may still be starting, or may have failed.</td>
 </tr>
-<tr data-bai-block="57">
+<tr data-bai-block="59">
 <td><strong>Paused</strong></td>
 <td>Deployments with <strong>Desired Replicas</strong> of 0. They answer no requests. The <strong>Lifecycle</strong> column says whether you or an auto-scaling rule set it to 0.</td>
 </tr>
-<tr data-bai-block="58">
+<tr data-bai-block="60">
 <td><strong>Terminated</strong></td>
 <td>Deployments that were deleted and have stopped.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="59">To check on a deployment, change it or delete it, see <a href="./deployment_manage.html#deployment-detail-page">Manage a deployment</a>. To use the model from an app, see <a href="./deployment_access.html#accessing-your-deployment">Call a deployment</a>.</p>
+<p data-bai-block="61">To check on a deployment, change it or delete it, see <a href="./deployment_manage.html#deployment-detail-page">Manage a deployment</a>. To use the model from an app, see <a href="./deployment_access.html#accessing-your-deployment">Call a deployment</a>.</p>
 
 </section>
     <div class="page-footer">

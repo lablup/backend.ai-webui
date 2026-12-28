@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。どちらのファイルも省略できます。" />
+  <meta name="description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/deployment_files.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="デプロイの設定ファイル" />
-  <meta property="og:description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。どちらのファイルも省略できます。" />
+  <meta property="og:description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/deployment_files.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="デプロイの設定ファイル" />
-  <meta name="twitter:description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。どちらのファイルも省略できます。" />
+  <meta name="twitter:description" content="デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの設定ファイル","inLanguage":"ja","description":"デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。どちらのファイルも省略できます。","dateModified":"2026-12-28T15:58:51.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの設定ファイル","inLanguage":"ja","description":"デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。","dateModified":"2026-12-28T16:41:16.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9b7e856)">v26.11.0-alpha.0 (9b7e856)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -156,7 +156,7 @@
     <section class="chapter" id="chapter-deployment_files">
 <p><a id="custom-runtime-config-files"></a></p>
 <h1 data-bai-block="0" id="deployment_files-デプロイの設定ファイル">デプロイの設定ファイル<a class="hash-link" href="#deployment_files-デプロイの設定ファイル" aria-label="Direct link to デプロイの設定ファイル">#</a></h1>
-<p data-bai-block="1">デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。どちらのファイルも省略できます。</p>
+<p data-bai-block="1">デプロイの設定は、ファイルにしてモデルと同じフォルダに置いておけます。そのフォルダをデプロイする人は、設定する項目が少なくて済みます。ファイルは2つあり、どちらも省略できます。</p>
 <table>
 <thead>
 <tr data-bai-block="2">
@@ -173,7 +173,7 @@
 <td>実行する環境: イメージ、リソース、環境変数</td>
 </tr>
 </tbody></table>
-<p data-bai-block="5">これらを使うのは、<strong>Custom</strong>のように、モデルフォルダのファイルを読み込むランタイムだけです。vLLMとSGLangは、どちらも無視します。</p>
+<p data-bai-block="5">これらを使うのは、<strong>Custom</strong>のように、モデルフォルダのファイルを読み込むランタイムだけです。vLLMとSGLangでは、どちらのファイルも使われません。</p>
 <p><a id="model-definition-guide"></a></p>
 <h2 data-bai-block="6" id="deployment_files-モデル定義ファイルを書く">モデル定義ファイルを書く<a class="hash-link" href="#deployment_files-モデル定義ファイルを書く" aria-label="Direct link to モデル定義ファイルを書く">#</a></h2>
 <p data-bai-block="7">次の例では、小さなWebサーバーを起動し、10秒ごとに確認します。</p>
@@ -186,7 +186,7 @@
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">-m</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">http.server</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">--directory</span></span>
-<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/home/work</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/models</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">"8000"</span></span>
 <span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span>
 <span class="line"><span style="color:#85E89D">      health_check</span><span style="color:#E1E4E8">:</span></span>
@@ -199,176 +199,183 @@
 <ol>
 <li data-bai-block="9">内容を書き換え、<code>model-definition.yaml</code>という名前で保存します。<code>model-definition.yml</code>でもかまいません。</li>
 <li data-bai-block="10">モデルフォルダの一番上の階層に<a href="#uploading-model-definition-file-to-model-type-folder">アップロード</a>します。</li>
-<li data-bai-block="11">ランタイムを<strong>Custom</strong>にして<a href="./deployment.html#add-revision">リビジョンを追加</a>し、<strong>コマンド</strong>、<strong>ポート</strong>、起動前アクションは空欄のままにします。</li>
+<li data-bai-block="11">デプロイがまだない場合は<a href="./deployment.html#create-deployment">作成</a>し、実行時の設定である<a href="./deployment.html#add-revision">リビジョンを追加</a>します。ランタイムは<strong>Custom</strong>を選択し、<strong>コマンド</strong>、<strong>ポート</strong>、起動前アクションは空欄のままにします。</li>
+<li data-bai-block="12">デプロイのページに<strong>デプロイの準備が完了しました</strong>というバナーが表示されるまで待ちます。表示されない場合は、<a href="./deployment_manage.html#deployment-does-not-start">デプロイが開始されないとき</a>をご覧ください。</li>
 </ol>
-<p data-bai-block="12">別の名前や別の場所のファイルを使うには、<a href="./deployment_settings.html#advanced-settings">モデル定義ファイルパス</a>にパスを入力します。</p>
+<p data-bai-block="13">別の名前や別の場所のファイルを使うには、<a href="./deployment_settings.html#advanced-settings">モデル定義ファイルパス</a>にパスを入力します。</p>
 <p><a id="model-definition-fields"></a></p>
-<h3 data-bai-block="13" id="deployment_files-フィールド">フィールド<a class="hash-link" href="#deployment_files-フィールド" aria-label="Direct link to フィールド">#</a></h3>
+<h3 data-bai-block="14" id="deployment_files-フィールド">フィールド<a class="hash-link" href="#deployment_files-フィールド" aria-label="Direct link to フィールド">#</a></h3>
 <table>
 <thead>
-<tr data-bai-block="14">
+<tr data-bai-block="15">
 <th>フィールド</th>
 <th>必須</th>
 <th>意味</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="15">
+<tbody><tr data-bai-block="16">
 <td><code>name</code></td>
 <td>はい</td>
 <td>モデルの名前</td>
 </tr>
-<tr data-bai-block="16">
+<tr data-bai-block="17">
 <td><code>model_path</code></td>
 <td>はい</td>
-<td>レプリカの中でモデルがある場所</td>
+<td>レプリカの中でのモデルフォルダの場所。<strong>モデルフォルダーのマウント先</strong>を変更しない限り、<code>/models</code>です。</td>
 </tr>
-<tr data-bai-block="17">
+<tr data-bai-block="18">
 <td><code>service</code></td>
 <td>モデルを提供する場合</td>
 <td>以下のフィールドを含みます</td>
 </tr>
-<tr data-bai-block="18">
+<tr data-bai-block="19">
 <td><code>service.start_command</code></td>
 <td>はい</td>
 <td>サーバーを起動するコマンド。文字列で書くとシェルで実行され、リストで書くとシェルを使わずに実行されます。</td>
 </tr>
-<tr data-bai-block="19">
+<tr data-bai-block="20">
 <td><code>service.shell</code></td>
 <td>いいえ</td>
 <td>文字列で書いたコマンドに使うシェル。省略すると<code>/bin/bash</code>です。</td>
 </tr>
-<tr data-bai-block="20">
+<tr data-bai-block="21">
 <td><code>service.port</code></td>
 <td>はい</td>
 <td>サーバーが待ち受けるポート</td>
 </tr>
-<tr data-bai-block="21">
+<tr data-bai-block="22">
 <td><code>service.pre_start_actions</code></td>
 <td>いいえ</td>
 <td>サーバーの起動前に、順番に実行する<a href="#prestart-actions">アクション</a></td>
 </tr>
-<tr data-bai-block="22">
+<tr data-bai-block="23">
 <td><code>service.health_check</code></td>
 <td>いいえ</td>
 <td>以下のフィールドを含みます。省略すると、レプリカは確認されません。</td>
 </tr>
 </tbody></table>
-<p data-bai-block="23"><code>health_check</code>の中のフィールドは次のとおりです。</p>
+<p data-bai-block="24"><code>health_check</code>の中のフィールドは次のとおりです。</p>
 <table>
 <thead>
-<tr data-bai-block="24">
+<tr data-bai-block="25">
 <th>フィールド</th>
 <th>デフォルト</th>
 <th>意味</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="25">
+<tbody><tr data-bai-block="26">
 <td><code>path</code></td>
 <td>必須</td>
 <td>呼び出すパス。例: <code>/health</code></td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="27">
 <td><code>interval</code></td>
 <td>10</td>
 <td>確認の間隔（秒）</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="28">
 <td><code>max_retries</code></td>
 <td>10</td>
 <td>続けて失敗してもよい回数</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <td><code>max_wait_time</code></td>
 <td>15</td>
 <td>1回の応答を待つ時間（秒）</td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="30">
 <td><code>expected_status_code</code></td>
 <td>200</td>
 <td>正常な応答のHTTPステータス</td>
 </tr>
-<tr data-bai-block="30">
+<tr data-bai-block="31">
 <td><code>initial_delay</code></td>
 <td>60</td>
-<td>起動したレプリカが最初の確認に成功するまでの猶予（秒）。成功しないと停止します。読み込みに時間のかかるモデルでは長くします。たとえば、700億パラメータ以上の言語モデルでは300にします。</td>
+<td>起動したレプリカが最初の確認に成功するまでの猶予（秒）。それまでの失敗は数えられません。時間内に成功しないと停止します。読み込みに時間のかかるモデルでは長くします。たとえば、700億パラメータ以上の言語モデルでは300にします。</td>
 </tr>
 </tbody></table>
 <p><a id="understanding-health-check-behavior"></a></p>
-<h3 data-bai-block="31" id="deployment_files-ヘルスチェックの動作">ヘルスチェックの動作<a class="hash-link" href="#deployment_files-ヘルスチェックの動作" aria-label="Direct link to ヘルスチェックの動作">#</a></h3>
-<p data-bai-block="32">ユーザーのリクエストは、正常なレプリカにだけ送られます。失敗が続いたレプリカは対象から外れ、再び確認に成功すると戻ります。回復しない場合は、削除されることがあります。</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>図 28.1</figcaption></figure>
+<h3 data-bai-block="32" id="deployment_files-ヘルスチェックの動作">ヘルスチェックの動作<a class="hash-link" href="#deployment_files-ヘルスチェックの動作" aria-label="Direct link to ヘルスチェックの動作">#</a></h3>
+<p data-bai-block="33">ユーザーのリクエストは、正常なレプリカにだけ送られます。失敗が続いたレプリカは対象から外れ、再び確認に成功すると戻ります。回復しない場合は、削除されることがあります。</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>図 28.1</figcaption></figure>
 </p>
-<p data-bai-block="34">レプリカの状態は、次のように移り変わります。</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>図 28.2</figcaption></figure>
+<p data-bai-block="35">レプリカの状態は、次のように移り変わります。</p>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>図 28.2</figcaption></figure>
 </p>
-<p data-bai-block="36">画面に表示される状態は、リクエストの振り分けに使われる状態より遅れることがあります。</p>
+<p data-bai-block="37">画面に表示される状態は、リクエストの振り分けに使われる状態より古いことがあります。</p>
 <p><a id="time-to-unhealthy"></a></p>
-<p data-bai-block="37">応答しないレプリカは、次の時間が過ぎると処理されます。</p>
+<p data-bai-block="38">応答しないレプリカが停止するか、異常とみなされるまでの時間は、次のとおりです。</p>
 <table>
 <thead>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <th>状況</th>
 <th>時間と結果</th>
 <th>デフォルト</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="39">
+<tbody><tr data-bai-block="40">
 <td>一度も確認に成功していない</td>
 <td><code>initial_delay</code>が過ぎると停止します</td>
 <td>60秒</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="41">
 <td>それまで正常だった</td>
 <td><code>interval × (max_retries + 1)</code>が過ぎると異常とみなされます</td>
 <td>110秒</td>
 </tr>
 </tbody></table>
 <p><a id="prestart-actions"></a></p>
-<h3 data-bai-block="41" id="deployment_files-起動前アクション">起動前アクション<a class="hash-link" href="#deployment_files-起動前アクション" aria-label="Direct link to 起動前アクション">#</a></h3>
-<p data-bai-block="42">アクションごとに、名前を<code>action</code>に、引数を<code>args</code>に書きます。</p>
-<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
-<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
-<span class="line"><span style="color:#85E89D">    args</span><span style="color:#E1E4E8">:</span></span>
-<span class="line"><span style="color:#85E89D">      path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span></code></pre></div>
+<h3 data-bai-block="42" id="deployment_files-起動前アクション">起動前アクション<a class="hash-link" href="#deployment_files-起動前アクション" aria-label="Direct link to 起動前アクション">#</a></h3>
+<p data-bai-block="43">アクションは<code>service</code>の下に書きます。アクションごとに、名前を<code>action</code>に、引数を<code>args</code>に書きます。</p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"my-model"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
+<span class="line"><span style="color:#85E89D">          args</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">            path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"python /models/server.py"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span></code></pre></div>
 <table>
 <thead>
-<tr data-bai-block="44">
+<tr data-bai-block="45">
 <th>アクション</th>
 <th>説明</th>
 <th>引数</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="45">
+<tbody><tr data-bai-block="46">
 <td><code>write_file</code></td>
 <td>ファイルを書き込みます</td>
 <td><code>filename</code>、<code>body</code>（内容）、<code>mode</code>（アクセス権。省略すると<code>644</code>）、<code>append</code>（<code>true</code>は追記、<code>false</code>は置き換え）</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td><code>write_tempfile</code></td>
-<td><code>.py</code>で終わる一時的な名前のファイルを書き込みます</td>
+<td><code>.py</code>で終わる一時的な名前のファイルを書き込みます。別のアクションでそのファイルを使う場合は、名前を指定できる<code>write_file</code>を使います。</td>
 <td><code>body</code>、<code>mode</code>（省略すると<code>644</code>）</td>
 </tr>
-<tr data-bai-block="47">
-<td><code>run_command</code></td>
-<td>コマンドを実行し、出力とエラーを返します</td>
-<td>リスト形式の<code>command</code>。例: <code>[&quot;python3&quot;, &quot;-m&quot;, &quot;http.server&quot;, &quot;8080&quot;]</code></td>
-</tr>
 <tr data-bai-block="48">
+<td><code>run_command</code></td>
+<td>データの準備など、自動的に終了するコマンドを実行します</td>
+<td>リスト形式の<code>command</code>。例: <code>[&quot;python3&quot;, &quot;/models/prepare.py&quot;]</code></td>
+</tr>
+<tr data-bai-block="49">
 <td><code>mkdir</code></td>
 <td>フォルダを作成します</td>
 <td><code>path</code></td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="50">
 <td><code>log</code></td>
 <td>ログにメッセージを書き込みます</td>
 <td><code>message</code>、<code>debug</code>（<code>true</code>はデバッグメッセージ）</td>
 </tr>
 </tbody></table>
 <p><a id="service-definition-file"></a></p>
-<h2 data-bai-block="50" id="deployment_files-deployment-configyamlでデフォルト値を設定する">deployment-config.yamlでデフォルト値を設定する<a class="hash-link" href="#deployment_files-deployment-configyamlでデフォルト値を設定する" aria-label="Direct link to deployment-config.yamlでデフォルト値を設定する">#</a></h2>
+<h2 data-bai-block="51" id="deployment_files-deployment-configyamlでデフォルト値を設定する">deployment-config.yamlでデフォルト値を設定する<a class="hash-link" href="#deployment_files-deployment-configyamlでデフォルト値を設定する" aria-label="Direct link to deployment-config.yamlでデフォルト値を設定する">#</a></h2>
 <ol>
-<li data-bai-block="51"><p>次のようなファイルを<code>deployment-config.yaml</code>という名前で保存します。</p>
-<div data-bai-block="52" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
+<li data-bai-block="52"><p>次のようなファイルを<code>deployment-config.yaml</code>という名前で保存します。</p>
+<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
 <span class="line"><span style="color:#85E89D">architecture</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"x86_64"</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#85E89D">resource_slots</span><span style="color:#E1E4E8">:</span></span>
@@ -382,59 +389,61 @@
 <span class="line"><span style="color:#85E89D">resource_opts</span><span style="color:#E1E4E8">:</span></span>
 <span class="line"><span style="color:#85E89D">  shmem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"8g"</span></span></code></pre></div>
 </li>
-<li data-bai-block="53"><p>モデルフォルダの一番上の階層に<a href="#uploading-model-definition-file-to-model-type-folder">アップロード</a>します。</p>
+<li data-bai-block="54"><p>モデルフォルダの一番上の階層に<a href="#uploading-model-definition-file-to-model-type-folder">アップロード</a>します。</p>
+</li>
+<li data-bai-block="55"><p>これらのファイルを読み込むランタイムの<a href="./deployment.html#quick-deploy">プリセットでフォルダをデプロイ</a>します。<strong>高度な設定モード</strong>では、フォームが必ず独自の値を送るため、ファイルにあるイメージ、CPU、メモリ、共有メモリの値は使われません。</p>
 </li>
 </ol>
 <table>
 <thead>
-<tr data-bai-block="54">
+<tr data-bai-block="56">
 <th>フィールド</th>
 <th>意味</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="55">
+<tbody><tr data-bai-block="57">
 <td><code>image</code></td>
-<td>イメージの完全な名前。<code>architecture</code>と一緒に指定したときにだけ有効です。</td>
+<td>このサーバーに登録されているイメージの完全な名前。プリセットのイメージの名前は、プリセットの横のⓘボタンで確認できます。それ以外は管理者に確認してください。<code>architecture</code>と一緒に指定したときにだけ有効です。</td>
 </tr>
-<tr data-bai-block="56">
+<tr data-bai-block="58">
 <td><code>architecture</code></td>
 <td>イメージのCPUアーキテクチャ。例: <code>x86_64</code>、<code>aarch64</code></td>
 </tr>
-<tr data-bai-block="57">
+<tr data-bai-block="59">
 <td><code>resource_slots</code></td>
 <td>レプリカ1つあたりのリソース。<code>cpu</code>、単位を付けた<code>mem</code>、アクセラレータ（GPUの一部を使う<code>&quot;cuda.shares&quot;</code>や、GPU全体を使う<code>&quot;cuda.device&quot;</code>など）を指定します。ドットを含む名前は引用符で囲みます。</td>
 </tr>
-<tr data-bai-block="58">
+<tr data-bai-block="60">
 <td><code>environ</code></td>
 <td>環境変数。値はすべて文字列にする必要があるため、数値は引用符で囲みます。</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="61">
 <td><code>resource_opts</code></td>
 <td>共有メモリの量を指定する<code>shmem</code>などの追加オプション</td>
 </tr>
 </tbody></table>
-<p data-bai-block="60">ファイルに構文エラーや型の違う値があると、そのフォルダからリビジョンを作成できません。</p>
+<p data-bai-block="62">ファイルに構文エラーや型の違う値があると、そのフォルダからリビジョンを作成できません。</p>
 <p><a id="deployment-config-priority"></a></p>
-<h3 data-bai-block="61" id="deployment_files-値の優先順位">値の優先順位<a class="hash-link" href="#deployment_files-値の優先順位" aria-label="Direct link to 値の優先順位">#</a></h3>
-<p data-bai-block="62">同じ値を複数の場所で設定した場合は、次の一覧で後にあるものが使われます。</p>
+<h3 data-bai-block="63" id="deployment_files-値の優先順位">値の優先順位<a class="hash-link" href="#deployment_files-値の優先順位" aria-label="Direct link to 値の優先順位">#</a></h3>
+<p data-bai-block="64">同じ値を複数の場所で設定した場合は、次の一覧で後にあるものが使われます。</p>
 <ol>
-<li data-bai-block="63">デプロイプリセット</li>
-<li data-bai-block="64"><code>deployment-config.yaml</code></li>
-<li data-bai-block="65">リビジョンを追加するときに入力した値、またはAPIで送った値</li>
+<li data-bai-block="65">デプロイプリセット</li>
+<li data-bai-block="66"><code>deployment-config.yaml</code></li>
+<li data-bai-block="67">リビジョンを追加するときに入力した値、またはAPIで送った値</li>
 </ol>
-<p data-bai-block="66"><code>resource_slots</code>、<code>resource_opts</code>、<code>environ</code>は、項目ごとに合成されます。後の場所で設定していない項目は、前の値のまま残ります。</p>
-<p data-bai-block="67"><strong>高度な設定モード</strong>のフォームは、イメージ、CPU、メモリ、共有メモリの値を必ず送ります。ファイルにあるこれらの値が使われるのは、プリセットでデプロイするときだけです。</p>
-<p data-bai-block="68"><code>deployment-config.yaml</code>がない場合は、以前の構成で使われていた<code>service-definition.toml</code>も読み込まれます。新しいフォルダでは<code>deployment-config.yaml</code>を使ってください。</p>
+<p data-bai-block="68"><code>resource_slots</code>、<code>resource_opts</code>、<code>environ</code>は、項目ごとに合成されます。後の場所で設定していない項目は、前の値のまま残ります。</p>
+<p data-bai-block="69">リビジョンを追加するときに入力したコマンドとポートは、<code>model-definition.yaml</code>の値より優先されます。</p>
+<p data-bai-block="70"><code>deployment-config.yaml</code>がない場合は、以前の構成で使われていた<code>service-definition.toml</code>も読み込まれます。新しいフォルダでは<code>deployment-config.yaml</code>を使ってください。</p>
 <p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
-<h2 data-bai-block="69" id="deployment_files-ファイルをアップロードする">ファイルをアップロードする<a class="hash-link" href="#deployment_files-ファイルをアップロードする" aria-label="Direct link to ファイルをアップロードする">#</a></h2>
+<h2 data-bai-block="71" id="deployment_files-ファイルをアップロードする">ファイルをアップロードする<a class="hash-link" href="#deployment_files-ファイルをアップロードする" aria-label="Direct link to ファイルをアップロードする">#</a></h2>
 <ol>
-<li data-bai-block="70">モデルフォルダがまだない場合は、<strong>使用モード</strong>を<strong>モデル</strong>にして<a href="./vfolder.html#create-storage-folder">作成</a>します。</li>
-<li data-bai-block="71"><strong>データ</strong>ページで、フォルダ名をクリックします。フォルダを探すには、<strong>使用モード</strong>フィルターを<strong>モデル</strong>に設定します。</li>
-<li data-bai-block="72">フォルダの一番上の階層に<a href="./vfolder.html#explore-folder">ファイルをアップロード</a>します。</li>
+<li data-bai-block="72">モデルフォルダがまだない場合は、<strong>使用モード</strong>を<strong>モデル</strong>にして<a href="./vfolder.html#create-storage-folder">作成</a>します。</li>
+<li data-bai-block="73"><strong>データ</strong>ページで、<strong>使用モード</strong>フィルターを<strong>モデル</strong>に設定してフォルダを探し、フォルダ名をクリックします。</li>
+<li data-bai-block="74">フォルダの一番上の階層に<a href="./vfolder.html#explore-folder">ファイルをアップロード</a>します。</li>
 </ol>
-<p><figure data-bai-block="73" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>図 28.3</figcaption></figure>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>図 28.3</figcaption></figure>
 </p>
-<p data-bai-block="74">ファイルはその場で編集することもできます。WebUIのエディターには、ファイルの構造の誤りが表示されます。誤りがあるまま保存しようとすると、確認を求められます。</p>
+<p data-bai-block="76">ファイルはその場で編集することもできます。WebUIのエディターには、ファイルの構造の誤りが表示されます。誤りがあるまま保存しようとすると、確認を求められます。</p>
 
 </section>
     <div class="page-footer">

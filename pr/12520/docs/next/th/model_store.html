@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="คลังโมเดล" />
   <meta name="twitter:description" content="คลังโมเดลแสดงโมเดลที่ผู้ดูแลระบบเตรียมไว้ เปิดโมเดลเพื่ออ่านรายละเอียด แล้วปรับใช้เป็นบริการของคุณเอง" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"คลังโมเดล","inLanguage":"th","description":"คลังโมเดลแสดงโมเดลที่ผู้ดูแลระบบเตรียมไว้ เปิดโมเดลเพื่ออ่านรายละเอียด แล้วปรับใช้เป็นบริการของคุณเอง","dateModified":"2026-12-28T16:18:27.000Z","url":"https://webui.docs.backend.ai/next/th/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"คลังโมเดล","inLanguage":"th","description":"คลังโมเดลแสดงโมเดลที่ผู้ดูแลระบบเตรียมไว้ เปิดโมเดลเพื่ออ่านรายละเอียด แล้วปรับใช้เป็นบริการของคุณเอง","dateModified":"2026-12-28T16:42:11.000Z","url":"https://webui.docs.backend.ai/next/th/model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/model_store.html" />
   <link rel="alternate" hreflang="en" href="../en/model_store.html" />
   <link rel="alternate" hreflang="ja" href="../ja/model_store.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4a77337)">v26.11.0-alpha.0 (4a77337)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9b7e856)">v26.11.0-alpha.0 (9b7e856)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -162,50 +162,47 @@
 <h2 data-bai-block="3" id="model_store-คนหาโมเดล">ค้นหาโมเดล<a class="hash-link" href="#model_store-คนหาโมเดล" aria-label="Direct link to ค้นหาโมเดล">#</a></h2>
 <ol>
 <li data-bai-block="4">ในแถบด้านข้าง คลิก <strong>คลังโมเดล</strong></li>
-<li data-bai-block="5">จำกัดรายการด้วยแถบตัวกรอง โมเดลต้องตรงกับทุกเงื่อนไขที่เพิ่ม<ul>
-<li data-bai-block="6"><strong>ชื่อโมเดล</strong> ค้นหาโมเดลด้วยชื่อ</li>
-<li data-bai-block="7"><strong>โฮสต์ที่เก็บข้อมูล</strong> แสดงเฉพาะโมเดลที่เก็บในโฮสต์จัดเก็บนั้น หรือเมื่อใช้ <strong>ไม่เท่ากับ</strong> จะแสดงโมเดลอื่นทั้งหมด</li>
-</ul>
-</li>
-<li data-bai-block="8">คลิกการ์ดเพื่ออ่านรายละเอียด</li>
+<li data-bai-block="5">จำกัดรายการด้วยแถบตัวกรอง โดยใช้ <strong>ชื่อโมเดล</strong> หรือ <strong>โฮสต์ที่เก็บข้อมูล</strong> โมเดลต้องตรงกับทุกเงื่อนไขที่เพิ่ม หากไม่ต้องการให้แสดงโมเดลในโฮสต์ใด ให้เลือก <strong>ไม่เท่ากับ</strong></li>
+<li data-bai-block="6">คลิกการ์ดเพื่ออ่านรายละเอียด</li>
 </ol>
-<p data-bai-block="9">โมเดลใหม่ที่สุดจะอยู่ก่อน หากต้องการเปลี่ยนลำดับ ให้ใช้เมนูจัดเรียงข้างแถบตัวกรอง</p>
-<p data-bai-block="10">การ์ดที่สีจางไม่มีพรีเซ็ตการปรับใช้ที่เข้ากับโมเดล จะอ่านรายละเอียดได้ แต่ปรับใช้จากที่นี่ไม่ได้</p>
-<p data-bai-block="11">หากหน้านี้แสดง <strong>ไม่พบโปรเจกต์ Model Store</strong> แสดงว่าเซิร์ฟเวอร์นี้ยังไม่ได้ตั้งค่าคลังโมเดล หรือบัญชีของคุณไม่มีสิทธิ์เข้าถึง ให้สอบถามผู้ดูแลระบบ</p>
+<p data-bai-block="7">โมเดลใหม่ที่สุดจะอยู่ก่อน หากต้องการเปลี่ยนลำดับ ให้ใช้เมนูจัดเรียงข้างแถบตัวกรอง</p>
+<p data-bai-block="8">การ์ดที่สีจางหมายถึงโมเดลที่ไม่มีพรีเซ็ตการปรับใช้ที่เข้ากันได้ พรีเซ็ตคือชุดการตั้งค่าการปรับใช้ที่ผู้ดูแลระบบเตรียมไว้ อ่านรายละเอียดของโมเดลได้ แต่ปรับใช้จากที่นี่ไม่ได้</p>
+<p data-bai-block="9">หากหน้านี้แสดง <strong>ไม่พบโปรเจกต์ Model Store</strong> แสดงว่าเซิร์ฟเวอร์นี้ยังไม่ได้ตั้งค่าคลังโมเดล หรือบัญชีของคุณไม่มีสิทธิ์เข้าถึง ให้สอบถามผู้ดูแลระบบ</p>
 <p><a id="model-card-details"></a></p>
-<h2 data-bai-block="12" id="model_store-อานการดโมเดล">อ่านการ์ดโมเดล<a class="hash-link" href="#model_store-อานการดโมเดล" aria-label="Direct link to อ่านการ์ดโมเดล">#</a></h2>
-<p data-bai-block="13">การ์ดจะเปิดทางด้านขวา โดยมีคำอธิบาย ป้ายกำกับ และสัญญาอนุญาต ก่อนปรับใช้ให้ดูสองรายการนี้</p>
+<h2 data-bai-block="10" id="model_store-อานการดโมเดล">อ่านการ์ดโมเดล<a class="hash-link" href="#model_store-อานการดโมเดล" aria-label="Direct link to อ่านการ์ดโมเดล">#</a></h2>
+<p data-bai-block="11">การ์ดจะเปิดทางด้านขวา โดยมีคำอธิบาย ป้ายกำกับ และสัญญาอนุญาต ก่อนปรับใช้ให้ดูสองรายการนี้</p>
 <ul>
-<li data-bai-block="14"><strong>ทรัพยากรขั้นต่ำ</strong> คือ CPU หน่วยความจำ และ GPU ที่โมเดลต้องใช้เป็นอย่างน้อย</li>
-<li data-bai-block="15"><strong>โฟลเดอร์โมเดล</strong> ใช้เปิดโฟลเดอร์เพื่อดูไฟล์ที่ประกอบเป็นโมเดล</li>
+<li data-bai-block="12"><strong>ทรัพยากรขั้นต่ำ</strong> คือ CPU หน่วยความจำ และ GPU ที่โมเดลต้องใช้เป็นอย่างน้อย</li>
+<li data-bai-block="13"><strong>โฟลเดอร์โมเดล</strong> ใช้เปิดโฟลเดอร์ที่มีไฟล์ของโมเดล</li>
 </ul>
-<p data-bai-block="16">หากโมเดลมี README จะแสดงอยู่ด้านล่าง</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 25.2</figcaption></figure>
+<p data-bai-block="14">หากโมเดลมี README จะแสดงอยู่ด้านล่าง</p>
+<p><figure data-bai-block="15" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 25.2</figcaption></figure>
 </p>
 <p><a id="deploy-from-model-store"></a></p>
-<h2 data-bai-block="18" id="model_store-ปรบใชโมเดล">ปรับใช้โมเดล<a class="hash-link" href="#model_store-ปรบใชโมเดล" aria-label="Direct link to ปรับใช้โมเดล">#</a></h2>
+<h2 data-bai-block="16" id="model_store-ปรบใชโมเดล">ปรับใช้โมเดล<a class="hash-link" href="#model_store-ปรบใชโมเดล" aria-label="Direct link to ปรับใช้โมเดล">#</a></h2>
 <div class="admonition admonition-warning">
-<div data-bai-block="19" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div data-bai-block="17" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="20">หากมีพรีเซ็ตที่เข้ากับโมเดลเพียงรายการเดียวและโปรเจกต์มีกลุ่มทรัพยากรเพียงกลุ่มเดียว ระบบจะสร้างการปรับใช้ทันทีที่คลิก <strong>ปรับใช้</strong> โดยไม่ถามก่อน</p>
+<p data-bai-block="18">หากมีพรีเซ็ตที่เข้ากับโมเดลเพียงรายการเดียว และโปรเจกต์ที่เลือกในแถบด้านบนมีกลุ่มทรัพยากรเพียงกลุ่มเดียว ระบบจะสร้างการปรับใช้ทันทีที่คลิก <strong>ปรับใช้</strong> โดยไม่ถามก่อน และเปลี่ยนภายหลังไม่ได้ว่าจะเปิดสาธารณะหรือไม่ หากต้องการกำหนดเอง ให้<a href="./deployment.html#create-deployment">สร้างการปรับใช้</a>ในหน้า <strong>การปรับใช้</strong></p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="21">ในการ์ดโมเดล คลิก <strong>ปรับใช้</strong> กล่องโต้ตอบ <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้น</li>
-<li data-bai-block="22">ตรวจดู <strong>พรีเซ็ต</strong> และ <strong>กลุ่มทรัพยากร</strong> ซึ่งเลือกค่าไว้ให้แล้ว ปุ่ม ⓘ ข้าง <strong>พรีเซ็ต</strong> จะแสดงสิ่งที่พรีเซ็ตกำหนด</li>
-<li data-bai-block="23">คลิก <strong>ปรับใช้</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้น</li>
+<li data-bai-block="19">ในการ์ดโมเดล คลิก <strong>ปรับใช้</strong> กล่องโต้ตอบ <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้น</li>
+<li data-bai-block="20">ตรวจดู <strong>พรีเซ็ต</strong> และ <strong>กลุ่มทรัพยากร</strong> ซึ่งเลือกค่าไว้ให้แล้ว กลุ่มทรัพยากรเปลี่ยนภายหลังไม่ได้ ปุ่ม ⓘ ข้าง <strong>พรีเซ็ต</strong> จะแสดงสิ่งที่พรีเซ็ตกำหนด รวมถึงการเปิดสาธารณะ</li>
+<li data-bai-block="21">คลิก <strong>ปรับใช้</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้น</li>
 </ol>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>รูปที่ 25.3</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>รูปที่ 25.3</figcaption></figure>
 </p>
-<p data-bai-block="25">โมเดลจะเริ่มตอบเมื่อเรพลิกาแรกทำงาน ระหว่างรอ ให้ดู<a href="./deployment_manage.html#deployment-detail-page">สถานะของการปรับใช้</a> เมื่อพร้อมแล้ว ให้<a href="./deployment_access.html#accessing-your-deployment">เรียกใช้โมเดลจากแอป</a></p>
-<p data-bai-block="26">พรีเซ็ตเป็นตัวกำหนดว่าจะเปิดสาธารณะหรือไม่ หากพรีเซ็ตไม่ได้ระบุ การปรับใช้จะเป็นแบบส่วนตัว และ<a href="./deployment_access.html#generating-tokens">ทุกคำขอต้องมีโทเค็นการเข้าถึง</a> ค่านี้เปลี่ยนภายหลังไม่ได้ หากต้องการเลือกเอง ให้<a href="./deployment.html#create-deployment">สร้างการปรับใช้ในหน้าการปรับใช้</a></p>
+<p data-bai-block="23">โมเดลจะตอบได้เมื่อแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดงใน<a href="./deployment_manage.html#deployment-detail-page">หน้าของการปรับใช้</a> จากนั้น<a href="./deployment_access.html#accessing-your-deployment">เรียกใช้โมเดลจากแอป</a>ได้</p>
+<p data-bai-block="24">หากพรีเซ็ตไม่ได้ระบุว่าจะเปิดสาธารณะหรือไม่ การปรับใช้จะเป็นแบบส่วนตัว และ<a href="./deployment_access.html#generating-tokens">ทุกคำขอต้องมีโทเค็นการเข้าถึง</a></p>
+<p data-bai-block="25">การปรับใช้จะใช้ทรัพยากรอยู่จนกว่าจะหยุดชั่วคราวหรือลบ หากไม่ต้องใช้แล้ว ให้<a href="./deployment_manage.html#terminating-a-deployment">ลบการปรับใช้</a></p>
 <p><a id="cannot-deploy-from-model-store"></a></p>
-<h2 data-bai-block="27" id="model_store-หากปรบใชไมได">หากปรับใช้ไม่ได้<a class="hash-link" href="#model_store-หากปรบใชไมได" aria-label="Direct link to หากปรับใช้ไม่ได้">#</a></h2>
+<h2 data-bai-block="26" id="model_store-หากปรบใชไมได">หากปรับใช้ไม่ได้<a class="hash-link" href="#model_store-หากปรบใชไมได" aria-label="Direct link to หากปรับใช้ไม่ได้">#</a></h2>
 <ul>
-<li data-bai-block="28">หากกล่องโต้ตอบแสดง <strong>ไม่มีพรีเซตการปรับใช้ที่พร้อมใช้งาน</strong> แสดงว่าไม่มีพรีเซ็ตที่เข้ากับโมเดลนี้ ให้คลิกลิงก์ <strong>หน้าการปรับใช้</strong> ในข้อความ แล้วสร้างการปรับใช้ที่นั่นด้วยการตั้งค่าของคุณเอง</li>
-<li data-bai-block="29">หากปุ่ม <strong>ปรับใช้</strong> ในการ์ดโมเดลใช้ไม่ได้ แสดงว่าโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้ กลุ่มที่ให้บริการเฉพาะ SFTP ไม่นับรวม ให้ขอผู้ดูแลระบบกำหนดกลุ่มทรัพยากรให้</li>
+<li data-bai-block="27">หากกล่องโต้ตอบแสดง <strong>ไม่มีพรีเซตการปรับใช้ที่พร้อมใช้งาน</strong> แสดงว่าไม่มีพรีเซ็ตที่เข้ากับโมเดลนี้ ให้คลิกลิงก์ <strong>หน้าการปรับใช้</strong> ในข้อความ แล้ว<a href="./deployment.html#create-deployment">สร้างการปรับใช้</a>ที่นั่นด้วยการตั้งค่าของคุณเอง ระบบจะไม่นำโมเดลไปด้วย หากไม่พบโฟลเดอร์ของโมเดลในรายการตอนเพิ่มรีวิชัน ให้ขอผู้ดูแลระบบเตรียมพรีเซ็ตสำหรับโมเดลนี้</li>
+<li data-bai-block="28">หากปุ่ม <strong>ปรับใช้</strong> ในการ์ดโมเดลใช้ไม่ได้ แสดงว่าโปรเจกต์ที่เลือกในแถบด้านบนไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้ กลุ่มที่ให้บริการเฉพาะ SFTP ไม่นับรวม ให้ขอผู้ดูแลระบบกำหนดกลุ่มทรัพยากรให้</li>
 </ul>
 
 </section>
