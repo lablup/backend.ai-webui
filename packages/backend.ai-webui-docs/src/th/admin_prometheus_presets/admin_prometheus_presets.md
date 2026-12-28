@@ -6,7 +6,7 @@ navTitle: พรีเซต Prometheus
 <a id="prometheus-preset-list-and-filter"></a>
 <a id="prometheus-preset-column-settings"></a>
 
-# พรีเซ็ต Prometheus
+# พรีเซต Prometheus
 
 พรีเซ็ต Prometheus ช่วยให้[กฎการปรับขนาดอัตโนมัติ](#auto-scaling-rules)ใช้เมตริกจาก Prometheus ได้โดยไม่ต้องเขียนคิวรีใหม่ ผู้ดูแลระบบสูงสุดกำหนดพรีเซ็ตในหน้านี้ ในคอนโซลผู้ดูแลระบบ เปิด **การปรับใช้** แล้วเลือกแท็บ **พรีเซต Prometheus**
 
