@@ -44,3 +44,5 @@ trouble_shooting.md#admin-troubleshooting-guide: trouble_shooting.md#admin-troub
 trouble_shooting.md#users-cannot-launch-apps-like-jupyter-notebook: trouble_shooting.md#users-cannot-open-apps
 trouble_shooting.md#indicated-resources-do-not-match-with-actual-allocation: trouble_shooting.md#used-resources-do-not-match
 trouble_shooting.md#image-is-not-displayed-after-it-is-pushed-to-a-docker-registry: trouble_shooting.md#pushed-image-does-not-appear
+references.md: appendix.md#references
+appendix.md#multi-version-machine-learning-container-support: sessions_all.md#environments-and-resource-allocation
