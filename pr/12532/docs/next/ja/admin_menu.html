@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初に開きます。" />
+  <meta name="description" content="管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初にこのコンソールが開きます。ユーザーの作業はセッションで実行されます。セッションを実行するサーバーは、エージェントと呼ばれます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_menu.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="管理者機能" />
-  <meta property="og:description" content="管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初に開きます。" />
+  <meta property="og:description" content="管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初にこのコンソールが開きます。ユーザーの作業はセッションで実行されます。セッションを実行するサーバーは、エージェントと呼ばれます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_menu.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="管理者機能" />
-  <meta name="twitter:description" content="管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初に開きます。" />
+  <meta name="twitter:description" content="管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初にこのコンソールが開きます。ユーザーの作業はセッションで実行されます。セッションを実行するサーバーは、エージェントと呼ばれます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初に開きます。","dateModified":"2026-12-28T16:12:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初にこのコンソールが開きます。ユーザーの作業はセッションで実行されます。セッションを実行するサーバーは、エージェントと呼ばれます。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
 <p><a id="admin-features"></a>
 <a id="admin-menus"></a></p>
 <h1 data-bai-block="0" id="admin_menu-管理者機能">管理者機能<a class="hash-link" href="#admin_menu-管理者機能" aria-label="Direct link to 管理者機能">#</a></h1>
-<p data-bai-block="1">管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初に開きます。</p>
+<p data-bai-block="1">管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初にこのコンソールが開きます。ユーザーの作業はセッションで実行されます。セッションを実行するサーバーは、エージェントと呼ばれます。</p>
 <p data-bai-block="2">全ユーザーに共通のページに移動するには、右上のユーザーメニューを開き、<strong>ユーザーコンソールに切り替え</strong>をクリックします。戻るには、同じメニューの<strong>管理者コンソールに切り替え</strong>をクリックします。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 33.1</figcaption></figure>
 </p>
@@ -212,11 +212,11 @@
 </thead>
 <tbody><tr data-bai-block="10">
 <td><strong>ユーザー管理</strong></td>
-<td><a href="./admin_users.html#create-and-update-users">ユーザーを作成、編集、削除する</a>、<a href="./admin_credentials.html#manage-users-keypairs">キーペアを管理する</a></td>
+<td><a href="./admin_users.html#create-and-update-users">ユーザーを作成、編集、削除する</a>、<a href="./admin_credentials.html#manage-users-keypairs">APIのキーであるキーペアを管理する</a></td>
 </tr>
 <tr data-bai-block="11">
 <td><strong>プロジェクト</strong></td>
-<td><a href="./admin_projects.html#manage-projects">プロジェクトを作成し、上限とプロジェクト管理者を設定する</a></td>
+<td><a href="./admin_projects.html#manage-projects">プロジェクトを作成し、同時に使えるリソースの上限とプロジェクト管理者を設定する</a></td>
 </tr>
 <tr data-bai-block="12">
 <td><strong>データ</strong></td>
@@ -224,7 +224,7 @@
 </tr>
 <tr data-bai-block="13">
 <td><strong>セッション</strong></td>
-<td><a href="./admin_sessions.html#admin-sessions">全ユーザーのセッションを探して終了する</a>、待機中のセッションの順番を決める</td>
+<td><a href="./admin_sessions.html#admin-sessions">全ユーザーのセッションを探して終了する</a>、<a href="./admin_sessions.html#unified-view-for-pending-sessions">待機中のセッションの順番を決める</a></td>
 </tr>
 <tr data-bai-block="14">
 <td><strong>デプロイ</strong></td>
@@ -236,7 +236,7 @@
 </tr>
 <tr data-bai-block="16">
 <td><strong>Reservoir</strong></td>
-<td>モデルのアーティファクトを管理する。クラスターで有効な場合にだけ表示されます</td>
+<td>Hugging Faceのモデルをモデルフォルダに取り込む。クラスターで有効な場合にだけ表示されます</td>
 </tr>
 <tr data-bai-block="17">
 <td><strong>スケジューラ</strong></td>
@@ -244,7 +244,7 @@
 </tr>
 <tr data-bai-block="18">
 <td><strong>リソースポリシー</strong></td>
-<td><a href="./admin_resource_policies.html#manage-resource-policy">キーペア、ユーザー、プロジェクトが使える量を制限する</a></td>
+<td><a href="./admin_resource_policies.html#manage-resource-policy">キーペアのリソースとセッション、ユーザーやプロジェクトのフォルダを制限する</a></td>
 </tr>
 </tbody></table>
 <p data-bai-block="19"><strong>プレイグラウンド</strong></p>
@@ -309,10 +309,10 @@
 <p data-bai-block="33">組織によっては、メニューが非表示になっていたり、プラグインで独自のメニューが追加されていたりします。</p>
 <p><a id="admin-dashboard"></a></p>
 <h2 data-bai-block="34" id="admin_menu-ダッシュボード">ダッシュボード<a class="hash-link" href="#admin_menu-ダッシュボード" aria-label="Direct link to ダッシュボード">#</a></h2>
-<p data-bai-block="35"><strong>ダッシュボード</strong>には、実行中と待機中のセッション、デプロイ、エージェント、失敗、監査ログなど、クラスター全体の状態が表示されます。カードの配置、期間の設定、更新の方法は、<a href="./dashboard.html#dashboard">ユーザーのダッシュボード</a>と同じです。最初に表示されているもののほかにも、カードの一覧から追加できるカードがあります。</p>
+<p data-bai-block="35"><strong>ダッシュボード</strong>には、実行中と待機中のセッション、デプロイ、エージェント、失敗、監査ログなど、クラスター全体の状態が表示されます。カードの配置、期間の設定、更新の方法は、<a href="./dashboard.html#dashboard">ユーザーのダッシュボード</a>と同じです。最初は表示されていないカードもあります。カードの一覧から追加します。</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 33.2</figcaption></figure>
 </p>
-<p data-bai-block="37"><strong>ノード別GPU使用率</strong>には、実際のGPU使用率が、ノードごとに1本の線で表示されます。対象はCUDA GPUで、データは<a href="./admin_prometheus_presets.html#prometheus-query-presets">Prometheusプリセット</a>から読み込みます。プリセットがなくてカードが空の場合は、カードの<strong>プリセットを作成</strong>をクリックします。ダイアログには、すぐに使えるクエリが入力されています。</p>
+<p data-bai-block="37"><strong>ノード別GPU使用率</strong>には、実際のGPU使用率が、ノードごとに1本の線で表示されます。対象はCUDA GPUで、データは<a href="./admin_prometheus_presets.html#prometheus-query-presets">Prometheusプリセット</a>から読み込みます。プリセットがない場合は、カードに<strong>プリセットを作成</strong>が表示されます。クリックすると、すぐに使えるクエリが入力された状態でダイアログが開きます。プリセットがあるのにグラフが表示されない場合、その期間のデータがPrometheusにありません。</p>
 <p><figure data-bai-block="38" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>図 33.3</figcaption></figure>
 </p>
 

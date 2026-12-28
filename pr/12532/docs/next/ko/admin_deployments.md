@@ -34,7 +34,7 @@ navTitle: 배포
 
 - 복제본, 리비전, 감사로그를 보려면 배포 이름을 클릭합니다. 이 화면은 [배포 관리하기](deployment_manage.md#deployment-detail-page)에서 설명합니다.
 - 지금 실행 중인 설정을 보려면 **리비전** 열의 번호를 클릭합니다.
-- 배포를 바꾸려면 **배포 수정**(연필 아이콘)을 클릭합니다. 이름, **목표 복제본 수**, **태그**를 바꿀 수 있습니다. 이미지나 자원을 바꾸려면 [새 리비전을 추가](deployment_manage.md#deployment-detail-page)합니다.
+- 배포를 바꾸려면 **배포 수정**(연필 아이콘)을 클릭합니다. 이름, **목표 복제본 수**, **태그**를 바꿀 수 있습니다. 이미지나 자원을 바꾸려면 [새 리비전을 추가](deployment.md#add-revision)합니다.
 
 <a id="admin-delete-a-deployment"></a>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="プロジェクト" />
   <meta name="twitter:description" content="スーパー管理者は、このページでプロジェクトを作成し、管理します。管理者コンソールで運用 &gt; プロジェクトを開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト","inLanguage":"ja","description":"スーパー管理者は、このページでプロジェクトを作成し、管理します。管理者コンソールで運用 > プロジェクトを開きます。","dateModified":"2026-12-28T16:30:59.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト","inLanguage":"ja","description":"スーパー管理者は、このページでプロジェクトを作成し、管理します。管理者コンソールで運用 > プロジェクトを開きます。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_projects.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_projects.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_projects.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -184,10 +184,10 @@
 <p><a id="manage-projects"></a></p>
 <h1 data-bai-block="0" id="admin_projects-プロジェクト">プロジェクト<a class="hash-link" href="#admin_projects-プロジェクト" aria-label="Direct link to プロジェクト">#</a></h1>
 <p data-bai-block="1">スーパー管理者は、このページでプロジェクトを作成し、管理します。管理者コンソールで<strong>運用</strong> &gt; <strong>プロジェクト</strong>を開きます。</p>
-<p data-bai-block="2">プロジェクトは、一緒に作業するユーザーのまとまりです。どのリソースグループとストレージホストを、どれだけ使えるかが、プロジェクトで決まります。</p>
+<p data-bai-block="2">プロジェクトは、一緒に作業するユーザーのまとまりです。使えるリソースグループとストレージホスト、プロジェクト全体で同時に使えるCPU、メモリ、アクセラレータの量が、プロジェクトで決まります。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 36.1</figcaption></figure>
 </p>
-<p data-bai-block="4"><strong>アクティブ</strong>と<strong>非アクティブ</strong>で一覧を切り替えます。フィルターでは、名前、タイプ、リソースポリシー、プロジェクトID、作成日、変更日で検索できます。プロジェクトIDは、全体を入力します。</p>
+<p data-bai-block="4"><strong>アクティブ</strong>と<strong>非アクティブ</strong>で一覧を切り替えます。フィルターでは、名前、タイプ、リソースポリシー、プロジェクトID、作成日、最終変更日で検索できます。プロジェクトIDは、全体を入力します。</p>
 <p data-bai-block="5">個人プロジェクトは、最初から設定されている<strong>タイプ</strong>のフィルターによって非表示になっています。見るには、フィルターを外します。</p>
 <p><a id="create-and-edit-projects"></a></p>
 <h2 data-bai-block="6" id="admin_projects-プロジェクトを作成する">プロジェクトを作成する<a class="hash-link" href="#admin_projects-プロジェクトを作成する" aria-label="Direct link to プロジェクトを作成する">#</a></h2>
@@ -195,7 +195,7 @@
 <li data-bai-block="7"><strong>プロジェクトを作成</strong>をクリックします。</li>
 <li data-bai-block="8"><strong>名前</strong>を入力し、ほかの<a href="#project-fields">項目</a>を設定します。</li>
 <li data-bai-block="9"><strong>OK</strong>をクリックします。</li>
-<li data-bai-block="10">ユーザーを追加します。<a href="./admin_users.html#edit-a-user">ユーザーを編集</a>してプロジェクトを選択するか、<a href="./admin_users.html#bulk-edit-users">複数のユーザーをまとめて編集</a>します。</li>
+<li data-bai-block="10">ユーザーを追加するには、<a href="./admin_users.html#edit-a-user">ユーザーを編集</a>してプロジェクトを選択します。<a href="./admin_users.html#bulk-edit-users">複数のユーザーをまとめて編集</a>することもできますが、その場合は、選択したプロジェクトがユーザーの現在のプロジェクトと置き換わります。</li>
 </ol>
 <p data-bai-block="11">後でプロジェクトを変更するには、名前の横の<strong>編集</strong>（鉛筆アイコン）をクリックします。</p>
 <p><a id="project-fields"></a></p>
@@ -226,22 +226,22 @@
 <tr data-bai-block="17">
 <td><strong>許可されたリソースグループ</strong></td>
 <td>メンバーがセッションを開始できるリソースグループ</td>
-<td>1つも選択しないと、ほかの設定でグループが許可されていない限り、メンバーはセッションを開始できません</td>
+<td>1つも選択しないと、メンバーがセッションを開始できるのは、ドメインまたはキーペアに許可されたグループだけになります</td>
 </tr>
 <tr data-bai-block="18">
 <td><strong>許可済みフォルダホスト</strong></td>
-<td>フォルダを作成できるストレージホスト。ドメインやキーペアのポリシーで許可されたホストも使えます</td>
+<td>フォルダを作成できるストレージホスト。ここでホストを外しても、ドメインまたは<a href="./admin_resource_policies.html#keypair-resource-policy">キーペアリソースポリシー</a>で許可されていれば、メンバーは引き続き使えます</td>
 <td>いくつでも</td>
 </tr>
 <tr data-bai-block="19">
 <td>CPU、メモリ、アクセラレータの<strong>最大許容量</strong></td>
 <td>プロジェクトが同時に使えるリソースの上限</td>
-<td>メモリは300 PiBまで</td>
+<td>空欄の場合は無制限。メモリは300 PiBまで</td>
 </tr>
 <tr data-bai-block="20">
 <td><strong>イメージのコミット用コンテナレジストリ</strong></td>
-<td>メンバーがセッションから保存したイメージの保存先</td>
-<td>レジストリとそのプロジェクトの両方を入力するか、両方を空欄にします</td>
+<td>メンバーがセッションから保存したイメージを保管するレジストリ</td>
+<td>レジストリと、その中でイメージをまとめる名前であるプロジェクトの両方を入力するか、両方を空欄にします。空欄の場合、セッションをイメージとして保存できません</td>
 </tr>
 <tr data-bai-block="21">
 <td><strong>有効ですか？</strong></td>
@@ -254,7 +254,7 @@
 <p><a id="set-project-admin"></a>
 <a id="project-admin-set-project-admin"></a></p>
 <h2 data-bai-block="24" id="admin_projects-プロジェクト管理者を設定する">プロジェクト管理者を設定する<a class="hash-link" href="#admin_projects-プロジェクト管理者を設定する" aria-label="Direct link to プロジェクト管理者を設定する">#</a></h2>
-<p data-bai-block="25">プロジェクト管理者は、スーパー管理者の権限がなくても、1つのプロジェクトのユーザー、セッション、デプロイを管理できます。どのような画面が表示されるかは、<a href="./project_admin.html#project-admin-features">プロジェクト管理者機能</a>で説明しています。</p>
+<p data-bai-block="25">プロジェクト管理者は、スーパー管理者の権限がなくても、1つのプロジェクトのユーザーを確認し、セッションとデプロイを管理できます。どのような画面が表示されるかは、<a href="./project_admin.html#project-admin-features">プロジェクト管理者機能</a>で説明しています。</p>
 <ol>
 <li data-bai-block="26">プロジェクト名の横の<strong>プロジェクト管理者を設定</strong>（盾のアイコン）をクリックします。モデルストアのプロジェクトには、プロジェクト管理者を設定できません。</li>
 <li data-bai-block="27"><strong>ユーザーを検索して選択</strong>で、自分のドメインのユーザーを1人以上選択します。</li>
@@ -262,25 +262,26 @@
 </ol>
 <p><figure data-bai-block="29" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="876" /><figcaption>図 36.2</figcaption></figure>
 </p>
-<p data-bai-block="30">追加できなかったユーザーがいる場合は、理由が一覧で表示されます。選択されたまま残るので、もう一度<strong>追加</strong>をクリックできます。</p>
+<p data-bai-block="30">追加できなかったユーザーがいる場合は、理由が一覧で表示されます。選択されたまま残るので、原因を取り除いてからもう一度<strong>追加</strong>をクリックします。</p>
 <p data-bai-block="31">権限を取り消すには、ユーザーの行の右端にある<strong>管理者権限を無効化</strong>をクリックします。ユーザーはプロジェクトに残ります。プロジェクトからも外すには、<a href="./admin_users.html#edit-a-user">ユーザーを編集</a>します。</p>
 <p data-bai-block="32">この権限のもとになっているロールを見るには、ダイアログのタイトルの横にある<strong>RBAC権限を表示</strong>をクリックします。</p>
 <p><a id="purge-projects"></a></p>
 <h2 data-bai-block="33" id="admin_projects-プロジェクトを無効化するパージする">プロジェクトを無効化する、パージする<a class="hash-link" href="#admin_projects-プロジェクトを無効化するパージする" aria-label="Direct link to プロジェクトを無効化する、パージする">#</a></h2>
 <p data-bai-block="34">プロジェクト名の横の<strong>無効化</strong>をクリックし、確定します。プロジェクトは<strong>非アクティブ</strong>の一覧に移ります。元に戻すには、その一覧で<strong>有効化</strong>をクリックします。</p>
+<p data-bai-block="35">実行中のセッションとデプロイは、そのまま続きます。終わらせるには、<a href="./admin_sessions.html#terminate-any-session">セッションを終了</a>し、<a href="./admin_deployments.html#admin-delete-a-deployment">デプロイを削除</a>します。このプロジェクトの<strong>許可済みフォルダホスト</strong>だけで許可されていたストレージホストは、メンバーが使えなくなります。</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="36">プロジェクトのパージは取り消せません。プロジェクトのフォルダ、デプロイ、セッションの記録も一緒に削除されます。</p>
+<p data-bai-block="37">プロジェクトのパージは取り消せません。プロジェクトのフォルダ、デプロイ、セッションの記録も一緒に削除されます。</p>
 </div></div>
 
 
-<p data-bai-block="37">非アクティブなプロジェクトを完全に削除するには、次のようにします。</p>
+<p data-bai-block="38">パージできるのは、非アクティブなプロジェクトだけです。</p>
 <ol>
-<li data-bai-block="38">プロジェクトのデプロイとセッションを終了します。デプロイや、プロジェクトのフォルダをマウントしているセッションが残っていると、パージできません。</li>
-<li data-bai-block="39"><strong>非アクティブ</strong>の一覧を開き、プロジェクト名の横の<strong>パージ</strong>（ゴミ箱アイコン）をクリックします。</li>
-<li data-bai-block="40">プロジェクト名を入力し、<strong>パージ</strong>をクリックします。</li>
+<li data-bai-block="39">プロジェクトの<a href="./admin_deployments.html#admin-delete-a-deployment">デプロイを削除</a>し、<a href="./admin_sessions.html#terminate-any-session">セッションを終了</a>します。セッションを探すには、プロジェクトで絞り込みます。デプロイや、プロジェクトのフォルダをマウントしているセッションが残っていると、パージできません。</li>
+<li data-bai-block="40"><strong>非アクティブ</strong>の一覧を開き、プロジェクト名の横の<strong>パージ</strong>（ゴミ箱アイコン）をクリックします。</li>
+<li data-bai-block="41">プロジェクト名を入力し、<strong>パージ</strong>をクリックします。</li>
 </ol>
 
 </section>

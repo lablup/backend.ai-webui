@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="セッション" />
   <meta name="twitter:description" content="スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 &gt; セッションを開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 > セッションを開きます。","dateModified":"2026-12-28T16:12:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで運用 > セッションを開きます。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -186,48 +186,47 @@
 <p data-bai-block="1">スーパー管理者は、このページで全ユーザーのセッションを探し、終了できます。管理者コンソールで<strong>運用</strong> &gt; <strong>セッション</strong>を開きます。</p>
 <p><a id="find-any-session"></a></p>
 <h2 data-bai-block="2" id="admin_sessions-セッションを探す">セッションを探す<a class="hash-link" href="#admin_sessions-セッションを探す" aria-label="Direct link to セッションを探す">#</a></h2>
-<p data-bai-block="3"><strong>セッション</strong>タブには、全ユーザーのセッションが表示されます。</p>
 <ol>
-<li data-bai-block="4">一覧の上でセッションのタイプを選択します。すべてのタイプを見るには、<strong>すべて</strong>のままにします。</li>
-<li data-bai-block="5">待機中も含め、まだ終わっていないセッションを見るには<strong>実行中</strong>を、終わったセッションを見るには<strong>終了セッション</strong>を選択します。</li>
-<li data-bai-block="6">所有者のメールアドレス、プロジェクト、リソースグループ、エージェント、作成日などのフィルターで絞り込みます。</li>
-<li data-bai-block="7">セッション名をクリックして、<a href="./session_page.html#session-detail-panel">詳細</a>を開きます。</li>
+<li data-bai-block="3"><strong>セッション</strong>タブで、一覧の上からセッションのタイプを選択します。すべてのタイプを見るには、<strong>全体</strong>のままにします。</li>
+<li data-bai-block="4">待機中も含め、まだ終わっていないセッションを見るには<strong>実行中</strong>を、終わったセッションを見るには<strong>終了セッション</strong>を選択します。</li>
+<li data-bai-block="5">所有者のメールアドレス、プロジェクト、リソースグループ、エージェント、作成日などのフィルターで絞り込みます。</li>
+<li data-bai-block="6">セッション名をクリックして、<a href="./session_page.html#session-detail-panel">詳細</a>を開きます。</li>
 </ol>
-<p data-bai-block="8">一覧をファイルに保存するには、表の下のCSVエクスポートを使います。フィルターは反映されますが、エクスポートで使えない条件は無視されます。そのため、ファイルのセッションが表より多くなることはあっても、少なくなることはありません。</p>
-<p data-bai-block="9"><a href="./user_settings.html#experimental-features">実験的機能</a>で<strong>セッションリソースグリッド表示</strong>をオンにしている場合は、一覧をグリッドに切り替えられます。1つのマスが1つのセッションを表し、<a href="./session_page.html#session-resource-grid">リソースの使用率</a>によって色が変わります。</p>
+<p data-bai-block="7">一覧をファイルに保存するには、表の下の<strong>CSV をエクスポート</strong>をクリックします。フィルターの中にはファイルに反映されないものがあるため、ファイルのセッションが表より多くなることはあっても、少なくなることはありません。</p>
+<p data-bai-block="8"><a href="./user_settings.html#experimental-features">実験的機能</a>で<strong>セッションリソースグリッド表示</strong>をオンにしている場合は、一覧をグリッドに切り替えられます。1つのマスが1つのセッションを表し、<a href="./session_page.html#session-resource-grid">リソースの使用率</a>によって色が変わります。</p>
 <p><a id="terminate-any-session"></a></p>
-<h2 data-bai-block="10" id="admin_sessions-セッションを終了する">セッションを終了する<a class="hash-link" href="#admin_sessions-セッションを終了する" aria-label="Direct link to セッションを終了する">#</a></h2>
+<h2 data-bai-block="9" id="admin_sessions-セッションを終了する">セッションを終了する<a class="hash-link" href="#admin_sessions-セッションを終了する" aria-label="Direct link to セッションを終了する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">セッションの終了は取り消せません。マウントしたフォルダの外にあるファイルは失われるため、先に所有者に知らせてください。</p>
+<p data-bai-block="11">セッションの終了は取り消せません。マウントしたフォルダの外にあるファイルは失われるため、先に所有者に知らせてください。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="13"><strong>実行中</strong>の一覧で、チェックボックスを使ってセッションを選択します。</li>
-<li data-bai-block="14">選択した件数の横の<strong>セッションを終了する</strong>（電源アイコン）をクリックします。</li>
-<li data-bai-block="15">セッションの数が正しいことを確認し、<strong>終了する</strong>をクリックします。名前が表示されるのは、1つだけ選択した場合です。</li>
+<li data-bai-block="12"><strong>実行中</strong>の一覧で、チェックボックスを使ってセッションを選択します。</li>
+<li data-bai-block="13">選択した件数の横の<strong>セッションを終了する</strong>（電源アイコン）をクリックします。</li>
+<li data-bai-block="14">セッションの数が正しいことを確認し、<strong>終了する</strong>をクリックします。名前が表示されるのは、1つだけ選択した場合です。</li>
 </ol>
-<p data-bai-block="16">同じダイアログの<strong>強制終了</strong>を使うのは、セッションの状態が異常に長い間変わらないときだけにしてください。コンテナは削除されません。コンテナとそのエージェントがダイアログに表示されるので、自分でエージェントから削除できます。</p>
+<p data-bai-block="15">同じダイアログの<strong>強制終了</strong>は、すでに<strong>終了する</strong>をクリックしていて、それでも状態が異常に長い間変わらない場合にだけ使ってください。コンテナは削除されません。ダイアログにコンテナのIDがエージェントごとに表示されるので、<strong>強制終了</strong>をクリックする前に書き留め、その後、自分でエージェントからコンテナを削除します。</p>
 <p><a id="unified-view-for-pending-sessions"></a></p>
-<h2 data-bai-block="17" id="admin_sessions-待機中のセッションを管理する">待機中のセッションを管理する<a class="hash-link" href="#admin_sessions-待機中のセッションを管理する" aria-label="Direct link to 待機中のセッションを管理する">#</a></h2>
-<p data-bai-block="18"><strong>保留中のセッション</strong>タブには、1つのリソースグループの待ち行列が表示されます。</p>
+<h2 data-bai-block="16" id="admin_sessions-待機中のセッションを管理する">待機中のセッションを管理する<a class="hash-link" href="#admin_sessions-待機中のセッションを管理する" aria-label="Direct link to 待機中のセッションを管理する">#</a></h2>
+<p data-bai-block="17"><strong>保留中のセッション</strong>タブには、1つのリソースグループの待ち行列が表示されます。</p>
 <ol>
-<li data-bai-block="19"><strong>リソースグループ</strong>を選択します。待機中のセッションが表示されます。状態の横の数字は、待ち行列での順番です。</li>
-<li data-bai-block="20">セッションが待機している理由を見るには、名前をクリックします。</li>
+<li data-bai-block="18"><strong>リソースグループ</strong>を選択します。待機中のセッションが表示されます。状態の横の数字は、待ち行列での順番です。</li>
+<li data-bai-block="19">セッションが待機している理由を見るには、名前をクリックし、詳細で<a href="./session_page.html#session-scheduling-history">スケジュール履歴</a>を開きます。</li>
 </ol>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/scheduler_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 37.1</figcaption></figure>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/scheduler_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 37.1</figcaption></figure>
 </p>
-<p data-bai-block="22">選択したグループはページのアドレスに残るため、ブックマークしたり、共有したりできます。</p>
+<p data-bai-block="21">選択したグループはページのアドレスに残るため、ブックマークしたり、共有したりできます。</p>
 <p><a id="change-session-priority"></a></p>
-<h3 data-bai-block="23" id="admin_sessions-優先度を変更する">優先度を変更する<a class="hash-link" href="#admin_sessions-優先度を変更する" aria-label="Direct link to 優先度を変更する">#</a></h3>
-<p data-bai-block="24">待ち行列での順番は、セッションの優先度で決まります。変更できるのは、セッションが<strong>PENDING</strong>の間だけです。</p>
+<h3 data-bai-block="22" id="admin_sessions-優先度を変更する">優先度を変更する<a class="hash-link" href="#admin_sessions-優先度を変更する" aria-label="Direct link to 優先度を変更する">#</a></h3>
+<p data-bai-block="23">待ち行列での順番は、セッションの優先度で決まります。数字の大きいほうが先です。変更できるのは、セッションが<strong>PENDING</strong>の間だけです。</p>
 <ol>
-<li data-bai-block="25">セッションの<strong>設定</strong>（歯車アイコン）をクリックします。複数のセッションを変更するには、選択してから一覧の上の<strong>設定</strong>をクリックします。</li>
-<li data-bai-block="26"><strong>優先度</strong>に0～100を入力します。</li>
-<li data-bai-block="27"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="24">セッションの<strong>設定</strong>（歯車アイコン）をクリックします。複数のセッションを変更するには、選択してから一覧の上の<strong>設定</strong>をクリックします。</li>
+<li data-bai-block="25"><strong>優先度</strong>に0～100を入力します。</li>
+<li data-bai-block="26"><strong>保存</strong>をクリックします。</li>
 </ol>
 
 </section>

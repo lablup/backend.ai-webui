@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイメントプリセット" />
   <meta name="twitter:description" content="デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールでデプロイを開き、デプロイメントプリセットタブを選択します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイメントプリセット","inLanguage":"ja","description":"デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールでデプロイを開き、デプロイメントプリセットタブを選択します。","dateModified":"2026-12-28T16:21:15.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_deployment_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイメントプリセット","inLanguage":"ja","description":"デプロイメントプリセットがあると、ユーザーは設定を自分で入力せずにモデルをデプロイできます。スーパー管理者は、このページでプリセットを準備します。管理者コンソールでデプロイを開き、デプロイメントプリセットタブを選択します。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_deployment_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_deployment_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_deployment_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_deployment_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -198,7 +198,7 @@
 <li data-bai-block="7"><strong>基本情報</strong>を入力し、<strong>次のページ</strong>をクリックします。</li>
 <li data-bai-block="8">必要に応じて<strong>モデル &amp; 実行</strong>を入力し、<strong>次のページ</strong>をクリックします。</li>
 <li data-bai-block="9"><strong>レビュー</strong>で値を確認します。カードにエラーが表示されている場合は、そのカードの<strong>編集</strong>をクリックします。</li>
-<li data-bai-block="10"><strong>作成</strong>をクリックします。</li>
+<li data-bai-block="10"><strong>作成</strong>をクリックします。これで、ユーザーがモデルをデプロイするときにプリセットを選択できます。</li>
 </ol>
 <p><figure data-bai-block="11" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>図 40.2</figcaption></figure>
 </p>
@@ -237,7 +237,7 @@
 </tr>
 <tr data-bai-block="20">
 <td><strong>イメージ</strong></td>
-<td>必須。レプリカを実行するイメージ</td>
+<td>必須。レプリカを実行するイメージ。選択したランタイムを含むイメージにします。含まれていなくても、警告は表示されません</td>
 </tr>
 <tr data-bai-block="21">
 <td><strong>リソーススロット</strong></td>
@@ -245,11 +245,11 @@
 </tr>
 <tr data-bai-block="22">
 <td><strong>リソースオプション</strong></td>
-<td>名前と値で指定する追加のオプション。たとえば、共有メモリは<code>shmem</code>です</td>
+<td>名前と値で指定する追加のオプション。たとえば、共有メモリは、名前が<code>shmem</code>、値が<code>8g</code>です</td>
 </tr>
 <tr data-bai-block="23">
 <td><strong>クラスターモード</strong>、<strong>クラスターサイズ</strong></td>
-<td>必須。<strong>マルチノード</strong>は、クラスターが対応している場合にだけ選択します。対応していないと、プリセットから作成したデプロイを起動できません</td>
+<td>必須。わからない場合は<strong>シングルノード</strong>を選択します。クラスターが対応していないのに<strong>マルチノード</strong>を選択すると、プリセットから作成したデプロイを起動できません</td>
 </tr>
 <tr data-bai-block="24">
 <td><strong>レプリカ数</strong></td>
@@ -275,11 +275,11 @@
 </thead>
 <tbody><tr data-bai-block="29">
 <td><strong>スタートアップコマンド</strong></td>
-<td>モデルサーバーが起動する前に、<code>pip install vllm</code>などで環境を準備します。<code>/bin/bash</code>で実行されるため、<code>&amp;&amp;</code>などで複数のコマンドをつなげられます</td>
+<td>モデルサーバーが起動する前に、<code>pip install</code>で必要なパッケージをインストールするなど、環境を準備します。<code>/bin/bash</code>で実行されるため、<code>&amp;&amp;</code>などで複数のコマンドをつなげられます</td>
 </tr>
 <tr data-bai-block="30">
 <td><strong>ブートストラップスクリプト</strong></td>
-<td>起動の前に実行するスクリプト</td>
+<td>各レプリカで、<strong>スタートアップコマンド</strong>の前に1回だけ実行するスクリプト</td>
 </tr>
 <tr data-bai-block="31">
 <td><strong>環境変数</strong></td>
@@ -287,10 +287,10 @@
 </tr>
 <tr data-bai-block="32">
 <td><strong>モデル定義</strong></td>
-<td>オンにすると、<strong>モデル名</strong>と<strong>モデルパス</strong>が必須になります。<strong>メタデータを追加</strong>では、モデルの説明を入力できます</td>
+<td>オンにすると、<strong>モデル名</strong>と<strong>モデルパス</strong>が必須になります。ランタイムがモデルフォルダの<code>model-definition.yaml</code>を読み込む場合は、そのファイルの値が優先されます。<strong>メタデータを追加</strong>では、モデルの説明を入力できます</td>
 </tr>
 </tbody></table>
-<p data-bai-block="33">モデルサーバーそのものを起動するコマンドは、<strong>スタートアップコマンド</strong>ではなく、<strong>サービス構成</strong>に入力します。</p>
+<p data-bai-block="33">モデルサーバーそのものを起動するコマンドは、<strong>スタートアップコマンド</strong>には入力しません。<strong>Custom</strong>では、<strong>サービス構成</strong>に入力します。vLLMとSGLangでは、サーバーにコマンドがあらかじめ用意されているため、入力は不要です。</p>
 <p><a id="edit-a-deployment-preset"></a></p>
 <h2 data-bai-block="34" id="admin_deployment_presets-デプロイメントプリセットを編集する">デプロイメントプリセットを編集する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを編集する" aria-label="Direct link to デプロイメントプリセットを編集する">#</a></h2>
 <ol>
@@ -305,7 +305,7 @@
 <div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="41">削除したプリセットは復元できません。</p>
+<p data-bai-block="41">削除したプリセットは復元できません。そのプリセットから作成したデプロイは、実行を続けます。</p>
 </div></div>
 
 

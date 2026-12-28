@@ -59,7 +59,7 @@ A project admin sees the users of one project and manages its sessions and deplo
 
 ![=600px](images/set_project_admin_modal.webp)
 
-If some users cannot be added, a list shows the reasons. They stay selected, so solve the cause and click **Add** again.
+If some users cannot be added, a list shows the reasons. They stay selected, so fix the cause and click **Add** again.
 
 To take the permission away, click **Revoke admin permission** at the end of the user's row. The user stays in the project. To remove them from it as well, [edit the user](admin_users.md#edit-a-user).
 

@@ -7,7 +7,7 @@ navTitle: 管理者機能
 
 # 管理者機能
 
-管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初に開きます。
+管理者コンソールでは、スーパー管理者がクラスターのユーザー、ワークロード、サーバーを管理します。スーパー管理者がログインすると、最初にこのコンソールが開きます。ユーザーの作業はセッションで実行されます。セッションを実行するサーバーは、エージェントと呼ばれます。
 
 全ユーザーに共通のページに移動するには、右上のユーザーメニューを開き、**ユーザーコンソールに切り替え**をクリックします。戻るには、同じメニューの**管理者コンソールに切り替え**をクリックします。
 
@@ -27,15 +27,15 @@ navTitle: 管理者機能
 
 | メニュー | できること |
 |---|---|
-| **ユーザー管理** | [ユーザーを作成、編集、削除する](admin_users.md#create-and-update-users)、[キーペアを管理する](admin_credentials.md#manage-users-keypairs) |
-| **プロジェクト** | [プロジェクトを作成し、上限とプロジェクト管理者を設定する](admin_projects.md#manage-projects) |
+| **ユーザー管理** | [ユーザーを作成、編集、削除する](admin_users.md#create-and-update-users)、[APIのキーであるキーペアを管理する](admin_credentials.md#manage-users-keypairs) |
+| **プロジェクト** | [プロジェクトを作成し、同時に使えるリソースの上限とプロジェクト管理者を設定する](admin_projects.md#manage-projects) |
 | **データ** | 全ユーザーの[ストレージフォルダ](vfolder.md#vfolders)を見る |
-| **セッション** | [全ユーザーのセッションを探して終了する](admin_sessions.md#admin-sessions)、待機中のセッションの順番を決める |
+| **セッション** | [全ユーザーのセッションを探して終了する](admin_sessions.md#admin-sessions)、[待機中のセッションの順番を決める](admin_sessions.md#unified-view-for-pending-sessions) |
 | **デプロイ** | [デプロイ](admin_deployments.md#admin-deployments-page)、[モデルストア](admin_model_store.md#admin-model-store-management)、[デプロイメントプリセット](admin_deployment_presets.md#deployment-presets)、[ランタイムパラメータ](admin_runtime_parameters.md#runtime-variant-presets)、[Prometheusプリセット](admin_prometheus_presets.md#prometheus-query-presets)を管理する |
 | **実行環境** | [イメージ、リソースプリセット、レジストリ](admin_environments.md#manage-images)を管理する |
-| **Reservoir** | モデルのアーティファクトを管理する。クラスターで有効な場合にだけ表示されます |
+| **Reservoir** | Hugging Faceのモデルをモデルフォルダに取り込む。クラスターで有効な場合にだけ表示されます |
 | **スケジューラ** | [リソースをユーザーに公平に分ける](admin_scheduler.md#fair-share-scheduler) |
-| **リソースポリシー** | [キーペア、ユーザー、プロジェクトが使える量を制限する](admin_resource_policies.md#manage-resource-policy) |
+| **リソースポリシー** | [キーペアのリソースとセッション、ユーザーやプロジェクトのフォルダを制限する](admin_resource_policies.md#manage-resource-policy) |
 
 **プレイグラウンド**
 
@@ -66,10 +66,10 @@ navTitle: 管理者機能
 
 ## ダッシュボード
 
-**ダッシュボード**には、実行中と待機中のセッション、デプロイ、エージェント、失敗、監査ログなど、クラスター全体の状態が表示されます。カードの配置、期間の設定、更新の方法は、[ユーザーのダッシュボード](dashboard.md#dashboard)と同じです。最初に表示されているもののほかにも、カードの一覧から追加できるカードがあります。
+**ダッシュボード**には、実行中と待機中のセッション、デプロイ、エージェント、失敗、監査ログなど、クラスター全体の状態が表示されます。カードの配置、期間の設定、更新の方法は、[ユーザーのダッシュボード](dashboard.md#dashboard)と同じです。最初は表示されていないカードもあります。カードの一覧から追加します。
 
 ![](images/admin_dashboard.webp)
 
-**ノード別GPU使用率**には、実際のGPU使用率が、ノードごとに1本の線で表示されます。対象はCUDA GPUで、データは[Prometheusプリセット](admin_prometheus_presets.md#prometheus-query-presets)から読み込みます。プリセットがなくてカードが空の場合は、カードの**プリセットを作成**をクリックします。ダイアログには、すぐに使えるクエリが入力されています。
+**ノード別GPU使用率**には、実際のGPU使用率が、ノードごとに1本の線で表示されます。対象はCUDA GPUで、データは[Prometheusプリセット](admin_prometheus_presets.md#prometheus-query-presets)から読み込みます。プリセットがない場合は、カードに**プリセットを作成**が表示されます。クリックすると、すぐに使えるクエリが入力された状態でダイアログが開きます。プリセットがあるのにグラフが表示されない場合、その期間のデータがPrometheusにありません。
 
 ![=775px](images/admin_dashboard_gpu_utilization_card.webp)

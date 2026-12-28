@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="モデルストア管理" />
   <meta name="twitter:description" content="スーパー管理者は、このページでモデルストアにモデルを公開し、ユーザーがデプロイできるようにします。管理者コンソールでデプロイを開き、モデルストア管理タブを選択します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"モデルストア管理","inLanguage":"ja","description":"スーパー管理者は、このページでモデルストアにモデルを公開し、ユーザーがデプロイできるようにします。管理者コンソールでデプロイを開き、モデルストア管理タブを選択します。","dateModified":"2026-12-28T16:12:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"モデルストア管理","inLanguage":"ja","description":"スーパー管理者は、このページでモデルストアにモデルを公開し、ユーザーがデプロイできるようにします。管理者コンソールでデプロイを開き、モデルストア管理タブを選択します。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_model_store.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_model_store.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_model_store.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="admin-model-store-management"></a></p>
 <h1 data-bai-block="0" id="admin_model_store-モデルストア管理">モデルストア管理<a class="hash-link" href="#admin_model_store-モデルストア管理" aria-label="Direct link to モデルストア管理">#</a></h1>
 <p data-bai-block="1">スーパー管理者は、このページで<a href="./model_store.html#model-store">モデルストア</a>にモデルを公開し、ユーザーがデプロイできるようにします。管理者コンソールで<strong>デプロイ</strong>を開き、<strong>モデルストア管理</strong>タブを選択します。</p>
-<p data-bai-block="2">モデルには、説明を載せるモデルカードと、モデルのファイルを入れるフォルダがあります。カードとフォルダは、モデルストアのプロジェクトに属します。サーバーにこのプロジェクトがない場合は、カードを作成するときにメッセージが表示されます。</p>
+<p data-bai-block="2">モデルは、説明を載せるモデルカードと、モデルのファイルを入れるフォルダの2つからなります。カードとフォルダは、モデルストアのプロジェクトに属します。サーバーにこのプロジェクトがない場合は、カードを作成するときにメッセージが表示されます。このプロジェクトはWebUIでは作成できないため、サーバーを構築した担当者に問い合わせてください。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_model_card_list_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 39.1</figcaption></figure>
 </p>
 <p><a id="creating-a-model-card"></a></p>
@@ -193,7 +193,7 @@
 <ol>
 <li data-bai-block="5"><strong>モデルカードを作成</strong>をクリックします。</li>
 <li data-bai-block="6"><strong>名前</strong>を入力します。モデルストアのプロジェクトの中で重複しない名前にします。</li>
-<li data-bai-block="7"><strong>モデルストレージフォルダ</strong>で、モデルのファイルが入っているフォルダを選択するか、<strong>+</strong> をクリックして作成します。カードのフォルダは後から変更できません。</li>
+<li data-bai-block="7"><strong>モデルストレージフォルダ</strong>で、モデルのファイルが入っているフォルダを選択するか、<strong>+</strong> をクリックして作成します。一覧に表示されるのは、モデルストアのプロジェクトのフォルダだけです。新しいフォルダは空なので、<strong>データ</strong>ページで<a href="./vfolder.html#explore-folder">モデルのファイルをアップロード</a>します。カードのフォルダは後から変更できません。</li>
 <li data-bai-block="8"><a href="#model-card-fields">ほかの項目</a>に、モデルの説明を入力します。</li>
 <li data-bai-block="9">ユーザーにカードを見せる場合は、<strong>アクセスレベル</strong>を<strong>公開</strong>にします。新しいカードは<strong>非公開</strong>です。モデルストアには、公開のカードだけが表示されます。</li>
 <li data-bai-block="10"><strong>作成</strong>をクリックします。</li>
@@ -258,7 +258,7 @@
 <td><code>Apache-2.0</code></td>
 </tr>
 <tr data-bai-block="25">
-<td><strong>README.md</strong></td>
+<td><strong>README</strong></td>
 <td>カードと一緒に表示される、Markdown形式の長い説明</td>
 <td></td>
 </tr>
@@ -269,18 +269,19 @@
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="28">削除したモデルカードは復元できません。モデルフォルダも一緒に削除すると、そのフォルダを使っているほかのカードもすべて削除されます。</p>
+<p data-bai-block="28">削除したモデルカードは復元できません。モデルフォルダも一緒に削除すると、そのフォルダを使っているほかのカードもすべて削除されます。どのカードが削除されるかはダイアログに表示されないため、わからない場合はフォルダを残してください。</p>
 </div></div>
 
 
 <ol>
 <li data-bai-block="29">1つの場合は、名前の横のゴミ箱アイコンをクリックします。複数の場合は、チェックボックスで選択し、一覧の上のゴミ箱ボタンをクリックします。</li>
-<li data-bai-block="30">ファイルをどうするかを決めます。<strong>関連するモデルフォルダも削除する</strong>を選択すると、フォルダはゴミ箱に移ります。選択しないとフォルダは残り、別のカードで使えます。</li>
-<li data-bai-block="31">1つの場合は、カードの名前を入力します。その後、<strong>削除</strong>をクリックします。</li>
+<li data-bai-block="30">ファイルをどうするかを決めます。<strong>関連するモデルフォルダも削除する</strong>を選択すると、フォルダはゴミ箱に移ります。選択しないとフォルダは残り、別のカードで使えます。実行中のデプロイやセッションがマウントしているフォルダは削除できません。その場合は、カードも削除されません。</li>
+<li data-bai-block="31">ダイアログに表示された文字を入力し、<strong>削除</strong>をクリックします。1つの場合は、カードの名前です。</li>
 </ol>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/model_card_delete_with_folder.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="584" /><figcaption>図 39.3</figcaption></figure>
 </p>
-<p data-bai-block="33">ゴミ箱のフォルダは、<strong>データ</strong>ページで復元できます。複数のカードのうち削除できないものがあった場合は、理由が一覧で表示されます。</p>
+<p data-bai-block="33">ゴミ箱のフォルダは、<strong>データ</strong>ページで復元できます。</p>
+<p data-bai-block="34">複数のカードを削除するときに、削除できないものがあった場合は、理由が一覧で表示されます。</p>
 
 </section>
     <div class="page-footer">

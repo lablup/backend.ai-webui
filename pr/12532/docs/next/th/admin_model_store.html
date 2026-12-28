@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การจัดการร้านค้าโมเดล" />
   <meta name="twitter:description" content="ผู้ดูแลระบบสูงสุดใช้หน้านี้เผยแพร่โมเดลในคลังโมเดล เพื่อให้ผู้ใช้นำไปปรับใช้ได้ ในคอนโซลผู้ดูแลระบบ เปิด การปรับใช้ แล้วเลือกแท็บ การจัดการร้านค้าโมเดล" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การจัดการร้านค้าโมเดล","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้เผยแพร่โมเดลในคลังโมเดล เพื่อให้ผู้ใช้นำไปปรับใช้ได้ ในคอนโซลผู้ดูแลระบบ เปิด การปรับใช้ แล้วเลือกแท็บ การจัดการร้านค้าโมเดล","dateModified":"2026-12-28T16:32:14.000Z","url":"https://webui.docs.backend.ai/next/th/admin_model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การจัดการร้านค้าโมเดล","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้เผยแพร่โมเดลในคลังโมเดล เพื่อให้ผู้ใช้นำไปปรับใช้ได้ ในคอนโซลผู้ดูแลระบบ เปิด การปรับใช้ แล้วเลือกแท็บ การจัดการร้านค้าโมเดล","dateModified":"2026-12-28T16:49:33.000Z","url":"https://webui.docs.backend.ai/next/th/admin_model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_model_store.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_model_store.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_model_store.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="admin-model-store-management"></a></p>
 <h1 data-bai-block="0" id="admin_model_store-การจดการรานคาโมเดล">การจัดการร้านค้าโมเดล<a class="hash-link" href="#admin_model_store-การจดการรานคาโมเดล" aria-label="Direct link to การจัดการร้านค้าโมเดล">#</a></h1>
 <p data-bai-block="1">ผู้ดูแลระบบสูงสุดใช้หน้านี้เผยแพร่โมเดลใน<a href="./model_store.html#model-store">คลังโมเดล</a> เพื่อให้ผู้ใช้นำไปปรับใช้ได้ ในคอนโซลผู้ดูแลระบบ เปิด <strong>การปรับใช้</strong> แล้วเลือกแท็บ <strong>การจัดการร้านค้าโมเดล</strong></p>
-<p data-bai-block="2">โมเดลแต่ละตัวมีการ์ดโมเดลซึ่งมีคำอธิบาย และมีโฟลเดอร์ที่เก็บไฟล์โมเดล การ์ดและโฟลเดอร์เป็นของโปรเจกต์คลังโมเดล หากเซิร์ฟเวอร์ไม่มีโปรเจกต์นี้ จะมีข้อความแจ้งเมื่อสร้างการ์ด</p>
+<p data-bai-block="2">โมเดลแต่ละตัวประกอบด้วยสองส่วน คือการ์ดโมเดลที่อธิบายโมเดล และโฟลเดอร์ที่เก็บไฟล์โมเดล การ์ดและโฟลเดอร์เป็นของโปรเจกต์คลังโมเดล หากเซิร์ฟเวอร์ไม่มีโปรเจกต์นี้ จะมีข้อความแจ้งเมื่อสร้างการ์ด โปรเจกต์นี้สร้างใน WebUI ไม่ได้ ให้สอบถามผู้ที่ติดตั้งเซิร์ฟเวอร์</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_model_card_list_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 39.1</figcaption></figure>
 </p>
 <p><a id="creating-a-model-card"></a></p>
@@ -193,7 +193,7 @@
 <ol>
 <li data-bai-block="5">คลิก <strong>สร้างการ์ดโมเดล</strong></li>
 <li data-bai-block="6">ป้อน <strong>ชื่อ</strong> ซึ่งต้องไม่ซ้ำกับการ์ดอื่นในโปรเจกต์คลังโมเดล</li>
-<li data-bai-block="7">ใน <strong>โฟลเดอร์จัดเก็บโมเดล</strong> เลือกโฟลเดอร์ที่มีไฟล์โมเดล หรือคลิก <strong>+</strong> เพื่อสร้างโฟลเดอร์ใหม่ โฟลเดอร์ของการ์ดเปลี่ยนภายหลังไม่ได้</li>
+<li data-bai-block="7">ใน <strong>โฟลเดอร์จัดเก็บโมเดล</strong> เลือกโฟลเดอร์ที่มีไฟล์โมเดล หรือคลิก <strong>+</strong> เพื่อสร้างโฟลเดอร์ใหม่ รายการมีเฉพาะโฟลเดอร์ของโปรเจกต์คลังโมเดล โฟลเดอร์ใหม่จะว่างเปล่า จึงต้อง<a href="./vfolder.html#explore-folder">อัปโหลดไฟล์โมเดล</a>ในหน้า <strong>ข้อมูล</strong> โฟลเดอร์ของการ์ดเปลี่ยนภายหลังไม่ได้</li>
 <li data-bai-block="8">อธิบายโมเดลใน<a href="#model-card-fields">ช่องอื่น</a></li>
 <li data-bai-block="9">หากต้องการให้ผู้ใช้เห็นการ์ด ให้ตั้ง <strong>ระดับการเข้าถึง</strong> เป็น <strong>สาธารณะ</strong> การ์ดใหม่จะเป็น <strong>ส่วนตัว</strong> และคลังโมเดลแสดงเฉพาะการ์ดสาธารณะ</li>
 <li data-bai-block="10">คลิก <strong>สร้าง</strong></li>
@@ -269,18 +269,19 @@
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="28">การ์ดโมเดลที่ลบแล้วกู้คืนไม่ได้ หากลบโฟลเดอร์โมเดลด้วย ระบบจะลบการ์ดอื่นทุกใบที่ใช้โฟลเดอร์นั้นด้วย</p>
+<p data-bai-block="28">การ์ดโมเดลที่ลบแล้วกู้คืนไม่ได้ หากลบโฟลเดอร์โมเดลด้วย ระบบจะลบการ์ดอื่นทุกใบที่ใช้โฟลเดอร์นั้นด้วย กล่องโต้ตอบไม่ได้บอกชื่อการ์ดเหล่านั้น หากไม่แน่ใจ ให้เก็บโฟลเดอร์ไว้</p>
 </div></div>
 
 
 <ol>
 <li data-bai-block="29">หากลบการ์ดเดียว ให้คลิกไอคอนถังขยะข้างชื่อการ์ด หากลบหลายใบ ให้เลือกด้วยช่องทำเครื่องหมาย แล้วคลิกปุ่มถังขยะเหนือรายการ</li>
-<li data-bai-block="30">เลือกว่าจะทำอย่างไรกับไฟล์ หากเลือก <strong>ลบโฟลเดอร์โมเดลที่เกี่ยวข้องด้วย</strong> ระบบจะย้ายโฟลเดอร์ไปยังถังขยะ หากไม่เลือก โฟลเดอร์จะยังอยู่และนำไปใช้กับการ์ดอื่นได้</li>
+<li data-bai-block="30">เลือกว่าจะทำอย่างไรกับไฟล์ หากเลือก <strong>ลบโฟลเดอร์โมเดลที่เกี่ยวข้องด้วย</strong> ระบบจะย้ายโฟลเดอร์ไปยังถังขยะ หากไม่เลือก โฟลเดอร์จะยังอยู่และนำไปใช้กับการ์ดอื่นได้ โฟลเดอร์ที่การปรับใช้หรือเซสชันซึ่งทำงานอยู่เมานต์ไว้จะลบไม่ได้ ในกรณีนี้ ระบบจะไม่ลบการ์ดด้วย</li>
 <li data-bai-block="31">พิมพ์ข้อความที่แสดงในกล่องโต้ตอบ ซึ่งหากลบการ์ดเดียวจะเป็นชื่อการ์ด แล้วคลิก <strong>ลบ</strong></li>
 </ol>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/model_card_delete_with_folder.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="584" /><figcaption>รูปที่ 39.3</figcaption></figure>
 </p>
-<p data-bai-block="33">กู้คืนโฟลเดอร์จากถังขยะได้ในหน้า <strong>ข้อมูล</strong> หากเลือกการ์ดหลายใบแล้วบางใบลบไม่ได้ จะมีรายการแสดงสาเหตุ</p>
+<p data-bai-block="33">กู้คืนโฟลเดอร์จากถังขยะได้ในหน้า <strong>ข้อมูล</strong></p>
+<p data-bai-block="34">หากลบการ์ดหลายใบแล้วบางใบลบไม่ได้ จะมีรายการแสดงสาเหตุ</p>
 
 </section>
     <div class="page-footer">

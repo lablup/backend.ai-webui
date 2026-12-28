@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリックを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。" />
+  <meta name="description" content="Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_prometheus_presets.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Prometheusプリセット" />
-  <meta property="og:description" content="Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリックを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。" />
+  <meta property="og:description" content="Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_prometheus_presets.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Prometheusプリセット" />
-  <meta name="twitter:description" content="Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリックを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。" />
+  <meta name="twitter:description" content="Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheusプリセット","inLanguage":"ja","description":"Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリックを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。","dateModified":"2026-12-28T16:12:13.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheusプリセット","inLanguage":"ja","description":"Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、自動スケーリングルールでPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールでデプロイを開き、Prometheusプリセットタブを選択します。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_prometheus_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -186,72 +186,74 @@
 <a id="prometheus-preset-list-and-filter"></a>
 <a id="prometheus-preset-column-settings"></a></p>
 <h1 data-bai-block="0" id="admin_prometheus_presets-prometheusプリセット">Prometheusプリセット<a class="hash-link" href="#admin_prometheus_presets-prometheusプリセット" aria-label="Direct link to Prometheusプリセット">#</a></h1>
-<p data-bai-block="1">Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、<a href="#auto-scaling-rules">自動スケーリングルール</a>でPrometheusのメトリックを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールで<strong>デプロイ</strong>を開き、<strong>Prometheusプリセット</strong>タブを選択します。</p>
+<p data-bai-block="1">Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、<a href="#auto-scaling-rules">自動スケーリングルール</a>でPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールで<strong>デプロイ</strong>を開き、<strong>Prometheusプリセット</strong>タブを選択します。</p>
 <p data-bai-block="2"><a href="./admin_menu.html#admin-dashboard">管理者のダッシュボード</a>の<strong>ノード別GPU使用率</strong>カードも、このプリセットからデータを読み込みます。合うプリセットがない場合は、カードから作成できます。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>図 42.1</figcaption></figure>
 </p>
-<p data-bai-block="4">クエリをPrometheusで直接試すには、<strong>クエリテンプレート</strong>列からコピーします。</p>
+<p data-bai-block="4">クエリをPrometheusで直接試すには、<strong>クエリテンプレート</strong>列からコピーし、<code>${{labels}}</code>などの<a href="#prometheus-preset-create">プレースホルダー</a>を値に置き換えます。</p>
 <p><a id="prometheus-preset-create"></a></p>
 <h2 data-bai-block="5" id="admin_prometheus_presets-プリセットを作成する">プリセットを作成する<a class="hash-link" href="#admin_prometheus_presets-プリセットを作成する" aria-label="Direct link to プリセットを作成する">#</a></h2>
 <ol>
 <li data-bai-block="6"><strong>プリセットを作成</strong>をクリックします。</li>
 <li data-bai-block="7"><strong>名前</strong>に、ほかのプリセットと重複しない名前を入力します。</li>
-<li data-bai-block="8"><strong>メトリクス名</strong>を入力します。ルールには、この名前がメトリックの名前として表示されます。</li>
-<li data-bai-block="9"><strong>クエリテンプレート</strong>に、PromQLでクエリを入力します。入力欄の下のプレビューに、現在の結果が表示されます。</li>
+<li data-bai-block="8"><strong>メトリクス名</strong>に、クエリで使うPrometheusのメトリクスの名前を入力します。自動スケーリングルールには、この名前でメトリクスが表示されます。</li>
+<li data-bai-block="9"><strong>クエリテンプレート</strong>に、PromQLでクエリを入力します。入力欄の下のプレビューに、現在の結果が表示されます。結果が空の場合は、一時的に<code>up</code>と入力します。値が表示されれば接続に問題はなく、原因はクエリにあります。</li>
 <li data-bai-block="10">必要に応じて、ほかの項目を入力します。</li>
 <li data-bai-block="11"><strong>作成</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="12" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>図 42.2</figcaption></figure>
 </p>
+<p data-bai-block="13">クエリテンプレートのプレースホルダーは、クエリの実行時に値に置き換わります。例:</p>
+<div data-bai-block="14" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">text</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-text shiki-host"><code><span class="line">sum by (${{group_by}}) (rate(http_requests_total{${{labels}}}[${{window}}]))</span></code></pre></div>
 <table>
 <thead>
-<tr data-bai-block="13">
+<tr data-bai-block="15">
 <th>項目</th>
 <th>内容</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="14">
+<tbody><tr data-bai-block="16">
 <td><strong>説明</strong></td>
 <td>プリセットについてのメモ</td>
 </tr>
-<tr data-bai-block="15">
+<tr data-bai-block="17">
 <td><strong>カテゴリ</strong></td>
 <td>プリセットを分類します。サーバーにあるカテゴリからだけ選択できます</td>
 </tr>
-<tr data-bai-block="16">
-<td><strong>時間ウィンドウ</strong></td>
-<td><code>5m</code>など、クエリがさかのぼる時間の長さ。クエリに時間の範囲が不要な場合は、空欄にします</td>
-</tr>
-<tr data-bai-block="17">
-<td><strong>フィルタラベル</strong></td>
-<td>結果を絞り込むのに使えるラベル</td>
-</tr>
 <tr data-bai-block="18">
+<td><strong>時間ウィンドウ</strong></td>
+<td><code>5m</code>など、クエリがさかのぼる時間の長さ。<code>${{window}}</code>がこの値に置き換わります。クエリにこのプレースホルダーがない場合は、空欄にします</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>フィルタラベル</strong></td>
+<td>結果を絞り込むのに使えるラベル。<code>${{labels}}</code>がこれに置き換わります。<code>deployment_id</code>を指定すると、自動スケーリングルールは自分のデプロイの値だけを読み取ります</td>
+</tr>
+<tr data-bai-block="20">
 <td><strong>グループラベル</strong></td>
-<td>結果をグループ化するのに使えるラベル</td>
+<td>結果をグループ化するのに使えるラベル。<code>${{group_by}}</code>がこれに置き換わります</td>
 </tr>
 </tbody></table>
-<p data-bai-block="19">スーパー管理者が自動スケーリングルールでこのプリセットを選択すると、<strong>現在の値</strong>にメトリックの最新の値が表示されます。ほかのユーザーには表示されません。</p>
+<p data-bai-block="21">スーパー管理者が自動スケーリングルールでこのプリセットを選択すると、<strong>現在の値</strong>にメトリクスの最新の値が表示されます。ほかのユーザーには表示されません。</p>
 <p><a id="prometheus-preset-edit"></a></p>
-<h2 data-bai-block="20" id="admin_prometheus_presets-プリセットを編集する">プリセットを編集する<a class="hash-link" href="#admin_prometheus_presets-プリセットを編集する" aria-label="Direct link to プリセットを編集する">#</a></h2>
+<h2 data-bai-block="22" id="admin_prometheus_presets-プリセットを編集する">プリセットを編集する<a class="hash-link" href="#admin_prometheus_presets-プリセットを編集する" aria-label="Direct link to プリセットを編集する">#</a></h2>
 <ol>
-<li data-bai-block="21">プリセットの名前の横の鉛筆アイコンをクリックします。</li>
-<li data-bai-block="22">値を変更し、プレビューを確認します。</li>
-<li data-bai-block="23"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="23">プリセットの名前の横の鉛筆アイコンをクリックします。</li>
+<li data-bai-block="24">値を変更し、プレビューを確認します。</li>
+<li data-bai-block="25"><strong>保存</strong>をクリックします。このプリセットを使っている自動スケーリングルールには、変更がすぐに反映されます。</li>
 </ol>
 <p><a id="prometheus-preset-delete"></a></p>
-<h2 data-bai-block="24" id="admin_prometheus_presets-プリセットを削除する">プリセットを削除する<a class="hash-link" href="#admin_prometheus_presets-プリセットを削除する" aria-label="Direct link to プリセットを削除する">#</a></h2>
+<h2 data-bai-block="26" id="admin_prometheus_presets-プリセットを削除する">プリセットを削除する<a class="hash-link" href="#admin_prometheus_presets-プリセットを削除する" aria-label="Direct link to プリセットを削除する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="26">削除したプリセットは復元できません。このプリセットを使っている自動スケーリングルールが動作しなくなることがあるため、先にルールで別のプリセットを選択してください。</p>
+<p data-bai-block="28">削除したプリセットは復元できません。このプリセットを使っている自動スケーリングルールは動作しなくなるため、先にルールで別のプリセットを選択してください。該当するルールの一覧はないため、デプロイの所有者に確認します。<strong>ノード別GPU使用率</strong>カードがこのプリセットを使っている場合は、カードも空になります。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="27">プリセットの名前の横のゴミ箱アイコンをクリックします。</li>
-<li data-bai-block="28">名前を入力し、<strong>削除</strong>をクリックします。</li>
+<li data-bai-block="29">プリセットの名前の横のゴミ箱アイコンをクリックします。</li>
+<li data-bai-block="30">名前を入力し、<strong>削除</strong>をクリックします。</li>
 </ol>
 
 </section>

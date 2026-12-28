@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="พรีเซต Prometheus" />
   <meta name="twitter:description" content="พรีเซ็ต Prometheus ช่วยให้กฎการปรับขนาดอัตโนมัติใช้เมตริกจาก Prometheus ได้โดยไม่ต้องเขียนคิวรีใหม่ ผู้ดูแลระบบสูงสุดกำหนดพรีเซ็ตในหน้านี้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"พรีเซต Prometheus","inLanguage":"th","description":"พรีเซ็ต Prometheus ช่วยให้กฎการปรับขนาดอัตโนมัติใช้เมตริกจาก Prometheus ได้โดยไม่ต้องเขียนคิวรีใหม่ ผู้ดูแลระบบสูงสุดกำหนดพรีเซ็ตในหน้านี้…","dateModified":"2026-12-28T16:08:09.000Z","url":"https://webui.docs.backend.ai/next/th/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"พรีเซต Prometheus","inLanguage":"th","description":"พรีเซ็ต Prometheus ช่วยให้กฎการปรับขนาดอัตโนมัติใช้เมตริกจาก Prometheus ได้โดยไม่ต้องเขียนคิวรีใหม่ ผู้ดูแลระบบสูงสุดกำหนดพรีเซ็ตในหน้านี้…","dateModified":"2026-12-28T16:49:33.000Z","url":"https://webui.docs.backend.ai/next/th/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_prometheus_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -190,68 +190,70 @@
 <p data-bai-block="2">การ์ด <strong>การใช้งาน GPU แยกตามโหนด</strong> ใน<a href="./admin_menu.html#admin-dashboard">แดชบอร์ดของผู้ดูแลระบบ</a>ก็อ่านข้อมูลจากพรีเซ็ตแบบนี้เช่นกัน หากไม่มีพรีเซ็ตที่ใช้ได้ การ์ดจะมีปุ่มให้สร้าง</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>รูปที่ 42.1</figcaption></figure>
 </p>
-<p data-bai-block="4">หากต้องการลองคิวรีใน Prometheus โดยตรง ให้คัดลอกจากคอลัมน์ <strong>เทมเพลตคำสั่ง</strong></p>
+<p data-bai-block="4">หากต้องการลองคิวรีใน Prometheus โดยตรง ให้คัดลอกจากคอลัมน์ <strong>เทมเพลตคำสั่ง</strong> แล้วแทนที่<a href="#prometheus-preset-create">ตัวยึดตำแหน่ง</a> เช่น <code>${{labels}}</code> ด้วยค่าจริง</p>
 <p><a id="prometheus-preset-create"></a></p>
 <h2 data-bai-block="5" id="admin_prometheus_presets-สรางพรเซต">สร้างพรีเซ็ต<a class="hash-link" href="#admin_prometheus_presets-สรางพรเซต" aria-label="Direct link to สร้างพรีเซ็ต">#</a></h2>
 <ol>
 <li data-bai-block="6">คลิก <strong>สร้างพรีเซต</strong></li>
 <li data-bai-block="7">ป้อน <strong>ชื่อ</strong> ที่ไม่ซ้ำกับพรีเซ็ตอื่น</li>
-<li data-bai-block="8">ป้อน <strong>ชื่อเมตริก</strong> ซึ่งกฎจะแสดงเป็นชื่อของเมตริก</li>
-<li data-bai-block="9">ป้อน <strong>เทมเพลตคำสั่ง</strong> เป็นภาษา PromQL ตัวอย่างใต้ช่องจะแสดงผลลัพธ์ปัจจุบัน</li>
+<li data-bai-block="8">ใน <strong>ชื่อเมตริก</strong> ป้อนชื่อของเมตริกใน Prometheus ที่คิวรีใช้ กฎการปรับขนาดอัตโนมัติจะแสดงเมตริกด้วยชื่อนี้</li>
+<li data-bai-block="9">ป้อน <strong>เทมเพลตคำสั่ง</strong> เป็นภาษา PromQL ตัวอย่างใต้ช่องจะแสดงผลลัพธ์ปัจจุบัน หากตัวอย่างว่างเปล่า ให้ลองป้อน <code>up</code> ชั่วคราว หากมีค่าแสดงขึ้น แสดงว่าการเชื่อมต่อใช้ได้และปัญหาอยู่ที่คิวรี</li>
 <li data-bai-block="10">กรอกช่องอื่นหากต้องใช้</li>
 <li data-bai-block="11">คลิก <strong>สร้าง</strong></li>
 </ol>
 <p><figure data-bai-block="12" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>รูปที่ 42.2</figcaption></figure>
 </p>
+<p data-bai-block="13">เมื่อคิวรีทำงาน ระบบจะแทนที่ตัวยึดตำแหน่งในเทมเพลตด้วยค่าจริง ตัวอย่างเช่น</p>
+<div data-bai-block="14" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">text</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-text shiki-host"><code><span class="line">sum by (${{group_by}}) (rate(http_requests_total{${{labels}}}[${{window}}]))</span></code></pre></div>
 <table>
 <thead>
-<tr data-bai-block="13">
+<tr data-bai-block="15">
 <th>ช่อง</th>
 <th>ใช้ทำอะไร</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="14">
+<tbody><tr data-bai-block="16">
 <td><strong>คำอธิบาย</strong></td>
 <td>หมายเหตุเกี่ยวกับพรีเซ็ต</td>
 </tr>
-<tr data-bai-block="15">
+<tr data-bai-block="17">
 <td><strong>หมวดหมู่</strong></td>
 <td>จัดกลุ่มพรีเซ็ต เลือกได้เฉพาะหมวดหมู่ที่มีในเซิร์ฟเวอร์</td>
 </tr>
-<tr data-bai-block="16">
-<td><strong>ช่วงเวลา</strong></td>
-<td>ระยะเวลาย้อนหลังที่คิวรีอ่านข้อมูล เช่น <code>5m</code> เว้นว่างไว้หากคิวรีไม่ต้องใช้ช่วงเวลา</td>
-</tr>
-<tr data-bai-block="17">
-<td><strong>ป้ายกำกับตัวกรอง</strong></td>
-<td>ป้ายกำกับที่ใช้กรองผลลัพธ์ได้</td>
-</tr>
 <tr data-bai-block="18">
+<td><strong>ช่วงเวลา</strong></td>
+<td>ระยะเวลาย้อนหลังที่คิวรีอ่านข้อมูล เช่น <code>5m</code> ใช้แทน <code>${{window}}</code> เว้นว่างไว้หากคิวรีไม่มีตัวยึดตำแหน่งนี้</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>ป้ายกำกับตัวกรอง</strong></td>
+<td>ป้ายกำกับที่ใช้กรองผลลัพธ์ได้ ใช้แทน <code>${{labels}}</code> หากมี <code>deployment_id</code> กฎการปรับขนาดอัตโนมัติจะอ่านเฉพาะค่าของการปรับใช้ที่กฎนั้นอยู่</td>
+</tr>
+<tr data-bai-block="20">
 <td><strong>ป้ายกำกับกลุ่ม</strong></td>
-<td>ป้ายกำกับที่ใช้จัดกลุ่มผลลัพธ์ได้</td>
+<td>ป้ายกำกับที่ใช้จัดกลุ่มผลลัพธ์ได้ ใช้แทน <code>${{group_by}}</code></td>
 </tr>
 </tbody></table>
-<p data-bai-block="19">เมื่อผู้ดูแลระบบสูงสุดเลือกพรีเซ็ตในกฎการปรับขนาดอัตโนมัติ <strong>ค่าปัจจุบัน</strong> จะแสดงค่าล่าสุดของเมตริก ผู้ใช้อื่นจะไม่เห็นค่านี้</p>
+<p data-bai-block="21">เมื่อผู้ดูแลระบบสูงสุดเลือกพรีเซ็ตในกฎการปรับขนาดอัตโนมัติ <strong>ค่าปัจจุบัน</strong> จะแสดงค่าล่าสุดของเมตริก ผู้ใช้อื่นจะไม่เห็นค่านี้</p>
 <p><a id="prometheus-preset-edit"></a></p>
-<h2 data-bai-block="20" id="admin_prometheus_presets-แกไขพรเซต">แก้ไขพรีเซ็ต<a class="hash-link" href="#admin_prometheus_presets-แกไขพรเซต" aria-label="Direct link to แก้ไขพรีเซ็ต">#</a></h2>
+<h2 data-bai-block="22" id="admin_prometheus_presets-แกไขพรเซต">แก้ไขพรีเซ็ต<a class="hash-link" href="#admin_prometheus_presets-แกไขพรเซต" aria-label="Direct link to แก้ไขพรีเซ็ต">#</a></h2>
 <ol>
-<li data-bai-block="21">คลิกไอคอนดินสอข้างชื่อพรีเซ็ต</li>
-<li data-bai-block="22">เปลี่ยนค่าที่ต้องการ แล้วตรวจดูตัวอย่างผลลัพธ์</li>
-<li data-bai-block="23">คลิก <strong>บันทึก</strong></li>
+<li data-bai-block="23">คลิกไอคอนดินสอข้างชื่อพรีเซ็ต</li>
+<li data-bai-block="24">เปลี่ยนค่าที่ต้องการ แล้วตรวจดูตัวอย่างผลลัพธ์</li>
+<li data-bai-block="25">คลิก <strong>บันทึก</strong> กฎการปรับขนาดอัตโนมัติที่ใช้พรีเซ็ตนี้จะเปลี่ยนตามทันที</li>
 </ol>
 <p><a id="prometheus-preset-delete"></a></p>
-<h2 data-bai-block="24" id="admin_prometheus_presets-ลบพรเซต">ลบพรีเซ็ต<a class="hash-link" href="#admin_prometheus_presets-ลบพรเซต" aria-label="Direct link to ลบพรีเซ็ต">#</a></h2>
+<h2 data-bai-block="26" id="admin_prometheus_presets-ลบพรเซต">ลบพรีเซ็ต<a class="hash-link" href="#admin_prometheus_presets-ลบพรเซต" aria-label="Direct link to ลบพรีเซ็ต">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="26">พรีเซ็ตที่ลบแล้วกู้คืนไม่ได้ กฎการปรับขนาดอัตโนมัติที่ใช้พรีเซ็ตนี้อาจหยุดทำงาน จึงควรเลือกพรีเซ็ตอื่นในกฎเหล่านั้นก่อน</p>
+<p data-bai-block="28">พรีเซ็ตที่ลบแล้วกู้คืนไม่ได้ กฎการปรับขนาดอัตโนมัติที่ใช้พรีเซ็ตนี้จะหยุดทำงาน จึงต้องเลือกพรีเซ็ตอื่นในกฎเหล่านั้นก่อน ไม่มีรายการของกฎเหล่านี้ให้ดู จึงต้องสอบถามเจ้าของการปรับใช้ หากการ์ด <strong>การใช้งาน GPU แยกตามโหนด</strong> ใช้พรีเซ็ตนี้ การ์ดจะว่างเปล่าด้วย</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="27">คลิกไอคอนถังขยะข้างชื่อพรีเซ็ต</li>
-<li data-bai-block="28">พิมพ์ชื่อ แล้วคลิก <strong>ลบ</strong></li>
+<li data-bai-block="29">คลิกไอคอนถังขยะข้างชื่อพรีเซ็ต</li>
+<li data-bai-block="30">พิมพ์ชื่อ แล้วคลิก <strong>ลบ</strong></li>
 </ol>
 
 </section>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ユーザー管理" />
   <meta name="twitter:description" content="スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 &gt; ユーザー管理を開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T16:15:55.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T16:45:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,7 +192,7 @@
 <li data-bai-block="5"><strong>アクティブ</strong>と<strong>非アクティブ</strong>で一覧を切り替えます。<strong>非アクティブ</strong>には、<strong>確認前</strong>のアカウントも含め、アクティブでないすべてのアカウントが表示されます。</li>
 <li data-bai-block="6">その横のフィルターでは、メールアドレス、名前、プロジェクト、ロール、作成日などで検索できます。複数の条件を組み合わせることもできます。</li>
 <li data-bai-block="7">ユーザーのドメイン、プロジェクト、設定を見るには、メールアドレスの横の情報アイコンをクリックします。</li>
-<li data-bai-block="8">一覧をファイルに保存するには、表の下のCSVエクスポートを使います。フィルターの中には、ファイルに反映されないものがあります。ファイルの行が表より多くなる可能性がある場合は、メッセージが表示されます。</li>
+<li data-bai-block="8">一覧をファイルに保存するには、表の下の<strong>CSV をエクスポート</strong>をクリックします。フィルターの中には、ファイルに反映されないものがあります。ファイルの行が表より多くなる可能性がある場合は、メッセージが表示されます。<strong>非アクティブ</strong>の一覧から保存した場合、ファイルに入るのはステータスが<strong>非アクティブ</strong>のアカウントだけです。<strong>確認前</strong>のアカウントと、削除されたと記録されているアカウントは入りません。</li>
 </ul>
 <p data-bai-block="9"><strong>許可されたクライアントIP</strong>など、値が複数ある列には、最初の値と<code>+N</code>のタグが表示されます。タグにポインターを合わせると、すべての値が表示されます。</p>
 <p><figure data-bai-block="10" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>図 34.2</figcaption></figure>
@@ -201,9 +201,9 @@
 <h2 data-bai-block="11" id="admin_users-ユーザーを作成する">ユーザーを作成する<a class="hash-link" href="#admin_users-ユーザーを作成する" aria-label="Direct link to ユーザーを作成する">#</a></h2>
 <ol>
 <li data-bai-block="12"><strong>ユーザーを作成</strong>をクリックします。</li>
-<li data-bai-block="13"><a href="#user-fields">各項目</a>を入力します。<strong>メール</strong>、<strong>ユーザー名</strong>、<strong>パスワード</strong>、<strong>パスワードを認証する</strong>、<strong>リソースポリシー</strong>は必須です。</li>
+<li data-bai-block="13"><a href="#user-fields">各項目</a>を入力します。<strong>Eメール</strong>、<strong>ユーザー名</strong>、<strong>パスワード</strong>、<strong>パスワードを認証する</strong>、<strong>リソースポリシー</strong>は必須です。</li>
 <li data-bai-block="14"><strong>作成</strong>をクリックします。<strong>新規ユーザーの鍵ペア</strong>が開き、新しいアカウントのアクセスキーとシークレットキーが表示されます。</li>
-<li data-bai-block="15"><strong>ダウンロード</strong>をクリックし、ファイルを安全な方法でユーザーに渡します。</li>
+<li data-bai-block="15">ユーザーにメールアドレスとパスワードを伝えます。キーは、コマンドラインとAPIで使うものです。ユーザーに必要な場合は、<strong>ダウンロード</strong>をクリックし、ファイルを安全な方法で渡します。</li>
 </ol>
 <p><figure data-bai-block="16" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>図 34.3</figcaption></figure>
 </p>
@@ -230,7 +230,7 @@
 </tr>
 </thead>
 <tbody><tr data-bai-block="27">
-<td><strong>メール</strong></td>
+<td><strong>Eメール</strong></td>
 <td>ログインに使うアドレス</td>
 <td>作成後は変更できません</td>
 </tr>
@@ -275,9 +275,9 @@
 <td>root権限が必要なユーザーにだけ許可してください</td>
 </tr>
 <tr data-bai-block="36">
-<td><strong>2要素認証が有効</strong></td>
+<td><strong>二要素認証の使用</strong></td>
 <td>ログイン時にワンタイムコードも求めるかどうか</td>
-<td>ほかのユーザーについては、オフにはできますが、オンにはできません</td>
+<td>ほかのユーザーについては、オフにすることしかできません。オンにするのはユーザー自身です</td>
 </tr>
 <tr data-bai-block="37">
 <td><strong>リソースポリシー</strong></td>
@@ -334,11 +334,11 @@
 </tr>
 <tr data-bai-block="48">
 <td><strong>非アクティブ（キーペアを含む）</strong></td>
-<td>動作は同じです。サーバーには、削除されたアカウントとして記録されます</td>
+<td>動作は<strong>非アクティブ</strong>と同じです。名前とは異なり、キーペアは変わりません。サーバーには削除されたアカウントとして記録され、アクティブに戻すまで編集は拒否されます。通常は<strong>非アクティブ</strong>のほうが適しています</td>
 </tr>
 <tr data-bai-block="49">
 <td><strong>確認前</strong></td>
-<td>メールまたは管理者による確認を待っています。ログインできません</td>
+<td>メールまたは管理者による確認を待っています。ログインできません。承認するには、<a href="#inactivate-user-account"><strong>活性化</strong></a>をクリックします</td>
 </tr>
 </tbody></table>
 <p data-bai-block="50">どのステータスにしても、ユーザーのキーペアは変わりません。<strong>資格情報</strong>タブではアクティブのままですが、アカウントがアクティブに戻るまで使えません。</p>
@@ -351,11 +351,11 @@
 <li data-bai-block="55"><strong>ユーザー数</strong>に1～100を入力します。作成されるアドレスが、入力欄の下に表示されます。</li>
 <li data-bai-block="56">すべてのアカウントに使う<strong>パスワード</strong>を1つ入力します。<strong>パスワードの変更が必要です</strong>は、最初からオンになっています。</li>
 <li data-bai-block="57">残りの<a href="#user-fields">項目</a>を設定し、<strong>作成</strong>をクリックします。</li>
-<li data-bai-block="58"><strong>新規ユーザーの鍵ペア</strong>で<strong>ダウンロード</strong>をクリックします。</li>
+<li data-bai-block="58"><strong>新規ユーザーの鍵ペア</strong>で<strong>ダウンロード</strong>をクリックします。ユーザーにはメールアドレスとパスワードを伝えます。ファイルにはすべてのアカウントのシークレットキーが入っているため、そのまま渡さないでください。キーは、必要なユーザーにだけ、本人の分だけを渡します。</li>
 </ol>
 <p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>図 34.5</figcaption></figure>
 </p>
-<p data-bai-block="60">たとえば、@より前を<code>student</code>、ドメインを<code>example.com</code>、ユーザー数を10にすると、次のアカウントが作成されます。番号の桁数は、最後の番号に揃います。</p>
+<p data-bai-block="60">番号の桁数は、最後の番号に揃います。たとえば、@より前を<code>student</code>、ドメインを<code>example.com</code>、ユーザー数を10にすると、次のアカウントが作成されます。</p>
 <table>
 <thead>
 <tr data-bai-block="61">
@@ -380,7 +380,7 @@
 <td><code>student10@example.com</code></td>
 </tr>
 </tbody></table>
-<p data-bai-block="66"><strong>フルネーム</strong>、<strong>2要素認証が有効</strong>、コンテナのIDは、このダイアログにはありません。後でユーザーを編集して設定します。</p>
+<p data-bai-block="66"><strong>フルネーム</strong>とコンテナのIDは、このダイアログにはありません。後でユーザーを編集して設定します。</p>
 <p data-bai-block="67">すでに使われているアドレスや名前があっても、ほかのアカウントは作成されます。作成できなかったものとその理由は、一覧で表示されます。</p>
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h2 data-bai-block="68" id="admin_users-csvファイルからユーザーを作成する">CSVファイルからユーザーを作成する<a class="hash-link" href="#admin_users-csvファイルからユーザーを作成する" aria-label="Direct link to CSVファイルからユーザーを作成する">#</a></h2>
@@ -392,153 +392,155 @@
 <li data-bai-block="73">プレビューを確認します。エラーのあるセルは赤くなります。アイコンにポインターを合わせると、理由が表示されます。エラーのある行だけを表示するには、<strong>エラーのみ表示</strong>をオンにします。</li>
 <li data-bai-block="74">ファイルのエラーを直し、もう一度アップロードします。パスワードがない場合は、<strong>デフォルト</strong>で設定してもかまいません。プレビューはすぐに更新されます。</li>
 <li data-bai-block="75">エラーのある行がなくなったら、<strong>N名のユーザーを作成</strong>をクリックします。</li>
+<li data-bai-block="76"><strong>新規ユーザーの鍵ペア</strong>で<strong>ダウンロード</strong>をクリックします。ユーザーにはメールアドレスとパスワードを伝えます。このファイルにも、すべてのアカウントのシークレットキーが入っています。キーは、必要なユーザーにだけ、本人の分だけを渡します。</li>
 </ol>
-<p><figure data-bai-block="76" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>図 34.6</figcaption></figure>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>図 34.6</figcaption></figure>
 </p>
-<p data-bai-block="77">ファイルは、ヘッダー行のあるUTF-8形式で用意します。ヘッダーの大文字と小文字は区別されません。</p>
+<p data-bai-block="78">ファイルは、ヘッダー行のあるUTF-8形式で用意します。ヘッダーの大文字と小文字は区別されません。</p>
 <table>
 <thead>
-<tr data-bai-block="78">
+<tr data-bai-block="79">
 <th>列</th>
 <th>値</th>
 <th>空欄または列がない場合</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="79">
+<tbody><tr data-bai-block="80">
 <td><code>email</code></td>
 <td>ログインに使うアドレス</td>
 <td>必須</td>
 </tr>
-<tr data-bai-block="80">
+<tr data-bai-block="81">
 <td><code>username</code></td>
 <td>重複しないユーザー名、64文字まで</td>
 <td>必須</td>
 </tr>
-<tr data-bai-block="81">
+<tr data-bai-block="82">
 <td><code>password</code></td>
 <td><a href="#user-fields">ユーザーの項目</a>のパスワードの条件に合うもの</td>
 <td><strong>デフォルト</strong>の<strong>パスワード</strong>。どのアカウントにも必要です</td>
 </tr>
-<tr data-bai-block="82">
+<tr data-bai-block="83">
 <td><code>full_name</code></td>
 <td>表示される名前</td>
 <td>空欄のまま</td>
 </tr>
-<tr data-bai-block="83">
+<tr data-bai-block="84">
 <td><code>role</code></td>
 <td><code>user</code>、<code>superadmin</code>、<code>admin</code>、<code>monitor</code></td>
 <td><code>user</code></td>
 </tr>
-<tr data-bai-block="84">
+<tr data-bai-block="85">
 <td><code>status</code></td>
 <td><code>active</code>、<code>inactive</code>、<code>before-verification</code>、<code>deleted</code></td>
 <td><code>active</code></td>
 </tr>
-<tr data-bai-block="85">
+<tr data-bai-block="86">
 <td><code>description</code></td>
 <td>ユーザーについてのメモ</td>
 <td><strong>デフォルト</strong>の<strong>説明</strong></td>
 </tr>
-<tr data-bai-block="86">
+<tr data-bai-block="87">
 <td><code>need_password_change</code></td>
 <td><code>true</code>または<code>false</code></td>
 <td>空欄のセル: <code>false</code>。列がない場合: <strong>デフォルト</strong>の値</td>
 </tr>
-<tr data-bai-block="87">
+<tr data-bai-block="88">
 <td><code>resource_policy</code></td>
 <td>ユーザーリソースポリシーの名前</td>
 <td><strong>デフォルト</strong>の<strong>ユーザーリソースポリシー</strong>。最初は<code>default</code></td>
 </tr>
-<tr data-bai-block="88">
+<tr data-bai-block="89">
 <td><code>project</code></td>
 <td>ドメインにあるプロジェクト1つの名前</td>
 <td><strong>デフォルト</strong>の<strong>プロジェクト</strong>。複数のプロジェクトを選択できます</td>
 </tr>
 </tbody></table>
-<p data-bai-block="89">ファイルでは、<strong>ユーザーを作成</strong>のダイアログより多くの種類のロールとステータスを使えます。</p>
-<p data-bai-block="90">ユーザーの一覧から書き出したファイルは、そのままアップロードできます。パスワードは入っていないため、<strong>デフォルト</strong>で入力します。</p>
-<p data-bai-block="91">サーバーに拒否された行があっても、ほかのアカウントは作成されます。先に新しいキーペアが、次に、失敗した行とその理由の一覧が表示されます。失敗した行だけのファイルをアップロードすると、残りを作成できます。</p>
-<p><figure data-bai-block="92" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="278" /><figcaption>図 34.7</figcaption></figure>
+<p data-bai-block="90">ファイルでは、<strong>ユーザーを作成</strong>のダイアログにないロールを2つ使えます。特別な理由がない限り、<code>user</code>または<code>superadmin</code>を使ってください。<code>admin</code>はドメイン管理者です。<code>monitor</code>のユーザーは、WebUIにログインできません。</p>
+<p data-bai-block="91">ユーザーの一覧から書き出したファイルは、そのままアップロードできます。パスワードは入っていないため、<strong>デフォルト</strong>で入力します。</p>
+<p data-bai-block="92">サーバーに拒否された行があっても、ほかのアカウントは作成されます。先に新しいキーペアが、次に、失敗した行とその理由の一覧が表示されます。失敗した行だけのファイルをアップロードすると、残りを作成できます。</p>
+<p><figure data-bai-block="93" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="278" /><figcaption>図 34.7</figcaption></figure>
 </p>
 <p><a id="bulk-edit-users"></a></p>
-<h2 data-bai-block="93" id="admin_users-複数のユーザーをまとめて編集する">複数のユーザーをまとめて編集する<a class="hash-link" href="#admin_users-複数のユーザーをまとめて編集する" aria-label="Direct link to 複数のユーザーをまとめて編集する">#</a></h2>
+<h2 data-bai-block="94" id="admin_users-複数のユーザーをまとめて編集する">複数のユーザーをまとめて編集する<a class="hash-link" href="#admin_users-複数のユーザーをまとめて編集する" aria-label="Direct link to 複数のユーザーをまとめて編集する">#</a></h2>
 <div class="admonition admonition-warning">
-<div data-bai-block="94" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="95" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="95"><strong>プロジェクト</strong>を設定すると、選択したユーザーの現在のプロジェクトと置き換わります。選択しなかったプロジェクトからは外れ、そこで持っていたロールも失われます。</p>
+<p data-bai-block="96"><strong>プロジェクト</strong>を設定すると、選択したユーザーの現在のプロジェクトと置き換わります。選択しなかったプロジェクトからは外れ、そこで持っていたロールも失われます。個人プロジェクトは残ります。モデルストアのプロジェクトも必ず選択してください。ユーザーはこのプロジェクトから外れることができないため、選択しないと変更が拒否されます。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="96">一覧のチェックボックスでユーザーを選択します。</li>
-<li data-bai-block="97">選択したユーザー数の横にある編集ボタン（鉛筆アイコン）をクリックします。</li>
-<li data-bai-block="98"><strong>プロジェクト</strong>、<strong>ユーザーステータス</strong>、<strong>リソースポリシー</strong>、<strong>コンテナUID</strong>、<strong>コンテナGID</strong>、<strong>補助GID</strong>のうち、変更する項目だけを入力します。</li>
-<li data-bai-block="99">ダイアログの上部のメールアドレスを確認し、<strong>保存</strong>をクリックします。</li>
+<li data-bai-block="97">一覧のチェックボックスでユーザーを選択します。</li>
+<li data-bai-block="98">選択したユーザー数の横にある編集ボタン（鉛筆アイコン）をクリックします。</li>
+<li data-bai-block="99"><strong>プロジェクト</strong>、<strong>ユーザーステータス</strong>、<strong>リソースポリシー</strong>、<strong>コンテナUID</strong>、<strong>コンテナGID</strong>、<strong>補助GID</strong>のうち、変更する項目だけを入力します。</li>
+<li data-bai-block="100">ダイアログの上部のメールアドレスを確認し、<strong>保存</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="100" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>図 34.8</figcaption></figure>
+<p><figure data-bai-block="101" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>図 34.8</figcaption></figure>
 </p>
-<p data-bai-block="101">空欄の項目は、どのユーザーでも元のままです。値を消すには、ユーザーを1人ずつ編集します。</p>
-<p data-bai-block="102">UIDやGIDを変更しても、それまでに作成したファイルは古いIDの所有のままなので、ユーザーがそのファイルを変更できなくなることがあります。</p>
-<p data-bai-block="103">何人のユーザーを更新したかが、メッセージで表示されます。エラーメッセージには失敗したユーザーの名前が出ないため、後で一覧を確認してください。</p>
+<p data-bai-block="102">空欄の項目は、どのユーザーでも元のままです。値を消すには、ユーザーを1人ずつ編集します。</p>
+<p data-bai-block="103">UIDやGIDを変更しても、それまでに作成したファイルは古いIDの所有のままなので、ユーザーがそのファイルを変更できなくなることがあります。</p>
+<p data-bai-block="104">何人のユーザーを更新したかが、メッセージで表示されます。エラーメッセージには失敗したユーザーの名前が出ないため、後で一覧を確認してください。</p>
 <p><a id="use-as-this-user"></a></p>
-<h2 data-bai-block="104" id="admin_users-このユーザーとして利用する">このユーザーとして利用する<a class="hash-link" href="#admin_users-このユーザーとして利用する" aria-label="Direct link to このユーザーとして利用する">#</a></h2>
-<p data-bai-block="105">ユーザーに何が見えているかを確認するために、そのユーザーの権限でWebUIを開けます。自分以外のアクティブなユーザーで使えます。</p>
+<h2 data-bai-block="105" id="admin_users-このユーザーとして利用する">このユーザーとして利用する<a class="hash-link" href="#admin_users-このユーザーとして利用する" aria-label="Direct link to このユーザーとして利用する">#</a></h2>
+<p data-bai-block="106">ユーザーに何が見えているかを確認するために、そのユーザーの権限でWebUIを開けます。自分以外のアクティブなユーザーで使えます。</p>
 <ol>
-<li data-bai-block="106">ユーザーの行のその他メニューを開き、<strong>このユーザーとして利用</strong>を選択します。</li>
-<li data-bai-block="107">新しいタブでエラーの詳細をそのまま表示するには、<strong>デバッグモード</strong>を選択します。</li>
-<li data-bai-block="108"><strong>新しいタブで開く</strong>をクリックします。誰のアカウントを使っているかが、タブのバナーに表示されます。</li>
-<li data-bai-block="109">終わったら、バナーの<strong>利用を終了</strong>をクリックします。タブが自分のアカウントに戻ります。</li>
+<li data-bai-block="107">ユーザーの行のその他メニューを開き、<strong>このユーザーとして利用</strong>を選択します。</li>
+<li data-bai-block="108">新しいタブでエラーの詳細をそのまま表示するには、<strong>デバッグモード</strong>を選択します。</li>
+<li data-bai-block="109"><strong>新しいタブで開く</strong>をクリックします。誰のアカウントを使っているかが、タブのバナーに表示されます。</li>
+<li data-bai-block="110">終わったら、バナーの<strong>利用を終了</strong>をクリックします。タブが自分のアカウントに戻ります。</li>
 </ol>
-<p><figure data-bai-block="110" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>図 34.9</figcaption></figure>
+<p><figure data-bai-block="111" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>図 34.9</figcaption></figure>
 </p>
-<p data-bai-block="111">このタブでの操作は、すべてそのユーザーが行ったものとして扱われます。監査ログには、自分のアカウントが操作したことも記録されます。ほかのタブには影響しません。</p>
+<p data-bai-block="112">このタブでの操作は、すべてそのユーザーが行ったものとして扱われます。監査ログには、自分のアカウントが操作したことも記録されます。ほかのタブには影響しません。</p>
 <p><a id="inactivate-user-account"></a></p>
-<h2 data-bai-block="112" id="admin_users-ユーザーを非アクティブにする元に戻す">ユーザーを非アクティブにする、元に戻す<a class="hash-link" href="#admin_users-ユーザーを非アクティブにする元に戻す" aria-label="Direct link to ユーザーを非アクティブにする、元に戻す">#</a></h2>
-<p data-bai-block="113">アカウントを非アクティブにすると、その持ち主はログインできなくなります。使用記録、フォルダ、キーペアは残ります。</p>
+<h2 data-bai-block="113" id="admin_users-ユーザーを非アクティブにする元に戻す">ユーザーを非アクティブにする、元に戻す<a class="hash-link" href="#admin_users-ユーザーを非アクティブにする元に戻す" aria-label="Direct link to ユーザーを非アクティブにする、元に戻す">#</a></h2>
+<p data-bai-block="114">アカウントを非アクティブにすると、その持ち主はログインできなくなります。使用記録、フォルダ、キーペアは残ります。実行中のセッションは止まらないため、必要な場合は自分で<a href="./admin_sessions.html#terminate-any-session">終了</a>します。</p>
 <ol>
-<li data-bai-block="114"><strong>アクティブ</strong>の一覧で、ユーザーのメールアドレスの横にある<strong>非アクティブ化</strong>をクリックします。</li>
-<li data-bai-block="115">もう一度<strong>非アクティブ化</strong>をクリックして確定します。</li>
+<li data-bai-block="115"><strong>アクティブ</strong>の一覧で、ユーザーのメールアドレスの横にある<strong>非アクティブ化</strong>をクリックします。</li>
+<li data-bai-block="116">もう一度<strong>非アクティブ化</strong>をクリックして確定します。</li>
 </ol>
-<p><figure data-bai-block="116" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>図 34.10</figcaption></figure>
+<p><figure data-bai-block="117" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>図 34.10</figcaption></figure>
 </p>
-<p data-bai-block="117">ユーザーを元に戻すには、次のようにします。</p>
+<p data-bai-block="118">ユーザーを元に戻すには、次のようにします。</p>
 <ol>
-<li data-bai-block="118"><strong>非アクティブ</strong>の一覧を開きます。</li>
-<li data-bai-block="119">メールアドレスの横の<strong>活性化</strong>をクリックし、確定します。</li>
+<li data-bai-block="119"><strong>非アクティブ</strong>の一覧を開きます。</li>
+<li data-bai-block="120">メールアドレスの横の<strong>活性化</strong>をクリックし、確定します。</li>
 </ol>
 <p><a id="unblock-login"></a></p>
-<h2 data-bai-block="120" id="admin_users-ログインのブロックを解除する">ログインのブロックを解除する<a class="hash-link" href="#admin_users-ログインのブロックを解除する" aria-label="Direct link to ログインのブロックを解除する">#</a></h2>
-<p data-bai-block="121">アクティブなユーザーでも、ログインに何度も失敗すると、しばらくログインできなくなることがあります。すぐにログインできるようにするには、次のようにします。</p>
+<h2 data-bai-block="121" id="admin_users-ログインのブロックを解除する">ログインのブロックを解除する<a class="hash-link" href="#admin_users-ログインのブロックを解除する" aria-label="Direct link to ログインのブロックを解除する">#</a></h2>
+<p data-bai-block="122">アクティブなユーザーでも、ログインに何度も失敗すると、しばらくログインできなくなることがあります。すぐにログインできるようにするには、次のようにします。</p>
 <ol>
-<li data-bai-block="122">ユーザーの行のその他メニューを開きます。</li>
-<li data-bai-block="123"><strong>ログインブロック解除</strong>を選択し、確定します。</li>
+<li data-bai-block="123">ユーザーの行のその他メニューを開きます。</li>
+<li data-bai-block="124"><strong>ログインブロック解除</strong>を選択し、確定します。</li>
 </ol>
 <p><a id="purge-inactive-users"></a></p>
-<h2 data-bai-block="124" id="admin_users-ユーザーを完全に削除する">ユーザーを完全に削除する<a class="hash-link" href="#admin_users-ユーザーを完全に削除する" aria-label="Direct link to ユーザーを完全に削除する">#</a></h2>
+<h2 data-bai-block="125" id="admin_users-ユーザーを完全に削除する">ユーザーを完全に削除する<a class="hash-link" href="#admin_users-ユーザーを完全に削除する" aria-label="Direct link to ユーザーを完全に削除する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="125" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="126">この操作は元に戻せません。アカウントと一緒に、ユーザーのフォルダ、セッションの記録、キーペアも削除されます。</p>
+<p data-bai-block="127">この操作は元に戻せません。アカウントと一緒に、セッションの記録、キーペア、フォルダも削除されます。残せるのは、ほかのユーザーが招待を承諾したフォルダだけです。残すかどうかは、手順3で選択します。招待にまだ返事がないフォルダは削除されます。</p>
 </div></div>
 
 
-<p data-bai-block="127">ユーザーが共有していたフォルダのファイルがまだ必要な場合は、先に別のフォルダにコピーしてください。</p>
-<p data-bai-block="128">削除できるのは、<strong>非アクティブ</strong>の一覧にあるアカウントだけです。この一覧には<strong>確認前</strong>のアカウントも含まれるため、承認を待っている人を選択していないか確認してください。</p>
+<p data-bai-block="128">ユーザーのフォルダのファイルが必要な場合は、<strong>アカウントを非アクティブにする前に</strong>、別の場所にコピーします。フォルダは<a href="#use-as-this-user">このユーザーとして利用</a>で開けますが、使えるのはアカウントがアクティブな間だけです。すでに非アクティブな場合は、先にアクティブに戻します。</p>
+<p data-bai-block="129">実行中のセッションにフォルダがマウントされているユーザーは、削除できません。先に<a href="./admin_sessions.html#terminate-any-session">セッションを終了</a>します。</p>
+<p data-bai-block="130">削除できるのは、<strong>非アクティブ</strong>の一覧にあるアカウントだけです。この一覧には<strong>確認前</strong>のアカウントも含まれるため、承認を待っている人を選択していないか確認してください。</p>
 <ol>
-<li data-bai-block="129"><strong>非アクティブ</strong>の一覧を開きます。</li>
-<li data-bai-block="130">1人の場合は、メールアドレスの横の<strong>完全に削除</strong>（ゴミ箱アイコン）をクリックします。複数の場合は、チェックボックスで選択し、表の上のゴミ箱ボタンをクリックします。</li>
-<li data-bai-block="131">ユーザーが残すものをどうするかを選択します。<ul>
-<li data-bai-block="132"><strong>共有された仮想フォルダも削除しますか？</strong> 選択すると、ほかのユーザーと共有しているフォルダも削除されます。選択しないと、自分のアカウントに移ります。</li>
-<li data-bai-block="133"><strong>作成されたデプロイも削除しますか？</strong> 選択すると、そのユーザーのデプロイも削除されます。選択しないと、自分のデプロイになります。</li>
+<li data-bai-block="131"><strong>非アクティブ</strong>の一覧を開きます。</li>
+<li data-bai-block="132">1人の場合は、メールアドレスの横の<strong>完全に削除</strong>（ゴミ箱アイコン）をクリックします。複数の場合は、チェックボックスで選択し、表の上のゴミ箱ボタンをクリックします。</li>
+<li data-bai-block="133">ユーザーの共有フォルダとデプロイをどうするかを選択します。<ul>
+<li data-bai-block="134"><strong>共有された仮想フォルダも削除しますか？</strong> 選択すると、ほかのユーザーが招待を承諾したフォルダも削除されます。選択しないと、自分のアカウントに移ります。</li>
+<li data-bai-block="135"><strong>作成されたデプロイも削除しますか？</strong> 選択すると、そのユーザーのデプロイも削除されます。選択しないと、自分のデプロイになります。</li>
 </ul>
 </li>
-<li data-bai-block="134">ダイアログに表示された語句を入力し、<strong>完全に削除</strong>をクリックします。</li>
+<li data-bai-block="136">ダイアログに表示された語句を入力し、<strong>完全に削除</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="135" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 34.11</figcaption></figure>
+<p><figure data-bai-block="137" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 34.11</figcaption></figure>
 </p>
-<p data-bai-block="136">実行中のセッションにフォルダがマウントされているユーザーは、削除できません。削除できなかったユーザーがいる場合は、アドレスと理由が一覧で表示されます。ほかのユーザーは削除されます。</p>
+<p data-bai-block="138">削除できなかったユーザーがいる場合は、アドレスと理由が一覧で表示されます。ほかのユーザーは削除されます。</p>
 
 </section>
     <div class="page-footer">

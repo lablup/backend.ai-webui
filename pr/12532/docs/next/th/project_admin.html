@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลโปรเจกต์" />
   <meta name="twitter:description" content="ผู้ดูแลโปรเจกต์ดูผู้ใช้ในโปรเจกต์ของตัวเองได้ และจัดการเซสชันกับการปรับใช้ของโปรเจกต์ได้ ผู้ดูแลระบบสูงสุดเป็นผู้ให้สิทธิ์นี้ทีละโปรเจกต์" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลโปรเจกต์","inLanguage":"th","description":"ผู้ดูแลโปรเจกต์ดูผู้ใช้ในโปรเจกต์ของตัวเองได้ และจัดการเซสชันกับการปรับใช้ของโปรเจกต์ได้ ผู้ดูแลระบบสูงสุดเป็นผู้ให้สิทธิ์นี้ทีละโปรเจกต์","dateModified":"2026-12-28T16:32:14.000Z","url":"https://webui.docs.backend.ai/next/th/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลโปรเจกต์","inLanguage":"th","description":"ผู้ดูแลโปรเจกต์ดูผู้ใช้ในโปรเจกต์ของตัวเองได้ และจัดการเซสชันกับการปรับใช้ของโปรเจกต์ได้ ผู้ดูแลระบบสูงสุดเป็นผู้ให้สิทธิ์นี้ทีละโปรเจกต์","dateModified":"2026-12-28T16:49:33.000Z","url":"https://webui.docs.backend.ai/next/th/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8f5cf07)">v26.11.0-alpha.0 (8f5cf07)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -187,7 +187,7 @@
 <a id="the-project-admin-sidebar"></a></p>
 <h2 data-bai-block="2" id="project_admin-เปดการตงคาของโปรเจกต">เปิดการตั้งค่าของโปรเจกต์<a class="hash-link" href="#project_admin-เปดการตงคาของโปรเจกต" aria-label="Direct link to เปิดการตั้งค่าของโปรเจกต์">#</a></h2>
 <ol>
-<li data-bai-block="3">บนแถบด้านบน เปิดรายการโปรเจกต์ โปรเจกต์ที่คุณเป็นผู้ดูแลจะมีรูปโล่</li>
+<li data-bai-block="3">บนแถบด้านบน เปิดรายการโปรเจกต์ โปรเจกต์ที่คุณเป็นผู้ดูแลจะมีรูปโล่ หากไม่มีโปรเจกต์ใดมีรูปโล่ ให้ขอสิทธิ์จากผู้ดูแลระบบสูงสุด</li>
 <li data-bai-block="4">เลือกโปรเจกต์ใดโปรเจกต์หนึ่งที่มีรูปโล่</li>
 <li data-bai-block="5">ในแถบด้านข้าง คลิก <strong>การตั้งค่าโปรเจกต์</strong> แถบด้านข้างจะเปลี่ยนเป็นเมนูของโปรเจกต์นี้</li>
 </ol>
@@ -243,7 +243,7 @@
 <p data-bai-block="25"><strong>เซสชัน</strong> แสดงเซสชันของทุกคนในโปรเจกต์ สลับระหว่าง <strong>กำลังทำงาน</strong> และ <strong>เสร็จสิ้น</strong> หรือกรองด้วย ID, ชื่อเซสชัน หรือเจ้าของได้</p>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 32.5</figcaption></figure>
 </p>
-<p data-bai-block="27">ในหน้านี้ ชื่อเซสชันคลิกเพื่อเปิดรายละเอียดไม่ได้</p>
+<p data-bai-block="27">ในหน้านี้ ชื่อเซสชันคลิกเพื่อเปิดรายละเอียดไม่ได้ หากต้องการดูบันทึกหรือรายละเอียด ให้ขอจากเจ้าของเซสชันหรือผู้ดูแลระบบสูงสุด</p>
 <p><a id="project-admin-terminate-sessions"></a></p>
 <h3 data-bai-block="28" id="project_admin-ยตเซสชน">ยุติเซสชัน<a class="hash-link" href="#project_admin-ยตเซสชน" aria-label="Direct link to ยุติเซสชัน">#</a></h3>
 <div class="admonition admonition-danger">
@@ -255,16 +255,16 @@
 
 
 <ol>
-<li data-bai-block="31">หากยุติเซสชันเดียว ให้คลิก <strong>ยุติเซสชัน</strong> (ไอคอนปิดเครื่อง) ข้างชื่อ หากยุติหลายเซสชัน ให้เลือกด้วยช่องทำเครื่องหมาย แล้วคลิกไอคอนเดียวกันเหนือรายการ</li>
-<li data-bai-block="32">ตรวจดูสิ่งที่เลือก หากเลือกหลายเซสชัน กล่องโต้ตอบจะแสดงเฉพาะจำนวน</li>
+<li data-bai-block="31">ตรวจดูชื่อและเจ้าของของเซสชันที่ต้องการยุติในรายการ เพราะหากเลือกหลายเซสชัน กล่องโต้ตอบจะแสดงเฉพาะจำนวน</li>
+<li data-bai-block="32">หากยุติเซสชันเดียว ให้คลิก <strong>ยุติเซสชัน</strong> (ไอคอนปิดเครื่อง) ข้างชื่อ หากยุติหลายเซสชัน ให้เลือกด้วยช่องทำเครื่องหมาย แล้วคลิกไอคอนเดียวกันเหนือรายการ</li>
 <li data-bai-block="33">คลิก <strong>ยุติ</strong></li>
 </ol>
-<p data-bai-block="34">ใช้ <strong>บังคับยุติ</strong> ในกล่องโต้ตอบเฉพาะเมื่อสถานะของเซสชันไม่เปลี่ยนเป็นเวลานานผิดปกติ การบังคับยุติไม่ได้ลบคอนเทนเนอร์ จึงต้องแจ้งผู้ดูแลระบบสูงสุดให้ลบ</p>
+<p data-bai-block="34">ใช้ <strong>บังคับยุติ</strong> ในกล่องโต้ตอบเฉพาะเมื่อคลิก <strong>ยุติ</strong> ไปแล้วและสถานะยังไม่เปลี่ยนเป็นเวลานานผิดปกติ คอนเทนเนอร์อาจค้างอยู่บนเซิร์ฟเวอร์ ให้แจ้งชื่อเซสชันแก่ผู้ดูแลระบบสูงสุดและขอให้ลบคอนเทนเนอร์</p>
 <p><a id="deployments"></a></p>
 <h2 data-bai-block="35" id="project_admin-การปรบใช">การปรับใช้<a class="hash-link" href="#project_admin-การปรบใช" aria-label="Direct link to การปรับใช้">#</a></h2>
 <p data-bai-block="36"><strong>การปรับใช้</strong> แสดงการปรับใช้ของโปรเจกต์พร้อมเจ้าของแต่ละรายการ</p>
 <ul>
-<li data-bai-block="37"><strong>กำลังให้บริการ</strong> <strong>หยุดชั่วคราว</strong> และ <strong>สิ้นสุดแล้ว</strong> ใช้สลับรายการ การปรับใช้ที่หยุดชั่วคราวคือการปรับใช้ที่ตั้งจำนวนเรพลิกาเป็น 0</li>
+<li data-bai-block="37"><strong>กำลังให้บริการ</strong> <strong>หยุดชั่วคราว</strong> และ <strong>สิ้นสุดแล้ว</strong> ใช้สลับรายการ การปรับใช้จะหยุดชั่วคราวเมื่อตั้งจำนวนเรพลิกาเป็น 0</li>
 <li data-bai-block="38">ตัวกรองค้นหาได้ด้วยชื่อ, URL ของเอนด์พอยต์ และการเปิดเป็นสาธารณะ</li>
 <li data-bai-block="39">หากต้องการดูรายละเอียดของการปรับใช้ ให้คลิกชื่อ หากต้องการดูการตั้งค่าที่ใช้รันอยู่ ให้คลิกหมายเลขในคอลัมน์ <strong>ฉบับแก้ไข</strong></li>
 <li data-bai-block="40">หากต้องการเปลี่ยนการปรับใช้ ให้คลิก <strong>แก้ไขการปรับใช้</strong> (ไอคอนดินสอ) ดูคำอธิบายการตั้งค่าได้ใน<a href="./deployment.html#model-serving">การปรับใช้</a></li>
@@ -275,7 +275,7 @@
 <div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="43">การปรับใช้ที่ลบแล้วกู้คืนไม่ได้ และเอนด์พอยต์จะไม่ตอบอีก</p>
+<p data-bai-block="43">การปรับใช้ที่ลบแล้วกู้คืนไม่ได้ และเอนด์พอยต์จะไม่ตอบอีก ให้แจ้งเจ้าของก่อนลบ</p>
 </div></div>
 
 
@@ -285,7 +285,7 @@
 </ol>
 <p><a id="project-admin-labels"></a></p>
 <h2 data-bai-block="46" id="project_admin-ปายกำกบ">ป้ายกำกับ<a class="hash-link" href="#project_admin-ปายกำกบ" aria-label="Direct link to ป้ายกำกับ">#</a></h2>
-<p data-bai-block="47">หากเซิร์ฟเวอร์รองรับป้ายกำกับ คุณจะติดป้ายที่มีคีย์และค่าให้เซสชันและการปรับใช้ แล้วใช้ป้ายนั้นกรองรายการได้</p>
+<p data-bai-block="47">หากเซิร์ฟเวอร์รองรับป้ายกำกับ คุณจะติดป้ายกำกับให้เซสชันและการปรับใช้ได้ แต่ละป้ายมีคีย์และค่า และใช้กรองรายการตามป้ายกำกับได้</p>
 <ul>
 <li data-bai-block="48">หากต้องการติดป้ายกำกับให้รายการเดียว ให้คลิก <strong>แก้ไขป้ายกำกับ</strong> ในแถวนั้น</li>
 <li data-bai-block="49">หากต้องการติดป้ายกำกับให้หลายเซสชัน ให้เลือกด้วยช่องทำเครื่องหมาย แล้วคลิก <strong>เพิ่มป้ายกำกับ</strong></li>
