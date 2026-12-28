@@ -4,134 +4,79 @@ navTitle: ภาคผนวก
 
 # ภาคผนวก
 
-<a id="multi-version-machine-learning-container-support"></a>
-
-## การสนับสนุนคอนเทนเนอร์การเรียนรู้ของเครื่องหลายเวอร์ชัน
-
-Backend.AI มีภาพเคอร์เนล ML และ HPC ที่สร้างไว้ล่วงหน้าหลายแบบ ผู้ใช้จึงสามารถใช้ห้องสมุดและแพ็คเกจหลักได้ทันทีโดยไม่ต้องติดตั้งแพ็คเกจด้วยตนเอง ที่นี่เราจะแสดงตัวอย่างที่ใช้ประโยชน์จากหลายเวอร์ชันของห้องสมุด ML หลายตัวทันที
-
-ไปที่หน้า เซสชัน และเปิดกล่องสนทนาเริ่มต้นเซสชัน อาจมีภาพเคอร์เนลหลายประเภทขึ้นอยู่กับการตั้งค่าการติดตั้ง
-
-![=700px](../images/various_kernel_images.webp)
-
-ที่นี่ ให้เลือกสภาพแวดล้อม TensorFlow 2.3 และสร้างเซสชัน
-
-![=700px](../images/session_launch_dialog_tf23.webp)
-
-เปิดเว็บเทอร์มินัลของเซสชันที่สร้างขึ้น และรันคำสั่ง Python ต่อไปนี้ คุณจะเห็นว่ามีการติดตั้ง TensorFlow เวอร์ชัน 2.3 อยู่
-
-![](../images/tf23_version_print.webp)
-
-คราวนี้ ให้เลือกสภาพแวดล้อม TensorFlow 1.15 เพื่อสร้างเซสชันการคำนวณ หากทรัพยากรไม่เพียงพอ ให้ลบเซสชันก่อนหน้าออก
-
-![=700px](../images/session_launch_dialog_tf115.webp)
-
-เปิดเว็บเทอร์มินัลของเซสชันที่สร้างขึ้นแล้วรันคำสั่ง Python เดียวกันกับที่ทำก่อนหน้านี้ คุณจะเห็นว่ามีการติดตั้ง TensorFlow เวอร์ชัน 1.15(.4) อยู่
-
-![](../images/tf115_version_print.webp)
-
-สุดท้าย ให้สร้างเซสชันการคำนวณโดยใช้ PyTorch เวอร์ชัน 1.9
-
-![=740px](../images/session_launch_dialog_pytorch17.webp)
-
-เปิดเว็บเทอร์มินัลของเซสชันที่สร้างขึ้น และรันคำสั่ง Python ต่อไปนี้ คุณจะเห็นว่ามีการติดตั้ง PyTorch เวอร์ชัน 1.9 อยู่
-
-![](../images/pytorch17_version_print.webp)
-
-เช่นนี้ คุณสามารถใช้เวอร์ชันต่าง ๆ ของไลบรารีหลัก เช่น TensorFlow และ PyTorch ผ่าน Backend.AI โดยไม่ต้องพยายามติดตั้งโดยไม่จำเป็น
-
-<a id="backend-ai-server-installation-guide"></a>
-
-## คู่มือการติดตั้งเซิร์ฟเวอร์ Backend.AI
-
-สำหรับ Backend.AI Server daemons/services จำเป็นต้องมีฮาร์ดแวร์ตามข้อกำหนดต่อไปนี้ เพื่อประสิทธิภาพสูงสุด ให้เพิ่มจำนวนทรัพยากรแต่ละรายการเป็นสองเท่า
-
-- Manager: 2 คอร์, 4 GiB หน่วยความจำ
-- Agent: 4 คอร์, 32 GiB หน่วยความจำ, NVIDIA GPU (สำหรับ GPU workload), > 512 GiB SSD
-- Webserver: 2 คอร์, 4 GiB หน่วยความจำ
-- App Proxy: 2 คอร์, 4 GiB หน่วยความจำ
-- PostgreSQL DB: 2 คอร์, 4 GiB หน่วยความจำ
-- Redis: 1 คอร์, 2 GiB หน่วยความจำ
-- Etcd: 1 คอร์, 2 GiB หน่วยความจำ
-
-แพ็คเกจที่ต้องติดตั้งล่วงหน้าบนโฮสต์ก่อนติดตั้งแต่ละบริการ:
-
-- WebUI: ระบบปฏิบัติการที่สามารถรันเบราว์เซอร์ล่าสุดได้ (Windows, Mac OS, Ubuntu เป็นต้น)
-- Manager: Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)
-- Agent: docker (≥19.03), CUDA/CUDA Toolkit (≥8, แนะนำ 11), nvidia-docker v2, Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)
-- Webserver: Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)
-- App Proxy: docker (≥19.03), docker-compose (≥1.24)
-- PostgreSQL DB: docker (≥19.03), docker-compose (≥1.24)
-- Redis: docker (≥19.03), docker-compose (≥1.24)
-- Etcd: docker (≥19.03), docker-compose (≥1.24)
-
-สำหรับเวอร์ชัน Enterprise, Backend.AI server daemons จะถูกติดตั้งโดยทีมสนับสนุนของ Lablup และมีการจัดส่งเอกสาร/บริการต่อไปนี้หลังจากการติดตั้งครั้งแรก:
-
-- DVD 1 แผ่น (รวมแพ็คเกจ Backend.AI)
-- คู่มือ GUI สำหรับผู้ใช้
-- คู่มือ GUI สำหรับผู้ดูแลระบบ
-- รายงานการติดตั้ง
-- การอบรม ณ สถานที่สำหรับผู้ใช้/ผู้ดูแลระบบครั้งแรก (3-5 ชั่วโมง)
-
-ข้อมูลการบำรุงรักษาและสนับสนุนผลิตภัณฑ์: สัญญาการค้ารวมค่าสมัครสมาชิกรายเดือน/รายปีสำหรับเวอร์ชัน Enterprise เป็นค่าเริ่มต้น การฝึกอบรมผู้ใช้/ผู้ดูแลระบบครั้งแรก (1-2 ครั้ง) และบริการสนับสนุนลูกค้าแบบมีสาย/ไร้สายจะให้บริการประมาณ 2 สัปดาห์หลังการติดตั้งครั้งแรก การสนับสนุนการอัปเดตรุ่นย่อยและบริการสนับสนุนลูกค้าผ่านช่องทางออนไลน์จะให้บริการเป็นเวลา 3-6 เดือน บริการบำรุงรักษาและสนับสนุนที่ให้บริการหลังจากนั้นอาจมีรายละเอียดที่แตกต่างกันขึ้นอยู่กับเงื่อนไขของสัญญา
+ดูว่า Backend.AI รองรับอะไรบ้าง และอ่านเรื่องส่วนอื่น ๆ ได้จากที่ใด
 
 <a id="backend-ai-feature-details"></a>
 
 ## รายละเอียดฟีเจอร์ของ Backend.AI
 
-**การสนับสนุนตัวเร่งความเร็ว**
+**Accelerator Support**
 
-| หมวดหมู่ | ความต้องการขั้นต่ำ | ฟีเจอร์เฉพาะ |
+| Category | Minimum | Dedicated features |
 | --- | --- | --- |
-| AMD | MI250X ขึ้นไป |  |
+| AMD | MI250X or later |  |
 | Furiosa | Warboy / RNGD |  |
 | Google | TPU |  |
 | Graphcore | IPU |  |
 | Groq | Groqcard |  |
 | HyperAccel | LPU |  |
-| Intel | Gaudi 2 และ 3 | การเรียกคืนทรัพยากรที่ไม่ได้ใช้งานอัตโนมัติตามการใช้หน่วยความจำ |
-| การสนับสนุน NVIDIA | CUDA compute capability 7.5 ขึ้นไป<br>- การอนุมานโมเดล: NVIDIA Hopper ขึ้นไป (ขึ้นอยู่กับการควอนไทซ์เป้าหมาย)<br>- การฝึกโมเดล: NVIDIA Ampere ขึ้นไป | (องค์กร) การจำลองเสมือนและการแชร์ GPU แบบเศษส่วน (fGPU) สำหรับคอนเทนเนอร์<br>มัลติ GPU ระดับคอนเทนเนอร์<br>รองรับ CUDA หลายเวอร์ชัน<br>รองรับ GPUDirect Storage<br>การรวม NGC (NVIDIA GPU Cloud)<br>การกำหนดค่าเครือข่าย GPU-GPU อัตโนมัติ |
-| Rebellions | ATOM / ATOM+ / ATOM-Max |  |
-| Sapeon | X220 / X330 |  |
-| Tenstorrent | Wormhole |  |
+| Intel | Gaudi 2 and 3 | Memory usage based automatic idle resource reclamation |
+| NVIDIA support | CUDA compute capability 7.5 or later<br>- Model inference: NVIDIA Hopper or later (depending on the target quantization)<br>- Model training: NVIDIA Ampere or later | (Enterprise) Fractional GPU virtualization and sharing for containers<br>Container-level multi GPU<br>Multiple CUDA library version support<br>GPUDirect storage support<br>NGC (NVIDIA GPU Cloud) image integration<br>GPU-GPU Network auto configuration |
+| Rebellions           | ATOM / ATOM+ / ATOM-Max                             |                                                       |
+| Sapeon               | X220 / X330                              |                                                       |
+| Tenstorrent          | Wormhole                                 |                                                       |
 
-**ฟีเจอร์อื่นๆ**
+**Other Features**
 
-| หมวดหมู่ | ฟีเจอร์ |
+| Category | Feature |
 | --- | --- |
-| การขยายขนาด | การติดตั้งในสถานที่บนเซิร์ฟเวอร์เปล่าหรือ VM |
-|  | ไฮบริดคลาวด์ (ภายในองค์กร + คลาวด์) |
-|  | โพลีคลาวด์ (การรวมกลุ่มคลาวด์หลายแห่ง) |
-| การจัดตารางเวลา | การจัดตารางเวลาและการติดตามที่รวมกันด้วย GUI ผู้ดูแลระบบ |
-|  | นโยบายทรัพยากรต่อผู้ใช้ |
-|  | นโยบายทรัพยากรต่อคีย์แพร์ |
-|  | นโยบายทรัพยากรต่อโปรเจกต์ |
-|  | การจัดตารางเวลาตามช่องว่างในการให้บริการ |
-|  | (องค์กร) การจัดการทรัพยากรตามการใช้งาน |
-| การแบ่งกลุ่มคลัสเตอร์ | กลุ่มทรัพยากรตามสเปค H/W และการใช้งาน |
-|  | (องค์กร) การควบคุมการเข้าถึงของผู้ใช้ไปยังกลุ่มทรัพยากร |
-|  | (องค์กร) การควบคุมการเข้าถึงโปรเจกต์ไปยังกลุ่มทรัพยากร |
-| ความปลอดภัย | การสร้าง Sandbox ผ่าน hypervisor/container |
-|  | บันทึกการเข้าถึงสำหรับแต่ละผู้ใช้ |
-|  | บันทึกการใช้งานต่อเซสชัน (คอนเทนเนอร์) |
-| UI / UX | อินเทอร์เฟซเว็บ GUI |
-|  | (องค์กร) อินเทอร์เฟซเว็บ GUI ของผู้ดูแลระบบ |
-|  | (องค์กร) อินเตอร์เฟซเว็บ MLOps pipeline |
-| การจัดการข้อมูล | EFS, NFS, SMB และระบบไฟล์ที่กระจาย (CephFS, GlusterFS, HDFS ฯลฯ) |
-|  | (องค์กร) การรวมโซลูชันการจัดเก็บ: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA |
-|  | การควบคุมการเข้าถึงข้อมูลอย่างละเอียดตามผู้ใช้/โปรเจกต์ |
-|  | การจัดการโควตาพื้นที่จัดเก็บต่อผู้ใช้/โปรเจกต์* |
-| การสนับสนุนนักพัฒนา | ภาษาการเขียนโปรแกรมทั่วไป (Python, C/C++ ฯลฯ) |
-|  | แอปเว็บแบบโต้ตอบ (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio ฯลฯ) |
-|  | การให้บริการเซสชันการคำนวณหลายประเภท (แบบโต้ตอบ, แบบแบตช์, แบบอนุมาน) |
-| สำหรับนักวิทยาศาสตร์ข้อมูล | ผู้ใช้ที่รันไลบรารีหลายเวอร์ชัน (เช่น TensorFlow, PyTorch) |
-|  | ผู้ใช้พร้อมกันของไลบรารีหลายเวอร์ชัน |
-|  | การอัปเดตไลบรารี ML เป็นระยะ |
-| การสนับสนุนลูกค้า (องค์กร) | การติดตั้งในสถานที่ (bare-metal / VM) |
-|  | การสนับสนุนการกำหนดค่า (ภายในองค์กร + คลาวด์) |
-|  | การฝึกอบรมผู้ดูแลระบบ / ผู้ใช้ |
-|  | การสนับสนุนสำหรับการอัปเดตเป็นเวอร์ชันล่าสุด |
-|  | การพัฒนาลำดับความสำคัญและการยกระดับ |
-|  | อิมเมจคอนเทนเนอร์ที่ปรับแต่ง / เคอร์เนลหรือที่เก็บเคอร์เนล |
+| Scaling | On-premise installation on both bare-metal / VM |
+|  | Hybrid cloud (on-premise + cloud) |
+|  | Polycloud (multi-cloud federation) |
+| Scheduling | Unified scheduling & monitoring with GUI admin |
+|  | Per-user resource policy |
+|  | Per-keypair resource policy |
+|  | Per-project resource policy |
+|  | Availability-slot based scheduling |
+|  | (Enterprise) Utilization based resource management |
+| Cluster partitioning | Resource groups by H/W spec and usage |
+|                      | (Enterprise) Access control of users to resource group |
+|                      | (Enterprise) Access control of project to resource group |
+| Security             | Sandboxing via hypervisor/container |
+|                      | Access logs for each user |
+|                      | Per session (container) logs |
+| UI / UX              | GUI web interface |
+|                      | (Enterprise) Admin GUI web interface |
+|                      | (Enterprise) MLOps pipeline web interface |
+| Data management      | EFS, NFS, SMB and distributed file system (CephFS, GlusterFS, HDFS, etc) |
+|                      | (Enterprise) Storage solution integration: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA |
+|                      | Fine-grained Access control to data by user/project |
+|                      | Per user/project based storage quota management* |
+| Developer support    | Universal programming languages (Python, C/C++, etc) |
+|                      | Interactive web apps (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio, etc) |
+|                      | Offering various type of computing sessions (Interactive, Batch, Inference) |
+| For data scientists  | User running multiple versions of libraries (e.g., TensorFlow, PyTorch) |
+|                      | Concurrent user of multiple versions of libraries |
+|                      | Periodic update of ML libraries |
+| Customer support (Enterprise) | On-site installation (bare-metal / VM) |
+|                      | Configuration support (on-premise + cloud) |
+|                      | Admin / user training |
+|                      | Support for updating to latest version |
+|                      | Priority development and escalation |
+|                      | Customized container image / kernel or kernel repository |
 
-\* สามารถใช้ได้เฉพาะกับพื้นที่เก็บข้อมูลที่รองรับการจัดการโควตาไดเรกทอรีเท่านั้น
+\* ONLY Available on storage supports directory quota management
+
+<a id="backend-ai-server-installation-guide"></a>
+
+## ติดตั้งเซิร์ฟเวอร์ Backend.AI
+
+คู่มือนี้อธิบายเฉพาะ WebUI ดูวิธีติดตั้งและดูแลเซิร์ฟเวอร์ได้ใน[เอกสาร Backend.AI](https://docs.backend.ai/en/latest/) (ภาษาอังกฤษ)
+
+<a id="references"></a>
+
+## เอกสารอ้างอิง
+
+- [เอกสาร Backend.AI](https://docs.backend.ai/en/latest/) (ภาษาอังกฤษ): การติดตั้งและดูแลเซิร์ฟเวอร์
+- [Client SDK สำหรับ Python](https://client-py.docs.backend.ai/en/latest/) (ภาษาอังกฤษ): การใช้ Backend.AI จาก Python และบรรทัดคำสั่ง
+- [รีลีสของ WebUI](https://github.com/lablup/backend.ai-webui/releases) (ภาษาอังกฤษ): สิ่งที่เปลี่ยนแปลงในแต่ละเวอร์ชัน
