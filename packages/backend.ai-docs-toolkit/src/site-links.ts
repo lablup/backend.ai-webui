@@ -1,4 +1,4 @@
-/** Links and texts that a site writes in its settings: the footer. */
+/** Links and texts that a site writes in its settings: the footer and the welcome page. */
 import type { LocalizedText } from "./config.js";
 import { WEBSITE_LABELS } from "./config.js";
 import { escapeHtml } from "./markdown-extensions.js";

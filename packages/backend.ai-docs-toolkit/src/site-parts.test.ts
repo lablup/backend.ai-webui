@@ -1,4 +1,4 @@
-/** Third level, footer and question panel, checked on the files a build writes. */
+/** Welcome page, third level, footer and question panel, checked on the files a build writes. */
 import { after, before, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -22,6 +22,35 @@ const NESTED = FLAT.replace(
   "        - path: share.md\n        - path: admin/roles.md\n",
   "          items:\n            - path: share.md\n            - path: admin/roles.md\n",
 );
+const WELCOME = `
+title: What do <you> need?
+description: Plain & simple.
+eyebrow: Fixture manual
+tasksTitle: Common <tasks>
+tasks:
+  - { title: Start here, note: Menu, link: start.md#first }
+sections:
+  - type: steps
+    half: true
+    title: In order
+    items:
+      - { title: One, link: start.md }
+      - { title: Two }
+  - type: links
+    half: true
+    title: Elsewhere
+    items:
+      - { title: Other site, icon: globe, link: "https://example.com/docs" }
+      - { title: Folders, link: folders.md }
+  - type: cards
+    title: Features
+    items:
+      - { title: Folders, icon: folder, description: Files, action: Read, link: folders.md }
+  - type: goals
+    title: Goals
+    items:
+      - { title: I want to share, note: Share, link: share.md }
+`;
 const FOOTER = `
   footer:
     groups:
@@ -112,9 +141,15 @@ describe("a site that uses none of the parts", () => {
   it("writes no file and no markup of them", async () => {
     const out = await build();
     const files = allFiles(out);
-    assert.ok(!files.some((f) => /nav-tree|site-footer|assistant/.test(f)));
+    assert.ok(
+      !files.some((f) => /welcome|nav-tree|site-footer|assistant/.test(f)),
+    );
     for (const f of files.filter((name) => name.endsWith(".html"))) {
-      assert.doesNotMatch(read(out, f), /doc-tree|site-footer|assistant/, f);
+      assert.doesNotMatch(
+        read(out, f),
+        /welcome-|doc-tree|site-footer|assistant/,
+        f,
+      );
     }
     assert.match(read(out, "en/start.html"), /<footer class="docfoot">/);
   });
@@ -271,6 +306,195 @@ describe("the first level as header sections, with a third level", () => {
     assert.match(
       between(html, '<nav class="pagination-nav', "</nav>"),
       /&middot; Admin/,
+    );
+  });
+});
+
+describe("welcome page", () => {
+  const website = "  welcomePage: welcome.yaml\n";
+
+  it("replaces the home page of the languages that have the file", async () => {
+    const out = await build({
+      website,
+      files: { "src/en/welcome.yaml": WELCOME },
+    });
+    const html = read(out, "en/index.html");
+    assert.match(html, /<div class="doc-page doc-page--welcome">/);
+    assert.match(html, /<h1[^>]*>What do &lt;you&gt; need\?<\/h1>/);
+    assert.match(html, /href="\.\/start\.html#first"/);
+    assert.match(
+      html,
+      /href="https:\/\/example\.com\/docs" target="_blank" rel="noopener noreferrer"/,
+    );
+    assert.match(html, /<ol class="welcome-list welcome-list--steps">/);
+    assert.equal(html.match(/welcome-band--halves/g)?.length, 1);
+    assert.equal(html.match(/<h1/g)?.length, 1);
+    assert.match(html, /assets\/welcome\.[\w-]+\.css/);
+    // The browser tab, share cards and search engines name the document too.
+    const doc = /<title>(.*) - English<\/title>/.exec(html)?.[1];
+    assert.ok(doc);
+    assert.ok(
+      html.includes(
+        `<meta property="og:title" content="What do &lt;you&gt; need? - ${doc}" />`,
+      ),
+    );
+    // The narrow-screen drawer still lists the pages.
+    assert.match(sidebar(html), /folders\.html/);
+
+    const ko = read(out, "ko/index.html");
+    assert.match(ko, /doc-page--home/);
+    assert.doesNotMatch(ko, /welcome\./);
+    assert.doesNotMatch(read(out, "en/start.html"), /welcome\./);
+  });
+
+  it("heads the tasks, and puts the version switcher beside the title when there is no eyebrow", async () => {
+    const page = async (content: string) =>
+      read(
+        await build({ website, files: { "src/en/welcome.yaml": content } }),
+        "en/index.html",
+      );
+    const full = await page(WELCOME);
+    assert.match(
+      full,
+      /<h2 [^>]*id="welcome-tasks-title">Common &lt;tasks&gt;<\/h2>\s*<ul class="welcome-tasks" aria-labelledby="welcome-tasks-title">/,
+    );
+    assert.doesNotMatch(full, /welcome-hero__top--title/);
+
+    const short = await page(
+      WELCOME.replace(/eyebrow: .*\n/, "").replace(/tasksTitle: .*\n/, ""),
+    );
+    assert.doesNotMatch(short, /welcome-tasks-title|welcome-hero__eyebrow/);
+    assert.match(short, /<ul class="welcome-tasks">/);
+    assert.match(
+      between(short, "welcome-hero__top--title", "</div>\n"),
+      /<h1 class="welcome-hero__title">/,
+    );
+  });
+
+  it("finds a heading by its own id, whatever the page adds in front of it", async () => {
+    const heading = "# The start page\n\n## Set up\n\n## 첫 단계\n\nText.\n";
+    const links = `
+title: Fixture
+tasks:
+  - { title: A, link: start.md#set-up }
+  - { title: B, link: "start.md#%EC%B2%AB-%EB%8B%A8%EA%B3%84" }
+`;
+    for (const [mode, prefix] of [
+      ["prefixed", "start-"],
+      ["source", ""],
+    ]) {
+      const out = await build({
+        website: `${website}markdown:\n  headingIds: ${mode}\n`,
+        files: { "src/en/start.md": heading, "src/en/welcome.yaml": links },
+        strict: false,
+      });
+      const html = read(out, "en/index.html");
+      const page = read(out, "en/start.html");
+      for (const id of [`${prefix}set-up`, `${prefix}첫-단계`]) {
+        assert.ok(page.includes(`id="${id}"`), `${mode}: ${id} on the page`);
+        assert.ok(html.includes(`href="./start.html#${id}"`), `${mode}: ${id}`);
+      }
+    }
+  });
+
+  it("links index.md to the home page", async () => {
+    const out = await build({
+      website,
+      files: {
+        "src/en/welcome.yaml":
+          "title: Fixture\ntasks:\n  - { title: Home, link: index.md }\n",
+      },
+    });
+    assert.match(
+      between(read(out, "en/index.html"), 'class="welcome-tasks"', "</ul>"),
+      /href="\.\/index\.html"/,
+    );
+  });
+
+  it("stops at a language that also has a root index.md", async () => {
+    await assert.rejects(
+      build({
+        website: `${website}  pageUrls: folder\n`,
+        navigation: `\n    - path: index.md${FLAT}`,
+        files: {
+          "src/en/index.md": "# Home\n",
+          "src/ko/index.md": "# Home\n",
+          "src/en/welcome.yaml": WELCOME,
+        },
+      }),
+      /two home pages/,
+    );
+  });
+
+  it("reports a link to a missing page or anchor and leaves the item out", async () => {
+    const files = {
+      "src/en/welcome.yaml": WELCOME.replace("start.md#first", "start.md#gone"),
+    };
+    // A strict build ends the process, so this one only reports.
+    warnings.length = 0;
+    const out = await build({ website, files, strict: false });
+    assert.ok(
+      warnings.some(
+        (w) => w.includes("start.md#gone") && w.includes("tasks[0]"),
+      ),
+    );
+    assert.doesNotMatch(read(out, "en/index.html"), /welcome-task/);
+  });
+
+  for (const [name, content, message] of [
+    ["an unknown key", WELCOME.replace("eyebrow", "eyebrw"), /eyebrw/],
+    ["an unknown section", WELCOME.replace("cards", "crads"), /crads/],
+    ["an unknown icon", WELCOME.replace("globe", "planet"), /planet/],
+    [
+      "a script address",
+      WELCOME.replace("https://example.com/docs", "javascript:alert(1)"),
+      /must be an https/,
+    ],
+    [
+      "an address without TLS",
+      WELCOME.replace("https://example.com/docs", "http://example.com/docs"),
+      /must be an https/,
+    ],
+  ] as const) {
+    it(`stops the build at ${name}`, async () => {
+      await assert.rejects(
+        build({ website, files: { "src/en/welcome.yaml": content } }),
+        message,
+      );
+    });
+  }
+
+  it("keeps a step without its link in an offline copy", async () => {
+    const out = await build({
+      website,
+      standalone: true,
+      files: {
+        "src/en/welcome.yaml": `
+title: Fixture
+sections:
+  - type: steps
+    title: Steps
+    items:
+      - { title: Install the server, link: "https://example.com/docs" }
+      - { title: Log in, link: start.md }
+  - type: links
+    title: Links
+    items:
+      - { title: Elsewhere, link: "https://example.com/docs" }
+`,
+      },
+    });
+    const page = allFiles(out).find((f) => f.endsWith("en/index.html"));
+    const html = read(out, page!);
+    assert.match(html, /welcome-step__title">Install the server</);
+    assert.match(html, />Log in</);
+    assert.doesNotMatch(html, /Elsewhere|example\.com\/docs/);
+  });
+
+  it("does not accept a path outside the language folder", async () => {
+    await assert.rejects(
+      build({ website: "  welcomePage: ../welcome.yaml\n" }),
+      /website\.welcomePage/,
     );
   });
 });

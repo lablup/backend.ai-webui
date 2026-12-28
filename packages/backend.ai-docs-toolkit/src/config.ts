@@ -157,6 +157,12 @@ export interface WebsiteConfig {
    * `section`: one per heading, with all of its text; a result opens there.
    */
   searchUnit?: "page" | "section";
+  /**
+   * File name of the welcome page in each language folder, e.g. `welcome.yaml`.
+   * It replaces the generated home page of a language that has the file, in
+   * every version that has it. Off when unset. See `welcome-page.ts`.
+   */
+  welcomePage?: string;
   /** Groups of links at the end of every page. Off when unset. See `site-footer.ts`. */
   footer?: FooterConfig;
   /**
