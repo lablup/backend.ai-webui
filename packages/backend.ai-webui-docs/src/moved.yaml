@@ -1,15 +1,21 @@
 # Old address: new address, for all languages. See docs-toolkit README.
-agent_summary.md#columns: agent_summary.md#columns
-dashboard.md#import-github-repository: start_from_url.md#import-github-repository
-dashboard.md#import-gitlab-repository: start_from_url.md#import-gitlab-repository
-dashboard.md#import-hugging-face-model: start_from_url.md#import-hugging-face-model
-dashboard.md#import-notebook: start_from_url.md#import-notebook
 deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#model-deployment: admin_deployments.md
 admin_menu.md#project: admin_scheduler.md#fair-share-project
 admin_menu.md#user: admin_scheduler.md#fair-share-user
+
+
+# Getting started
+
+
+# Sessions
+agent_summary.md#columns: agent_summary.md#columns
+dashboard.md#import-github-repository: start_from_url.md#import-github-repository
+dashboard.md#import-gitlab-repository: start_from_url.md#import-gitlab-repository
+dashboard.md#import-hugging-face-model: start_from_url.md#import-hugging-face-model
+dashboard.md#import-notebook: start_from_url.md#import-notebook
 appendix.md#using-mlflow: session_apps.md#using-mlflow
 my_environments.md#copying-the-image-path: my_environments.md#copying-the-image-path
 my_environments.md#customizing-table-columns: my_environments.md#my-environments
@@ -27,3 +33,18 @@ sessions_all.md#query-compute-session-log: session_page.md#query-compute-session
 sessions_all.md#result-badge-colors: session_page.md#session-scheduling-history
 sessions_all.md#use-web-terminal: session_apps.md#use-web-terminal
 sessions_all.md#utilizing-converted-images-of-ongoing-sessions: my_environments.md#utilizing-converted-images-of-ongoing-sessions
+
+
+# Storage and chat
+
+
+# Deployments
+
+
+# Administration: people, projects and sessions
+
+
+# Administration: resources and environments
+
+
+# Administration: system pages
