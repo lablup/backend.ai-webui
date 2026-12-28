@@ -42,7 +42,7 @@ If **Mount** is on and **Download** or **Upload** is off, users can read and cha
 
 ## Set the permissions for project folders
 
-In a project folder, users have every permission that the domain, the project, or their own [keypair resource policy](#keypair-resource-policy) grants. To take a permission away, you have to remove it from all three.
+In a project folder, users have every permission that the domain, the project, or their own [keypair resource policy](#keypair-resource-policy) grants. To take a permission away, you have to remove it from all three. The permissions of the domain and the project also apply to users' own folders.
 
 ![](../images/project_folder_permission_tab.webp)
 
@@ -79,7 +79,7 @@ This tab changes the keypair resource policies. To take a permission away, remov
 4. Select the permissions.
 5. Click **Save**.
 
-The change applies to everyone with that policy. To change one person only, [create another policy](#create-a-resource-policy) and assign it to that person's main access key.
+The change applies to everyone with that policy, in project folders too. To change one person only, [create another policy](#create-a-resource-policy) and assign it to that person's main access key.
 
 <a id="quota-settings"></a>
 
