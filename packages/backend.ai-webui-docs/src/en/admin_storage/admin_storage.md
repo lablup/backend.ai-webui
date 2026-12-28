@@ -36,7 +36,7 @@ On the **Storages** tab, click the name of a host. **Storage Host Info** opens w
 | **Invite** | Invite others to a user folder |
 | **Set Permission** | Set the permission of single users on a project folder |
 
-With **Mount** but without **Download** and **Upload**, users can work with the files in a session but cannot transfer them. The dialog asks you to confirm this combination.
+If **Mount** is on and **Download** or **Upload** is off, users can work with the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.
 
 <a id="project-folder-permission"></a>
 
@@ -51,9 +51,9 @@ A project folder has every permission that its domain or its project grants. To 
 3. Select the permissions.
 4. Click **Save**.
 
-In the **Projects** table, the marks show where a permission comes from: **Set on project** or **Inherited from domain**.
+In the **Projects** table, the marks show where a permission comes from: **Set on project** or **Inherited from domain**. If both grant it, you see only **Set on project**.
 
-To give several projects the same permissions, select them and click **Edit Permissions**.
+To give several projects the same permissions, select them and click **Edit Permissions**. You can select projects on one page of the list at a time.
 
 :::warning
 For several projects, the dialog starts with everything selected. Saving replaces the permissions of all of them.
@@ -63,17 +63,23 @@ For several projects, the dialog starts with everything selected. Saving replace
 
 ## Set the permissions for user folders
 
-What users can do with their own folders depends on the [keypair resource policy](#keypair-resource-policy) of their main access key. The tab lists these policies.
+For their own folders, users have every permission that at least one of these grants:
+
+- the [keypair resource policy](#keypair-resource-policy) of their main access key
+- their domain
+- a project they belong to
+
+This tab changes the policies. To take a permission away, remove it from all three.
 
 ![](../images/user_folder_permission_tab.webp)
 
 1. Open the **User Folder Permissions** tab.
-2. To find the policy of one person, add a filter on **User**. **Assigned Keypairs** then shows which keypairs of this person use each policy, with the main access key first.
+2. To find the policy of one person, add a filter on **User**. It has only users of your current domain. **Assigned Keypairs** then shows which keypairs of this person use each policy, with the main access key first.
 3. Click **Edit Permissions** next to the policy.
 4. Select the permissions.
 5. Click **Save**.
 
-The change applies to everyone with that policy.
+The change applies to everyone with that policy. Users keep a permission that their domain or a project also grants.
 
 <a id="quota-settings"></a>
 

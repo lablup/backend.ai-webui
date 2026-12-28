@@ -8,7 +8,7 @@ An agent is a machine that runs sessions. A resource group is a set of agents th
 
 Only superadmins can open it: in the admin console, **Infrastructure** > **Resources**. This page covers the tabs **Agent** and **Resource Group**.
 
-The third tab, **Storages**, has [a page of its own](#storages).
+The remaining tab, **Storages**, has [a page of its own](#storages).
 
 <a id="manage-agent-nodes"></a>
 
@@ -24,7 +24,7 @@ The third tab, **Storages**, has [a page of its own](#storages).
 
 ![](../images/agent_list.webp)
 
-On **Sessions**, **Running** lists the sessions that still hold resources of the agent and **Finished** those that have ended. With the [experimental feature](#experimental-features) **Session resource grid view** turned on, you can also show the sessions [as a grid](#session-list-view-and-refresh).
+On **Sessions**, **Running** lists the sessions that have not ended, including those still starting, and **Finished** those that have ended. With the [experimental feature](#experimental-features) **Session resource grid view** turned on, you can also show the sessions [as a grid](#session-list-view-and-refresh).
 
 <a id="set-schedulable-status-of-agent-nodes"></a>
 
@@ -54,10 +54,10 @@ Sessions that are still running on the agent may be affected.
 2. In **Agent Info**, open **Sessions** and wait until no session is running.
 3. Click **Stop Agent** or **Restart Agent**. **Stop Agent** works only while the agent is connected.
 4. Click **Confirm**.
-5. After the maintenance, click **Start Agent** if you stopped the agent.
+5. If you stopped the agent, find it under **Inactive** after the maintenance and click **Start Agent**.
 6. Turn **Schedulable** on again.
 
-A message tells you that the request was sent. If the machine cannot carry it out, you see the reason instead.
+A message tells you that the request was sent. If the request fails, you see an error message instead.
 
 <a id="manage-resource-group"></a>
 
@@ -80,9 +80,9 @@ The new group belongs to your current domain from the start.
 
 ![](../images/resource_group_page.webp)
 
-**Active** and **Inactive** above the list choose which groups you see. **Default** marks the group that an agent joins when it names no group, or one that does not exist. There is at most one.
+**Active** and **Inactive** above the list choose which groups you see. **Default** marks the group that an agent joins when it registers for the first time without the name of a known group. There is at most one, and you cannot change it in the WebUI.
 
-To sort groups with labels of your own, click **Edit labels** in a row, or select several groups and click **Add labels**.
+To sort groups with labels of your own, point to the label cell of a row and click **Edit labels**. For several groups, select them and click **Add labels**. Older servers do not have these buttons.
 
 <a id="resource-group-detail-drawer"></a>
 
@@ -101,11 +101,11 @@ To sort groups with labels of your own, click **Edit labels** in a row, or selec
 
 | Setting | What it does |
 |---|---|
-| **Allowed session types** | The types of sessions that can run here. Choose at least one. |
+| **Allowed session types** | The types of sessions that can run here. Choose at least one. A new group starts with **Interactive** and **Batch**. |
 | **App Proxy Server Address** | The address of the App Proxy. App traffic, for example of Jupyter, then goes through it straight to the agent and not through the manager. |
-| **SFTP Storage Proxies** | The storage proxies that serve the upload sessions of this group. With none selected, the group is not tied to a particular proxy. |
+| **SFTP Storage Proxies** | The storage proxies whose upload sessions run in this group. With none selected, **Run SFTP server** does not use this group. A group with a proxy selected is no longer offered for other sessions. |
 | **Active** | Whether the group can be used. |
-| **Public** | Turn it off to keep the group for system sessions such as SFTP uploads. Users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: that depends on the domain, project and keypair. |
+| **Public** | Turn it off to keep the group for system sessions such as SFTP uploads. Regular users then no longer see it and cannot start sessions in it. Turning it on does not give anyone access: that depends on the domain, project and keypair. |
 | **Scheduler** | Which waiting session starts next. `FIFO`: the oldest. `LIFO`: the newest. `DRF`: shares the resources as evenly as possible between users. `Fair Share`: whoever used less recently, as set on the [Scheduler page](#fair-share-scheduler). |
 | **Pending Timeout** | How long a session can wait, in seconds, before it is cancelled. 0 means no limit. |
 | **Retries to skip pending session** | How often the scheduler tries one waiting session before it goes on to the next. This keeps a session that does not fit from blocking the others. Empty means the value of the whole installation, normally 3. |
@@ -114,13 +114,13 @@ To sort groups with labels of your own, click **Edit labels** in a row, or selec
 
 ### Default options
 
-**Resource Group Info** also has the tabs **Default Session Options** and **Default Deployment Options**. Their values apply to new sessions and deployments that do not set the value themselves. Each part has its own edit button.
+**Resource Group Info** also has the tabs **Default Session Options** and **Default Deployment Options**. Their values apply to new sessions and deployments that do not set the value themselves. Point to a part to see its edit button.
 
 ![=800px](../images/resource_group_detail_drawer.webp)
 
-- **Session Execution Options**: image, resources and start settings, including the bootstrap script.
+- **Session Execution Options**: image, resources, cluster mode and start settings, such as the bootstrap script. For batch sessions, also the start time and the time limit.
 - **Scheduler Options**: priority and whether a session can be preempted. **Failure Policy** decides what happens when a container does not start, and **Agent Selection Policy** how strictly a chosen agent is used.
-- **Handler Options**: the time limit and the number of retries, for all handlers or for single ones. **Default Deployment Options** has only this part.
+- **Handler Options**: the time limit and the number of retries, for all handlers or for single ones. An empty field means no limit. For a single handler, it means the value for all handlers. **Default Deployment Options** has only this part.
 
 <a id="bulk-edit-resource-groups"></a>
 
