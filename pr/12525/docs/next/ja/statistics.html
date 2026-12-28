@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。割り当てよりずっと少ししか使っていない場合は、次のセッションの割り当てを減らせます。" />
+  <meta name="description" content="自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。実際に使った量が割り当てを大きく下回っている場合は、次のセッションの割り当てを減らせます。平均ではなく、最大の使用量を目安にします。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/statistics.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="統計" />
-  <meta property="og:description" content="自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。割り当てよりずっと少ししか使っていない場合は、次のセッションの割り当てを減らせます。" />
+  <meta property="og:description" content="自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。実際に使った量が割り当てを大きく下回っている場合は、次のセッションの割り当てを減らせます。平均ではなく、最大の使用量を目安にします。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/statistics.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="統計" />
-  <meta name="twitter:description" content="自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。割り当てよりずっと少ししか使っていない場合は、次のセッションの割り当てを減らせます。" />
+  <meta name="twitter:description" content="自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。実際に使った量が割り当てを大きく下回っている場合は、次のセッションの割り当てを減らせます。平均ではなく、最大の使用量を目安にします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"統計","inLanguage":"ja","description":"自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。割り当てよりずっと少ししか使っていない場合は、次のセッションの割り当てを減らせます。","dateModified":"2026-12-28T16:07:44.000Z","url":"https://webui.docs.backend.ai/next/ja/statistics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"統計","inLanguage":"ja","description":"自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。実際に使った量が割り当てを大きく下回っている場合は、次のセッションの割り当てを減らせます。平均ではなく、最大の使用量を目安にします。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/statistics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/statistics.html" />
   <link rel="alternate" hreflang="en" href="../en/statistics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/statistics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -159,20 +159,20 @@
 </nav>
     <section class="chapter" id="chapter-statistics">
 <h1 data-bai-block="0" id="statistics-統計">統計<a class="hash-link" href="#statistics-統計" aria-label="Direct link to 統計">#</a></h1>
-<p data-bai-block="1">自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。割り当てよりずっと少ししか使っていない場合は、次のセッションの割り当てを減らせます。</p>
+<p data-bai-block="1">自分のセッションに割り当てられたリソースの量と、そのうち実際に使った量を確認できます。実際に使った量が割り当てを大きく下回っている場合は、次のセッションの割り当てを減らせます。平均ではなく、最大の使用量を目安にします。</p>
 <p><a id="allocation-history"></a></p>
 <h2 data-bai-block="2" id="statistics-割り当てられた量を確認する">割り当てられた量を確認する<a class="hash-link" href="#statistics-割り当てられた量を確認する" aria-label="Direct link to 割り当てられた量を確認する">#</a></h2>
 <p data-bai-block="3"><strong>割り当て履歴</strong>には、セッションの数と、割り当てられたCPUコア、メモリ、GPUが表示されます。<strong>期間</strong>で<strong>1日</strong>または<strong>1週間</strong>を選択します。</p>
 <p><figure data-bai-block="4" class="doc-figure"><img src="./images/usage_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 20.1</figcaption></figure>
 </p>
-<p data-bai-block="5">集計の対象は、終了したセッションだけです。<a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">フラクショナルGPU</a>を使うと、GPUの数が物理的なGPUの数と異なることがあります。</p>
+<p data-bai-block="5">グラフの各点は、その時点で実行されていたセッションの合計です。集計の対象は、終了したセッションだけです。<a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">フラクショナルGPU</a>を使うと、GPUの数が物理的なGPUの数と異なることがあります。</p>
 <p><a id="user-session-history"></a></p>
 <h2 data-bai-block="6" id="statistics-使った量を確認する">使った量を確認する<a class="hash-link" href="#statistics-使った量を確認する" aria-label="Direct link to 使った量を確認する">#</a></h2>
-<p data-bai-block="7"><strong>ユーザーセッション履歴</strong>では、リソースごとに、セッションに割り当てられた量と使った量を比べられます。</p>
+<p data-bai-block="7"><strong>ユーザーセッション履歴</strong>では、リソースごとに、自分のすべてのセッションに割り当てられた量の合計と、使った量の合計を比べられます。1つのセッションについては、<a href="./session_page.html#session-detail-panel">セッションの詳細</a>で確認します。</p>
 <ul>
 <li data-bai-block="8"><strong>capacity</strong>: 割り当てられた量</li>
 <li data-bai-block="9"><strong>used</strong>: 使った量</li>
-<li data-bai-block="10"><strong>Avg Used</strong>（赤い破線）: 期間全体の平均使用量。<strong>CPU Util</strong>では、この線は正しくありません。</li>
+<li data-bai-block="10"><strong>Avg Used</strong>（赤い破線）: 期間全体の平均使用量。<strong>CPU Util</strong>では、この線は正しくないため、グラフを見てください。</li>
 </ul>
 <p data-bai-block="11">最初は今日の分だけが表示されます。別の日付は左上で選択します。30日を超える期間でデータが欠けている場合は、期間を短くします。使用量の少ない日が省かれることがあるためです。</p>
 <p><figure data-bai-block="12" class="doc-figure"><img src="./images/user_session_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 20.2</figcaption></figure>

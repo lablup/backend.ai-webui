@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เริ่มจาก URL" />
   <meta name="twitter:description" content="นำโน้ตบุ๊ก ที่เก็บโค้ด หรือโมเดลเข้ามาใน Backend.AI จากที่อยู่เว็บได้ โดยไม่ต้องดาวน์โหลดลงคอมพิวเตอร์ก่อน" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เริ่มจาก URL","inLanguage":"th","description":"นำโน้ตบุ๊ก ที่เก็บโค้ด หรือโมเดลเข้ามาใน Backend.AI จากที่อยู่เว็บได้ โดยไม่ต้องดาวน์โหลดลงคอมพิวเตอร์ก่อน","dateModified":"2026-12-28T16:08:30.000Z","url":"https://webui.docs.backend.ai/next/th/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เริ่มจาก URL","inLanguage":"th","description":"นำโน้ตบุ๊ก ที่เก็บโค้ด หรือโมเดลเข้ามาใน Backend.AI จากที่อยู่เว็บได้ โดยไม่ต้องดาวน์โหลดลงคอมพิวเตอร์ก่อน","dateModified":"2026-12-28T16:44:54.000Z","url":"https://webui.docs.backend.ai/next/th/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -164,29 +164,29 @@
 <p data-bai-block="2">ใน<a href="./dashboard.html#dashboard">แดชบอร์ด</a> คลิก <strong>เริ่มเลย</strong> บนการ์ด <strong>เริ่มจาก URL</strong> แล้วเลือกแท็บของแหล่งที่มา</p>
 <p><a id="import-notebook"></a></p>
 <h2 data-bai-block="3" id="start_from_url-รนโนตบก">รันโน้ตบุ๊ก<a class="hash-link" href="#start_from_url-รนโนตบก" aria-label="Direct link to รันโน้ตบุ๊ก">#</a></h2>
+<p data-bai-block="4">เซสชันเป็นผู้ดาวน์โหลดโน้ตบุ๊ก ไม่ใช่เบราว์เซอร์ เซสชันจึงต้องเข้าถึงที่อยู่นั้นได้ และใช้ <code>localhost</code> หรือ <code>127.0.0.1</code> ไม่ได้ ที่อยู่ที่มีพอร์ต ช่องว่าง (<code>%20</code>) หรือส่วนที่ขึ้นต้นด้วย <code>?</code> ก็ใช้ไม่ได้</p>
 <ol>
-<li data-bai-block="4">ใน <strong>นำเข้าโน้ตบุ๊ก</strong> ป้อนที่อยู่ของโน้ตบุ๊กใน <strong>URL โน้ตบุ๊ก</strong> ที่อยู่ต้องลงท้ายด้วย <code>.ipynb</code></li>
-<li data-bai-block="5">คลิก <strong>นำเข้าและรัน</strong> เซสชันจะเริ่มและดาวน์โหลดโน้ตบุ๊ก หากต้องการเลือกสภาพแวดล้อมและทรัพยากรเอง ให้เปิดเมนูข้างปุ่มแล้วคลิก <strong>เริ่มด้วยตัวเลือก</strong></li>
-<li data-bai-block="6">เมื่อเซสชันทำงานแล้ว คลิก <strong>เรียกใช้แอป Jupyter Notebook</strong> ในการแจ้งเตือน</li>
+<li data-bai-block="5">ใน <strong>นำเข้าโน้ตบุ๊ก</strong> ป้อนที่อยู่ของโน้ตบุ๊กใน <strong>URL โน้ตบุ๊ก</strong> ที่อยู่ต้องลงท้ายด้วย <code>.ipynb</code> จะใช้ที่อยู่ของหน้าโน้ตบุ๊กบน GitHub ก็ได้</li>
+<li data-bai-block="6">คลิก <strong>นำเข้าและรัน</strong> เซสชันจะเริ่มและดาวน์โหลดโน้ตบุ๊กไปไว้ใน <code>/home/work</code> หากต้องการเลือกสภาพแวดล้อมและทรัพยากรเอง หรือเมานต์โฟลเดอร์ ให้เปิดเมนูข้างปุ่มแล้วคลิก <strong>เริ่มด้วยตัวเลือก</strong></li>
+<li data-bai-block="7">เมื่อเซสชันทำงานแล้ว คลิก <strong>เรียกใช้แอป Jupyter Notebook</strong> ในการแจ้งเตือน หากปิดการแจ้งเตือนไปแล้ว ให้เปิด Jupyter จาก<a href="./session_apps.html#use_session">ตัวเปิดแอป</a>ของเซสชัน</li>
 </ol>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>รูปที่ 17.1</figcaption></figure>
+<p data-bai-block="8">โน้ตบุ๊กจะถูกลบเมื่อเซสชันจบลง หากต้องการเก็บไว้ ให้คัดลอกไปยังโฟลเดอร์ที่เมานต์</p>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>รูปที่ 17.1</figcaption></figure>
 </p>
-<p data-bai-block="8">เซสชันเป็นผู้ดาวน์โหลดโน้ตบุ๊ก ไม่ใช่เบราว์เซอร์ เซสชันจึงต้องเข้าถึงที่อยู่นั้นได้ และใช้ <code>localhost</code> หรือ <code>127.0.0.1</code> ไม่ได้ ที่อยู่ที่มีพอร์ต ช่องว่าง (<code>%20</code>) หรือส่วนที่ขึ้นต้นด้วย <code>?</code> ก็ใช้ไม่ได้</p>
-<p data-bai-block="9">หากต้องการแชร์โน้ตบุ๊ก ให้ป้อนที่อยู่ของโน้ตบุ๊ก แล้วคัดลอกโค้ดของแบดจ์ที่ด้านล่างของแท็บไปใส่ใน README หรือหน้าเว็บ ผู้ที่มีบัญชีใน WebUI นี้คลิกแบดจ์ แล้วคลิก <strong>นำเข้าและรัน</strong></p>
+<p data-bai-block="10">หากต้องการแชร์โน้ตบุ๊ก ให้ป้อนที่อยู่ของโน้ตบุ๊ก แล้วคัดลอกโค้ดของแบดจ์ที่ด้านล่างของแท็บไปใส่ใน README หรือหน้าเว็บ ผู้ที่มีบัญชีใน WebUI นี้คลิกแบดจ์ แล้วคลิก <strong>นำเข้าและรัน</strong></p>
 <p><a id="import-github-repository"></a></p>
-<h2 data-bai-block="10" id="start_from_url-คดลอกทเกบโคดจาก-github">คัดลอกที่เก็บโค้ดจาก GitHub<a class="hash-link" href="#start_from_url-คดลอกทเกบโคดจาก-github" aria-label="Direct link to คัดลอกที่เก็บโค้ดจาก GitHub">#</a></h2>
-<p data-bai-block="11">ใช้ได้เฉพาะที่เก็บโค้ดสาธารณะบน github.com และ gitlab.com โปรเจกต์ GitLab ที่อยู่ในกลุ่มย่อยใช้ไม่ได้</p>
+<h2 data-bai-block="11" id="start_from_url-คดลอกทเกบโคดจาก-github">คัดลอกที่เก็บโค้ดจาก GitHub<a class="hash-link" href="#start_from_url-คดลอกทเกบโคดจาก-github" aria-label="Direct link to คัดลอกที่เก็บโค้ดจาก GitHub">#</a></h2>
+<p data-bai-block="12">ใช้ได้เฉพาะที่เก็บโค้ดสาธารณะบน github.com และ gitlab.com โปรเจกต์ GitLab ที่อยู่ในกลุ่มย่อยใช้ไม่ได้</p>
 <ol>
-<li data-bai-block="12">ใน <strong>นำเข้าพื้นที่เก็บข้อมูล GitHub</strong> ป้อนที่อยู่ของที่เก็บโค้ดใน <strong>URL GitHub</strong> หากต้องการแบรนช์อื่นที่ไม่ใช่แบรนช์เริ่มต้น ให้ใช้ที่อยู่ของแบรนช์นั้น</li>
-<li data-bai-block="13">เลือก <strong>โฮสต์ที่เก็บข้อมูล</strong> ที่จะเก็บไฟล์</li>
-<li data-bai-block="14">หากมี <strong>โหมดการใช้งานโฟลเดอร์</strong> แสดงอยู่ ให้เลือก <strong>ทั่วไป</strong> หรือเลือก <strong>โมเดล</strong> สำหรับโมเดลที่จะนำไปปรับใช้</li>
-<li data-bai-block="15">คลิก <strong>นำเข้าไปยังโฟลเดอร์</strong></li>
+<li data-bai-block="13">ใน <strong>นำเข้าพื้นที่เก็บข้อมูล GitHub</strong> ป้อนที่อยู่ของที่เก็บโค้ดใน <strong>URL GitHub</strong> หากต้องการแบรนช์อื่นที่ไม่ใช่แบรนช์เริ่มต้น ให้ใช้ที่อยู่ของแบรนช์นั้น</li>
+<li data-bai-block="14">เลือก <strong>โฮสต์ที่เก็บข้อมูล</strong> ซึ่งเป็นที่จัดเก็บที่จะสร้างโฟลเดอร์ใหม่ หากไม่แน่ใจ ให้ใช้รายการที่เลือกไว้แล้ว</li>
+<li data-bai-block="15">หากมี <strong>โหมดการใช้งานโฟลเดอร์</strong> แสดงอยู่ ให้เลือก <strong>ทั่วไป</strong> หรือเลือก <strong>โมเดล</strong> สำหรับโมเดลที่จะนำไปปรับใช้</li>
+<li data-bai-block="16">คลิก <strong>นำเข้าไปยังโฟลเดอร์</strong></li>
 </ol>
-<p data-bai-block="16">ระบบจะสร้างโฟลเดอร์ใหม่ และเซสชันแบบแบตช์จะคัดลอกไฟล์ลงในโฟลเดอร์นั้น เมื่อเซสชันทำงานเสร็จ ให้เปิดโฟลเดอร์เพื่อตรวจดูว่าไฟล์อยู่ครบ จากนั้นจะ<a href="./sessions_all.html#data-and-storage">เมานต์โฟลเดอร์</a>ได้ โฟลเดอร์จะไม่มีประวัติ Git และไม่มีไฟล์ซ่อนที่อยู่ระดับบนสุด เช่น <code>.gitignore</code></p>
+<p data-bai-block="17">ระบบจะสร้างโฟลเดอร์ใหม่ และเซสชันแบบแบตช์จะคัดลอกไฟล์ลงในโฟลเดอร์นั้น เมื่อเซสชันทำงานเสร็จ ให้เปิดโฟลเดอร์เพื่อตรวจดูว่าไฟล์อยู่ครบ จากนั้นจะ<a href="./sessions_all.html#data-and-storage">เมานต์โฟลเดอร์</a>ได้ โฟลเดอร์จะไม่มีประวัติ Git และไม่มีไฟล์ซ่อนที่อยู่ระดับบนสุด เช่น <code>.gitignore</code></p>
 <p><a id="import-gitlab-repository"></a></p>
-<h2 data-bai-block="17" id="start_from_url-คดลอกทเกบโคดจาก-gitlab">คัดลอกที่เก็บโค้ดจาก GitLab<a class="hash-link" href="#start_from_url-คดลอกทเกบโคดจาก-gitlab" aria-label="Direct link to คัดลอกที่เก็บโค้ดจาก GitLab">#</a></h2>
-<p data-bai-block="18">ทำตามขั้นตอนของ GitHub ใน <strong>นำเข้าพื้นที่เก็บข้อมูล GitLab</strong> แต่ป้อนแบรนช์ใน <strong>ชื่อ Branch GitLab</strong> แทนการใส่ไว้ในที่อยู่</p>
-<p data-bai-block="19">หากแบรนช์เริ่มต้นของโปรเจกต์ไม่ใช่ <code>master</code> ให้ป้อนชื่อแบรนช์ใน <strong>ชื่อ Branch GitLab</strong> โปรเจกต์ใหม่จำนวนมากใช้ <code>main</code> หากชื่อไม่ถูกต้อง เซสชันจะยังทำงานจนเสร็จ แต่โฟลเดอร์จะว่างเปล่า</p>
+<h2 data-bai-block="18" id="start_from_url-คดลอกทเกบโคดจาก-gitlab">คัดลอกที่เก็บโค้ดจาก GitLab<a class="hash-link" href="#start_from_url-คดลอกทเกบโคดจาก-gitlab" aria-label="Direct link to คัดลอกที่เก็บโค้ดจาก GitLab">#</a></h2>
+<p data-bai-block="19">ใน <strong>นำเข้าพื้นที่เก็บข้อมูล GitLab</strong> ทำตามขั้นตอนเดียวกับ GitHub แต่ป้อนแบรนช์ใน <strong>ชื่อ Branch GitLab</strong> แทนการใส่ไว้ในที่อยู่ ต้องป้อนแบรนช์เสมอหากแบรนช์เริ่มต้นของโปรเจกต์ไม่ใช่ <code>master</code> เช่น เป็น <code>main</code> หากชื่อไม่ถูกต้อง เซสชันจะยังทำงานจนเสร็จ แต่โฟลเดอร์จะว่างเปล่า</p>
 <p><a id="import-hugging-face-model"></a></p>
 <h2 data-bai-block="20" id="start_from_url-ดาวนโหลดโมเดลจาก-hugging-face">ดาวน์โหลดโมเดลจาก Hugging Face<a class="hash-link" href="#start_from_url-ดาวนโหลดโมเดลจาก-hugging-face" aria-label="Direct link to ดาวน์โหลดโมเดลจาก Hugging Face">#</a></h2>
 <p data-bai-block="21">แท็บนี้เป็น<a href="./user_settings.html#experimental-features">คุณสมบัติการทดลอง</a> หากต้องการให้แท็บแสดง ให้เปิด <strong>นำเข้าจาก Hugging Face</strong> ในการตั้งค่าผู้ใช้ แท็บนี้ยังต้องใช้คุณสมบัติการปรับใช้ด้วย ซึ่งผู้ดูแลระบบเป็นผู้ควบคุม</p>
@@ -201,8 +201,8 @@
 <ol>
 <li data-bai-block="24">ใน <strong>นำเข้าโมเดล Hugging Face</strong> ป้อนที่อยู่หรือ ID ของโมเดล เช่น <code>openai/gpt-oss-20b</code> การ์ดจะแสดงขนาดของโมเดลและเวลาที่อัปเดตล่าสุด</li>
 <li data-bai-block="25">หากต้องการดาวน์โหลดแบรนช์ แท็ก หรือคอมมิตใดโดยเฉพาะ ให้ป้อนใน <strong>รีวิชัน</strong></li>
-<li data-bai-block="26">หากเป็นโมเดลส่วนตัวหรือโมเดลที่ต้องขอสิทธิ์เข้าถึง ให้ป้อน <strong>โทเค็น Hugging Face</strong> สำหรับโมเดลที่ต้องขอสิทธิ์เข้าถึง ให้ยอมรับสัญญาอนุญาตบน Hugging Face ด้วย หากเป็นโมเดลส่วนตัว ข้อความ <strong>ไม่พบโมเดล หรือโมเดลเป็นแบบส่วนตัว</strong> จะแสดงแทนการ์ดแม้จะป้อนโทเค็นแล้ว ทำขั้นตอนต่อไปได้</li>
-<li data-bai-block="27">ใน <strong>โฟลเดอร์โมเดล</strong> เลือกโฟลเดอร์ หรือสร้างใหม่ด้วยปุ่มข้างช่อง รายการจะแสดงโฟลเดอร์โมเดลของโปรเจกต์ปัจจุบันที่คุณเขียนได้</li>
+<li data-bai-block="26">หากเป็นโมเดลส่วนตัวหรือโมเดลที่ต้องขอสิทธิ์เข้าถึง ให้ป้อน <strong>โทเค็น Hugging Face</strong> สำหรับโมเดลที่ต้องขอสิทธิ์เข้าถึง ให้ยอมรับสัญญาอนุญาตบน Hugging Face ด้วย หากเป็นโมเดลส่วนตัว ข้อความ <strong>ไม่พบโมเดล หรือโมเดลเป็นแบบส่วนตัว</strong> จะแสดงแทนการ์ดแม้จะป้อนโทเค็นแล้ว ในกรณีนี้ให้ทำขั้นตอนต่อไปได้ตามปกติ</li>
+<li data-bai-block="27">ใน <strong>โฟลเดอร์โมเดล</strong> เลือกโฟลเดอร์ หรือสร้างใหม่ด้วยปุ่มข้างช่อง รายการจะแสดงโฟลเดอร์โมเดลของโปรเจกต์ปัจจุบันที่คุณเขียนได้ โฟลเดอร์ต้องมีพื้นที่เหลือพอสำหรับโมเดล ขนาดของโมเดลแสดงอยู่บนการ์ด</li>
 <li data-bai-block="28">คลิก <strong>ดาวน์โหลดโมเดลไปยังโฟลเดอร์</strong></li>
 </ol>
 <p><figure data-bai-block="29" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>รูปที่ 17.2</figcaption></figure>

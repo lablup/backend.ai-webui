@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Start a New Session" />
   <meta name="twitter:description" content="A compute session is a container that runs your code with the CPU, memory and accelerators you choose." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start a New Session","inLanguage":"en","description":"A compute session is a container that runs your code with the CPU, memory and accelerators you choose.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start a New Session","inLanguage":"en","description":"A compute session is a container that runs your code with the CPU, memory and accelerators you choose.","dateModified":"2026-12-28T16:42:50.000Z","url":"https://webui.docs.backend.ai/next/en/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -172,7 +172,7 @@
 </ol>
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/launch_session_type.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="938" /><figcaption>Figure 9.1</figcaption></figure>
 </p>
-<p data-bai-block="9">If you selected no folder, <strong>No storage folder is mounted</strong> appears, even if you have auto-mounted folders. To go on, click <strong>Start</strong>.</p>
+<p data-bai-block="9">If you selected no folder, <strong>No storage folder is mounted</strong> appears, even if you have auto-mounted folders. Files outside a mounted folder are deleted when the session ends. To add a folder, click <strong>Cancel</strong> and go back to <strong>Data &amp; Storage</strong>. To go on without one, click <strong>Start</strong>.</p>
 <p data-bai-block="10">A notification at the bottom right shows the status of the session until you close it or the session ends. The session is ready when it says <strong>RUNNING</strong>; to open Jupyter or another app, see <a href="./session_apps.html#use_session">Open an app</a>. The buttons in the notification open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click <strong>Notifications</strong> in the top bar.</p>
 <p><figure data-bai-block="11" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:384px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>Figure 9.2</figcaption></figure>
 </p>
@@ -257,7 +257,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="44">Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.</p>
-<p data-bai-block="45">If you ask for more than what is free now, the session waits as <strong>PENDING</strong>.</p>
+<p data-bai-block="45">If you ask for more than what is free now, the session waits as <strong>PENDING</strong> until enough resources are free, and then starts by itself.</p>
 <h3 data-bai-block="46" id="sessions_all-select-an-agent">Select an agent<a class="hash-link" href="#sessions_all-select-an-agent" aria-label="Direct link to Select an agent">#</a></h3>
 <p data-bai-block="47">By default the scheduler chooses the agent, the server that runs the session. If your administrator shows <strong>Select Agent</strong>, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.</p>
 <p data-bai-block="48">Selecting an agent is supported only for sessions with a single container.</p>
@@ -288,7 +288,7 @@
 </ol>
 <p><figure data-bai-block="65" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>Figure 9.8</figcaption></figure>
 </p>
-<p data-bai-block="66">Each folder, including the auto-mounted ones, needs its own container path. The launcher shows an error until you change one of them.</p>
+<p data-bai-block="66">If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.</p>
 <p data-bai-block="67">In the list, <strong>Invited</strong> marks a folder that was shared with you and belongs to neither the current project nor <strong>My Project</strong>. To look into a folder you selected, or to upload files to it, click its name. The <a href="./vfolder.html#explore-folder">folder explorer</a> opens.</p>
 <p data-bai-block="68">Folders with an <a href="./mount_vfolder.html#automount-folder">auto-mount setting</a> are mounted without being selected. They are listed under <strong>Automount Folders</strong>.</p>
 <p data-bai-block="69">If a folder can no longer be mounted, for example because its sharing has ended, it is removed from the selection and you are notified.</p>
@@ -303,7 +303,7 @@
 </ul>
 <p><figure data-bai-block="75" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>Figure 9.9</figcaption></figure>
 </p>
-<p data-bai-block="76">When the session runs, each port is listed in the <a href="./session_apps.html#use_session">app launcher</a>. A port opens an empty page until your server listens on it.</p>
+<p data-bai-block="76">When the session runs, each port is listed in the <a href="./session_apps.html#use_session">app launcher</a>. A port opens an empty page until your server listens on it. The server must listen on <code>0.0.0.0</code>, not only on <code>127.0.0.1</code>.</p>
 <p><a id="confirm-and-launch"></a></p>
 <h2 data-bai-block="77" id="sessions_all-confirm-and-launch">Confirm and Launch<a class="hash-link" href="#sessions_all-confirm-and-launch" aria-label="Direct link to Confirm and Launch">#</a></h2>
 <p data-bai-block="78">If a card reports an error, click <strong>Edit</strong> on it. <strong>Launch</strong> stays disabled until every error is gone. If it is disabled and no card reports an error, go back through the steps and look for a message under a field.</p>
@@ -322,7 +322,7 @@
 <p data-bai-block="87">To start a session with the settings of an earlier one:</p>
 <ol>
 <li data-bai-block="88">At the top of the launcher, click <strong>Recent History</strong>.</li>
-<li data-bai-block="89">Click the name of a session. <strong>Confirm and Launch</strong> opens with its settings. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.</li>
+<li data-bai-block="89">Click the name of a session. <strong>Confirm and Launch</strong> opens with its settings. Values of <a href="#how-to-add-environment-variable-before-creating-a-session">variables whose name looks secret</a> are missing: enter them again. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.</li>
 </ol>
 <p data-bai-block="90">The list holds your five latest launches. Sessions launched together are one entry. To keep an entry longer, pin it. You can also rename an entry; the name of the next session does not change. The history is saved with your account, so you see it in every browser.</p>
 <p><figure data-bai-block="91" class="doc-figure"><img src="./images/recent_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1680" height="594" /><figcaption>Figure 9.12</figcaption></figure>

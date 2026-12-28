@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="クラスターセッションでは、1つのセッションを複数のコンテナで実行し、1つのコンテナでは足りないリソースを使って学習や計算ができます。コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。" />
+  <meta name="description" content="クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/cluster_session.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="クラスターセッション" />
-  <meta property="og:description" content="クラスターセッションでは、1つのセッションを複数のコンテナで実行し、1つのコンテナでは足りないリソースを使って学習や計算ができます。コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。" />
+  <meta property="og:description" content="クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/cluster_session.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="クラスターセッション" />
-  <meta name="twitter:description" content="クラスターセッションでは、1つのセッションを複数のコンテナで実行し、1つのコンテナでは足りないリソースを使って学習や計算ができます。コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。" />
+  <meta name="twitter:description" content="クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クラスターセッション","inLanguage":"ja","description":"クラスターセッションでは、1つのセッションを複数のコンテナで実行し、1つのコンテナでは足りないリソースを使って学習や計算ができます。コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。","dateModified":"2026-12-28T16:07:44.000Z","url":"https://webui.docs.backend.ai/next/ja/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クラスターセッション","inLanguage":"ja","description":"クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,20 +160,20 @@
     <section class="chapter" id="chapter-cluster_session">
 <p><a id="backendai-cluster-compute-session"></a></p>
 <h1 data-bai-block="0" id="cluster_session-クラスターセッション">クラスターセッション<a class="hash-link" href="#cluster_session-クラスターセッション" aria-label="Direct link to クラスターセッション">#</a></h1>
-<p data-bai-block="1">クラスターセッションでは、1つのセッションを複数のコンテナで実行し、1つのコンテナでは足りないリソースを使って学習や計算ができます。コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。</p>
+<p data-bai-block="1">クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。</p>
 <p data-bai-block="2">コンテナの1つがメインの<code>main1</code>です。ほかのコンテナには、<code>sub1</code>、<code>sub2</code>、<code>sub3</code>と番号が付きます。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/overview_cluster_session.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1736" height="762" /><figcaption>図 14.1</figcaption></figure>
 </p>
-<p data-bai-block="4">図では、セッションXは複数のエージェントに分かれ、セッションZは1つのエージェントで動いています。セッションYはコンテナが1つだけなので、クラスターセッションではありません。</p>
+<p data-bai-block="4">図では、セッションXは複数のエージェント（セッションを実行するサーバー）に分かれ、セッションZは1つのエージェントで動いています。セッションYはコンテナが1つだけなので、クラスターセッションではありません。</p>
 <p data-bai-block="5">クラスターセッションが用意するのは、コンテナとネットワークだけです。計算を分担する処理は、PyTorchやTensorFlowの分散学習、Horovodなどのライブラリを使って、自分のコードに書く必要があります。</p>
 <p><a id="use-of-backendai-cluster-compute-session"></a></p>
 <h2 data-bai-block="6" id="cluster_session-クラスターセッションを開始する">クラスターセッションを開始する<a class="hash-link" href="#cluster_session-クラスターセッションを開始する" aria-label="Direct link to クラスターセッションを開始する">#</a></h2>
 <ol>
-<li data-bai-block="7">通常どおり<a href="./sessions_all.html#start-a-new-session">新しいセッションを開始</a>し、データ用のフォルダをマウントします。</li>
+<li data-bai-block="7">通常どおり<a href="./sessions_all.html#start-a-new-session">新しいセッションを開始</a>し、データとコード用のフォルダをマウントします。それ以外のファイルと、<code>main1</code>にインストールしたパッケージは、ほかのコンテナにはありません。</li>
 <li data-bai-block="8"><strong>リソース配分</strong>で、コンテナ1つ分のリソースを設定します。どのコンテナにも同じ量が割り当てられます。たとえば、CPUを4コア、コンテナを3つにすると、セッションは12コアを使います。アクセラレータの量は整数でしか設定できません。</li>
 <li data-bai-block="9"><strong>クラスターモード</strong>で、モードを選択します。<ul>
-<li data-bai-block="10"><strong>シングル</strong>: すべてのコンテナを1つのエージェントで実行するため、データを高速にやり取りできます。全部が入るエージェントがないと、セッションは<strong>PENDING</strong>のままになります。</li>
-<li data-bai-block="11"><strong>マルチ</strong>: コンテナを1つずつ、1つまたは複数のエージェントに配置します。1つのエージェントでは足りない場合に選択します。最初はこのモードが選択されています。</li>
+<li data-bai-block="10"><strong>シングル</strong>: すべてのコンテナを1つのエージェントで実行するため、データを高速にやり取りできます。すべてのコンテナを実行できるエージェントがないと、セッションは<strong>PENDING</strong>のままになります。その場合は、リソースを減らすか、<strong>マルチ</strong>を使います。</li>
+<li data-bai-block="11"><strong>マルチ</strong>: コンテナを個別に配置します。配置先は、1つのエージェントになることも、複数のエージェントになることもあります。1つのエージェントでは足りない場合に選択します。最初はこのモードが選択されています。</li>
 </ul>
 </li>
 <li data-bai-block="12"><strong>クラスターモード</strong>の下で、メインも含めたコンテナの数を設定します。1にすると通常のセッションになります。上限は管理者が決めます。数を変えられない場合、使えるコンテナは1つだけです。</li>
@@ -181,64 +181,63 @@
 </ol>
 <p data-bai-block="14">コンテナは、セッションの詳細パネルの<strong>カーネル</strong>に表示されます。</p>
 <h2 data-bai-block="15" id="cluster_session-コンテナで作業する">コンテナで作業する<a class="hash-link" href="#cluster_session-コンテナで作業する" aria-label="Direct link to コンテナで作業する">#</a></h2>
-<p data-bai-block="16">アプリとターミナルは<code>main1</code>で開きます。そこから、名前を指定してほかのコンテナにログインします。</p>
+<p data-bai-block="16">アプリと<a href="./session_apps.html#use-web-terminal">ターミナル</a>は<code>main1</code>で開きます。コンテナの間にファイアウォールはありません。<code>main1</code>から、名前を指定してほかのコンテナにログインします。</p>
 <div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#9ECBFF"> sub1</span></span></code></pre></div>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>図 14.2</figcaption></figure>
 </p>
-<p data-bai-block="19">コンテナの間にファイアウォールはありません。</p>
-<p data-bai-block="20">プログラムは、次の環境変数からクラスターの構成を読み取れます。</p>
+<p data-bai-block="19">プログラムは、すべてのコンテナで起動します。クラスターの構成は、次の環境変数から読み取れます。コンテナのランクには、<code>BACKENDAI_CLUSTER_HOSTS</code>の中での<code>BACKENDAI_CLUSTER_HOST</code>の位置を使います。</p>
 <table>
 <thead>
-<tr data-bai-block="21">
+<tr data-bai-block="20">
 <th>変数</th>
 <th>値</th>
 <th>例</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="22">
+<tbody><tr data-bai-block="21">
 <td><code>BACKENDAI_CLUSTER_HOST</code></td>
 <td>このコンテナの名前</td>
 <td><code>main1</code></td>
 </tr>
-<tr data-bai-block="23">
+<tr data-bai-block="22">
 <td><code>BACKENDAI_CLUSTER_HOSTS</code></td>
 <td>すべてのコンテナの名前</td>
 <td><code>main1,sub1,sub2</code></td>
 </tr>
-<tr data-bai-block="24">
+<tr data-bai-block="23">
 <td><code>BACKENDAI_CLUSTER_IDX</code></td>
 <td>同じ役割の中での、このコンテナの番号。<code>main1</code>も<code>sub1</code>も<code>1</code>になるため、ランクとしては使えません。</td>
 <td><code>1</code></td>
 </tr>
-<tr data-bai-block="25">
+<tr data-bai-block="24">
 <td><code>BACKENDAI_CLUSTER_MODE</code></td>
 <td>クラスターモード</td>
 <td><code>single-node</code></td>
 </tr>
-<tr data-bai-block="26">
+<tr data-bai-block="25">
 <td><code>BACKENDAI_CLUSTER_ROLE</code></td>
 <td>このコンテナの役割</td>
 <td><code>main</code></td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="26">
 <td><code>BACKENDAI_CLUSTER_SIZE</code></td>
 <td>コンテナの数</td>
 <td><code>3</code></td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="27">
 <td><code>BACKENDAI_KERNEL_ID</code></td>
 <td>このコンテナのID</td>
 <td><code>3614fdf3-0e04-...</code></td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="28">
 <td><code>BACKENDAI_SESSION_ID</code></td>
 <td>セッションのID。メインのコンテナのIDと同じです。</td>
 <td><code>3614fdf3-0e04-...</code></td>
 </tr>
 </tbody></table>
 <p><a id="see-logs-per-container"></a></p>
-<h2 data-bai-block="30" id="cluster_session-コンテナごとにログを読む">コンテナごとにログを読む<a class="hash-link" href="#cluster_session-コンテナごとにログを読む" aria-label="Direct link to コンテナごとにログを読む">#</a></h2>
-<p data-bai-block="31">セッションの詳細パネルで<strong>コンテナログを見る</strong>をクリックし、ダイアログの上部でコンテナを選択します。<strong>カーネル</strong>で、ホスト名の横のログアイコンをクリックして開くこともできます。</p>
+<h2 data-bai-block="29" id="cluster_session-コンテナごとにログを読む">コンテナごとにログを読む<a class="hash-link" href="#cluster_session-コンテナごとにログを読む" aria-label="Direct link to コンテナごとにログを読む">#</a></h2>
+<p data-bai-block="30">セッションの詳細パネルで<strong>コンテナログを見る</strong>をクリックし、ダイアログの上部でコンテナを選択します。<strong>カーネル</strong>で、ホスト名の横のログアイコンをクリックして開くこともできます。</p>
 
 </section>
     <div class="page-footer">

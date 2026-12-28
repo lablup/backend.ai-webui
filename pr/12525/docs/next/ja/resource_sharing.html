@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースより多くのセッションを開始することもでき、その場合はスケジューラが順番に実行します。" />
+  <meta name="description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/resource_sharing.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="GPUの共有とスケジューリング" />
-  <meta property="og:description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースより多くのセッションを開始することもでき、その場合はスケジューラが順番に実行します。" />
+  <meta property="og:description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/resource_sharing.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GPUの共有とスケジューリング" />
-  <meta name="twitter:description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースより多くのセッションを開始することもでき、その場合はスケジューラが順番に実行します。" />
+  <meta name="twitter:description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPUの共有とスケジューリング","inLanguage":"ja","description":"GPUの一部だけを使って小さなジョブを実行できます。空きリソースより多くのセッションを開始することもでき、その場合はスケジューラが順番に実行します。","dateModified":"2026-12-28T16:07:44.000Z","url":"https://webui.docs.backend.ai/next/ja/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPUの共有とスケジューリング","inLanguage":"ja","description":"GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/resource_sharing.html" />
   <link rel="alternate" hreflang="en" href="../en/resource_sharing.html" />
   <link rel="alternate" hreflang="ja" href="../ja/resource_sharing.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -159,20 +159,20 @@
 </nav>
     <section class="chapter" id="chapter-resource_sharing">
 <h1 data-bai-block="0" id="resource_sharing-gpuの共有とスケジューリング">GPUの共有とスケジューリング<a class="hash-link" href="#resource_sharing-gpuの共有とスケジューリング" aria-label="Direct link to GPUの共有とスケジューリング">#</a></h1>
-<p data-bai-block="1">GPUの一部だけを使って小さなジョブを実行できます。空きリソースより多くのセッションを開始することもでき、その場合はスケジューラが順番に実行します。</p>
+<p data-bai-block="1">GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。</p>
 <p><a id="gpu-virtualization-and-fractional-gpu-allocation"></a></p>
 <h2 data-bai-block="2" id="resource_sharing-gpuの一部を使う">GPUの一部を使う<a class="hash-link" href="#resource_sharing-gpuの一部を使う" aria-label="Direct link to GPUの一部を使う">#</a></h2>
-<p data-bai-block="3">管理者がGPUを分割している場合は、ランチャーの<strong>AIアクセラレータ</strong>に<strong>fGPU</strong>（フラクショナルGPU）が表示されます。<code>0.5</code>のように、必要な量を入力します。管理者が刻み幅を制限していることがあります。<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>では整数しか使えません。</p>
+<p data-bai-block="3">管理者がGPUを分割している場合は、<a href="./sessions_all.html#start-a-new-session">ランチャー</a>の<strong>AIアクセラレータ</strong>に<strong>fGPU</strong>（フラクショナルGPU）が表示されます。<code>0.5</code>のように、必要な量を入力します。管理者が刻み幅を制限していることがあります。<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>では整数しか使えません。</p>
 <p data-bai-block="4"><strong>AIアクセラレータ</strong>の項目がない場合は、fGPUを含むリソースプリセットを選択します。</p>
-<p data-bai-block="5">1 fGPUの大きさは、管理者の設定によって異なります。1つのGPUを2 fGPUに分割している場合、0.5 fGPUはその4分の1です。8 GBのGPUであれば、セッションには約2 GBのGPUメモリと、4分の1の演算ユニットが割り当てられます。</p>
-<p data-bai-block="6">割り当てられた量を確認するには、セッションのターミナルで次のコマンドを実行します。</p>
+<p data-bai-block="5">1 fGPUの大きさは、管理者の設定によって異なります。決まった量のGPUメモリが必要な場合は、管理者に確認してください。1つのGPUを2 fGPUに分割している場合、0.5 fGPUはその4分の1です。8 GBのGPUであれば、セッションには約2 GBのGPUメモリと、4分の1の演算ユニットが割り当てられます。</p>
+<p data-bai-block="6">割り当てられた量を確認するには、セッションの<a href="./session_apps.html#use-web-terminal">ターミナル</a>で次のコマンドを実行します。</p>
 <div data-bai-block="7" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">nvidia-smi</span></span></code></pre></div>
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>図 18.1</figcaption></figure>
 </p>
-<p data-bai-block="9">セッションに割り当てられた分だけが表示されます。この例では2 GBです。</p>
+<p data-bai-block="9">セッションに割り当てられた分だけが表示されます。<strong>Memory-Usage</strong>の右側の数値が割り当てられた量で、この例では2 GBです。</p>
 <p><a id="automated-job-scheduling"></a></p>
 <h2 data-bai-block="10" id="resource_sharing-リソースが空くまでセッションを待機させる">リソースが空くまでセッションを待機させる<a class="hash-link" href="#resource_sharing-リソースが空くまでセッションを待機させる" aria-label="Direct link to リソースが空くまでセッションを待機させる">#</a></h2>
-<p data-bai-block="11">リソースが空くのを待たずに、セッションを開始できます。足りない場合、セッションは<strong>PENDING</strong>のまま待機し、必要な量が空くとスケジューラが開始します。管理者が待機時間を制限していることがあります。</p>
+<p data-bai-block="11">リソースが空いていなくても、セッションの開始を要求できます。リソースが足りない場合、セッションは<strong>PENDING</strong>のまま待機し、必要な量が空くとスケジューラが開始します。管理者が待機時間を制限していることがあります。その時間を過ぎるとセッションは終了するため、新しく開始する必要があります。</p>
 <p data-bai-block="12">たとえば、空きが2 fGPUのときに、1 fGPUを使うセッションを3つ開始したとします。</p>
 <ol>
 <li data-bai-block="13"><p>2つのセッションが<strong>RUNNING</strong>に、3つ目が<strong>PENDING</strong>になります。</p>

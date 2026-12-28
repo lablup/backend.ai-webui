@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="セッション" />
   <meta name="twitter:description" content="セッションページでは、自分のコンピュートセッションを探し、使用量やログを確認し、名前の変更や終了ができます。新しく開始する方法は、セッションを開始するをご覧ください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"セッションページでは、自分のコンピュートセッションを探し、使用量やログを確認し、名前の変更や終了ができます。新しく開始する方法は、セッションを開始するをご覧ください。","dateModified":"2026-12-28T16:29:08.000Z","url":"https://webui.docs.backend.ai/next/ja/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション","inLanguage":"ja","description":"セッションページでは、自分のコンピュートセッションを探し、使用量やログを確認し、名前の変更や終了ができます。新しく開始する方法は、セッションを開始するをご覧ください。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -168,7 +168,7 @@
 <h2 data-bai-block="4" id="session_page-使用量を確認する">使用量を確認する<a class="hash-link" href="#session_page-使用量を確認する" aria-label="Direct link to 使用量を確認する">#</a></h2>
 <p data-bai-block="5">ページ上部のパネルに、使用中のCPU、メモリ、AIアクセラレータが表示されます。何を集計するかを変えるには、パネルの歯車アイコンをクリックし、表示を選択します。</p>
 <ul>
-<li data-bai-block="6"><strong>私の総リソース使用量</strong>: すべてのプロジェクトで自分が使っている量の合計。数値の下のバーにポインターを合わせると、上限が表示されます。ドメイン、プロジェクト、キーペアの上限がすべてある場合は、最も厳しいものが適用されるため、上限はプロジェクトによって異なることがあります。</li>
+<li data-bai-block="6"><strong>私の総リソース使用量</strong>: すべてのプロジェクトで自分が使っている量の合計。数値の下のバーにポインターを合わせると、上限が表示されます。ドメイン、プロジェクト、自分のアクセスキー（キーペア）の上限がすべてある場合は、最も厳しいものが適用されるため、上限はプロジェクトによって異なることがあります。上限を増やすには、管理者に依頼してください。</li>
 <li data-bai-block="7"><strong>リソースグループの私のリソース</strong>: 選択したプロジェクトの1つのリソースグループで自分が使っている量。</li>
 <li data-bai-block="8"><strong>リソースグループの総リソース</strong>: そのグループで全員が使っている量。表示されるかどうかは管理者の設定によります。</li>
 </ul>
@@ -177,7 +177,7 @@
 <a id="session-list-view-and-refresh"></a></p>
 <h2 data-bai-block="10" id="session_page-セッションを探す">セッションを探す<a class="hash-link" href="#session_page-セッションを探す" aria-label="Direct link to セッションを探す">#</a></h2>
 <ol>
-<li data-bai-block="11"><strong>すべて</strong>、<strong>インタラクティブ</strong>、<strong>バッチ</strong>、<strong>推論</strong>、<strong>アップロードセッション</strong>のいずれかのタイプを選択します。</li>
+<li data-bai-block="11"><strong>全体</strong>、<strong>インタラクティブ</strong>、<strong>バッチ</strong>、<strong>推論</strong>、<strong>アップロードセッション</strong>のいずれかのタイプを選択します。</li>
 <li data-bai-block="12"><strong>実行中</strong>または<strong>終了セッション</strong>を選択します。リソースを待っているセッションは、<strong>実行中</strong>に含まれます。</li>
 <li data-bai-block="13">一覧を絞り込むには、<strong>セッション名</strong>や<strong>リソースグループ</strong>などのフィルターを追加します。</li>
 </ol>
@@ -187,7 +187,7 @@
 </p>
 <p><a id="export-sessions"></a></p>
 <h3 data-bai-block="17" id="session_page-一覧をcsvファイルに保存する">一覧をCSVファイルに保存する<a class="hash-link" href="#session_page-一覧をcsvファイルに保存する" aria-label="Direct link to 一覧をCSVファイルに保存する">#</a></h3>
-<p data-bai-block="18">表の下の<strong>CSVエクスポート</strong>をクリックします。ファイルには、選択したタイプの自分のセッションのうち、<strong>実行中</strong>と<strong>終了セッション</strong>の選択しているほうが入ります。選択したプロジェクトや、一覧の上のフィルターは反映されません。過去のセッションを保存するには、先に<strong>終了セッション</strong>を選択します。</p>
+<p data-bai-block="18">表の下の<strong>CSV をエクスポート</strong>をクリックします。ファイルに入るのは自分のセッションで、タイプのタブと、<strong>実行中</strong>または<strong>終了セッション</strong>の選択で絞り込まれます。選択したプロジェクトや、一覧の上のフィルターは反映されません。過去のセッションを保存するには、先に<strong>終了セッション</strong>を選択します。</p>
 <p><a id="session-resource-grid"></a></p>
 <h3 data-bai-block="19" id="session_page-グリッドでセッションを比べる">グリッドでセッションを比べる<a class="hash-link" href="#session_page-グリッドでセッションを比べる" aria-label="Direct link to グリッドでセッションを比べる">#</a></h3>
 <p data-bai-block="20">グリッドを使うと、リソースをよく使っているセッションと、使っていないセッションが一目でわかります。これは<a href="./user_settings.html#experimental-features">実験的機能</a>のため、先にユーザー設定で<strong>セッションリソースグリッド表示</strong>をオンにします。その後、更新ボタンの横で<strong>グリッド</strong>を選択します。</p>
@@ -198,7 +198,7 @@
 <thead>
 <tr data-bai-block="23">
 <th>項目</th>
-<th>変わるもの</th>
+<th>設定できること</th>
 </tr>
 </thead>
 <tbody><tr data-bai-block="24">
@@ -207,7 +207,7 @@
 </tr>
 <tr data-bai-block="25">
 <td><strong>リソース</strong></td>
-<td>表示するリソース。アクセラレータには2つの項目があることがあります。<code>使用率</code>は計算の負荷、<code>メモリ</code>はアクセラレータのメモリです。</td>
+<td>表示するリソース。アクセラレータは、2つの項目に分かれている場合があります。<strong>使用率</strong>は計算の負荷、<strong>メモリ</strong>はアクセラレータのメモリです。</td>
 </tr>
 <tr data-bai-block="26">
 <td><strong>メモリ単位</strong></td>
@@ -225,112 +225,112 @@
 <p data-bai-block="29">グリッドに表示されるセッションは、最大100件です。<strong>リソース</strong>モードでは、選択したリソースを持たないセッションは表示されません。表示されないセッションがあると、グリッドの上に案内が出ます。</p>
 <p><a id="session-detail-panel"></a></p>
 <h2 data-bai-block="30" id="session_page-セッションの詳細を見る">セッションの詳細を見る<a class="hash-link" href="#session_page-セッションの詳細を見る" aria-label="Direct link to セッションの詳細を見る">#</a></h2>
-<p data-bai-block="31">セッション名をクリックします。詳細パネルに、環境、マウントしたフォルダ、割り当てられたリソースと使用量が表示され、<strong>カーネル</strong>にコンテナが表示されます。</p>
+<p data-bai-block="31">セッション名をクリックします。セッションの詳細パネルに、環境、マウントしたフォルダ、割り当てられたリソースと使用量が表示され、<strong>カーネル</strong>にコンテナが表示されます。</p>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/session_detail.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1678" /><figcaption>図 10.4</figcaption></figure>
 </p>
-<p data-bai-block="33">右上のボタンで、<a href="./session_apps.html#use_session">アプリを開く</a>、ログを見る、セッションを終了する操作ができます。実行中のセッションに<a href="./session_idle_checks.html#idleness-checks">アイドルチェック</a>が適用されている間は、いつ終了するかが<strong>リクレイム状態</strong>に表示されます。割り当てられたリソースが要求より少ない場合は、警告が表示されます。</p>
+<p data-bai-block="33">右上のボタンで、<a href="./session_apps.html#use_session">アプリを開いたり</a>、ログを見たり、セッションを終了したりできます。実行中のセッションに<a href="./session_idle_checks.html#idleness-checks">アイドルチェック</a>が適用されている間は、残り時間、またはしきい値にどれだけ近いかが<strong>リクレイム状態</strong>に表示されます。割り当てられたリソースが要求より少ない場合は、警告が表示されます。</p>
 <p><a id="session-scheduling-history"></a></p>
-<h3 data-bai-block="34" id="session_page-セッションが開始されない理由を調べる">セッションが開始されない理由を調べる<a class="hash-link" href="#session_page-セッションが開始されない理由を調べる" aria-label="Direct link to セッションが開始されない理由を調べる">#</a></h3>
+<h3 data-bai-block="34" id="session_page-セッションが開始されない理由をスケジュール履歴で調べる">セッションが開始されない理由をスケジュール履歴で調べる<a class="hash-link" href="#session_page-セッションが開始されない理由をスケジュール履歴で調べる" aria-label="Direct link to セッションが開始されない理由をスケジュール履歴で調べる">#</a></h3>
 <p data-bai-block="35"><strong>PENDING</strong>のまま変わらないセッションや、開始に失敗したセッションでは、スケジュール履歴に理由が残ります。</p>
 <ol>
-<li data-bai-block="36">セッションの状態の横にある時計アイコンをクリックします。</li>
+<li data-bai-block="36">セッションの状態の横にある時計アイコンをクリックします。<strong>セッションのスケジュール履歴</strong>が開きます。</li>
 <li data-bai-block="37">一番上の行を見ます。これが最新の段階です。<strong>フェーズ</strong>と<strong>メッセージ</strong>に、スケジューラが何をしようとして、何が原因で止まったかが表示されます。</li>
-<li data-bai-block="38">行の左端に矢印がある場合は、クリックします。どの細かい段階で失敗したかが、<strong>エラーコード</strong>と一緒に表示されます。</li>
+<li data-bai-block="38">行の左端に矢印がある場合は、クリックします。その段階の中のどの処理で失敗したかが、<strong>エラーコード</strong>と一緒に表示されます。</li>
 </ol>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/session_scheduling_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 10.5</figcaption></figure>
+<p data-bai-block="39">リソースが足りない場合は、待つか、リソースを減らしてセッションを開始します。メッセージの意味がわからない場合は、管理者に送ってください。</p>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/session_scheduling_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 10.5</figcaption></figure>
 </p>
-<p data-bai-block="40"><strong>結果</strong>には、段階がどう終わったかが表示されます。<strong>SUCCESS</strong>と<strong>FAILURE</strong>のほかに、次の値があります。</p>
+<p data-bai-block="41"><strong>結果</strong>には、段階がどう終わったかが表示されます。<strong>SUCCESS</strong>と<strong>FAILURE</strong>のほかに、次の値があります。</p>
 <table>
 <thead>
-<tr data-bai-block="41">
+<tr data-bai-block="42">
 <th>結果</th>
 <th>意味</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="42">
+<tbody><tr data-bai-block="43">
 <td><strong>NEED_RETRY</strong></td>
 <td>この段階をもう一度試す必要があります。</td>
 </tr>
-<tr data-bai-block="43">
+<tr data-bai-block="44">
 <td><strong>EXPIRED</strong></td>
 <td>時間がかかりすぎました。</td>
 </tr>
-<tr data-bai-block="44">
+<tr data-bai-block="45">
 <td><strong>GIVE_UP</strong></td>
 <td>スケジューラが試すのをやめました。</td>
 </tr>
-<tr data-bai-block="45">
+<tr data-bai-block="46">
 <td><strong>STALE</strong></td>
 <td>記録が古くなっています。</td>
 </tr>
-<tr data-bai-block="46">
+<tr data-bai-block="47">
 <td><strong>SKIPPED</strong></td>
 <td>この段階は不要でした。</td>
 </tr>
 </tbody></table>
 <p><a id="preemption-statuses"></a></p>
-<h3 data-bai-block="47" id="session_page-優先度に応じてリソースを譲るセッションと受け取るセッション">優先度に応じてリソースを譲るセッションと受け取るセッション<a class="hash-link" href="#session_page-優先度に応じてリソースを譲るセッションと受け取るセッション" aria-label="Direct link to 優先度に応じてリソースを譲るセッションと受け取るセッション">#</a></h3>
-<p data-bai-block="48">優先度の高いジョブがリソースを必要とすると、スケジューラが実行中のセッションからリソースを回収することがあります。その場合、関係するセッションは次の状態になります。</p>
+<h3 data-bai-block="48" id="session_page-優先度によるリソースの受け渡し">優先度によるリソースの受け渡し<a class="hash-link" href="#session_page-優先度によるリソースの受け渡し" aria-label="Direct link to 優先度によるリソースの受け渡し">#</a></h3>
+<p data-bai-block="49">優先度の高いジョブがリソースを必要とすると、スケジューラが実行中のセッションからリソースを回収することがあります。その場合、関係するセッションは次の状態になります。</p>
 <ul>
-<li data-bai-block="49"><strong>RESERVED</strong>: 優先度の高いほうのセッションです。リソースを予約し、ほかのセッションが解放するのを待っています。</li>
-<li data-bai-block="50"><strong>PREEMPTED</strong>: リソースを譲るセッションとして選ばれました。その後、サーバーの設定に応じて、終了するか、待機中のセッションに戻ります。</li>
-<li data-bai-block="51"><strong>RESCHEDULING</strong>: リソースを譲り、待機中のセッションに戻りました。自動的にもう一度スケジュールされます。</li>
+<li data-bai-block="50"><strong>RESERVED</strong>: 優先度の高いほうのセッションです。リソースを予約し、ほかのセッションが解放するのを待っています。</li>
+<li data-bai-block="51"><strong>PREEMPTED</strong>: リソースを譲るセッションとして選ばれました。その後、サーバーの設定に応じて、終了するか、待機中のセッションに戻ります。どちらの場合も、実行中の作業は止まり、マウントしたフォルダの外にあるファイルは失われます。</li>
+<li data-bai-block="52"><strong>RESCHEDULING</strong>: リソースを譲り、待機中のセッションに戻りました。自動的にもう一度スケジュールされます。</li>
 </ul>
-<p data-bai-block="52">これらのセッションは<strong>実行中</strong>に表示されます。状態にポインターを合わせると、理由が表示されます。</p>
+<p data-bai-block="53">これらのセッションは<strong>実行中</strong>に表示されます。状態にポインターを合わせると、理由が表示されます。</p>
 <p><a id="session-audit-log"></a></p>
-<h3 data-bai-block="53" id="session_page-誰が何をしたかを確認する">誰が何をしたかを確認する<a class="hash-link" href="#session_page-誰が何をしたかを確認する" aria-label="Direct link to 誰が何をしたかを確認する">#</a></h3>
-<p data-bai-block="54">詳細パネルの下部にある<strong>監査ログ</strong>タブには、セッションに対する操作の日時、操作した人、接続元のIPアドレス、結果が表示されます。<strong>拒否</strong>は、操作が失敗したのではなく、ポリシーによって拒否されたことを示します。</p>
-<p data-bai-block="55"><strong>結果</strong>、<strong>アクション</strong>、<strong>操作</strong>、<strong>起動者</strong>（ユーザーのID）、<strong>時刻</strong>で絞り込めます。管理者の設定によっては、IPアドレスの一部が隠れるか、表示されません。</p>
-<p data-bai-block="56">この記録を見るには、セッションの読み取り権限が必要です。自分のセッションには、最初からこの権限があります。</p>
+<h3 data-bai-block="54" id="session_page-誰が何をしたかを確認する">誰が何をしたかを確認する<a class="hash-link" href="#session_page-誰が何をしたかを確認する" aria-label="Direct link to 誰が何をしたかを確認する">#</a></h3>
+<p data-bai-block="55">詳細パネルの下部にある<strong>監査ログ</strong>タブには、セッションに対する操作の日時、操作した人、接続元のIPアドレス、結果が表示されます。<strong>拒否</strong>は、操作が失敗したのではなく、ポリシーによって拒否されたことを示します。</p>
+<p data-bai-block="56"><strong>結果</strong>、<strong>アクション</strong>、<strong>操作</strong>、<strong>実行者</strong>（ユーザーのID）、<strong>時間</strong>で絞り込めます。管理者の設定によっては、IPアドレスの一部が隠れるか、表示されません。</p>
+<p data-bai-block="57">この記録を見るには、セッションの読み取り権限が必要です。自分のセッションには、最初からこの権限があります。</p>
 <p><a id="query-compute-session-log"></a></p>
-<h2 data-bai-block="57" id="session_page-ログを読む">ログを読む<a class="hash-link" href="#session_page-ログを読む" aria-label="Direct link to ログを読む">#</a></h2>
+<h2 data-bai-block="58" id="session_page-ログを読む">ログを読む<a class="hash-link" href="#session_page-ログを読む" aria-label="Direct link to ログを読む">#</a></h2>
 <ol>
-<li data-bai-block="58">セッションの詳細パネルで、<strong>コンテナログを見る</strong>をクリックします。</li>
-<li data-bai-block="59">セッションに複数のコンテナがある場合は、ダイアログの上部でコンテナを選択します。</li>
+<li data-bai-block="59">セッションの詳細パネルで、<strong>コンテナログを見る</strong>をクリックします。</li>
+<li data-bai-block="60">セッションに複数のコンテナがある場合は、ダイアログの上部でコンテナを選択します。</li>
 </ol>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/session_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2816" height="1740" /><figcaption>図 10.6</figcaption></figure>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/session_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2816" height="1740" /><figcaption>図 10.6</figcaption></figure>
 </p>
-<p data-bai-block="61">ログの中を検索したり、テキストファイルとしてダウンロードしたりできます。ログは、別の間隔を選択しない限り10秒ごとに更新されます。特定のコンテナのログを直接開くには、<strong>カーネル</strong>でホスト名の横のログアイコンをクリックします。</p>
-<p data-bai-block="62">リソースが割り当てられてコンテナが起動するまで、ログはありません。開始されない理由を調べるには、<a href="#session-scheduling-history">スケジュール履歴</a>を確認します。</p>
+<p data-bai-block="62">ログの中を検索したり、テキストファイルとしてダウンロードしたりできます。ログは10秒ごとに更新されます。更新の間隔は変更できます。特定のコンテナのログを直接開くには、<strong>カーネル</strong>でホスト名の横のログアイコンをクリックします。</p>
+<p data-bai-block="63">リソースが割り当てられてコンテナが起動するまで、ログはありません。セッションが終了した後も、ログは残ります。セッションが開始されない理由を調べるには、<a href="#session-scheduling-history">スケジュール履歴</a>を確認します。</p>
 <p><a id="rename-running-session"></a></p>
-<h2 data-bai-block="63" id="session_page-セッション名を変更する">セッション名を変更する<a class="hash-link" href="#session_page-セッション名を変更する" aria-label="Direct link to セッション名を変更する">#</a></h2>
-<p data-bai-block="64">自分のセッションの名前を変更できます。ただし、準備中、再起動中、終了後のセッションは変更できません。</p>
+<h2 data-bai-block="64" id="session_page-セッション名を変更する">セッション名を変更する<a class="hash-link" href="#session_page-セッション名を変更する" aria-label="Direct link to セッション名を変更する">#</a></h2>
+<p data-bai-block="65">自分のセッションの名前を変更できます。ただし、準備中、再起動中、終了後のセッションは変更できません。</p>
 <ol>
-<li data-bai-block="65">セッションの詳細パネルで、名前の横の鉛筆アイコンをクリックします。</li>
-<li data-bai-block="66"><a href="./sessions_all.html#session-naming-rule">名前の規則</a>に合う名前を入力し、<code>Enter</code>を押します。取り消すには<code>Esc</code>を押します。</li>
+<li data-bai-block="66">セッションの詳細パネルで、名前の横の鉛筆アイコンをクリックします。</li>
+<li data-bai-block="67"><a href="./sessions_all.html#session-naming-rule">名前の規則</a>に合う名前を入力し、<code>Enter</code>を押します。取り消すには<code>Esc</code>を押します。</li>
 </ol>
 <p><a id="delete_session"></a></p>
-<h2 data-bai-block="67" id="session_page-セッションを終了する">セッションを終了する<a class="hash-link" href="#session_page-セッションを終了する" aria-label="Direct link to セッションを終了する">#</a></h2>
+<h2 data-bai-block="68" id="session_page-セッションを終了する">セッションを終了する<a class="hash-link" href="#session_page-セッションを終了する" aria-label="Direct link to セッションを終了する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="68" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="69">セッションが終了すると、マウントしたフォルダの外にあるファイルは削除されます。残しておきたいファイルは、先に<a href="./sessions_all.html#data-and-storage">マウントしたフォルダ</a>に移してください。</p>
+<p data-bai-block="70">セッションが終了すると、マウントしたフォルダの外にあるファイルは削除されます。残しておきたいファイルは、先に<a href="./sessions_all.html#data-and-storage">マウントしたフォルダ</a>に移してください。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="70">一覧でセッションを選択し、一覧の上に表示される電源アイコン（<strong>セッションを終了する</strong>）をクリックします。1つだけ終了する場合は、詳細パネルの電源ボタンでも終了できます。</li>
-<li data-bai-block="71">ダイアログで<strong>終了する</strong>をクリックします。</li>
+<li data-bai-block="71">一覧でセッションを選択し、一覧の上に表示される電源アイコン（<strong>セッションを終了する</strong>）をクリックします。1つだけ終了する場合は、詳細パネルの電源ボタンでも終了できます。</li>
+<li data-bai-block="72">ダイアログで<strong>終了する</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="72" class="doc-figure"><img src="./images/session_destroy_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="460" /><figcaption>図 10.7</figcaption></figure>
+<p><figure data-bai-block="73" class="doc-figure"><img src="./images/session_destroy_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="460" /><figcaption>図 10.7</figcaption></figure>
 </p>
 <p><a id="force-terminate-a-session"></a></p>
-<h3 data-bai-block="73" id="session_page-止まったままのセッションを強制終了する">止まったままのセッションを強制終了する<a class="hash-link" href="#session_page-止まったままのセッションを強制終了する" aria-label="Direct link to 止まったままのセッションを強制終了する">#</a></h3>
-<p data-bai-block="74">これを使うのは、セッションの状態が異常に長い間変わらないときだけにしてください。</p>
+<h3 data-bai-block="74" id="session_page-止まったままのセッションを強制終了する">止まったままのセッションを強制終了する<a class="hash-link" href="#session_page-止まったままのセッションを強制終了する" aria-label="Direct link to 止まったままのセッションを強制終了する">#</a></h3>
+<p data-bai-block="75">強制終了は、セッションの状態が異常に長い間変わらない場合にだけ使ってください。リソースが空くのを待っているだけの<strong>PENDING</strong>のセッションには、通常の<strong>終了する</strong>で十分です。<strong>ERROR</strong>のセッションはすでに終了しているため、強制終了できません。</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="75" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="76" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="76">コンテナの終了を待たずにセッションが終了するため、コンテナがエージェントに残ることがあります。その場合は、管理者が手作業で削除しなければならないことがあります。</p>
+<p data-bai-block="77">コンテナの終了を待たずにセッションが終了するため、コンテナが、実行していたサーバーであるエージェントに残ることがあります。残ったコンテナは、管理者による手作業での削除が必要になる場合があるため、管理者に知らせてください。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="77">一覧でセッションを選択し、一覧の上の電源アイコンをクリックします。<strong>TERMINATING</strong>のまま止まったセッションでは、詳細パネルのボタンは無効です。</li>
-<li data-bai-block="78">ダイアログで<strong>強制終了</strong>のチェックボックスを選択し、<strong>強制終了</strong>をクリックします。</li>
+<li data-bai-block="78">一覧でセッションを選択し、一覧の上の電源アイコンをクリックします。<strong>TERMINATING</strong>のまま止まったセッションでは、詳細パネルのボタンは無効です。</li>
+<li data-bai-block="79">ダイアログで<strong>強制終了</strong>にチェックを入れ、<strong>強制終了</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="79"><strong>ERROR</strong>のセッションには使えません。</p>
 
 </section>
     <div class="page-footer">
@@ -359,8 +359,8 @@
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E4%B8%80%E8%A6%A7%E3%82%92csv%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AB%E4%BF%9D%E5%AD%98%E3%81%99%E3%82%8B" data-toc-target="session_page-一覧をcsvファイルに保存する">一覧をCSVファイルに保存する</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E3%82%B0%E3%83%AA%E3%83%83%E3%83%89%E3%81%A7%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E6%AF%94%E3%81%B9%E3%82%8B" data-toc-target="session_page-グリッドでセッションを比べる">グリッドでセッションを比べる</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E8%A9%B3%E7%B4%B0%E3%82%92%E8%A6%8B%E3%82%8B" data-toc-target="session_page-セッションの詳細を見る">セッションの詳細を見る</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%8C%E9%96%8B%E5%A7%8B%E3%81%95%E3%82%8C%E3%81%AA%E3%81%84%E7%90%86%E7%94%B1%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B" data-toc-target="session_page-セッションが開始されない理由を調べる">セッションが開始されない理由を調べる</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E5%84%AA%E5%85%88%E5%BA%A6%E3%81%AB%E5%BF%9C%E3%81%98%E3%81%A6%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%82%92%E8%AD%B2%E3%82%8B%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%A8%E5%8F%97%E3%81%91%E5%8F%96%E3%82%8B%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3" data-toc-target="session_page-優先度に応じてリソースを譲るセッションと受け取るセッション">優先度に応じてリソースを譲るセッションと受け取るセッション</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%8C%E9%96%8B%E5%A7%8B%E3%81%95%E3%82%8C%E3%81%AA%E3%81%84%E7%90%86%E7%94%B1%E3%82%92%E3%82%B9%E3%82%B1%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E5%B1%A5%E6%AD%B4%E3%81%A7%E8%AA%BF%E3%81%B9%E3%82%8B" data-toc-target="session_page-セッションが開始されない理由をスケジュール履歴で調べる">セッションが開始されない理由をスケジュール履歴で調べる</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E5%84%AA%E5%85%88%E5%BA%A6%E3%81%AB%E3%82%88%E3%82%8B%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%81%AE%E5%8F%97%E3%81%91%E6%B8%A1%E3%81%97" data-toc-target="session_page-優先度によるリソースの受け渡し">優先度によるリソースの受け渡し</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-%E8%AA%B0%E3%81%8C%E4%BD%95%E3%82%92%E3%81%97%E3%81%9F%E3%81%8B%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="session_page-誰が何をしたかを確認する">誰が何をしたかを確認する</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%83%AD%E3%82%B0%E3%82%92%E8%AA%AD%E3%82%80" data-toc-target="session_page-ログを読む">ログを読む</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E5%90%8D%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="session_page-セッション名を変更する">セッション名を変更する</a></li>

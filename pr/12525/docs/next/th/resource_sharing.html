@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันมากกว่าที่ทรัพยากรที่ว่างรองรับได้ โดยตัวจัดกำหนดการจะรันเซสชันเหล่านั้นต่อกันไป" />
+  <meta name="description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/resource_sharing.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="การแบ่ง GPU และการจัดกำหนดการ" />
-  <meta property="og:description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันมากกว่าที่ทรัพยากรที่ว่างรองรับได้ โดยตัวจัดกำหนดการจะรันเซสชันเหล่านั้นต่อกันไป" />
+  <meta property="og:description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/resource_sharing.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="การแบ่ง GPU และการจัดกำหนดการ" />
-  <meta name="twitter:description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันมากกว่าที่ทรัพยากรที่ว่างรองรับได้ โดยตัวจัดกำหนดการจะรันเซสชันเหล่านั้นต่อกันไป" />
+  <meta name="twitter:description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การแบ่ง GPU และการจัดกำหนดการ","inLanguage":"th","description":"รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันมากกว่าที่ทรัพยากรที่ว่างรองรับได้ โดยตัวจัดกำหนดการจะรันเซสชันเหล่านั้นต่อกันไป","dateModified":"2026-12-28T16:08:30.000Z","url":"https://webui.docs.backend.ai/next/th/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การแบ่ง GPU และการจัดกำหนดการ","inLanguage":"th","description":"รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ","dateModified":"2026-12-28T16:44:54.000Z","url":"https://webui.docs.backend.ai/next/th/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/resource_sharing.html" />
   <link rel="alternate" hreflang="en" href="../en/resource_sharing.html" />
   <link rel="alternate" hreflang="ja" href="../ja/resource_sharing.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -159,20 +159,20 @@
 </nav>
     <section class="chapter" id="chapter-resource_sharing">
 <h1 data-bai-block="0" id="resource_sharing-การแบง-gpu-และการจดกำหนดการ">การแบ่ง GPU และการจัดกำหนดการ<a class="hash-link" href="#resource_sharing-การแบง-gpu-และการจดกำหนดการ" aria-label="Direct link to การแบ่ง GPU และการจัดกำหนดการ">#</a></h1>
-<p data-bai-block="1">รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันมากกว่าที่ทรัพยากรที่ว่างรองรับได้ โดยตัวจัดกำหนดการจะรันเซสชันเหล่านั้นต่อกันไป</p>
+<p data-bai-block="1">รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ</p>
 <p><a id="gpu-virtualization-and-fractional-gpu-allocation"></a></p>
 <h2 data-bai-block="2" id="resource_sharing-ใชบางสวนของ-gpu">ใช้บางส่วนของ GPU<a class="hash-link" href="#resource_sharing-ใชบางสวนของ-gpu" aria-label="Direct link to ใช้บางส่วนของ GPU">#</a></h2>
-<p data-bai-block="3">หากผู้ดูแลระบบแบ่ง GPU ไว้ ตัวเปิดเซสชันจะมี <strong>fGPU</strong> (GPU แบบเศษส่วน) ใน <strong>ตัวเร่ง AI</strong> ป้อนปริมาณที่ต้องการ เช่น <code>0.5</code> ผู้ดูแลระบบอาจกำหนดให้ป้อนได้เฉพาะค่าที่เพิ่มทีละขั้น และ<a href="./cluster_session.html#backendai-cluster-compute-session">เซสชันคลัสเตอร์</a>รับเฉพาะจำนวนเต็ม</p>
+<p data-bai-block="3">หากผู้ดูแลระบบแบ่ง GPU ไว้ <a href="./sessions_all.html#start-a-new-session">ตัวเปิดเซสชัน</a>จะมี <strong>fGPU</strong> (GPU แบบเศษส่วน) ใน <strong>ตัวเร่ง AI</strong> ป้อนปริมาณที่ต้องการ เช่น <code>0.5</code> ผู้ดูแลระบบอาจกำหนดว่าค่าที่ป้อนได้ต้องเพิ่มขึ้นทีละเท่าใด และ<a href="./cluster_session.html#backendai-cluster-compute-session">เซสชันคลัสเตอร์</a>รับเฉพาะจำนวนเต็ม</p>
 <p data-bai-block="4">หากไม่เห็นช่อง <strong>ตัวเร่ง AI</strong> ให้เลือกพรีเซ็ตทรัพยากรที่มี fGPU</p>
-<p data-bai-block="5">ขนาดของ 1 fGPU ขึ้นอยู่กับการตั้งค่าของผู้ดูแลระบบ หากแบ่ง GPU หนึ่งตัวเป็น 2 fGPU ค่า 0.5 fGPU จะเท่ากับหนึ่งในสี่ของ GPU นั้น หาก GPU มีหน่วยความจำ 8 GB เซสชันจะได้หน่วยความจำ GPU ประมาณ 2 GB และหน่วยประมวลผลหนึ่งในสี่</p>
-<p data-bai-block="6">หากต้องการตรวจสอบว่าเซสชันได้เท่าใด ให้รันคำสั่งนี้ในเทอร์มินัลของเซสชัน</p>
+<p data-bai-block="5">ขนาดของ 1 fGPU ขึ้นอยู่กับการตั้งค่าของผู้ดูแลระบบ หากต้องการหน่วยความจำ GPU ขนาดใดโดยเฉพาะ ให้สอบถามผู้ดูแลระบบ หากแบ่ง GPU หนึ่งตัวเป็น 2 fGPU ค่า 0.5 fGPU จะเท่ากับหนึ่งในสี่ของ GPU นั้น หาก GPU มีหน่วยความจำ 8 GB เซสชันจะได้หน่วยความจำ GPU ประมาณ 2 GB และหน่วยประมวลผลหนึ่งในสี่</p>
+<p data-bai-block="6">หากต้องการตรวจสอบว่าเซสชันได้เท่าใด ให้รันคำสั่งนี้ใน<a href="./session_apps.html#use-web-terminal">เทอร์มินัล</a>ของเซสชัน</p>
 <div data-bai-block="7" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">nvidia-smi</span></span></code></pre></div>
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>รูปที่ 18.1</figcaption></figure>
 </p>
-<p data-bai-block="9">ผลลัพธ์จะแสดงเฉพาะส่วนที่เซสชันได้ ในตัวอย่างนี้คือ 2 GB</p>
+<p data-bai-block="9">ผลลัพธ์จะแสดงเฉพาะส่วนที่เซสชันได้ คือตัวเลขทางขวาของ <strong>Memory-Usage</strong> ในตัวอย่างนี้คือ 2 GB</p>
 <p><a id="automated-job-scheduling"></a></p>
 <h2 data-bai-block="10" id="resource_sharing-ใหเซสชนรอทรพยากรทวาง">ให้เซสชันรอทรัพยากรที่ว่าง<a class="hash-link" href="#resource_sharing-ใหเซสชนรอทรพยากรทวาง" aria-label="Direct link to ให้เซสชันรอทรัพยากรที่ว่าง">#</a></h2>
-<p data-bai-block="11">ไม่ต้องรอให้ทรัพยากรว่างก่อนเริ่มเซสชัน หากทรัพยากรไม่พอ เซสชันจะค้างอยู่ที่ <strong>PENDING</strong> และตัวจัดกำหนดการจะเริ่มเซสชันเมื่อมีทรัพยากรว่างพอ ผู้ดูแลระบบอาจจำกัดเวลาที่เซสชันรอได้</p>
+<p data-bai-block="11">ไม่ต้องรอให้ทรัพยากรว่างก่อนเริ่มเซสชัน หากทรัพยากรไม่พอ เซสชันจะค้างอยู่ที่ <strong>PENDING</strong> และตัวจัดกำหนดการจะเริ่มเซสชันเมื่อมีทรัพยากรว่างพอ ผู้ดูแลระบบอาจจำกัดเวลาที่เซสชันรอได้ เมื่อเกินเวลานั้น ระบบจะยุติเซสชัน และต้องเริ่มเซสชันใหม่</p>
 <p data-bai-block="12">ตัวอย่างเช่น มี 2 fGPU ว่างอยู่ และเริ่มสามเซสชันที่ใช้เซสชันละ 1 fGPU</p>
 <ol>
 <li data-bai-block="13"><p>สองเซสชันอยู่ในสถานะ <strong>RUNNING</strong> เซสชันที่สามอยู่ในสถานะ <strong>PENDING</strong></p>

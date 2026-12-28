@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="利用環境" />
   <meta name="twitter:description" content="実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは利用環境ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"利用環境","inLanguage":"ja","description":"実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは利用環境ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。","dateModified":"2026-12-28T16:16:14.000Z","url":"https://webui.docs.backend.ai/next/ja/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"利用環境","inLanguage":"ja","description":"実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは利用環境ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_environments.html" />
   <link rel="alternate" hreflang="en" href="../en/my_environments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_environments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -161,7 +161,7 @@
 <p><a id="my-environments"></a></p>
 <h1 data-bai-block="0" id="my_environments-利用環境">利用環境<a class="hash-link" href="#my_environments-利用環境" aria-label="Direct link to 利用環境">#</a></h1>
 <p data-bai-block="1">実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは<strong>利用環境</strong>ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。</p>
-<p data-bai-block="2">セッションの保存は、最初は無効になっています。次に説明するボタンがない場合は、<a href="./admin_system_settings.html#system-settings">システム設定</a>の<strong>コンテナコミットを有効化</strong>をオンにするよう、管理者に依頼してください。管理者がWebUIで代わりにセッションを保存することはできません。</p>
+<p data-bai-block="2">セッションの保存は、最初は無効になっています。セッションの詳細パネルに<strong>コンテナをコミットする</strong>がない場合は、<a href="./admin_system_settings.html#system-settings">システム設定</a>の<strong>コンテナコミットを有効化</strong>をオンにするよう、管理者に依頼してください。管理者がWebUIで代わりにセッションを保存することはできません。</p>
 <p><a id="save-session-commit"></a>
 <a id="convert-a-compute-session-to-a-new-private-docker-image"></a></p>
 <h2 data-bai-block="3" id="my_environments-セッションをイメージとして保存する">セッションをイメージとして保存する<a class="hash-link" href="#my_environments-セッションをイメージとして保存する" aria-label="Direct link to セッションをイメージとして保存する">#</a></h2>
@@ -169,49 +169,50 @@
 <div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="5"><code>/home/work</code>とマウントしたフォルダにあるファイルは、イメージに保存されません。残したいものは、<code>sudo pip install &lt;package name&gt;</code>などでシステムのフォルダにインストールしてください。</p>
+<p data-bai-block="5"><code>/home/work</code>とマウントしたフォルダにあるファイルは、イメージに保存されません。残しておきたいファイルは、<code>/home/work</code>からマウントしたフォルダに移します。イメージに残したいものは、<code>sudo pip install &lt;パッケージ名&gt;</code>などでシステムのフォルダにインストールしてください。<code>sudo</code>を付けずにインストールしたパッケージは<code>/home/work/.local</code>にあるため、インストールし直します。</p>
 </div></div>
 
 
 <p data-bai-block="6">セッションで<code>sudo</code>を使えるかどうかは、管理者の設定によります。使えない場合は、代わりにPythonパッケージを<a href="./trouble_shooting.html#install_pip_pkg">自動マウントフォルダ</a>に入れます。その場合、イメージは不要です。</p>
 <ol>
-<li data-bai-block="7">インタラクティブセッションを開始し、パッケージをインストールします。</li>
+<li data-bai-block="7"><a href="./sessions_all.html#start-a-new-session">インタラクティブセッションを開始</a>し、<a href="./session_apps.html#use-web-terminal">ターミナル</a>でパッケージをインストールします。</li>
 <li data-bai-block="8">セッションが<strong>RUNNING</strong>の間に詳細パネルを開き、<strong>コンテナをコミットする</strong>をクリックします。</li>
-<li data-bai-block="9"><strong>コミットされたイメージ名</strong>に、半角の英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）、ピリオド（<code>.</code>）を使って4～32文字で入力します。</li>
+<li data-bai-block="9"><strong>コミットされたイメージ名</strong>に、4～32文字の名前を入力します。使えるのは、半角の英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）、ピリオド（<code>.</code>）です。同じ環境から作成した同じ名前のイメージがすでにある場合は、新しいイメージに置き換えられます。</li>
 <li data-bai-block="10"><strong>OK</strong>をクリックします。</li>
+<li data-bai-block="11">通知に<strong>セッションコミット作業完了</strong>と表示されるまで待ちます。その後、イメージが<strong>利用環境</strong>ページに表示されます。</li>
 </ol>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/push_session_to_customized_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="422" /><figcaption>図 16.1</figcaption></figure>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/push_session_to_customized_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="422" /><figcaption>図 16.1</figcaption></figure>
 </p>
-<p data-bai-block="12">イメージが完成するまで、セッションを終了できないことがあります。保存を中止するには、<a href="./session_page.html#delete_session">セッションを強制終了</a>します。</p>
-<p data-bai-block="13">持てるイメージの数が制限されていることがあります。上限に達した場合は、不要な<a href="#delete-customized-image">イメージを削除</a>してください。</p>
+<p data-bai-block="13">イメージが完成するまで、セッションを終了できないことがあります。保存を中止するには、<a href="./session_page.html#delete_session">セッションを強制終了</a>します。マウントしたフォルダの外にあるファイルも失われます。</p>
+<p data-bai-block="14">保存できるイメージの数が制限されていることがあります。上限に達した場合は、不要な<a href="#delete-customized-image">イメージを削除</a>してください。</p>
 <p><a id="utilizing-converted-images-of-ongoing-sessions"></a></p>
-<h2 data-bai-block="14" id="my_environments-自分のイメージからセッションを開始する">自分のイメージからセッションを開始する<a class="hash-link" href="#my_environments-自分のイメージからセッションを開始する" aria-label="Direct link to 自分のイメージからセッションを開始する">#</a></h2>
-<p data-bai-block="15"><a href="./sessions_all.html#start-a-new-session">新しいセッションを開始</a>し、<strong>環境 / バージョン</strong>で自分のイメージを選択します。<strong>Customized</strong>と、自分で付けた名前が表示されているものです。</p>
-<p><figure data-bai-block="16" class="doc-figure"><img src="./images/select_customized_image.webp" alt="" class="doc-image" style="width:674px" loading="lazy" decoding="async" width="1348" height="240" /><figcaption>図 16.2</figcaption></figure>
+<h2 data-bai-block="15" id="my_environments-自分のイメージからセッションを開始する">自分のイメージからセッションを開始する<a class="hash-link" href="#my_environments-自分のイメージからセッションを開始する" aria-label="Direct link to 自分のイメージからセッションを開始する">#</a></h2>
+<p data-bai-block="16"><a href="./sessions_all.html#start-a-new-session">新しいセッションを開始</a>し、<strong>環境 / バージョン</strong>で自分のイメージを選択します。<strong>Customized</strong>と、自分で付けた名前が表示されているものです。</p>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/select_customized_image.webp" alt="" class="doc-image" style="width:674px" loading="lazy" decoding="async" width="1348" height="240" /><figcaption>図 16.2</figcaption></figure>
 </p>
 <p><a id="copying-the-image-path"></a></p>
-<h3 data-bai-block="17" id="my_environments-イメージの名前を自分で入力する">イメージの名前を自分で入力する<a class="hash-link" href="#my_environments-イメージの名前を自分で入力する" aria-label="Direct link to イメージの名前を自分で入力する">#</a></h3>
-<p data-bai-block="18">ランチャーに<strong>イメージ名（手動）</strong> が表示されている場合は、イメージの完全な名前を入力することもできます。</p>
+<h3 data-bai-block="18" id="my_environments-イメージの名前を自分で入力する">イメージの名前を自分で入力する<a class="hash-link" href="#my_environments-イメージの名前を自分で入力する" aria-label="Direct link to イメージの名前を自分で入力する">#</a></h3>
+<p data-bai-block="19">ランチャーに<strong>イメージ名（手動）</strong> が表示されている場合は、イメージの完全な名前を入力することもできます。</p>
 <ol>
-<li data-bai-block="19"><strong>利用環境</strong>ページで、<strong>フルイメージパス</strong>列のコピーアイコンをクリックします。</li>
-<li data-bai-block="20">ランチャーで、名前を<strong>イメージ名（手動）</strong> に貼り付けます。</li>
+<li data-bai-block="20"><strong>利用環境</strong>ページで、<strong>フルイメージパス</strong>列のコピーアイコンをクリックします。</li>
+<li data-bai-block="21">ランチャーで、名前を<strong>イメージ名（手動）</strong> に貼り付けます。</li>
 </ol>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/copy_image_name_manual.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="810" /><figcaption>図 16.3</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/copy_image_name_manual.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="810" /><figcaption>図 16.3</figcaption></figure>
 </p>
 <p><a id="delete-customized-image"></a></p>
-<h2 data-bai-block="22" id="my_environments-イメージを削除する">イメージを削除する<a class="hash-link" href="#my_environments-イメージを削除する" aria-label="Direct link to イメージを削除する">#</a></h2>
+<h2 data-bai-block="23" id="my_environments-イメージを削除する">イメージを削除する<a class="hash-link" href="#my_environments-イメージを削除する" aria-label="Direct link to イメージを削除する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="23" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="24" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="24">削除したイメージは復元できません。そのイメージからセッションを開始することもできなくなります。</p>
+<p data-bai-block="25">削除したイメージは復元できません。そのイメージからセッションを開始することもできなくなります。すでにそのイメージで実行中のセッションは、そのまま続きます。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="25"><strong>利用環境</strong>ページで、<strong>タグ</strong>列の名前を見てイメージを探します。この名前では検索できないため、検索欄にはイメージパスの一部を入力します。</li>
-<li data-bai-block="26"><strong>操作</strong>列で、ゴミ箱アイコンをクリックします。</li>
-<li data-bai-block="27"><code>完全に削除</code>と入力し、<strong>削除</strong>をクリックします。</li>
+<li data-bai-block="26"><strong>利用環境</strong>ページで、<strong>タグ</strong>列の名前を見てイメージを探します。この名前では検索できないため、検索欄には、<code>python</code>など、イメージパスの一部を入力します。</li>
+<li data-bai-block="27"><strong>操作</strong>列で、ゴミ箱アイコンをクリックします。</li>
+<li data-bai-block="28"><code>完全に削除</code>と入力し、<strong>削除</strong>をクリックします。</li>
 </ol>
 
 </section>

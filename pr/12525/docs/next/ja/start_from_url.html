@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="URLから開始" />
   <meta name="twitter:description" content="ノートブック、リポジトリ、モデルを、手元のコンピューターにダウンロードせずに、WebのアドレスからBackend.AIに取り込めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URLから開始","inLanguage":"ja","description":"ノートブック、リポジトリ、モデルを、手元のコンピューターにダウンロードせずに、WebのアドレスからBackend.AIに取り込めます。","dateModified":"2026-12-28T16:07:44.000Z","url":"https://webui.docs.backend.ai/next/ja/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URLから開始","inLanguage":"ja","description":"ノートブック、リポジトリ、モデルを、手元のコンピューターにダウンロードせずに、WebのアドレスからBackend.AIに取り込めます。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b2f1f0d)">v26.11.0-alpha.0 (b2f1f0d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c9d3784)">v26.11.0-alpha.0 (c9d3784)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -164,32 +164,32 @@
 <p data-bai-block="2"><a href="./dashboard.html#dashboard">ダッシュボード</a>の<strong>URLから開始</strong>カードで<strong>今すぐ始めましょう</strong>をクリックし、取り込むものに合うタブを選択します。</p>
 <p><a id="import-notebook"></a></p>
 <h2 data-bai-block="3" id="start_from_url-ノートブックを実行する">ノートブックを実行する<a class="hash-link" href="#start_from_url-ノートブックを実行する" aria-label="Direct link to ノートブックを実行する">#</a></h2>
+<p data-bai-block="4">ノートブックをダウンロードするのは、ブラウザではなくセッションです。セッションから接続できるアドレスが必要なため、<code>localhost</code>や<code>127.0.0.1</code>は使えません。ポート番号、スペース（<code>%20</code>）、<code>?</code>以降の部分を含むアドレスも使えません。</p>
 <ol>
-<li data-bai-block="4"><strong>ノートブック取り込み</strong>で、<strong>ノートブックのURL</strong>にノートブックのアドレスを入力します。<code>.ipynb</code>で終わるアドレスを指定します。</li>
-<li data-bai-block="5"><strong>インポート &amp; 実行</strong>をクリックします。セッションが開始され、ノートブックがダウンロードされます。環境とリソースを自分で選ぶには、ボタンの横のメニューを開き、<strong>オプション付きで開始</strong>をクリックします。</li>
-<li data-bai-block="6">セッションが実行されたら、通知の<strong>Jupyter Notebook アプリを起動</strong>をクリックします。</li>
+<li data-bai-block="5"><strong>ノートブック取り込み</strong>で、<strong>ノートブックのURL</strong>にノートブックのアドレスを入力します。<code>.ipynb</code>で終わるアドレスを指定します。GitHubのノートブックのページのアドレスも使えます。</li>
+<li data-bai-block="6"><strong>インポート &amp; 実行</strong>をクリックします。セッションが開始され、ノートブックが<code>/home/work</code>にダウンロードされます。環境とリソースを自分で選んだり、フォルダをマウントしたりするには、ボタンの横のメニューを開き、<strong>オプション付きで開始</strong>をクリックします。</li>
+<li data-bai-block="7">セッションが実行されたら、通知の<strong>Jupyter Notebook アプリを起動</strong>をクリックします。通知を閉じた場合は、セッションの<a href="./session_apps.html#use_session">アプリランチャー</a>からJupyterを開きます。</li>
 </ol>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="960" /><figcaption>図 17.1</figcaption></figure>
+<p data-bai-block="8">ノートブックは、セッションが終了すると削除されます。残しておくには、マウントしたフォルダにコピーします。</p>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="960" /><figcaption>図 17.1</figcaption></figure>
 </p>
-<p data-bai-block="8">ノートブックをダウンロードするのは、ブラウザではなくセッションです。セッションから接続できるアドレスが必要なため、<code>localhost</code>や<code>127.0.0.1</code>は使えません。ポート番号、スペース（<code>%20</code>）、<code>?</code>以降の部分を含むアドレスも使えません。</p>
-<p data-bai-block="9">ノートブックを共有するには、アドレスを入力し、タブの下部にあるバッジのコードをコピーして、READMEやWebページに貼り付けます。このWebUIのアカウントを持つ人は、バッジをクリックし、<strong>インポート &amp; 実行</strong>をクリックして実行できます。</p>
+<p data-bai-block="10">ノートブックを共有するには、アドレスを入力し、タブの下部にあるバッジのコードをコピーして、READMEやWebページに貼り付けます。このWebUIのアカウントを持つ人は、バッジをクリックし、<strong>インポート &amp; 実行</strong>をクリックして実行できます。</p>
 <p><a id="import-github-repository"></a></p>
-<h2 data-bai-block="10" id="start_from_url-githubリポジトリをコピーする">GitHubリポジトリをコピーする<a class="hash-link" href="#start_from_url-githubリポジトリをコピーする" aria-label="Direct link to GitHubリポジトリをコピーする">#</a></h2>
-<p data-bai-block="11">使えるのは、github.comとgitlab.comの公開リポジトリだけです。サブグループにあるGitLabプロジェクトは使えません。</p>
+<h2 data-bai-block="11" id="start_from_url-githubリポジトリをコピーする">GitHubリポジトリをコピーする<a class="hash-link" href="#start_from_url-githubリポジトリをコピーする" aria-label="Direct link to GitHubリポジトリをコピーする">#</a></h2>
+<p data-bai-block="12">使えるのは、github.comとgitlab.comの公開リポジトリだけです。サブグループにあるGitLabプロジェクトは使えません。</p>
 <ol>
-<li data-bai-block="12"><strong>GitHubリポジトリをインポートする</strong>で、<strong>GitHubのURL</strong>にリポジトリのアドレスを入力します。デフォルト以外のブランチを使う場合は、そのブランチのアドレスを入力します。</li>
-<li data-bai-block="13">ファイルを保存する<strong>ストレージホスト</strong>を選択します。</li>
-<li data-bai-block="14"><strong>フォルダ利用モード</strong>が表示されている場合は、<strong>一般</strong>を選択します。デプロイするモデルの場合は、<strong>モデル</strong>を選択します。</li>
-<li data-bai-block="15"><strong>フォルダに移動</strong>をクリックします。</li>
+<li data-bai-block="13"><strong>GitHubリポジトリをインポートする</strong>で、<strong>GitHubのURL</strong>にリポジトリのアドレスを入力します。デフォルト以外のブランチを使う場合は、そのブランチのアドレスを入力します。</li>
+<li data-bai-block="14"><strong>ストレージホスト</strong>で、新しいフォルダを作成するストレージを選択します。わからない場合は、選択されているもののままにします。</li>
+<li data-bai-block="15"><strong>フォルダ利用モード</strong>が表示されている場合は、<strong>一般</strong>を選択します。デプロイするモデルの場合は、<strong>モデル</strong>を選択します。</li>
+<li data-bai-block="16"><strong>フォルダに移動</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="16">新しいフォルダが作成され、バッチセッションがファイルをコピーします。セッションが終わったら、フォルダを開き、ファイルがあることを確認します。その後、<a href="./sessions_all.html#data-and-storage">マウント</a>できます。Gitの履歴と、<code>.gitignore</code>など最上位の階層にある隠しファイルは含まれません。</p>
+<p data-bai-block="17">新しいフォルダが作成され、バッチセッションがファイルをコピーします。セッションが終わったら、フォルダを開き、ファイルがあることを確認します。その後、<a href="./sessions_all.html#data-and-storage">マウント</a>できます。Gitの履歴と、<code>.gitignore</code>など最上位の階層にある隠しファイルは含まれません。</p>
 <p><a id="import-gitlab-repository"></a></p>
-<h2 data-bai-block="17" id="start_from_url-gitlabリポジトリをコピーする">GitLabリポジトリをコピーする<a class="hash-link" href="#start_from_url-gitlabリポジトリをコピーする" aria-label="Direct link to GitLabリポジトリをコピーする">#</a></h2>
-<p data-bai-block="18"><strong>GitLabリポジトリ取り込み</strong>で、GitHubと同じ手順で進めます。ただし、ブランチはアドレスではなく<strong>GitLab ブランチ名</strong>に入力します。</p>
-<p data-bai-block="19">プロジェクトのデフォルトブランチが<code>master</code>でない場合は、<strong>GitLab ブランチ名</strong>にその名前を入力します。新しいプロジェクトの多くは<code>main</code>を使っています。正しい名前を入力しないと、セッションは終了しても、フォルダは空のままになります。</p>
+<h2 data-bai-block="18" id="start_from_url-gitlabリポジトリをコピーする">GitLabリポジトリをコピーする<a class="hash-link" href="#start_from_url-gitlabリポジトリをコピーする" aria-label="Direct link to GitLabリポジトリをコピーする">#</a></h2>
+<p data-bai-block="19"><strong>GitLabリポジトリ取り込み</strong>で、GitHubと同じ手順で進めます。ただし、ブランチはアドレスではなく<strong>GitLab ブランチ名</strong>に入力します。プロジェクトのデフォルトブランチが<code>master</code>ではなく、たとえば<code>main</code>の場合は、必ず入力してください。正しい名前を入力しないと、セッションが終了しても、フォルダは空のままです。</p>
 <p><a id="import-hugging-face-model"></a></p>
 <h2 data-bai-block="20" id="start_from_url-hugging-faceのモデルをダウンロードする">Hugging Faceのモデルをダウンロードする<a class="hash-link" href="#start_from_url-hugging-faceのモデルをダウンロードする" aria-label="Direct link to Hugging Faceのモデルをダウンロードする">#</a></h2>
-<p data-bai-block="21">このタブは<a href="./user_settings.html#experimental-features">実験的機能</a>です。表示するには、ユーザー設定で<strong>Hugging Face からインポート</strong>をオンにします。管理者が管理するデプロイ機能も必要です。</p>
+<p data-bai-block="21">このタブは<a href="./user_settings.html#experimental-features">実験的機能</a>です。表示するには、ユーザー設定で<strong>Hugging Face からインポート</strong>をオンにします。デプロイ機能も必要です。この機能を使えるかどうかは、管理者の設定によります。</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
@@ -202,7 +202,7 @@
 <li data-bai-block="24"><strong>Hugging Face モデルをインポート</strong>で、モデルのアドレスまたは<code>openai/gpt-oss-20b</code>のようなIDを入力します。モデルのサイズと最終更新日がカードに表示されます。</li>
 <li data-bai-block="25">特定のブランチ、タグ、コミットをダウンロードするには、<strong>リビジョン</strong>に入力します。</li>
 <li data-bai-block="26">非公開のモデルや、利用に承認が必要なモデルの場合は、<strong>Hugging Face トークン</strong>を入力します。承認が必要なモデルでは、Hugging Faceでライセンスにも同意します。非公開のモデルでは、トークンを入力しても、カードの代わりに<strong>モデルが見つからないか、非公開です。</strong> と表示されます。そのまま進めてかまいません。</li>
-<li data-bai-block="27"><strong>モデルフォルダー</strong>でフォルダを選択するか、入力欄の横のボタンで作成します。一覧には、現在のプロジェクトのモデルフォルダのうち、書き込めるものが表示されます。</li>
+<li data-bai-block="27"><strong>モデルフォルダー</strong>でフォルダを選択するか、入力欄の横のボタンで作成します。一覧には、現在のプロジェクトのモデルフォルダのうち、書き込めるものが表示されます。フォルダには、モデルが収まるだけの空き容量が必要です。モデルのサイズはカードに表示されます。</li>
 <li data-bai-block="28"><strong>モデルをフォルダにダウンロード</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="29" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>図 17.2</figcaption></figure>
