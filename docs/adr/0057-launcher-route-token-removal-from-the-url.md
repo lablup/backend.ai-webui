@@ -1,6 +1,6 @@
 # 0057 — Launcher route token removal from the URL
 
-> Replaces the launcher-route rows of [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) section 1 and its section 4 "Launcher routes" bullet. The rest of ADR 0022 stays in force.
+> Replaces the launcher-route rows of [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) section 1 and its section 4 "Launcher routes" bullet. Section 3 below also ends the cookie of ADR 0022 section 5 earlier than the browser session. The rest of ADR 0022 stays in force.
 
 ## Summary
 
@@ -56,12 +56,14 @@ sequenceDiagram
 
 - **Hook**: Both launcher routes call `useLauncherSToken()` in `react/src/hooks/useSToken.ts` instead of `useSToken()`. It returns the token and the `useSToken` setter.
 - **Captured once**: The hook computes its token once, with `useState(() => urlSToken ?? readSTokenCookieOnReload())`. The route passes that value to `STokenLoginBoundary` and `EduAppLauncherPage`. Clearing the URL does not change it.
-- **History entry marker**: Once the hook holds a token and the URL has none, an effect in the hook writes `baiSTokenFingerprint` into `history.state` with `history.replaceState`, keeping the existing state fields. The value is a 32-bit FNV-1a hash of the token in hex, not the token. The effect runs after the router has committed the URL change, so the router's own `replace` does not overwrite it.
+- **History entry marker**: Once the hook holds a token and the URL has none, an effect in the hook writes `baiSTokenFingerprint` into `history.state` with `history.replaceState`, keeping the existing state fields. The value is a 32-bit FNV-1a hash of the token in hex, not the token. The router replaces `history.state` on every navigation, including the one that removes the token, so the effect also depends on `useLocation().key` and writes the marker again after each navigation.
 
 ### 3. A reloaded document reads the login cookie
 
 - **Reader**: `readSTokenCookieOnReload()` in `react/src/hooks/useSToken.ts` returns the decoded value of the `sToken` cookie only when the document's `PerformanceNavigationTiming.type` is `reload` or `back_forward` and the fingerprint of that value equals `history.state.baiSTokenFingerprint`. It returns `null` otherwise.
 - **Other launches**: Every sToken login in the browser overwrites the single `sToken` cookie. A reload in a tab whose launch used another token finds a different fingerprint and gets `null`, so it never logs in or fetches credentials with another launch's token.
+- **Login with a password or an API key**: `LoginView` expires the cookie with `forgetSTokenLogin()` after `client.login()` succeeds, and after a connection with an API key succeeds, so a later reload of a launcher tab has no token. Opening a page with a live session, or an sToken login, does not expire it.
+- **Logout from the login screen**: `logoutSession()` in `LoginView`, which the account error dialog and the auto-logout use, also calls `forgetSTokenLogin()`, whatever the server answers, as `clearLoginStorage()` does for the menu's logout. So does the logout of the previous account when somebody logs in as another one.
 - **Entries without a token**: A history entry whose URL never carried a token has no marker, so a reload of it never reads the cookie.
 - **URL wins**: A token in the URL is always used first. The cookie is read only when the URL has none.
 - **First visit**: A document opened from a link (`navigate`) never reads the cookie, so a launcher URL without a token behaves as ADR 0022 section 1 describes.
@@ -84,7 +86,7 @@ sequenceDiagram
 
 ## Sources
 
-- #12025, decided 2026-12-21.
+- #12025, decided 2026-12-21; #12222 (marker written after each navigation).
 - Code: `react/src/routes.tsx` (the `/edu-applauncher` and `/applauncher` routes), `react/src/hooks/useSToken.ts`, `react/src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx`.
 - Related: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) (sToken login boundary).
 
