@@ -27,7 +27,7 @@ The time left for **Max Session Lifetime** and **Network Idle Timeout** is orang
 
 ## How resource use is measured
 
-A new session has a **Grace Period**, shown with the time left of it. The **Utilization Checker** does not terminate it during this time, even if it is idle.
+A new session has a **Grace Period**, and you see how much of it is left. The **Utilization Checker** does not terminate it during this time, even if it is idle.
 
 After that, the checker looks at the average use over a recent period. Your administrator sets how long it is and can tell you. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold, or that the session does not have, are not checked.
 
