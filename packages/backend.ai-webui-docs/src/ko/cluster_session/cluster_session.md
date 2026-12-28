@@ -32,13 +32,15 @@ navTitle: 클러스터 세션
 
 ## 컨테이너에서 작업하기
 
-앱과 [터미널](#use-web-terminal)은 `main1`에서 열립니다. 컨테이너 사이에는 방화벽이 없습니다. 다른 컨테이너에는 `main1`에서 이름으로 접속합니다.
+앱과 [터미널](#use-web-terminal)은 `main1`에서 열립니다. 다른 컨테이너에는 `main1`에서 이름으로 접속합니다.
 
 ```bash
 ssh sub1
 ```
 
 ![=427px](../images/terminal_on_sub1_container.webp)
+
+컨테이너 사이에는 방화벽이 없습니다.
 
 프로그램은 모든 컨테이너에서 실행합니다. 프로그램에서는 다음 환경 변수로 클러스터의 구성을 알 수 있습니다. 컨테이너의 순위(rank)로는 `BACKENDAI_CLUSTER_HOSTS`에서 `BACKENDAI_CLUSTER_HOST`가 있는 위치를 쓰세요.
 

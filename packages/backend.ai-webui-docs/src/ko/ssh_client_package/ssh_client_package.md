@@ -18,7 +18,7 @@ navTitle: 클라이언트 패키지로 SSH 접속
 
 ### pip로 설치하기
 
-최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 Python 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요. 서버가 최신이 아니면 아래의 `python3.13`을 그 버전의 클라이언트에 맞는 Python으로 바꿉니다.
+최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 Python 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 [클라이언트 문서](https://client-py.docs.backend.ai)에서 확인하세요. 서버가 최신이 아니면 아래의 `python3.13`을 서버 버전의 클라이언트에 필요한 Python 버전으로 바꿉니다.
 
 ```bash
 export VERSION="<서버 버전>"
@@ -42,7 +42,7 @@ export VERSION="<서버 버전>"
 docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 ```
 
-아래 순서는 컨테이너 안에서 따라 합니다. 컨테이너에서 나오면 컨테이너와 그 안의 파일이 삭제됩니다. [SSH와 SCP 명령을 직접 쓰려면](#use-your-own-ssh-and-scp-commands) 컨테이너 안에 연 포트에 접속할 수 없으므로 pip로 설치하세요.
+아래 순서는 컨테이너 안에서 따라 합니다. 컨테이너에서 나오면 컨테이너와 그 안의 파일이 삭제됩니다. 컨테이너 안에 연 포트에는 접속할 수 없으므로, [SSH와 SCP 명령을 직접 쓰려면](#use-your-own-ssh-and-scp-commands) 클라이언트를 pip로 설치하세요.
 
 <a id="setting-up-server-connection-for-cli"></a>
 

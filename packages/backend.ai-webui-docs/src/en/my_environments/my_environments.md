@@ -16,7 +16,7 @@ Saving a session is off by default. If **Request Container Commit** is missing f
 ## Save a session as an image
 
 :::warning
-Files in `/home/work` and in mounted folders are not saved in the image. Move the files you want to keep from `/home/work` to a mounted folder. Install what you want to keep in the system folders, for example with `sudo pip install <package name>`. Packages you installed without `sudo` are in `/home/work/.local`: install them again.
+Files in `/home/work` and in mounted folders are not saved in the image. Move the files you want to keep from `/home/work` to a mounted folder. Install the packages you want to keep in the system folders, for example with `sudo pip install <package name>`. Packages you installed without `sudo` are in `/home/work/.local`: install them again.
 :::
 
 Your administrator decides whether you can use `sudo` in a session. If you cannot, keep Python packages in an [auto-mount folder](#install_pip_pkg) instead. You then need no image.

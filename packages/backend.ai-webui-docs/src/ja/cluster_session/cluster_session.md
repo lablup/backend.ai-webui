@@ -32,13 +32,15 @@ navTitle: クラスターセッション
 
 ## コンテナで作業する
 
-アプリと[ターミナル](#use-web-terminal)は`main1`で開きます。コンテナの間にファイアウォールはありません。`main1`から、名前を指定してほかのコンテナにログインします。
+アプリと[ターミナル](#use-web-terminal)は`main1`で開きます。`main1`から、名前を指定してほかのコンテナにログインします。
 
 ```bash
 ssh sub1
 ```
 
 ![=427px](../images/terminal_on_sub1_container.webp)
+
+コンテナの間にファイアウォールはありません。
 
 プログラムは、すべてのコンテナで起動します。クラスターの構成は、次の環境変数から読み取れます。コンテナのランクには、`BACKENDAI_CLUSTER_HOSTS`の中での`BACKENDAI_CLUSTER_HOST`の位置を使います。
 

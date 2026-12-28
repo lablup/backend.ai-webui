@@ -42,7 +42,7 @@ export VERSION="<version of your server>"
 docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 ```
 
-Follow the steps below inside the container. The container and the files in it are deleted when you leave it. [Your own SSH and SCP commands](#use-your-own-ssh-and-scp-commands) cannot reach a tunnel in the container; install the client with pip for them.
+Follow the steps below inside the container. The container and the files in it are deleted when you leave it. To use [your own SSH and SCP commands](#use-your-own-ssh-and-scp-commands), install the client with pip instead: they cannot reach a tunnel in the container.
 
 <a id="setting-up-server-connection-for-cli"></a>
 

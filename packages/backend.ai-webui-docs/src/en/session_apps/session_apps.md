@@ -46,7 +46,7 @@ To stop sharing, terminate the session. Opening the app again without the option
 
 ### Use a port of your choice
 
-An app normally gets a random port. Your administrator decides whether **Try preferred port** is shown. To ask for a certain one, select **Try preferred port** and enter a port from 1025 to 65534 before you click the app. If that port is taken or not allowed, the app does not open. Try another port, or clear **Try preferred port** to get a random one.
+An app normally gets a random port. Your administrator decides whether **Try preferred port** is shown. To ask for a certain port, select **Try preferred port** and enter a number from 1025 to 65534 before you click the app. If that port is taken or not allowed, the app does not open. Try another port, or clear **Try preferred port** to get a random one.
 
 The port counts only when the app is opened for the first time. An app that is already open keeps its port.
 
