@@ -68,7 +68,7 @@ To set a new password, fill in both **New Password** and **New password (again)*
 | **2FA Enabled** | Whether the login also asks for a one-time code | You can turn it off for other users, not on |
 | **Resource Policy** | The [user resource policy](admin_resource_policies.md#user-resource-policy) that limits the account | One policy |
 | **Projects** | The projects the user belongs to | The user's personal project cannot be removed. A new user always joins the Model Store project |
-| **Allowed client IPs** | The addresses the user can connect from | IP addresses or CIDR ranges such as `10.20.30.0/24`. Press Enter after each one. Empty allows every address |
+| **Allowed client IPs** | The addresses the user can connect from | IP addresses or CIDR ranges such as `10.20.30.0/24`. Press `Enter` after each one. Empty allows every address |
 | **Container UID** | The user ID of processes in the user's containers | A positive number. Set it when files on a storage must belong to a certain ID |
 | **Container GID** | The main group ID of those processes | A positive number |
 | **Supplementary GID** | More group IDs for those processes | Separate them with commas or spaces |
