@@ -1696,6 +1696,51 @@ h4:hover > a.hash-link {
   opacity: 1;
 }
 
+/* A press on "#" copies the heading's address (code-copy.js). The "#" also
+   shows on keyboard focus and for as long as its "Copied!" label does. */
+:is(h1, h2, h3, h4) > a.hash-link:is(:focus-visible, [data-copied]) {
+  opacity: 1;
+}
+
+/* As h2 and h3 above: without it the jump puts the heading, and the label
+   beside it, under the sticky topbar. */
+h1, h4, h5, h6 {
+  scroll-margin-top: calc(
+    var(--bai-topbar-h) + var(--bai-banner-h, 0px) + 24px
+  );
+}
+
+.doc-heading-copied {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 2px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--bai-text);
+  background: var(--bai-bg-subtle);
+  border: 1px solid var(--bai-border);
+  border-radius: var(--bai-radius-sm);
+  pointer-events: none;
+}
+
+/* Hidden by opacity, not display, so the status region stays announced. */
+.doc-heading-copied:empty {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .doc-heading-copied:not(:empty) {
+    animation: doc-heading-copied-in 0.15s ease-out;
+  }
+}
+
+@keyframes doc-heading-copied-in {
+  from { opacity: 0; }
+}
+
 p {
   margin: 0 0 var(--ifm-spacing-vertical);
 }
