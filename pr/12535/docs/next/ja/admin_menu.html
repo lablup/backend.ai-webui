@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T16:02:35.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T16:15:25.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -1681,7 +1681,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <a href="#project-folder-permission">プロジェクトフォルダーの権限</a>セクションを参照してください。</li>
 <li data-bai-block="682"><strong>ユーザーフォルダーの権限 (User Folder Permissions)</strong>: ホストのユーザーフォルダに適用される
 権限を確認し管理します。ユーザーフォルダの権限は、ユーザーのメインアクセスキーに紐付く
-キーペアリソースポリシーによって決定されます。</li>
+キーペアリソースポリシーと、ドメインとプロジェクトが許可した権限によって決定されます。</li>
 <li data-bai-block="683"><strong>容量</strong>: ユーザーごと・プロジェクトごとのストレージクォータを構成します。クォータをサポートしていない
 ストレージホストでは、サポートしていない旨のメッセージのみがこのタブに表示されます。</li>
 </ul>
@@ -1698,7 +1698,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p data-bai-block="690">プロジェクトのテーブルでは、複数のプロジェクトを一度に編集することもできます。行のチェックボックスでプロジェクトを選択し、<strong>権限の編集</strong> をクリックします。2つ以上のプロジェクトを選択した場合、モーダルはすべての権限が選択された状態で開き、保存すると選択したすべてのプロジェクトの権限が、選択したセットで正確に上書きされます。</p>
 <p><a id="user-folder-permission"></a></p>
 <h4 data-bai-block="691" id="admin_menu-ユーザーフォルダーの権限">ユーザーフォルダーの権限<a class="hash-link" href="#admin_menu-ユーザーフォルダーの権限" aria-label="Direct link to ユーザーフォルダーの権限">#</a></h4>
-<p data-bai-block="692">ユーザーフォルダーの権限は、キーペアリソースポリシーに設定される権限です。特定のユーザーに絞り込むには、テーブル上部のフィルターバーに <strong>ユーザー</strong> 条件を追加します。値の入力欄は自由入力ではなくユーザーアカウントを検索できるドロップダウンなので、アドレスを入力する代わりにアカウントを選択します。すると、そのユーザーのキーペアに割り当てられたキーペアリソースポリシーのみが表示され、作成されたフィルタータグにはユーザーのメールアドレスが表示されます。このとき <strong>割り当てられたキーペア</strong> 列には、各ポリシーを使用しているそのユーザーのキーペアが一覧表示され、メインアクセスキーは先頭に印付きで表示されます。別のユーザーを選び直すと、条件は追加されずに置き換えられます。</p>
+<p data-bai-block="692">ユーザーフォルダーの権限は、キーペアリソースポリシーに設定される権限です。ドメインやプロジェクトがそのホストに許可した権限は、ポリシーから外しても引き続き適用されます。特定のユーザーに絞り込むには、テーブル上部のフィルターバーに <strong>ユーザー</strong> 条件を追加します。値の入力欄は自由入力ではなくユーザーアカウントを検索できるドロップダウンなので、アドレスを入力する代わりにアカウントを選択します。すると、そのユーザーのキーペアに割り当てられたキーペアリソースポリシーのみが表示され、作成されたフィルタータグにはユーザーのメールアドレスが表示されます。このとき <strong>割り当てられたキーペア</strong> 列には、各ポリシーを使用しているそのユーザーのキーペアが一覧表示され、メインアクセスキーは先頭に印付きで表示されます。別のユーザーを選び直すと、条件は追加されずに置き換えられます。</p>
 <p><figure data-bai-block="693" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 23.87</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->

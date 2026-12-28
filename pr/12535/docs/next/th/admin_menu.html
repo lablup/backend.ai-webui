@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลระบบ" />
   <meta name="twitter:description" content="ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-28T16:02:35.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-28T16:15:25.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -1587,7 +1587,7 @@ Backend.AI ให้บริการการตั้งค่าโควต
 <a href="#project-folder-permission">สิทธิ์โฟลเดอร์โครงการ</a> ด้านล่าง</li>
 <li data-bai-block="680"><strong>สิทธิ์โฟลเดอร์ผู้ใช้ (User Folder Permissions)</strong>: ดูและจัดการสิทธิ์ที่ใช้กับ
 โฟลเดอร์ผู้ใช้บนโฮสต์ สิทธิ์ของโฟลเดอร์ผู้ใช้ถูกกำหนดโดยนโยบายทรัพยากรคีย์แพร์
-ที่เชื่อมโยงกับคีย์การเข้าถึงหลักของผู้ใช้</li>
+ที่เชื่อมโยงกับคีย์การเข้าถึงหลักของผู้ใช้ และโดยสิทธิ์ที่โดเมนและโปรเจกต์อนุญาต</li>
 <li data-bai-block="681"><strong>ความจุ (Capacity)</strong>: กำหนดค่าโควตาพื้นที่จัดเก็บต่อผู้ใช้และต่อโครงการ
 สำหรับ storage host ที่ไม่รองรับโควตา แท็บนี้จะแสดงเพียงข้อความแจ้งว่าไม่รองรับ</li>
 </ul>
@@ -1604,7 +1604,7 @@ Backend.AI ให้บริการการตั้งค่าโควต
 <p data-bai-block="688">ในตารางโปรเจกต์ คุณยังสามารถแก้ไขหลายโปรเจกต์พร้อมกันได้ โดยเลือกโปรเจกต์ด้วยช่องทำเครื่องหมายของแถวแล้วคลิก <strong>แก้ไขสิทธิ์</strong> เมื่อเลือกมากกว่าหนึ่งโปรเจกต์ โมดอลจะเปิดขึ้นโดยเลือกสิทธิ์ทั้งหมดไว้ และเมื่อบันทึก สิทธิ์ของทุกโปรเจกต์ที่เลือกจะถูกเขียนทับด้วยชุดสิทธิ์ที่คุณเลือกเท่านั้น</p>
 <p><a id="user-folder-permission"></a></p>
 <h4 data-bai-block="689" id="admin_menu-สทธโฟลเดอรผใช">สิทธิ์โฟลเดอร์ผู้ใช้<a class="hash-link" href="#admin_menu-สทธโฟลเดอรผใช" aria-label="Direct link to สิทธิ์โฟลเดอร์ผู้ใช้">#</a></h4>
-<p data-bai-block="690">สิทธิ์โฟลเดอร์ผู้ใช้คือสิทธิ์ที่กำหนดไว้ในนโยบายทรัพยากรคีย์แพร์ หากต้องการจำกัดรายการให้เหลือผู้ใช้คนเดียว ให้เพิ่มเงื่อนไข <strong>ผู้ใช้</strong> ในแถบตัวกรองเหนือตาราง ช่องค่าเป็นดรอปดาวน์ที่ค้นหาบัญชีผู้ใช้ได้ ไม่ใช่ช่องพิมพ์อิสระ คุณจึงเลือกบัญชีแทนการพิมพ์ที่อยู่ จากนั้นระบบจะแสดงเฉพาะนโยบายทรัพยากรคีย์แพร์ที่กำหนดให้กับคีย์แพร์ของผู้ใช้นั้น และแท็กตัวกรองที่ได้จะแสดงอีเมลของผู้ใช้ ส่วนคอลัมน์ <strong>Keypair ที่กำหนด</strong> จะแสดงคีย์แพร์ของผู้ใช้ที่ใช้แต่ละนโยบาย โดยมีคีย์การเข้าถึงหลักกำกับไว้ที่ด้านบนสุด การเลือกผู้ใช้คนอื่นจะแทนที่เงื่อนไขเดิมแทนที่จะเพิ่มเงื่อนไขใหม่</p>
+<p data-bai-block="690">สิทธิ์โฟลเดอร์ผู้ใช้คือสิทธิ์ที่กำหนดไว้ในนโยบายทรัพยากรคีย์แพร์ สิทธิ์ที่โดเมนหรือโปรเจกต์อนุญาตบนโฮสต์นั้นจะยังมีผลอยู่ แม้จะนำออกจากนโยบายแล้ว หากต้องการจำกัดรายการให้เหลือผู้ใช้คนเดียว ให้เพิ่มเงื่อนไข <strong>ผู้ใช้</strong> ในแถบตัวกรองเหนือตาราง ช่องค่าเป็นดรอปดาวน์ที่ค้นหาบัญชีผู้ใช้ได้ ไม่ใช่ช่องพิมพ์อิสระ คุณจึงเลือกบัญชีแทนการพิมพ์ที่อยู่ จากนั้นระบบจะแสดงเฉพาะนโยบายทรัพยากรคีย์แพร์ที่กำหนดให้กับคีย์แพร์ของผู้ใช้นั้น และแท็กตัวกรองที่ได้จะแสดงอีเมลของผู้ใช้ ส่วนคอลัมน์ <strong>Keypair ที่กำหนด</strong> จะแสดงคีย์แพร์ของผู้ใช้ที่ใช้แต่ละนโยบาย โดยมีคีย์การเข้าถึงหลักกำกับไว้ที่ด้านบนสุด การเลือกผู้ใช้คนอื่นจะแทนที่เงื่อนไขเดิมแทนที่จะเพิ่มเงื่อนไขใหม่</p>
 <p><figure data-bai-block="691" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>รูปที่ 23.87</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->

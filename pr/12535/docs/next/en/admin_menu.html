@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Admin Features" />
   <meta name="twitter:description" content="Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-12-28T16:02:35.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-12-28T16:15:25.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -1803,8 +1803,8 @@ configuring folder permissions and capacity (quota).</p>
 <li data-bai-block="685"><strong>Project Folder Permissions</strong>: View and manage which domains and projects can
 access the host&#39;s project folders. See the <a href="#project-folder-permission">Project Folder Permissions</a> section below.</li>
 <li data-bai-block="686"><strong>User Folder Permissions</strong>: View and manage the permissions that apply to user
-folders on the host. User folder permissions are determined by the keypair
-resource policy linked to a user&#39;s main access key.</li>
+folders on the host. They come from the keypair resource policy linked
+to a user&#39;s main access key, and from what the domain and the project allow.</li>
 <li data-bai-block="687"><strong>Capacity</strong>: Configure per-user and per-project storage quotas. For a storage host that does not
 support quotas, this tab only shows a message that says so.</li>
 </ul>
@@ -1821,7 +1821,7 @@ support quotas, this tab only shows a message that says so.</li>
 <p data-bai-block="694">In the Projects table, you can also edit several projects at once: select them with the row checkboxes and click <strong>Edit Permissions</strong>. When more than one project is selected, the modal opens with all permissions selected, and saving overwrites the permissions of every selected project with exactly the set you choose.</p>
 <p><a id="user-folder-permission"></a></p>
 <h4 data-bai-block="695" id="admin_menu-user-folder-permissions">User folder permissions<a class="hash-link" href="#admin_menu-user-folder-permissions" aria-label="Direct link to User folder permissions">#</a></h4>
-<p data-bai-block="696">User folder permissions are the permissions configured in the keypair resource policy. To narrow the list
+<p data-bai-block="696">User folder permissions are the permissions configured in the keypair resource policy. A permission that the domain or the project allows on the host still applies after you remove it from the policy. To narrow the list
 to one person, add a <strong>User</strong> condition in the filter bar above the table: the value is a searchable
 dropdown of user accounts rather than a free-text box, so you pick the account instead of typing an
 address. Only the keypair resource policies assigned to that user&#39;s keypairs are then shown, and the
