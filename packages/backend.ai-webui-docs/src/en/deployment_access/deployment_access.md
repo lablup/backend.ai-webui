@@ -8,7 +8,7 @@ navTitle: Call a Deployment
 
 To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token. Both are on the deployment's page: on the **Deployments** page, click the deployment's name.
 
-Only the owner of the deployment can create and delete tokens. To use a private deployment of another user, ask its owner for the endpoint URL and a token.
+On this page, only the owner of the deployment can create and delete tokens. To use a private deployment of another user, ask its owner for the endpoint URL and a token.
 
 <a id="generating-tokens"></a>
 <a id="creating-an-access-token"></a>

@@ -8,7 +8,7 @@ navTitle: Manage a Deployment
 
 On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it. To open the page, click the deployment's name on the **Deployments** page.
 
-Only the owner of a deployment can manage its auto-scaling rules and access tokens.
+On this page, only the owner of a deployment can manage its auto-scaling rules and access tokens.
 
 <a id="deployment-alerts"></a>
 
@@ -138,7 +138,7 @@ Deleting a deployment stops all its replicas, and its address no longer answers.
 2. Type the name of the deployment.
 3. Click **Delete**.
 
-The deployment stays visible under **Terminated** on the **Deployments** page.
+The deployment stays visible under **Terminated** on the **Deployments** page, until a [retention policy](#data-retention) of your administrator deletes it.
 
 <a id="deployment-reference"></a>
 
