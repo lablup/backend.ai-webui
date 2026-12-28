@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Storages" />
   <meta name="twitter:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T18:13:50.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T18:16:05.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (6eeb8ff)">v26.11.0-alpha.0 (6eeb8ff)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (89155f9)">v26.11.0-alpha.0 (89155f9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -284,7 +284,7 @@
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-limit-the-space-of-a-user-or-project">Limit the space of a user or project<a class="hash-link" href="#admin_storage-limit-the-space-of-a-user-or-project" aria-label="Direct link to Limit the space of a user or project">#</a></h2>
 <p data-bai-block="43">A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the <strong>Capacity</strong> tab says that quotas are not supported.</p>
-<p data-bai-block="44">When the first folder of a user or project is created on a host, the <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> or <a href="./admin_resource_policies.html#project-resource-policy">project policy</a> becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit, so set a quota here instead. On storage without quota support, there is no limit.</p>
+<p data-bai-block="44">When the first folder of a user or project is created on a host, the <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> or <a href="./admin_resource_policies.html#project-resource-policy">project policy</a> becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit. To change it, set a quota here. On storage without quota support, there is no limit.</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
 <h3 data-bai-block="45" id="admin_storage-set-a-quota">Set a quota<a class="hash-link" href="#admin_storage-set-a-quota" aria-label="Direct link to Set a quota">#</a></h3>
