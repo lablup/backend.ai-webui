@@ -28,7 +28,7 @@ To write an announcement for all users, see [Publish an announcement](#system-an
 A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise. The WebUI does not show what was deleted.
 
 :::danger
-Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. The **PROJECTS** policy deletes files too. It deletes the personal projects of permanently deleted users and everything still in them: the records of their sessions, and the shared folders, with their files, and the deployments that an administrator kept when deleting the user. Copy files you still need to another folder first.
+Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. The **PROJECTS** policy deletes files too. It deletes the personal projects of permanently deleted users and everything still in them. That includes the records of their sessions. It also includes the deployments and the shared folders, with their files, that an administrator kept when deleting the user. Copy files you still need to another folder first.
 :::
 
 1. On the **Data Retention Policy** tab, find the row of the [kind of data](#retention-targets). The server starts with a policy for each kind, turned off.
