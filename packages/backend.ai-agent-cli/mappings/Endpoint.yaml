@@ -73,7 +73,7 @@ fields:
   open_to_public:
     label: Open To Public
     meaning: Whether the endpoint answers without an authentication token.
-    docs: deployment_access#create-an-access-token
+    docs: deployment#create-a-deployment
   runtime_variant:
     label: Runtime Variant
     meaning: The inference runtime serving the model, such as vLLM or a custom command.

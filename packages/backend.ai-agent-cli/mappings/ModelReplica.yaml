@@ -37,7 +37,7 @@ fields:
     label: Traffic
     meaning: Whether the App Proxy is currently routing requests to this replica.
     concept: app-proxy
-    docs: deployment_access#send-a-request
+    docs: deployment_manage#replica-states
   session:
     label: Session
     meaning: The inference session backing the replica, which is where its logs and utilization live.

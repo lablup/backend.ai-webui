@@ -18,12 +18,12 @@ fields:
     docs: model_store#read-the-model-card
   task:
     label: Task
-    meaning: What the model is for, such as text generation or classification; the store filters on it.
-    docs: model_store#find-a-model
+    meaning: What the model is for, such as text generation or classification.
+    docs: model_store#read-the-model-card
   category:
     label: Category
     meaning: The store grouping the model is filed under.
-    docs: model_store#find-a-model
+    docs: model_store#read-the-model-card
   architecture:
     label: Architecture
     meaning: The model architecture, which decides which runtime variants can serve it.
@@ -39,7 +39,7 @@ fields:
   min_resource:
     label: Minimum Resources
     meaning: The smallest resource allocation the model is expected to serve on.
-    docs: model_store#deploy-the-model
+    docs: model_store#read-the-model-card
   readme:
     label: README
     meaning: The model's long description, rendered as the body of its card.

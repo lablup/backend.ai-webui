@@ -46,7 +46,7 @@ The address for your apps is **Endpoint URL** in the **Basic Information** card.
 
 ## Change what the deployment runs
 
-You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in **Revision History**, so you can go back.
+You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in **Revision History**, so you can go back. A deployment keeps 10 of them unless its preset sets another number.
 
 <a id="new-revision-based-on-this"></a>
 
@@ -139,6 +139,8 @@ The deployment stays visible under **Terminated** on the **Deployments** page.
 <a id="audit-log-tab"></a>
 
 ## Reference
+
+The **Audit Log** tab lists what was done to this deployment.
 
 <a id="replicas"></a>
 
