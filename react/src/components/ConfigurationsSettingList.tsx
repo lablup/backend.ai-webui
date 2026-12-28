@@ -4,14 +4,16 @@
  */
 import { App } from '../app-shim';
 import { useSuspendedBackendaiClient } from '../hooks';
+import { useResourceSlots } from '../hooks/backendai';
+import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import OverlayNetworkSettingModal from './OverlayNetworkSettingModal';
 import SchedulerSettingModal from './SchedulerSettingModal';
 import SettingList, { SettingGroup } from './SettingList';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { useQueryClient } from '@tanstack/react-query';
 import { BAIUnmountAfterClose, useToggle } from 'backend.ai-ui';
 import { Settings } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type SchedulerType = 'fifo' | 'lifo' | 'drf' | 'fair-share';
@@ -84,39 +86,60 @@ const resourcesSlots: {
   'tt-n300.device': 'tt_n300',
 };
 
+// An unset key (`null`) means the manager's default, digest.
+const toImagePullingBehavior = (value: string | null): ImagePullingBehavior => {
+  if (value === null || value === 'digest') return 'digest';
+  return value === 'tag' ? 'tag' : 'none';
+};
+
 const ConfigurationsSettingList = () => {
   const { t } = useTranslation();
   const [isOpenOverlayNetworkModal, { toggle: toggleOverlayNetworkModal }] =
     useToggle(false);
   const [isOpenSchedulerModal, { set: setIsOpenSchedulerModal }] =
     useToggle(false);
-  const [options, setOptions] = useState<BAIConfigurationsSetting>({
-    ...defaultConfigurationsSettings,
-  });
-
   const baiClient = useSuspendedBackendaiClient();
   const { message } = App.useApp();
 
-  const updatePulling = async () => {
-    const { result } = await baiClient.setting.get('docker/image/auto_pull');
-    if (result === null || result === 'digest') {
-      setOptions((prev) => ({ ...prev, image_pulling_behavior: 'digest' }));
-    } else if (result === 'tag') {
-      setOptions((prev) => ({ ...prev, image_pulling_behavior: 'tag' }));
-    } else {
-      setOptions((prev) => ({ ...prev, image_pulling_behavior: 'none' }));
-    }
+  // Both reads suspend, and a failed one throws to the tab's BAIErrorBoundary.
+  const [resourceSlots] = useResourceSlots();
+  const queryClient = useQueryClient();
+  const imagePullingBehaviorQueryKey = [
+    'ConfigurationsSettingList',
+    'imagePullingBehavior',
+  ];
+  const { data: imagePullingBehavior } =
+    useSuspenseTanQuery<ImagePullingBehavior>({
+      queryKey: imagePullingBehaviorQueryKey,
+      queryFn: async () => {
+        const { result } = await baiClient.setting.get(
+          'docker/image/auto_pull',
+        );
+        return toImagePullingBehavior(result);
+      },
+      staleTime: 0,
+    });
+  const options: BAIConfigurationsSetting = {
+    ...defaultConfigurationsSettings,
+    ...Object.fromEntries(
+      Object.keys(resourcesSlots).map((key) => [
+        resourcesSlots[key],
+        key in resourceSlots,
+      ]),
+    ),
+    image_pulling_behavior: imagePullingBehavior,
   };
 
   const setImagePullingBehavior = async (value: ImagePullingBehavior) => {
-    if (value !== options.image_pulling_behavior) {
+    if (value !== imagePullingBehavior) {
       try {
         const { result } = await baiClient.setting.set(
           'docker/image/auto_pull',
           value,
         );
         if (result === 'ok') {
-          updatePulling();
+          // The manager accepted the value, so it is the stored one; no re-read to fail.
+          queryClient.setQueryData(imagePullingBehaviorQueryKey, value);
           message.success(t('notification.SuccessfullyUpdated'));
         } else {
           message.error(t('settings.FailedToSaveSettings'));
@@ -126,29 +149,6 @@ const ConfigurationsSettingList = () => {
       }
     }
   };
-
-  const updateResourceSlots = () =>
-    baiClient.get_resource_slots().then((response) => {
-      setOptions((prev) => ({
-        ...prev,
-        ...Object.fromEntries(
-          Object.keys(resourcesSlots).map((key) => [
-            resourcesSlots[key],
-            key in response,
-          ]),
-        ),
-      }));
-    });
-
-  const updateSettings = () => {
-    return Promise.all([updatePulling(), updateResourceSlots()]);
-  };
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-only settings fetch; setState only runs in the async response callbacks
-    updateSettings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const settingGroupList: SettingGroup[] = [
     {
