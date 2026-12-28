@@ -14,7 +14,7 @@ You can see how many resources your sessions were given and how much of them the
 
 ![](../images/usage_panel.webp)
 
-Only finished sessions are counted. If your account is less than a week old, **1 Week** may show nothing. With [fractional GPUs](#gpu-virtualization-and-fractional-gpu-allocation), the GPU number can differ from the number of physical GPUs.
+Only finished sessions are counted. With [fractional GPUs](#gpu-virtualization-and-fractional-gpu-allocation), the GPU number can differ from the number of physical GPUs.
 
 <a id="user-session-history"></a>
 
@@ -24,12 +24,12 @@ Only finished sessions are counted. If your account is less than a week old, **1
 
 - **capacity**: the amount allocated.
 - **used**: the amount used.
-- **Avg Used**, the red dashed line: the average use over the period.
+- **Avg Used**, the red dashed line: the average use over the period. This line is not correct in **CPU Util**.
 
-Select the dates at the upper left. If data is missing in a period of more than 30 days, select a shorter one: days with little use can be left out.
+At first you see today only. Select other dates at the upper left. If data is missing in a period of more than 30 days, select a shorter one: days with little use can be left out.
 
 ![](../images/user_session_history.webp)
 
-**CPU Util** counts each core as 100%, so four busy cores show 400%. **Net Rx** and **Net Tx** are the network traffic the containers receive and send. Which other graphs you see depends on the resources of your system.
+**CPU Util** counts each core as 100%, so four busy cores show 400%. **Net Rx** and **Net Tx** are the speed at which the containers receive and send data. Which other graphs you see depends on the resources of your system.
 
 You can move the graphs and change their size by dragging.

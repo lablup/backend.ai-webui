@@ -10,7 +10,9 @@ You can run a small job on a part of a GPU, and start more sessions than there a
 
 ## Use a part of a GPU
 
-If your administrator divided the GPUs, the launcher offers **fGPU** (fractional GPU) under **AI Accelerator**. Enter the amount you need, such as `0.5`.
+If your administrator divided the GPUs, the launcher offers **fGPU** (fractional GPU) under **AI Accelerator**. Enter the amount you need, such as `0.5`. Your administrator may allow only certain steps, and a [cluster session](#backendai-cluster-compute-session) takes whole numbers only.
+
+If you see no **AI Accelerator** field, choose a resource preset with fGPU.
 
 How much one fGPU is depends on the settings of your administrator. If a GPU is divided into 2 fGPU, 0.5 fGPU is a quarter of it. On a GPU with 8 GB, your session then gets about 2 GB of GPU memory and a quarter of its computing units.
 
@@ -28,7 +30,7 @@ The output shows only the part your session got, 2 GB in this example.
 
 ## Let sessions wait for free resources
 
-You do not have to wait for resources before you start a session. If they are short, the session stays **PENDING**, and the scheduler starts it when enough resources are free.
+You do not have to wait for resources before you start a session. If they are short, the session stays **PENDING**, and the scheduler starts it when enough resources are free. Your administrator can limit how long a session may wait.
 
 For example, there are 2 fGPU free and you start three sessions with 1 fGPU each:
 

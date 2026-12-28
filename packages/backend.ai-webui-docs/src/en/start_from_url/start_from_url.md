@@ -20,28 +20,30 @@ On the [dashboard](#dashboard), click **Start Now** on the **Start From URL** ca
 
 ![=800px](../images/start_from_url_notebook.webp)
 
-The session downloads the notebook, not your browser. The address must be reachable from the session, so `localhost` and `127.0.0.1` do not work.
+The session downloads the notebook, not your browser. The address must be reachable from the session, so `localhost` and `127.0.0.1` do not work. Addresses with a port, a space (`%20`) or a `?` part are not accepted.
 
-To let others run your notebook with one click, copy the badge code at the bottom of the tab into your README or web page.
+To share your notebook, enter its address and copy the badge code at the bottom of the tab into your README or web page. People with an account on this WebUI click the badge and then **Import & Run**.
 
 <a id="import-github-repository"></a>
 
 ## Copy a GitHub repository
+
+Only public repositories on github.com and gitlab.com work. GitLab projects in a subgroup are not accepted.
 
 1. In **Import GitHub Repository**, enter the address of the repository in **GitHub URL**. For a branch other than the default one, use the address of that branch.
 2. Select the **Storage Host** that stores the files.
 3. If **Folder Usage Mode** is shown, select **General**, or **Models** for a model you want to deploy.
 4. Click **Get To Folder**.
 
-A new folder is created and a batch session copies the files into it. When the session has finished, you can [mount the folder](#data-and-storage). It holds the files only, without the Git history.
+A new folder is created and a batch session copies the files into it. When the session has finished, open the folder to check that the files are there. You can then [mount it](#data-and-storage). It has no Git history, and hidden files at the top level, such as `.gitignore`, are missing.
 
 <a id="import-gitlab-repository"></a>
 
 ## Copy a GitLab repository
 
-Follow the steps for GitHub in **Import GitLab Repository**.
+Follow the steps for GitHub in **Import GitLab Repository**, but enter a branch in **GitLab Branch Name**, not in the address.
 
-If the default branch of the project is not `master`, enter its name in **GitLab Branch Name**. Many newer projects use `main`, and the import fails without it.
+If the default branch of the project is not `master`, enter its name in **GitLab Branch Name**. Many newer projects use `main`. Without the right name, the session still finishes but the folder stays empty.
 
 <a id="import-hugging-face-model"></a>
 
@@ -55,7 +57,7 @@ Administrators can see the token you enter here. Use a read-only token.
 
 1. In **Import Hugging Face Model**, enter the address of the model or its ID, such as `openai/gpt-oss-20b`. A card shows the size of the model and when it was last updated.
 2. To download a certain branch, tag or commit, enter it in **Revision**.
-3. For a private or gated model, enter a **Hugging Face Token**. For a gated model, accept its license on Hugging Face too.
+3. For a private or gated model, enter a **Hugging Face Token**. For a gated model, accept its license on Hugging Face too. For a private model you see **Model not found, or it is private.** instead of the card, even with a token. You can go on.
 4. In **Model Folder**, select a folder, or create one with the button next to the field. The list shows the model folders of the current project that you can write to.
 5. Click **Download Model To Folder**.
 

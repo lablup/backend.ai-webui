@@ -12,13 +12,13 @@ On a computer without a browser, such as a server, you can connect to a session 
 
 ## Install the client
 
-The client must have the same version as your server. To see the version, click your name in the upper-right corner of the WebUI and then **About Backend.AI**.
+The client must have the same version as your server. To see the version, click your name in the upper-right corner of the WebUI and then **About Backend.AI**. Use the number after **Backend.AI Cluster**, not the one of the Web UI.
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
 ### Install it with pip
 
-The current client needs Python 3.13. The [client documentation](https://client-py.docs.backend.ai) covers other versions.
+The current client needs Python 3.13. Newer versions do not work yet. The [client documentation](https://client-py.docs.backend.ai) covers other versions of the client.
 
 ```bash
 export VERSION="<version of your server>"
@@ -29,7 +29,9 @@ pip install "backend.ai-client==${VERSION}"
 backend.ai --help
 ```
 
-If your administrator allows it, the user menu of the WebUI has **Downloads**. Its **CLI** tab shows these commands with your version filled in, and offers the client as one file that needs no Python.
+The user menu of the WebUI has **Downloads**, unless your administrator turned it off. Its **CLI** tab shows the install commands with your version filled in. The `export` lines below them log in with an access key instead; leave them out if you follow the steps here.
+
+The tab also offers the client as one file for Linux and for Macs with Apple Silicon, which needs no Python. This file is normally the newest version, so check that it fits your server.
 
 <a id="prepare-with-docker-image"></a>
 
@@ -74,7 +76,7 @@ backend.ai ssh my-session
 
 ### Use your own SSH and SCP commands
 
-The private key must belong to the public key you registered in the [user settings](#user-ssh-keypair-management).
+The private key must belong to the public key you registered in the [user settings](#user-ssh-keypair-management). Register the key before you start the session.
 
 1. Open a tunnel to the session on port 9922 of your computer, and leave it running:
 

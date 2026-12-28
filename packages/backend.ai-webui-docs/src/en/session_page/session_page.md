@@ -158,7 +158,11 @@ Files outside mounted folders are deleted when the session ends. Move what you w
 
 ### Force a stuck session to end
 
-Do this only when the status of a session has not changed for an unusually long time. The session is ended without waiting for its containers, which can stay on the agent. An administrator may have to remove them by hand.
+Do this only when the status of a session has not changed for an unusually long time.
+
+:::warning
+The session is ended without waiting for its containers, which can stay on the agent. An administrator may have to remove them by hand.
+:::
 
 1. Select the session in the list and click the power icon above it. If the session is stuck in **TERMINATING**, the button in its detail panel is disabled.
 2. In the dialog, select the **Force Terminate** checkbox and click **Force Terminate**.
