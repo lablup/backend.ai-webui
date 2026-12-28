@@ -58,7 +58,10 @@ import {
   probeLoginSessionForLogin,
   probeManager,
 } from '../helper/loginSessionAuth';
-import { resolvePluginScriptUrl } from '../helper/pluginPath';
+import {
+  importPluginScript,
+  resolvePluginScriptUrl,
+} from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import {
   clearUnconfirmedLogout,
@@ -339,10 +342,7 @@ const LoginView: React.FC<{
     const pluginUrl = resolvePluginScriptUrl(loginPlugin, apiEndpoint);
     if (!pluginUrl) return;
 
-    // `@vite-ignore` opts out of Vite's static analysis. The URL is an
-    // absolute path (no relative `..` traversal), so esbuild's
-    // optimizeDeps scanner does not treat it as a module specifier.
-    import(/* @vite-ignore */ pluginUrl).catch(() => {
+    importPluginScript(pluginUrl).catch(() => {
       setLoginError({ message: t('error.LoginPluginLoadFailed') });
     });
   }, [isConfigLoaded, loginPlugin, apiEndpoint, t]);
@@ -604,8 +604,8 @@ const LoginView: React.FC<{
   /** Resolves false when the manager is unsupported and the app stays closed. */
   const doGQLConnect = async (
     client: ReturnType<typeof createBackendAIClient>['client'],
-    bootstrap?: LoginBootstrap | null,
-    attempt = loginAttemptRef.current,
+    bootstrap: LoginBootstrap | null | undefined,
+    attempt: number,
   ) => {
     // Read directly from Jotai store to get the latest config synchronously,
     // including any merged webserver config from loadConfigFromWebServer().
@@ -1447,12 +1447,6 @@ const LoginView: React.FC<{
     if (await confirmLogoutBeforeSSO(client)) loginWithOpenID(client);
   };
 
-  // Credentials are intentionally held in a ref (not state) to keep plaintext
-  // out of React state/DevTools; the ref is set alongside setNeedToResetPassword
-  // which drives the render that reads it here.
-  // eslint-disable-next-line react-hooks/refs -- see comment above
-  const expiredCredentials = expiredCredentialsRef.current;
-
   // The login screen background (Diagonal Weave + version/copyright metadata)
   // is the persisted splash from index.html, switched to backdrop mode by
   // __enterLoginBackdrop().
@@ -1475,7 +1469,7 @@ const LoginView: React.FC<{
         needsOtpRegistration={needsOtpRegistration}
         totpRegistrationToken={totpRegistrationToken}
         needToResetPassword={needToResetPassword}
-        expiredCredentials={expiredCredentials}
+        expiredCredentialsRef={expiredCredentialsRef}
         showSignupModal={showSignupModal}
         signupPreloadedToken={signupPreloadedToken}
         showEndpointInput={showEndpointInput}

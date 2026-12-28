@@ -1539,38 +1539,39 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       setIsResolvingImage(true);
       // TODO(needs-backend): #10300 no V2 lookup by reference falls back to the manager's
       // default architecture when the name carries no `@architecture`.
-      try {
-        const result =
-          await fetchQuery<DeploymentAddRevisionModalManualImageQuery>(
-            relayEnvironment,
-            graphql`
-              query DeploymentAddRevisionModalManualImageQuery(
-                $reference: String!
-                $architecture: String
-              ) {
-                image(reference: $reference, architecture: $architecture) {
-                  id
-                }
+      const resolved =
+        await fetchQuery<DeploymentAddRevisionModalManualImageQuery>(
+          relayEnvironment,
+          graphql`
+            query DeploymentAddRevisionModalManualImageQuery(
+              $reference: String!
+              $architecture: String
+            ) {
+              image(reference: $reference, architecture: $architecture) {
+                id
               }
-            `,
-            { reference, architecture: architecture || null },
-            { fetchPolicy: 'network-only' },
-          ).toPromise();
-        imageId = result?.image?.id ?? undefined;
-      } catch (error) {
-        // A thrown error here is a transport/GraphQL failure — an unmatched
-        // reference resolves to `null`, not an error. Surface and log it as a
-        // generic failure so a transient error isn't mislabeled as
-        // "image not found".
-        logger.error(
-          '[DeploymentAddRevisionModal] failed to resolve manual image reference',
-          error,
-        );
-        message.error(t('general.ErrorOccurred'));
-        return;
-      } finally {
-        setIsResolvingImage(false);
-      }
+            }
+          `,
+          { reference, architecture: architecture || null },
+          { fetchPolicy: 'network-only' },
+        )
+          .toPromise()
+          .then((result) => ({ imageId: result?.image?.id ?? undefined }))
+          .catch((error) => {
+            // A thrown error here is a transport/GraphQL failure — an unmatched
+            // reference resolves to `null`, not an error. Surface and log it as a
+            // generic failure so a transient error isn't mislabeled as
+            // "image not found".
+            logger.error(
+              '[DeploymentAddRevisionModal] failed to resolve manual image reference',
+              error,
+            );
+            message.error(t('general.ErrorOccurred'));
+            return null;
+          })
+          .finally(() => setIsResolvingImage(false));
+      if (!resolved) return;
+      imageId = resolved.imageId;
       if (!imageId) {
         flagImageError(imageFieldName, 'modelService.ManualImageNotFound');
         return;
