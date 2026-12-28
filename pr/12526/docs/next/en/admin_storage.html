@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Storages" />
   <meta name="twitter:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T18:16:05.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-28T19:28:04.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (89155f9)">v26.11.0-alpha.0 (89155f9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (25f3751)">v26.11.0-alpha.0 (25f3751)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -240,7 +240,7 @@
 <td>Set the permission of single users on a project folder</td>
 </tr>
 </tbody></table>
-<p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users can read and change the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.</p>
+<p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users cannot transfer files in that direction on the <strong>Data</strong> page. They can still read and change the files in a session, and these permissions do not limit transfers made inside a session. The dialog asks you to confirm this combination.</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-set-the-permissions-for-project-folders">Set the permissions for project folders<a class="hash-link" href="#admin_storage-set-the-permissions-for-project-folders" aria-label="Direct link to Set the permissions for project folders">#</a></h2>
 <p data-bai-block="19">In a project folder, permissions come from the domain, from projects, and from the <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> of the user&#39;s <a href="./admin_users.html#create-and-update-users">main access key</a>. To take a permission away, remove it everywhere it is granted: in the domain, in the projects the user belongs to, and in that policy. <strong>Create</strong> is different: only the domain and the project of the new folder count. The permissions of the domain and the projects also apply to users&#39; own folders.</p>
@@ -283,8 +283,8 @@
 <p data-bai-block="41">The change applies to everyone with that policy, in project folders too. To change one person only, <a href="./admin_resource_policies.html#create-a-resource-policy">create another policy</a> and assign it to that person&#39;s main access key.</p>
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-limit-the-space-of-a-user-or-project">Limit the space of a user or project<a class="hash-link" href="#admin_storage-limit-the-space-of-a-user-or-project" aria-label="Direct link to Limit the space of a user or project">#</a></h2>
-<p data-bai-block="43">A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the <strong>Capacity</strong> tab says that quotas are not supported.</p>
-<p data-bai-block="44">When the first folder of a user or project is created on a host, the <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> or <a href="./admin_resource_policies.html#project-resource-policy">project policy</a> becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit. To change it, set a quota here. On storage without quota support, there is no limit.</p>
+<p data-bai-block="43">A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the <strong>Capacity</strong> tab says that quotas are not supported. On WEKA, you can change a quota but not set one where there is none. On Hammerspace, <strong>Edit</strong> and <strong>Unset</strong> change nothing, although a success message appears.</p>
+<p data-bai-block="44">When the first folder of a user or project is created on a host, the <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> or <a href="./admin_resource_policies.html#project-resource-policy">project policy</a> becomes the limit there. The limit is for all its folders together. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
 <h3 data-bai-block="45" id="admin_storage-set-a-quota">Set a quota<a class="hash-link" href="#admin_storage-set-a-quota" aria-label="Direct link to Set a quota">#</a></h3>
@@ -304,7 +304,7 @@
 <li data-bai-block="54">On the <strong>Capacity</strong> tab, choose the user or project.</li>
 <li data-bai-block="55">Click <strong>Unset</strong> next to the quota scope ID and confirm.</li>
 </ol>
-<p data-bai-block="56">The user or project then has no limit on this host. The <strong>Max Folder Size</strong> of the policy does not come back, so set a new quota if you need a limit. On some storage, such as XFS and NetApp, a quota cannot be removed and <strong>Unset</strong> shows an error. Set a larger <strong>Hard Limit</strong> there instead.</p>
+<p data-bai-block="56">The user or project then has no limit on this host. The <strong>Max Folder Size</strong> of the policy does not come back. If you still need a limit, change it with <strong>Edit</strong> instead of <strong>Unset</strong>. On WEKA, you cannot set a quota again after <strong>Unset</strong>. On some storage, such as XFS and NetApp, a quota cannot be removed and <strong>Unset</strong> shows an error. Set a larger <strong>Hard Limit</strong> there instead.</p>
 <p><a id="admin-storage-folders"></a></p>
 <h2 data-bai-block="57" id="admin_storage-manage-the-folders-of-all-users-and-projects">Manage the folders of all users and projects<a class="hash-link" href="#admin_storage-manage-the-folders-of-all-users-and-projects" aria-label="Direct link to Manage the folders of all users and projects">#</a></h2>
 <p data-bai-block="58"><strong>Data</strong> in the <strong>Operations</strong> group of the admin console lists every storage folder of the cluster. The <strong>Data</strong> page of the user console shows only the folders you can use yourself.</p>

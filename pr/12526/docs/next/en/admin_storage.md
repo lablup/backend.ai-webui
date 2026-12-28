@@ -36,7 +36,7 @@ On the **Storages** tab, click the name of a host. **Storage Host Info** opens w
 | **Invite** | Invite others to a user folder |
 | **Set Permission** | Set the permission of single users on a project folder |
 
-If **Mount** is on and **Download** or **Upload** is off, users can read and change the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.
+If **Mount** is on and **Download** or **Upload** is off, users cannot transfer files in that direction on the **Data** page. They can still read and change the files in a session, and these permissions do not limit transfers made inside a session. The dialog asks you to confirm this combination.
 
 <a id="project-folder-permission"></a>
 
@@ -85,9 +85,9 @@ The change applies to everyone with that policy, in project folders too. To chan
 
 ## Limit the space of a user or project
 
-A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the **Capacity** tab says that quotas are not supported.
+A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the **Capacity** tab says that quotas are not supported. On WEKA, you can change a quota but not set one where there is none. On Hammerspace, **Edit** and **Unset** change nothing, although a success message appears.
 
-When the first folder of a user or project is created on a host, the **Max Folder Size** of the [user policy](admin_resource_policies.md#user-resource-policy) or [project policy](admin_resource_policies.md#project-resource-policy) becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit. To change it, set a quota here. On storage without quota support, there is no limit.
+When the first folder of a user or project is created on a host, the **Max Folder Size** of the [user policy](admin_resource_policies.md#user-resource-policy) or [project policy](admin_resource_policies.md#project-resource-policy) becomes the limit there. The limit is for all its folders together. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>
@@ -110,7 +110,7 @@ When the first folder of a user or project is created on a host, the **Max Folde
 1. On the **Capacity** tab, choose the user or project.
 2. Click **Unset** next to the quota scope ID and confirm.
 
-The user or project then has no limit on this host. The **Max Folder Size** of the policy does not come back, so set a new quota if you need a limit. On some storage, such as XFS and NetApp, a quota cannot be removed and **Unset** shows an error. Set a larger **Hard Limit** there instead.
+The user or project then has no limit on this host. The **Max Folder Size** of the policy does not come back. If you still need a limit, change it with **Edit** instead of **Unset**. On WEKA, you cannot set a quota again after **Unset**. On some storage, such as XFS and NetApp, a quota cannot be removed and **Unset** shows an error. Set a larger **Hard Limit** there instead.
 
 <a id="admin-storage-folders"></a>
 

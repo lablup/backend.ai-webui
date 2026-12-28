@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リソース管理" />
   <meta name="twitter:description" content="エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。","dateModified":"2026-12-28T18:13:50.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース管理","inLanguage":"ja","description":"エージェントは、セッションを実行するマシンです。リソースグループは、セッションを開始するときに選択するエージェントのまとまりです。このページでは、エージェントの確認、停止、再起動と、リソースグループの作成、編集、削除ができます。","dateModified":"2026-12-28T19:27:21.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (89155f9)">v26.11.0-alpha.0 (89155f9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (25f3751)">v26.11.0-alpha.0 (25f3751)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -215,7 +215,7 @@
 <div data-bai-block="20" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="21">エージェントで実行中のセッションに影響することがあります。エージェントが停止している間は、そのセッションのアプリを開くことも、セッションを終了することもできません。</p>
+<p data-bai-block="21">エージェントで実行中のセッションに影響することがあります。エージェントが停止している間は、そのセッションのアプリを開けません。この間にセッションを終了しても、実際に終了するのはエージェントが復帰した後です。<strong>強制終了</strong>は使わないでください。記録上は終了しても、プログラムがマシン上で動き続けることがあります。</p>
 </div></div>
 
 

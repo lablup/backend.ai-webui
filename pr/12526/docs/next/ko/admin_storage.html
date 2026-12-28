@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="스토리지" />
   <meta name="twitter:description" content="스토리지 호스트는 스토리지 폴더가 저장되는 곳입니다. 이 페이지에서 누가 호스트를 쓰는지, 그 안의 폴더로 무엇을 할 수 있는지, 용량을 얼마나 줄지 정합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지","inLanguage":"ko","description":"스토리지 호스트는 스토리지 폴더가 저장되는 곳입니다. 이 페이지에서 누가 호스트를 쓰는지, 그 안의 폴더로 무엇을 할 수 있는지, 용량을 얼마나 줄지 정합니다.","dateModified":"2026-12-28T18:16:05.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지","inLanguage":"ko","description":"스토리지 호스트는 스토리지 폴더가 저장되는 곳입니다. 이 페이지에서 누가 호스트를 쓰는지, 그 안의 폴더로 무엇을 할 수 있는지, 용량을 얼마나 줄지 정합니다.","dateModified":"2026-12-28T19:28:04.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (89155f9)">v26.11.0-alpha.0 (89155f9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (25f3751)">v26.11.0-alpha.0 (25f3751)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -240,7 +240,7 @@
 <td>프로젝트 폴더에서 사용자별 권한 정하기</td>
 </tr>
 </tbody></table>
-<p data-bai-block="17"><strong>마운트</strong>를 켜고 <strong>다운로드</strong>나 <strong>업로드</strong>를 끄면 세션에서 파일을 읽고 고칠 수는 있지만 그 방향으로는 옮길 수 없습니다. 이때는 창에서 한 번 더 확인합니다.</p>
+<p data-bai-block="17"><strong>마운트</strong>를 켜고 <strong>다운로드</strong>나 <strong>업로드</strong>를 끄면 <strong>데이터</strong> 페이지에서 그 방향으로 파일을 옮길 수 없습니다. 세션에서는 여전히 파일을 읽고 고칠 수 있으며, 세션 안에서 파일을 옮기는 일은 이 권한으로 제한되지 않습니다. 이 조합을 고르면 창에서 한 번 더 확인합니다.</p>
 <p><a id="project-folder-permission"></a></p>
 <h2 data-bai-block="18" id="admin_storage-프로젝트-폴더-권한-정하기">프로젝트 폴더 권한 정하기<a class="hash-link" href="#admin_storage-프로젝트-폴더-권한-정하기" aria-label="Direct link to 프로젝트 폴더 권한 정하기">#</a></h2>
 <p data-bai-block="19">프로젝트 폴더의 권한은 도메인, 프로젝트, 사용자의 <a href="./admin_users.html#create-and-update-users">기본 액세스 키</a>에 지정한 <a href="./admin_resource_policies.html#keypair-resource-policy">키페어 자원 정책</a>에서 옵니다. 권한을 거두려면 그 권한을 주는 모든 곳, 곧 도메인, 사용자가 속한 프로젝트, 키페어 자원 정책에서 빼야 합니다. <strong>생성</strong>은 다릅니다. 도메인과 폴더를 만들 프로젝트의 권한만 봅니다. 도메인과 프로젝트의 권한은 사용자 폴더에도 적용됩니다.</p>
@@ -283,8 +283,8 @@
 <p data-bai-block="41">바꾼 권한은 그 정책을 쓰는 모두에게 적용되며, 프로젝트 폴더에서도 적용됩니다. 한 사람만 바꾸려면 <a href="./admin_resource_policies.html#create-a-resource-policy">정책을 새로 만들어</a> 그 사람의 기본 액세스 키에 지정합니다.</p>
 <p><a id="quota-settings"></a></p>
 <h2 data-bai-block="42" id="admin_storage-사용자나-프로젝트의-용량-제한하기">사용자나 프로젝트의 용량 제한하기<a class="hash-link" href="#admin_storage-사용자나-프로젝트의-용량-제한하기" aria-label="Direct link to 사용자나 프로젝트의 용량 제한하기">#</a></h2>
-<p data-bai-block="43">가용량은 XFS, CephFS, NetApp, VAST처럼 지원하는 스토리지에서만 정할 수 있습니다. 다른 호스트의 <strong>가용량</strong> 탭에는 지원하지 않는다는 안내가 나옵니다.</p>
-<p data-bai-block="44">사용자나 프로젝트의 첫 폴더를 호스트에 만들 때 <a href="./admin_resource_policies.html#user-resource-policy">사용자 정책</a>이나 <a href="./admin_resource_policies.html#project-resource-policy">프로젝트 정책</a>의 <strong>최대 폴더 크기</strong>가 그 호스트의 한도로 정해집니다. 폴더를 모두 합한 용량의 한도입니다. 나중에 정책을 바꿔도 이 한도는 바뀌지 않습니다. 한도를 바꾸려면 여기에서 가용량을 정하세요. 가용량을 지원하지 않는 스토리지에는 한도가 없습니다.</p>
+<p data-bai-block="43">가용량은 XFS, CephFS, NetApp, VAST처럼 지원하는 스토리지에서만 정할 수 있습니다. 다른 호스트의 <strong>가용량</strong> 탭에는 지원하지 않는다는 안내가 나옵니다. WEKA에서는 이미 있는 가용량은 바꿀 수 있지만, 없는 상태에서 새로 정할 수는 없습니다. Hammerspace에서는 <strong>수정</strong>과 <strong>초기화</strong>를 해도 성공 메시지만 나오고 바뀌는 것은 없습니다.</p>
+<p data-bai-block="44">사용자나 프로젝트의 첫 폴더를 호스트에 만들 때 <a href="./admin_resource_policies.html#user-resource-policy">사용자 정책</a>이나 <a href="./admin_resource_policies.html#project-resource-policy">프로젝트 정책</a>의 <strong>최대 폴더 크기</strong>가 그 호스트의 한도로 정해집니다. 폴더를 모두 합한 용량의 한도입니다. 첫 폴더를 다른 폴더에서 복제해 만들면 정책의 한도가 정해지지 않습니다. 나중에 정책을 바꿔도 한도는 바뀌지 않습니다. 한도를 정하거나 바꾸려면 여기에서 가용량을 정하세요. 가용량을 지원하지 않는 스토리지에는 한도가 없습니다.</p>
 <p><a id="set-user-quota"></a>
 <a id="set-project-quota"></a></p>
 <h3 data-bai-block="45" id="admin_storage-가용량-정하기">가용량 정하기<a class="hash-link" href="#admin_storage-가용량-정하기" aria-label="Direct link to 가용량 정하기">#</a></h3>
@@ -304,7 +304,7 @@
 <li data-bai-block="54"><strong>가용량</strong> 탭에서 사용자나 프로젝트를 고릅니다.</li>
 <li data-bai-block="55">가용량 범위 ID 옆의 <strong>초기화</strong>를 클릭하고 확인합니다.</li>
 </ol>
-<p data-bai-block="56">그러면 이 호스트에서 사용자나 프로젝트의 한도가 없어집니다. 정책의 <strong>최대 폴더 크기</strong>가 다시 적용되지는 않으므로, 한도가 필요하면 가용량을 새로 정하세요. XFS와 NetApp 같은 일부 스토리지에서는 가용량을 없앨 수 없어 <strong>초기화</strong>를 클릭하면 오류가 나옵니다. 이때는 <strong>Hard Limit</strong>을 더 크게 정하세요.</p>
+<p data-bai-block="56">그러면 이 호스트에서 사용자나 프로젝트의 한도가 없어집니다. 정책의 <strong>최대 폴더 크기</strong>가 다시 적용되지는 않습니다. 한도가 계속 필요하면 <strong>초기화</strong>하지 말고 <strong>수정</strong>으로 바꾸세요. WEKA에서는 <strong>초기화</strong>한 뒤에 가용량을 다시 정할 수 없습니다. XFS와 NetApp 같은 일부 스토리지에서는 가용량을 없앨 수 없어 <strong>초기화</strong>를 클릭하면 오류가 나옵니다. 이때는 <strong>Hard Limit</strong>을 더 크게 정하세요.</p>
 <p><a id="admin-storage-folders"></a></p>
 <h2 data-bai-block="57" id="admin_storage-모든-사용자와-프로젝트의-폴더-관리하기">모든 사용자와 프로젝트의 폴더 관리하기<a class="hash-link" href="#admin_storage-모든-사용자와-프로젝트의-폴더-관리하기" aria-label="Direct link to 모든 사용자와 프로젝트의 폴더 관리하기">#</a></h2>
 <p data-bai-block="58">관리자 콘솔의 <strong>운영</strong> 그룹에 있는 <strong>데이터</strong>에는 클러스터의 모든 스토리지 폴더가 나옵니다. 사용자 콘솔의 <strong>데이터</strong> 페이지에는 내가 쓸 수 있는 폴더만 나옵니다.</p>
