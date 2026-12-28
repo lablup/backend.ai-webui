@@ -148,9 +148,11 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const [openBulkCreateCSVModal, setOpenBulkCreateCSVModal] =
     useState<boolean>(false);
   const [selectedUserList, setSelectedUserList] = useState<UserNode[]>([]);
-  const [openPurgeUsersModal, setOpenPurgeUsersModal] = useState(false);
-  const [purgeTargetId, setPurgeTargetId] = useState<string | null>(null);
-  // Shared by the bulk and the single-row purge; only one is open at a time.
+  // The users `purgeQueryRef` looked up. The table stays interactive while the
+  // lookup is pending, so the dialog must not read the live selection.
+  const [purgeTargets, setPurgeTargets] = useState<
+    NonNullable<UserNode['node']>[]
+  >([]);
   const [purgeQueryRef, loadPurgeQuery, disposePurgeQuery] =
     useQueryLoader<PurgeUsersModalDeploymentsQueryType>(
       PurgeUsersModalDeploymentsQuery,
@@ -451,7 +453,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       },
                       { fetchPolicy: 'network-only' },
                     );
-                    setOpenPurgeUsersModal(true);
+                    setPurgeTargets(selectedUserFragmentRefs);
                   }}
                 />
               )}
@@ -688,7 +690,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                                 { userIds: [user.entityId] },
                                 { fetchPolicy: 'network-only' },
                               );
-                              setPurgeTargetId(user.id);
+                              setPurgeTargets([user]);
                             }
                           },
                         },
@@ -820,38 +822,25 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           }}
         />
       </BAIUnmountAfterClose>
-      {purgeQueryRef != null && openPurgeUsersModal && (
-        <PurgeUsersModal
-          queryRef={purgeQueryRef}
-          onOk={() => {
-            setOpenPurgeUsersModal(false);
-            disposePurgeQuery();
-            setSelectedUserList([]);
-            onReload(variables, { fetchPolicy: 'network-only' });
-          }}
-          onCancel={() => {
-            setOpenPurgeUsersModal(false);
-            disposePurgeQuery();
-          }}
-          usersFrgmt={selectedUserFragmentRefs}
-        />
-      )}
-      {purgeQueryRef != null && !!purgeTargetId && (
+      {purgeQueryRef != null && purgeTargets.length > 0 && (
         <PurgeUsersModal
           queryRef={purgeQueryRef}
           onOk={() => {
             setSelectedUserList((prev) =>
-              prev.filter((user) => user?.node?.id !== purgeTargetId),
+              prev.filter(
+                (user) =>
+                  !purgeTargets.some((target) => target.id === user?.node?.id),
+              ),
             );
-            setPurgeTargetId(null);
+            setPurgeTargets([]);
             disposePurgeQuery();
             onReload(variables, { fetchPolicy: 'network-only' });
           }}
           onCancel={() => {
-            setPurgeTargetId(null);
+            setPurgeTargets([]);
             disposePurgeQuery();
           }}
-          usersFrgmt={filterOutNullAndUndefined([findUserNode(purgeTargetId)])}
+          usersFrgmt={purgeTargets}
         />
       )}
       <BAIUnmountAfterClose>
