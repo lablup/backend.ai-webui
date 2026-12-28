@@ -54,13 +54,13 @@ jobs:
       - name: Terminology table in sync
         run: pnpm --filter backend.ai-webui-docs run check:terminology-md
 
-      - name: Nav labels relate to page H1s
-        run: pnpm --filter backend.ai-webui-docs run check:nav-titles
-
       # The site is deployed with --no-strict, so an address that leads nowhere
       # has to stop here.
       - name: Kept page and heading addresses lead somewhere
         run: pnpm --filter backend.ai-webui-docs run check:addresses
+
+      - name: Nav labels relate to page H1s
+        run: pnpm --filter backend.ai-webui-docs run check:nav-titles
 
       # The header's "?" button opens a manual page#anchor from the curated
       # react/src/helper/helpAnchors.json, so a renamed heading here turns it

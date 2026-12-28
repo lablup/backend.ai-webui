@@ -54,9 +54,7 @@ export function resolveDocsRef(
 
   const wanted = parsed.heading.toLowerCase();
   const index = page.parsed.headings.findIndex(
-    (heading) =>
-      heading.level > 1 &&
-      (heading.anchor === wanted || slugify(heading.text) === wanted),
+    (heading) => heading.anchor === wanted || slugify(heading.text) === wanted,
   );
   if (index < 0) return undefined;
 

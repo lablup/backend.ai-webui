@@ -29,7 +29,7 @@ describe('explain, fully curated field value', () => {
     expect(data.concept.id).toBe('compute-session');
     expect(data.meaning.text).toMatch(/accepting work/);
     expect(data.docs.url).toBe(
-      `https://webui.docs.backend.ai/${docsVersion}/en/sessions_all.html#sessions_all-session-detail-panel`,
+      `https://webui.docs.backend.ai/${docsVersion}/en/session_page.html#session_page-session-detail-panel`,
     );
     expect(data.value?.label).toBe('Running');
     expect(data.value?.variant).toBe('success');
@@ -100,8 +100,8 @@ describe('explain --lang', () => {
     expect(data.label.label).not.toBe('Status');
     expect(data.label.key).toBe('session.Status');
     expect(data.docs.lang).toBe('ko');
-    expect(data.docs.url).toContain('/ko/sessions_all.html#');
-    expect(data.docs.ref).toBe('sessions_all#session-detail-panel');
+    expect(data.docs.url).toContain('/ko/session_page.html#');
+    expect(data.docs.ref).toBe('session_page#session-detail-panel');
   });
 });
 
