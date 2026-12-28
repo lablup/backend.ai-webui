@@ -4,6 +4,7 @@ import {
   buildAssistantButton,
   buildAssistantPanel,
 } from "../../node_modules/backend.ai-docs-toolkit/dist/assistant.js";
+import { buildSiteFooter } from "../../node_modules/backend.ai-docs-toolkit/dist/site-footer.js";
 
 const SITE = "http://docs.test";
 const ENDPOINT = "http://127.0.0.1:9/ask";
@@ -227,4 +228,142 @@ test("closes with Escape, returns the focus, and keeps the conversation until it
   await panel(page).getByRole("button", { name: "Clear" }).click();
   await expect(panel(page).locator(".assistant__turn")).toHaveCount(0);
   await expect(field(page)).toBeFocused();
+});
+
+/** Adds the panel and a footer of four groups to a page of the built example. */
+async function addPanel(page: Page, path: string) {
+  await page.goto(path);
+  const config = {
+    website: {
+      assistant: { endpoint: ENDPOINT },
+      footer: {
+        groups: ["One", "Two", "Three", "Four"].map((title) => ({
+          title,
+          links: [{ label: "Link", link: "https://example.com/" }],
+        })),
+      },
+    },
+  } as never;
+  await page.addStyleTag({
+    content: asset("assistant.css") + asset("site-footer.css"),
+  });
+  await page.evaluate(
+    (html) => {
+      document
+        .querySelector(".bai-topbar__actions")!
+        .insertAdjacentHTML("beforebegin", html.button);
+      document
+        .querySelector(".doc-page")!
+        .insertAdjacentHTML("afterend", html.footer + html.panel);
+    },
+    {
+      button: buildAssistantButton(config, "en"),
+      panel: buildAssistantPanel(config, "en"),
+      footer: buildSiteFooter(config, "en", "features", () => "", "Lablup"),
+    },
+  );
+  await page.addScriptTag({ content: asset("assistant.js") });
+}
+
+const layout = (page: Page) =>
+  page.evaluate(() => {
+    const boxes = (selector: string) =>
+      [...document.querySelectorAll(selector)]
+        .map((node) => node.getBoundingClientRect())
+        .filter((box) => box.width > 0)
+        .map((box) => ({ left: box.left, right: box.right }));
+    return {
+      sidebar: boxes(".doc-sidebar")[0],
+      main: boxes(".doc-main")[0],
+      toc: boxes(".doc-toc")[0],
+      groups: boxes(".site-footer__group"),
+      header: boxes(".bai-topbar__brand, .bai-topbar__actions"),
+      panel: boxes(".assistant")[0],
+      overflow:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    };
+  });
+
+test.describe("beside the page", () => {
+  for (const path of ["/0.1/en/features.html", "/0.1/en/index.html"]) {
+    test(`opens without moving ${path}`, async ({ page }) => {
+      await addPanel(page, path);
+      for (const width of [
+        1181, 1280, 1440, 1551, 1680, 1859, 1860, 1920, 2560,
+      ]) {
+        await page.setViewportSize({ width, height: 900 });
+        const closed = await layout(page);
+        await page.keyboard.press("Control+i");
+        const open = await layout(page);
+        const at = `${width}px`;
+        expect(open.sidebar, at).toEqual(closed.sidebar);
+        expect(open.header, at).toEqual(closed.header);
+        expect(open.main.left, at).toBeCloseTo(closed.main.left, 1);
+        const columns = closed.groups.map((group) => Math.round(group.left));
+        for (const group of open.groups) {
+          expect(columns, at).toContain(Math.round(group.left));
+        }
+        const edges = [open.main, open.toc, ...open.groups].filter(Boolean);
+        for (const { right } of edges) {
+          expect(right, at).toBeLessThanOrEqual(open.panel.left + 0.5);
+        }
+        // The page contents stay while the text column keeps 680px beside them.
+        expect(Boolean(open.toc), at).toBe(
+          Boolean(closed.toc) && width >= 1860,
+        );
+        if (open.toc) {
+          expect(open.main.right - open.main.left, at).toBeGreaterThan(680);
+        }
+        // The free margin holds the whole panel, so no line wraps differently.
+        if (width === 2560) expect(open.main, at).toEqual(closed.main);
+        expect(open.overflow, at).toBe(0);
+        await page.keyboard.press("Escape");
+        expect(await layout(page), at).toEqual(closed);
+      }
+    });
+  }
+
+  test("covers the page below 1181px, as before", async ({ page }) => {
+    await addPanel(page, "/0.1/en/features.html");
+    await page.setViewportSize({ width: 1180, height: 900 });
+    const closed = await layout(page);
+    await page.keyboard.press("Control+i");
+    const open = await layout(page);
+    expect({ ...open, panel: undefined }).toEqual(closed);
+  });
+
+  test("keeps the reader at the same place when the text wraps again", async ({
+    page,
+  }) => {
+    await addPanel(page, "/0.1/en/features.html");
+    await page.setViewportSize({ width: 1280, height: 500 });
+    // Long paragraphs above the heading get more lines in a narrower column.
+    await page.evaluate(() => {
+      const heading = [...document.querySelectorAll(".doc-main h2")].at(-1)!;
+      for (let i = 0; i < 12; i++) {
+        const text = document.createElement("p");
+        text.textContent = "Words that fill the line. ".repeat(20);
+        heading.before(text);
+      }
+      document.body.style.paddingBottom = "900px";
+      window.scrollTo(0, heading.getBoundingClientRect().top - 200);
+    });
+    const top = () =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll(".doc-main h2")]
+            .at(-1)!
+            .getBoundingClientRect().top,
+      );
+    const height = () =>
+      page.evaluate(() => document.querySelector(".doc-main")!.scrollHeight);
+    const [before, tall] = [await top(), await height()];
+    await page.keyboard.press("Control+i");
+    expect(await height()).toBeGreaterThan(tall + 100);
+    // One wrapped line of the paragraph at the top edge is as far as it may go.
+    expect(Math.abs((await top()) - before)).toBeLessThan(60);
+    await page.keyboard.press("Escape");
+    expect(Math.abs((await top()) - before)).toBeLessThan(2);
+  });
 });

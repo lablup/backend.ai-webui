@@ -1,6 +1,5 @@
 /* Question panel. Linked only by sites deployed with an assistant endpoint. */
-.assistant,
-.assistant-open {
+:root {
   --assistant-w: 392px;
 }
 .assistant-open {
@@ -241,13 +240,65 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Wide enough to keep the text beside the panel: the page gives up its right edge. */
+/*
+ * On a wide screen the page keeps its left edge. The panel takes the free
+ * margin at the right first, and the text column gives up what is missing.
+ * Percentages see the narrowed box, so the panel's width is added back to them.
+ */
 @media (min-width: 1181px) {
   body[data-assistant-open] .doc-page,
-  body[data-assistant-open] .site-footer {
-    margin-right: 392px;
+  body[data-assistant-open] .site-footer__inner {
+    --assistant-taken: max(
+      0px,
+      var(--assistant-w) - max(0px, (100% - var(--bai-layout-max)) / 2)
+    );
   }
   body[data-assistant-open] .doc-page {
+    --main-max: var(--bai-content-max);
+    --toc-w: var(--bai-toc-w);
+    /* The column of the page contents, once they are folded. */
+    --toc-freed: 0px;
+    padding-right: var(--assistant-taken);
+  }
+  body[data-assistant-open] .doc-page--home {
+    --main-max: 960px;
+    --toc-w: 0px;
+  }
+  /* Where centering put the text before the panel opened. */
+  body[data-assistant-open] .doc-main {
+    width: auto;
+    margin-right: 0;
+    margin-left: min(
+      (
+          var(--bai-layout-max) - var(--bai-sider-w) - var(--toc-w) -
+            var(--main-max)
+        ) /
+        2,
+      max(
+        0px,
+        (100% + var(--assistant-w) - var(--toc-freed) - var(--main-max)) / 2
+      )
+    );
+  }
+  body[data-assistant-open] .site-footer__inner {
+    padding-right: calc(var(--bai-rail-inset) + var(--assistant-taken));
+  }
+  /* The groups keep their columns; one without room moves to the next row. */
+  body[data-assistant-open] .site-footer__groups {
+    --row: min(
+      var(--bai-layout-max) - 2 * var(--bai-rail-inset),
+      100% + var(--assistant-w)
+    );
+    grid-template-columns: repeat(
+      auto-fill,
+      calc((var(--row) + 24px) / var(--assistant-footer-groups, 4) - 24px)
+    );
+  }
+}
+/* Below this width the text column would get narrower than 680px beside them. */
+@media (min-width: 1181px) and (max-width: 1859.98px) {
+  body[data-assistant-open] .doc-page:not(.doc-page--home) {
+    --toc-freed: var(--bai-toc-w);
     grid-template-columns: var(--bai-sider-w) minmax(0, 1fr);
   }
   body[data-assistant-open] .doc-toc {
