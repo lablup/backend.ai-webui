@@ -87,7 +87,7 @@ The change applies to everyone with that policy, in project folders too. To chan
 
 A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the **Capacity** tab says that quotas are not supported.
 
-When the first folder of a user or project is created on a host, the **Max Folder Size** of the [user policy](#user-resource-policy) or [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. A later change of the policy does not change this limit. To change it, set a quota here. On storage without quota support, there is no limit.
+When the first folder of a user or project is created on a host, the **Max Folder Size** of the [user policy](#user-resource-policy) or [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>
@@ -110,7 +110,7 @@ When the first folder of a user or project is created on a host, the **Max Folde
 1. On the **Capacity** tab, choose the user or project.
 2. Click **Unset** next to the quota scope ID and confirm.
 
-The user or project then has no limit on this host. The **Max Folder Size** of the policy does not come back, so set a new quota if you need a limit. On some storage, such as XFS and NetApp, a quota cannot be removed and **Unset** shows an error. Set a larger **Hard Limit** there instead.
+The user or project then has no limit on this host. The **Max Folder Size** of the policy does not come back. If you still need a limit, change it with **Edit** instead of **Unset**. On WEKA, a quota cannot be set where there is none, so you cannot set one again after **Unset**. On some storage, such as XFS and NetApp, a quota cannot be removed and **Unset** shows an error. Set a larger **Hard Limit** there instead. On Hammerspace, **Edit** and **Unset** change nothing, although a success message appears.
 
 <a id="admin-storage-folders"></a>
 
