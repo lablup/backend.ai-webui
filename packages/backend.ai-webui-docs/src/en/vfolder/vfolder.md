@@ -110,7 +110,6 @@ The editor checks `model-definition.yaml`, `model-definition.yml`, `deployment-c
 Open the **Audit Log** tab. It lists what was done with the folder, by whom and with what result. You can filter the list by **Time**, **Action**, **Operation**, **Result** and **Triggered By**.
 
 ![](../images/vfolder_audit_log_tab.webp)
-<!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 | Column | Meaning |
 |---|---|
@@ -139,7 +138,7 @@ A deleted folder goes to the **Trash** tab first. You can restore it until it is
 1. On the **Data** page, click **Move to trash bin** next to the folder's name.
 2. Click **Confirm**.
 
-The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification says that the folder cannot be deleted. Click **See Details** to find the session under **Mounted Sessions**, and [terminate it](#delete_session) first.
+The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification says that the folder cannot be deleted. Click **See Details** to find the session under **Mounted Sessions**, and [terminate it](#delete_session) first. If it is someone else's session, ask them or your administrator to terminate it.
 
 <a id="delete-several-folders-at-once"></a>
 
