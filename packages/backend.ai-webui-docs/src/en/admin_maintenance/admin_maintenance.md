@@ -57,7 +57,7 @@ Except for **PROJECTS**, a policy deletes only records in the database, not file
 | **Sessions** | Ended sessions | the session ends |
 | **Usage Records** | The detailed usage of each container | the recorded time span ends |
 | **Usage Buckets** | The usage totals per domain, project and user | the recorded time span ends |
-| **PROJECTS** | The personal projects of permanently deleted users, with what is still in them: session records, and the folders (files included) and deployments that an administrator kept | the project last changes, normally when the user is permanently deleted |
+| **PROJECTS** | The personal projects of permanently deleted users, with what is still in them: session records, the folders that an administrator kept (files included), and kept deployments that were created in that project | the project last changes, normally when the user is permanently deleted |
 
 <a id="client-ip-masking"></a>
 
