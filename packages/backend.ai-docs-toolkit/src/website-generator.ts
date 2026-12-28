@@ -217,6 +217,7 @@ const DATE_LOCALES: Record<string, string> = {
 
 /**
  * Collect last-modified dates for a list of file paths using git log.
+ * git runs in the file's own directory: an archived version is another worktree.
  * Falls back to fs.statSync mtime when git is unavailable.
  */
 function collectLastModifiedDates(
@@ -230,7 +231,15 @@ function collectLastModifiedDates(
     try {
       const gitDate = execFileSync(
         "git",
-        ["log", "-1", "--format=%aI", "--", fullPath],
+        [
+          "-C",
+          path.dirname(fullPath),
+          "log",
+          "-1",
+          "--format=%aI",
+          "--",
+          path.basename(fullPath),
+        ],
         { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] },
       ).trim();
       if (gitDate) {
