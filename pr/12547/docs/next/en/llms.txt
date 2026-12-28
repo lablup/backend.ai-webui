@@ -1,0 +1,87 @@
+# Backend.AI WebUI User Guide
+
+> How to use the Backend.AI WebUI to run compute sessions, manage storage folders, and administer a Backend.AI cluster.
+
+## Getting Started
+
+- [Quickstart](quickstart.md)
+- [Overview](overview.md)
+- [Installation](installation.md)
+- [Login](login.md)
+- [Top Bar](header.md)
+- [Dashboard](dashboard.md)
+- [Account and Security](my_account.md)
+- [User Settings](user_settings.md)
+
+## Sessions
+
+- [Compute Sessions](sessions_all.md)
+- [Session Page](session_page.md)
+- [Apps in a Session](session_apps.md)
+- [SFTP to Container](sftp_to_container.md)
+- [SSH with the Client Package](ssh_client_package.md)
+- [Cluster Session](cluster_session.md)
+- [Idle Sessions](session_idle_checks.md)
+- [My Environments](my_environments.md)
+- [Start From URL](start_from_url.md)
+- [GPU Sharing and Scheduling](resource_sharing.md)
+- [Agent Summary](agent_summary.md)
+- [Statistics](statistics.md)
+
+## Storage & Data
+
+- [Storage Folders](vfolder.md)
+- [Mount Storage Folders](mount_vfolder.md)
+- [Transfer Files](folder_transfer.md)
+- [Share Storage Folders](share_vfolder.md)
+
+## Models
+
+- [Model Store](model_store.md)
+- [Deployments](deployment.md)
+- [Revision Settings](deployment_settings.md)
+- [Deployment Configuration Files](deployment_files.md)
+- [Manage a Deployment](deployment_manage.md)
+- [Call a Deployment](deployment_access.md)
+- [Chat](chat.md)
+
+## Administration
+
+- [Project Admin Features](project_admin.md)
+- [Admin Features](admin_menu.md)
+
+## Administration: Operations
+
+- [Users](admin_users.md)
+- [Credentials](admin_credentials.md)
+- [Projects](admin_projects.md)
+- [Sessions of All Users](admin_sessions.md)
+- [Deployments of All Projects](admin_deployments.md)
+- [Model Store Management](admin_model_store.md)
+- [Deployment Presets](admin_deployment_presets.md)
+- [Runtime Parameters](admin_runtime_parameters.md)
+- [Prometheus Preset](admin_prometheus_presets.md)
+- [Environments](admin_environments.md)
+- [Scheduler](admin_scheduler.md)
+- [Resource Policies](admin_resource_policies.md)
+
+## Administration: Infrastructure
+
+- [Agents and Resource Groups](admin_resources.md)
+- [Storage Hosts and Quotas](admin_storage.md)
+- [Maintenance](admin_maintenance.md)
+- [Diagnostics and Information](admin_diagnostics.md)
+
+## Administration: System
+
+- [RBAC Management](rbac_management.md)
+- [Branding](admin_branding.md)
+- [System Settings](admin_system_settings.md)
+
+## Reference
+
+- [Troubleshooting](trouble_shooting.md)
+- [Appendix](appendix.md)
+- [License Agreement](license_agreement.md)
+- [Disclaimer](disclaimer.md)
+- [References](references.md)

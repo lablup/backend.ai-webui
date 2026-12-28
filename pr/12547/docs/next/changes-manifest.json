@@ -1,0 +1,750 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-28T21:06:25.813Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 10,
+        "changes": 10,
+        "added": 0,
+        "modified": 10,
+        "removed": 0,
+        "images": 10,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_deployment_presets",
+          "title": "Deployment Presets",
+          "status": "modified",
+          "url": "next/en/admin_deployment_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_deployment_presets/admin_deployment_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "cf6365c483a2"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "Environments",
+          "status": "modified",
+          "url": "next/en/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "30ac7e5e4fe5"
+          ]
+        },
+        {
+          "slug": "admin_prometheus_presets",
+          "title": "Prometheus Preset",
+          "status": "modified",
+          "url": "next/en/admin_prometheus_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_prometheus_presets/admin_prometheus_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "c4e05393e369"
+          ]
+        },
+        {
+          "slug": "admin_storage",
+          "title": "Storage Hosts and Quotas",
+          "status": "modified",
+          "url": "next/en/admin_storage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_storage/admin_storage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "7b5efcc157f3"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "Users",
+          "status": "modified",
+          "url": "next/en/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "62259aca9a31"
+          ]
+        },
+        {
+          "slug": "deployment_manage",
+          "title": "Manage a Deployment",
+          "status": "modified",
+          "url": "next/en/deployment_manage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment_manage/deployment_manage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "f5247a3a15cb"
+          ]
+        },
+        {
+          "slug": "model_store",
+          "title": "Model Store",
+          "status": "modified",
+          "url": "next/en/model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/model_store/model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "7dcd26113ec6"
+          ]
+        },
+        {
+          "slug": "my_account",
+          "title": "Account and Security",
+          "status": "modified",
+          "url": "next/en/my_account.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/my_account/my_account.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "240c14054e41"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "Compute Sessions",
+          "status": "modified",
+          "url": "next/en/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "769118545c5e"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Storage Folders",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "837f9d3f0651"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 10,
+        "changes": 10,
+        "added": 0,
+        "modified": 10,
+        "removed": 0,
+        "images": 10,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_deployment_presets",
+          "title": "デプロイメントプリセット",
+          "status": "modified",
+          "url": "next/ja/admin_deployment_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_deployment_presets/admin_deployment_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "06981ef1c6a4"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "環境設定",
+          "status": "modified",
+          "url": "next/ja/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "313ee8a69cd1"
+          ]
+        },
+        {
+          "slug": "admin_prometheus_presets",
+          "title": "Prometheusプリセット",
+          "status": "modified",
+          "url": "next/ja/admin_prometheus_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_prometheus_presets/admin_prometheus_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "77ad46a96e6d"
+          ]
+        },
+        {
+          "slug": "admin_storage",
+          "title": "ストレージホストとクォータ",
+          "status": "modified",
+          "url": "next/ja/admin_storage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_storage/admin_storage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "b27c321755f4"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "ユーザー",
+          "status": "modified",
+          "url": "next/ja/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "84567474df6d"
+          ]
+        },
+        {
+          "slug": "deployment_manage",
+          "title": "デプロイの管理",
+          "status": "modified",
+          "url": "next/ja/deployment_manage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment_manage/deployment_manage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "f0862ad197c6"
+          ]
+        },
+        {
+          "slug": "model_store",
+          "title": "モデルストア",
+          "status": "modified",
+          "url": "next/ja/model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/model_store/model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "865eb32aa3b8"
+          ]
+        },
+        {
+          "slug": "my_account",
+          "title": "アカウントとセキュリティ",
+          "status": "modified",
+          "url": "next/ja/my_account.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/my_account/my_account.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "418b40df9ecc"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "コンピュートセッション",
+          "status": "modified",
+          "url": "next/ja/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "dfd74f91bd2a"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ストレージフォルダ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "f49773780f71"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 10,
+        "changes": 10,
+        "added": 0,
+        "modified": 10,
+        "removed": 0,
+        "images": 10,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_deployment_presets",
+          "title": "배포 프리셋",
+          "status": "modified",
+          "url": "next/ko/admin_deployment_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_deployment_presets/admin_deployment_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "f7babd0793dc"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "실행 환경",
+          "status": "modified",
+          "url": "next/ko/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "512fedfcfbc6"
+          ]
+        },
+        {
+          "slug": "admin_prometheus_presets",
+          "title": "프로메테우스 프리셋",
+          "status": "modified",
+          "url": "next/ko/admin_prometheus_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_prometheus_presets/admin_prometheus_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "2e594faa6545"
+          ]
+        },
+        {
+          "slug": "admin_storage",
+          "title": "스토리지 호스트와 쿼터",
+          "status": "modified",
+          "url": "next/ko/admin_storage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_storage/admin_storage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "8b9869870b20"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "사용자",
+          "status": "modified",
+          "url": "next/ko/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "de0ffb3213cf"
+          ]
+        },
+        {
+          "slug": "deployment_manage",
+          "title": "배포 관리",
+          "status": "modified",
+          "url": "next/ko/deployment_manage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment_manage/deployment_manage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "0a73ef2c4bd0"
+          ]
+        },
+        {
+          "slug": "model_store",
+          "title": "모델 스토어",
+          "status": "modified",
+          "url": "next/ko/model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/model_store/model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "dea2ea354623"
+          ]
+        },
+        {
+          "slug": "my_account",
+          "title": "계정과 보안",
+          "status": "modified",
+          "url": "next/ko/my_account.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/my_account/my_account.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "046f40a771dd"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "연산 세션",
+          "status": "modified",
+          "url": "next/ko/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "5ccd01aa1eec"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "스토리지 폴더",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "5419ef83e67c"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 10,
+        "changes": 10,
+        "added": 0,
+        "modified": 10,
+        "removed": 0,
+        "images": 10,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_deployment_presets",
+          "title": "ค่าตั้งล่วงหน้าการปรับใช้",
+          "status": "modified",
+          "url": "next/th/admin_deployment_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_deployment_presets/admin_deployment_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "148b36d12acd"
+          ]
+        },
+        {
+          "slug": "admin_environments",
+          "title": "สภาพแวดล้อม",
+          "status": "modified",
+          "url": "next/th/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "638ccd78b62e"
+          ]
+        },
+        {
+          "slug": "admin_prometheus_presets",
+          "title": "พรีเซต Prometheus",
+          "status": "modified",
+          "url": "next/th/admin_prometheus_presets.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_prometheus_presets/admin_prometheus_presets.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "830da33d45ec"
+          ]
+        },
+        {
+          "slug": "admin_storage",
+          "title": "โฮสต์จัดเก็บและโควตา",
+          "status": "modified",
+          "url": "next/th/admin_storage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_storage/admin_storage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "72bb5632bc2e"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "ผู้ใช้",
+          "status": "modified",
+          "url": "next/th/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "d28c126abdcb"
+          ]
+        },
+        {
+          "slug": "deployment_manage",
+          "title": "จัดการการปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment_manage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment_manage/deployment_manage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "4614bb8200ca"
+          ]
+        },
+        {
+          "slug": "model_store",
+          "title": "คลังโมเดล",
+          "status": "modified",
+          "url": "next/th/model_store.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/model_store/model_store.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "7c7c0818536c"
+          ]
+        },
+        {
+          "slug": "my_account",
+          "title": "บัญชีและความปลอดภัย",
+          "status": "modified",
+          "url": "next/th/my_account.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/my_account/my_account.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "25de7910b370"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "เซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "607a21e70b0c"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "1522c224a278"
+          ]
+        }
+      ]
+    }
+  }
+}

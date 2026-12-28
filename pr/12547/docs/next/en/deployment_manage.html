@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manage a Deployment - Backend.AI WebUI User Guide - English</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Click on a deployment name in the Deployments list to view detailed information about the deployment." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/deployment_manage.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Manage a Deployment" />
+  <meta property="og:description" content="Click on a deployment name in the Deployments list to view detailed information about the deployment." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/en/deployment_manage.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="en" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Manage a Deployment" />
+  <meta name="twitter:description" content="Click on a deployment name in the Deployments list to view detailed information about the deployment." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"Click on a deployment name in the Deployments list to view detailed information about the deployment.","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
+  <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
+  <link rel="alternate" hreflang="th" href="../th/deployment_manage.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/deployment_manage.html" />
+  <link rel="alternate" type="text/markdown" href="./deployment_manage.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="deployment_manage"></script>
+</head>
+<body data-copy-label="Copy" data-copied-label="Copied!" data-copy-failed-label="Copy failed" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (bed37bd)">v26.11.0-alpha.0 (bed37bd)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">Search docs...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="Search docs..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/deployment_manage.html" lang="ko">한국어</option><option value="../en/deployment_manage.html" lang="en" selected>English</option><option value="../ja/deployment_manage.html" lang="ja">日本語</option><option value="../th/deployment_manage.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html" aria-current="true">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">This is unreleased documentation for WebUI Next version.</span>
+    <span class="docs-banner__desc">For up-to-date documentation, see the <a class="docs-banner__link" href="../../26.10/en/index.html">latest version (26.10)</a>.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">Version</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="en"
+      data-slug="deployment_manage"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">Previous versions</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Models</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html" aria-current="true">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./model_store.html">Model Store</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./deployment.html">Deployments</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under Deployments"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./deployment_settings.html">Revision Settings</a></li>
+          <li><a class="doc-tree__link" href="./deployment_files.html">Deployment Configuration Files</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./deployment_manage.html" aria-current="page">Manage a Deployment</a></li>
+      <li><a class="doc-tree__link" href="./deployment_access.html">Call a Deployment</a></li>
+      <li><a class="doc-tree__link" href="./chat.html">Chat</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="This page is not available in version {version}. You are viewing the version index instead.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="Dismiss" title="Dismiss">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./model_store.html">Models</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Manage a Deployment</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-deployment_manage">
+<p><a id="deployment-detail-page"></a></p>
+<h1 data-bai-block="0" id="deployment_manage-deployment-detail-page">Deployment detail page<a class="hash-link" href="#deployment_manage-deployment-detail-page" aria-label="Direct link to Deployment detail page">#</a></h1>
+<p data-bai-block="1">Click on a deployment name in the Deployments list to view detailed information about the deployment.</p>
+<h2 data-bai-block="2" id="deployment_manage-deployment-alerts">Deployment alerts<a class="hash-link" href="#deployment_manage-deployment-alerts" aria-label="Direct link to Deployment alerts">#</a></h2>
+<p data-bai-block="3">The Deployment Detail Page shows contextual alert banners at the top, reflecting the current state of the deployment:</p>
+<ul>
+<li data-bai-block="4"><strong>Deployment is ready</strong>: Shown when the deployment&#39;s status is <strong>Ready</strong>, it has a revision, and at least one replica is running. Includes a <strong>Test in Chat</strong> button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.</li>
+<li data-bai-block="5"><strong>Private deployment - use an access token to access the endpoint.</strong>: Shown when <strong>Open to Public</strong> is disabled, the endpoint URL has been issued, and the deployment does not have an access token yet. Includes an <strong>Add Access Token</strong> button that opens the Create Access Token dialog directly from the banner. The banner disappears once you create the first token. See <a href="./deployment_access.html#generating-tokens">Access Tokens</a>.</li>
+<li data-bai-block="6"><strong>No revision is deployed - add a revision to activate this service.</strong>: Shown when the deployment has no current revision. Click <code>Add Revision</code> to create the first revision and activate the service.</li>
+<li data-bai-block="7"><strong>The desired replica count is 0, so the deployment is unavailable. Set it to 1 or more to start serving requests.</strong>: Shown when <strong>Desired Replicas</strong> is 0. Click <strong>Edit</strong> on the <strong>Basic Information</strong> card and set <strong>Desired Replicas</strong> to 1 or more.</li>
+<li data-bai-block="8"><strong>No replicas are available, so the deployment is unavailable. Check the revision settings and replica status.</strong>: Shown when <strong>Desired Replicas</strong> is 1 or more but no replica is running. Check the current revision and the <a href="#replicas-tab-history">Replicas</a> card.</li>
+<li data-bai-block="9"><strong>This deployment belongs to a different project</strong>: Shown when the deployment belongs to a different project than the currently selected one. The <code>Add Revision</code> button is disabled while this alert is shown. Click the <strong>Switch to &#39;{project name}&#39;</strong> button in the alert to switch to that project and manage the deployment.</li>
+</ul>
+<h2 data-bai-block="10" id="deployment_manage-basic-information">Basic information<a class="hash-link" href="#deployment_manage-basic-information" aria-label="Direct link to Basic information">#</a></h2>
+<p data-bai-block="11">The <strong>Basic Information</strong> card shows the deployment&#39;s metadata:</p>
+<ul>
+<li data-bai-block="12"><strong>Lifecycle</strong>: The deployment&#39;s status. Click the <strong>Scheduling History</strong> button next to it to view the deployment&#39;s scheduling events. See <a href="#scheduling-history">Scheduling history</a>.</li>
+<li data-bai-block="13"><strong>Endpoint URL</strong>: The URL for calling the deployment.</li>
+<li data-bai-block="14"><strong>Visibility</strong>: Shown as a Public / Private tag. <strong>Public</strong> means the endpoint is reachable without an access token; <strong>Private</strong> means callers must supply a valid access token.</li>
+<li data-bai-block="15"><strong>Desired Replicas</strong>: The number of replicas the deployment keeps running.</li>
+<li data-bai-block="16"><strong>Tags</strong></li>
+<li data-bai-block="17"><strong>Labels</strong>: The key-value labels attached to the deployment. Click <strong>Edit labels</strong> in this row to change them.</li>
+<li data-bai-block="18"><strong>Deployment ID</strong></li>
+<li data-bai-block="19"><strong>Resource Group</strong>: The resource group the deployment runs in. It is set once when the deployment is created and does not change per revision.</li>
+<li data-bai-block="20"><strong>Project</strong> and <strong>Domain</strong></li>
+</ul>
+<p data-bai-block="21">The model folder, resources, image, and environment variables of the running revision are shown in the <a href="#revisions-tab">Current revision tab</a>.</p>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>Figure 29.1</figcaption></figure>
+</p>
+<h3 data-bai-block="23" id="deployment_manage-more-menu-edit-and-delete">More menu (edit and delete)<a class="hash-link" href="#deployment_manage-more-menu-edit-and-delete" aria-label="Direct link to More menu (edit and delete)">#</a></h3>
+<p data-bai-block="24">The <strong>Basic Information</strong> card&#39;s header exposes an <strong>Edit</strong> button alongside a <strong>More</strong> menu. The <strong>Edit</strong> button opens the <strong>Edit Deployment</strong> modal described in <a href="./deployment.html#create-deployment">Create deployment modal</a>. The More menu contains <strong>Delete Deployment</strong>.</p>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/endpoint_detail_more_menu.webp" alt="" class="doc-image" style="width:196px" loading="lazy" decoding="async" width="392" height="182" /><figcaption>Figure 29.2</figcaption></figure>
+</p>
+<p><a id="scheduling-history"></a></p>
+<h3 data-bai-block="26" id="deployment_manage-scheduling-history">Scheduling history<a class="hash-link" href="#deployment_manage-scheduling-history" aria-label="Direct link to Scheduling history">#</a></h3>
+<p data-bai-block="27">Click the <strong>Scheduling History</strong> button next to the lifecycle status in the <strong>Basic Information</strong> card to open the <strong>Deployment Scheduling History</strong> modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.</p>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.3</figcaption></figure>
+</p>
+<p><a id="scheduling-history-substeps"></a></p>
+<p data-bai-block="29">An event that recorded sub-steps has an expand arrow on the left of its row. Click it to reveal a compact inline table of that phase&#39;s sub-steps, one row per step, with the following columns:</p>
+<ul>
+<li data-bai-block="30"><strong>Step</strong>: The name of the sub-step.</li>
+<li data-bai-block="31"><strong>Result</strong>: The outcome of the sub-step, shown as a color-coded marker.</li>
+<li data-bai-block="32"><strong>Duration</strong>: How long the sub-step took, for example <code>120 ms</code> or <code>1.35 s</code>.</li>
+<li data-bai-block="33"><strong>Time</strong>: When the sub-step started, to the millisecond.</li>
+<li data-bai-block="34"><strong>Error Code</strong>: The error code recorded for the sub-step, or <code>-</code> when there is none.</li>
+<li data-bai-block="35"><strong>Message</strong>: Detail or error text for the sub-step, collapsed to a single line.</li>
+</ul>
+<p data-bai-block="36">The <strong>Replica Scheduling History</strong> modal, opened from the Replicas tab, uses the same table. See <a href="#replicas-tab-history">Replicas</a>.</p>
+<p><a id="revisions-tab"></a></p>
+<h2 data-bai-block="37" id="deployment_manage-revisions-tab">Revisions tab<a class="hash-link" href="#deployment_manage-revisions-tab" aria-label="Direct link to Revisions tab">#</a></h2>
+<p data-bai-block="38">The <strong>Revisions</strong> card on the deployment detail page has three tabs: <strong>Current Revision</strong>, <strong>Revision History</strong>, and <strong>Audit Log</strong>. The <code>Add Revision</code> button at the top of the card is available from all tabs and opens the Add Revision modal (see <a href="./deployment.html#add-revision">Add Revision</a>).</p>
+<h3 data-bai-block="39" id="deployment_manage-current-revision-tab">Current revision tab<a class="hash-link" href="#deployment_manage-current-revision-tab" aria-label="Direct link to Current revision tab">#</a></h3>
+<p data-bai-block="40">The <strong>Current Revision</strong> tab shows the full configuration of the revision that is currently active and serving traffic.</p>
+<p><figure data-bai-block="41" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>Figure 29.4</figcaption></figure>
+</p>
+<p data-bai-block="42">The following fields are displayed:</p>
+<ul>
+<li data-bai-block="43"><strong>Revision Number</strong>: The auto-assigned sequential number of this revision (for example, <em>#3</em>).</li>
+<li data-bai-block="44"><strong>Revision ID</strong>: The UUID of this revision.</li>
+<li data-bai-block="45"><strong>Created At</strong></li>
+<li data-bai-block="46"><strong>Resource Allocation</strong>: The resource allocation (CPU, memory, and accelerators) for each replica, together with the <strong>Shared Memory (SHM)</strong> size. Shared memory is the size of <code>/dev/shm</code> available to the inference server, which matters for multi-GPU and multi-process inference workloads.</li>
+<li data-bai-block="47"><strong>Model Folder</strong>: The model folder mounted into each replica, shown as a link, together with <strong>Mount Destination For Model Folder</strong>. When the revision mounts a subfolder, a <code>Subpath: &lt;value&gt;</code> line is shown as well.</li>
+<li data-bai-block="48"><strong>Model Definition File Path</strong>: Path to the model definition file within the model folder.</li>
+<li data-bai-block="49"><strong>Additional Mounts</strong>: Extra storage folders mounted into each replica.</li>
+<li data-bai-block="50"><strong>Runtime</strong>: The serving runtime (for example, <code>vLLM</code>, <code>SGLang</code>, or <code>Custom</code>).</li>
+<li data-bai-block="51"><strong>Runtime Parameters</strong>: Runtime-variant preset parameter values configured for this revision (for example, DType: float32, Quantization: awq). Shown only for <code>vLLM</code> or <code>SGLang</code> revisions that have preset parameter values configured. Shows a dash for the <code>Custom</code> runtime or revisions with no preset values.</li>
+<li data-bai-block="52"><strong>Runtime Configuration</strong>: Additional <code>vLLM</code> or <code>SGLang</code> settings, displayed as a JSON blob. Shown only when such configuration exists for the runtime.</li>
+<li data-bai-block="53"><strong>Image</strong>: The container image used to run the replica.</li>
+<li data-bai-block="54"><strong>Cluster Mode</strong>: The clustering layout of each replica&#39;s compute session (mode / size).</li>
+<li data-bai-block="55"><strong>Environment Variables</strong>: Key-value pairs injected into the container, shown one per line as <code>KEY=VALUE</code> with each value exactly as it was saved.</li>
+</ul>
+<p data-bai-block="56">When the model definition file defines a model, the following fields are also shown:</p>
+<ul>
+<li data-bai-block="57"><strong>Model Name</strong>, <strong>Model Path</strong>, <strong>Start Command</strong>, <strong>Port</strong>, <strong>Shell</strong>, <strong>Pre-Start Actions</strong>, <strong>Health Check URL</strong>, <strong>Startup Grace Period</strong>, <strong>Max Retries</strong>, <strong>Interval (s)</strong>, <strong>Max Wait Time (s)</strong>, <strong>Expected Status Code</strong></li>
+</ul>
+<p data-bai-block="58">The health check fields are shown only for a revision that has a health check configured.</p>
+<p data-bai-block="59"><strong>Applying-in-progress state</strong></p>
+<p data-bai-block="60">While a different revision is being applied, the <strong>Current Revision</strong> tab shows an alert: <em>&quot;Applying revision N.&quot;</em> A <strong>View Revision</strong> button in the alert opens a detail drawer for the revision currently being applied. The tab refreshes automatically every 5 seconds until the apply completes.</p>
+<p data-bai-block="61"><strong>Empty state</strong></p>
+<p data-bai-block="62">If no revision has been deployed yet, the tab shows: <em>&quot;No revision is deployed - add a revision to activate this service.&quot;</em></p>
+<h3 data-bai-block="63" id="deployment_manage-revision-history-tab">Revision history tab<a class="hash-link" href="#deployment_manage-revision-history-tab" aria-label="Direct link to Revision history tab">#</a></h3>
+<p data-bai-block="64">The <strong>Revision History</strong> tab lists all revisions added to the deployment, sorted from newest to oldest by default.</p>
+<p><figure data-bai-block="65" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="566" /><figcaption>Figure 29.5</figcaption></figure>
+</p>
+<p data-bai-block="66">Above the table sit a property filter bar and a refresh button. You can narrow the list by <strong>Revision Number</strong>, <strong>Created At</strong>, <strong>Cluster Mode</strong>, <strong>Image</strong>, and <strong>Model Folder</strong>. The <strong>Image</strong> and <strong>Model Folder</strong> values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The <strong>Model Folder</strong> dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the <strong>Invited</strong> label in the same way.</p>
+<p data-bai-block="67">The table includes the following columns:</p>
+<ul>
+<li data-bai-block="68"><strong>Revision (ID)</strong>: The revision number and its UUID. The revision number is an incrementing integer; lower numbers are older revisions. Click the revision number to open the revision detail drawer.</li>
+<li data-bai-block="69"><strong>Created At</strong></li>
+<li data-bai-block="70"><strong>Runtime</strong>: The serving runtime used in this revision (for example, <code>vLLM</code>, <code>SGLang</code>, or <code>Custom</code>).</li>
+<li data-bai-block="71"><strong>Cluster Mode</strong>: The clustering layout formatted as &quot;mode / size&quot;. Hover over the column header for a description.</li>
+</ul>
+<p data-bai-block="72">The following columns are hidden by default but can be enabled from the column settings:</p>
+<ul>
+<li data-bai-block="73"><strong>Model Name</strong>, <strong>Image</strong>, <strong>Model Folder</strong></li>
+</ul>
+<p data-bai-block="74"><strong>Applying a revision and other actions</strong></p>
+<p data-bai-block="75">Each row has an <strong>Apply</strong> button and a <strong>More</strong> menu.</p>
+<ul>
+<li data-bai-block="76"><strong>Apply</strong>: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.</li>
+<li data-bai-block="77"><strong>New revision based on this</strong>: Available from the <strong>More</strong> menu. It opens the Add Revision modal pre-filled with that revision&#39;s settings, so you can quickly modify and redeploy it.</li>
+<li data-bai-block="78"><strong>Create preset from this</strong>: Available from the <strong>More</strong> menu for superadmins. It opens the <a href="./admin_deployment_presets.html#deployment-presets">deployment preset</a> form prefilled with that revision&#39;s values, so you can change what you need and save it as a new preset.</li>
+</ul>
+<p data-bai-block="79">To see what changed between two revisions, select two rows with their checkboxes and click <strong>Compare</strong>, or choose <strong>Compare with current</strong> from a row&#39;s <strong>More</strong> menu. The <strong>Compare Revisions</strong> drawer lists the settings that differ between them, grouped by area; turn on <strong>Show unchanged</strong> to list every setting, and <strong>Apply #N</strong> applies the revision that is compared against the current one.</p>
+<p><figure data-bai-block="80" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>Figure 29.6</figcaption></figure>
+</p>
+<ul>
+<li data-bai-block="81">A green <strong>Current</strong> tag marks the revision that is currently active.</li>
+<li data-bai-block="82">A yellow <strong>Applying</strong> tag (with a loading spinner) marks a revision that is being applied.</li>
+<li data-bai-block="83">The <strong>Apply</strong> button is disabled for the currently active revision and any revision that is being applied. It is also unavailable while the deployment is stopped, and while an apply or rollback is already in progress.</li>
+</ul>
+<p data-bai-block="84">Clicking the revision number in any row opens the revision detail drawer, which shows the full configuration of that revision. The drawer also has an <strong>Apply</strong> button and a <strong>New revision based on this</strong> button; the <strong>Apply</strong> button is disabled under the same conditions as in the table.</p>
+<div class="admonition admonition-note">
+<div data-bai-block="85" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="86">The <strong>Runtime Parameters</strong> field also appears in the revision detail drawer for <code>vLLM</code> and <code>SGLang</code> revisions, showing the same preset parameter values as the Current Revision tab.</p>
+</div></div>
+
+
+<h3 data-bai-block="87" id="deployment_manage-audit-log-tab">Audit log tab<a class="hash-link" href="#deployment_manage-audit-log-tab" aria-label="Direct link to Audit log tab">#</a></h3>
+<p data-bai-block="88">The <strong>Audit Log</strong> tab shows a chronological record of all actions taken on this deployment. Use it to track who changed the deployment and when.</p>
+<p><figure data-bai-block="89" class="doc-figure"><img src="./images/audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="578" /><figcaption>Figure 29.7</figcaption></figure>
+</p>
+<h2 data-bai-block="90" id="deployment_manage-replicas">Replicas<a class="hash-link" href="#deployment_manage-replicas" aria-label="Direct link to Replicas">#</a></h2>
+<p data-bai-block="91">The Replicas tab shows the routing nodes that make up the deployment. Replica entries are filtered by a <strong>Running / Terminated</strong> radio control at the top of the tab.</p>
+<p><figure data-bai-block="92" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.8</figcaption></figure>
+</p>
+<ul>
+<li data-bai-block="93"><strong>Running</strong>: Shows replicas that are currently provisioning, running, or otherwise active.</li>
+<li data-bai-block="94"><strong>Terminated</strong>: Shows replicas that have completed their lifecycle.</li>
+</ul>
+<p data-bai-block="95">Each replica row carries three <strong>independent</strong> status fields. They describe different axes and should be read together — a replica can be <em>Running</em> in its lifecycle while its health is still <em>Not Checked</em>, for example.</p>
+<ul>
+<li data-bai-block="96"><strong>Lifecycle Status</strong>: Where the replica is in its lifecycle — for example, <em>Provisioning</em>, <em>Warming Up</em>, <em>Running</em>, <em>Terminating</em>, or <em>Terminated</em>. During <strong>Warming Up</strong>, the replica is inside its startup grace period: it is starting up and waiting for the first successful health check. Failed checks are tolerated during this window; the replica moves to <em>Running</em> on the first success, and is terminated if it never succeeds before the window ends. The column header reads <strong>Lifecycle</strong>.</li>
+<li data-bai-block="97"><strong>Health Status</strong>: The current health of the replica process — <em>Healthy</em>, <em>Unhealthy</em>, <em>Degraded</em>, or <em>Not Checked</em>.<ul>
+<li data-bai-block="98"><strong>Not Checked</strong> means the first health check has not completed yet — the replica is typically still in its <strong>Warming Up</strong> grace period. By itself it does not indicate a problem; read the <strong>Lifecycle Status</strong> to see where the replica is.</li>
+</ul>
+</li>
+<li data-bai-block="99"><strong>Traffic Status</strong>: Whether the replica is currently serving requests. A replica can be removed from traffic independently of its health (for example, when it is manually deactivated), which is why traffic is shown as its own status rather than being merged into Health Status.</li>
+</ul>
+<div class="admonition admonition-note">
+<div data-bai-block="100" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div class="admonition-content">
+
+<p data-bai-block="101">The three statuses are independent axes. During the <strong>Warming Up</strong> lifecycle phase a replica is within its startup grace period, and its <strong>Health Status</strong> typically reads <em>Not Checked</em> until the first check completes — by itself that does not indicate a problem.</p>
+</div></div>
+
+
+<p data-bai-block="102">Click the session name in the <strong>Session</strong> column to open the session detail drawer. Click the revision number in the <strong>Revision (ID)</strong> column to open the revision detail drawer.</p>
+<p><a id="replicas-tab-history"></a></p>
+<p data-bai-block="103">Next to the status tag in the <strong>Lifecycle</strong> column is a history icon button. Click it to open the <strong>Replica Scheduling History</strong> modal for that replica, where you can review the replica&#39;s scheduling events filtered by date range, status, and other criteria.</p>
+<p><figure data-bai-block="104" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.9</figcaption></figure>
+</p>
+<h2 data-bai-block="105" id="deployment_manage-auto-scaling-rules">Auto scaling rules<a class="hash-link" href="#deployment_manage-auto-scaling-rules" aria-label="Direct link to Auto scaling rules">#</a></h2>
+<p data-bai-block="106">Auto Scaling Rules automatically increase or decrease the number of replicas for a model service based on live metrics. This conserves resources during low usage and prevents request delays or failures during high usage.</p>
+<p><figure data-bai-block="107" class="doc-figure"><img src="./images/auto_scaling_rules.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="592" /><figcaption>Figure 29.10</figcaption></figure>
+</p>
+<p data-bai-block="108">The rule list provides:</p>
+<ul>
+<li data-bai-block="109">A property filter bar to filter rules by <strong>Created At</strong> and <strong>Last Triggered</strong> datetime ranges.</li>
+<li data-bai-block="110">Server-side pagination.</li>
+<li data-bai-block="111">The following columns: <strong>Metric Source</strong>, <strong>Condition</strong>, <strong>Cooldown (s)</strong>, <strong>Step Size</strong>, <strong>Min / Max Replicas</strong>, <strong>Created At</strong>, and <strong>Last Triggered</strong>. The <strong>Step Size</strong> column automatically shows <code>+</code>, <code>−</code>, or <code>±</code> based on the direction derived from the thresholds you have set.</li>
+<li data-bai-block="112">Per-row edit and delete icons shown next to the condition summary in each row.</li>
+</ul>
+<p data-bai-block="113">Click the <code>Add Rules</code> button to open the <strong>Add Auto Scaling Rule</strong> editor. The button is disabled for a deployment you do not own (<em>&quot;Only the deployment owner can manage this deployment.&quot;</em>) and for a deployment that is stopping or no longer active.</p>
+<p data-bai-block="114">To modify an existing rule, click the edit icon on its row; the <strong>Edit Auto Scaling Rule</strong> editor opens with the rule&#39;s values pre-filled. The editor contains the following fields in order:</p>
+<ul>
+<li data-bai-block="115"><p><strong>Metric Source</strong>: Select <code>Kernel</code> or <code>Prometheus</code>.</p>
+</li>
+<li data-bai-block="116"><p><strong>Metric Name</strong>: For <code>Kernel</code>, enter a metric name. Common metrics such as <code>cpu_util</code>, <code>mem</code>, <code>net_rx</code>, and <code>net_tx</code> are offered as autocomplete suggestions, and you can also type a custom name freely.</p>
+</li>
+<li data-bai-block="117"><p><strong>Metric Name (Prometheus Preset)</strong>: Shown only when <strong>Metric Source</strong> is <code>Prometheus</code>. Select a preset from the dropdown; the preset&#39;s metric name, query template, and (when defined) <strong>Cooldown (s)</strong> are filled in automatically.</p>
+</li>
+<li data-bai-block="118"><p><strong>Condition</strong>: A segmented control for choosing the scaling direction. It provides three options.</p>
+<ul>
+<li data-bai-block="119"><strong>Scale In</strong>: Decreases replicas when the metric falls below a threshold. Sets <code>Metric &lt; [threshold]</code>.</li>
+<li data-bai-block="120"><strong>Scale Out</strong>: Increases replicas when the metric rises above a threshold. Sets <code>Metric &gt; [threshold]</code>.</li>
+<li data-bai-block="121"><strong>Scale In &amp; Out</strong>: Automatically scales in or out depending on which side of the configured range the metric crosses. Sets <code>Metric &lt; Min Threshold</code> or <code>Metric &gt; Max Threshold</code>.</li>
+</ul>
+</li>
+</ul>
+<p><figure data-bai-block="122" class="doc-figure"><img src="./images/auto_scaling_condition_selector.webp" alt="" class="doc-image" style="width:472px" loading="lazy" decoding="async" width="944" height="292" /><figcaption>Figure 29.11</figcaption></figure>
+</p>
+<ul>
+<li data-bai-block="123"><p><strong>Step Size</strong>: A positive integer specifying how many replicas to add or remove per scaling event. The <code>-</code>, <code>+</code>, or <code>±</code> sign is shown automatically based on the selected condition (Scale In / Scale Out / Scale In &amp; Out).</p>
+<ul>
+<li data-bai-block="124">Only a minimum threshold is set: <code>[metric] &lt; [minThreshold]</code> triggers <strong>Scale In</strong> (replicas decrease when the metric falls below the threshold).</li>
+<li data-bai-block="125">Only a maximum threshold is set: <code>[metric] &gt; [maxThreshold]</code> triggers <strong>Scale Out</strong> (replicas increase when the metric rises above the threshold).</li>
+<li data-bai-block="126">Both thresholds are set: if <code>[metric] &lt; [minThreshold]</code>, replicas <strong>scale in</strong>; if <code>[metric] &gt; [maxThreshold]</code>, replicas <strong>scale out</strong>.</li>
+</ul>
+</li>
+<li data-bai-block="127"><p><strong>Cooldown (s)</strong>: The time, in seconds, to wait after a scaling event before the next evaluation.</p>
+</li>
+<li data-bai-block="128"><p><strong>Min Replicas</strong> and <strong>Max Replicas</strong>: The lower and upper bounds that auto-scaling enforces on the replica count. Auto-scaling will not reduce the number of replicas below <strong>Min Replicas</strong> or increase it above <strong>Max Replicas</strong>.</p>
+</li>
+</ul>
+<p><figure data-bai-block="129" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>Figure 29.12</figcaption></figure>
+</p>
+<h2 data-bai-block="130" id="deployment_manage-terminating-a-deployment">Terminating a deployment<a class="hash-link" href="#deployment_manage-terminating-a-deployment" aria-label="Direct link to Terminating a deployment">#</a></h2>
+<p data-bai-block="131">When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the <strong>More</strong> menu on the <strong>Basic Information</strong> card and select <strong>Delete Deployment</strong>. A typed-confirmation modal appears — type the deployment name to enable the <strong>Delete</strong> button. The terminated deployment then appears in the <strong>Terminated</strong> filter view.</p>
+<p><figure data-bai-block="132" class="doc-figure"><img src="./images/terminate_model_service_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 29.13</figcaption></figure>
+</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/deployment_manage/deployment_manage.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
+  <span class="last-updated">Last updated on Dec 28, 2026</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment_files.html">
+        <div class="pagination-nav__sublabel">Previous</div>
+        <div class="pagination-nav__label">&laquo; Deployment Configuration Files</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./deployment_access.html">
+        <div class="pagination-nav__sublabel">Next</div>
+        <div class="pagination-nav__label">Call a Deployment &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-deployment-alerts" data-toc-target="deployment_manage-deployment-alerts">Deployment alerts</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-basic-information" data-toc-target="deployment_manage-basic-information">Basic information</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-more-menu-edit-and-delete" data-toc-target="deployment_manage-more-menu-edit-and-delete">More menu (edit and delete)</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-scheduling-history" data-toc-target="deployment_manage-scheduling-history">Scheduling history</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-revisions-tab" data-toc-target="deployment_manage-revisions-tab">Revisions tab</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-current-revision-tab" data-toc-target="deployment_manage-current-revision-tab">Current revision tab</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-revision-history-tab" data-toc-target="deployment_manage-revision-history-tab">Revision history tab</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-audit-log-tab" data-toc-target="deployment_manage-audit-log-tab">Audit log tab</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-replicas" data-toc-target="deployment_manage-replicas">Replicas</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-auto-scaling-rules" data-toc-target="deployment_manage-auto-scaling-rules">Auto scaling rules</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-terminating-a-deployment" data-toc-target="deployment_manage-terminating-a-deployment">Terminating a deployment</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">Get help</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/deployment_manage/deployment_manage.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">Manual</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">Quickstart</a></li><li><a href="./overview.html">Overview</a></li><li><a href="./trouble_shooting.html">Troubleshooting</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">Documentation</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI documentation<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">Previous manuals<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">Community</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI on GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">Report an issue<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">Blog<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">Company<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="Search docs..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search docs..." data-no-results="No results found" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>
