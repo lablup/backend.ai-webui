@@ -1,8 +1,26 @@
 # Old address: new address, for all languages. See docs-toolkit README.
 deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
-admin_menu.md#admin-only-dashboard-card: admin_menu.md#admin-dashboard
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#model-deployment: admin_deployments.md
+admin_menu.md#project: admin_scheduler.md#fair-share-project
+admin_menu.md#user: admin_scheduler.md#fair-share-user
+
+
+# Getting started
+
+
+# Sessions
+
+
+# Storage and chat
+
+
+# Deployments
+
+
+# Administration: people, projects and sessions
+admin_menu.md#admin-only-dashboard-card: admin_menu.md#admin-dashboard
 admin_menu.md#deployment-detail-page-revisions: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#デプロイメント詳細ページ: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#หนารายละเอยดการปรบใช: admin_deployments.md#admin-deployment-detail-page
@@ -19,10 +37,13 @@ admin_menu.md#preparing-the-csv-file: admin_users.md#bulk-create-users-from-csv
 admin_menu.md#rbac-management: rbac_management.md
 admin_menu.md#uploading-and-reviewing: admin_users.md#bulk-create-users-from-csv
 admin_menu.md#creating-the-users: admin_users.md#bulk-create-users-from-csv
-admin_menu.md#model-deployment: admin_deployments.md
-admin_menu.md#project: admin_scheduler.md#fair-share-project
-admin_menu.md#user: admin_scheduler.md#fair-share-user
 project_admin.md#deployment-actions: project_admin.md#deployments
 project_admin.md#project-admin-set-project-admin: admin_projects.md#set-project-admin
 project_admin.md#set-project-admin: admin_projects.md#set-project-admin
 project_admin.md#terminate-sessions: project_admin.md#project-admin-terminate-sessions
+
+
+# Administration: resources and environments
+
+
+# Administration: system pages

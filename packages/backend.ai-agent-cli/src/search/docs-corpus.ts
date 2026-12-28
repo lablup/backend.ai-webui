@@ -1,12 +1,7 @@
 import type { RepoContext } from '../repo-context.js';
 import { loadBookConfig } from './docs-config.js';
 import type { MarkdownHeading, ParsedMarkdown } from './markdown.js';
-import {
-  parseMarkdown,
-  searchableText,
-  sliceIntroduction,
-  sliceSection,
-} from './markdown.js';
+import { parseMarkdown, searchableText, sliceSection } from './markdown.js';
 import { slugFromPath } from './slug.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -104,10 +99,7 @@ export function loadDocsSections(pages: DocsPage[]): DocsSection[] {
   for (const page of pages) {
     page.parsed.headings.forEach((heading, index) => {
       if (!SECTION_LEVELS.includes(heading.level)) return;
-      const { body } =
-        heading.level === 1
-          ? sliceIntroduction(page.parsed, index)
-          : sliceSection(page.parsed, index);
+      const { body } = sliceSection(page.parsed, index);
       sections.push({
         page,
         heading,
