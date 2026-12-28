@@ -492,18 +492,27 @@ const findPresetOn = (
  * values were edited reads `custom`, and a value edit that lands on an
  * allocatable preset reads that preset. A preset the group cannot serve, or
  * one the check-presets response lacks (scoped to another group), keeps its
- * label for the preset validator. Preset-only mode has no `custom`.
+ * label for the preset validator. With no label (a prefilled `resource`, as in
+ * Add Revision), a value edit counts as `custom` once cpu and mem are both
+ * above 0. Preset-only mode has no `custom`.
  */
 const deriveAllocationPreset = (
   values: ResourceValues,
   ctx: RuleContext,
   { valueEdited = false } = {},
 ): string | null | undefined => {
-  const label = values.allocationPreset;
-  if (ctx.mode !== 'free' || !label || _.isUndefined(ctx.slotsInRG)) {
-    return label;
-  }
+  const current = values.allocationPreset;
   const resource = values.resource ?? {};
+  // A number field also writes when it is only left, so one filled amount is not a choice.
+  const isHandEntered =
+    valueEdited &&
+    ctx.enableResourcePresets &&
+    Number(resource.cpu) > 0 &&
+    compareNumberWithUnits(resource.mem || '0g', '0g') > 0;
+  const label = !current && isHandEntered ? 'custom' : current;
+  if (ctx.mode !== 'free' || !label || _.isUndefined(ctx.slotsInRG)) {
+    return current;
+  }
   if (label === 'custom') {
     if (!valueEdited || !ctx.enableResourcePresets) return label;
     const landedOn = findPresetOn(resource, getAllocatablePresets(ctx), ctx);

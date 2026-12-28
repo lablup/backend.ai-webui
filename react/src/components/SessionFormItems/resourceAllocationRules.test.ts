@@ -203,6 +203,67 @@ describe('applyRule — user events', () => {
     ).toEqual({});
   });
 
+  it('a value edit with no label counts as custom, then follows the custom rules', () => {
+    // Add Revision prefills `resource` and starts with no label.
+    for (const allocationPreset of [undefined, null]) {
+      const values = makeValues({
+        resource: { ...makeValues().resource, cpu: 3 },
+        allocationPreset,
+      });
+      const cpuEdit = {
+        type: 'user.setResource',
+        field: 'cpu',
+        value: 3,
+      } as const;
+      expect(applyRule(values, cpuEdit, makeCtx())).toEqual({
+        allocationPreset: 'custom',
+      });
+      expect(
+        applyRule(
+          values,
+          {
+            type: 'user.setAcceleratorType',
+            next: 'cuda.device',
+            prev: 'cuda.shares',
+          },
+          makeCtx(),
+        ),
+      ).toEqual({ allocationPreset: 'custom' });
+      // Half-filled amounts (one field typed, or only left) are no allocation yet.
+      for (const half of [{ cpu: 0 }, { mem: '0g' }, { mem: undefined }]) {
+        expect(
+          applyRule(
+            { ...values, resource: { ...values.resource, ...half } },
+            cpuEdit,
+            makeCtx(),
+          ),
+        ).toEqual({});
+      }
+      // Landing on an allocatable preset reads that preset, as from `custom`.
+      expect(
+        applyRule(
+          onGpuPreset({ allocationPreset }),
+          { type: 'user.setResource', field: 'cpu', value: 4 },
+          makeCtx(),
+        ),
+      ).toEqual({ allocationPreset: 'p-gpu' });
+
+      // No value edit, no label to give, or no preset select: stays empty.
+      expect(applyRule(values, dataChanged, makeCtx())).toEqual({});
+      expect(
+        applyRule(
+          values,
+          { type: 'user.setResource', field: 'shmem', value: '64m' },
+          makeCtx(),
+        ),
+      ).toEqual({});
+      expect(applyRule(values, cpuEdit, presetOnly())).toEqual({});
+      expect(
+        applyRule(values, cpuEdit, makeCtx({ enableResourcePresets: false })),
+      ).toEqual({});
+    }
+  });
+
   it('a value edit off the image minimum relabels minimum-required custom', () => {
     const values = makeValues({
       resource: { ...gpuImageMinimum, shmem: '64m', cpu: 2 },
