@@ -136,7 +136,6 @@ import React, {
   useEffectEvent,
   useRef,
   useState,
-  useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -741,8 +740,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   );
   // Drives the (i) button's loading spinner while the detail-drawer prefetch
   // query is in flight (see the persistent Suspense boundary below).
-  const [isModelCardDetailPending, startModelCardDetailTransition] =
-    useTransition();
   // In Preset mode's "model card" source, the selected card resolves to its
   // backing vfolder. We keep that vfolder id here so the submit path can reuse
   // the same `modelMountConfig.vfolderId` a model-folder selection would send.
@@ -2212,13 +2209,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                               icon={<Info size="1em" />}
                               label={t('modelStore.ModelCardDetail')}
                               tooltip={t('modelStore.ModelCardDetail')}
-                              isLoading={isModelCardDetailPending}
                               isDisabled={!selectedCardId}
-                              onClick={() => {
+                              clickAction={() => {
                                 if (selectedCardId)
-                                  startModelCardDetailTransition(() => {
-                                    setModelCardDetailId(selectedCardId);
-                                  });
+                                  setModelCardDetailId(selectedCardId);
                               }}
                             />
                           );
@@ -2749,11 +2743,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       )}
       {/*
         The boundary stays mounted (not gated by `modelCardDetailId`) so opening
-        the drawer recedes an already-resolved boundary. Inside the
-        `startModelCardDetailTransition` update React then holds the prior UI and
-        keeps `isModelCardDetailPending` true while the detail prefetch loads —
-        driving the (i) button's spinner — instead of committing the null
-        fallback immediately.
+        the drawer recedes an already-resolved boundary. The (i) button's
+        `clickAction` is a transition, so React then holds the prior UI and the
+        button stays pending while the detail prefetch loads, instead of
+        committing the null fallback immediately.
       */}
       <Suspense fallback={null}>
         {modelCardDetailId && (
