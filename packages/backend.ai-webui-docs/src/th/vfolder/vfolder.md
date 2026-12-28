@@ -204,8 +204,6 @@ storage host นั้น คุณจะสามารถอัปโหลด
 โฟลเดอร์ที่ **โมเดลการ์ด** ใช้งานอยู่ลบอย่างถาวรไม่ได้ ให้ลบโมเดลการ์ดก่อน
 :::
 
-![](../images/vfolder_cascading_delete_warning.webp)
-
 ## การใช้ FileBrowser
 
 

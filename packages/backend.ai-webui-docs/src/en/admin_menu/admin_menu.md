@@ -734,8 +734,6 @@ Use **Startup Command** for preparation work — installing packages, fetching a
 If a required field is missing or invalid, the `Create` button on the **Review** step stays disabled until the error is resolved. Required fields show inline validation messages as you type.
 :::
 
-While you fill in a new preset, the page address keeps the form's layout, such as the selected runtime and the names of the parameters and custom arguments you added. The values themselves — environment variable values, runtime parameter values, and custom argument values — are kept only in the current browser tab. Reloading the tab restores them, but a copied link opens the form without them, so a value that holds a secret is not shared through the link.
-
 #### Edit a deployment preset
 
 1. From the preset list, click the **Edit** button on the preset row.

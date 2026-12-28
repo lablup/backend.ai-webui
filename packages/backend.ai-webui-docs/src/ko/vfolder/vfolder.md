@@ -201,8 +201,6 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 **모델 카드**가 사용하는 폴더는 영구 삭제할 수 없습니다. 모델 카드를 먼저 삭제하세요.
 :::
 
-![](../images/vfolder_cascading_delete_warning.webp)
-
 
 ## 파일 브라우저 사용하기
 
