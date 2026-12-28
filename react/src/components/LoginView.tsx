@@ -62,6 +62,7 @@ import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
+import { forgetSharedLoginSessionExpiry } from '../hooks/useLoginSessionExpiration';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
@@ -1121,6 +1122,8 @@ const LoginView: React.FC<{
           setIsLoading(false);
           return;
         }
+        // Signing in to a session that is still live extends it.
+        forgetSharedLoginSessionExpiry();
         await connectUsingSession(true, ep, isReloginAfterPasswordChange);
       } else {
         const apiKey = form.getFieldValue('api_key') || '';
