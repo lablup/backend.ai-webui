@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="チャット" />
   <meta name="twitter:description" content="デプロイした言語モデルと会話し、複数のモデルの回答を並べて比較できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"デプロイした言語モデルと会話し、複数のモデルの回答を並べて比較できます。","dateModified":"2026-12-28T16:19:25.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"デプロイした言語モデルと会話し、複数のモデルの回答を並べて比較できます。","dateModified":"2026-12-28T16:37:55.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,126 +160,128 @@
 </p>
 <p><a id="selecting-models"></a></p>
 <h2 data-bai-block="3" id="chat-モデルを選択する">モデルを選択する<a class="hash-link" href="#chat-モデルを選択する" aria-label="Direct link to モデルを選択する">#</a></h2>
+<p data-bai-block="4">先にデプロイが必要です。<a href="./model_store.html#model-store">モデルストアからモデルをデプロイ</a>するか、<a href="./deployment.html#create-deployment">デプロイを作成</a>してください。</p>
 <ol>
-<li data-bai-block="4">チャットカードの左上で<strong>デプロイ</strong>を選択します。</li>
-<li data-bai-block="5">その横で、デプロイに含まれるモデルを1つ選択します。</li>
-<li data-bai-block="6">メッセージを入力し、<code>Enter</code>を押します。</li>
+<li data-bai-block="5">チャットカードの左上で<strong>デプロイ</strong>を選択します。</li>
+<li data-bai-block="6">その横で、デプロイに含まれるモデルを1つ選択します。</li>
+<li data-bai-block="7">メッセージを入力し、<code>Enter</code>を押します。</li>
 </ol>
-<p data-bai-block="7">デプロイの設定を見るには、名前の横の<strong>デプロイの詳細を表示</strong>（情報アイコン）をクリックします。別のプロジェクトのデプロイであれば、そのプロジェクトに切り替えるかどうかを先に確認されます。</p>
+<p data-bai-block="8">デプロイの設定を見るには、名前の横の<strong>デプロイの詳細を表示</strong>（情報アイコン）をクリックします。以前のチャットなどで、別のプロジェクトのデプロイが選択されている場合は、そのプロジェクトに切り替えるかどうかを先に確認されます。</p>
 <p><a id="deployments-listed-in-chat"></a></p>
-<h3 data-bai-block="8" id="chat-一覧に表示されるデプロイ">一覧に表示されるデプロイ<a class="hash-link" href="#chat-一覧に表示されるデプロイ" aria-label="Direct link to 一覧に表示されるデプロイ">#</a></h3>
-<p data-bai-block="9">一覧には、現在のプロジェクトにある自分のデプロイのうち、今応答できるものが表示されます。<strong>ライフサイクル</strong>が<strong>実行中</strong>で、<strong>トラフィック状態</strong>が<strong>アクティブ</strong>のレプリカが1つ以上必要です。停止したデプロイや、<strong>希望レプリカ数</strong>が0のデプロイは表示されません。これらを変更する方法は、<a href="./deployment.html#model-serving">デプロイ</a>をご覧ください。</p>
-<p data-bai-block="10">新しいリビジョンが起動している間もデプロイは一覧に残り、前のリビジョンのレプリカが応答します。すでに選択したデプロイは、応答できなくなってもチャットカードに残ります。</p>
-<p data-bai-block="11">管理者には、ほかの人のデプロイも表示される<strong>チャット</strong>ページがもう1つあります。プロジェクト管理者は、<strong>プロジェクト設定</strong> &gt; <strong>チャット</strong>でプロジェクトのデプロイを、スーパー管理者は、管理者コンソールの<strong>チャット</strong>でドメインのデプロイを使えます。</p>
+<h3 data-bai-block="9" id="chat-一覧に表示されるデプロイ">一覧に表示されるデプロイ<a class="hash-link" href="#chat-一覧に表示されるデプロイ" aria-label="Direct link to 一覧に表示されるデプロイ">#</a></h3>
+<p data-bai-block="10">一覧には、現在のプロジェクトにある自分のデプロイのうち、今応答できるものが表示されます。<strong>ライフサイクル</strong>が<strong>実行中</strong>で、<strong>トラフィック状態</strong>が<strong>アクティブ</strong>のレプリカが1つ以上必要です。停止したデプロイや、<strong>希望レプリカ数</strong>が0のデプロイは表示されません。レプリカ数やトラフィック状態を変更する方法は、<a href="./deployment.html#model-serving">デプロイ</a>をご覧ください。</p>
+<p data-bai-block="11">新しいリビジョンが起動している間もデプロイは一覧に残り、前のリビジョンのレプリカが応答します。すでに選択したデプロイは、応答できなくなってもチャットカードに残ります。</p>
+<p data-bai-block="12">管理者には、ほかの人のデプロイも表示される<strong>チャット</strong>ページがもう1つあります。プロジェクト管理者は、<strong>プロジェクト設定</strong> &gt; <strong>チャット</strong>でプロジェクトのデプロイを、スーパー管理者は、管理者コンソールの<strong>チャット</strong>でドメインのデプロイを使えます。</p>
 <p><a id="connect-custom-endpoint"></a></p>
-<h3 data-bai-block="12" id="chat-カスタムデプロイに接続する">カスタムデプロイに接続する<a class="hash-link" href="#chat-カスタムデプロイに接続する" aria-label="Direct link to カスタムデプロイに接続する">#</a></h3>
-<p data-bai-block="13">Backend.AIの外にあるOpenAI互換のサービスとも会話できます。そのサービスが、ブラウザからのリクエストを受け付ける設定（CORS）になっている必要があります。</p>
+<h3 data-bai-block="13" id="chat-カスタムデプロイに接続する">カスタムデプロイに接続する<a class="hash-link" href="#chat-カスタムデプロイに接続する" aria-label="Direct link to カスタムデプロイに接続する">#</a></h3>
+<p data-bai-block="14">Backend.AIの外にあるOpenAI互換のサービスとも会話できます。ほかのユーザーのデプロイも、アドレスとアクセストークンを教えてもらえば使えます。接続先のサービスが、ブラウザからのリクエストを受け付ける設定（CORS）になっている必要があります。</p>
 <ol>
-<li data-bai-block="14"><strong>デプロイ</strong>の一覧を開き、<strong>カスタムデプロイに接続…</strong> を選択します。</li>
-<li data-bai-block="15">サービスの<strong>Base URL</strong>を入力します。通常は<code>/v1</code>で終わります。</li>
-<li data-bai-block="16">サービスに<strong>APIキー</strong>が必要な場合は入力します。</li>
-<li data-bai-block="17"><strong>接続</strong>をクリックします。</li>
+<li data-bai-block="15"><strong>デプロイ</strong>の一覧を開き、<strong>カスタムデプロイに接続…</strong> を選択します。</li>
+<li data-bai-block="16">サービスの<strong>Base URL</strong>を入力します。通常は<code>/v1</code>で終わります。</li>
+<li data-bai-block="17">サービスに<strong>APIキー</strong>が必要な場合は入力します。</li>
+<li data-bai-block="18"><strong>接続</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="18" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>図 31.2</figcaption></figure>
+<p><figure data-bai-block="19" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>図 31.2</figcaption></figure>
 </p>
-<p data-bai-block="19">キーは保存されません。ページを再読み込みしたら、もう一度入力してください。アドレスまたはキーを変更するには、<strong>カスタムデプロイを編集</strong>をクリックします。</p>
+<p data-bai-block="20">キーは保存されません。ページを再読み込みしたら、もう一度入力してください。アドレスまたはキーを変更するには、<strong>カスタムデプロイを編集</strong>をクリックします。</p>
 <p><a id="chat-attachments"></a></p>
-<h2 data-bai-block="20" id="chat-ファイルを添付する">ファイルを添付する<a class="hash-link" href="#chat-ファイルを添付する" aria-label="Direct link to ファイルを添付する">#</a></h2>
-<p data-bai-block="21">画像やテキストファイルを送るには、メッセージ入力欄の<strong>添付ファイル</strong>をクリックするか、チャットカードにファイルをドロップします。複数のファイルを添付でき、メッセージなしで送ることもできます。</p>
+<h2 data-bai-block="21" id="chat-ファイルを添付する">ファイルを添付する<a class="hash-link" href="#chat-ファイルを添付する" aria-label="Direct link to ファイルを添付する">#</a></h2>
+<p data-bai-block="22">画像やテキストファイルを送るには、メッセージ入力欄の<strong>添付ファイル</strong>をクリックするか、チャットカードにファイルをドロップします。複数のファイルを添付でき、メッセージなしで送ることもできます。</p>
 <p><a id="parameter-adjustment"></a></p>
-<h2 data-bai-block="22" id="chat-パラメータを調整する">パラメータを調整する<a class="hash-link" href="#chat-パラメータを調整する" aria-label="Direct link to パラメータを調整する">#</a></h2>
+<h2 data-bai-block="23" id="chat-パラメータを調整する">パラメータを調整する<a class="hash-link" href="#chat-パラメータを調整する" aria-label="Direct link to パラメータを調整する">#</a></h2>
 <ol>
-<li data-bai-block="23">チャットカードの上部で<strong>パラメータ</strong>をクリックします。</li>
-<li data-bai-block="24">スイッチをオンにします。オフのままだと、モデル自体の設定が使われます。</li>
-<li data-bai-block="25"><strong>Max Tokens</strong>、<strong>Temperature</strong>、<strong>Top P</strong>、<strong>Top K</strong>、<strong>Frequency Penalty</strong>、<strong>Presence Penalty</strong>の値を設定します。</li>
+<li data-bai-block="24">チャットカードの上部で<strong>パラメータ</strong>をクリックします。</li>
+<li data-bai-block="25">スイッチをオンにします。オフのままだと、モデル自体の設定が使われます。</li>
+<li data-bai-block="26"><strong>Max Tokens</strong>、<strong>Temperature</strong>、<strong>Top P</strong>、<strong>Top K</strong>、<strong>Frequency Penalty</strong>、<strong>Presence Penalty</strong>の値を設定します。</li>
 </ol>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>図 31.3</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>図 31.3</figcaption></figure>
 </p>
 <p><a id="add-or-remove-comparison-chat-cards"></a></p>
-<h2 data-bai-block="27" id="chat-モデルを比較する">モデルを比較する<a class="hash-link" href="#chat-モデルを比較する" aria-label="Direct link to モデルを比較する">#</a></h2>
-<p data-bai-block="28">チャットカードを追加するには、チャットカードの上部で<strong>比較チャットの追加</strong>をクリックします。デプロイ、モデル、パラメータはカードごとに設定します。</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 31.4</figcaption></figure>
+<h2 data-bai-block="28" id="chat-モデルを比較する">モデルを比較する<a class="hash-link" href="#chat-モデルを比較する" aria-label="Direct link to モデルを比較する">#</a></h2>
+<p data-bai-block="29">チャットカードを追加するには、チャットカードの上部で<strong>比較チャットの追加</strong>をクリックします。デプロイ、モデル、パラメータはカードごとに設定します。</p>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 31.4</figcaption></figure>
 </p>
 <p><a id="synchronize-input"></a></p>
-<h3 data-bai-block="30" id="chat-複数のモデルに同時に質問する">複数のモデルに同時に質問する<a class="hash-link" href="#chat-複数のモデルに同時に質問する" aria-label="Direct link to 複数のモデルに同時に質問する">#</a></h3>
-<p data-bai-block="31">それぞれのカードの右上にある<strong>チャット入力同期</strong>は、最初からオンになっています。1つのカードに入力した文字や添付したファイルが、ほかのカードにも反映されます。送信すると、すべてのカードから送信されます。1つのモデルだけに質問するには、そのカードでオフにします。</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>図 31.5</figcaption></figure>
+<h3 data-bai-block="31" id="chat-複数のモデルに同時に質問する">複数のモデルに同時に質問する<a class="hash-link" href="#chat-複数のモデルに同時に質問する" aria-label="Direct link to 複数のモデルに同時に質問する">#</a></h3>
+<p data-bai-block="32">それぞれのカードの右上にある<strong>チャット入力同期</strong>は、最初からオンになっています。1つのカードに入力した文字や添付したファイルが、ほかのカードにも反映され、送信すると、すべてのカードから送信されます。1つのモデルだけに質問するには、そのモデルのカードで<strong>チャット入力同期</strong>をオフにします。</p>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>図 31.5</figcaption></figure>
 </p>
 <p><a id="clear-chat-history"></a></p>
-<h3 data-bai-block="33" id="chat-チャットカードの内容を消すカードを削除する">チャットカードの内容を消す、カードを削除する<a class="hash-link" href="#chat-チャットカードの内容を消すカードを削除する" aria-label="Direct link to チャットカードの内容を消す、カードを削除する">#</a></h3>
+<h3 data-bai-block="34" id="chat-チャットカードの内容を消すカードを削除する">チャットカードの内容を消す、カードを削除する<a class="hash-link" href="#chat-チャットカードの内容を消すカードを削除する" aria-label="Direct link to チャットカードの内容を消す、カードを削除する">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="35">どちらの操作も確認なしですぐに実行され、元に戻せません。</p>
+<p data-bai-block="36"><strong>クリア・チャット</strong>と<strong>チャット削除</strong>は確認なしですぐに実行され、元に戻せません。</p>
 </div></div>
 
 
-<p data-bai-block="36">カードの右上の<strong>その他の操作</strong>（⋮）をクリックし、次のどちらかを選択します。</p>
+<p data-bai-block="37">カードの右上の<strong>その他の操作</strong>（⋮）をクリックし、次のどちらかを選択します。</p>
 <ul>
-<li data-bai-block="37"><strong>クリア・チャット</strong>は、メッセージを削除し、カードは残します。</li>
-<li data-bai-block="38"><strong>チャット削除</strong>は、カードをメッセージごと削除します。カードが2つ以上開いているときに表示されます。</li>
+<li data-bai-block="38"><strong>クリア・チャット</strong>: メッセージだけを削除します。<strong>履歴</strong>からも消えますが、カードは残ります。</li>
+<li data-bai-block="39"><strong>チャット削除</strong>: カードをメッセージごと削除します。カードが2つ以上開いているときに表示されます。</li>
 </ul>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 31.6</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 31.6</figcaption></figure>
 </p>
 <p><a id="chat-history"></a></p>
-<h2 data-bai-block="40" id="chat-以前のチャットに戻る">以前のチャットに戻る<a class="hash-link" href="#chat-以前のチャットに戻る" aria-label="Direct link to 以前のチャットに戻る">#</a></h2>
+<h2 data-bai-block="41" id="chat-以前のチャットに戻る">以前のチャットに戻る<a class="hash-link" href="#chat-以前のチャットに戻る" aria-label="Direct link to 以前のチャットに戻る">#</a></h2>
 <ol>
-<li data-bai-block="41">ページの右上で<strong>履歴</strong>をクリックします。</li>
-<li data-bai-block="42">開きたいチャットをクリックします。</li>
+<li data-bai-block="42">ページの右上で<strong>履歴</strong>をクリックします。</li>
+<li data-bai-block="43">開きたいチャットをクリックします。</li>
 </ol>
-<p data-bai-block="43">新しいチャットを始めるには、<strong>新しいチャット</strong>（<code>+</code>）をクリックします。最初のメッセージを送った後は、タイトルの横の鉛筆アイコンでチャットの名前を変更できます。</p>
+<p data-bai-block="44">新しいチャットを始めるには、<strong>新しいチャット</strong>（<code>+</code>）をクリックします。最初のメッセージを送った後は、タイトルの横の鉛筆アイコンでチャットの名前を変更できます。</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="44" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="45" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="45">削除したチャットは復元できません。確認のメッセージも表示されません。</p>
+<p data-bai-block="46">削除したチャットは復元できません。確認のメッセージも表示されません。</p>
 </div></div>
 
 
-<p data-bai-block="46">チャットを削除するには、<strong>履歴</strong>でそのチャットの横の<strong>チャット削除</strong>をクリックします。</p>
-<p data-bai-block="47">チャットはこのブラウザにだけ保存されるため、ほかのコンピューターでは表示されません。保存できる容量がいっぱいになると、古いチャットの添付ファイルから削除され、その次に古いチャットそのものが削除されます。</p>
+<p data-bai-block="47">チャットを削除するには、<strong>履歴</strong>でそのチャットの横の<strong>チャット削除</strong>をクリックします。そのチャットのカードがすべて削除されます。</p>
+<p data-bai-block="48">チャットはこのブラウザにだけ保存されるため、ほかのコンピューターでは表示されません。保存できる容量がいっぱいになると、古いチャットの添付ファイルから削除され、その次に古いチャットそのものが削除されます。</p>
 <p><a id="model-connection-settings"></a></p>
-<h2 data-bai-block="48" id="chat-モデルが応答しないとき">モデルが応答しないとき<a class="hash-link" href="#chat-モデルが応答しないとき" aria-label="Direct link to モデルが応答しないとき">#</a></h2>
-<p data-bai-block="49">チャットカードがモデルの一覧を取得できないと、メッセージの上にフォームが表示されます。</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 31.7</figcaption></figure>
+<h2 data-bai-block="49" id="chat-モデルが応答しないとき">モデルが応答しないとき<a class="hash-link" href="#chat-モデルが応答しないとき" aria-label="Direct link to モデルが応答しないとき">#</a></h2>
+<p data-bai-block="50">チャットカードがモデルの一覧を取得できないと、メッセージの上にフォームが表示されます。</p>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 31.7</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="51"><strong>ベースパス</strong>を確認します。デプロイのアドレスの後ろに付くパスで、バージョンを含める必要があります。OpenAI互換のAPIであれば<code>v1</code>です。</li>
-<li data-bai-block="52"><strong>トークン</strong>を確認します。デプロイにアクセスするためのものです。</li>
-<li data-bai-block="53"><strong>モデル情報の更新</strong>をクリックします。</li>
+<li data-bai-block="52"><strong>ベースパス</strong>を確認します。デプロイのアドレスの後ろに付くパスで、バージョンを含める必要があります。OpenAI互換のAPIであれば<code>v1</code>です。</li>
+<li data-bai-block="53"><strong>トークン</strong>を確認します。デプロイにアクセスするためのものです。</li>
+<li data-bai-block="54"><strong>モデル情報の更新</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="54">メッセージの意味は次のとおりです。</p>
+<p data-bai-block="55">フォームが消えない場合は、デプロイのページに<strong>デプロイの準備が完了しました</strong>と表示されているかを確認します。チャットで使えるのは、OpenAI互換のAPIを持つモデルだけです。</p>
+<p data-bai-block="56">次のメッセージが表示された場合は、表のように対処します。</p>
 <table>
 <thead>
-<tr data-bai-block="55">
+<tr data-bai-block="57">
 <th>メッセージ</th>
 <th>対処</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="56">
-<td>「LLM モデルが見つかりません。」</td>
+<tbody><tr data-bai-block="58">
+<td><strong>LLM モデルが見つかりません。</strong></td>
 <td>上の手順で、ベースパスまたはトークンを修正します。</td>
 </tr>
-<tr data-bai-block="57">
-<td>「このデプロイの目標レプリカ数が0のため、応答できません。」</td>
+<tr data-bai-block="59">
+<td><strong>このデプロイの目標レプリカ数が0のため、応答できません。</strong></td>
 <td>デプロイの<strong>希望レプリカ数</strong>を1以上に設定します。</td>
 </tr>
-<tr data-bai-block="58">
-<td>「エンドポイント URL が無効です。」</td>
+<tr data-bai-block="60">
+<td><strong>エンドポイント URL が無効です。</strong></td>
 <td>デプロイを選択します。選択済みの場合は、デプロイが実行中で、アドレスが割り当てられていることを確認します。</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="61">
 <td>そのほかの赤いバナー</td>
-<td>サーバーのエラーメッセージが表示されています。原因を取り除いてから、メッセージを送り直します。</td>
+<td>サーバーのエラーメッセージが表示されています。自分のデプロイであれば、レプリカのセッションログで原因を調べます。ほかのユーザーのデプロイであれば、所有者に知らせます。その後、メッセージを送り直します。</td>
 </tr>
 </tbody></table>
 <p><a id="choose-a-token"></a></p>
-<h3 data-bai-block="60" id="chat-トークンを選択する">トークンを選択する<a class="hash-link" href="#chat-トークンを選択する" aria-label="Direct link to トークンを選択する">#</a></h3>
-<p data-bai-block="61"><strong>トークンを選択</strong>には、期限の切れていないデプロイのアクセストークンが並びます。それぞれ、末尾の6文字と有効期限が表示されます。何も選択しないと、最も新しいものが使われます。</p>
-<p data-bai-block="62"><strong>有効期限なし</strong>で作成したトークンには、<code>Dec 31, 2099</code>という日付が表示されます。</p>
-<p data-bai-block="63">一覧が空の場合は、<strong>アクセストークンの設定</strong>（歯車アイコン）をクリックし、<a href="./deployment_access.html#generating-tokens">トークンを作成</a>します。戻ってくると、新しいトークンが一覧に表示されます。</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="744" height="302" /><figcaption>図 31.8</figcaption></figure>
+<h3 data-bai-block="62" id="chat-トークンを選択する">トークンを選択する<a class="hash-link" href="#chat-トークンを選択する" aria-label="Direct link to トークンを選択する">#</a></h3>
+<p data-bai-block="63"><strong>トークンを選択</strong>には、デプロイのアクセストークンのうち、期限の切れていないものが並びます。それぞれ、末尾の6文字と有効期限が表示されます。何も選択しないと、最も新しいものが使われます。</p>
+<p data-bai-block="64"><strong>有効期限なし</strong>で作成したトークンには、<code>Dec 31, 2099</code>という日付が表示されます。</p>
+<p data-bai-block="65">一覧が空の場合は、<strong>アクセストークンの設定</strong>（歯車アイコン）をクリックし、<a href="./deployment_access.html#generating-tokens">トークンを作成</a>します。戻ってくると、新しいトークンが一覧に表示されます。</p>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="744" height="302" /><figcaption>図 31.8</figcaption></figure>
 </p>
 
 </section>

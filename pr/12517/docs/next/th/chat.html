@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="แชท" />
   <meta name="twitter:description" content="คุยกับโมเดลภาษาที่คุณปรับใช้ไว้ และเปรียบเทียบคำตอบของหลายโมเดลแบบเคียงข้างกัน" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แชท","inLanguage":"th","description":"คุยกับโมเดลภาษาที่คุณปรับใช้ไว้ และเปรียบเทียบคำตอบของหลายโมเดลแบบเคียงข้างกัน","dateModified":"2026-12-28T16:28:57.000Z","url":"https://webui.docs.backend.ai/next/th/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"แชท","inLanguage":"th","description":"คุยกับโมเดลภาษาที่คุณปรับใช้ไว้ และเปรียบเทียบคำตอบของหลายโมเดลแบบเคียงข้างกัน","dateModified":"2026-12-28T16:36:11.000Z","url":"https://webui.docs.backend.ai/next/th/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,126 +160,128 @@
 </p>
 <p><a id="selecting-models"></a></p>
 <h2 data-bai-block="3" id="chat-เลอกโมเดล">เลือกโมเดล<a class="hash-link" href="#chat-เลอกโมเดล" aria-label="Direct link to เลือกโมเดล">#</a></h2>
+<p data-bai-block="4">ต้องมีการปรับใช้ก่อน <a href="./model_store.html#model-store">ปรับใช้โมเดลจากคลังโมเดล</a> หรือ<a href="./deployment.html#create-deployment">สร้างการปรับใช้</a></p>
 <ol>
-<li data-bai-block="4">ที่มุมซ้ายบนของการ์ดแชท เลือก <strong>การปรับใช้</strong></li>
-<li data-bai-block="5">ในช่องถัดไป เลือกโมเดลของการปรับใช้นั้น</li>
-<li data-bai-block="6">พิมพ์ข้อความแล้วกด <code>Enter</code></li>
+<li data-bai-block="5">ที่มุมซ้ายบนของการ์ดแชท เลือก <strong>การปรับใช้</strong></li>
+<li data-bai-block="6">ในช่องถัดไป เลือกโมเดลของการปรับใช้นั้น</li>
+<li data-bai-block="7">พิมพ์ข้อความแล้วกด <code>Enter</code></li>
 </ol>
-<p data-bai-block="7">หากต้องการดูการตั้งค่าของการปรับใช้ ให้คลิก <strong>ดูรายละเอียดการปรับใช้</strong> (ไอคอนข้อมูล) ข้างชื่อ หากการปรับใช้เป็นของโปรเจกต์อื่น ระบบจะถามก่อนว่าจะสลับไปยังโปรเจกต์นั้นหรือไม่</p>
+<p data-bai-block="8">หากต้องการดูการตั้งค่าของการปรับใช้ ให้คลิก <strong>ดูรายละเอียดการปรับใช้</strong> (ไอคอนข้อมูล) ข้างชื่อ หากการปรับใช้เป็นของโปรเจกต์อื่น เช่น เมื่อเปิดแชทก่อนหน้า ระบบจะถามก่อนว่าจะสลับไปยังโปรเจกต์นั้นหรือไม่</p>
 <p><a id="deployments-listed-in-chat"></a></p>
-<h3 data-bai-block="8" id="chat-การปรบใชทแสดงในรายการ">การปรับใช้ที่แสดงในรายการ<a class="hash-link" href="#chat-การปรบใชทแสดงในรายการ" aria-label="Direct link to การปรับใช้ที่แสดงในรายการ">#</a></h3>
-<p data-bai-block="9">รายการแสดงการปรับใช้ของคุณในโปรเจกต์ปัจจุบันที่ตอบได้ในขณะนี้ ต้องมีเรพลิกาอย่างน้อยหนึ่งตัวที่ <strong>วงจรชีวิต</strong> เป็น <strong>กำลังทำงาน</strong> และ <strong>สถานะทราฟฟิก</strong> เป็น <strong>ใช้งานอยู่</strong> การปรับใช้ที่หยุดแล้วหรือมี <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 0 จะไม่แสดง หากต้องการเปลี่ยน ดู<a href="./deployment.html#model-serving">การปรับใช้</a></p>
-<p data-bai-block="10">ระหว่างที่รีวิชันใหม่กำลังเริ่ม การปรับใช้จะยังอยู่ในรายการ และเรพลิกาของรีวิชันก่อนหน้าจะเป็นตัวตอบ การปรับใช้ที่เลือกไว้แล้วจะยังอยู่ในการ์ดแชทแม้จะตอบไม่ได้แล้ว</p>
-<p data-bai-block="11">ผู้ดูแลโปรเจกต์และผู้ดูแลระบบสูงสุดมีหน้า <strong>แชท</strong> อีกหนึ่งหน้า ซึ่งแสดงการปรับใช้ของคนอื่นด้วย ผู้ดูแลโปรเจกต์เปิด <strong>การตั้งค่าโปรเจกต์</strong> &gt; <strong>แชท</strong> เพื่อดูการปรับใช้ของโปรเจกต์ ส่วนผู้ดูแลระบบสูงสุดเปิด <strong>แชท</strong> ในคอนโซลผู้ดูแลระบบเพื่อดูการปรับใช้ของโดเมน</p>
+<h3 data-bai-block="9" id="chat-การปรบใชทแสดงในรายการ">การปรับใช้ที่แสดงในรายการ<a class="hash-link" href="#chat-การปรบใชทแสดงในรายการ" aria-label="Direct link to การปรับใช้ที่แสดงในรายการ">#</a></h3>
+<p data-bai-block="10">รายการแสดงการปรับใช้ของคุณในโปรเจกต์ปัจจุบันที่ตอบได้ในขณะนี้ ต้องมีเรพลิกาอย่างน้อยหนึ่งตัวที่ <strong>วงจรชีวิต</strong> เป็น <strong>กำลังทำงาน</strong> และ <strong>สถานะทราฟฟิก</strong> เป็น <strong>ใช้งานอยู่</strong> การปรับใช้ที่หยุดแล้วหรือมี <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 0 จะไม่แสดง หากต้องการเปลี่ยนจำนวนเรพลิกาหรือสถานะทราฟฟิก ดู<a href="./deployment.html#model-serving">การปรับใช้</a></p>
+<p data-bai-block="11">ระหว่างที่รีวิชันใหม่กำลังเริ่ม การปรับใช้จะยังอยู่ในรายการ และเรพลิกาของรีวิชันก่อนหน้าจะเป็นตัวตอบ การปรับใช้ที่เลือกไว้แล้วจะยังอยู่ในการ์ดแชทแม้จะตอบไม่ได้แล้ว</p>
+<p data-bai-block="12">ผู้ดูแลโปรเจกต์และผู้ดูแลระบบสูงสุดมีหน้า <strong>แชท</strong> อีกหนึ่งหน้า ซึ่งแสดงการปรับใช้ของคนอื่นด้วย ผู้ดูแลโปรเจกต์เปิด <strong>การตั้งค่าโปรเจกต์</strong> &gt; <strong>แชท</strong> เพื่อดูการปรับใช้ของโปรเจกต์ ส่วนผู้ดูแลระบบสูงสุดเปิด <strong>แชท</strong> ในคอนโซลผู้ดูแลระบบเพื่อดูการปรับใช้ของโดเมน</p>
 <p><a id="connect-custom-endpoint"></a></p>
-<h3 data-bai-block="12" id="chat-เชอมตอการปรบใชทกำหนดเอง">เชื่อมต่อการปรับใช้ที่กำหนดเอง<a class="hash-link" href="#chat-เชอมตอการปรบใชทกำหนดเอง" aria-label="Direct link to เชื่อมต่อการปรับใช้ที่กำหนดเอง">#</a></h3>
-<p data-bai-block="13">แชทใช้กับบริการนอก Backend.AI ที่เข้ากันได้กับ OpenAI ได้ด้วย บริการนั้นต้องยอมรับคำขอจากเบราว์เซอร์ของคุณ (CORS)</p>
+<h3 data-bai-block="13" id="chat-เชอมตอการปรบใชทกำหนดเอง">เชื่อมต่อการปรับใช้ที่กำหนดเอง<a class="hash-link" href="#chat-เชอมตอการปรบใชทกำหนดเอง" aria-label="Direct link to เชื่อมต่อการปรับใช้ที่กำหนดเอง">#</a></h3>
+<p data-bai-block="14">แชทใช้กับบริการนอก Backend.AI ที่เข้ากันได้กับ OpenAI ได้ด้วย และใช้กับการปรับใช้ของคนอื่นได้หากได้รับที่อยู่และโทเค็นการเข้าถึง บริการนั้นต้องยอมรับคำขอจากเบราว์เซอร์ของคุณ (CORS)</p>
 <ol>
-<li data-bai-block="14">เปิดรายการ <strong>การปรับใช้</strong> แล้วเลือก <strong>เชื่อมต่อการปรับใช้ที่กำหนดเอง…</strong></li>
-<li data-bai-block="15">ป้อน <strong>Base URL</strong> ของบริการ ซึ่งมักลงท้ายด้วย <code>/v1</code></li>
-<li data-bai-block="16">หากบริการต้องใช้ <strong>คีย์ API</strong> ให้ป้อนคีย์</li>
-<li data-bai-block="17">คลิก <strong>เชื่อมต่อ</strong></li>
+<li data-bai-block="15">เปิดรายการ <strong>การปรับใช้</strong> แล้วเลือก <strong>เชื่อมต่อการปรับใช้ที่กำหนดเอง…</strong></li>
+<li data-bai-block="16">ป้อน <strong>Base URL</strong> ของบริการ ซึ่งมักลงท้ายด้วย <code>/v1</code></li>
+<li data-bai-block="17">หากบริการต้องใช้ <strong>คีย์ API</strong> ให้ป้อนคีย์</li>
+<li data-bai-block="18">คลิก <strong>เชื่อมต่อ</strong></li>
 </ol>
-<p><figure data-bai-block="18" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>รูปที่ 31.2</figcaption></figure>
+<p><figure data-bai-block="19" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>รูปที่ 31.2</figcaption></figure>
 </p>
-<p data-bai-block="19">ระบบจะไม่บันทึกคีย์ หลังจากรีเฟรชหน้า ให้ป้อนคีย์อีกครั้ง หากต้องการเปลี่ยนที่อยู่หรือคีย์ ให้คลิก <strong>แก้ไขการปรับใช้ที่กำหนดเอง</strong></p>
+<p data-bai-block="20">ระบบจะไม่บันทึกคีย์ จึงต้องป้อนคีย์อีกครั้งหลังจากรีเฟรชหน้า หากต้องการเปลี่ยนที่อยู่หรือคีย์ ให้คลิก <strong>แก้ไขการปรับใช้ที่กำหนดเอง</strong></p>
 <p><a id="chat-attachments"></a></p>
-<h2 data-bai-block="20" id="chat-แนบไฟล">แนบไฟล์<a class="hash-link" href="#chat-แนบไฟล" aria-label="Direct link to แนบไฟล์">#</a></h2>
-<p data-bai-block="21">หากต้องการส่งรูปภาพหรือไฟล์ข้อความ ให้คลิก <strong>ไฟล์แนบ</strong> ในช่องพิมพ์ข้อความ หรือลากไฟล์มาวางบนการ์ดแชท แนบได้หลายไฟล์ และส่งไฟล์โดยไม่มีข้อความก็ได้</p>
+<h2 data-bai-block="21" id="chat-แนบไฟล">แนบไฟล์<a class="hash-link" href="#chat-แนบไฟล" aria-label="Direct link to แนบไฟล์">#</a></h2>
+<p data-bai-block="22">หากต้องการส่งรูปภาพหรือไฟล์ข้อความ ให้คลิก <strong>ไฟล์แนบ</strong> ในช่องพิมพ์ข้อความ หรือลากไฟล์มาวางบนการ์ดแชท แนบได้หลายไฟล์ และส่งไฟล์โดยไม่มีข้อความก็ได้</p>
 <p><a id="parameter-adjustment"></a></p>
-<h2 data-bai-block="22" id="chat-ปรบพารามเตอร">ปรับพารามิเตอร์<a class="hash-link" href="#chat-ปรบพารามเตอร" aria-label="Direct link to ปรับพารามิเตอร์">#</a></h2>
+<h2 data-bai-block="23" id="chat-ปรบพารามเตอร">ปรับพารามิเตอร์<a class="hash-link" href="#chat-ปรบพารามเตอร" aria-label="Direct link to ปรับพารามิเตอร์">#</a></h2>
 <ol>
-<li data-bai-block="23">ที่ส่วนหัวของการ์ดแชท คลิก <strong>พารามิเตอร์</strong></li>
-<li data-bai-block="24">เปิดสวิตช์ หากไม่เปิด โมเดลจะใช้การตั้งค่าของตัวเอง</li>
-<li data-bai-block="25">กำหนดค่า <strong>Max Tokens</strong>, <strong>Temperature</strong>, <strong>Top P</strong>, <strong>Top K</strong>, <strong>Frequency Penalty</strong> และ <strong>Presence Penalty</strong></li>
+<li data-bai-block="24">ที่ส่วนหัวของการ์ดแชท คลิก <strong>พารามิเตอร์</strong></li>
+<li data-bai-block="25">เปิดสวิตช์ หากไม่เปิด โมเดลจะใช้การตั้งค่าของตัวเอง</li>
+<li data-bai-block="26">กำหนดค่า <strong>Max Tokens</strong>, <strong>Temperature</strong>, <strong>Top P</strong>, <strong>Top K</strong>, <strong>Frequency Penalty</strong> และ <strong>Presence Penalty</strong></li>
 </ol>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>รูปที่ 31.3</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>รูปที่ 31.3</figcaption></figure>
 </p>
 <p><a id="add-or-remove-comparison-chat-cards"></a></p>
-<h2 data-bai-block="27" id="chat-เปรยบเทยบโมเดล">เปรียบเทียบโมเดล<a class="hash-link" href="#chat-เปรยบเทยบโมเดล" aria-label="Direct link to เปรียบเทียบโมเดล">#</a></h2>
-<p data-bai-block="28">หากต้องการเพิ่มการ์ดแชท ให้คลิก <strong>เพิ่มแชทเปรียบเทียบ</strong> ที่ส่วนหัวของการ์ดแชท แต่ละการ์ดมีการปรับใช้ โมเดล และพารามิเตอร์ของตัวเอง</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>รูปที่ 31.4</figcaption></figure>
+<h2 data-bai-block="28" id="chat-เปรยบเทยบโมเดล">เปรียบเทียบโมเดล<a class="hash-link" href="#chat-เปรยบเทยบโมเดล" aria-label="Direct link to เปรียบเทียบโมเดล">#</a></h2>
+<p data-bai-block="29">หากต้องการเพิ่มการ์ดแชท ให้คลิก <strong>เพิ่มแชทเปรียบเทียบ</strong> ที่ส่วนหัวของการ์ดแชท แต่ละการ์ดมีการปรับใช้ โมเดล และพารามิเตอร์ของตัวเอง</p>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>รูปที่ 31.4</figcaption></figure>
 </p>
 <p><a id="synchronize-input"></a></p>
-<h3 data-bai-block="30" id="chat-ถามหลายโมเดลพรอมกน">ถามหลายโมเดลพร้อมกัน<a class="hash-link" href="#chat-ถามหลายโมเดลพรอมกน" aria-label="Direct link to ถามหลายโมเดลพร้อมกัน">#</a></h3>
-<p data-bai-block="31"><strong>ซิงค์ข้อความที่ป้อนในแชท</strong> ที่มุมขวาบนของแต่ละการ์ดเปิดอยู่ตั้งแต่แรก สิ่งที่พิมพ์หรือแนบในการ์ดหนึ่งจะแสดงในการ์ดอื่นที่เปิดตัวเลือกนี้ไว้ด้วย เมื่อส่งจากการ์ดหนึ่ง การ์ดเหล่านั้นจะส่งพร้อมกันทั้งหมด หากต้องการถามเพียงโมเดลเดียว ให้ปิดตัวเลือกนี้ในการ์ดนั้น</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>รูปที่ 31.5</figcaption></figure>
+<h3 data-bai-block="31" id="chat-ถามหลายโมเดลพรอมกน">ถามหลายโมเดลพร้อมกัน<a class="hash-link" href="#chat-ถามหลายโมเดลพรอมกน" aria-label="Direct link to ถามหลายโมเดลพร้อมกัน">#</a></h3>
+<p data-bai-block="32"><strong>ซิงค์ข้อความที่ป้อนในแชท</strong> ที่มุมขวาบนของแต่ละการ์ดเปิดอยู่ตั้งแต่แรก สิ่งที่พิมพ์หรือแนบในการ์ดหนึ่งจะแสดงในการ์ดอื่นที่เปิดตัวเลือกนี้ไว้ด้วย และเมื่อส่งข้อความ การ์ดเหล่านั้นจะส่งพร้อมกันทั้งหมด หากต้องการถามเพียงโมเดลเดียว ให้ปิด <strong>ซิงค์ข้อความที่ป้อนในแชท</strong> ในการ์ดของโมเดลนั้น</p>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>รูปที่ 31.5</figcaption></figure>
 </p>
 <p><a id="clear-chat-history"></a></p>
-<h3 data-bai-block="33" id="chat-ลางหรอลบการดแชท">ล้างหรือลบการ์ดแชท<a class="hash-link" href="#chat-ลางหรอลบการดแชท" aria-label="Direct link to ล้างหรือลบการ์ดแชท">#</a></h3>
+<h3 data-bai-block="34" id="chat-ลางหรอลบการดแชท">ล้างหรือลบการ์ดแชท<a class="hash-link" href="#chat-ลางหรอลบการดแชท" aria-label="Direct link to ล้างหรือลบการ์ดแชท">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="35">ทั้งสองคำสั่งมีผลทันทีโดยไม่ถามก่อน และย้อนกลับไม่ได้</p>
+<p data-bai-block="36"><strong>เคลียร์แชท</strong> และ <strong>ลบแชท</strong> มีผลทันทีโดยไม่ถามก่อน และย้อนกลับไม่ได้</p>
 </div></div>
 
 
-<p data-bai-block="36">คลิก <strong>การดำเนินการเพิ่มเติม</strong> (⋮) ที่มุมขวาบนของการ์ด แล้วเลือก</p>
+<p data-bai-block="37">คลิก <strong>การดำเนินการเพิ่มเติม</strong> (⋮) ที่มุมขวาบนของการ์ด แล้วเลือก</p>
 <ul>
-<li data-bai-block="37"><strong>เคลียร์แชท</strong> ลบข้อความแต่เก็บการ์ดไว้</li>
-<li data-bai-block="38"><strong>ลบแชท</strong> ลบการ์ดพร้อมข้อความ แสดงเมื่อเปิดการ์ดไว้ตั้งแต่สองการ์ดขึ้นไป</li>
+<li data-bai-block="38"><strong>เคลียร์แชท</strong> ลบข้อความ รวมถึงข้อความใน <strong>ประวัติ</strong> แต่เก็บการ์ดไว้</li>
+<li data-bai-block="39"><strong>ลบแชท</strong> ลบการ์ดพร้อมข้อความ แสดงเมื่อเปิดการ์ดไว้ตั้งแต่สองการ์ดขึ้นไป</li>
 </ul>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="336" height="314" /><figcaption>รูปที่ 31.6</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="336" height="314" /><figcaption>รูปที่ 31.6</figcaption></figure>
 </p>
 <p><a id="chat-history"></a></p>
-<h2 data-bai-block="40" id="chat-กลบไปยงแชทกอนหนา">กลับไปยังแชทก่อนหน้า<a class="hash-link" href="#chat-กลบไปยงแชทกอนหนา" aria-label="Direct link to กลับไปยังแชทก่อนหน้า">#</a></h2>
+<h2 data-bai-block="41" id="chat-กลบไปยงแชทกอนหนา">กลับไปยังแชทก่อนหน้า<a class="hash-link" href="#chat-กลบไปยงแชทกอนหนา" aria-label="Direct link to กลับไปยังแชทก่อนหน้า">#</a></h2>
 <ol>
-<li data-bai-block="41">ที่มุมขวาบนของหน้า คลิก <strong>ประวัติ</strong></li>
-<li data-bai-block="42">คลิกแชทที่ต้องการเปิด</li>
+<li data-bai-block="42">ที่มุมขวาบนของหน้า คลิก <strong>ประวัติ</strong></li>
+<li data-bai-block="43">คลิกแชทที่ต้องการเปิด</li>
 </ol>
-<p data-bai-block="43">หากต้องการเริ่มแชทใหม่ ให้คลิก <strong>แชทใหม่</strong> (<code>+</code>) หลังจากส่งข้อความแรกแล้ว จะเปลี่ยนชื่อแชทได้ด้วยรูปดินสอข้างชื่อ</p>
+<p data-bai-block="44">หากต้องการเริ่มแชทใหม่ ให้คลิก <strong>แชทใหม่</strong> (<code>+</code>) หลังจากส่งข้อความแรกแล้ว จะเปลี่ยนชื่อแชทได้ด้วยรูปดินสอข้างชื่อ</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="44" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div data-bai-block="45" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="45">แชทที่ลบแล้วกู้คืนไม่ได้ และระบบจะไม่ถามเพื่อยืนยัน</p>
+<p data-bai-block="46">แชทที่ลบแล้วกู้คืนไม่ได้ และระบบจะไม่ถามเพื่อยืนยัน</p>
 </div></div>
 
 
-<p data-bai-block="46">หากต้องการลบแชท ให้คลิก <strong>ลบแชท</strong> ข้างแชทนั้นใน <strong>ประวัติ</strong></p>
-<p data-bai-block="47">แชทเก็บไว้ในเบราว์เซอร์นี้เท่านั้น จึงไม่แสดงในคอมพิวเตอร์เครื่องอื่น เมื่อพื้นที่เก็บเต็ม ระบบจะลบไฟล์แนบของแชทที่เก่าที่สุดก่อน แล้วจึงลบแชทที่เก่าที่สุด</p>
+<p data-bai-block="47">หากต้องการลบแชท ให้คลิก <strong>ลบแชท</strong> ข้างแชทนั้นใน <strong>ประวัติ</strong> ระบบจะลบทุกการ์ดของแชทนั้น</p>
+<p data-bai-block="48">แชทเก็บไว้ในเบราว์เซอร์นี้เท่านั้น จึงไม่แสดงในคอมพิวเตอร์เครื่องอื่น เมื่อพื้นที่เก็บเต็ม ระบบจะลบไฟล์แนบของแชทที่เก่าที่สุดก่อน แล้วจึงลบแชทที่เก่าที่สุด</p>
 <p><a id="model-connection-settings"></a></p>
-<h2 data-bai-block="48" id="chat-หากโมเดลไมตอบ">หากโมเดลไม่ตอบ<a class="hash-link" href="#chat-หากโมเดลไมตอบ" aria-label="Direct link to หากโมเดลไม่ตอบ">#</a></h2>
-<p data-bai-block="49">หากการ์ดแชทอ่านรายการโมเดลไม่ได้ แบบฟอร์มจะแสดงเหนือข้อความ</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>รูปที่ 31.7</figcaption></figure>
+<h2 data-bai-block="49" id="chat-หากโมเดลไมตอบ">หากโมเดลไม่ตอบ<a class="hash-link" href="#chat-หากโมเดลไมตอบ" aria-label="Direct link to หากโมเดลไม่ตอบ">#</a></h2>
+<p data-bai-block="50">หากการ์ดแชทอ่านรายการโมเดลไม่ได้ แบบฟอร์มจะแสดงเหนือข้อความ</p>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>รูปที่ 31.7</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="51">ตรวจสอบ <strong>เส้นทางฐาน</strong> ค่านี้จะต่อท้ายที่อยู่ของการปรับใช้ และต้องมีเวอร์ชันอยู่ด้วย เช่น <code>v1</code> สำหรับ API ที่เข้ากันได้กับ OpenAI</li>
-<li data-bai-block="52">ตรวจสอบ <strong>โทเค็น</strong> ที่ใช้เข้าถึงการปรับใช้</li>
-<li data-bai-block="53">คลิก <strong>รีเฟรชข้อมูลโมเดล</strong></li>
+<li data-bai-block="52">ตรวจสอบ <strong>เส้นทางฐาน</strong> ค่านี้จะต่อท้ายที่อยู่ของการปรับใช้ และต้องมีเวอร์ชันอยู่ด้วย เช่น <code>v1</code> สำหรับ API ที่เข้ากันได้กับ OpenAI</li>
+<li data-bai-block="53">ตรวจสอบ <strong>โทเค็น</strong> ที่ใช้เข้าถึงการปรับใช้</li>
+<li data-bai-block="54">คลิก <strong>รีเฟรชข้อมูลโมเดล</strong></li>
 </ol>
-<p data-bai-block="54">ข้อความที่แสดงมีความหมายดังนี้</p>
+<p data-bai-block="55">หากแบบฟอร์มยังแสดงอยู่ ให้ตรวจดูว่าหน้าของการปรับใช้แสดง <strong>การปรับใช้พร้อมแล้ว</strong> หรือไม่ แชทใช้ได้เฉพาะกับโมเดลที่มี API ที่เข้ากันได้กับ OpenAI</p>
+<p data-bai-block="56">หากเห็นข้อความต่อไปนี้ ให้ทำตามตาราง</p>
 <table>
 <thead>
-<tr data-bai-block="55">
+<tr data-bai-block="57">
 <th>ข้อความ</th>
 <th>สิ่งที่ต้องทำ</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="56">
-<td>&quot;ไม่พบโมเดล LLM&quot;</td>
+<tbody><tr data-bai-block="58">
+<td><strong>ไม่พบโมเดล LLM</strong></td>
 <td>แก้ไขเส้นทางฐานหรือโทเค็นตามขั้นตอนด้านบน</td>
 </tr>
-<tr data-bai-block="57">
-<td>&quot;จำนวนเรพลิกาที่ต้องการสำหรับการปรับใช้นี้เป็น 0 จึงไม่สามารถตอบสนองได้&quot;</td>
+<tr data-bai-block="59">
+<td><strong>จำนวนเรพลิกาที่ต้องการสำหรับการปรับใช้นี้เป็น 0 จึงไม่สามารถตอบสนองได้</strong></td>
 <td>ตั้ง <strong>จำนวนเรพลิกาที่ต้องการ</strong> ของการปรับใช้เป็น 1 ขึ้นไป</td>
 </tr>
-<tr data-bai-block="58">
-<td>&quot;URL ปลายทางไม่ถูกต้อง&quot;</td>
+<tr data-bai-block="60">
+<td><strong>URL ปลายทางไม่ถูกต้อง</strong></td>
 <td>เลือกการปรับใช้ หากเลือกไว้แล้ว ให้ตรวจดูว่าการปรับใช้กำลังทำงานและมีที่อยู่แล้ว</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="61">
 <td>แบนเนอร์สีแดงอื่น</td>
-<td>เป็นข้อความแสดงข้อผิดพลาดจากเซิร์ฟเวอร์ แก้ไขสาเหตุแล้วส่งข้อความอีกครั้ง</td>
+<td>เป็นข้อความแสดงข้อผิดพลาดจากเซิร์ฟเวอร์ หากเป็นการปรับใช้ของคุณ ให้หาสาเหตุในบันทึกเซสชันของเรพลิกา หากไม่ใช่ ให้แจ้งเจ้าของการปรับใช้ จากนั้นส่งข้อความอีกครั้ง</td>
 </tr>
 </tbody></table>
 <p><a id="choose-a-token"></a></p>
-<h3 data-bai-block="60" id="chat-เลอกโทเคน">เลือกโทเค็น<a class="hash-link" href="#chat-เลอกโทเคน" aria-label="Direct link to เลือกโทเค็น">#</a></h3>
-<p data-bai-block="61"><strong>เลือกโทเค็น</strong> แสดงโทเค็นการเข้าถึงของการปรับใช้ที่ยังไม่หมดอายุ แต่ละโทเค็นแสดงอักขระหกตัวสุดท้ายและวันหมดอายุ หากไม่เลือก ระบบจะใช้โทเค็นที่สร้างล่าสุด</p>
-<p data-bai-block="62">โทเค็นที่สร้างด้วย <strong>ไม่มีวันหมดอายุ</strong> จะแสดงวันที่ <code>31 ธ.ค. 2099</code></p>
-<p data-bai-block="63">หากรายการว่าง ให้คลิก <strong>การตั้งค่าโทเค็นการเข้าถึง</strong> (ไอคอนรูปเฟือง) แล้ว<a href="./deployment_access.html#generating-tokens">สร้างโทเค็น</a> เมื่อกลับมา โทเค็นใหม่จะอยู่ในรายการ</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="758" height="302" /><figcaption>รูปที่ 31.8</figcaption></figure>
+<h3 data-bai-block="62" id="chat-เลอกโทเคน">เลือกโทเค็น<a class="hash-link" href="#chat-เลอกโทเคน" aria-label="Direct link to เลือกโทเค็น">#</a></h3>
+<p data-bai-block="63"><strong>เลือกโทเค็น</strong> แสดงโทเค็นการเข้าถึงของการปรับใช้ที่ยังไม่หมดอายุ แต่ละโทเค็นแสดงอักขระหกตัวสุดท้ายและวันหมดอายุ หากไม่เลือก ระบบจะใช้โทเค็นที่สร้างล่าสุด</p>
+<p data-bai-block="64">โทเค็นที่สร้างด้วย <strong>ไม่มีวันหมดอายุ</strong> จะแสดงวันที่ <code>31 ธ.ค. 2099</code></p>
+<p data-bai-block="65">หากรายการว่าง ให้คลิก <strong>การตั้งค่าโทเค็นการเข้าถึง</strong> (ไอคอนรูปเฟือง) แล้ว<a href="./deployment_access.html#generating-tokens">สร้างโทเค็น</a> เมื่อกลับมา โทเค็นใหม่จะอยู่ในรายการ</p>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="758" height="302" /><figcaption>รูปที่ 31.8</figcaption></figure>
 </p>
 
 </section>

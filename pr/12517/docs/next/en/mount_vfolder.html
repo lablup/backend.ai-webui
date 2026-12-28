@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Mount Storage Folders" />
   <meta name="twitter:description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated.","dateModified":"2026-12-28T16:18:24.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated.","dateModified":"2026-12-28T16:33:21.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -149,80 +149,84 @@
 <p><a id="mounting-folders-to-a-compute-session"></a></p>
 <h1 data-bai-block="0" id="mount_vfolder-mount-storage-folders-in-a-session">Mount storage folders in a session<a class="hash-link" href="#mount_vfolder-mount-storage-folders-in-a-session" aria-label="Direct link to Mount storage folders in a session">#</a></h1>
 <p data-bai-block="1">Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated. All other files, including those directly under <code>/home/work/</code>, are lost.</p>
+<p data-bai-block="2">You cannot add a folder to a running session. Start a new one.</p>
 <p><a id="session-mounts"></a></p>
-<h2 data-bai-block="2" id="mount_vfolder-mount-a-folder">Mount a folder<a class="hash-link" href="#mount_vfolder-mount-a-folder" aria-label="Direct link to Mount a folder">#</a></h2>
+<h2 data-bai-block="3" id="mount_vfolder-mount-a-folder">Mount a folder<a class="hash-link" href="#mount_vfolder-mount-a-folder" aria-label="Direct link to Mount a folder">#</a></h2>
 <ol>
-<li data-bai-block="3">On the <strong>Sessions</strong> page, click <strong>Start Session</strong>.</li>
-<li data-bai-block="4">Go to the <strong>Data &amp; Storage</strong> step.</li>
-<li data-bai-block="5">Open <strong>Select Folder</strong> and select one or more folders. To make a new one, click the <code>+</code> button.</li>
-<li data-bai-block="6">Finish the other steps and start the session.</li>
+<li data-bai-block="4">On the <strong>Sessions</strong> page, click <strong>Start Session</strong>.</li>
+<li data-bai-block="5">Go to the <strong>Data &amp; Storage</strong> step.</li>
+<li data-bai-block="6">Open <strong>Select Folder</strong> and select one or more folders. To make a new one, click <strong>Create a new storage folder</strong> (<code>+</code>).</li>
+<li data-bai-block="7">Finish the other steps and start the session.</li>
 </ol>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>Figure 22.1</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>Figure 22.1</figcaption></figure>
 </p>
-<p data-bai-block="8">The folder is mounted under its own name: a folder named <code>test</code> is at <code>/home/work/test</code>. To check, open a terminal in the session and run <code>ls</code>.</p>
+<p data-bai-block="9">The folder is mounted under its own name: a folder named <code>test</code> is at <code>/home/work/test</code>. To check, open a terminal in the session and run <code>ls</code>.</p>
 <p><a id="change-what-is-mounted-and-where"></a></p>
-<h3 data-bai-block="9" id="mount_vfolder-choose-the-path">Choose the path<a class="hash-link" href="#mount_vfolder-choose-the-path" aria-label="Direct link to Choose the path">#</a></h3>
-<p data-bai-block="10">Each selected folder has two optional fields:</p>
+<h3 data-bai-block="10" id="mount_vfolder-choose-the-path">Choose the path<a class="hash-link" href="#mount_vfolder-choose-the-path" aria-label="Direct link to Choose the path">#</a></h3>
+<p data-bai-block="11">Each selected folder has two optional fields:</p>
 <ul>
-<li data-bai-block="11"><strong>Path in folder (source)</strong>: mounts a directory inside the folder instead of the whole folder. Click the field to browse the folder. The path cannot contain <code>..</code>.</li>
-<li data-bai-block="12"><strong>Container path (destination)</strong>: mounts the folder somewhere else. <code>/workspace</code> mounts it at <code>/workspace</code>, and <code>data</code> mounts it at <code>/home/work/data</code>.</li>
+<li data-bai-block="12"><strong>Path in folder (source)</strong>: mounts a directory inside the folder instead of the whole folder. Click the field to browse the folder. The path cannot contain <code>..</code>.</li>
+<li data-bai-block="13"><strong>Container path (destination)</strong>: mounts the folder somewhere else. <code>/workspace</code> mounts it at <code>/workspace</code>, and <code>data</code> mounts it at <code>/home/work/data</code>. To check, run <code>ls</code> with this path.</li>
 </ul>
-<p data-bai-block="13">Two folders cannot use the same container path. The paths of auto-mounted folders count too.</p>
+<p data-bai-block="14">Two folders cannot use the same container path. The paths of auto-mounted folders count too.</p>
 <p><a id="automount-folder"></a></p>
-<h2 data-bai-block="14" id="mount_vfolder-auto-mounted-folders">Auto-mounted folders<a class="hash-link" href="#mount_vfolder-auto-mounted-folders" aria-label="Direct link to Auto-mounted folders">#</a></h2>
-<p data-bai-block="15">An auto-mounted folder is mounted in new sessions without being selected. Which sessions depends on the project of the folder:</p>
+<h2 data-bai-block="15" id="mount_vfolder-auto-mounted-folders">Auto-mounted folders<a class="hash-link" href="#mount_vfolder-auto-mounted-folders" aria-label="Direct link to Auto-mounted folders">#</a></h2>
+<p data-bai-block="16">An auto-mounted folder is mounted in new sessions without being selected. Which sessions depends on the project of the folder:</p>
 <ul>
-<li data-bai-block="16">A folder in <strong>My Project</strong> is mounted in every session you create, in any project.</li>
-<li data-bai-block="17">A folder in any other project is mounted in every session created in that project. You need permission to set auto-mounts there.</li>
+<li data-bai-block="17">A folder in <strong>My Project</strong>, your personal project, is mounted in every session you create, in any project.</li>
+<li data-bai-block="18">A folder in any other project is mounted in every session created in that project. You need permission to set auto-mounts there; ask your administrator for it.</li>
 </ul>
-<p data-bai-block="18">To set it up for an existing folder:</p>
+<p data-bai-block="19">To auto-mount an existing folder:</p>
 <ol>
-<li data-bai-block="19">On the <strong>Data</strong> page, click the folder&#39;s name.</li>
-<li data-bai-block="20">In the <strong>Metadata</strong> tab, find <strong>Auto-mount</strong> and click <strong>Add auto-mount</strong>.</li>
-<li data-bai-block="21">Enter the <strong>Mount path</strong> in the session, for example <code>/home/work/datasets</code>.</li>
-<li data-bai-block="22">To mount only a part of the folder, enter it in <strong>Subpath</strong>. A dot (<code>.</code>) mounts the whole folder.</li>
-<li data-bai-block="23">Select the <strong>Mount permission</strong> and click <strong>Add</strong>.</li>
+<li data-bai-block="20">On the <strong>Data</strong> page, click the folder&#39;s name.</li>
+<li data-bai-block="21">In the <strong>Metadata</strong> tab, find <strong>Auto-mount</strong> and click <strong>Add auto-mount</strong>.</li>
+<li data-bai-block="22">Enter the <strong>Mount path</strong> in the session, for example <code>/home/work/datasets</code>.</li>
+<li data-bai-block="23">To mount only a part of the folder, enter it in <strong>Subpath</strong>. A dot (<code>.</code>) mounts the whole folder.</li>
+<li data-bai-block="24">Select the <strong>Mount permission</strong> and click <strong>Add</strong>.</li>
 </ol>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>Figure 22.2</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>Figure 22.2</figcaption></figure>
 </p>
-<p data-bai-block="25">To change or stop it, click <strong>Edit auto-mount</strong> or <strong>Remove auto-mount</strong> in the same place. For a new folder, turn on <strong>Auto-mount settings</strong> when you <a href="./vfolder.html#create-storage-folder">create it</a>.</p>
-<p data-bai-block="26">The <strong>Auto-mount</strong> column on the <strong>Data</strong> page shows which folders have one. When you start a session, they are listed under <strong>Automount Folders</strong> and cannot be selected again.</p>
+<p data-bai-block="26">To change or stop it, click <strong>Edit auto-mount</strong> or <strong>Remove auto-mount</strong> in the same place. For a new folder, turn on <strong>Auto-mount settings</strong> when you <a href="./vfolder.html#create-storage-folder">create it</a>.</p>
+<p data-bai-block="27">The <strong>Auto-mount</strong> column on the <strong>Data</strong> page shows which folders are auto-mounted. When you start a session, these folders are listed under <strong>Automount Folders</strong> and cannot be selected again.</p>
 <p><a id="using-automount-folder"></a></p>
-<h2 data-bai-block="27" id="mount_vfolder-keep-installed-packages-between-sessions">Keep installed packages between sessions<a class="hash-link" href="#mount_vfolder-keep-installed-packages-between-sessions" aria-label="Direct link to Keep installed packages between sessions">#</a></h2>
-<p data-bai-block="28">Packages you install in a session are lost with it. Install them in an auto-mounted folder to have them in every session.</p>
+<h2 data-bai-block="28" id="mount_vfolder-keep-installed-packages-between-sessions">Keep installed packages between sessions<a class="hash-link" href="#mount_vfolder-keep-installed-packages-between-sessions" aria-label="Direct link to Keep installed packages between sessions">#</a></h2>
+<p data-bai-block="29">Packages you install in a session are lost with it. To have them in later sessions, install them in a folder that is auto-mounted at the path given below.</p>
 <p><a id="using-pip-with-automountfolder"></a></p>
-<h3 data-bai-block="29" id="mount_vfolder-install-python-packages-with-pip">Install Python packages with pip<a class="hash-link" href="#mount_vfolder-install-python-packages-with-pip" aria-label="Direct link to Install Python packages with pip">#</a></h3>
-<p data-bai-block="30"><code>pip</code> installs your own packages in <code>/home/work/.local</code>.</p>
+<h3 data-bai-block="30" id="mount_vfolder-install-python-packages-with-pip">Install Python packages with pip<a class="hash-link" href="#mount_vfolder-install-python-packages-with-pip" aria-label="Direct link to Install Python packages with pip">#</a></h3>
+<p data-bai-block="31"><code>pip</code> installs your own packages in <code>/home/work/.local</code>.</p>
 <ol>
-<li data-bai-block="31"><p><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Under <strong>Target Project</strong>, select <strong>My Project</strong>, so that it is mounted only in your own sessions.</p>
+<li data-bai-block="32"><p><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Under <strong>Target Project</strong>, select <strong>My Project</strong>, your personal project, so that it is mounted only in your own sessions.</p>
 </li>
-<li data-bai-block="32"><p>In the same dialog, turn on <strong>Auto-mount settings</strong> and set <strong>Mount path</strong> to <code>/home/work/.local</code>.</p>
+<li data-bai-block="33"><p>In the same dialog, turn on <strong>Auto-mount settings</strong> and set <strong>Mount path</strong> to <code>/home/work/.local</code>. Leave <strong>Mount permission</strong> at <strong>Read &amp; Write</strong>.</p>
 </li>
-<li data-bai-block="33"><p>Start a new session and open a terminal.</p>
+<li data-bai-block="34"><p>Start a new session and open a terminal.</p>
 </li>
-<li data-bai-block="34"><p>Install the package:</p>
-<div data-bai-block="35" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
+<li data-bai-block="35"><p>Install the package:</p>
+<div data-bai-block="36" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="36">New sessions can use <code>tqdm</code> without installing it again. Packages are kept apart for each Python version, so install them again when you use a session with another version.</p>
+<p data-bai-block="37">New sessions can use <code>tqdm</code> without installing it again. Packages are kept apart for each Python version, so install them again when you use a session with another version.</p>
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
-<h3 data-bai-block="37" id="mount_vfolder-install-packages-with-homebrew">Install packages with Homebrew<a class="hash-link" href="#mount_vfolder-install-packages-with-homebrew" aria-label="Direct link to Install packages with Homebrew">#</a></h3>
-<p data-bai-block="38"><code>apt</code> and <code>yum</code> need <code>root</code>, which sessions do not give you unless your administrator allows it. <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> works without <code>sudo</code>.</p>
+<h3 data-bai-block="38" id="mount_vfolder-install-packages-with-homebrew">Install packages with Homebrew<a class="hash-link" href="#mount_vfolder-install-packages-with-homebrew" aria-label="Direct link to Install packages with Homebrew">#</a></h3>
+<p data-bai-block="39"><code>apt</code> and <code>yum</code> need <code>sudo</code>, which you cannot use in a session unless your administrator allows it. <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> works without it.</p>
 <ol>
-<li data-bai-block="39"><p><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Under <strong>Target Project</strong>, select <strong>My Project</strong>, so that it is mounted only in your own sessions.</p>
+<li data-bai-block="40"><p><a href="./vfolder.html#create-storage-folder">Create a storage folder</a>. Under <strong>Target Project</strong>, select <strong>My Project</strong>, your personal project, so that it is mounted only in your own sessions.</p>
 </li>
-<li data-bai-block="40"><p>In the same dialog, turn on <strong>Auto-mount settings</strong> and set <strong>Mount path</strong> to <code>/home/linuxbrew/.linuxbrew</code>.</p>
+<li data-bai-block="41"><p>In the same dialog, turn on <strong>Auto-mount settings</strong> and set <strong>Mount path</strong> to <code>/home/linuxbrew/.linuxbrew</code>. Leave <strong>Mount permission</strong> at <strong>Read &amp; Write</strong>.</p>
 </li>
-<li data-bai-block="41"><p>Start a new session and open a terminal.</p>
+<li data-bai-block="42"><p>Start a new session and open a terminal.</p>
 </li>
-<li data-bai-block="42"><p>Install Homebrew:</p>
-<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
+<li data-bai-block="43"><p>Install Homebrew:</p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
 </li>
-<li data-bai-block="44"><p>Install a package:</p>
-<div data-bai-block="45" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
+<li data-bai-block="45"><p>Make the <code>brew</code> command available in this terminal:</p>
+<div data-bai-block="46" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#79B8FF">eval</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">/home/linuxbrew/.linuxbrew/bin/brew</span><span style="color:#9ECBFF"> shellenv)"</span></span></code></pre></div>
+</li>
+<li data-bai-block="47"><p>Install a package:</p>
+<div data-bai-block="48" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="46">New sessions can use Homebrew and the packages you installed with it.</p>
+<p data-bai-block="49">New sessions can use Homebrew and the packages you installed with it. If a new session does not find <code>brew</code>, run the command of step 5 again. To run it in every session, add it to <code>.bashrc</code> in the <a href="./user_settings.html#general-tab">user settings</a>.</p>
 
 </section>
     <div class="page-footer">

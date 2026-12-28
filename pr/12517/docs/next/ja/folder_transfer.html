@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ファイルの転送" />
   <meta name="twitter:description" content="手元のコンピューターとストレージフォルダの間でファイルを転送する方法は、3つあります。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ファイルの転送","inLanguage":"ja","description":"手元のコンピューターとストレージフォルダの間でファイルを転送する方法は、3つあります。","dateModified":"2026-12-28T16:00:49.000Z","url":"https://webui.docs.backend.ai/next/ja/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ファイルの転送","inLanguage":"ja","description":"手元のコンピューターとストレージフォルダの間でファイルを転送する方法は、3つあります。","dateModified":"2026-12-28T16:35:30.000Z","url":"https://webui.docs.backend.ai/next/ja/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/folder_transfer.html" />
   <link rel="alternate" hreflang="en" href="../en/folder_transfer.html" />
   <link rel="alternate" hreflang="ja" href="../ja/folder_transfer.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -157,80 +157,88 @@
 </tr>
 </thead>
 <tbody><tr data-bai-block="3">
-<td>少数のファイルを転送する</td>
+<td>少数のファイルやディレクトリを転送する</td>
 <td><a href="./vfolder.html#explore-folder">フォルダエクスプローラー</a>の<strong>アップロード</strong>と<strong>ダウンロード</strong></td>
 </tr>
 <tr data-bai-block="4">
-<td>ディレクトリ全体を転送する、またはファイルを別のディレクトリに移動する</td>
+<td>ファイルを別のディレクトリに移動する、または複数のフォルダを同時に扱う</td>
 <td>FileBrowser</td>
 </tr>
 <tr data-bai-block="5">
-<td>大きなファイルを転送する、または<code>scp</code>や<code>rsync</code>でコピーする</td>
+<td>多数のファイルや大きなファイルを転送する、または<code>scp</code>や<code>rsync</code>でコピーする</td>
 <td>SFTPサーバー</td>
 </tr>
 </tbody></table>
-<p data-bai-block="6">FileBrowserとSFTPサーバーは、それぞれ専用のセッションで実行されます。使い終わったらセッションを終了してください。</p>
+<p data-bai-block="6">FileBrowserとSFTPサーバーは、それぞれ専用のセッションで実行されます。ウィンドウを閉じても、セッションは終了しません。使い終わったら<a href="./session_page.html#delete_session">セッションを終了</a>してください。</p>
+<p data-bai-block="7">フォルダエクスプローラーでのアップロードは、ページを閉じるか再読み込みすると中断され、次は最初からやり直しになります。</p>
 <p><a id="using-filebrowser"></a></p>
-<h2 data-bai-block="7" id="folder_transfer-filebrowserを使う">FileBrowserを使う<a class="hash-link" href="#folder_transfer-filebrowserを使う" aria-label="Direct link to FileBrowserを使う">#</a></h2>
-<p data-bai-block="8"><a href="https://filebrowser.org">FileBrowser</a>を使うと、ストレージフォルダのファイルをブラウザの画面で管理できます。</p>
+<h2 data-bai-block="8" id="folder_transfer-filebrowserを使う">FileBrowserを使う<a class="hash-link" href="#folder_transfer-filebrowserを使う" aria-label="Direct link to FileBrowserを使う">#</a></h2>
+<p data-bai-block="9"><a href="https://filebrowser.org">FileBrowser</a>を使うと、ストレージフォルダのファイルをブラウザの画面で管理できます。</p>
 <p><a id="execute-filebrowser-from-folder-explorer-dialog"></a></p>
-<h3 data-bai-block="9" id="folder_transfer-フォルダからfilebrowserを開く">フォルダからFileBrowserを開く<a class="hash-link" href="#folder_transfer-フォルダからfilebrowserを開く" aria-label="Direct link to フォルダからFileBrowserを開く">#</a></h3>
+<h3 data-bai-block="10" id="folder_transfer-フォルダからfilebrowserを開く">フォルダからFileBrowserを開く<a class="hash-link" href="#folder_transfer-フォルダからfilebrowserを開く" aria-label="Direct link to フォルダからFileBrowserを開く">#</a></h3>
 <ol>
-<li data-bai-block="10"><strong>データ</strong>ページで、フォルダ名をクリックします。</li>
-<li data-bai-block="11">フォルダエクスプローラーの右上にある<strong>ファイルブラウザを実行する</strong>をクリックします。セッションが開始され、通知に進行状況が表示されます。</li>
-<li data-bai-block="12">セッションの準備ができたら、通知の<strong>File browser アプリを起動</strong>をクリックします。FileBrowserが新しいウィンドウで開き、フォルダの中身が表示されます。</li>
+<li data-bai-block="11"><strong>データ</strong>ページで、フォルダ名をクリックします。</li>
+<li data-bai-block="12">フォルダエクスプローラーの右上にある<strong>ファイルブラウザを実行する</strong>をクリックします。セッションが開始され、通知に進行状況が表示されます。</li>
+<li data-bai-block="13">セッションの準備ができたら、通知の<strong>File browser アプリを起動</strong>をクリックします。FileBrowserが新しいウィンドウで開き、フォルダの中身が表示されます。</li>
 </ol>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/filebrowser_with_new_window.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>図 23.1</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/filebrowser_with_new_window.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>図 23.1</figcaption></figure>
 </p>
 <!-- TODO: Capture FileBrowser or SFTP screenshots on an operational server -->
 
-<p data-bai-block="14">セッションのリソースを自分で決めるには、ボタンの横のメニューを開き、<strong>オプション付きで開始</strong>を選択します。</p>
-<p data-bai-block="15">ウィンドウを閉じた場合は、<strong>セッション</strong>ページのこのセッションからもう一度開きます。</p>
-<p data-bai-block="16"><strong>ファイルブラウザを実行する</strong>が無効になっている場合は、マウスポインターを合わせると理由が表示されます。次の条件が必要です。</p>
+<p data-bai-block="15">セッションのリソースを自分で決めるには、ボタンの横のメニューを開き、<strong>オプション付きで開始</strong>を選択します。</p>
+<p data-bai-block="16">ウィンドウを閉じた場合は、<strong>セッション</strong>ページのこのセッションからもう一度開きます。</p>
+<p data-bai-block="17"><strong>ファイルブラウザを実行する</strong>が無効になっている場合は、マウスポインターを合わせると理由が表示されます。使うには、次の条件をすべて満たす必要があります。</p>
 <ul>
-<li data-bai-block="17">現在のプロジェクトに、セッション用のリソースグループがあること。SFTP専用のリソースグループは対象外です。</li>
-<li data-bai-block="18">フォルダのストレージホストからフォルダをマウントする権限が、現在のプロジェクトにあること。</li>
-<li data-bai-block="19">FileBrowserに対応したイメージがインストールされていること。</li>
+<li data-bai-block="18">現在のプロジェクトに、セッション用のリソースグループがあること。SFTP専用のリソースグループは対象外です。</li>
+<li data-bai-block="19">フォルダのストレージホストからフォルダをマウントする権限が、現在のプロジェクトにあること。</li>
+<li data-bai-block="20">FileBrowserに対応したイメージがインストールされていること。</li>
 </ul>
-<p data-bai-block="20">そのイメージを実行できるだけの空きリソースも必要です。</p>
+<p data-bai-block="21">ボタンが有効でも、そのイメージを実行できるだけの空きリソースができるまで、セッションは開始されません。</p>
+<p data-bai-block="22">満たしていない条件がある場合は、トップバーで別のプロジェクトを選択するか、管理者に問い合わせてください。</p>
 <p><a id="create-a-compute-session-with-filebrowser-image"></a></p>
-<h3 data-bai-block="21" id="folder_transfer-複数のフォルダをfilebrowserで扱う">複数のフォルダをFileBrowserで扱う<a class="hash-link" href="#folder_transfer-複数のフォルダをfilebrowserで扱う" aria-label="Direct link to 複数のフォルダをFileBrowserで扱う">#</a></h3>
-<p data-bai-block="22">FileBrowserに対応したイメージで<a href="./sessions_all.html#start-a-new-session">セッションを開始</a>し、必要なフォルダをマウントします。FileBrowserには<code>/home/work</code>が表示され、マウントしたすべてのフォルダがその中に並びます。マウントしたフォルダの外にあるファイルは、セッションが終了すると失われます。</p>
-<p><a id="basic-usage-examples-of-filebrowser"></a></p>
-<h3 data-bai-block="23" id="folder_transfer-filebrowserでファイルをアップロード移動する">FileBrowserでファイルをアップロード、移動する<a class="hash-link" href="#folder_transfer-filebrowserでファイルをアップロード移動する" aria-label="Direct link to FileBrowserでファイルをアップロード、移動する">#</a></h3>
-<ul>
-<li data-bai-block="24">ディレクトリをサブディレクトリごとアップロードするには、右上のアップロードボタンをクリックし、<strong>Folder</strong>を選択します。ウィンドウにファイルやディレクトリをドロップすることもできます。</li>
-<li data-bai-block="25">項目を移動するには、項目を選択して右上の矢印ボタンをクリックし、移動先を選択して<strong>Move</strong>をクリックします。</li>
-</ul>
-<p data-bai-block="26">読み取り専用でマウントしたフォルダにアップロードすると、サーバーエラーで失敗します。ほかの機能については、<a href="https://filebrowser.org">FileBrowserのドキュメント</a>をご覧ください。</p>
-<p><a id="using-sftp-server"></a></p>
-<h2 data-bai-block="27" id="folder_transfer-sftpサーバーを使う">SFTPサーバーを使う<a class="hash-link" href="#folder_transfer-sftpサーバーを使う" aria-label="Direct link to SFTPサーバーを使う">#</a></h2>
-<p data-bai-block="28">SFTPサーバーを使うと、手元のコンピューターのSSHクライアントやSFTPクライアントからストレージフォルダに接続できます。</p>
-<p data-bai-block="29">始める前に、ユーザー設定の<a href="./my_account.html#user-ssh-keypair-management">SSHキーペア管理</a>でSSH公開鍵を登録します。接続には、対になる秘密鍵を使います。</p>
-<p><a id="execute-sftp-server-from-folder-explorer-dialog-in-data-page"></a></p>
-<h3 data-bai-block="30" id="folder_transfer-sftpでフォルダに接続する">SFTPでフォルダに接続する<a class="hash-link" href="#folder_transfer-sftpでフォルダに接続する" aria-label="Direct link to SFTPでフォルダに接続する">#</a></h3>
+<h3 data-bai-block="23" id="folder_transfer-複数のフォルダをfilebrowserで扱う">複数のフォルダをFileBrowserで扱う<a class="hash-link" href="#folder_transfer-複数のフォルダをfilebrowserで扱う" aria-label="Direct link to 複数のフォルダをFileBrowserで扱う">#</a></h3>
 <ol>
-<li data-bai-block="31"><strong>データ</strong>ページで、フォルダ名をクリックします。</li>
-<li data-bai-block="32">フォルダエクスプローラーの右上にある<strong>SFTPサーバーの使用</strong>をクリックします。セッションが開始され、通知に進行状況が表示されます。このセッションは、自分のリソース使用量に影響しません。</li>
-<li data-bai-block="33">通知の<strong>SFTPサーバーの使用</strong>をクリックします。<strong>SSH / SFTP接続</strong>が開きます。</li>
-<li data-bai-block="34">表示された<strong>ホスト</strong>と<strong>ポート</strong>で接続するか、<strong>接続例</strong>のコマンドをコピーして使います。</li>
+<li data-bai-block="24"><strong>FileBrowser</strong>イメージ、またはFileBrowserに対応したほかのイメージで<a href="./sessions_all.html#start-a-new-session">セッションを開始</a>し、必要なフォルダをマウントします。</li>
+<li data-bai-block="25">セッションの準備ができたら、<a href="./session_apps.html#use_session">アプリランチャー</a>から<strong>FileBrowser</strong>を開きます。</li>
+</ol>
+<p data-bai-block="26">FileBrowserには<code>/home/work</code>が表示され、マウントしたすべてのフォルダがその中に並びます。マウントしたフォルダの外にあるファイルは、セッションが終了すると失われます。</p>
+<p><a id="basic-usage-examples-of-filebrowser"></a></p>
+<h3 data-bai-block="27" id="folder_transfer-filebrowserでファイルをアップロード移動する">FileBrowserでファイルをアップロード、移動する<a class="hash-link" href="#folder_transfer-filebrowserでファイルをアップロード移動する" aria-label="Direct link to FileBrowserでファイルをアップロード、移動する">#</a></h3>
+<ul>
+<li data-bai-block="28">ディレクトリをサブディレクトリごとアップロードするには、右上のアップロードボタンをクリックし、<strong>Folder</strong>を選択します。ウィンドウにファイルやディレクトリをドロップすることもできます。</li>
+<li data-bai-block="29">ディレクトリをダウンロードするには、フォルダエクスプローラーも使えます。名前の横の<strong>ダウンロード</strong>をクリックすると、1つのアーカイブファイルになります。</li>
+<li data-bai-block="30">項目を移動するには、項目を選択して右上の矢印ボタンをクリックし、移動先を選択して<strong>Move</strong>をクリックします。</li>
+</ul>
+<p data-bai-block="31">読み取り専用でマウントしたフォルダにアップロードすると、サーバーエラーで失敗します。ほかの機能については、<a href="https://filebrowser.org">FileBrowserのドキュメント</a>をご覧ください。</p>
+<p><a id="using-sftp-server"></a></p>
+<h2 data-bai-block="32" id="folder_transfer-sftpサーバーを使う">SFTPサーバーを使う<a class="hash-link" href="#folder_transfer-sftpサーバーを使う" aria-label="Direct link to SFTPサーバーを使う">#</a></h2>
+<p data-bai-block="33">SFTPサーバーを使うと、手元のコンピューターのSSHクライアントやSFTPクライアントからストレージフォルダに接続できます。</p>
+<p data-bai-block="34">始める前に、ユーザー設定の<a href="./my_account.html#user-ssh-keypair-management">SSHキーペア管理</a>でSSH公開鍵を登録します。接続には、対になる秘密鍵を使います。</p>
+<p><a id="execute-sftp-server-from-folder-explorer-dialog-in-data-page"></a></p>
+<h3 data-bai-block="35" id="folder_transfer-sftpでフォルダに接続する">SFTPでフォルダに接続する<a class="hash-link" href="#folder_transfer-sftpでフォルダに接続する" aria-label="Direct link to SFTPでフォルダに接続する">#</a></h3>
+<ol>
+<li data-bai-block="36"><strong>データ</strong>ページで、フォルダ名をクリックします。</li>
+<li data-bai-block="37">フォルダエクスプローラーの右上にある<strong>SFTPサーバーの使用</strong>をクリックします。セッションが開始され、通知に進行状況が表示されます。このセッションは、自分のリソース使用量に影響しません。</li>
+<li data-bai-block="38">通知の<strong>SFTPサーバーの使用</strong>をクリックします。<strong>SSH / SFTP接続</strong>が開きます。</li>
+<li data-bai-block="39">表示された<strong>ホスト</strong>と<strong>ポート</strong>で接続するか、<strong>接続例</strong>のコマンドをコピーして使います。SFTPプログラムでは、ユーザー名（<code>work</code>）と秘密鍵のファイルも必要です。</li>
 </ol>
 <div class="admonition admonition-warning">
-<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="36">ファイルは<code>/home/work/&lt;フォルダ名&gt;</code>にコピーしてください。ほかの場所に置いたファイルは、セッションが終了すると失われます。</p>
+<p data-bai-block="41">ファイルは<code>/home/work/&lt;フォルダ名&gt;</code>にコピーしてください。ほかの場所に置いたファイルは、セッションが終了すると失われます。セッションを終了する前に、ファイルがあることをフォルダエクスプローラーで確認してください。</p>
 </div></div>
 
 
-<p data-bai-block="37">このセッションの数には上限があります。しばらく転送がないセッションは、自動的に終了することがあります。セッションは、<strong>セッション</strong>ページの<strong>アップロードセッション</strong>に表示されます。</p>
-<p data-bai-block="38"><strong>SFTPサーバーの使用</strong>が無効になっている場合は、マウスポインターを合わせると理由が表示されます。次の条件が必要です。</p>
+<p data-bai-block="42">このセッションは、<strong>セッション</strong>ページの<strong>アップロードセッション</strong>に表示されます。数には上限があり、しばらく転送がないセッションは自動的に終了することがあります。</p>
+<p data-bai-block="43"><strong>SFTPサーバーの使用</strong>が無効になっている場合は、マウスポインターを合わせると理由が表示されます。使うには、次の条件をすべて満たす必要があります。</p>
 <ul>
-<li data-bai-block="39">現在のプロジェクトで利用できるリソースグループがあること。</li>
-<li data-bai-block="40">フォルダのストレージホストからフォルダをマウントする権限が、現在のプロジェクトにあること。</li>
-<li data-bai-block="41">そのストレージホストにSFTP用のリソースグループがあり、SFTP用のイメージがインストールされていること。</li>
+<li data-bai-block="44">現在のプロジェクトで利用できるリソースグループがあること。</li>
+<li data-bai-block="45">フォルダのストレージホストからフォルダをマウントする権限が、現在のプロジェクトにあること。</li>
+<li data-bai-block="46">そのストレージホストにSFTP用のリソースグループがあり、SFTP用のイメージがインストールされていること。</li>
 </ul>
-<p data-bai-block="42">作業に使っているセッションに接続する方法は、<a href="./sftp_to_container.html#ssh-sftp-container">セッションへのSSH/SFTP接続</a>をご覧ください。</p>
+<p data-bai-block="47">満たしていない条件がある場合は、トップバーで別のプロジェクトを選択するか、管理者に問い合わせてください。</p>
+<p data-bai-block="48">作業に使っているセッションに接続する方法は、<a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP接続</a>をご覧ください。</p>
 
 </section>
     <div class="page-footer">

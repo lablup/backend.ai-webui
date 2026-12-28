@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="스토리지 폴더 공유" />
   <meta name="twitter:description" content="폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 폴더 소유자, 슈퍼 관리자, 폴더가 속한 프로젝트의 관리자만 공유할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 공유","inLanguage":"ko","description":"폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 폴더 소유자, 슈퍼 관리자, 폴더가 속한 프로젝트의 관리자만 공유할 수 있습니다.","dateModified":"2026-12-28T15:59:14.000Z","url":"https://webui.docs.backend.ai/next/ko/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 공유","inLanguage":"ko","description":"폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 폴더 소유자, 슈퍼 관리자, 폴더가 속한 프로젝트의 관리자만 공유할 수 있습니다.","dateModified":"2026-12-28T16:38:27.000Z","url":"https://webui.docs.backend.ai/next/ko/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -149,7 +149,7 @@
 <p><a id="sharing-storage-folders-and-access-control"></a></p>
 <h1 data-bai-block="0" id="share_vfolder-스토리지-폴더-공유">스토리지 폴더 공유<a class="hash-link" href="#share_vfolder-스토리지-폴더-공유" aria-label="Direct link to 스토리지 폴더 공유">#</a></h1>
 <p data-bai-block="1">폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 폴더 소유자, 슈퍼 관리자, 폴더가 속한 프로젝트의 관리자만 공유할 수 있습니다.</p>
-<p data-bai-block="2">폴더가 속한 프로젝트의 구성원은 초대하지 않아도 됩니다. <a href="#share-project-storage-folders-with-project-members">프로젝트 구성원과 공유하기</a>에 방법이 있습니다.</p>
+<p data-bai-block="2">폴더가 속한 프로젝트의 구성원은 초대하지 않아도 됩니다. 폴더가 어느 프로젝트에 속하는지는 <strong>데이터</strong> 페이지의 <strong>프로젝트</strong> 열에 나옵니다. <a href="#share-project-storage-folders-with-project-members">프로젝트 구성원과 공유하기</a>에 방법이 있습니다.</p>
 <p><a id="share-storage-folders-with-other-users"></a></p>
 <h2 data-bai-block="3" id="share_vfolder-폴더-공유하기">폴더 공유하기<a class="hash-link" href="#share_vfolder-폴더-공유하기" aria-label="Direct link to 폴더 공유하기">#</a></h2>
 <ol>
@@ -161,98 +161,94 @@
 </ul>
 </li>
 <li data-bai-block="9"><strong>권한</strong>에서 받는 사람이 폴더와 파일로 할 수 있는 일을 정합니다.</li>
-<li data-bai-block="10"><strong>마운트 권한</strong>에서 받는 사람의 세션에 폴더를 <strong>읽기 전용</strong>으로 마운트할지 <strong>읽기 및 쓰기</strong>로 마운트할지 정합니다.</li>
-<li data-bai-block="11"><strong>초대</strong>를 클릭합니다. 상대가 수락할 때까지 <strong>공유된 사용자</strong>에 <strong>대기 중</strong>으로 표시됩니다.</li>
+<li data-bai-block="10">목록에서 고른 사용자라면 <strong>마운트 권한</strong>에서 그 사람의 세션에 폴더를 <strong>읽기 전용</strong>으로 마운트할지 <strong>읽기 및 쓰기</strong>로 마운트할지 정합니다. 프로젝트이거나 이메일로 초대한 사용자라면 고를 수 없고, 폴더의 <strong>기본 마운트 권한</strong>이 적용됩니다.</li>
+<li data-bai-block="11"><strong>초대</strong>를 클릭합니다. 상대가 수락할 때까지 <strong>공유된 사용자</strong>에 <strong>대기 중</strong>으로 표시됩니다. 상대에게 <a href="#accept-a-folder-invitation">초대를 수락하는 방법</a>을 알려 주세요.</li>
 </ol>
 <p><figure data-bai-block="12" class="doc-figure"><img src="./images/send_vfolder_invitation.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1120" /><figcaption>그림 24.1</figcaption></figure>
 </p>
-<p data-bai-block="13">프로젝트로 공유하거나 이메일로 초대할 때는 <strong>마운트 권한</strong>을 고를 수 없고, 폴더의 <strong>기본 마운트 권한</strong>이 적용됩니다.</p>
-<p data-bai-block="14"><strong>권한</strong>에서 고를 수 있는 값은 다음과 같습니다.</p>
+<p data-bai-block="13">상대가 내 파일을 바꾸지 못하게 하려면 <strong>권한</strong>과 <strong>마운트 권한</strong>에서 모두 <strong>읽기 전용</strong>을 선택합니다.</p>
 <table>
 <thead>
-<tr data-bai-block="15">
+<tr data-bai-block="14">
 <th>권한</th>
 <th>허용하는 작업</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="16">
+<tbody><tr data-bai-block="15">
 <td><strong>전체 권한</strong></td>
 <td><strong>생성</strong>, <strong>읽기</strong>, <strong>수정</strong>, <strong>삭제</strong>, <strong>영구 삭제</strong></td>
 </tr>
-<tr data-bai-block="17">
+<tr data-bai-block="16">
 <td><strong>읽기 및 쓰기</strong></td>
 <td><strong>영구 삭제</strong>를 뺀 나머지</td>
 </tr>
-<tr data-bai-block="18">
+<tr data-bai-block="17">
 <td><strong>읽기 전용</strong></td>
 <td><strong>읽기</strong>: 파일 열기와 다운로드</td>
 </tr>
-<tr data-bai-block="19">
+<tr data-bai-block="18">
 <td><strong>사용자 정의</strong></td>
 <td>직접 고른 작업만</td>
 </tr>
 </tbody></table>
-<p data-bai-block="20">파일을 올리거나 하위 폴더를 만들려면 <strong>생성</strong> 권한이 필요합니다. <strong>수정</strong> 권한이 있으면 공유받은 폴더의 이름도 바꿀 수 있습니다.</p>
-<p data-bai-block="21">이미 공유받았거나 초대에 아직 답하지 않은 사람을 다시 초대하면 덮어쓸지 묻는 창이 나타납니다.</p>
+<p data-bai-block="19">파일을 올리거나 하위 폴더를 만들려면 <strong>생성</strong> 권한이 필요합니다. <strong>수정</strong> 권한이 있으면 공유받은 폴더의 이름도 바꿀 수 있습니다. <strong>삭제</strong> 권한이 있으면 폴더를 휴지통으로 옮길 수 있고, 폴더 안의 파일도 삭제할 수 있습니다. 삭제한 파일은 복구할 수 없습니다. <strong>영구 삭제</strong> 권한이 있으면 폴더를 완전히 삭제할 수 있습니다.</p>
+<p data-bai-block="20">이미 공유받았거나 초대에 아직 답하지 않은 사람을 다시 초대하면 덮어쓸지 묻는 창이 나타납니다.</p>
 <p><a id="accept-a-folder-invitation"></a>
 <a id="pending-invitations"></a></p>
-<h2 data-bai-block="22" id="share_vfolder-초대-수락하기">초대 수락하기<a class="hash-link" href="#share_vfolder-초대-수락하기" aria-label="Direct link to 초대 수락하기">#</a></h2>
+<h2 data-bai-block="21" id="share_vfolder-초대-수락하기">초대 수락하기<a class="hash-link" href="#share_vfolder-초대-수락하기" aria-label="Direct link to 초대 수락하기">#</a></h2>
 <ol>
-<li data-bai-block="23">상단 바의 프로젝트 선택기에서 <strong>내 프로젝트</strong>를 선택합니다. 프로젝트로 공유된 폴더라면 그 프로젝트를 선택합니다.</li>
-<li data-bai-block="24"><strong>데이터</strong> 페이지의 목록 위에 있는 <strong>응답 대기 중인 초대</strong>를 클릭합니다. 기다리는 초대가 있을 때만 나타납니다. <strong>초대된 폴더</strong> 창이 열립니다.</li>
-<li data-bai-block="25">보낸 사람과 권한을 확인하고 <strong>허용</strong> 또는 <strong>거부</strong>를 클릭합니다.</li>
+<li data-bai-block="22">상단 바의 프로젝트 선택기에서 <strong>내 프로젝트</strong>를 선택합니다. 프로젝트로 공유된 폴더라면 그 프로젝트를 선택합니다.</li>
+<li data-bai-block="23"><strong>데이터</strong> 페이지의 목록 위에 있는 <strong>응답 대기 중인 초대</strong>를 클릭합니다. 기다리는 초대가 있을 때만 나타납니다. <strong>초대된 폴더</strong> 창이 열립니다.</li>
+<li data-bai-block="24">보낸 사람과 권한을 확인하고 <strong>허용</strong> 또는 <strong>거부</strong>를 클릭합니다. 허용한 폴더는 <strong>데이터</strong> 페이지의 목록에 나오고, 세션을 시작할 때 선택할 수 있습니다.</li>
 </ol>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>그림 24.2</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>그림 24.2</figcaption></figure>
 </p>
-<p data-bai-block="27">프로젝트로 온 초대는 프로젝트를 대신해 응답할 권한이 있는 구성원에게만 보입니다.</p>
+<p data-bai-block="26">프로젝트로 온 초대는 프로젝트를 대신해 응답할 권한이 있는 구성원에게만 보입니다. 보이지 않으면 프로젝트 관리자에게 문의합니다.</p>
 <p><a id="adjust-permission-for-shared-folders"></a></p>
-<h2 data-bai-block="28" id="share_vfolder-권한-바꾸기">권한 바꾸기<a class="hash-link" href="#share_vfolder-권한-바꾸기" aria-label="Direct link to 권한 바꾸기">#</a></h2>
+<h2 data-bai-block="27" id="share_vfolder-권한-바꾸기">권한 바꾸기<a class="hash-link" href="#share_vfolder-권한-바꾸기" aria-label="Direct link to 권한 바꾸기">#</a></h2>
 <ol>
-<li data-bai-block="29"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다.</li>
-<li data-bai-block="30"><strong>공유된 사용자</strong>에서 받는 사람 행의 <strong>권한</strong>이나 <strong>마운트 권한</strong>을 바꿉니다. 바꾸면 바로 저장됩니다.</li>
+<li data-bai-block="28"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다.</li>
+<li data-bai-block="29"><strong>공유된 사용자</strong>에서 받는 사람 행의 <strong>권한</strong>이나 <strong>마운트 권한</strong>을 바꿉니다. 바꾸면 바로 저장됩니다.</li>
 </ol>
-<p data-bai-block="31">이메일로 초대한 사람의 <strong>마운트 권한</strong>은 상대가 초대를 수락한 뒤에 바꿀 수 있습니다.</p>
-<p data-bai-block="32"><strong>기본 마운트 권한</strong>을 바꾸려면 <strong>폴더 정보</strong>에서 <strong>수정</strong>을 클릭합니다. 마운트 권한을 따로 정하지 않은 사람에게는 모두 이 값이 적용됩니다. 폴더를 만든 사람은 항상 읽고 쓸 수 있습니다.</p>
+<p data-bai-block="30">이메일로 초대한 사람의 <strong>마운트 권한</strong>은 상대가 초대를 수락한 뒤에 바꿀 수 있습니다.</p>
+<p data-bai-block="31"><strong>기본 마운트 권한</strong>을 바꾸려면 <strong>데이터</strong> 페이지에서 폴더 이름을 클릭하고 <strong>폴더 정보</strong>에서 <strong>수정</strong>을 클릭합니다. 마운트 권한을 따로 정하지 않은 사람에게는 모두 이 값이 적용됩니다. 폴더를 만든 사람은 항상 읽고 쓸 수 있습니다.</p>
 <p><a id="stop-sharing-a-folder"></a></p>
-<h2 data-bai-block="33" id="share_vfolder-공유-중지하기">공유 중지하기<a class="hash-link" href="#share_vfolder-공유-중지하기" aria-label="Direct link to 공유 중지하기">#</a></h2>
+<h2 data-bai-block="32" id="share_vfolder-공유-중지하기">공유 중지하기<a class="hash-link" href="#share_vfolder-공유-중지하기" aria-label="Direct link to 공유 중지하기">#</a></h2>
 <ol>
-<li data-bai-block="34"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다.</li>
-<li data-bai-block="35"><strong>공유된 사용자</strong>에서 받는 사람 행의 <strong>공유 중지</strong>를 클릭합니다. 아직 <strong>대기 중</strong>이면 <strong>초대 취소</strong>를 클릭합니다.</li>
-<li data-bai-block="36"><strong>확인</strong>을 클릭합니다.</li>
+<li data-bai-block="33"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다.</li>
+<li data-bai-block="34"><strong>공유된 사용자</strong>에서 받는 사람 행의 <strong>공유 중지</strong>를 클릭합니다. 아직 <strong>대기 중</strong>이면 <strong>초대 취소</strong>를 클릭합니다.</li>
+<li data-bai-block="35"><strong>확인</strong>을 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="37" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>그림 24.3</figcaption></figure>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>그림 24.3</figcaption></figure>
 </p>
 <p><a id="leave-a-shared-folder"></a></p>
-<h2 data-bai-block="38" id="share_vfolder-공유받은-폴더에서-나가기">공유받은 폴더에서 나가기<a class="hash-link" href="#share_vfolder-공유받은-폴더에서-나가기" aria-label="Direct link to 공유받은 폴더에서 나가기">#</a></h2>
+<h2 data-bai-block="37" id="share_vfolder-공유받은-폴더에서-나가기">공유받은 폴더에서 나가기<a class="hash-link" href="#share_vfolder-공유받은-폴더에서-나가기" aria-label="Direct link to 공유받은 폴더에서 나가기">#</a></h2>
 <div class="admonition admonition-warning">
-<div data-bai-block="39" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div data-bai-block="38" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="40">프로젝트로 공유된 폴더에서 나가면 그 프로젝트의 모든 구성원이 폴더를 쓸 수 없게 됩니다. 다시 쓰려면 누군가 프로젝트로 다시 공유해야 합니다.</p>
+<p data-bai-block="39">프로젝트로 공유된 폴더에서 나가면 그 프로젝트의 모든 구성원이 폴더를 쓸 수 없게 됩니다. 다시 쓰려면 누군가 프로젝트로 다시 공유해야 합니다.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="41">상단 바의 프로젝트 선택기에서 <strong>내 프로젝트</strong>를 선택합니다. 프로젝트로 공유된 폴더라면 그 프로젝트를 선택합니다.</li>
-<li data-bai-block="42"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다. <strong>공유 폴더 권한</strong> 창이 열립니다.</li>
-<li data-bai-block="43"><strong>제어</strong> 열에서 <strong>공유 폴더 나가기</strong>를 클릭합니다.</li>
-<li data-bai-block="44">나가겠다고 확인합니다. 프로젝트로 공유된 폴더는 폴더 이름을 먼저 입력해야 합니다.</li>
+<li data-bai-block="40">상단 바의 프로젝트 선택기에서 <strong>내 프로젝트</strong>를 선택합니다. 프로젝트로 공유된 폴더라면 그 프로젝트를 선택합니다.</li>
+<li data-bai-block="41"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다. <strong>공유 폴더 권한</strong> 창이 열립니다.</li>
+<li data-bai-block="42"><strong>제어</strong> 열에서 <strong>공유 폴더 나가기</strong>를 클릭합니다.</li>
+<li data-bai-block="43">확인 창에서 나가기를 확인합니다. 프로젝트로 공유된 폴더는 폴더 이름을 먼저 입력해야 합니다.</li>
 </ol>
-<p data-bai-block="45">버튼이 비활성화되어 있으면 폴더에서 나갈 권한이 없는 것입니다.</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>그림 24.4</figcaption></figure>
+<p data-bai-block="44">버튼이 비활성화되어 있으면 폴더에서 나갈 권한이 없는 것입니다.</p>
+<p><figure data-bai-block="45" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>그림 24.4</figcaption></figure>
 </p>
 <p><a id="share-project-storage-folders-with-project-members"></a></p>
-<h2 data-bai-block="47" id="share_vfolder-프로젝트-구성원과-공유하기">프로젝트 구성원과 공유하기<a class="hash-link" href="#share_vfolder-프로젝트-구성원과-공유하기" aria-label="Direct link to 프로젝트 구성원과 공유하기">#</a></h2>
-<p data-bai-block="48">프로젝트에 폴더를 만들면 초대하지 않아도 모든 구성원이 그 폴더를 쓸 수 있습니다. 그 프로젝트에 폴더를 만들 권한이 있어야 합니다.</p>
+<h2 data-bai-block="46" id="share_vfolder-프로젝트-구성원과-공유하기">프로젝트 구성원과 공유하기<a class="hash-link" href="#share_vfolder-프로젝트-구성원과-공유하기" aria-label="Direct link to 프로젝트 구성원과 공유하기">#</a></h2>
+<p data-bai-block="47">프로젝트에 폴더를 만들면 초대하지 않아도 모든 구성원이 그 폴더를 열고 마운트할 수 있습니다. 그 프로젝트에 폴더를 만들 권한이 있어야 합니다.</p>
 <ol>
-<li data-bai-block="49">상단 바의 프로젝트 선택기에서 프로젝트를 선택합니다.</li>
-<li data-bai-block="50"><strong>데이터</strong> 페이지에서 <strong>폴더 생성</strong>을 클릭합니다.</li>
-<li data-bai-block="51"><strong>대상 프로젝트</strong>에서 <strong>현재 프로젝트</strong>를 선택합니다.</li>
-<li data-bai-block="52"><strong>폴더 이름</strong>을 입력하고 <strong>생성</strong>을 클릭합니다.</li>
-<li data-bai-block="53">다른 구성원도 폴더를 볼 수 있다는 안내가 나오면 <strong>생성</strong>을 한 번 더 클릭합니다.</li>
+<li data-bai-block="48">상단 바의 프로젝트 선택기에서 프로젝트를 선택합니다.</li>
+<li data-bai-block="49"><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. <strong>대상 프로젝트</strong>에서 <strong>현재 프로젝트</strong>를 선택합니다.</li>
 </ol>
-<p data-bai-block="54">처음에는 구성원이 세션에서 폴더를 읽기만 할 수 있습니다. 쓸 수 있게 하려면 프로젝트 관리자나 슈퍼 관리자가 <a href="#adjust-permission-for-shared-folders">권한 바꾸기</a>처럼 <strong>기본 마운트 권한</strong>을 <strong>읽기 및 쓰기</strong>로 바꿉니다. <strong>모델</strong> 폴더는 계속 읽기 전용입니다.</p>
-<p data-bai-block="55">프로젝트의 모든 세션에 폴더를 마운트하려면 폴더를 만들 때 <strong>자동 마운트 설정</strong>을 켭니다. <a href="./mount_vfolder.html#automount-folder">자동 마운트 폴더</a>에 설명이 있습니다.</p>
+<p data-bai-block="50">처음에는 다른 구성원이 세션에서 폴더를 읽기만 할 수 있습니다. 쓸 수 있게 하려면 프로젝트 관리자나 슈퍼 관리자가 <a href="#adjust-permission-for-shared-folders">권한 바꾸기</a>처럼 <strong>기본 마운트 권한</strong>을 <strong>읽기 및 쓰기</strong>로 바꿉니다. <strong>모델</strong> 폴더는 계속 읽기 전용입니다.</p>
+<p data-bai-block="51">프로젝트의 모든 세션에 폴더를 마운트하려면 폴더를 만들 때 <a href="./mount_vfolder.html#automount-folder"><strong>자동 마운트 설정</strong></a>을 켭니다.</p>
 
 </section>
     <div class="page-footer">

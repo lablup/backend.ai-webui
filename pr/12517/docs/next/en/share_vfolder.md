@@ -8,7 +8,7 @@ navTitle: Share Storage Folders
 
 Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions. A folder can be shared by its owner, a superadmin, or an admin of the project it belongs to.
 
-Members of the project that owns a folder need no invitation. See [how to share with the members of a project](#share-project-storage-folders-with-project-members).
+Members of the project that owns a folder need no invitation. The **Project** column on the **Data** page shows which project that is. See [how to share with the members of a project](#share-project-storage-folders-with-project-members).
 
 <a id="share-storage-folders-with-other-users"></a>
 
@@ -20,14 +20,12 @@ Members of the project that owns a folder need no invitation. See [how to share 
    - For a person, search in **Email**. The list shows members of your projects. For anyone else, type the full address and select **Invite by e-mail**.
    - For a project, select it in **Project**. The list shows the other projects you belong to.
 4. In **Permission**, select what the recipient can do with the folder and its files.
-5. In **Mount Permission**, select how the folder is mounted in the recipient's sessions: **Read only** or **Read & Write**.
-6. Click **Invite**. The invitation waits in **Shared Users** as **Pending** until it is accepted.
+5. For a person selected from the list, select in **Mount Permission** how the folder is mounted in their sessions: **Read only** or **Read & Write**. You cannot set it for a project or for someone invited by email. They get the folder's **Default mount permission**.
+6. Click **Invite**. The invitation waits in **Shared Users** as **Pending** until it is accepted. Tell the recipient [how to accept it](#accept-a-folder-invitation).
 
 ![=720px](images/send_vfolder_invitation.webp)
 
-You cannot set **Mount Permission** for a project or for an e-mail invitation. They get the folder's **Default mount permission**.
-
-The choices in **Permission** are:
+To keep someone from changing your files, select **Read only** in both **Permission** and **Mount Permission**.
 
 | Permission | Allows |
 |---|---|
@@ -36,7 +34,7 @@ The choices in **Permission** are:
 | **Read only** | **Read**: open and download files |
 | **Custom** | Only what you select |
 
-**Create** covers uploading files and making folders. **Update** also lets the recipient rename the shared folder itself.
+**Create** covers uploading files and making folders. **Update** also lets the recipient rename the shared folder itself. **Soft delete** moves the folder to the trash, and also deletes files in the folder, which cannot be restored. **Hard delete** removes the folder for good.
 
 If the recipient already has the folder or an open invitation, you are asked whether to overwrite it.
 
@@ -47,11 +45,11 @@ If the recipient already has the folder or an open invitation, you are asked whe
 
 1. In the project selector in the top bar, select **My Project**. For a folder shared with a project, select that project.
 2. On the **Data** page, click **Pending invitations** above the list. It is shown only while an invitation waits. **Invited Folders** opens.
-3. Check the sender and the permission, then click **Accept** or **Decline**.
+3. Check the sender and the permission, then click **Accept** or **Decline**. An accepted folder is in the list on the **Data** page, and you can select it when you start a session.
 
 ![=520px](images/invitation_accept.webp)
 
-An invitation to a project is shown only to members who are allowed to answer for the project.
+An invitation to a project is shown only to members who are allowed to answer for the project. If you do not see it, ask an admin of the project.
 
 <a id="adjust-permission-for-shared-folders"></a>
 
@@ -60,9 +58,9 @@ An invitation to a project is shown only to members who are allowed to answer fo
 1. On the **Data** page, click **Share** next to the folder's name.
 2. In **Shared Users**, change **Permission** or **Mount Permission** in the recipient's row. The change is saved at once.
 
-For someone invited by e-mail, you can change **Mount Permission** after they accept.
+For someone invited by email, you can change **Mount Permission** after they accept.
 
-To change the **Default mount permission**, click **Edit** under **Folder Info**. It applies to every recipient without a mount permission of their own. The folder's creator always gets read and write.
+To change the **Default mount permission**, click the folder's name on the **Data** page and then **Edit** under **Folder Info**. It applies to every recipient without a mount permission of their own. The folder's creator always gets read and write.
 
 <a id="stop-sharing-a-folder"></a>
 
@@ -95,14 +93,11 @@ If the button is disabled, you do not have permission to leave the folder.
 
 ## Share with the members of a project
 
-Create the folder in the project, and every member can use it without an invitation. You need permission to create folders in that project.
+Create the folder in the project, and every member can open and mount it without an invitation. You need permission to create folders in that project.
 
 1. In the project selector in the top bar, select the project.
-2. On the **Data** page, click **Create Folder**.
-3. Under **Target Project**, select **Current Project**.
-4. Enter a **Folder name** and click **Create**.
-5. If you are asked whether the other members may see the folder, click **Create** again.
+2. [Create a storage folder](vfolder.md#create-storage-folder). Under **Target Project**, select **Current Project**.
 
-At first, the members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders). A **Models** folder stays read-only.
+At first, the other members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders). A **Models** folder stays read-only.
 
 To mount the folder in every session of the project, turn on **Auto-mount settings** when you create the folder. See [Auto-mounted folders](mount_vfolder.md#automount-folder).

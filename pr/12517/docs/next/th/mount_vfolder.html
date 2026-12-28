@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เมานต์โฟลเดอร์จัดเก็บ" />
   <meta name="twitter:description" content="เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เมานต์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…","dateModified":"2026-12-28T16:19:26.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เมานต์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…","dateModified":"2026-12-28T16:36:11.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -149,80 +149,84 @@
 <p><a id="mounting-folders-to-a-compute-session"></a></p>
 <h1 data-bai-block="0" id="mount_vfolder-เมานตโฟลเดอรจดเกบในเซสชน">เมานต์โฟลเดอร์จัดเก็บในเซสชัน<a class="hash-link" href="#mount_vfolder-เมานตโฟลเดอรจดเกบในเซสชน" aria-label="Direct link to เมานต์โฟลเดอร์จัดเก็บในเซสชัน">#</a></h1>
 <p data-bai-block="1">เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ ส่วนไฟล์อื่นทั้งหมดจะหายไป รวมถึงไฟล์ที่อยู่ใน <code>/home/work/</code> โดยตรง</p>
+<p data-bai-block="2">เพิ่มโฟลเดอร์ในเซสชันที่กำลังทำงานไม่ได้ ให้เริ่มเซสชันใหม่</p>
 <p><a id="session-mounts"></a></p>
-<h2 data-bai-block="2" id="mount_vfolder-เมานตโฟลเดอร">เมานต์โฟลเดอร์<a class="hash-link" href="#mount_vfolder-เมานตโฟลเดอร" aria-label="Direct link to เมานต์โฟลเดอร์">#</a></h2>
+<h2 data-bai-block="3" id="mount_vfolder-เมานตโฟลเดอร">เมานต์โฟลเดอร์<a class="hash-link" href="#mount_vfolder-เมานตโฟลเดอร" aria-label="Direct link to เมานต์โฟลเดอร์">#</a></h2>
 <ol>
-<li data-bai-block="3">ในหน้า <strong>เซสชัน</strong> คลิก <strong>เริ่มเซสชัน</strong></li>
-<li data-bai-block="4">ไปที่ขั้นตอน <strong>ข้อมูลและการจัดเก็บ</strong></li>
-<li data-bai-block="5">เปิด <strong>เลือกโฟลเดอร์</strong> แล้วเลือกโฟลเดอร์อย่างน้อยหนึ่งโฟลเดอร์ หากต้องการสร้างโฟลเดอร์ใหม่ ให้คลิกปุ่ม <code>+</code></li>
-<li data-bai-block="6">ทำขั้นตอนที่เหลือให้เสร็จแล้วเริ่มเซสชัน</li>
+<li data-bai-block="4">ในหน้า <strong>เซสชัน</strong> คลิก <strong>เริ่มเซสชัน</strong></li>
+<li data-bai-block="5">ไปที่ขั้นตอน <strong>ข้อมูลและการจัดเก็บ</strong></li>
+<li data-bai-block="6">เปิด <strong>เลือกโฟลเดอร์</strong> แล้วเลือกโฟลเดอร์อย่างน้อยหนึ่งโฟลเดอร์ หากต้องการสร้างโฟลเดอร์ใหม่ ให้คลิก <strong>สร้างโฟลเดอร์จัดเก็บใหม่</strong> (<code>+</code>)</li>
+<li data-bai-block="7">ทำขั้นตอนที่เหลือให้เสร็จแล้วเริ่มเซสชัน</li>
 </ol>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>รูปที่ 22.1</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>รูปที่ 22.1</figcaption></figure>
 </p>
-<p data-bai-block="8">ระบบจะเมานต์โฟลเดอร์โดยใช้ชื่อของโฟลเดอร์ เช่น โฟลเดอร์ชื่อ <code>test</code> จะอยู่ที่ <code>/home/work/test</code> หากต้องการตรวจดู ให้เปิดเทอร์มินัลในเซสชันแล้วรัน <code>ls</code></p>
+<p data-bai-block="9">ระบบจะเมานต์โฟลเดอร์โดยใช้ชื่อของโฟลเดอร์ เช่น โฟลเดอร์ชื่อ <code>test</code> จะอยู่ที่ <code>/home/work/test</code> หากต้องการตรวจดู ให้เปิดเทอร์มินัลในเซสชันแล้วรัน <code>ls</code></p>
 <p><a id="change-what-is-mounted-and-where"></a></p>
-<h3 data-bai-block="9" id="mount_vfolder-เลอกพาธ">เลือกพาธ<a class="hash-link" href="#mount_vfolder-เลอกพาธ" aria-label="Direct link to เลือกพาธ">#</a></h3>
-<p data-bai-block="10">แต่ละโฟลเดอร์ที่เลือกมีช่องที่ไม่บังคับสองช่อง</p>
+<h3 data-bai-block="10" id="mount_vfolder-เลอกพาธ">เลือกพาธ<a class="hash-link" href="#mount_vfolder-เลอกพาธ" aria-label="Direct link to เลือกพาธ">#</a></h3>
+<p data-bai-block="11">แต่ละโฟลเดอร์ที่เลือกมีช่องที่ไม่บังคับสองช่อง</p>
 <ul>
-<li data-bai-block="11"><strong>พาธในโฟลเดอร์ (source)</strong>: เมานต์ไดเรกทอรีในโฟลเดอร์แทนทั้งโฟลเดอร์ คลิกที่ช่องเพื่อเลือกจากรายการในโฟลเดอร์ ใช้ <code>..</code> ในพาธไม่ได้</li>
-<li data-bai-block="12"><strong>พาธในคอนเทนเนอร์ (destination)</strong>: เมานต์โฟลเดอร์ไว้ที่อื่น หากป้อน <code>/workspace</code> โฟลเดอร์จะอยู่ที่ <code>/workspace</code> หากป้อน <code>data</code> โฟลเดอร์จะอยู่ที่ <code>/home/work/data</code></li>
+<li data-bai-block="12"><strong>พาธในโฟลเดอร์ (source)</strong>: เมานต์ไดเรกทอรีในโฟลเดอร์แทนทั้งโฟลเดอร์ คลิกที่ช่องเพื่อเลือกจากรายการในโฟลเดอร์ ใช้ <code>..</code> ในพาธไม่ได้</li>
+<li data-bai-block="13"><strong>พาธในคอนเทนเนอร์ (destination)</strong>: เมานต์โฟลเดอร์ไว้ที่อื่น หากป้อน <code>/workspace</code> โฟลเดอร์จะอยู่ที่ <code>/workspace</code> หากป้อน <code>data</code> โฟลเดอร์จะอยู่ที่ <code>/home/work/data</code> หากต้องการตรวจดู ให้รัน <code>ls</code> ตามด้วยพาธนี้</li>
 </ul>
-<p data-bai-block="13">สองโฟลเดอร์ใช้พาธในคอนเทนเนอร์เดียวกันไม่ได้ โดยนับพาธของโฟลเดอร์ที่เมานต์อัตโนมัติด้วย</p>
+<p data-bai-block="14">สองโฟลเดอร์ใช้พาธในคอนเทนเนอร์เดียวกันไม่ได้ โดยนับพาธของโฟลเดอร์ที่เมานต์อัตโนมัติด้วย</p>
 <p><a id="automount-folder"></a></p>
-<h2 data-bai-block="14" id="mount_vfolder-โฟลเดอรทเมานตอตโนมต">โฟลเดอร์ที่เมานต์อัตโนมัติ<a class="hash-link" href="#mount_vfolder-โฟลเดอรทเมานตอตโนมต" aria-label="Direct link to โฟลเดอร์ที่เมานต์อัตโนมัติ">#</a></h2>
-<p data-bai-block="15">ระบบจะเมานต์โฟลเดอร์แบบนี้ในเซสชันใหม่โดยไม่ต้องเลือก จะเมานต์ในเซสชันใดบ้างขึ้นอยู่กับโปรเจกต์ของโฟลเดอร์</p>
+<h2 data-bai-block="15" id="mount_vfolder-โฟลเดอรทเมานตอตโนมต">โฟลเดอร์ที่เมานต์อัตโนมัติ<a class="hash-link" href="#mount_vfolder-โฟลเดอรทเมานตอตโนมต" aria-label="Direct link to โฟลเดอร์ที่เมานต์อัตโนมัติ">#</a></h2>
+<p data-bai-block="16">ระบบจะเมานต์โฟลเดอร์แบบนี้ในเซสชันใหม่โดยไม่ต้องเลือก จะเมานต์ในเซสชันใดบ้างขึ้นอยู่กับโปรเจกต์ของโฟลเดอร์</p>
 <ul>
-<li data-bai-block="16">โฟลเดอร์ใน <strong>โปรเจกต์ของฉัน</strong> จะเมานต์ในทุกเซสชันที่คุณสร้าง ไม่ว่าในโปรเจกต์ใด</li>
-<li data-bai-block="17">โฟลเดอร์ในโปรเจกต์อื่นจะเมานต์ในทุกเซสชันที่สร้างในโปรเจกต์นั้น คุณต้องมีสิทธิ์ตั้งค่าการเมานต์อัตโนมัติในโปรเจกต์นั้น</li>
+<li data-bai-block="17">โฟลเดอร์ใน <strong>โปรเจกต์ของฉัน</strong> ซึ่งเป็นโปรเจกต์ส่วนตัวของคุณ จะเมานต์ในทุกเซสชันที่คุณสร้าง ไม่ว่าในโปรเจกต์ใด</li>
+<li data-bai-block="18">โฟลเดอร์ในโปรเจกต์อื่นจะเมานต์ในทุกเซสชันที่สร้างในโปรเจกต์นั้น คุณต้องมีสิทธิ์ตั้งค่าการเมานต์อัตโนมัติในโปรเจกต์นั้น หากไม่มี ให้ขอจากผู้ดูแลระบบ</li>
 </ul>
-<p data-bai-block="18">หากต้องการตั้งค่าให้โฟลเดอร์ที่มีอยู่แล้ว ให้ทำดังนี้</p>
+<p data-bai-block="19">หากต้องการเมานต์โฟลเดอร์ที่มีอยู่แล้วโดยอัตโนมัติ ให้ทำดังนี้</p>
 <ol>
-<li data-bai-block="19">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
-<li data-bai-block="20">ในแท็บ <strong>ข้อมูลเมตา</strong> ไปที่ <strong>เมานต์อัตโนมัติ</strong> แล้วคลิก <strong>เพิ่มการเมานต์อัตโนมัติ</strong></li>
-<li data-bai-block="21">ป้อน <strong>พาธที่เมานต์</strong> ในเซสชัน เช่น <code>/home/work/datasets</code></li>
-<li data-bai-block="22">หากต้องการเมานต์เพียงบางส่วนของโฟลเดอร์ ให้ป้อนส่วนนั้นในช่อง <strong>พาธย่อย</strong> จุด (<code>.</code>) หมายถึงทั้งโฟลเดอร์</li>
-<li data-bai-block="23">เลือก <strong>สิทธิ์การเมานต์</strong> แล้วคลิก <strong>เพิ่ม</strong></li>
+<li data-bai-block="20">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
+<li data-bai-block="21">ในแท็บ <strong>ข้อมูลเมตา</strong> ไปที่ <strong>เมานต์อัตโนมัติ</strong> แล้วคลิก <strong>เพิ่มการเมานต์อัตโนมัติ</strong></li>
+<li data-bai-block="22">ป้อน <strong>พาธที่เมานต์</strong> ในเซสชัน เช่น <code>/home/work/datasets</code></li>
+<li data-bai-block="23">หากต้องการเมานต์เพียงบางส่วนของโฟลเดอร์ ให้ป้อนส่วนนั้นในช่อง <strong>พาธย่อย</strong> จุด (<code>.</code>) หมายถึงทั้งโฟลเดอร์</li>
+<li data-bai-block="24">เลือก <strong>สิทธิ์การเมานต์</strong> แล้วคลิก <strong>เพิ่ม</strong></li>
 </ol>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>รูปที่ 22.2</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>รูปที่ 22.2</figcaption></figure>
 </p>
-<p data-bai-block="25">หากต้องการเปลี่ยนหรือเลิกใช้ ให้คลิก <strong>แก้ไขการเมานต์อัตโนมัติ</strong> หรือ <strong>ลบการเมานต์อัตโนมัติ</strong> ที่เดียวกัน สำหรับโฟลเดอร์ใหม่ ให้เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> ตอน<a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์</a></p>
-<p data-bai-block="26">คอลัมน์ <strong>เมานต์อัตโนมัติ</strong> ในหน้า <strong>ข้อมูล</strong> แสดงว่าโฟลเดอร์ใดตั้งค่าไว้ เมื่อเริ่มเซสชัน โฟลเดอร์เหล่านี้จะแสดงใน <strong>โฟลเดอร์ที่ mount อัตโนมัติ</strong> และเลือกซ้ำไม่ได้</p>
+<p data-bai-block="26">หากต้องการเปลี่ยนหรือเลิกใช้ ให้คลิก <strong>แก้ไขการเมานต์อัตโนมัติ</strong> หรือ <strong>ลบการเมานต์อัตโนมัติ</strong> ที่เดียวกัน สำหรับโฟลเดอร์ใหม่ ให้เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> ตอน<a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์</a></p>
+<p data-bai-block="27">คอลัมน์ <strong>เมานต์อัตโนมัติ</strong> ในหน้า <strong>ข้อมูล</strong> แสดงว่าโฟลเดอร์ใดเมานต์อัตโนมัติ เมื่อเริ่มเซสชัน โฟลเดอร์เหล่านี้จะแสดงใน <strong>โฟลเดอร์ที่ mount อัตโนมัติ</strong> และเลือกซ้ำไม่ได้</p>
 <p><a id="using-automount-folder"></a></p>
-<h2 data-bai-block="27" id="mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน">เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน<a class="hash-link" href="#mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน" aria-label="Direct link to เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน">#</a></h2>
-<p data-bai-block="28">แพ็กเกจที่ติดตั้งในเซสชันจะหายไปพร้อมกับเซสชัน หากต้องการใช้ในทุกเซสชัน ให้ติดตั้งในโฟลเดอร์ที่เมานต์อัตโนมัติ</p>
+<h2 data-bai-block="28" id="mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน">เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน<a class="hash-link" href="#mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน" aria-label="Direct link to เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน">#</a></h2>
+<p data-bai-block="29">แพ็กเกจที่ติดตั้งในเซสชันจะหายไปพร้อมกับเซสชัน หากต้องการใช้ในเซสชันต่อ ๆ ไป ให้ติดตั้งในโฟลเดอร์ที่เมานต์อัตโนมัติตามพาธที่ระบุด้านล่าง</p>
 <p><a id="using-pip-with-automountfolder"></a></p>
-<h3 data-bai-block="29" id="mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip">ติดตั้งแพ็กเกจ Python ด้วย pip<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip" aria-label="Direct link to ติดตั้งแพ็กเกจ Python ด้วย pip">#</a></h3>
-<p data-bai-block="30"><code>pip</code> ติดตั้งแพ็กเกจของผู้ใช้ไว้ใน <code>/home/work/.local</code></p>
+<h3 data-bai-block="30" id="mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip">ติดตั้งแพ็กเกจ Python ด้วย pip<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip" aria-label="Direct link to ติดตั้งแพ็กเกจ Python ด้วย pip">#</a></h3>
+<p data-bai-block="31"><code>pip</code> ติดตั้งแพ็กเกจของผู้ใช้ไว้ใน <code>/home/work/.local</code></p>
 <ol>
-<li data-bai-block="31"><p><a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a> ในช่อง <strong>โครงการปลายทาง</strong> เลือก <strong>โปรเจกต์ของฉัน</strong> เพื่อให้เมานต์เฉพาะในเซสชันของคุณเอง</p>
+<li data-bai-block="32"><p><a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a> ในช่อง <strong>โครงการปลายทาง</strong> เลือก <strong>โปรเจกต์ของฉัน</strong> เพื่อให้เมานต์เฉพาะในเซสชันของคุณเอง</p>
 </li>
-<li data-bai-block="32"><p>ในกล่องโต้ตอบเดียวกัน เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> และกำหนด <strong>พาธที่เมานต์</strong> เป็น <code>/home/work/.local</code></p>
+<li data-bai-block="33"><p>ในกล่องโต้ตอบเดียวกัน เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> และกำหนด <strong>พาธที่เมานต์</strong> เป็น <code>/home/work/.local</code> ปล่อยให้ <strong>สิทธิ์การเมานต์</strong> เป็น <strong>อ่านและเขียน</strong></p>
 </li>
-<li data-bai-block="33"><p>เริ่มเซสชันใหม่แล้วเปิดเทอร์มินัล</p>
+<li data-bai-block="34"><p>เริ่มเซสชันใหม่แล้วเปิดเทอร์มินัล</p>
 </li>
-<li data-bai-block="34"><p>ติดตั้งแพ็กเกจ</p>
-<div data-bai-block="35" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
+<li data-bai-block="35"><p>ติดตั้งแพ็กเกจ</p>
+<div data-bai-block="36" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="36">เซสชันใหม่จะใช้ <code>tqdm</code> ได้โดยไม่ต้องติดตั้งอีก แพ็กเกจจะเก็บแยกตามเวอร์ชันของ Python หากใช้เซสชันที่มีเวอร์ชันอื่น ให้ติดตั้งใหม่</p>
+<p data-bai-block="37">เซสชันใหม่จะใช้ <code>tqdm</code> ได้โดยไม่ต้องติดตั้งอีก แพ็กเกจจะเก็บแยกตามเวอร์ชันของ Python หากใช้เซสชันที่มีเวอร์ชันอื่น ให้ติดตั้งใหม่</p>
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
-<h3 data-bai-block="37" id="mount_vfolder-ตดตงแพกเกจดวย-homebrew">ติดตั้งแพ็กเกจด้วย Homebrew<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจดวย-homebrew" aria-label="Direct link to ติดตั้งแพ็กเกจด้วย Homebrew">#</a></h3>
-<p data-bai-block="38"><code>apt</code> และ <code>yum</code> ต้องใช้สิทธิ์ <code>root</code> ซึ่งใช้ในเซสชันไม่ได้หากผู้ดูแลระบบไม่ได้อนุญาต ส่วน <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> ทำงานได้โดยไม่ต้องใช้ <code>sudo</code></p>
+<h3 data-bai-block="38" id="mount_vfolder-ตดตงแพกเกจดวย-homebrew">ติดตั้งแพ็กเกจด้วย Homebrew<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจดวย-homebrew" aria-label="Direct link to ติดตั้งแพ็กเกจด้วย Homebrew">#</a></h3>
+<p data-bai-block="39"><code>apt</code> และ <code>yum</code> ต้องใช้ <code>sudo</code> ซึ่งใช้ในเซสชันไม่ได้หากผู้ดูแลระบบไม่ได้อนุญาต ส่วน <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> ทำงานได้โดยไม่ต้องใช้ <code>sudo</code></p>
 <ol>
-<li data-bai-block="39"><p><a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a> ในช่อง <strong>โครงการปลายทาง</strong> เลือก <strong>โปรเจกต์ของฉัน</strong> เพื่อให้เมานต์เฉพาะในเซสชันของคุณเอง</p>
+<li data-bai-block="40"><p><a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a> ในช่อง <strong>โครงการปลายทาง</strong> เลือก <strong>โปรเจกต์ของฉัน</strong> เพื่อให้เมานต์เฉพาะในเซสชันของคุณเอง</p>
 </li>
-<li data-bai-block="40"><p>ในกล่องโต้ตอบเดียวกัน เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> และกำหนด <strong>พาธที่เมานต์</strong> เป็น <code>/home/linuxbrew/.linuxbrew</code></p>
+<li data-bai-block="41"><p>ในกล่องโต้ตอบเดียวกัน เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> และกำหนด <strong>พาธที่เมานต์</strong> เป็น <code>/home/linuxbrew/.linuxbrew</code> ปล่อยให้ <strong>สิทธิ์การเมานต์</strong> เป็น <strong>อ่านและเขียน</strong></p>
 </li>
-<li data-bai-block="41"><p>เริ่มเซสชันใหม่แล้วเปิดเทอร์มินัล</p>
+<li data-bai-block="42"><p>เริ่มเซสชันใหม่แล้วเปิดเทอร์มินัล</p>
 </li>
-<li data-bai-block="42"><p>ติดตั้ง Homebrew</p>
-<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
+<li data-bai-block="43"><p>ติดตั้ง Homebrew</p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
 </li>
-<li data-bai-block="44"><p>ติดตั้งแพ็กเกจ</p>
-<div data-bai-block="45" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
+<li data-bai-block="45"><p>ทำให้ใช้คำสั่ง <code>brew</code> ในเทอร์มินัลนี้ได้</p>
+<div data-bai-block="46" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#79B8FF">eval</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">/home/linuxbrew/.linuxbrew/bin/brew</span><span style="color:#9ECBFF"> shellenv)"</span></span></code></pre></div>
+</li>
+<li data-bai-block="47"><p>ติดตั้งแพ็กเกจ</p>
+<div data-bai-block="48" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
 </li>
 </ol>
-<p data-bai-block="46">เซสชันใหม่จะใช้ Homebrew และแพ็กเกจที่ติดตั้งด้วย Homebrew ได้</p>
+<p data-bai-block="49">เซสชันใหม่จะใช้ Homebrew และแพ็กเกจที่ติดตั้งด้วย Homebrew ได้ หากเซสชันใหม่หา <code>brew</code> ไม่พบ ให้รันคำสั่งในขั้นตอนที่ 5 อีกครั้ง หากต้องการให้รันในทุกเซสชัน ให้เพิ่มคำสั่งนี้ใน <code>.bashrc</code> ใน<a href="./user_settings.html#general-tab">การตั้งค่าผู้ใช้</a></p>
 
 </section>
     <div class="page-footer">

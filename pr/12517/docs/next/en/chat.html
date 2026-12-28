@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Chat" />
   <meta name="twitter:description" content="Talk to the language models you have deployed, and compare the answers of several models side by side." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Chat","inLanguage":"en","description":"Talk to the language models you have deployed, and compare the answers of several models side by side.","dateModified":"2026-12-28T16:18:24.000Z","url":"https://webui.docs.backend.ai/next/en/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Chat","inLanguage":"en","description":"Talk to the language models you have deployed, and compare the answers of several models side by side.","dateModified":"2026-12-28T16:33:21.000Z","url":"https://webui.docs.backend.ai/next/en/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,126 +160,128 @@
 </p>
 <p><a id="selecting-models"></a></p>
 <h2 data-bai-block="3" id="chat-choose-a-model">Choose a model<a class="hash-link" href="#chat-choose-a-model" aria-label="Direct link to Choose a model">#</a></h2>
+<p data-bai-block="4">You need a deployment first. <a href="./model_store.html#model-store">Deploy a model from the model store</a> or <a href="./deployment.html#create-deployment">create a deployment</a>.</p>
 <ol>
-<li data-bai-block="4">At the top left of the chat card, select a <strong>Deployment</strong>.</li>
-<li data-bai-block="5">Next to it, select one of the deployment&#39;s models.</li>
-<li data-bai-block="6">Type a message and press <code>Enter</code>.</li>
+<li data-bai-block="5">At the top left of the chat card, select a <strong>Deployment</strong>.</li>
+<li data-bai-block="6">Next to it, select one of the deployment&#39;s models.</li>
+<li data-bai-block="7">Type a message and press <code>Enter</code>.</li>
 </ol>
-<p data-bai-block="7">To see the settings of the deployment, click <strong>View Deployment Details</strong> (the info icon) next to its name. If it belongs to another project, you are asked first whether to switch to that project.</p>
+<p data-bai-block="8">To see the settings of the deployment, click <strong>View Deployment Details</strong> (the info icon) next to its name. If it belongs to another project, for example in an earlier chat, you are asked first whether to switch to that project.</p>
 <p><a id="deployments-listed-in-chat"></a></p>
-<h3 data-bai-block="8" id="chat-which-deployments-are-listed">Which deployments are listed<a class="hash-link" href="#chat-which-deployments-are-listed" aria-label="Direct link to Which deployments are listed">#</a></h3>
-<p data-bai-block="9">The list shows your own deployments in the current project that can answer now. At least one replica must be <strong>Running</strong> under <strong>Lifecycle</strong> and <strong>Active</strong> under <strong>Traffic Status</strong>. A stopped deployment, or one whose <strong>Desired Replicas</strong> is 0, is not listed. See <a href="./deployment.html#model-serving">Deployments</a> to change that.</p>
-<p data-bai-block="10">While a new revision starts, the deployment stays in the list, and the replicas of the previous revision answer. A deployment you have already selected keeps its place in the chat card even if it can no longer answer.</p>
-<p data-bai-block="11">Administrators have one more <strong>Chat</strong> page, which lists other people&#39;s deployments too. A project admin opens <strong>Project Settings</strong> &gt; <strong>Chat</strong> for the deployments of the project. A superadmin opens <strong>Chat</strong> in the admin console for those of the domain.</p>
+<h3 data-bai-block="9" id="chat-which-deployments-are-listed">Which deployments are listed<a class="hash-link" href="#chat-which-deployments-are-listed" aria-label="Direct link to Which deployments are listed">#</a></h3>
+<p data-bai-block="10">The list shows your own deployments in the current project that can answer now. At least one replica must be <strong>Running</strong> under <strong>Lifecycle</strong> and <strong>Active</strong> under <strong>Traffic Status</strong>. A stopped deployment, or one whose <strong>Desired Replicas</strong> is 0, is not listed. To change the replicas or the traffic status, see <a href="./deployment.html#model-serving">Deployments</a>.</p>
+<p data-bai-block="11">While a new revision starts, the deployment stays in the list, and the replicas of the previous revision answer. A deployment you have already selected keeps its place in the chat card even if it can no longer answer.</p>
+<p data-bai-block="12">Administrators have one more <strong>Chat</strong> page, which lists other people&#39;s deployments too. A project admin opens <strong>Project Settings</strong> &gt; <strong>Chat</strong> for the deployments of the project. A superadmin opens <strong>Chat</strong> in the admin console for those of the domain.</p>
 <p><a id="connect-custom-endpoint"></a></p>
-<h3 data-bai-block="12" id="chat-connect-a-custom-deployment">Connect a custom deployment<a class="hash-link" href="#chat-connect-a-custom-deployment" aria-label="Direct link to Connect a custom deployment">#</a></h3>
-<p data-bai-block="13">You can also talk to an OpenAI-compatible service outside Backend.AI. The service must accept requests from your browser (CORS).</p>
+<h3 data-bai-block="13" id="chat-connect-a-custom-deployment">Connect a custom deployment<a class="hash-link" href="#chat-connect-a-custom-deployment" aria-label="Direct link to Connect a custom deployment">#</a></h3>
+<p data-bai-block="14">You can also talk to an OpenAI-compatible service outside Backend.AI, or to another person&#39;s deployment if they give you its address and an access token. The service must accept requests from your browser (CORS).</p>
 <ol>
-<li data-bai-block="14">Open the <strong>Deployment</strong> list and select <strong>Connect a custom deployment…</strong>.</li>
-<li data-bai-block="15">Enter the <strong>Base URL</strong> of the service. It usually ends with <code>/v1</code>.</li>
-<li data-bai-block="16">If the service needs an <strong>API key</strong>, enter it.</li>
-<li data-bai-block="17">Click <strong>Connect</strong>.</li>
+<li data-bai-block="15">Open the <strong>Deployment</strong> list and select <strong>Connect a custom deployment…</strong>.</li>
+<li data-bai-block="16">Enter the <strong>Base URL</strong> of the service. It usually ends with <code>/v1</code>.</li>
+<li data-bai-block="17">If the service needs an <strong>API key</strong>, enter it.</li>
+<li data-bai-block="18">Click <strong>Connect</strong>.</li>
 </ol>
-<p><figure data-bai-block="18" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>Figure 31.2</figcaption></figure>
+<p><figure data-bai-block="19" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>Figure 31.2</figcaption></figure>
 </p>
-<p data-bai-block="19">The key is never saved: after you reload the page, enter it again. To change the address or the key, click <strong>Edit custom deployment</strong>.</p>
+<p data-bai-block="20">The key is never saved: after you reload the page, enter it again. To change the address or the key, click <strong>Edit custom deployment</strong>.</p>
 <p><a id="chat-attachments"></a></p>
-<h2 data-bai-block="20" id="chat-attach-files">Attach files<a class="hash-link" href="#chat-attach-files" aria-label="Direct link to Attach files">#</a></h2>
-<p data-bai-block="21">To send images or text files, click <strong>Attachments</strong> in the message input, or drop the files on the chat card. You can attach several files, and you can send them without a message.</p>
+<h2 data-bai-block="21" id="chat-attach-files">Attach files<a class="hash-link" href="#chat-attach-files" aria-label="Direct link to Attach files">#</a></h2>
+<p data-bai-block="22">To send images or text files, click <strong>Attachments</strong> in the message input, or drop the files on the chat card. You can attach several files, and you can send them without a message.</p>
 <p><a id="parameter-adjustment"></a></p>
-<h2 data-bai-block="22" id="chat-adjust-the-parameters">Adjust the parameters<a class="hash-link" href="#chat-adjust-the-parameters" aria-label="Direct link to Adjust the parameters">#</a></h2>
+<h2 data-bai-block="23" id="chat-adjust-the-parameters">Adjust the parameters<a class="hash-link" href="#chat-adjust-the-parameters" aria-label="Direct link to Adjust the parameters">#</a></h2>
 <ol>
-<li data-bai-block="23">In the chat card&#39;s header, click <strong>Parameters</strong>.</li>
-<li data-bai-block="24">Turn on the switch. Without it, the model uses its own settings.</li>
-<li data-bai-block="25">Set the values: <strong>Max Tokens</strong>, <strong>Temperature</strong>, <strong>Top P</strong>, <strong>Top K</strong>, <strong>Frequency Penalty</strong> and <strong>Presence Penalty</strong>.</li>
+<li data-bai-block="24">In the chat card&#39;s header, click <strong>Parameters</strong>.</li>
+<li data-bai-block="25">Turn on the switch. Without it, the model uses its own settings.</li>
+<li data-bai-block="26">Set the values: <strong>Max Tokens</strong>, <strong>Temperature</strong>, <strong>Top P</strong>, <strong>Top K</strong>, <strong>Frequency Penalty</strong> and <strong>Presence Penalty</strong>.</li>
 </ol>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>Figure 31.3</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>Figure 31.3</figcaption></figure>
 </p>
 <p><a id="add-or-remove-comparison-chat-cards"></a></p>
-<h2 data-bai-block="27" id="chat-compare-models">Compare models<a class="hash-link" href="#chat-compare-models" aria-label="Direct link to Compare models">#</a></h2>
-<p data-bai-block="28">To add another chat card, click <strong>Add comparison chat</strong> in the chat card&#39;s header. Each card has its own deployment, model and parameters.</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>Figure 31.4</figcaption></figure>
+<h2 data-bai-block="28" id="chat-compare-models">Compare models<a class="hash-link" href="#chat-compare-models" aria-label="Direct link to Compare models">#</a></h2>
+<p data-bai-block="29">To add another chat card, click <strong>Add comparison chat</strong> in the chat card&#39;s header. Each card has its own deployment, model and parameters.</p>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>Figure 31.4</figcaption></figure>
 </p>
 <p><a id="synchronize-input"></a></p>
-<h3 data-bai-block="30" id="chat-ask-several-models-at-once">Ask several models at once<a class="hash-link" href="#chat-ask-several-models-at-once" aria-label="Direct link to Ask several models at once">#</a></h3>
-<p data-bai-block="31"><strong>Sync chat input</strong> at the top right of each card is on at first. What you type or attach in one of these cards appears in the others. When you send it, all of them send it. To ask only one model, turn it off on that card.</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>Figure 31.5</figcaption></figure>
+<h3 data-bai-block="31" id="chat-ask-several-models-at-once">Ask several models at once<a class="hash-link" href="#chat-ask-several-models-at-once" aria-label="Direct link to Ask several models at once">#</a></h3>
+<p data-bai-block="32"><strong>Sync chat input</strong> at the top right of each card is on at first. What you type or attach in one of these cards appears in the others, and when you send the message, all of them send it. To ask only one model, turn off <strong>Sync chat input</strong> on its card.</p>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>Figure 31.5</figcaption></figure>
 </p>
 <p><a id="clear-chat-history"></a></p>
-<h3 data-bai-block="33" id="chat-clear-or-remove-a-chat-card">Clear or remove a chat card<a class="hash-link" href="#chat-clear-or-remove-a-chat-card" aria-label="Direct link to Clear or remove a chat card">#</a></h3>
+<h3 data-bai-block="34" id="chat-clear-or-remove-a-chat-card">Clear or remove a chat card<a class="hash-link" href="#chat-clear-or-remove-a-chat-card" aria-label="Direct link to Clear or remove a chat card">#</a></h3>
 <div class="admonition admonition-danger">
-<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="35">Both actions happen at once, without a question, and cannot be undone.</p>
+<p data-bai-block="36"><strong>Clear Chat</strong> and <strong>Delete Chat</strong> take effect at once, without a question, and cannot be undone.</p>
 </div></div>
 
 
-<p data-bai-block="36">Click <strong>More actions</strong> (⋮) at the top right of the card, then:</p>
+<p data-bai-block="37">Click <strong>More actions</strong> (⋮) at the top right of the card, then:</p>
 <ul>
-<li data-bai-block="37"><strong>Clear Chat</strong> deletes the messages and keeps the card.</li>
-<li data-bai-block="38"><strong>Delete Chat</strong> removes the card with its messages. It is shown when two or more cards are open.</li>
+<li data-bai-block="38"><strong>Clear Chat</strong> deletes the messages, also from <strong>History</strong>, and keeps the card.</li>
+<li data-bai-block="39"><strong>Delete Chat</strong> removes the card with its messages. It is shown when two or more cards are open.</li>
 </ul>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="342" height="314" /><figcaption>Figure 31.6</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:171px" loading="lazy" decoding="async" width="342" height="314" /><figcaption>Figure 31.6</figcaption></figure>
 </p>
 <p><a id="chat-history"></a></p>
-<h2 data-bai-block="40" id="chat-return-to-an-earlier-chat">Return to an earlier chat<a class="hash-link" href="#chat-return-to-an-earlier-chat" aria-label="Direct link to Return to an earlier chat">#</a></h2>
+<h2 data-bai-block="41" id="chat-return-to-an-earlier-chat">Return to an earlier chat<a class="hash-link" href="#chat-return-to-an-earlier-chat" aria-label="Direct link to Return to an earlier chat">#</a></h2>
 <ol>
-<li data-bai-block="41">At the top right of the page, click <strong>History</strong>.</li>
-<li data-bai-block="42">Click a chat to open it.</li>
+<li data-bai-block="42">At the top right of the page, click <strong>History</strong>.</li>
+<li data-bai-block="43">Click a chat to open it.</li>
 </ol>
-<p data-bai-block="43">To start a new chat, click <strong>New Chat</strong> (<code>+</code>). After your first message, you can rename the chat with the pencil next to its title.</p>
+<p data-bai-block="44">To start a new chat, click <strong>New Chat</strong> (<code>+</code>). After your first message, you can rename the chat with the pencil next to its title.</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="44" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="45" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="45">A deleted chat cannot be restored, and you are not asked to confirm.</p>
+<p data-bai-block="46">A deleted chat cannot be restored, and you are not asked to confirm.</p>
 </div></div>
 
 
-<p data-bai-block="46">To delete a chat, click <strong>Delete Chat</strong> next to it in <strong>History</strong>.</p>
-<p data-bai-block="47">Chats are kept only in this browser, so you do not see them on another computer. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.</p>
+<p data-bai-block="47">To delete a chat, click <strong>Delete Chat</strong> next to it in <strong>History</strong>. This deletes all the cards of the chat.</p>
+<p data-bai-block="48">Chats are kept only in this browser, so you do not see them on another computer. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.</p>
 <p><a id="model-connection-settings"></a></p>
-<h2 data-bai-block="48" id="chat-if-the-model-does-not-answer">If the model does not answer<a class="hash-link" href="#chat-if-the-model-does-not-answer" aria-label="Direct link to If the model does not answer">#</a></h2>
-<p data-bai-block="49">If the chat card cannot read the list of models, a form appears above the messages.</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>Figure 31.7</figcaption></figure>
+<h2 data-bai-block="49" id="chat-if-the-model-does-not-answer">If the model does not answer<a class="hash-link" href="#chat-if-the-model-does-not-answer" aria-label="Direct link to If the model does not answer">#</a></h2>
+<p data-bai-block="50">If the chat card cannot read the list of models, a form appears above the messages.</p>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>Figure 31.7</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="51">Check the <strong>Base Path</strong>. It is added to the address of the deployment and must include the version, for example <code>v1</code> for an OpenAI-compatible API.</li>
-<li data-bai-block="52">Check the <strong>Token</strong>, which gives you access to the deployment.</li>
-<li data-bai-block="53">Click <strong>Refresh Model Information</strong>.</li>
+<li data-bai-block="52">Check the <strong>Base Path</strong>. It is added to the address of the deployment and must include the version, for example <code>v1</code> for an OpenAI-compatible API.</li>
+<li data-bai-block="53">Check the <strong>Token</strong>, which gives you access to the deployment.</li>
+<li data-bai-block="54">Click <strong>Refresh Model Information</strong>.</li>
 </ol>
-<p data-bai-block="54">The messages mean:</p>
+<p data-bai-block="55">If the form stays, check that the page of the deployment shows <strong>Deployment is ready</strong>. The chat works only with models that have an OpenAI-compatible API.</p>
+<p data-bai-block="56">If you see one of these messages:</p>
 <table>
 <thead>
-<tr data-bai-block="55">
+<tr data-bai-block="57">
 <th>Message</th>
 <th>What to do</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="56">
-<td>&quot;LLM models not found.&quot;</td>
+<tbody><tr data-bai-block="58">
+<td><strong>LLM models not found.</strong></td>
 <td>Correct the base path or the token as above.</td>
 </tr>
-<tr data-bai-block="57">
-<td>&quot;The desired replica count for this deployment is 0, so it cannot respond.&quot;</td>
+<tr data-bai-block="59">
+<td><strong>The desired replica count for this deployment is 0, so it cannot respond.</strong></td>
 <td>Set <strong>Desired Replicas</strong> of the deployment to 1 or more.</td>
 </tr>
-<tr data-bai-block="58">
-<td>&quot;Endpoint URL is not valid.&quot;</td>
+<tr data-bai-block="60">
+<td><strong>Endpoint URL is not valid.</strong></td>
 <td>Select a deployment. If one is selected, check that it is running and has an address.</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="61">
 <td>Any other red banner</td>
-<td>It shows the error message of the server. Fix the cause and send your message again.</td>
+<td>It shows the error message of the server. If the deployment is yours, look for the cause in the session logs of its replica. If not, tell its owner. Then send your message again.</td>
 </tr>
 </tbody></table>
 <p><a id="choose-a-token"></a></p>
-<h3 data-bai-block="60" id="chat-choose-a-token">Choose a token<a class="hash-link" href="#chat-choose-a-token" aria-label="Direct link to Choose a token">#</a></h3>
-<p data-bai-block="61"><strong>Select Token</strong> lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used.</p>
-<p data-bai-block="62">A token created with <strong>No Expiration</strong> shows the date <code>Dec 31, 2099</code>.</p>
-<p data-bai-block="63">If the list is empty, click <strong>Access Token Settings</strong> (the gear icon) and <a href="./deployment_access.html#generating-tokens">create a token</a>. When you come back, the new token is in the list.</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="758" height="302" /><figcaption>Figure 31.8</figcaption></figure>
+<h3 data-bai-block="62" id="chat-choose-a-token">Choose a token<a class="hash-link" href="#chat-choose-a-token" aria-label="Direct link to Choose a token">#</a></h3>
+<p data-bai-block="63"><strong>Select Token</strong> lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used.</p>
+<p data-bai-block="64">A token created with <strong>No Expiration</strong> shows the date <code>Dec 31, 2099</code>.</p>
+<p data-bai-block="65">If the list is empty, click <strong>Access Token Settings</strong> (the gear icon) and <a href="./deployment_access.html#generating-tokens">create a token</a>. When you come back, the new token is in the list.</p>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="758" height="302" /><figcaption>Figure 31.8</figcaption></figure>
 </p>
 
 </section>

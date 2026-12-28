@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ถ่ายโอนไฟล์" />
   <meta name="twitter:description" content="ย้ายไฟล์ระหว่างคอมพิวเตอร์ของคุณกับโฟลเดอร์จัดเก็บได้สามวิธี" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ถ่ายโอนไฟล์","inLanguage":"th","description":"ย้ายไฟล์ระหว่างคอมพิวเตอร์ของคุณกับโฟลเดอร์จัดเก็บได้สามวิธี","dateModified":"2026-12-28T16:08:52.000Z","url":"https://webui.docs.backend.ai/next/th/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ถ่ายโอนไฟล์","inLanguage":"th","description":"ย้ายไฟล์ระหว่างคอมพิวเตอร์ของคุณกับโฟลเดอร์จัดเก็บได้สามวิธี","dateModified":"2026-12-28T16:36:11.000Z","url":"https://webui.docs.backend.ai/next/th/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/folder_transfer.html" />
   <link rel="alternate" hreflang="en" href="../en/folder_transfer.html" />
   <link rel="alternate" hreflang="ja" href="../ja/folder_transfer.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed3a7ae)">v26.11.0-alpha.0 (ed3a7ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3c0ea)">v26.11.0-alpha.0 (8b3c0ea)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -157,80 +157,88 @@
 </tr>
 </thead>
 <tbody><tr data-bai-block="3">
-<td>ถ่ายโอนไฟล์ไม่กี่ไฟล์</td>
+<td>ถ่ายโอนไฟล์ไม่กี่ไฟล์ หรือไดเรกทอรีเดียว</td>
 <td><strong>อัพโหลด</strong> และ <strong>ดาวน์โหลด</strong> ใน<a href="./vfolder.html#explore-folder">ตัวสำรวจโฟลเดอร์</a></td>
 </tr>
 <tr data-bai-block="4">
-<td>ถ่ายโอนทั้งไดเรกทอรี หรือย้ายไฟล์ระหว่างไดเรกทอรี</td>
+<td>ย้ายไฟล์ระหว่างไดเรกทอรี หรือทำงานกับหลายโฟลเดอร์พร้อมกัน</td>
 <td>FileBrowser</td>
 </tr>
 <tr data-bai-block="5">
-<td>ถ่ายโอนไฟล์ขนาดใหญ่ หรือคัดลอกไฟล์ด้วย <code>scp</code> หรือ <code>rsync</code></td>
+<td>ถ่ายโอนไฟล์จำนวนมากหรือไฟล์ขนาดใหญ่ หรือคัดลอกไฟล์ด้วย <code>scp</code> หรือ <code>rsync</code></td>
 <td>เซิร์ฟเวอร์ SFTP</td>
 </tr>
 </tbody></table>
-<p data-bai-block="6">FileBrowser และเซิร์ฟเวอร์ SFTP ทำงานในเซสชันของตัวเอง เมื่อใช้เสร็จแล้ว ให้ยุติเซสชันนั้น</p>
+<p data-bai-block="6">FileBrowser และเซิร์ฟเวอร์ SFTP ทำงานในเซสชันของตัวเอง การปิดหน้าต่างไม่ได้ทำให้เซสชันจบลง เมื่อใช้เสร็จแล้ว ให้<a href="./session_page.html#delete_session">ยุติเซสชัน</a></p>
+<p data-bai-block="7">การอัปโหลดในตัวสำรวจโฟลเดอร์จะหยุดเมื่อปิดหรือรีเฟรชหน้า และครั้งต่อไปจะเริ่มใหม่ตั้งแต่ต้น</p>
 <p><a id="using-filebrowser"></a></p>
-<h2 data-bai-block="7" id="folder_transfer-ใช-filebrowser">ใช้ FileBrowser<a class="hash-link" href="#folder_transfer-ใช-filebrowser" aria-label="Direct link to ใช้ FileBrowser">#</a></h2>
-<p data-bai-block="8"><a href="https://filebrowser.org">FileBrowser</a> ใช้จัดการไฟล์ของโฟลเดอร์จัดเก็บในหน้าต่างเบราว์เซอร์</p>
+<h2 data-bai-block="8" id="folder_transfer-ใช-filebrowser">ใช้ FileBrowser<a class="hash-link" href="#folder_transfer-ใช-filebrowser" aria-label="Direct link to ใช้ FileBrowser">#</a></h2>
+<p data-bai-block="9"><a href="https://filebrowser.org">FileBrowser</a> ใช้จัดการไฟล์ของโฟลเดอร์จัดเก็บในหน้าต่างเบราว์เซอร์</p>
 <p><a id="execute-filebrowser-from-folder-explorer-dialog"></a></p>
-<h3 data-bai-block="9" id="folder_transfer-เปด-filebrowser-จากโฟลเดอร">เปิด FileBrowser จากโฟลเดอร์<a class="hash-link" href="#folder_transfer-เปด-filebrowser-จากโฟลเดอร" aria-label="Direct link to เปิด FileBrowser จากโฟลเดอร์">#</a></h3>
+<h3 data-bai-block="10" id="folder_transfer-เปด-filebrowser-จากโฟลเดอร">เปิด FileBrowser จากโฟลเดอร์<a class="hash-link" href="#folder_transfer-เปด-filebrowser-จากโฟลเดอร" aria-label="Direct link to เปิด FileBrowser จากโฟลเดอร์">#</a></h3>
 <ol>
-<li data-bai-block="10">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
-<li data-bai-block="11">ที่มุมขวาบนของตัวสำรวจโฟลเดอร์ คลิก <strong>เรียกใช้เบราว์เซอร์ไฟล์</strong> เซสชันจะเริ่มขึ้น และการแจ้งเตือนจะแสดงความคืบหน้า</li>
-<li data-bai-block="12">เมื่อเซสชันพร้อม คลิก <strong>เรียกใช้แอป File browser</strong> ในการแจ้งเตือน FileBrowser จะเปิดในหน้าต่างใหม่และแสดงโฟลเดอร์นั้น</li>
+<li data-bai-block="11">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
+<li data-bai-block="12">ที่มุมขวาบนของตัวสำรวจโฟลเดอร์ คลิก <strong>เรียกใช้เบราว์เซอร์ไฟล์</strong> เซสชันจะเริ่มขึ้น และการแจ้งเตือนจะแสดงความคืบหน้า</li>
+<li data-bai-block="13">เมื่อเซสชันพร้อม คลิก <strong>เรียกใช้แอป File browser</strong> ในการแจ้งเตือน FileBrowser จะเปิดในหน้าต่างใหม่และแสดงโฟลเดอร์นั้น</li>
 </ol>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/filebrowser_with_new_window.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>รูปที่ 23.1</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/filebrowser_with_new_window.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>รูปที่ 23.1</figcaption></figure>
 </p>
 <!-- TODO: Capture FileBrowser or SFTP screenshots on an operational server -->
 
-<p data-bai-block="14">หากต้องการเลือกทรัพยากรของเซสชันเอง ให้เปิดเมนูข้างปุ่มแล้วเลือก <strong>เริ่มด้วยตัวเลือก</strong></p>
-<p data-bai-block="15">หากปิดหน้าต่างไปแล้ว ให้เปิดใหม่จากเซสชันนั้นในหน้า <strong>เซสชัน</strong></p>
-<p data-bai-block="16">หากปุ่ม <strong>เรียกใช้เบราว์เซอร์ไฟล์</strong> ใช้ไม่ได้ ให้ชี้เมาส์ที่ปุ่มเพื่อดูสาเหตุ สิ่งที่ต้องมีคือ</p>
+<p data-bai-block="15">หากต้องการเลือกทรัพยากรของเซสชันเอง ให้เปิดเมนูข้างปุ่มแล้วเลือก <strong>เริ่มด้วยตัวเลือก</strong></p>
+<p data-bai-block="16">หากปิดหน้าต่างไปแล้ว ให้เปิดใหม่จากเซสชันนั้นในหน้า <strong>เซสชัน</strong></p>
+<p data-bai-block="17">หากปุ่ม <strong>เรียกใช้เบราว์เซอร์ไฟล์</strong> ใช้ไม่ได้ ให้ชี้เมาส์ที่ปุ่มเพื่อดูสาเหตุ สิ่งที่ต้องมีคือ</p>
 <ul>
-<li data-bai-block="17">กลุ่มทรัพยากรสำหรับเซสชันในโปรเจกต์ปัจจุบัน ไม่นับกลุ่มทรัพยากรที่ใช้กับ SFTP เท่านั้น</li>
-<li data-bai-block="18">สิทธิ์ที่ให้โปรเจกต์ปัจจุบันเมานต์โฟลเดอร์จากโฮสต์จัดเก็บของโฟลเดอร์นี้ได้</li>
-<li data-bai-block="19">อิมเมจที่รองรับ FileBrowser ซึ่งติดตั้งไว้แล้ว</li>
+<li data-bai-block="18">กลุ่มทรัพยากรสำหรับเซสชันในโปรเจกต์ปัจจุบัน ไม่นับกลุ่มทรัพยากรที่ใช้กับ SFTP เท่านั้น</li>
+<li data-bai-block="19">สิทธิ์ที่ให้โปรเจกต์ปัจจุบันเมานต์โฟลเดอร์จากโฮสต์จัดเก็บของโฟลเดอร์นี้ได้</li>
+<li data-bai-block="20">อิมเมจที่รองรับ FileBrowser ซึ่งติดตั้งไว้แล้ว</li>
 </ul>
-<p data-bai-block="20">นอกจากนั้น ต้องมีทรัพยากรว่างพอสำหรับอิมเมจนั้นด้วย</p>
+<p data-bai-block="21">แม้ปุ่มจะใช้ได้ เซสชันจะยังไม่เริ่มจนกว่าจะมีทรัพยากรว่างพอสำหรับอิมเมจนั้น</p>
+<p data-bai-block="22">หากขาดสิ่งใดในรายการนี้ ให้เลือกโปรเจกต์อื่นบนแถบด้านบน หรือสอบถามผู้ดูแลระบบ</p>
 <p><a id="create-a-compute-session-with-filebrowser-image"></a></p>
-<h3 data-bai-block="21" id="folder_transfer-ใช-filebrowser-กบหลายโฟลเดอร">ใช้ FileBrowser กับหลายโฟลเดอร์<a class="hash-link" href="#folder_transfer-ใช-filebrowser-กบหลายโฟลเดอร" aria-label="Direct link to ใช้ FileBrowser กับหลายโฟลเดอร์">#</a></h3>
-<p data-bai-block="22"><a href="./sessions_all.html#start-a-new-session">เริ่มเซสชัน</a>ด้วยอิมเมจที่รองรับ FileBrowser แล้วเมานต์โฟลเดอร์ที่ต้องใช้ FileBrowser จะแสดง <code>/home/work</code> ซึ่งมีโฟลเดอร์ที่เมานต์ไว้ทั้งหมด ไฟล์ที่อยู่นอกโฟลเดอร์ที่เมานต์จะหายไปเมื่อเซสชันยุติ</p>
-<p><a id="basic-usage-examples-of-filebrowser"></a></p>
-<h3 data-bai-block="23" id="folder_transfer-อปโหลดและยายไฟลใน-filebrowser">อัปโหลดและย้ายไฟล์ใน FileBrowser<a class="hash-link" href="#folder_transfer-อปโหลดและยายไฟลใน-filebrowser" aria-label="Direct link to อัปโหลดและย้ายไฟล์ใน FileBrowser">#</a></h3>
-<ul>
-<li data-bai-block="24">หากต้องการอัปโหลดไดเรกทอรีพร้อมไดเรกทอรีย่อย ให้คลิกปุ่มอัปโหลดที่มุมขวาบนแล้วเลือก <strong>Folder</strong> หรือลากไฟล์และไดเรกทอรีมาวางในหน้าต่าง</li>
-<li data-bai-block="25">หากต้องการย้ายรายการ ให้เลือกรายการ คลิกปุ่มลูกศรที่มุมขวาบน เลือกปลายทาง แล้วคลิก <strong>Move</strong></li>
-</ul>
-<p data-bai-block="26">หากอัปโหลดไปยังโฟลเดอร์ที่เมานต์แบบอ่านอย่างเดียว จะเกิดข้อผิดพลาดของเซิร์ฟเวอร์ ดูฟังก์ชันอื่นได้ใน<a href="https://filebrowser.org">เอกสารของ FileBrowser</a></p>
-<p><a id="using-sftp-server"></a></p>
-<h2 data-bai-block="27" id="folder_transfer-ใชเซรฟเวอร-sftp">ใช้เซิร์ฟเวอร์ SFTP<a class="hash-link" href="#folder_transfer-ใชเซรฟเวอร-sftp" aria-label="Direct link to ใช้เซิร์ฟเวอร์ SFTP">#</a></h2>
-<p data-bai-block="28">เซิร์ฟเวอร์ SFTP ใช้เชื่อมต่อไคลเอนต์ SSH และ SFTP ในคอมพิวเตอร์ของคุณกับโฟลเดอร์จัดเก็บ</p>
-<p data-bai-block="29">ก่อนเริ่ม ให้ไปที่การตั้งค่าผู้ใช้ แล้วลงทะเบียนคีย์สาธารณะ SSH ใน<a href="./my_account.html#user-ssh-keypair-management">การจัดการคู่คีย์ SSH</a> ตอนเชื่อมต่อจะใช้คีย์ส่วนตัวที่เข้าคู่กัน</p>
-<p><a id="execute-sftp-server-from-folder-explorer-dialog-in-data-page"></a></p>
-<h3 data-bai-block="30" id="folder_transfer-เชอมตอโฟลเดอรผาน-sftp">เชื่อมต่อโฟลเดอร์ผ่าน SFTP<a class="hash-link" href="#folder_transfer-เชอมตอโฟลเดอรผาน-sftp" aria-label="Direct link to เชื่อมต่อโฟลเดอร์ผ่าน SFTP">#</a></h3>
+<h3 data-bai-block="23" id="folder_transfer-ใช-filebrowser-กบหลายโฟลเดอร">ใช้ FileBrowser กับหลายโฟลเดอร์<a class="hash-link" href="#folder_transfer-ใช-filebrowser-กบหลายโฟลเดอร" aria-label="Direct link to ใช้ FileBrowser กับหลายโฟลเดอร์">#</a></h3>
 <ol>
-<li data-bai-block="31">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
-<li data-bai-block="32">ที่มุมขวาบนของตัวสำรวจโฟลเดอร์ คลิก <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> เซสชันจะเริ่มขึ้น และการแจ้งเตือนจะแสดงความคืบหน้า เซสชันนี้ไม่มีผลต่อการใช้ทรัพยากรของคุณ</li>
-<li data-bai-block="33">คลิก <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> ในการแจ้งเตือน กล่องโต้ตอบ <strong>การเชื่อมต่อ SSH / SFTP</strong> จะเปิดขึ้น</li>
-<li data-bai-block="34">เชื่อมต่อด้วย <strong>โฮสต์</strong> และ <strong>พอร์ต</strong> ที่แสดง หรือคัดลอกคำสั่งจาก <strong>ตัวอย่างการเชื่อมต่อ</strong></li>
+<li data-bai-block="24"><a href="./sessions_all.html#start-a-new-session">เริ่มเซสชัน</a>ด้วยอิมเมจ <strong>FileBrowser</strong> หรืออิมเมจอื่นที่รองรับ แล้วเมานต์โฟลเดอร์ที่ต้องใช้</li>
+<li data-bai-block="25">เมื่อเซสชันพร้อม เปิด <strong>FileBrowser</strong> จาก<a href="./session_apps.html#use_session">ตัวเปิดแอป</a></li>
+</ol>
+<p data-bai-block="26">FileBrowser จะแสดง <code>/home/work</code> ซึ่งมีโฟลเดอร์ที่เมานต์ไว้ทั้งหมด ไฟล์ที่อยู่นอกโฟลเดอร์ที่เมานต์จะหายไปเมื่อเซสชันยุติ</p>
+<p><a id="basic-usage-examples-of-filebrowser"></a></p>
+<h3 data-bai-block="27" id="folder_transfer-อปโหลดและยายไฟลใน-filebrowser">อัปโหลดและย้ายไฟล์ใน FileBrowser<a class="hash-link" href="#folder_transfer-อปโหลดและยายไฟลใน-filebrowser" aria-label="Direct link to อัปโหลดและย้ายไฟล์ใน FileBrowser">#</a></h3>
+<ul>
+<li data-bai-block="28">หากต้องการอัปโหลดไดเรกทอรีพร้อมไดเรกทอรีย่อย ให้คลิกปุ่มอัปโหลดที่มุมขวาบนแล้วเลือก <strong>Folder</strong> หรือลากไฟล์และไดเรกทอรีมาวางในหน้าต่าง</li>
+<li data-bai-block="29">หากต้องการดาวน์โหลดไดเรกทอรี จะใช้ตัวสำรวจโฟลเดอร์ก็ได้ โดยคลิก <strong>ดาวน์โหลด</strong> ข้างชื่อ จะได้ไฟล์บีบอัดไฟล์เดียว</li>
+<li data-bai-block="30">หากต้องการย้ายรายการ ให้เลือกรายการ คลิกปุ่มลูกศรที่มุมขวาบน เลือกปลายทาง แล้วคลิก <strong>Move</strong></li>
+</ul>
+<p data-bai-block="31">หากอัปโหลดไปยังโฟลเดอร์ที่เมานต์แบบอ่านอย่างเดียว จะเกิดข้อผิดพลาดของเซิร์ฟเวอร์ ดูฟังก์ชันอื่นได้ใน<a href="https://filebrowser.org">เอกสารของ FileBrowser</a></p>
+<p><a id="using-sftp-server"></a></p>
+<h2 data-bai-block="32" id="folder_transfer-ใชเซรฟเวอร-sftp">ใช้เซิร์ฟเวอร์ SFTP<a class="hash-link" href="#folder_transfer-ใชเซรฟเวอร-sftp" aria-label="Direct link to ใช้เซิร์ฟเวอร์ SFTP">#</a></h2>
+<p data-bai-block="33">เซิร์ฟเวอร์ SFTP ใช้เชื่อมต่อไคลเอนต์ SSH และ SFTP ในคอมพิวเตอร์ของคุณกับโฟลเดอร์จัดเก็บ</p>
+<p data-bai-block="34">ก่อนเริ่ม ให้ไปที่การตั้งค่าผู้ใช้ แล้วลงทะเบียนคีย์สาธารณะ SSH ใน<a href="./my_account.html#user-ssh-keypair-management">การจัดการคู่คีย์ SSH</a> ตอนเชื่อมต่อจะใช้คีย์ส่วนตัวที่เข้าคู่กัน</p>
+<p><a id="execute-sftp-server-from-folder-explorer-dialog-in-data-page"></a></p>
+<h3 data-bai-block="35" id="folder_transfer-เชอมตอโฟลเดอรผาน-sftp">เชื่อมต่อโฟลเดอร์ผ่าน SFTP<a class="hash-link" href="#folder_transfer-เชอมตอโฟลเดอรผาน-sftp" aria-label="Direct link to เชื่อมต่อโฟลเดอร์ผ่าน SFTP">#</a></h3>
+<ol>
+<li data-bai-block="36">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
+<li data-bai-block="37">ที่มุมขวาบนของตัวสำรวจโฟลเดอร์ คลิก <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> เซสชันจะเริ่มขึ้น และการแจ้งเตือนจะแสดงความคืบหน้า เซสชันนี้ไม่มีผลต่อการใช้ทรัพยากรของคุณ</li>
+<li data-bai-block="38">คลิก <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> ในการแจ้งเตือน กล่องโต้ตอบ <strong>การเชื่อมต่อ SSH / SFTP</strong> จะเปิดขึ้น</li>
+<li data-bai-block="39">เชื่อมต่อด้วย <strong>โฮสต์</strong> และ <strong>พอร์ต</strong> ที่แสดง หรือคัดลอกคำสั่งจาก <strong>ตัวอย่างการเชื่อมต่อ</strong> หากใช้โปรแกรม SFTP ให้ใส่ชื่อผู้ใช้เป็น <code>work</code> และเลือกไฟล์คีย์ส่วนตัวของคุณด้วย</li>
 </ol>
 <div class="admonition admonition-warning">
-<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="36">คัดลอกไฟล์ไปไว้ใน <code>/home/work/&lt;ชื่อโฟลเดอร์&gt;</code> ไฟล์ที่อยู่ที่อื่นจะหายไปเมื่อเซสชันยุติ</p>
+<p data-bai-block="41">คัดลอกไฟล์ไปไว้ใน <code>/home/work/&lt;ชื่อโฟลเดอร์&gt;</code> ไฟล์ที่อยู่ที่อื่นจะหายไปเมื่อเซสชันยุติ ก่อนยุติเซสชัน ให้ตรวจดูในตัวสำรวจโฟลเดอร์ว่ามีไฟล์ของคุณอยู่แล้ว</p>
 </div></div>
 
 
-<p data-bai-block="37">เซสชันแบบนี้มีจำนวนจำกัด หากไม่มีการถ่ายโอนเป็นเวลานาน ระบบอาจยุติเซสชันให้อัตโนมัติ ดูเซสชันเหล่านี้ได้ใน <strong>เซสชันอัปโหลด</strong> ในหน้า <strong>เซสชัน</strong></p>
-<p data-bai-block="38">หากปุ่ม <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> ใช้ไม่ได้ ให้ชี้เมาส์ที่ปุ่มเพื่อดูสาเหตุ สิ่งที่ต้องมีคือ</p>
+<p data-bai-block="42">เซสชันเหล่านี้แสดงใน <strong>เซสชันอัปโหลด</strong> ในหน้า <strong>เซสชัน</strong> และมีจำนวนจำกัด หากไม่มีการถ่ายโอนเป็นเวลานาน ระบบอาจยุติเซสชันโดยอัตโนมัติ</p>
+<p data-bai-block="43">หากปุ่ม <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> ใช้ไม่ได้ ให้ชี้เมาส์ที่ปุ่มเพื่อดูสาเหตุ สิ่งที่ต้องมีคือ</p>
 <ul>
-<li data-bai-block="39">กลุ่มทรัพยากรที่คุณมองเห็นในโปรเจกต์ปัจจุบัน</li>
-<li data-bai-block="40">สิทธิ์ที่ให้โปรเจกต์ปัจจุบันเมานต์โฟลเดอร์จากโฮสต์จัดเก็บของโฟลเดอร์นี้ได้</li>
-<li data-bai-block="41">กลุ่มทรัพยากรสำหรับ SFTP บนโฮสต์จัดเก็บนั้น และอิมเมจสำหรับ SFTP ที่ติดตั้งไว้แล้ว</li>
+<li data-bai-block="44">กลุ่มทรัพยากรที่คุณมองเห็นในโปรเจกต์ปัจจุบัน</li>
+<li data-bai-block="45">สิทธิ์ที่ให้โปรเจกต์ปัจจุบันเมานต์โฟลเดอร์จากโฮสต์จัดเก็บของโฟลเดอร์นี้ได้</li>
+<li data-bai-block="46">กลุ่มทรัพยากรสำหรับ SFTP บนโฮสต์จัดเก็บนั้น และอิมเมจสำหรับ SFTP ที่ติดตั้งไว้แล้ว</li>
 </ul>
-<p data-bai-block="42">หากต้องการเชื่อมต่อเซสชันที่ใช้ทำงานอยู่แล้ว ดู<a href="./sftp_to_container.html#ssh-sftp-container">วิธีเชื่อมต่อเซสชันการคำนวณด้วย SSH และ SFTP</a></p>
+<p data-bai-block="47">หากขาดสิ่งใดในรายการนี้ ให้เลือกโปรเจกต์อื่นบนแถบด้านบน หรือสอบถามผู้ดูแลระบบ</p>
+<p data-bai-block="48">หากต้องการเชื่อมต่อเซสชันที่ใช้ทำงานอยู่แล้ว ดู<a href="./sftp_to_container.html#ssh-sftp-container">การเชื่อมต่อ SSH / SFTP</a></p>
 
 </section>
     <div class="page-footer">
