@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Start From URL" />
   <meta name="twitter:description" content="You can bring a notebook, a repository or a model into Backend.AI from its web address, without downloading it to your computer first." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start From URL","inLanguage":"en","description":"You can bring a notebook, a repository or a model into Backend.AI from its web address, without downloading it to your computer first.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start From URL","inLanguage":"en","description":"You can bring a notebook, a repository or a model into Backend.AI from its web address, without downloading it to your computer first.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/en/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -167,10 +167,10 @@
 <p data-bai-block="4">The session downloads the notebook, not your browser. The address must be reachable from the session, so <code>localhost</code> and <code>127.0.0.1</code> do not work. Addresses with a port, a space (<code>%20</code>) or a <code>?</code> part are not accepted.</p>
 <ol>
 <li data-bai-block="5">In <strong>Import Notebook</strong>, enter the address of the notebook in <strong>Notebook URL</strong>. It must end with <code>.ipynb</code>. The address of a notebook page on GitHub works too.</li>
-<li data-bai-block="6">Click <strong>Import &amp; Run</strong>. A session starts and downloads the notebook to <code>/home/work</code>. To choose the environment and resources yourself, or to mount a folder, open the menu next to the button and click <strong>Start with options</strong>.</li>
+<li data-bai-block="6">Click <strong>Import &amp; Run</strong>. A session starts and downloads the notebook to <code>/home/work</code>. To choose the environment and resources yourself, or to mount a folder where you can keep the notebook, open the menu next to the button and click <strong>Start with options</strong>.</li>
 <li data-bai-block="7">When the session runs, click <strong>Launch Jupyter Notebook</strong> in the notification. If you closed it, open Jupyter from the <a href="./session_apps.html#use_session">app launcher</a> of the session.</li>
 </ol>
-<p data-bai-block="8">The notebook is deleted when the session ends. To keep it, copy it to a mounted folder.</p>
+<p data-bai-block="8">The notebook is deleted when the session ends. To keep it, copy it to a mounted folder. If the session has none, download it to your computer in Jupyter.</p>
 <p><figure data-bai-block="9" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>Figure 17.1</figcaption></figure>
 </p>
 <p data-bai-block="10">To share your notebook, enter its address and copy the badge code at the bottom of the tab into your README or web page. People with an account on this WebUI click the badge and then <strong>Import &amp; Run</strong>.</p>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="클러스터 세션" />
   <meta name="twitter:description" content="클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클러스터 세션","inLanguage":"ko","description":"클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/ko/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클러스터 세션","inLanguage":"ko","description":"클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/ko/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -172,7 +172,7 @@
 <li data-bai-block="7">평소처럼 <a href="./sessions_all.html#start-a-new-session">새 세션을 시작</a>하고 데이터와 코드를 둘 폴더를 마운트합니다. 그 밖의 파일과 <code>main1</code>에 설치한 패키지는 다른 컨테이너에 없습니다.</li>
 <li data-bai-block="8"><strong>자원 할당</strong>에서 컨테이너 하나의 자원을 정합니다. 모든 컨테이너에 같은 양이 할당됩니다. CPU 코어를 4개로 정하고 컨테이너를 3개 만들면 세션은 코어 12개를 씁니다. 가속기는 정수로만 정할 수 있습니다.</li>
 <li data-bai-block="9"><strong>클러스터 모드 설정</strong>에서 모드를 선택합니다.<ul>
-<li data-bai-block="10"><strong>단일 노드</strong>: 모든 컨테이너가 에이전트 하나에서 실행되어 데이터를 빠르게 주고받습니다. 모두 들어갈 만한 에이전트가 없으면 세션이 <strong>PENDING</strong> 상태로 기다립니다. 그럴 때는 자원을 줄이거나 <strong>다중 노드</strong>를 선택하세요.</li>
+<li data-bai-block="10"><strong>단일 노드</strong>: 모든 컨테이너가 에이전트 하나에서 실행되어 데이터를 빠르게 주고받습니다. 모두 들어갈 만한 에이전트가 없으면 세션이 <strong>PENDING</strong> 상태로 기다립니다. 그럴 때는 세션을 종료하고, 자원을 줄이거나 <strong>다중 노드</strong>로 바꿔 새로 시작하세요.</li>
 <li data-bai-block="11"><strong>다중 노드</strong>: 컨테이너마다 따로 배치되어 에이전트 하나나 여러 개에서 실행됩니다. 에이전트 하나로는 모자랄 때 선택합니다. 처음에는 이 모드가 선택되어 있습니다.</li>
 </ul>
 </li>

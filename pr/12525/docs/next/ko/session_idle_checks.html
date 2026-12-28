@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="유휴 세션" />
   <meta name="twitter:description" content="너무 오래 실행되거나 거의 쓰지 않는 세션은 Backend.AI가 자동으로 종료합니다. 언제 종료될지 미리 보고 대비할 수 있습니다. 어떤 검사를 적용하고 기준을 얼마로 할지는 관리자가 정합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"유휴 세션","inLanguage":"ko","description":"너무 오래 실행되거나 거의 쓰지 않는 세션은 Backend.AI가 자동으로 종료합니다. 언제 종료될지 미리 보고 대비할 수 있습니다. 어떤 검사를 적용하고 기준을 얼마로 할지는 관리자가 정합니다.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/ko/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"유휴 세션","inLanguage":"ko","description":"너무 오래 실행되거나 거의 쓰지 않는 세션은 Backend.AI가 자동으로 종료합니다. 언제 종료될지 미리 보고 대비할 수 있습니다. 어떤 검사를 적용하고 기준을 얼마로 할지는 관리자가 정합니다.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/ko/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,43 +192,44 @@
 <td>자원을 씁니다. 또는 남길 파일을 마운트한 폴더로 옮기고, 자원을 줄여 세션을 새로 시작합니다.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="11"><strong>최대 세션 수명 시간</strong>과 <strong>네트워크 트래픽 기반 유휴 시간</strong>은 남은 시간이 4시간보다 적으면 주황색, 1시간보다 적으면 빨간색으로 나옵니다. 내 세션이 끝나기 30분 전과 10분 전에 알림을 받으려면 <a href="./header.html#session-monitor">세션 모니터</a>를 켭니다. <strong>사용량 기반 자원 수거</strong>로 끝날 때는 이 알림이 오지 않습니다.</p>
-<h2 data-bai-block="12" id="session_idle_checks-자원-사용률을-재는-방법">자원 사용률을 재는 방법<a class="hash-link" href="#session_idle_checks-자원-사용률을-재는-방법" aria-label="Direct link to 자원 사용률을 재는 방법">#</a></h2>
-<p data-bai-block="13">새 세션에는 유예 기간이 있으며, <strong>최초 회수 판단까지</strong> 남은 시간으로 나옵니다. 이 기간에는 세션을 쓰지 않아도 <strong>사용량 기반 자원 수거</strong>로 종료되지 않습니다.</p>
-<p data-bai-block="14">그다음부터는 관리자가 정한 최근 기간의 평균 사용률을 봅니다. 기간이 얼마인지는 관리자에게 물어보세요. GPU를 잠깐 써도 유예 기간이 다시 시작되지는 않으며, 평균만 따집니다. 기준이 없거나 세션에 없는 자원은 검사하지 않습니다.</p>
-<p data-bai-block="15">유예 기간이 끝나면 이 검사에는 남은 시간이 나오지 않습니다. 세션이 실행되는 동안 <strong>회수 여부 확인 중</strong>이 계속 보이며, 얼마나 안전한지는 <a href="#reclamation-status">단계</a>로 확인합니다.</p>
+<p data-bai-block="11">마운트한 폴더가 없는 세션이면 Jupyter의 파일 목록 같은 곳에서 파일을 내 컴퓨터로 내려받으세요. 실행 중인 세션에는 폴더를 추가할 수 없습니다.</p>
+<p data-bai-block="12"><strong>최대 세션 수명 시간</strong>과 <strong>네트워크 트래픽 기반 유휴 시간</strong>은 남은 시간이 4시간보다 적으면 주황색, 1시간보다 적으면 빨간색으로 나옵니다. 내 세션이 끝나기 30분 전과 10분 전에 알림을 받으려면 <a href="./header.html#session-monitor">세션 모니터</a>를 켭니다. <strong>사용량 기반 자원 수거</strong>로 끝날 때는 이 알림이 오지 않습니다.</p>
+<h2 data-bai-block="13" id="session_idle_checks-자원-사용률을-재는-방법">자원 사용률을 재는 방법<a class="hash-link" href="#session_idle_checks-자원-사용률을-재는-방법" aria-label="Direct link to 자원 사용률을 재는 방법">#</a></h2>
+<p data-bai-block="14">새 세션에는 유예 기간이 있으며, <strong>최초 회수 판단까지</strong> 남은 시간으로 나옵니다. 이 기간에는 세션을 쓰지 않아도 <strong>사용량 기반 자원 수거</strong>로 종료되지 않습니다.</p>
+<p data-bai-block="15">그다음부터는 관리자가 정한 최근 기간의 평균 사용률을 봅니다. 기간이 얼마인지는 관리자에게 물어보세요. GPU를 잠깐 써도 유예 기간이 다시 시작되지는 않으며, 평균만 따집니다. 기준이 없거나 세션에 없는 자원은 검사하지 않습니다.</p>
+<p data-bai-block="16">유예 기간이 끝나면 이 검사에는 남은 시간이 나오지 않습니다. 세션이 실행되는 동안 <strong>회수 여부 확인 중</strong>이 계속 보이며, 얼마나 안전한지는 <a href="#reclamation-status">단계</a>로 확인합니다.</p>
 <p><a id="reclamation-status"></a></p>
-<h2 data-bai-block="16" id="session_idle_checks-기준에-얼마나-가까운지-보기">기준에 얼마나 가까운지 보기<a class="hash-link" href="#session_idle_checks-기준에-얼마나-가까운지-보기" aria-label="Direct link to 기준에 얼마나 가까운지 보기">#</a></h2>
-<p data-bai-block="17">세션 목록의 <strong>자원 수거 상태</strong> 열에는 세 단계 중 하나가 나옵니다. <strong>사용량 기반 자원 수거</strong> 검사가 없거나 아직 잰 값이 없는 세션에는 <code>-</code>가 나옵니다.</p>
+<h2 data-bai-block="17" id="session_idle_checks-기준에-얼마나-가까운지-보기">기준에 얼마나 가까운지 보기<a class="hash-link" href="#session_idle_checks-기준에-얼마나-가까운지-보기" aria-label="Direct link to 기준에 얼마나 가까운지 보기">#</a></h2>
+<p data-bai-block="18">세션 목록의 <strong>자원 수거 상태</strong> 열에는 세 단계 중 하나가 나옵니다. <strong>사용량 기반 자원 수거</strong> 검사가 없거나 아직 잰 값이 없는 세션에는 <code>-</code>가 나옵니다.</p>
 <table>
 <thead>
-<tr data-bai-block="18">
+<tr data-bai-block="19">
 <th>단계</th>
 <th>평균 사용률</th>
 <th>기준이 5%일 때</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="19">
+<tbody><tr data-bai-block="20">
 <td><strong>안전</strong></td>
 <td>기준의 10배 이상</td>
 <td>50% 이상</td>
 </tr>
-<tr data-bai-block="20">
+<tr data-bai-block="21">
 <td><strong>경고</strong></td>
 <td>기준의 2배 이상, 10배 미만</td>
 <td>10% 이상, 50% 미만</td>
 </tr>
-<tr data-bai-block="21">
+<tr data-bai-block="22">
 <td><strong>위험</strong></td>
 <td>기준의 2배 미만</td>
 <td>10% 미만</td>
 </tr>
 </tbody></table>
-<p data-bai-block="22"><strong>위험</strong>은 평균이 기준에 가깝거나 이미 기준보다 낮다는 뜻입니다. 세션이 곧 종료될 수 있으므로 바로 대비하세요.</p>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>그림 15.1</figcaption></figure>
+<p data-bai-block="23"><strong>위험</strong>은 평균이 기준에 가깝거나 이미 기준보다 낮다는 뜻입니다. 세션이 곧 종료될 수 있으므로 바로 대비하세요.</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>그림 15.1</figcaption></figure>
 </p>
-<p data-bai-block="24">자원별로 보려면 단계 옆의 정보 아이콘에 마우스를 올립니다. 예를 들어 <code>(현 12% | 기준 5%)</code>는 평균 사용률이 12%이고, 5%보다 낮아지면 세션이 종료될 수 있다는 뜻입니다. 자원 하나만 기준보다 낮아도 종료되는지, 모두 낮아야 종료되는지는 첫 문장에 나옵니다.</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:436px" loading="lazy" decoding="async" width="872" height="434" /><figcaption>그림 15.2</figcaption></figure>
+<p data-bai-block="25">자원별로 보려면 단계 옆의 정보 아이콘에 마우스를 올립니다. 예를 들어 <code>(현 12% | 기준 5%)</code>는 평균 사용률이 12%이고, 5%보다 낮아지면 세션이 종료될 수 있다는 뜻입니다. 자원 하나만 기준보다 낮아도 종료되는지, 모두 낮아야 종료되는지는 첫 문장에 나옵니다.</p>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:436px" loading="lazy" decoding="async" width="872" height="434" /><figcaption>그림 15.2</figcaption></figure>
 </p>
 
 </section>

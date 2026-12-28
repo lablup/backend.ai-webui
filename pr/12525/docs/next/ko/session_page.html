@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="세션" />
   <meta name="twitter:description" content="세션 페이지에서는 내 연산 세션을 찾아 자원 사용량과 로그를 보고, 이름을 바꾸거나 세션을 종료합니다. 세션을 새로 만드는 방법은 새 세션 시작에 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"세션 페이지에서는 내 연산 세션을 찾아 자원 사용량과 로그를 보고, 이름을 바꾸거나 세션을 종료합니다. 세션을 새로 만드는 방법은 새 세션 시작에 있습니다.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/ko/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"세션 페이지에서는 내 연산 세션을 찾아 자원 사용량과 로그를 보고, 이름을 바꾸거나 세션을 종료합니다. 세션을 새로 만드는 방법은 새 세션 시작에 있습니다.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/ko/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -228,7 +228,7 @@
 <p data-bai-block="31">세션 이름을 클릭합니다. 세션 상세 정보 패널에 실행 환경, 마운트한 폴더, 할당된 자원과 사용량이 나오고, <strong>커널</strong>에는 세션의 컨테이너가 나옵니다.</p>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/session_detail.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1678" /><figcaption>그림 10.4</figcaption></figure>
 </p>
-<p data-bai-block="33">오른쪽 위의 버튼으로 <a href="./session_apps.html#use_session">앱을 열고</a>, 로그를 보고, 세션을 종료합니다. 실행 중인 세션에 <a href="./session_idle_checks.html#idleness-checks">유휴 상태 검사</a>가 적용되면 <strong>자원 수거 상태</strong>에 남은 시간이나 사용률의 단계가 나옵니다. 요청한 것보다 자원이 적게 할당되었다면 경고가 나타납니다.</p>
+<p data-bai-block="33">오른쪽 위의 버튼으로 <a href="./session_apps.html#use_session">앱을 열고</a>, 로그를 보고, 세션을 종료합니다. 실행 중인 세션에 <a href="./session_idle_checks.html#idleness-checks">유휴 상태 검사</a>가 적용되면 <strong>자원 수거 상태</strong>에 세션이 자동으로 종료될 때까지 남은 시간이나, 종료 기준에 얼마나 가까운지가 나옵니다. 요청한 것보다 자원이 적게 할당되었다면 경고가 나타납니다.</p>
 <p><a id="session-scheduling-history"></a></p>
 <h3 data-bai-block="34" id="session_page-스케줄링-기록에서-세션이-시작되지-않는-이유-찾기">스케줄링 기록에서 세션이 시작되지 않는 이유 찾기<a class="hash-link" href="#session_page-스케줄링-기록에서-세션이-시작되지-않는-이유-찾기" aria-label="Direct link to 스케줄링 기록에서 세션이 시작되지 않는 이유 찾기">#</a></h3>
 <p data-bai-block="35">세션이 계속 <strong>PENDING</strong>이거나 시작에 실패했다면 스케줄링 기록에 이유가 남아 있습니다.</p>
@@ -318,7 +318,7 @@
 </p>
 <p><a id="force-terminate-a-session"></a></p>
 <h3 data-bai-block="74" id="session_page-멈춘-세션-강제로-종료하기">멈춘 세션 강제로 종료하기<a class="hash-link" href="#session_page-멈춘-세션-강제로-종료하기" aria-label="Direct link to 멈춘 세션 강제로 종료하기">#</a></h3>
-<p data-bai-block="75">세션 상태가 지나치게 오래 바뀌지 않을 때만 쓰세요. 자원을 기다리는 <strong>PENDING</strong> 상태의 세션에는 보통의 <strong>종료</strong>로 충분합니다. <strong>ERROR</strong> 상태의 세션은 이미 끝난 것이어서 강제로 종료할 수 없습니다.</p>
+<p data-bai-block="75">먼저 보통의 <strong>종료</strong>를 클릭하고 기다리세요. 컨테이너를 정리하는 데 시간이 걸릴 수 있습니다. 그래도 세션 상태가 지나치게 오래 바뀌지 않을 때만, 관리자에게 물어본 뒤에 강제로 종료하세요. 자원을 기다리는 <strong>PENDING</strong> 상태의 세션에는 보통의 <strong>종료</strong>로 충분합니다. <strong>ERROR</strong> 상태의 세션은 이미 끝난 것이어서 강제로 종료할 수 없습니다.</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="76" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">

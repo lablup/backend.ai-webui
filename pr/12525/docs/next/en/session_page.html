@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Sessions" />
   <meta name="twitter:description" content="On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them.","dateModified":"2026-12-28T16:39:32.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -228,7 +228,7 @@
 <p data-bai-block="31">Click a session name. The session detail panel shows the environment, the mounted folders, the allocated resources and their usage, and the containers under <strong>Kernels</strong>.</p>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/session_detail.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1678" /><figcaption>Figure 10.4</figcaption></figure>
 </p>
-<p data-bai-block="33">The buttons at the top right <a href="./session_apps.html#use_session">open apps</a>, show the logs and terminate the session. While an <a href="./session_idle_checks.html#idleness-checks">idleness check</a> applies to a running session, <strong>Reclamation Status</strong> shows the time left, or how close the session is to the threshold. A warning appears if the session got fewer resources than you requested.</p>
+<p data-bai-block="33">The buttons at the top right <a href="./session_apps.html#use_session">open apps</a>, show the logs and terminate the session. While an <a href="./session_idle_checks.html#idleness-checks">idleness check</a> applies to a running session, <strong>Reclamation Status</strong> shows the time left until the session is terminated, or how close it is to the threshold. A warning appears if the session got fewer resources than you requested.</p>
 <p><a id="session-scheduling-history"></a></p>
 <h3 data-bai-block="34" id="session_page-see-in-the-scheduling-history-why-a-session-does-not-start">See in the scheduling history why a session does not start<a class="hash-link" href="#session_page-see-in-the-scheduling-history-why-a-session-does-not-start" aria-label="Direct link to See in the scheduling history why a session does not start">#</a></h3>
 <p data-bai-block="35">A session that stays in <strong>PENDING</strong> or fails to start leaves the reason in its scheduling history.</p>
@@ -318,7 +318,7 @@
 </p>
 <p><a id="force-terminate-a-session"></a></p>
 <h3 data-bai-block="74" id="session_page-force-a-stuck-session-to-end">Force a stuck session to end<a class="hash-link" href="#session_page-force-a-stuck-session-to-end" aria-label="Direct link to Force a stuck session to end">#</a></h3>
-<p data-bai-block="75">Do this only when the status of a session has not changed for an unusually long time. For a session in <strong>PENDING</strong>, which only waits for resources, the normal <strong>Terminate</strong> is enough. A session in <strong>ERROR</strong> has already ended and cannot be force-terminated.</p>
+<p data-bai-block="75">Click the normal <strong>Terminate</strong> first and wait, because removing the containers can take a while. Force the session to end only if its status still does not change for an unusually long time, and ask your administrator first. For a session in <strong>PENDING</strong>, which only waits for resources, the normal <strong>Terminate</strong> is enough. A session in <strong>ERROR</strong> has already ended and cannot be force-terminated.</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="76" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">

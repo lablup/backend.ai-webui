@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Cluster Sessions" />
   <meta name="twitter:description" content="A cluster session is one session that runs on several containers, so that you can train or compute on more resources than one container has." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session is one session that runs on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cluster Sessions","inLanguage":"en","description":"A cluster session is one session that runs on several containers, so that you can train or compute on more resources than one container has.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/en/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -172,7 +172,7 @@
 <li data-bai-block="7"><a href="./sessions_all.html#start-a-new-session">Start a new session</a> as usual and mount a folder for your data and code. Other files, and packages you install in <code>main1</code>, are not in the other containers.</li>
 <li data-bai-block="8">In <strong>Resource Allocation</strong>, set the resources of one container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.</li>
 <li data-bai-block="9">In <strong>Cluster Mode</strong>, select a mode:<ul>
-<li data-bai-block="10"><strong>Single Node</strong>: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays <strong>PENDING</strong>. Then use fewer resources or <strong>Multi Node</strong>.</li>
+<li data-bai-block="10"><strong>Single Node</strong>: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays <strong>PENDING</strong>. In that case, terminate it and start a new session with fewer resources or with <strong>Multi Node</strong>.</li>
 <li data-bai-block="11"><strong>Multi Node</strong>: each container is placed by itself, on one or several agents. Choose this when one agent is too small. It is selected at first.</li>
 </ul>
 </li>

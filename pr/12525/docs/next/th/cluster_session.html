@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เซสชันคลัสเตอร์" />
   <meta name="twitter:description" content="เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันคลัสเตอร์","inLanguage":"th","description":"เซสชันคลัสเตอร์คือเซสชันเดียวที่ทำงานบนหลายคอนเทนเนอร์ จึงฝึกโมเดลหรือคำนวณโดยใช้ทรัพยากรได้มากกว่าที่คอนเทนเนอร์เดียวมี…","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/th/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -172,7 +172,7 @@
 <li data-bai-block="7"><a href="./sessions_all.html#start-a-new-session">เริ่มเซสชันใหม่</a>ตามปกติ และเมานต์โฟลเดอร์สำหรับข้อมูลและโค้ด ไฟล์อื่นและแพ็กเกจที่ติดตั้งใน <code>main1</code> จะไม่มีในคอนเทนเนอร์อื่น</li>
 <li data-bai-block="8">ใน <strong>การจัดสรรทรัพยากร</strong> กำหนดทรัพยากรของหนึ่งคอนเทนเนอร์ ทุกคอนเทนเนอร์จะได้เท่ากัน หากกำหนด CPU 4 คอร์และใช้สามคอนเทนเนอร์ เซสชันจะใช้ 12 คอร์ ตัวเร่งกำหนดได้เฉพาะจำนวนเต็ม</li>
 <li data-bai-block="9">ใน <strong>โหมดคลัสเตอร์</strong> เลือกโหมด<ul>
-<li data-bai-block="10"><strong>โหนดเดี่ยว</strong>: ทุกคอนเทนเนอร์ทำงานบนเอเจนต์เดียว จึงแลกเปลี่ยนข้อมูลกันได้เร็ว หากไม่มีเอเจนต์ใดมีที่ว่างพอสำหรับทุกคอนเทนเนอร์ เซสชันจะค้างอยู่ที่ <strong>PENDING</strong> ให้ลดทรัพยากรหรือใช้ <strong>หลายโหนด</strong></li>
+<li data-bai-block="10"><strong>โหนดเดี่ยว</strong>: ทุกคอนเทนเนอร์ทำงานบนเอเจนต์เดียว จึงแลกเปลี่ยนข้อมูลกันได้เร็ว หากไม่มีเอเจนต์ใดมีที่ว่างพอสำหรับทุกคอนเทนเนอร์ เซสชันจะค้างอยู่ที่ <strong>PENDING</strong> ในกรณีนั้น ให้ยุติเซสชัน แล้วเริ่มเซสชันใหม่โดยลดทรัพยากรหรือใช้ <strong>หลายโหนด</strong></li>
 <li data-bai-block="11"><strong>หลายโหนด</strong>: ระบบจะจัดวางแต่ละคอนเทนเนอร์แยกกัน บนเอเจนต์เดียวหรือหลายเอเจนต์ เลือกโหมดนี้เมื่อเอเจนต์เดียวเล็กเกินไป โหมดนี้เป็นค่าเริ่มต้น</li>
 </ul>
 </li>

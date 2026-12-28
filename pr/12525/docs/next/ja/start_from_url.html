@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="URLから開始" />
   <meta name="twitter:description" content="ノートブック、リポジトリ、モデルを、手元のコンピューターにダウンロードせずに、WebのアドレスからBackend.AIに取り込めます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URLから開始","inLanguage":"ja","description":"ノートブック、リポジトリ、モデルを、手元のコンピューターにダウンロードせずに、WebのアドレスからBackend.AIに取り込めます。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URLから開始","inLanguage":"ja","description":"ノートブック、リポジトリ、モデルを、手元のコンピューターにダウンロードせずに、WebのアドレスからBackend.AIに取り込めます。","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/ja/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -167,10 +167,10 @@
 <p data-bai-block="4">ノートブックをダウンロードするのは、ブラウザではなくセッションです。セッションから接続できるアドレスが必要なため、<code>localhost</code>や<code>127.0.0.1</code>は使えません。ポート番号、スペース（<code>%20</code>）、<code>?</code>以降の部分を含むアドレスも使えません。</p>
 <ol>
 <li data-bai-block="5"><strong>ノートブック取り込み</strong>で、<strong>ノートブックのURL</strong>にノートブックのアドレスを入力します。<code>.ipynb</code>で終わるアドレスを指定します。GitHubのノートブックのページのアドレスも使えます。</li>
-<li data-bai-block="6"><strong>インポート &amp; 実行</strong>をクリックします。セッションが開始され、ノートブックが<code>/home/work</code>にダウンロードされます。環境とリソースを自分で選んだり、フォルダをマウントしたりするには、ボタンの横のメニューを開き、<strong>オプション付きで開始</strong>をクリックします。</li>
+<li data-bai-block="6"><strong>インポート &amp; 実行</strong>をクリックします。セッションが開始され、ノートブックが<code>/home/work</code>にダウンロードされます。環境とリソースを自分で選んだり、ノートブックを残すフォルダをマウントしたりするには、ボタンの横のメニューを開き、<strong>オプション付きで開始</strong>をクリックします。</li>
 <li data-bai-block="7">セッションが実行されたら、通知の<strong>Jupyter Notebook アプリを起動</strong>をクリックします。通知を閉じた場合は、セッションの<a href="./session_apps.html#use_session">アプリランチャー</a>からJupyterを開きます。</li>
 </ol>
-<p data-bai-block="8">ノートブックは、セッションが終了すると削除されます。残しておくには、マウントしたフォルダにコピーします。</p>
+<p data-bai-block="8">ノートブックは、セッションが終了すると削除されます。残しておくには、マウントしたフォルダにコピーします。マウントしたフォルダがない場合は、Jupyterから自分のコンピューターにダウンロードします。</p>
 <p><figure data-bai-block="9" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="960" /><figcaption>図 17.1</figcaption></figure>
 </p>
 <p data-bai-block="10">ノートブックを共有するには、アドレスを入力し、タブの下部にあるバッジのコードをコピーして、READMEやWebページに貼り付けます。このWebUIのアカウントを持つ人は、バッジをクリックし、<strong>インポート &amp; 実行</strong>をクリックして実行できます。</p>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เซสชันที่ไม่ได้ใช้งาน" />
   <meta name="twitter:description" content="ดูได้ว่า Backend.AI จะยุติเซสชันที่ทำงานนานเกินไปหรือแทบไม่ได้ใช้งานเมื่อใด และเตรียมตัวได้ก่อนถึงเวลานั้น…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันที่ไม่ได้ใช้งาน","inLanguage":"th","description":"ดูได้ว่า Backend.AI จะยุติเซสชันที่ทำงานนานเกินไปหรือแทบไม่ได้ใช้งานเมื่อใด และเตรียมตัวได้ก่อนถึงเวลานั้น…","dateModified":"2026-12-28T16:55:32.000Z","url":"https://webui.docs.backend.ai/next/th/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันที่ไม่ได้ใช้งาน","inLanguage":"th","description":"ดูได้ว่า Backend.AI จะยุติเซสชันที่ทำงานนานเกินไปหรือแทบไม่ได้ใช้งานเมื่อใด และเตรียมตัวได้ก่อนถึงเวลานั้น…","dateModified":"2026-12-28T17:07:05.000Z","url":"https://webui.docs.backend.ai/next/th/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,43 +192,44 @@
 <td>ใช้ทรัพยากร หรือย้ายไฟล์ที่ต้องใช้ไปยังโฟลเดอร์ที่เมานต์ แล้วเริ่มเซสชันที่มีทรัพยากรน้อยลง</td>
 </tr>
 </tbody></table>
-<p data-bai-block="11">เวลาที่เหลือของ <strong>อายุการใช้งานสูงสุดของเซสชัน</strong> และ <strong>หมดเวลาเครือข่ายว่าง</strong> จะเป็นสีส้มเมื่อเหลือน้อยกว่า 4 ชั่วโมง และเป็นสีแดงเมื่อเหลือน้อยกว่า 1 ชั่วโมง หากต้องการรับการแจ้งเตือน 30 นาทีและ 10 นาทีก่อนที่เซสชันของคุณเองจะจบ ให้เปิด<a href="./header.html#session-monitor">ตัวตรวจสอบเซสชัน</a> แต่จะไม่มีการแจ้งเตือนนี้สำหรับ <strong>ตัวตรวจสอบการใช้งาน</strong></p>
-<h2 data-bai-block="12" id="session_idle_checks-วธวดการใชทรพยากร">วิธีวัดการใช้ทรัพยากร<a class="hash-link" href="#session_idle_checks-วธวดการใชทรพยากร" aria-label="Direct link to วิธีวัดการใช้ทรัพยากร">#</a></h2>
-<p data-bai-block="13">เซสชันใหม่มี <strong>ระยะเวลาผ่อนผัน</strong> ซึ่งแสดงพร้อมเวลาที่เหลือของระยะนี้ ระหว่างนั้น <strong>ตัวตรวจสอบการใช้งาน</strong> จะไม่ยุติเซสชัน แม้จะไม่ได้ใช้งาน</p>
-<p data-bai-block="14">หลังจากนั้น ตัวตรวจสอบจะดูการใช้งานเฉลี่ยในช่วงเวลาล่าสุด ผู้ดูแลระบบเป็นผู้กำหนดความยาวของช่วงนี้ จึงสอบถามได้ การใช้ GPU เพียงครู่เดียวไม่ทำให้ระยะเวลาผ่อนผันเริ่มใหม่ เพราะนับเฉพาะค่าเฉลี่ย ระบบจะไม่ตรวจสอบทรัพยากรที่ไม่มีเกณฑ์หรือที่เซสชันไม่มี</p>
-<p data-bai-block="15">หลังระยะเวลาผ่อนผัน การตรวจสอบนี้จะไม่มีการนับถอยหลัง ข้อความ <strong>กำลังตรวจสอบการเรียกคืน</strong> จะแสดงตลอดเวลาที่เซสชันทำงาน และ<a href="#reclamation-status">ระดับ</a>จะบอกว่าเซสชันปลอดภัยเพียงใด</p>
+<p data-bai-block="11">หากเซสชันไม่มีโฟลเดอร์ที่เมานต์ ให้ดาวน์โหลดไฟล์มายังคอมพิวเตอร์ของคุณ เช่น จากรายการไฟล์ของ Jupyter เพราะเพิ่มโฟลเดอร์ให้เซสชันที่กำลังทำงานอยู่ไม่ได้</p>
+<p data-bai-block="12">เวลาที่เหลือของ <strong>อายุการใช้งานสูงสุดของเซสชัน</strong> และ <strong>หมดเวลาเครือข่ายว่าง</strong> จะเป็นสีส้มเมื่อเหลือน้อยกว่า 4 ชั่วโมง และเป็นสีแดงเมื่อเหลือน้อยกว่า 1 ชั่วโมง หากต้องการรับการแจ้งเตือน 30 นาทีและ 10 นาทีก่อนที่เซสชันของคุณเองจะจบ ให้เปิด<a href="./header.html#session-monitor">ตัวตรวจสอบเซสชัน</a> แต่จะไม่มีการแจ้งเตือนนี้สำหรับ <strong>ตัวตรวจสอบการใช้งาน</strong></p>
+<h2 data-bai-block="13" id="session_idle_checks-วธวดการใชทรพยากร">วิธีวัดการใช้ทรัพยากร<a class="hash-link" href="#session_idle_checks-วธวดการใชทรพยากร" aria-label="Direct link to วิธีวัดการใช้ทรัพยากร">#</a></h2>
+<p data-bai-block="14">เซสชันใหม่มี <strong>ระยะเวลาผ่อนผัน</strong> ซึ่งแสดงพร้อมเวลาที่เหลือของระยะนี้ ระหว่างนั้น <strong>ตัวตรวจสอบการใช้งาน</strong> จะไม่ยุติเซสชัน แม้จะไม่ได้ใช้งาน</p>
+<p data-bai-block="15">หลังจากนั้น ตัวตรวจสอบจะดูการใช้งานเฉลี่ยในช่วงเวลาล่าสุด ผู้ดูแลระบบเป็นผู้กำหนดความยาวของช่วงนี้ จึงสอบถามได้ การใช้ GPU เพียงครู่เดียวไม่ทำให้ระยะเวลาผ่อนผันเริ่มใหม่ เพราะนับเฉพาะค่าเฉลี่ย ระบบจะไม่ตรวจสอบทรัพยากรที่ไม่มีเกณฑ์หรือที่เซสชันไม่มี</p>
+<p data-bai-block="16">หลังระยะเวลาผ่อนผัน การตรวจสอบนี้จะไม่มีการนับถอยหลัง ข้อความ <strong>กำลังตรวจสอบการเรียกคืน</strong> จะแสดงตลอดเวลาที่เซสชันทำงาน และ<a href="#reclamation-status">ระดับ</a>จะบอกว่าเซสชันปลอดภัยเพียงใด</p>
 <p><a id="reclamation-status"></a></p>
-<h2 data-bai-block="16" id="session_idle_checks-ดวาเซสชนใกลถงเกณฑเพยงใด">ดูว่าเซสชันใกล้ถึงเกณฑ์เพียงใด<a class="hash-link" href="#session_idle_checks-ดวาเซสชนใกลถงเกณฑเพยงใด" aria-label="Direct link to ดูว่าเซสชันใกล้ถึงเกณฑ์เพียงใด">#</a></h2>
-<p data-bai-block="17">คอลัมน์ <strong>สถานะการเรียกคืน</strong> ในรายการเซสชันแสดงหนึ่งในสามระดับ เซสชันที่ไม่ใช้ <strong>ตัวตรวจสอบการใช้งาน</strong> หรือยังไม่มีค่าที่วัดได้จะแสดง <code>-</code></p>
+<h2 data-bai-block="17" id="session_idle_checks-ดวาเซสชนใกลถงเกณฑเพยงใด">ดูว่าเซสชันใกล้ถึงเกณฑ์เพียงใด<a class="hash-link" href="#session_idle_checks-ดวาเซสชนใกลถงเกณฑเพยงใด" aria-label="Direct link to ดูว่าเซสชันใกล้ถึงเกณฑ์เพียงใด">#</a></h2>
+<p data-bai-block="18">คอลัมน์ <strong>สถานะการเรียกคืน</strong> ในรายการเซสชันแสดงหนึ่งในสามระดับ เซสชันที่ไม่ใช้ <strong>ตัวตรวจสอบการใช้งาน</strong> หรือยังไม่มีค่าที่วัดได้จะแสดง <code>-</code></p>
 <table>
 <thead>
-<tr data-bai-block="18">
+<tr data-bai-block="19">
 <th>ระดับ</th>
 <th>การใช้งานเฉลี่ย</th>
 <th>เมื่อเกณฑ์คือ 5%</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="19">
+<tbody><tr data-bai-block="20">
 <td><strong>ปลอดภัย</strong></td>
 <td>ตั้งแต่ 10 เท่าของเกณฑ์ขึ้นไป</td>
 <td>ตั้งแต่ 50% ขึ้นไป</td>
 </tr>
-<tr data-bai-block="20">
+<tr data-bai-block="21">
 <td><strong>คำเตือน</strong></td>
 <td>ตั้งแต่ 2 เท่าแต่ไม่ถึง 10 เท่าของเกณฑ์</td>
 <td>ตั้งแต่ 10% แต่ไม่ถึง 50%</td>
 </tr>
-<tr data-bai-block="21">
+<tr data-bai-block="22">
 <td><strong>มีความเสี่ยง</strong></td>
 <td>ไม่ถึง 2 เท่าของเกณฑ์</td>
 <td>ต่ำกว่า 10%</td>
 </tr>
 </tbody></table>
-<p data-bai-block="22"><strong>มีความเสี่ยง</strong> หมายความว่าค่าเฉลี่ยใกล้ถึงเกณฑ์หรือต่ำกว่าเกณฑ์แล้ว ให้แก้ไขทันที เพราะเซสชันอาจถูกยุติในไม่ช้า</p>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>รูปที่ 15.1</figcaption></figure>
+<p data-bai-block="23"><strong>มีความเสี่ยง</strong> หมายความว่าค่าเฉลี่ยใกล้ถึงเกณฑ์หรือต่ำกว่าเกณฑ์แล้ว ให้แก้ไขทันที เพราะเซสชันอาจถูกยุติในไม่ช้า</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>รูปที่ 15.1</figcaption></figure>
 </p>
-<p data-bai-block="24">หากต้องการดูแต่ละทรัพยากร ให้วางเมาส์เหนือไอคอนข้อมูลข้างระดับ ตัวอย่างเช่น <code>(ปัจจุบัน 12% | เกณฑ์ 5%)</code> หมายความว่าการใช้งานเฉลี่ยคือ 12% และระบบอาจยุติเซสชันเมื่อค่าต่ำกว่า 5% ประโยคแรกของข้อความที่แสดงขึ้นบอกว่าระบบจะยุติเซสชันเมื่อทรัพยากรเพียงรายการเดียวต่ำกว่าเกณฑ์ หรือเมื่อทุกรายการต่ำกว่าเกณฑ์</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:593px" loading="lazy" decoding="async" width="1186" height="434" /><figcaption>รูปที่ 15.2</figcaption></figure>
+<p data-bai-block="25">หากต้องการดูแต่ละทรัพยากร ให้วางเมาส์เหนือไอคอนข้อมูลข้างระดับ ตัวอย่างเช่น <code>(ปัจจุบัน 12% | เกณฑ์ 5%)</code> หมายความว่าการใช้งานเฉลี่ยคือ 12% และระบบอาจยุติเซสชันเมื่อค่าต่ำกว่า 5% ประโยคแรกของข้อความที่แสดงขึ้นบอกว่าระบบจะยุติเซสชันเมื่อทรัพยากรเพียงรายการเดียวต่ำกว่าเกณฑ์ หรือเมื่อทุกรายการต่ำกว่าเกณฑ์</p>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:593px" loading="lazy" decoding="async" width="1186" height="434" /><figcaption>รูปที่ 15.2</figcaption></figure>
 </p>
 
 </section>

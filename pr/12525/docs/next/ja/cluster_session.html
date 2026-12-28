@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="クラスターセッション" />
   <meta name="twitter:description" content="クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クラスターセッション","inLanguage":"ja","description":"クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。","dateModified":"2026-12-28T16:56:20.000Z","url":"https://webui.docs.backend.ai/next/ja/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クラスターセッション","inLanguage":"ja","description":"クラスターセッションは、複数のコンテナで実行される1つのセッションです。1つのコンテナに収まらない量のリソースを使って学習や計算ができます。各コンテナは専用のネットワークとマウントしたフォルダを共有し、設定なしで互いにSSHでログインできます。","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/ja/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -172,7 +172,7 @@
 <li data-bai-block="7">通常どおり<a href="./sessions_all.html#start-a-new-session">新しいセッションを開始</a>し、データとコード用のフォルダをマウントします。それ以外のファイルと、<code>main1</code>にインストールしたパッケージは、ほかのコンテナにはありません。</li>
 <li data-bai-block="8"><strong>リソース配分</strong>で、コンテナ1つ分のリソースを設定します。どのコンテナにも同じ量が割り当てられます。たとえば、CPUを4コア、コンテナを3つにすると、セッションは12コアを使います。アクセラレータの量は整数でしか設定できません。</li>
 <li data-bai-block="9"><strong>クラスターモード</strong>で、モードを選択します。<ul>
-<li data-bai-block="10"><strong>シングル</strong>: すべてのコンテナを1つのエージェントで実行するため、データを高速にやり取りできます。すべてのコンテナを実行できるエージェントがないと、セッションは<strong>PENDING</strong>のままになります。その場合は、リソースを減らすか、<strong>マルチ</strong>を使います。</li>
+<li data-bai-block="10"><strong>シングル</strong>: すべてのコンテナを1つのエージェントで実行するため、データを高速にやり取りできます。すべてのコンテナを実行できるエージェントがないと、セッションは<strong>PENDING</strong>のままになります。その場合は、そのセッションを終了し、リソースを減らすか<strong>マルチ</strong>を選んで、新しいセッションを開始します。</li>
 <li data-bai-block="11"><strong>マルチ</strong>: コンテナを個別に配置します。配置先は、1つのエージェントになることも、複数のエージェントになることもあります。1つのエージェントでは足りない場合に選択します。最初はこのモードが選択されています。</li>
 </ul>
 </li>

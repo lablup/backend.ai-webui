@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="URL로 시작" />
   <meta name="twitter:description" content="노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.","dateModified":"2026-12-28T16:54:59.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a33c1ae)">v26.11.0-alpha.0 (a33c1ae)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -167,10 +167,10 @@
 <p data-bai-block="4">노트북은 브라우저가 아니라 세션이 내려받습니다. 세션에서 접근할 수 있는 주소여야 하므로 <code>localhost</code>나 <code>127.0.0.1</code>은 쓸 수 없습니다. 포트, 공백(<code>%20</code>), <code>?</code>가 들어 있는 주소도 입력할 수 없습니다.</p>
 <ol>
 <li data-bai-block="5"><strong>노트북 가져오기</strong>의 <strong>가져올 노트북 URL</strong>에 노트북 주소를 입력합니다. 주소는 <code>.ipynb</code>로 끝나야 합니다. GitHub의 노트북 페이지 주소를 그대로 입력해도 됩니다.</li>
-<li data-bai-block="6"><strong>가져와서 실행</strong>을 클릭합니다. 세션이 시작되고 노트북을 <code>/home/work</code>에 내려받습니다. 실행 환경과 자원을 직접 정하거나 폴더를 마운트하려면 버튼 옆의 메뉴에서 <strong>설정 후 실행</strong>을 클릭합니다.</li>
+<li data-bai-block="6"><strong>가져와서 실행</strong>을 클릭합니다. 세션이 시작되고 노트북을 <code>/home/work</code>에 내려받습니다. 실행 환경과 자원을 직접 정하거나, 노트북을 남길 폴더를 마운트하려면 버튼 옆의 메뉴에서 <strong>설정 후 실행</strong>을 클릭합니다.</li>
 <li data-bai-block="7">세션이 실행되면 알림에서 <strong>Jupyter Notebook 앱 실행하기</strong>를 클릭합니다. 알림을 닫았다면 세션의 <a href="./session_apps.html#use_session">앱 런처</a>에서 엽니다.</li>
 </ol>
-<p data-bai-block="8">노트북은 세션이 끝나면 삭제됩니다. 남기려면 마운트한 폴더로 복사하세요.</p>
+<p data-bai-block="8">노트북은 세션이 끝나면 삭제됩니다. 남기려면 마운트한 폴더로 복사하세요. 마운트한 폴더가 없으면 Jupyter에서 내 컴퓨터로 내려받으세요.</p>
 <p><figure data-bai-block="9" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>그림 17.1</figcaption></figure>
 </p>
 <p data-bai-block="10">노트북을 공유하려면 주소를 입력한 뒤, 탭 아래쪽의 배지 코드를 복사해 README나 웹 페이지에 넣습니다. 이 WebUI에 계정이 있는 사람이 배지를 클릭하고 <strong>가져와서 실행</strong>을 클릭하면 노트북이 실행됩니다.</p>
