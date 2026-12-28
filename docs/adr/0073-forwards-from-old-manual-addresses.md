@@ -42,7 +42,7 @@ flowchart LR
 
 ### 1. The list of kept addresses is a file in the docs source
 
-- **Content**: `src/addresses.json` maps a page [slug](#glossary) to its sections. A section holds its `<a id>` and its heading id per language, without the page name in front. The page title is not listed, because its address opens the page itself.
+- **Content**: `src/addresses.json` maps a page [slug](#glossary) to its sections. A section holds its `<a id>` and its heading id per language, without the page name in front. The page title is not listed, because its address opens the page itself. A page that not every language has starts with an entry that names its languages.
 - **Opt-in**: a source folder without the file builds to the same files as before. That holds for archived versions and other sites.
 - **Updating**: `check:addresses --write` adds the addresses of today and drops none. When a section has moved, it records the page the section is on as `page`, so a second move is followed too.
 - **When**: run it before pages are rearranged, never during that work, because it would then list addresses that were never published.
