@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Project Admin Features" />
   <meta name="twitter:description" content="As a project admin, you can see the users of your project and manage its sessions and deployments. A superadmin gives you this permission for each project." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Project Admin Features","inLanguage":"en","description":"As a project admin, you can see the users of your project and manage its sessions and deployments. A superadmin gives you this permission for each project.","dateModified":"2026-12-28T15:59:27.000Z","url":"https://webui.docs.backend.ai/next/en/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Project Admin Features","inLanguage":"en","description":"As a project admin, you can see the users of your project and manage its sessions and deployments. A superadmin gives you this permission for each project.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/en/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b7021d)">v26.11.0-alpha.0 (0b7021d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -259,12 +259,12 @@
 <li data-bai-block="32">Check what you selected. For several sessions, the dialog shows only their number.</li>
 <li data-bai-block="33">Click <strong>Terminate</strong>.</li>
 </ol>
-<p data-bai-block="34">Use <strong>Force Terminate</strong> in the dialog only when the status of a session has not changed for an unreasonably long time. It does not delete the containers, so ask a superadmin to clean them up.</p>
+<p data-bai-block="34">Use <strong>Force Terminate</strong> in the dialog only when the status of a session has not changed for an unusually long time. It does not delete the containers, so ask a superadmin to clean them up.</p>
 <p><a id="deployments"></a></p>
 <h2 data-bai-block="35" id="project_admin-deployments">Deployments<a class="hash-link" href="#project_admin-deployments" aria-label="Direct link to Deployments">#</a></h2>
 <p data-bai-block="36"><strong>Deployments</strong> lists the deployments of the project, with the owner of each.</p>
 <ul>
-<li data-bai-block="37"><strong>Serving</strong>, <strong>Paused</strong>, and <strong>Terminated</strong> switch between the lists. A paused deployment has its number of replicas set to 0.</li>
+<li data-bai-block="37"><strong>Serving</strong>, <strong>Paused</strong>, and <strong>Terminated</strong> switch between the lists. A deployment is paused when its number of replicas is set to 0.</li>
 <li data-bai-block="38">The filter searches by name, endpoint URL, and whether the deployment is public.</li>
 <li data-bai-block="39">To see the details of a deployment, click its name. To see the settings it runs with, click the number in the <strong>Revision</strong> column.</li>
 <li data-bai-block="40">To change a deployment, click <strong>Edit Deployment</strong> (pencil icon). <a href="./deployment.html#model-serving">Deployments</a> explains the settings.</li>
@@ -275,7 +275,7 @@
 <div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="43">A deleted deployment cannot be restored, and its endpoint stops answering.</p>
+<p data-bai-block="43">A deleted deployment cannot be restored, and its endpoint stops answering. Tell the owner first.</p>
 </div></div>
 
 
@@ -285,7 +285,7 @@
 </ol>
 <p><a id="project-admin-labels"></a></p>
 <h2 data-bai-block="46" id="project_admin-labels">Labels<a class="hash-link" href="#project_admin-labels" aria-label="Direct link to Labels">#</a></h2>
-<p data-bai-block="47">If your server supports labels, you can mark sessions and deployments with a key and a value, and filter by them.</p>
+<p data-bai-block="47">If your server supports labels, you can give sessions and deployments labels, each a key and a value, and filter the lists by label.</p>
 <ul>
 <li data-bai-block="48">To label one item, click <strong>Edit labels</strong> in its row.</li>
 <li data-bai-block="49">To label several sessions, select them with the checkboxes and click <strong>Add labels</strong>.</li>

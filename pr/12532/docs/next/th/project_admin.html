@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลโปรเจกต์" />
   <meta name="twitter:description" content="ผู้ดูแลโปรเจกต์ดูผู้ใช้ในโปรเจกต์ของตัวเองได้ และจัดการเซสชันกับการปรับใช้ของโปรเจกต์ได้ ผู้ดูแลระบบสูงสุดเป็นผู้ให้สิทธิ์นี้ทีละโปรเจกต์" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลโปรเจกต์","inLanguage":"th","description":"ผู้ดูแลโปรเจกต์ดูผู้ใช้ในโปรเจกต์ของตัวเองได้ และจัดการเซสชันกับการปรับใช้ของโปรเจกต์ได้ ผู้ดูแลระบบสูงสุดเป็นผู้ให้สิทธิ์นี้ทีละโปรเจกต์","dateModified":"2026-12-28T16:06:21.000Z","url":"https://webui.docs.backend.ai/next/th/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลโปรเจกต์","inLanguage":"th","description":"ผู้ดูแลโปรเจกต์ดูผู้ใช้ในโปรเจกต์ของตัวเองได้ และจัดการเซสชันกับการปรับใช้ของโปรเจกต์ได้ ผู้ดูแลระบบสูงสุดเป็นผู้ให้สิทธิ์นี้ทีละโปรเจกต์","dateModified":"2026-12-28T16:32:14.000Z","url":"https://webui.docs.backend.ai/next/th/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b7021d)">v26.11.0-alpha.0 (0b7021d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -187,7 +187,7 @@
 <a id="the-project-admin-sidebar"></a></p>
 <h2 data-bai-block="2" id="project_admin-เปดการตงคาของโปรเจกต">เปิดการตั้งค่าของโปรเจกต์<a class="hash-link" href="#project_admin-เปดการตงคาของโปรเจกต" aria-label="Direct link to เปิดการตั้งค่าของโปรเจกต์">#</a></h2>
 <ol>
-<li data-bai-block="3">บนแถบด้านบน เปิดรายการโปรเจกต์ รูปโล่แสดงโปรเจกต์ที่คุณเป็นผู้ดูแล</li>
+<li data-bai-block="3">บนแถบด้านบน เปิดรายการโปรเจกต์ โปรเจกต์ที่คุณเป็นผู้ดูแลจะมีรูปโล่</li>
 <li data-bai-block="4">เลือกโปรเจกต์ใดโปรเจกต์หนึ่งที่มีรูปโล่</li>
 <li data-bai-block="5">ในแถบด้านข้าง คลิก <strong>การตั้งค่าโปรเจกต์</strong> แถบด้านข้างจะเปลี่ยนเป็นเมนูของโปรเจกต์นี้</li>
 </ol>
@@ -231,7 +231,7 @@
 </p>
 <p><a id="users"></a></p>
 <h2 data-bai-block="18" id="project_admin-ผใช">ผู้ใช้<a class="hash-link" href="#project_admin-ผใช" aria-label="Direct link to ผู้ใช้">#</a></h2>
-<p data-bai-block="19"><strong>ผู้ใช้</strong> แสดงทุกคนในโปรเจกต์ สลับระหว่าง <strong>ใช้งานอยู่</strong> และ <strong>ไม่ทำงาน</strong> หรือกรองด้วยอีเมล ID ชื่อผู้ใช้ บทบาท หรือวันที่สร้างได้</p>
+<p data-bai-block="19"><strong>ผู้ใช้</strong> แสดงทุกคนในโปรเจกต์ สลับระหว่าง <strong>ใช้งานอยู่</strong> และ <strong>ไม่ทำงาน</strong> หรือกรองด้วยอีเมล, ID, ชื่อผู้ใช้, บทบาท หรือวันที่สร้างได้</p>
 <p data-bai-block="20">รายการนี้ดูได้อย่างเดียว หากต้องการเพิ่ม เปลี่ยน หรือนำผู้ใช้ออก ให้ติดต่อผู้ดูแลระบบสูงสุด</p>
 <p><figure data-bai-block="21" class="doc-figure"><img src="./images/project_admin_users_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 32.4</figcaption></figure>
 </p>
@@ -240,7 +240,7 @@
 <p data-bai-block="23">เมนูนี้ไม่มีโฟลเดอร์ของโปรเจกต์ หากต้องการดู ให้เปิด <strong>ข้อมูล</strong> ในแถบด้านข้างปกติขณะที่เลือกโปรเจกต์นี้อยู่ ดู<a href="./vfolder.html#vfolders">โฟลเดอร์จัดเก็บ</a></p>
 <p><a id="sessions"></a></p>
 <h2 data-bai-block="24" id="project_admin-เซสชน">เซสชัน<a class="hash-link" href="#project_admin-เซสชน" aria-label="Direct link to เซสชัน">#</a></h2>
-<p data-bai-block="25"><strong>เซสชัน</strong> แสดงเซสชันของทุกคนในโปรเจกต์ สลับระหว่าง <strong>กำลังทำงาน</strong> และ <strong>เสร็จสิ้น</strong> หรือกรองด้วย ID ชื่อเซสชัน หรือเจ้าของได้</p>
+<p data-bai-block="25"><strong>เซสชัน</strong> แสดงเซสชันของทุกคนในโปรเจกต์ สลับระหว่าง <strong>กำลังทำงาน</strong> และ <strong>เสร็จสิ้น</strong> หรือกรองด้วย ID, ชื่อเซสชัน หรือเจ้าของได้</p>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 32.5</figcaption></figure>
 </p>
 <p data-bai-block="27">ในหน้านี้ ชื่อเซสชันคลิกเพื่อเปิดรายละเอียดไม่ได้</p>
@@ -265,7 +265,7 @@
 <p data-bai-block="36"><strong>การปรับใช้</strong> แสดงการปรับใช้ของโปรเจกต์พร้อมเจ้าของแต่ละรายการ</p>
 <ul>
 <li data-bai-block="37"><strong>กำลังให้บริการ</strong> <strong>หยุดชั่วคราว</strong> และ <strong>สิ้นสุดแล้ว</strong> ใช้สลับรายการ การปรับใช้ที่หยุดชั่วคราวคือการปรับใช้ที่ตั้งจำนวนเรพลิกาเป็น 0</li>
-<li data-bai-block="38">ตัวกรองค้นหาได้ด้วยชื่อ URL ของเอนด์พอยต์ และการเปิดเป็นสาธารณะ</li>
+<li data-bai-block="38">ตัวกรองค้นหาได้ด้วยชื่อ, URL ของเอนด์พอยต์ และการเปิดเป็นสาธารณะ</li>
 <li data-bai-block="39">หากต้องการดูรายละเอียดของการปรับใช้ ให้คลิกชื่อ หากต้องการดูการตั้งค่าที่ใช้รันอยู่ ให้คลิกหมายเลขในคอลัมน์ <strong>ฉบับแก้ไข</strong></li>
 <li data-bai-block="40">หากต้องการเปลี่ยนการปรับใช้ ให้คลิก <strong>แก้ไขการปรับใช้</strong> (ไอคอนดินสอ) ดูคำอธิบายการตั้งค่าได้ใน<a href="./deployment.html#model-serving">การปรับใช้</a></li>
 </ul>
@@ -285,7 +285,7 @@
 </ol>
 <p><a id="project-admin-labels"></a></p>
 <h2 data-bai-block="46" id="project_admin-ปายกำกบ">ป้ายกำกับ<a class="hash-link" href="#project_admin-ปายกำกบ" aria-label="Direct link to ป้ายกำกับ">#</a></h2>
-<p data-bai-block="47">หากเซิร์ฟเวอร์รองรับป้ายกำกับ จะติดคีย์และค่าให้เซสชันและการปรับใช้ แล้วใช้กรองรายการได้</p>
+<p data-bai-block="47">หากเซิร์ฟเวอร์รองรับป้ายกำกับ คุณจะติดป้ายที่มีคีย์และค่าให้เซสชันและการปรับใช้ แล้วใช้ป้ายนั้นกรองรายการได้</p>
 <ul>
 <li data-bai-block="48">หากต้องการติดป้ายกำกับให้รายการเดียว ให้คลิก <strong>แก้ไขป้ายกำกับ</strong> ในแถวนั้น</li>
 <li data-bai-block="49">หากต้องการติดป้ายกำกับให้หลายเซสชัน ให้เลือกด้วยช่องทำเครื่องหมาย แล้วคลิก <strong>เพิ่มป้ายกำกับ</strong></li>

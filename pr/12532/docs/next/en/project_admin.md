@@ -77,7 +77,7 @@ Terminating a session cannot be undone. Files outside mounted folders are lost, 
 2. Check what you selected. For several sessions, the dialog shows only their number.
 3. Click **Terminate**.
 
-Use **Force Terminate** in the dialog only when the status of a session has not changed for an unreasonably long time. It does not delete the containers, so ask a superadmin to clean them up.
+Use **Force Terminate** in the dialog only when the status of a session has not changed for an unusually long time. It does not delete the containers, so ask a superadmin to clean them up.
 
 <a id="deployments"></a>
 
@@ -85,7 +85,7 @@ Use **Force Terminate** in the dialog only when the status of a session has not 
 
 **Deployments** lists the deployments of the project, with the owner of each.
 
-- **Serving**, **Paused**, and **Terminated** switch between the lists. A paused deployment has its number of replicas set to 0.
+- **Serving**, **Paused**, and **Terminated** switch between the lists. A deployment is paused when its number of replicas is set to 0.
 - The filter searches by name, endpoint URL, and whether the deployment is public.
 - To see the details of a deployment, click its name. To see the settings it runs with, click the number in the **Revision** column.
 - To change a deployment, click **Edit Deployment** (pencil icon). [Deployments](deployment.md#model-serving) explains the settings.
@@ -95,7 +95,7 @@ Use **Force Terminate** in the dialog only when the status of a session has not 
 ### Delete a deployment
 
 :::danger
-A deleted deployment cannot be restored, and its endpoint stops answering.
+A deleted deployment cannot be restored, and its endpoint stops answering. Tell the owner first.
 :::
 
 1. Click **Delete Deployment** (trash icon) next to its name.
@@ -105,7 +105,7 @@ A deleted deployment cannot be restored, and its endpoint stops answering.
 
 ## Labels
 
-If your server supports labels, you can mark sessions and deployments with a key and a value, and filter by them.
+If your server supports labels, you can give sessions and deployments labels, each a key and a value, and filter the lists by label.
 
 - To label one item, click **Edit labels** in its row.
 - To label several sessions, select them with the checkboxes and click **Add labels**.

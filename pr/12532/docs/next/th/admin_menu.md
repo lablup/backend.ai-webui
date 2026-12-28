@@ -57,7 +57,7 @@ navTitle: ฟีเจอร์ผู้ดูแลระบบ
 |---|---|
 | **การจัดการ RBAC** | [กำหนดบทบาทและให้บทบาทแก่ผู้ใช้](rbac_management.md#rbac-management) |
 | **การสร้างแบรนด์** | [เปลี่ยนสี โลโก้ และฟอนต์](admin_branding.md#branding) |
-| **ข้อมูล** | [ดูเวอร์ชันและสัญญาอนุญาต](admin_diagnostics.md#detailed-information) |
+| **ข้อมูล** | [ดูเวอร์ชันและใบอนุญาต](admin_diagnostics.md#detailed-information) |
 | **การตั้งค่าระบบ** | [เปลี่ยนการตั้งค่าสำหรับผู้ใช้ในโดเมนของคุณ และการตั้งค่าของเซิร์ฟเวอร์](admin_system_settings.md#system-settings) |
 
 องค์กรอาจซ่อนบางเมนู หรือเพิ่มเมนูของตัวเองผ่านปลั๊กอิน

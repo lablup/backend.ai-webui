@@ -82,7 +82,7 @@ To set a new password, fill in both **New Password** and **New password (again)*
 |---|---|
 | **Active** | The user can log in and use Backend.AI |
 | **Inactive** | The user cannot log in, and the server refuses their API requests |
-| **Inactive (include keypair)** | The same effect; despite the name, the keypairs do not change. The server records the account as deleted and refuses edits until it is active again. **Inactive** is usually the better choice |
+| **Inactive (include keypair)** | The same effect as **Inactive**; despite the name, the keypairs do not change. The server records the account as deleted and refuses edits until it is active again. **Inactive** is usually the better choice |
 | **Before Verification** | The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click [**Activate**](#inactivate-user-account) |
 
 None of these changes the user's keypairs. On the **Credentials** tab they stay active, but they do not work until the account is active again.
@@ -102,7 +102,7 @@ Use this when the accounts can have numbered names, for example for a class.
 
 ![](images/bulk_create_user_dialog.webp)
 
-The prefix `student`, the suffix `example.com`, and 10 users give these accounts. The numbers get as many digits as the last one needs.
+The numbers get as many digits as the last one needs. For example, the prefix `student`, the suffix `example.com`, and 10 users give these accounts:
 
 | User name | Email |
 |---|---|
@@ -230,7 +230,7 @@ Only accounts in the **Inactive** list can be deleted. The list also holds accou
 
 1. Open the **Inactive** list.
 2. For one user, click **Permanently Delete** (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.
-3. Choose what happens to the things the users leave behind:
+3. Choose what happens to the users' shared folders and deployments:
    - **Delete shared virtual folders as well?** If you select it, folders that other users have accepted are deleted too. If not, they move to your account.
    - **Delete created deployments as well?** If you select it, their deployments are deleted too. If not, the deployments become yours.
 4. Type the phrase shown in the dialog and click **Permanently Delete**.

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ผู้ใช้" />
   <meta name="twitter:description" content="ผู้ดูแลระบบสูงสุดใช้หน้านี้จัดการบัญชีผู้ใช้ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน &gt; ผู้ใช้" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ผู้ใช้","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้จัดการบัญชีผู้ใช้ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน > ผู้ใช้","dateModified":"2026-12-28T16:15:55.000Z","url":"https://webui.docs.backend.ai/next/th/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ผู้ใช้","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุดใช้หน้านี้จัดการบัญชีผู้ใช้ ในคอนโซลผู้ดูแลระบบ เปิด การดำเนินงาน > ผู้ใช้","dateModified":"2026-12-28T16:32:14.000Z","url":"https://webui.docs.backend.ai/next/th/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b7021d)">v26.11.0-alpha.0 (0b7021d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,7 +192,7 @@
 <li data-bai-block="5"><strong>ใช้งานอยู่</strong> และ <strong>ไม่ทำงาน</strong> ใช้สลับระหว่างสองรายการ <strong>ไม่ทำงาน</strong> รวมทุกบัญชีที่ไม่ได้ใช้งานอยู่ รวมถึงบัญชีที่ค้างใน <strong>ก่อนการตรวจสอบ</strong></li>
 <li data-bai-block="6">ตัวกรองที่อยู่ข้างกันค้นหาได้ด้วยอีเมล ชื่อ โปรเจกต์ บทบาท วันที่สร้าง และคุณสมบัติอื่น ใช้หลายเงื่อนไขพร้อมกันได้</li>
 <li data-bai-block="7">หากต้องการดูโดเมน โปรเจกต์ และการตั้งค่าของผู้ใช้ ให้คลิกไอคอนข้อมูลข้างอีเมล</li>
-<li data-bai-block="8">หากต้องการบันทึกรายการเป็นไฟล์ ให้ใช้การส่งออก CSV ใต้ตาราง ตัวกรองบางตัวไม่มีผลกับไฟล์ หากไฟล์อาจมีแถวมากกว่าตาราง จะมีข้อความแจ้ง</li>
+<li data-bai-block="8">หากต้องการบันทึกรายการเป็นไฟล์ ให้ใช้การส่งออก CSV ใต้ตาราง ตัวกรองบางตัวไม่มีผลกับไฟล์ หากไฟล์อาจมีแถวมากกว่าตาราง จะมีข้อความแจ้ง หากส่งออกจากรายการ <strong>ไม่ทำงาน</strong> ไฟล์จะมีเฉพาะบัญชีที่มีสถานะ <strong>ไม่ทำงาน</strong> ไม่รวมบัญชีที่เป็น <strong>ก่อนการตรวจสอบ</strong> หรือที่บันทึกว่าลบแล้ว</li>
 </ul>
 <p data-bai-block="9">คอลัมน์ที่มีหลายค่า เช่น <strong>IP ไคลเอนต์ที่อนุญาต</strong> จะแสดงค่าแรกและป้าย <code>+N</code> วางเมาส์เหนือป้ายเพื่อดูทุกค่า</p>
 <p><figure data-bai-block="10" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>รูปที่ 34.2</figcaption></figure>
@@ -203,7 +203,7 @@
 <li data-bai-block="12">คลิก <strong>สร้างผู้ใช้</strong></li>
 <li data-bai-block="13">กรอก<a href="#user-fields">ช่องต่าง ๆ</a> ต้องระบุ <strong>อีเมล</strong> <strong>ชื่อผู้ใช้</strong> <strong>รหัสผ่าน</strong> <strong>ยืนยันรหัสผ่าน</strong> และ <strong>นโยบายทรัพยากร</strong></li>
 <li data-bai-block="14">คลิก <strong>สร้าง</strong> กล่องโต้ตอบ <strong>คีย์คู่สำหรับผู้ใช้ใหม่</strong> จะเปิดขึ้นพร้อม access key และ secret key ของบัญชีใหม่</li>
-<li data-bai-block="15">คลิก <strong>ดาวน์โหลด</strong> แล้วส่งไฟล์ให้ผู้ใช้ด้วยวิธีที่ปลอดภัย</li>
+<li data-bai-block="15">แจ้งอีเมลและรหัสผ่านให้ผู้ใช้ ส่วนคีย์ใช้กับบรรทัดคำสั่งและ API หากผู้ใช้ต้องใช้ ให้คลิก <strong>ดาวน์โหลด</strong> แล้วส่งไฟล์ด้วยวิธีที่ปลอดภัย</li>
 </ol>
 <p><figure data-bai-block="16" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>รูปที่ 34.3</figcaption></figure>
 </p>
@@ -231,7 +231,7 @@
 </thead>
 <tbody><tr data-bai-block="27">
 <td><strong>อีเมล</strong></td>
-<td>ที่อยู่ที่ผู้ใช้ใช้เข้าสู่ระบบ</td>
+<td>อีเมลสำหรับเข้าสู่ระบบ</td>
 <td>เปลี่ยนไม่ได้หลังจากสร้าง</td>
 </tr>
 <tr data-bai-block="28">
@@ -277,7 +277,7 @@
 <tr data-bai-block="36">
 <td><strong>เปิดใช้งาน 2FA แล้ว</strong></td>
 <td>กำหนดว่าต้องใช้รหัสแบบใช้ครั้งเดียวตอนเข้าสู่ระบบด้วยหรือไม่</td>
-<td>ปิดให้ผู้ใช้อื่นได้ แต่เปิดให้ไม่ได้</td>
+<td>ปิดให้ผู้ใช้อื่นได้อย่างเดียว ผู้ใช้ต้องเปิดเอง</td>
 </tr>
 <tr data-bai-block="37">
 <td><strong>นโยบายทรัพยากร</strong></td>
@@ -334,14 +334,14 @@
 </tr>
 <tr data-bai-block="48">
 <td><strong>ไม่ใช้งาน (รวมคีย์แพร์)</strong></td>
-<td>ผลเหมือนกัน แต่เซิร์ฟเวอร์จะบันทึกว่าลบบัญชีแล้ว</td>
+<td>ผลเหมือนกัน คีย์แพร์ไม่เปลี่ยนแม้ชื่อสถานะจะระบุไว้ เซิร์ฟเวอร์จะบันทึกว่าลบบัญชีแล้ว และแก้ไขบัญชีไม่ได้จนกว่าจะเปิดใช้งานอีกครั้ง โดยทั่วไปควรเลือก <strong>ไม่ทำงาน</strong></td>
 </tr>
 <tr data-bai-block="49">
 <td><strong>ก่อนการตรวจสอบ</strong></td>
-<td>บัญชีรอการยืนยันทางอีเมลหรือจากผู้ดูแลระบบ ผู้ใช้เข้าสู่ระบบไม่ได้</td>
+<td>บัญชีรอการยืนยันทางอีเมลหรือจากผู้ดูแลระบบ ผู้ใช้เข้าสู่ระบบไม่ได้ หากต้องการอนุมัติ ให้คลิก <a href="#inactivate-user-account"><strong>เปิดใช้งาน</strong></a></td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">ไม่มีสถานะใดเปลี่ยนคีย์แพร์ของผู้ใช้ ในแท็บ <strong>ข้อมูลประจำตัว</strong> คีย์แพร์จะยังใช้งานอยู่ แต่จะใช้ไม่ได้จริงจนกว่าบัญชีจะกลับมาใช้งาน</p>
+<p data-bai-block="50">การเปลี่ยนสถานะไม่มีผลกับคีย์แพร์ของผู้ใช้ ในแท็บ <strong>ข้อมูลประจำตัว</strong> คีย์แพร์จะยังแสดงว่าใช้งานอยู่ แต่จะใช้ไม่ได้จริงจนกว่าบัญชีจะกลับมาใช้งาน</p>
 <p><a id="bulk-create-users"></a></p>
 <h2 data-bai-block="51" id="admin_users-สรางผใชหลายคนพรอมกน">สร้างผู้ใช้หลายคนพร้อมกัน<a class="hash-link" href="#admin_users-สรางผใชหลายคนพรอมกน" aria-label="Direct link to สร้างผู้ใช้หลายคนพร้อมกัน">#</a></h2>
 <p data-bai-block="52">ใช้วิธีนี้เมื่อตั้งชื่อบัญชีเป็นลำดับเลขได้ เช่น สำหรับชั้นเรียน</p>
@@ -351,7 +351,7 @@
 <li data-bai-block="55">ป้อน <strong>จำนวนผู้ใช้</strong> ตั้งแต่ 1 ถึง 100 อีเมลที่จะสร้างจะแสดงใต้ช่อง</li>
 <li data-bai-block="56">ป้อน <strong>รหัสผ่าน</strong> หนึ่งชุดสำหรับทุกบัญชี <strong>ต้องเปลี่ยนรหัสผ่าน</strong> เปิดไว้ตั้งแต่แรก</li>
 <li data-bai-block="57">กำหนด<a href="#user-fields">ช่อง</a>ที่เหลือ แล้วคลิก <strong>สร้าง</strong></li>
-<li data-bai-block="58">ใน <strong>คีย์คู่สำหรับผู้ใช้ใหม่</strong> คลิก <strong>ดาวน์โหลด</strong></li>
+<li data-bai-block="58">ใน <strong>คีย์คู่สำหรับผู้ใช้ใหม่</strong> คลิก <strong>ดาวน์โหลด</strong> ไฟล์นี้มี secret key ของทุกบัญชี จึงอย่าส่งต่อทั้งไฟล์ ให้ส่งเฉพาะคีย์ของผู้ใช้แต่ละคนให้เจ้าของ</li>
 </ol>
 <p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1444" /><figcaption>รูปที่ 34.5</figcaption></figure>
 </p>
@@ -380,7 +380,7 @@
 <td><code>student10@example.com</code></td>
 </tr>
 </tbody></table>
-<p data-bai-block="66">กล่องโต้ตอบนี้ไม่มี <strong>ชื่อเต็ม</strong> <strong>เปิดใช้งาน 2FA แล้ว</strong> และ ID ของคอนเทนเนอร์ ให้กำหนดภายหลังด้วยการแก้ไขผู้ใช้</p>
+<p data-bai-block="66">กล่องโต้ตอบนี้ไม่มี <strong>ชื่อเต็ม</strong> และ ID ของคอนเทนเนอร์ ให้กำหนดภายหลังด้วยการแก้ไขผู้ใช้</p>
 <p data-bai-block="67">หากอีเมลหรือชื่อบางรายการมีอยู่แล้ว ระบบจะยังสร้างบัญชีที่เหลือ และแสดงรายการที่สร้างไม่ได้พร้อมสาเหตุ</p>
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h2 data-bai-block="68" id="admin_users-สรางผใชจากไฟล-csv">สร้างผู้ใช้จากไฟล์ CSV<a class="hash-link" href="#admin_users-สรางผใชจากไฟล-csv" aria-label="Direct link to สร้างผู้ใช้จากไฟล์ CSV">#</a></h2>
@@ -392,153 +392,155 @@
 <li data-bai-block="73">ตรวจดูตัวอย่าง เซลล์ที่มีข้อผิดพลาดจะเป็นสีแดง วางเมาส์เหนือไอคอนในเซลล์เพื่ออ่านสาเหตุ หากต้องการดูเฉพาะแถวเหล่านี้ ให้เปิด <strong>แสดงเฉพาะข้อผิดพลาด</strong></li>
 <li data-bai-block="74">แก้ข้อผิดพลาดในไฟล์แล้วอัปโหลดใหม่ หากขาดรหัสผ่าน จะใส่ใน <strong>ค่าเริ่มต้น</strong> แทนก็ได้ ตัวอย่างจะเปลี่ยนตามทันที</li>
 <li data-bai-block="75">เมื่อไม่มีแถวที่ผิดพลาดแล้ว ให้คลิก <strong>สร้าง N ผู้ใช้</strong></li>
+<li data-bai-block="76">ใน <strong>คีย์คู่สำหรับผู้ใช้ใหม่</strong> คลิก <strong>ดาวน์โหลด</strong> ไฟล์นี้ก็มี secret key ของทุกบัญชีเช่นกัน ให้ส่งเฉพาะคีย์ของผู้ใช้แต่ละคนให้เจ้าของ</li>
 </ol>
-<p><figure data-bai-block="76" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>รูปที่ 34.6</figcaption></figure>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>รูปที่ 34.6</figcaption></figure>
 </p>
-<p data-bai-block="77">ไฟล์ต้องเข้ารหัสแบบ UTF-8 และมีแถวหัวตาราง ชื่อหัวตารางใช้ตัวพิมพ์เล็กหรือใหญ่ก็ได้</p>
+<p data-bai-block="78">ไฟล์ต้องเข้ารหัสแบบ UTF-8 และมีแถวหัวตาราง ชื่อหัวตารางใช้ตัวพิมพ์เล็กหรือใหญ่ก็ได้</p>
 <table>
 <thead>
-<tr data-bai-block="78">
+<tr data-bai-block="79">
 <th>คอลัมน์</th>
 <th>ค่า</th>
 <th>หากว่างหรือไม่มี</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="79">
+<tbody><tr data-bai-block="80">
 <td><code>email</code></td>
 <td>อีเมลสำหรับเข้าสู่ระบบ</td>
 <td>ต้องระบุ</td>
 </tr>
-<tr data-bai-block="80">
+<tr data-bai-block="81">
 <td><code>username</code></td>
 <td>ชื่อผู้ใช้ที่ไม่ซ้ำกัน ไม่เกิน 64 อักขระ</td>
 <td>ต้องระบุ</td>
 </tr>
-<tr data-bai-block="81">
+<tr data-bai-block="82">
 <td><code>password</code></td>
 <td>ตามกฎรหัสผ่านใน<a href="#user-fields">ช่องข้อมูลผู้ใช้</a></td>
 <td><strong>รหัสผ่าน</strong> ใน <strong>ค่าเริ่มต้น</strong> ทุกบัญชีต้องมีรหัสผ่าน</td>
 </tr>
-<tr data-bai-block="82">
+<tr data-bai-block="83">
 <td><code>full_name</code></td>
 <td>ชื่อที่แสดงของผู้ใช้</td>
 <td>เว้นว่างไว้</td>
 </tr>
-<tr data-bai-block="83">
+<tr data-bai-block="84">
 <td><code>role</code></td>
 <td><code>user</code>, <code>superadmin</code>, <code>admin</code> หรือ <code>monitor</code></td>
 <td><code>user</code></td>
 </tr>
-<tr data-bai-block="84">
+<tr data-bai-block="85">
 <td><code>status</code></td>
 <td><code>active</code>, <code>inactive</code>, <code>before-verification</code> หรือ <code>deleted</code></td>
 <td><code>active</code></td>
 </tr>
-<tr data-bai-block="85">
+<tr data-bai-block="86">
 <td><code>description</code></td>
 <td>บันทึกเกี่ยวกับผู้ใช้</td>
 <td><strong>คำอธิบาย</strong> ใน <strong>ค่าเริ่มต้น</strong></td>
 </tr>
-<tr data-bai-block="86">
+<tr data-bai-block="87">
 <td><code>need_password_change</code></td>
 <td><code>true</code> หรือ <code>false</code></td>
 <td>เซลล์ว่าง: <code>false</code> ไม่มีคอลัมน์นี้: ค่าใน <strong>ค่าเริ่มต้น</strong></td>
 </tr>
-<tr data-bai-block="87">
+<tr data-bai-block="88">
 <td><code>resource_policy</code></td>
 <td>ชื่อนโยบายทรัพยากรผู้ใช้</td>
 <td><strong>นโยบายทรัพยากรผู้ใช้</strong> ใน <strong>ค่าเริ่มต้น</strong> ซึ่งตั้งไว้เป็น <code>default</code></td>
 </tr>
-<tr data-bai-block="88">
+<tr data-bai-block="89">
 <td><code>project</code></td>
 <td>ชื่อโปรเจกต์หนึ่งรายการในโดเมน</td>
 <td><strong>โปรเจกต์</strong> ใน <strong>ค่าเริ่มต้น</strong> ซึ่งเลือกได้หลายโปรเจกต์</td>
 </tr>
 </tbody></table>
-<p data-bai-block="89">ไฟล์รับบทบาทและสถานะได้มากกว่ากล่องโต้ตอบ <strong>สร้างผู้ใช้</strong></p>
-<p data-bai-block="90">ไฟล์ที่ส่งออกจากรายการผู้ใช้อัปโหลดกลับได้ทันที แต่ไฟล์นั้นไม่มีรหัสผ่าน จึงต้องป้อนใน <strong>ค่าเริ่มต้น</strong></p>
-<p data-bai-block="91">หากเซิร์ฟเวอร์ปฏิเสธบางแถว บัญชีที่เหลือจะยังอยู่ ระบบจะแสดงคีย์แพร์ใหม่ก่อน แล้วแสดงแถวที่ไม่สำเร็จพร้อมสาเหตุ ให้อัปโหลดไฟล์ที่มีเฉพาะแถวเหล่านั้นเพื่อทำให้ครบ</p>
-<p><figure data-bai-block="92" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>รูปที่ 34.7</figcaption></figure>
+<p data-bai-block="90">ไฟล์รับบทบาทได้มากกว่ากล่องโต้ตอบ <strong>สร้างผู้ใช้</strong> สองบทบาท คือ <code>admin</code> ซึ่งเป็นผู้ดูแลโดเมน และ <code>monitor</code> ซึ่งเข้าสู่ระบบ WebUI ไม่ได้ ให้ใช้ <code>user</code> หรือ <code>superadmin</code> เว้นแต่มีเหตุผลเฉพาะ</p>
+<p data-bai-block="91">ไฟล์ที่ได้จากการส่งออกรายการผู้ใช้ นำมาอัปโหลดได้โดยไม่ต้องแก้ไข แต่ไฟล์นั้นไม่มีรหัสผ่าน จึงต้องป้อนใน <strong>ค่าเริ่มต้น</strong></p>
+<p data-bai-block="92">หากเซิร์ฟเวอร์ปฏิเสธบางแถว บัญชีที่เหลือจะยังอยู่ ระบบจะแสดงคีย์แพร์ใหม่ก่อน แล้วแสดงแถวที่ไม่สำเร็จพร้อมสาเหตุ ให้อัปโหลดไฟล์ที่มีเฉพาะแถวเหล่านั้นเพื่อทำให้ครบ</p>
+<p><figure data-bai-block="93" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>รูปที่ 34.7</figcaption></figure>
 </p>
 <p><a id="bulk-edit-users"></a></p>
-<h2 data-bai-block="93" id="admin_users-แกไขผใชหลายคนพรอมกน">แก้ไขผู้ใช้หลายคนพร้อมกัน<a class="hash-link" href="#admin_users-แกไขผใชหลายคนพรอมกน" aria-label="Direct link to แก้ไขผู้ใช้หลายคนพร้อมกัน">#</a></h2>
+<h2 data-bai-block="94" id="admin_users-แกไขผใชหลายคนพรอมกน">แก้ไขผู้ใช้หลายคนพร้อมกัน<a class="hash-link" href="#admin_users-แกไขผใชหลายคนพรอมกน" aria-label="Direct link to แก้ไขผู้ใช้หลายคนพร้อมกัน">#</a></h2>
 <div class="admonition admonition-warning">
-<div data-bai-block="94" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div data-bai-block="95" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="95"><strong>โปรเจกต์</strong> จะแทนที่โปรเจกต์ทั้งหมดที่ผู้ใช้ที่เลือกมีอยู่ ผู้ใช้จะออกจากทุกโปรเจกต์ที่ไม่ได้เลือก และเสียบทบาทที่มีในโปรเจกต์นั้น</p>
+<p data-bai-block="96">โปรเจกต์ที่เลือกในช่อง <strong>โปรเจกต์</strong> จะแทนที่โปรเจกต์เดิมทั้งหมดของผู้ใช้ที่เลือก ผู้ใช้จะออกจากทุกโปรเจกต์ที่ไม่ได้เลือก และเสียบทบาทที่มีในโปรเจกต์นั้น</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="96">เลือกผู้ใช้ด้วยช่องทำเครื่องหมายในรายการ</li>
-<li data-bai-block="97">คลิกปุ่มแก้ไข (ไอคอนดินสอ) ข้างจำนวนผู้ใช้ที่เลือก</li>
-<li data-bai-block="98">กรอกเฉพาะช่องที่ต้องการเปลี่ยน ได้แก่ <strong>โปรเจกต์</strong> <strong>สถานะผู้ใช้</strong> <strong>นโยบายทรัพยากร</strong> <strong>UID คอนเทนเนอร์</strong> <strong>GID คอนเทนเนอร์</strong> หรือ <strong>GID เสริม</strong></li>
-<li data-bai-block="99">ตรวจดูอีเมลที่ด้านบนของกล่องโต้ตอบ แล้วคลิก <strong>บันทึก</strong></li>
+<li data-bai-block="97">เลือกผู้ใช้ด้วยช่องทำเครื่องหมายในรายการ</li>
+<li data-bai-block="98">คลิกปุ่มแก้ไข (ไอคอนดินสอ) ข้างจำนวนผู้ใช้ที่เลือก</li>
+<li data-bai-block="99">กรอกเฉพาะช่องที่ต้องการเปลี่ยน ได้แก่ <strong>โปรเจกต์</strong> <strong>สถานะผู้ใช้</strong> <strong>นโยบายทรัพยากร</strong> <strong>UID คอนเทนเนอร์</strong> <strong>GID คอนเทนเนอร์</strong> และ <strong>GID เสริม</strong></li>
+<li data-bai-block="100">ตรวจดูอีเมลที่ด้านบนของกล่องโต้ตอบ แล้วคลิก <strong>บันทึก</strong></li>
 </ol>
-<p><figure data-bai-block="100" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>รูปที่ 34.8</figcaption></figure>
+<p><figure data-bai-block="101" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>รูปที่ 34.8</figcaption></figure>
 </p>
-<p data-bai-block="101">ช่องที่เว้นว่างจะคงค่าเดิมของผู้ใช้แต่ละคน หากต้องการล้างค่า ให้แก้ไขผู้ใช้ทีละคน</p>
-<p data-bai-block="102">ไฟล์ที่สร้างก่อนเปลี่ยน UID หรือ GID จะยังเป็นของ ID เดิม ผู้ใช้จึงอาจแก้ไขไฟล์เหล่านั้นไม่ได้อีก</p>
-<p data-bai-block="103">ข้อความจะแสดงจำนวนผู้ใช้ที่อัปเดต แต่ข้อความแสดงข้อผิดพลาดไม่ระบุว่าผู้ใช้คนใดไม่สำเร็จ จึงควรตรวจดูรายการหลังแก้ไข</p>
+<p data-bai-block="102">ช่องที่เว้นว่างจะคงค่าเดิมของผู้ใช้แต่ละคน หากต้องการล้างค่า ให้แก้ไขผู้ใช้ทีละคน</p>
+<p data-bai-block="103">ไฟล์ที่สร้างก่อนเปลี่ยน UID หรือ GID จะยังเป็นของ ID เดิม ผู้ใช้จึงอาจแก้ไขไฟล์เหล่านั้นไม่ได้อีก</p>
+<p data-bai-block="104">ข้อความจะแสดงจำนวนผู้ใช้ที่อัปเดต แต่ข้อความแสดงข้อผิดพลาดไม่ระบุว่าผู้ใช้คนใดไม่สำเร็จ จึงควรตรวจดูรายการหลังแก้ไข</p>
 <p><a id="use-as-this-user"></a></p>
-<h2 data-bai-block="104" id="admin_users-ใชงานในฐานะผใชอน">ใช้งานในฐานะผู้ใช้อื่น<a class="hash-link" href="#admin_users-ใชงานในฐานะผใชอน" aria-label="Direct link to ใช้งานในฐานะผู้ใช้อื่น">#</a></h2>
-<p data-bai-block="105">หากต้องการเห็นสิ่งที่ผู้ใช้เห็น ให้เปิด WebUI ด้วยสิทธิ์ของผู้ใช้นั้น ทำได้กับผู้ใช้ที่ใช้งานอยู่และไม่ใช่ตัวคุณเอง</p>
+<h2 data-bai-block="105" id="admin_users-ใชงานในฐานะผใชอน">ใช้งานในฐานะผู้ใช้อื่น<a class="hash-link" href="#admin_users-ใชงานในฐานะผใชอน" aria-label="Direct link to ใช้งานในฐานะผู้ใช้อื่น">#</a></h2>
+<p data-bai-block="106">หากต้องการเห็นสิ่งที่ผู้ใช้เห็น ให้เปิด WebUI ด้วยสิทธิ์ของผู้ใช้นั้น ทำได้กับผู้ใช้ที่ใช้งานอยู่และไม่ใช่ตัวคุณเอง</p>
 <ol>
-<li data-bai-block="106">เปิดเมนูเพิ่มเติมในแถวของผู้ใช้ แล้วเลือก <strong>ใช้งานในฐานะผู้ใช้นี้</strong></li>
-<li data-bai-block="107">หากต้องการให้แท็บใหม่แสดงรายละเอียดข้อผิดพลาดดิบ ให้เลือก <strong>โหมดดีบัก</strong></li>
-<li data-bai-block="108">คลิก <strong>เปิดในแท็บใหม่</strong> แบนเนอร์ในแท็บจะบอกว่ากำลังใช้บัญชีของใคร</li>
-<li data-bai-block="109">เมื่อเสร็จแล้ว คลิก <strong>ออก</strong> ในแบนเนอร์ แท็บจะกลับมาเป็นบัญชีของคุณ</li>
+<li data-bai-block="107">เปิดเมนูเพิ่มเติมในแถวของผู้ใช้ แล้วเลือก <strong>ใช้งานในฐานะผู้ใช้นี้</strong></li>
+<li data-bai-block="108">หากต้องการให้แท็บใหม่แสดงข้อมูลดิบของข้อผิดพลาด ให้เลือก <strong>โหมดดีบัก</strong></li>
+<li data-bai-block="109">คลิก <strong>เปิดในแท็บใหม่</strong> แบนเนอร์ในแท็บจะบอกว่ากำลังใช้บัญชีของใคร</li>
+<li data-bai-block="110">เมื่อเสร็จแล้ว คลิก <strong>ออก</strong> ในแบนเนอร์ แท็บจะกลับมาเป็นบัญชีของคุณ</li>
 </ol>
-<p><figure data-bai-block="110" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>รูปที่ 34.9</figcaption></figure>
+<p><figure data-bai-block="111" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>รูปที่ 34.9</figcaption></figure>
 </p>
-<p data-bai-block="111">ทุกอย่างที่ทำในแท็บนั้นจะถือว่าผู้ใช้คนนั้นเป็นผู้ทำ บันทึกการตรวจสอบจะระบุด้วยว่าบัญชีของคุณเป็นผู้ทำจริง แท็บอื่นของคุณไม่เปลี่ยนแปลง</p>
+<p data-bai-block="112">ทุกอย่างที่ทำในแท็บนั้นจะถือว่าผู้ใช้คนนั้นเป็นผู้ทำ บันทึกการตรวจสอบจะระบุด้วยว่าบัญชีของคุณเป็นผู้ทำจริง แท็บอื่นของคุณไม่เปลี่ยนแปลง</p>
 <p><a id="inactivate-user-account"></a></p>
-<h2 data-bai-block="112" id="admin_users-ปดหรอเปดใชงานผใช">ปิดหรือเปิดใช้งานผู้ใช้<a class="hash-link" href="#admin_users-ปดหรอเปดใชงานผใช" aria-label="Direct link to ปิดหรือเปิดใช้งานผู้ใช้">#</a></h2>
-<p data-bai-block="113">ปิดการใช้งานบัญชีเพื่อไม่ให้เจ้าของเข้าสู่ระบบ ประวัติการใช้งาน โฟลเดอร์ และคีย์แพร์จะยังอยู่</p>
+<h2 data-bai-block="113" id="admin_users-ปดหรอเปดใชงานผใช">ปิดหรือเปิดใช้งานผู้ใช้<a class="hash-link" href="#admin_users-ปดหรอเปดใชงานผใช" aria-label="Direct link to ปิดหรือเปิดใช้งานผู้ใช้">#</a></h2>
+<p data-bai-block="114">ปิดการใช้งานบัญชีเพื่อไม่ให้เจ้าของเข้าสู่ระบบ ประวัติการใช้งาน โฟลเดอร์ และคีย์แพร์จะยังอยู่ เซสชันที่กำลังทำงานจะไม่หยุด หากต้องการให้หยุด ต้อง<a href="./admin_sessions.html#terminate-any-session">ยุติเซสชัน</a>เอง</p>
 <ol>
-<li data-bai-block="114">ในรายการ <strong>ใช้งานอยู่</strong> คลิก <strong>ปิดการใช้งาน</strong> ข้างอีเมลของผู้ใช้</li>
-<li data-bai-block="115">คลิก <strong>ปิดการใช้งาน</strong> อีกครั้งเพื่อยืนยัน</li>
+<li data-bai-block="115">ในรายการ <strong>ใช้งานอยู่</strong> คลิก <strong>ปิดการใช้งาน</strong> ข้างอีเมลของผู้ใช้</li>
+<li data-bai-block="116">คลิก <strong>ปิดการใช้งาน</strong> อีกครั้งเพื่อยืนยัน</li>
 </ol>
-<p><figure data-bai-block="116" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>รูปที่ 34.10</figcaption></figure>
+<p><figure data-bai-block="117" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>รูปที่ 34.10</figcaption></figure>
 </p>
-<p data-bai-block="117">หากต้องการเปิดใช้งานอีกครั้ง ให้ทำดังนี้</p>
+<p data-bai-block="118">หากต้องการเปิดใช้งานอีกครั้ง ให้ทำดังนี้</p>
 <ol>
-<li data-bai-block="118">เปิดรายการ <strong>ไม่ทำงาน</strong></li>
-<li data-bai-block="119">คลิก <strong>เปิดใช้งาน</strong> ข้างอีเมล แล้วยืนยัน</li>
+<li data-bai-block="119">เปิดรายการ <strong>ไม่ทำงาน</strong></li>
+<li data-bai-block="120">คลิก <strong>เปิดใช้งาน</strong> ข้างอีเมล แล้วยืนยัน</li>
 </ol>
 <p><a id="unblock-login"></a></p>
-<h2 data-bai-block="120" id="admin_users-ปลดลอกการเขาสระบบ">ปลดล็อกการเข้าสู่ระบบ<a class="hash-link" href="#admin_users-ปลดลอกการเขาสระบบ" aria-label="Direct link to ปลดล็อกการเข้าสู่ระบบ">#</a></h2>
-<p data-bai-block="121">หากเข้าสู่ระบบผิดหลายครั้ง ระบบอาจบล็อกผู้ใช้ที่ใช้งานอยู่ไว้ช่วงหนึ่ง หากต้องการให้เข้าสู่ระบบได้ทันที ให้ทำดังนี้</p>
+<h2 data-bai-block="121" id="admin_users-ปลดลอกการเขาสระบบ">ปลดล็อกการเข้าสู่ระบบ<a class="hash-link" href="#admin_users-ปลดลอกการเขาสระบบ" aria-label="Direct link to ปลดล็อกการเข้าสู่ระบบ">#</a></h2>
+<p data-bai-block="122">หากเข้าสู่ระบบผิดหลายครั้ง ระบบอาจบล็อกผู้ใช้ที่ใช้งานอยู่ไว้ช่วงหนึ่ง หากต้องการให้เข้าสู่ระบบได้ทันที ให้ทำดังนี้</p>
 <ol>
-<li data-bai-block="122">เปิดเมนูเพิ่มเติมในแถวของผู้ใช้</li>
-<li data-bai-block="123">เลือก <strong>ปลดล็อกการเข้าสู่ระบบ</strong> แล้วยืนยัน</li>
+<li data-bai-block="123">เปิดเมนูเพิ่มเติมในแถวของผู้ใช้</li>
+<li data-bai-block="124">เลือก <strong>ปลดล็อกการเข้าสู่ระบบ</strong> แล้วยืนยัน</li>
 </ol>
 <p><a id="purge-inactive-users"></a></p>
-<h2 data-bai-block="124" id="admin_users-ลบผใชถาวร">ลบผู้ใช้ถาวร<a class="hash-link" href="#admin_users-ลบผใชถาวร" aria-label="Direct link to ลบผู้ใช้ถาวร">#</a></h2>
+<h2 data-bai-block="125" id="admin_users-ลบผใชถาวร">ลบผู้ใช้ถาวร<a class="hash-link" href="#admin_users-ลบผใชถาวร" aria-label="Direct link to ลบผู้ใช้ถาวร">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="125" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="126">การลบนี้ย้อนกลับไม่ได้ ระบบจะลบโฟลเดอร์ ประวัติเซสชัน และคีย์แพร์ของผู้ใช้ไปพร้อมกับบัญชี</p>
+<p data-bai-block="127">การลบนี้ย้อนกลับไม่ได้ ระบบจะลบบัญชีพร้อมประวัติเซสชัน คีย์แพร์ และทุกโฟลเดอร์ที่ไม่ได้แชร์กับผู้ใช้อื่น ส่วนโฟลเดอร์ที่แชร์ไว้ เลือกได้ในขั้นตอนที่ 3</p>
 </div></div>
 
 
-<p data-bai-block="127">หากยังต้องใช้ไฟล์ในโฟลเดอร์ที่ผู้ใช้แชร์ไว้ ให้คัดลอกไปยังโฟลเดอร์อื่นก่อน</p>
-<p data-bai-block="128">ลบได้เฉพาะบัญชีในรายการ <strong>ไม่ทำงาน</strong> รายการนี้รวมบัญชีที่เป็น <strong>ก่อนการตรวจสอบ</strong> ด้วย จึงควรดูให้แน่ใจว่าไม่ได้เลือกคนที่กำลังรออนุมัติ</p>
+<p data-bai-block="128">หากยังต้องใช้ไฟล์ในโฟลเดอร์ของผู้ใช้ ให้คัดลอกไปไว้ที่อื่น <strong>ก่อนปิดการใช้งานบัญชี</strong> โดยเปิดโฟลเดอร์เหล่านั้นได้ด้วย<a href="#use-as-this-user">ใช้งานในฐานะผู้ใช้นี้</a> ซึ่งใช้ได้เฉพาะเมื่อบัญชียังใช้งานอยู่ หากปิดการใช้งานไปแล้ว ให้เปิดใช้งานอีกครั้งก่อน</p>
+<p data-bai-block="129">ลบผู้ใช้ไม่ได้หากโฟลเดอร์ของผู้ใช้เมานต์อยู่ในเซสชันที่กำลังทำงาน ให้<a href="./admin_sessions.html#terminate-any-session">ยุติเซสชัน</a>ก่อน</p>
+<p data-bai-block="130">ลบได้เฉพาะบัญชีในรายการ <strong>ไม่ทำงาน</strong> รายการนี้รวมบัญชีที่เป็น <strong>ก่อนการตรวจสอบ</strong> ด้วย จึงควรดูให้แน่ใจว่าไม่ได้เลือกคนที่กำลังรออนุมัติ</p>
 <ol>
-<li data-bai-block="129">เปิดรายการ <strong>ไม่ทำงาน</strong></li>
-<li data-bai-block="130">หากลบคนเดียว ให้คลิก <strong>ลบถาวร</strong> (ไอคอนถังขยะ) ข้างอีเมล หากลบหลายคน ให้เลือกด้วยช่องทำเครื่องหมาย แล้วคลิกปุ่มถังขยะเหนือตาราง</li>
-<li data-bai-block="131">เลือกว่าจะทำอย่างไรกับสิ่งที่ผู้ใช้ทิ้งไว้<ul>
-<li data-bai-block="132"><strong>ต้องการลบโฟลเดอร์เสมือนที่แชร์ด้วยหรือไม่?</strong> หากเลือก ระบบจะลบโฟลเดอร์ที่แชร์กับผู้ใช้อื่นด้วย หากไม่เลือก โฟลเดอร์เหล่านั้นจะย้ายมาอยู่ในบัญชีของคุณ</li>
-<li data-bai-block="133"><strong>ต้องการลบการปรับใช้ที่สร้างไว้ด้วยหรือไม่?</strong> หากเลือก ระบบจะลบการปรับใช้ของผู้ใช้ด้วย หากไม่เลือก การปรับใช้เหล่านั้นจะเป็นของคุณ</li>
+<li data-bai-block="131">เปิดรายการ <strong>ไม่ทำงาน</strong></li>
+<li data-bai-block="132">หากลบคนเดียว ให้คลิก <strong>ลบถาวร</strong> (ไอคอนถังขยะ) ข้างอีเมล หากลบหลายคน ให้เลือกด้วยช่องทำเครื่องหมาย แล้วคลิกปุ่มถังขยะเหนือตาราง</li>
+<li data-bai-block="133">เลือกว่าจะทำอย่างไรกับสิ่งที่ผู้ใช้ทิ้งไว้<ul>
+<li data-bai-block="134"><strong>ต้องการลบโฟลเดอร์เสมือนที่แชร์ด้วยหรือไม่?</strong> หากเลือก ระบบจะลบโฟลเดอร์ที่ผู้ใช้อื่นยอมรับการแชร์แล้วด้วย หากไม่เลือก โฟลเดอร์เหล่านั้นจะย้ายมาอยู่ในบัญชีของคุณ</li>
+<li data-bai-block="135"><strong>ต้องการลบการปรับใช้ที่สร้างไว้ด้วยหรือไม่?</strong> หากเลือก ระบบจะลบการปรับใช้ของผู้ใช้ด้วย หากไม่เลือก การปรับใช้เหล่านั้นจะเป็นของคุณ</li>
 </ul>
 </li>
-<li data-bai-block="134">พิมพ์ข้อความที่แสดงในกล่องโต้ตอบ แล้วคลิก <strong>ลบถาวร</strong></li>
+<li data-bai-block="136">พิมพ์ข้อความที่แสดงในกล่องโต้ตอบ แล้วคลิก <strong>ลบถาวร</strong></li>
 </ol>
-<p><figure data-bai-block="135" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>รูปที่ 34.11</figcaption></figure>
+<p><figure data-bai-block="137" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>รูปที่ 34.11</figcaption></figure>
 </p>
-<p data-bai-block="136">ลบผู้ใช้ไม่ได้หากโฟลเดอร์ของผู้ใช้เมานต์อยู่ในเซสชันที่กำลังทำงาน หากลบบางคนไม่ได้ ระบบจะแสดงอีเมลและสาเหตุ และจะลบคนที่เหลือ</p>
+<p data-bai-block="138">หากลบบางคนไม่ได้ ระบบจะแสดงอีเมลและสาเหตุ และจะลบคนที่เหลือ</p>
 
 </section>
     <div class="page-footer">

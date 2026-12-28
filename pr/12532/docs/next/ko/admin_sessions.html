@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="슈퍼 관리자가 모든 사용자의 세션을 찾고 종료하는 곳입니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
+  <meta name="description" content="슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/admin_sessions.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="세션" />
-  <meta property="og:description" content="슈퍼 관리자가 모든 사용자의 세션을 찾고 종료하는 곳입니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
+  <meta property="og:description" content="슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/admin_sessions.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="세션" />
-  <meta name="twitter:description" content="슈퍼 관리자가 모든 사용자의 세션을 찾고 종료하는 곳입니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
+  <meta name="twitter:description" content="슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 &gt; 세션을 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"슈퍼 관리자가 모든 사용자의 세션을 찾고 종료하는 곳입니다. 관리자 콘솔에서 운영 > 세션을 엽니다.","dateModified":"2026-12-28T15:59:27.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"세션","inLanguage":"ko","description":"슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 운영 > 세션을 엽니다.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b7021d)">v26.11.0-alpha.0 (0b7021d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,51 +183,50 @@
     <section class="chapter" id="chapter-admin_sessions">
 <p><a id="admin-sessions"></a></p>
 <h1 data-bai-block="0" id="admin_sessions-세션">세션<a class="hash-link" href="#admin_sessions-세션" aria-label="Direct link to 세션">#</a></h1>
-<p data-bai-block="1">슈퍼 관리자가 모든 사용자의 세션을 찾고 종료하는 곳입니다. 관리자 콘솔에서 <strong>운영</strong> &gt; <strong>세션</strong>을 엽니다.</p>
+<p data-bai-block="1">슈퍼 관리자는 여기서 모든 사용자의 세션을 찾아 종료하고, 대기 중인 세션의 순서를 바꿉니다. 관리자 콘솔에서 <strong>운영</strong> &gt; <strong>세션</strong>을 엽니다.</p>
 <p><a id="find-any-session"></a></p>
 <h2 data-bai-block="2" id="admin_sessions-세션-찾기">세션 찾기<a class="hash-link" href="#admin_sessions-세션-찾기" aria-label="Direct link to 세션 찾기">#</a></h2>
-<p data-bai-block="3"><strong>세션</strong> 탭에는 모든 사용자의 세션이 나옵니다.</p>
 <ol>
-<li data-bai-block="4">목록 위에서 세션 타입을 고르거나 <strong>전체</strong>를 그대로 둡니다.</li>
-<li data-bai-block="5">아직 끝나지 않은 세션을 보려면 <strong>실행 중</strong>을, 끝난 세션을 보려면 <strong>종료됨</strong>을 선택합니다. 대기 중인 세션은 <strong>실행 중</strong>에 있습니다.</li>
-<li data-bai-block="6">소유자 이메일, 프로젝트, 자원 그룹, 에이전트, 생성일 등의 필터로 목록을 좁힙니다.</li>
-<li data-bai-block="7">세션 이름을 클릭하면 <a href="./session_page.html#session-detail-panel">상세 정보</a>가 열립니다.</li>
+<li data-bai-block="3"><strong>세션</strong> 탭의 목록 위에서 세션 타입을 고르거나 <strong>전체</strong>를 그대로 둡니다.</li>
+<li data-bai-block="4">아직 끝나지 않은 세션을 보려면 <strong>실행 중</strong>을, 끝난 세션을 보려면 <strong>종료됨</strong>을 선택합니다. 대기 중인 세션은 <strong>실행 중</strong>에 있습니다.</li>
+<li data-bai-block="5">소유자 이메일, 프로젝트, 자원 그룹, 에이전트, 생성일 등의 필터로 목록을 좁힙니다.</li>
+<li data-bai-block="6">세션 이름을 클릭하면 <a href="./session_page.html#session-detail-panel">상세 정보</a>가 열립니다.</li>
 </ol>
-<p data-bai-block="8">목록을 파일로 저장하려면 표 아래의 CSV 내보내기를 사용합니다. 필터는 파일에도 적용되지만, 내보내기가 지원하지 않는 조건은 빠집니다. 이때 파일에는 표보다 많은 세션이 들어갈 수 있고, 적게 들어가지는 않습니다.</p>
-<p data-bai-block="9"><a href="./user_settings.html#experimental-features">실험적 기능</a>에서 <strong>세션 리소스 그리드 뷰</strong>를 켰다면 목록을 그리드로 바꿀 수 있습니다. 칸 하나가 세션 하나이며, <a href="./session_page.html#session-resource-grid">자원을 얼마나 쓰는지</a>에 따라 색이 달라집니다.</p>
+<p data-bai-block="7">목록을 파일로 저장하려면 표 아래의 CSV 내보내기를 사용합니다. 일부 필터는 파일에 적용되지 않으므로 표보다 많은 세션이 들어갈 수 있습니다. 표에 나온 세션이 빠지는 일은 없습니다.</p>
+<p data-bai-block="8"><a href="./user_settings.html#experimental-features">실험적 기능</a>에서 <strong>세션 리소스 그리드 뷰</strong>를 켰다면 목록을 그리드로 바꿀 수 있습니다. 칸 하나가 세션 하나이며, <a href="./session_page.html#session-resource-grid">자원을 얼마나 쓰는지</a>에 따라 색이 달라집니다.</p>
 <p><a id="terminate-any-session"></a></p>
-<h2 data-bai-block="10" id="admin_sessions-세션-종료하기">세션 종료하기<a class="hash-link" href="#admin_sessions-세션-종료하기" aria-label="Direct link to 세션 종료하기">#</a></h2>
+<h2 data-bai-block="9" id="admin_sessions-세션-종료하기">세션 종료하기<a class="hash-link" href="#admin_sessions-세션-종료하기" aria-label="Direct link to 세션 종료하기">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">종료한 세션은 되돌릴 수 없습니다. 마운트한 폴더 밖의 파일은 사라지므로 소유자에게 먼저 알리세요.</p>
+<p data-bai-block="11">종료한 세션은 되돌릴 수 없습니다. 마운트한 폴더 밖의 파일은 삭제되므로 소유자에게 먼저 알리세요.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="13"><strong>실행 중</strong> 목록에서 체크박스로 세션을 선택합니다.</li>
-<li data-bai-block="14">선택한 세션 수 옆의 <strong>세션 종료하기</strong>(전원 아이콘)를 클릭합니다.</li>
-<li data-bai-block="15">세션 수가 맞는지 확인하고 <strong>종료</strong>를 클릭합니다. 세션을 하나만 선택했을 때는 이름이 나옵니다.</li>
+<li data-bai-block="12"><strong>실행 중</strong> 목록에서 체크박스로 세션을 선택합니다.</li>
+<li data-bai-block="13">선택한 세션 수 옆의 <strong>세션 종료하기</strong>(전원 아이콘)를 클릭합니다.</li>
+<li data-bai-block="14">세션 수가 맞는지 확인하고 <strong>종료</strong>를 클릭합니다. 세션을 하나만 선택했을 때는 이름이 나옵니다.</li>
 </ol>
-<p data-bai-block="16">같은 창의 <strong>강제 종료</strong>는 세션의 상태가 비정상적으로 오래 바뀌지 않을 때만 사용합니다. 컨테이너는 삭제되지 않습니다. 창에 컨테이너와 에이전트의 목록이 나오므로 에이전트에서 직접 삭제합니다.</p>
+<p data-bai-block="15">같은 창의 <strong>강제 종료</strong>는 세션의 상태가 비정상적으로 오래 바뀌지 않을 때만 사용합니다. 컨테이너는 삭제되지 않습니다. 창에 컨테이너와 에이전트의 목록이 나오므로 에이전트에서 직접 삭제합니다.</p>
 <p><a id="unified-view-for-pending-sessions"></a></p>
-<h2 data-bai-block="17" id="admin_sessions-대기-중인-세션-관리하기">대기 중인 세션 관리하기<a class="hash-link" href="#admin_sessions-대기-중인-세션-관리하기" aria-label="Direct link to 대기 중인 세션 관리하기">#</a></h2>
-<p data-bai-block="18"><strong>대기 세션</strong> 탭은 자원 그룹 하나의 대기열을 보여 줍니다.</p>
+<h2 data-bai-block="16" id="admin_sessions-대기-중인-세션-관리하기">대기 중인 세션 관리하기<a class="hash-link" href="#admin_sessions-대기-중인-세션-관리하기" aria-label="Direct link to 대기 중인 세션 관리하기">#</a></h2>
+<p data-bai-block="17"><strong>대기 세션</strong> 탭은 자원 그룹 하나의 대기열을 보여 줍니다.</p>
 <ol>
-<li data-bai-block="19"><strong>자원 그룹</strong>을 선택합니다. 그 그룹에서 기다리는 세션이 나오고, 상태 옆의 숫자는 대기열에서의 순서입니다.</li>
-<li data-bai-block="20">세션이 왜 기다리는지 보려면 이름을 클릭합니다.</li>
+<li data-bai-block="18"><strong>자원 그룹</strong>을 선택합니다. 그 그룹에서 기다리는 세션이 나오고, 상태 옆의 숫자는 대기열에서의 순서입니다.</li>
+<li data-bai-block="19">세션이 왜 기다리는지 보려면 이름을 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/scheduler_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 37.1</figcaption></figure>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/scheduler_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 37.1</figcaption></figure>
 </p>
-<p data-bai-block="22">고른 그룹은 페이지 주소에 남으므로, 주소를 북마크하거나 공유할 수 있습니다.</p>
+<p data-bai-block="21">고른 그룹은 페이지 주소에 남으므로, 주소를 북마크하거나 공유할 수 있습니다.</p>
 <p><a id="change-session-priority"></a></p>
-<h3 data-bai-block="23" id="admin_sessions-우선순위-바꾸기">우선순위 바꾸기<a class="hash-link" href="#admin_sessions-우선순위-바꾸기" aria-label="Direct link to 우선순위 바꾸기">#</a></h3>
-<p data-bai-block="24">세션의 우선순위가 대기열에서의 순서를 정합니다. 세션이 <strong>PENDING</strong> 상태일 때만 바꿀 수 있습니다.</p>
+<h3 data-bai-block="22" id="admin_sessions-우선순위-바꾸기">우선순위 바꾸기<a class="hash-link" href="#admin_sessions-우선순위-바꾸기" aria-label="Direct link to 우선순위 바꾸기">#</a></h3>
+<p data-bai-block="23">세션의 우선순위가 대기열에서의 순서를 정합니다. 세션이 <strong>PENDING</strong> 상태일 때만 바꿀 수 있습니다.</p>
 <ol>
-<li data-bai-block="25">세션의 <strong>설정</strong>(톱니바퀴 아이콘)을 클릭합니다. 여러 개를 바꾸려면 세션을 선택하고 목록 위의 <strong>설정</strong>을 클릭합니다.</li>
-<li data-bai-block="26"><strong>우선순위</strong>에 0에서 100 사이의 값을 입력합니다.</li>
-<li data-bai-block="27"><strong>저장</strong>을 클릭합니다.</li>
+<li data-bai-block="24">세션의 <strong>설정</strong>(톱니바퀴 아이콘)을 클릭합니다. 여러 개를 바꾸려면 세션을 선택하고 목록 위의 <strong>설정</strong>을 클릭합니다.</li>
+<li data-bai-block="25"><strong>우선순위</strong>에 0에서 100 사이의 값을 입력합니다.</li>
+<li data-bai-block="26"><strong>저장</strong>을 클릭합니다.</li>
 </ol>
 
 </section>

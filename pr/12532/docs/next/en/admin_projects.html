@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Projects" />
   <meta name="twitter:description" content="Superadmins create and manage projects here. In the admin console, open Operations &gt; Projects." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Projects","inLanguage":"en","description":"Superadmins create and manage projects here. In the admin console, open Operations > Projects.","dateModified":"2026-12-28T15:59:27.000Z","url":"https://webui.docs.backend.ai/next/en/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Projects","inLanguage":"en","description":"Superadmins create and manage projects here. In the admin console, open Operations > Projects.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/en/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_projects.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_projects.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_projects.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b7021d)">v26.11.0-alpha.0 (0b7021d)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -184,10 +184,10 @@
 <p><a id="manage-projects"></a></p>
 <h1 data-bai-block="0" id="admin_projects-projects">Projects<a class="hash-link" href="#admin_projects-projects" aria-label="Direct link to Projects">#</a></h1>
 <p data-bai-block="1">Superadmins create and manage projects here. In the admin console, open <strong>Operations</strong> &gt; <strong>Projects</strong>.</p>
-<p data-bai-block="2">A project groups users who work together. It decides which resource groups and storage hosts they can use, and how much.</p>
+<p data-bai-block="2">A project groups users who work together. It decides which resource groups and storage hosts they can use, and how much CPU, memory, and accelerator capacity the project can use at the same time.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 36.1</figcaption></figure>
 </p>
-<p data-bai-block="4"><strong>Active</strong> and <strong>Inactive</strong> switch between the two lists. The filter searches by name, type, resource policy, project ID, and the dates of creation and change. For a project ID, enter the complete ID.</p>
+<p data-bai-block="4"><strong>Active</strong> and <strong>Inactive</strong> switch between the two lists. The filter searches by name, type, resource policy, project ID, creation date, and the date of the last change. For a project ID, enter the complete ID.</p>
 <p data-bai-block="5">Personal projects are hidden by a <strong>Type</strong> filter that is already set. Remove it to see them.</p>
 <p><a id="create-and-edit-projects"></a></p>
 <h2 data-bai-block="6" id="admin_projects-create-a-project">Create a project<a class="hash-link" href="#admin_projects-create-a-project" aria-label="Direct link to Create a project">#</a></h2>
@@ -195,7 +195,7 @@
 <li data-bai-block="7">Click <strong>Create Project</strong>.</li>
 <li data-bai-block="8">Enter a <strong>Name</strong> and fill in the other <a href="#project-fields">fields</a>.</li>
 <li data-bai-block="9">Click <strong>OK</strong>.</li>
-<li data-bai-block="10">Add users: <a href="./admin_users.html#edit-a-user">edit the user</a> and select the project, or <a href="./admin_users.html#bulk-edit-users">edit several users at once</a>.</li>
+<li data-bai-block="10">To add a user, <a href="./admin_users.html#edit-a-user">edit the user</a> and select the project. You can also <a href="./admin_users.html#bulk-edit-users">edit several users at once</a>, but there the projects you select replace the ones the users have now.</li>
 </ol>
 <p data-bai-block="11">To change a project later, click <strong>Edit</strong> (pencil icon) next to its name.</p>
 <p><a id="project-fields"></a></p>
@@ -240,7 +240,7 @@
 </tr>
 <tr data-bai-block="20">
 <td><strong>Container Registry for Image Commit</strong></td>
-<td>Where images that members save from their sessions are stored</td>
+<td>The registry that stores the images members save from their sessions</td>
 <td>Fill in both the registry and its project, or neither</td>
 </tr>
 <tr data-bai-block="21">
@@ -254,7 +254,7 @@
 <p><a id="set-project-admin"></a>
 <a id="project-admin-set-project-admin"></a></p>
 <h2 data-bai-block="24" id="admin_projects-choose-project-admins">Choose project admins<a class="hash-link" href="#admin_projects-choose-project-admins" aria-label="Direct link to Choose project admins">#</a></h2>
-<p data-bai-block="25">A project admin manages one project without being a superadmin: its users, sessions, and deployments. <a href="./project_admin.html#project-admin-features">Project admin features</a> describes what they see.</p>
+<p data-bai-block="25">A project admin sees the users of one project and manages its sessions and deployments, without being a superadmin. <a href="./project_admin.html#project-admin-features">Project admin features</a> describes what they see.</p>
 <ol>
 <li data-bai-block="26">Click <strong>Set Project Admin</strong> (shield icon) next to the project&#39;s name. Model Store projects have no project admins.</li>
 <li data-bai-block="27">In <strong>Search and select users</strong>, select one or more users of your domain.</li>
@@ -276,7 +276,7 @@
 </div></div>
 
 
-<p data-bai-block="37">To remove an inactive project permanently:</p>
+<p data-bai-block="37">Only inactive projects can be purged.</p>
 <ol>
 <li data-bai-block="38">End the deployments and sessions of the project. A deployment, or a session that mounts a project folder, blocks the purge.</li>
 <li data-bai-block="39">Open the <strong>Inactive</strong> list and click <strong>Purge</strong> (trash icon) next to the project&#39;s name.</li>
