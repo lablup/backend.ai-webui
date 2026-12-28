@@ -142,11 +142,11 @@ const WEBUINotificationDrawer: React.FC<Props> = ({
         ) : (
           <VStack gap={2} align="stretch">
             {visibleNotifications.map((item) =>
-              item.node ? (
+              item.nodeFrgmt ? (
                 <BAINodeNotificationItem
                   key={item.key}
                   notification={item}
-                  nodeFrgmt={item.node || null}
+                  nodeFrgmt={item.nodeFrgmt || null}
                   showDate
                 />
               ) : item.multiStep ? (

@@ -52,7 +52,7 @@ const isEnableSorter = (key: string) => {
 };
 
 interface UserFairShareTableProps extends BAITableProps<UserFairShare> {
-  userFairShareNodeFragment: UserFairShareTableFragment$key | null;
+  userFairShareNodeFrgmt: UserFairShareTableFragment$key | null;
   selectedRows: Array<UserFairShare>;
   onRowSelect: (
     selectedRowKeys: React.Key[],
@@ -62,7 +62,7 @@ interface UserFairShareTableProps extends BAITableProps<UserFairShare> {
 }
 
 const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
-  userFairShareNodeFragment,
+  userFairShareNodeFrgmt,
   selectedRows,
   onRowSelect,
   onOpenWeightSetting,
@@ -115,7 +115,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
         ...UsageBucketModal_UserFragment
       }
     `,
-    userFairShareNodeFragment,
+    userFairShareNodeFrgmt,
   );
 
   const columns: BAIColumnsType<UserFairShare> = [

@@ -596,7 +596,7 @@ export interface BAIAgentTableProps extends Omit<
   BAITableProps<any>,
   'dataSource' | 'columns' | 'onChangeOrder'
 > {
-  agentsFragment: BAIAgentTableFragment$key;
+  agentsFrgmt: BAIAgentTableFragment$key;
   onClickAgentName?: (agent: AgentNodeInList) => void;
   onChangeOrder?: (
     order: (typeof availableAgentSorterValues)[number] | undefined,
@@ -609,7 +609,7 @@ export interface BAIAgentTableProps extends Omit<
 }
 
 const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
-  agentsFragment,
+  agentsFrgmt,
   onClickAgentName,
   onChangeOrder,
   customizeColumns,
@@ -640,7 +640,7 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
         lost_at
       }
     `,
-    agentsFragment,
+    agentsFrgmt,
   );
 
   const columns: BAIColumnsType<AgentNodeInList> = [

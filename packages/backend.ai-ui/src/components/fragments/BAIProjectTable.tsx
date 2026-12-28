@@ -40,7 +40,7 @@ export interface BAIProjectTableProps extends Omit<
   BAITableProps<ProjectInList>,
   'dataSource' | 'columns' | 'rowKey' | 'onChangeOrder'
 > {
-  projectFragment: BAIProjectTableFragment$key;
+  projectFrgmt: BAIProjectTableFragment$key;
   /**
    * Customize the base columns (insert, filter, reorder, or override a
    * column's `render`). Receives the base columns array and returns the
@@ -58,7 +58,7 @@ export interface BAIProjectTableProps extends Omit<
 }
 
 const BAIProjectTable = ({
-  projectFragment,
+  projectFrgmt,
   customizeColumns,
   onChangeOrder,
   ...tableProps
@@ -85,7 +85,7 @@ const BAIProjectTable = ({
         ...BAIAllowedVfolderHostsWithPermissionFromGroupFragment
       }
     `,
-    projectFragment,
+    projectFrgmt,
   );
 
   const columns: BAIColumnsType<ProjectInList> = [
@@ -185,7 +185,7 @@ const BAIProjectTable = ({
       exportKey: 'allowed_vfolder_hosts',
       render: (_value, row) => (
         <AllowedVfolderHostsWithPermission
-          allowedHostPermissionFrgmtFromGroup={row}
+          groupAllowedHostPermissionFrgmt={row}
         />
       ),
     },

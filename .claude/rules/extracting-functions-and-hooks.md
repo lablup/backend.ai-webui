@@ -39,7 +39,7 @@ Cases from review:
 6. **Do not define a component or a `renderX()` function inside a component
    body** to share JSX that repeats in it. Write the JSX where it renders, or
    make a real component with its own props when the piece has a job of its
-   own.
+   own. The lint rule `bai/no-nested-component` (ADR 0062) fails a new one.
 
 ### Hooks
 

@@ -90,6 +90,32 @@ async function bootOverlay() {
   await ticks(4);
 }
 
+/** Past `NOTE_DEBOUNCE_MS` in ui.ts; ui.test.ts covers the debounce itself. */
+const NOTE_PAUSE_MS = 300;
+
+/** The composer takes the note once its anchor is encoded. */
+async function composerSettled() {
+  // A full set never enables the button, so nothing on it marks that moment.
+  if (saveButton().textContent?.includes('full')) return ticks(6, 100);
+  await vi.waitFor(() => expect(saveButton().disabled).toBe(false), {
+    interval: 5,
+    timeout: 5_000,
+  });
+}
+
+/** The typing pause runs on a fake clock, the re-encode it starts is real. */
+async function typeNote(note: string) {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    textarea().value = note;
+    textarea().dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(NOTE_PAUSE_MS);
+  } finally {
+    vi.useRealTimers();
+  }
+  await composerSettled();
+}
+
 /** react-grab's own hook is the pick: the composer opens a tick later. */
 async function pick(testid: string, note: string) {
   const element = document.querySelector(
@@ -97,10 +123,7 @@ async function pick(testid: string, note: string) {
   ) as Element;
   plugin?.hooks?.onElementSelect?.(element);
   await ticks(6);
-  textarea().value = note;
-  textarea().dispatchEvent(new Event('input'));
-  // The note debounce, then the anchor re-encode it starts.
-  await ticks(6, 100);
+  await typeNote(note);
 }
 
 const pressAdd = () =>
@@ -910,12 +933,8 @@ describe('editing a pin’s note', () => {
   /** Open the editor on that control, optionally rewrite the note, save. */
   async function editFrom(button: HTMLButtonElement, note?: string) {
     button.click();
-    await ticks(6, 100);
-    if (note !== undefined) {
-      textarea().value = note;
-      textarea().dispatchEvent(new Event('input'));
-      await ticks(6, 100);
-    }
+    await composerSettled();
+    if (note !== undefined) await typeNote(note);
     pressAdd();
     await ticks(2);
   }
@@ -981,13 +1000,11 @@ describe('editing a pin’s note', () => {
     await pickAndAdd('create', 'first note');
     const [id] = storedIds();
     editRow(id).click();
-    await ticks(6, 100);
+    await composerSettled();
 
     // The chrome stays up during an edit, so the card's ✕ is still a click away.
     node<HTMLButtonElement>(`.card[data-pin-id="${id}"] .close`).click();
-    textarea().value = 'rewritten';
-    textarea().dispatchEvent(new Event('input'));
-    await ticks(6, 100);
+    await typeNote('rewritten');
     pressAdd();
     await ticks(2);
 

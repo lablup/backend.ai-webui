@@ -312,7 +312,6 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
               return (
                 <BAIResourceNumberWithIcon
                   key={key}
-                  // @ts-ignore
                   type={key}
                   value={slot}
                   hideTooltip

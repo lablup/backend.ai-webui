@@ -279,5 +279,3 @@ export function createMarkLayer({ root, onSelect }: MarkLayerOptions) {
     },
   };
 }
-
-export type MarkLayer = ReturnType<typeof createMarkLayer>;

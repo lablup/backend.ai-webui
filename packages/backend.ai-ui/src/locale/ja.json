@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "レジストリとプロジェクトの両方を入力してください。",
     "Project": "プロジェクト",
     "ProjectCreated": "プロジェクトが作成されました",
+    "ProjectCreatedWithoutResourceGroups": "プロジェクトは作成されましたが、リソースグループは保存されませんでした。",
     "ProjectResourcePolicy": "リソースポリシー",
     "ProjectUpdated": "プロジェクトが更新されました。",
     "Registry": "レジストリ",

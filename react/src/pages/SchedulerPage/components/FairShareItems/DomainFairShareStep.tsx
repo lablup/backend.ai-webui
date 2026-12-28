@@ -169,7 +169,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
         }}
       />
       <DomainFairShareTable
-        domainFairShareNodeFragment={
+        domainFairShareNodeFrgmt={
           domainFairShares?.edges?.map((edge) => edge?.node) || null
         }
         loading={

@@ -463,7 +463,7 @@ const ReservoirPage: React.FC = () => {
               setQuery({ order: order ?? null });
               setTablePaginationOption({ current: 1 });
             }}
-            artifactFragment={filterOutEmpty(
+            artifactFrgmt={filterOutEmpty(
               artifacts?.edges.map((e) => e?.node) ?? [],
             )}
             onClickPull={(artifactId: string, revisionId: string) => {
@@ -594,7 +594,7 @@ const ReservoirPage: React.FC = () => {
       />
       <BAIDeactivateArtifactsModal
         open={!!selectedArtifacts.length}
-        selectedArtifactsFragment={selectedArtifacts}
+        selectedArtifactsFrgmt={selectedArtifacts}
         onCancel={() => setSelectedArtifacts([])}
         onOk={(_e, failedArtifactIds) => {
           if (failedArtifactIds.length < selectedArtifacts.length) {
@@ -609,7 +609,7 @@ const ReservoirPage: React.FC = () => {
       />
       <BAIActivateArtifactsModal
         open={!!selectedRestoreArtifacts.length}
-        selectedArtifactsFragment={selectedRestoreArtifacts}
+        selectedArtifactsFrgmt={selectedRestoreArtifacts}
         onCancel={() => setSelectedRestoreArtifacts([])}
         onOk={(_e, failedArtifactIds) => {
           if (failedArtifactIds.length < selectedRestoreArtifacts.length) {

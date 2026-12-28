@@ -19,7 +19,7 @@ import { useCustomConnectionThisLoad } from './customConnectionThisLoad';
 import { WEBUI_ASSISTANT_PROFILE } from './webUIAssistantProfile';
 import {
   WEBUI_ASSISTANT_CONFIG_KEY,
-  WEBUI_ASSISTANT_KEY_ID,
+  getAssistantKeyId,
   type WebUIAssistantConnection,
 } from './webUIAssistantPrompt';
 import {
@@ -110,7 +110,9 @@ const WebUIAssistantDrawer: React.FC = () => {
     setIsConnectOpen(false);
   }
 
-  const apiKey = useCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID);
+  const apiKey = useCustomEndpointApiKey(
+    getAssistantKeyId(connection?.baseURL),
+  );
   const customBaseURLThisLoad = useCustomConnectionThisLoad();
   // A deployment reconnects after a reload; a custom endpoint is connected again each time.
   const isConnected =
@@ -335,7 +337,12 @@ const WebUIAssistantDrawer: React.FC = () => {
         </BAIFlex>
       </BAIDrawer>
       {connection?.deploymentId && connection.hasApiKey && !apiKey && (
-        <WebUIAssistantKeyRestorer connection={connection} />
+        <Suspense fallback={null}>
+          <WebUIAssistantKeyRestorer
+            baseURL={connection.baseURL}
+            deploymentId={connection.deploymentId}
+          />
+        </Suspense>
       )}
       <Suspense fallback={null}>
         <BAIUnmountAfterClose>
