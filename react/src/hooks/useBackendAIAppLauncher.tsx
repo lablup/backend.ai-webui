@@ -1321,13 +1321,15 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
-      throw new Error(
-        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
-      );
+      throw new Error(`Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms`);
     }
-    // Network errors or other exceptions
+    // fetch's TypeError can quote the request URL, which carries the proxy
+    // token and permit_key, so its message is not repeated (#11960).
     throw new Error(
-      `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      e instanceof TypeError
+        ? 'Request failed: network error.'
+        : `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      { cause: e },
     );
   }
 }
