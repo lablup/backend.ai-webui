@@ -2004,7 +2004,8 @@ was purged. The sessions and deployments created in that project are deleted too
 The retention period is counted from the day the user was purged, or from the upgrade to 26.10 if the user was
 purged before it. If the period is already over, the project is deleted soon after you turn on the policy.
 
-A project with a running deployment is deleted only after that deployment is terminated.
+Do not rely on a running deployment to keep the project. Before you turn on the policy, copy the files you
+still need to a folder in another project.
 :::
 
 <a id="client-ip-masking"></a>
