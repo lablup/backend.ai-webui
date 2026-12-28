@@ -19,7 +19,7 @@ A compute session is a container that runs your code with the CPU, memory and ac
 
 ![](../images/launch_session_type.webp)
 
-If you selected no folder, **No storage folder is mounted** appears, even if you have auto-mounted folders. To go on, click **Start**.
+If you selected no folder, **No storage folder is mounted** appears, even if you have auto-mounted folders. Files outside a mounted folder are deleted when the session ends. To add a folder, click **Cancel** and go back to **Data & Storage**. To go on without one, click **Start**.
 
 A notification at the bottom right shows the status of the session until you close it or the session ends. The session is ready when it says **RUNNING**; to open Jupyter or another app, see [Open an app](#use_session). The buttons in the notification open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the top bar.
 
@@ -90,7 +90,7 @@ Variables whose name looks secret, such as `HF_TOKEN` or `DB_PASSWORD`, reach th
 
 Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.
 
-If you ask for more than what is free now, the session waits as **PENDING**.
+If you ask for more than what is free now, the session waits as **PENDING** until enough resources are free, and then starts by itself.
 
 ### Select an agent
 
@@ -128,7 +128,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 ![=700px](../images/launch_session_data.webp)
 
-Each folder, including the auto-mounted ones, needs its own container path. The launcher shows an error until you change one of them.
+If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
 
 In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, or to upload files to it, click its name. The [folder explorer](#explore-folder) opens.
 
@@ -149,7 +149,7 @@ To reach a server that you run inside the session, enter its port in **Preopen P
 
 ![=700px](../images/launch_session_network.webp)
 
-When the session runs, each port is listed in the [app launcher](#use_session). A port opens an empty page until your server listens on it.
+When the session runs, each port is listed in the [app launcher](#use_session). A port opens an empty page until your server listens on it. The server must listen on `0.0.0.0`, not only on `127.0.0.1`.
 
 <a id="confirm-and-launch"></a>
 
@@ -174,7 +174,7 @@ If the total exceeds your remaining session quota or the free resources, a warni
 To start a session with the settings of an earlier one:
 
 1. At the top of the launcher, click **Recent History**.
-2. Click the name of a session. **Confirm and Launch** opens with its settings. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.
+2. Click the name of a session. **Confirm and Launch** opens with its settings. Values of [variables whose name looks secret](#how-to-add-environment-variable-before-creating-a-session) are missing: enter them again. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.
 
 The list holds your five latest launches. Sessions launched together are one entry. To keep an entry longer, pin it. You can also rename an entry; the name of the next session does not change. The history is saved with your account, so you see it in every browser.
 
