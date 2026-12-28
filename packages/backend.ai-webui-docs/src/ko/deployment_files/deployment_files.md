@@ -149,7 +149,7 @@ models:
    ```
 
 2. 모델 폴더의 맨 위에 [업로드](#uploading-model-definition-file-to-model-type-folder)합니다.
-3. 이 파일들을 읽는 런타임의 프리셋으로 [폴더를 배포](#quick-deploy)합니다. **고급 모드**의 창은 이미지, CPU, 메모리, 공유 메모리를 항상 직접 보내므로, 파일에 있는 이 값들은 쓰이지 않습니다.
+3. 이 파일들을 읽는 런타임의 프리셋으로 [폴더를 배포](#quick-deploy)합니다. **고급 모드**에서는 이미지, CPU, 메모리, 공유 메모리에 항상 창의 값이 쓰이고, 파일에 있는 값은 쓰이지 않습니다.
 
 | 항목 | 의미 |
 |---|---|
@@ -173,7 +173,7 @@ models:
 
 `resource_slots`, `resource_opts`, `environ`은 항목별로 합쳐집니다. 다시 정하지 않은 항목은 앞의 값을 유지합니다.
 
-명령어와 포트는 리비전을 추가할 때 입력한 값이 `model-definition.yaml`보다 먼저 쓰입니다.
+명령어와 포트는 리비전을 추가할 때 입력한 값이 `model-definition.yaml`의 값보다 우선합니다.
 
 `deployment-config.yaml`이 없으면 예전에 쓰던 `service-definition.toml`을 읽습니다. 새 폴더에는 `deployment-config.yaml`을 쓰세요.
 

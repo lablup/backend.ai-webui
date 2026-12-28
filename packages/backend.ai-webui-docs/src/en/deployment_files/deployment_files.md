@@ -173,7 +173,7 @@ If a value is set in more than one place, the later one in this list counts:
 
 `resource_slots`, `resource_opts` and `environ` are combined entry by entry. An entry you do not set again keeps its value.
 
-The command and the port that you enter when you add the revision count before those in `model-definition.yaml`.
+The command and the port that you enter when you add the revision are used instead of those in `model-definition.yaml`.
 
 A `service-definition.toml` file from an older setup is still read if there is no `deployment-config.yaml`. Use `deployment-config.yaml` for new folders.
 
