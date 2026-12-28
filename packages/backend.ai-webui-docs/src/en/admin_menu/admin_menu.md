@@ -322,8 +322,9 @@ options:
 - **Delete shared virtual folders as well?**: Applies to the virtual
   folders that the purged users shared with other users.
 - **Delete created deployments as well?**: When checked, deployments created by
-  the purged users are deleted as well. When unchecked, ownership of those
-  deployments is delegated instead of deleting them.
+  the purged users are deleted as well. When unchecked, a user who still has a
+  deployment is not purged. Before you purge a user, delete the user's deployments
+  and wait until their sessions have ended.
 
 ![=520px](../images/purge_users_modal.webp)
 
@@ -2006,8 +2007,8 @@ was purged. The sessions and deployments created in that project are deleted too
 The retention period is counted from the day the user was purged, or from the upgrade to 26.10 if the user was
 purged before it. If the period is already over, the project is deleted soon after you turn on the policy.
 
-A project is not deleted while a session in it is running, including the sessions of a deployment. It is deleted
-after they end. Before you turn on the policy, copy the files you still need to a folder in another project.
+While sessions of such a project are running, it is not deleted. It is deleted after they have ended. Copy the
+files you still need to a folder in another project before you turn on the policy.
 :::
 
 <a id="client-ip-masking"></a>
