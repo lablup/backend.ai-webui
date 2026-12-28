@@ -2237,7 +2237,7 @@ Management page, refer to the [Grant Project Admin authority](rbac_management.md
 
 RBAC (Role-Based Access Control) Management allows superadmins to define roles with fine-grained permissions and assign them to users. You can control which actions specific users are allowed to perform on various resources throughout the Backend.AI system.
 
-For detailed information about managing roles, permissions, and user assignments, refer to the dedicated [RBAC Management](#rbac-management) page.
+For detailed information about managing roles, permissions, and user assignments, refer to the dedicated [RBAC Management](rbac_management.md#rbac-management) page.
 
 
 <a id="diagnostics"></a>
