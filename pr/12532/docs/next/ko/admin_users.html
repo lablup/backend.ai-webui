@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="사용자" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 &gt; 사용자를 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자","inLanguage":"ko","description":"슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 > 사용자를 엽니다.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자","inLanguage":"ko","description":"슈퍼 관리자는 여기서 계정을 만들고, 수정하고, 비활성화하거나 영구 삭제합니다. 관리자 콘솔에서 운영 > 사용자를 엽니다.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,7 +192,7 @@
 <li data-bai-block="5"><strong>활성</strong>과 <strong>비활성</strong>으로 목록을 바꿉니다. <strong>비활성</strong> 목록에는 활성이 아닌 계정이 모두 나옵니다. <strong>검증 필요</strong> 상태로 기다리는 계정도 여기에 있습니다.</li>
 <li data-bai-block="6">옆의 필터로 이메일, 이름, 프로젝트, 역할, 생성일 등을 검색합니다. 조건을 여러 개 함께 쓸 수 있습니다.</li>
 <li data-bai-block="7">한 사용자의 도메인, 프로젝트, 설정을 보려면 이메일 옆의 정보 아이콘을 클릭합니다.</li>
-<li data-bai-block="8">목록을 파일로 저장하려면 표 아래의 CSV 내보내기를 사용합니다. 일부 필터는 파일에 적용되지 않으며, 표보다 많은 행이 들어갈 수 있으면 메시지로 알려 줍니다. <strong>비활성</strong> 목록에서 내보내면 <strong>비활성</strong> 상태인 계정만 들어가고, <strong>검증 필요</strong> 상태이거나 삭제된 것으로 기록된 계정은 빠집니다.</li>
+<li data-bai-block="8">목록을 파일로 저장하려면 표 아래의 <strong>CSV로 내보내기</strong>를 클릭합니다. 일부 필터는 파일에 적용되지 않으며, 표보다 많은 행이 들어갈 수 있으면 메시지로 알려 줍니다. <strong>비활성</strong> 목록에서 내보내면 <strong>비활성</strong> 상태인 계정만 들어가고, <strong>검증 필요</strong> 상태이거나 삭제된 것으로 기록된 계정은 빠집니다.</li>
 </ul>
 <p data-bai-block="9"><strong>허용된 클라이언트 IP</strong>처럼 값이 여러 개인 열은 첫 번째 값과 <code>+N</code> 태그를 보여 줍니다. 태그 위에 마우스를 올리면 전체 값이 나옵니다.</p>
 <p><figure data-bai-block="10" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>그림 34.2</figcaption></figure>
@@ -351,7 +351,7 @@
 <li data-bai-block="55"><strong>생성할 사용자 수</strong>를 1에서 100 사이로 입력합니다. 만들어질 주소가 입력란 아래에 나옵니다.</li>
 <li data-bai-block="56">모든 계정이 함께 쓸 <strong>비밀번호</strong>를 입력합니다. <strong>비밀번호 변경 필요</strong>는 처음부터 켜져 있습니다.</li>
 <li data-bai-block="57">나머지 <a href="#user-fields">항목</a>을 정하고 <strong>생성</strong>을 클릭합니다.</li>
-<li data-bai-block="58"><strong>새 사용자를 위한 키페어</strong> 창에서 <strong>다운로드</strong>를 클릭합니다. 파일 하나에 모든 계정의 비밀 키가 들어 있으니 그대로 나눠 주지 말고, 사용자마다 자기 키만 전달하세요.</li>
+<li data-bai-block="58"><strong>새 사용자를 위한 키페어</strong> 창에서 <strong>다운로드</strong>를 클릭합니다. 사용자에게는 이메일과 비밀번호를 알려 줍니다. 파일에는 모든 계정의 비밀 키가 들어 있으니 그대로 나눠 주지 말고, 키가 필요한 사용자에게 자기 키만 전달하세요.</li>
 </ol>
 <p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1444" /><figcaption>그림 34.5</figcaption></figure>
 </p>
@@ -392,7 +392,7 @@
 <li data-bai-block="73">미리보기를 확인합니다. 오류가 있는 칸은 빨간색이며, 칸의 아이콘에 마우스를 올리면 이유가 나옵니다. 오류가 있는 행만 보려면 <strong>오류만 표시</strong>를 켭니다.</li>
 <li data-bai-block="74">파일에서 오류를 고쳐 다시 업로드합니다. 비밀번호가 없는 오류는 <strong>기본값</strong>에 비밀번호를 넣어도 풀리며, 미리보기에 바로 반영됩니다.</li>
 <li data-bai-block="75">오류가 있는 행이 없으면 <strong>사용자 N명 생성</strong>을 클릭합니다.</li>
-<li data-bai-block="76"><strong>새 사용자를 위한 키페어</strong> 창에서 <strong>다운로드</strong>를 클릭합니다. 이 파일에도 모든 계정의 비밀 키가 들어 있으니, 사용자마다 자기 키만 전달하세요.</li>
+<li data-bai-block="76"><strong>새 사용자를 위한 키페어</strong> 창에서 <strong>다운로드</strong>를 클릭합니다. 사용자에게는 이메일과 비밀번호를 알려 줍니다. 이 파일에도 모든 계정의 비밀 키가 들어 있으니, 키가 필요한 사용자에게 자기 키만 전달하세요.</li>
 </ol>
 <p><figure data-bai-block="77" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>그림 34.6</figcaption></figure>
 </p>
@@ -467,7 +467,7 @@
 <div data-bai-block="95" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="96"><strong>프로젝트</strong>에서 고른 값은 지금 속한 프로젝트를 대체합니다. 고르지 않은 프로젝트에서는 모두 빠지고, 거기서 가진 역할도 없어집니다.</p>
+<p data-bai-block="96"><strong>프로젝트</strong>에서 고른 값은 지금 속한 프로젝트를 대체합니다. 고르지 않은 프로젝트에서는 모두 빠지고, 거기서 가진 역할도 없어집니다. 개인 프로젝트는 그대로 남습니다. 모델 스토어 프로젝트는 항상 함께 고르세요. 사용자를 여기서 뺄 수 없으므로, 고르지 않으면 수정이 거부됩니다.</p>
 </div></div>
 
 
@@ -521,7 +521,7 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">되돌릴 수 없습니다. 계정과 함께 세션 기록, 키페어, 그리고 다른 사용자와 공유하지 않은 폴더가 모두 삭제됩니다. 공유된 폴더는 3단계에서 정합니다.</p>
+<p data-bai-block="127">되돌릴 수 없습니다. 계정과 함께 세션 기록, 키페어, 폴더가 삭제됩니다. 다른 사용자가 공유를 수락한 폴더만 3단계에서 남길 수 있습니다. 초대에 아직 답하지 않은 폴더는 삭제됩니다.</p>
 </div></div>
 
 

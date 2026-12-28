@@ -13,7 +13,7 @@ As a project admin, you can see the users of your project and manage its session
 
 ## Open the settings of your project
 
-1. In the top bar, open the project list. A shield marks the projects you are an admin of.
+1. In the top bar, open the project list. A shield marks the projects you are an admin of. If there is none, ask a superadmin for the permission.
 2. Select one of these projects.
 3. In the sidebar, click **Project Settings**. The sidebar now shows the menus for this project.
 
@@ -63,7 +63,7 @@ The folders of the project are not in this menu. Open **Data** in the normal sid
 
 ![](images/project_admin_sessions_page.webp)
 
-The session name does not open the details here.
+The session name does not open the details here. If you need the logs or details, ask the owner of the session or a superadmin.
 
 <a id="project-admin-terminate-sessions"></a>
 
@@ -73,11 +73,11 @@ The session name does not open the details here.
 Terminating a session cannot be undone. Files outside mounted folders are lost, so tell the owner first.
 :::
 
-1. For one session, click **Terminate Session** (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.
-2. Check what you selected. For several sessions, the dialog shows only their number.
+1. In the list, check the name and owner of the sessions you want to end. For several sessions, the dialog shows only their number.
+2. For one session, click **Terminate Session** (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.
 3. Click **Terminate**.
 
-Use **Force Terminate** in the dialog only when the status of a session has not changed for an unusually long time. It does not delete the containers, so ask a superadmin to clean them up.
+Use **Force Terminate** in the dialog only when you have already clicked **Terminate** and the status still does not change for an unusually long time. Containers can stay on the server, so give a superadmin the name of the session and ask them to clean up.
 
 <a id="deployments"></a>
 

@@ -7,7 +7,7 @@ navTitle: Admin Features
 
 # Admin features
 
-The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in.
+The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in. The work of users runs in sessions, and the servers that run the sessions are called agents.
 
 To go to the pages every user has, open the user menu at the top right and click **Switch to User Console**. To come back, click **Switch to Admin Console** in the same menu.
 
@@ -27,15 +27,15 @@ Project admins do not use this console. They manage their project under [**Proje
 
 | Menu | Use it to |
 |---|---|
-| **Users** | [Create, edit, and delete users](admin_users.md#create-and-update-users), and manage [their keypairs](admin_credentials.md#manage-users-keypairs) |
-| **Projects** | [Create projects, set their limits, and choose project admins](admin_projects.md#manage-projects) |
+| **Users** | [Create, edit, and delete users](admin_users.md#create-and-update-users), and manage [their keypairs, the keys for the API](admin_credentials.md#manage-users-keypairs) |
+| **Projects** | [Create projects, limit the resources they use at the same time, and choose project admins](admin_projects.md#manage-projects) |
 | **Data** | See the [storage folders](vfolder.md#vfolders) of all users |
-| **Sessions** | [Find and end any user's session](admin_sessions.md#admin-sessions), and set the order of waiting sessions |
+| **Sessions** | [Find and end any user's session](admin_sessions.md#admin-sessions), and [set the order of waiting sessions](admin_sessions.md#unified-view-for-pending-sessions) |
 | **Deployments** | Manage [deployments](admin_deployments.md#admin-deployments-page), the [model store](admin_model_store.md#admin-model-store-management), [deployment presets](admin_deployment_presets.md#deployment-presets), [runtime parameters](admin_runtime_parameters.md#runtime-variant-presets), and [Prometheus presets](admin_prometheus_presets.md#prometheus-query-presets) |
 | **Environments** | Manage [images, resource presets, and registries](admin_environments.md#manage-images) |
-| **Reservoir** | Manage model artifacts. Shown only if it is enabled for your cluster |
+| **Reservoir** | Bring models from Hugging Face into model folders. Shown only if it is enabled for your cluster |
 | **Scheduler** | [Share resources fairly between users](admin_scheduler.md#fair-share-scheduler) |
-| **Resource Policies** | [Limit what a keypair, user, or project can use](admin_resource_policies.md#manage-resource-policy) |
+| **Resource Policies** | [Limit the resources and sessions of a keypair, and the folders of a user or project](admin_resource_policies.md#manage-resource-policy) |
 
 **Playground**
 
@@ -70,6 +70,6 @@ Your organization can hide menus, or add its own through plugins.
 
 ![](images/admin_dashboard.webp)
 
-**GPU Utilization by Node** draws one line per node with the real GPU usage in percent. It works for CUDA GPUs and reads its data from a [Prometheus preset](admin_prometheus_presets.md#prometheus-query-presets). If the card is empty because there is no such preset, click **Create Preset** on it. The dialog opens with a working query already filled in.
+**GPU Utilization by Node** draws one line per node with the real GPU usage in percent. It works for CUDA GPUs and reads its data from a [Prometheus preset](admin_prometheus_presets.md#prometheus-query-presets). If there is no such preset, the card shows **Create Preset**. Click it to open the dialog with a working query already filled in. If there is a preset but no graph, Prometheus has no data for that period.
 
 ![=775px](images/admin_dashboard_gpu_utilization_card.webp)

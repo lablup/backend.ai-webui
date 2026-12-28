@@ -7,7 +7,7 @@ navTitle: 관리자 기능
 
 # 관리자 기능
 
-슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다.
+슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다.
 
 모든 사용자가 쓰는 화면으로 가려면 오른쪽 위의 사용자 메뉴에서 **사용자 콘솔로 전환**을 클릭합니다. 돌아올 때는 같은 메뉴에서 **관리자 콘솔로 전환**을 클릭합니다.
 
@@ -27,15 +27,15 @@ navTitle: 관리자 기능
 
 | 메뉴 | 하는 일 |
 |---|---|
-| **사용자** | [사용자 생성, 수정, 삭제](admin_users.md#create-and-update-users)와 [키페어 관리](admin_credentials.md#manage-users-keypairs) |
-| **프로젝트** | [프로젝트 생성, 제한 설정, 프로젝트 관리자 지정](admin_projects.md#manage-projects) |
+| **사용자** | [사용자 생성, 수정, 삭제](admin_users.md#create-and-update-users)와 [키페어(API 키) 관리](admin_credentials.md#manage-users-keypairs) |
+| **프로젝트** | [프로젝트 생성, 동시에 쓸 자원의 한도 설정, 프로젝트 관리자 지정](admin_projects.md#manage-projects) |
 | **데이터** | 모든 사용자의 [스토리지 폴더](vfolder.md#vfolders) 보기 |
-| **세션** | [모든 사용자의 세션을 찾아 종료하기](admin_sessions.md#admin-sessions), 대기 중인 세션의 순서 정하기 |
+| **세션** | [모든 사용자의 세션을 찾아 종료하기](admin_sessions.md#admin-sessions), [대기 중인 세션의 순서 정하기](admin_sessions.md#unified-view-for-pending-sessions) |
 | **배포** | [배포](admin_deployments.md#admin-deployments-page), [모델 스토어](admin_model_store.md#admin-model-store-management), [배포 프리셋](admin_deployment_presets.md#deployment-presets), [런타임 파라미터](admin_runtime_parameters.md#runtime-variant-presets), [프로메테우스 프리셋](admin_prometheus_presets.md#prometheus-query-presets) 관리 |
 | **실행 환경** | [이미지, 자원 프리셋, 레지스트리 관리](admin_environments.md#manage-images) |
-| **리저버** | 모델 아티팩트 관리. 클러스터에서 켜 둔 경우에만 보임 |
+| **리저버** | Hugging Face의 모델을 가져와 모델 폴더에 넣기. 클러스터에서 켜 둔 경우에만 보임 |
 | **스케줄러** | [사용자 사이에 자원을 공평하게 나누기](admin_scheduler.md#fair-share-scheduler) |
-| **자원 정책** | [키페어, 사용자, 프로젝트가 쓸 수 있는 양 제한](admin_resource_policies.md#manage-resource-policy) |
+| **자원 정책** | [키페어의 자원과 세션 수, 사용자와 프로젝트의 폴더 제한](admin_resource_policies.md#manage-resource-policy) |
 
 **플레이그라운드**
 
@@ -70,6 +70,6 @@ navTitle: 관리자 기능
 
 ![](images/admin_dashboard.webp)
 
-**노드별 GPU 사용률** 카드는 노드마다 선 하나로 실제 GPU 사용률(%)을 그립니다. CUDA GPU만 지원하며, 데이터는 [프로메테우스 프리셋](admin_prometheus_presets.md#prometheus-query-presets)에서 읽습니다. 프리셋이 없어서 카드가 비어 있으면 카드의 **프리셋 생성**을 클릭합니다. 바로 쓸 수 있는 쿼리가 채워진 창이 열립니다.
+**노드별 GPU 사용률** 카드는 노드마다 선 하나로 실제 GPU 사용률(%)을 그립니다. CUDA GPU만 지원하며, 데이터는 [프로메테우스 프리셋](admin_prometheus_presets.md#prometheus-query-presets)에서 읽습니다. 프리셋이 없으면 카드에 **프리셋 생성** 버튼이 나옵니다. 클릭하면 바로 쓸 수 있는 쿼리가 채워진 창이 열립니다. 프리셋이 있는데도 그래프가 없으면 그 기간의 데이터가 프로메테우스에 없는 것입니다.
 
 ![=775px](images/admin_dashboard_gpu_utilization_card.webp)

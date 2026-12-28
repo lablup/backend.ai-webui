@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="모델 스토어 관리" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 사용자가 배포할 모델을 모델 스토어에 공개합니다. 관리자 콘솔에서 배포를 열고 모델 스토어 관리 탭을 선택합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"모델 스토어 관리","inLanguage":"ko","description":"슈퍼 관리자는 여기서 사용자가 배포할 모델을 모델 스토어에 공개합니다. 관리자 콘솔에서 배포를 열고 모델 스토어 관리 탭을 선택합니다.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"모델 스토어 관리","inLanguage":"ko","description":"슈퍼 관리자는 여기서 사용자가 배포할 모델을 모델 스토어에 공개합니다. 관리자 콘솔에서 배포를 열고 모델 스토어 관리 탭을 선택합니다.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_model_store.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_model_store.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_model_store.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_model_store.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="admin-model-store-management"></a></p>
 <h1 data-bai-block="0" id="admin_model_store-모델-스토어-관리">모델 스토어 관리<a class="hash-link" href="#admin_model_store-모델-스토어-관리" aria-label="Direct link to 모델 스토어 관리">#</a></h1>
 <p data-bai-block="1">슈퍼 관리자는 여기서 사용자가 배포할 모델을 <a href="./model_store.html#model-store">모델 스토어</a>에 공개합니다. 관리자 콘솔에서 <strong>배포</strong>를 열고 <strong>모델 스토어 관리</strong> 탭을 선택합니다.</p>
-<p data-bai-block="2">모델마다 설명을 담은 모델 카드와 모델 파일을 담은 폴더가 하나씩 있습니다. 카드와 폴더는 모델 스토어 프로젝트에 속합니다. 서버에 이 프로젝트가 없으면 카드를 만들 때 안내가 나옵니다.</p>
+<p data-bai-block="2">모델마다 설명을 담은 모델 카드와 모델 파일을 담은 폴더가 하나씩 있습니다. 카드와 폴더는 모델 스토어 프로젝트에 속합니다. 서버에 이 프로젝트가 없으면 카드를 만들 때 안내가 나옵니다. 이 프로젝트는 WebUI에서 만들 수 없으므로 서버를 설치한 담당자에게 문의합니다.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_model_card_list_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 39.1</figcaption></figure>
 </p>
 <p><a id="creating-a-model-card"></a></p>
@@ -193,7 +193,7 @@
 <ol>
 <li data-bai-block="5"><strong>모델 카드 생성</strong>을 클릭합니다.</li>
 <li data-bai-block="6"><strong>이름</strong>을 입력합니다. 모델 스토어 프로젝트 안에서 겹치지 않아야 합니다.</li>
-<li data-bai-block="7"><strong>모델 스토리지 폴더</strong>에서 모델 파일이 있는 폴더를 선택하거나, <strong>+</strong> 버튼으로 새로 만듭니다. 카드의 폴더는 나중에 바꿀 수 없습니다.</li>
+<li data-bai-block="7"><strong>모델 스토리지 폴더</strong>에서 모델 파일이 있는 폴더를 선택하거나, <strong>+</strong> 버튼으로 새로 만듭니다. 목록에는 모델 스토어 프로젝트의 폴더만 나옵니다. 새 폴더는 비어 있으므로 <strong>데이터</strong> 페이지에서 <a href="./vfolder.html#explore-folder">모델 파일을 업로드</a>합니다. 카드의 폴더는 나중에 바꿀 수 없습니다.</li>
 <li data-bai-block="8"><a href="#model-card-fields">나머지 항목</a>에 모델을 설명합니다.</li>
 <li data-bai-block="9">사용자에게 보여 주려면 <strong>접근 수준</strong>을 <strong>공개</strong>로 바꿉니다. 새 카드는 <strong>비공개</strong>이고, 모델 스토어에는 공개 카드만 나옵니다.</li>
 <li data-bai-block="10"><strong>생성</strong>을 클릭합니다.</li>
@@ -269,13 +269,13 @@
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="28">삭제한 모델 카드는 복구할 수 없습니다. 모델 폴더도 함께 삭제하면 같은 폴더를 쓰는 다른 카드도 모두 삭제됩니다.</p>
+<p data-bai-block="28">삭제한 모델 카드는 복구할 수 없습니다. 모델 폴더도 함께 삭제하면 같은 폴더를 쓰는 다른 카드도 모두 삭제됩니다. 어느 카드인지는 창에 나오지 않으므로, 확실하지 않으면 폴더를 남겨 두세요.</p>
 </div></div>
 
 
 <ol>
 <li data-bai-block="29">하나만 삭제하려면 이름 옆의 휴지통 아이콘을 클릭합니다. 여러 개면 체크박스로 선택하고 목록 위의 휴지통 버튼을 클릭합니다.</li>
-<li data-bai-block="30">파일을 어떻게 할지 정합니다. <strong>연결된 모델 폴더도 함께 삭제</strong>를 선택하면 폴더가 휴지통으로 옮겨집니다. 선택하지 않으면 폴더는 그대로 남고, 다른 카드에 다시 쓸 수 있습니다.</li>
+<li data-bai-block="30">파일을 어떻게 할지 정합니다. <strong>연결된 모델 폴더도 함께 삭제</strong>를 선택하면 폴더가 휴지통으로 옮겨집니다. 선택하지 않으면 폴더는 그대로 남고, 다른 카드에 다시 쓸 수 있습니다. 실행 중인 배포나 세션이 마운트한 폴더는 삭제할 수 없고, 그때는 카드도 삭제되지 않습니다.</li>
 <li data-bai-block="31">창에 나온 문구를 입력하고 <strong>삭제</strong>를 클릭합니다. 카드가 하나면 그 카드의 이름을 입력합니다.</li>
 </ol>
 <p><figure data-bai-block="32" class="doc-figure"><img src="./images/model_card_delete_with_folder.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="584" /><figcaption>그림 39.3</figcaption></figure>

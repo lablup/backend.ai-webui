@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Admin Features" />
   <meta name="twitter:description" content="The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
 <p><a id="admin-features"></a>
 <a id="admin-menus"></a></p>
 <h1 data-bai-block="0" id="admin_menu-admin-features">Admin features<a class="hash-link" href="#admin_menu-admin-features" aria-label="Direct link to Admin features">#</a></h1>
-<p data-bai-block="1">The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in.</p>
+<p data-bai-block="1">The admin console is where superadmins manage the users, workloads, and servers of the cluster. It opens right after a superadmin logs in. The work of users runs in sessions, and the servers that run the sessions are called agents.</p>
 <p data-bai-block="2">To go to the pages every user has, open the user menu at the top right and click <strong>Switch to User Console</strong>. To come back, click <strong>Switch to Admin Console</strong> in the same menu.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 33.1</figcaption></figure>
 </p>
@@ -212,11 +212,11 @@
 </thead>
 <tbody><tr data-bai-block="10">
 <td><strong>Users</strong></td>
-<td><a href="./admin_users.html#create-and-update-users">Create, edit, and delete users</a>, and manage <a href="./admin_credentials.html#manage-users-keypairs">their keypairs</a></td>
+<td><a href="./admin_users.html#create-and-update-users">Create, edit, and delete users</a>, and manage <a href="./admin_credentials.html#manage-users-keypairs">their keypairs, the keys for the API</a></td>
 </tr>
 <tr data-bai-block="11">
 <td><strong>Projects</strong></td>
-<td><a href="./admin_projects.html#manage-projects">Create projects, set their limits, and choose project admins</a></td>
+<td><a href="./admin_projects.html#manage-projects">Create projects, limit the resources they use at the same time, and choose project admins</a></td>
 </tr>
 <tr data-bai-block="12">
 <td><strong>Data</strong></td>
@@ -224,7 +224,7 @@
 </tr>
 <tr data-bai-block="13">
 <td><strong>Sessions</strong></td>
-<td><a href="./admin_sessions.html#admin-sessions">Find and end any user&#39;s session</a>, and set the order of waiting sessions</td>
+<td><a href="./admin_sessions.html#admin-sessions">Find and end any user&#39;s session</a>, and <a href="./admin_sessions.html#unified-view-for-pending-sessions">set the order of waiting sessions</a></td>
 </tr>
 <tr data-bai-block="14">
 <td><strong>Deployments</strong></td>
@@ -236,7 +236,7 @@
 </tr>
 <tr data-bai-block="16">
 <td><strong>Reservoir</strong></td>
-<td>Manage model artifacts. Shown only if it is enabled for your cluster</td>
+<td>Bring models from Hugging Face into model folders. Shown only if it is enabled for your cluster</td>
 </tr>
 <tr data-bai-block="17">
 <td><strong>Scheduler</strong></td>
@@ -244,7 +244,7 @@
 </tr>
 <tr data-bai-block="18">
 <td><strong>Resource Policies</strong></td>
-<td><a href="./admin_resource_policies.html#manage-resource-policy">Limit what a keypair, user, or project can use</a></td>
+<td><a href="./admin_resource_policies.html#manage-resource-policy">Limit the resources and sessions of a keypair, and the folders of a user or project</a></td>
 </tr>
 </tbody></table>
 <p data-bai-block="19"><strong>Playground</strong></p>
@@ -312,7 +312,7 @@
 <p data-bai-block="35"><strong>Dashboard</strong> shows the whole cluster: running and waiting sessions, deployments, agents, failures, and the audit log. You arrange cards, set their time range, and refresh them as on the <a href="#admin_menu-dashboard">user dashboard</a>. Some cards are not shown at first. Add them from the list of cards.</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 33.2</figcaption></figure>
 </p>
-<p data-bai-block="37"><strong>GPU Utilization by Node</strong> draws one line per node with the real GPU usage in percent. It works for CUDA GPUs and reads its data from a <a href="./admin_prometheus_presets.html#prometheus-query-presets">Prometheus preset</a>. If the card is empty because there is no such preset, click <strong>Create Preset</strong> on it. The dialog opens with a working query already filled in.</p>
+<p data-bai-block="37"><strong>GPU Utilization by Node</strong> draws one line per node with the real GPU usage in percent. It works for CUDA GPUs and reads its data from a <a href="./admin_prometheus_presets.html#prometheus-query-presets">Prometheus preset</a>. If there is no such preset, the card shows <strong>Create Preset</strong>. Click it to open the dialog with a working query already filled in. If there is a preset but no graph, Prometheus has no data for that period.</p>
 <p><figure data-bai-block="38" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>Figure 33.3</figcaption></figure>
 </p>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Users" />
   <meta name="twitter:description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,7 +192,7 @@
 <li data-bai-block="5"><strong>Active</strong> and <strong>Inactive</strong> switch between the two lists. <strong>Inactive</strong> holds every account that is not active, including those waiting in <strong>Before Verification</strong>.</li>
 <li data-bai-block="6">The filter beside them searches by email, name, project, role, creation date, and other properties. Several conditions can be combined.</li>
 <li data-bai-block="7">To see one user&#39;s domain, projects, and settings, click the info icon next to the email address.</li>
-<li data-bai-block="8">To save the list as a file, use the CSV export under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table. From the <strong>Inactive</strong> list, the file holds only accounts with the status <strong>Inactive</strong>; those in <strong>Before Verification</strong> or recorded as deleted are missing.</li>
+<li data-bai-block="8">To save the list as a file, click <strong>Export CSV</strong> under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table. From the <strong>Inactive</strong> list, the file holds only accounts with the status <strong>Inactive</strong>; those in <strong>Before Verification</strong> or recorded as deleted are missing.</li>
 </ul>
 <p data-bai-block="9">A column with several values, such as <strong>Allowed Client IPs</strong>, shows the first one and a <code>+N</code> tag. Hover over the tag to see them all.</p>
 <p><figure data-bai-block="10" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>Figure 34.2</figcaption></figure>
@@ -351,7 +351,7 @@
 <li data-bai-block="55">Enter <strong>Number of users</strong>, from 1 to 100. The addresses that will be created appear under the field.</li>
 <li data-bai-block="56">Enter one <strong>Password</strong> for all accounts. <strong>Password change required</strong> is on by default.</li>
 <li data-bai-block="57">Set the other <a href="#user-fields">fields</a> and click <strong>Create</strong>.</li>
-<li data-bai-block="58">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. The file holds the secret keys of all accounts, so do not pass it on as it is. Give each user only their own keys.</li>
+<li data-bai-block="58">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. Give the users their email address and password. The file holds the secret keys of all accounts, so do not pass it on as it is: give keys only to users who need them, and only their own.</li>
 </ol>
 <p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>Figure 34.5</figcaption></figure>
 </p>
@@ -392,7 +392,7 @@
 <li data-bai-block="73">Check the preview. A cell with an error turns red; hover over its icon to read the reason. To list only these rows, turn on <strong>Only show errors</strong>.</li>
 <li data-bai-block="74">Correct errors in the file and upload it again. A missing password can also come from <strong>Defaults</strong>; the preview updates at once.</li>
 <li data-bai-block="75">When no row has an error, click <strong>Create N user(s)</strong>.</li>
-<li data-bai-block="76">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. This file also holds the secret keys of all accounts: give each user only their own.</li>
+<li data-bai-block="76">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. Give the users their email address and password. This file also holds the secret keys of all accounts: give keys only to users who need them, and only their own.</li>
 </ol>
 <p><figure data-bai-block="77" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 34.6</figcaption></figure>
 </p>
@@ -467,7 +467,7 @@
 <div data-bai-block="95" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="96"><strong>Projects</strong> replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there.</p>
+<p data-bai-block="96"><strong>Projects</strong> replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there. Their personal project stays. Always select the Model Store project too: users cannot leave it, and without it the change is refused.</p>
 </div></div>
 
 
@@ -521,7 +521,7 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">This cannot be undone. The account is deleted with its session records, its keypairs, and every folder that is not shared with another user. You decide about shared folders in step 3.</p>
+<p data-bai-block="127">This cannot be undone. The account is deleted with its session records, its keypairs, and its folders. Only folders that another user has accepted can be kept; you decide about them in step 3. A folder whose invitation is still unanswered is deleted.</p>
 </div></div>
 
 

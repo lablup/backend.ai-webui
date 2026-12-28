@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다." />
+  <meta name="description" content="슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/admin_menu.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="관리자 기능" />
-  <meta property="og:description" content="슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다." />
+  <meta property="og:description" content="슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/admin_menu.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="관리자 기능" />
-  <meta name="twitter:description" content="슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다." />
+  <meta name="twitter:description" content="슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,7 +183,7 @@
 <p><a id="admin-features"></a>
 <a id="admin-menus"></a></p>
 <h1 data-bai-block="0" id="admin_menu-관리자-기능">관리자 기능<a class="hash-link" href="#admin_menu-관리자-기능" aria-label="Direct link to 관리자 기능">#</a></h1>
-<p data-bai-block="1">슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다.</p>
+<p data-bai-block="1">슈퍼 관리자는 관리자 콘솔에서 클러스터 전체를 관리합니다. 로그인하면 바로 이 콘솔이 열립니다. 사용자의 작업은 세션에서 실행되고, 세션을 실행하는 서버를 에이전트라고 합니다.</p>
 <p data-bai-block="2">모든 사용자가 쓰는 화면으로 가려면 오른쪽 위의 사용자 메뉴에서 <strong>사용자 콘솔로 전환</strong>을 클릭합니다. 돌아올 때는 같은 메뉴에서 <strong>관리자 콘솔로 전환</strong>을 클릭합니다.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.1</figcaption></figure>
 </p>
@@ -212,11 +212,11 @@
 </thead>
 <tbody><tr data-bai-block="10">
 <td><strong>사용자</strong></td>
-<td><a href="./admin_users.html#create-and-update-users">사용자 생성, 수정, 삭제</a>와 <a href="./admin_credentials.html#manage-users-keypairs">키페어 관리</a></td>
+<td><a href="./admin_users.html#create-and-update-users">사용자 생성, 수정, 삭제</a>와 <a href="./admin_credentials.html#manage-users-keypairs">키페어(API 키) 관리</a></td>
 </tr>
 <tr data-bai-block="11">
 <td><strong>프로젝트</strong></td>
-<td><a href="./admin_projects.html#manage-projects">프로젝트 생성, 제한 설정, 프로젝트 관리자 지정</a></td>
+<td><a href="./admin_projects.html#manage-projects">프로젝트 생성, 동시에 쓸 자원의 한도 설정, 프로젝트 관리자 지정</a></td>
 </tr>
 <tr data-bai-block="12">
 <td><strong>데이터</strong></td>
@@ -224,7 +224,7 @@
 </tr>
 <tr data-bai-block="13">
 <td><strong>세션</strong></td>
-<td><a href="./admin_sessions.html#admin-sessions">모든 사용자의 세션을 찾아 종료하기</a>, 대기 중인 세션의 순서 정하기</td>
+<td><a href="./admin_sessions.html#admin-sessions">모든 사용자의 세션을 찾아 종료하기</a>, <a href="./admin_sessions.html#unified-view-for-pending-sessions">대기 중인 세션의 순서 정하기</a></td>
 </tr>
 <tr data-bai-block="14">
 <td><strong>배포</strong></td>
@@ -236,7 +236,7 @@
 </tr>
 <tr data-bai-block="16">
 <td><strong>리저버</strong></td>
-<td>모델 아티팩트 관리. 클러스터에서 켜 둔 경우에만 보임</td>
+<td>Hugging Face의 모델을 가져와 모델 폴더에 넣기. 클러스터에서 켜 둔 경우에만 보임</td>
 </tr>
 <tr data-bai-block="17">
 <td><strong>스케줄러</strong></td>
@@ -244,7 +244,7 @@
 </tr>
 <tr data-bai-block="18">
 <td><strong>자원 정책</strong></td>
-<td><a href="./admin_resource_policies.html#manage-resource-policy">키페어, 사용자, 프로젝트가 쓸 수 있는 양 제한</a></td>
+<td><a href="./admin_resource_policies.html#manage-resource-policy">키페어의 자원과 세션 수, 사용자와 프로젝트의 폴더 제한</a></td>
 </tr>
 </tbody></table>
 <p data-bai-block="19"><strong>플레이그라운드</strong></p>
@@ -312,7 +312,7 @@
 <p data-bai-block="35"><strong>대시보드</strong>는 실행 중이거나 대기 중인 세션, 배포, 에이전트, 실패, 감사로그 등 클러스터 전체의 상태를 보여 줍니다. 카드를 배치하고 기간을 정하고 새로고침하는 방법은 <a href="./dashboard.html#dashboard">사용자 대시보드</a>와 같습니다. 처음에 보이지 않는 카드도 있으니, 필요하면 카드 목록에서 추가하세요.</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.2</figcaption></figure>
 </p>
-<p data-bai-block="37"><strong>노드별 GPU 사용률</strong> 카드는 노드마다 선 하나로 실제 GPU 사용률(%)을 그립니다. CUDA GPU만 지원하며, 데이터는 <a href="./admin_prometheus_presets.html#prometheus-query-presets">프로메테우스 프리셋</a>에서 읽습니다. 프리셋이 없어서 카드가 비어 있으면 카드의 <strong>프리셋 생성</strong>을 클릭합니다. 바로 쓸 수 있는 쿼리가 채워진 창이 열립니다.</p>
+<p data-bai-block="37"><strong>노드별 GPU 사용률</strong> 카드는 노드마다 선 하나로 실제 GPU 사용률(%)을 그립니다. CUDA GPU만 지원하며, 데이터는 <a href="./admin_prometheus_presets.html#prometheus-query-presets">프로메테우스 프리셋</a>에서 읽습니다. 프리셋이 없으면 카드에 <strong>프리셋 생성</strong> 버튼이 나옵니다. 클릭하면 바로 쓸 수 있는 쿼리가 채워진 창이 열립니다. 프리셋이 있는데도 그래프가 없으면 그 기간의 데이터가 프로메테우스에 없는 것입니다.</p>
 <p><figure data-bai-block="38" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>그림 33.3</figcaption></figure>
 </p>
 

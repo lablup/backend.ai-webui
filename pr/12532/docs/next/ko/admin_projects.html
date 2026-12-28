@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="프로젝트" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 프로젝트를 만들고, 프로젝트가 쓸 자원 그룹과 스토리지 호스트, 한도를 정합니다. 관리자 콘솔에서 운영 &gt; 프로젝트를 엽니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트","inLanguage":"ko","description":"슈퍼 관리자는 여기서 프로젝트를 만들고, 프로젝트가 쓸 자원 그룹과 스토리지 호스트, 한도를 정합니다. 관리자 콘솔에서 운영 > 프로젝트를 엽니다.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트","inLanguage":"ko","description":"슈퍼 관리자는 여기서 프로젝트를 만들고, 프로젝트가 쓸 자원 그룹과 스토리지 호스트, 한도를 정합니다. 관리자 콘솔에서 운영 > 프로젝트를 엽니다.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_projects.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_projects.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_projects.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_projects.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -226,22 +226,22 @@
 <tr data-bai-block="17">
 <td><strong>허용된 자원 그룹</strong></td>
 <td>구성원이 세션을 시작할 수 있는 자원 그룹</td>
-<td>비워 두면 다른 설정으로 받은 그룹이 없는 한 세션을 시작할 수 없음</td>
+<td>비워 두면 도메인이나 키페어에 허용된 그룹에서만 세션을 시작할 수 있음</td>
 </tr>
 <tr data-bai-block="18">
 <td><strong>허용된 호스트</strong></td>
-<td>폴더를 둘 수 있는 스토리지 호스트. 구성원은 도메인이나 키페어 자원 정책이 허용한 호스트도 쓸 수 있음</td>
+<td>폴더를 둘 수 있는 스토리지 호스트. 여기서 빼도 도메인이나 <a href="./admin_resource_policies.html#keypair-resource-policy">키페어 자원 정책</a>이 허용하면 계속 쓸 수 있음</td>
 <td>여러 개 가능</td>
 </tr>
 <tr data-bai-block="19">
 <td><strong>최대 허용</strong> CPU, 메모리, 가속기</td>
 <td>프로젝트가 동시에 쓸 수 있는 최대량</td>
-<td>메모리는 300 PiB까지</td>
+<td>비워 두면 제한 없음. 메모리는 300 PiB까지</td>
 </tr>
 <tr data-bai-block="20">
 <td><strong>이미지 커밋용 컨테이너 레지스트리</strong></td>
 <td>구성원이 세션에서 저장한 이미지를 보관하는 곳</td>
-<td>레지스트리와 그 안의 프로젝트를 모두 채우거나 모두 비움</td>
+<td>레지스트리와 그 안의 프로젝트(이미지를 묶는 이름)를 모두 채우거나 모두 비움. 비우면 세션을 이미지로 저장할 수 없음</td>
 </tr>
 <tr data-bai-block="21">
 <td><strong>활성화 여부</strong></td>
@@ -262,25 +262,26 @@
 </ol>
 <p><figure data-bai-block="29" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="788" /><figcaption>그림 36.2</figcaption></figure>
 </p>
-<p data-bai-block="30">일부 사용자를 추가하지 못하면 이유가 목록으로 나옵니다. 그 사용자는 선택된 채로 남으므로 <strong>추가</strong>를 다시 클릭하면 됩니다.</p>
+<p data-bai-block="30">일부 사용자를 추가하지 못하면 이유가 목록으로 나옵니다. 그 사용자는 선택된 채로 남으므로, 이유를 해결한 뒤 <strong>추가</strong>를 다시 클릭합니다.</p>
 <p data-bai-block="31">권한을 없애려면 사용자 행 끝의 <strong>관리자 권한 해제</strong>를 클릭합니다. 사용자는 프로젝트에 그대로 남습니다. 프로젝트에서도 빼려면 <a href="./admin_users.html#edit-a-user">사용자를 수정</a>합니다.</p>
 <p data-bai-block="32">이 권한이 어떤 역할로 되어 있는지 보려면 창 제목 옆의 <strong>RBAC 권한 확인</strong>을 클릭합니다.</p>
 <p><a id="purge-projects"></a></p>
 <h2 data-bai-block="33" id="admin_projects-프로젝트-비활성화하거나-삭제하기">프로젝트 비활성화하거나 삭제하기<a class="hash-link" href="#admin_projects-프로젝트-비활성화하거나-삭제하기" aria-label="Direct link to 프로젝트 비활성화하거나 삭제하기">#</a></h2>
 <p data-bai-block="34">프로젝트 이름 옆의 <strong>비활성화</strong>를 클릭하고 확인합니다. 프로젝트는 <strong>비활성</strong> 목록으로 옮겨집니다. 되돌리려면 그 목록에서 <strong>활성화</strong>를 클릭합니다.</p>
+<p data-bai-block="35">실행 중인 세션과 배포는 멈추지 않습니다. 필요하면 <a href="./admin_sessions.html#terminate-any-session">세션을 종료</a>하고 <a href="./admin_deployments.html#admin-delete-a-deployment">배포를 삭제</a>합니다. 구성원은 이 프로젝트의 <strong>허용된 호스트</strong> 설정으로만 쓰던 스토리지 호스트를 쓸 수 없게 됩니다.</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="36">프로젝트 삭제는 되돌릴 수 없습니다. 프로젝트의 폴더, 배포, 세션 기록도 함께 삭제됩니다.</p>
+<p data-bai-block="37">프로젝트 삭제는 되돌릴 수 없습니다. 프로젝트의 폴더, 배포, 세션 기록도 함께 삭제됩니다.</p>
 </div></div>
 
 
-<p data-bai-block="37">비활성 프로젝트만 삭제할 수 있습니다.</p>
+<p data-bai-block="38">비활성 프로젝트만 삭제할 수 있습니다.</p>
 <ol>
-<li data-bai-block="38">프로젝트의 배포와 세션을 종료합니다. 배포가 남아 있거나 프로젝트 폴더를 마운트한 세션이 있으면 프로젝트를 삭제할 수 없습니다.</li>
-<li data-bai-block="39"><strong>비활성</strong> 목록을 열고 프로젝트 이름 옆의 <strong>삭제</strong>(휴지통 아이콘)를 클릭합니다.</li>
-<li data-bai-block="40">프로젝트 이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="39">프로젝트의 <a href="./admin_deployments.html#admin-delete-a-deployment">배포를 삭제</a>하고 <a href="./admin_sessions.html#terminate-any-session">세션을 종료</a>합니다. 세션은 프로젝트 필터로 찾습니다. 배포가 남아 있거나 프로젝트 폴더를 마운트한 세션이 있으면 프로젝트를 삭제할 수 없습니다.</li>
+<li data-bai-block="40"><strong>비활성</strong> 목록을 열고 프로젝트 이름 옆의 <strong>삭제</strong>(휴지통 아이콘)를 클릭합니다.</li>
+<li data-bai-block="41">프로젝트 이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
 </ol>
 
 </section>

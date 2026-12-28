@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Prometheus Preset" />
   <meta name="twitter:description" content="With a Prometheus preset, an auto-scaling rule can use a metric from Prometheus without anyone writing the query again." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheus Preset","inLanguage":"en","description":"With a Prometheus preset, an auto-scaling rule can use a metric from Prometheus without anyone writing the query again.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/en/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prometheus Preset","inLanguage":"en","description":"With a Prometheus preset, an auto-scaling rule can use a metric from Prometheus without anyone writing the query again.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_prometheus_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -190,68 +190,70 @@
 <p data-bai-block="2">The <strong>GPU Utilization by Node</strong> card on the <a href="./admin_menu.html#admin-dashboard">admin dashboard</a> also reads its data from such a preset. If none fits, the card offers to create one.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>Figure 42.1</figcaption></figure>
 </p>
-<p data-bai-block="4">To try a query in Prometheus itself, copy it from the <strong>Query Template</strong> column.</p>
+<p data-bai-block="4">To try a query in Prometheus itself, copy it from the <strong>Query Template</strong> column and replace <a href="#prometheus-preset-create">placeholders</a> such as <code>${{labels}}</code> with values.</p>
 <p><a id="prometheus-preset-create"></a></p>
 <h2 data-bai-block="5" id="admin_prometheus_presets-create-a-preset">Create a preset<a class="hash-link" href="#admin_prometheus_presets-create-a-preset" aria-label="Direct link to Create a preset">#</a></h2>
 <ol>
 <li data-bai-block="6">Click <strong>Create Preset</strong>.</li>
 <li data-bai-block="7">Enter a <strong>Name</strong> that no other preset has.</li>
-<li data-bai-block="8">Enter the <strong>Metric Name</strong>. Auto-scaling rules show the metric under this name.</li>
-<li data-bai-block="9">Enter the <strong>Query Template</strong>, written in PromQL. A preview below the field shows the current result.</li>
+<li data-bai-block="8">In <strong>Metric Name</strong>, enter the name of the Prometheus metric that the query uses. Auto-scaling rules show the metric under this name.</li>
+<li data-bai-block="9">Enter the <strong>Query Template</strong>, written in PromQL. A preview below the field shows the current result. If it is empty, enter <code>up</code> for a moment. If that shows a value, the connection works and the query is the problem.</li>
 <li data-bai-block="10">Fill in the other fields if you need them.</li>
 <li data-bai-block="11">Click <strong>Create</strong>.</li>
 </ol>
 <p><figure data-bai-block="12" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>Figure 42.2</figcaption></figure>
 </p>
+<p data-bai-block="13">The placeholders in a query template are replaced with values when the query runs. For example:</p>
+<div data-bai-block="14" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">text</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-text shiki-host"><code><span class="line">sum by (${{group_by}}) (rate(http_requests_total{${{labels}}}[${{window}}]))</span></code></pre></div>
 <table>
 <thead>
-<tr data-bai-block="13">
+<tr data-bai-block="15">
 <th>Field</th>
 <th>What it does</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="14">
+<tbody><tr data-bai-block="16">
 <td><strong>Description</strong></td>
 <td>A note about the preset</td>
 </tr>
-<tr data-bai-block="15">
+<tr data-bai-block="17">
 <td><strong>Category</strong></td>
 <td>Groups presets. You can choose only from the categories your server has</td>
 </tr>
-<tr data-bai-block="16">
-<td><strong>Time Window</strong></td>
-<td>How far back the query looks, for example <code>5m</code>. Leave it empty if the query does not need a time range</td>
-</tr>
-<tr data-bai-block="17">
-<td><strong>Filter Labels</strong></td>
-<td>The labels by which the result can be filtered</td>
-</tr>
 <tr data-bai-block="18">
+<td><strong>Time Window</strong></td>
+<td>How far back the query looks, for example <code>5m</code>. It replaces <code>${{window}}</code>. Leave it empty if the query does not have this placeholder</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>Filter Labels</strong></td>
+<td>The labels by which the result can be filtered. They replace <code>${{labels}}</code>. With <code>deployment_id</code>, an auto-scaling rule reads only the values of its own deployment</td>
+</tr>
+<tr data-bai-block="20">
 <td><strong>Group Labels</strong></td>
-<td>The labels by which the result can be grouped</td>
+<td>The labels by which the result can be grouped. They replace <code>${{group_by}}</code></td>
 </tr>
 </tbody></table>
-<p data-bai-block="19">When a superadmin selects the preset in an auto-scaling rule, <strong>Current value</strong> shows the latest value of the metric. Other users do not see it.</p>
+<p data-bai-block="21">When a superadmin selects the preset in an auto-scaling rule, <strong>Current value</strong> shows the latest value of the metric. Other users do not see it.</p>
 <p><a id="prometheus-preset-edit"></a></p>
-<h2 data-bai-block="20" id="admin_prometheus_presets-edit-a-preset">Edit a preset<a class="hash-link" href="#admin_prometheus_presets-edit-a-preset" aria-label="Direct link to Edit a preset">#</a></h2>
+<h2 data-bai-block="22" id="admin_prometheus_presets-edit-a-preset">Edit a preset<a class="hash-link" href="#admin_prometheus_presets-edit-a-preset" aria-label="Direct link to Edit a preset">#</a></h2>
 <ol>
-<li data-bai-block="21">Click the pencil icon next to the name of the preset.</li>
-<li data-bai-block="22">Change the values and check the preview.</li>
-<li data-bai-block="23">Click <strong>Save</strong>.</li>
+<li data-bai-block="23">Click the pencil icon next to the name of the preset.</li>
+<li data-bai-block="24">Change the values and check the preview.</li>
+<li data-bai-block="25">Click <strong>Save</strong>. Auto-scaling rules that use the preset follow the change at once.</li>
 </ol>
 <p><a id="prometheus-preset-delete"></a></p>
-<h2 data-bai-block="24" id="admin_prometheus_presets-delete-a-preset">Delete a preset<a class="hash-link" href="#admin_prometheus_presets-delete-a-preset" aria-label="Direct link to Delete a preset">#</a></h2>
+<h2 data-bai-block="26" id="admin_prometheus_presets-delete-a-preset">Delete a preset<a class="hash-link" href="#admin_prometheus_presets-delete-a-preset" aria-label="Direct link to Delete a preset">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="26">A deleted preset cannot be restored. Auto-scaling rules that use it may stop working, so select another preset in them first.</p>
+<p data-bai-block="28">A deleted preset cannot be restored. Auto-scaling rules that use it stop working, so select another preset in them first. There is no list of these rules, so ask the owners of the deployments. If the <strong>GPU Utilization by Node</strong> card uses the preset, the card becomes empty too.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="27">Click the trash icon next to the name of the preset.</li>
-<li data-bai-block="28">Type the name and click <strong>Delete</strong>.</li>
+<li data-bai-block="29">Click the trash icon next to the name of the preset.</li>
+<li data-bai-block="30">Type the name and click <strong>Delete</strong>.</li>
 </ol>
 
 </section>

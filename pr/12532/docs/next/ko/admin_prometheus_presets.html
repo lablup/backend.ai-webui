@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="프로메테우스 프리셋" />
   <meta name="twitter:description" content="프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 오토스케일링 규칙에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 배포를 열고 프로메테우스 프리셋 탭을 선택합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로메테우스 프리셋","inLanguage":"ko","description":"프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 오토스케일링 규칙에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 배포를 열고 프로메테우스 프리셋 탭을 선택합니다.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로메테우스 프리셋","inLanguage":"ko","description":"프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 오토스케일링 규칙에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 배포를 열고 프로메테우스 프리셋 탭을 선택합니다.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_prometheus_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_prometheus_presets.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_prometheus_presets.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -190,68 +190,70 @@
 <p data-bai-block="2"><a href="./admin_menu.html#admin-dashboard">관리자 대시보드</a>의 <strong>노드별 GPU 사용률</strong> 카드도 이런 프리셋에서 데이터를 읽습니다. 맞는 프리셋이 없으면 카드에서 바로 만들 수 있습니다.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>그림 42.1</figcaption></figure>
 </p>
-<p data-bai-block="4">프로메테우스에서 쿼리를 직접 실행해 보려면 <strong>쿼리 템플릿</strong> 열에서 복사합니다.</p>
+<p data-bai-block="4">프로메테우스에서 쿼리를 직접 실행해 보려면 <strong>쿼리 템플릿</strong> 열에서 복사하고, <code>${{labels}}</code> 같은 <a href="#prometheus-preset-create">자리 표시자</a>를 값으로 바꿉니다.</p>
 <p><a id="prometheus-preset-create"></a></p>
 <h2 data-bai-block="5" id="admin_prometheus_presets-프리셋-생성하기">프리셋 생성하기<a class="hash-link" href="#admin_prometheus_presets-프리셋-생성하기" aria-label="Direct link to 프리셋 생성하기">#</a></h2>
 <ol>
 <li data-bai-block="6"><strong>프리셋 생성</strong>을 클릭합니다.</li>
 <li data-bai-block="7">다른 프리셋과 겹치지 않는 <strong>이름</strong>을 입력합니다.</li>
-<li data-bai-block="8"><strong>메트릭 이름</strong>을 입력합니다. 오토스케일링 규칙에 이 이름으로 나옵니다.</li>
-<li data-bai-block="9"><strong>쿼리 템플릿</strong>을 PromQL로 입력합니다. 입력란 아래에 지금 결과가 미리 나옵니다.</li>
+<li data-bai-block="8">쿼리에 쓸 프로메테우스 메트릭의 이름을 <strong>메트릭 이름</strong>에 입력합니다. 오토스케일링 규칙에 이 이름으로 나옵니다.</li>
+<li data-bai-block="9"><strong>쿼리 템플릿</strong>을 PromQL로 입력합니다. 입력란 아래에 지금 결과가 미리 나옵니다. 결과가 비어 있으면 <code>up</code>을 잠시 입력해 봅니다. 그때 값이 나오면 연결은 정상이고 쿼리가 문제입니다.</li>
 <li data-bai-block="10">필요하면 나머지 항목을 채웁니다.</li>
 <li data-bai-block="11"><strong>생성</strong>을 클릭합니다.</li>
 </ol>
 <p><figure data-bai-block="12" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>그림 42.2</figcaption></figure>
 </p>
+<p data-bai-block="13">쿼리 템플릿의 자리 표시자는 쿼리를 실행할 때 값으로 바뀝니다. 예:</p>
+<div data-bai-block="14" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">text</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-text shiki-host"><code><span class="line">sum by (${{group_by}}) (rate(http_requests_total{${{labels}}}[${{window}}]))</span></code></pre></div>
 <table>
 <thead>
-<tr data-bai-block="13">
+<tr data-bai-block="15">
 <th>항목</th>
 <th>하는 일</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="14">
+<tbody><tr data-bai-block="16">
 <td><strong>설명</strong></td>
 <td>프리셋에 남기는 메모</td>
 </tr>
-<tr data-bai-block="15">
+<tr data-bai-block="17">
 <td><strong>카테고리</strong></td>
 <td>프리셋을 묶는 분류. 서버에 있는 카테고리만 고를 수 있음</td>
 </tr>
-<tr data-bai-block="16">
-<td><strong>시간 범위</strong></td>
-<td>쿼리가 거슬러 올라가 볼 기간. 예: <code>5m</code>. 기간이 필요 없는 쿼리면 비워 둠</td>
-</tr>
-<tr data-bai-block="17">
-<td><strong>필터 레이블</strong></td>
-<td>결과를 거를 때 쓸 수 있는 레이블</td>
-</tr>
 <tr data-bai-block="18">
+<td><strong>시간 범위</strong></td>
+<td>쿼리가 거슬러 올라가 볼 기간. 예: <code>5m</code>. <code>${{window}}</code>에 들어감. 쿼리에 이 자리 표시자가 없으면 비워 둠</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>필터 레이블</strong></td>
+<td>결과를 거를 때 쓸 수 있는 레이블. <code>${{labels}}</code>에 들어감. <code>deployment_id</code>를 넣으면 오토스케일링 규칙이 자기 배포의 값만 읽음</td>
+</tr>
+<tr data-bai-block="20">
 <td><strong>그룹 레이블</strong></td>
-<td>결과를 묶을 때 쓸 수 있는 레이블</td>
+<td>결과를 묶을 때 쓸 수 있는 레이블. <code>${{group_by}}</code>에 들어감</td>
 </tr>
 </tbody></table>
-<p data-bai-block="19">슈퍼 관리자가 오토스케일링 규칙에서 프리셋을 고르면 <strong>현재 값</strong>에 메트릭의 최신 값이 나옵니다. 다른 사용자에게는 나오지 않습니다.</p>
+<p data-bai-block="21">슈퍼 관리자가 오토스케일링 규칙에서 프리셋을 고르면 <strong>현재 값</strong>에 메트릭의 최신 값이 나옵니다. 다른 사용자에게는 나오지 않습니다.</p>
 <p><a id="prometheus-preset-edit"></a></p>
-<h2 data-bai-block="20" id="admin_prometheus_presets-프리셋-수정하기">프리셋 수정하기<a class="hash-link" href="#admin_prometheus_presets-프리셋-수정하기" aria-label="Direct link to 프리셋 수정하기">#</a></h2>
+<h2 data-bai-block="22" id="admin_prometheus_presets-프리셋-수정하기">프리셋 수정하기<a class="hash-link" href="#admin_prometheus_presets-프리셋-수정하기" aria-label="Direct link to 프리셋 수정하기">#</a></h2>
 <ol>
-<li data-bai-block="21">프리셋 이름 옆의 연필 아이콘을 클릭합니다.</li>
-<li data-bai-block="22">값을 바꾸고 미리보기를 확인합니다.</li>
-<li data-bai-block="23"><strong>저장</strong>을 클릭합니다.</li>
+<li data-bai-block="23">프리셋 이름 옆의 연필 아이콘을 클릭합니다.</li>
+<li data-bai-block="24">값을 바꾸고 미리보기를 확인합니다.</li>
+<li data-bai-block="25"><strong>저장</strong>을 클릭합니다. 이 프리셋을 쓰는 오토스케일링 규칙에도 바로 적용됩니다.</li>
 </ol>
 <p><a id="prometheus-preset-delete"></a></p>
-<h2 data-bai-block="24" id="admin_prometheus_presets-프리셋-삭제하기">프리셋 삭제하기<a class="hash-link" href="#admin_prometheus_presets-프리셋-삭제하기" aria-label="Direct link to 프리셋 삭제하기">#</a></h2>
+<h2 data-bai-block="26" id="admin_prometheus_presets-프리셋-삭제하기">프리셋 삭제하기<a class="hash-link" href="#admin_prometheus_presets-프리셋-삭제하기" aria-label="Direct link to 프리셋 삭제하기">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="26">삭제한 프리셋은 복구할 수 없습니다. 이 프리셋을 쓰는 오토스케일링 규칙이 동작하지 않을 수 있으므로, 먼저 규칙에서 다른 프리셋을 고릅니다.</p>
+<p data-bai-block="28">삭제한 프리셋은 복구할 수 없습니다. 이 프리셋을 쓰는 오토스케일링 규칙은 더 이상 동작하지 않으므로, 먼저 규칙에서 다른 프리셋을 고릅니다. 프리셋을 쓰는 규칙의 목록은 없으니 배포의 소유자에게 확인하세요. <strong>노드별 GPU 사용률</strong> 카드가 쓰는 프리셋이면 카드도 비게 됩니다.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="27">프리셋 이름 옆의 휴지통 아이콘을 클릭합니다.</li>
-<li data-bai-block="28">이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="29">프리셋 이름 옆의 휴지통 아이콘을 클릭합니다.</li>
+<li data-bai-block="30">이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
 </ol>
 
 </section>

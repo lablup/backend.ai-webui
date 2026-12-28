@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Project Admin Features" />
   <meta name="twitter:description" content="As a project admin, you can see the users of your project and manage its sessions and deployments. A superadmin gives you this permission for each project." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Project Admin Features","inLanguage":"en","description":"As a project admin, you can see the users of your project and manage its sessions and deployments. A superadmin gives you this permission for each project.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/en/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Project Admin Features","inLanguage":"en","description":"As a project admin, you can see the users of your project and manage its sessions and deployments. A superadmin gives you this permission for each project.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/en/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -187,7 +187,7 @@
 <a id="the-project-admin-sidebar"></a></p>
 <h2 data-bai-block="2" id="project_admin-open-the-settings-of-your-project">Open the settings of your project<a class="hash-link" href="#project_admin-open-the-settings-of-your-project" aria-label="Direct link to Open the settings of your project">#</a></h2>
 <ol>
-<li data-bai-block="3">In the top bar, open the project list. A shield marks the projects you are an admin of.</li>
+<li data-bai-block="3">In the top bar, open the project list. A shield marks the projects you are an admin of. If there is none, ask a superadmin for the permission.</li>
 <li data-bai-block="4">Select one of these projects.</li>
 <li data-bai-block="5">In the sidebar, click <strong>Project Settings</strong>. The sidebar now shows the menus for this project.</li>
 </ol>
@@ -243,7 +243,7 @@
 <p data-bai-block="25"><strong>Sessions</strong> lists the sessions of everyone in the project. Switch between <strong>Running</strong> and <strong>Finished</strong>, or filter by ID, session name, or owner.</p>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 32.5</figcaption></figure>
 </p>
-<p data-bai-block="27">The session name does not open the details here.</p>
+<p data-bai-block="27">The session name does not open the details here. If you need the logs or details, ask the owner of the session or a superadmin.</p>
 <p><a id="project-admin-terminate-sessions"></a></p>
 <h3 data-bai-block="28" id="project_admin-terminate-sessions">Terminate sessions<a class="hash-link" href="#project_admin-terminate-sessions" aria-label="Direct link to Terminate sessions">#</a></h3>
 <div class="admonition admonition-danger">
@@ -255,11 +255,11 @@
 
 
 <ol>
-<li data-bai-block="31">For one session, click <strong>Terminate Session</strong> (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.</li>
-<li data-bai-block="32">Check what you selected. For several sessions, the dialog shows only their number.</li>
+<li data-bai-block="31">In the list, check the name and owner of the sessions you want to end. For several sessions, the dialog shows only their number.</li>
+<li data-bai-block="32">For one session, click <strong>Terminate Session</strong> (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.</li>
 <li data-bai-block="33">Click <strong>Terminate</strong>.</li>
 </ol>
-<p data-bai-block="34">Use <strong>Force Terminate</strong> in the dialog only when the status of a session has not changed for an unusually long time. It does not delete the containers, so ask a superadmin to clean them up.</p>
+<p data-bai-block="34">Use <strong>Force Terminate</strong> in the dialog only when you have already clicked <strong>Terminate</strong> and the status still does not change for an unusually long time. Containers can stay on the server, so give a superadmin the name of the session and ask them to clean up.</p>
 <p><a id="deployments"></a></p>
 <h2 data-bai-block="35" id="project_admin-deployments">Deployments<a class="hash-link" href="#project_admin-deployments" aria-label="Direct link to Deployments">#</a></h2>
 <p data-bai-block="36"><strong>Deployments</strong> lists the deployments of the project, with the owner of each.</p>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="런타임 파라미터" />
   <meta name="twitter:description" content="슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 배포를 열고 런타임 파라미터 탭을 선택합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"런타임 파라미터","inLanguage":"ko","description":"슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 배포를 열고 런타임 파라미터 탭을 선택합니다.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_runtime_parameters.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"런타임 파라미터","inLanguage":"ko","description":"슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 배포를 열고 런타임 파라미터 탭을 선택합니다.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_runtime_parameters.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_runtime_parameters.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_runtime_parameters.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_runtime_parameters.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -198,115 +198,116 @@
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/deployment_create_parameter_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="2620" /><figcaption>그림 41.2</figcaption></figure>
 </p>
 <p data-bai-block="9">만든 파라미터를 바꾸려면 이름 옆의 연필 아이콘을 클릭합니다. 다른 런타임으로 옮길 수는 없습니다.</p>
+<p data-bai-block="10"><strong>키</strong>나 <strong>파라미터 대상</strong>을 바꾸면 이미 이 파라미터를 쓰는 배포도 영향을 받습니다. 그 뒤에 시작하는 복제본은 바꾼 방식으로 값을 받습니다.</p>
 <p><a id="runtime-parameter-fields"></a></p>
-<h3 data-bai-block="10" id="admin_runtime_parameters-런타임-파라미터-항목">런타임 파라미터 항목<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터-항목" aria-label="Direct link to 런타임 파라미터 항목">#</a></h3>
+<h3 data-bai-block="11" id="admin_runtime_parameters-런타임-파라미터-항목">런타임 파라미터 항목<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터-항목" aria-label="Direct link to 런타임 파라미터 항목">#</a></h3>
 <table>
 <thead>
-<tr data-bai-block="11">
+<tr data-bai-block="12">
 <th>항목</th>
 <th>하는 일</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="12">
+<tbody><tr data-bai-block="13">
 <td><strong>런타임</strong></td>
 <td>필수. 파라미터가 속한 런타임</td>
 </tr>
-<tr data-bai-block="13">
+<tr data-bai-block="14">
 <td><strong>이름</strong></td>
 <td>필수. 관리자가 알아보기 쉬운 이름</td>
 </tr>
-<tr data-bai-block="14">
+<tr data-bai-block="15">
 <td><strong>설명</strong></td>
 <td>배포 양식에서 파라미터 아래에 나오는 글</td>
 </tr>
-<tr data-bai-block="15">
+<tr data-bai-block="16">
 <td><strong>카테고리</strong></td>
 <td>검색 목록에서 파라미터 옆에 나오는 분류. 같은 분류로 묶으려면 다른 파라미터에 쓴 것과 글자까지 똑같이 입력</td>
 </tr>
-<tr data-bai-block="16">
+<tr data-bai-block="17">
 <td><strong>표시 이름</strong></td>
 <td>리비전 상세 정보에서 이름 대신 나옴</td>
 </tr>
-<tr data-bai-block="17">
+<tr data-bai-block="18">
 <td><strong>파라미터 대상</strong></td>
 <td>필수. 값을 전달하는 방식. <strong>환경 변수</strong> 또는 <strong>커맨드라인 인자</strong></td>
 </tr>
-<tr data-bai-block="18">
-<td><strong>값 유형</strong></td>
-<td>필수. <strong>문자열</strong>, <strong>정수</strong>, <strong>실수</strong>, <strong>bool 자료형(Boolean)</strong>, <strong>플래그</strong> 중 하나</td>
-</tr>
 <tr data-bai-block="19">
+<td><strong>값 유형</strong></td>
+<td>필수. <strong>문자열</strong>, <strong>정수</strong>, <strong>실수</strong>, <strong>bool 자료형(Boolean)</strong>, <strong>플래그</strong> 중 하나. bool 자료형은 <code>true</code>나 <code>false</code>를 전달함. 플래그는 켰을 때 키만 전달하며, <strong>커맨드라인 인자</strong>에만 쓸 수 있음</td>
+</tr>
+<tr data-bai-block="20">
 <td><strong>UI 유형</strong></td>
 <td>배포 양식에 나올 <a href="#runtime-parameter-ui-types">입력 방식</a>. 비워 두면 텍스트 입력란이 나옴</td>
 </tr>
-<tr data-bai-block="20">
-<td><strong>키</strong></td>
-<td>필수. 변수나 인자의 이름. 예: <code>TENSOR_PARALLEL_SIZE</code>. 배포 양식에서 파라미터의 제목으로 나옴</td>
-</tr>
 <tr data-bai-block="21">
-<td><strong>기본값</strong></td>
-<td>사용자가 정하지 않으면 런타임이 쓰는 값. 양식에는 회색 글씨로 나옴</td>
+<td><strong>키</strong></td>
+<td>필수. 변수나 인자의 이름. 예: 환경 변수 <code>HF_TOKEN</code>, 인자 <code>--max-model-len</code>. 인자는 앞의 <code>--</code>까지 입력. 배포 양식에서 파라미터의 제목으로 나옴</td>
 </tr>
 <tr data-bai-block="22">
-<td><strong>필수</strong></td>
-<td>이 런타임의 새 배포 양식마다 파라미터가 들어 있고, 사용자가 값을 입력해야 함</td>
+<td><strong>기본값</strong></td>
+<td>사용자가 정하지 않으면 런타임이 쓰는 값을 알려 주는 안내. 양식에 회색 글씨로 나올 뿐 런타임에 전달되지 않으므로, 런타임의 실제 기본값을 입력</td>
 </tr>
 <tr data-bai-block="23">
+<td><strong>필수</strong></td>
+<td>이 런타임의 새 배포 양식마다 파라미터가 들어 있고, 사용자가 값을 입력해야 함. 슬라이더가 아니면 <strong>기본값</strong>이 있어도 입력해야 함</td>
+</tr>
+<tr data-bai-block="24">
 <td><strong>순위</strong></td>
 <td>수정할 때만 나옴. 숫자가 작은 파라미터가 먼저 나옴</td>
 </tr>
 </tbody></table>
 <p><a id="runtime-parameter-ui-types"></a></p>
-<h3 data-bai-block="24" id="admin_runtime_parameters-ui-유형">UI 유형<a class="hash-link" href="#admin_runtime_parameters-ui-유형" aria-label="Direct link to UI 유형">#</a></h3>
-<p data-bai-block="25">값 유형에 맞는 것만 고를 수 있습니다.</p>
+<h3 data-bai-block="25" id="admin_runtime_parameters-ui-유형">UI 유형<a class="hash-link" href="#admin_runtime_parameters-ui-유형" aria-label="Direct link to UI 유형">#</a></h3>
+<p data-bai-block="26">값 유형에 맞는 것만 고를 수 있습니다.</p>
 <table>
 <thead>
-<tr data-bai-block="26">
+<tr data-bai-block="27">
 <th>UI 유형</th>
 <th>맞는 값 유형</th>
 <th>설정</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="27">
+<tbody><tr data-bai-block="28">
 <td><strong>텍스트 입력</strong></td>
 <td>문자열, 정수, 실수</td>
 <td><strong>입력 플레이스홀더</strong>: 기본값이 없을 때 나오는 회색 글씨</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="29">
 <td><strong>숫자 입력</strong></td>
 <td>정수, 실수</td>
 <td><strong>최솟값</strong>과 <strong>최댓값</strong>. 범위를 벗어나면 경고가 나오지만 그대로 보낼 수 있음</td>
 </tr>
-<tr data-bai-block="29">
+<tr data-bai-block="30">
 <td><strong>체크박스</strong></td>
 <td>bool 자료형, 플래그</td>
 <td>없음</td>
 </tr>
-<tr data-bai-block="30">
+<tr data-bai-block="31">
 <td><strong>셀렉트</strong></td>
 <td>문자열</td>
 <td><strong>선택지</strong>: 하나 이상. 저마다 값과 라벨을 입력</td>
 </tr>
-<tr data-bai-block="31">
+<tr data-bai-block="32">
 <td><strong>슬라이더</strong></td>
 <td>정수, 실수</td>
-<td><strong>최솟값</strong>과 <strong>최댓값</strong>은 필수. <strong>단위(Step)</strong> 칸은 비워 두면 1. 처음 값은 기본값이고, 기본값이 없으면 최솟값</td>
+<td><strong>최솟값</strong>과 <strong>최댓값</strong>은 필수. <strong>단위(Step)</strong> 칸은 비워 두면 1. 처음 값은 기본값이고, 기본값이 없으면 <strong>최솟값</strong></td>
 </tr>
 </tbody></table>
-<p data-bai-block="32">예전 파라미터의 UI 유형이 값 유형과 맞지 않으면 열 때 경고가 나옵니다. 둘 중 하나를 바꾼 뒤 저장합니다.</p>
+<p data-bai-block="33">예전 파라미터의 UI 유형이 값 유형과 맞지 않으면 열 때 경고가 나옵니다. 둘 중 하나를 바꾼 뒤 저장합니다.</p>
 <p><a id="delete-a-runtime-parameter"></a></p>
-<h2 data-bai-block="33" id="admin_runtime_parameters-런타임-파라미터-삭제하기">런타임 파라미터 삭제하기<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터-삭제하기" aria-label="Direct link to 런타임 파라미터 삭제하기">#</a></h2>
+<h2 data-bai-block="34" id="admin_runtime_parameters-런타임-파라미터-삭제하기">런타임 파라미터 삭제하기<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터-삭제하기" aria-label="Direct link to 런타임 파라미터 삭제하기">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="35">삭제한 파라미터는 복구할 수 없습니다. 사용자의 배포 양식에도 더 이상 나오지 않습니다.</p>
+<p data-bai-block="36">삭제한 파라미터는 복구할 수 없습니다. 사용자의 배포 양식에도 더 이상 나오지 않습니다. 이미 이 파라미터를 쓰는 배포에서도, 그 뒤에 시작하는 복제본에는 값이 전달되지 않습니다.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="36">파라미터 이름 옆의 휴지통 아이콘을 클릭합니다.</li>
-<li data-bai-block="37">이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="37">파라미터 이름 옆의 휴지통 아이콘을 클릭합니다.</li>
+<li data-bai-block="38">이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
 </ol>
 
 </section>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Sessions" />
   <meta name="twitter:description" content="Superadmins find and end the sessions of all users here. In the admin console, open Operations &gt; Sessions." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"Superadmins find and end the sessions of all users here. In the admin console, open Operations > Sessions.","dateModified":"2026-12-28T16:31:45.000Z","url":"https://webui.docs.backend.ai/next/en/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"Superadmins find and end the sessions of all users here. In the admin console, open Operations > Sessions.","dateModified":"2026-12-28T16:39:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_sessions.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_sessions.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_sessions.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_sessions.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ee99aca)">v26.11.0-alpha.0 (ee99aca)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (974e966)">v26.11.0-alpha.0 (974e966)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -192,7 +192,7 @@
 <li data-bai-block="5">Narrow the list with the filter, for example by owner email, project, resource group, agent, or creation date.</li>
 <li data-bai-block="6">Click a session name to open its <a href="./session_page.html#session-detail-panel">details</a>.</li>
 </ol>
-<p data-bai-block="7">To save the list as a file, use the CSV export under the table. Some filters do not apply to the file, so it can hold more sessions than the table, never fewer.</p>
+<p data-bai-block="7">To save the list as a file, click <strong>Export CSV</strong> under the table. Some filters do not apply to the file, so it can hold more sessions than the table, never fewer.</p>
 <p data-bai-block="8">If you turned on <strong>Session resource grid view</strong> under <a href="./user_settings.html#experimental-features">experimental features</a>, you can switch the list to a grid. Each cell is a session, colored by <a href="./session_page.html#session-resource-grid">how much of its resources it uses</a>.</p>
 <p><a id="terminate-any-session"></a></p>
 <h2 data-bai-block="9" id="admin_sessions-terminate-sessions">Terminate sessions<a class="hash-link" href="#admin_sessions-terminate-sessions" aria-label="Direct link to Terminate sessions">#</a></h2>
@@ -209,20 +209,20 @@
 <li data-bai-block="13">Click <strong>Terminate Session</strong> (power icon) next to the number of selected sessions.</li>
 <li data-bai-block="14">Check that the number of sessions is right and click <strong>Terminate</strong>. The dialog shows a name only if you selected one session.</li>
 </ol>
-<p data-bai-block="15">Use <strong>Force Terminate</strong> in the same dialog only when the status of a session has not changed for an unusually long time. It does not delete the containers. The dialog lists them with their agents, so that you can remove them on those agents yourself.</p>
+<p data-bai-block="15">Use <strong>Force Terminate</strong> in the same dialog only when you have already clicked <strong>Terminate</strong> and the status still does not change for an unusually long time. It does not delete the containers. The dialog lists their IDs by agent: write them down before you click <strong>Force Terminate</strong>, then remove the containers on those agents yourself.</p>
 <p><a id="unified-view-for-pending-sessions"></a></p>
 <h2 data-bai-block="16" id="admin_sessions-manage-waiting-sessions">Manage waiting sessions<a class="hash-link" href="#admin_sessions-manage-waiting-sessions" aria-label="Direct link to Manage waiting sessions">#</a></h2>
 <p data-bai-block="17">The <strong>Pending Sessions</strong> tab shows the queue of one resource group.</p>
 <ol>
 <li data-bai-block="18">Select a <strong>Resource Group</strong>. The list shows its waiting sessions. The number next to the status is the place in the queue.</li>
-<li data-bai-block="19">To see why a session waits, click its name.</li>
+<li data-bai-block="19">To see why a session waits, click its name and open the <a href="./session_page.html#session-scheduling-history">scheduling history</a> in the details.</li>
 </ol>
 <p><figure data-bai-block="20" class="doc-figure"><img src="./images/scheduler_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 37.1</figcaption></figure>
 </p>
 <p data-bai-block="21">The address of the page keeps the selected group, so you can bookmark or share it.</p>
 <p><a id="change-session-priority"></a></p>
 <h3 data-bai-block="22" id="admin_sessions-change-the-priority">Change the priority<a class="hash-link" href="#admin_sessions-change-the-priority" aria-label="Direct link to Change the priority">#</a></h3>
-<p data-bai-block="23">The priority of a session decides its place in the queue. You can change it only while the session is <strong>PENDING</strong>.</p>
+<p data-bai-block="23">The priority of a session decides its place in the queue. A higher number goes first. You can change it only while the session is <strong>PENDING</strong>.</p>
 <ol>
 <li data-bai-block="24">Click <strong>Settings</strong> (gear icon) on the session. To change several, select them and click <strong>Settings</strong> above the list.</li>
 <li data-bai-block="25">Enter a <strong>Priority</strong> from 0 to 100.</li>
