@@ -113,6 +113,7 @@ Keep acronyms in Roman letters: GPU, CPU, API, fGPU, RAM.
 - **T3. Is ถูก kept for something bad that happens to someone?**
   Bad: "ชื่อผู้ใช้และที่อยู่อีเมลจะถูกสร้างโดยอัตโนมัติ" Good (rewrite): "ระบบจะสร้างชื่อผู้ใช้และที่อยู่อีเมลให้อัตโนมัติ"
 - **T4. Is there at most one ซึ่ง or ที่ clause per sentence, no ครับ/ค่ะ, and a space on both sides of Latin text?** The name of a button or field has no English in brackets after it. The tone is semi-formal: correct written Thai without official wording.
+- **T5. Is each paragraph and each list item one line in the source?** A line break in the middle of a sentence shows as a space on the page, and Thai puts spaces only between phrases. The docs toolkit cannot tell which breaks need a space, so it does not join Thai lines.
 
 Keep common IT terms in English: GPU, API, CPU.
 
@@ -182,7 +183,7 @@ This rule applies to ` ```bash `, ` ```shellsession `, and any other fenced bloc
 For each translated document, verify:
 - [ ] All sections from the English version are present
 - [ ] UI labels match the application's i18n translations
-- [ ] The rules of the language (K1–K4, J1–J4, T1–T4) are answered with yes
+- [ ] The rules of the language (K1–K4, J1–J4, T1–T5) are answered with yes
 - [ ] Terminology matches `TERMINOLOGY.md`
 - [ ] No untranslated English sentences left in the body text
 - [ ] No untranslated English `#` / `//` comments inside code blocks (see [Inline code comments](#inline-code-comments))

@@ -154,7 +154,7 @@ Verify against rules in `packages/backend.ai-webui-docs/TRANSLATION-GUIDE.md` an
 - [ ] Terminology matches Japanese column in `TERMINOLOGY.md`
 
 #### Thai (`th/`)
-- [ ] Rules T1–T4 are answered with yes
+- [ ] Rules T1–T5 are answered with yes
 - [ ] English technical terms used where conventional in Thai IT context
 - [ ] UI labels match `resources/i18n/th.json` translations
 - [ ] Read without the English, it sounds like Thai prose

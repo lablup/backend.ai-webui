@@ -120,7 +120,7 @@ Always write the English (`en/`) version first as the primary reference. This en
 
 After English is complete, write the translated versions. See `TRANSLATION-GUIDE.md` for the full translation rules and `TERMINOLOGY.md` for per-language terminology tables.
 
-Translate the page, not the sentence: same headings, steps, pictures and links, but prose a native writer would have written. Answer the rules of each language in `TRANSLATION-GUIDE.md` (K1–K4, J1–J4, T1–T4), then read the text once without the English beside it.
+Translate the page, not the sentence: same headings, steps, pictures and links, but prose a native writer would have written. Answer the rules of each language in `TRANSLATION-GUIDE.md` (K1–K4, J1–J4, T1–T5), then read the text once without the English beside it.
 
 **Important**: For each language, check the corresponding i18n JSON files to ensure UI labels in the documentation match the actual translated labels shown in the application.
 

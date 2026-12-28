@@ -53,7 +53,7 @@ The examples come from our manual; "rewrite" marks a line written for this guide
     - Bad: "to understand what's going on not only in `main` container but also `sub` containers."
     - Good (rewrite): "to see what happens in the `main` and `sub` containers."
 
-[TRANSLATION-GUIDE.md](TRANSLATION-GUIDE.md) adds four rules each for Korean, Japanese and Thai.
+[TRANSLATION-GUIDE.md](TRANSLATION-GUIDE.md) adds four rules each for Korean and Japanese and five for Thai.
 
 ### Phrases to Delete
 
