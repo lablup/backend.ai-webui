@@ -464,6 +464,33 @@ tasks:
     });
   }
 
+  it("keeps a step without its link in an offline copy", async () => {
+    const out = await build({
+      website,
+      standalone: true,
+      files: {
+        "src/en/welcome.yaml": `
+title: Fixture
+sections:
+  - type: steps
+    title: Steps
+    items:
+      - { title: Install the server, link: "https://example.com/docs" }
+      - { title: Log in, link: start.md }
+  - type: links
+    title: Links
+    items:
+      - { title: Elsewhere, link: "https://example.com/docs" }
+`,
+      },
+    });
+    const page = allFiles(out).find((f) => f.endsWith("en/index.html"));
+    const html = read(out, page!);
+    assert.match(html, /welcome-step__title">Install the server</);
+    assert.match(html, />Log in</);
+    assert.doesNotMatch(html, /Elsewhere|example\.com\/docs/);
+  });
+
   it("does not accept a path outside the language folder", async () => {
     await assert.rejects(
       build({ website: "  welcomePage: ../welcome.yaml\n" }),

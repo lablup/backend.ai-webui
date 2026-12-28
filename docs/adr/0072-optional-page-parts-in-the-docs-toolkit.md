@@ -101,7 +101,7 @@ sequenceDiagram
 
 - **Setting**: `website.welcomePage: welcome.yaml` names a file in `src/<lang>/`. A language or version without the file gets the generated home page. A language that has both this file and a root `index.md` stops the build.
 - **Content**: `src/welcome-page.ts` defines the format: a title, tasks with an optional heading, and sections of the types `cards`, `goals`, `steps` and `links`. An unknown key, type or icon stops the build.
-- **Links**: the form is the one of the footer. A page or anchor that the language does not have is left out and is a `broken-link` diagnostic, because the file belongs to one language.
+- **Links**: the form is the one of the footer. A page or anchor that the language does not have is left out and is a `broken-link` diagnostic, because the file belongs to one language. The deploy only warns about it, so `scripts/check-help-anchors.mjs` checks the links of the manual in CI. An offline copy has no links to other sites: a step keeps its text, any other item is left out.
 - **Layout**: the page has no sidebar beside it. The narrow-screen drawer still lists the pages, and the version switcher stands at the top of the page.
 
 ## Rejected alternatives

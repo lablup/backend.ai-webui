@@ -151,7 +151,7 @@ export interface LoadWelcomeOptions {
   pageUrls: PageUrls;
   /** Called for a link to a page or anchor that this language does not have; the item is left out. */
   onMissingPage: (link: string, where: string) => void;
-  /** Leave out what links to other sites, for an offline copy. */
+  /** Leave out links to other sites, for an offline copy. */
   offline?: boolean;
 }
 
@@ -191,7 +191,10 @@ export function loadWelcomePage(
         );
       }
       if (f.link === undefined && !linkRequired) return [item];
-      if (options.offline && isExternalLink(f.link)) return [];
+      // A step stays without its link; anything else is only a link.
+      if (options.offline && isExternalLink(f.link)) {
+        return linkRequired ? [] : [item];
+      }
       const link = resolveSiteLink(
         f.link,
         at,

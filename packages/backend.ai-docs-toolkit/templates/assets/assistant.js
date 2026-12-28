@@ -361,7 +361,7 @@
   function blockInView() {
     var top = panel.getBoundingClientRect().top;
     var blocks = document.querySelectorAll(
-      ".doc-main :is(h1, h2, h3, h4, p, li, pre, table, img)",
+      ":is(.doc-main, .welcome) :is(h1, h2, h3, h4, p, li, pre, table, img)",
     );
     return Array.prototype.find.call(blocks, function (block) {
       return block.getBoundingClientRect().bottom > top;

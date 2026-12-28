@@ -101,7 +101,7 @@ sequenceDiagram
 
 - **Setting**: `website.welcomePage: welcome.yaml`은 `src/<lang>/`에 있는 파일의 이름이다. 파일이 없는 언어나 version은 생성된 home page를 얻는다. 한 언어에 이 파일과 최상위 `index.md`가 모두 있으면 build가 멈춘다.
 - **Content**: 형식은 `src/welcome-page.ts`가 정의한다: 제목, heading을 붙일 수 있는 할 일, 그리고 `cards`, `goals`, `steps`, `links` 유형의 section이다. 모르는 key, 유형, icon이 있으면 build가 멈춘다.
-- **Links**: 형태는 footer의 link와 같다. 그 언어에 없는 page나 anchor는 빼고 `broken-link` diagnostic으로 알린다. 파일이 한 언어에만 속하기 때문이다.
+- **Links**: 형태는 footer의 link와 같다. 그 언어에 없는 page나 anchor는 빼고 `broken-link` diagnostic으로 알린다. 파일이 한 언어에만 속하기 때문이다. 배포는 이를 경고만 하므로 매뉴얼의 link는 CI에서 `scripts/check-help-anchors.mjs`가 검사한다. 오프라인 사본에는 다른 site로 가는 link가 없다: step은 글을 남기고 다른 항목은 뺀다.
 - **Layout**: 이 page 옆에는 sidebar가 없다. 좁은 화면의 drawer는 그대로 page를 나열하고, version 선택은 page 위쪽에 있다.
 
 ## 대안과 기각 사유

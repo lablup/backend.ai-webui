@@ -216,6 +216,19 @@ describe("listMarkdownFiles", () => {
   });
 });
 
+describe("the first page of the manual", () => {
+  it("is among the files the check reads", () => {
+    const root = mkdtempSync(join(tmpdir(), "docs-term-"));
+    try {
+      const file = join(root, "welcome.yaml");
+      writeFileSync(file, "");
+      expect(listMarkdownFiles(root)).toEqual([file]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("CHECK 1 over a docs store", () => {
   const termbase = {
     concepts: [],
