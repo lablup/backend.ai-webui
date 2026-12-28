@@ -127,7 +127,7 @@ You can change the name, the description and **Auto Assign** of a custom role.
 
 ## Deactivate or delete a role
 
-To stop a role from being used, click **Deactivate** in its row and confirm. Its users lose the permissions of the role at once, and the role moves to the **Inactive** list. There, **Activate** brings it back with the same users and permissions. System roles cannot be deactivated or deleted.
+To stop a role from being used, click **Deactivate** in its row and confirm. Its users lose the permissions of the role at once, and the role moves to the **Inactive** list. There, **Activate** brings it back with the same users and permissions, as long as no [retention policy](admin_maintenance.md#data-retention) has deleted it. System roles cannot be deactivated or deleted.
 
 Only an inactive role can be deleted.
 

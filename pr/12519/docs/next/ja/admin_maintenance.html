@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="補修(メンテナンス)" />
   <meta name="twitter:description" content="使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"補修(メンテナンス)","inLanguage":"ja","description":"使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。","dateModified":"2026-12-28T18:17:18.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"補修(メンテナンス)","inLanguage":"ja","description":"使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。","dateModified":"2026-12-28T19:17:20.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -216,7 +216,7 @@
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">保持期間を過ぎたデータは、サーバーが次に確認したときに完全に削除されます。有効なポリシーを保存した後は、いつ削除されてもおかしくありません。<strong>PROJECTS</strong>のポリシーは、ファイルも削除します。完全に削除されたユーザーの個人プロジェクトを、中に残っているものとともに削除します。ユーザーの削除時に管理者が引き継いだ共有フォルダも、ファイルを含めて削除されます。セッションの記録と引き継いだデプロイは、ほかのプロジェクトではなく個人プロジェクトに属するものだけが削除されます。必要なファイルは、先に別のフォルダにコピーしてください。</p>
+<p data-bai-block="12">保持期間を過ぎたデータは、サーバーが次に確認したときに完全に削除されます。有効なポリシーを保存した後は、いつ削除されてもおかしくありません。<strong>PROJECTS</strong>のポリシーは、ファイルも削除します。完全に削除されたユーザーの個人プロジェクトを、中に残っているものとともに削除します。ユーザーの削除時に管理者が引き継いだ共有フォルダも、ファイルを含めて削除されます。プロジェクトに残っているセッションの記録とデプロイも削除されます。プロジェクトのセッションがまだ実行中の場合、プロジェクトは、そのセッションが終了するまで削除されません。必要なファイルは、先に自分で作成したフォルダにコピーしてください。</p>
 </div></div>
 
 
@@ -283,7 +283,7 @@
 </tr>
 <tr data-bai-block="31">
 <td><strong>PROJECTS</strong></td>
-<td>完全に削除されたユーザーの個人プロジェクトと、その中に残っているもの（セッションの記録、管理者が引き継いだフォルダとそのファイル、引き継いだデプロイのうちそのプロジェクトで作成されたもの）</td>
+<td>完全に削除されたユーザーの個人プロジェクトと、その中に残っているもの（セッションの記録、デプロイ、管理者が引き継いだフォルダとそのファイル）</td>
 <td>プロジェクトが最後に変更されたとき（通常は、ユーザーを完全に削除したとき）</td>
 </tr>
 </tbody></table>

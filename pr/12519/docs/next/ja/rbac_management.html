@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="RBAC管理" />
   <meta name="twitter:description" content="ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC管理","inLanguage":"ja","description":"ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。","dateModified":"2026-12-28T18:20:00.000Z","url":"https://webui.docs.backend.ai/next/ja/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC管理","inLanguage":"ja","description":"ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。","dateModified":"2026-12-28T19:28:07.000Z","url":"https://webui.docs.backend.ai/next/ja/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
   <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
   <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -326,7 +326,7 @@
 </ol>
 <p><a id="deactivate-activate-purge-role"></a></p>
 <h2 data-bai-block="60" id="rbac_management-ロールを無効化する削除する">ロールを無効化する、削除する<a class="hash-link" href="#rbac_management-ロールを無効化する削除する" aria-label="Direct link to ロールを無効化する、削除する">#</a></h2>
-<p data-bai-block="61">ロールを使えないようにするには、その行の<strong>無効化</strong>をクリックし、確定します。ロールを持つユーザーはその権限をすぐに失い、ロールは<strong>非アクティブ</strong>の一覧に移ります。その一覧で<strong>有効化</strong>をクリックすると、ユーザーと権限もそのままで元に戻ります。システムロールは、無効化も削除もできません。</p>
+<p data-bai-block="61">ロールを使えないようにするには、その行の<strong>無効化</strong>をクリックし、確定します。ロールを持つユーザーはその権限をすぐに失い、ロールは<strong>非アクティブ</strong>の一覧に移ります。その一覧で<strong>有効化</strong>をクリックすると、ユーザーと権限もそのままで元に戻ります。ただし、<a href="./admin_maintenance.html#data-retention">データ保持ポリシー</a>によって削除されたロールは元に戻せません。システムロールは、無効化も削除もできません。</p>
 <p data-bai-block="62">削除できるのは、非アクティブなロールだけです。</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="63" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>

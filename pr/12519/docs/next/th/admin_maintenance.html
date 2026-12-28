@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การบำรุงรักษา" />
   <meta name="twitter:description" content="ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การบำรุงรักษา","inLanguage":"th","description":"ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…","dateModified":"2026-12-28T18:17:28.000Z","url":"https://webui.docs.backend.ai/next/th/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การบำรุงรักษา","inLanguage":"th","description":"ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…","dateModified":"2026-12-28T19:17:20.000Z","url":"https://webui.docs.backend.ai/next/th/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -216,7 +216,7 @@
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">ระบบจะลบข้อมูลที่เก่ากว่าระยะเวลาเก็บรักษาอย่างถาวรเมื่อเซิร์ฟเวอร์หาข้อมูลที่หมดอายุครั้งถัดไป ซึ่งอาจเกิดขึ้นเมื่อใดก็ได้หลังจากบันทึกนโยบายที่เปิดใช้งาน การลบนี้ย้อนกลับไม่ได้ นโยบาย <strong>PROJECTS</strong> จะลบไฟล์ด้วย คือลบโปรเจกต์ส่วนตัวของผู้ใช้ที่ถูกลบถาวรแล้ว พร้อมทุกอย่างที่ยังอยู่ในนั้น รวมถึงโฟลเดอร์ที่แชร์ (และไฟล์ในโฟลเดอร์) ที่ผู้ดูแลระบบรับช่วงไว้ตอนลบผู้ใช้ ส่วนประวัติเซสชันและการปรับใช้ที่รับช่วงไว้ จะลบเฉพาะรายการที่อยู่ในโปรเจกต์ส่วนตัว ไม่ใช่ในโปรเจกต์อื่น หากยังต้องใช้ไฟล์ใด ให้คัดลอกไปยังโฟลเดอร์อื่นก่อน</p>
+<p data-bai-block="12">ระบบจะลบข้อมูลที่เก่ากว่าระยะเวลาเก็บรักษาอย่างถาวรเมื่อเซิร์ฟเวอร์หาข้อมูลที่หมดอายุครั้งถัดไป ซึ่งอาจเกิดขึ้นเมื่อใดก็ได้หลังจากบันทึกนโยบายที่เปิดใช้งาน การลบนี้ย้อนกลับไม่ได้ นโยบาย <strong>PROJECTS</strong> จะลบไฟล์ด้วย คือลบโปรเจกต์ส่วนตัวของผู้ใช้ที่ถูกลบถาวรแล้ว พร้อมทุกอย่างที่ยังอยู่ในนั้น รวมถึงโฟลเดอร์ที่แชร์ (และไฟล์ในโฟลเดอร์) ที่ผู้ดูแลระบบรับช่วงไว้ตอนลบผู้ใช้ ประวัติเซสชันและการปรับใช้ที่ยังเหลืออยู่ในโปรเจกต์จะถูกลบด้วย หากเซสชันของโปรเจกต์ยังทำงานอยู่ ระบบจะลบโปรเจกต์หลังจากเซสชันนั้นสิ้นสุดแล้ว หากยังต้องใช้ไฟล์ใด ให้คัดลอกไปยังโฟลเดอร์ที่คุณสร้างเองก่อน</p>
 </div></div>
 
 
@@ -283,7 +283,7 @@
 </tr>
 <tr data-bai-block="31">
 <td><strong>PROJECTS</strong></td>
-<td>โปรเจกต์ส่วนตัวของผู้ใช้ที่ถูกลบถาวรแล้ว พร้อมสิ่งที่ยังอยู่ในนั้น คือประวัติเซสชัน โฟลเดอร์ที่ผู้ดูแลระบบรับช่วงไว้ (รวมไฟล์) และการปรับใช้ที่รับช่วงไว้เฉพาะที่สร้างในโปรเจกต์นั้น</td>
+<td>โปรเจกต์ส่วนตัวของผู้ใช้ที่ถูกลบถาวรแล้ว พร้อมสิ่งที่ยังอยู่ในนั้น คือประวัติเซสชัน การปรับใช้ และโฟลเดอร์ที่ผู้ดูแลระบบรับช่วงไว้ (รวมไฟล์)</td>
 <td>โปรเจกต์เปลี่ยนแปลงครั้งล่าสุด ซึ่งปกติคือเมื่อลบผู้ใช้ถาวร</td>
 </tr>
 </tbody></table>

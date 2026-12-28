@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="RBAC 관리" />
   <meta name="twitter:description" content="사용자에게 역할을 주면, 슈퍼 관리자가 아니어도 정해진 범위에서 더 많은 일을 할 수 있습니다(역할 기반 접근 제어, RBAC). 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 RBAC 관리를 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC 관리","inLanguage":"ko","description":"사용자에게 역할을 주면, 슈퍼 관리자가 아니어도 정해진 범위에서 더 많은 일을 할 수 있습니다(역할 기반 접근 제어, RBAC). 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 RBAC 관리를 클릭합니다.","dateModified":"2026-12-28T18:20:00.000Z","url":"https://webui.docs.backend.ai/next/ko/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC 관리","inLanguage":"ko","description":"사용자에게 역할을 주면, 슈퍼 관리자가 아니어도 정해진 범위에서 더 많은 일을 할 수 있습니다(역할 기반 접근 제어, RBAC). 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 RBAC 관리를 클릭합니다.","dateModified":"2026-12-28T19:28:07.000Z","url":"https://webui.docs.backend.ai/next/ko/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
   <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
   <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbfb303)">v26.11.0-alpha.0 (fbfb303)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -326,7 +326,7 @@
 </ol>
 <p><a id="deactivate-activate-purge-role"></a></p>
 <h2 data-bai-block="60" id="rbac_management-역할-비활성화하거나-삭제하기">역할 비활성화하거나 삭제하기<a class="hash-link" href="#rbac_management-역할-비활성화하거나-삭제하기" aria-label="Direct link to 역할 비활성화하거나 삭제하기">#</a></h2>
-<p data-bai-block="61">역할을 쓰지 않게 하려면 그 행의 <strong>비활성화</strong>를 클릭하고 확인합니다. 역할을 가진 사용자는 이 역할의 권한을 바로 잃고, 역할은 <strong>비활성</strong> 목록으로 옮겨집니다. 거기에서 <strong>활성화</strong>를 클릭하면 사용자와 권한도 그대로 돌아옵니다. 시스템 역할은 비활성화하거나 삭제할 수 없습니다.</p>
+<p data-bai-block="61">역할을 쓰지 않게 하려면 그 행의 <strong>비활성화</strong>를 클릭하고 확인합니다. 역할을 가진 사용자는 이 역할의 권한을 바로 잃고, 역할은 <strong>비활성</strong> 목록으로 옮겨집니다. 거기에서 <strong>활성화</strong>를 클릭하면 사용자와 권한도 그대로 돌아옵니다. 다만 <a href="./admin_maintenance.html#data-retention">데이터 보존 정책</a>이 이미 삭제한 역할은 되살릴 수 없습니다. 시스템 역할은 비활성화하거나 삭제할 수 없습니다.</p>
 <p data-bai-block="62">삭제는 비활성 역할만 할 수 있습니다.</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="63" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
