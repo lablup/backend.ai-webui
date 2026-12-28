@@ -20,7 +20,9 @@ test.describe(
     test.beforeEach(async ({ page }) => {
       // Clear chat history before the page loads so each test starts blank.
       await page.addInitScript(() => {
-        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        Object.keys(localStorage)
+          .filter((key) => key.startsWith('backendaiwebui.cache.chat_history'))
+          .forEach((key) => localStorage.removeItem(key));
       });
     });
 
