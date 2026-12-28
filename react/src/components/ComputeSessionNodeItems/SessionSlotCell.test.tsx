@@ -7,7 +7,7 @@ import '../../../__test__/resizeObserver.mock.js';
 import type { SessionSlotCellTestQuery } from '../../__generated__/SessionSlotCellTestQuery.graphql';
 import SessionSlotCell from './SessionSlotCell';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -118,5 +118,23 @@ describe('SessionSlotCell transitional slot source (FR-3922)', () => {
     renderCell('RUNNING', 'accelerator');
     expect(await screen.findByText('8')).toBeInTheDocument();
     expect(screen.queryByText('960')).not.toBeInTheDocument();
+  });
+});
+
+describe('SessionSlotCell tooltip without live stats (#11850)', () => {
+  // The tooltip trigger is a wrapper around the badge text.
+  const hover = (target: HTMLElement) => {
+    let el: HTMLElement | null = target;
+    while (el && el !== document.body) {
+      fireEvent.pointerEnter(el);
+      fireEvent.mouseEnter(el);
+      el = el.parentElement;
+    }
+  };
+
+  it('shows a placeholder instead of an empty CPU tooltip', async () => {
+    renderCell('RUNNING', 'cpu');
+    hover(await screen.findByText('64'));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('- / 6400%');
   });
 });

@@ -53,6 +53,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -656,16 +657,16 @@ const DefaultErrorCard: React.FC<{
     onRetry();
   };
 
-  const handleCopy = async () => {
-    const payload = {
-      kind: error.kind,
-      cause: causeDetail,
-    };
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+  const errorDetails = JSON.stringify(
+    { kind: error.kind, cause: causeDetail },
+    null,
+    2,
+  );
+  const handleCopied = (_text: string, isCopied: boolean) => {
+    if (isCopied) {
       message.success(t('sTokenLoginBoundary.ErrorDetailsCopied'));
-    } catch (copyError) {
-      logger.warn('[STokenLoginBoundary] clipboard write failed', copyError);
+    } else {
+      logger.warn('[STokenLoginBoundary] clipboard write failed');
       message.error(t('sTokenLoginBoundary.ErrorDetailsCopyFailed'));
     }
   };
@@ -725,11 +726,16 @@ const DefaultErrorCard: React.FC<{
             />
           ) : error.kind === 'concurrent-session' ? (
             <BAIFlex direction="row" gap="sm" justify="end">
-              <Button
-                clickAction={handleCopy}
-                isDisabled={isInlineRetrying}
-                label={t('sTokenLoginBoundary.CopyErrorDetails')}
-              />
+              <CopyToClipboard
+                text={errorDetails}
+                options={{ format: 'text/plain' }}
+                onCopy={handleCopied}
+              >
+                <Button
+                  isDisabled={isInlineRetrying}
+                  label={t('sTokenLoginBoundary.CopyErrorDetails')}
+                />
+              </CopyToClipboard>
               <Button
                 variant="primary"
                 isLoading={isInlineRetrying}
@@ -740,10 +746,13 @@ const DefaultErrorCard: React.FC<{
             </BAIFlex>
           ) : error.kind === 'unsupported-manager' ? null : (
             <BAIFlex direction="row" gap="sm" justify="end">
-              <Button
-                clickAction={handleCopy}
-                label={t('sTokenLoginBoundary.CopyErrorDetails')}
-              />
+              <CopyToClipboard
+                text={errorDetails}
+                options={{ format: 'text/plain' }}
+                onCopy={handleCopied}
+              >
+                <Button label={t('sTokenLoginBoundary.CopyErrorDetails')} />
+              </CopyToClipboard>
               <Button
                 variant="primary"
                 clickAction={handleRetry}
