@@ -65,16 +65,16 @@ navTitle: 계정과 보안
 
 ### 키페어 발급하기
 
+:::warning
+비밀 키는 발급한 직후 한 번만 볼 수 있습니다. 잃어버리면 키페어를 새로 발급해야 합니다.
+:::
+
 1. **새 키페어 발급**을 클릭합니다. **키페어 자격증명 정보** 창에 새 키가 나옵니다.
 
    ![=640px](../images/keypair_credential_info.webp)
 
 2. **CSV 다운로드**를 클릭하거나 **비밀 키**를 복사해 안전한 곳에 보관합니다.
 3. 창을 닫습니다.
-
-:::warning
-비밀 키는 이때 한 번만 볼 수 있습니다. 잃어버리면 키페어를 새로 발급해야 합니다.
-:::
 
 <a id="managing-active-keypairs"></a>
 
@@ -107,17 +107,17 @@ navTitle: 계정과 보안
 
 ## SSH 공개 키 등록하기
 
-내 키를 등록하면 [SSH나 SFTP로 세션에 접속](#ssh-sftp-container)할 수 있습니다. 비밀 키는 내 컴퓨터에 두고 공개 키만 Backend.AI에 등록합니다.
+내 키를 등록하면 [SSH나 SFTP로 세션에 접속](#ssh-sftp-container)할 수 있습니다. 개인 키는 내 컴퓨터에 두고 공개 키만 Backend.AI에 등록합니다.
 
 1. 사용자 메뉴에서 **설정**을 클릭합니다.
 2. **SSH 키페어 관리** 옆의 **설정**을 클릭합니다.
-3. **공개 키**에 공개 키를 붙여 넣습니다. OpenSSH 형식의 한 줄이며 `ssh-ed25519` 같은 말로 시작합니다.
+3. **공개 키**에 공개 키를 붙여넣습니다. OpenSSH 형식의 한 줄이며 `ssh-ed25519` 같은 말로 시작합니다.
 
    ![=520px](../images/ssh_keypair_dialog.webp)
 
 4. **저장**을 클릭합니다. 키가 받아들여지지 않으면 창이 닫히지 않고 이유가 나옵니다.
 
-PuTTY 같은 Windows 프로그램에는 PPK 형식의 비밀 키가 필요합니다. 내 컴퓨터에서 변환합니다.
+PuTTY 같은 Windows 프로그램에는 PPK 형식의 개인 키가 필요합니다. 내 컴퓨터에서 변환합니다.
 
 <a id="login-sessions-tab"></a>
 
@@ -150,15 +150,15 @@ PuTTY 같은 Windows 프로그램에는 PPK 형식의 비밀 키가 필요합니
 
 | 결과 | 있었던 일 |
 |---|---|
-| `SUCCESS` | 로그인했습니다. |
-| `FAILED_INVALID_CREDENTIALS` | 이메일이나 비밀번호가 틀렸습니다. |
-| `FAILED_USER_INACTIVE` | 활성 상태가 아닌 계정입니다. |
-| `FAILED_BLOCKED` | 로그인이 차단되었습니다. |
-| `FAILED_PASSWORD_EXPIRED` | 비밀번호가 만료되었습니다. |
-| `FAILED_REJECTED_BY_HOOK` | 서버의 추가 검사에서 거부되었습니다. |
-| `FAILED_SESSION_ALREADY_EXISTS` | 이미 로그인한 계정입니다. |
-| `LOGOUT` | 로그아웃했습니다. |
-| `REVOKED_BY_USER` | 직접 로그인을 끊었습니다. |
-| `REVOKED_BY_ADMIN` | 관리자가 로그인을 끊었습니다. |
-| `EVICTED` | 서버가 로그인을 끊었습니다. |
-| `EXPIRED` | 로그인 시간이 지났습니다. |
+| **SUCCESS** | 로그인했습니다. |
+| **FAILED_INVALID_CREDENTIALS** | 이메일이나 비밀번호가 틀렸습니다. |
+| **FAILED_USER_INACTIVE** | 활성 상태가 아닌 계정입니다. |
+| **FAILED_BLOCKED** | 로그인이 차단되었습니다. |
+| **FAILED_PASSWORD_EXPIRED** | 비밀번호가 만료되었습니다. |
+| **FAILED_REJECTED_BY_HOOK** | 서버의 추가 검사에서 거부되었습니다. |
+| **FAILED_SESSION_ALREADY_EXISTS** | 이미 로그인한 계정입니다. |
+| **LOGOUT** | 로그아웃했습니다. |
+| **REVOKED_BY_USER** | 직접 로그인을 끊었습니다. |
+| **REVOKED_BY_ADMIN** | 관리자가 로그인을 끊었습니다. |
+| **EVICTED** | 서버가 로그인을 끊었습니다. |
+| **EXPIRED** | 로그인 시간이 지났습니다. |

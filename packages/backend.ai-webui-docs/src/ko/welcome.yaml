@@ -29,9 +29,9 @@ sections:
       - { icon: settings, title: 상단 바, description: "프로젝트 선택, 알림, 사용자 메뉴", link: header/header.md }
   - type: cards
     title: 기능별로 찾기
-    description: 카드를 누르면 해당 기능을 설명하는 페이지가 열립니다.
+    description: 카드를 클릭하면 그 기능을 설명하는 페이지가 열립니다.
     items:
-      - { icon: terminal, title: 세션, description: 원하는 만큼의 CPU와 GPU로 격리된 환경에서 코드를 실행합니다., action: 세션 알아보기, link: session_page/session_page.md }
+      - { icon: terminal, title: 세션, description: 필요한 만큼의 CPU와 GPU로 격리된 환경에서 코드를 실행합니다., action: 세션 알아보기, link: session_page/session_page.md }
       - { icon: folder, title: 스토리지 폴더, description: "세션이 끝나도 남는 파일을 올리고, 편집하고, 공유합니다.", action: 스토리지 폴더 알아보기, link: vfolder/vfolder.md }
       - { icon: server, title: 배포, description: 다른 프로그램이 호출할 수 있는 주소로 모델을 제공합니다., action: 배포 알아보기, link: deployment/deployment.md }
       - { icon: chat, title: 채팅, description: 배포한 모델과 대화하고 여러 모델의 답을 나란히 비교합니다., action: 채팅 알아보기, link: chat/chat.md }

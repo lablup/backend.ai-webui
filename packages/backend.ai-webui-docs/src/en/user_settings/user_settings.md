@@ -37,7 +37,7 @@ In **General**, a change takes effect at once. There is nothing to save, except 
 
 - To see only what you changed, select **Display Only Changes**.
 - To undo one change, click the reset button next to that setting.
-- To undo all changes, click **Reset** at the top and confirm. You cannot take this back.
+- To undo all changes, click **Reset** at the top and confirm. You cannot take this back, so look at your changes first.
 
 <a id="edit-bootstrap-script"></a>
 
@@ -99,4 +99,4 @@ When something fails, **Logs** shows what the WebUI asked the server and what th
 
 The log holds the latest 3,000 entries and stays in this browser only. To choose its columns, click the gear button below the table.
 
-To empty the log, click **Clear Logs** and type `Clear Logs`. The entries cannot be brought back.
+To empty the log for good, click **Clear Logs** and type `Clear Logs`.

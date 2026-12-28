@@ -12,7 +12,7 @@ To see it in practice, follow the [Quickstart](#quickstart-log-in). To look up a
 
 ## Who can do what
 
-The WebUI knows three kinds of people:
+People use the WebUI in one of three roles:
 
 | You are | What you can do |
 |---|---|

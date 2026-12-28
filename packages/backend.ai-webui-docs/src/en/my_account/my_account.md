@@ -65,16 +65,16 @@ To see your keypairs, click **Preferences** in the user menu, then **Config** ne
 
 ### Issue a keypair
 
+:::warning
+The secret key is shown only once, right after you issue the keypair. If you lose it, issue another one.
+:::
+
 1. Click **Issue New Keypair**. **Keypair Credential Information** shows the new keys.
 
    ![=640px](../images/keypair_credential_info.webp)
 
 2. Click **Download CSV**, or copy the **Secret Key** to a safe place.
 3. Close the dialog.
-
-:::warning
-The secret key is shown only this once. If you lose it, issue another keypair.
-:::
 
 <a id="managing-active-keypairs"></a>
 
@@ -150,15 +150,15 @@ If it is the login you are using now, you have to log in again. If you did not r
 
 | Result | What happened |
 |---|---|
-| `SUCCESS` | You logged in. |
-| `FAILED_INVALID_CREDENTIALS` | The email address or password was wrong. |
-| `FAILED_USER_INACTIVE` | The account is not active. |
-| `FAILED_BLOCKED` | The login was blocked. |
-| `FAILED_PASSWORD_EXPIRED` | The password has expired. |
-| `FAILED_REJECTED_BY_HOOK` | An extra check on the server refused the login. |
-| `FAILED_SESSION_ALREADY_EXISTS` | The account was already logged in. |
-| `LOGOUT` | You logged out. |
-| `REVOKED_BY_USER` | You ended the login yourself. |
-| `REVOKED_BY_ADMIN` | An administrator ended it. |
-| `EVICTED` | The server ended it. |
-| `EXPIRED` | It ran out of time. |
+| **SUCCESS** | You logged in. |
+| **FAILED_INVALID_CREDENTIALS** | The email address or password was wrong. |
+| **FAILED_USER_INACTIVE** | The account is not active. |
+| **FAILED_BLOCKED** | The login was blocked. |
+| **FAILED_PASSWORD_EXPIRED** | The password has expired. |
+| **FAILED_REJECTED_BY_HOOK** | An extra check on the server refused the login. |
+| **FAILED_SESSION_ALREADY_EXISTS** | The account was already logged in. |
+| **LOGOUT** | You logged out. |
+| **REVOKED_BY_USER** | You ended the login yourself. |
+| **REVOKED_BY_ADMIN** | An administrator ended it. |
+| **EVICTED** | The server ended it. |
+| **EXPIRED** | It ran out of time. |

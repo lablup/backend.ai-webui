@@ -55,7 +55,7 @@ If a page says that a project was not found, see [what the error pages mean](#ro
 
 Search finds pages, tabs and settings by name, and runs a few common actions.
 
-1. Click the magnifier in the top bar, or press `Ctrl-K` (`Cmd-K` on macOS).
+1. Click the magnifier in the top bar, or press `Ctrl+K` (`Cmd+K` on macOS).
 2. Type a word. **Found in** under a result means that the word is in its description, not in its name.
 3. Select a result with the arrow keys and press `Enter`.
 
