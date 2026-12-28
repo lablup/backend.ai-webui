@@ -12,6 +12,15 @@
        injects for code-split chunks, so they pass a strict script-src nonce
        policy. The web server substitutes {{nonce}} per request (empty in dev). -->
   <meta property="csp-nonce" nonce="{{nonce}}">
+  <!-- Safari reuses a failed modulepreload even after a reload; asking again clears it (webkit.org/b/270357).
+       Keep above every modulepreload link; remove once the lowest supported Safari (ADR 0037) has the fix. -->
+  <script nonce="{{nonce}}">
+    addEventListener('error', ({ target }) => {
+      if (target instanceof HTMLLinkElement && target.rel === 'modulepreload') {
+        fetch(target.href, { cache: 'reload' }).catch(() => {});
+      }
+    }, true);
+  </script>
   <base href="/">
   <!-- FR-3532: cascade-layer order, declared before ANY stylesheet in the
        document. Layer precedence is fixed by first appearance, so the app's

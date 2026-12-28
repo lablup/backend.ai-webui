@@ -6,8 +6,9 @@
 // Reads `index.html`, takes the module script it loads plus every chunk that
 // script statically imports (transitively) or the page modulepreloads — the
 // JavaScript the login page fetches before it paints — and fails (exit 1) when
-// those chunks exceed any budget below, or when any chunk exceeds the
-// service-worker precache limit, which would break the release build. The
+// those chunks exceed any budget below, when any chunk exceeds the
+// service-worker precache limit, which would break the release build, or when a
+// modulepreload link comes before the script that retries failed ones. The
 // authenticated shell (MainLayout and the route tree, loaded when a sign-in
 // starts) is reported beside it, not budgeted.
 import {
@@ -73,6 +74,16 @@ function eagerChunks(dir, html) {
   return { entry, files: staticClosure(dir, [entry, ...preloads]) };
 }
 
+// A link that fails before the script listens stays broken in Safari (#12455).
+function linksBeforeRetryScript(html) {
+  const tags = html.replace(/<!--[\s\S]*?-->/g, "");
+  const link = tags.search(/<link[^>]+rel="modulepreload"/);
+  const script = tags.search(
+    /<script\b[^>]*>(?:(?!<\/script>)[\s\S])*?=== 'modulepreload'/,
+  );
+  return link !== -1 && (script === -1 || link < script);
+}
+
 // Gzip at level 6, zlib's default and the usual on-the-fly level (the nginx
 // config in #11569 sets it), so the budget reflects what a deployment that
 // compresses on the fly transfers; level 9 would understate it. Brotli at
@@ -130,6 +141,7 @@ export function measure(dir) {
     totalJsBytes: chunks.reduce((s, c) => s + c.bytes, 0),
     chunkCount: chunks.length,
     overPrecacheLimit: chunks.filter((c) => c.bytes > PRECACHE_LIMIT_BYTES),
+    linksBeforeRetryScript: linksBeforeRetryScript(html),
     largestEager: eager.sort((a, b) => b.bytes - a.bytes).slice(0, 10),
   };
 }
@@ -155,6 +167,8 @@ if (
       `gzip ${mb(result.eagerGzipBytes)} > budget ${mb(result.gzipBudget)}`,
     result.eagerChunkCount > result.chunkBudget &&
       `${result.eagerChunkCount} chunks > budget ${result.chunkBudget}`,
+    result.linksBeforeRetryScript &&
+      "index.html has a modulepreload link before the script that retries failed ones",
     ...result.overPrecacheLimit.map(
       (c) =>
         `OVER the ${mb(PRECACHE_LIMIT_BYTES)} precache limit: ${c.file} ${mb(c.bytes)}`,
