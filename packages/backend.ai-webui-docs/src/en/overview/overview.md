@@ -38,8 +38,9 @@ achieves more intuitive use.
   to their privileges. While ordinary users can only perform tasks related to
   their computing sessions, domain admins have the authority to perform
   tasks within a domain, and superadmins perform almost all tasks throughout the
-  system. A user belongs to one domain and can belong to
-  multiple projects within a domain.
+  system. A user can also be granted project admin authority over a specific
+  project; see [Project Admin Features](#project-admin-features). A user
+  belongs to one domain and can belong to multiple projects within a domain.
 - Compute session, container: An isolated virtual environment in which your
   code runs. It looks like a real Linux server with full user rights,
   and you can't see other user's session even if it's running on the same

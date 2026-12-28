@@ -49,7 +49,8 @@ jobs:
                   | group_by(.path) | map(max_by(.created_at))'
           }
           # Workflows triggered by the same push register a moment after this one.
-          sleep 30
+          earliest_pass=$(( $(date +%s) + 30 ))
+          sleep 10
           deadline=$(( $(date +%s) + 70 * 60 ))
           previous=
           while :; do
@@ -60,7 +61,7 @@ jobs:
               echo "open: workflow runs=$open commit statuses pending=$status_open"
               # Settled = nothing open in two polls in a row over the same runs, so a
               # workflow that registers late is still waited for.
-              if [ "$open" -eq 0 ] && [ "$status_open" -eq 0 ] && [ "$snapshot" = "$previous" ]; then
+              if [ "$open" -eq 0 ] && [ "$status_open" -eq 0 ] && [ "$snapshot" = "$previous" ] && [ "$(date +%s)" -ge "$earliest_pass" ]; then
                 # Judge from the same snapshot that showed nothing open.
                 failed=$(jq -r '.[]
                   | select(.conclusion as $c | ["success","skipped","neutral"] | index($c) | not)
@@ -88,5 +89,5 @@ jobs:
               echo "::error title=ci-gate::other workflows did not finish within 70 minutes"
               exit 1
             fi
-            sleep 45
+            sleep 10
           done
