@@ -16,6 +16,7 @@ import {
   webServerConfigUrl,
 } from '../hooks/useWebUIConfig';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
+import { clearUnconfirmedLogout } from './unconfirmedLogout';
 import {
   MIN_SUPPORTED_MANAGER_LINE,
   isSupportedManagerVersion,
@@ -328,6 +329,7 @@ export async function tokenLogin(
       result,
     );
   }
+  clearUnconfirmedLogout(client._config.endpoint);
   return connectViaGQL(client, cfg, endpoints);
 }
 
