@@ -73,13 +73,17 @@ To add another chat card, click **Add comparison chat** in the chat card's heade
 
 ### Ask several models at once
 
-Turn on **Sync chat input** at the top right of each card. What you type or attach in one of these cards appears in the others. When you send it, all of them send it.
+**Sync chat input** at the top right of each card is on at first. What you type or attach in one of these cards appears in the others. When you send it, all of them send it. To ask only one model, turn it off on that card.
 
 ![=775px](../images/synchronized_input.webp)
 
 <a id="clear-chat-history"></a>
 
 ### Clear or remove a chat card
+
+:::danger
+Both actions happen at once, without a question, and cannot be undone.
+:::
 
 Click **More actions** (⋮) at the top right of the card, then:
 
@@ -95,7 +99,7 @@ Click **More actions** (⋮) at the top right of the card, then:
 1. At the top right of the page, click **History**.
 2. Click a chat to open it.
 
-To start a new chat, click **New Chat** (`+`). To rename the open chat, click the pencil next to its title.
+To start a new chat, click **New Chat** (`+`). After your first message, you can rename the chat with the pencil next to its title.
 
 :::danger
 A deleted chat cannot be restored, and you are not asked to confirm.
@@ -113,10 +117,9 @@ If the chat card cannot read the list of models, a form appears above the messag
 
 ![](../images/custom_model.webp)
 
-1. Wait until **Refresh Model Information** stops loading. The form is also shown while the list is still being read.
-2. Check the **Base Path**. It is added to the address of the deployment and must include the version, for example `v1` for an OpenAI-compatible API.
-3. Check the **Token**, which gives you access to the deployment.
-4. Click **Refresh Model Information**.
+1. Check the **Base Path**. It is added to the address of the deployment and must include the version, for example `v1` for an OpenAI-compatible API.
+2. Check the **Token**, which gives you access to the deployment.
+3. Click **Refresh Model Information**.
 
 The messages mean:
 
@@ -124,7 +127,7 @@ The messages mean:
 |---|---|
 | "LLM models not found." | Correct the base path or the token as above. |
 | "The desired replica count for this deployment is 0, so it cannot respond." | Set **Desired Replicas** of the deployment to 1 or more. |
-| "Endpoint URL is not valid." | Check that the deployment is running and has an address. |
+| "Endpoint URL is not valid." | Select a deployment. If one is selected, check that it is running and has an address. |
 | Any other red banner | It shows the error message of the server. Fix the cause and send your message again. |
 
 <a id="choose-a-token"></a>
