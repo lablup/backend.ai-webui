@@ -36,7 +36,7 @@ To change a project later, click **Edit** (pencil icon) next to its name.
 | **Name** | Identifies the project | Required. Letters and numbers, with single `-`, `_`, or `.` between them |
 | **Description** | A note about the project | Optional |
 | **Resource Policy** | The [project resource policy](admin_resource_policies.md#project-resource-policy) that limits the project's folders | One policy |
-| **Allowed Resource Groups** | The resource groups in which members can start sessions | Without one, members can start sessions only in groups allowed for their domain or keypair |
+| **Allowed Resource Groups** | The resource groups in which members can start sessions | Members can also use the groups allowed for their domain or keypair, whatever you select here |
 | **Allowed Folder Hosts** | The storage hosts for folders. If you remove a host here, members can still use it if their domain or [keypair resource policy](admin_resource_policies.md#keypair-resource-policy) allows it | Any number |
 | **Max allowed** CPU, memory, and accelerators | The most the project can use at the same time | No limit if empty. Memory up to 300 PiB |
 | **Container Registry for Image Commit** | The registry that stores the images members save from their sessions | Fill in both the registry and its project, the name that groups images there, or neither. If empty, sessions cannot be saved as images |
