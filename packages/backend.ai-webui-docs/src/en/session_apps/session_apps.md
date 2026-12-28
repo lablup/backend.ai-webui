@@ -35,7 +35,7 @@ In a browser, **SSH / SFTP** and **Visual Studio Code (Desktop)** appear only if
 Normally only you can open the apps of your session. Your administrator decides whether **Open app to public** is shown. The desktop app never shows it.
 
 :::warning
-Anyone on the network who knows the address of a public app can use it, and with it the files and the terminal of your session. If you leave the address field empty, every IP address is allowed. Only terminating the session closes a public app, so share apps from a session you can end.
+Anyone on the network who knows the address of a public app can use it, and with it the files and the terminal of your session. If you leave the address field empty, every IP address is allowed. You can close a public app only by terminating the session, so share apps from a session you can end. The server may also close a web app that nobody has used for a while.
 :::
 
 1. In the app launcher, select **Open app to public**.

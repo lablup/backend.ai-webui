@@ -83,7 +83,7 @@ A session that stays in **PENDING** or fails to start leaves the reason in its s
 
 1. Click the clock icon next to the session status. **Session Scheduling History** opens.
 2. Look at the top row, which is the latest step. **Phase** and **Message** say what the scheduler tried and what stopped it.
-3. If the row has an arrow at its left, click it. The sub-steps show which one failed, with its **Error Code**.
+3. Look at the sub-steps below the row. They show which one failed, with its **Error Code**. If you see none and the row has an arrow at its left, click the arrow.
 
 If resources are short, wait, or start a session with fewer. If you do not understand a message, send it to your administrator.
 
@@ -97,7 +97,7 @@ If resources are short, wait, or start a session with fewer. If you do not under
 | **EXPIRED** | The attempt took too long. |
 | **GIVE_UP** | The scheduler stopped trying. |
 | **STALE** | The record is out of date. |
-| **SKIPPED** | The step was not needed. |
+| **SKIPPED** | The step was not tried this time, for example because there were not enough free resources. The session keeps waiting. |
 
 <a id="preemption-statuses"></a>
 

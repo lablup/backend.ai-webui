@@ -128,7 +128,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 ![=700px](../images/launch_session_data.webp)
 
-If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
+Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The launcher does not warn you, but the session does not start. If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
 
 In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, or to upload files to it, click its name. The [folder explorer](#explore-folder) opens.
 

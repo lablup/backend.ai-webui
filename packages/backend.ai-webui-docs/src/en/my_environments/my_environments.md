@@ -29,7 +29,7 @@ Your administrator decides whether you can use `sudo` in a session. If you canno
 
 ![](../images/push_session_to_customized_image.webp)
 
-Until the image is finished, you may not be able to terminate the session. To stop saving, [force-terminate the session](#delete_session). Its files outside a mounted folder are lost too.
+Do not [terminate the session](#delete_session) until the image is finished, or the image may not be saved. When the session ends, its files outside a mounted folder are deleted.
 
 The number of images you can have may be limited. If you reach the limit, [delete an image](#delete-customized-image) you no longer need.
 
