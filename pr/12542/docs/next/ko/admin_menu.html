@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="관리자 기능" />
   <meta name="twitter:description" content="슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"관리자 기능","inLanguage":"ko","description":"슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 관리자 콘솔로 전환과 사용자 콘솔로 전환으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다.","dateModified":"2026-12-28T16:48:14.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -380,7 +380,7 @@
 <ul>
 <li data-bai-block="72"><strong>password</strong>: 초기 비밀번호입니다. 단일 사용자 생성과 동일한 비밀번호 규칙이 적용됩니다 (8자 이상, 알파벳/특수문자/숫자 각 1개 이상 포함). 모든 계정에는 비밀번호가 필요하지만, 반드시 파일에서 가져올 필요는 없습니다. 아래 안내를 참고하세요.</li>
 <li data-bai-block="73"><strong>full_name</strong>: 사용자의 표시 이름입니다.</li>
-<li data-bai-block="74"><strong>role</strong>: 사용자의 역할입니다 (<code>user</code>, <code>admin</code>, <code>superadmin</code>, <code>monitor</code>). 생략하면 기본값 <code>user</code>가 사용됩니다.</li>
+<li data-bai-block="74"><strong>role</strong>: 사용자의 역할입니다 (<code>user</code>, <code>admin</code>, <code>superadmin</code>). 생략하면 기본값 <code>user</code>가 사용됩니다.</li>
 <li data-bai-block="75"><strong>status</strong>: 사용자의 초기 상태입니다 (<code>active</code>, <code>inactive</code>, <code>before-verification</code>, <code>deleted</code>). 생략하면 기본값 <code>active</code>가 사용됩니다.</li>
 <li data-bai-block="76"><strong>description</strong>: 사용자에 대한 선택적 설명입니다.</li>
 <li data-bai-block="77"><strong>need_password_change</strong>: 사용자가 첫 로그인 시 비밀번호를 변경해야 하는지 여부입니다 (<code>true</code> 또는 <code>false</code>). 파일에 이 열이 없으면 <strong>기본값</strong> 패널의 <strong>비밀번호 변경 필요</strong> 값이 적용되며, 이 값은 기본적으로 꺼져 있습니다. 빈 셀은 <code>false</code>로 처리됩니다.</li>

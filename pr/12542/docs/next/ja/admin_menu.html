@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T16:40:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-28T16:48:14.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -381,7 +381,7 @@
 <ul>
 <li data-bai-block="72"><strong>password</strong>: 初期パスワードです。単一ユーザー作成と同じパスワードルールが適用されます（8文字以上、英字・特殊文字・数字を各1つ以上含む）。すべてのアカウントにパスワードは必要ですが、必ずしもファイルから取得する必要はありません。下記の注意を参照してください。</li>
 <li data-bai-block="73"><strong>full_name</strong>: ユーザーの表示名です。</li>
-<li data-bai-block="74"><strong>role</strong>: ユーザーの役割（<code>user</code>、<code>admin</code>、<code>superadmin</code>、または <code>monitor</code>）。省略した場合は <code>user</code> になります。</li>
+<li data-bai-block="74"><strong>role</strong>: ユーザーの役割（<code>user</code>、<code>admin</code>、または <code>superadmin</code>）。省略した場合は <code>user</code> になります。</li>
 <li data-bai-block="75"><strong>status</strong>: ユーザーの初期ステータス（<code>active</code>、<code>inactive</code>、<code>before-verification</code>、または <code>deleted</code>）。省略した場合は <code>active</code> になります。</li>
 <li data-bai-block="76"><strong>description</strong>: ユーザーに関するオプションの説明です。</li>
 <li data-bai-block="77"><strong>need_password_change</strong>: ユーザーが初回ログイン時にパスワードを変更する必要があるかどうか（<code>true</code> または <code>false</code>）。ファイルにこの列がない場合は、<strong>デフォルト</strong> パネルの <strong>パスワードの変更が必要です</strong> の値が適用されます。この値は初期状態ではオフです。空のセルは <code>false</code> として扱われます。</li>

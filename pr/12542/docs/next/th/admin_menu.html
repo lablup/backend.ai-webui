@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลระบบ" />
   <meta name="twitter:description" content="ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-28T16:35:04.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-28T16:48:14.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -376,7 +376,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 <ul>
 <li data-bai-block="72"><strong>password</strong>: รหัสผ่านเริ่มต้น กฎรหัสผ่านเดียวกันกับการสร้างผู้ใช้แบบเดี่ยวจะถูกนำมาใช้ (อย่างน้อย 8 ตัวอักษร ประกอบด้วยตัวอักษร อักขระพิเศษ และตัวเลขอย่างน้อยอย่างละ 1 ตัว) ทุกบัญชียังคงต้องมีรหัสผ่าน แต่ไม่จำเป็นต้องมาจากไฟล์ ดูหมายเหตุด้านล่าง</li>
 <li data-bai-block="73"><strong>full_name</strong>: ชื่อที่แสดงของผู้ใช้</li>
-<li data-bai-block="74"><strong>role</strong>: บทบาทของผู้ใช้ (<code>user</code>, <code>admin</code>, <code>superadmin</code> หรือ <code>monitor</code>) ค่าเริ่มต้นคือ <code>user</code> หากไม่ระบุ</li>
+<li data-bai-block="74"><strong>role</strong>: บทบาทของผู้ใช้ (<code>user</code>, <code>admin</code> หรือ <code>superadmin</code>) ค่าเริ่มต้นคือ <code>user</code> หากไม่ระบุ</li>
 <li data-bai-block="75"><strong>status</strong>: สถานะเริ่มต้นของผู้ใช้ (<code>active</code>, <code>inactive</code>, <code>before-verification</code> หรือ <code>deleted</code>) ค่าเริ่มต้นคือ <code>active</code> หากไม่ระบุ</li>
 <li data-bai-block="76"><strong>description</strong>: คำอธิบายเพิ่มเติมสำหรับผู้ใช้</li>
 <li data-bai-block="77"><strong>need_password_change</strong>: ผู้ใช้ต้องเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรกหรือไม่ (<code>true</code> หรือ <code>false</code>) หากไฟล์ไม่มีคอลัมน์นี้ ระบบจะใช้ค่า <strong>ต้องเปลี่ยนรหัสผ่าน</strong> ในแผง <strong>ค่าเริ่มต้น</strong> ซึ่งปิดอยู่ตั้งแต่แรก เซลล์ว่างหมายถึง <code>false</code></li>
