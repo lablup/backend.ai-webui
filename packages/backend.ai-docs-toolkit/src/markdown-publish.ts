@@ -8,6 +8,7 @@
  * code are left alone — the WebUI splits the file on those markers.
  */
 import { mapOutsideCode } from "./code-fences.js";
+import { diagramsToImages, publishedImagePath } from "./site-syntax.js";
 import path from "path";
 import type { AnchorRegistry } from "./markdown-processor-web.js";
 import { safeDecode } from "./page-address.js";
@@ -25,6 +26,12 @@ export interface PublishMarkdownOptions {
   resolveFileLink?: (
     href: string,
   ) => { slug: string | undefined; hash: string } | null;
+  /** Image folders beside the language folder that are published inside it. */
+  sharedFolders?: readonly string[];
+  /** `markdown.callouts`: a block in the body of a `!!!` callout is not code. */
+  callouts?: boolean;
+  /** `markdown.diagrams`: show diagram blocks as images of this folder. */
+  diagramFolder?: string;
   /** Clock for `|year|` / `|date|` / `|version_date|`; tests pin it. */
   now?: Date;
 }
@@ -49,8 +56,10 @@ const TEMPLATE_VAR_RE =
 const splitLines = (text: string): string[] => text.split(/(?<=\n)/);
 
 /** Apply `rewrite` to everything outside fenced blocks and inline code spans. */
-const mapProse = (text: string, rewrite: (prose: string) => string): string =>
-  mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
+export const mapProse = (
+  text: string,
+  rewrite: (prose: string) => string,
+): string => mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
 
 /** Code spans never cross a blank line, so match them paragraph by paragraph. */
 function mapParagraphs(
@@ -142,11 +151,13 @@ export function rewriteMarkdownForPublish(
     prose
       .replace(IMAGE_RE, (match, alt: string, imgPath: string) => {
         if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(imgPath)) return match;
-        const fromLangRoot = path.posix.normalize(
-          path.posix.join(sourceDir, imgPath),
+        const published = publishedImagePath(
+          path.posix.normalize(path.posix.join(sourceDir, imgPath)),
+          opts.sharedFolders,
         );
-        if (fromLangRoot.startsWith("../")) return match;
-        return `![${alt}](${rootPrefix}${fromLangRoot})`;
+        return published === null
+          ? match
+          : `![${alt}](${rootPrefix}${published})`;
       })
       .replace(linkRe, (match, lead: string, href: string) => {
         if (href.startsWith("#")) {
@@ -161,6 +172,14 @@ export function rewriteMarkdownForPublish(
         return `${lead}${rootPrefix}${target.slug}.md${hash}`;
       }),
   );
+
+  if (opts.diagramFolder) {
+    body = diagramsToImages(
+      body,
+      `${rootPrefix}${opts.diagramFolder}`,
+      opts.callouts,
+    );
+  }
 
   return { markdown: frontmatter + body, crossPageLinks };
 }

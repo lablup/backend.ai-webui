@@ -160,7 +160,7 @@ Optional `summary` (a string, or a per-language map with an optional
 
 1. **`website-builder.ts`** — Multi-page HTML generator (page template with sidebar, prev/next nav, footer)
 2. **`website-generator.ts`** — Build orchestrator (read → process → write individual files + assets)
-3. **`search-index-builder.ts`** — Extract text content, build inverted index JSON
+3. **`search-index-builder.ts`** — Extract text content, build inverted index JSON. With `website.searchUnit: section` it writes the text of each heading section instead, and `search.js` scans it in the browser
 4. **`styles-website.ts`** or extend `styles-web.ts` — Additional CSS for pagination, search UI, footer
 5. **`cli.ts`** — New `build:web` command
 6. **`config.ts`** — New `website` config section (editBaseUrl, GitHub repo info)

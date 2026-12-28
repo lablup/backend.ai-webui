@@ -172,6 +172,14 @@ describe("a site with sections", () => {
     );
   });
 
+  it("names the section of a page in the search index", () => {
+    const { documents } = JSON.parse(read("en/search-index.json"));
+    const deploy = documents.find((d: { url: string }) =>
+      d.url.endsWith("ops/deploy/"),
+    );
+    assert.equal(deploy.path, "Operations & care");
+  });
+
   it("links the section styles", () => {
     assert.match(
       read("en/ops/deploy/index.html"),

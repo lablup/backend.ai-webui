@@ -146,6 +146,17 @@ export interface WebsiteConfig {
    * `index.md` is its folder's page and the root one replaces the home page.
    */
   pageUrls?: "filename" | "folder";
+  /**
+   * Image folders that languages and pages share, such as `shared/images`. The
+   * site gets `src/<folder>` with its subfolders as `<lang>/<folder>`, and a
+   * file in `src/<lang>/<folder>` takes the place of the shared one.
+   */
+  sharedImageDirs?: string[];
+  /**
+   * `page` (default): one search entry per page, with the start of its text.
+   * `section`: one per heading, with all of its text; a result opens there.
+   */
+  searchUnit?: "page" | "section";
 }
 
 /** How the website build reads Markdown. PDF builds ignore it. */
@@ -158,6 +169,14 @@ export interface MarkdownConfig {
   headingIds?: "prefixed" | "source";
   /** Rewrite links to other Markdown files (`fleet.md#pools`) to their pages. Default: false. */
   fileLinks?: boolean;
+  /** Read `!!! info "Title"` with an indented body as a callout. Default: false. */
+  callouts?: boolean;
+  /**
+   * Folder of the files named by `<!-- diagram: a.svg alt="…" -->` blocks, for
+   * example `shared/images`; it is published like `sharedImageDirs`. Unset
+   * (default) leaves the blocks as they are.
+   */
+  diagrams?: string;
 }
 
 // ── SEO / Open Graph schema (F2 / FR-2714) ────────────────────────

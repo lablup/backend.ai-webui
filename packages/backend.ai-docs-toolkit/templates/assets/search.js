@@ -24,6 +24,8 @@
   if (!inp || !res) return;
   // Set only on pages below the language folder, where the index lives.
   var langRoot = document.body.getAttribute('data-lang-root') || './';
+  // `website.searchUnit: section`: one entry per heading, loaded on first use.
+  var bySection = document.body.getAttribute('data-search-unit') === 'section';
   var noResultsText =
     (inp.getAttribute('data-no-results') || 'No results found');
 
@@ -126,6 +128,98 @@
       .slice(0, 10);
   }
 
+  /* Number of times `word` is in `text`, up to `max`. A word that starts with
+   * a letter or digit outside CJK and Thai must start a word there too. */
+  function countWord(text, word, max) {
+    var inWord = CJK.test(word[0]) || THAI.test(word[0]);
+    var n = 0;
+    var i = text.indexOf(word);
+    while (i !== -1 && n < max) {
+      if (
+        inWord ||
+        i === 0 ||
+        !/[\p{L}\p{N}]/u.test(word[0]) ||
+        !/[\p{L}\p{N}]/u.test(text[i - 1]) ||
+        CJK.test(text[i - 1]) ||
+        THAI.test(text[i - 1])
+      )
+        n++;
+      i = text.indexOf(word, i + word.length);
+    }
+    return n;
+  }
+
+  /* A word as typed, without the punctuation around it, and without a Korean
+   * particle at its end ("헤드를" also finds "헤드"). */
+  function wordForms(word) {
+    var bare = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') || word;
+    var stem = bare.replace(
+      /([\p{L}\p{N}]{2})(?:에서|에게|으로|까지|부터|처럼|보다|은|는|이|가|을|를|의|에|로|와|과|도|만)$/u,
+      '$1',
+    );
+    return [word, bare, stem].filter(function (form, i, all) {
+      return all.indexOf(form) === i;
+    });
+  }
+
+  /* Scan the sections: those with every word of the query come first. */
+  function searchSections(q, toks) {
+    if (!idx) return [];
+    var words = q.toLowerCase().split(/\s+/).map(wordForms);
+    var forms = [].concat.apply([], words);
+    var parts = words.map(function (w) {
+      return tokenize(w[w.length - 1]).filter(function (tok) {
+        return tok.length > 1;
+      });
+    });
+    var found = [];
+    idx.sections.forEach(function (s) {
+      var page = idx.pages[s[0]];
+      var fields = s.lower;
+      var whole = 0;
+      var score = 0;
+      var near = false;
+      function has(w) {
+        return fields.some(function (f) {
+          return countWord(f, w, 1);
+        });
+      }
+      words.forEach(function (w, i) {
+        if (w.some(has)) whole++;
+        // Written with other spaces: most of its parts are there.
+        else if (!near)
+          near = parts[i].filter(has).length * 2 > parts[i].length;
+      });
+      if (!whole && !near) return;
+      forms.concat(toks).forEach(function (w) {
+        score +=
+          8 * countWord(fields[0], w, 1) +
+          3 * countWord(fields[1], w, 1) +
+          countWord(fields[2], w, 5);
+      });
+      found.push({
+        whole: whole,
+        score: score,
+        title: s[2] || page[0],
+        path: [page[2], s[2] ? page[0] : '']
+          .filter(function (name, i, all) {
+            return name && name !== all[i - 1];
+          })
+          .join(' › '),
+        url: page[1] + (s[1] ? '#' + encodeURIComponent(s[1]) : ''),
+        body: s[3],
+        marks: forms.filter(function (w) {
+          return countWord(fields[2], w, 1);
+        }),
+      });
+    });
+    return found
+      .sort(function (a, b) {
+        return b.whole - a.whole || b.score - a.score;
+      })
+      .slice(0, 20);
+  }
+
   /* Case-insensitive match ranges of `toks` within `text`, merged so that
    * overlapping/adjacent hits (e.g. CJK bigrams) collapse into one span.
    * Indices are computed on the lower-cased copy but applied to the
@@ -216,14 +310,15 @@
       return;
     }
     results.forEach(function (r) {
-      var d = idx.documents[r.doc];
+      var d = bySection ? r : idx.documents[r.doc];
       if (!d) return;
       if (
         typeof d.url !== 'string' ||
         !(d.url.startsWith('./') || d.url.startsWith('/'))
       )
         return;
-      var snippet = buildSnippet(d.body, toks);
+      var marks = d.marks && d.marks.length ? d.marks : toks;
+      var snippet = buildSnippet(d.body, marks);
       var a = document.createElement('a');
       a.className = 'search-result-item';
       a.href = d.url.replace(/^\.\//, langRoot);
@@ -232,8 +327,14 @@
       appendHighlighted(t, d.title, toks);
       var s = document.createElement('div');
       s.className = 'search-result-snippet';
-      appendHighlighted(s, snippet, toks);
+      appendHighlighted(s, snippet, marks);
       a.appendChild(t);
+      if (d.path) {
+        var p = document.createElement('div');
+        p.className = 'search-result-snippet search-result-path';
+        p.textContent = d.path;
+        a.appendChild(p);
+      }
       a.appendChild(s);
       res.appendChild(a);
     });
@@ -248,11 +349,15 @@
       res.hidden = true;
       return;
     }
-    timer = setTimeout(function () {
-      var toks = tokenize(q);
-      render(search(toks), toks);
-    }, 200);
+    timer = setTimeout(run, 200);
   });
+  function run() {
+    var q = inp.value.trim();
+    // Without this, a query typed while the index loads shows "no results".
+    if (!q || (bySection && !idx)) return;
+    var toks = tokenize(q);
+    render(bySection ? searchSections(q, toks) : search(toks), toks);
+  }
   inp.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       res.hidden = true;
@@ -284,14 +389,34 @@
       }
     });
   }
-  fetch(langRoot + 'search-index.json')
-    .then(function (r) {
-      return r.json();
-    })
-    .then(function (d) {
-      idx = d;
-    })
-    .catch(function (err) {
-      console.error('Failed to load search-index.json', err);
-    });
+  var loading = false;
+  function load() {
+    if (loading) return;
+    loading = true;
+    fetch(langRoot + 'search-index.json')
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (d) {
+        if (bySection) {
+          d.sections.forEach(function (s) {
+            s.lower = [s[2], d.pages[s[0]][0], s[3]].map(function (text) {
+              return text.toLowerCase();
+            });
+          });
+        }
+        idx = d;
+        if (bySection) run();
+      })
+      .catch(function (err) {
+        loading = false;
+        console.error('Failed to load search-index.json', err);
+      });
+  }
+  if (bySection) {
+    inp.addEventListener('focus', load);
+    inp.addEventListener('input', load);
+  } else {
+    load();
+  }
 })();
