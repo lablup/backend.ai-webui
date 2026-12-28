@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="นโยบายทรัพยากร" />
   <meta name="twitter:description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…","dateModified":"2026-12-28T16:58:59.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…","dateModified":"2026-12-28T17:08:00.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b23ec9)">v26.11.0-alpha.0 (0b23ec9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -294,7 +294,7 @@
 </tr>
 <tr data-bai-block="45">
 <td><strong>หมดเวลาเมื่อไม่มีการใช้งาน (วินาที)</strong></td>
-<td>เซสชันที่ไม่ได้ใช้งานจะอยู่ได้นานกี่วินาทีก่อนที่ระบบจะยุติ</td>
+<td>หากไม่มีการเชื่อมต่อกับแอปของเซสชันนานเท่านี้ เซสชันจะจบลง แม้โปรแกรมยังทำงานอยู่ ระบบไม่ตรวจเซสชันแบบแบตช์ ดู<a href="./session_idle_checks.html#idleness-checks">การตรวจสอบสถานะไม่ใช้งาน</a></td>
 </tr>
 <tr data-bai-block="46">
 <td><strong>เซสชัน SFTP ที่เกิดขึ้นพร้อมกันสูงสุด</strong></td>
@@ -325,7 +325,7 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>ขนาดโฟลเดอร์สูงสุด</strong></td>
-<td>พื้นที่จัดเก็บที่โฟลเดอร์ทั้งหมดของผู้ใช้ใช้รวมกันได้ หน่วยเป็น GB (10⁹ ไบต์) <a href="./admin_storage.html#set-user-quota">โควตาที่กำหนดให้ผู้ใช้</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
+<td>พื้นที่จัดเก็บที่โฟลเดอร์ทั้งหมดของผู้ใช้ใช้รวมกันได้ หน่วยเป็น GB (10⁹ ไบต์) 0 หมายถึงไม่จำกัด <a href="./admin_storage.html#set-user-quota">โควตาที่กำหนดให้ผู้ใช้</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>จำนวนการเข้าสู่ระบบพร้อมกันสูงสุด</strong></td>
@@ -359,11 +359,11 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>ขนาดโฟลเดอร์สูงสุด</strong></td>
-<td>พื้นที่จัดเก็บที่โฟลเดอร์ทั้งหมดของโปรเจกต์ใช้รวมกันได้ หน่วยเป็น GB (10⁹ ไบต์) <a href="./admin_storage.html#set-project-quota">โควตาที่กำหนดให้โปรเจกต์</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
+<td>พื้นที่จัดเก็บที่โฟลเดอร์ทั้งหมดของโปรเจกต์ใช้รวมกันได้ หน่วยเป็น GB (10⁹ ไบต์) 0 หมายถึงไม่จำกัด <a href="./admin_storage.html#set-project-quota">โควตาที่กำหนดให้โปรเจกต์</a>บนโฮสต์จัดเก็บจะใช้แทนค่านี้</td>
 </tr>
 <tr data-bai-block="66">
 <td><strong>จำนวนเครือข่ายสูงสุด</strong></td>
-<td>จำนวนเครือข่ายที่โปรเจกต์มีได้</td>
+<td>จำนวนเครือข่ายที่โปรเจกต์มีได้ หากเป็น 0 จะสร้างเครือข่ายไม่ได้</td>
 </tr>
 </tbody></table>
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リソースポリシー" />
   <meta name="twitter:description" content="リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T16:47:27.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T17:08:18.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b23ec9)">v26.11.0-alpha.0 (0b23ec9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -294,7 +294,7 @@
 </tr>
 <tr data-bai-block="45">
 <td><strong>アイドルタイムアウト（秒）</strong></td>
-<td>セッションがアイドル状態でいられる時間。過ぎると終了します。</td>
+<td>セッションのアプリへの接続がこの時間まったくないと、プログラムの実行中でもセッションが終了します。バッチセッションは対象外です。詳しくは<a href="./session_idle_checks.html#idleness-checks">アイドル状態チェック</a>で説明しています。</td>
 </tr>
 <tr data-bai-block="46">
 <td><strong>Max Concurrent SFTPセッション</strong></td>
@@ -325,7 +325,7 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>最大フォルダサイズ</strong></td>
-<td>ユーザーのすべてのフォルダが合計で使える容量。単位はGB（10⁹バイト）です。ストレージホストで<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定すると、そちらが優先されます。</td>
+<td>ユーザーのすべてのフォルダが合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。ストレージホストで<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定すると、そちらが優先されます。</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>最大同時ログイン数</strong></td>
@@ -359,11 +359,11 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>最大フォルダサイズ</strong></td>
-<td>プロジェクトのすべてのフォルダが合計で使える容量。単位はGB（10⁹バイト）です。ストレージホストで<a href="./admin_storage.html#set-project-quota">プロジェクトのクォータ</a>を設定すると、そちらが優先されます。</td>
+<td>プロジェクトのすべてのフォルダが合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。ストレージホストで<a href="./admin_storage.html#set-project-quota">プロジェクトのクォータ</a>を設定すると、そちらが優先されます。</td>
 </tr>
 <tr data-bai-block="66">
 <td><strong>最大ネットワーク数</strong></td>
-<td>プロジェクトが持てるネットワークの数。</td>
+<td>プロジェクトが持てるネットワークの数。0にすると、ネットワークを作成できません。</td>
 </tr>
 </tbody></table>
 

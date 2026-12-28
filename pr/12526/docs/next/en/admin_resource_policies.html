@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Resource Policies" />
   <meta name="twitter:description" content="A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T16:52:21.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T17:08:00.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b23ec9)">v26.11.0-alpha.0 (0b23ec9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -294,7 +294,7 @@
 </tr>
 <tr data-bai-block="45">
 <td><strong>Idle timeout (s)</strong></td>
-<td>How long a session can stay idle, in seconds, before it is terminated.</td>
+<td>A session ends when nothing has been connected to its apps for this many seconds, even if a program is running. Batch sessions are not checked. See <a href="./session_idle_checks.html#idleness-checks">idle checks</a>.</td>
 </tr>
 <tr data-bai-block="46">
 <td><strong>Max Concurrent SFTP Sessions</strong></td>
@@ -325,7 +325,7 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage all folders of the user can take together, in GB (10⁹ bytes). A <a href="./admin_storage.html#set-user-quota">quota set for the user</a> on a storage host replaces this value.</td>
+<td>How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. A <a href="./admin_storage.html#set-user-quota">quota set for the user</a> on a storage host replaces this value.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>Max Concurrent Logins</strong></td>
@@ -359,11 +359,11 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage all folders of the project can take together, in GB (10⁹ bytes). A <a href="./admin_storage.html#set-project-quota">quota set for the project</a> on a storage host replaces this value.</td>
+<td>How much storage all folders of the project can take together, in GB (10⁹ bytes). 0 means no limit. A <a href="./admin_storage.html#set-project-quota">quota set for the project</a> on a storage host replaces this value.</td>
 </tr>
 <tr data-bai-block="66">
 <td><strong>Max Network Count</strong></td>
-<td>How many networks the project can have.</td>
+<td>How many networks the project can have. With 0, no network can be created.</td>
 </tr>
 </tbody></table>
 

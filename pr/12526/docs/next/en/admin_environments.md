@@ -111,7 +111,7 @@ The **Registries** tab lists the container registries. `cr.backend.ai` is there 
 - When new images have been pushed to the registry, click **Rescan Images**.
 - To hide the images of a registry from your current domain, turn off **Enabled**.
 - To remove a registry, click **Delete** and type the registry name. A registry cannot be deleted while Backend.AI still has images from it, deleted ones included. Turn off **Enabled** instead.
-- On a site without internet access, `cr.backend.ai` cannot be reached. Delete it or turn it off.
+- On a site without internet access, `cr.backend.ai` cannot be reached. If you do not use its images, delete it or turn it off. If its images were loaded onto the agents beforehand, keep it on, or nobody can select them.
 
 <a id="registry-settings"></a>
 

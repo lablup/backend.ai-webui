@@ -42,11 +42,11 @@ navTitle: 스토리지
 
 ## 프로젝트 폴더 권한 정하기
 
-프로젝트 폴더에서 사용자는 도메인, 프로젝트, 자신의 [키페어 자원 정책](admin_resource_policies.md#keypair-resource-policy) 중 하나라도 허용한 권한을 모두 가집니다. 권한을 없애려면 세 곳 모두에서 빼야 합니다. 도메인과 프로젝트의 권한은 사용자 폴더에도 적용됩니다.
+프로젝트 폴더에서 사용자는 도메인, 프로젝트, [기본 액세스 키](admin_users.md#create-and-update-users)의 [키페어 자원 정책](admin_resource_policies.md#keypair-resource-policy) 중 하나라도 허용한 권한을 모두 가집니다. 권한을 없애려면 세 곳 모두에서 빼야 합니다. 도메인과 프로젝트의 권한은 사용자 폴더에도 적용됩니다.
 
 ![](images/project_folder_permission_tab.webp)
 
-1. **프로젝트 폴더 권한** 탭을 엽니다. 현재 도메인과 그 프로젝트만 나옵니다.
+1. **프로젝트 폴더 권한** 탭을 엽니다. 현재 도메인과 그 프로젝트만 나옵니다. 다른 도메인을 바꾸려면 그 도메인의 슈퍼 관리자 계정으로 로그인합니다.
 2. 도메인이나 프로젝트 옆의 **권한 수정**을 클릭합니다.
 3. 권한을 선택합니다.
 4. **저장**을 클릭합니다.
@@ -87,7 +87,7 @@ navTitle: 스토리지
 
 가용량은 XFS, CephFS, NetApp, Pure Storage처럼 지원하는 스토리지에서만 정할 수 있습니다. 다른 호스트의 **가용량** 탭에는 지원하지 않는다는 안내가 나옵니다.
 
-가용량을 따로 정하지 않은 사용자와 프로젝트에는 [사용자 정책](admin_resource_policies.md#user-resource-policy)이나 [프로젝트 정책](admin_resource_policies.md#project-resource-policy)의 **최대 폴더 크기**가 적용됩니다. 폴더를 모두 합한 용량의 한도입니다.
+가용량을 따로 정하지 않은 사용자와 프로젝트에는 [사용자 정책](admin_resource_policies.md#user-resource-policy)이나 [프로젝트 정책](admin_resource_policies.md#project-resource-policy)의 **최대 폴더 크기**가 적용됩니다. 폴더를 모두 합한 용량의 한도입니다. 가용량을 지원하지 않는 스토리지에서는 이 한도도 적용되지 않습니다.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>

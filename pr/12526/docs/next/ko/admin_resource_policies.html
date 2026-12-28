@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="자원 정책" />
   <meta name="twitter:description" content="자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 키페어는 사용자의 API 키이며 한 사람이 여러 개 가질 수 있습니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 정책","inLanguage":"ko","description":"자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 키페어는 사용자의 API 키이며 한 사람이 여러 개 가질 수 있습니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다.","dateModified":"2026-12-28T16:40:28.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원 정책","inLanguage":"ko","description":"자원 정책은 키페어, 사용자, 프로젝트가 쓸 수 있는 양을 제한합니다. 키페어는 사용자의 API 키이며 한 사람이 여러 개 가질 수 있습니다. 사람마다 한도를 다르게 두려면 정책을 여러 개 만들어 맞는 곳에 지정합니다.","dateModified":"2026-12-28T17:08:00.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d5d0df1)">v26.11.0-alpha.0 (d5d0df1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b23ec9)">v26.11.0-alpha.0 (0b23ec9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -294,7 +294,7 @@
 </tr>
 <tr data-bai-block="45">
 <td><strong>유휴 대기 시간 (초)</strong></td>
-<td>세션이 유휴 상태로 있을 수 있는 시간입니다. 이 시간이 지나면 종료됩니다.</td>
+<td>세션의 앱에 이 시간 동안 아무 연결도 없으면 세션이 종료됩니다. 프로그램이 실행 중이어도 종료됩니다. 배치 세션은 검사하지 않습니다. <a href="./session_idle_checks.html#idleness-checks">유휴 상태 검사</a>를 참고하세요.</td>
 </tr>
 <tr data-bai-block="46">
 <td><strong>최대 동시 SFTP 세션</strong></td>
@@ -325,7 +325,7 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>최대 폴더 크기</strong></td>
-<td>사용자의 폴더를 모두 합한 용량의 한도입니다. 단위는 GB(10⁹바이트)입니다. 스토리지 호스트에서 <a href="./admin_storage.html#set-user-quota">사용자 가용량</a>을 정하면 그 값이 대신 적용됩니다.</td>
+<td>사용자의 폴더를 모두 합한 용량의 한도입니다. 단위는 GB(10⁹바이트)이고, 0은 제한이 없다는 뜻입니다. 스토리지 호스트에서 <a href="./admin_storage.html#set-user-quota">사용자 가용량</a>을 정하면 그 값이 대신 적용됩니다.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>최대 동시 로그인</strong></td>
@@ -359,11 +359,11 @@
 </tr>
 <tr data-bai-block="65">
 <td><strong>최대 폴더 크기</strong></td>
-<td>프로젝트의 폴더를 모두 합한 용량의 한도입니다. 단위는 GB(10⁹바이트)입니다. 스토리지 호스트에서 <a href="./admin_storage.html#set-project-quota">프로젝트 가용량</a>을 정하면 그 값이 대신 적용됩니다.</td>
+<td>프로젝트의 폴더를 모두 합한 용량의 한도입니다. 단위는 GB(10⁹바이트)이고, 0은 제한이 없다는 뜻입니다. 스토리지 호스트에서 <a href="./admin_storage.html#set-project-quota">프로젝트 가용량</a>을 정하면 그 값이 대신 적용됩니다.</td>
 </tr>
 <tr data-bai-block="66">
 <td><strong>최대 네트워크 수</strong></td>
-<td>프로젝트가 가질 수 있는 네트워크 수입니다.</td>
+<td>프로젝트가 가질 수 있는 네트워크 수입니다. 0이면 네트워크를 만들 수 없습니다.</td>
 </tr>
 </tbody></table>
 

@@ -86,7 +86,7 @@ In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)**, **Ma
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
 | **Max Pending Session Count** | How many sessions can wait in the **PENDING** status at the same time. |
 | **Concurrent Sessions** | How many sessions the keypair can have at the same time. |
-| **Idle timeout (s)** | How long a session can stay idle, in seconds, before it is terminated. |
+| **Idle timeout (s)** | A session ends when nothing has been connected to its apps for this many seconds, even if a program is running. Batch sessions are not checked. See [idle checks](session_idle_checks.md#idleness-checks). |
 | **Max Concurrent SFTP Sessions** | How many SFTP sessions the keypair can have at the same time. |
 | **Allowed hosts** | The storage hosts that the keypair can use. In the table, this is the column **Storage Nodes**. |
 
@@ -105,7 +105,7 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 | Setting | What it does |
 |---|---|
 | **Max Folder Count** | How many folders the user can create. 0 means no limit. |
-| **Max Folder Size** | How much storage all folders of the user can take together, in GB (10⁹ bytes). A [quota set for the user](admin_storage.md#set-user-quota) on a storage host replaces this value. |
+| **Max Folder Size** | How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. A [quota set for the user](admin_storage.md#set-user-quota) on a storage host replaces this value. |
 | **Max Concurrent Logins** | How many login sessions the user can have at the same time. With 0, the user cannot log in. |
 | **Max Session Count Per Model Session** | How many sessions (replicas) one deployment of the user can have. A high value can overload the scheduler. |
 | **Max Customized Image Count** | How many [customized images](my_environments.md#my-environments) the user can create. |
@@ -123,5 +123,5 @@ The limits count for the project as a whole, not for each member. All of them ha
 | Setting | What it does |
 |---|---|
 | **Max Folder Count** | How many folders the project can have. 0 means no limit. |
-| **Max Folder Size** | How much storage all folders of the project can take together, in GB (10⁹ bytes). A [quota set for the project](admin_storage.md#set-project-quota) on a storage host replaces this value. |
-| **Max Network Count** | How many networks the project can have. |
+| **Max Folder Size** | How much storage all folders of the project can take together, in GB (10⁹ bytes). 0 means no limit. A [quota set for the project](admin_storage.md#set-project-quota) on a storage host replaces this value. |
+| **Max Network Count** | How many networks the project can have. With 0, no network can be created. |

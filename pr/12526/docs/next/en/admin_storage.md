@@ -42,11 +42,11 @@ If **Mount** is on and **Download** or **Upload** is off, users can read and cha
 
 ## Set the permissions for project folders
 
-In a project folder, users have every permission that the domain, the project, or their own [keypair resource policy](admin_resource_policies.md#keypair-resource-policy) grants. To take a permission away, you have to remove it from all three. The permissions of the domain and the project also apply to users' own folders.
+In a project folder, users have every permission that the domain, the project, or the [keypair resource policy](admin_resource_policies.md#keypair-resource-policy) of their [main access key](admin_users.md#create-and-update-users) grants. To take a permission away, you have to remove it from all three. The permissions of the domain and the project also apply to users' own folders.
 
 ![](images/project_folder_permission_tab.webp)
 
-1. Open the **Project Folder Permissions** tab. It shows only your current domain and its projects.
+1. Open the **Project Folder Permissions** tab. It shows only your current domain and its projects. To change another domain, log in with a superadmin account of that domain.
 2. Click **Edit Permissions** next to the domain or a project.
 3. Select the permissions.
 4. Click **Save**.
@@ -87,7 +87,7 @@ The change applies to everyone with that policy, in project folders too. To chan
 
 A quota works only on storage that supports it, such as XFS, CephFS, NetApp or Pure Storage. On other hosts, the **Capacity** tab says that quotas are not supported.
 
-Without a quota of its own, a user or project has the **Max Folder Size** of its [user policy](admin_resource_policies.md#user-resource-policy) or [project policy](admin_resource_policies.md#project-resource-policy). That limit is for all its folders together.
+Without a quota of its own, a user or project has the **Max Folder Size** of its [user policy](admin_resource_policies.md#user-resource-policy) or [project policy](admin_resource_policies.md#project-resource-policy). That limit is for all its folders together. It does not apply either on storage without quota support.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>
