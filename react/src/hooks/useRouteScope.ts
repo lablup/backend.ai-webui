@@ -35,6 +35,8 @@ import { useLocation, useMatches } from 'react-router-dom';
 interface ScopeRouteHandle {
   scope?: RouteScope;
   menuKey?: string;
+  /** `helpAnchors.json` path of a page whose manual page is not its menu's. */
+  helpKey?: string;
 }
 
 interface RouteScopeInfo {
@@ -202,6 +204,10 @@ export const useCurrentMenuKey = (): string | undefined => {
   const { featureKey } = getRouteScopeAndKey(location.pathname);
   return featureKey || undefined;
 };
+
+/** The current route's own `helpAnchors.json` path, when it has one. */
+export const useCurrentHelpKey = (): string | undefined =>
+  useDeepestScopeHandle()?.helpKey;
 
 /** The `:projectName` URL param of the current route, or `undefined` off project-scoped URLs. */
 const useUrlProjectName = (): string | undefined => {
