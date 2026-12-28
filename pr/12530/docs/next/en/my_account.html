@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Account and Security" />
   <meta name="twitter:description" content="Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Account and Security","inLanguage":"en","description":"Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key.","dateModified":"2026-12-28T16:53:12.000Z","url":"https://webui.docs.backend.ai/next/en/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Account and Security","inLanguage":"en","description":"Change your name and password, turn on two-factor authentication, and manage your keypairs and your SSH key.","dateModified":"2026-12-28T17:01:39.000Z","url":"https://webui.docs.backend.ai/next/en/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_account.html" />
   <link rel="alternate" hreflang="en" href="../en/my_account.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_account.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0cd4843)">v26.11.0-alpha.0 (0cd4843)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e64e918)">v26.11.0-alpha.0 (e64e918)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -276,7 +276,7 @@
 </ol>
 <p><a id="user-ssh-keypair-management"></a></p>
 <h2 data-bai-block="52" id="my_account-register-your-ssh-public-key">Register your SSH public key<a class="hash-link" href="#my_account-register-your-ssh-public-key" aria-label="Direct link to Register your SSH public key">#</a></h2>
-<p data-bai-block="53">With your own key registered, you can connect to your sessions <a href="./sftp_to_container.html#ssh-sftp-container">with SSH or SFTP</a>. Keep the private key on your computer. Only the public key goes to Backend.AI. If you have no key yet, run <code>ssh-keygen -t ed25519</code> in a terminal on your computer. The public key is then in the file <code>id_ed25519.pub</code> in the <code>.ssh</code> folder.</p>
+<p data-bai-block="53">With your own key registered, you can connect to your sessions <a href="./sftp_to_container.html#ssh-sftp-container">with SSH or SFTP</a>. A session that is already running does not get the new key. Keep the private key on your computer. Only the public key goes to Backend.AI. If you have no key yet, run <code>ssh-keygen -t ed25519</code> in a terminal on your computer. The public key is then in the file <code>id_ed25519.pub</code> in the <code>.ssh</code> folder.</p>
 <p data-bai-block="54">Backend.AI keeps one public key. A new one replaces it, so a computer that has only the old key can no longer connect to new sessions.</p>
 <ol>
 <li data-bai-block="55"><p>In the user menu, click <strong>Preferences</strong>.</p>

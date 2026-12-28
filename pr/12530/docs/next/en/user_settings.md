@@ -42,7 +42,7 @@ In **General**, a change takes effect at once. Only the dialogs for your scripts
 
 ## Run a script when a session starts
 
-A bootstrap script runs once in every new session, for example to create a folder with `mkdir -p ~/results`.
+A bootstrap script runs once in every new session. For example, it can set your name for Git with `git config --global user.name "Your Name"`.
 
 1. In **General**, click **Config** under **Edit Bootstrap Script**.
 2. Write the script and click **Save And Close**. It applies to sessions you start from now on.

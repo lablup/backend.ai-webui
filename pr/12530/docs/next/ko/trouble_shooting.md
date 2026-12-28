@@ -56,7 +56,7 @@ navTitle: 문제 해결
 1. Jupyter Notebook이 열리지 않는 세션에서 터미널을 열고 `pip list --user`를 실행합니다. 폴더에 있는 패키지 가운데 그 세션의 Python 버전에 설치된 것만 나옵니다.
 2. 목록에 있는 것 가운데 `notebook`과 이름이 `jupyter`로 시작하는 패키지만 삭제합니다. 예를 들어 `pip uninstall jupyterlab`을 실행합니다. 다른 패키지는 그대로 남습니다.
 3. 새 세션을 시작하고 거기서 Jupyter Notebook을 엽니다.
-4. 그래도 열리지 않으면 그 폴더의 [자동 마운트](mount_vfolder.md#automount-folder)를 끄고 세션을 다시 시작합니다. 이때는 폴더에 있는 다른 패키지도 세션에서 쓸 수 없습니다.
+4. 그래도 열리지 않으면 그 폴더의 [자동 마운트](mount_vfolder.md#automount-folder)를 끄고 새 세션을 하나 더 시작합니다. 이때는 폴더에 있는 다른 패키지도 세션에서 쓸 수 없습니다.
 
 Jupyter를 설치한 적이 없거나 다른 앱도 열리지 않으면 관리자에게 알립니다.
 

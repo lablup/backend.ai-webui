@@ -148,7 +148,7 @@ It counts your sessions in the top bar on every page. Click it to open the list 
 
 ![=618px](images/session_monitor_popover.webp)
 
-If **Nearest idle termination, with alerts** is on in its settings, you get a notification 30 and 10 minutes before the server ends an [idle session](session_idle_checks.md#idleness-checks).
+If **Nearest idle termination, with alerts** is on in its settings, you get a notification 30 and 10 minutes before the server ends an [idle session](session_idle_checks.md#idleness-checks). The notifications come only while the WebUI is open in a browser tab.
 
 <a id="announcement-banner"></a>
 

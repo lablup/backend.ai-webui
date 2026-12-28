@@ -109,7 +109,7 @@ A deleted keypair cannot be brought back.
 
 ## Register your SSH public key
 
-With your own key registered, you can connect to your sessions [with SSH or SFTP](sftp_to_container.md#ssh-sftp-container). Keep the private key on your computer. Only the public key goes to Backend.AI. If you have no key yet, run `ssh-keygen -t ed25519` in a terminal on your computer. The public key is then in the file `id_ed25519.pub` in the `.ssh` folder.
+With your own key registered, you can connect to your sessions [with SSH or SFTP](sftp_to_container.md#ssh-sftp-container). A session that is already running does not get the new key. Keep the private key on your computer. Only the public key goes to Backend.AI. If you have no key yet, run `ssh-keygen -t ed25519` in a terminal on your computer. The public key is then in the file `id_ed25519.pub` in the `.ssh` folder.
 
 Backend.AI keeps one public key. A new one replaces it, so a computer that has only the old key can no longer connect to new sessions.
 

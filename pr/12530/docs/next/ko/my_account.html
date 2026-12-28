@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="계정과 보안" />
   <meta name="twitter:description" content="이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"계정과 보안","inLanguage":"ko","description":"이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다.","dateModified":"2026-12-28T16:53:12.000Z","url":"https://webui.docs.backend.ai/next/ko/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"계정과 보안","inLanguage":"ko","description":"이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다.","dateModified":"2026-12-28T17:01:39.000Z","url":"https://webui.docs.backend.ai/next/ko/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_account.html" />
   <link rel="alternate" hreflang="en" href="../en/my_account.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_account.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0cd4843)">v26.11.0-alpha.0 (0cd4843)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e64e918)">v26.11.0-alpha.0 (e64e918)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -276,7 +276,7 @@
 </ol>
 <p><a id="user-ssh-keypair-management"></a></p>
 <h2 data-bai-block="52" id="my_account-ssh-공개-키-등록하기">SSH 공개 키 등록하기<a class="hash-link" href="#my_account-ssh-공개-키-등록하기" aria-label="Direct link to SSH 공개 키 등록하기">#</a></h2>
-<p data-bai-block="53">내 키를 등록하면 <a href="./sftp_to_container.html#ssh-sftp-container">SSH나 SFTP로 세션에 접속</a>할 수 있습니다. 개인 키는 내 컴퓨터에 두고 공개 키만 Backend.AI에 등록합니다. 키가 없으면 내 컴퓨터의 터미널에서 <code>ssh-keygen -t ed25519</code>를 실행합니다. <code>.ssh</code> 폴더의 <code>id_ed25519.pub</code> 파일이 공개 키입니다.</p>
+<p data-bai-block="53">내 키를 등록하면 <a href="./sftp_to_container.html#ssh-sftp-container">SSH나 SFTP로 세션에 접속</a>할 수 있습니다. 이미 실행 중인 세션에는 새 키가 적용되지 않습니다. 개인 키는 내 컴퓨터에 두고 공개 키만 Backend.AI에 등록합니다. 키가 없으면 내 컴퓨터의 터미널에서 <code>ssh-keygen -t ed25519</code>를 실행합니다. <code>.ssh</code> 폴더의 <code>id_ed25519.pub</code> 파일이 공개 키입니다.</p>
 <p data-bai-block="54">공개 키는 하나만 등록됩니다. 새 키를 등록하면 예전 키만 있는 컴퓨터에서는 새 세션에 접속할 수 없습니다.</p>
 <ol>
 <li data-bai-block="55"><p>사용자 메뉴에서 <strong>설정</strong>을 클릭합니다.</p>
