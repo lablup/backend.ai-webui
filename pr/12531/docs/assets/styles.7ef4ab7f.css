@@ -3421,15 +3421,7 @@ details > :last-child {
 :lang(zh) body {
   line-break: strict;
 }
-:lang(zh-CN) body {
-  line-break: strict;
-}
-:lang(zh-TW) body {
-  line-break: strict;
-}
 :lang(ja) :is(th, td),
-:lang(zh) :is(th, td),
-:lang(zh-CN) :is(th, td),
-:lang(zh-TW) :is(th, td) {
+:lang(zh) :is(th, td) {
   word-break: keep-all;
 }
