@@ -13,3 +13,11 @@
 .bai-rg-options-collapsible > .astryx-collapsible-content {
   padding: var(--spacing-6);
 }
+
+/* Narrow screen: a smaller inset leaves room for a long memory value. */
+@media (width < 576px) {
+  .bai-rg-options-collapsible > .astryx-collapsible-trigger,
+  .bai-rg-options-collapsible > .astryx-collapsible-content {
+    padding-inline: var(--spacing-4);
+  }
+}
