@@ -34,7 +34,7 @@ To see the resource group, the domain, or the project of each deployment, turn o
 
 - To see its replicas, revisions, and audit log, click its name. [Manage a deployment](#deployment-detail-page) explains the page.
 - To see the settings it runs with, click the number in the **Revision** column.
-- To change it, click **Edit Deployment** (pencil icon). You can change the name, **Desired Replicas**, and **Tags**. To change the image or the resources, [add a revision](#deployment-detail-page).
+- To change it, click **Edit Deployment** (pencil icon). You can change the name, **Desired Replicas**, and **Tags**. To change the image or the resources, [add a revision](#add-revision).
 
 <a id="admin-delete-a-deployment"></a>
 
