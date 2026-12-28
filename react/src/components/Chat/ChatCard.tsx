@@ -303,11 +303,17 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
       )
     : undefined;
+  // The token in use stays while it is valid: another one starts `useChat` over.
+  const [tokenInUse, setTokenInUse] = useState(chat.provider.apiKey);
+  const isValidToken = (token?: string) =>
+    !!validDeploymentTokens?.some((node) => node.token === token);
   const deploymentApiKey =
-    validDeploymentTokens &&
-    !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
-      ? _.maxBy(validDeploymentTokens, 'createdAt')?.token
-      : chat.provider.apiKey;
+    !validDeploymentTokens || isValidToken(chat.provider.apiKey)
+      ? chat.provider.apiKey
+      : isValidToken(tokenInUse)
+        ? tokenInUse
+        : _.maxBy(validDeploymentTokens, 'createdAt')?.token;
+  if (deploymentApiKey !== tokenInUse) setTokenInUse(deploymentApiKey);
   const isAgentDeployment =
     !!deploymentId &&
     normalizeDeploymentId(agentEndpoint?.endpoint_id) === deploymentId;
