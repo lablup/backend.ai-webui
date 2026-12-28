@@ -67,9 +67,10 @@ Packages you install in a session are lost with it. Install them in an auto-moun
 
 `pip` installs your own packages in `/home/work/.local`.
 
-1. [Create a storage folder](#create-storage-folder). Turn on **Auto-mount settings** and set **Mount path** to `/home/work/.local`.
-2. Start a new session and open a terminal.
-3. Install the package:
+1. [Create a storage folder](#create-storage-folder). Under **Target Project**, select **My Project**, so that it is mounted only in your own sessions.
+2. In the same dialog, turn on **Auto-mount settings** and set **Mount path** to `/home/work/.local`.
+3. Start a new session and open a terminal.
+4. Install the package:
 
    ```bash
    pip install tqdm
@@ -83,15 +84,16 @@ New sessions can use `tqdm` without installing it again. Packages are kept apart
 
 `apt` and `yum` need `root`, which sessions do not give you unless your administrator allows it. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) works without `sudo`.
 
-1. [Create a storage folder](#create-storage-folder). Turn on **Auto-mount settings** and set **Mount path** to `/home/linuxbrew/.linuxbrew`.
-2. Start a new session and open a terminal.
-3. Install Homebrew:
+1. [Create a storage folder](#create-storage-folder). Under **Target Project**, select **My Project**, so that it is mounted only in your own sessions.
+2. In the same dialog, turn on **Auto-mount settings** and set **Mount path** to `/home/linuxbrew/.linuxbrew`.
+3. Start a new session and open a terminal.
+4. Install Homebrew:
 
    ```bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-4. Install a package:
+5. Install a package:
 
    ```bash
    brew install hello
