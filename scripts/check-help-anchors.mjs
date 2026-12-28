@@ -284,7 +284,15 @@ export function checkWelcomeLinks(yamlText, index) {
   const problems = [];
   for (const [, link] of yamlText.matchAll(/\blink:\s*["']?([^\s"',}]+)/g)) {
     if (/^https:\/\//i.test(link)) continue;
-    const [navPath, anchor] = link.split("#");
+    // The home page is always there.
+    if (/^(\.\/)?index\.md$/i.test(link)) continue;
+    const [navPath, rawAnchor] = link.split("#");
+    let anchor = rawAnchor;
+    try {
+      anchor = rawAnchor && decodeURIComponent(rawAnchor);
+    } catch {
+      // Not percent-encoded: the anchor is the text as written.
+    }
     const page = pages.get(navPath);
     const found =
       page &&

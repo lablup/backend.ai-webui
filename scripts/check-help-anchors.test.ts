@@ -199,7 +199,10 @@ describe("checkWelcomeLinks", () => {
   const index = new Map([
     [
       "vfolder.html",
-      { navPath: "vfolder/vfolder.md", anchors: new Set(["own", "vfolder-a"]) },
+      {
+        navPath: "vfolder/vfolder.md",
+        anchors: new Set(["own", "vfolder-a", "vfolder-단계"]),
+      },
     ],
   ]);
   it("accepts pages, own ids, prefixed heading ids and https addresses", () => {
@@ -207,7 +210,9 @@ describe("checkWelcomeLinks", () => {
   - { title: A, link: vfolder/vfolder.md }
   - { title: B, link: vfolder/vfolder.md#own }
   - { title: C, link: "vfolder/vfolder.md#a" }
-  - { title: D, link: "https://example.com/#x" }`;
+  - { title: D, link: "https://example.com/#x" }
+  - { title: E, link: "vfolder/vfolder.md#%EB%8B%A8%EA%B3%84" }
+  - { title: F, link: index.md }`;
     expect(checkWelcomeLinks(yaml, index)).toEqual([]);
   });
   it("reports a missing page and a missing anchor", () => {
