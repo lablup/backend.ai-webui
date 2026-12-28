@@ -9,7 +9,7 @@ fields:
     docs: deployment#find-your-deployments
   status:
     meaning: Health and lifecycle of the deployment as a whole, aggregated over its replicas.
-    docs: deployment_manage#check-whether-it-works
+    docs: deployment_manage#check-whether-the-deployment-works
     values:
       PENDING:
         label: Pending
