@@ -272,8 +272,12 @@ describe('page title as a field', () => {
       domains: ['docs'],
       limit: 5,
     });
-    expect(data.hits.length).toBeGreaterThan(0);
-    for (const hit of data.hits) {
+    // The title's own section comes first, then the sections under it.
+    const [title, ...rest] = data.hits;
+    expect(title.reason).toBe('exact-title');
+    expect(title.id.startsWith('docs:vfolder#')).toBe(true);
+    expect(rest.length).toBeGreaterThan(0);
+    for (const hit of rest) {
       expect(hit.id.startsWith('docs:vfolder#')).toBe(true);
       expect(hit.reason).toBe('page-title');
       expect(hit.score).toBe(SCORE.exactField);
@@ -491,6 +495,22 @@ async function invoke(argv: string[]) {
   return { exitCode, stdout, stderr };
 }
 
+describe('page titles', () => {
+  it.each([
+    ['branding', 'docs:admin_branding#'],
+    ['pending sessions', 'docs:admin_sessions#'],
+    ['system settings', 'docs:admin_system_settings#'],
+  ])('finds the page of its own for %s', (query, page) => {
+    const { hits } = runSearch(context, {
+      query,
+      lang: 'en',
+      domains: ['docs'],
+      limit: 5,
+    });
+    expect(hits.some((hit) => hit.id.startsWith(page))).toBe(true);
+  });
+});
+
 describe('search, docs and schema commands', () => {
   it('mirrors the JSON envelope in the text output', async () => {
     const json = await invoke([
@@ -571,6 +591,23 @@ describe('search, docs and schema commands', () => {
     expect(JSON.parse(alias.stdout).data.hits).toEqual(
       JSON.parse(explicit.stdout).data.hits,
     );
+  });
+
+  it('shows the introduction of a page for the id of its title', async () => {
+    const page = loadDocsPages(context, 'en').find(
+      (entry) => entry.slug === 'vfolder',
+    );
+    const [title, next] = page!.parsed.headings;
+    const shown = await invoke([
+      'docs',
+      'show',
+      `docs:vfolder#${title.anchor}`,
+      '--json',
+    ]);
+    const { content, full } = JSON.parse(shown.stdout).data;
+    expect(full).toBe(false);
+    expect(content.startsWith(`# ${title.text}`)).toBe(true);
+    expect(content).not.toContain(`# ${next.text}`);
   });
 
   it('shows exactly one section, and the whole page with --full', async () => {

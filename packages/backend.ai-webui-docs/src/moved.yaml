@@ -7,7 +7,8 @@ dashboard.md#import-notebook: start_from_url.md#import-notebook
 deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
-admin_menu.md#project: admin_scheduler.md#editing-fair-share-weights
+admin_menu.md#model-deployment: admin_deployments.md
+admin_menu.md#project: admin_scheduler.md#fair-share-project
 admin_menu.md#user: admin_scheduler.md#fair-share-user
 appendix.md#using-mlflow: session_apps.md#using-mlflow
 my_environments.md#copying-the-image-path: my_environments.md#copying-the-image-path
