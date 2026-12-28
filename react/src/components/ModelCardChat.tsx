@@ -5,7 +5,7 @@
 import { ModelCardChatQuery } from '../__generated__/ModelCardChatQuery.graphql';
 import { useChatProviderData } from '../pages/ChatPage';
 import ChatCard from './Chat/ChatCard';
-import { useHistory } from './Chat/ChatHistory';
+import { useChatHistoryCache, useHistory } from './Chat/ChatHistory';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -57,7 +57,7 @@ const ModelCardChat: React.FC<ModelCardChatProps> = ({ modelName }) => {
   const provider = useChatProviderData(
     healthyEndpoint[0]?.endpoint_id as string,
   );
-  const { chat } = useHistory('', provider);
+  const { chat } = useHistory(useChatHistoryCache(), '', provider);
   const defaultChat = _.first(chat?.chats) ?? null;
 
   // Add usingParameters key with value true to default chat

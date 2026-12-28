@@ -478,6 +478,7 @@
     "DeploymentModels": "Modelle von {{name}}",
     "DropFileHere": "Datei hier ablegen",
     "History": "Geschichte",
+    "HistoryCannotBeStored": "Dieser Browser kann den Chat-Verlauf nicht speichern. Die letzten Änderungen an diesem Chat sind nach dem Neuladen verschwunden.",
     "NewChat": "Neuer Chat",
     "NoDesiredReplicas": "Die gewünschte Anzahl an Replikaten für diese Bereitstellung ist 0, daher kann sie nicht antworten. Setzen Sie die gewünschte Anzahl an Replikaten auf 1 oder mehr, um sie zu verwenden.",
     "ScrollToBottom": "Nach unten scrollen",

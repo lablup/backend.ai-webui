@@ -2,7 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useWebUINavigate } from '../../hooks';
+import { App } from '../../app-shim';
+import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import {
   DEFAULT_CHAT_PARAMETERS,
@@ -10,11 +11,17 @@ import {
   type ChatProviderData,
   type ChatMessage,
 } from './ChatModel';
+import {
+  getChatHistoryCache,
+  getChatHistoryOwner,
+  type ChatHistoryCache,
+} from './chatHistoryStorage';
 import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
 import { useEffect, useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Utils for chat history cache
 const createIdGenerator = () => {
@@ -37,48 +44,6 @@ export function generateChatId(): string {
   });
 }
 
-export function createLocalStorageCache<T>(cacheName: string) {
-  const cache = new Map<string, T>(
-    JSON.parse(localStorage.getItem(cacheName) ?? '[]'),
-  );
-
-  return {
-    cache,
-    set(key: string, value: T) {
-      cache.set(key, value);
-
-      localStorage.setItem(
-        cacheName,
-        JSON.stringify(Array.from(cache.entries())),
-      );
-    },
-    get(key: string) {
-      return cache.get(key);
-    },
-    size() {
-      return cache.size;
-    },
-    delete(key: string) {
-      cache.delete(key);
-
-      localStorage.setItem(
-        cacheName,
-        JSON.stringify(Array.from(cache.entries())),
-      );
-    },
-    clear: () => {
-      cache.clear();
-      localStorage.removeItem(cacheName);
-    },
-    getAll() {
-      return Array.from(cache.entries()).map(([key, value]) => ({
-        id: key,
-        ...value,
-      }));
-    },
-  };
-}
-
 // Chat history cache and hook to manage chat list and update chat history
 export interface ChatHistoryData {
   id: string;
@@ -87,11 +52,36 @@ export interface ChatHistoryData {
   updatedAt: string;
 }
 
-const chatHistoryCache = createLocalStorageCache<ChatHistoryData>(
-  'backendaiwebui.cache.chat_history',
-);
+/** The history of the signed-in account. */
+export function useChatHistoryCache() {
+  'use memo';
+  const client = useSuspendedBackendaiClient();
+  return getChatHistoryCache(
+    getChatHistoryOwner(client._config.endpoint, client.user_uuid),
+  );
+}
 
-export function useHistory(id: string, provider: ChatProviderData) {
+/** The chat goes on in memory when the browser does not store it. */
+function useReportStoreError(chatHistoryCache: ChatHistoryCache) {
+  'use memo';
+  const { logger } = useBAILogger();
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+
+  return (error: unknown) => {
+    if (!error) return;
+    logger.error('Chat history could not be stored', error);
+    if (chatHistoryCache.shouldNotify()) {
+      message.warning(t('chatui.HistoryCannotBeStored'));
+    }
+  };
+}
+
+export function useHistory(
+  chatHistoryCache: ChatHistoryCache,
+  id: string,
+  provider: ChatProviderData,
+) {
   const { logger } = useBAILogger();
   const [history, setHistory] = useState<ChatHistoryData[]>([]);
   const [chat, setChat] = useState<ChatHistoryData | undefined>(undefined);
@@ -105,15 +95,20 @@ export function useHistory(id: string, provider: ChatProviderData) {
     [],
   );
 
-  const removeHistory = useCallback((id: string) => {
-    chatHistoryCache.delete(id);
-    if (activeChatIdRef.current === id) {
-      activeChatIdRef.current = undefined;
-    }
-    setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+  const reportStoreError = useReportStoreError(chatHistoryCache);
 
-    return chatHistoryCache.size();
-  }, []);
+  const removeHistory = useCallback(
+    (id: string) => {
+      reportStoreError(chatHistoryCache.delete(id));
+      if (activeChatIdRef.current === id) {
+        activeChatIdRef.current = undefined;
+      }
+      setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+
+      return chatHistoryCache.size();
+    },
+    [chatHistoryCache, reportStoreError],
+  );
 
   const updateHistory = useCallback(
     (data: ChatHistoryData, { select = true }: { select?: boolean } = {}) => {
@@ -121,14 +116,14 @@ export function useHistory(id: string, provider: ChatProviderData) {
         updatedAt: new Date().toISOString(),
       });
 
-      chatHistoryCache.set(data.id, mergedData);
+      reportStoreError(chatHistoryCache.set(data.id, mergedData));
       if (select) {
         activeChatIdRef.current = mergedData.id;
         setChat({ ...mergedData });
       }
       setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
     },
-    [],
+    [chatHistoryCache, reportStoreError],
   );
 
   const addChatData = useCallback(
@@ -151,7 +146,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
 
       chat.chats.splice(index + 1, 0, chatData);
 
-      if (!getChatById(id)) {
+      if (!chatHistoryCache.get(id)) {
         updateHistory({ ...chat });
         webuiNavigate(buildProjectPath(`chat/${chat.id}`), { replace: true });
         return;
@@ -159,7 +154,14 @@ export function useHistory(id: string, provider: ChatProviderData) {
 
       updateHistory({ ...chat });
     },
-    [chat, webuiNavigate, buildProjectPath, updateHistory, logger],
+    [
+      chat,
+      chatHistoryCache,
+      webuiNavigate,
+      buildProjectPath,
+      updateHistory,
+      logger,
+    ],
   );
 
   const removeChatData = useCallback(
@@ -198,7 +200,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
       // eslint-disable-next-line react-hooks/immutability -- intentional in-place mutation of cached chat data
       chat.chats[index] = _.merge({}, chat.chats[index], data);
 
-      const currentChat = getChatById(chat.id);
+      const currentChat = chatHistoryCache.get(chat.id);
       if (currentChat) {
         // If the chat is already in the cache, update it
         currentChat.chats[index] = chat.chats[index];
@@ -208,7 +210,14 @@ export function useHistory(id: string, provider: ChatProviderData) {
         webuiNavigate(buildProjectPath(`chat/${chat.id}`), { replace: true });
       }
     },
-    [chat, updateHistory, webuiNavigate, buildProjectPath, logger],
+    [
+      chat,
+      chatHistoryCache,
+      updateHistory,
+      webuiNavigate,
+      buildProjectPath,
+      logger,
+    ],
   );
 
   const saveChatMessage = useCallback(
@@ -218,7 +227,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
         return;
       }
 
-      const cachedChat = getChatById(chat.id);
+      const cachedChat = chatHistoryCache.get(chat.id);
       const isActiveChat = activeChatIdRef.current === chat.id;
       if (!cachedChat && !isActiveChat) return;
       const baseChat = cachedChat ?? chat;
@@ -270,7 +279,14 @@ export function useHistory(id: string, provider: ChatProviderData) {
         webuiNavigate(buildProjectPath(`chat/${chat.id}`), { replace: true });
       }
     },
-    [chat, updateHistory, webuiNavigate, buildProjectPath, logger],
+    [
+      chat,
+      chatHistoryCache,
+      updateHistory,
+      webuiNavigate,
+      buildProjectPath,
+      logger,
+    ],
   );
 
   const clearChatMessage = useCallback(
@@ -302,7 +318,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
 
   useEffect(() => {
     // Create a new chat history if it doesn't exist
-    const cachedChat = getChatById(id);
+    const cachedChat = chatHistoryCache.get(id);
     const chat = cachedChat ? cachedChat : createChat({ provider });
 
     activeChatIdRef.current = chat.id;
@@ -323,10 +339,6 @@ export function useHistory(id: string, provider: ChatProviderData) {
     removeHistory,
     updateHistory,
   };
-}
-
-export function getChatById(id: string) {
-  return chatHistoryCache.get(id);
 }
 
 export function createChatData({ provider }: { provider: ChatProviderData }) {
