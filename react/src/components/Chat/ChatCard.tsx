@@ -294,31 +294,30 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   // A stored key that is not one of the deployment's valid tokens (none,
   // expired, deleted) yields to the newest valid one. DeploymentTokenSelect
   // refetches the same field, so a token created later joins this list.
-  // The clock is a state: read during render, it could change the token, and so
-  // start `useChat` over, while a request runs.
-  const [now, setNow] = useState(() => dayjs());
-  const validDeploymentTokens = deployment?.accessTokens
+  const deploymentTokens = deployment?.accessTokens
     ? filterOutNullAndUndefined(
         deployment.accessTokens.edges?.map((edge) => edge?.node),
-      ).filter(
-        (node) =>
-          node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
-      )
+      ).filter((node) => node.token)
     : undefined;
-  // The token in use stays while it is valid: another one starts `useChat` over.
-  const [tokenInUse, setTokenInUse] = useState(chat.provider.apiKey);
-  const isValidToken = (token?: string) =>
-    !!validDeploymentTokens?.some((node) => node.token === token);
+  const validTokensNow = () => {
+    const now = dayjs();
+    return _.filter(
+      deploymentTokens,
+      ({ expiresAt }) => !expiresAt || dayjs(expiresAt).isAfter(now),
+    );
+  };
+  const newestValidToken = () => _.maxBy(validTokensNow(), 'createdAt')?.token;
+  // The token in use stays while it is listed: another one starts `useChat`
+  // over. Its expiry is checked when a request is sent.
+  const [tokenInUse, setTokenInUse] = useState<string>();
   const deploymentApiKey =
-    !validDeploymentTokens || isValidToken(chat.provider.apiKey)
+    !deploymentTokens ||
+    _.some(validTokensNow(), { token: chat.provider.apiKey })
       ? chat.provider.apiKey
-      : isValidToken(tokenInUse)
+      : _.some(deploymentTokens, { token: tokenInUse })
         ? tokenInUse
-        : _.maxBy(validDeploymentTokens, 'createdAt')?.token;
+        : newestValidToken();
   if (deploymentApiKey !== tokenInUse) setTokenInUse(deploymentApiKey);
-  const tokenExpiresAt = validDeploymentTokens?.find(
-    (node) => node.token === deploymentApiKey,
-  )?.expiresAt;
   const isAgentDeployment =
     !!deploymentId &&
     normalizeDeploymentId(agentEndpoint?.endpoint_id) === deploymentId;
@@ -333,6 +332,12 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       ? customApiKey
       : (isAgentDeployment && agentEndpoint?.endpoint_token) ||
         deploymentApiKey;
+  const getRequestKey = () =>
+    isCustomEndpoint ||
+    isAgentKeyInUse ||
+    _.some(validTokensNow(), { token: effectiveApiKey })
+      ? effectiveApiKey
+      : (newestValidToken() ?? effectiveApiKey);
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -409,7 +414,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           const provider = createOpenAICompatible({
             name: 'backend-ai',
             baseURL: baseURL ?? '',
-            apiKey: effectiveApiKey || (agentEndpointUrl ? undefined : 'dummy'),
+            apiKey: getRequestKey() || (agentEndpointUrl ? undefined : 'dummy'),
           });
 
           setIsAgentKeyRejected(false);
@@ -487,14 +492,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   });
 
   const isStreaming = status === 'streaming' || status === 'submitted';
-
-  useEffect(() => {
-    if (!tokenExpiresAt || isStreaming) return;
-    // A longer delay overflows setTimeout; `now` then starts the next one.
-    const delay = _.clamp(dayjs(tokenExpiresAt).diff(), 0, 2 ** 31 - 1);
-    const timer = setTimeout(() => setNow(dayjs()), delay);
-    return () => clearTimeout(timer);
-  }, [tokenExpiresAt, isStreaming, now]);
 
   // TPS measurement window follows the standard LLM inference convention:
   // start when the first output token arrives (status transitions to
@@ -797,6 +794,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             onSubmit={(data) => {
               startUpdateTransition(() => {
                 updateFetchKey();
+                setTokenInUse(undefined);
                 onUpdateChat?.({
                   provider: {
                     basePath: data.basePath,

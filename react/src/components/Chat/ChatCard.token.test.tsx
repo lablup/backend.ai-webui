@@ -79,7 +79,7 @@ const usedTokens = (path: string) =>
     .filter(([input]) => String(input).endsWith(path))
     .map(([, init]) => new Headers(init?.headers).get('authorization'));
 
-const Panel = () => {
+const Panel = ({ isStored }: { isStored: boolean }) => {
   const [chat, setChat] = useState(
     () =>
       ({
@@ -98,14 +98,23 @@ const Panel = () => {
     <ChatCard
       chat={chat}
       fetchOnClient
-      onSaveMessage={(message) =>
-        setChat((prev) => ({ ...prev, messages: [...prev.messages, message] }))
+      onSaveMessage={
+        isStored
+          ? (message) =>
+              setChat((prev) => ({
+                ...prev,
+                messages: [...prev.messages, message],
+              }))
+          : undefined
       }
     />
   );
 };
 
-const openCard = async (...edges: Array<ReturnType<typeof token>>) => {
+const openCard = async (
+  edges: Array<ReturnType<typeof token>>,
+  { isStored = true } = {},
+) => {
   const environment = createMockEnvironment();
   const payload = (
     operation: OperationDescriptor,
@@ -124,7 +133,7 @@ const openCard = async (...edges: Array<ReturnType<typeof token>>) => {
       <QueryClientProvider client={new QueryClient()}>
         <RelayEnvironmentProvider environment={environment}>
           <Suspense fallback="loading">
-            <Panel />
+            <Panel isStored={isStored} />
           </Suspense>
         </RelayEnvironmentProvider>
       </QueryClientProvider>,
@@ -167,7 +176,7 @@ describe('ChatCard deployment token', () => {
   });
 
   it('keeps the answer being streamed when a newer token is listed', async () => {
-    const { listTokens } = await openCard(OLD_TOKEN);
+    const { listTokens } = await openCard([OLD_TOKEN]);
     await send();
     expect(await screen.findByText('partial answer')).toBeVisible();
 
@@ -179,7 +188,7 @@ describe('ChatCard deployment token', () => {
   });
 
   it('answers a question sent after the token in use has expired', async () => {
-    await openCard(EXPIRING_TOKEN, OLD_TOKEN);
+    await openCard([EXPIRING_TOKEN, OLD_TOKEN]);
     expect(usedTokens('/models')).toEqual(['Bearer expiring-token']);
 
     await passExpiry();
@@ -191,7 +200,7 @@ describe('ChatCard deployment token', () => {
   });
 
   it('keeps the answer being streamed when the token in use expires', async () => {
-    await openCard(EXPIRING_TOKEN, OLD_TOKEN);
+    await openCard([EXPIRING_TOKEN, OLD_TOKEN]);
     await send();
     expect(await screen.findByText('partial answer')).toBeVisible();
 
@@ -199,5 +208,28 @@ describe('ChatCard deployment token', () => {
 
     expect(screen.getByText('partial answer')).toBeVisible();
     expect(usedTokens('/models')).toEqual(['Bearer expiring-token']);
+  });
+
+  it('keeps a chat that is not stored when the token in use expires', async () => {
+    await openCard([EXPIRING_TOKEN, OLD_TOKEN], { isStored: false });
+    await send();
+    expect(await screen.findByText('partial answer')).toBeVisible();
+
+    await passExpiry();
+    await send();
+    await settle();
+
+    expect(screen.getAllByText('question')).toHaveLength(2);
+    expect(usedTokens('/chat/completions').at(-1)).toBe('Bearer old-token');
+  });
+
+  it('shows the answer of the server when the only token has expired', async () => {
+    await openCard([EXPIRING_TOKEN]);
+    await passExpiry();
+    await send();
+    await settle();
+
+    expect(screen.getByText('token expired')).toBeVisible();
+    expect(screen.getByText('question')).toBeVisible();
   });
 });
