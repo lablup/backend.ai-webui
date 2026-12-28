@@ -564,10 +564,13 @@ describe('useMultiStepNotification', () => {
 
       await act(async () => result.current.start());
       expect(result.current.state.overallStatus).toBe('failed');
+      expect(lastNotice().multiStep.steps[1].status).toBe('idle');
+      const upsertCount = mockUpsertNotification.mock.calls.length;
       await act(async () => independent.resolve('independent'));
       expect(result.current.state.overallStatus).toBe('failed');
       expect(result.current.state.steps[1].status).toBe('resolved');
-      expect(lastNotice().multiStep.steps[1].status).toBe('resolved');
+      // The notice may be cleared or closing by now, so it is not written.
+      expect(mockUpsertNotification).toHaveBeenCalledTimes(upsertCount);
 
       await act(async () => result.current.retry());
       expect(result.current.state.overallStatus).toBe('completed');
@@ -593,6 +596,53 @@ describe('useMultiStepNotification', () => {
 
       expect(result.current.state.overallStatus).toBe('completed');
       expect(executor).toHaveBeenCalledTimes(2);
+    });
+
+    it('completes a retry pressed after the component unmounted', async () => {
+      const executor = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('failed'))
+        .mockResolvedValue('ok');
+      const { result, unmount } = renderHook(() =>
+        useMultiStepNotification({
+          ...baseConfig,
+          steps: [promiseStep('Step 1', executor)],
+        }),
+      );
+
+      await act(async () => result.current.start());
+      unmount();
+      await act(async () => result.current.retry());
+
+      expect(lastNotice().multiStep.overallStatus).toBe('completed');
+    });
+
+    it('stays cancelled when an independent step cancels while it starts', async () => {
+      const firstExecutor = vi.fn(async () => 'ok');
+      const { result } = renderHook(() => {
+        const controls = useMultiStepNotification({
+          ...baseConfig,
+          steps: [
+            promiseStep('Step 1', firstExecutor),
+            {
+              ...promiseStep(
+                'Step 2',
+                vi.fn(async () => {
+                  controls.cancel();
+                  return 'ok';
+                }),
+              ),
+              dependsOn: false,
+            },
+          ],
+        });
+        return controls;
+      });
+
+      await act(async () => result.current.start());
+
+      expect(result.current.state.overallStatus).toBe('cancelled');
+      expect(firstExecutor).not.toHaveBeenCalled();
     });
 
     it('marks the notification cancelled on unmount', async () => {

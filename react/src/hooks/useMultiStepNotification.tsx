@@ -491,7 +491,13 @@ export function useMultiStepNotification(
       extraData: { actionButton: actionButton ?? null },
       multiStep: buildMultiStepData(
         config.steps,
-        stepStatesRef.current,
+        // Independent steps left running by a failure must not show a spinner
+        // that no later update ends.
+        overallStatus === 'failed' || overallStatus === 'warned'
+          ? stepStatesRef.current.map((stepState) =>
+              stepState.status === 'pending' ? { status: 'idle' } : stepState,
+            )
+          : stepStatesRef.current,
         currentStep,
         overallStatus,
       ),
@@ -511,18 +517,9 @@ export function useMultiStepNotification(
       if (signal.aborted) return;
       stepStatesRef.current[index] = stepState;
       const { overallStatus, currentStep } = progressRef.current;
+      // The notice shows it with its next full update: it may have been
+      // cleared by now, and a partial upsert would bring it back untitled.
       syncState(overallStatus, currentStep);
-      // Only the step list changes; the rest belongs to the current step.
-      upsertNotification({
-        key: config.key,
-        skipDesktopNotification: true,
-        multiStep: buildMultiStepData(
-          config.steps,
-          stepStatesRef.current,
-          currentStep,
-          overallStatus,
-        ),
-      });
     };
     run.promise.then(
       (result) => settle({ status: 'resolved', result }),
@@ -561,12 +558,15 @@ export function useMultiStepNotification(
     // Independent steps do not need a previous result, so they start right
     // away. On retry, one that is still running or done is kept.
     for (let i = startIndex; i < total; i++) {
+      // An executor may call cancel() before it returns
+      if (signal.aborted) return;
       if (steps[i].dependsOn === false && !eagerRunsRef.current.has(i)) {
         startEagerStep(i, signal);
       }
     }
 
     for (let i = startIndex; i < total; i++) {
+      if (signal.aborted) return;
       const step = steps[i];
 
       stepStatesRef.current[i] = { status: 'pending' };
@@ -664,7 +664,14 @@ export function useMultiStepNotification(
     // Retry is valid from failed or warned states; cancelled sequences must use start()
     const { overallStatus, currentStep } = progressRef.current;
     if (overallStatus !== 'failed' && overallStatus !== 'warned') return;
-    if (!abortControllerRef.current) return;
+
+    // Aborted when the component unmounted after the failure
+    if (
+      !abortControllerRef.current ||
+      abortControllerRef.current.signal.aborted
+    ) {
+      abortControllerRef.current = new AbortController();
+    }
 
     // Keep the independent steps that are running or done, reset the rest.
     for (let i = currentStep; i < stepStatesRef.current.length; i++) {
@@ -676,7 +683,7 @@ export function useMultiStepNotification(
       }
     }
 
-    // The same signal: kept steps still listen to it, and cancel() aborts it.
+    // Kept steps listen to the same signal, so cancel() stops them too.
     runFromStep(currentStep, abortControllerRef.current.signal);
   };
 
