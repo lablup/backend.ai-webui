@@ -5,6 +5,7 @@
 import { listenToBackgroundTask } from '../../helper';
 import { useMultiStepNotification } from '../useMultiStepNotification';
 import { renderHook, act } from '@testing-library/react';
+import { StrictMode } from 'react';
 
 const mockUpsertNotification = vi.fn();
 
@@ -84,7 +85,7 @@ describe('useMultiStepNotification', () => {
       expect(steps[2].executor).toHaveBeenCalledTimes(1);
       expect(mockUpsertNotification).toHaveBeenCalledWith(
         expect.objectContaining({
-          backgroundTask: { status: 'resolved' },
+          backgroundTask: { status: 'resolved', percent: null },
         }),
       );
     });
@@ -244,7 +245,7 @@ describe('useMultiStepNotification', () => {
       expect(result.current.state.overallStatus).toBe('cancelled');
       expect(mockUpsertNotification).toHaveBeenCalledWith(
         expect.objectContaining({
-          backgroundTask: { status: 'rejected' },
+          backgroundTask: { status: 'rejected', percent: null },
         }),
       );
 
@@ -461,6 +462,226 @@ describe('useMultiStepNotification', () => {
 
       // Suppress unused variable warning
       void callsWithoutSkip;
+    });
+  });
+
+  describe('interrupted and overlapping runs', () => {
+    const deferred = <T = unknown,>() => {
+      let resolve!: (value: T) => void;
+      let reject!: (error: Error) => void;
+      const promise = new Promise<T>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    };
+    const promiseStep = (
+      label: string,
+      executor = vi.fn(async () => label),
+    ) => ({
+      label,
+      type: 'promise' as const,
+      executor,
+    });
+    const lastNotice = () => mockUpsertNotification.mock.lastCall?.[0];
+
+    it('tracks the run under StrictMode', async () => {
+      const { result } = renderHook(
+        () =>
+          useMultiStepNotification({
+            ...baseConfig,
+            steps: [promiseStep('Step 1')],
+          }),
+        { wrapper: StrictMode },
+      );
+
+      await act(async () => result.current.start());
+
+      expect(result.current.state.overallStatus).toBe('completed');
+    });
+
+    it('stays cancelled when cancelled while onResolved runs', async () => {
+      const refetch = deferred<void>();
+      const callback = vi.fn();
+      const steps = [
+        { ...promiseStep('Step 1'), onResolved: () => refetch.promise },
+      ];
+      const { result } = renderHook(() =>
+        useMultiStepNotification({
+          ...baseConfig,
+          steps,
+          onAllCompleted: { message: 'Done', callback },
+        }),
+      );
+
+      await act(async () => result.current.start());
+      act(() => result.current.cancel());
+      await act(async () => refetch.resolve());
+
+      expect(result.current.state.overallStatus).toBe('cancelled');
+      expect(lastNotice().multiStep.overallStatus).toBe('cancelled');
+      expect(callback).not.toHaveBeenCalled();
+    });
+
+    it('cancels and retries through the controls of the first render', async () => {
+      const executor = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('failed'))
+        .mockReturnValue(new Promise(() => {}));
+      const { result } = renderHook(() =>
+        useMultiStepNotification({
+          ...baseConfig,
+          steps: [promiseStep('Step 1', executor)],
+        }),
+      );
+      const firstControls = result.current;
+
+      await act(async () => firstControls.start());
+      expect(result.current.state.overallStatus).toBe('failed');
+      await act(async () => firstControls.retry());
+      expect(result.current.state.overallStatus).toBe('running');
+      act(() => firstControls.cancel());
+
+      expect(result.current.state.overallStatus).toBe('cancelled');
+    });
+
+    it('records an independent step after a failure and does not run it again on retry', async () => {
+      const independent = deferred<string>();
+      const executor = vi.fn(() => independent.promise);
+      const steps = [
+        promiseStep(
+          'Step 1',
+          vi
+            .fn()
+            .mockRejectedValueOnce(new Error('failed'))
+            .mockResolvedValue('ok'),
+        ),
+        { ...promiseStep('Step 2', executor), dependsOn: false },
+      ];
+      const { result } = renderHook(() =>
+        useMultiStepNotification({ ...baseConfig, steps }),
+      );
+
+      await act(async () => result.current.start());
+      expect(result.current.state.overallStatus).toBe('failed');
+      await act(async () => independent.resolve('independent'));
+      expect(result.current.state.overallStatus).toBe('failed');
+      expect(result.current.state.steps[1].status).toBe('resolved');
+      expect(lastNotice().multiStep.steps[1].status).toBe('resolved');
+
+      await act(async () => result.current.retry());
+      expect(result.current.state.overallStatus).toBe('completed');
+      expect(executor).toHaveBeenCalledTimes(1);
+    });
+
+    it('runs a failed independent step again on retry', async () => {
+      const executor = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('failed'))
+        .mockResolvedValue('ok');
+      const steps = [
+        promiseStep('Step 1'),
+        { ...promiseStep('Step 2', executor), dependsOn: false },
+      ];
+      const { result } = renderHook(() =>
+        useMultiStepNotification({ ...baseConfig, steps }),
+      );
+
+      await act(async () => result.current.start());
+      expect(result.current.state.steps[1].status).toBe('rejected');
+      await act(async () => result.current.retry());
+
+      expect(result.current.state.overallStatus).toBe('completed');
+      expect(executor).toHaveBeenCalledTimes(2);
+    });
+
+    it('marks the notification cancelled on unmount', async () => {
+      const { result, unmount } = renderHook(() =>
+        useMultiStepNotification({
+          ...baseConfig,
+          steps: [
+            promiseStep(
+              'Step 1',
+              vi.fn(() => new Promise(() => {})),
+            ),
+          ],
+        }),
+      );
+
+      await act(async () => result.current.start());
+      unmount();
+
+      expect(lastNotice()).toMatchObject({
+        backgroundTask: { status: 'rejected' },
+        duration: 4,
+        multiStep: { overallStatus: 'cancelled' },
+      });
+    });
+
+    it('clears the button and the description of the previous step', async () => {
+      const secondStep = deferred<string>();
+      const actionButton = { label: 'Open', onClick: vi.fn() };
+      const steps = [
+        { ...promiseStep('Step 1'), actionButtons: { pending: actionButton } },
+        promiseStep(
+          'Step 2',
+          vi.fn(() => secondStep.promise),
+        ),
+      ];
+      const { result } = renderHook(() =>
+        useMultiStepNotification({ ...baseConfig, steps }),
+      );
+
+      await act(async () => result.current.start());
+      expect(mockUpsertNotification.mock.calls[0][0].extraData).toEqual({
+        actionButton,
+      });
+      expect(lastNotice().extraData).toEqual({ actionButton: null });
+
+      await act(async () => secondStep.resolve('ok'));
+      expect(lastNotice()).toMatchObject({
+        extraData: { actionButton: null },
+        description: null,
+      });
+    });
+
+    it('follows the task of an async SSE executor and drops its progress afterwards', async () => {
+      let handlers!: Parameters<typeof listenToBackgroundTask>[1];
+      mockedListenToBackgroundTask.mockImplementation((_taskId, given) => {
+        handlers = given;
+        return vi.fn();
+      });
+      const steps = [
+        {
+          label: 'SSE Step',
+          type: 'sse' as const,
+          executor: async () => ({ taskId: 'task-789' }),
+        },
+        promiseStep(
+          'Step 2',
+          vi.fn(() => new Promise(() => {})),
+        ),
+      ];
+      const { result } = renderHook(() =>
+        useMultiStepNotification({ ...baseConfig, steps }),
+      );
+
+      await act(async () => result.current.start());
+      expect(mockedListenToBackgroundTask).toHaveBeenCalledWith(
+        'task-789',
+        expect.any(Object),
+      );
+      act(() =>
+        handlers.onUpdated?.({ current_progress: 8, total_progress: 10 }),
+      );
+      expect(lastNotice().backgroundTask.percent).toBe(80);
+      // A notice the user closed must not open again on progress.
+      expect(lastNotice()).not.toHaveProperty('open');
+
+      await act(async () => handlers.onDone?.({}));
+      expect(result.current.state.currentStep).toBe(1);
+      expect(lastNotice().backgroundTask.percent).toBeNull();
+      expect(lastNotice().multiStep.steps[1].progress).toBeNull();
     });
   });
 });

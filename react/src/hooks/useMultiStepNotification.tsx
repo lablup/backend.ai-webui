@@ -3,9 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { listenToBackgroundTask } from '../helper';
-import { CLOSING_DURATION, useSetBAINotification } from './useBAINotification';
+import {
+  CLOSING_DURATION,
+  type NotificationState,
+  useSetBAINotification,
+} from './useBAINotification';
 import * as _ from 'lodash-es';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Outside the hook: the React Compiler skips a body with a dynamic `import()`.
@@ -95,7 +99,7 @@ interface StepDefinition<T = unknown, P = unknown> {
    *
    * For `type: 'promise'`, return a `Promise<T>`.
    * For `type: 'sse'`, return an object with a `taskId` string that identifies
-   * the background task to listen to via SSE.
+   * the background task to listen to via SSE, or a `Promise` of one.
    *
    * @param prevResult - The resolved result of the previous step, or `undefined`
    *   if this is the first step or `dependsOn` is `false`.
@@ -305,14 +309,73 @@ function buildMultiStepData(
     steps: steps.map((step, idx) => ({
       label: step.label,
       status: stepStates[idx]?.status ?? 'idle',
-      progress: stepStates[idx]?.progress,
+      // `null`, not `undefined`: `upsertNotification` merges and skips undefined.
+      progress: stepStates[idx]?.progress ?? null,
     })),
     overallStatus,
   };
 }
 
-// no-op handler to suppress unhandled promise rejections
-const noop = () => {};
+const WARNING_DURATION = 10; // seconds, longer than CLOSING_DURATION to read
+
+const toStepFailure = (err: unknown): StepState => ({
+  status: err instanceof StepWarning ? 'warned' : 'rejected',
+  error: err instanceof Error ? err : new Error(String(err)),
+});
+
+/**
+ * Runs a step's executor. An `sse` step settles when its background task ends.
+ */
+const executeStep = async (
+  step: StepDefinition,
+  prevResult: unknown,
+  signal: AbortSignal,
+  onProgress?: (percent: number) => void,
+): Promise<unknown> => {
+  const returned = step.executor(prevResult, signal);
+  const output = returned instanceof Promise ? await returned : returned;
+  if (step.type !== 'sse') return output;
+  if (signal.aborted) throw new Error('Cancelled');
+
+  return new Promise<unknown>((resolve, reject) => {
+    const fail = (data: any) =>
+      reject(new Error(data?.message || 'Background task failed'));
+    const stopListening = listenToBackgroundTask(
+      (output as { taskId: string }).taskId,
+      {
+        onUpdated: _.throttle(
+          (data: any) => {
+            onProgress?.(
+              data.total_progress > 0
+                ? (data.current_progress / data.total_progress) * 100
+                : 0,
+            );
+          },
+          100,
+          { leading: true, trailing: false },
+        ),
+        onDone: () => resolve(output),
+        onTaskFailed: fail,
+        onFailed: fail,
+        onTaskCancelled: () => reject(new Error('Background task cancelled')),
+      },
+    );
+    signal.addEventListener(
+      'abort',
+      () => {
+        stopListening();
+        reject(new Error('Cancelled'));
+      },
+      { once: true },
+    );
+  });
+};
+
+/** An independent step (`dependsOn: false`) started ahead of its turn. */
+interface EagerRun {
+  promise: Promise<unknown>;
+  hasFailed: boolean;
+}
 
 /**
  * Hook for managing multi-step async notification sequences.
@@ -357,30 +420,19 @@ export function useMultiStepNotification(
     createInitialStepStates(config.steps.length),
   );
   const abortControllerRef = useRef<AbortController | null>(null);
-  const sseCleanupMapRef = useRef<Map<number, () => void>>(new Map());
-  /**
-   * Cache of eagerly-started promises for steps with `dependsOn === false`.
-   * Keyed by step index. Entries are deleted once the step is resolved/rejected
-   * in the sequential display loop.
-   */
-  const eagerResultsRef = useRef<Map<number, Promise<unknown>>>(new Map());
-  const isMountedRef = useRef(true);
+  /** Eager runs by step index; an entry is removed when its turn completes. */
+  const eagerRunsRef = useRef<Map<number, EagerRun>>(new Map());
+  // The controls may be called from a notification button that holds the
+  // closures of an earlier render, so they read the progress from a ref.
+  const progressRef = useRef<{
+    overallStatus: OverallStatus;
+    currentStep: number;
+  }>({ overallStatus: 'idle', currentStep: 0 });
 
   // The stack renders the item lazily; fetch it before the first notice, so
   // that notice does not paint empty.
   useEffect(() => {
     preloadMultiStepNotificationItem();
-  }, []);
-
-  // Unmount cleanup: abort running sequence and clean up SSE connections
-  useEffect(() => {
-    const sseCleanupMap = sseCleanupMapRef.current;
-    return () => {
-      isMountedRef.current = false;
-      abortControllerRef.current?.abort();
-      sseCleanupMap.forEach((cleanup) => cleanup());
-      sseCleanupMap.clear();
-    };
   }, []);
 
   const [multiStepState, setMultiStepState] = useState<MultiStepState>({
@@ -391,18 +443,98 @@ export function useMultiStepNotification(
   });
 
   const syncState = (overallStatus: OverallStatus, currentStep: number) => {
-    if (!isMountedRef.current) return;
-    const snapshot = _.cloneDeep(stepStatesRef.current);
+    progressRef.current = { overallStatus, currentStep };
     setMultiStepState({
       currentStep,
       totalSteps: config.steps.length,
-      steps: snapshot,
+      steps: _.cloneDeep(stepStatesRef.current),
       overallStatus,
     });
   };
 
-  const runFromStep = async (startIndex: number) => {
-    const { key, message, steps, onAllCompleted } = config;
+  /**
+   * Writes the whole notification for the current step. `upsertNotification`
+   * merges into the previous one, so absent values are cleared with `null`.
+   */
+  const notify = (
+    overallStatus: OverallStatus,
+    currentStep: number,
+    {
+      message = config.message,
+      description,
+      actionButton,
+      percent,
+      ...rest
+    }: Pick<
+      Partial<NotificationState>,
+      'open' | 'duration' | 'skipDesktopNotification'
+    > & {
+      message?: string;
+      description?: string;
+      actionButton?: StepActionButton;
+      percent?: number;
+    },
+  ) => {
+    upsertNotification({
+      key: config.key,
+      message,
+      description: description ?? null,
+      backgroundTask: {
+        status:
+          overallStatus === 'completed'
+            ? 'resolved'
+            : overallStatus === 'failed' || overallStatus === 'cancelled'
+              ? 'rejected'
+              : 'pending',
+        percent: percent ?? null,
+      },
+      extraData: { actionButton: actionButton ?? null },
+      multiStep: buildMultiStepData(
+        config.steps,
+        stepStatesRef.current,
+        currentStep,
+        overallStatus,
+      ),
+      ...rest,
+    });
+  };
+
+  const startEagerStep = (index: number, signal: AbortSignal) => {
+    stepStatesRef.current[index] = { status: 'pending' };
+    const run: EagerRun = {
+      promise: executeStep(config.steps[index], undefined, signal),
+      hasFailed: false,
+    };
+    eagerRunsRef.current.set(index, run);
+
+    const settle = (stepState: StepState) => {
+      if (signal.aborted) return;
+      stepStatesRef.current[index] = stepState;
+      const { overallStatus, currentStep } = progressRef.current;
+      syncState(overallStatus, currentStep);
+      // Only the step list changes; the rest belongs to the current step.
+      upsertNotification({
+        key: config.key,
+        skipDesktopNotification: true,
+        multiStep: buildMultiStepData(
+          config.steps,
+          stepStatesRef.current,
+          currentStep,
+          overallStatus,
+        ),
+      });
+    };
+    run.promise.then(
+      (result) => settle({ status: 'resolved', result }),
+      (err) => {
+        run.hasFailed = true;
+        settle(toStepFailure(err));
+      },
+    );
+  };
+
+  const runFromStep = async (startIndex: number, signal: AbortSignal) => {
+    const { steps, onAllCompleted } = config;
     const total = steps.length;
 
     // Guard: empty steps
@@ -411,9 +543,6 @@ export function useMultiStepNotification(
       return;
     }
 
-    abortControllerRef.current = new AbortController();
-    const { signal } = abortControllerRef.current;
-
     const defaultStepDescription = (idx: number) =>
       t('notification.StepProgress', {
         current: idx + 1,
@@ -421,304 +550,85 @@ export function useMultiStepNotification(
         label: steps[idx]?.label ?? '',
       });
 
-    // Open notification as pending
-    upsertNotification({
-      key,
-      message,
-      backgroundTask: { status: 'pending' },
-      description: defaultStepDescription(startIndex),
-      open: true,
-      duration: 0,
-      multiStep: buildMultiStepData(
-        steps,
-        stepStatesRef.current,
-        startIndex,
-        'running',
-      ),
-    });
+    // Result of the last completed step before startIndex
+    let prevResult: unknown =
+      startIndex > 0
+        ? stepStatesRef.current[startIndex - 1]?.result
+        : undefined;
 
     syncState('running', startIndex);
 
-    let prevResult: unknown = undefined;
-
-    // Preserve results from already-completed steps before startIndex
-    for (let i = 0; i < startIndex; i++) {
-      const existingState = stepStatesRef.current[i];
-      if (existingState?.status === 'resolved') {
-        prevResult = existingState.result;
-      }
-    }
-
-    // Fire eager (independent) steps immediately in parallel before entering
-    // the sequential display loop. Steps with `dependsOn === false` do not
-    // need a previous result so they can start right away.
+    // Independent steps do not need a previous result, so they start right
+    // away. On retry, one that is still running or done is kept.
     for (let i = startIndex; i < total; i++) {
-      const step = steps[i];
-      if (
-        step.dependsOn === false &&
-        stepStatesRef.current[i]?.status !== 'resolved'
-      ) {
-        stepStatesRef.current[i] = { status: 'pending' };
-        const eagerStepIndex = i;
-        const eagerPromise = (async () => {
-          const executorResult = step.executor(undefined as never, signal);
-          if (executorResult instanceof Promise) {
-            return executorResult;
-          }
-          // SSE eager step – wrap in a promise identical to the sequential path
-          const sseResult = executorResult as { taskId: string };
-          return new Promise<unknown>((resolve, reject) => {
-            const cleanup = listenToBackgroundTask(sseResult.taskId, {
-              onUpdated: _.throttle(
-                () => {
-                  // Progress updates for eager SSE steps are intentionally
-                  // suppressed here; the sequential display loop will reflect
-                  // progress once the display catches up to this step index.
-                },
-                100,
-                { leading: true, trailing: false },
-              ),
-              onDone: () => {
-                resolve(sseResult);
-              },
-              onTaskFailed: (data: any) => {
-                reject(new Error(data?.message || 'Background task failed'));
-              },
-              onFailed: (data: any) => {
-                reject(new Error(data?.message || 'Background task failed'));
-              },
-              onTaskCancelled: () => {
-                reject(new Error('Background task cancelled'));
-              },
-            });
-            sseCleanupMapRef.current.set(eagerStepIndex, cleanup);
-
-            // Wire abort signal to reject this SSE promise on cancel
-            signal.addEventListener(
-              'abort',
-              () => {
-                cleanup();
-                reject(new Error('Cancelled'));
-              },
-              { once: true },
-            );
-          });
-        })();
-        // Attach .catch(noop) to prevent unhandled rejection if the
-        // sequential loop exits early (e.g., earlier step fails).
-        eagerPromise.catch(noop);
-        eagerResultsRef.current.set(i, eagerPromise);
+      if (steps[i].dependsOn === false && !eagerRunsRef.current.has(i)) {
+        startEagerStep(i, signal);
       }
     }
 
     for (let i = startIndex; i < total; i++) {
-      // Stop the loop if cancel() was called between steps
-      if (signal.aborted) return;
-
       const step = steps[i];
 
       stepStatesRef.current[i] = { status: 'pending' };
       syncState('running', i);
 
-      const stepPendingDescription =
-        step.onChange?.pending ?? defaultStepDescription(i);
-
-      upsertNotification({
-        key,
-        message,
-        backgroundTask: { status: 'pending' },
-        description: stepPendingDescription,
-        open: true,
+      const pendingNotice = {
+        description: step.onChange?.pending ?? defaultStepDescription(i),
+        actionButton: step.actionButtons?.pending,
         duration: 0,
-        multiStep: buildMultiStepData(
-          steps,
-          stepStatesRef.current,
-          i,
-          'running',
-        ),
-        ...(step.actionButtons?.pending
-          ? {
-              extraData: {
-                actionButton: step.actionButtons.pending,
-              },
-            }
-          : {}),
-      });
+      };
+      notify('running', i, { ...pendingNotice, open: true });
 
       try {
-        if (eagerResultsRef.current.has(i)) {
-          // This step was eagerly started – await its cached promise.
-          // If it already resolved the await returns immediately; if still
-          // pending we wait here just as in the normal sequential path.
-          const result = await eagerResultsRef.current.get(i)!;
-          eagerResultsRef.current.delete(i);
-
-          // Guard: cancel may have happened while awaiting
-          if (signal.aborted) return;
-
-          stepStatesRef.current[i] = { status: 'resolved', result };
-          prevResult = result;
-          await step.onResolved?.(result);
-        } else {
-          const executorInput =
-            step.dependsOn === false ? undefined : prevResult;
-          const executorResult = step.executor(executorInput as never, signal);
-
-          if (executorResult instanceof Promise) {
-            const result = await executorResult;
-
-            // Guard: cancel may have happened while awaiting
+        const result = await (eagerRunsRef.current.get(i)?.promise ??
+          executeStep(step, prevResult, signal, (percent) => {
             if (signal.aborted) return;
-
-            stepStatesRef.current[i] = { status: 'resolved', result };
-            prevResult = result;
-            await step.onResolved?.(result);
-          } else {
-            // SSE step - listen to background task via SSE
-            const sseResult = executorResult as { taskId: string };
-            const result = await new Promise<unknown>((resolve, reject) => {
-              const cleanup = listenToBackgroundTask(sseResult.taskId, {
-                onUpdated: _.throttle(
-                  (data: any) => {
-                    const ratio =
-                      data.total_progress > 0
-                        ? data.current_progress / data.total_progress
-                        : 0;
-                    stepStatesRef.current[i] = {
-                      ...stepStatesRef.current[i],
-                      status: 'pending',
-                      progress: ratio * 100,
-                    };
-                    syncState('running', i);
-                    upsertNotification({
-                      key,
-                      message,
-                      backgroundTask: {
-                        status: 'pending',
-                        percent: ratio * 100,
-                      },
-                      description: stepPendingDescription,
-                      open: true,
-                      duration: 0,
-                      skipDesktopNotification: true,
-                      multiStep: buildMultiStepData(
-                        steps,
-                        stepStatesRef.current,
-                        i,
-                        'running',
-                      ),
-                    });
-                  },
-                  100,
-                  { leading: true, trailing: false },
-                ),
-                onDone: () => {
-                  resolve(sseResult);
-                },
-                onTaskFailed: (data: any) => {
-                  reject(new Error(data?.message || 'Background task failed'));
-                },
-                onFailed: (data: any) => {
-                  reject(new Error(data?.message || 'Background task failed'));
-                },
-                onTaskCancelled: () => {
-                  reject(new Error('Background task cancelled'));
-                },
-              });
-              sseCleanupMapRef.current.set(i, cleanup);
-
-              // Wire abort signal to reject this SSE promise on cancel
-              signal.addEventListener(
-                'abort',
-                () => {
-                  cleanup();
-                  reject(new Error('Cancelled'));
-                },
-                { once: true },
-              );
+            stepStatesRef.current[i] = { status: 'pending', progress: percent };
+            syncState('running', i);
+            // No `open`: a notice the user closed stays closed.
+            notify('running', i, {
+              ...pendingNotice,
+              percent,
+              skipDesktopNotification: true,
             });
-
-            // Guard: cancel may have happened while awaiting
-            if (signal.aborted) return;
-
-            stepStatesRef.current[i] = { status: 'resolved', result };
-            prevResult = result;
-            await step.onResolved?.(result);
-          }
-        }
-
-        // Update description after step resolved (intermediate steps skip desktop notification)
-        const isLastStep = i === total - 1;
-        const stepResolvedDescription =
-          step.onChange?.resolved ?? defaultStepDescription(i);
-
-        upsertNotification({
-          key,
-          message,
-          backgroundTask: { status: 'pending' },
-          description: stepResolvedDescription,
-          open: true,
-          duration: 0,
-          skipDesktopNotification: !isLastStep,
-          multiStep: buildMultiStepData(
-            steps,
-            stepStatesRef.current,
-            i,
-            'running',
-          ),
-          ...(step.actionButtons?.resolved
-            ? {
-                extraData: {
-                  actionButton: step.actionButtons.resolved,
-                },
-              }
-            : {}),
-        });
-
-        syncState('running', i);
-      } catch (err) {
-        // If the error is due to abort/cancel, treat as cancellation
-        // and let cancel() handle the state transition.
+          }));
         if (signal.aborted) return;
 
-        const error = err instanceof Error ? err : new Error(String(err));
-        const isWarning = err instanceof StepWarning;
-        const stepStatus: StepStatus = isWarning ? 'warned' : 'rejected';
+        eagerRunsRef.current.delete(i);
+        stepStatesRef.current[i] = { status: 'resolved', result };
+        prevResult = result;
+        await step.onResolved?.(result as never);
+        // cancel() may have been called while onResolved ran
+        if (signal.aborted) return;
+
+        // Intermediate steps skip the desktop notification
+        notify('running', i, {
+          description: step.onChange?.resolved ?? defaultStepDescription(i),
+          actionButton: step.actionButtons?.resolved,
+          open: true,
+          duration: 0,
+          skipDesktopNotification: i < total - 1,
+        });
+        syncState('running', i);
+      } catch (err) {
+        // cancel() handles the state transition
+        if (signal.aborted) return;
+
+        const failure = toStepFailure(err);
+        const error = failure.error as Error;
+        const isWarning = failure.status === 'warned';
         const overallStatus: OverallStatus = isWarning ? 'warned' : 'failed';
 
-        stepStatesRef.current[i] = { status: stepStatus, error };
-        // Remove the cached eager promise for this step so retry re-executes it
-        eagerResultsRef.current.delete(i);
+        stepStatesRef.current[i] = failure;
+        // Drop the eager run of this step so retry executes it again
+        eagerRunsRef.current.delete(i);
 
-        const stepRejectedDescription =
-          step.onChange?.rejected ?? error.message;
-
-        const WARNING_DURATION = 10; // seconds — longer for user to read
-
-        upsertNotification({
-          key,
-          message,
-          backgroundTask: {
-            status: isWarning ? 'pending' : 'rejected',
-          },
-          description: stepRejectedDescription,
+        notify(overallStatus, i, {
+          description: step.onChange?.rejected ?? error.message,
+          actionButton: isWarning ? undefined : step.actionButtons?.rejected,
           open: true,
           duration: isWarning ? WARNING_DURATION : CLOSING_DURATION,
-          multiStep: buildMultiStepData(
-            steps,
-            stepStatesRef.current,
-            i,
-            overallStatus,
-          ),
-          ...(!isWarning && step.actionButtons?.rejected
-            ? {
-                extraData: {
-                  actionButton: step.actionButtons.rejected,
-                },
-              }
-            : {}),
         });
-
         syncState(overallStatus, i);
         // Call onRejected after notification so it can override (e.g. remove action button)
         await step.onRejected?.(error);
@@ -728,127 +638,82 @@ export function useMultiStepNotification(
     }
 
     // All steps completed
-    const completedMessage = onAllCompleted?.message ?? message;
-    upsertNotification({
-      key,
-      message: completedMessage,
-      backgroundTask: { status: 'resolved' },
+    notify('completed', total - 1, {
+      message: onAllCompleted?.message,
+      actionButton: onAllCompleted?.actionButtons?.primary,
       open: true,
       duration: CLOSING_DURATION,
-      multiStep: buildMultiStepData(
-        steps,
-        stepStatesRef.current,
-        total - 1,
-        'completed',
-      ),
-      ...(onAllCompleted?.actionButtons?.primary
-        ? {
-            extraData: {
-              actionButton: onAllCompleted.actionButtons.primary,
-            },
-          }
-        : {}),
     });
-
     syncState('completed', total - 1);
     onAllCompleted?.callback?.(stepStatesRef.current.map((s) => s.result));
   };
 
   const start = () => {
-    if (multiStepState.overallStatus === 'running') return;
+    if (progressRef.current.overallStatus === 'running') return;
 
-    // Reset all step states and clear any cached eager promises
+    // Stop independent steps a failed run left behind
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = new AbortController();
     stepStatesRef.current = createInitialStepStates(config.steps.length);
-    eagerResultsRef.current.clear();
+    eagerRunsRef.current.clear();
 
-    runFromStep(0);
+    runFromStep(0, abortControllerRef.current.signal);
   };
 
   const retry = () => {
     // Retry is valid from failed or warned states; cancelled sequences must use start()
-    if (
-      multiStepState.overallStatus !== 'failed' &&
-      multiStepState.overallStatus !== 'warned'
-    )
-      return;
+    const { overallStatus, currentStep } = progressRef.current;
+    if (overallStatus !== 'failed' && overallStatus !== 'warned') return;
+    if (!abortControllerRef.current) return;
 
-    const firstFailedIndex = _.findIndex(
-      stepStatesRef.current,
-      (s) => s.status === 'rejected' || s.status === 'warned',
-    );
-
-    if (firstFailedIndex < 0) return;
-
-    // Reset failed and subsequent steps to idle.
-    // Preserve already-resolved eager steps so they are not re-executed.
-    for (let i = firstFailedIndex; i < stepStatesRef.current.length; i++) {
-      const step = config.steps[i];
-      const isEagerResolved =
-        step?.dependsOn === false &&
-        stepStatesRef.current[i]?.status === 'resolved';
-      if (!isEagerResolved) {
+    // Keep the independent steps that are running or done, reset the rest.
+    for (let i = currentStep; i < stepStatesRef.current.length; i++) {
+      if (eagerRunsRef.current.get(i)?.hasFailed) {
+        eagerRunsRef.current.delete(i);
+      }
+      if (!eagerRunsRef.current.has(i)) {
         stepStatesRef.current[i] = { status: 'idle' };
       }
     }
 
-    // Clear any stale eager promises for steps that were not yet resolved
-    eagerResultsRef.current.forEach((_, idx) => {
-      if (stepStatesRef.current[idx]?.status !== 'resolved') {
-        eagerResultsRef.current.delete(idx);
-      }
-    });
+    // The same signal: kept steps still listen to it, and cancel() aborts it.
+    runFromStep(currentStep, abortControllerRef.current.signal);
+  };
 
-    runFromStep(firstFailedIndex);
+  /** Stops a running sequence; returns whether there was one. */
+  const stop = () => {
+    const { overallStatus, currentStep } = progressRef.current;
+    if (overallStatus !== 'running') return false;
+
+    abortControllerRef.current?.abort();
+    eagerRunsRef.current.clear();
+    stepStatesRef.current = stepStatesRef.current.map((stepState) =>
+      stepState.status === 'pending' ? { status: 'cancelled' } : stepState,
+    );
+
+    const message = config.onCancelled?.message ?? config.message;
+    notify('cancelled', currentStep, {
+      message,
+      description: message,
+      actionButton: config.steps[currentStep]?.actionButtons?.cancelled,
+      open: true,
+      duration: CLOSING_DURATION,
+    });
+    syncState('cancelled', currentStep);
+    return true;
   };
 
   const cancel = () => {
-    if (multiStepState.overallStatus !== 'running') return;
-
-    abortControllerRef.current?.abort();
-    // Clean up all active SSE connections
-    sseCleanupMapRef.current.forEach((cleanup) => cleanup());
-    sseCleanupMapRef.current.clear();
-
-    // Mark any pending steps as cancelled
-    for (let i = 0; i < stepStatesRef.current.length; i++) {
-      if (stepStatesRef.current[i]?.status === 'pending') {
-        stepStatesRef.current[i] = { status: 'cancelled' };
-      }
-    }
-
-    // Clear eager results
-    eagerResultsRef.current.clear();
-
-    const { key, message, steps, onCancelled } = config;
-    const cancelledMessage = onCancelled?.message ?? message;
-    const currentStepDef = steps[multiStepState.currentStep];
-    const cancelledActionButton = currentStepDef?.actionButtons?.cancelled;
-
-    upsertNotification({
-      key,
-      message: cancelledMessage,
-      backgroundTask: { status: 'rejected' },
-      description: cancelledMessage,
-      open: true,
-      duration: CLOSING_DURATION,
-      multiStep: buildMultiStepData(
-        steps,
-        stepStatesRef.current,
-        multiStepState.currentStep,
-        'cancelled',
-      ),
-      ...(cancelledActionButton
-        ? {
-            extraData: {
-              actionButton: cancelledActionButton,
-            },
-          }
-        : {}),
-    });
-
-    syncState('cancelled', multiStepState.currentStep);
-    config.onCancelled?.callback?.();
+    if (stop()) config.onCancelled?.callback?.();
   };
+
+  // Unmounting ends the sequence, so its notice must not stay "running".
+  const stopOnUnmount = useEffectEvent(() => {
+    stop();
+    // A failed run may have left independent steps behind
+    abortControllerRef.current?.abort();
+  });
+  useEffect(() => () => stopOnUnmount(), []);
 
   return {
     start,
