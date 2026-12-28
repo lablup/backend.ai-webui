@@ -175,6 +175,11 @@ const BAIProjectSettingModal = ({
       }
     `);
 
+  const isSaving =
+    isInFlightCreateProject ||
+    isInFlightModifyProject ||
+    isInFlightAssociateProjects;
+
   const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
     form.current
       ?.validateFields()
@@ -252,48 +257,47 @@ const BAIProjectSettingModal = ({
                 );
                 return;
               }
-              if (!_.isEmpty(values?.scaling_groups)) {
-                commitAssociateProjects({
-                  variables: {
-                    scaling_groups: values?.scaling_groups || [],
-                    user_group: response?.create_group?.group?.id || '',
-                  },
-                  onCompleted: (response, errors) => {
-                    if (errors && errors.length > 0) {
-                      errors.forEach((error) =>
-                        message.error(
-                          getErrorMessage(
-                            error,
-                            t(
-                              'comp:BAIProjectSettingModal.FailedToCreateProject',
-                            ),
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-                    if (
-                      !response?.associate_scaling_groups_with_user_group?.ok
-                    ) {
-                      message.error(
-                        response?.associate_scaling_groups_with_user_group
-                          ?.msg ||
-                          t(
-                            'comp:BAIProjectSettingModal.FailedToCreateProject',
-                          ),
-                      );
-                      return;
-                    }
-                  },
-                  onError: () => {
-                    message.error(
-                      t('comp:BAIProjectSettingModal.FailedToCreateProject'),
-                    );
-                  },
-                });
+              const finishCreated = () => {
+                message.success(
+                  t('comp:BAIProjectSettingModal.ProjectCreated'),
+                );
+                modalProps.onOk?.(e);
+              };
+              if (_.isEmpty(values?.scaling_groups)) {
+                finishCreated();
+                return;
               }
-              message.success(t('comp:BAIProjectSettingModal.ProjectCreated'));
-              modalProps.onOk?.(e);
+              // The project exists by now, so the caller still closes and refetches.
+              const finishWithoutResourceGroups = (reasons: string[]) => {
+                message.warning(
+                  t(
+                    'comp:BAIProjectSettingModal.ProjectCreatedWithoutResourceGroups',
+                  ),
+                );
+                reasons.forEach((reason) => message.error(reason));
+                modalProps.onOk?.(e);
+              };
+              commitAssociateProjects({
+                variables: {
+                  scaling_groups: values?.scaling_groups || [],
+                  user_group: response?.create_group?.group?.id || '',
+                },
+                onCompleted: (response, errors) => {
+                  const result =
+                    response?.associate_scaling_groups_with_user_group;
+                  if (errors && errors.length > 0) {
+                    finishWithoutResourceGroups(
+                      errors.map((error) => getErrorMessage(error)),
+                    );
+                  } else if (!result?.ok) {
+                    finishWithoutResourceGroups(_.compact([result?.msg]));
+                  } else {
+                    finishCreated();
+                  }
+                },
+                onError: (error) =>
+                  finishWithoutResourceGroups([getErrorMessage(error)]),
+              });
             },
             onError: () => {
               message.error(
@@ -382,13 +386,15 @@ const BAIProjectSettingModal = ({
       loading={deferredOpen !== modalProps.open}
       {...modalProps}
       onOk={(e) => handleSubmit(e)}
-      okButtonProps={{
-        ...modalProps.okButtonProps,
-        loading:
-          isInFlightCreateProject ||
-          isInFlightModifyProject ||
-          isInFlightAssociateProjects,
+      confirmLoading={isSaving}
+      // Block closing, so `onOk` never fires on a modal already dismissed.
+      cancelButtonProps={{
+        ...modalProps.cancelButtonProps,
+        disabled: isSaving,
       }}
+      closable={!isSaving}
+      maskClosable={!isSaving}
+      keyboard={!isSaving}
     >
       <Form
         ref={form}
