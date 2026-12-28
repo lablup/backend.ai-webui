@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/gh-12497-docs-moved-addresses",
+  "baseSha": "bf9df26401a743ce5459aeb3b73f087b68d4b455",
+  "headSha": "537a5fc07677cc26e5ce79ee7d0166b26a93a7dc",
+  "adrs": [
+    {
+      "id": "0073",
+      "status": "added",
+      "title": "Forwards from old manual addresses",
+      "files": {
+        "en": {
+          "path": "adr/0073-forwards-from-old-manual-addresses.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0073-forwards-from-old-manual-addresses.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
