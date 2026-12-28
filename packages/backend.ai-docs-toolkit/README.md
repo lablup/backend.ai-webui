@@ -186,6 +186,28 @@ Folder addresses need a web server that serves `index.html` for a folder, as
 `docs-toolkit serve:web` does. `diff:web` reads `filename` addresses only, and
 the PDF ignores all three settings.
 
+### Pages and headings that move
+
+A site can keep the addresses of pages and headings that move to another page
+(ADR 0073). `docs-toolkit check:addresses --write` lists today's addresses in
+`src/addresses.json`; commit it before you move anything. After that the build
+finds each listed section by its `<a id>` or its title and forwards the old
+address, in every language. Only what it cannot find needs a line in
+`src/moved.yaml`:
+
+```yaml
+# The page left the navigation. A target may be a section.
+admin.md: users.md
+# The title and the <a id> both changed, or the section was removed.
+# Left: any listed id of the section. Right: an <a id>, or the page alone.
+admin.md#roles: users.md#permissions
+```
+
+`docs-toolkit check:addresses` fails when a listed address leads nowhere and
+prints the line to add. A forward does not show in the menu, the search, the
+sitemap, `llms.txt` or the PDF. A site without `src/addresses.json` is built
+exactly as before.
+
 ### Callouts, diagrams, shared images and section search
 
 More settings of the same kind: off by default, website only.
@@ -292,6 +314,7 @@ where the question goes and that answers can be wrong. An offline copy
 | `docs-toolkit build:web`     | Generate a static multi-page website                                                                                                                                                                           |
 | `docs-toolkit serve:web`     | Static website dev server with live-reload                                                                                                                                                                     |
 | `docs-toolkit diff:web`      | Diff two website builds and mark the changed blocks                                                                                                                                                            |
+| `docs-toolkit check:addresses` | Check that every address in `src/addresses.json` still leads somewhere; `--write` adds the addresses of today |
 | `docs-toolkit init`          | Scaffold a new documentation project                                                                                                                                                                           |
 | `docs-toolkit agents`        | Generate Claude AI agent files from templates                                                                                                                                                                  |
 | `docs-toolkit accept:images` | Store re-captured PNG screenshots in an images directory, as lossless WebP, only where they visibly changed (`--from`, `--to`, `--force <file>`, `--format <webp\|png>`, `--dry-run`, `--json`; needs `sharp`) |
