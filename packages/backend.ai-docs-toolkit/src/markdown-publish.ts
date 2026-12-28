@@ -10,6 +10,7 @@
 import { mapOutsideCode } from "./code-fences.js";
 import path from "path";
 import type { AnchorRegistry } from "./markdown-processor-web.js";
+import { safeDecode } from "./page-address.js";
 
 export interface PublishMarkdownOptions {
   /** Path of the file actually read, relative to `src/<lang>/` (POSIX). */
@@ -18,6 +19,12 @@ export interface PublishMarkdownOptions {
   version: string;
   /** Slug of the other page that owns `anchorId`, or undefined to leave the link. */
   resolveAnchorPage: (anchorId: string) => string | undefined;
+  /** Prefix from the published file to the language root. Default: "". */
+  rootPrefix?: string;
+  /** Page of a link to another Markdown file; null leaves the link. */
+  resolveFileLink?: (
+    href: string,
+  ) => { slug: string | undefined; hash: string } | null;
   /** Clock for `|year|` / `|date|` / `|version_date|`; tests pin it. */
   now?: Date;
 }
@@ -30,7 +37,10 @@ export interface PublishedMarkdown {
 const FRONTMATTER_RE = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
 // Same image pattern as the HTML pipeline's `rewriteImagePathsForWeb`.
 const IMAGE_RE = /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi;
-const FRAGMENT_LINK_RE = /\]\(#([^)\s]+)\)/g;
+const FRAGMENT_LINK_RE = /(\]\()(#[^)\s]+)(?=\))/g;
+// Also with a title, in `<…>`, as a reference definition and as an HTML link.
+const LINK_RE =
+  /(\]\([ \t]*<?|^ {0,3}\[[^\]\n]+\]:[ \t]*<?|<a\s[^<>]*?\bhref\s*=\s*["']?)([^)\s<>"']+)/gim;
 // No whitespace inside the bars and no neighbouring `|` or word character,
 // so a table cell such as `| col | version |` never matches.
 const TEMPLATE_VAR_RE =
@@ -125,6 +135,8 @@ export function rewriteMarkdownForPublish(
   );
 
   const sourceDir = path.posix.dirname(opts.sourcePath);
+  const rootPrefix = opts.rootPrefix ?? "";
+  const linkRe = opts.resolveFileLink ? LINK_RE : FRAGMENT_LINK_RE;
   let crossPageLinks = 0;
   body = mapProse(body, (prose) =>
     prose
@@ -134,19 +146,19 @@ export function rewriteMarkdownForPublish(
           path.posix.join(sourceDir, imgPath),
         );
         if (fromLangRoot.startsWith("../")) return match;
-        return `![${alt}](${fromLangRoot})`;
+        return `![${alt}](${rootPrefix}${fromLangRoot})`;
       })
-      .replace(FRAGMENT_LINK_RE, (match, rawId: string) => {
-        let anchorId = rawId;
-        try {
-          anchorId = decodeURIComponent(rawId);
-        } catch {
-          // Malformed escape: look it up as written.
+      .replace(linkRe, (match, lead: string, href: string) => {
+        if (href.startsWith("#")) {
+          const page = opts.resolveAnchorPage(safeDecode(href.slice(1)));
+          if (!page) return match;
+          crossPageLinks++;
+          return `${lead}${rootPrefix}${page}.md${href}`;
         }
-        const page = opts.resolveAnchorPage(anchorId);
-        if (!page) return match;
-        crossPageLinks++;
-        return `](${page}.md#${rawId})`;
+        const target = opts.resolveFileLink?.(href);
+        if (!target?.slug) return match;
+        const hash = target.hash ? `#${target.hash}` : "";
+        return `${lead}${rootPrefix}${target.slug}.md${hash}`;
       }),
   );
 
