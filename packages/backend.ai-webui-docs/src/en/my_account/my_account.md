@@ -83,7 +83,7 @@ The secret key is shown only once, right after you issue the keypair. If you los
 Do this, for example, before you deactivate or delete the keypair that is the main one now.
 
 1. Save your work in the WebUI. This change logs you out.
-2. Click **Set as Main** on the keypair that is to be the main one, and confirm. **Re-Login Required** appears.
+2. Click **Set as Main** on the keypair you want to use as the main one, and confirm. **Re-Login Required** appears.
 3. Click **Confirm**. You are logged out.
 4. Log in again.
 
@@ -93,10 +93,10 @@ Do this, for example, before you deactivate or delete the keypair that is the ma
 
 Deactivate a keypair when nothing should log in with it any more.
 
-1. The main access key cannot be deactivated. If the keypair has it, [change the main access key](#managing-active-keypairs) first.
+1. The main access key cannot be deactivated. If this keypair is the main one, [change the main access key](#managing-active-keypairs) first.
 2. Click **Deactivate** on the keypair and confirm. It moves to the **Inactive** list.
 
-To bring it back later, select **Inactive** and click **Restore**. You can also delete a deactivated keypair for good:
+To bring it back later, select **Inactive** and click **Restore**. You can also delete a deactivated keypair for good.
 
 :::danger
 A deleted keypair cannot be brought back.

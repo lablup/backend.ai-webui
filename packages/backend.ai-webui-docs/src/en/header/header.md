@@ -43,7 +43,7 @@ Your sessions, deployments and project folders belong to a project, and each pro
 
 To switch, click the project name in the top bar and select another one. **My Project** is your personal project. When you log in, the project you used last is selected.
 
-The pages then show what belongs to the selected project. Sessions in your other projects keep running.
+After you switch, the pages show what belongs to that project. Sessions in your other projects keep running.
 
 If you are on a project admin page and select a project you do not manage, **Leave admin mode?** opens. Click **Confirm** to go on to that project's normal pages.
 
