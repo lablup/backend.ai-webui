@@ -17,16 +17,19 @@ const RESOURCE_SLOTS = [
   { slotName: 'mem', quantity: MEMORY_BYTES },
 ];
 
+async function defaultProjectId() {
+  const { myProjects } = await apiGql<{
+    myProjects: { items: { entityId: string; name: string }[] };
+  }>(`{ myProjects(limit: 100) { items { entityId name } } }`);
+  return myProjects.items.find((p) => p.name === 'default')!.entityId;
+}
+
 /** The IDs a deployment is made of. */
 export async function deploymentContext() {
-  const { myProjects, adminRuntimeVariants } = await apiGql<{
-    myProjects: { items: { entityId: string; name: string }[] };
+  const projectId = await defaultProjectId();
+  const { adminRuntimeVariants } = await apiGql<{
     adminRuntimeVariants: { items: { entityId: string; name: string }[] };
-  }>(`{ myProjects(limit: 100) { items { entityId name } }
-        adminRuntimeVariants(limit: 100) { items { entityId name } } }`);
-  const projectId = myProjects.items.find(
-    (p) => p.name === 'default',
-  )!.entityId;
+  }>(`{ adminRuntimeVariants(limit: 100) { items { entityId name } } }`);
   const { scopedResourceGroups } = await apiGql<{
     scopedResourceGroups: { items: { entityId: string; name: string }[] };
   }>(
@@ -55,7 +58,7 @@ export async function createModelFolder(cleanup: Cleanup) {
   const { myStorageVolumePermissions } = await apiGql<{
     myStorageVolumePermissions: { storageVolumeId: string }[];
   }>(`{ myStorageVolumePermissions { storageVolumeId } }`);
-  const { projectId } = await deploymentContext();
+  const projectId = await defaultProjectId();
   cleanup(() => removeFolders(name));
   const { createVFolder } = await apiGql<{
     createVFolder: { entityId: string };
@@ -152,12 +155,15 @@ export async function findDeployment(
 async function findDeploymentState(name: string) {
   const { adminDeployments } = await apiGql<{
     adminDeployments: {
-      items: Pick<ServerDeployment, 'entityId' | 'state' | 'desiredState'>[];
+      items: Pick<
+        ServerDeployment,
+        'entityId' | 'state' | 'desiredState' | 'managedBy'
+      >[];
     };
   }>(
     `query ($name: String!) {
        adminDeployments(filter: { name: { equals: $name } }, limit: 1) {
-         items { entityId state desiredState }
+         items { entityId state desiredState managedBy }
        }
      }`,
     { name },
@@ -165,7 +171,10 @@ async function findDeploymentState(name: string) {
   return adminDeployments.items[0];
 }
 
-/** Ends the deployment of this name and waits for its replicas to go. */
+/**
+ * Ends the deployment of this name and waits for its replicas to go. A model
+ * deployment is then deleted for good.
+ */
 export async function removeDeployment(name: string) {
   const deployment = await findDeploymentState(name);
   if (!deployment) return;
@@ -185,6 +194,12 @@ export async function removeDeployment(name: string) {
       },
     )
     .toBe('TERMINATED');
+  if (deployment.managedBy === 'MODEL_DEPLOYMENT') {
+    await apiGql(
+      `mutation ($id: UUID!) { purgeModelDeployment(id: $id) { entityId } }`,
+      { id: deployment.entityId },
+    );
+  }
 }
 
 /** A model revision on the folder, at the least resources. */
@@ -249,7 +264,6 @@ export async function createDeployment(
   return { id: createModelDeployment.entityId, name };
 }
 
-/** Adds a revision and, unless told not to, waits for it to become current. */
 export async function addRevision(
   deployment: { id: string; name: string },
   folderId: string,
@@ -276,6 +290,28 @@ export async function addRevision(
     .toBe(2);
 }
 
+async function removeRevisionPreset(name: string) {
+  const { adminDeploymentRevisionPresets } = await apiGql<{
+    adminDeploymentRevisionPresets: { items: { entityId: string }[] };
+  }>(
+    `query ($name: String!) {
+       adminDeploymentRevisionPresets(
+         filter: { name: { equals: $name } }
+         limit: 1
+       ) { items { entityId } }
+     }`,
+    { name },
+  );
+  const preset = adminDeploymentRevisionPresets.items[0];
+  if (!preset) return;
+  await apiGql(
+    `mutation ($id: UUID!) {
+       purgeDeploymentRevisionPreset(id: $id) { entityId }
+     }`,
+    { id: preset.entityId },
+  );
+}
+
 /**
  * A deployment preset for the `nim` runtime, public like every preset, so only
  * a test on the dedicated admin server makes one. Removed afterwards.
@@ -285,9 +321,9 @@ export async function createRevisionPreset(cleanup: Cleanup) {
   const name = uniqueName('preset');
   // Unlike `MEMORY_BYTES`, so a revision made from the preset is told apart.
   const memoryBytes = 2 * Number(MEMORY_BYTES);
-  const { adminCreateDeploymentRevisionPreset } = await apiGql<{
-    adminCreateDeploymentRevisionPreset: { entityId: string };
-  }>(
+  // Registered first, so a create that fails or times out leaves nothing.
+  cleanup(() => removeRevisionPreset(name));
+  await apiGql(
     `mutation ($input: CreateDeploymentRevisionPresetInput!) {
        adminCreateDeploymentRevisionPreset(input: $input) { entityId }
      }`,
@@ -309,14 +345,6 @@ export async function createRevisionPreset(cleanup: Cleanup) {
         },
       },
     },
-  );
-  cleanup(() =>
-    apiGql(
-      `mutation ($id: UUID!) {
-         purgeDeploymentRevisionPreset(id: $id) { entityId }
-       }`,
-      { id: adminCreateDeploymentRevisionPreset.entityId },
-    ),
   );
   return { name, memoryBytes };
 }

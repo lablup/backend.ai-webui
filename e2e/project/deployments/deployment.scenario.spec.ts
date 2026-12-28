@@ -297,7 +297,12 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await page
         .getByRole('button', { name: 'Audit Log', exact: true })
         .click();
-      await expect(rowOf(page, 'CREATE').first()).toBeVisible(PAGE_LOAD);
+      const auditLog = page.getByRole('table').filter({
+        has: page.getByRole('columnheader', { name: 'Triggered By' }),
+      });
+      await expect(rowOf(auditLog, 'Create model deployment')).toBeVisible(
+        PAGE_LOAD,
+      );
     },
   );
 
