@@ -370,12 +370,12 @@ synchronized with the status displayed in the user interface.
 **Description for Service Action Supported in Backend.AI Model Serving**
 
 - `write_file`: This is an action to create a file with the given
-  file name and append control to it. the default access permission is `644`.
+  file name. If the file already exists, its content is replaced. The default access permission is `644`.
 
    - `arg/filename`: Specify the file name
    - `body`: Specify the content to be added to the file.
    - `mode`: Specify the file's access permissions.
-   - `append`: Set whether to overwrite or append content to the file as `True` or `False` .
+   - `append`: The file is always written new, whatever this value is, and its earlier content is lost. To keep that content, use another file name.
 
 - `write_tempfile`: This is an action to create a file with
   a temporary file name (`.py`) and append content to it. If no value is specified for the mode, the default access permission is `644`.
