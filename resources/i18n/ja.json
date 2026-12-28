@@ -1084,7 +1084,7 @@
       "MountPermissionDesc": "受信者のセッションでこのフォルダーを読み取り専用でマウントするか、読み書き可能でマウントするかを指定します。",
       "MountedSessions": "マウント済みセッション",
       "MoveToTrash": "ゴミ箱に移動します",
-      "MoveToTrashDescription": "「{{{folderName}}」をゴミ箱に移動したいですか？",
+      "MoveToTrashDescription": "「{{folderName}}」をゴミ箱に移動したいですか？",
       "MoveToTrashMultipleDescription": "{{folderLength}}フォルダーをトラッシュビンに移動しますか？",
       "MovedToTrashBin": "{{ folderName }} フォルダをゴミ箱に移動しました。",
       "MultipleFolderDeleted": "{{total}}個中{{count}}個のフォルダを削除しました",
@@ -1141,7 +1141,7 @@
       "Invited": "招待に成功",
       "LeaveProjectSharedFolderDesc": "フォルダー「{{folderName}}」はプロジェクト「{{projectName}}」のすべてのメンバーから外れます。退出しますか？",
       "LeaveSharedFolder": "共有フォルダーを残します",
-      "LeaveSharedFolderDesc": "共有フォルダー「{{foldername}}」を残しますか？",
+      "LeaveSharedFolderDesc": "共有フォルダー「{{folderName}}」を残しますか？",
       "NoMoreInvitation": "レビューへの招待はありません。",
       "NoPermissionToLeaveSharedFolder": "この共有フォルダから退出する権限がありません。",
       "Pending": "保留中",
@@ -1825,7 +1825,7 @@
     "Username": "ユーザー名",
     "ValidationIssues": "検証上の問題があります",
     "Value": "値",
-    "ValueRequired": "名前}}を入力してください。",
+    "ValueRequired": "{{ name }}を入力してください。",
     "validation": {
       "LetterNumber-_dot": "文字、数字、-_を許可します。",
       "NumbersOnly": "数字のみを許可します"
@@ -1931,7 +1931,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "この戻り先アドレスは許可されていません。このサーバーと同じサイトのアドレスのみ使用できます。",
-    "ConfirmLoginMessage": "ユーザー名}}でサインインしますか？({{email}}) アカウントでサインインしますか？",
+    "ConfirmLoginMessage": "{{username}}でサインインしますか？({{email}}) アカウントでサインインしますか？",
     "InteractiveLoginWithBackendAI": "Backend.AIのアカウントでログイン",
     "RedirectDestination": "リダイレクト先",
     "ServiceName": "サービス名",
