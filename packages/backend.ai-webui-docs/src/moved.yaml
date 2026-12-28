@@ -3,3 +3,13 @@ deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#user: admin_scheduler.md#fair-share-user
+vfolder.md#rename-folder: vfolder.md#rename-folder
+vfolder.md#delete-folder: vfolder.md#delete-folder
+vfolder.md#pipeline-folders: vfolder.md#pipeline-folders
+vfolder.md#pending-invitations: share_vfolder.md#pending-invitations
+vfolder.md#using-filebrowser: folder_transfer.md#using-filebrowser
+vfolder.md#execute-filebrowser-from-folder-explorer-dialog: folder_transfer.md#execute-filebrowser-from-folder-explorer-dialog
+vfolder.md#create-a-compute-session-with-filebrowser-image: folder_transfer.md#create-a-compute-session-with-filebrowser-image
+vfolder.md#basic-usage-examples-of-filebrowser: folder_transfer.md#basic-usage-examples-of-filebrowser
+vfolder.md#using-sftp-server: folder_transfer.md#using-sftp-server
+vfolder.md#execute-sftp-server-from-folder-explorer-dialog-in-data-page: folder_transfer.md#execute-sftp-server-from-folder-explorer-dialog-in-data-page
