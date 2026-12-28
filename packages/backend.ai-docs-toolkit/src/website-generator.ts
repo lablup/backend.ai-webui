@@ -609,6 +609,8 @@ export async function generateWebsite(
 
   // Aggregate counters used for the post-build summary / strict gate.
   const allDiagnostics: LinkDiagnostic[] = [];
+  /** Languages that do not need a line of `moved.yaml`, by source folder and line. */
+  const unusedMoves = new Map<string, number>();
   const imageStats = { total: 0, withDims: 0 };
   // FR-2722: image optimization stats — only populated when the flag is on.
   const optimizeStats = newOptimizeImageStats();
@@ -829,6 +831,7 @@ export async function generateWebsite(
           assetsDir,
           assetManifest,
           allDiagnostics,
+          unusedMoves,
           imageStats,
           pageRegistry,
           seoBase: {
@@ -868,6 +871,7 @@ export async function generateWebsite(
         assetsDir,
         assetManifest,
         allDiagnostics,
+        unusedMoves,
         imageStats,
         pageRegistry,
         seoBase: {
@@ -1177,6 +1181,7 @@ async function buildLanguage(args: {
   assetsDir: string;
   assetManifest: AssetManifest;
   allDiagnostics: LinkDiagnostic[];
+  unusedMoves: Map<string, number>;
   imageStats: { total: number; withDims: number };
   pageRegistry: VersionPageRegistry;
   seoBase: SeoBaseContext;
@@ -1198,6 +1203,7 @@ async function buildLanguage(args: {
     versionLabel,
     loadedVersions,
     allDiagnostics,
+    unusedMoves,
     imageStats,
     pageRegistry,
     seoBase,
@@ -1243,20 +1249,30 @@ async function buildLanguage(args: {
   for (const d of langDiagnostics) allDiagnostics.push(d);
 
   const moved = loadMovedAddresses(config.srcDir, pageUrls);
-  const { forwards, problems } = moved
+  const { forwards, problems, unused } = moved
     ? resolveForwards({
         moved,
         lang,
         chapters,
         sourceIds: config.markdown?.headingIds === "source",
       })
-    : { forwards: undefined, problems: [] };
-  const movedDiagnostics = problems.map(
-    (problem): LinkDiagnostic => ({
+    : { forwards: undefined, problems: [], unused: [] };
+  // Wrong only when every language says so, which the last one knows.
+  const unneeded = unused.filter((line) => {
+    const key = `${config.srcDir}#${line}`;
+    const count = (unusedMoves.get(key) ?? 0) + 1;
+    unusedMoves.set(key, count);
+    return count === bookConfig.languages.length;
+  });
+  const movedDiagnostics = [
+    ...problems.map((problem) => `[${lang}] ${problem}`),
+    ...unneeded,
+  ].map(
+    (message): LinkDiagnostic => ({
       type: "moved-address",
       anchorId: "",
       sourceFile: MOVED_FILE,
-      message: `[${lang}] ${problem}`,
+      message,
     }),
   );
   reportLinkDiagnostics(movedDiagnostics);
