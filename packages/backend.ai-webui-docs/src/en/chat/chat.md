@@ -71,9 +71,9 @@ To add another chat card, click **Add comparison chat** in the chat card's heade
 
 <a id="synchronize-input"></a>
 
-### Synchronize input
+### Ask several models at once
 
-To ask several models the same thing at once, turn on **Sync chat input** at the top right of each card. What you type or attach in one of these cards appears in the others. When you send it, all of them send it.
+Turn on **Sync chat input** at the top right of each card. What you type or attach in one of these cards appears in the others. When you send it, all of them send it.
 
 ![=775px](../images/synchronized_input.webp)
 
@@ -97,7 +97,11 @@ Click **More actions** (⋮) at the top right of the card, then:
 
 To start a new chat, click **New Chat** (`+`). To rename the open chat, click the pencil next to its title.
 
-To delete a chat, click **Delete Chat** next to it in **History**. It is deleted at once.
+:::danger
+A deleted chat cannot be restored, and you are not asked to confirm.
+:::
+
+To delete a chat, click **Delete Chat** next to it in **History**.
 
 Chats are kept only in this browser, so you do not see them on another computer. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.
 
@@ -129,7 +133,7 @@ The messages mean:
 
 **Select Token** lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used.
 
-A token created with **No Expiration** shows the date `Dec 31, 2099`. **No Expiration** is shown only for a token without any expiry date.
+A token created with **No Expiration** shows the date `Dec 31, 2099`.
 
 If the list is empty, click **Access Token Settings** (the gear icon) and [create a token](#generating-tokens). When you come back, the new token is in the list.
 

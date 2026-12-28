@@ -12,9 +12,9 @@ Move files between your computer and a storage folder in one of three ways:
 |---|---|
 | A few files | **Upload** and **Download** in the [folder explorer](#explore-folder) |
 | Whole directories, or to move files between directories | FileBrowser |
-| Large files, or with commands such as `scp` and `rsync` | The SFTP server |
+| Large files, or files you copy with `scp` or `rsync` | The SFTP server |
 
-FileBrowser and the SFTP server each run in a session of their own. Delete the session when you are done.
+FileBrowser and the SFTP server each run in a session of their own. Terminate the session when you are done.
 
 <a id="using-filebrowser"></a>
 
@@ -81,7 +81,7 @@ Before you start, register your SSH public key in [SSH Keypair Management](#user
 Copy your files into `/home/work/<folder name>`. Files in any other place are lost when the session ends.
 :::
 
-The number of these sessions is limited. A session that transfers nothing for some time may be deleted automatically. You find them under **Upload Sessions** on the **Sessions** page.
+The number of these sessions is limited. A session that transfers nothing for some time may be terminated automatically. You find them under **Upload Sessions** on the **Sessions** page.
 
 If **Run SFTP server** is disabled, point at it to see the reason. It needs:
 

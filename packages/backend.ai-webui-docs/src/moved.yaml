@@ -3,8 +3,10 @@ deployment.md#environments: deployment_settings.md#revision-environments
 deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
 admin_menu.md#user: admin_scheduler.md#fair-share-user
+vfolder.md#edit-text-files: vfolder.md#edit-text-files
 vfolder.md#rename-folder: vfolder.md#rename-folder
 vfolder.md#delete-folder: vfolder.md#delete-folder
+vfolder.md#restore-or-permanently-delete: vfolder.md#restore-or-permanently-delete
 vfolder.md#pipeline-folders: vfolder.md#pipeline-folders
 vfolder.md#pending-invitations: share_vfolder.md#pending-invitations
 vfolder.md#using-filebrowser: folder_transfer.md#using-filebrowser

@@ -102,4 +102,4 @@ Create the folder in the project, and every member can use it without an invitat
 
 At first, the members can only read the folder in their sessions. To let them write, set the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders).
 
-To mount the folder in every session of the project, turn on **Auto-mount settings** in the same dialog. See [Auto-mounted folders](#automount-folder).
+To mount the folder in every session of the project, turn on **Auto-mount settings** when you create the folder. See [Auto-mounted folders](#automount-folder).

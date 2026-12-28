@@ -6,7 +6,7 @@ navTitle: Mount Storage Folders
 
 # Mount storage folders in a session
 
-Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is deleted. All other files, including those directly under `/home/work/`, are lost.
+Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated. All other files, including those directly under `/home/work/`, are lost.
 
 <a id="session-mounts"></a>
 
@@ -63,7 +63,7 @@ Packages you install in a session are lost with it. Install them in an auto-moun
 
 <a id="using-pip-with-automountfolder"></a>
 
-### Install Python packages via pip
+### Install Python packages with pip
 
 `pip` installs your own packages in `/home/work/.local`.
 
@@ -79,7 +79,7 @@ New sessions can use `tqdm` without installing it again. Packages are kept apart
 
 <a id="using-linuxbrew-with-automountfolder"></a>
 
-### Install packages via Homebrew
+### Install packages with Homebrew
 
 `apt` and `yum` need `root`, which sessions do not give you unless your administrator allows it. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) works without `sudo`.
 
