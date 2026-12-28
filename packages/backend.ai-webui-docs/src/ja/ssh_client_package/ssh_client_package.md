@@ -12,7 +12,7 @@ navTitle: クライアントパッケージでSSH接続
 
 ## クライアントをインストールする
 
-クライアントは、サーバーと同じバージョンでなければなりません。バージョンを確認するには、WebUIの右上のユーザーアイコンをクリックし、**Backend.AIについて**をクリックします。
+クライアントは、サーバーと同じバージョンでなければなりません。バージョンを確認するには、WebUIの右上の自分の名前をクリックし、**Backend.AIについて**をクリックします。
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
@@ -100,4 +100,4 @@ backend.ai ssh my-session
      test_file.xlsx work@127.0.0.1:/home/work/myfolder/
    ```
 
-4. 終わったら、最初のターミナルで`Ctrl-C`を押してトンネルを閉じます。
+4. 終わったら、最初のターミナルで`Ctrl+C`を押してトンネルを閉じます。
