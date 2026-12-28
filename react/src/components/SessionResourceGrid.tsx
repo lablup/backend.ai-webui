@@ -135,6 +135,8 @@ const SessionPopoverContent: React.FC<{
   slotLabel: (slot: string) => string;
   slotUnit: (slot: string) => string;
 }> = ({ session, slotLabel, slotUnit }) => {
+  // Compiling would freeze the elapsed time while the popover stays open.
+  'use no memo';
   const { t } = useTranslation();
   const elapsed = elapsedRange(session);
   const ioRead = parseFloat(session.liveStat.io_read?.current ?? '');
