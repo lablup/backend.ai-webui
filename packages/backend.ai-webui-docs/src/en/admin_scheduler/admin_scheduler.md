@@ -49,7 +49,7 @@ The page has four steps: **Resource Group**, **Domain**, **Project** and **User*
 
 ![](../images/fair_share_domain_page.webp)
 
-The field always shows the weight in use, even when that is the default. If you click **OK** without clearing it, the number is saved as a weight of its own. The row then no longer follows the **Default Weight**.
+The **Weight** field always shows the weight in use, even when that is the default. If you click **OK** without clearing it, the number is saved as a weight of its own. The row then no longer follows the **Default Weight**.
 
 1. Go to the step of the domain, project or user.
 2. Click **Settings** next to the name. In the **User** step it is next to the email.

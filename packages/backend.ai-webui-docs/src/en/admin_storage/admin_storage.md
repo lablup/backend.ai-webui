@@ -46,7 +46,7 @@ A project folder has every permission that its domain or its project grants. To 
 
 ![](../images/project_folder_permission_tab.webp)
 
-1. Open the **Project Folder Permissions** tab. It shows your current domain and its projects, not those of other domains.
+1. Open the **Project Folder Permissions** tab. It shows only your current domain and its projects.
 2. Click **Edit Permissions** next to the domain or a project.
 3. Select the permissions.
 4. Click **Save**.
@@ -69,7 +69,7 @@ For their own folders, users have every permission that at least one of these gr
 - their domain
 - a project they belong to
 
-This tab changes the keypair resource policies. To take a permission away, remove it from all three. Those of the domain and the projects are on the **Project Folder Permissions** tab. Removing them there also affects project folders.
+This tab changes the keypair resource policies. To take a permission away, remove it from all three. The permissions of the domain and the projects are on the **Project Folder Permissions** tab. Removing them there also takes them away for project folders.
 
 ![](../images/user_folder_permission_tab.webp)
 

@@ -92,7 +92,7 @@ In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)**, **Ma
 
 Servers with fractional GPUs count them in fGPU. There, the limit on whole GPUs has no effect, so set the one for fGPU. The resources of an [agent](#manage-agent-nodes) show which kind it has.
 
-A host that you add to **Allowed hosts** comes with every folder permission. To allow less, change the [user folder permissions](#user-folder-permission) of the host. Removing a host here does not block it for users whose domain or project also allows it. Take it away there in the [project folder permissions](#project-folder-permission).
+A host that you add to **Allowed hosts** comes with every folder permission. To allow less, change the [user folder permissions](#user-folder-permission) of the host. Removing a host here does not block it for users whose domain or project also allows it. To remove it for them too, change the [project folder permissions](#project-folder-permission).
 
 The table also has the column **Max Pending Session Resource Slots**, the resources that waiting sessions can hold. You cannot change this value in the WebUI.
 
