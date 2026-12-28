@@ -76,7 +76,7 @@ export const docs = {
       name: 'inputMinWidth',
       type: 'number',
       description:
-        'Accepted for source compatibility and not applied; the number column carries a fixed 190px minimum width.',
+        'Accepted for source compatibility and not applied. The number column is at least 190px wide, and up to 242px for a number too long for that.',
     },
     {
       name: 'addonPrefix',
