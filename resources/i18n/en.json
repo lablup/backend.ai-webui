@@ -437,6 +437,7 @@
     "Yes": "Yes"
   },
   "chatui": {
+    "AttachmentNotStored": "Attachment not stored due to the browser storage limit",
     "Attachments": "Attachments",
     "CannotFindModel": "LLM models not found. Verify the base path and token compatibility with OpenAI, then press 'Refresh Model Information'",
     "ChatTitle": "Chat title",
@@ -447,6 +448,9 @@
     "Deployment": "Deployment",
     "DeploymentModels": "{{name}}'s Models",
     "History": "History",
+    "HistoryAttachmentsNotStored": "The browser storage for chat history is full. Some attachments are not saved with your chat history.",
+    "HistoryNotStored": "The browser storage for chat history is full. Recent changes to this chat will be gone after a reload.",
+    "HistoryOlderChatsNotStored": "The browser storage for chat history is full. Older chats are no longer saved and will be gone after a reload.",
     "NewChat": "New Chat",
     "NoDesiredReplicas": "The desired replica count for this deployment is 0, so it cannot respond. Set the desired replica count to 1 or more to use it.",
     "SelectAgent": "Select Agent",
