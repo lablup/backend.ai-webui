@@ -33,7 +33,7 @@ navTitle: ฟีเจอร์ผู้ดูแลระบบ
 | **เซสชัน** | [ค้นหาและยุติเซสชันของผู้ใช้ทุกคน](#admin-sessions) และ[กำหนดลำดับของเซสชันที่รออยู่](#unified-view-for-pending-sessions) |
 | **การปรับใช้** | จัดการ[การปรับใช้](#admin-deployments-page) [คลังโมเดล](#admin-model-store-management) [พรีเซ็ตการปรับใช้](#deployment-presets) [พารามิเตอร์ของรันไทม์](#runtime-variant-presets) และ[พรีเซ็ต Prometheus](#prometheus-query-presets) |
 | **สภาพแวดล้อม** | จัดการ[อิมเมจ พรีเซ็ตทรัพยากร และรีจิสทรี](#manage-images) |
-| **Reservoir** | นำโมเดลจาก Hugging Face เข้ามาในโฟลเดอร์โมเดล แสดงเฉพาะเมื่อเปิดใช้งานในคลัสเตอร์ |
+| **Reservoir** | นำโมเดลจาก Hugging Face เข้ามาในโฟลเดอร์โมเดล แสดงเมื่อเปิด **เปิดใช้งาน Reservoir** ใน[การตั้งค่าระบบ](#system-settings) |
 | **ตัวจัดกำหนดการ** | [แบ่งทรัพยากรระหว่างผู้ใช้อย่างเป็นธรรม](#fair-share-scheduler) |
 | **นโยบายทรัพยากร** | [จำกัดทรัพยากรและเซสชันของคีย์แพร์ และโฟลเดอร์ของผู้ใช้หรือโปรเจกต์](#manage-resource-policy) |
 
