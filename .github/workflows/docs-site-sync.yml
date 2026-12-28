@@ -74,4 +74,6 @@ jobs:
 
       - name: Wait until the site is current
         if: ${{ steps.check.outputs.stale == 'true' }}
-        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check --wait-minutes 30
+        env:
+          INPUTS: ${{ steps.check.outputs.inputs }}
+        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs wait 30 "$INPUTS"

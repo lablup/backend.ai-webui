@@ -10,6 +10,7 @@ import {
   findDrift,
   groupStableTags,
   hashDocsDependencies,
+  hashInputs,
   readDrift,
   resolveVersions,
   SITE_INPUTS,
@@ -235,6 +236,42 @@ test("a push during the wait does not fail a site that caught up", async () => {
   assert.deepEqual(drift, []);
 });
 
+test("a push that changes the site ends the wait, so that its own run can start", async () => {
+  // The build of "a" failed, or built a commit between two readings.
+  for (const published of ["old", "between"]) {
+    const drift = await readDrift({
+      readExpected: answers(state("a"), state("a"), state("b")),
+      readPublished: answers(state("old"), state(published)),
+      waitFor: hashInputs(state("a")),
+      waitMs: 5_000,
+      pollMs: 1,
+    });
+    assert.deepEqual(drift, []);
+  }
+});
+
+test("a push between the check and the wait ends the wait too", async () => {
+  const drift = await readDrift({
+    readExpected: answers(state("b")),
+    readPublished: answers(state("a")),
+    waitFor: hashInputs(state("a")),
+    waitMs: 5_000,
+    pollMs: 1,
+  });
+  assert.deepEqual(drift, []);
+});
+
+test("a new archive or release does not end the wait", async () => {
+  const drift = await readDrift({
+    readExpected: answers(state("a"), { ...state("a"), versions: [{ label: "26.11" }] }),
+    readPublished: answers(state("old")),
+    waitFor: hashInputs(state("a")),
+    waitMs: 20,
+    pollMs: 1,
+  });
+  assert.notDeepEqual(drift, []);
+});
+
 test("reports the drift when the wait ends", async () => {
   const drift = await readDrift({
     readExpected: answers(state("a")),
@@ -270,7 +307,7 @@ test("the files the config names outside the package are compared", () => {
 
 const DOCS = "packages/backend.ai-webui-docs";
 const TOOLKIT = "packages/backend.ai-docs-toolkit";
-const lockfile = ({ marked = "12.0.2", deep = "1.0.0", other = "1.0.0" } = {}) =>
+const lockfile = ({ marked = "12.0.2", deep = "1.0.0", other = "1.0.0", shared = "1.0.0" } = {}) =>
   stringify({
     importers: {
       [DOCS]: { devDependencies: { "backend.ai-docs-toolkit": { version: "link:../toolkit" } } },
@@ -282,8 +319,10 @@ const lockfile = ({ marked = "12.0.2", deep = "1.0.0", other = "1.0.0" } = {}) =
     packages: {},
     snapshots: {
       [`marked@${marked}`]: { dependencies: { deep } },
-      [`deep@${deep}`]: { optionalDependencies: { marked } },
-      "typescript@7.0.2": {},
+      [`deep@${deep}`]: { optionalDependencies: { marked }, dependencies: { shared } },
+      "typescript@7.0.2": { dependencies: { a: "shared@1.0.0", b: "shared@2.0.0" } },
+      "shared@1.0.0": {},
+      "shared@2.0.0": {},
       [`other@${other}`]: {},
     },
   });
@@ -293,6 +332,8 @@ test("only the packages the docs install change the dependency hash", () => {
   assert.equal(hashDocsDependencies(lockfile({ other: "2.0.0" })), hash);
   assert.notEqual(hashDocsDependencies(lockfile({ marked: "12.0.3" })), hash);
   assert.notEqual(hashDocsDependencies(lockfile({ deep: "1.0.1" })), hash);
+  // `deep` moves to a version of `shared` that is already installed for another package.
+  assert.notEqual(hashDocsDependencies(lockfile({ shared: "2.0.0" })), hash);
   assert.match(hashDocsDependencies(readRoot("pnpm-lock.yaml")), /^[0-9a-f]{64}$/);
 });
 

@@ -6,8 +6,10 @@
 //       rewrite `versions:` in this checkout's docs-toolkit.config.yaml
 //   node scripts/site-versions.mjs record    # amplify.yml, after the build:
 //       write dist/web/site-versions.json, what this build was made from
-//   node scripts/site-versions.mjs check [--wait-minutes N]   # docs-site-sync.yml:
-//       compare that published file with the repository
+//   node scripts/site-versions.mjs check   # docs-site-sync.yml: compare that
+//       published file with the repository
+//   node scripts/site-versions.mjs wait <minutes> <inputs>   # docs-site-sync.yml:
+//       repeat it until the site is current; <inputs> is an output of `check`
 //
 // Every command fails instead of guessing when GitHub cannot be read: a failed
 // Amplify build keeps the previous site.
@@ -222,33 +224,41 @@ export async function assetExists(url, options) {
   return status !== 404;
 }
 
+const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+
+/** Names the state of `main` a site is built from, whatever its versions are. */
+export const hashInputs = ({ inputs }) => sha256(JSON.stringify(inputs));
+
 /**
- * Hash of the packages the docs packages install, dependencies of dependencies
- * included. Nearly every change to the lockfile is about other packages.
+ * Hash of the packages the docs packages install and of which one uses which,
+ * dependencies of dependencies included. Nearly every change to the lockfile
+ * is about other packages.
  */
 export function hashDocsDependencies(lockfile) {
   // The first document of a two-document lockfile holds pnpm itself.
   const { importers, packages, snapshots } = parseAllDocuments(lockfile).at(-1).toJS();
-  const seen = new Map();
-  const visit = (dependencies = {}) => {
+  const seen = new Set();
+  const lines = [];
+  const visit = (parent, dependencies = {}) => {
     for (const [name, entry] of Object.entries(dependencies)) {
       const version = entry.version ?? entry;
       if (version.startsWith("link:")) continue;
       // An aliased package is listed under its own name, `npm:` aside.
       const key = [`${name}@${version}`, version].find((k) => k in snapshots);
       if (!key) throw new Error(`pnpm-lock.yaml has no entry for ${name}@${version}`);
+      lines.push(`${parent} > ${name}: ${key}`);
       if (seen.has(key)) continue;
-      seen.set(key, packages[key.replace(/\(.*$/, "")]?.resolution);
-      visit(snapshots[key].dependencies);
-      visit(snapshots[key].optionalDependencies);
+      seen.add(key);
+      lines.push(`${key} ${JSON.stringify(packages[key.replace(/\(.*$/, "")]?.resolution)}`);
+      visit(key, snapshots[key].dependencies);
+      visit(key, snapshots[key].optionalDependencies);
     }
   };
   for (const path of [DOCS_PATH, TOOLKIT_PATH]) {
-    visit(importers[path].dependencies);
-    visit(importers[path].devDependencies);
+    visit(path, importers[path].dependencies);
+    visit(path, importers[path].devDependencies);
   }
-  const lines = [...seen].map(([key, resolution]) => `${key} ${JSON.stringify(resolution)}`);
-  return createHash("sha256").update(lines.sort().join("\n")).digest("hex");
+  return sha256(lines.sort().join("\n"));
 }
 
 /** What the site takes from `commit`, by path. */
@@ -321,11 +331,21 @@ async function readExpected() {
 
 /**
  * The drift of the site; empty when it matches any state the repository had
- * since the first reading, because a later push starts a run of its own.
- * Reads until `waitMs` is over, or without it until one reading succeeds, at
- * most three times. Throws when the last reading failed.
+ * since the first reading. Reads until `waitMs` is over, or without it until
+ * one reading succeeds, at most three times. Throws when the last reading
+ * failed.
+ *
+ * `waitFor` is the `hashInputs` the build was requested for. Once `main` has
+ * other inputs the wait ends without drift: the push that changed them has a
+ * run of its own, which cannot start before this one ends.
  */
-export async function readDrift({ readExpected, readPublished, waitMs = 0, pollMs = 60_000 }) {
+export async function readDrift({
+  readExpected,
+  readPublished,
+  waitFor,
+  waitMs = 0,
+  pollMs = 60_000,
+}) {
   const deadline = Date.now() + waitMs;
   const seen = [];
   for (let attempt = 1; ; attempt++) {
@@ -335,6 +355,10 @@ export async function readDrift({ readExpected, readPublished, waitMs = 0, pollM
       const published = await readPublished();
       const drifts = seen.map((expected) => findDrift(expected, published));
       if (drifts.some((drift) => drift.length === 0)) return [];
+      if (waitFor && hashInputs(seen.at(-1)) !== waitFor) {
+        console.log("main has changed since the build was requested; its own run takes over.");
+        return [];
+      }
       if (isLast || waitMs === 0) return drifts.at(-1);
     } catch (error) {
       if (isLast) throw error;
@@ -344,27 +368,42 @@ export async function readDrift({ readExpected, readPublished, waitMs = 0, pollM
   }
 }
 
-/** Without `--wait-minutes`, reports drift as an output; with it, fails on drift. */
-async function checkCommand(waitMinutes) {
-  const waitMs = waitMinutes * 60_000;
-  const drift = await readDrift({ readExpected, readPublished, waitMs });
+/** Reports drift, and the inputs it was measured against, as step outputs. */
+async function checkCommand() {
+  let expected;
+  const drift = await readDrift({
+    readExpected: async () => (expected = await readExpected()),
+    readPublished,
+  });
   console.log(drift.length ? drift.join("\n") : "The docs site is current.");
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `stale=${drift.length > 0}\n`);
-  }
-  if (waitMinutes > 0 && drift.length > 0) {
-    throw new Error(`the docs site is still not current after ${waitMinutes} minutes`);
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `stale=${drift.length > 0}\ninputs=${hashInputs(expected)}\n`,
+    );
   }
 }
 
-async function main([command, flag, value]) {
-  if (command === "resolve") return resolveCommand();
-  if (command === "record") return recordCommand();
-  if (command === "check" && flag === undefined) return checkCommand(0);
-  if (command === "check" && flag === "--wait-minutes" && Number(value) > 0) {
-    return checkCommand(Number(value));
+async function waitCommand(minutes, waitFor) {
+  const drift = await readDrift({
+    readExpected,
+    readPublished,
+    waitFor,
+    waitMs: minutes * 60_000,
+  });
+  if (drift.length === 0) return console.log("Nothing left to wait for.");
+  console.log(drift.join("\n"));
+  throw new Error(`the docs site is still not current after ${minutes} minutes`);
+}
+
+async function main([command, ...args]) {
+  if (command === "resolve" && args.length === 0) return resolveCommand();
+  if (command === "record" && args.length === 0) return recordCommand();
+  if (command === "check" && args.length === 0) return checkCommand();
+  if (command === "wait" && args.length === 2 && Number(args[0]) > 0 && args[1]) {
+    return waitCommand(Number(args[0]), args[1]);
   }
-  throw new Error("usage: site-versions.mjs resolve | record | check [--wait-minutes N]");
+  throw new Error("usage: site-versions.mjs resolve | record | check | wait <minutes> <inputs>");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
