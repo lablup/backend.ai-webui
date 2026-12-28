@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Users" />
   <meta name="twitter:description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T18:17:35.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c04e13f)">v26.11.0-alpha.0 (c04e13f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -341,7 +341,7 @@
 <td>The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click <a href="#inactivate-user-account"><strong>Activate</strong></a>. You can choose this status only when you create an account</td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">Changing the status does not change the user&#39;s keypairs. When you deactivate an account, its keypairs stay active on the <strong>Credentials</strong> tab, but they do not work until the account is active again. An account that was created with another status than <strong>Active</strong>, for example by signing up, has an inactive keypair. Activating the account is not enough: the user can log in only after you also <a href="./admin_credentials.html#bulk-activate-deactivate-credentials">activate the keypair</a>.</p>
+<p data-bai-block="50">Changing the status does not change the user&#39;s keypairs. When you deactivate an account, its keypairs stay active on the <strong>Credentials</strong> tab, but they do not work until the account is active again. An account that was created with another status than <strong>Active</strong>, for example by signing up, has an inactive keypair. So does an account whose owner used <strong>Leave Service</strong>. Activating the account is not enough: the user can log in only after you also <a href="./admin_credentials.html#bulk-activate-deactivate-credentials">activate the keypair</a>.</p>
 <p><a id="bulk-create-users"></a></p>
 <h2 data-bai-block="51" id="admin_users-create-several-users-at-once">Create several users at once<a class="hash-link" href="#admin_users-create-several-users-at-once" aria-label="Direct link to Create several users at once">#</a></h2>
 <p data-bai-block="52">Use this when the accounts can have numbered names, for example for a class.</p>
@@ -506,7 +506,7 @@
 <p data-bai-block="118">To reactivate the user:</p>
 <ol>
 <li data-bai-block="119">Open the <strong>Inactive</strong> list.</li>
-<li data-bai-block="120">Click <strong>Activate</strong> next to the email address and confirm. If the account was not created as <strong>Active</strong>, also <a href="#user-status">activate its keypair</a>.</li>
+<li data-bai-block="120">Click <strong>Activate</strong> next to the email address and confirm. Then look for the user&#39;s keypair on the <strong>Credentials</strong> tab. If it is in the <strong>Inactive</strong> list, <a href="./admin_credentials.html#bulk-activate-deactivate-credentials">activate it</a> too, or the user cannot log in.</li>
 </ol>
 <p><a id="unblock-login"></a></p>
 <h2 data-bai-block="121" id="admin_users-unblock-a-login">Unblock a login<a class="hash-link" href="#admin_users-unblock-a-login" aria-label="Direct link to Unblock a login">#</a></h2>
@@ -532,8 +532,8 @@
 <li data-bai-block="131">Open the <strong>Inactive</strong> list.</li>
 <li data-bai-block="132">For one user, click <strong>Permanently Delete</strong> (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.</li>
 <li data-bai-block="133">Choose what happens to the users&#39; shared folders and deployments:<ul>
-<li data-bai-block="134"><strong>Delete shared virtual folders as well?</strong> If you select it, folders that other users have accepted are deleted too. If not, they move to your account.</li>
-<li data-bai-block="135"><strong>Delete created deployments as well?</strong> If you select it, their deployments are deleted too. If not, the deployments become yours.</li>
+<li data-bai-block="134"><strong>Delete shared virtual folders as well?</strong> If you select it, folders that other users have accepted are deleted too. If not, you become their owner, but they stay in the deleted user&#39;s personal project. If the <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">retention policy</a> is turned on, that project is deleted later, together with these folders and their files. Copy the files you want to keep to a folder that you create yourself.</li>
+<li data-bai-block="135"><strong>Delete created deployments as well?</strong> If you select it, their deployments are deleted too. If not, the deployments become yours. The <strong>PROJECTS</strong> policy also deletes the ones that the user created in their personal project.</li>
 </ul>
 </li>
 <li data-bai-block="136">Type the phrase shown in the dialog and click <strong>Permanently Delete</strong>.</li>

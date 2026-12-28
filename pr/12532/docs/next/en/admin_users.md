@@ -85,7 +85,7 @@ To set a new password, fill in both **New Password** and **New password (again)*
 | **Inactive (include keypair)** | The same effect as **Inactive**; despite the name, the keypairs do not change. The server records the account as deleted and refuses edits until it is active again. **Inactive** is usually the better choice |
 | **Before Verification** | The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click [**Activate**](#inactivate-user-account). You can choose this status only when you create an account |
 
-Changing the status does not change the user's keypairs. When you deactivate an account, its keypairs stay active on the **Credentials** tab, but they do not work until the account is active again. An account that was created with another status than **Active**, for example by signing up, has an inactive keypair. Activating the account is not enough: the user can log in only after you also [activate the keypair](admin_credentials.md#bulk-activate-deactivate-credentials).
+Changing the status does not change the user's keypairs. When you deactivate an account, its keypairs stay active on the **Credentials** tab, but they do not work until the account is active again. An account that was created with another status than **Active**, for example by signing up, has an inactive keypair. So does an account whose owner used **Leave Service**. Activating the account is not enough: the user can log in only after you also [activate the keypair](admin_credentials.md#bulk-activate-deactivate-credentials).
 
 <a id="bulk-create-users"></a>
 
@@ -203,7 +203,7 @@ Deactivate an account to stop its owner from logging in. Usage records, folders,
 To reactivate the user:
 
 1. Open the **Inactive** list.
-2. Click **Activate** next to the email address and confirm. If the account was not created as **Active**, also [activate its keypair](#user-status).
+2. Click **Activate** next to the email address and confirm. Then look for the user's keypair on the **Credentials** tab. If it is in the **Inactive** list, [activate it](admin_credentials.md#bulk-activate-deactivate-credentials) too, or the user cannot log in.
 
 <a id="unblock-login"></a>
 
@@ -231,8 +231,8 @@ Only accounts in the **Inactive** list can be deleted. The list also holds accou
 1. Open the **Inactive** list.
 2. For one user, click **Permanently Delete** (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.
 3. Choose what happens to the users' shared folders and deployments:
-   - **Delete shared virtual folders as well?** If you select it, folders that other users have accepted are deleted too. If not, they move to your account.
-   - **Delete created deployments as well?** If you select it, their deployments are deleted too. If not, the deployments become yours.
+   - **Delete shared virtual folders as well?** If you select it, folders that other users have accepted are deleted too. If not, you become their owner, but they stay in the deleted user's personal project. If the **PROJECTS** [retention policy](admin_maintenance.md#data-retention) is turned on, that project is deleted later, together with these folders and their files. Copy the files you want to keep to a folder that you create yourself.
+   - **Delete created deployments as well?** If you select it, their deployments are deleted too. If not, the deployments become yours. The **PROJECTS** policy also deletes the ones that the user created in their personal project.
 4. Type the phrase shown in the dialog and click **Permanently Delete**.
 
 ![=520px](images/purge_users_modal.webp)

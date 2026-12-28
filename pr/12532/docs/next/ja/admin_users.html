@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ユーザー管理" />
   <meta name="twitter:description" content="スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 &gt; ユーザー管理を開きます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T18:12:52.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー管理","inLanguage":"ja","description":"スーパー管理者は、このページでユーザーのアカウントを管理します。管理者コンソールで運用 > ユーザー管理を開きます。","dateModified":"2026-12-28T18:17:35.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4345a7b)">v26.11.0-alpha.0 (4345a7b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c04e13f)">v26.11.0-alpha.0 (c04e13f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -341,7 +341,7 @@
 <td>メールまたは管理者による確認を待っています。ログインできません。承認するには、<a href="#inactivate-user-account"><strong>活性化</strong></a>をクリックします。このステータスを選択できるのは、アカウントを作成するときだけです</td>
 </tr>
 </tbody></table>
-<p data-bai-block="50">ステータスを変えても、ユーザーのキーペアは変わりません。アカウントを非アクティブにすると、キーペアは<strong>資格情報</strong>タブではアクティブのままですが、アカウントがアクティブに戻るまで使えません。サインアップで作成されたアカウントなど、最初のステータスが<strong>アクティブ</strong>ではなかったアカウントでは、キーペアも非アクティブです。アカウントを活性化するだけでは、ユーザーはログインできません。<a href="./admin_credentials.html#bulk-activate-deactivate-credentials">キーペアも活性化</a>してください。</p>
+<p data-bai-block="50">ステータスを変えても、ユーザーのキーペアは変わりません。アカウントを非アクティブにすると、キーペアは<strong>資格情報</strong>タブではアクティブのままですが、アカウントがアクティブに戻るまで使えません。サインアップで作成されたアカウントなど、最初のステータスが<strong>アクティブ</strong>ではなかったアカウントでは、キーペアも非アクティブです。本人が<strong>サービスを終了する</strong>を使ったアカウントも同じです。このようなアカウントのユーザーは、アカウントを活性化するだけではログインできません。<a href="./admin_credentials.html#bulk-activate-deactivate-credentials">キーペアも活性化</a>してください。</p>
 <p><a id="bulk-create-users"></a></p>
 <h2 data-bai-block="51" id="admin_users-複数のユーザーをまとめて作成する">複数のユーザーをまとめて作成する<a class="hash-link" href="#admin_users-複数のユーザーをまとめて作成する" aria-label="Direct link to 複数のユーザーをまとめて作成する">#</a></h2>
 <p data-bai-block="52">授業用など、番号付きの名前でよいアカウントに使います。</p>
@@ -506,7 +506,7 @@
 <p data-bai-block="118">ユーザーを元に戻すには、次のようにします。</p>
 <ol>
 <li data-bai-block="119"><strong>非アクティブ</strong>の一覧を開きます。</li>
-<li data-bai-block="120">メールアドレスの横の<strong>活性化</strong>をクリックし、確定します。最初のステータスが<strong>アクティブ</strong>ではなかったアカウントでは、<a href="#user-status">キーペアも活性化</a>します。</li>
+<li data-bai-block="120">メールアドレスの横の<strong>活性化</strong>をクリックし、確定します。次に、<strong>資格情報</strong>タブでユーザーのキーペアを探します。<strong>非アクティブ</strong>の一覧にある場合は、<a href="./admin_credentials.html#bulk-activate-deactivate-credentials">キーペアも活性化</a>します。活性化しないと、ユーザーはログインできません。</li>
 </ol>
 <p><a id="unblock-login"></a></p>
 <h2 data-bai-block="121" id="admin_users-ログインのブロックを解除する">ログインのブロックを解除する<a class="hash-link" href="#admin_users-ログインのブロックを解除する" aria-label="Direct link to ログインのブロックを解除する">#</a></h2>
@@ -532,8 +532,8 @@
 <li data-bai-block="131"><strong>非アクティブ</strong>の一覧を開きます。</li>
 <li data-bai-block="132">1人の場合は、メールアドレスの横の<strong>完全に削除</strong>（ゴミ箱アイコン）をクリックします。複数の場合は、チェックボックスで選択し、表の上のゴミ箱ボタンをクリックします。</li>
 <li data-bai-block="133">ユーザーの共有フォルダとデプロイをどうするかを選択します。<ul>
-<li data-bai-block="134"><strong>共有された仮想フォルダも削除しますか？</strong> 選択すると、ほかのユーザーが招待を承諾したフォルダも削除されます。選択しないと、自分のアカウントに移ります。</li>
-<li data-bai-block="135"><strong>作成されたデプロイも削除しますか？</strong> 選択すると、そのユーザーのデプロイも削除されます。選択しないと、自分のデプロイになります。</li>
+<li data-bai-block="134"><strong>共有された仮想フォルダも削除しますか？</strong> 選択すると、ほかのユーザーが招待を承諾したフォルダも削除されます。選択しないと、所有者は自分になりますが、フォルダは削除されたユーザーの個人プロジェクトに残ります。<strong>PROJECTS</strong>の<a href="./admin_maintenance.html#data-retention">保持ポリシー</a>がオンになっていると、後でこのプロジェクトが削除され、フォルダとその中のファイルも一緒に削除されます。残したいファイルは、自分で作成したフォルダにコピーしてください。</li>
+<li data-bai-block="135"><strong>作成されたデプロイも削除しますか？</strong> 選択すると、そのユーザーのデプロイも削除されます。選択しないと、自分のデプロイになります。そのうち、ユーザーが個人プロジェクトで作成したものは、<strong>PROJECTS</strong>のポリシーでも削除されます。</li>
 </ul>
 </li>
 <li data-bai-block="136">ダイアログに表示された語句を入力し、<strong>完全に削除</strong>をクリックします。</li>
