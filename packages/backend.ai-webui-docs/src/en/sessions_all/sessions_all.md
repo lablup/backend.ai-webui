@@ -143,7 +143,7 @@ If a folder can no longer be mounted, for example because its sharing has ended,
 
 To reach a server that you run inside the session, enter its port in **Preopen Ports**. You cannot add a port after the session has started.
 
-- Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press Enter, a comma or a space after each one.
+- Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press `Enter`, a comma or a space after each one.
 - The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.
 - Ports 2000, 2001, 2200, 7681 and 7682 are used by the system and cannot be opened.
 

@@ -58,7 +58,7 @@ Each session is a block of cells. The color shows how busy it is: neutral below 
 | Control | What it changes |
 |---|---|
 | **Grid mode** | **Resource**: one cell is one CPU core, one unit of memory or one accelerator. **Kernel**: one cell is one container. |
-| **Resource** | The resource to show. An accelerator can have two entries: `util` for its load and `mem` for its memory. |
+| **Resource** | The resource to show. An accelerator can have two entries: **util** for its load and **mem** for its memory. |
 | **Memory unit** | How much memory one cell stands for, from 1 to 8 GiB. |
 | **Metric** | In **Kernel** mode, the measurement that sets the color. |
 | **Layout** | **Serpentine** keeps the cells of a session connected across rows. **Word-wrap** starts every row at the left. |
