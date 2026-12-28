@@ -50,7 +50,7 @@ flowchart LR
 ### 2. build는 옮긴 section을 id나 제목으로 찾는다
 
 - **Order**: `moved.yaml`의 줄이 우선한다. 줄이 없으면 section을 자기 page에서 찾고, 그다음 모든 page에서 찾는다. `<a id>`를 먼저, heading을 나중에 본다.
-- **One match only**: 여러 page에서 찾은 section은 줄을 적어 풀 문제이며, build가 추측하지 않는다.
+- **One match only**: 여러 page에서 찾은 section은 줄을 적어 풀 문제이며, build가 추측하지 않는다. 두 page가 같은 제목의 section을 잃고 한 page가 얻은 경우도 그렇다.
 - **Old sections do not count**: 목록이 이미 다른 page에 가지고 있는 heading은 별개의 section이다. 그래서 한 page의 "Overview"가 다른 page에서 지워진 "Overview"의 방문자를 받지 않는다.
 
 ### 3. `src/moved.yaml`에는 예외를 적는다
@@ -76,7 +76,7 @@ admin_menu.md#manage-users: admin_users.md#user-accounts
 ### 5. 갈 곳이 없는 주소는 검사를 실패시킨다
 
 - **Check**: `check:addresses`는 site를 build하지 않고 Markdown만 render하며, 더할 줄을 출력한다. `build:web`도 같은 문제를 알리고 strict mode에서 실패한다.
-- **Help buttons**: `scripts/check-help-anchors.mjs`는 `react/src/helper/helpAnchors.json`의 대상이 `src/addresses.json`에 있으면 받아들인다.
+- **Help buttons**: `scripts/check-help-anchors.mjs`는 `react/src/helper/helpAnchors.json`의 대상이 `src/addresses.json`에 있으면 받아들인다. 그 주소가 옛 주소이면 경고를 출력한다. WebUI Assistant는 forward가 없는 search index에서 page를 찾기 때문이다. Page를 옮기는 PR에서 그 항목도 고친다.
 
 ## 대안과 기각 사유
 
