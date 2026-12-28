@@ -37,13 +37,12 @@ export async function runnableImage() {
       items: {
         entityId: string;
         name: string;
-        image: string;
         architecture: string;
       }[];
     };
   }>(
     `{ adminImages(filter: { state: { equals: READY } }, limit: 100) {
-         items { entityId name image architecture }
+         items { entityId name architecture }
        } }`,
   );
   const image = adminImages.items.find(

@@ -137,7 +137,13 @@ async function removeRolePreset(name: string) {
          items { entityId state }
        }
      }`,
-    { filter: { name: { equals: name } } },
+    {
+      // Without a state condition a deleted preset is not found.
+      filter: {
+        name: { equals: name },
+        state: { in: ['READY', 'DELETED'] },
+      },
+    },
   );
   const preset = adminRolePresets.items[0];
   if (!preset) return;
