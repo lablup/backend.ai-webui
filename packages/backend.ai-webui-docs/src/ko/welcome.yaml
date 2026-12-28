@@ -16,8 +16,8 @@ sections:
       - { title: 로그인, description: 계정이 없으면 먼저 가입합니다, link: login/login.md }
       - { title: 스토리지 폴더 만들기, description: 세션이 끝나도 폴더의 파일은 남습니다, link: vfolder/vfolder.md#create-storage-folder }
       - { title: 세션 시작, description: 실행 환경과 자원을 고르고 폴더를 마운트합니다, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: 세션에서 작업, description: Jupyter Notebook이나 터미널 같은 앱을 엽니다, link: sessions_all/sessions_all.md#use_session }
-      - { title: 세션 종료, description: 사용하던 자원을 반납합니다, link: sessions_all/sessions_all.md#delete_session }
+      - { title: 세션에서 작업, description: Jupyter Notebook이나 터미널 같은 앱을 엽니다, link: session_apps/session_apps.md#use_session }
+      - { title: 세션 종료, description: 사용하던 자원을 반납합니다, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: 시작하기 전에

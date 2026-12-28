@@ -1,0 +1,4 @@
+# Old address: new address, for all languages. See docs-toolkit README.
+deployment.md#deploying-a-model: model_store.md#deploy-from-model-store
+admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#user: admin_scheduler.md#fair-share-user

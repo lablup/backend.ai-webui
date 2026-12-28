@@ -16,8 +16,8 @@ sections:
       - { title: เข้าสู่ระบบ, description: สมัครก่อนหากยังไม่มีบัญชี, link: login/login.md }
       - { title: สร้างโฟลเดอร์จัดเก็บ, description: ไฟล์ในโฟลเดอร์ยังอยู่หลังเซสชันสิ้นสุด, link: vfolder/vfolder.md#create-storage-folder }
       - { title: เริ่มเซสชัน, description: เลือกสภาพแวดล้อมและทรัพยากร แล้วเมาท์โฟลเดอร์, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: ทำงานในเซสชัน, description: เปิดแอป เช่น Jupyter Notebook หรือเทอร์มินัล, link: sessions_all/sessions_all.md#use_session }
-      - { title: ยุติเซสชัน, description: คืนทรัพยากรที่ใช้อยู่, link: sessions_all/sessions_all.md#delete_session }
+      - { title: ทำงานในเซสชัน, description: เปิดแอป เช่น Jupyter Notebook หรือเทอร์มินัล, link: session_apps/session_apps.md#use_session }
+      - { title: ยุติเซสชัน, description: คืนทรัพยากรที่ใช้อยู่, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: ก่อนเริ่มต้น

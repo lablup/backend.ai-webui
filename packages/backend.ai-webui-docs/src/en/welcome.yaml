@@ -16,8 +16,8 @@ sections:
       - { title: Log in, description: Sign up if you need an account, link: login/login.md }
       - { title: Create a storage folder, description: Files in it stay after the session ends, link: vfolder/vfolder.md#create-storage-folder }
       - { title: Start a session, description: Choose an environment and resources and mount your folder, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: Work in the session, description: Open an app such as Jupyter Notebook or the terminal, link: sessions_all/sessions_all.md#use_session }
-      - { title: Terminate the session, description: This gives its resources back, link: sessions_all/sessions_all.md#delete_session }
+      - { title: Work in the session, description: Open an app such as Jupyter Notebook or the terminal, link: session_apps/session_apps.md#use_session }
+      - { title: Terminate the session, description: This gives its resources back, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: Before you begin

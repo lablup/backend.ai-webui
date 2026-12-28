@@ -3,16 +3,12 @@
     { "path": "", "docPage": "dashboard.html" },
     { "path": "dashboard", "docPage": "dashboard.html" },
     { "path": "summary", "docPage": "dashboard.html" },
-    { "path": "session", "docPage": "sessions_all.html" },
-    { "path": "job", "docPage": "sessions_all.html" },
+    { "path": "session", "docPage": "session_page.html" },
+    { "path": "job", "docPage": "session_page.html" },
     { "path": "deployments", "docPage": "deployment.html" },
     { "path": "serving", "docPage": "deployment.html" },
     { "path": "service", "docPage": "deployment.html" },
-    {
-      "path": "model-store",
-      "docPage": "deployment.html",
-      "anchor": "model-store"
-    },
+    { "path": "model-store", "docPage": "model_store.html" },
     { "path": "chat", "docPage": "chat.html" },
     { "path": "data", "docPage": "vfolder.html" },
     { "path": "my-environment", "docPage": "my_environments.html" },
@@ -31,84 +27,43 @@
       "anchor": "project-admin-dashboard"
     },
     { "path": "admin-chat", "docPage": "chat.html" },
-    {
-      "path": "admin-session",
-      "docPage": "project_admin.html",
-      "anchor": "sessions"
-    },
-    {
-      "path": "admin-deployments",
-      "docPage": "project_admin.html",
-      "anchor": "deployments"
-    },
-    {
-      "path": "admin-serving",
-      "docPage": "project_admin.html",
-      "anchor": "deployments"
-    },
+    { "path": "admin-session", "docPage": "admin_sessions.html" },
+    { "path": "admin-deployments", "docPage": "admin_deployments.html" },
+    { "path": "admin-serving", "docPage": "admin_deployments.html" },
     {
       "path": "admin-data",
-      "docPage": "project_admin.html",
-      "anchor": "data"
+      "docPage": "admin_storage.html",
+      "anchor": "admin-storage-folders"
     },
-    {
-      "path": "credential",
-      "docPage": "project_admin.html",
-      "anchor": "users"
-    },
-    {
-      "path": "environment",
-      "docPage": "admin_menu.html",
-      "anchor": "manage-images"
-    },
-    {
-      "path": "scheduler",
-      "docPage": "admin_menu.html",
-      "anchor": "fair-share-scheduler"
-    },
-    {
-      "path": "agent",
-      "docPage": "admin_menu.html",
-      "anchor": "manage-agent-nodes"
-    },
-    {
-      "path": "resource-policy",
-      "docPage": "admin_menu.html",
-      "anchor": "manage-resource-policy"
-    },
+    { "path": "credential", "docPage": "admin_users.html" },
+    { "path": "environment", "docPage": "admin_environments.html" },
+    { "path": "scheduler", "docPage": "admin_scheduler.html" },
+    { "path": "agent", "docPage": "admin_resources.html" },
+    { "path": "resource-policy", "docPage": "admin_resource_policies.html" },
     {
       "path": "storage-settings",
-      "docPage": "admin_menu.html",
-      "anchor": "storages"
+      "docPage": "admin_storage.html",
+      "anchor": "storage-host-detail-drawer"
     },
     {
       "path": "system-settings",
       "tab": "configurations",
-      "docPage": "admin_menu.html",
-      "anchor": "system-settings"
+      "docPage": "admin_system_settings.html"
     },
-    {
-      "path": "maintenance",
-      "docPage": "admin_menu.html",
-      "anchor": "server-management"
-    },
+    { "path": "maintenance", "docPage": "admin_maintenance.html" },
     {
       "path": "diagnostics",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_diagnostics.html",
       "anchor": "diagnostics"
     },
-    {
-      "path": "branding",
-      "docPage": "admin_menu.html",
-      "anchor": "branding"
-    },
+    { "path": "branding", "docPage": "admin_branding.html" },
     {
       "path": "information",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_diagnostics.html",
       "anchor": "detailed-information"
     },
     { "path": "rbac", "docPage": "rbac_management.html" },
-    { "path": "project", "docPage": "project_admin.html" },
+    { "path": "project", "docPage": "admin_projects.html" },
     {
       "path": "project-admin-users",
       "docPage": "project_admin.html",
@@ -124,41 +79,40 @@
       "docPage": "project_admin.html",
       "anchor": "deployments"
     },
-
     {
       "path": "agent",
       "tab": "agents",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_resources.html",
       "anchor": "manage-agent-nodes"
     },
     {
       "path": "agent",
       "tab": "storages",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_storage.html",
       "anchor": "storages"
     },
     {
       "path": "agent",
       "tab": "resourceGroup",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_resources.html",
       "anchor": "manage-resource-group"
     },
     {
       "path": "environment",
       "tab": "image",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_environments.html",
       "anchor": "manage-images"
     },
     {
       "path": "environment",
       "tab": "preset",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_environments.html",
       "anchor": "manage-resource-preset"
     },
     {
       "path": "environment",
       "tab": "registry",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_environments.html",
       "anchor": "manage-docker-registry"
     },
     {
@@ -176,56 +130,46 @@
     {
       "path": "resource-policy",
       "tab": "keypair",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_resource_policies.html",
       "anchor": "keypair-resource-policy"
     },
     {
       "path": "resource-policy",
       "tab": "user",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_resource_policies.html",
       "anchor": "user-resource-policy"
     },
     {
       "path": "resource-policy",
       "tab": "project",
-      "docPage": "admin_menu.html",
+      "docPage": "admin_resource_policies.html",
       "anchor": "project-resource-policy"
     },
     {
       "path": "admin-deployments",
       "tab": "deployments",
-      "docPage": "project_admin.html",
-      "anchor": "deployments"
+      "docPage": "admin_deployments.html"
     },
     {
       "path": "admin-deployments",
       "tab": "model-store-management",
-      "docPage": "admin_menu.html",
-      "anchor": "admin-model-store-management"
+      "docPage": "admin_model_store.html"
     },
     {
       "path": "admin-deployments",
       "tab": "prometheus-preset",
-      "docPage": "admin_menu.html",
-      "anchor": "prometheus-query-presets"
+      "docPage": "admin_prometheus_presets.html"
     },
     {
       "path": "admin-deployments",
       "tab": "deployment-presets",
-      "docPage": "admin_menu.html",
-      "anchor": "deployment-presets"
+      "docPage": "admin_deployment_presets.html"
     },
-    {
-      "path": "credential",
-      "tab": "users",
-      "docPage": "project_admin.html",
-      "anchor": "users"
-    },
+    { "path": "credential", "tab": "users", "docPage": "admin_users.html" },
     {
       "path": "credential",
       "tab": "credentials",
-      "docPage": "admin_menu.html",
-      "anchor": "manage-users-keypairs"
+      "docPage": "admin_credentials.html"
     },
     {
       "path": "statistics",
@@ -238,6 +182,42 @@
       "tab": "user-session-history",
       "docPage": "statistics.html",
       "anchor": "user-session-history"
+    },
+    {
+      "path": "admin-session",
+      "tab": "pending-sessions",
+      "docPage": "admin_sessions.html",
+      "anchor": "unified-view-for-pending-sessions"
+    },
+    {
+      "path": "admin-deployments",
+      "tab": "runtime-variant-presets",
+      "docPage": "admin_runtime_parameters.html"
+    },
+    { "path": "system-settings", "docPage": "admin_system_settings.html" },
+    {
+      "path": "maintenance",
+      "tab": "retention-policy",
+      "docPage": "admin_maintenance.html",
+      "anchor": "data-retention"
+    },
+    {
+      "path": "maintenance",
+      "tab": "client-ip-masking",
+      "docPage": "admin_maintenance.html",
+      "anchor": "client-ip-masking"
+    },
+    {
+      "path": "usersettings",
+      "tab": "login-sessions",
+      "docPage": "my_account.html",
+      "anchor": "login-sessions-tab"
+    },
+    {
+      "path": "usersettings",
+      "tab": "login-history",
+      "docPage": "my_account.html",
+      "anchor": "login-history-tab"
     }
   ]
 }

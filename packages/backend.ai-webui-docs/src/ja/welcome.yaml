@@ -16,8 +16,8 @@ sections:
       - { title: ログイン, description: アカウントがない場合は先にサインアップします, link: login/login.md }
       - { title: ストレージフォルダを作成, description: セッションが終わってもフォルダのファイルは残ります, link: vfolder/vfolder.md#create-storage-folder }
       - { title: セッションを開始, description: 環境とリソースを選び、フォルダをマウントします, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: セッションで作業, description: Jupyter Notebook やターミナルなどのアプリを開きます, link: sessions_all/sessions_all.md#use_session }
-      - { title: セッションを終了, description: 使っていたリソースを返却します, link: sessions_all/sessions_all.md#delete_session }
+      - { title: セッションで作業, description: Jupyter Notebook やターミナルなどのアプリを開きます, link: session_apps/session_apps.md#use_session }
+      - { title: セッションを終了, description: 使っていたリソースを返却します, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: はじめる前に
