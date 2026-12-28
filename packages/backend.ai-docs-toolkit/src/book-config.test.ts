@@ -119,6 +119,60 @@ navigation:
   );
 });
 
+test("loadBookConfig — reads sections as categories and lists subpages after their page", () => {
+  withSrcDir(
+    `
+id: x
+title: T
+languages: [en]
+navigation:
+  en:
+    - section: Workloads
+      items:
+        - path: sessions.md
+          items:
+            - path: cluster.md
+        - path: chat.md
+    - section: Reference
+      items:
+        - path: faq.md
+`,
+    (dir) => {
+      const cfg = loadBookConfig(dir);
+      assert.deepEqual(cfg.navigationGroups.en, [
+        {
+          category: "Workloads",
+          items: [
+            { path: "sessions.md" },
+            { path: "cluster.md" },
+            { path: "chat.md" },
+          ],
+        },
+        { category: "Reference", items: [{ path: "faq.md" }] },
+      ]);
+      assert.deepEqual(
+        cfg.navigation.en.map((it) => it.path),
+        ["sessions.md", "cluster.md", "chat.md", "faq.md"],
+      );
+    },
+  );
+});
+
+test("loadBookConfig — an unknown entry that holds pages stops the build", () => {
+  for (const navigation of [
+    "    - part: Workloads\n      items:\n        - path: chat.md",
+    "    - section: Workloads\n      items:\n        - part: Models\n          items:\n            - path: chat.md",
+    "    - section: Workloads\n      items:\n        - path: chat.md\n    - part: Reference\n      items:\n        - path: faq.md",
+  ]) {
+    withSrcDir(
+      `\nid: x\ntitle: T\nlanguages: [en]\nnavigation:\n  en:\n${navigation}\n`,
+      (dir) => {
+        assert.throws(() => loadBookConfig(dir), /unknown form holds pages/);
+      },
+    );
+  }
+});
+
 test("loadBookConfig — drops malformed flat entries missing title/path", () => {
   withSrcDir(
     `

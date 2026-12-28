@@ -24,9 +24,15 @@ languages:
 # ----------------------------------------------------------------------------
 # `navigation` per language uses the F3 grouped form:
 #
-#   - category: <localized category label>
+#   - section: <localized section label>
 #     items:
 #       - { title: <chapter title>, path: <markdown path> }
+#
+# A `section` is a tab in the website's header, and the sidebar lists the pages of
+# the open section. Page addresses and the PDF do not depend on it.
+#
+# A page may hold `items` of its own, one level deep. The sidebar folds only
+# that third level, and a page in it keeps its address.
 #
 # The legacy flat form (a list of `{title, path}` directly under each
 # language) is still accepted by `loadBookConfig`. Pages within a group
@@ -45,7 +51,7 @@ languages:
 # ----------------------------------------------------------------------------
 navigation:
   en:
-    - category: Getting Started
+    - section: Getting Started
       items:
         - path: quickstart.md
         - path: disclaimer.md
@@ -54,21 +60,23 @@ navigation:
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - category: Workloads
+    - section: Workloads
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
-    - category: Storage & Data
+    - section: Storage & Data
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
-    - category: Administration
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
+    - section: Administration
       items:
         - path: user_settings/user_settings.md
         - path: project_admin/project_admin.md
@@ -76,14 +84,14 @@ navigation:
         - path: agent_summary/agent_summary.md
         - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
-    - category: Reference
+    - section: Reference
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
         - path: references/references.md
   ja:
-    - category: はじめに
+    - section: はじめに
       items:
         - path: quickstart.md
         - path: disclaimer.md
@@ -92,21 +100,23 @@ navigation:
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - category: ワークロード
+    - section: ワークロード
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
-    - category: ストレージとデータ
+    - section: ストレージとデータ
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
-    - category: 管理
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
+    - section: 管理
       items:
         - path: user_settings/user_settings.md
         - path: project_admin/project_admin.md
@@ -114,14 +124,14 @@ navigation:
         - path: agent_summary/agent_summary.md
         - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
-    - category: リファレンス
+    - section: リファレンス
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
         - path: references/references.md
   ko:
-    - category: 시작하기
+    - section: 시작하기
       items:
         - path: quickstart.md
         - path: disclaimer.md
@@ -130,21 +140,23 @@ navigation:
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - category: 워크로드
+    - section: 워크로드
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
-    - category: 스토리지 및 데이터
+    - section: 스토리지 및 데이터
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
-    - category: 관리
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
+    - section: 관리
       items:
         - path: user_settings/user_settings.md
         - path: project_admin/project_admin.md
@@ -152,14 +164,14 @@ navigation:
         - path: agent_summary/agent_summary.md
         - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
-    - category: 참고 자료
+    - section: 참고 자료
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
         - path: references/references.md
   th:
-    - category: เริ่มต้นใช้งาน
+    - section: เริ่มต้นใช้งาน
       items:
         - path: quickstart.md
         - path: disclaimer.md
@@ -168,21 +180,23 @@ navigation:
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - category: เวิร์กโหลด
+    - section: เวิร์กโหลด
       items:
         - path: session_page/session_page.md
-        - path: sessions_all/sessions_all.md
-        - path: cluster_session/cluster_session.md
+          items:
+            - path: sessions_all/sessions_all.md
+            - path: cluster_session/cluster_session.md
         - path: deployment/deployment.md
         - path: chat/chat.md
         - path: my_environments/my_environments.md
-    - category: พื้นที่จัดเก็บและข้อมูล
+    - section: พื้นที่จัดเก็บและข้อมูล
       items:
         - path: vfolder/vfolder.md
-        - path: mount_vfolder/mount_vfolder.md
-        - path: share_vfolder/share_vfolder.md
-        - path: sftp_to_container/sftp_to_container.md
-    - category: การดูแลระบบ
+          items:
+            - path: mount_vfolder/mount_vfolder.md
+            - path: share_vfolder/share_vfolder.md
+            - path: sftp_to_container/sftp_to_container.md
+    - section: การดูแลระบบ
       items:
         - path: user_settings/user_settings.md
         - path: project_admin/project_admin.md
@@ -190,7 +204,7 @@ navigation:
         - path: agent_summary/agent_summary.md
         - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
-    - category: เอกสารอ้างอิง
+    - section: เอกสารอ้างอิง
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md

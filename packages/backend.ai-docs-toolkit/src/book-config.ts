@@ -98,12 +98,19 @@ export interface NavGroup {
  * flat) so a translator who hasn't categorized yet doesn't block the rest
  * of the site.
  */
-export type RawNavigation = NavItem[] | RawNavGroup[];
+export type RawNavigation = RawNavItem[] | RawNavGroup[];
 
-/** Grouped form before validation/normalization. */
+/** A page entry as written; `items` are the pages under it. */
+type RawNavItem = NavItem & { items?: RawNavItem[] };
+
+/**
+ * Grouped form before validation/normalization. Unlike the toolkit on main,
+ * this one draws no header tabs, so it reads a `section` as a `category`.
+ */
 interface RawNavGroup {
-  category: string;
-  items: NavItem[];
+  category?: string;
+  section?: string;
+  items: RawNavItem[];
 }
 
 /**
@@ -280,7 +287,42 @@ function normalizeBookTitle(raw: string | Record<string, string> | undefined): {
 function isGroupedEntry(entry: unknown): entry is RawNavGroup {
   if (typeof entry !== "object" || entry === null) return false;
   const obj = entry as Record<string, unknown>;
-  return "category" in obj && "items" in obj;
+  return ("category" in obj || "section" in obj) && "items" in obj;
+}
+
+/** Dropping an entry that holds pages would leave them out of the PDF. */
+function assertHoldsNoPages(where: string, entry: unknown): void {
+  if (Array.isArray((entry as RawNavItem | null)?.items)) {
+    throw new Error(
+      `[book.config.yaml] ${where}: entry of an unknown form holds pages: ${JSON.stringify(entry)}`,
+    );
+  }
+}
+
+/** The valid pages of a list, each followed by the pages under it. */
+function flattenPages(
+  where: string,
+  problem: string,
+  entries: readonly unknown[],
+): NavItem[] {
+  return entries.flatMap((entry): NavItem[] => {
+    const { items, ...page } = (entry ?? {}) as RawNavItem;
+    // `title` is optional since FR-3277 (frontmatter `navTitle` / H1
+    // supply the label); only `path` is structurally required.
+    if (
+      typeof page.path === "string" &&
+      (page.title === undefined || typeof page.title === "string")
+    ) {
+      return Array.isArray(items)
+        ? [page, ...flattenPages(`${where}/${page.path}`, problem, items)]
+        : [page];
+    }
+    assertHoldsNoPages(where, entry);
+    console.warn(
+      `[book.config.yaml] ${where}: ${problem} missing path (or non-string title): ${JSON.stringify(entry)}`,
+    );
+    return [];
+  });
 }
 
 /**
@@ -309,12 +351,15 @@ function normalizePerLangNavigation(
     const flat: NavItem[] = [];
     for (const entry of raw) {
       if (!isGroupedEntry(entry)) {
+        assertHoldsNoPages(`navigation.${lang}`, entry);
         console.warn(
           `[book.config.yaml] navigation.${lang}: ignoring entry with no "category" inside a grouped list (mixed forms are not allowed): ${JSON.stringify(entry)}`,
         );
         continue;
       }
-      const category = (entry.category ?? "").toString().trim();
+      const category = (entry.category ?? entry.section ?? "")
+        .toString()
+        .trim();
       const items = Array.isArray(entry.items) ? entry.items : [];
       if (!category) {
         console.warn(
@@ -322,23 +367,11 @@ function normalizePerLangNavigation(
         );
         continue;
       }
-      const validItems = items.filter((it): it is NavItem => {
-        // `title` is optional since FR-3277 (frontmatter `navTitle` / H1
-        // supply the label); only `path` is structurally required.
-        if (
-          typeof it !== "object" ||
-          it === null ||
-          typeof (it as NavItem).path !== "string" ||
-          ((it as NavItem).title !== undefined &&
-            typeof (it as NavItem).title !== "string")
-        ) {
-          console.warn(
-            `[book.config.yaml] navigation.${lang}/${category}: dropping item missing path (or non-string title): ${JSON.stringify(it)}`,
-          );
-          return false;
-        }
-        return true;
-      });
+      const validItems = flattenPages(
+        `navigation.${lang}/${category}`,
+        "dropping item",
+        items,
+      );
       if (validItems.length === 0) {
         console.warn(
           `[book.config.yaml] navigation.${lang}: dropping group "${category}" with no valid items`,
@@ -354,23 +387,7 @@ function normalizePerLangNavigation(
   // Legacy flat form. Wrap in a single anonymous group ("") so the F3 web
   // sidebar has a uniform shape to render — empty-string category gets a
   // visually-flat fallback path in `buildWebsiteSidebar`.
-  const flat: NavItem[] = [];
-  for (const entry of raw) {
-    // `title` is optional since FR-3277 — see the grouped-form filter above.
-    if (
-      typeof entry !== "object" ||
-      entry === null ||
-      typeof (entry as NavItem).path !== "string" ||
-      ((entry as NavItem).title !== undefined &&
-        typeof (entry as NavItem).title !== "string")
-    ) {
-      console.warn(
-        `[book.config.yaml] navigation.${lang}: dropping flat entry missing path (or non-string title): ${JSON.stringify(entry)}`,
-      );
-      continue;
-    }
-    flat.push(entry as NavItem);
-  }
+  const flat = flattenPages(`navigation.${lang}`, "dropping flat entry", raw);
   const groups: NavGroup[] =
     flat.length > 0 ? [{ category: "", items: flat }] : [];
   return { flat, groups };
