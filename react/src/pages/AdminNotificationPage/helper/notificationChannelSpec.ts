@@ -75,7 +75,7 @@ export const buildNotificationChannelSpecInput = (
 };
 
 /** A channel's saved spec as the manager returns it; the SMTP password never comes back. */
-export type SavedNotificationChannelSpec = {
+type SavedNotificationChannelSpec = {
   readonly webhook?: { readonly url: string } | null;
   readonly email?: {
     readonly smtp: {
