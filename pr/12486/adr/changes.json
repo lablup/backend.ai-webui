@@ -1,0 +1,27 @@
+{
+  "base": "fix/gh-12477-skip-failed-endpoint-recheck",
+  "head": "refactor/gh-12485-login-endpoint-step-name",
+  "baseSha": "866edea69b43fe6ee8a840791a41d9375acfb229",
+  "headSha": "3bfba3313b0e5938cd679930c67432d057394fb0",
+  "adrs": [
+    {
+      "id": "0052",
+      "status": "modified",
+      "title": "Sign-in block on an unsupported manager version",
+      "files": {
+        "en": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}

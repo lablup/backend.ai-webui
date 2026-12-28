@@ -1,0 +1,27 @@
+{
+  "base": "26.10",
+  "head": "backport/gh-12455-26.10",
+  "baseSha": "4b1cf26791235be7bc056a3d00067add2ac4ae9c",
+  "headSha": "0bf9f10c9451187bae2948e0c7138a3fb5c5c3bb",
+  "adrs": [
+    {
+      "id": "0048",
+      "status": "modified",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}

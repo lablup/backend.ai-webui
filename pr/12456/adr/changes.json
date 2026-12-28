@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "fix/gh-12455-retry-failed-modulepreload",
+  "baseSha": "1d1a1ce371013d693b22276b5f0ad508292ec437",
+  "headSha": "2876885a57be61466cfac46c1a3bf14e1116e80a",
+  "adrs": [
+    {
+      "id": "0048",
+      "status": "modified",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0069",
+      "status": "modified",
+      "title": "Route code preloading",
+      "files": {
+        "en": {
+          "path": "adr/0069-route-code-preloading.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0069-route-code-preloading.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}

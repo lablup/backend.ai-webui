@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "fix/FR-3522-vfolder-rename-gate",
+  "baseSha": "ef0903d8c9635abd3b030093d70d98995f84e994",
+  "headSha": "c52b52e6583c7dbbdd1e38256167d9183e813f23",
+  "adrs": [
+    {
+      "id": "0001",
+      "status": "modified",
+      "title": "Explicit project prop contract for leaf components",
+      "files": {
+        "en": {
+          "path": "adr/0001-explicit-project-prop-contract.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0001-explicit-project-prop-contract.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "feat/gh-12323-docs-site-sync",
+  "baseSha": "7af20a7b11c0baffa97a631876194a3523626a26",
+  "headSha": "15fc2978ad6061dadbfbf0ae34f9caef50561d61",
+  "adrs": [
+    {
+      "id": "0023",
+      "status": "modified",
+      "title": "Multi-version docs site from source archive branches",
+      "files": {
+        "en": {
+          "path": "adr/0023-multi-version-docs-site-from-source-archive-branches.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0023-multi-version-docs-site-from-source-archive-branches.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0070",
+      "status": "added",
+      "title": "Docs site versions from release tags",
+      "files": {
+        "en": {
+          "path": "adr/0070-docs-site-versions-from-release-tags.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0070-docs-site-versions-from-release-tags.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}

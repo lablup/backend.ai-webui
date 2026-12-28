@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{n as t,t as n}from"./_baseAssignValue-BMP2r3Q5.js";import{n as r,t as i}from"./_createAggregator-CC5TEfZw.js";var a,o;function s(){return(s=e((()=>{t(),r(),a=Object.prototype.hasOwnProperty,o=i(function(e,t,r){a.call(e,r)?e[r].push(t):n(e,r,[t])})})))()}export{s as n,o as t};

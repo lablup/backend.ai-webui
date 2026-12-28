@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{b as t,y as n}from"./_getTag-BSxz9CZB.js";import{n as r,t as i}from"./_baseEach-IDZ1epn0.js";function a(e,n){var r=-1,a=t(e)?Array(e.length):[];return i(e,function(e,t,i){a[++r]=n(e,t,i)}),a}function o(){return(o=e((()=>{r(),n()})))()}export{o as n,a as t};

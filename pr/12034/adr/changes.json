@@ -1,0 +1,57 @@
+{
+  "base": "main",
+  "head": "feat/gh-12029-deployment-events-tab",
+  "baseSha": "dcfeea7ac50a8eef0c524c5ad9a47cb98f4dda6d",
+  "headSha": "6d515344246a6228630a10bdc74414704ead9fa1",
+  "adrs": [
+    {
+      "id": "0020",
+      "status": "modified",
+      "title": "Container-driven grids and one breakpoint hook",
+      "files": {
+        "en": {
+          "path": "adr/0020-container-driven-grids-and-one-breakpoint-hook.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0020-container-driven-grids-and-one-breakpoint-hook.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0021",
+      "status": "modified",
+      "title": "Per-tab URL state for multi-tab pages",
+      "files": {
+        "en": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0061",
+      "status": "modified",
+      "title": "React Compiler in infer mode",
+      "files": {
+        "en": {
+          "path": "adr/0061-react-compiler-in-infer-mode.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0061-react-compiler-in-infer-mode.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}

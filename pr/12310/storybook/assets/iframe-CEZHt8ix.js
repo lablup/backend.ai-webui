@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-ldy7-MXa.js";e();

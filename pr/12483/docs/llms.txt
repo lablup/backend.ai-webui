@@ -1,0 +1,7 @@
+# Backend.AI WebUI User Guide
+
+> Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダを管理し、Backend.AI クラスターを運用する方法を説明します。
+
+## 26.10
+
+- [日本語](26.10/ja/llms.txt)
