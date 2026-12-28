@@ -43,7 +43,7 @@ If you close the dialog without saving the keys, look them up later in [the deta
 ## Edit a user
 
 1. Click **Edit** (pencil icon) next to the user's email address.
-2. Change the [fields](#user-fields). The email address cannot be changed.
+2. Change the [fields](#user-fields). The email address cannot be changed. If the status is **Before Verification**, also choose another status, or the change is refused.
 3. Click **Save**.
 
 ![=520px](../images/user_update_dialog.webp)
@@ -83,9 +83,9 @@ To set a new password, fill in both **New Password** and **New password (again)*
 | **Active** | The user can log in and use Backend.AI |
 | **Inactive** | The user cannot log in, and the server refuses their API requests |
 | **Inactive (include keypair)** | The same effect as **Inactive**; despite the name, the keypairs do not change. The server records the account as deleted and refuses edits until it is active again. **Inactive** is usually the better choice |
-| **Before Verification** | The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click [**Activate**](#inactivate-user-account) |
+| **Before Verification** | The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click [**Activate**](#inactivate-user-account). You can choose this status only when you create an account |
 
-None of these changes the user's keypairs. On the **Credentials** tab they stay active, but they do not work until the account is active again.
+Changing the status does not change the user's keypairs. When you deactivate an account, its keypairs stay active on the **Credentials** tab, but they do not work until the account is active again. An account that was created with another status than **Active**, for example by signing up, has an inactive keypair. Activating the account is not enough: the user can log in only after you also [activate the keypair](#bulk-activate-deactivate-credentials).
 
 <a id="bulk-create-users"></a>
 
@@ -147,7 +147,7 @@ The file must be in UTF-8 with a header row. Upper and lower case in the header 
 
 The file accepts two roles that the **Create User** dialog does not offer. Use `user` or `superadmin` unless you have a special reason: `admin` is a domain admin, and a `monitor` user cannot log in to the WebUI.
 
-A file exported from the user list can be uploaded as it is. It has no passwords, so enter one under **Defaults**.
+You can also upload a file exported from the user list, after two changes. Export it without the project columns, because they give one row per project and the same email address is refused twice. Rename the column with the name of the resource policy to `resource_policy`, or every account gets the policy under **Defaults**. The file has no passwords, so enter one under **Defaults**.
 
 If the server refuses some rows, the other accounts are kept. The new keypairs are shown first, then the list of failed rows with the reasons. Upload a file with only those rows to finish.
 
@@ -183,7 +183,7 @@ To see what a user sees, open the WebUI with their permissions. This works for a
 1. Open the more menu in the user's row and select **Use as this user**.
 2. To show raw error details in the new tab, select **Debug mode**.
 3. Click **Open in new tab**. A banner in the tab shows whose account you are using.
-4. When you are done, click **Exit** in the banner. The tab returns to your own account.
+4. When you are done, click **Exit** in the banner. The tab closes. Your own account is still open in the first tab.
 
 ![=520px](../images/admin_user_use_as_this_user.webp)
 
@@ -203,7 +203,7 @@ Deactivate an account to stop its owner from logging in. Usage records, folders,
 To reactivate the user:
 
 1. Open the **Inactive** list.
-2. Click **Activate** next to the email address and confirm.
+2. Click **Activate** next to the email address and confirm. If the account was not created as **Active**, also [activate its keypair](#user-status).
 
 <a id="unblock-login"></a>
 
@@ -219,7 +219,7 @@ After repeated failed logins, an active user can be blocked for a while. To let 
 ## Permanently delete users
 
 :::danger
-This cannot be undone. The account is deleted with its session records, its keypairs, and its folders. Only folders that another user has accepted can be kept; you decide about them in step 3. A folder whose invitation is still unanswered is deleted.
+This cannot be undone. The account is deleted with its keypairs and its folders, and its running sessions are ended. The records of its sessions stay, without an owner. Only folders that another user has accepted can be kept; you decide about them in step 3. A folder whose invitation is still unanswered is deleted.
 :::
 
 If you need files from the user's folders, copy them to another place **before you deactivate the account**. You can open the folders with [Use as this user](#use-as-this-user), which works only while the account is active. If it is already inactive, activate it again first.

@@ -17,7 +17,7 @@ Superadmins find and end the sessions of all users here. In the admin console, o
 3. Narrow the list with the filter, for example by owner email, project, resource group, agent, or creation date.
 4. Click a session name to open its [details](#session-detail-panel).
 
-To save the list as a file, click **Export CSV** under the table. Some filters do not apply to the file, so it can hold more sessions than the table, never fewer.
+To save the list as a file, click **Export CSV** under the table. Some filters do not apply to the file, so it can hold more sessions than the table. Sessions in a few short-lived states, such as **DEPRIORITIZING**, are missing from it.
 
 If you turned on **Session resource grid view** under [experimental features](#experimental-features), you can switch the list to a grid. Each cell is a session, colored by [how much of its resources it uses](#session-resource-grid).
 
