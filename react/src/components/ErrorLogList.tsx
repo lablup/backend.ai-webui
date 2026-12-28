@@ -4,13 +4,12 @@
  */
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
-import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
-  BAIModal,
+  BAIDeleteConfirmModal,
   BAITable,
   useUpdatableState,
   type BAIColumnsType,
@@ -288,11 +287,16 @@ const ErrorLogList: React.FC<{
           };
         }}
       />
-      <BAIModal
+      <BAIDeleteConfirmModal
         open={isOpenClearLogsModal}
-        title={t('dialog.warning.LogDeletion')}
+        title={t('button.ClearLogs')}
+        description={t('dialog.warning.LogDeletion')}
+        items={[]}
+        requireConfirmInput
+        confirmText={t('button.ClearLogs')}
+        cannotBeUndoneText={t('dialog.warning.CannotBeUndone')}
         okText={t('button.Delete')}
-        okButtonProps={{ danger: true }}
+        cancelText={t('button.Cancel')}
         confirmLoading={isPendingReset}
         onOk={() => {
           startResetTransition(() => {
@@ -301,15 +305,8 @@ const ErrorLogList: React.FC<{
             setIsOpenClearLogsModal(false);
           });
         }}
-        cancelText={t('button.Cancel')}
         onCancel={() => setIsOpenClearLogsModal(false)}
-      >
-        <Banner
-          role="alert"
-          status="warning"
-          title={t('dialog.warning.CannotBeUndone')}
-        />
-      </BAIModal>
+      />
     </BAIFlex>
   );
 };
