@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Resources" />
   <meta name="twitter:description" content="An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resources","inLanguage":"en","description":"An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session.","dateModified":"2026-12-28T16:40:28.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resources","inLanguage":"en","description":"An agent is a machine that runs sessions. A resource group is a set of agents that people choose when they start a session.","dateModified":"2026-12-28T16:52:21.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e6333c0)">v26.11.0-alpha.0 (e6333c0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (34d07ef)">v26.11.0-alpha.0 (34d07ef)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -227,7 +227,7 @@
 <li data-bai-block="26">If you stopped the agent, find it under <strong>Inactive</strong> after the maintenance and click <strong>Start Agent</strong>.</li>
 <li data-bai-block="27">Turn <strong>Schedulable</strong> on again.</li>
 </ol>
-<p data-bai-block="28">The message that follows confirms only that the request was sent. To see whether the agent stopped or started, look for it under <strong>Inactive</strong> or <strong>Connected</strong>.</p>
+<p data-bai-block="28">The message that you see after <strong>Confirm</strong> says only that the request was sent. To see whether the agent stopped or started, look for it under <strong>Inactive</strong> or <strong>Connected</strong>.</p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="29" id="admin_resources-resource-groups">Resource groups<a class="hash-link" href="#admin_resources-resource-groups" aria-label="Direct link to Resource groups">#</a></h2>
 <p data-bai-block="30">Use resource groups to offer different kinds of machines separately, for example one group for the agents with V100 GPUs and one for those with P100 GPUs.</p>
@@ -287,7 +287,7 @@
 </tr>
 <tr data-bai-block="55">
 <td><strong>Scheduler</strong></td>
-<td>Which waiting session starts next. <code>FIFO</code>: the oldest. <code>LIFO</code>: the newest. <code>DRF</code>: shares the resources as evenly as possible between users. <code>Fair Share</code>: that of whoever has used less lately, as set on the <a href="./admin_scheduler.html#fair-share-scheduler">Scheduler page</a>.</td>
+<td>Which waiting session starts next. <code>FIFO</code>: the oldest. <code>LIFO</code>: the newest. <code>DRF</code>: shares the resources as evenly as possible between users. <code>Fair Share</code>: the session of the user who has used less lately, as set on the <a href="./admin_scheduler.html#fair-share-scheduler">Scheduler page</a>.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>Pending Timeout</strong></td>

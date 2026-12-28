@@ -42,11 +42,11 @@ If **Mount** is on and **Download** or **Upload** is off, users can read and cha
 
 ## Set the permissions for project folders
 
-A project folder has every permission that its domain or its project grants. To take a permission away, remove it in both places.
+In a project folder, users have every permission that the domain, the project, or their own [keypair resource policy](admin_resource_policies.md#keypair-resource-policy) grants. To take a permission away, you have to remove it from all three.
 
 ![](images/project_folder_permission_tab.webp)
 
-1. Open the **Project Folder Permissions** tab. It shows your current domain and its projects, not those of other domains.
+1. Open the **Project Folder Permissions** tab. It shows only your current domain and its projects.
 2. Click **Edit Permissions** next to the domain or a project.
 3. Select the permissions.
 4. Click **Save**.
@@ -69,7 +69,7 @@ For their own folders, users have every permission that at least one of these gr
 - their domain
 - a project they belong to
 
-This tab changes the keypair resource policies. To take a permission away, remove it from all three. Those of the domain and the projects are on the **Project Folder Permissions** tab. Removing them there also affects project folders.
+This tab changes the keypair resource policies. To take a permission away, remove it from all three. You change the permissions of the domain and the projects on the **Project Folder Permissions** tab. They apply to project folders too.
 
 ![](images/user_folder_permission_tab.webp)
 
