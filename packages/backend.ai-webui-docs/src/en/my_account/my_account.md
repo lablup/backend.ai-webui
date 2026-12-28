@@ -40,7 +40,7 @@ With two-factor authentication (2FA), logging in also takes a code from an authe
 
    ![=520px](../images/2fa_setup.webp)
 
-3. Enter the 6-digit code that the app shows, and confirm. The message **Enabled 2FA** appears.
+3. Enter the 6-digit code that the app shows and click **OK**. The message **Enabled 2FA** appears.
 
 From now on, [log in with a one-time password](#otp-login). If you lose your authenticator app, ask your administrator to turn 2FA off.
 
