@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="クイックスタート" />
   <meta name="twitter:description" content="Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クイックスタート","inLanguage":"ja","description":"Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。","dateModified":"2026-12-28T19:33:01.000Z","url":"https://webui.docs.backend.ai/next/ja/quickstart.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クイックスタート","inLanguage":"ja","description":"Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。","dateModified":"2026-12-28T20:33:46.000Z","url":"https://webui.docs.backend.ai/next/ja/quickstart.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/quickstart.html" />
   <link rel="alternate" hreflang="en" href="../en/quickstart.html" />
   <link rel="alternate" hreflang="ja" href="../ja/quickstart.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f911fa6)">v26.11.0-alpha.0 (f911fa6)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3265275)">v26.11.0-alpha.0 (3265275)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -158,7 +158,7 @@
 <ol>
 <li data-bai-block="4">ブラウザでWebUIのアドレスを開きます。</li>
 <li data-bai-block="5"><strong>ログインエンドポイント</strong>の入力を求められたら、Backend.AIサーバーのアドレスを入力し、<strong>続行</strong>をクリックします。WebUIのアドレスとは異なることがあります。アドレスがわからない場合は、管理者に問い合わせてください。</li>
-<li data-bai-block="6">メールアドレス（またはユーザー名）とパスワードを入力し、<strong>ログイン</strong>をクリックします。</li>
+<li data-bai-block="6">メールアドレスとパスワードを入力し、<strong>ログイン</strong>をクリックします。</li>
 </ol>
 <p data-bai-block="7">ログイン画面に<strong>サインアップ</strong>のリンクがあれば、<a href="./login.html#sign-up">自分でアカウントを作成</a>できます。ワンタイムパスワードを求められた場合は、<a href="./login.html#otp-login">二要素認証でのログイン方法</a>をご覧ください。</p>
 <p><a id="quickstart-create-a-folder"></a></p>
@@ -183,7 +183,7 @@
 </li>
 <li data-bai-block="19"><p>リソースグループとリソースプリセットは選択済みです。そのまま<strong>次のページ</strong>をクリックします。</p>
 </li>
-<li data-bai-block="20"><p><strong>データストレージ選択</strong>で<strong>フォルダを選択</strong>を開き、<code>my-first-folder</code>を選択します。その下の行に、セッションの中でのフォルダのパス<code>/home/work/my-first-folder</code>が表示されます。</p>
+<li data-bai-block="20"><p><strong>データストレージ選択</strong>で<strong>フォルダを選択</strong>を開き、<code>my-first-folder</code>を選択します。一覧の外をクリックして、一覧を閉じます。<strong>フォルダを選択</strong>の下の行に、セッションの中でのフォルダのパス<code>/home/work/my-first-folder</code>が表示されます。</p>
 <p><figure data-bai-block="21" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>図 1.1</figcaption></figure>
 </p>
 </li>
@@ -202,18 +202,18 @@
 <p><figure data-bai-block="28" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:480px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>図 1.2</figcaption></figure>
 </p>
 </li>
-<li data-bai-block="29"><p><strong>Jupyter Notebook</strong>をクリックします。ブラウザの新しいタブで開きます。タブが開かない場合は、ブラウザでWebUIのポップアップを許可してから、もう一度クリックします。<strong>Jupyter Notebook</strong>がない場合は、選択した環境に含まれていません。セッションを終了し、別のPython環境で開始してください。</p>
+<li data-bai-block="29"><p><strong>Jupyter Notebook</strong>のアイコンをクリックします。ブラウザの新しいタブで開きます。タブが開かない場合は、ブラウザでWebUIのポップアップを許可してから、もう一度クリックします。<strong>Jupyter Notebook</strong>がない場合は、選択した環境に含まれていません。セッションを終了し、別のPython環境で開始してください。</p>
 </li>
 <li data-bai-block="30"><p>Jupyterで<code>my-first-folder</code>を開きます。このフォルダの外に保存したファイルは、セッションが終了すると失われます。</p>
 </li>
-<li data-bai-block="31"><p><strong>New</strong>をクリックし、メニューの一番上にあるノートブック環境を選択します。</p>
+<li data-bai-block="31"><p><strong>New</strong>をクリックし、メニューの一番上にあるノートブック環境を選択します。ノートブックは別のタブで開きます。</p>
 </li>
 <li data-bai-block="32"><p>次のコードを入力し、<code>Shift+Enter</code>を押します。セルの下に結果が表示されます。</p>
 <div data-bai-block="33" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">python</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-python shiki-host"><code><span class="line"><span style="color:#F97583">with</span><span style="color:#79B8FF"> open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hello.txt"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"w"</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> f:</span></span>
 <span class="line"><span style="color:#E1E4E8">    f.write(</span><span style="color:#9ECBFF">"Hello, Backend.AI!"</span><span style="color:#E1E4E8">)</span></span>
 <span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hello.txt"</span><span style="color:#E1E4E8">).read())</span></span></code></pre></div>
 </li>
-<li data-bai-block="34"><p>ノートブックを保存してタブを閉じます。タブを閉じても、セッションは実行されたままです。ただし、<a href="./session_idle_checks.html#idleness-checks">長い間使わない</a>と、セッションが自動的に終了することがあります。</p>
+<li data-bai-block="34"><p>ノートブックを保存し、Jupyterのタブを2つとも閉じます。タブを閉じても、セッションは実行されたままです。ただし、<a href="./session_idle_checks.html#idleness-checks">長い間使わない</a>と、セッションが自動的に終了することがあります。</p>
 </li>
 </ol>
 <p><a id="quickstart-clean-up"></a></p>
@@ -231,7 +231,7 @@
 <li data-bai-block="39">サイドバーで<strong>セッション</strong>をクリックし、セッション名をクリックします。<strong>セッション情報</strong>が開きます。</li>
 <li data-bai-block="40">赤い電源ボタンの<strong>セッションを終了する</strong>をクリックします。</li>
 <li data-bai-block="41">ダイアログで<strong>終了する</strong>をクリックします。<strong>強制終了</strong>にはチェックを入れません。</li>
-<li data-bai-block="42">サイドバーで<strong>データ</strong>をクリックし、<code>my-first-folder</code>をクリックします。ノートブックと<code>hello.txt</code>が残っています。</li>
+<li data-bai-block="42"><strong>セッション情報</strong>を閉じます。サイドバーで<strong>データ</strong>をクリックし、<code>my-first-folder</code>をクリックします。ノートブックと<code>hello.txt</code>が残っています。</li>
 </ol>
 <p data-bai-block="43">フォルダは次のセッションでも使えます。不要な場合は、<a href="./vfolder.html#vfolders">ゴミ箱に移動してから削除します</a>。</p>
 <p><a id="quickstart-next-steps"></a></p>

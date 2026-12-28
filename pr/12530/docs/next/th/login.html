@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การเข้าสู่ระบบ" />
   <meta name="twitter:description" content="การเข้าสู่ระบบต้องใช้ที่อยู่ของ WebUI และบัญชีผู้ใช้ หากยังไม่มีบัญชี ดูลงทะเบียน" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเข้าสู่ระบบ","inLanguage":"th","description":"การเข้าสู่ระบบต้องใช้ที่อยู่ของ WebUI และบัญชีผู้ใช้ หากยังไม่มีบัญชี ดูลงทะเบียน","dateModified":"2026-12-28T18:13:45.000Z","url":"https://webui.docs.backend.ai/next/th/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเข้าสู่ระบบ","inLanguage":"th","description":"การเข้าสู่ระบบต้องใช้ที่อยู่ของ WebUI และบัญชีผู้ใช้ หากยังไม่มีบัญชี ดูลงทะเบียน","dateModified":"2026-12-28T20:33:46.000Z","url":"https://webui.docs.backend.ai/next/th/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/login.html" />
   <link rel="alternate" hreflang="en" href="../en/login.html" />
   <link rel="alternate" hreflang="ja" href="../ja/login.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f911fa6)">v26.11.0-alpha.0 (f911fa6)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3265275)">v26.11.0-alpha.0 (3265275)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -157,7 +157,7 @@
 <h2 data-bai-block="2" id="login-เขาสระบบ">เข้าสู่ระบบ<a class="hash-link" href="#login-เขาสระบบ" aria-label="Direct link to เข้าสู่ระบบ">#</a></h2>
 <ol>
 <li data-bai-block="3">เปิดที่อยู่ของ WebUI หากมีช่อง <strong>เอนด์พอยต์สำหรับเข้าสู่ระบบ</strong> ให้<a href="#api-endpoint">ป้อนที่อยู่เซิร์ฟเวอร์</a>ก่อน</li>
-<li data-bai-block="4">ป้อนอีเมลหรือชื่อผู้ใช้และรหัสผ่าน</li>
+<li data-bai-block="4">ป้อนที่อยู่อีเมลและรหัสผ่าน ชื่อผู้ใช้จะใช้ได้เฉพาะเมื่อผู้ดูแลระบบแจ้งว่าใช้ได้</li>
 <li data-bai-block="5">คลิก <strong>เข้าสู่ระบบ</strong></li>
 </ol>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/login_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 4.1</figcaption></figure>
@@ -246,8 +246,8 @@
 </thead>
 <tbody><tr data-bai-block="56">
 <td><strong>ข้อมูลการเข้าสู่ระบบไม่ตรงกัน ตรวจสอบข้อมูลของคุณ</strong></td>
-<td>อีเมล ชื่อผู้ใช้ หรือรหัสผ่านไม่ถูกต้อง</td>
-<td>พิมพ์ใหม่อีกครั้ง หากลืมรหัสผ่าน ให้<a href="#when-you-forgot-your-password">ตั้งใหม่</a></td>
+<td>อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือคุณป้อนชื่อผู้ใช้</td>
+<td>พิมพ์ใหม่อีกครั้งโดยใช้ที่อยู่อีเมล หากลืมรหัสผ่าน ให้<a href="#when-you-forgot-your-password">ตั้งใหม่</a></td>
 </tr>
 <tr data-bai-block="57">
 <td><strong>มีความพยายามเข้าสู่ระบบล้มเหลวมากเกินไปในเวลาอันสั้น การเข้าสู่ระบบถูกบล็อกชั่วคราว</strong></td>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ログイン" />
   <meta name="twitter:description" content="ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ログイン","inLanguage":"ja","description":"ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。","dateModified":"2026-12-28T18:13:45.000Z","url":"https://webui.docs.backend.ai/next/ja/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ログイン","inLanguage":"ja","description":"ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。","dateModified":"2026-12-28T20:33:46.000Z","url":"https://webui.docs.backend.ai/next/ja/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/login.html" />
   <link rel="alternate" hreflang="en" href="../en/login.html" />
   <link rel="alternate" hreflang="ja" href="../ja/login.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f911fa6)">v26.11.0-alpha.0 (f911fa6)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3265275)">v26.11.0-alpha.0 (3265275)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -157,7 +157,7 @@
 <h2 data-bai-block="2" id="login-ログインする">ログインする<a class="hash-link" href="#login-ログインする" aria-label="Direct link to ログインする">#</a></h2>
 <ol>
 <li data-bai-block="3">WebUIのアドレスを開きます。<strong>ログインエンドポイント</strong>の入力を求められたら、先に<a href="#api-endpoint">サーバーのアドレスを入力</a>します。</li>
-<li data-bai-block="4">メールアドレスまたはユーザー名と、パスワードを入力します。</li>
+<li data-bai-block="4">メールアドレスとパスワードを入力します。ユーザー名でログインできるのは、管理者からそのように案内された場合だけです。</li>
 <li data-bai-block="5"><strong>ログイン</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/login_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 4.1</figcaption></figure>
@@ -246,8 +246,8 @@
 </thead>
 <tbody><tr data-bai-block="56">
 <td><strong>ログイン情報が一致しません。情報を確認する</strong></td>
-<td>メールアドレス、ユーザー名、パスワードのどれかが間違っています。</td>
-<td>もう一度入力します。パスワードを忘れた場合は、<a href="#when-you-forgot-your-password">再設定</a>します。</td>
+<td>メールアドレスかパスワードが間違っています。または、ユーザー名を入力しています。</td>
+<td>メールアドレスとパスワードをもう一度入力します。パスワードを忘れた場合は、<a href="#when-you-forgot-your-password">再設定</a>します。</td>
 </tr>
 <tr data-bai-block="57">
 <td><strong>短時間にログイン失敗が多すぎます。しばらくログインがブロックされます。</strong></td>
