@@ -77,6 +77,9 @@ export const DEFAULT_CHAT_PARAMETERS = {
   presencePenalty: 1,
 };
 
+/** Where an OpenAI-compatible API starts on a deployment or an agent's URL. */
+export const DEFAULT_BASE_PATH = 'v1';
+
 export function isCustomEndpointProvider(provider: ChatProviderData) {
   return !!provider.baseURL;
 }

@@ -3561,11 +3561,13 @@
         "error.ServiceUnavailable",
         "error.UnauthorizedToken",
         "error.UnknownError",
+        "general.ErrorOccurred",
         "general.TotalItems",
         "general.Value",
         "modelService.BasePath",
         "modelService.Token",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
