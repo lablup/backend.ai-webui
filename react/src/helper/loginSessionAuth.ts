@@ -28,6 +28,7 @@ import {
   PUBLIC_CONFIG_FETCH_TIMEOUT_MS,
   resolvePublicConfigTarget,
 } from './publicAppConfig';
+import { clearUnconfirmedLogout } from './unconfirmedLogout';
 import {
   readDomainWebUISettings,
   WEBUI_SETTINGS_CONFIG_KEY,
@@ -568,6 +569,7 @@ export async function tokenLogin(
       result,
     );
   }
+  clearUnconfirmedLogout(client._config.endpoint);
   return connectViaGQL(
     client,
     cfg,

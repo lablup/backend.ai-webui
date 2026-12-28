@@ -18,7 +18,12 @@ import {
   escapeLoginProbe,
   probeLoginSessionForLogin,
   probeManager,
+  tokenLogin,
 } from './loginSessionAuth';
+import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from './unconfirmedLogout';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -174,6 +179,27 @@ describe('connectViaGQL', () => {
       hideAgents: !cfg.hideAgents,
     });
   });
+
+  test.each([
+    ['clears', { authenticated: true }, false],
+    ['keeps', { fail_reason: 'expired' }, true],
+  ])(
+    'tokenLogin %s an unconfirmed logout when the server answers %j',
+    async (_, result, unconfirmed) => {
+      markLogoutUnconfirmed('https://api.example.com');
+      if (!unconfirmed) {
+        queueResponses([meWith({ default: [[PROJECT_A, 'alpha']] })]);
+      }
+      const client = {
+        ...makeClient(),
+        token_login: vi.fn().mockResolvedValue(result),
+      };
+      await tokenLogin(client, 'token', cfg, []).catch(() => {});
+
+      expect(isLogoutUnconfirmed('https://api.example.com')).toBe(unconfirmed);
+      localStorage.clear();
+    },
+  );
 
   test('stores the user, the default project, and the domain name + uuid from one myUserV2 read', async () => {
     const variables = queueResponses([
