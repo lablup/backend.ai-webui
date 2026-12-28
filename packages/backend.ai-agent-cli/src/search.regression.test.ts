@@ -119,7 +119,7 @@ const EXPECTATIONS: Expectation[] = [
     query: 'endpoint',
     top: 'term:endpoint',
     reason: 'exact-title',
-    contains: ['docs:login#login-api-endpoint', 'schema:Endpoint'],
+    contains: ['docs:login#login-log-in', 'schema:Endpoint'],
   },
   {
     query: 'keypair',
