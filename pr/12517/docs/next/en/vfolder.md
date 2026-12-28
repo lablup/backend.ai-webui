@@ -28,7 +28,7 @@ The **Project** column shows where a folder belongs. **Invited** next to the nam
 
 You can also filter by name, **Status**, **Location**, **Usage Mode**, **Cloneable** and **Auto-mount**. Two values of **Usage Mode** need an explanation:
 - <a id="models"></a>**Models**: folders with the files of a model. To deploy one, click **Deploy as Service** next to its name and follow [Quick deployment](deployment.md#quick-deploy). The button is disabled if the current project has no resource group for sessions or deployments. The value is shown only if your administrator has enabled model folders.
-- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at `/pipeline`. You cannot delete these folders here.
+- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at `/pipeline`. You cannot delete these folders here. The value is shown only if your server uses FastTrack.
 
 If a storage host supports quotas, click the icon in the title of the **Host** column. **Quota per storage volume** shows how much space is left. For the limits of one folder, open the folder and see **Max Size** and **Max Files** in the **Metadata** tab.
 
@@ -43,7 +43,7 @@ If a storage host supports quotas, click the icon in the title of the **Host** c
    - **My Project**: only you and the people you share it with can see it.
 3. Enter a **Folder name** of up to 64 characters. Use letters, numbers, hyphens (`-`), underscores (`_`) and dots (`.`). The name cannot start with a dot.
 4. Fill in the other fields if you need them.
-5. Click **Create**.
+5. Click **Create**. If you are asked whether the other members of the project may see the folder, click **Create** again.
 
 ![=650px](images/vfolder_create_modal.webp)
 
@@ -54,7 +54,7 @@ If **Target Project** is not shown, the folder is created in the project selecte
 | **Usage Mode** | **General** is for any data. **Models** is for the files of a model that you want to deploy. |
 | **Location** | The storage host that keeps the folder. The indicator shows whether it has enough free space. |
 | **Cloneable** | Whether the folder can be copied. Shown only for **Models**. |
-| **Auto-mount settings** | Mounts the folder in new sessions without selecting it. See [Auto-mounted folders](mount_vfolder.md#automount-folder). |
+| **Auto-mount settings** | Mounts the folder in new sessions without selecting it. You need permission to set auto-mounts in the target project. See [Auto-mounted folders](mount_vfolder.md#automount-folder). |
 
 A new folder's **Default mount permission** is **Read only**: the people you share it with can read it in their sessions but not write to it. To change this, see [Change permissions](share_vfolder.md#adjust-permission-for-shared-folders).
 
@@ -81,7 +81,7 @@ Deleted files cannot be restored. The trash bin on the **Data** page is only for
 - To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in **More actions** (⋮).
 - To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.
 
-**Upload** is disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. Ask your administrator for this permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
+**Upload** and **Create File** are disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. Ask your administrator for this permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
 
 If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.
 

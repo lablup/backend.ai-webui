@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージフォルダの共有" />
   <meta name="twitter:description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。共有できるのは、フォルダの所有者、スーパー管理者、フォルダが属するプロジェクトの管理者です。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。共有できるのは、フォルダの所有者、スーパー管理者、フォルダが属するプロジェクトの管理者です。","dateModified":"2026-12-28T15:50:15.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。共有できるのは、フォルダの所有者、スーパー管理者、フォルダが属するプロジェクトの管理者です。","dateModified":"2026-12-28T16:00:49.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3b60354)">v26.11.0-alpha.0 (3b60354)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -157,7 +157,7 @@
 <li data-bai-block="5"><strong>ユーザーを招待します</strong>で、<strong>ユーザーに共有</strong>または<strong>プロジェクトに共有</strong>を選択します。</li>
 <li data-bai-block="6">共有する相手を選択します。<ul>
 <li data-bai-block="7">ユーザーは<strong>Eメール</strong>で検索します。一覧に出るのは、自分と同じプロジェクトのメンバーだけです。一覧にない人は、メールアドレスを最後まで入力して<strong>メールで招待</strong>を選択します。</li>
-<li data-bai-block="8">プロジェクトは<strong>プロジェクト</strong>で選択します。</li>
+<li data-bai-block="8">プロジェクトは<strong>プロジェクト</strong>で選択します。自分が所属するほかのプロジェクトが表示されます。</li>
 </ul>
 </li>
 <li data-bai-block="9"><strong>権限</strong>で、受信者にフォルダとその中のファイルで許可する操作を選択します。</li>
@@ -199,7 +199,7 @@
 <h2 data-bai-block="22" id="share_vfolder-招待を承諾する">招待を承諾する<a class="hash-link" href="#share_vfolder-招待を承諾する" aria-label="Direct link to 招待を承諾する">#</a></h2>
 <ol>
 <li data-bai-block="23">トップバーのプロジェクトセレクターで<strong>マイプロジェクト</strong>を選択します。プロジェクトに共有されたフォルダの場合は、そのプロジェクトを選択します。</li>
-<li data-bai-block="24"><strong>データ</strong>ページで、一覧の上にある<strong>保留中の招待</strong>をクリックします。<strong>招待されたフォルダー</strong>ダイアログが開きます。</li>
+<li data-bai-block="24"><strong>データ</strong>ページで、一覧の上にある<strong>保留中の招待</strong>をクリックします。返答していない招待があるときにだけ表示されます。<strong>招待されたフォルダー</strong>ダイアログが開きます。</li>
 <li data-bai-block="25">送信者と権限を確認し、<strong>受け入れる</strong>または<strong>拒否</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>図 24.2</figcaption></figure>
@@ -238,19 +238,21 @@
 <li data-bai-block="43"><strong>コントロール</strong>列の<strong>共有フォルダーから退出</strong>をクリックします。</li>
 <li data-bai-block="44">退出することを確認します。プロジェクトに共有されたフォルダの場合は、先にフォルダ名を入力します。</li>
 </ol>
-<p><figure data-bai-block="45" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>図 24.4</figcaption></figure>
+<p data-bai-block="45">ボタンが無効になっている場合は、フォルダから退出する権限がありません。</p>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>図 24.4</figcaption></figure>
 </p>
 <p><a id="share-project-storage-folders-with-project-members"></a></p>
-<h2 data-bai-block="46" id="share_vfolder-プロジェクトのメンバーと共有する">プロジェクトのメンバーと共有する<a class="hash-link" href="#share_vfolder-プロジェクトのメンバーと共有する" aria-label="Direct link to プロジェクトのメンバーと共有する">#</a></h2>
-<p data-bai-block="47">プロジェクトにフォルダを作成すると、招待しなくてもメンバー全員がそのフォルダを使えます。そのプロジェクトにフォルダを作成する権限が必要です。</p>
+<h2 data-bai-block="47" id="share_vfolder-プロジェクトのメンバーと共有する">プロジェクトのメンバーと共有する<a class="hash-link" href="#share_vfolder-プロジェクトのメンバーと共有する" aria-label="Direct link to プロジェクトのメンバーと共有する">#</a></h2>
+<p data-bai-block="48">プロジェクトにフォルダを作成すると、招待しなくてもメンバー全員がそのフォルダを使えます。そのプロジェクトにフォルダを作成する権限が必要です。</p>
 <ol>
-<li data-bai-block="48">トップバーのプロジェクトセレクターで、プロジェクトを選択します。</li>
-<li data-bai-block="49"><strong>データ</strong>ページで<strong>フォルダー作成</strong>をクリックします。</li>
-<li data-bai-block="50"><strong>対象プロジェクト</strong>で<strong>現在のプロジェクト</strong>を選択します。</li>
-<li data-bai-block="51"><strong>フォルダ名</strong>を入力し、<strong>作成</strong>をクリックします。</li>
+<li data-bai-block="49">トップバーのプロジェクトセレクターで、プロジェクトを選択します。</li>
+<li data-bai-block="50"><strong>データ</strong>ページで<strong>フォルダー作成</strong>をクリックします。</li>
+<li data-bai-block="51"><strong>対象プロジェクト</strong>で<strong>現在のプロジェクト</strong>を選択します。</li>
+<li data-bai-block="52"><strong>フォルダ名</strong>を入力し、<strong>作成</strong>をクリックします。</li>
+<li data-bai-block="53">ほかのメンバーにフォルダが見えてもよいかどうかを確認するダイアログが開いた場合は、もう一度<strong>作成</strong>をクリックします。</li>
 </ol>
-<p data-bai-block="52">最初は、メンバーはセッションでフォルダを読み取ることしかできません。書き込めるようにするには、<a href="#adjust-permission-for-shared-folders">権限を変更する</a>の手順で<strong>デフォルトのマウント権限</strong>を<strong>読み書き可能</strong>に変更します。</p>
-<p data-bai-block="53">プロジェクトのすべてのセッションにフォルダをマウントするには、フォルダを作成するときに<strong>自動マウント設定</strong>をオンにします。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</p>
+<p data-bai-block="54">最初は、メンバーはセッションでフォルダを読み取ることしかできません。書き込めるようにするには、プロジェクト管理者またはスーパー管理者が、<a href="#adjust-permission-for-shared-folders">権限を変更する</a>の手順で<strong>デフォルトのマウント権限</strong>を<strong>読み書き可能</strong>に変更します。<strong>モデル</strong>フォルダは読み取り専用のままです。</p>
+<p data-bai-block="55">プロジェクトのすべてのセッションにフォルダをマウントするには、フォルダを作成するときに<strong>自動マウント設定</strong>をオンにします。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</p>
 
 </section>
     <div class="page-footer">

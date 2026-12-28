@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Mount Storage Folders" />
   <meta name="twitter:description" content="Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated.","dateModified":"2026-12-28T15:48:37.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mount Storage Folders","inLanguage":"en","description":"Mount a storage folder when you start a session to read and write its files there. Files in a mounted folder stay when the session is terminated.","dateModified":"2026-12-28T15:59:14.000Z","url":"https://webui.docs.backend.ai/next/en/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3b60354)">v26.11.0-alpha.0 (3b60354)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -167,7 +167,7 @@
 <li data-bai-block="11"><strong>Path in folder (source)</strong>: mounts a directory inside the folder instead of the whole folder. Click the field to browse the folder. The path cannot contain <code>..</code>.</li>
 <li data-bai-block="12"><strong>Container path (destination)</strong>: mounts the folder somewhere else. <code>/workspace</code> mounts it at <code>/workspace</code>, and <code>data</code> mounts it at <code>/home/work/data</code>.</li>
 </ul>
-<p data-bai-block="13">Two folders cannot use the same path or overlap.</p>
+<p data-bai-block="13">Two folders cannot use the same container path. The paths of auto-mounted folders count too.</p>
 <p><a id="automount-folder"></a></p>
 <h2 data-bai-block="14" id="mount_vfolder-auto-mounted-folders">Auto-mounted folders<a class="hash-link" href="#mount_vfolder-auto-mounted-folders" aria-label="Direct link to Auto-mounted folders">#</a></h2>
 <p data-bai-block="15">An auto-mounted folder is mounted in new sessions without being selected. Which sessions depends on the project of the folder:</p>
@@ -199,7 +199,7 @@
 <li data-bai-block="32"><p>Start a new session and open a terminal.</p>
 </li>
 <li data-bai-block="33"><p>Install the package:</p>
-<div data-bai-block="34" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
+<div data-bai-block="34" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
 </li>
 </ol>
 <p data-bai-block="35">New sessions can use <code>tqdm</code> without installing it again. Packages are kept apart for each Python version, so install them again when you use a session with another version.</p>
@@ -212,10 +212,10 @@
 <li data-bai-block="39"><p>Start a new session and open a terminal.</p>
 </li>
 <li data-bai-block="40"><p>Install Homebrew:</p>
-<div data-bai-block="41" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
+<div data-bai-block="41" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
 </li>
 <li data-bai-block="42"><p>Install a package:</p>
-<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
+<div data-bai-block="43" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
 </li>
 </ol>
 <p data-bai-block="44">New sessions can use Homebrew and the packages you installed with it.</p>

@@ -30,7 +30,7 @@ navTitle: 스토리지 폴더 마운트
 - **폴더 안의 경로 (source)**: 폴더 전체 대신 그 안의 디렉터리 하나를 마운트합니다. 입력란을 클릭하면 폴더를 둘러보며 고를 수 있습니다. 경로에 `..`은 쓸 수 없습니다.
 - **컨테이너 경로 (destination)**: 다른 위치에 마운트합니다. `/workspace`를 입력하면 `/workspace`에, `data`를 입력하면 `/home/work/data`에 마운트됩니다.
 
-두 폴더의 경로가 같거나 겹치면 안 됩니다.
+두 폴더의 컨테이너 경로가 같으면 안 됩니다. 자동 마운트 폴더의 경로와도 달라야 합니다.
 
 <a id="automount-folder"></a>
 
@@ -71,7 +71,7 @@ navTitle: 스토리지 폴더 마운트
 2. 새 세션을 시작하고 터미널을 엽니다.
 3. 패키지를 설치합니다.
 
-   ```shell
+   ```bash
    pip install tqdm
    ```
 
@@ -87,13 +87,13 @@ navTitle: 스토리지 폴더 마운트
 2. 새 세션을 시작하고 터미널을 엽니다.
 3. Homebrew를 설치합니다.
 
-   ```shell
+   ```bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
 4. 패키지를 설치합니다.
 
-   ```shell
+   ```bash
    brew install hello
    ```
 

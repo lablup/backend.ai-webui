@@ -30,7 +30,7 @@ navTitle: ストレージフォルダのマウント
 - **フォルダ内のパス (source)**: フォルダ全体の代わりに、その中のディレクトリをマウントします。入力欄をクリックすると、フォルダの中を見ながら選べます。パスに`..`は使えません。
 - **コンテナのパス (destination)**: 別の場所にマウントします。`/workspace`と入力すると`/workspace`に、`data`と入力すると`/home/work/data`にマウントされます。
 
-2つのフォルダのパスが同じだったり、重なったりしてはいけません。
+2つのフォルダに同じコンテナのパスは使えません。自動マウントフォルダのパスも対象に含まれます。
 
 <a id="automount-folder"></a>
 
@@ -71,7 +71,7 @@ navTitle: ストレージフォルダのマウント
 2. 新しいセッションを開始し、ターミナルを開きます。
 3. パッケージをインストールします。
 
-   ```shell
+   ```bash
    pip install tqdm
    ```
 
@@ -87,13 +87,13 @@ navTitle: ストレージフォルダのマウント
 2. 新しいセッションを開始し、ターミナルを開きます。
 3. Homebrewをインストールします。
 
-   ```shell
+   ```bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
 4. パッケージをインストールします。
 
-   ```shell
+   ```bash
    brew install hello
    ```
 

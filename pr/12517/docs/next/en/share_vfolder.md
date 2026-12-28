@@ -18,7 +18,7 @@ Members of the project that owns a folder need no invitation. See [how to share 
 2. Under **Invite User**, choose **Share with user** or **Share with project**.
 3. Select who gets the folder.
    - For a person, search in **Email**. The list shows members of your projects. For anyone else, type the full address and select **Invite by e-mail**.
-   - For a project, select it in **Project**.
+   - For a project, select it in **Project**. The list shows the other projects you belong to.
 4. In **Permission**, select what the recipient can do with the folder and its files.
 5. In **Mount Permission**, select how the folder is mounted in the recipient's sessions: **Read only** or **Read & Write**.
 6. Click **Invite**. The invitation waits in **Shared Users** as **Pending** until it is accepted.
@@ -46,7 +46,7 @@ If the recipient already has the folder or an open invitation, you are asked whe
 ## Accept an invitation
 
 1. In the project selector in the top bar, select **My Project**. For a folder shared with a project, select that project.
-2. On the **Data** page, click **Pending invitations** above the list. **Invited Folders** opens.
+2. On the **Data** page, click **Pending invitations** above the list. It is shown only while an invitation waits. **Invited Folders** opens.
 3. Check the sender and the permission, then click **Accept** or **Decline**.
 
 ![=520px](images/invitation_accept.webp)
@@ -87,6 +87,8 @@ Leaving a folder that was shared with a project removes it for every member of t
 3. Under **Controls**, click **Leave the shared folder**.
 4. Confirm. For a folder shared with a project, type the folder's name first.
 
+If the button is disabled, you do not have permission to leave the folder.
+
 ![=650px](images/leave_shared_folder.webp)
 
 <a id="share-project-storage-folders-with-project-members"></a>
@@ -99,7 +101,8 @@ Create the folder in the project, and every member can use it without an invitat
 2. On the **Data** page, click **Create Folder**.
 3. Under **Target Project**, select **Current Project**.
 4. Enter a **Folder name** and click **Create**.
+5. If you are asked whether the other members may see the folder, click **Create** again.
 
-At first, the members can only read the folder in their sessions. To let them write, set the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders).
+At first, the members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the **Default mount permission** to **Read & Write** as in [Change permissions](#adjust-permission-for-shared-folders). A **Models** folder stays read-only.
 
 To mount the folder in every session of the project, turn on **Auto-mount settings** when you create the folder. See [Auto-mounted folders](mount_vfolder.md#automount-folder).

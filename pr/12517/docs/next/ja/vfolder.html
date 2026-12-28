@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="データ" />
   <meta name="twitter:description" content="ファイルはストレージフォルダに保存します。セッションのそれ以外のファイルは、セッションが終了するとすべて削除されます。セッションでフォルダを使うには、セッションを開始するときにフォルダをマウントします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"データ","inLanguage":"ja","description":"ファイルはストレージフォルダに保存します。セッションのそれ以外のファイルは、セッションが終了するとすべて削除されます。セッションでフォルダを使うには、セッションを開始するときにフォルダをマウントします。","dateModified":"2026-12-28T15:50:15.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"データ","inLanguage":"ja","description":"ファイルはストレージフォルダに保存します。セッションのそれ以外のファイルは、セッションが終了するとすべて削除されます。セッションでフォルダを使うには、セッションを開始するときにフォルダをマウントします。","dateModified":"2026-12-28T16:00:49.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3b60354)">v26.11.0-alpha.0 (3b60354)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,7 +165,7 @@
 <p data-bai-block="11">名前、<strong>状態</strong>、<strong>ロケーション</strong>、<strong>使用モード</strong>、<strong>クローン可能</strong>、<strong>自動マウント</strong>で絞り込むこともできます。<strong>使用モード</strong>のうち、次の2つには説明が必要です。</p>
 <ul>
 <li data-bai-block="12"><a id="models"></a><strong>モデル</strong>: モデルのファイルを入れるフォルダです。デプロイするには、フォルダ名の横の<strong>サービスとしてデプロイ</strong>をクリックし、<a href="./deployment.html#quick-deploy">モデルフォルダからデプロイする</a>の手順に従います。セッションやデプロイに使えるリソースグループが現在のプロジェクトにない場合、ボタンは無効になります。この値は、管理者がモデルフォルダを有効にしている場合にだけ表示されます。</li>
-<li data-bai-block="13"><a id="pipeline-folders"></a><strong>パイプラインフォルダ</strong>: FastTrackでパイプラインを実行すると作成されるフォルダです。パイプラインのタスクごとに1つ作成され、<code>/pipeline</code>にマウントされます。ここから削除することはできません。</li>
+<li data-bai-block="13"><a id="pipeline-folders"></a><strong>パイプラインフォルダ</strong>: FastTrackでパイプラインを実行すると作成されるフォルダです。パイプラインのタスクごとに1つ作成され、<code>/pipeline</code>にマウントされます。ここから削除することはできません。サーバーでFastTrackを使っている場合にだけ表示されます。</li>
 </ul>
 <p data-bai-block="14">ストレージホストがクォータに対応している場合は、<strong>ホスト</strong>列のタイトルにあるアイコンをクリックします。<strong>ストレージボリュームごとの利用可能量</strong>で、残りの容量を確認できます。フォルダごとの上限を見るには、フォルダを開き、<strong>メタデータ</strong>タブの<strong>最大サイズ</strong>と<strong>最大ファイル数</strong>を確認します。</p>
 <p><a id="create-storage-folder"></a>
@@ -180,7 +180,7 @@
 </li>
 <li data-bai-block="20"><strong>フォルダ名</strong>を64文字以内で入力します。使えるのは英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）、ドット（<code>.</code>）で、ドットで始めることはできません。</li>
 <li data-bai-block="21">必要に応じて、ほかの項目を入力します。</li>
-<li data-bai-block="22"><strong>作成</strong>をクリックします。</li>
+<li data-bai-block="22"><strong>作成</strong>をクリックします。プロジェクトのほかのメンバーにフォルダが見えてもよいかどうかを確認するダイアログが開いた場合は、もう一度<strong>作成</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="23" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1298" /><figcaption>図 21.2</figcaption></figure>
 </p>
@@ -206,7 +206,7 @@
 </tr>
 <tr data-bai-block="29">
 <td><strong>自動マウント設定</strong></td>
-<td>選択しなくても、新しいセッションにフォルダをマウントします。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</td>
+<td>選択しなくても、新しいセッションにフォルダをマウントします。対象プロジェクトで自動マウントを設定する権限が必要です。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</td>
 </tr>
 </tbody></table>
 <p data-bai-block="30">新しいフォルダの<strong>デフォルトのマウント権限</strong>は<strong>読み取り専用</strong>です。共有した相手は、セッションでフォルダを読み取れますが、書き込みはできません。変更する方法は、<a href="./share_vfolder.html#adjust-permission-for-shared-folders">権限を変更する</a>で説明しています。</p>
@@ -232,7 +232,7 @@
 <li data-bai-block="40">ダウンロード、名前の変更、削除は、項目名の横のボタンで行います。表示する幅が足りないときは、一部のボタンが<strong>その他の操作</strong>（⋮）に入ります。</li>
 <li data-bai-block="41">複数の項目をまとめて削除またはダウンロードするには、チェックボックスを選択します。ダウンロードすると、1つのzipファイルにまとめられます。</li>
 </ul>
-<p data-bai-block="42">フォルダに書き込む権限がない場合や、そのストレージホストの<code>upload-file</code>権限がない場合、<strong>アップロード</strong>は無効になります。<strong>メタデータ</strong>タブの<strong>ホスト</strong>を確認し、そのホストの<code>upload-file</code>権限を管理者に依頼してください。ドメイン、プロジェクト、キーペアリソースポリシーのどれか1つで許可されていれば十分です。</p>
+<p data-bai-block="42">フォルダに書き込む権限がない場合や、そのストレージホストの<code>upload-file</code>権限がない場合、<strong>アップロード</strong>と<strong>ファイル作成</strong>は無効になります。<strong>メタデータ</strong>タブの<strong>ホスト</strong>を確認し、そのホストの<code>upload-file</code>権限を管理者に依頼してください。ドメイン、プロジェクト、キーペアリソースポリシーのどれか1つで許可されていれば十分です。</p>
 <p data-bai-block="43">1つのディレクトリに非常に多くのファイルがあると、一覧にすべて表示されないことがあります。すべてを見るには、フォルダをセッションにマウントし、ターミナルで確認します。</p>
 <p><a id="edit-text-files"></a></p>
 <h3 data-bai-block="44" id="vfolder-テキストファイルを編集する">テキストファイルを編集する<a class="hash-link" href="#vfolder-テキストファイルを編集する" aria-label="Direct link to テキストファイルを編集する">#</a></h3>
@@ -404,6 +404,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"vfolder-保留中の招待":"./share_vfolder.html#pending-invitations","vfolder-ストレージフォルダを作成":"#create_storage_folder","vfolder-フォルダーを探索":"#explore-folder","vfolder-ファイル操作":"#file-operations","vfolder-テキストファイルを編集":"#edit-text-files","vfolder-監査ログタブ":"./deployment_manage.html#deployment_manage-%E7%9B%A3%E6%9F%BB%E3%83%AD%E3%82%B0%E3%82%BF%E3%83%96","vfolder-フォルダー名を変更":"#rename-folder","vfolder-フォルダーを削除":"#delete-folder","vfolder-複数のフォルダをまとめて削除":"#delete-several-folders-at-once","vfolder-フォルダの復元と完全削除":"#restore-or-permanently-delete","vfolder-ファイルブラウザの使用":"./folder_transfer.html#using-filebrowser","vfolder-フォルダエクスプローラダイアログからfilebrowserを実行する":"./folder_transfer.html#execute-filebrowser-from-folder-explorer-dialog","vfolder-filebrowserイメージでコンピュートセッションを作成する":"./folder_transfer.html#create-a-compute-session-with-filebrowser-image","vfolder-filebrowserの基本的な使用例":"./folder_transfer.html#basic-usage-examples-of-filebrowser","vfolder-sftpサーバーの使用":"./folder_transfer.html#using-sftp-server","vfolder-データページのフォルダエクスプローラダイアログからsftpサーバーを実行する":"./folder_transfer.html#execute-sftp-server-from-folder-explorer-dialog-in-data-page","vfolder-パイプラインフォルダ":"#pipeline-folders","automount-folder":"./mount_vfolder.html#automount-folder","vfolder-自動マウントフォルダ":"./mount_vfolder.html#automount-folder","vfolder-モデル":"#models"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"vfolder-保留中の招待":"./share_vfolder.html#pending-invitations","vfolder-ストレージフォルダを作成":"#create_storage_folder","vfolder-フォルダーを探索":"#explore-folder","vfolder-ファイル操作":"#file-operations","vfolder-テキストファイルを編集":"#edit-text-files","vfolder-監査ログタブ":"#audit-log-tab","vfolder-フォルダー名を変更":"#rename-folder","vfolder-フォルダーを削除":"#delete-folder","vfolder-複数のフォルダをまとめて削除":"#delete-several-folders-at-once","vfolder-フォルダの復元と完全削除":"#restore-or-permanently-delete","vfolder-ファイルブラウザの使用":"./folder_transfer.html#using-filebrowser","vfolder-フォルダエクスプローラダイアログからfilebrowserを実行する":"./folder_transfer.html#execute-filebrowser-from-folder-explorer-dialog","vfolder-filebrowserイメージでコンピュートセッションを作成する":"./folder_transfer.html#create-a-compute-session-with-filebrowser-image","vfolder-filebrowserの基本的な使用例":"./folder_transfer.html#basic-usage-examples-of-filebrowser","vfolder-sftpサーバーの使用":"./folder_transfer.html#using-sftp-server","vfolder-データページのフォルダエクスプローラダイアログからsftpサーバーを実行する":"./folder_transfer.html#execute-sftp-server-from-folder-explorer-dialog-in-data-page","vfolder-パイプラインフォルダ":"#pipeline-folders","automount-folder":"./mount_vfolder.html#automount-folder","vfolder-自動マウントフォルダ":"./mount_vfolder.html#automount-folder","vfolder-モデル":"#models"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

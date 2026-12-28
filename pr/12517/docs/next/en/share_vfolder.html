@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Share Storage Folders" />
   <meta name="twitter:description" content="Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions.","dateModified":"2026-12-28T15:48:37.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Share Storage Folders","inLanguage":"en","description":"Share a folder so that another person, or everyone in another project, can open it and mount it in their sessions.","dateModified":"2026-12-28T15:59:14.000Z","url":"https://webui.docs.backend.ai/next/en/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (729bedf)">v26.11.0-alpha.0 (729bedf)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3b60354)">v26.11.0-alpha.0 (3b60354)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -157,7 +157,7 @@
 <li data-bai-block="5">Under <strong>Invite User</strong>, choose <strong>Share with user</strong> or <strong>Share with project</strong>.</li>
 <li data-bai-block="6">Select who gets the folder.<ul>
 <li data-bai-block="7">For a person, search in <strong>Email</strong>. The list shows members of your projects. For anyone else, type the full address and select <strong>Invite by e-mail</strong>.</li>
-<li data-bai-block="8">For a project, select it in <strong>Project</strong>.</li>
+<li data-bai-block="8">For a project, select it in <strong>Project</strong>. The list shows the other projects you belong to.</li>
 </ul>
 </li>
 <li data-bai-block="9">In <strong>Permission</strong>, select what the recipient can do with the folder and its files.</li>
@@ -199,7 +199,7 @@
 <h2 data-bai-block="22" id="share_vfolder-accept-an-invitation">Accept an invitation<a class="hash-link" href="#share_vfolder-accept-an-invitation" aria-label="Direct link to Accept an invitation">#</a></h2>
 <ol>
 <li data-bai-block="23">In the project selector in the top bar, select <strong>My Project</strong>. For a folder shared with a project, select that project.</li>
-<li data-bai-block="24">On the <strong>Data</strong> page, click <strong>Pending invitations</strong> above the list. <strong>Invited Folders</strong> opens.</li>
+<li data-bai-block="24">On the <strong>Data</strong> page, click <strong>Pending invitations</strong> above the list. It is shown only while an invitation waits. <strong>Invited Folders</strong> opens.</li>
 <li data-bai-block="25">Check the sender and the permission, then click <strong>Accept</strong> or <strong>Decline</strong>.</li>
 </ol>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>Figure 24.2</figcaption></figure>
@@ -238,19 +238,21 @@
 <li data-bai-block="43">Under <strong>Controls</strong>, click <strong>Leave the shared folder</strong>.</li>
 <li data-bai-block="44">Confirm. For a folder shared with a project, type the folder&#39;s name first.</li>
 </ol>
-<p><figure data-bai-block="45" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>Figure 24.4</figcaption></figure>
+<p data-bai-block="45">If the button is disabled, you do not have permission to leave the folder.</p>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>Figure 24.4</figcaption></figure>
 </p>
 <p><a id="share-project-storage-folders-with-project-members"></a></p>
-<h2 data-bai-block="46" id="share_vfolder-share-with-the-members-of-a-project">Share with the members of a project<a class="hash-link" href="#share_vfolder-share-with-the-members-of-a-project" aria-label="Direct link to Share with the members of a project">#</a></h2>
-<p data-bai-block="47">Create the folder in the project, and every member can use it without an invitation. You need permission to create folders in that project.</p>
+<h2 data-bai-block="47" id="share_vfolder-share-with-the-members-of-a-project">Share with the members of a project<a class="hash-link" href="#share_vfolder-share-with-the-members-of-a-project" aria-label="Direct link to Share with the members of a project">#</a></h2>
+<p data-bai-block="48">Create the folder in the project, and every member can use it without an invitation. You need permission to create folders in that project.</p>
 <ol>
-<li data-bai-block="48">In the project selector in the top bar, select the project.</li>
-<li data-bai-block="49">On the <strong>Data</strong> page, click <strong>Create Folder</strong>.</li>
-<li data-bai-block="50">Under <strong>Target Project</strong>, select <strong>Current Project</strong>.</li>
-<li data-bai-block="51">Enter a <strong>Folder name</strong> and click <strong>Create</strong>.</li>
+<li data-bai-block="49">In the project selector in the top bar, select the project.</li>
+<li data-bai-block="50">On the <strong>Data</strong> page, click <strong>Create Folder</strong>.</li>
+<li data-bai-block="51">Under <strong>Target Project</strong>, select <strong>Current Project</strong>.</li>
+<li data-bai-block="52">Enter a <strong>Folder name</strong> and click <strong>Create</strong>.</li>
+<li data-bai-block="53">If you are asked whether the other members may see the folder, click <strong>Create</strong> again.</li>
 </ol>
-<p data-bai-block="52">At first, the members can only read the folder in their sessions. To let them write, set the <strong>Default mount permission</strong> to <strong>Read &amp; Write</strong> as in <a href="#adjust-permission-for-shared-folders">Change permissions</a>.</p>
-<p data-bai-block="53">To mount the folder in every session of the project, turn on <strong>Auto-mount settings</strong> when you create the folder. See <a href="./mount_vfolder.html#automount-folder">Auto-mounted folders</a>.</p>
+<p data-bai-block="54">At first, the members can only read the folder in their sessions. To let them write, a project admin or a superadmin sets the <strong>Default mount permission</strong> to <strong>Read &amp; Write</strong> as in <a href="#adjust-permission-for-shared-folders">Change permissions</a>. A <strong>Models</strong> folder stays read-only.</p>
+<p data-bai-block="55">To mount the folder in every session of the project, turn on <strong>Auto-mount settings</strong> when you create the folder. See <a href="./mount_vfolder.html#automount-folder">Auto-mounted folders</a>.</p>
 
 </section>
     <div class="page-footer">

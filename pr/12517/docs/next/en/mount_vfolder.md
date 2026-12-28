@@ -30,7 +30,7 @@ Each selected folder has two optional fields:
 - **Path in folder (source)**: mounts a directory inside the folder instead of the whole folder. Click the field to browse the folder. The path cannot contain `..`.
 - **Container path (destination)**: mounts the folder somewhere else. `/workspace` mounts it at `/workspace`, and `data` mounts it at `/home/work/data`.
 
-Two folders cannot use the same path or overlap.
+Two folders cannot use the same container path. The paths of auto-mounted folders count too.
 
 <a id="automount-folder"></a>
 
@@ -71,7 +71,7 @@ Packages you install in a session are lost with it. Install them in an auto-moun
 2. Start a new session and open a terminal.
 3. Install the package:
 
-   ```shell
+   ```bash
    pip install tqdm
    ```
 
@@ -87,13 +87,13 @@ New sessions can use `tqdm` without installing it again. Packages are kept apart
 2. Start a new session and open a terminal.
 3. Install Homebrew:
 
-   ```shell
+   ```bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
 4. Install a package:
 
-   ```shell
+   ```bash
    brew install hello
    ```
 
