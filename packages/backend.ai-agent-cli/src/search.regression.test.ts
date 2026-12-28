@@ -29,13 +29,17 @@ const search = (query: string, limit = 10): SearchData =>
   runSearch(context, { query, lang: 'en', domains: [...DOMAINS], limit });
 
 /**
- * The first ten hits and the hits that tie with the tenth. Which of the tied
- * sections make the ten depends on what the other pages of the manual say.
+ * The first ten hits, and the hits of the same domain that score no less. Which
+ * of the equal sections make the ten depends on the other pages of the manual.
  */
 const topHits = (query: string): string[] => {
-  const { hits } = search(query, 50);
-  const lowest = hits[Math.min(hits.length, 10) - 1]?.score ?? 0;
-  return hits.filter((hit) => hit.score >= lowest).map((hit) => hit.id);
+  const lowest = new Map<string, number>();
+  for (const { domain, score } of search(query).hits) {
+    lowest.set(domain, Math.min(score, lowest.get(domain) ?? score));
+  }
+  return search(query, 100)
+    .hits.filter((hit) => hit.score >= (lowest.get(hit.domain) ?? Infinity))
+    .map((hit) => hit.id);
 };
 
 interface Expectation {

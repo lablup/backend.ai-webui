@@ -226,8 +226,8 @@ export function runSearch(
         reason: evidence.reason,
         bodyCoverage: evidence.bodyCoverage,
         titleLength: term.title.length,
-        // Terms are a more precise unit than an h2, so they win equal scores.
-        depth: 1,
+        // Terms are more precise than a page title or an h2, so they win equal scores.
+        depth: 0,
         hit: {
           id,
           domain: 'terminology',
