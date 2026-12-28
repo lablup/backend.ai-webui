@@ -95,9 +95,9 @@ Check for consistency across the documentation:
 - [ ] Image format: `![](images/filename.webp)`
 - [ ] 2× component captures (modal, dropdown, card…, PNG < 1640px wide) carry a width hint of half the PNG width in every locale: `![=520px](images/filename.webp)`
 - [ ] Cross-reference format: `[Display Text](#anchor-id)`
-- [ ] Professional, instructional tone throughout
-- [ ] Second person ("You can...", "Click the...")
-- [ ] Active voice preferred
+- [ ] Every question under "Writing Rules" in `DOCUMENTATION-STYLE-GUIDE.md` is answered with yes. Report a "no" with the number of the rule, the line and a better line
+- [ ] Each section follows one of the "Page Patterns" in the same file
+- [ ] The lines listed by `pnpm --filter backend.ai-webui-docs run report:prose <files>` were read again (a hit is not an error by itself)
 
 #### Terminology Consistency
 Verify all terminology against the single source of truth, `packages/backend.ai-webui-docs/terminology.json`. Do **not** maintain a hardcoded avoid-pair list here — load the `avoid[]` array (each entry is `{ avoid, useInstead, reason, lang, context, conceptId }`) and flag any use of an `avoid` term where the corresponding `useInstead` (or the linked `concepts[].preferred[lang]`) is expected:
@@ -116,11 +116,10 @@ Honor each entry's `context` qualifier when deciding whether a match is a true v
 ### Step 5: Completeness Review
 
 #### Content Completeness
-- [ ] Introduction/context provided for the feature
-- [ ] All user-visible UI elements documented
-- [ ] All form fields in dialogs described
-- [ ] Edge cases and limitations noted
-- [ ] Prerequisites or requirements stated
+- [ ] A reader can finish each task from the text alone
+- [ ] Who may do it and what must be true first is stated before the steps
+- [ ] Limits and side effects that the screen does not explain are stated
+- [ ] Nothing only retells the screen ("What NOT to Document" in the style guide)
 - [ ] Related sections cross-referenced
 
 #### Language Completeness
@@ -141,24 +140,24 @@ Check that:
 Verify against rules in `packages/backend.ai-webui-docs/TRANSLATION-GUIDE.md` and terminology in `TERMINOLOGY.md`.
 
 #### Korean (`ko/`)
-- [ ] 합니다체 (formal polite style) used consistently (not mixed with 해요체)
+- [ ] Rules K1–K4 are answered with yes
 - [ ] Technical terms kept in English where conventional (session, GPU, API, etc.)
 - [ ] UI labels match `resources/i18n/ko.json` translations
-- [ ] Natural Korean sentence structure (not word-for-word translation)
+- [ ] Read without the English, it sounds like Korean prose
 - [ ] Terminology matches Korean column in `TERMINOLOGY.md`
 
 #### Japanese (`ja/`)
-- [ ] 丁寧語 (polite language) used consistently
+- [ ] Rules J1–J4 are answered with yes
 - [ ] Katakana used for English loanwords (セッション, フォルダ, ストレージ)
 - [ ] UI labels match `resources/i18n/ja.json` translations
-- [ ] Natural Japanese sentence structure
+- [ ] Read without the English, it sounds like Japanese prose
 - [ ] Terminology matches Japanese column in `TERMINOLOGY.md`
 
 #### Thai (`th/`)
-- [ ] Formal writing style (ภาษาทางการ) maintained
+- [ ] Rules T1–T4 are answered with yes
 - [ ] English technical terms used where conventional in Thai IT context
 - [ ] UI labels match `resources/i18n/th.json` translations
-- [ ] Natural Thai sentence structure
+- [ ] Read without the English, it sounds like Thai prose
 - [ ] Terminology matches Thai column in `TERMINOLOGY.md`
 
 ### Step 7: Image and Reference Review
@@ -254,8 +253,8 @@ For each fix, briefly note what was changed and why.
 
 ### Frequent Mistakes
 - Inconsistent heading levels (skipping H2 to use H3 directly)
-- Missing introduction before jumping into steps
-- Form fields listed without descriptions
+- An introduction that repeats the heading or announces the page
+- Fields and columns listed that no task depends on
 - Screenshots referenced but not yet captured (without TODO comment)
 - Different terminology in different sections for the same concept
 - Machine-translated text that reads unnaturally
@@ -263,7 +262,7 @@ For each fix, briefly note what was changed and why.
 
 ### Anti-Patterns
 - **Overly technical language**: Documentation should be accessible to non-technical users
-- **Missing context**: Jumping into procedures without explaining what/why
+- **Missing conditions**: Steps that do not say who may do them or what must be true first
 - **Incomplete translations**: Sections left in English within translated files
 - **Broken formatting**: Incorrect Markdown syntax, especially in lists and code blocks
 - **Stale content**: Documentation describing outdated UI that no longer exists

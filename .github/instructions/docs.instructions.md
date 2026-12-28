@@ -22,16 +22,16 @@ Always consult these before writing or editing documentation:
 - One H1 (`#`) per file as the page title
 - H2 (`##`) for major sections, H3 (`###`) for subsections
 - Never skip heading levels
-- Always introduce a feature before showing procedures
+- Follow the page patterns and the writing rules (yes/no questions) in `DOCUMENTATION-STYLE-GUIDE.md`
 
 ### Formatting
 
 - Step-by-step procedures use numbered lists
-- Form fields use bullet lists with bold field names: `- **Field Name**: Description`
-- Notes/warnings are indented blocks (3 spaces) with no prefix markers
+- Form fields that need an explanation use bullet lists with bold field names: `- **Field Name**: Description`
+- Notes/warnings are admonitions (`:::note`, `:::warning`), at most one per section
 - Images: `![](images/filename.webp)` placed after introductory text; 2× component captures (modal, dropdown, card…) narrower than 1640px add a half-width hint: `![=520px](images/filename.webp)`
 - Cross-references: `[Display Text](#anchor-id)` — never use `<>` in link URLs
-- Inline code for UI elements, paths, config values: backticks
+- UI names in bold; backticks only for what the reader types or reads as code (commands, paths, config values)
 
 ### reStructuredText (RST) Directives
 When converting from reST to Markdown, follow these general steps:
@@ -147,17 +147,16 @@ When converting from reST to Markdown, follow these general steps:
 - **Formal Style**: Use 합니다체 (formal polite style) consistently throughout
 - **Examples**:
   - ✅ "클릭합니다." (Click.)
-  - ✅ "생성할 수 있습니다." (Can create.)
+  - ✅ "**생성**을 클릭합니다." (Click **Create**.)
   - ❌ "클릭합니다" (Missing period)
-  - ❌ "생성할 수 있습니다" (Missing period)
+  - ❌ "생성할 수 있습니다." for a step ("can" only for a real choice or permission)
 
 ### Content Quality
 
 - Write from the user's perspective (second person: "You can...")
 - Use active voice
-- Explain what a feature does and why before showing how
-- Document all form fields in dialogs
-- Mark admin-only features clearly
+- Say who may do it and what must be true first, before the steps
+- Describe a form field only when its name is not enough
 - Cross-reference related documentation sections
 
 ### What NOT to Do

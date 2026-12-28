@@ -173,7 +173,7 @@ Produce a structured plan saved as a Markdown file at `packages/backend.ai-webui
 ## Key Principles
 
 1. **User Perspective**: Always think from the user's perspective. What would a user need to know about these changes?
-2. **Completeness**: Cover all user-facing changes, not just the obvious ones
+2. **Completeness**: Cover every change that alters what a reader can do or must decide; a change that only adds self-evident UI needs no documentation
 3. **Specificity**: Each plan item should be specific enough for a writer to execute without ambiguity
 4. **Multilingual Awareness**: Remember that changes need to be applied across all 4 languages (en, ja, ko, th). The plan should be written in English as the primary reference, but note that translations will be needed
 5. **Screenshot Planning**: Identify where new screenshots are needed or existing ones need updating
@@ -192,7 +192,7 @@ See `packages/backend.ai-webui-docs/DOCUMENTATION-STYLE-GUIDE.md` for the full s
 - Admonitions (`:::note`, `:::warning`, ...) for notes/warnings; 3-space indented notes are legacy
 - `![](images/filename.webp)` for images, placed after introductory text
 - Cross-references: `[Display Text](#anchor-id)`
-- Professional, instructional tone, second person, active voice
+- "Writing Rules" (yes/no questions) and "Page Patterns": name the pattern of each new section in the plan
 - See `TERMINOLOGY.md` for standardized terminology
 
 ## Output

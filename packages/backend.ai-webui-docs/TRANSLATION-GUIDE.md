@@ -15,10 +15,9 @@ Rules and workflows for translating the Backend.AI WebUI user manual across all 
 
 ### Writing Order
 
-1. **English first**: Always write or update the English version first
-2. **Korean**: Translate from English
-3. **Japanese**: Translate from English
-4. **Thai**: Translate from English
+Write or update English first, then Korean, Japanese and Thai from it.
+
+**Translate the page, not the sentence.** Headings, steps, pictures, tables and links stay in the same order. Inside a paragraph, sentences may be split, joined or dropped as long as every fact stays. Then read each paragraph without the English beside it. If you can hear the English, rewrite it.
 
 ### Structural Parity
 
@@ -78,77 +77,44 @@ JA: "フォルダ作成"      → resources/i18n/ja.json
 
 ## Language-Specific Rules
 
+The [writing rules](DOCUMENTATION-STYLE-GUIDE.md#writing-rules) and the [phrases to delete](DOCUMENTATION-STYLE-GUIDE.md#phrases-to-delete) apply to every language. The rules here are added to them and are answered with yes or no in the same way. `TERMINOLOGY.md` has the terms.
+
 ### Korean (ko)
 
-**Formality**:
-- Use 합니다체 (formal polite style) consistently
-- Example: "클릭합니다", "생성할 수 있습니다", "확인하세요"
-- Do not mix 해요체 and 합니다체 within the same document
+- **K1. Is the action a verb, not a noun plus 수행/진행/제공?**
+  Bad: "일괄 삭제를 수행할 수 있습니다" Good: "행 체크박스로 프로젝트를 선택하고 **일괄 수정**을 클릭합니다."
+- **K2. Is it free of 를 통해, 에 의해, 에 대한, 를 가지다 where a plain particle works?**
+  Bad: "각 사용자 계정은 일반적으로 하나 이상의 키페어를 가지고 있습니다." Good: "사용자 계정마다 보통 키페어가 하나 이상 있습니다."
+- **K3. Does "can" (할 수 있습니다) stay only where there is a real choice or permission?**
+  Bad: "목록 새로고침을 수행할 수 있습니다." Good: "여러 호스트가 있으면 그중 하나를 선택합니다."
+- **K4. One ending?** Text and steps end in 합니다 (클릭합니다), with a period. Advice may use 하세요. Never 하십시오, and no 해요체.
+  Bad: "다른 이메일과 사용자 이름을 사용해 보십시오." Good: "사용하기 전에 해당 포트에 서버를 바인딩하세요."
 
-**Technical Terms**:
-- Keep widely used English technical terms as-is: session, GPU, API, CPU, RAM, fGPU
-- Translate conceptual terms: storage folder → 스토리지 폴더, resource group → 자원 그룹
-- Refer to `TERMINOLOGY.md` for the complete list
-
-**Sentence Structure**:
-- Use natural Korean sentence order (SOV), not word-for-word translation from English
-- Keep sentences concise; split long English sentences if needed for natural Korean flow
-
-**Common Patterns**:
-```
-EN: "Click the Create button"
-KO: "생성 버튼을 클릭합니다"  (not "클릭하세요 생성 버튼을")
-
-EN: "You can create a new folder"
-KO: "새 폴더를 생성할 수 있습니다"
-
-EN: "For more details, refer to the Session Page section"
-KO: "자세한 내용은 세션 페이지 섹션을 참고하세요"
-```
+Keep common technical terms in English: GPU, API, CPU, RAM, fGPU.
 
 ### Japanese (ja)
 
-**Formality**:
-- Use 丁寧語 (polite language) consistently
-- Example: "クリックします", "作成できます", "確認してください"
-- Maintain consistent politeness level throughout
+- **J1. Is it free of することができます, and is できます kept for a real choice?**
+  Bad: "さまざまなLLMモデルを一か所で便利に比較し、対話することができます。" Good: "既存のポリシーを変更するには、名前列の **編集**（鉛筆）アクションをクリックします。"
+- **J2. Is it free of を通じて, あなた, ユーザーは for the reader, and かもしれません for "may"?**
+  Bad: "共同作業を行う必要があるかもしれません。" Good: "フォルダを共有すると、ほかのユーザーと同じファイルを使えます。"
+- **J3. Do descriptions and steps end in ます, with ください only for advice?**
+  Bad: "共有する方法を学びましょう。" Good: "リストの`tests`フォルダ名の横にある共有ボタンをクリックします。"
+- **J4. Does the notation follow the JTF style guide?** サーバー and ユーザー with ー (but フォルダ and パラメータ, as in `terminology.json`), half-width letters and digits, no space between Japanese and Latin text. A space next to `**` may stay where the bold text does not render without it.
 
-**Technical Terms**:
-- Use katakana for English loanwords: セッション, フォルダ, ストレージ, エンドポイント
-- Keep acronyms in Roman characters: GPU, CPU, API, fGPU, RAM
-- Refer to `TERMINOLOGY.md` for the complete list
-
-**Sentence Structure**:
-- Use natural Japanese sentence order (SOV)
-- Avoid overly long sentences; break into shorter clauses
-
-**Common Patterns**:
-```
-EN: "Click the Create button"
-JA: "作成ボタンをクリックします"
-
-EN: "You can create a new folder"
-JA: "新しいフォルダを作成できます"
-
-EN: "For more details, refer to the Session Page section"
-JA: "詳細については、セッションページセクションを参照してください"
-```
+Keep acronyms in Roman letters: GPU, CPU, API, fGPU, RAM.
 
 ### Thai (th)
 
-**Formality**:
-- Use formal Thai writing style (ภาษาทางการ)
-- Appropriate for technical documentation
-- Maintain polite particles where applicable
+- **T1. Is คุณสามารถ…ได้โดย gone?** Start with the goal: หากต้องการ… ให้…
+  Bad: "หากจำเป็น คุณสามารถคัดลอก secret key ได้โดยคลิกปุ่มคัดลอก" Good: "หากต้องการเพิ่มการ์ดแชทเปรียบเทียบใหม่ ให้คลิกปุ่ม **เพิ่มแชทเปรียบเทียบ**"
+- **T2. Is the verb bare, without ทำการ, ดำเนินการ or มีความ?**
+  Bad: "ผู้ใช้จะทำการทำลายเซสชันอย่างชัดเจน" Good: "คลิก **ตกลง** เพื่อบันทึกการเปลี่ยนแปลง"
+- **T3. Is ถูก kept for something bad that happens to someone?**
+  Bad: "ชื่อผู้ใช้และที่อยู่อีเมลจะถูกสร้างโดยอัตโนมัติ" Good: "ระบบจะสร้างชื่อผู้ใช้และที่อยู่อีเมลให้อัตโนมัติ"
+- **T4. Is there at most one ซึ่ง or ที่ clause per sentence, no ครับ/ค่ะ, and a space on both sides of Latin text?** The tone is semi-formal: correct written Thai without official wording.
 
-**Technical Terms**:
-- Keep commonly used English IT terms in English: session, GPU, API, CPU
-- Translate descriptive terms to Thai where natural
-- Refer to `TERMINOLOGY.md` for the complete list
-
-**Sentence Structure**:
-- Use natural Thai sentence order (SVO, similar to English)
-- Avoid excessively long sentences
+Keep common IT terms in English: GPU, API, CPU.
 
 ## What Should NOT Be Translated
 
@@ -169,7 +135,7 @@ Keep these in their original form across all languages:
 - Headings (keep anchors the same, translate display text)
 - Dialog field descriptions
 - Notes and warnings
-- Navigation titles in `book.config.yaml`
+- The `navTitle` in the frontmatter of each page
 - **Inline `# …` comments inside code blocks** (see below)
 
 <a id="inline-code-comments"></a>
@@ -192,19 +158,19 @@ docker pull lablup/backend.ai-client:${VERSION}
 
 <!-- ko/ -->
 ```bash
-# 특정 버전을 사용하려면 다음 명령으로 이미지를 가져올 수 있습니다:
+# 특정 버전을 사용하려면 다음 명령으로 이미지를 가져옵니다:
 docker pull lablup/backend.ai-client:${VERSION}
 ```
 
 <!-- ja/ -->
 ```bash
-# 特定のバージョンを使用したい場合は、次のコマンドでイメージを取得できます:
+# 特定のバージョンを使うには、次のコマンドでイメージを取得します:
 docker pull lablup/backend.ai-client:${VERSION}
 ```
 
 <!-- th/ -->
 ```bash
-# หากคุณต้องการใช้เวอร์ชันที่ระบุ คุณสามารถดึงอิมเมจได้ด้วยคำสั่งต่อไปนี้:
+# หากต้องการใช้เวอร์ชันที่ระบุ ให้ดึงอิมเมจด้วยคำสั่งต่อไปนี้:
 docker pull lablup/backend.ai-client:${VERSION}
 ```
 ````
@@ -216,11 +182,11 @@ This rule applies to ` ```bash `, ` ```shellsession `, and any other fenced bloc
 For each translated document, verify:
 - [ ] All sections from the English version are present
 - [ ] UI labels match the application's i18n translations
-- [ ] Consistent formality level throughout
+- [ ] The rules of the language (K1–K4, J1–J4, T1–T4) are answered with yes
 - [ ] Terminology matches `TERMINOLOGY.md`
 - [ ] No untranslated English sentences left in the body text
 - [ ] No untranslated English `#` / `//` comments inside code blocks (see [Inline code comments](#inline-code-comments))
 - [ ] Image references are identical to the English version
 - [ ] Cross-reference anchors are preserved
-- [ ] Natural sentence structure (not word-for-word translation)
-- [ ] Navigation entry added in `book.config.yaml`
+- [ ] Read once without the English beside it: it sounds like text written in that language
+- [ ] New page: navigation entry in `book.config.yaml` and a translated `navTitle`
