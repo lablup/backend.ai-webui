@@ -28,7 +28,7 @@ Your administrator decides whether you can use `sudo` in a session. If you canno
 
 ![](../images/push_session_to_customized_image.webp)
 
-Until the image is finished, you may not be able to terminate the session. To stop the commit, [force-terminate the session](#delete_session).
+Until the image is finished, you may not be able to terminate the session. To stop saving, [force-terminate the session](#delete_session).
 
 The number of images you can have may be limited. If you reach the limit, [delete an image](#delete-customized-image) you no longer need.
 

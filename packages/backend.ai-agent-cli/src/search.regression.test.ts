@@ -4,11 +4,11 @@ import { runCli } from './run.js';
 import { loadDocsPages } from './search/docs-corpus.js';
 import { DOMAINS, runSearch } from './search/engine.js';
 import type { SearchData } from './search/engine.js';
-import { SCORE } from './search/rank.js';
 import {
   buildI18nReverseIndex,
   clearI18nIndexCache,
 } from './search/i18n-index.js';
+import { SCORE } from './search/rank.js';
 import { clearSchemaCache, loadSchema } from './search/schema-sdl.js';
 import {
   clearSchemaEntryCache,
@@ -64,8 +64,8 @@ const EXPECTATIONS: Expectation[] = [
     top: 'schema:ComputeSessionNode.status',
     reason: 'name-tokens',
     contains: [
-      'docs:sessions_all#sessions_all-session-detail-panel',
-      'docs:sessions_all#sessions_all-session-scheduling-history',
+      'docs:session_page#session_page-see-the-details-of-a-session',
+      'docs:session_page#session_page-find-out-why-a-session-does-not-start',
     ],
     normalisedTo: ['Session Status'],
     uiLabels: { 'schema:ComputeSessionNode.status': 'Status' },
@@ -92,7 +92,6 @@ const EXPECTATIONS: Expectation[] = [
     reason: 'heading-phrase',
     contains: [
       'docs:appendix#appendix-automated-job-scheduling',
-      'docs:sessions_all#sessions_all-session-scheduling-history',
       'schema:SchedulingResult',
     ],
   },
@@ -110,9 +109,7 @@ const EXPECTATIONS: Expectation[] = [
     query: '환경 변수',
     top: 'schema:EnvironmentVariables',
     reason: 'name-exact',
-    contains: [
-      'docs:sessions_all#sessions_all-how-to-add-environment-variable-before-creating-a-session',
-    ],
+    contains: ['docs:sessions_all#sessions_all-set-environment-variables'],
     normalisedTo: ['Environment Variables'],
   },
   {

@@ -12,7 +12,7 @@ On a computer without a browser, such as a server, you can connect to a session 
 
 ## Install the client
 
-The client must have the same version as your server. To see the version, click your user icon at the top right of the WebUI and then **About Backend.AI**.
+The client must have the same version as your server. To see the version, click your name in the upper-right corner of the WebUI and then **About Backend.AI**.
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
@@ -100,4 +100,4 @@ The private key must belong to the public key you registered in the [user settin
      test_file.xlsx work@127.0.0.1:/home/work/myfolder/
    ```
 
-4. When you are done, press `Ctrl-C` in the first terminal to close the tunnel.
+4. When you are done, press `Ctrl+C` in the first terminal to close the tunnel.

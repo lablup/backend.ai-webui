@@ -42,7 +42,7 @@ fields:
     label: Session
     meaning: The inference session backing the replica, which is where its logs and utilization live.
     concept: session-type-inference
-    docs: session_page#session-detail-panel
+    docs: session_page#see-the-details-of-a-session
   revision:
     label: Revision
     meaning: The deployment revision this replica was created from, which fixes its image and settings.

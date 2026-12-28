@@ -21,7 +21,7 @@ A cluster session gives you the containers and the network. Your code has to div
 ## Start a cluster session
 
 1. [Start a new session](#start-a-new-session) as usual and mount a folder for your data.
-2. In **Resource Allocation**, set the resources of **one** container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.
+2. In **Resource Allocation**, set the resources of one container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.
 3. In **Cluster Mode**, select a mode:
    - **Single Node**: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays **PENDING**.
    - **Multi Node**: each container is placed by itself, on one or several agents. Choose this when one agent is too small.
@@ -59,4 +59,4 @@ Your program can read the shape of the cluster from these environment variables:
 
 ## Read the log of one container
 
-In the session detail panel, click **See Container Logs** and select the container at the top of the window. You can also click the log icon beside a hostname under **Kernels**.
+In the session detail panel, click **See Container Logs** and select the container at the top of the dialog. You can also click the log icon beside a hostname under **Kernels**.

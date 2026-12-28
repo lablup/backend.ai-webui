@@ -11,7 +11,7 @@ You can open Jupyter, a terminal and other apps of a running session in your bro
 ## Open an app
 
 1. On the **Sessions** page, click the session name.
-2. Click **See App Dialog**, the first button at the top right of the panel.
+2. Click **See App Dialog**, the first icon at the top right of the panel. It is available for your own sessions while they run, but not for upload sessions.
 3. Click an app. It opens in a new tab.
 
 ![=450px](../images/app_dialog.webp)
@@ -20,9 +20,11 @@ Which apps you see depends on the environment of the session. The ports you adde
 
 Some apps need one more step:
 
-- **TensorBoard** asks for the folder with your logs. The folder must already exist.
-- **MLFlow UI** and **NNI Board** open only after you started them in the terminal. See [Track experiments with MLFlow](#using-mlflow).
-- **SSH / SFTP** and **Visual Studio Code (Desktop)** connect a program on your own computer. See [SSH / SFTP connection](#ssh-sftp-container).
+- **TensorBoard** asks for the folder with your logs and suggests `/home/work/logs`. The folder must already exist. A TensorBoard that is already running in the session is restarted.
+- **MLFlow UI** and **NNI Board** work only after you started them in the terminal. See [Track experiments with MLFlow](#using-mlflow).
+- **SSH / SFTP**, **Visual Studio Code (Desktop)**, VNC and RDP connect a program on your own computer. See [SSH / SFTP connection](#ssh-sftp-container).
+
+In a browser, **SSH / SFTP** and **Visual Studio Code (Desktop)** appear only if your administrator turned on **Show TCP apps**. The desktop app always shows them.
 
 <a id="open-app-to-public"></a>
 
@@ -31,16 +33,20 @@ Some apps need one more step:
 Normally only you can open the apps of your session.
 
 :::warning
-Anyone on the network who knows the address of a public app can use it, and with it the files and the terminal of your session. Enter the client IP addresses you want to allow, separated by commas.
+Anyone on the network who knows the address of a public app can use it, and with it the files and the terminal of your session. If you leave the address field empty, every IP address is allowed.
 :::
 
-To share an app, select **Open app to public** before you click it, then give the address of the app to the others.
+1. In the app launcher, select **Open app to public**.
+2. Enter the client IP addresses or ranges you want to allow, separated by commas, for example `10.0.0.0/24`.
+3. Click the app and give its address to the others.
 
 ### Use a port of your choice
 
-An app normally gets a random port. To ask for a certain one, select **Try preferred port** and enter a port from 1025 to 65534 before you click the app. If that port is taken or not available, the app gets a random one after all.
+An app normally gets a random port. To ask for a certain one, select **Try preferred port** and enter a port from 1025 to 65534 before you click the app. If that port is taken or not allowed, the app does not open. Try another port, or clear **Try preferred port** to get a random one.
 
-Your administrator decides whether **Open app to public** and **Try preferred port** are shown.
+The port counts only when the app is opened for the first time. An app that is already open keeps its port.
+
+Your administrator decides whether **Open app to public** and **Try preferred port** are shown. The desktop app never shows **Open app to public**.
 
 <a id="use-jupyter-notebook"></a>
 
@@ -58,7 +64,7 @@ A new notebook is saved in the folder you opened in Jupyter. If that is not a [m
 
 ## Use the web terminal
 
-Click **Execute Terminal App** at the top right of the session panel, or **Console** in the app launcher. The terminal and Jupyter work on the same files.
+Click **Execute Terminal App** at the top right of the session panel, or **Console** in the app launcher. The terminal and Jupyter work on the same files. To share the terminal or to choose its port, use **Console**.
 
 The terminal runs [tmux](https://github.com/tmux/tmux/wiki), which changes how you copy and scroll.
 
@@ -69,17 +75,17 @@ The terminal runs [tmux](https://github.com/tmux/tmux/wiki), which changes how y
 
 tmux keeps copied text to itself. To copy to the clipboard of your computer, turn off its mouse support first:
 
-1. Press `Ctrl-B`, type `:set -g mouse off` and press `Enter`. The text you type appears at the bottom of the screen.
-2. Select the text with the mouse and press `Ctrl-C`, or `Cmd-C` on a Mac.
-3. To scroll with the mouse wheel again, press `Ctrl-B`, type `:set -g mouse on` and press `Enter`.
+1. Press `Ctrl+B`, type `:set -g mouse off` and press `Enter`. The text you type appears at the bottom of the screen.
+2. Select the text with the mouse and press `Ctrl+C`, or `Cmd+C` on a Mac.
+3. To scroll with the mouse wheel again, press `Ctrl+B`, type `:set -g mouse on` and press `Enter`.
 
-On Windows there is a shorter way. To copy, hold down `Shift` and drag with the right mouse button. To paste, press `Ctrl-Shift-V`.
+On Windows there is a shorter way. To copy, hold down `Shift` and drag with the right mouse button. To paste, press `Ctrl+Shift+V`.
 
 <a id="check-the-terminal-history-using-keyboard"></a>
 
 ### Scroll with the keyboard
 
-Press `Ctrl-B`, then `Page Up` or `Page Down`. This also works while mouse support is off. Press `q` to go back to the prompt.
+Press `Ctrl+B`, then `Page Up` or `Page Down`. This also works while mouse support is off. Press `q` to go back to the prompt.
 
 <a id="tmux_guide"></a>
 
@@ -89,13 +95,13 @@ One terminal can hold several shells. A shell you do not see keeps running.
 
 | Keys | What they do |
 |---|---|
-| `Ctrl-B`, then `c` | Open a new shell |
-| `Ctrl-B`, then `w` | List the shells. Choose one with the arrow keys and press `Enter`. |
-| `Ctrl-B`, then `x`, then `y` | Close the shell. Typing `exit` does the same. |
+| `Ctrl+B`, then `c` | Open a new shell |
+| `Ctrl+B`, then `w` | List the shells. Choose one with the arrow keys and press `Enter`. |
+| `Ctrl+B`, then `x`, then `y` | Close the shell. Typing `exit` does the same. |
 
 ![](../images/tmux_multi_session_pane.webp)
 
-If you set another prefix key in `.tmux.conf`, press that key instead of `Ctrl-B`.
+If you set another prefix key in `.tmux.conf`, press that key instead of `Ctrl+B`.
 
 <a id="integration-examples"></a>
 <a id="using-mlflow"></a>
@@ -110,8 +116,8 @@ If the environment of your session contains MLFlow, you can compare the paramete
    mlflow ui --host 0.0.0.0
    ```
 
-2. In the app launcher, click **MLFlow UI**. The page of MLFlow opens in a new tab.
-3. Open a second shell with `Ctrl-B`, then `c`, and run the training example of MLFlow:
+2. In the app launcher, click **MLFlow UI**, then **I checked and I'll start**. The page of MLFlow opens in a new tab. If you see an error page, the MLFlow server is not running.
+3. Open a second shell with `Ctrl+B`, then `c`, and run the training example of MLFlow:
 
    ```bash
    wget https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py

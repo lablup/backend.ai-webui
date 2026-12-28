@@ -36,9 +36,9 @@ fields:
     label: Agents
     meaning: How many of the group's agents are in each status, which is what the resource panels total.
     concept: agent
-    docs: agent_summary#columns
+    docs: agent_summary#find-an-agent-with-free-resources
   accelerator_quantum_size:
     label: Accelerator Quantum Size
     meaning: The smallest fraction of an accelerator a session in this group may request.
     concept: fractional-gpu
-    docs: resource_sharing#gpu-virtualization-and-fractional-gpu-allocation
+    docs: resource_sharing#use-a-part-of-a-gpu
