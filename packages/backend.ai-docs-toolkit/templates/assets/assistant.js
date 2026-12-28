@@ -345,10 +345,28 @@
     save();
   }
 
+  /* The first block of the text that the header does not cover. */
+  function blockInView() {
+    var top = panel.getBoundingClientRect().top;
+    var blocks = document.querySelectorAll(
+      ".doc-main :is(h1, h2, h3, h4, p, li, pre, table, img)",
+    );
+    return Array.prototype.find.call(blocks, function (block) {
+      return block.getBoundingClientRect().bottom > top;
+    });
+  }
+
   function setOpen(open) {
+    panel.hidden = false;
+    var block = window.scrollY > 0 && blockInView();
+    var before = block && block.getBoundingClientRect().top;
     panel.hidden = !open;
     opener.setAttribute("aria-expanded", String(open));
     document.body.toggleAttribute("data-assistant-open", open);
+    /* The text can wrap differently now; keep the reader at the same place. */
+    if (block) {
+      window.scrollBy(0, block.getBoundingClientRect().top - before);
+    }
     if (open) input.focus();
     else opener.focus();
   }
@@ -399,6 +417,13 @@
     }
   });
 
+  var footer = document.querySelector(".site-footer__groups");
+  if (footer) {
+    footer.style.setProperty(
+      "--assistant-footer-groups",
+      footer.children.length,
+    );
+  }
   restore();
   opener.hidden = false;
 })();
