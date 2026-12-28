@@ -145,33 +145,6 @@ export async function purgeUserViaApi(
 }
 
 /**
- * Sweep-purges every disposable profile-test user whose email matches
- * `pattern`. Used both as a `beforeAll` catch-all (so a previous hard-killed
- * run cannot leak its `e2e-profile-<id>@lablup.com` account) and as an
- * `afterAll` belt-and-suspenders. Returns the number of accounts purged.
- *
- * Because the admin `users` query is not paginated, this finds *every* match
- * on the deployment regardless of how many users exist — the UI-pagination
- * blind spot that motivated FR-3138 cannot occur here.
- */
-export async function sweepProfileTestUsersViaApi(
-  api: APIRequestContext,
-  pattern: RegExp = /^e2e-profile-[a-z0-9]+@lablup\.com$/i,
-): Promise<number> {
-  const matches = await listUsersByPattern(api, pattern);
-  let purged = 0;
-  for (const { email } of matches) {
-    if (await purgeUserViaApi(api, email)) purged++;
-  }
-  if (purged > 0) {
-    console.log(
-      `Swept ${purged} stale profile-test user(s) matching ${pattern}`,
-    );
-  }
-  return purged;
-}
-
-/**
  * Purges every user whose email matches `pattern` and that is older than
  * `minAgeMs`. A purge cannot be undone, so the gate is a day: no run lasts that
  * long, and another run's account is never taken while it is in use.
@@ -186,6 +159,23 @@ export async function sweepStaleUsersViaApi(
   for (const { email, created_at } of matches) {
     if (!isOlderThan(created_at, minAgeMs)) continue;
     if (await purgeUserViaApi(api, email)) purged++;
+  }
+  return purged;
+}
+
+/**
+ * Purges the profile-test users a hard-killed run left behind. Only those past
+ * the age limit: a newer one may belong to another run that is still going.
+ */
+export async function sweepProfileTestUsersViaApi(
+  api: APIRequestContext,
+  pattern: RegExp = /^e2e-profile-[a-z0-9]+@lablup\.com$/i,
+): Promise<number> {
+  const purged = await sweepStaleUsersViaApi(api, pattern);
+  if (purged > 0) {
+    console.log(
+      `Swept ${purged} stale profile-test user(s) matching ${pattern}`,
+    );
   }
   return purged;
 }
