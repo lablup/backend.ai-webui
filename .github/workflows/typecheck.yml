@@ -1,7 +1,7 @@
 # Per-package `tsc --noEmit`, the backend.ai-client package checks (lint/test/
 # build, formerly backend-ai-client-ci.yml), the Relay drift check (formerly
-# relay-drift.yml) and the search-index drift check (ADR 0003) — one job, lanes
-# run as parallel shell processes.
+# relay-drift.yml), the search-index drift check (ADR 0003) and the e2e scenario
+# check (ADR 0071) — one job, lanes run as parallel shell processes.
 # The per-package naming the old 5-job matrix provided now comes from the
 # `::group::` / `::error title=` annotations each lane emits.
 #
@@ -30,6 +30,9 @@ on:
       - "relay-base.config.js"
       - "package.json"
       - "resources/i18n/en.json"
+      - "e2e/**"
+      - "scripts/e2e-scenarios/**"
+      - "playwright.config.ts"
       - ".github/workflows/typecheck.yml"
   push:
     branches: [main]
@@ -50,6 +53,9 @@ on:
       - "relay-base.config.js"
       - "package.json"
       - "resources/i18n/en.json"
+      - "e2e/**"
+      - "scripts/e2e-scenarios/**"
+      - "playwright.config.ts"
 
 permissions:
   contents: read
@@ -138,6 +144,10 @@ jobs:
       - name: Check for drift in the search index
         if: ${{ !cancelled() }}
         run: bash scripts/check-generated-drift.sh "Search index" "pnpm run search-index" react/src/generated/searchIndex.json
+      # Mirrors the "E2E scenarios" lane in scripts/verify.sh (ADR 0071).
+      - name: Check the e2e scenarios
+        if: ${{ !cancelled() }}
+        run: pnpm run e2e:scenarios check
       # Mirrors the "Single Astryx core" lane in scripts/verify.sh (ADR 0009).
       - name: Check for a second @astryxdesign/core
         if: ${{ !cancelled() }}
