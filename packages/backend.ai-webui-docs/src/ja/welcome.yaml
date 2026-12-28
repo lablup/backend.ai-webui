@@ -1,0 +1,62 @@
+# The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
+eyebrow: Backend.AI WebUI マニュアル
+title: セッションの実行からモデルのデプロイまで
+description: Backend.AI WebUI でコンピュートセッションを実行し、ストレージフォルダにファイルを保管し、AI モデルをデプロイする方法を説明します。
+tasks:
+  - { title: コンピュートセッションを開始する, note: セッションメニュー, link: sessions_all/sessions_all.md#start-a-new-session }
+  - { title: ストレージフォルダを作成する, note: データメニュー, link: vfolder/vfolder.md#create-storage-folder }
+  - { title: モデルをデプロイする, note: デプロイメニュー, link: deployment/deployment.md#create-deployment }
+  - { title: モデルとチャットする, note: チャットメニュー, link: chat/chat.md }
+sections:
+  - type: steps
+    half: true
+    title: 最初のセッションを実行する
+    description: ログインから後片付けまで、実際の順番で案内します。
+    items:
+      - { title: ログイン, description: アカウントがない場合は先にサインアップします, link: login/login.md }
+      - { title: ストレージフォルダを作成, description: セッションが終わってもフォルダのファイルは残ります, link: vfolder/vfolder.md#create-storage-folder }
+      - { title: セッションを開始, description: 環境とリソースを選び、フォルダをマウントします, link: sessions_all/sessions_all.md#start-a-new-session }
+      - { title: セッションで作業, description: Jupyter Notebook やターミナルなどのアプリを開きます, link: sessions_all/sessions_all.md#use_session }
+      - { title: セッションを終了, description: 使っていたリソースを返却します, link: sessions_all/sessions_all.md#delete_session }
+  - type: links
+    half: true
+    title: はじめる前に
+    description: Backend.AI が初めての方は一度お読みください。
+    items:
+      - { icon: play, title: クイックスタート, description: 基本ガイドと応用ガイドの一覧, link: quickstart.md }
+      - { icon: book, title: 主な概念, description: ユーザー、プロジェクト、ドメイン、セッション、フォルダ, link: overview/overview.md#key-concepts }
+      - { icon: terminal, title: インストール, description: WebUI を開く方法, link: installation/installation.md }
+      - { icon: settings, title: トップバー, description: プロジェクトの選択、通知、ユーザーメニュー, link: header/header.md }
+  - type: cards
+    title: 機能から探す
+    description: カードを選ぶと、その機能を説明するページが開きます。
+    items:
+      - { icon: terminal, title: セッション, description: 必要な CPU と GPU を選び、隔離された環境でコードを実行します。, action: セッションについて, link: session_page/session_page.md }
+      - { icon: folder, title: ストレージフォルダ, description: セッションが終わっても残るファイルをアップロード、編集、共有します。, action: ストレージフォルダについて, link: vfolder/vfolder.md }
+      - { icon: server, title: デプロイ, description: 他のプログラムから呼び出せるアドレスでモデルを提供します。, action: デプロイについて, link: deployment/deployment.md }
+      - { icon: chat, title: チャット, description: デプロイしたモデルと対話し、複数のモデルの回答を並べて比べます。, action: チャットについて, link: chat/chat.md }
+      - { icon: box, title: マイ環境, description: 自分のセッションから作ったイメージを管理します。, action: マイ環境について, link: my_environments/my_environments.md }
+      - { icon: chart, title: ダッシュボード, description: 使用中のリソースと最近のセッションを一か所で確認します。, action: ダッシュボードについて, link: dashboard/dashboard.md }
+  - type: goals
+    title: やりたいことから探す
+    items:
+      - { title: 自分のパソコンからセッションに接続したい, note: コンピュートセッションへのSFTP接続, description: SSH、SFTP、Visual Studio Code, link: sftp_to_container/sftp_to_container.md }
+      - { title: 一つの作業に複数のコンテナを使いたい, note: クラスターセッション, link: cluster_session/cluster_session.md }
+      - { title: インストールしたパッケージを次のセッションでも使いたい, note: ストレージフォルダのマウント, link: mount_vfolder/mount_vfolder.md }
+      - { title: チームメンバーとフォルダを共有したい, note: ストレージフォルダの共有, link: share_vfolder/share_vfolder.md }
+      - { title: SSH キーとスクリプトを設定したい, note: ユーザー設定, link: user_settings/user_settings.md }
+      - { title: 問題を解決したい, note: FAQ＆トラブルシューティング, link: trouble_shooting/trouble_shooting.md }
+  - type: links
+    half: true
+    title: 管理者向け
+    items:
+      - { icon: users, title: プロジェクト管理者機能, description: 一つのプロジェクトのユーザー、フォルダ、セッション、デプロイ, link: project_admin/project_admin.md }
+      - { icon: settings, title: 管理者機能, description: ユーザー、リソース、イメージ、システム設定, link: admin_menu/admin_menu.md }
+      - { icon: book, title: RBAC管理, description: ロールとロールごとの権限, link: rbac_management/rbac_management.md }
+  - type: links
+    half: true
+    title: その他のドキュメント
+    items:
+      - { icon: server, title: Backend.AI ドキュメント, description: サーバーのインストールと運用（英語）, link: "https://docs.backend.ai/en/latest/" }
+      - { icon: code, title: Python クライアント SDK, description: Python とコマンドラインからの利用（英語）, link: "https://client-py.docs.backend.ai/en/latest/" }
+      - { icon: globe, title: WebUI リリース, description: バージョンごとの変更点（英語）, link: "https://github.com/lablup/backend.ai-webui/releases" }
