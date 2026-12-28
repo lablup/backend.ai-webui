@@ -4,7 +4,7 @@ navTitle: 부록
 
 # 부록
 
-Backend.AI가 지원하는 가속기와 기능, 서버와 Python 클라이언트의 문서로 가는 링크를 모았습니다.
+Backend.AI가 지원하는 가속기와 기능을 확인하고, 서버와 Python 클라이언트의 문서를 찾습니다.
 
 <a id="backend-ai-feature-details"></a>
 

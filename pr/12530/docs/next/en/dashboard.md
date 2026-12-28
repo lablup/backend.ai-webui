@@ -46,8 +46,6 @@ For words such as agent, resource group and preset, see [Key concepts](overview.
 
 **Total Resources in Resource Group** and **Agent Statistics** may be missing, because your administrator can hide them.
 
-To find out whether you can start a session now, add **Resource Presets**.
-
 <a id="customizing-the-dashboard-layout"></a>
 
 ## Arrange the cards

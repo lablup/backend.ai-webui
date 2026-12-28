@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T16:51:45.593Z",
+  "generatedAt": "2026-12-28T16:54:39.997Z",
   "languages": [
     "en",
     "ja",
@@ -13,8 +13,8 @@
     "en": {
       "totals": {
         "pages": 14,
-        "changes": 940,
-        "added": 434,
+        "changes": 939,
+        "added": 433,
         "modified": 36,
         "removed": 470,
         "images": 32,
@@ -111,11 +111,11 @@
           "url": "next/en/dashboard.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/dashboard/dashboard.md",
           "counts": {
-            "added": 51,
+            "added": 50,
             "modified": 5,
             "removed": 47,
             "images": 0,
-            "total": 103
+            "total": 102
           },
           "fingerprints": [
             "1377363a12cd",
@@ -164,7 +164,6 @@
             "23179e779e59",
             "a9de2b5a2470",
             "c1ac96f0382f",
-            "cbff7838ae78",
             "c66a246aa0f4",
             "4a3f406c1171",
             "6c2d96426414",
@@ -273,7 +272,7 @@
             "aace557ce8e2",
             "6d13ed094ad2",
             "8be03e950eaa",
-            "a22a284f92e7",
+            "f6e8e6065bba",
             "a6efa8fe6a04",
             "e13a0ccf9feb",
             "7b11e7a72f93",
@@ -671,14 +670,14 @@
             "5271a8bccc87",
             "b0fdfd308819",
             "8e8bbfc65b2a",
-            "e15247345d33",
+            "cc66cda08a3c",
             "690afdd5c4d0",
             "58d3de07c5c9",
             "561872b17a3e",
             "0adb5c948464",
-            "88f59ca27802",
+            "bcd5a2dd898d",
             "7fa6dcd71775",
-            "1f9213a22a61",
+            "940f3111737f",
             "bdc322e8c09d",
             "4b3f5d0d1a8d",
             "5d33bd2d655f",
@@ -1191,8 +1190,8 @@
     "ja": {
       "totals": {
         "pages": 11,
-        "changes": 925,
-        "added": 417,
+        "changes": 924,
+        "added": 416,
         "modified": 55,
         "removed": 453,
         "images": 34,
@@ -1273,11 +1272,11 @@
           "url": "next/ja/dashboard.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/dashboard/dashboard.md",
           "counts": {
-            "added": 50,
+            "added": 49,
             "modified": 6,
             "removed": 46,
             "images": 0,
-            "total": 102
+            "total": 101
           },
           "fingerprints": [
             "fb0fe60870d8",
@@ -1326,7 +1325,6 @@
             "4b581a306273",
             "22ac595a39e6",
             "b63c40ba30ae",
-            "86cd5380eeaf",
             "ef87e8bfa09b",
             "5db0654fe3e3",
             "fd1a2e4fcaf4",
@@ -2306,8 +2304,8 @@
     "ko": {
       "totals": {
         "pages": 11,
-        "changes": 939,
-        "added": 432,
+        "changes": 938,
+        "added": 431,
         "modified": 39,
         "removed": 468,
         "images": 34,
@@ -2371,7 +2369,7 @@
             "cb9f5c0a4f79",
             "f8d3d2b7b970",
             "3ed5e0c34f28",
-            "b0ebdad085c7",
+            "538187cca5ee",
             "173e22c125fc",
             "2bd12039071f",
             "f8e2f80bc291",
@@ -2387,11 +2385,11 @@
           "url": "next/ko/dashboard.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/dashboard/dashboard.md",
           "counts": {
-            "added": 56,
+            "added": 55,
             "modified": 0,
             "removed": 52,
             "images": 0,
-            "total": 108
+            "total": 107
           },
           "fingerprints": [
             "f35d3409b456",
@@ -2444,7 +2442,6 @@
             "0348cffb7b0d",
             "be55ec217250",
             "dccc0dd97806",
-            "a4df7bd56f04",
             "3c5d45bfc682",
             "89fc434c4c32",
             "046ee266b262",
@@ -2554,7 +2551,7 @@
             "0ab398ff1b2f",
             "011c46496f4e",
             "8279d23aee55",
-            "d04b8ccdc857",
+            "1677c6f38e14",
             "ae750b5edddd",
             "e3e7c94a710c",
             "d994c184404f",
@@ -2871,7 +2868,7 @@
             "2990d3c357ce",
             "ea357b9852b4",
             "9b2d9633a546",
-            "4fb4f64e5fa4",
+            "96134285a8c6",
             "43a9652acf72",
             "2d8a27b31f9b",
             "b2c88883ebe4",
@@ -3058,10 +3055,10 @@
             "6d12c63fcd1e",
             "ff5b415eebc1",
             "cb76f40b02d8",
-            "618e05223b4c",
+            "e16273136d38",
             "d7400f492f94",
             "49aa5b3e03fc",
-            "5c55bfc86784",
+            "79f22381403b",
             "97c36f4b644e",
             "8d14238a77d4",
             "1811bda82a34",
@@ -3149,7 +3146,7 @@
             "d5e4914b97ec",
             "81a8b6fbbd00",
             "c672adc867ed",
-            "882c39eb9776",
+            "f911a278417c",
             "33f50e5dd8be",
             "21f46545d6c4",
             "730b5e114744",
@@ -3435,8 +3432,8 @@
     "th": {
       "totals": {
         "pages": 11,
-        "changes": 935,
-        "added": 414,
+        "changes": 934,
+        "added": 413,
         "modified": 71,
         "removed": 450,
         "images": 34,
@@ -3531,11 +3528,11 @@
           "url": "next/th/dashboard.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/dashboard/dashboard.md",
           "counts": {
-            "added": 47,
+            "added": 46,
             "modified": 9,
             "removed": 43,
             "images": 0,
-            "total": 99
+            "total": 98
           },
           "fingerprints": [
             "3e8c0c137ae5",
@@ -3584,7 +3581,6 @@
             "c137785acf78",
             "dbac6353dcbe",
             "aaf04711bbab",
-            "0bf882c74fb8",
             "2d93c91dc125",
             "6fd6c54f3ac8",
             "64501458816a",
