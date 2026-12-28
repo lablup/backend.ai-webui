@@ -34,10 +34,10 @@ You can open and edit every resource group here, but the settings take effect on
 
 | Setting | What it does |
 |---|---|
-| **Half Life** | The number of days after which usage counts half. With 7 days, usage from 7 days ago counts 50% and usage from 14 days ago 25%. Use a multiple of the **Decay Unit**. |
-| **Lookback** | The number of days of usage that count at all. Use a multiple of the half life. |
-| **Default Weight** | The weight of every domain, project and user without a weight of their own. |
-| **Resource Weight** | How much each type of resource counts, for example a GPU compared with a CPU core. Shown only if the resource group has such weights. |
+| **Half Life** | The number of days after which usage counts half. With 7 days, usage from 7 days ago counts 50% and usage from 14 days ago 25%. At least 1. Use a multiple of the **Decay Unit**, the number of days whose usage is added up into one value. The list shows it, and you cannot change it here. |
+| **Lookback** | The number of days of usage that count at all. Older usage is left out. At least 1. Use a multiple of the half life. |
+| **Default Weight** | The weight of every domain, project and user without a weight of their own. 0 or more, in steps of 0.1. |
+| **Resource Weight** | How much each type of resource counts, for example a GPU compared with a CPU core. 0 or more, in steps of 0.1. Shown only if the resource group has such weights. |
 
 <a id="editing-fair-share-weights"></a>
 
@@ -60,7 +60,7 @@ To give several rows the same weight, select them and click **Bulk Edit**.
 
 ## Check the warnings
 
-A weight has no effect when the resource group cannot be used, and the page points this out:
+A weight has no effect when the resource group cannot be used. The page points this out, and the dialog for a single weight repeats it:
 
 - The scheduler is not enabled for the resource group: the group uses another scheduler. Change it in the [resource group settings](#scheduling-methods).
 - A warning icon next to a domain: the domain cannot use the resource group. Its projects may still be allowed to.
