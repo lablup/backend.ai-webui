@@ -23,14 +23,14 @@
   },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "เปิดใช้งาน",
-    "ActivateArtifacts": "เปิดใช้งานสิ่งประดิษฐ์",
+    "ActivateArtifacts": "เปิดใช้งานอาร์ติแฟกต์",
     "AreYouSureYouWantToActivateOne": "คุณแน่ใจหรือไม่ว่าต้องการเปิดใช้งาน {{name}}?",
-    "AreYouSureYouWantToActivateSome": "คุณแน่ใจหรือไม่ว่าต้องการเปิดใช้งาน {{count}} สิ่งประดิษฐ์?",
+    "AreYouSureYouWantToActivateSome": "คุณแน่ใจหรือไม่ว่าต้องการเปิดใช้งาน {{count}} อาร์ติแฟกต์?",
     "Error": "ข้อผิดพลาด",
-    "FailedToActivateArtifacts": "ไม่สามารถเปิดใช้งานสิ่งประดิษฐ์ได้",
+    "FailedToActivateArtifacts": "ไม่สามารถเปิดใช้งานอาร์ติแฟกต์ได้",
     "Name": "ชื่อ",
     "SomeArtifactsFailedToActivate": "ไม่สามารถเปิดใช้งานอาร์ติแฟกต์ {{count}} รายการ",
-    "SuccessfullyActivated": "สิ่งประดิษฐ์ที่เปิดใช้งานสำเร็จ"
+    "SuccessfullyActivated": "อาร์ติแฟกต์ที่เปิดใช้งานสำเร็จ"
   },
   "comp:BAIAdminContainerRegistrySelect": {
     "SelectContainerRegistry": "เลือกรีจิสทรีคอนเทนเนอร์"
@@ -71,7 +71,7 @@
     "Description": "คำอธิบาย",
     "Name": "ชื่อ",
     "Source": "แหล่งที่มา",
-    "Type": "พิมพ์"
+    "Type": "ประเภท"
   },
   "comp:BAIArtifactRevisionTable": {
     "Control": "ควบคุม",
@@ -985,14 +985,14 @@
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "แน่ใจหรือว่าคุณต้องการปิดการใช้งาน {{name}}?",
-    "AreYouSureYouWantToDeactivateSome": "คุณแน่ใจหรือไม่ว่าต้องการปิดการใช้งาน {{count}} สิ่งประดิษฐ์?",
+    "AreYouSureYouWantToDeactivateSome": "คุณแน่ใจหรือไม่ว่าต้องการปิดการใช้งาน {{count}} อาร์ติแฟกต์?",
     "Deactivate": "ปิดใช้งาน",
-    "DeactivateArtifacts": "ปิดการใช้งานสิ่งประดิษฐ์",
+    "DeactivateArtifacts": "ปิดการใช้งานอาร์ติแฟกต์",
     "Error": "ข้อผิดพลาด",
-    "FailedToDeactivateArtifacts": "ล้มเหลวในการปิดการใช้งานสิ่งประดิษฐ์",
+    "FailedToDeactivateArtifacts": "ล้มเหลวในการปิดการใช้งานอาร์ติแฟกต์",
     "Name": "ชื่อ",
     "SomeArtifactsFailedToDeactivate": "ไม่สามารถปิดใช้งานอาร์ติแฟกต์ {{count}} รายการ",
-    "SuccessfullyDeactivated": "ปิดการใช้งานสิ่งประดิษฐ์สำเร็จ"
+    "SuccessfullyDeactivated": "ปิดการใช้งานอาร์ติแฟกต์สำเร็จ"
   },
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}} ไม่รวมรุ่น",
@@ -1269,7 +1269,7 @@
     "UpdateProject": "อัปเดตโปรเจกต์"
   },
   "comp:BAIProjectTable": {
-    "Active": "คล่องแคล่ว",
+    "Active": "ใช้งานอยู่",
     "ContainerRegistry": "รีจิสทรีคอนเทนเนอร์",
     "ContainerRegistryProject": "โปรเจ็กต์รีจิสทรีคอนเทนเนอร์",
     "CreatedAt": "สร้างเมื่อ",
