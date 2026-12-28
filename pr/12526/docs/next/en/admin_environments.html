@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Environments" />
   <meta name="twitter:description" content="On this page you decide which images people can start sessions from, which registries those images come from, and which resource presets the session…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Environments","inLanguage":"en","description":"On this page you decide which images people can start sessions from, which registries those images come from, and which resource presets the session…","dateModified":"2026-12-28T18:14:59.000Z","url":"https://webui.docs.backend.ai/next/en/admin_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Environments","inLanguage":"en","description":"On this page you decide which images people can start sessions from, which registries those images come from, and which resource presets the session…","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/en/admin_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_environments.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_environments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_environments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (aebada1)">v26.11.0-alpha.0 (aebada1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -347,7 +347,7 @@
 <li data-bai-block="83">Enter a <strong>Preset Name</strong> with letters, digits, <code>.</code>, <code>_</code> and <code>-</code>. It cannot be changed later.</li>
 <li data-bai-block="84">To offer the preset in one resource group only, choose it in <strong>Resource Group</strong>. Leave it empty to offer the preset everywhere.</li>
 <li data-bai-block="85">Enter the resources. CPU and memory are required.</li>
-<li data-bai-block="86">Enter <strong>Shared Memory</strong> if the preset needs it. It must be smaller than the memory, or sessions with this preset are refused.</li>
+<li data-bai-block="86">Enter <strong>Shared Memory</strong> if the preset needs it. The memory must be at least the minimum of the image plus the shared memory, or sessions with this preset are refused.</li>
 <li data-bai-block="87">Click <strong>Create</strong>.</li>
 </ol>
 <p><figure data-bai-block="88" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 43.8</figcaption></figure>

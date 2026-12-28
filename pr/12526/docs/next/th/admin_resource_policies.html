@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="นโยบายทรัพยากร" />
   <meta name="twitter:description" content="นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…","dateModified":"2026-12-28T18:16:15.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"นโยบายทรัพยากร","inLanguage":"th","description":"นโยบายทรัพยากรจำกัดสิ่งที่คีย์แพร์ ผู้ใช้ หรือโปรเจกต์ใช้ได้ คีย์แพร์คือคีย์ API ของผู้ใช้ ผู้ใช้หนึ่งคนมีได้หลายรายการ…","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/th/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (aebada1)">v26.11.0-alpha.0 (aebada1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,11 +202,11 @@
 <tr data-bai-block="6">
 <td><strong>นโยบายทรัพยากรผู้ใช้</strong></td>
 <td>ผู้ใช้ ไม่ว่าจะมีคีย์แพร์กี่รายการ</td>
-<td>โฟลเดอร์ การเข้าสู่ระบบ เซสชันของบริการโมเดล และอิมเมจที่กำหนดเอง</td>
+<td>การเข้าสู่ระบบ เซสชันของบริการโมเดล อิมเมจที่กำหนดเอง และโฟลเดอร์ที่สร้างผ่าน API โดยไม่ระบุโปรเจกต์</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>นโยบายทรัพยากรโครงการ</strong></td>
-<td>โปรเจกต์</td>
+<td>โปรเจกต์ รวมถึงโปรเจกต์ส่วนตัวของผู้ใช้</td>
 <td>โฟลเดอร์และเครือข่ายของโปรเจกต์</td>
 </tr>
 </tbody></table>
@@ -226,7 +226,7 @@
 <ul>
 <li data-bai-block="17"><strong>คีย์แพร์</strong>: ในหน้า <strong>ผู้ใช้</strong> เปิดแท็บ <strong>ข้อมูลประจำตัว</strong> คลิก <strong>แก้ไข</strong> ข้างคีย์แพร์ แล้วเลือกนโยบายในช่อง <strong>นโยบายทรัพยากร</strong> ใน WebUI จะใช้เฉพาะนโยบายของ <a href="./admin_users.html#create-and-update-users">access key หลัก</a>ของผู้ใช้</li>
 <li data-bai-block="18"><strong>ผู้ใช้</strong>: เลือกนโยบายเมื่อ<a href="./admin_users.html#create-and-update-users">แก้ไขผู้ใช้</a></li>
-<li data-bai-block="19"><strong>โปรเจกต์</strong>: เลือกนโยบายเมื่อ<a href="./admin_projects.html#manage-projects">แก้ไขโปรเจกต์</a></li>
+<li data-bai-block="19"><strong>โปรเจกต์</strong>: เลือกนโยบายเมื่อ<a href="./admin_projects.html#manage-projects">แก้ไขโปรเจกต์</a> โปรเจกต์ส่วนตัวของผู้ใช้มีชื่อเดียวกับชื่อผู้ใช้ หากต้องการให้แสดงในรายการ ให้ลบตัวกรอง <strong>ประเภท</strong> ออก</li>
 </ul>
 <p><a id="edit-a-resource-policy"></a></p>
 <h2 data-bai-block="20" id="admin_resource_policies-แกไขนโยบาย">แก้ไขนโยบาย<a class="hash-link" href="#admin_resource_policies-แกไขนโยบาย" aria-label="Direct link to แก้ไขนโยบาย">#</a></h2>
@@ -238,7 +238,7 @@
 <p data-bai-block="24">การเปลี่ยนแปลงมีผลกับคีย์แพร์ ผู้ใช้ หรือโปรเจกต์ทั้งหมดที่ใช้นโยบายนี้ ยกเว้น <strong>ขนาดโฟลเดอร์สูงสุด</strong> ซึ่งใช้เฉพาะตอนสร้างโฟลเดอร์แรกของผู้ใช้หรือโปรเจกต์บนโฮสต์จัดเก็บ หลังจากนั้นให้<a href="./admin_storage.html#set-user-quota">กำหนดโควตา</a>แทน หากต้องการเปลี่ยนขีดจำกัดเพียงบางราย ให้สร้างอีกนโยบายแล้วกำหนดให้รายนั้น หากลด <strong>อายุการใช้งานเซสชันสูงสุด (วินาที)</strong> หรือ <strong>หมดเวลาเมื่อไม่มีการใช้งาน (วินาที)</strong> ค่าใหม่จะมีผลกับเซสชันที่กำลังทำงานด้วย และอาจทำให้เซสชันเหล่านั้นจบลง</p>
 <p><a id="delete-a-resource-policy"></a></p>
 <h2 data-bai-block="25" id="admin_resource_policies-ลบนโยบาย">ลบนโยบาย<a class="hash-link" href="#admin_resource_policies-ลบนโยบาย" aria-label="Direct link to ลบนโยบาย">#</a></h2>
-<p data-bai-block="26">นโยบายที่ยังกำหนดให้ใครอยู่จะลบไม่ได้ ระบบนับคีย์แพร์และผู้ใช้ที่ปิดใช้งานแล้วด้วย จึงต้องกำหนดนโยบายอื่นให้ก่อน หากต้องการหาคีย์แพร์ ให้กรองแท็บ <strong>ข้อมูลประจำตัว</strong> ด้วย <strong>นโยบายทรัพยากร</strong></p>
+<p data-bai-block="26">นโยบายที่ยังกำหนดให้ใครอยู่จะลบไม่ได้ และจะมีข้อความ <code>Foreign key constraint violated.</code> ระบบนับคีย์แพร์และผู้ใช้ที่ปิดใช้งานแล้ว รวมถึงโปรเจกต์ส่วนตัวของผู้ใช้ด้วย จึงต้องกำหนดนโยบายอื่นให้ก่อน หากต้องการหาคีย์แพร์ ให้กรองแท็บ <strong>ข้อมูลประจำตัว</strong> ด้วย <strong>นโยบายทรัพยากร</strong></p>
 <div class="admonition admonition-danger">
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
@@ -290,7 +290,7 @@
 </tr>
 <tr data-bai-block="44">
 <td><strong>เซสชันที่ทำงานพร้อมกัน</strong></td>
-<td>จำนวนเซสชันที่ผู้ใช้มีพร้อมกันได้ โดยนับทุกคีย์แพร์รวมกัน</td>
+<td>จำนวนเซสชันที่ผู้ใช้เรียกใช้พร้อมกันได้ โดยนับทุกคีย์แพร์รวมกัน เซสชันที่เกินจะรอในสถานะ <strong>PENDING</strong></td>
 </tr>
 <tr data-bai-block="45">
 <td><strong>หมดเวลาเมื่อไม่มีการใช้งาน (วินาที)</strong></td>
@@ -321,11 +321,11 @@
 </thead>
 <tbody><tr data-bai-block="54">
 <td><strong>จำนวนโฟลเดอร์สูงสุด</strong></td>
-<td>จำนวนโฟลเดอร์ที่ผู้ใช้สร้างได้ 0 หมายถึงไม่จำกัด</td>
+<td>จำนวนโฟลเดอร์ที่ผู้ใช้สร้างได้ผ่าน API โดยไม่ระบุโปรเจกต์ หากเป็น 0 จะไม่จำกัด ส่วนจำนวนโฟลเดอร์ที่สร้างใน <strong>โปรเจกต์ของฉัน</strong> กำหนดใน<a href="#project-resource-policy">นโยบายทรัพยากรโปรเจกต์</a>ของโปรเจกต์ส่วนตัวของผู้ใช้</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>ขนาดโฟลเดอร์สูงสุด</strong></td>
-<td>พื้นที่จัดเก็บที่โฟลเดอร์ทั้งหมดของผู้ใช้ใช้รวมกันได้ หน่วยเป็น GB (10⁹ ไบต์) หากเป็น 0 จะไม่จำกัด ค่านี้ใช้ตอนสร้างโฟลเดอร์แรกของผู้ใช้บนโฮสต์จัดเก็บ หลังจากนั้นให้กำหนด<a href="./admin_storage.html#set-user-quota">โควตาให้ผู้ใช้</a>แทน</td>
+<td>พื้นที่จัดเก็บรวมสูงสุดของโฟลเดอร์ที่สร้างผ่าน API โดยไม่ระบุโปรเจกต์ หน่วยเป็น GB (10⁹ ไบต์) หากเป็น 0 จะไม่จำกัด ค่านี้ใช้ตอนสร้างโฟลเดอร์แรกแบบนี้บนโฮสต์จัดเก็บ หลังจากนั้นให้กำหนด<a href="./admin_storage.html#set-user-quota">โควตาให้ผู้ใช้</a>แทน</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>จำนวนการเข้าสู่ระบบพร้อมกันสูงสุด</strong></td>
@@ -345,7 +345,7 @@
 <h2 data-bai-block="60" id="admin_resource_policies-การตงคานโยบายโปรเจกต">การตั้งค่านโยบายโปรเจกต์<a class="hash-link" href="#admin_resource_policies-การตงคานโยบายโปรเจกต" aria-label="Direct link to การตั้งค่านโยบายโปรเจกต์">#</a></h2>
 <p><figure data-bai-block="61" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>รูปที่ 45.4</figcaption></figure>
 </p>
-<p data-bai-block="62">ขีดจำกัดเหล่านี้นับรวมทั้งโปรเจกต์ ไม่ได้นับแยกตามสมาชิก ทุกรายการมีช่องทำเครื่องหมาย <strong>ไม่จำกัด</strong></p>
+<p data-bai-block="62">ขีดจำกัดเหล่านี้นับรวมทั้งโปรเจกต์ ไม่ได้นับแยกตามสมาชิก ขีดจำกัดของโฟลเดอร์ที่ผู้ใช้สร้างใน <strong>โปรเจกต์ของฉัน</strong> กำหนดในนโยบายของโปรเจกต์ส่วนตัวของผู้ใช้คนนั้น ขีดจำกัดทุกรายการมีช่องทำเครื่องหมาย <strong>ไม่จำกัด</strong></p>
 <table>
 <thead>
 <tr data-bai-block="63">

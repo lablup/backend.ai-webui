@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リソースポリシー" />
   <meta name="twitter:description" content="リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T18:16:05.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (aebada1)">v26.11.0-alpha.0 (aebada1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,11 +202,11 @@
 <tr data-bai-block="6">
 <td><strong>ユーザーリソースポリシー</strong></td>
 <td>ユーザー（キーペアの数は問いません）</td>
-<td>フォルダ、ログイン、モデルサービスのセッション、カスタマイズしたイメージ</td>
+<td>ログイン、モデルサービスのセッション、カスタマイズしたイメージ、APIでプロジェクトを指定せずに作成したフォルダ</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>プロジェクトリソースポリシー</strong></td>
-<td>プロジェクト</td>
+<td>プロジェクト（ユーザーの個人プロジェクトを含む）</td>
 <td>プロジェクトのフォルダとネットワーク</td>
 </tr>
 </tbody></table>
@@ -226,7 +226,7 @@
 <ul>
 <li data-bai-block="17"><strong>キーペア</strong>: <strong>ユーザー管理</strong>ページの<strong>資格情報</strong>タブを開き、キーペアの横の<strong>編集</strong>をクリックして、<strong>リソースポリシー</strong>でポリシーを選択します。WebUIで適用されるのは、ユーザーの<a href="./admin_users.html#create-and-update-users">メインアクセスキー</a>のポリシーだけです。</li>
 <li data-bai-block="18"><strong>ユーザー</strong>: <a href="./admin_users.html#create-and-update-users">ユーザーを編集</a>するときに選択します。</li>
-<li data-bai-block="19"><strong>プロジェクト</strong>: <a href="./admin_projects.html#manage-projects">プロジェクトを編集</a>するときに選択します。</li>
+<li data-bai-block="19"><strong>プロジェクト</strong>: <a href="./admin_projects.html#manage-projects">プロジェクトを編集</a>するときに選択します。ユーザーの個人プロジェクトの名前は、ユーザー名と同じです。一覧に表示するには、<strong>タイプ</strong>フィルターを削除します。</li>
 </ul>
 <p><a id="edit-a-resource-policy"></a></p>
 <h2 data-bai-block="20" id="admin_resource_policies-ポリシーを編集する">ポリシーを編集する<a class="hash-link" href="#admin_resource_policies-ポリシーを編集する" aria-label="Direct link to ポリシーを編集する">#</a></h2>
@@ -238,7 +238,7 @@
 <p data-bai-block="24">変更は、そのポリシーを割り当てたすべてのキーペア、ユーザー、プロジェクトに適用されます。ただし、<strong>最大フォルダサイズ</strong>が使われるのは、ユーザーやプロジェクトの最初のフォルダをストレージホストに作成するときだけです。その後は、<a href="./admin_storage.html#set-user-quota">クォータを設定</a>します。一部だけ上限を変えるには、別のポリシーを作成して割り当てます。<strong>セッションの最大実行時間</strong>または<strong>アイドルタイムアウト（秒）</strong> を短くすると、実行中のセッションにも適用され、セッションが終了することがあります。</p>
 <p><a id="delete-a-resource-policy"></a></p>
 <h2 data-bai-block="25" id="admin_resource_policies-ポリシーを削除する">ポリシーを削除する<a class="hash-link" href="#admin_resource_policies-ポリシーを削除する" aria-label="Direct link to ポリシーを削除する">#</a></h2>
-<p data-bai-block="26">割り当てられているポリシーは削除できません。非アクティブなキーペアやユーザーに割り当てられている場合も同じです。先に別のポリシーを割り当ててください。キーペアを探すには、<strong>資格情報</strong>タブを<strong>リソースポリシー</strong>で絞り込みます。</p>
+<p data-bai-block="26">割り当てられているポリシーは削除できません。削除しようとすると、<code>Foreign key constraint violated.</code>というメッセージが表示されます。非アクティブなキーペアやユーザーに割り当てられている場合も、ユーザーの個人プロジェクトに割り当てられている場合も同じです。先に別のポリシーを割り当ててください。キーペアを探すには、<strong>資格情報</strong>タブを<strong>リソースポリシー</strong>で絞り込みます。</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
@@ -290,7 +290,7 @@
 </tr>
 <tr data-bai-block="44">
 <td><strong>同時実行セッション数</strong></td>
-<td>ユーザーが同時に持てるセッションの数。すべてのキーペアのセッションを合計します。</td>
+<td>ユーザーが同時に実行できるセッションの数。すべてのキーペアのセッションを合計します。上限を超えたセッションは、<strong>PENDING</strong>の状態で待機します。</td>
 </tr>
 <tr data-bai-block="45">
 <td><strong>アイドルタイムアウト（秒）</strong></td>
@@ -321,11 +321,11 @@
 </thead>
 <tbody><tr data-bai-block="54">
 <td><strong>最大フォルダ数</strong></td>
-<td>ユーザーが作成できるフォルダの数。0は無制限です。</td>
+<td>ユーザーがAPIでプロジェクトを指定せずに作成できるフォルダの数。0は無制限です。<strong>マイプロジェクト</strong>に作成したフォルダは、ユーザーの個人プロジェクトの<a href="#project-resource-policy">プロジェクトリソースポリシー</a>の上限に数えられます。</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>最大フォルダサイズ</strong></td>
-<td>ユーザーのすべてのフォルダが合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。ユーザーの最初のフォルダをストレージホストに作成するときに使われます。その後は、<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定します。</td>
+<td>APIでプロジェクトを指定せずに作成したフォルダが、合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。そのようなフォルダを、ストレージホストに最初に作成するときに使われます。その後は、<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定します。</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>最大同時ログイン数</strong></td>
@@ -345,7 +345,7 @@
 <h2 data-bai-block="60" id="admin_resource_policies-プロジェクトリソースポリシーの設定">プロジェクトリソースポリシーの設定<a class="hash-link" href="#admin_resource_policies-プロジェクトリソースポリシーの設定" aria-label="Direct link to プロジェクトリソースポリシーの設定">#</a></h2>
 <p><figure data-bai-block="61" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 45.4</figcaption></figure>
 </p>
-<p data-bai-block="62">上限は、メンバーごとではなくプロジェクト全体に適用されます。どの項目にも<strong>無制限</strong>のチェックボックスがあります。</p>
+<p data-bai-block="62">上限は、メンバーごとではなくプロジェクト全体に適用されます。ユーザーが<strong>マイプロジェクト</strong>に作成するフォルダの上限は、そのユーザーの個人プロジェクトのポリシーで決まります。どの項目にも<strong>無制限</strong>のチェックボックスがあります。</p>
 <table>
 <thead>
 <tr data-bai-block="63">

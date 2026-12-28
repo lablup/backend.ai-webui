@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Scheduler" />
   <meta name="twitter:description" content="On this page you set how the fair share scheduler divides a resource group between domains, projects and users." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Scheduler","inLanguage":"en","description":"On this page you set how the fair share scheduler divides a resource group between domains, projects and users.","dateModified":"2026-12-28T17:04:31.000Z","url":"https://webui.docs.backend.ai/next/en/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Scheduler","inLanguage":"en","description":"On this page you set how the fair share scheduler divides a resource group between domains, projects and users.","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/en/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (aebada1)">v26.11.0-alpha.0 (aebada1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -251,7 +251,7 @@
 <ul>
 <li data-bai-block="33"><strong>The Fair Share Scheduler is not enabled for the selected resource group</strong>: the group uses another scheduler. Change it in the <a href="./admin_resources.html#scheduling-methods">resource group settings</a>. The <strong>Resource Group</strong> step does not show this message.</li>
 <li data-bai-block="34">A warning icon next to the name in the <strong>Domain</strong> step: the domain cannot use the resource group. If its projects are allowed to, you can leave it as it is.</li>
-<li data-bai-block="35">A warning icon next to the name in the <strong>Project</strong> step: the project cannot use the resource group. Add the group to <strong>Allowed Resource Groups</strong> of the <a href="./admin_projects.html#manage-projects">project</a>.</li>
+<li data-bai-block="35">A warning icon next to the name in the <strong>Project</strong> step: the project cannot use the resource group. Add the group to <strong>Allowed Resource Groups</strong> of the <a href="./admin_projects.html#manage-projects">project</a>. If only the dialog shows this message and there is no icon, the domain already allows the group and you need not change anything.</li>
 <li data-bai-block="36">A message in the <strong>User</strong> step: users of the project cannot use the resource group. The remedy is the same as for the project.</li>
 </ul>
 <p><a id="fair-share-user"></a></p>

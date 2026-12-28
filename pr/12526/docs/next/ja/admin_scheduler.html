@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="スケジューラ" />
   <meta name="twitter:description" content="このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"スケジューラ","inLanguage":"ja","description":"このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。","dateModified":"2026-12-28T17:04:31.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"スケジューラ","inLanguage":"ja","description":"このページでは、フェアシェアスケジューラがリソースグループをドメイン、プロジェクト、ユーザーにどう配分するかを設定します。最近の使用量が少ないほうのセッションが先に開始されます。比較は、ドメイン、プロジェクト、ユーザーの順に行われます。","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (aebada1)">v26.11.0-alpha.0 (aebada1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -251,7 +251,7 @@
 <ul>
 <li data-bai-block="33"><strong>選択したリソースグループではフェアシェアスケジューラが有効になっていません</strong>: グループが別のスケジューラを使っています。<a href="./admin_resources.html#scheduling-methods">リソースグループの設定</a>で変更します。<strong>リソースグループ</strong>の段階には、この警告は表示されません。</li>
 <li data-bai-block="34"><strong>ドメイン</strong>の段階で、名前の横に警告アイコンがある: ドメインがリソースグループを使えません。その中のプロジェクトに許可されている場合は、そのままでかまいません。</li>
-<li data-bai-block="35"><strong>プロジェクト</strong>の段階で、名前の横に警告アイコンがある: プロジェクトがリソースグループを使えません。<a href="./admin_projects.html#manage-projects">プロジェクト</a>の<strong>許可されたリソースグループ</strong>にグループを追加します。</li>
+<li data-bai-block="35"><strong>プロジェクト</strong>の段階で、名前の横に警告アイコンがある: プロジェクトがリソースグループを使えません。<a href="./admin_projects.html#manage-projects">プロジェクト</a>の<strong>許可されたリソースグループ</strong>にグループを追加します。アイコンがなく、プロジェクトがリソースグループを使えないというメッセージがダイアログにだけ表示される場合は、ドメインですでに許可されているため、変更は不要です。</li>
 <li data-bai-block="36"><strong>ユーザー</strong>の段階で、メッセージが表示される: プロジェクトのユーザーがリソースグループを使えません。対処は、プロジェクトの場合と同じです。</li>
 </ul>
 <p><a id="fair-share-user"></a></p>

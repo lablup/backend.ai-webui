@@ -159,7 +159,7 @@ A preset that needs more than the person can use now is listed but cannot be sel
 2. Enter a **Preset Name** with letters, digits, `.`, `_` and `-`. It cannot be changed later.
 3. To offer the preset in one resource group only, choose it in **Resource Group**. Leave it empty to offer the preset everywhere.
 4. Enter the resources. CPU and memory are required.
-5. Enter **Shared Memory** if the preset needs it. It must be smaller than the memory, or sessions with this preset are refused.
+5. Enter **Shared Memory** if the preset needs it. The memory must be at least the minimum of the image plus the shared memory, or sessions with this preset are refused.
 6. Click **Create**.
 
 ![=520px](images/create_resource_preset_dialog.webp)

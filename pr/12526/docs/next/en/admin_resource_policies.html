@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Resource Policies" />
   <meta name="twitter:description" content="A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T18:13:50.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Resource Policies","inLanguage":"en","description":"A resource policy limits what a keypair, a user or a project can use. A keypair is an API key of a user, who can have several.","dateModified":"2026-12-28T21:14:09.000Z","url":"https://webui.docs.backend.ai/next/en/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (aebada1)">v26.11.0-alpha.0 (aebada1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ed26fc9)">v26.11.0-alpha.0 (ed26fc9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -202,11 +202,11 @@
 <tr data-bai-block="6">
 <td><strong>User Resource Policy</strong></td>
 <td>A user, however many keypairs they have</td>
-<td>Folders, logins, sessions of a model service and customized images</td>
+<td>Logins, sessions of a model service, customized images, and folders created through the API without naming a project</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>Project Resource Policy</strong></td>
-<td>A project</td>
+<td>A project, such as the personal project of a user</td>
 <td>Folders and networks of the project</td>
 </tr>
 </tbody></table>
@@ -226,7 +226,7 @@
 <ul>
 <li data-bai-block="17"><strong>Keypair</strong>: on the <strong>Users</strong> page, open the <strong>Credentials</strong> tab, click <strong>Edit</strong> next to the keypair and choose the policy in <strong>Resource Policy</strong>. In the WebUI, only the policy of the user&#39;s <a href="./admin_users.html#create-and-update-users">main access key</a> counts.</li>
 <li data-bai-block="18"><strong>User</strong>: choose the policy when you <a href="./admin_users.html#create-and-update-users">edit the user</a>.</li>
-<li data-bai-block="19"><strong>Project</strong>: choose the policy when you <a href="./admin_projects.html#manage-projects">edit the project</a>.</li>
+<li data-bai-block="19"><strong>Project</strong>: choose the policy when you <a href="./admin_projects.html#manage-projects">edit the project</a>. The personal project of a user is named after the user. To see it in the list, remove the <strong>Type</strong> filter.</li>
 </ul>
 <p><a id="edit-a-resource-policy"></a></p>
 <h2 data-bai-block="20" id="admin_resource_policies-edit-a-policy">Edit a policy<a class="hash-link" href="#admin_resource_policies-edit-a-policy" aria-label="Direct link to Edit a policy">#</a></h2>
@@ -238,7 +238,7 @@
 <p data-bai-block="24">The change applies to every keypair, user or project that has the policy. <strong>Max Folder Size</strong> is an exception: it is used only when the first folder of a user or project is created on a storage host. After that, <a href="./admin_storage.html#set-user-quota">set a quota</a>. To change the limits of only some of them, create another policy and assign it to them. A shorter <strong>Session Lifetime (s)</strong> or <strong>Idle timeout (s)</strong> also applies to running sessions and can end them.</p>
 <p><a id="delete-a-resource-policy"></a></p>
 <h2 data-bai-block="25" id="admin_resource_policies-delete-a-policy">Delete a policy<a class="hash-link" href="#admin_resource_policies-delete-a-policy" aria-label="Direct link to Delete a policy">#</a></h2>
-<p data-bai-block="26">A policy that is still assigned cannot be deleted. Inactive keypairs and users count too, so assign another policy to them first. To find the keypairs, filter the <strong>Credentials</strong> tab by <strong>Resource Policy</strong>.</p>
+<p data-bai-block="26">A policy that is still assigned cannot be deleted. The message is then <code>Foreign key constraint violated.</code> Inactive keypairs, inactive users and the personal projects of users count too, so assign another policy to them first. To find the keypairs, filter the <strong>Credentials</strong> tab by <strong>Resource Policy</strong>.</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
@@ -290,7 +290,7 @@
 </tr>
 <tr data-bai-block="44">
 <td><strong>Concurrent Sessions</strong></td>
-<td>How many sessions the user can have at the same time, with all keypairs together.</td>
+<td>How many sessions the user can run at the same time, with all keypairs together. A session above the limit waits in the <strong>PENDING</strong> status.</td>
 </tr>
 <tr data-bai-block="45">
 <td><strong>Idle timeout (s)</strong></td>
@@ -321,11 +321,11 @@
 </thead>
 <tbody><tr data-bai-block="54">
 <td><strong>Max Folder Count</strong></td>
-<td>How many folders the user can create. 0 means no limit.</td>
+<td>How many folders the user can create through the API without naming a project. 0 means no limit. Folders created in <strong>My Project</strong> count toward the <a href="#project-resource-policy">project resource policy</a> of the user&#39;s personal project.</td>
 </tr>
 <tr data-bai-block="55">
 <td><strong>Max Folder Size</strong></td>
-<td>How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the user&#39;s first folder is created on a storage host. After that, <a href="./admin_storage.html#set-user-quota">set a quota</a>.</td>
+<td>How much storage the folders created through the API without naming a project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the first such folder is created on a storage host. After that, <a href="./admin_storage.html#set-user-quota">set a quota</a>.</td>
 </tr>
 <tr data-bai-block="56">
 <td><strong>Max Concurrent Logins</strong></td>
@@ -345,7 +345,7 @@
 <h2 data-bai-block="60" id="admin_resource_policies-project-resource-policy-settings">Project resource policy settings<a class="hash-link" href="#admin_resource_policies-project-resource-policy-settings" aria-label="Direct link to Project resource policy settings">#</a></h2>
 <p><figure data-bai-block="61" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>Figure 45.4</figcaption></figure>
 </p>
-<p data-bai-block="62">The limits count for the project as a whole, not for each member. All of them have an <strong>Unlimited</strong> checkbox.</p>
+<p data-bai-block="62">The limits count for the project as a whole, not for each member. The policy of a user&#39;s personal project limits the folders that the user creates in <strong>My Project</strong>. All limits have an <strong>Unlimited</strong> checkbox.</p>
 <table>
 <thead>
 <tr data-bai-block="63">
