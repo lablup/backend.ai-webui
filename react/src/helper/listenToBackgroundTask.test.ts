@@ -9,6 +9,8 @@ import { ReadableStream } from 'node:stream/web';
 const sse = (event: string, data: object = {}) =>
   `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
+const KEEP_ALIVE = ': ping\r\n\r\n';
+
 /** An event stream that sends `chunks`, then closes unless `keepOpen`. */
 const streamOf = (chunks: string[], { keepOpen = false } = {}) => ({
   headers: new Headers({ 'content-type': 'text/event-stream' }),
@@ -94,25 +96,48 @@ describe('listenToBackgroundTask', () => {
     expect(fetchMock).toHaveBeenCalledTimes(7);
   });
 
-  it('starts the attempts over after a progress event', async () => {
-    // Every stream reports progress and drops: the task is still followed.
+  it.each([
+    ['a progress event', sse('bgtask_updated')],
+    ['a keep-alive comment', KEEP_ALIVE],
+  ])('starts the attempts over after %s', async (_name, message) => {
     for (let i = 0; i < 20; i++) {
-      fetchMock.mockImplementationOnce(async () =>
-        streamOf([sse('bgtask_updated', { current_progress: i })]),
-      );
+      fetchMock.mockImplementationOnce(async () => streamOf([message]));
     }
     fetchMock.mockImplementation(async () => streamOf([sse('bgtask_done')]));
     const { handlers } = listen();
     await vi.advanceTimersByTimeAsync(TEN_MINUTES);
 
-    expect(handlers.onUpdated).toHaveBeenCalledTimes(20);
+    expect(fetchMock).toHaveBeenCalledTimes(21);
     expect(handlers.onDone).toHaveBeenCalledTimes(1);
     expect(handlers.onConnectionLost).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['reports a lost connection when nothing is replayed', [], 1],
+    ['goes on when an event is replayed', [sse('bgtask_updated')], 0],
+  ])(
+    'after a break longer than the event cache, %s',
+    async (_name, replayed, lostCalls) => {
+      fetchMock
+        .mockRejectedValueOnce(new TypeError('offline'))
+        .mockImplementation(async () =>
+          streamOf([...replayed, KEEP_ALIVE], { keepOpen: true }),
+        );
+      const { handlers, stop } = listen();
+      await vi.advanceTimersByTimeAsync(0);
+      // The computer sleeps: the clock moves on, the timers do not.
+      vi.setSystemTime(Date.now() + TEN_MINUTES);
+      await vi.advanceTimersByTimeAsync(TEN_MINUTES);
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(handlers.onConnectionLost).toHaveBeenCalledTimes(lostCalls);
+      stop();
+    },
+  );
+
   it('keeps the connection on a keep-alive comment', async () => {
     fetchMock.mockImplementation(async () =>
-      streamOf([': ping\r\n\r\n'], { keepOpen: true }),
+      streamOf([KEEP_ALIVE], { keepOpen: true }),
     );
     const { stop } = listen();
     await vi.advanceTimersByTimeAsync(TEN_MINUTES);

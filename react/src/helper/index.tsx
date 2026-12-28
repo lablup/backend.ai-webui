@@ -711,12 +711,15 @@ export type SSEEventHandlerTypes<
 /** Waits (ms) before each reconnect; about a minute in total. */
 const SSE_RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 16000, 30000];
 
+/** How long (ms) the manager keeps a task's last event: `_DEFAULT_CACHE_EXPIRATION`. */
+const BGTASK_EVENT_CACHE_DURATION = 300_000;
+
 /**
  * Listens to background task events using Server-Sent Events (SSE).
  *
  * A dropped stream is connected again: the manager first replays the task's last
- * event, so a result missed in between still arrives. When every attempt fails,
- * `onConnectionLost` is called.
+ * event while it still has it, so a result missed in between arrives. When every
+ * attempt fails, or the result may be gone, `onConnectionLost` is called.
  * @returns a function that stops listening
  */
 export function listenToBackgroundTask<
@@ -729,6 +732,7 @@ export function listenToBackgroundTask<
   const controller = new AbortController();
   const signal = controller.signal;
   let failedAttempts = 0;
+  let lastMessageAt = Date.now();
 
   const searchParams = new URLSearchParams({ task_id: taskID });
   const reqUrl = `/events/background-task?${searchParams.toString()}`;
@@ -751,8 +755,18 @@ export function listenToBackgroundTask<
       ...(actAsUserId ? { 'x-backendai-act-as': actAsUserId } : {}),
     },
     onmessage: (event) => {
-      // A keep-alive comment arrives as a message without data.
-      if (!event.data) return;
+      const silence = Date.now() - lastMessageAt;
+      lastMessageAt = Date.now();
+      // A keep-alive comment (every 15 s) arrives as a message without data.
+      if (!event.data) {
+        failedAttempts = 0;
+        // Nothing was replayed first, so the task may have ended unnoticed.
+        if (silence > BGTASK_EVENT_CACHE_DURATION) {
+          controller.abort();
+          handlers.onConnectionLost?.();
+        }
+        return;
+      }
       const data = JSON.parse(event.data);
 
       switch (event.event) {
