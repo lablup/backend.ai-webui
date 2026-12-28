@@ -597,6 +597,23 @@ describe('search, docs and schema commands', () => {
     );
   });
 
+  it('shows the introduction of a page for the id of its title', async () => {
+    const page = loadDocsPages(context, 'en').find(
+      (entry) => entry.slug === 'vfolder',
+    );
+    const [title, next] = page!.parsed.headings;
+    const shown = await invoke([
+      'docs',
+      'show',
+      `docs:vfolder#${title.anchor}`,
+      '--json',
+    ]);
+    const { content, full } = JSON.parse(shown.stdout).data;
+    expect(full).toBe(false);
+    expect(content.startsWith(`# ${title.text}`)).toBe(true);
+    expect(content).not.toContain(`# ${next.text}`);
+  });
+
   it('shows exactly one section, and the whole page with --full', async () => {
     const id = 'docs:vfolder#vfolder-models';
     const section = await invoke(['docs', 'show', id, '--json']);
