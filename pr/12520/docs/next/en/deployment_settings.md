@@ -87,7 +87,7 @@ For vLLM, each parameter has a link to its documentation, unless an administrato
 ### How quotes are passed on
 
 - A **Custom** argument reaches the runtime exactly as you typed it, with its quotes, in `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS`. The runtime splits it as a terminal does, so `--lora-modules a=b c=d` passes two values.
-- For a parameter the server knows, one pair of quotes around the value is removed.
+- For a parameter the server knows, one pair of quotes around the value is removed if the value is passed as an argument. If it is passed as an environment variable, the quotes stay.
 - A value that has to be split into several becomes a **Custom** argument.
 
 <a id="health-check-and-pre-start-actions"></a>
@@ -123,7 +123,7 @@ These run in each replica before your server starts, for example to create a fol
 
 | Field | What it does |
 |---|---|
-| **Environments / Version** | The image the replicas run. The list has all images, not only those that fit the runtime, and one is already selected. Check that it contains the runtime. |
+| **Environments / Version** | The image the replicas run. The list is not limited to images that fit the runtime, and one is already selected. Check that it contains the runtime. |
 | **Image Name (Manual)** | An image you name yourself. It is shown only if your administrator allows it. Typing here clears the choice above. |
 | Environment variables | Names and values for the program in the replica. Each value is passed exactly as you type it, so quotes become part of it. |
 

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Manage a Deployment" />
   <meta name="twitter:description" content="On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T15:51:51.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-28T16:09:29.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ea20ea0)">v26.11.0-alpha.0 (ea20ea0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (db82701)">v26.11.0-alpha.0 (db82701)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -208,7 +208,7 @@
 </p>
 <p><a id="revisions-tab"></a></p>
 <h2 data-bai-block="20" id="deployment_manage-change-what-the-deployment-runs">Change what the deployment runs<a class="hash-link" href="#deployment_manage-change-what-the-deployment-runs" aria-label="Direct link to Change what the deployment runs">#</a></h2>
-<p data-bai-block="21">You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in <strong>Revision History</strong>, so you can go back.</p>
+<p data-bai-block="21">You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in <strong>Revision History</strong>, so you can go back. A deployment keeps 10 of them unless its preset sets another number.</p>
 <p><a id="new-revision-based-on-this"></a></p>
 <h3 data-bai-block="22" id="deployment_manage-change-a-few-settings">Change a few settings<a class="hash-link" href="#deployment_manage-change-a-few-settings" aria-label="Direct link to Change a few settings">#</a></h3>
 <ol>
@@ -320,47 +320,48 @@
 <p><a id="deployment-reference"></a></p>
 <p><a id="audit-log-tab"></a></p>
 <h2 data-bai-block="70" id="deployment_manage-reference">Reference<a class="hash-link" href="#deployment_manage-reference" aria-label="Direct link to Reference">#</a></h2>
+<p data-bai-block="71">The <strong>Audit Log</strong> tab lists what was done to this deployment.</p>
 <p><a id="replicas"></a></p>
-<h3 data-bai-block="71" id="deployment_manage-replica-states">Replica states<a class="hash-link" href="#deployment_manage-replica-states" aria-label="Direct link to Replica states">#</a></h3>
-<p data-bai-block="72">Each replica has three separate states.</p>
+<h3 data-bai-block="72" id="deployment_manage-replica-states">Replica states<a class="hash-link" href="#deployment_manage-replica-states" aria-label="Direct link to Replica states">#</a></h3>
+<p data-bai-block="73">Each replica has three separate states.</p>
 <table>
 <thead>
-<tr data-bai-block="73">
+<tr data-bai-block="74">
 <th>Column</th>
 <th>Values</th>
 <th>Meaning</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="74">
+<tbody><tr data-bai-block="75">
 <td><strong>Lifecycle</strong></td>
 <td><strong>Provisioning</strong>, <strong>Running</strong>, <strong>Terminating</strong>, <strong>Terminated</strong>, <strong>Failed to Start</strong></td>
 <td>How far the replica has come.</td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="76">
 <td><strong>Health Status</strong></td>
 <td><strong>Healthy</strong>, <strong>Unhealthy</strong>, <strong>Degraded</strong>, <strong>Not Checked</strong></td>
 <td>The last health check. <strong>Not Checked</strong> is not an error: no check has finished yet.</td>
 </tr>
-<tr data-bai-block="76">
+<tr data-bai-block="77">
 <td><strong>Traffic Status</strong></td>
 <td><strong>Active</strong>, <strong>Inactive</strong></td>
 <td>Whether the replica gets requests.</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="77" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.6</figcaption></figure>
+<p><figure data-bai-block="78" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.6</figcaption></figure>
 </p>
 <p><a id="current-revision-tab"></a></p>
-<h3 data-bai-block="78" id="deployment_manage-current-revision">Current Revision<a class="hash-link" href="#deployment_manage-current-revision" aria-label="Direct link to Current Revision">#</a></h3>
-<p data-bai-block="79">This tab shows all settings of the revision that is serving. <strong>Runtime Parameters</strong> and <strong>Runtime Configuration</strong> show <code>-</code> when nothing is set. The health check settings are there only if the revision has a health check. <a href="./deployment_settings.html#add-revision-field-reference">Revision settings</a> explains the fields.</p>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>Figure 29.7</figcaption></figure>
+<h3 data-bai-block="79" id="deployment_manage-current-revision">Current Revision<a class="hash-link" href="#deployment_manage-current-revision" aria-label="Direct link to Current Revision">#</a></h3>
+<p data-bai-block="80">This tab shows all settings of the revision that is serving. <strong>Runtime Parameters</strong> and <strong>Runtime Configuration</strong> show <code>-</code> when nothing is set. The health check settings are there only if the revision has a health check. <a href="./deployment_settings.html#add-revision-field-reference">Revision settings</a> explains the fields.</p>
+<p><figure data-bai-block="81" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>Figure 29.7</figcaption></figure>
 </p>
 <p><a id="scheduling-history"></a></p>
-<h3 data-bai-block="81" id="deployment_manage-scheduling-history">Scheduling history<a class="hash-link" href="#deployment_manage-scheduling-history" aria-label="Direct link to Scheduling history">#</a></h3>
-<p data-bai-block="82">If the deployment stays in one state and the replicas do not tell you why, click <strong>Scheduling History</strong> next to <strong>Lifecycle</strong> in the <strong>Basic Information</strong> card. <strong>Deployment Scheduling History</strong> lists what the system did, newest first.</p>
-<p><figure data-bai-block="83" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.8</figcaption></figure>
+<h3 data-bai-block="82" id="deployment_manage-scheduling-history">Scheduling history<a class="hash-link" href="#deployment_manage-scheduling-history" aria-label="Direct link to Scheduling history">#</a></h3>
+<p data-bai-block="83">If the deployment stays in one state and the replicas do not tell you why, click <strong>Scheduling History</strong> next to <strong>Lifecycle</strong> in the <strong>Basic Information</strong> card. <strong>Deployment Scheduling History</strong> lists what the system did, newest first.</p>
+<p><figure data-bai-block="84" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.8</figcaption></figure>
 </p>
 <p><a id="scheduling-history-substeps"></a></p>
-<p data-bai-block="84">If a row has an arrow, click it to see the steps inside, each with its duration, error code and message.</p>
+<p data-bai-block="85">If a row has an arrow, click it to see the steps inside, each with its duration, error code and message.</p>
 
 </section>
     <div class="page-footer">

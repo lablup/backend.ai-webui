@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포 관리" />
   <meta name="twitter:description" content="배포마다 있는 상세 페이지에서 배포가 잘 동작하는지 확인하고, 다른 설정으로 바꾸고, 복제본 수를 조정하고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포마다 있는 상세 페이지에서 배포가 잘 동작하는지 확인하고, 다른 설정으로 바꾸고, 복제본 수를 조정하고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T15:51:51.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포마다 있는 상세 페이지에서 배포가 잘 동작하는지 확인하고, 다른 설정으로 바꾸고, 복제본 수를 조정하고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-28T16:09:29.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ea20ea0)">v26.11.0-alpha.0 (ea20ea0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (db82701)">v26.11.0-alpha.0 (db82701)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -208,7 +208,7 @@
 </p>
 <p><a id="revisions-tab"></a></p>
 <h2 data-bai-block="20" id="deployment_manage-실행할-내용-바꾸기">실행할 내용 바꾸기<a class="hash-link" href="#deployment_manage-실행할-내용-바꾸기" aria-label="Direct link to 실행할 내용 바꾸기">#</a></h2>
-<p data-bai-block="21">리비전은 수정할 수 없습니다. 모델, 이미지, 자원, 시작 명령을 바꾸려면 새 리비전을 추가해 적용합니다. 예전 리비전은 <strong>리비전 히스토리</strong>에 남아 있어 언제든 되돌릴 수 있습니다.</p>
+<p data-bai-block="21">리비전은 수정할 수 없습니다. 모델, 이미지, 자원, 시작 명령을 바꾸려면 새 리비전을 추가해 적용합니다. 예전 리비전은 <strong>리비전 히스토리</strong>에 남아 있어 되돌릴 수 있습니다. 프리셋에서 따로 정하지 않으면 10개까지 남습니다.</p>
 <p><a id="new-revision-based-on-this"></a></p>
 <h3 data-bai-block="22" id="deployment_manage-설정-일부만-바꾸기">설정 일부만 바꾸기<a class="hash-link" href="#deployment_manage-설정-일부만-바꾸기" aria-label="Direct link to 설정 일부만 바꾸기">#</a></h3>
 <ol>
@@ -320,47 +320,48 @@
 <p><a id="deployment-reference"></a></p>
 <p><a id="audit-log-tab"></a></p>
 <h2 data-bai-block="70" id="deployment_manage-화면-항목-설명">화면 항목 설명<a class="hash-link" href="#deployment_manage-화면-항목-설명" aria-label="Direct link to 화면 항목 설명">#</a></h2>
+<p data-bai-block="71"><strong>감사로그</strong> 탭에는 이 배포에서 일어난 작업이 나옵니다.</p>
 <p><a id="replicas"></a></p>
-<h3 data-bai-block="71" id="deployment_manage-복제본-상태">복제본 상태<a class="hash-link" href="#deployment_manage-복제본-상태" aria-label="Direct link to 복제본 상태">#</a></h3>
-<p data-bai-block="72">복제본마다 서로 다른 상태 세 가지가 있습니다.</p>
+<h3 data-bai-block="72" id="deployment_manage-복제본-상태">복제본 상태<a class="hash-link" href="#deployment_manage-복제본-상태" aria-label="Direct link to 복제본 상태">#</a></h3>
+<p data-bai-block="73">복제본마다 서로 다른 상태 세 가지가 있습니다.</p>
 <table>
 <thead>
-<tr data-bai-block="73">
+<tr data-bai-block="74">
 <th>열</th>
 <th>값</th>
 <th>의미</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="74">
+<tbody><tr data-bai-block="75">
 <td><strong>라이프사이클</strong></td>
 <td><strong>프로비저닝 중</strong>, <strong>실행 중</strong>, <strong>종료 중</strong>, <strong>종료됨</strong>, <strong>시작 실패</strong></td>
 <td>복제본이 어느 단계에 있는지 나타냅니다.</td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="76">
 <td><strong>헬스 상태</strong></td>
 <td><strong>정상</strong>, <strong>비정상</strong>, <strong>저하됨</strong>, <strong>미확인</strong></td>
 <td>마지막 헬스 체크 결과입니다. <strong>미확인</strong>은 오류가 아니라 아직 끝난 헬스 체크가 없다는 뜻입니다.</td>
 </tr>
-<tr data-bai-block="76">
+<tr data-bai-block="77">
 <td><strong>트래픽 상태</strong></td>
 <td><strong>활성</strong>, <strong>비활성</strong></td>
 <td>복제본이 요청을 받는지 나타냅니다.</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="77" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 29.6</figcaption></figure>
+<p><figure data-bai-block="78" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 29.6</figcaption></figure>
 </p>
 <p><a id="current-revision-tab"></a></p>
-<h3 data-bai-block="78" id="deployment_manage-현재-리비전">현재 리비전<a class="hash-link" href="#deployment_manage-현재-리비전" aria-label="Direct link to 현재 리비전">#</a></h3>
-<p data-bai-block="79">지금 요청을 처리하는 리비전의 모든 설정이 나오는 탭입니다. <strong>런타임 파라미터</strong>와 <strong>런타임 구성</strong>에 정한 값이 없으면 <code>-</code>로 표시됩니다. 헬스 체크 설정은 헬스 체크를 켠 리비전에만 나옵니다. 항목의 의미는 <a href="./deployment_settings.html#add-revision-field-reference">리비전 설정</a>에 있습니다.</p>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>그림 29.7</figcaption></figure>
+<h3 data-bai-block="79" id="deployment_manage-현재-리비전">현재 리비전<a class="hash-link" href="#deployment_manage-현재-리비전" aria-label="Direct link to 현재 리비전">#</a></h3>
+<p data-bai-block="80">지금 요청을 처리하는 리비전의 모든 설정이 나오는 탭입니다. <strong>런타임 파라미터</strong>와 <strong>런타임 구성</strong>에 정한 값이 없으면 <code>-</code>로 표시됩니다. 헬스 체크 설정은 헬스 체크를 켠 리비전에만 나옵니다. 항목의 의미는 <a href="./deployment_settings.html#add-revision-field-reference">리비전 설정</a>에 있습니다.</p>
+<p><figure data-bai-block="81" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>그림 29.7</figcaption></figure>
 </p>
 <p><a id="scheduling-history"></a></p>
-<h3 data-bai-block="81" id="deployment_manage-스케줄링-기록">스케줄링 기록<a class="hash-link" href="#deployment_manage-스케줄링-기록" aria-label="Direct link to 스케줄링 기록">#</a></h3>
-<p data-bai-block="82">배포가 한 상태에 머물러 있는데 복제본만 보아서는 이유를 알 수 없으면, <strong>기본 정보</strong> 카드의 <strong>라이프사이클</strong> 옆에서 <strong>스케줄링 기록</strong>을 클릭합니다. <strong>배포 스케줄링 기록</strong> 창에 시스템이 한 일이 최신 순으로 나옵니다.</p>
-<p><figure data-bai-block="83" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 29.8</figcaption></figure>
+<h3 data-bai-block="82" id="deployment_manage-스케줄링-기록">스케줄링 기록<a class="hash-link" href="#deployment_manage-스케줄링-기록" aria-label="Direct link to 스케줄링 기록">#</a></h3>
+<p data-bai-block="83">배포가 한 상태에 머물러 있는데 복제본만 보아서는 이유를 알 수 없으면, <strong>기본 정보</strong> 카드의 <strong>라이프사이클</strong> 옆에서 <strong>스케줄링 기록</strong>을 클릭합니다. <strong>배포 스케줄링 기록</strong> 창에 시스템이 한 일이 최신 순으로 나옵니다.</p>
+<p><figure data-bai-block="84" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 29.8</figcaption></figure>
 </p>
 <p><a id="scheduling-history-substeps"></a></p>
-<p data-bai-block="84">행에 화살표가 있으면 클릭해 세부 단계를 봅니다. 단계마다 걸린 시간, 오류 코드, 메시지가 나옵니다.</p>
+<p data-bai-block="85">행에 화살표가 있으면 클릭해 세부 단계를 봅니다. 단계마다 걸린 시간, 오류 코드, 메시지가 나옵니다.</p>
 
 </section>
     <div class="page-footer">

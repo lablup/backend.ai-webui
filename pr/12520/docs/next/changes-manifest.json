@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T16:08:00.267Z",
+  "generatedAt": "2026-12-28T16:10:59.086Z",
   "languages": [
     "en",
     "ja",
@@ -13,8 +13,8 @@
     "en": {
       "totals": {
         "pages": 6,
-        "changes": 727,
-        "added": 309,
+        "changes": 728,
+        "added": 310,
         "modified": 24,
         "removed": 394,
         "images": 24,
@@ -413,11 +413,11 @@
           "url": "next/en/deployment_manage.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment_manage/deployment_manage.md",
           "counts": {
-            "added": 76,
+            "added": 77,
             "modified": 5,
             "removed": 124,
             "images": 11,
-            "total": 205
+            "total": 206
           },
           "fingerprints": [
             "49c20dd4665e",
@@ -503,7 +503,7 @@
             "8e26693eeb3d",
             "9ad55f1cb733",
             "ef049fd79e10",
-            "2d3bcb3f4cd9",
+            "c726fd4f1155",
             "456d64005da7",
             "014c14d95ab3",
             "9bb1cfbae829",
@@ -611,6 +611,7 @@
             "0e0e49e410d6",
             "844e5cbebb5d",
             "57483b42e69e",
+            "5ae9bab9dc4b",
             "098c600082a5",
             "490d1bda175d",
             "79395501d4fc",
@@ -719,7 +720,7 @@
             "c3abe7390dca",
             "c64935590983",
             "0cc6fe11e522",
-            "ebd46855ab47",
+            "4311332165f1",
             "4f3a8a7cfbcc",
             "a0d376bd033b",
             "336f42eff1c7",
@@ -742,7 +743,7 @@
             "9e10fa2d08e7",
             "546e19a301b7",
             "b2ac338d86a1-2",
-            "c853b5cf266e",
+            "e49dcf1c1843",
             "fedfd38ee0e5",
             "3967069a3291",
             "e8ff495e3d29",
@@ -850,8 +851,8 @@
     "ja": {
       "totals": {
         "pages": 6,
-        "changes": 717,
-        "added": 300,
+        "changes": 718,
+        "added": 301,
         "modified": 32,
         "removed": 385,
         "images": 25,
@@ -1247,11 +1248,11 @@
           "url": "next/ja/deployment_manage.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment_manage/deployment_manage.md",
           "counts": {
-            "added": 74,
+            "added": 75,
             "modified": 7,
             "removed": 122,
             "images": 11,
-            "total": 203
+            "total": 204
           },
           "fingerprints": [
             "f170046d03f1",
@@ -1336,7 +1337,7 @@
             "2ce886b1f647",
             "97da650acd4f",
             "dcc86c0584f4",
-            "e6c3d159b6cb",
+            "a0bee5c82f2f",
             "b52a3d898be0",
             "7f3ca9ad492c",
             "b98a4151179d",
@@ -1426,7 +1427,7 @@
             "5c6e3bc7f5aa",
             "475d80d6d92a",
             "e0c2705680b4",
-            "75ec6582a4f8",
+            "bcb6cb1fac5d",
             "0f2f7457543b",
             "e5c3929c807e",
             "7237e92862a0",
@@ -1443,6 +1444,7 @@
             "4f6d027c0bb7",
             "8d02fcb4a74a",
             "225971ca9b42",
+            "75c71c3a5889",
             "8aa2a49e7870",
             "bed7bc382cac",
             "3c6ade0c1008",
@@ -1549,7 +1551,7 @@
             "66b14325c475",
             "c5e83c9ff676",
             "72a2973a5d95",
-            "1143b605a0dc",
+            "6871c01129a3",
             "a59027583e05",
             "2179163a54ff",
             "38ee9985b274",
@@ -1572,7 +1574,7 @@
             "ed68c96832b7",
             "e4c02859d8e5",
             "8309c5684f43-2",
-            "a1e7acb70273",
+            "52c0fb265cf7",
             "0ad83c9eeebd",
             "fb0384bc5c61",
             "7a605be9b211",
@@ -1677,8 +1679,8 @@
     "ko": {
       "totals": {
         "pages": 6,
-        "changes": 720,
-        "added": 303,
+        "changes": 721,
+        "added": 304,
         "modified": 29,
         "removed": 388,
         "images": 24,
@@ -2075,11 +2077,11 @@
           "url": "next/ko/deployment_manage.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment_manage/deployment_manage.md",
           "counts": {
-            "added": 75,
+            "added": 76,
             "modified": 6,
             "removed": 123,
             "images": 11,
-            "total": 204
+            "total": 205
           },
           "fingerprints": [
             "85f5528be619",
@@ -2143,7 +2145,7 @@
             "339c1584089b",
             "d8fd85795be2",
             "48918db03984",
-            "a28342e13e6b",
+            "bd491adffa54",
             "77245af4b045",
             "8982f5bac3fa",
             "390b2d48e544",
@@ -2272,6 +2274,7 @@
             "f3285585c4b4",
             "35572c1a4886",
             "ebcaff27fdf7",
+            "28ffca075b01",
             "0e00563ad969",
             "eef8cab7bc17",
             "8a44027352a9",
@@ -2378,7 +2381,7 @@
             "8b67b9c6666b",
             "9214f26e6085",
             "3e43563a6048",
-            "fa80127f2152",
+            "2d11d566ae77",
             "6cff223d671c",
             "cc45888e4f0d",
             "8181c9d8164c",
@@ -2507,8 +2510,8 @@
     "th": {
       "totals": {
         "pages": 6,
-        "changes": 717,
-        "added": 301,
+        "changes": 718,
+        "added": 302,
         "modified": 30,
         "removed": 386,
         "images": 24,
@@ -2906,11 +2909,11 @@
           "url": "next/th/deployment_manage.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment_manage/deployment_manage.md",
           "counts": {
-            "added": 73,
+            "added": 74,
             "modified": 8,
             "removed": 121,
             "images": 11,
-            "total": 202
+            "total": 203
           },
           "fingerprints": [
             "ee57b7b0f485",
@@ -2995,7 +2998,7 @@
             "b9a9f51e9ee3",
             "7beddbb15a21",
             "8ecd202cabb0",
-            "b7b582387863",
+            "9f202833f4b9",
             "c691a3c1d538",
             "0cd6a5e24b49",
             "d0c467d06a5e",
@@ -3101,6 +3104,7 @@
             "d27ca6ba7a4a",
             "3e714a6b9535",
             "13581bcfffe1",
+            "b73ba94b59af",
             "49c207131ecc",
             "fc93b9032657",
             "284fb51ff911",
@@ -3206,7 +3210,7 @@
             "a3faf04583a9",
             "0db4b3453a22",
             "c097922ee815",
-            "dac651d6c27e",
+            "6d67f57c35a7",
             "afd4d48b1c74",
             "cc30fcf2be36",
             "8219bbc18854",
@@ -3229,7 +3233,7 @@
             "47cbb30c1363",
             "b0257ded38cd",
             "c11589ffc143-2",
-            "22774f6155f5",
+            "b385524ae12a",
             "f28eba50777b",
             "eccfec3ff53e",
             "662a239c85a3",

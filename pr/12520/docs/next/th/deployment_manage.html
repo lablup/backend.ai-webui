@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="จัดการการปรับใช้" />
   <meta name="twitter:description" content="ในหน้าของการปรับใช้ คุณตรวจดูได้ว่าการปรับใช้ทำงานหรือไม่ เปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา และลบการปรับใช้ หากต้องการเปิดหน้านี้…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ในหน้าของการปรับใช้ คุณตรวจดูได้ว่าการปรับใช้ทำงานหรือไม่ เปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา และลบการปรับใช้ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T15:53:43.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ในหน้าของการปรับใช้ คุณตรวจดูได้ว่าการปรับใช้ทำงานหรือไม่ เปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา และลบการปรับใช้ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-28T16:09:29.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ea20ea0)">v26.11.0-alpha.0 (ea20ea0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (db82701)">v26.11.0-alpha.0 (db82701)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -208,7 +208,7 @@
 </p>
 <p><a id="revisions-tab"></a></p>
 <h2 data-bai-block="20" id="deployment_manage-เปลยนสงทการปรบใชรน">เปลี่ยนสิ่งที่การปรับใช้รัน<a class="hash-link" href="#deployment_manage-เปลยนสงทการปรบใชรน" aria-label="Direct link to เปลี่ยนสิ่งที่การปรับใช้รัน">#</a></h2>
-<p data-bai-block="21">รีวิชันแก้ไขไม่ได้ หากต้องการเปลี่ยนโมเดล อิมเมจ ทรัพยากร หรือคำสั่งเริ่มต้น ให้เพิ่มรีวิชันใหม่แล้วนำมาใช้ รีวิชันเก่าจะยังอยู่ใน <strong>ประวัติ Revision</strong> จึงย้อนกลับได้</p>
+<p data-bai-block="21">รีวิชันแก้ไขไม่ได้ หากต้องการเปลี่ยนโมเดล อิมเมจ ทรัพยากร หรือคำสั่งเริ่มต้น ให้เพิ่มรีวิชันใหม่แล้วนำมาใช้ รีวิชันเก่าจะยังอยู่ใน <strong>ประวัติ Revision</strong> จึงย้อนกลับได้ ระบบเก็บไว้ 10 รายการ เว้นแต่พรีเซ็ตกำหนดจำนวนอื่น</p>
 <p><a id="new-revision-based-on-this"></a></p>
 <h3 data-bai-block="22" id="deployment_manage-เปลยนการตงคาบางสวน">เปลี่ยนการตั้งค่าบางส่วน<a class="hash-link" href="#deployment_manage-เปลยนการตงคาบางสวน" aria-label="Direct link to เปลี่ยนการตั้งค่าบางส่วน">#</a></h3>
 <ol>
@@ -320,47 +320,48 @@
 <p><a id="deployment-reference"></a></p>
 <p><a id="audit-log-tab"></a></p>
 <h2 data-bai-block="70" id="deployment_manage-ขอมลอางอง">ข้อมูลอ้างอิง<a class="hash-link" href="#deployment_manage-ขอมลอางอง" aria-label="Direct link to ข้อมูลอ้างอิง">#</a></h2>
+<p data-bai-block="71">แท็บ <strong>บันทึกการตรวจสอบ</strong> แสดงสิ่งที่ทำกับการปรับใช้นี้</p>
 <p><a id="replicas"></a></p>
-<h3 data-bai-block="71" id="deployment_manage-สถานะของเรพลกา">สถานะของเรพลิกา<a class="hash-link" href="#deployment_manage-สถานะของเรพลกา" aria-label="Direct link to สถานะของเรพลิกา">#</a></h3>
-<p data-bai-block="72">เรพลิกาแต่ละตัวมีสามสถานะแยกกัน</p>
+<h3 data-bai-block="72" id="deployment_manage-สถานะของเรพลกา">สถานะของเรพลิกา<a class="hash-link" href="#deployment_manage-สถานะของเรพลกา" aria-label="Direct link to สถานะของเรพลิกา">#</a></h3>
+<p data-bai-block="73">เรพลิกาแต่ละตัวมีสามสถานะแยกกัน</p>
 <table>
 <thead>
-<tr data-bai-block="73">
+<tr data-bai-block="74">
 <th>คอลัมน์</th>
 <th>ค่า</th>
 <th>ความหมาย</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="74">
+<tbody><tr data-bai-block="75">
 <td><strong>วงจรชีวิต</strong></td>
 <td><strong>กำลังจัดเตรียม</strong>, <strong>กำลังทำงาน</strong>, <strong>กำลังสิ้นสุด</strong>, <strong>สิ้นสุดแล้ว</strong>, <strong>เริ่มต้นล้มเหลว</strong></td>
 <td>เรพลิกาอยู่ในขั้นใด</td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="76">
 <td><strong>สถานะสุขภาพ</strong></td>
 <td><strong>ปกติ</strong>, <strong>ผิดปกติ</strong>, <strong>เสื่อมสภาพ</strong>, <strong>ยังไม่ตรวจสอบ</strong></td>
 <td>ผลการตรวจสอบสุขภาพครั้งล่าสุด <strong>ยังไม่ตรวจสอบ</strong> ไม่ใช่ข้อผิดพลาด แต่หมายความว่ายังไม่มีการตรวจสอบใดเสร็จ</td>
 </tr>
-<tr data-bai-block="76">
+<tr data-bai-block="77">
 <td><strong>สถานะทราฟฟิก</strong></td>
 <td><strong>ใช้งานอยู่</strong>, <strong>ไม่ได้ใช้งาน</strong></td>
 <td>เรพลิกาได้รับคำขอหรือไม่</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="77" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>รูปที่ 29.6</figcaption></figure>
+<p><figure data-bai-block="78" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>รูปที่ 29.6</figcaption></figure>
 </p>
 <p><a id="current-revision-tab"></a></p>
-<h3 data-bai-block="78" id="deployment_manage-revision-ปจจบน">Revision ปัจจุบัน<a class="hash-link" href="#deployment_manage-revision-ปจจบน" aria-label="Direct link to Revision ปัจจุบัน">#</a></h3>
-<p data-bai-block="79">แท็บนี้แสดงการตั้งค่าทั้งหมดของรีวิชันที่กำลังให้บริการ <strong>พารามิเตอร์ Runtime</strong> และ <strong>การกำหนดค่า Runtime</strong> จะแสดง <code>-</code> เมื่อไม่ได้กำหนดอะไรไว้ การตั้งค่าการตรวจสอบสุขภาพจะมีเฉพาะเมื่อรีวิชันมีการตรวจสอบสุขภาพ ดูคำอธิบายของแต่ละช่องได้ที่<a href="./deployment_settings.html#add-revision-field-reference">การตั้งค่ารีวิชัน</a></p>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>รูปที่ 29.7</figcaption></figure>
+<h3 data-bai-block="79" id="deployment_manage-revision-ปจจบน">Revision ปัจจุบัน<a class="hash-link" href="#deployment_manage-revision-ปจจบน" aria-label="Direct link to Revision ปัจจุบัน">#</a></h3>
+<p data-bai-block="80">แท็บนี้แสดงการตั้งค่าทั้งหมดของรีวิชันที่กำลังให้บริการ <strong>พารามิเตอร์ Runtime</strong> และ <strong>การกำหนดค่า Runtime</strong> จะแสดง <code>-</code> เมื่อไม่ได้กำหนดอะไรไว้ การตั้งค่าการตรวจสอบสุขภาพจะมีเฉพาะเมื่อรีวิชันมีการตรวจสอบสุขภาพ ดูคำอธิบายของแต่ละช่องได้ที่<a href="./deployment_settings.html#add-revision-field-reference">การตั้งค่ารีวิชัน</a></p>
+<p><figure data-bai-block="81" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>รูปที่ 29.7</figcaption></figure>
 </p>
 <p><a id="scheduling-history"></a></p>
-<h3 data-bai-block="81" id="deployment_manage-ประวตการจดตาราง">ประวัติการจัดตาราง<a class="hash-link" href="#deployment_manage-ประวตการจดตาราง" aria-label="Direct link to ประวัติการจัดตาราง">#</a></h3>
-<p data-bai-block="82">หากการปรับใช้ค้างอยู่ในสถานะเดียวและเรพลิกาไม่บอกสาเหตุ ให้คลิก <strong>ประวัติการจัดตาราง</strong> ข้าง <strong>วงจรชีวิต</strong> ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> กล่องโต้ตอบ <strong>ประวัติการจัดตารางการปรับใช้</strong> จะแสดงสิ่งที่ระบบทำ โดยเรียงจากล่าสุด</p>
-<p><figure data-bai-block="83" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 29.8</figcaption></figure>
+<h3 data-bai-block="82" id="deployment_manage-ประวตการจดตาราง">ประวัติการจัดตาราง<a class="hash-link" href="#deployment_manage-ประวตการจดตาราง" aria-label="Direct link to ประวัติการจัดตาราง">#</a></h3>
+<p data-bai-block="83">หากการปรับใช้ค้างอยู่ในสถานะเดียวและเรพลิกาไม่บอกสาเหตุ ให้คลิก <strong>ประวัติการจัดตาราง</strong> ข้าง <strong>วงจรชีวิต</strong> ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> กล่องโต้ตอบ <strong>ประวัติการจัดตารางการปรับใช้</strong> จะแสดงสิ่งที่ระบบทำ โดยเรียงจากล่าสุด</p>
+<p><figure data-bai-block="84" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 29.8</figcaption></figure>
 </p>
 <p><a id="scheduling-history-substeps"></a></p>
-<p data-bai-block="84">หากแถวใดมีลูกศร ให้คลิกเพื่อดูขั้นตอนย่อย แต่ละขั้นตอนมีระยะเวลา รหัสข้อผิดพลาด และข้อความ</p>
+<p data-bai-block="85">หากแถวใดมีลูกศร ให้คลิกเพื่อดูขั้นตอนย่อย แต่ละขั้นตอนมีระยะเวลา รหัสข้อผิดพลาด และข้อความ</p>
 
 </section>
     <div class="page-footer">

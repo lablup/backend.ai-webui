@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่ารีวิชัน" />
   <meta name="twitter:description" content="หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่ารีวิชัน","inLanguage":"th","description":"หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม","dateModified":"2026-12-28T15:57:15.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่ารีวิชัน","inLanguage":"th","description":"หน้านี้อธิบายช่องต่าง ๆ ที่แสดงเมื่อเพิ่มรีวิชันใน โหมดขั้นสูง ตามลำดับในแบบฟอร์ม","dateModified":"2026-12-28T16:09:29.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ea20ea0)">v26.11.0-alpha.0 (ea20ea0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (db82701)">v26.11.0-alpha.0 (db82701)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -250,7 +250,7 @@
 <h3 data-bai-block="38" id="deployment_settings-วธสงตอเครองหมายคำพด">วิธีส่งต่อเครื่องหมายคำพูด<a class="hash-link" href="#deployment_settings-วธสงตอเครองหมายคำพด" aria-label="Direct link to วิธีส่งต่อเครื่องหมายคำพูด">#</a></h3>
 <ul>
 <li data-bai-block="39">อาร์กิวเมนต์ที่เป็น <strong>กำหนดเอง</strong> จะไปถึงรันไทม์ตามที่พิมพ์ทุกตัวอักษรรวมทั้งเครื่องหมายคำพูด ผ่าน <code>VLLM_EXTRA_ARGS</code> หรือ <code>SGLANG_EXTRA_ARGS</code> แล้วรันไทม์จะแยกค่าเหมือนที่เทอร์มินัลทำ ดังนั้น <code>--lora-modules a=b c=d</code> จะส่งสองค่า</li>
-<li data-bai-block="40">หากเป็นพารามิเตอร์ที่เซิร์ฟเวอร์รู้จัก ระบบจะตัดเครื่องหมายคำพูดที่ครอบค่าออกหนึ่งคู่</li>
+<li data-bai-block="40">หากเป็นพารามิเตอร์ที่เซิร์ฟเวอร์รู้จัก ระบบจะตัดเครื่องหมายคำพูดที่ครอบค่าออกหนึ่งคู่เมื่อส่งค่าเป็นอาร์กิวเมนต์ หากส่งเป็นตัวแปรสภาพแวดล้อม เครื่องหมายคำพูดจะยังอยู่</li>
 <li data-bai-block="41">ค่าที่ต้องแยกเป็นหลายค่าจะกลายเป็นอาร์กิวเมนต์แบบ <strong>กำหนดเอง</strong></li>
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
@@ -315,7 +315,7 @@
 </thead>
 <tbody><tr data-bai-block="59">
 <td><strong>สภาพแวดล้อม / เวอร์ชัน</strong></td>
-<td>อิมเมจที่เรพลิกาใช้รัน รายการมีอิมเมจทั้งหมด ไม่ใช่เฉพาะที่เข้ากับรันไทม์ และเลือกไว้ให้แล้วหนึ่งรายการ ให้ตรวจดูว่าอิมเมจนั้นมีรันไทม์</td>
+<td>อิมเมจที่เรพลิกาใช้รัน รายการไม่ได้จำกัดเฉพาะอิมเมจที่เข้ากับรันไทม์ และเลือกไว้ให้แล้วหนึ่งรายการ ให้ตรวจดูว่าอิมเมจนั้นมีรันไทม์</td>
 </tr>
 <tr data-bai-block="60">
 <td><strong>ชื่ออิมเมจ (กำหนดเอง)</strong></td>

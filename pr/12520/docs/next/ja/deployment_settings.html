@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="リビジョン設定" />
   <meta name="twitter:description" content="高度な設定モードでリビジョンを追加するときに表示される項目を、フォームの順に説明します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リビジョン設定","inLanguage":"ja","description":"高度な設定モードでリビジョンを追加するときに表示される項目を、フォームの順に説明します。","dateModified":"2026-12-28T16:06:18.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リビジョン設定","inLanguage":"ja","description":"高度な設定モードでリビジョンを追加するときに表示される項目を、フォームの順に説明します。","dateModified":"2026-12-28T16:09:29.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (ea20ea0)">v26.11.0-alpha.0 (ea20ea0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (db82701)">v26.11.0-alpha.0 (db82701)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -250,7 +250,7 @@
 <h3 data-bai-block="38" id="deployment_settings-引用符の渡され方">引用符の渡され方<a class="hash-link" href="#deployment_settings-引用符の渡され方" aria-label="Direct link to 引用符の渡され方">#</a></h3>
 <ul>
 <li data-bai-block="39"><strong>カスタム</strong>の引数は、引用符も含めて入力したとおりに、<code>VLLM_EXTRA_ARGS</code>または<code>SGLANG_EXTRA_ARGS</code>に入ってランタイムに渡されます。ランタイムはターミナルと同じ方法で分割するため、<code>--lora-modules a=b c=d</code>は2つの値になります。</li>
-<li data-bai-block="40">サーバーが認識するパラメータでは、値を囲む引用符が1組だけ取り除かれます。</li>
+<li data-bai-block="40">サーバーが認識するパラメータのうち、引数として渡されるものは、値を囲む引用符が1組だけ取り除かれます。環境変数として渡されるものは、引用符がそのまま残ります。</li>
 <li data-bai-block="41">複数に分割する必要がある値は、<strong>カスタム</strong>の引数になります。</li>
 </ul>
 <p><a id="health-check-and-pre-start-actions"></a></p>
@@ -315,7 +315,7 @@
 </thead>
 <tbody><tr data-bai-block="59">
 <td><strong>環境 / バージョン</strong></td>
-<td>レプリカが実行するイメージ。ランタイムに合うものだけでなく、すべてのイメージが表示され、最初から1つ選択されています。ランタイムを含むイメージかどうかを確認してください。</td>
+<td>レプリカが実行するイメージ。一覧はランタイムに合うものだけに絞り込まれず、最初から1つ選択されています。ランタイムを含むイメージかどうかを確認してください。</td>
 </tr>
 <tr data-bai-block="60">
 <td><strong>イメージ名（手動）</strong></td>
