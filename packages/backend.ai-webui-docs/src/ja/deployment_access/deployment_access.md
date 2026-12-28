@@ -6,7 +6,7 @@ navTitle: デプロイの呼び出し
 
 # デプロイの呼び出し
 
-アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。トークンを作成できるのは、デプロイの所有者だけです。
+アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。トークンを作成、削除できるのは、デプロイの所有者だけです。
 
 <a id="generating-tokens"></a>
 <a id="creating-an-access-token"></a>
@@ -16,7 +16,7 @@ navTitle: デプロイの呼び出し
 デプロイのページの**公開範囲**が**公開**であれば、トークンは不要です。[リクエストを送る](#making-api-requests)に進みます。
 
 1. デプロイのページの**アクセストークン**カードで、**アクセストークンを作成**をクリックします。
-2. **有効期限**で、トークンを使える期間を選択します。**カスタム有効期限**を選択すると、日付と時刻を設定できます。
+2. **有効期限**で、トークンを使える期間を選択します。最初は**7日**になっています。**カスタム有効期限**を選択すると、日付と時刻を設定できます。
 3. **アクセストークンを作成**をクリックします。
 4. **トークン**ダイアログでトークンをコピーします。後で一覧からコピーすることもできます。
 
@@ -39,11 +39,11 @@ navTitle: デプロイの呼び出し
 export API_TOKEN="<token>"
 export MODEL_SERVICE_ENDPOINT="<endpoint URL>"
 curl -H "Content-Type: application/json" -X GET \
-  -H "Authorization: BackendAI $API_TOKEN" \
+  -H "Authorization: Bearer $API_TOKEN" \
   "$MODEL_SERVICE_ENDPOINT"
 ```
 
-公開されているデプロイの場合は、`Authorization`の行を省きます。
+`Bearer`の代わりに`BackendAI`も使えます。公開されているデプロイの場合は、`Authorization`の行を省きます。
 
 エンドポイントURLの後に続くパスは、モデルを実行するプログラムによって異なります。そのプログラムのドキュメントで確認してください。
 
@@ -58,13 +58,13 @@ curl -H "Content-Type: application/json" -X GET \
 
 <a id="choosing-a-token-on-the-chat-page"></a>
 
-非公開のデプロイでは、有効なトークンのうち最も新しいものが自動的に使われます。別のトークンを選ぶ方法は、[モデルの接続設定](#model-connection-settings)で説明しています。
+非公開のデプロイでは、有効なトークンのうち最も新しいものが自動的に使われます。別のトークンを使うには、[モデルの接続設定](#model-connection-settings)を変更します。
 
 <a id="deleting-an-access-token"></a>
 
 ## アクセストークンを削除する
 
-:::warning
+:::danger
 トークンを削除すると、そのトークンを使っているアプリのリクエストはすぐに拒否されます。元に戻すことはできません。
 :::
 
