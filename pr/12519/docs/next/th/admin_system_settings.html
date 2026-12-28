@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่าระบบ" />
   <meta name="twitter:description" content="ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T16:40:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T16:50:59.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (847b7cc)">v26.11.0-alpha.0 (847b7cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
 <p><a id="system-settings"></a></p>
 <h1 data-bai-block="0" id="admin_system_settings-การตงคาระบบ">การตั้งค่าระบบ<a class="hash-link" href="#admin_system_settings-การตงคาระบบ" aria-label="Direct link to การตั้งค่าระบบ">#</a></h1>
 <p data-bai-block="1">ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก <strong>การตั้งค่าระบบ</strong> ในแถบด้านข้าง</p>
-<p data-bai-block="2">หน้านี้มีสองแท็บ แท็บ <strong>การตั้งค่าระบบ</strong> มีตัวเลือกของ WebUI และบันทึกค่าแยกตามโดเมน ส่วนแท็บ <strong>การกำหนดค่า</strong> มี<a href="#server-configuration">การตั้งค่าของเซิร์ฟเวอร์ Backend.AI</a></p>
+<p data-bai-block="2">หน้านี้มีสองแท็บ แท็บ <strong>การตั้งค่าระบบ</strong> มีตัวเลือกของ WebUI และบันทึกค่าแยกตามโดเมน ค่าที่เปลี่ยนจะเป็นของโดเมนปัจจุบัน ซึ่งคือโดเมนของบัญชีคุณ หากต้องการเปลี่ยนโดเมนอื่น ให้เข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบสูงสุดของโดเมนนั้น ส่วนแท็บ <strong>การกำหนดค่า</strong> มี<a href="#server-configuration">การตั้งค่าของเซิร์ฟเวอร์ Backend.AI</a></p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 54.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
@@ -196,7 +196,7 @@
 </ol>
 <p data-bai-block="7">ผู้ที่เปลี่ยนค่าจะเห็นผลทันที ผู้ใช้คนอื่นในโดเมนจะเห็นเมื่อโหลดหน้าเว็บครั้งถัดไป ส่วนปลั๊กอินจะโหลดเฉพาะตอนโหลดหน้าเว็บ ผู้ที่เปลี่ยนค่าจึงต้องโหลดหน้าเว็บใหม่ด้วย</p>
 <p data-bai-block="8">หากบันทึกค่าไม่ได้ ค่าจะกลับเป็นค่าเดิมและมีข้อความแจ้ง</p>
-<p data-bai-block="9">หากติดตั้งไว้หลายโดเมน ทุกอย่างที่แสดงก่อนเข้าสู่ระบบจะใช้ค่าของโดเมนเดียว คือโดเมนที่ระบุใน <code>general.apiDomainName</code> ของ <code>config.toml</code> ข้อนี้ใช้กับกลุ่ม <strong>การลงชื่อเข้าใช้</strong> กลุ่ม <strong>ปลั๊กอิน</strong> และการตั้งค่าคู่มือผู้ใช้สองรายการ</p>
+<p data-bai-block="9">หากติดตั้งไว้หลายโดเมน ทุกอย่างที่แสดงก่อนเข้าสู่ระบบจะใช้ค่าของโดเมนเดียว คือโดเมนที่ระบุใน <code>general.apiDomainName</code> ของ <code>config.toml</code> ข้อนี้ใช้กับกลุ่ม <strong>การลงชื่อเข้าใช้</strong> กลุ่ม <strong>ปลั๊กอิน</strong> และการตั้งค่าคู่มือผู้ใช้สองรายการ เว็บเซิร์ฟเวอร์สร้าง <code>config.toml</code> จากการกำหนดค่าของตัวเอง หากต้องการเปลี่ยนค่าในไฟล์นี้ ให้ติดต่อผู้ดูแลเว็บเซิร์ฟเวอร์</p>
 <p><a id="reset-system-settings"></a></p>
 <h2 data-bai-block="10" id="admin_system_settings-รเซตการตงคา">รีเซ็ตการตั้งค่า<a class="hash-link" href="#admin_system_settings-รเซตการตงคา" aria-label="Direct link to รีเซ็ตการตั้งค่า">#</a></h2>
 <div class="admonition admonition-warning">
@@ -219,7 +219,7 @@
 <li data-bai-block="18">หากต้องการเก็บสำเนา ให้คลิก <strong>ส่งออก JSON</strong> หากต้องการโหลดไฟล์ขนาดไม่เกิน 1 MB ให้คลิก <strong>นำเข้า JSON</strong></li>
 <li data-bai-block="19">หากต้องการบันทึกค่าที่แสดงในกล่องโต้ตอบ ให้คลิก <strong>นำมาใช้</strong></li>
 </ol>
-<p data-bai-block="20">ระบบจะข้ามรายการที่ WebUI ไม่รู้จักหรือใช้ไม่ได้ และแสดงรายการที่ข้ามไว้ให้ดู</p>
+<p data-bai-block="20">การตั้งค่าที่ไม่มีใน JSON จะคงค่าเดิม ระบบจะข้ามรายการที่ WebUI ไม่รู้จัก และแสดงรายการที่ข้ามไว้ให้ดู หากมีค่าใดไม่ถูกต้อง ระบบจะไม่นำค่าใดมาใช้เลย และกล่องโต้ตอบจะแสดงว่าค่าใดไม่ถูกต้อง</p>
 <p><a id="system-settings-reference"></a></p>
 <h2 data-bai-block="21" id="admin_system_settings-รายการตงคา">รายการตั้งค่า<a class="hash-link" href="#admin_system_settings-รายการตงคา" aria-label="Direct link to รายการตั้งค่า">#</a></h2>
 <p data-bai-block="22">&quot;ค่าเริ่มต้น&quot; คือค่าที่ใช้เมื่อยังไม่ได้บันทึกค่าใด</p>
@@ -254,7 +254,7 @@
 </tr>
 <tr data-bai-block="28">
 <td><strong>อนุมัติการสมัครอัตโนมัติ</strong></td>
-<td>เปิด: ทุกคนสมัครได้ ปิด: ต้องมีโทเค็นคำเชิญจึงจะสมัครได้ ส่วนลิงก์สมัครเปิดได้ใน <code>config.toml</code></td>
+<td>เปิด: ทุกคนสมัครได้ ปิด: ต้องมีโทเค็นคำเชิญจึงจะสมัครได้ ส่วนลิงก์สมัครเปิดได้ด้วย <code>general.signupSupport</code> ใน <code>config.toml</code></td>
 <td>เปิด, ปิด</td>
 <td>ปิด</td>
 </tr>
@@ -302,7 +302,7 @@
 </tr>
 <tr data-bai-block="36">
 <td><strong>อนุญาตการจัดสรรทรัพยากรแบบกำหนดเอง</strong></td>
-<td>ปิด: ผู้ใช้เลือกได้เฉพาะพรีเซ็ตทรัพยากร</td>
+<td>ปิด: ผู้ใช้เลือกได้เฉพาะ<a href="./admin_environments.html#manage-resource-preset">พรีเซ็ตทรัพยากร</a></td>
 <td>เปิด, ปิด</td>
 <td>เปิด</td>
 </tr>
@@ -736,7 +736,7 @@
 <p data-bai-block="133">หากเริ่มเซสชันไม่ได้ ตัวจัดกำหนดการจะลองอีกครั้ง เมื่อลองครบจำนวนที่กำหนดไว้ที่นี่ ตัวจัดกำหนดการจะไปยังเซสชันถัดไปในคิว เพื่อไม่ให้เซสชันเดียวขวางเซสชันอื่น <a href="./admin_resources.html#scheduling-methods">กลุ่มทรัพยากร</a>ที่กำหนดค่าของตัวเองไว้จะไม่ใช้ค่านี้</p>
 <ol>
 <li data-bai-block="134">ข้าง <strong>ตัวจัดกำหนดการ</strong> คลิก <strong>กำหนดค่า</strong></li>
-<li data-bai-block="135">เลือกตัวจัดกำหนดการที่ต้องการกำหนดจำนวนครั้ง: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> หรือ <strong>Fair Share</strong></li>
+<li data-bai-block="135">เลือกตัวจัดกำหนดการที่ต้องการกำหนดจำนวนครั้ง: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> หรือ <strong>Fair Share</strong> การเลือกนี้ไม่เปลี่ยนตัวจัดกำหนดการที่กลุ่มทรัพยากรใช้อยู่</li>
 <li data-bai-block="136">ใน <strong>จำนวนครั้งที่ลองสร้างเซสชันใหม่</strong> ป้อนตัวเลข หรือเลือก <strong>ทำให้ไม่ได้</strong> เพื่อลบค่าออก สำหรับตัวจัดกำหนดการอื่นนอกจาก <strong>FIFO</strong> ใช้ได้เฉพาะ 0 และ <strong>ทำให้ไม่ได้</strong></li>
 <li data-bai-block="137">คลิก <strong>บันทึก</strong></li>
 </ol>
@@ -744,15 +744,15 @@
 </p>
 <p><a id="set-up-openid-connect"></a></p>
 <h3 data-bai-block="139" id="admin_system_settings-ตงคาการเขาสระบบดวย-openid-connect">ตั้งค่าการเข้าสู่ระบบด้วย OpenID Connect<a class="hash-link" href="#admin_system_settings-ตงคาการเขาสระบบดวย-openid-connect" aria-label="Direct link to ตั้งค่าการเข้าสู่ระบบด้วย OpenID Connect">#</a></h3>
-<p data-bai-block="140">ผู้ใช้เข้าสู่ระบบผ่านผู้ให้บริการข้อมูลประจำตัวได้ เช่น Keycloak, Microsoft Entra ID หรือ Okta โดยต้องติดตั้งและเปิดใช้งานปลั๊กอิน OpenID Connect บน manager ก่อน</p>
+<p data-bai-block="140">ผู้ใช้เข้าสู่ระบบผ่านผู้ให้บริการข้อมูลประจำตัวได้ เช่น Keycloak, Microsoft Entra ID หรือ Okta โดยต้องติดตั้งและเปิดใช้งานปลั๊กอิน OpenID Connect บน manager ก่อน หากไม่ทราบว่าติดตั้งและเปิดไว้หรือไม่ ให้สอบถามผู้ดูแล manager</p>
 <ol>
 <li data-bai-block="141">ที่ผู้ให้บริการ ลงทะเบียน <code>&lt;ที่อยู่ WebUI&gt;/func/openid/redirect</code> เป็น redirect URI และตั้งค่าให้ผู้ให้บริการใส่ claim <code>groups</code> ใน ID token</li>
 <li data-bai-block="142">ใน <strong>ผู้ให้บริการ SSO</strong> คลิก <strong>กำหนดค่า</strong> ข้าง <strong>OpenID Connect</strong></li>
-<li data-bai-block="143">ใน <strong>Discovery URL (well-known)</strong> ป้อนที่อยู่ของผู้ให้บริการ หากไม่มี ให้กรอกผู้ออก (issuer) และเอนด์พอยต์ที่อยู่ด้านล่าง</li>
+<li data-bai-block="143">ใน <strong>Discovery URL (well-known)</strong> ป้อนที่อยู่ discovery แบบเต็มของผู้ให้บริการ เช่น <code>https://&lt;ผู้ให้บริการ&gt;/.well-known/openid-configuration</code> หากไม่มี ให้กรอกผู้ออก (issuer) และเอนด์พอยต์ที่อยู่ด้านล่าง</li>
 <li data-bai-block="144">ป้อน <strong>Client ID</strong> แล้วเลือก <strong>การยืนยันตัวตนไคลเอนต์</strong> เป็น client secret หรือ private key พร้อมใบรับรอง</li>
 <li data-bai-block="145">ใน <strong>ที่อยู่ WebUI</strong> ป้อนที่อยู่ที่ผู้ใช้จะกลับมาหลังเข้าสู่ระบบ</li>
-<li data-bai-block="146">หากผู้ใช้กลับไปยังโฮสต์อื่นได้ด้วย ให้ระบุโฮสต์เหล่านั้นใน <strong>โฮสต์ที่อนุญาตให้เปลี่ยนเส้นทาง</strong> และลงทะเบียน <code>/func/openid/redirect</code> ของแต่ละโฮสต์กับผู้ให้บริการด้วย หากเว้นว่าง ระบบจะยอมรับทุกโฮสต์</li>
-<li data-bai-block="147">ป้อน <strong>Secret สำหรับลงนามโทเค็น</strong></li>
+<li data-bai-block="146">ใน <strong>โฮสต์ที่อนุญาตให้เปลี่ยนเส้นทาง</strong> ระบุโฮสต์ที่ผู้ใช้กลับไปได้นอกเหนือจากโฮสต์ใน <strong>ที่อยู่ WebUI</strong> หากเว้นว่าง ระบบจะยอมรับทุกโฮสต์ ให้ลงทะเบียน <code>/func/openid/redirect</code> ของแต่ละโฮสต์กับผู้ให้บริการด้วย</li>
+<li data-bai-block="147">ป้อน <strong>Secret สำหรับลงนามโทเค็น</strong> ซึ่งเป็นข้อความสุ่มที่ยาวและคุณตั้งขึ้นเอง ใช้ลงนามโทเค็นที่ manager ออกให้หลังเข้าสู่ระบบ</li>
 <li data-bai-block="148">ใน <strong>การแมปกลุ่มของผู้ให้บริการ</strong> กำหนดโดเมนและโปรเจกต์ของกลุ่มผู้ให้บริการแต่ละกลุ่ม ระบบจะใช้แถวแรกที่ตรงกับผู้ใช้ ผู้ใช้ที่ไม่อยู่ในกลุ่มใดเลยจะเข้าสู่ระบบด้วย OpenID Connect ไม่ได้</li>
 <li data-bai-block="149">คลิก <strong>บันทึก</strong></li>
 <li data-bai-block="150">รีสตาร์ท manager ขั้นตอนนี้จำเป็นหลังตั้งค่าครั้งแรกและหลังเปลี่ยนเอนด์พอยต์ของผู้ให้บริการ</li>

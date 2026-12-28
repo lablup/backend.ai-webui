@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เอเจนต์ AI" />
   <meta name="twitter:description" content="แชทกับโมเดลที่ทำตามคำสั่งซึ่งเตรียมไว้ให้ เช่น เป็นผู้ตรวจโค้ดหรือนักแปล เอเจนต์ AI เป็นคุณสมบัติการทดลอง จึงปิดอยู่จนกว่าจะเปิดใน การตั้งค่าและบันทึก…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เอเจนต์ AI","inLanguage":"th","description":"แชทกับโมเดลที่ทำตามคำสั่งซึ่งเตรียมไว้ให้ เช่น เป็นผู้ตรวจโค้ดหรือนักแปล เอเจนต์ AI เป็นคุณสมบัติการทดลอง จึงปิดอยู่จนกว่าจะเปิดใน การตั้งค่าและบันทึก…","dateModified":"2026-12-28T16:33:17.000Z","url":"https://webui.docs.backend.ai/next/th/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เอเจนต์ AI","inLanguage":"th","description":"แชทกับโมเดลที่ทำตามคำสั่งซึ่งเตรียมไว้ให้ เช่น เป็นผู้ตรวจโค้ดหรือนักแปล เอเจนต์ AI เป็นคุณสมบัติการทดลอง จึงปิดอยู่จนกว่าจะเปิดใน การตั้งค่าและบันทึก…","dateModified":"2026-12-28T16:50:59.000Z","url":"https://webui.docs.backend.ai/next/th/ai_agents.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ai_agents.html" />
   <link rel="alternate" hreflang="en" href="../en/ai_agents.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ai_agents.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (847b7cc)">v26.11.0-alpha.0 (847b7cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -170,21 +170,21 @@
 <ol>
 <li data-bai-block="8">ในแถบด้านข้าง คลิก <strong>เอเจนต์ AI</strong></li>
 <li data-bai-block="9">คลิกเอเจนต์ <a href="./chat.html#chat-page">แชท</a>จะเปิดขึ้นพร้อมเอเจนต์นั้น</li>
-<li data-bai-block="10">ตรวจดูการปรับใช้และโมเดล แล้วเขียนข้อความ</li>
+<li data-bai-block="10">ตรวจดูการปรับใช้และโมเดล แล้วเขียนข้อความ การปรับใช้คือโมเดลที่ทำงานเป็นบริการ หากไม่มีให้เลือก ให้<a href="./deployment.html#model-serving">ปรับใช้โมเดล</a>ก่อน หรือสร้างเอเจนต์ที่ใช้การปรับใช้ภายนอก</li>
 </ol>
-<p data-bai-block="11">ใน <strong>แชท</strong> เปลี่ยนเอเจนต์ที่ด้านบนของแชทได้ด้วย</p>
+<p data-bai-block="11">ใน <strong>แชท</strong> เปลี่ยนเอเจนต์ที่ด้านบนของแชทได้ด้วย บทสนทนาจะยังอยู่</p>
 <p><a id="create-an-agent"></a></p>
 <h2 data-bai-block="12" id="ai_agents-สรางเอเจนต">สร้างเอเจนต์<a class="hash-link" href="#ai_agents-สรางเอเจนต" aria-label="Direct link to สร้างเอเจนต์">#</a></h2>
-<p data-bai-block="13">ระบบจะบันทึกเอเจนต์ที่คุณสร้างและคีย์ API ของเอเจนต์ไว้ในเบราว์เซอร์นี้เท่านั้น จะไม่เห็นเอเจนต์เหล่านี้ในเบราว์เซอร์อื่น</p>
+<p data-bai-block="13">ระบบจะบันทึกเอเจนต์ที่คุณสร้างและคีย์ API ของเอเจนต์ไว้ในเบราว์เซอร์นี้เท่านั้น จะไม่เห็นเอเจนต์เหล่านี้ในเบราว์เซอร์อื่น อย่าป้อนคีย์ API ในคอมพิวเตอร์ที่ใช้ร่วมกับผู้อื่น</p>
 <ol>
 <li data-bai-block="14">ในหน้า <strong>เอเจนต์ AI</strong> คลิก <strong>เพิ่ม</strong></li>
 <li data-bai-block="15">ป้อน <strong>ชื่อ</strong> และ <strong>พรอมต์ระบบ</strong> พรอมต์ระบบบอกโมเดลว่าต้องตอบอย่างไร</li>
 <li data-bai-block="16">ใน <strong>ประเภทการเชื่อมต่อ</strong> เลือกว่าโมเดลทำงานอยู่ที่ใด ตอนแรกจะเลือก <strong>การปรับใช้ภายนอก</strong> ไว้<ul>
-<li data-bai-block="17"><strong>การปรับใช้ Backend.AI</strong>: ป้อนชื่อและ ID ของการปรับใช้ หรือเว้นว่างทั้งคู่แล้วเลือกการปรับใช้ในแชท</li>
-<li data-bai-block="18"><strong>การปรับใช้ภายนอก</strong>: ป้อน <strong>URL เอ็นด์พอยต์</strong> และป้อน <strong>คีย์ API</strong> หากจำเป็น</li>
+<li data-bai-block="17"><strong>การปรับใช้ Backend.AI</strong>: ป้อนชื่อของการปรับใช้และ <strong>ID การปรับใช้</strong> จากหน้าของการปรับใช้นั้น หรือเว้นว่างทั้งคู่แล้วเลือกการปรับใช้ในแชท</li>
+<li data-bai-block="18"><strong>การปรับใช้ภายนอก</strong>: ป้อน <strong>URL เอ็นด์พอยต์</strong> ของบริการที่ทำงานแบบเดียวกับ OpenAI API โดยรวมพาธด้วย เช่น <code>https://api.example.com/v1</code> หากบริการต้องใช้ ให้ป้อน <strong>คีย์ API</strong> ด้วย</li>
 </ul>
 </li>
-<li data-bai-block="19">หากต้องการให้เอเจนต์ใช้โมเดลใดโดยเฉพาะ ให้ป้อน <strong>ID โมเดลที่ต้องการ</strong></li>
+<li data-bai-block="19">หากต้องการให้เอเจนต์ใช้โมเดลใดโดยเฉพาะ ให้ป้อน <strong>ID โมเดลที่ต้องการ</strong> หากเว้นว่าง ระบบจะใช้โมเดลแรกของการปรับใช้</li>
 <li data-bai-block="20">คลิก <strong>สร้าง</strong></li>
 </ol>
 <p data-bai-block="21">เอเจนต์ที่คุณสร้างจะมีป้าย <strong>กำหนดเอง</strong> คุณแก้ไขได้ หรือลบได้โดยพิมพ์ชื่อเอเจนต์</p>
@@ -193,8 +193,8 @@
 <p data-bai-block="23">เอเจนต์เหล่านี้เปลี่ยนไม่ได้ แต่เปลี่ยนสำเนาได้</p>
 <ol>
 <li data-bai-block="24">เปิดเมนูบนการ์ดของเอเจนต์ แล้วคลิก <strong>แก้ไข</strong></li>
-<li data-bai-block="25">คลิก <strong>บันทึกเป็นสำเนา</strong></li>
-<li data-bai-block="26">เปิดเมนูบนการ์ดของสำเนา คลิก <strong>แก้ไข</strong> แล้วเปลี่ยนสิ่งที่ต้องการ</li>
+<li data-bai-block="25">เปลี่ยนสิ่งที่ต้องการ</li>
+<li data-bai-block="26">คลิก <strong>บันทึกเป็นสำเนา</strong> สำเนาจะมีสิ่งที่คุณเปลี่ยนไว้ ส่วนต้นฉบับจะยังเหมือนเดิม</li>
 </ol>
 
 </section>

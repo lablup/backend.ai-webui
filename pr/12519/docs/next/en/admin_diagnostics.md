@@ -28,7 +28,7 @@ The checks run when you open **Diagnostics**. Most of them also run when you log
 | **Content Security Policy** | The browser rules of the web server let the WebUI reach the API and the proxy, and load its scripts and styles. |
 | **Storage Proxy** | The usage of every storage volume is below the **Storage usage warning threshold** in [System Settings](admin_system_settings.md#system-settings-diagnostics). |
 | **Endpoint Connectivity** | The API address answers. |
-| **Web Server Configuration** | The addresses, images, menu names and plugin paths in `config.toml` and in System Settings are valid. The API address and the WebSocket proxy (`wsproxy.proxyURL`) both use HTTPS, or both use HTTP. |
+| **Web Server Configuration** | The addresses, container images, menu names and plugin paths in `config.toml` and in System Settings are valid. The API address and the WebSocket proxy (`wsproxy.proxyURL`) both use HTTPS, or both use HTTP. |
 | **App Config** | The entries in which the WebUI keeps its settings and the theme are registered on the server. Without them, neither can be saved. |
 
 The web server creates `config.toml` from its own configuration. To correct a value in it, change that configuration and restart the web server.

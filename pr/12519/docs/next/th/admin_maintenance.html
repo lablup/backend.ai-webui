@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การบำรุงรักษา" />
   <meta name="twitter:description" content="ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การบำรุงรักษา","inLanguage":"th","description":"ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…","dateModified":"2026-12-28T16:40:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การบำรุงรักษา","inLanguage":"th","description":"ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…","dateModified":"2026-12-28T16:50:59.000Z","url":"https://webui.docs.backend.ai/next/th/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (847b7cc)">v26.11.0-alpha.0 (847b7cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -200,7 +200,7 @@
 <tbody><tr data-bai-block="6">
 <td><strong>ปรับฐานข้อมูลการใช้งานให้ตรงกับสถานะปัจจุบัน</strong></td>
 <td><strong>คำนวณการใช้งานใหม่</strong></td>
-<td>ทรัพยากรที่แสดงว่าใช้อยู่ไม่ตรงกับเซสชันที่กำลังทำงาน เช่น หลังจากเครือข่ายหรือ Docker ขัดข้อง</td>
+<td>ทรัพยากรที่แสดงว่าใช้อยู่ไม่ตรงกับเซสชันที่กำลังทำงาน เช่น หลังจากเครือข่ายหรือ Docker ขัดข้อง ระบบจะแก้ไขเฉพาะข้อมูลที่บันทึกไว้ เซสชันที่กำลังทำงานจะทำงานต่อไป</td>
 </tr>
 <tr data-bai-block="7">
 <td><strong>สแกนรายการอิมเมจใหม่จากพื้นที่เก็บข้อมูล</strong></td>
@@ -211,18 +211,18 @@
 <p data-bai-block="8">หากต้องการเขียนประกาศถึงผู้ใช้ทุกคน ดู<a href="./admin_system_settings.html#system-announcement">วิธีเผยแพร่ประกาศ</a></p>
 <p><a id="data-retention"></a></p>
 <h2 data-bai-block="9" id="admin_maintenance-กำหนดระยะเวลาเกบขอมล">กำหนดระยะเวลาเก็บข้อมูล<a class="hash-link" href="#admin_maintenance-กำหนดระยะเวลาเกบขอมล" aria-label="Direct link to กำหนดระยะเวลาเก็บข้อมูล">#</a></h2>
-<p data-bai-block="10">นโยบายการเก็บรักษาแต่ละรายการใช้ลบข้อมูลเก่าหนึ่งประเภท ข้อมูลที่ไม่มีนโยบายที่เปิดใช้งานจะเก็บไว้ต่อไป เซิร์ฟเวอร์จะหาข้อมูลที่หมดอายุประมาณชั่วโมงละครั้ง เว้นแต่จะกำหนดค่าเซิร์ฟเวอร์ไว้เป็นอย่างอื่น</p>
+<p data-bai-block="10">นโยบายการเก็บรักษาแต่ละรายการใช้ลบข้อมูลเก่าหนึ่งประเภท ข้อมูลที่ไม่มีนโยบายที่เปิดใช้งานจะเก็บไว้ต่อไป เซิร์ฟเวอร์จะหาข้อมูลที่หมดอายุประมาณชั่วโมงละครั้ง เว้นแต่จะกำหนดค่าเซิร์ฟเวอร์ไว้เป็นอย่างอื่น WebUI ไม่แสดงว่าลบข้อมูลใดไปแล้ว</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">หลังจากบันทึกนโยบายที่เปิดใช้งานไม่นาน ระบบจะลบข้อมูลที่เก่ากว่าระยะเวลาเก็บรักษาอย่างถาวร การลบนี้ย้อนกลับไม่ได้</p>
+<p data-bai-block="12">ระบบจะลบข้อมูลที่เก่ากว่าระยะเวลาเก็บรักษาอย่างถาวรเมื่อเซิร์ฟเวอร์หาข้อมูลที่หมดอายุครั้งถัดไป ซึ่งอาจเกิดขึ้นเมื่อใดก็ได้หลังจากบันทึกนโยบายที่เปิดใช้งาน การลบนี้ย้อนกลับไม่ได้</p>
 </div></div>
 
 
 <ol>
 <li data-bai-block="13">ในแท็บ <strong>นโยบายการเก็บรักษาข้อมูล</strong> คลิก <strong>สร้างนโยบาย</strong></li>
-<li data-bai-block="14">ใน <strong>เป้าหมายของนโยบาย</strong> เลือกประเภทของข้อมูล: <strong>บันทึก</strong>, <strong>ประวัติการเข้าสู่ระบบ</strong>, <strong>ประวัติการกระทบยอด</strong>, <strong>บทบาทและคำเชิญ</strong>, <strong>การปรับใช้</strong>, <strong>เซสชัน</strong>, <strong>บันทึกการใช้งาน</strong> หรือ <strong>ข้อมูลรวมการใช้งาน</strong> แต่ละประเภทมีนโยบายได้หนึ่งรายการ</li>
+<li data-bai-block="14">ใน <strong>เป้าหมายของนโยบาย</strong> เลือก<a href="#retention-targets">ประเภทของข้อมูล</a> แต่ละประเภทมีนโยบายได้หนึ่งรายการ</li>
 <li data-bai-block="15">ป้อน <strong>ระยะเวลาเก็บรักษา (วัน)</strong> ตั้งแต่ 1 ขึ้นไป</li>
 <li data-bai-block="16">เปิด <strong>เปิดใช้งาน</strong> หากปิดไว้ ระบบจะไม่ลบข้อมูลใด</li>
 <li data-bai-block="17">คลิก <strong>สร้าง</strong></li>
@@ -230,44 +230,96 @@
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>รูปที่ 50.2</figcaption></figure>
 </p>
 <p data-bai-block="19">หากต้องการเปลี่ยนนโยบาย ให้คลิก <strong>แก้ไข</strong> ในแถวนั้น หากต้องการนำออก ให้คลิก <strong>ลบ</strong> แล้วพิมพ์ชื่อเป้าหมาย</p>
-<p><a id="client-ip-masking"></a></p>
-<h2 data-bai-block="20" id="admin_maintenance-ปกปดทอย-ip-ของไคลเอนต">ปกปิดที่อยู่ IP ของไคลเอนต์<a class="hash-link" href="#admin_maintenance-ปกปดทอย-ip-ของไคลเอนต" aria-label="Direct link to ปกปิดที่อยู่ IP ของไคลเอนต์">#</a></h2>
-<p data-bai-block="21">Backend.AI จัดเก็บที่อยู่ IP ของไคลเอนต์ในประวัติการเข้าสู่ระบบและบันทึกการตรวจสอบ นโยบายการปกปิดจะเปลี่ยนที่อยู่ก่อนจัดเก็บ ส่วนที่อยู่ที่จัดเก็บไว้แล้วจะคงเดิม</p>
-<ol>
-<li data-bai-block="22"><p>ในแท็บ <strong>การปกปิด IP ของไคลเอนต์</strong> คลิก <strong>สร้างนโยบาย</strong></p>
-</li>
-<li data-bai-block="23"><p>ใน <strong>เป้าหมายนโยบาย</strong> เลือก <strong>ประวัติการเข้าสู่ระบบ</strong> หรือ <strong>บันทึกการตรวจสอบ</strong> หรือเลือก <strong>ค่าเริ่มต้น</strong> สำหรับทุกเป้าหมายที่ไม่มีนโยบายของตัวเอง แต่ละเป้าหมายมีนโยบายได้หนึ่งรายการ</p>
-</li>
-<li data-bai-block="24"><p>ใน <strong>โหมดการปกปิด</strong> เลือกสิ่งที่จะจัดเก็บ</p>
+<p><a id="retention-targets"></a></p>
+<h3 data-bai-block="20" id="admin_maintenance-สงทแตละนโยบายลบ">สิ่งที่แต่ละนโยบายลบ<a class="hash-link" href="#admin_maintenance-สงทแตละนโยบายลบ" aria-label="Direct link to สิ่งที่แต่ละนโยบายลบ">#</a></h3>
+<p data-bai-block="21">นโยบายจะลบข้อมูลในฐานข้อมูล ไม่ใช่ไฟล์ในโฟลเดอร์จัดเก็บ เซสชันและการปรับใช้ที่ทำงานอยู่จะยังอยู่</p>
 <table>
 <thead>
+<tr data-bai-block="22">
+<th>เป้าหมาย</th>
+<th>สิ่งที่ลบ</th>
+<th>ระยะเวลาเริ่มนับเมื่อ</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="23">
+<td><strong>บันทึก</strong></td>
+<td>บันทึกเหตุการณ์ บันทึกการตรวจสอบ และบันทึกข้อผิดพลาด</td>
+<td>เขียนบันทึก</td>
+</tr>
+<tr data-bai-block="24">
+<td><strong>ประวัติการเข้าสู่ระบบ</strong></td>
+<td>ประวัติการเข้าสู่ระบบ และเซสชันการเข้าสู่ระบบที่จบแล้ว</td>
+<td>เขียนรายการ หรือเซสชันการเข้าสู่ระบบจบลง</td>
+</tr>
 <tr data-bai-block="25">
+<td><strong>ประวัติการกระทบยอด</strong></td>
+<td>ประวัติการจัดกำหนดการเซสชันและการปรับใช้ของเซิร์ฟเวอร์</td>
+<td>รายการเปลี่ยนแปลงครั้งล่าสุด</td>
+</tr>
+<tr data-bai-block="26">
+<td><strong>บทบาทและคำเชิญ</strong></td>
+<td>บทบาทที่ปิดใช้งานแล้ว และคำเชิญโฟลเดอร์ที่หมดอายุ ถูกปฏิเสธ หรือถูกถอน</td>
+<td>ปิดใช้งานบทบาท คำเชิญหมดอายุ หรือสถานะของคำเชิญเปลี่ยนครั้งล่าสุด</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>การปรับใช้</strong></td>
+<td>การปรับใช้ที่จบแล้วพร้อมรีวิชัน และโทเค็นการเข้าถึงที่หมดอายุ</td>
+<td>การปรับใช้จบลง หรือโทเค็นหมดอายุ</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>เซสชัน</strong></td>
+<td>เซสชันที่จบแล้ว</td>
+<td>เซสชันจบลง</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>บันทึกการใช้งาน</strong></td>
+<td>การใช้งานโดยละเอียดของแต่ละคอนเทนเนอร์</td>
+<td>ช่วงเวลาที่บันทึกไว้สิ้นสุด</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>ข้อมูลรวมการใช้งาน</strong></td>
+<td>ยอดรวมการใช้งานต่อโดเมน โปรเจกต์ และผู้ใช้</td>
+<td>ช่วงเวลาที่บันทึกไว้สิ้นสุด</td>
+</tr>
+</tbody></table>
+<p><a id="client-ip-masking"></a></p>
+<h2 data-bai-block="31" id="admin_maintenance-ปกปดทอย-ip-ของไคลเอนต">ปกปิดที่อยู่ IP ของไคลเอนต์<a class="hash-link" href="#admin_maintenance-ปกปดทอย-ip-ของไคลเอนต" aria-label="Direct link to ปกปิดที่อยู่ IP ของไคลเอนต์">#</a></h2>
+<p data-bai-block="32">Backend.AI จัดเก็บที่อยู่ IP ของไคลเอนต์ในประวัติการเข้าสู่ระบบและบันทึกการตรวจสอบ นโยบายการปกปิดจะเปลี่ยนที่อยู่ก่อนจัดเก็บ ส่วนที่อยู่ที่จัดเก็บไว้แล้วจะคงเดิม</p>
+<ol>
+<li data-bai-block="33"><p>ในแท็บ <strong>การปกปิด IP ของไคลเอนต์</strong> คลิก <strong>สร้างนโยบาย</strong></p>
+</li>
+<li data-bai-block="34"><p>ใน <strong>เป้าหมายนโยบาย</strong> เลือก <strong>ประวัติการเข้าสู่ระบบ</strong> หรือ <strong>บันทึกการตรวจสอบ</strong> หรือเลือก <strong>ค่าเริ่มต้น</strong> สำหรับทุกเป้าหมายที่ไม่มีนโยบายของตัวเอง แต่ละเป้าหมายมีนโยบายได้หนึ่งรายการ</p>
+</li>
+<li data-bai-block="35"><p>ใน <strong>โหมดการปกปิด</strong> เลือกสิ่งที่จะจัดเก็บ</p>
+<table>
+<thead>
+<tr data-bai-block="36">
 <th>โหมด</th>
 <th>สิ่งที่จัดเก็บ</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="26">
+<tbody><tr data-bai-block="37">
 <td><strong>ไม่มี</strong></td>
 <td>ที่อยู่เต็ม</td>
 </tr>
-<tr data-bai-block="27">
+<tr data-bai-block="38">
 <td><strong>ตัดทอน</strong></td>
 <td>ส่วนแรกของที่อยู่ ส่วนที่เหลือเป็นศูนย์</td>
 </tr>
-<tr data-bai-block="28">
+<tr data-bai-block="39">
 <td><strong>ไม่บันทึก</strong></td>
 <td>ไม่จัดเก็บที่อยู่</td>
 </tr>
 </tbody></table>
 </li>
-<li data-bai-block="29"><p>สำหรับ <strong>ตัดทอน</strong> ป้อนจำนวนบิตนำหน้าที่จะเก็บไว้ ไม่เกิน 32 ใน <strong>ความยาวพรีฟิกซ์ IPv4</strong> และไม่เกิน 128 ใน <strong>ความยาวพรีฟิกซ์ IPv6</strong> หากเว้นว่าง ระบบจะใช้ 24 และ 48</p>
+<li data-bai-block="40"><p>สำหรับ <strong>ตัดทอน</strong> ป้อนจำนวนบิตนำหน้าที่จะเก็บไว้ ไม่เกิน 32 ใน <strong>ความยาวพรีฟิกซ์ IPv4</strong> และไม่เกิน 128 ใน <strong>ความยาวพรีฟิกซ์ IPv6</strong> หากเว้นว่าง ระบบจะใช้ 24 และ 48</p>
 </li>
-<li data-bai-block="30"><p>คลิก <strong>สร้าง</strong></p>
+<li data-bai-block="41"><p>คลิก <strong>สร้าง</strong></p>
 </li>
 </ol>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="722" /><figcaption>รูปที่ 50.3</figcaption></figure>
+<p><figure data-bai-block="42" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="722" /><figcaption>รูปที่ 50.3</figcaption></figure>
 </p>
-<p data-bai-block="32">หากต้องการเปลี่ยนนโยบาย ให้คลิก <strong>แก้ไข</strong> ในแถวนั้น แต่เปลี่ยนเป้าหมายไม่ได้ หากต้องการนำออก ให้คลิก <strong>ลบ</strong> แล้วพิมพ์ชื่อเป้าหมาย เป้าหมายนั้นจะใช้นโยบาย <strong>ค่าเริ่มต้น</strong> แทน หากลบนโยบาย <strong>ค่าเริ่มต้น</strong> เป้าหมายที่ไม่มีนโยบายของตัวเองจะจัดเก็บที่อยู่เต็ม</p>
+<p data-bai-block="43">หากต้องการเปลี่ยนนโยบาย ให้คลิก <strong>แก้ไข</strong> ในแถวนั้น แต่เปลี่ยนเป้าหมายไม่ได้ หากต้องการนำออก ให้คลิก <strong>ลบ</strong> แล้วพิมพ์ชื่อเป้าหมาย เป้าหมายนั้นจะใช้นโยบาย <strong>ค่าเริ่มต้น</strong> แทน หากลบนโยบาย <strong>ค่าเริ่มต้น</strong> เป้าหมายที่ไม่มีนโยบายของตัวเองจะจัดเก็บที่อยู่เต็ม</p>
 
 </section>
     <div class="page-footer">
@@ -293,6 +345,7 @@
   <ul class="doc-toc__list">
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-%E0%B8%A3%E0%B8%99%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%9A%E0%B8%B3%E0%B8%A3%E0%B8%87%E0%B8%A3%E0%B8%81%E0%B8%A9%E0%B8%B2" data-toc-target="admin_maintenance-รนงานบำรงรกษา">รันงานบำรุงรักษา</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%A3%E0%B8%B0%E0%B8%A2%E0%B8%B0%E0%B9%80%E0%B8%A7%E0%B8%A5%E0%B8%B2%E0%B9%80%E0%B8%81%E0%B8%9A%E0%B8%82%E0%B8%AD%E0%B8%A1%E0%B8%A5" data-toc-target="admin_maintenance-กำหนดระยะเวลาเกบขอมล">กำหนดระยะเวลาเก็บข้อมูล</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_maintenance-%E0%B8%AA%E0%B8%87%E0%B8%97%E0%B9%81%E0%B8%95%E0%B8%A5%E0%B8%B0%E0%B8%99%E0%B9%82%E0%B8%A2%E0%B8%9A%E0%B8%B2%E0%B8%A2%E0%B8%A5%E0%B8%9A" data-toc-target="admin_maintenance-สงทแตละนโยบายลบ">สิ่งที่แต่ละนโยบายลบ</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-%E0%B8%9B%E0%B8%81%E0%B8%9B%E0%B8%94%E0%B8%97%E0%B8%AD%E0%B8%A2-ip-%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%84%E0%B8%84%E0%B8%A5%E0%B9%80%E0%B8%AD%E0%B8%99%E0%B8%95" data-toc-target="admin_maintenance-ปกปดทอย-ip-ของไคลเอนต">ปกปิดที่อยู่ IP ของไคลเอนต์</a></li>
   </ul>
   <div class="doc-toc__divider"></div>

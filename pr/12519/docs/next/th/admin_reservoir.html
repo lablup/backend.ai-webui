@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Reservoir" />
   <meta name="twitter:description" content="นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"th","description":"นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T16:40:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"th","description":"นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T16:50:59.000Z","url":"https://webui.docs.backend.ai/next/th/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8656787)">v26.11.0-alpha.0 (8656787)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (847b7cc)">v26.11.0-alpha.0 (847b7cc)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -189,97 +189,101 @@
 <p data-bai-block="3">Reservoir เก็บแต่ละโมเดลเป็นอาร์ติแฟกต์ที่มีหนึ่งเวอร์ชันขึ้นไป การใช้โมเดลมีสามขั้นตอน</p>
 <ol>
 <li data-bai-block="4"><a href="#scan-a-model">สแกน</a>: Reservoir จะลงทะเบียนโมเดล โดยยังไม่ดาวน์โหลดไฟล์</li>
-<li data-bai-block="5"><a href="#pull-a-model-version">ดึง</a>หรือ<a href="#import-a-model-version-to-a-folder">นำเข้าไปยังโฟลเดอร์</a>: ระบบจะดาวน์โหลดไฟล์</li>
-<li data-bai-block="6">หากไม่ต้องใช้ไฟล์แล้ว ให้<a href="#remove-a-model-version">ลบเวอร์ชัน</a></li>
+<li data-bai-block="5">ดาวน์โหลดไฟล์ด้วยวิธีใดวิธีหนึ่ง<ul>
+<li data-bai-block="6"><a href="#import-a-model-version-to-a-folder">นำเข้าไปยังโฟลเดอร์</a> หากต้องการปรับใช้โมเดลหรือนำไปไว้ในคลังโมเดล</li>
+<li data-bai-block="7"><a href="#pull-a-model-version">ดึง</a> หากต้องการเพียงเก็บไฟล์ไว้ในที่เก็บของ Reservoir เวอร์ชันที่ดึงไว้จะนำเข้าไปยังโฟลเดอร์ได้ก็ต่อเมื่อลบเวอร์ชันนั้นแล้วดาวน์โหลดใหม่</li>
+</ul>
+</li>
+<li data-bai-block="8">หากไม่ต้องใช้ไฟล์แล้ว ให้<a href="#remove-a-model-version">ลบเวอร์ชัน</a></li>
 </ol>
 <p><a id="scan-a-model"></a></p>
-<h2 data-bai-block="7" id="admin_reservoir-สแกนโมเดลจาก-hugging-face">สแกนโมเดลจาก Hugging Face<a class="hash-link" href="#admin_reservoir-สแกนโมเดลจาก-hugging-face" aria-label="Direct link to สแกนโมเดลจาก Hugging Face">#</a></h2>
+<h2 data-bai-block="9" id="admin_reservoir-สแกนโมเดลจาก-hugging-face">สแกนโมเดลจาก Hugging Face<a class="hash-link" href="#admin_reservoir-สแกนโมเดลจาก-hugging-face" aria-label="Direct link to สแกนโมเดลจาก Hugging Face">#</a></h2>
 <ol>
-<li data-bai-block="8">ในหน้า <strong>Reservoir</strong> คลิก <strong>นำเข้า</strong> ปุ่มนี้มีเฉพาะเมื่อรีจิสทรีโมเดลเริ่มต้นของเซิร์ฟเวอร์เป็นรีจิสทรีของ Hugging Face</li>
-<li data-bai-block="9">ใน <strong>รหัสโมเดล</strong> ป้อน ID ตามที่แสดงบน Hugging Face เช่น <code>owner/model-name</code></li>
-<li data-bai-block="10">หากต้องการเวอร์ชันใดโดยเฉพาะ ให้ป้อนใน <strong>เวอร์ชัน</strong></li>
-<li data-bai-block="11">คลิก <strong>สแกน</strong></li>
+<li data-bai-block="10">ในหน้า <strong>Reservoir</strong> คลิก <strong>นำเข้า</strong> ปุ่มนี้มีเฉพาะเมื่อรีจิสทรีโมเดลเริ่มต้นของเซิร์ฟเวอร์เป็นรีจิสทรีของ Hugging Face ซึ่งตั้งไว้ในการกำหนดค่าของเซิร์ฟเวอร์ ไม่ใช่ใน WebUI</li>
+<li data-bai-block="11">ใน <strong>รหัสโมเดล</strong> ป้อน ID ตามที่แสดงบน Hugging Face เช่น <code>owner/model-name</code></li>
+<li data-bai-block="12">หากต้องการเวอร์ชันใดโดยเฉพาะ ให้ป้อนแบรนช์หรือแท็กของเวอร์ชันนั้นใน <strong>เวอร์ชัน</strong> หากเว้นว่าง ระบบจะใช้ <code>main</code></li>
+<li data-bai-block="13">คลิก <strong>สแกน</strong></li>
 </ol>
-<p data-bai-block="12">หน้าของอาร์ติแฟกต์จะเปิดขึ้น เวอร์ชันจะมีสถานะ <strong>SCANNED</strong></p>
+<p data-bai-block="14">หน้าของอาร์ติแฟกต์จะเปิดขึ้น เวอร์ชันจะมีสถานะ <strong>SCANNED</strong></p>
 <p><a id="pull-a-model-version"></a></p>
-<h2 data-bai-block="13" id="admin_reservoir-ดงเวอรชน">ดึงเวอร์ชัน<a class="hash-link" href="#admin_reservoir-ดงเวอรชน" aria-label="Direct link to ดึงเวอร์ชัน">#</a></h2>
-<p data-bai-block="14">การดึงคือการดาวน์โหลดไฟล์ของเวอร์ชันมายัง Reservoir ทำได้ขณะที่เวอร์ชันเป็น <strong>SCANNED</strong></p>
+<h2 data-bai-block="15" id="admin_reservoir-ดงเวอรชน">ดึงเวอร์ชัน<a class="hash-link" href="#admin_reservoir-ดงเวอรชน" aria-label="Direct link to ดึงเวอร์ชัน">#</a></h2>
+<p data-bai-block="16">การดึงคือการดาวน์โหลดไฟล์ของเวอร์ชันมายังที่เก็บของ Reservoir ไม่ใช่ไปยังโฟลเดอร์ ทำได้ขณะที่เวอร์ชันเป็น <strong>SCANNED</strong></p>
 <ol>
-<li data-bai-block="15">ในหน้า <strong>Reservoir</strong> คลิกชื่อโมเดล</li>
-<li data-bai-block="16">ใน <strong>รายการที่มีอยู่</strong> คลิก <strong>ดึงเวอร์ชันนี้</strong> ในแถวของเวอร์ชัน หากต้องการดึงหลายเวอร์ชัน ให้เลือกเวอร์ชันแล้วคลิก <strong>ดึงเวอร์ชันที่เลือก</strong></li>
-<li data-bai-block="17">ตรวจดูเวอร์ชันและขนาด แล้วคลิก <strong>ดึง</strong></li>
+<li data-bai-block="17">ในหน้า <strong>Reservoir</strong> คลิกชื่อโมเดล</li>
+<li data-bai-block="18">ใน <strong>รายการที่มีอยู่</strong> คลิก <strong>ดึงเวอร์ชันนี้</strong> ในแถวของเวอร์ชัน หากต้องการดึงหลายเวอร์ชัน ให้เลือกเวอร์ชันแล้วคลิก <strong>ดึงเวอร์ชันที่เลือก</strong></li>
+<li data-bai-block="19">ตรวจดูเวอร์ชันและขนาด แล้วคลิก <strong>ดึง</strong></li>
 </ol>
-<p data-bai-block="18">การแจ้งเตือนจะแสดงความคืบหน้า สำหรับเวอร์ชันใหม่ล่าสุด จะคลิก <strong>ดึงเวอร์ชันล่าสุด</strong> ในรายการโมเดลก็ได้</p>
-<p data-bai-block="19">หากต้องการหยุด ให้คลิก <strong>ยกเลิก</strong> ในข้อความแจ้งบนหน้าของอาร์ติแฟกต์แล้วยืนยัน ระบบจะลบไฟล์ที่ดาวน์โหลดมาแล้ว และการดึงครั้งถัดไปจะเริ่มใหม่ตั้งแต่ต้น</p>
+<p data-bai-block="20">การแจ้งเตือนจะแสดงความคืบหน้า สำหรับเวอร์ชันใหม่ล่าสุด จะคลิก <strong>ดึงเวอร์ชันล่าสุด</strong> ในรายการโมเดลก็ได้</p>
+<p data-bai-block="21">หากต้องการหยุด ให้คลิก <strong>ยกเลิก</strong> ในข้อความแจ้งบนหน้าของอาร์ติแฟกต์แล้วยืนยัน ระบบจะลบไฟล์ที่ดาวน์โหลดมาแล้ว และการดึงครั้งถัดไปจะเริ่มใหม่ตั้งแต่ต้น</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
-<h2 data-bai-block="20" id="admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร">นำเข้าเวอร์ชันไปยังโฟลเดอร์<a class="hash-link" href="#admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร" aria-label="Direct link to นำเข้าเวอร์ชันไปยังโฟลเดอร์">#</a></h2>
-<p data-bai-block="21">การนำเข้าจะดาวน์โหลดไฟล์ของเวอร์ชันไปยังโฟลเดอร์โมเดลในโปรเจกต์คลังโมเดล เวอร์ชันต้องเป็น <strong>SCANNED</strong> และเซิร์ฟเวอร์ต้องมีโปรเจกต์คลังโมเดล</p>
+<h2 data-bai-block="22" id="admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร">นำเข้าเวอร์ชันไปยังโฟลเดอร์<a class="hash-link" href="#admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร" aria-label="Direct link to นำเข้าเวอร์ชันไปยังโฟลเดอร์">#</a></h2>
+<p data-bai-block="23">การนำเข้าจะดาวน์โหลดไฟล์ของเวอร์ชันไปยังโฟลเดอร์โมเดลในโปรเจกต์คลังโมเดล เวอร์ชันต้องเป็น <strong>SCANNED</strong> และเซิร์ฟเวอร์ต้องมี<a href="./admin_model_store.html#admin-model-store-management">โปรเจกต์คลังโมเดล</a> โปรเจกต์นี้สร้างใน WebUI ไม่ได้</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div data-bai-block="24" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
 
-<p data-bai-block="23">ระบบจะเขียนทับไฟล์ชื่อเดียวกันในโฟลเดอร์</p>
+<p data-bai-block="25">ระบบจะเขียนทับไฟล์ชื่อเดียวกันในโฟลเดอร์</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="24">ในหน้าของอาร์ติแฟกต์ คลิก <strong>นำเข้าไปยังโฟลเดอร์</strong> ในแถวของเวอร์ชัน</li>
-<li data-bai-block="25">ใน <strong>โปรเจกต์คลังโมเดล</strong> เลือกโปรเจกต์</li>
-<li data-bai-block="26">ใน <strong>การเชื่อมต่อโฟลเดอร์สำหรับคลังโมเดล</strong> เลือกโฟลเดอร์ หรือคลิกปุ่มบวกเพื่อสร้างโฟลเดอร์</li>
-<li data-bai-block="27">คลิก <strong>นำเข้า</strong></li>
+<li data-bai-block="26">ในหน้าของอาร์ติแฟกต์ คลิก <strong>นำเข้าไปยังโฟลเดอร์</strong> ในแถวของเวอร์ชัน</li>
+<li data-bai-block="27">ใน <strong>โปรเจกต์คลังโมเดล</strong> เลือกโปรเจกต์</li>
+<li data-bai-block="28">ใน <strong>การเชื่อมต่อโฟลเดอร์สำหรับคลังโมเดล</strong> เลือกโฟลเดอร์ หรือคลิกปุ่มบวกเพื่อสร้างโฟลเดอร์</li>
+<li data-bai-block="29">คลิก <strong>นำเข้า</strong></li>
 </ol>
-<p data-bai-block="28">การแจ้งเตือนจะแสดงความคืบหน้าและมีลิงก์ไปยังโฟลเดอร์</p>
+<p data-bai-block="30">การแจ้งเตือนจะแสดงความคืบหน้าและมีลิงก์ไปยังโฟลเดอร์</p>
 <p><a id="remove-a-model-version"></a></p>
-<h2 data-bai-block="29" id="admin_reservoir-ลบเวอรชน">ลบเวอร์ชัน<a class="hash-link" href="#admin_reservoir-ลบเวอรชน" aria-label="Direct link to ลบเวอร์ชัน">#</a></h2>
-<p data-bai-block="30">การนำเวอร์ชันออกจะลบไฟล์ที่ดาวน์โหลดไว้ เวอร์ชันจะยังอยู่ในรายการเป็น <strong>SCANNED</strong> จึงดึงใหม่ได้</p>
+<h2 data-bai-block="31" id="admin_reservoir-ลบเวอรชน">ลบเวอร์ชัน<a class="hash-link" href="#admin_reservoir-ลบเวอรชน" aria-label="Direct link to ลบเวอร์ชัน">#</a></h2>
+<p data-bai-block="32">การลบเวอร์ชันจะลบไฟล์ของเวอร์ชันออกจากที่เก็บของ Reservoir ไฟล์ที่นำเข้าไปยังโฟลเดอร์แล้วจะยังอยู่ในโฟลเดอร์ เวอร์ชันจะยังอยู่ในรายการเป็น <strong>SCANNED</strong> จึงดึงใหม่ได้</p>
 <ol>
-<li data-bai-block="31">ในหน้าของอาร์ติแฟกต์ คลิก <strong>ลบเวอร์ชันนี้</strong> ในแถวของเวอร์ชัน หากต้องการลบหลายเวอร์ชัน ให้เลือกเวอร์ชันแล้วคลิก <strong>ลบเวอร์ชันที่เลือก</strong></li>
-<li data-bai-block="32">ตรวจดูเวอร์ชัน แล้วคลิก <strong>ลบ</strong></li>
+<li data-bai-block="33">ในหน้าของอาร์ติแฟกต์ คลิก <strong>ลบเวอร์ชันนี้</strong> ในแถวของเวอร์ชัน หากต้องการลบหลายเวอร์ชัน ให้เลือกเวอร์ชันแล้วคลิก <strong>ลบเวอร์ชันที่เลือก</strong></li>
+<li data-bai-block="34">ตรวจดูเวอร์ชัน แล้วคลิก <strong>ลบ</strong></li>
 </ol>
 <p><a id="deactivate-a-model"></a></p>
-<h2 data-bai-block="33" id="admin_reservoir-ปดใชงานหรอเปดใชงานโมเดล">ปิดใช้งานหรือเปิดใช้งานโมเดล<a class="hash-link" href="#admin_reservoir-ปดใชงานหรอเปดใชงานโมเดล" aria-label="Direct link to ปิดใช้งานหรือเปิดใช้งานโมเดล">#</a></h2>
-<p data-bai-block="34">หากต้องการนำโมเดลออกจากรายการโดยไม่ลบ ให้คลิก <strong>ปิดใช้งาน</strong> ในแถวของโมเดลแล้วยืนยัน หากมีหลายโมเดล ให้เลือกโมเดลเหล่านั้นแล้วคลิก <strong>ปิดใช้งาน</strong> โมเดลจะย้ายไปยังรายการ <strong>ไม่ทำงาน</strong> หากต้องการนำกลับมา ให้คลิก <strong>เปิดใช้งาน</strong> ในรายการนั้น</p>
+<h2 data-bai-block="35" id="admin_reservoir-ปดใชงานหรอเปดใชงานโมเดล">ปิดใช้งานหรือเปิดใช้งานโมเดล<a class="hash-link" href="#admin_reservoir-ปดใชงานหรอเปดใชงานโมเดล" aria-label="Direct link to ปิดใช้งานหรือเปิดใช้งานโมเดล">#</a></h2>
+<p data-bai-block="36">หากต้องการนำโมเดลออกจากรายการโดยไม่ลบไฟล์ ให้คลิก <strong>ปิดใช้งาน</strong> ในแถวของโมเดลแล้วยืนยัน หากมีหลายโมเดล ให้เลือกโมเดลเหล่านั้นแล้วคลิก <strong>ปิดใช้งาน</strong> โมเดลจะย้ายไปยังรายการ <strong>ไม่ทำงาน</strong> หากต้องการนำกลับมา ให้คลิก <strong>เปิดใช้งาน</strong> ในรายการนั้น</p>
 <p><a id="reservoir-version-status"></a></p>
-<h2 data-bai-block="35" id="admin_reservoir-สถานะของเวอรชน">สถานะของเวอร์ชัน<a class="hash-link" href="#admin_reservoir-สถานะของเวอรชน" aria-label="Direct link to สถานะของเวอร์ชัน">#</a></h2>
+<h2 data-bai-block="37" id="admin_reservoir-สถานะของเวอรชน">สถานะของเวอร์ชัน<a class="hash-link" href="#admin_reservoir-สถานะของเวอรชน" aria-label="Direct link to สถานะของเวอร์ชัน">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="36">
+<tr data-bai-block="38">
 <th>สถานะ</th>
 <th>ความหมาย</th>
 <th>สิ่งที่ทำได้</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="37">
+<tbody><tr data-bai-block="39">
 <td><strong>SCANNED</strong></td>
 <td>ลงทะเบียนแล้ว ยังไม่มีไฟล์</td>
 <td>ดึง หรือนำเข้าไปยังโฟลเดอร์</td>
 </tr>
-<tr data-bai-block="38">
+<tr data-bai-block="40">
 <td><strong>PULLING</strong></td>
 <td>กำลังดาวน์โหลดไฟล์</td>
 <td>ยกเลิกการดึง</td>
 </tr>
-<tr data-bai-block="39">
+<tr data-bai-block="41">
 <td><strong>VERIFYING</strong></td>
 <td>ดาวน์โหลดไฟล์แล้วและกำลังตรวจสอบ สิ่งที่ตรวจสอบขึ้นอยู่กับการกำหนดค่าพื้นที่จัดเก็บ</td>
 <td>รอ</td>
 </tr>
-<tr data-bai-block="40">
+<tr data-bai-block="42">
 <td><strong>NEEDS_APPROVAL</strong></td>
 <td>ดาวน์โหลดไฟล์แล้ว และเซิร์ฟเวอร์ตั้งค่าไว้ให้ขออนุมัติ</td>
-<td>ลบ ส่วนการอนุมัติทำใน WebUI ไม่ได้</td>
+<td>ลบ ส่วนการอนุมัติทำได้ผ่าน API ของเซิร์ฟเวอร์เท่านั้น ทำใน WebUI ไม่ได้</td>
 </tr>
-<tr data-bai-block="41">
+<tr data-bai-block="43">
 <td><strong>AVAILABLE</strong></td>
 <td>ไฟล์พร้อมใช้</td>
 <td>ลบ</td>
 </tr>
-<tr data-bai-block="42">
+<tr data-bai-block="44">
 <td><strong>REJECTED</strong></td>
 <td>คำขออนุมัติไม่ผ่าน</td>
 <td>ลบ แล้วดึงใหม่</td>
 </tr>
-<tr data-bai-block="43">
+<tr data-bai-block="45">
 <td><strong>FAILED</strong></td>
 <td>ดาวน์โหลดหรือตรวจสอบไม่สำเร็จ</td>
 <td>ลบ แล้วดึงใหม่</td>
