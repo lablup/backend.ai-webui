@@ -90,10 +90,10 @@ A superadmin can turn a revision into a [deployment preset](#deployment-presets)
 ## Change the number of replicas
 
 1. In the **Basic Information** card, click **Edit**.
-2. Set **Desired Replicas**. At 0 the deployment is paused: it answers no requests and keeps its address and its revisions.
+2. Set **Desired Replicas**. At 0 the deployment is paused: it answers no requests and keeps its address and its revisions. If it has an [auto-scaling rule](#auto-scaling-rules), delete the rule first, because the rule may add replicas again.
 3. Click **Save**.
 
-You can change the name and the tags in the same dialog. **Open to Public** is shown there but cannot be changed.
+You can change the name and the tags in the same dialog. If the deployment has an auto-scaling rule, first set **Desired Replicas** to the number that the card shows, because saving always sends the number in the dialog. **Open to Public** is shown there but cannot be changed.
 
 <a id="auto-scaling-rules"></a>
 
@@ -124,14 +124,14 @@ A rule adds or removes replicas when a measured value crosses a threshold.
 | **Min Replicas** | The rule never goes below this number | 0 |
 | **Max Replicas** | The rule never goes above this number | 5 |
 
-A rule changes **Desired Replicas** in the **Basic Information** card, and that is how many replicas run. The **Edit** dialog still shows the number you set there, and sends it again whenever you save, even if you changed only a tag. After saving, check **Desired Replicas** in the card. **Last Triggered** in the list tells you when a rule last changed the number of replicas. To change or delete a rule, use the buttons next to it.
+A rule changes **Desired Replicas** in the **Basic Information** card, and that is how many replicas run. The **Edit** dialog still shows the number you set there, so [adjust it before you save](#more-menu-edit-and-delete). **Last Triggered** in the list tells you when a rule last changed the number of replicas. To change or delete a rule, use the buttons next to it.
 
 <a id="terminating-a-deployment"></a>
 
 ## Delete a deployment
 
 :::danger
-Deleting a deployment stops all its replicas, and its address no longer answers. You cannot undo this. To stop it only for a while, set **Desired Replicas** to 0 instead.
+Deleting a deployment stops all its replicas, and its address no longer answers. You cannot undo this. To stop it only for a while, [set **Desired Replicas** to 0](#more-menu-edit-and-delete) instead.
 :::
 
 1. In the **Basic Information** card, open the **More** menu and click **Delete Deployment**.

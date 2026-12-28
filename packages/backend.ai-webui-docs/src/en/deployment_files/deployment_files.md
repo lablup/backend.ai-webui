@@ -187,4 +187,4 @@ A `service-definition.toml` file from an older setup is still read if there is n
 
 ![](../images/model_definition_file_upload.webp)
 
-You can also edit the files there. The editor of the WebUI shows mistakes in their structure, and asks before it saves a file that has some.
+You can also edit the files there. The editor of the WebUI shows mistakes in their structure, and asks before it saves a file that has some. A change to a file does not reach a deployment that is already running. To use the new values, [add a revision](#add-revision).

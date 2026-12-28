@@ -98,7 +98,7 @@ With a health check, the system asks your server at regular intervals whether it
 
 | Field | What it does | If you leave it empty |
 |---|---|---|
-| **Path** | The path that is called | `/health` |
+| **Path** | The path that is called. If your server has no `/health`, enter a path that returns the **Status Code** when the server works, for example `/`. | `/health` |
 | **Interval** | Seconds between two checks | 10 |
 | **Max Retries** | Failed checks in a row that are allowed | 10 |
 | **Max Wait Time** | Seconds to wait for one answer | 15 |
