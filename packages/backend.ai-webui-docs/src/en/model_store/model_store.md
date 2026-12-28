@@ -15,14 +15,12 @@ The Model Store lists models that your administrator has prepared. Open one to r
 ## Find a model
 
 1. In the sidebar, click **Model Store**.
-2. Narrow the list with the filter bar. A model must match every condition you add.
-   - **Model Name** finds models by name.
-   - **Storage Host** shows only the models kept on one storage host, or with **not equals** all the others.
+2. Narrow the list with the filter bar, by **Model Name** or **Storage Host**. A model must match every condition you add. To leave out the models on one host, select **not equals**.
 3. Click a card to read the details.
 
 The newest models come first. To change the order, use the sort menu next to the filter bar.
 
-A faded card has no deployment preset that fits the model. You can read its details, but you cannot deploy it from here.
+A faded card has no deployment preset that fits the model. A preset is a set of deployment settings an administrator has prepared. You can read its details, but you cannot deploy it from here.
 
 If the page says **Model Store project not found**, the Model Store is not set up on this server, or your account has no access to it. Ask your administrator.
 
@@ -33,7 +31,7 @@ If the page says **Model Store project not found**, the Model Store is not set u
 The card opens on the right with the description, the labels and the license. Before you deploy, look at two items:
 
 - **Min Resource** is the least CPU, memory and GPU the model needs.
-- **Model Folder** opens the folder, where you can see the files the model consists of.
+- **Model Folder** opens the folder with the files of the model.
 
 If the model has a README, it is shown at the bottom.
 
@@ -44,22 +42,24 @@ If the model has a README, it is shown at the bottom.
 ## Deploy the model
 
 :::warning
-If only one preset fits the model and your project has only one resource group, the deployment is created as soon as you click **Deploy**. No dialog asks first.
+If only one preset fits the model and the project selected in the top bar has only one resource group, the deployment is created as soon as you click **Deploy**. No dialog asks first, and you cannot change later whether the deployment is open to the public. To decide that yourself, [create the deployment](#create-deployment) on the **Deployments** page.
 :::
 
 1. In the model card, click **Deploy**. **Create New Deployment with Preset** opens.
-2. Check **Preset** and **Resource Group**. Both are already filled in. The ⓘ button next to **Preset** shows what the preset sets.
+2. Check **Preset** and **Resource Group**. Both are already filled in. You cannot change the resource group later. The ⓘ button next to **Preset** shows what the preset sets, including public access.
 3. Click **Deploy**. The page of the new deployment opens.
 
 ![](../images/model_card_deploy_modal.webp)
 
-The model answers once its first replica is running. Until then, watch [the state of your deployment](#deployment-detail-page). Then [call it from your app](#accessing-your-deployment).
+The model answers once the banner **Deployment is ready** appears on [the deployment's page](#deployment-detail-page). Then [call it from your app](#accessing-your-deployment).
 
-The preset decides whether the deployment is open to the public. If the preset does not say, the deployment is private, and [every request needs an access token](#generating-tokens). You cannot change this later. To choose it yourself, [create the deployment on the Deployments page](#create-deployment).
+If the preset does not say whether the deployment is open to the public, the deployment is private, and [every request needs an access token](#generating-tokens).
+
+The deployment uses resources until you pause or delete it. If you do not need it, [delete it](#terminating-a-deployment).
 
 <a id="cannot-deploy-from-model-store"></a>
 
 ## If you cannot deploy
 
-- If the dialog says **No deployment presets available.**, no preset fits this model. Click the **Deployments page** link in the message and create the deployment there with your own settings.
-- If **Deploy** is disabled in the model card, your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.
+- If the dialog says **No deployment presets available.**, no preset fits this model. Click the **Deployments page** link in the message and [create a deployment](#create-deployment) there with your own settings. The model does not come along. If its folder is not in the list when you add the revision, ask your administrator to prepare a preset for the model.
+- If **Deploy** is disabled in the model card, the project selected in the top bar has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.
