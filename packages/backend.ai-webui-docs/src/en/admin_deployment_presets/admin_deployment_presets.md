@@ -13,7 +13,7 @@ A preset holds an image, a runtime, resources, and the other settings of a deplo
 
 ![](../images/admin_deployment_preset_list.webp)
 
-If a deployment already works well, you can start from it: in its **Revision History**, click **Create preset from this**.
+If a deployment already works well, you can start from it: in its **Revision History**, open the more menu (`...`) of a revision and select **Create preset from this**.
 
 <a id="preset-review-step"></a>
 <a id="create-a-deployment-preset"></a>

@@ -65,7 +65,7 @@ To set a new password, fill in both **New Password** and **New password (again)*
 | **User Status** | Whether the user can log in | See [User status](#user-status) |
 | **Role** | `superadmin` can use the whole admin console | `user` or `superadmin` |
 | **Enable sudo session** | Lets the user run commands with `sudo` in their sessions | Allow it only for users who need root privileges |
-| **2FA Enabled** | Whether the login also asks for a one-time code | You can only turn it off for other users. They turn it on themselves |
+| **2FA Enabled** | Whether the login also asks for a one-time code | Shown only if the server supports it. You can only turn it off for other users. They turn it on themselves |
 | **Resource Policy** | The [user resource policy](#user-resource-policy) that limits the account | One policy |
 | **Projects** | The projects the user belongs to | The user's personal project cannot be removed. A new user always joins the Model Store project |
 | **Allowed client IPs** | The addresses the user can connect from | IP addresses or CIDR ranges such as `10.20.30.0/24`. Press `Enter` after each one. Empty allows every address |

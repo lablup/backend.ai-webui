@@ -15,8 +15,8 @@ A user can have several keypairs. The WebUI sends requests with the one marked a
 ## View a keypair
 
 1. Open the **Credentials** tab. The list shows active keypairs; click **Inactive** to see the others.
-2. Click the info icon next to the user ID. **Keypair Detail** shows both keys, the resource policy, and the usage.
-3. To copy the secret key, click the copy button next to it.
+2. Click the info icon next to the user ID. **Keypair Detail** shows the access key, the resource policy, and the usage. The secret key is hidden.
+3. To get the secret key, click the copy button next to it.
 
 ![](../images/credential_list_tab.webp)
 
@@ -31,7 +31,7 @@ Use this when a user needs another keypair, for example a separate one for scrip
 1. Click **Create Credential**.
 2. Select the **User**, a **Resource Policy**, and a **Rate Limit (for 15 min)**. All three are required.
 3. Click **Create**.
-4. To read the new keys, open [the details of the keypair](#manage-users-keypairs). Then pass them to the user in a safe way.
+4. Copy the new keys from [the details of the keypair](#manage-users-keypairs) and pass them to the user in a safe way.
 
 ![=500px](../images/add_keypair_dialog.webp)
 

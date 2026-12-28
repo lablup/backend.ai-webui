@@ -29,8 +29,8 @@ If you turned on **Session resource grid view** under [experimental features](#e
 Terminating a session cannot be undone. Files outside mounted folders are lost, so tell the owner first.
 :::
 
-1. In the **Running** list, select the sessions with the checkboxes.
-2. Click **Terminate Session** (power icon) next to the number of selected sessions.
+1. Find the session in the **Running** list.
+2. For one session, click **Terminate Session** (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.
 3. Check that the number of sessions is right and click **Terminate**. The dialog shows a name only if you selected one session.
 
 Click the normal **Terminate** first and wait, because removing the containers can take a while. Use **Force Terminate** in the same dialog only if the status still does not change for an unusually long time. After a forced end, containers can stay on the agents. When you select the **Force Terminate** checkbox, the dialog lists their IDs by agent. Write them down, click the **Force Terminate** button, then connect to those agents, the servers that run the sessions, and remove the containers that are still there. The details of an [agent](#manage-agent-nodes) show its address.
@@ -52,7 +52,7 @@ The address of the page keeps the selected group, so you can bookmark or share i
 
 ### Change the priority
 
-The priority of a session decides its place in the queue. A higher number goes first. You can change it only while the session is **PENDING**.
+The priority of a session decides its place in the queue. A higher number goes first. You can change it only while the session is **PENDING**. If the server tries several times and cannot start the session, it lowers the priority by 10, so the number can become lower than the one you set.
 
 1. Click **Settings** (gear icon) on the session. To change several, select them and click **Settings** above the list.
 2. Enter a **Priority** from 0 to 100.

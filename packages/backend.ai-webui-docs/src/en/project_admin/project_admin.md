@@ -13,7 +13,7 @@ As a project admin, you can see the users of your project and manage its session
 
 ## Open the settings of your project
 
-1. In the top bar, open the project list. A shield marks the projects you are an admin of. If there is none, ask a superadmin for the permission.
+1. In the top bar, open the project list. A shield marks the projects you are an admin of. **My Project** has one for every user. If no other project has a shield, ask a superadmin for the permission.
 2. Select one of these projects.
 3. In the sidebar, click **Project Settings**. The sidebar now shows the menus for this project.
 

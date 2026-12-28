@@ -13,7 +13,7 @@ navTitle: デプロイメントプリセット
 
 ![](../images/admin_deployment_preset_list.webp)
 
-すでにうまく動いているデプロイがあれば、それをもとに作成できます。デプロイの**Revision 履歴**で、**このリビジョンからプリセットを作成**をクリックします。
+すでにうまく動いているデプロイがあれば、それをもとに作成できます。デプロイの**Revision 履歴**で、リビジョンのその他メニュー（`...`）を開き、**このリビジョンからプリセットを作成**を選択します。
 
 <a id="preset-review-step"></a>
 <a id="create-a-deployment-preset"></a>
