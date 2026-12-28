@@ -139,7 +139,7 @@ The image must be registered on this server. Ask your administrator for the name
 
 ## Cluster & Resources
 
-These resources are for each replica. A deployment with three replicas needs three times as much. Nothing is selected at first: choose a resource preset or enter your own amounts.
+These resources are for each replica. A deployment with three replicas needs three times as much. If you did not start from a deployment preset or another revision, nothing is selected here: choose a resource preset or enter your own amounts.
 
 | Field | What it does |
 |---|---|
