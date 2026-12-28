@@ -73,7 +73,7 @@ Under `health_check`:
 | `max_retries` | 10 | Failed checks in a row that are allowed |
 | `max_wait_time` | 15 | Seconds to wait for one answer |
 | `expected_status_code` | 200 | The HTTP status of a healthy answer |
-| `initial_delay` | 60 | Seconds the server gets to start. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more. |
+| `initial_delay` | 60 | Seconds a starting replica has to pass its first check. If it does not, it is stopped. Raise it for a model that takes long to load, for example to 300 for a language model with 70 billion parameters or more. |
 
 <a id="understanding-health-check-behavior"></a>
 
@@ -91,12 +91,12 @@ The state on the screen can lag behind the one that decides about requests.
 
 <a id="time-to-unhealthy"></a>
 
-With the default values, a replica counts as unhealthy after this time:
+A replica that does not answer is dealt with after this time:
 
-| When | Formula | Default |
+| When | After | Default |
 |---|---|---|
-| While it starts | `initial_delay + interval × (max_retries + 1)` | 170 seconds |
-| After it was healthy | `interval × (max_retries + 1)` | 110 seconds |
+| It never passed a check | `initial_delay`; the replica is stopped | 60 seconds |
+| It was healthy before | `interval × (max_retries + 1)`; it counts as unhealthy | 110 seconds |
 
 <a id="prestart-actions"></a>
 

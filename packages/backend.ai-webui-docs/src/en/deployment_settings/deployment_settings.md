@@ -40,7 +40,7 @@ Here you say how your own server is started.
 | **Command** | The command that starts your server, for example `python -m http.server 8000`. |
 | **Port** | The port your server listens on, from 2 to 65535. |
 
-**Fill in both Command and Port, or neither.** If both are empty, the [model definition file](#model-definition-guide) in the folder is used. If you enter only a command, the port is 8000, even if the file names another one. The grey text in an empty field is the value from the file.
+Fill in both **Command** and **Port**, or neither. If both are empty, the [model definition file](#model-definition-guide) in the folder is used. If you enter only a command, the port is 8000, even if the file names another one. The grey text in an empty field is the value from the file.
 
 <a id="shell-operators"></a>
 
@@ -67,7 +67,7 @@ To pass JSON as one argument, put single quotes around it in both modes:
 The list starts empty, and the runtime uses its own defaults for everything you do not add.
 
 1. In **Add parameter**, type a flag or a name with its value, for example `--max-model-len 8192`. You can also paste several arguments at once.
-2. Press Enter.
+2. Press `Enter`.
 3. Check **Resulting arguments** and **Resulting environment variables**. They show what the runtime will get.
 
 ![](../images/service_launcher_runtime_params_vllm.webp)
@@ -101,7 +101,7 @@ With a health check, the system asks your server at regular intervals whether it
 | **Max Retries** | Failed checks in a row before the replica counts as unhealthy | 10 |
 | **Max Wait Time** | Seconds to wait for one answer | 15 |
 | **Status Code** | The HTTP status of a healthy answer | 200 |
-| **Startup Grace Period** | Seconds after the start in which failed checks do not count. The first successful check makes the replica active at once. | 60 |
+| **Startup Grace Period** | Seconds a starting replica has to pass its first check. Failed checks do not count until then. A replica that does not pass in time is stopped. | 60 |
 
 If a large model takes longer than a minute to load, raise **Startup Grace Period**. [How long it takes until a replica counts as unhealthy](#time-to-unhealthy) can be calculated from these values.
 
@@ -137,7 +137,7 @@ The image must be registered on this server. This is checked when you click **Ad
 
 ## Cluster & Resources
 
-These resources are for **each** replica. A deployment with three replicas needs three times as much.
+These resources are for each replica. A deployment with three replicas needs three times as much.
 
 | Field | What it does |
 |---|---|

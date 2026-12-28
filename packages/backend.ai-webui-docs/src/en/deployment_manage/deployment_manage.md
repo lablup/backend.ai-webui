@@ -33,10 +33,10 @@ The address for your apps is **Endpoint URL** in the **Basic Information** card.
 
 ### If a deployment does not start
 
-1. In the **Replicas** card, select **Terminated**. Replicas that failed are listed here with **Failed to Start**, not under **Running**.
+1. In the **Replicas** card, select **Terminated**. Replicas that failed are listed here with **Failed to Start**, not under **Running**. If the list is empty, select **Running**. A replica in **Provisioning** is still waiting to start; go on with step 3.
 2. Click the name in the **Session** column and read the session's logs. They usually hold the reason.
-3. If the logs say nothing, click the history button next to the replica's state. **Replica Scheduling History** shows which step failed, with an error code and a message.
-4. Correct the settings in [a new revision](#new-revision-based-on-this).
+3. If there is no session or its logs say nothing, click the history button next to the replica's state. **Replica Scheduling History** shows which step failed, with an error code and a message.
+4. Correct the settings in [a new revision](#new-revision-based-on-this). If a large model needs longer to load, raise **Startup Grace Period**.
 
 <a id="replicas-tab-history"></a>
 
@@ -53,8 +53,8 @@ You cannot edit a revision. To change the model, the image, the resources or the
 ### Change a few settings
 
 1. In **Revision History**, open the **More** menu of the revision you want to start from.
-2. Click **New revision based on this**. The form opens with the values of that revision.
-3. Change what you need and click **Add Revision**.
+2. Click **New revision based on this**. The form opens. If it is in **Preset Mode**, switch to **Advanced Mode** to see all values of that revision.
+3. Change what you need and click **Add Revision**. The new revision is applied at once, unless you turn off **Apply immediately after adding**.
 
 <a id="revision-history-tab"></a>
 
@@ -65,13 +65,13 @@ You cannot edit a revision. To change the model, the image, the resources or the
 
 ![](../images/revision_history_tab.webp)
 
-**Apply** is disabled for the current revision, while another revision is being applied, and when the deployment is stopped.
+**Apply** is disabled for the current revision, for one that is already being applied, and when the deployment is stopped.
 
 ### Compare two revisions
 
 1. In **Revision History**, select two revisions.
 2. Click **Compare**. **Compare Revisions** shows only the settings that differ.
-3. To see every setting, turn on **Show unchanged**. To see hidden environment values, turn on **Show values**.
+3. To see every setting, turn on **Show unchanged**. If environment values are hidden, turn on **Show values**.
 
 ![](../images/revision_compare_drawer.webp)
 
@@ -96,7 +96,7 @@ You can change the name and the tags in the same dialog. **Open to Public** is s
 A rule adds or removes replicas when a measured value crosses a threshold.
 
 :::warning
-**Min Replicas** starts at 0. With **Scale In**, such a rule can remove every replica, and the deployment stops answering. To keep it answering, set **Min Replicas** to 1 or more.
+**Min Replicas** starts at 0. With **Scale In** or **Scale In & Out**, such a rule can remove every replica, and the deployment stops answering. To keep it answering, set **Min Replicas** to 1 or more.
 :::
 
 1. In the **Auto-scaling** card, click **Add Rules**.
@@ -114,11 +114,11 @@ A rule adds or removes replicas when a measured value crosses a threshold.
 | Field | Meaning | At the start |
 |---|---|---|
 | **Step Size** | How many replicas are added or removed each time | 1 |
-| **Cooldown (s)** | Seconds to wait after a change before the next one | 300 |
+| **Cooldown (s)** | Seconds to wait after a change before the next one | 300, or the value of the Prometheus preset |
 | **Min Replicas** | The rule never goes below this number | 0 |
 | **Max Replicas** | The rule never goes above this number | 5 |
 
-A rule does not change **Desired Replicas**. **Last Triggered** in the list tells you when a rule last changed the number of replicas.
+A rule changes **Desired Replicas** in the **Basic Information** card. The number you set in the **Edit** dialog stays as it was. **Last Triggered** in the list tells you when a rule last did so. To change or delete a rule, use the buttons next to it.
 
 <a id="terminating-a-deployment"></a>
 
@@ -148,7 +148,7 @@ Each replica has three separate states.
 
 | Column | Values | Meaning |
 |---|---|---|
-| **Lifecycle** | **Provisioning**, **Warming Up**, **Running**, **Terminating**, **Terminated**, **Failed to Start** | How far the replica has come. While **Warming Up**, it waits for its first successful health check, and failed checks do not count yet. |
+| **Lifecycle** | **Provisioning**, **Running**, **Terminating**, **Terminated**, **Failed to Start** | How far the replica has come. |
 | **Health Status** | **Healthy**, **Unhealthy**, **Degraded**, **Not Checked** | The last health check. **Not Checked** is not an error: no check has finished yet. |
 | **Traffic Status** | **Active**, **Inactive** | Whether the replica gets requests. |
 

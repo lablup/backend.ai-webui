@@ -33,6 +33,8 @@ If there is only one preset and your project has only one resource group, the de
 3. Check **Preset** and **Resource Group**. Both are already filled in.
 4. Click **Deploy**. The page of the new deployment opens.
 
+If the dialog says **No deployment presets available.**, [create the deployment](#create-deployment) yourself.
+
 The button is there only for folders whose usage mode is **Models**. It is disabled if your project has no resource group that can run deployments.
 
 <a id="using-a-preset-when-deploying-a-model"></a>
@@ -61,7 +63,7 @@ A deployment has two parts. The deployment itself has the name and the address. 
 | **Deployment Name** | A unique name of up to 91 characters. It is also used in the endpoint URL. |
 | **Resource Group** | Where the deployment runs. You cannot change it later, not even with a new revision. |
 | **Desired Replicas** | How many copies of the model run. At least 1. |
-| **Tags** | Optional words to describe the deployment. Press Enter or type a comma after each one. |
+| **Tags** | Optional words to describe the deployment. Press `Enter` or type a comma or a space after each one. |
 | **Open to Public** | On: anyone who can reach the address can use it. Off: every request needs [an access token](#generating-tokens). You cannot change it later. |
 
 If **Create Deployment** is disabled, your project has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to [assign one](#manage-resource-group).
@@ -94,7 +96,9 @@ If there is no preset at all, click **Switch to Advanced Mode** in the message.
 
 ### Adjust a preset's values
 
-Choose a preset in **Preset Mode**, then switch to **Advanced Mode**. The form keeps the preset's values and you can change them. The preset itself does not change.
+Choose a preset in **Preset Mode**, then switch to **Advanced Mode**. The form takes over the preset's image, runtime, resources and environment variables, and you can change them. The preset itself does not change.
+
+The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over, so set them yourself. If you had chosen a model card, choose the model folder again. When you switch back to **Preset Mode**, your changes are lost.
 
 <a id="deployments-page"></a>
 
@@ -108,6 +112,6 @@ The **Deployments** page lists your own deployments in the current project. To e
 |---|---|
 | **Serving** | Deployments with **Desired Replicas** of 1 or more. Their replicas may still be starting, or may have failed. |
 | **Paused** | Deployments with **Desired Replicas** of 0. They answer no requests. The **Lifecycle** column says whether you or an auto-scaling rule set it to 0. |
-| **Terminated** | Deployments that were deleted. |
+| **Terminated** | Deployments that were deleted and have stopped. |
 
 To check on a deployment, change it or delete it, see [Manage a deployment](#deployment-detail-page).

@@ -6,7 +6,7 @@ navTitle: 배포한 모델 호출
 
 # 배포한 모델 호출하기
 
-앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 토큰은 배포 소유자만 만들 수 있습니다.
+앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 토큰은 배포 소유자만 만들고 삭제할 수 있습니다.
 
 <a id="generating-tokens"></a>
 <a id="creating-an-access-token"></a>
@@ -16,7 +16,7 @@ navTitle: 배포한 모델 호출
 배포 페이지의 **공개 범위**가 **공개**이면 토큰이 필요 없습니다. 바로 [요청을 보냅니다](#making-api-requests).
 
 1. 배포 페이지의 **액세스 토큰** 카드에서 **액세스 토큰 생성**을 클릭합니다.
-2. **만료일**에서 토큰을 사용할 기간을 고릅니다. **만료일 직접 설정**을 고르면 날짜와 시각을 정합니다.
+2. **만료일**에서 토큰을 사용할 기간을 고릅니다. 처음에는 **7일**입니다. **만료일 직접 설정**을 고르면 날짜와 시각을 정합니다.
 3. **액세스 토큰 생성**을 클릭합니다.
 4. **토큰** 창에서 토큰을 복사합니다. 나중에 목록에서 복사해도 됩니다.
 
@@ -39,11 +39,11 @@ navTitle: 배포한 모델 호출
 export API_TOKEN="<token>"
 export MODEL_SERVICE_ENDPOINT="<endpoint URL>"
 curl -H "Content-Type: application/json" -X GET \
-  -H "Authorization: BackendAI $API_TOKEN" \
+  -H "Authorization: Bearer $API_TOKEN" \
   "$MODEL_SERVICE_ENDPOINT"
 ```
 
-공개 배포라면 `Authorization`이 있는 줄을 뺍니다.
+`Bearer` 대신 `BackendAI`를 써도 됩니다. 공개 배포라면 `Authorization`이 있는 줄을 뺍니다.
 
 엔드포인트 URL 뒤에 붙는 경로는 모델을 실행하는 프로그램마다 다릅니다. 그 프로그램의 문서에서 확인하세요.
 
