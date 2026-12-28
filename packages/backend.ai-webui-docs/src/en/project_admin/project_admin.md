@@ -77,7 +77,7 @@ Terminating a session cannot be undone. Files outside mounted folders are lost, 
 2. For one session, click **Terminate Session** (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.
 3. Click **Terminate**.
 
-Click the normal **Terminate** first and wait, because removing the containers can take a while. Use **Force Terminate** in the dialog only if the status still does not change for an unusually long time. After a forced end, containers can stay on the server, so give a superadmin the name of the session and ask them to clean up.
+Click the normal **Terminate** first and wait, because removing the containers can take a while. If the status still does not change for an unusually long time, give a superadmin the name of the session and ask them to end it. You cannot do this yourself, because a session in **TERMINATING** can no longer be selected on this page. Do not start with **Force Terminate** in the dialog: containers can stay on the server, and a superadmin has to clean them up.
 
 <a id="deployments"></a>
 
