@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="계정과 보안" />
   <meta name="twitter:description" content="이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"계정과 보안","inLanguage":"ko","description":"이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다.","dateModified":"2026-12-28T18:11:35.000Z","url":"https://webui.docs.backend.ai/next/ko/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"계정과 보안","inLanguage":"ko","description":"이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다.","dateModified":"2026-12-28T19:33:01.000Z","url":"https://webui.docs.backend.ai/next/ko/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_account.html" />
   <link rel="alternate" hreflang="en" href="../en/my_account.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_account.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (08f4f31)">v26.11.0-alpha.0 (08f4f31)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (f911fa6)">v26.11.0-alpha.0 (f911fa6)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -351,7 +351,7 @@
 </tr>
 <tr data-bai-block="81">
 <td><strong>REVOKED_BY_USER</strong></td>
-<td>직접 로그인을 끊었습니다.</td>
+<td>직접 로그인을 끊었거나, 비밀번호를 바꿔 모든 로그인이 끝났습니다.</td>
 </tr>
 <tr data-bai-block="82">
 <td><strong>REVOKED_BY_ADMIN</strong></td>
@@ -359,7 +359,7 @@
 </tr>
 <tr data-bai-block="83">
 <td><strong>EVICTED</strong></td>
-<td>서버가 로그인을 끊었습니다.</td>
+<td><a href="./login.html#concurrent-session-detection">동시 로그인 수</a>가 다 차서, 내 계정의 새 로그인에 밀려 끝났습니다.</td>
 </tr>
 <tr data-bai-block="84">
 <td><strong>EXPIRED</strong></td>

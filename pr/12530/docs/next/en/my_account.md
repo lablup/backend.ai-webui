@@ -162,7 +162,7 @@ If it is the login you are using now, you have to log in again. If you did not r
 | **FAILED_REJECTED_BY_HOOK** | An extra check on the server refused the login. |
 | **FAILED_SESSION_ALREADY_EXISTS** | The account had reached its [number of logins at one time](login.md#concurrent-session-detection). |
 | **LOGOUT** | You logged out. |
-| **REVOKED_BY_USER** | You ended the login yourself. |
+| **REVOKED_BY_USER** | You ended the login yourself, or you changed your password, which ends all logins. |
 | **REVOKED_BY_ADMIN** | An administrator ended it. |
-| **EVICTED** | The server ended it. |
+| **EVICTED** | A newer login to your account took its place, because the [number of logins at one time](login.md#concurrent-session-detection) was reached. |
 | **EXPIRED** | It ran out of time. |

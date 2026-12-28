@@ -93,6 +93,6 @@ These features are not finished. They can change or disappear. Select one under 
 
 **Logs** lists the requests that the WebUI sent to the server and that the server accepted. Failed requests are not in the list. When something fails in the WebUI, copy the message on the screen for your administrator. Errors inside a session are in [the log of the session](session_page.md#query-compute-session-log).
 
-The log keeps only recent requests, in this browser, and is deleted when you log out. To choose its columns, click the gear button below the table.
+The log keeps only recent requests, in this browser. To choose its columns, click the gear button below the table.
 
-To empty the log for good, click **Clear Logs** and type `Clear Logs`.
+To empty the log for good, click **Clear Logs** and type `Clear Logs`. On a shared computer, do this before you log out.

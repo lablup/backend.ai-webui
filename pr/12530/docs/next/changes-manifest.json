@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T18:15:16.187Z",
+  "generatedAt": "2026-12-28T19:34:26.522Z",
   "languages": [
     "en",
     "ja",
@@ -13,10 +13,10 @@
     "en": {
       "totals": {
         "pages": 14,
-        "changes": 938,
-        "added": 432,
-        "modified": 36,
-        "removed": 470,
+        "changes": 939,
+        "added": 433,
+        "modified": 35,
+        "removed": 471,
         "images": 32,
         "newPages": 0,
         "deletedPages": 1
@@ -573,11 +573,11 @@
           "url": "next/en/my_account.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/my_account/my_account.md",
           "counts": {
-            "added": 64,
-            "modified": 12,
-            "removed": 101,
+            "added": 65,
+            "modified": 11,
+            "removed": 102,
             "images": 5,
-            "total": 177
+            "total": 178
           },
           "fingerprints": [
             "22c9c8f91f76",
@@ -746,16 +746,17 @@
             "61989a36a13f",
             "673be06c9aa7",
             "2f935442281a",
-            "2fbc81a313b9",
+            "884459a8cf70",
             "f871e0b6a119",
             "27d922e4dc95",
-            "3d0871a14eef",
+            "47d217854747",
             "f71287055bf5",
             "68899ec67065",
             "d4de2ba65d23-2",
             "ab085aa8dd0c",
             "52141c2b9a59",
             "8ac902eb4ae7-2",
+            "7ace1a610bb6",
             "ebccbcdac9d6"
           ]
         },
@@ -873,7 +874,7 @@
             "61b9d0b33b02",
             "d3bf4894fb0b",
             "3c308ada7e96",
-            "8c0a48b2884e",
+            "d75ef57ed9d1",
             "8c102672cdff",
             "4cdac59d6458",
             "d2db4584a0fc",
@@ -1180,8 +1181,8 @@
             "b8e511ca16b1",
             "4e5b777b3aa0",
             "b377d1424fee",
-            "c44e406c4fd5",
-            "6fa939659f0a"
+            "c8b48bae93cf",
+            "9f4c1fba0ae9"
           ]
         }
       ]
@@ -1189,10 +1190,10 @@
     "ja": {
       "totals": {
         "pages": 11,
-        "changes": 924,
-        "added": 416,
-        "modified": 54,
-        "removed": 454,
+        "changes": 925,
+        "added": 417,
+        "modified": 53,
+        "removed": 455,
         "images": 34,
         "newPages": 0,
         "deletedPages": 1
@@ -1727,11 +1728,11 @@
           "url": "next/ja/my_account.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/my_account/my_account.md",
           "counts": {
-            "added": 56,
-            "modified": 20,
-            "removed": 93,
+            "added": 57,
+            "modified": 19,
+            "removed": 94,
             "images": 5,
-            "total": 169
+            "total": 170
           },
           "fingerprints": [
             "a92d87534d42",
@@ -1892,11 +1893,12 @@
             "61da44eda768",
             "1f56640a3a66",
             "45c4c036e49c",
-            "c3e8e819f12e",
+            "28b467a8ee3b",
             "306e8d47379e",
             "4eb24a514a33",
             "441784748a06",
-            "bed66eb27593",
+            "b1b9e42890ac",
+            "be8caff32205",
             "1cc587d518de",
             "1120021e148d",
             "e2eb079e778d-2",
@@ -2003,7 +2005,7 @@
             "61b525746659",
             "6a4233f7a516",
             "8a7c17b529ca",
-            "fcee2bc3406e",
+            "c89b70903dc6",
             "4947e6c583a1",
             "133517dc3d78",
             "a136433695b5",
@@ -2294,8 +2296,8 @@
             "027020c80736",
             "5de48769bb5a",
             "b25afe4f6d15",
-            "ebd5accdcade",
-            "539e6ca199ba"
+            "bcac2532d169",
+            "0681c720e39c"
           ]
         }
       ]
@@ -2303,10 +2305,10 @@
     "ko": {
       "totals": {
         "pages": 11,
-        "changes": 936,
-        "added": 429,
-        "modified": 40,
-        "removed": 467,
+        "changes": 937,
+        "added": 430,
+        "modified": 39,
+        "removed": 468,
         "images": 34,
         "newPages": 0,
         "deletedPages": 1
@@ -2856,11 +2858,11 @@
           "url": "next/ko/my_account.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/my_account/my_account.md",
           "counts": {
-            "added": 58,
-            "modified": 18,
-            "removed": 95,
+            "added": 59,
+            "modified": 17,
+            "removed": 96,
             "images": 5,
-            "total": 171
+            "total": 172
           },
           "fingerprints": [
             "dc15354fbc7b",
@@ -3024,10 +3026,11 @@
             "fe1c5dbe5189",
             "75fe0504b93a",
             "fa6fda83d79d",
-            "973679ec0538",
+            "e549461a8c0a",
             "8934fe50f316",
             "da40fb892c2f",
-            "7319298c030b",
+            "6aefc0c85f2e",
+            "55ddf10ec644",
             "c6057ba33912",
             "abbfc8e6f33e",
             "774c6aced424-2",
@@ -3132,7 +3135,7 @@
             "673a33d44edc",
             "a21d92f0280e",
             "23d4fbda7f85",
-            "a2141ed1d7ff",
+            "5e5706d96718",
             "661950e37cf8",
             "5e68c18f057d",
             "975dbc6c40c0",
@@ -3420,8 +3423,8 @@
             "dc8018d678b5",
             "6209a9ebae82",
             "e9b16bb91818",
-            "5b74a30dffd6",
-            "7d6e28c547ab"
+            "28be4e629dee",
+            "a3858ba48c71"
           ]
         }
       ]
@@ -3429,10 +3432,10 @@
     "th": {
       "totals": {
         "pages": 11,
-        "changes": 935,
-        "added": 412,
-        "modified": 73,
-        "removed": 450,
+        "changes": 936,
+        "added": 413,
+        "modified": 72,
+        "removed": 451,
         "images": 34,
         "newPages": 0,
         "deletedPages": 1
@@ -3979,11 +3982,11 @@
           "url": "next/th/my_account.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/my_account/my_account.md",
           "counts": {
-            "added": 60,
-            "modified": 16,
-            "removed": 97,
+            "added": 61,
+            "modified": 15,
+            "removed": 98,
             "images": 5,
-            "total": 173
+            "total": 174
           },
           "fingerprints": [
             "b69cc121f80b",
@@ -4149,10 +4152,11 @@
             "59ff520992e6",
             "d5c9d79ec119",
             "e6e1484c71fc",
-            "25cc7b2c89de",
+            "f26de646025d",
             "9a47bcbf45e2",
             "a44c4c9c9e65",
-            "ae1eb39d17d1",
+            "b8f0b32a1aba",
+            "1c6e8ecbb493",
             "b34ebf151b62",
             "06b5ee97d976",
             "28b850991ff6-2",
@@ -4257,7 +4261,7 @@
             "705d2109960b",
             "c934293c989c",
             "181f421c7355",
-            "3f5a571f88e1",
+            "6935adce25d2",
             "f415094a3d83",
             "1a954846c85c",
             "3dfefc619e61",
@@ -4545,8 +4549,8 @@
             "949b9e9df63d",
             "a6f3840ac976",
             "74893da21fe4",
-            "ec04c2314f72",
-            "09cb3ce3e285"
+            "e3e93b7c294f",
+            "db5091e9211d"
           ]
         }
       ]
