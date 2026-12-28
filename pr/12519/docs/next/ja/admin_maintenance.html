@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="補修(メンテナンス)" />
   <meta name="twitter:description" content="使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"補修(メンテナンス)","inLanguage":"ja","description":"使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"補修(メンテナンス)","inLanguage":"ja","description":"使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。","dateModified":"2026-12-28T18:17:18.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -211,28 +211,28 @@
 <p data-bai-block="8">全ユーザーへのお知らせを書くには、<a href="./admin_system_settings.html#system-announcement">お知らせを公開する</a>をご覧ください。</p>
 <p><a id="data-retention"></a></p>
 <h2 data-bai-block="9" id="admin_maintenance-データを残す期間を設定する">データを残す期間を設定する<a class="hash-link" href="#admin_maintenance-データを残す期間を設定する" aria-label="Direct link to データを残す期間を設定する">#</a></h2>
-<p data-bai-block="10">保持ポリシーは、古いデータを削除するための設定で、データの種類ごとに作成します。有効なポリシーがないデータは残ります。サーバーは、構成で変更していなければ、約1時間ごとに期限切れのデータを確認します。何が削除されたかは、WebUIには表示されません。</p>
+<p data-bai-block="10">保持ポリシーは、古いデータを削除するための設定で、データの種類ごとに1つずつあります。有効なポリシーがないデータは残ります。サーバーは、構成で変更していなければ、約1時間ごとに期限切れのデータを確認します。何が削除されたかは、WebUIには表示されません。</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">保持期間を過ぎたデータは、サーバーが次に確認したときに完全に削除されます。有効なポリシーを保存した後は、いつ削除されてもおかしくありません。</p>
+<p data-bai-block="12">保持期間を過ぎたデータは、サーバーが次に確認したときに完全に削除されます。有効なポリシーを保存した後は、いつ削除されてもおかしくありません。<strong>PROJECTS</strong>のポリシーは、ファイルも削除します。完全に削除されたユーザーの個人プロジェクトを、中に残っているものとともに削除します。ユーザーの削除時に管理者が引き継いだ共有フォルダも、ファイルを含めて削除されます。セッションの記録と引き継いだデプロイは、ほかのプロジェクトではなく個人プロジェクトに属するものだけが削除されます。必要なファイルは、先に別のフォルダにコピーしてください。</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="13"><strong>データ保持ポリシー</strong>タブで、<strong>ポリシーを作成</strong>をクリックします。</li>
-<li data-bai-block="14"><strong>ポリシー対象</strong>で、<a href="#retention-targets">データの種類</a>を選択します。ポリシーは、種類ごとに1つだけ作成できます。</li>
+<li data-bai-block="13"><strong>データ保持ポリシー</strong>タブで、<a href="#retention-targets">データの種類</a>の行を探します。サーバーには最初から、種類ごとのポリシーがオフの状態で用意されています。</li>
+<li data-bai-block="14">その行の<strong>編集</strong>をクリックします。</li>
 <li data-bai-block="15"><strong>保持期間（日）</strong> に、1以上の値を入力します。</li>
 <li data-bai-block="16"><strong>有効</strong>をオンにします。オフの間は、何も削除されません。</li>
-<li data-bai-block="17"><strong>作成</strong>をクリックします。</li>
+<li data-bai-block="17"><strong>保存</strong>をクリックします。</li>
 </ol>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 50.2</figcaption></figure>
 </p>
-<p data-bai-block="19">ポリシーを変更するには、その行の<strong>編集</strong>をクリックします。削除するには、<strong>削除</strong>をクリックし、対象の名前を入力します。</p>
+<p data-bai-block="19">ポリシーを削除するには、その行の<strong>削除</strong>をクリックし、対象の名前を入力します。もう一度作成するには、<strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>で種類を選択します。このとき<strong>有効</strong>は最初からオンになっているため、まだ何も削除したくない場合はオフにします。<strong>PROJECTS</strong>はここでは選択できないため、このポリシーは削除せずにオフにしてください。</p>
 <p><a id="retention-targets"></a></p>
 <h3 data-bai-block="20" id="admin_maintenance-ポリシーごとに削除されるもの">ポリシーごとに削除されるもの<a class="hash-link" href="#admin_maintenance-ポリシーごとに削除されるもの" aria-label="Direct link to ポリシーごとに削除されるもの">#</a></h3>
-<p data-bai-block="21">ポリシーが削除するのはデータベースの記録で、ストレージフォルダのファイルではありません。実行中のセッションとデプロイは残ります。</p>
+<p data-bai-block="21"><strong>PROJECTS</strong>以外のポリシーが削除するのはデータベースの記録だけで、ストレージフォルダのファイルは削除されません。実行中のセッションとデプロイも残ります。</p>
 <table>
 <thead>
 <tr data-bai-block="22">
@@ -281,45 +281,50 @@
 <td>ドメイン、プロジェクト、ユーザーごとの使用量の合計</td>
 <td>記録の対象期間が終わったとき</td>
 </tr>
+<tr data-bai-block="31">
+<td><strong>PROJECTS</strong></td>
+<td>完全に削除されたユーザーの個人プロジェクトと、その中に残っているもの（セッションの記録、管理者が引き継いだフォルダとそのファイル、引き継いだデプロイのうちそのプロジェクトで作成されたもの）</td>
+<td>プロジェクトが最後に変更されたとき（通常は、ユーザーを完全に削除したとき）</td>
+</tr>
 </tbody></table>
 <p><a id="client-ip-masking"></a></p>
-<h2 data-bai-block="31" id="admin_maintenance-クライアントのipアドレスをマスクする">クライアントのIPアドレスをマスクする<a class="hash-link" href="#admin_maintenance-クライアントのipアドレスをマスクする" aria-label="Direct link to クライアントのIPアドレスをマスクする">#</a></h2>
-<p data-bai-block="32">Backend.AIは、ログイン履歴と監査ログにクライアントのIPアドレスを保存します。マスキングポリシーは、保存する前にアドレスを変更します。すでに保存されているアドレスは変わりません。</p>
+<h2 data-bai-block="32" id="admin_maintenance-クライアントのipアドレスをマスクする">クライアントのIPアドレスをマスクする<a class="hash-link" href="#admin_maintenance-クライアントのipアドレスをマスクする" aria-label="Direct link to クライアントのIPアドレスをマスクする">#</a></h2>
+<p data-bai-block="33">Backend.AIは、ログイン履歴と監査ログにクライアントのIPアドレスを保存します。マスキングポリシーは、保存する前にアドレスを変更します。すでに保存されているアドレスは変わりません。</p>
 <ol>
-<li data-bai-block="33"><p><strong>クライアントIPマスキング</strong>タブで、<strong>ポリシーを作成</strong>をクリックします。</p>
+<li data-bai-block="34"><p><strong>クライアントIPマスキング</strong>タブで、<strong>ポリシーを作成</strong>をクリックします。</p>
 </li>
-<li data-bai-block="34"><p><strong>ポリシー対象</strong>で、<strong>ログイン履歴</strong>、<strong>監査ログ</strong>、または、専用のポリシーがないすべての対象に適用する<strong>デフォルト</strong>を選択します。ポリシーは、対象ごとに1つだけ作成できます。</p>
+<li data-bai-block="35"><p><strong>ポリシー対象</strong>で、<strong>ログイン履歴</strong>、<strong>監査ログ</strong>、または、専用のポリシーがないすべての対象に適用する<strong>デフォルト</strong>を選択します。ポリシーは、対象ごとに1つだけ作成できます。</p>
 </li>
-<li data-bai-block="35"><p><strong>マスキング方式</strong>で、何を保存するかを選択します。</p>
+<li data-bai-block="36"><p><strong>マスキング方式</strong>で、何を保存するかを選択します。</p>
 <table>
 <thead>
-<tr data-bai-block="36">
+<tr data-bai-block="37">
 <th>方式</th>
 <th>保存される内容</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="37">
+<tbody><tr data-bai-block="38">
 <td><strong>なし</strong></td>
 <td>アドレス全体</td>
 </tr>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <td><strong>切り詰め</strong></td>
 <td>アドレスの前の部分。残りは0になります</td>
 </tr>
-<tr data-bai-block="39">
+<tr data-bai-block="40">
 <td><strong>破棄</strong></td>
 <td>アドレスを保存しません</td>
 </tr>
 </tbody></table>
 </li>
-<li data-bai-block="40"><p><strong>切り詰め</strong>の場合は、先頭から何ビットを残すかを、<strong>IPv4プレフィックス長</strong>に32以下、<strong>IPv6プレフィックス長</strong>に128以下で入力します。空欄にすると、24と48になります。</p>
+<li data-bai-block="41"><p><strong>切り詰め</strong>の場合は、先頭から何ビットを残すかを、<strong>IPv4プレフィックス長</strong>に32以下、<strong>IPv6プレフィックス長</strong>に128以下で入力します。空欄にすると、24と48になります。</p>
 </li>
-<li data-bai-block="41"><p><strong>作成</strong>をクリックします。</p>
+<li data-bai-block="42"><p><strong>作成</strong>をクリックします。</p>
 </li>
 </ol>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 50.3</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 50.3</figcaption></figure>
 </p>
-<p data-bai-block="43">ポリシーを変更するには、その行の<strong>編集</strong>をクリックします。対象は変更できません。削除するには、<strong>削除</strong>をクリックし、対象の名前を入力します。その後、その対象には<strong>デフォルト</strong>のポリシーが適用されます。<strong>デフォルト</strong>のポリシーを削除すると、専用のポリシーがない対象では、アドレス全体が保存されます。</p>
+<p data-bai-block="44">ポリシーを変更するには、その行の<strong>編集</strong>をクリックします。対象は変更できません。削除するには、<strong>削除</strong>をクリックし、対象の名前を入力します。その後、その対象には<strong>デフォルト</strong>のポリシーが適用されます。<strong>デフォルト</strong>のポリシーを削除すると、専用のポリシーがない対象では、アドレス全体が保存されます。</p>
 
 </section>
     <div class="page-footer">

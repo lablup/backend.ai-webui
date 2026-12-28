@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่าระบบ" />
   <meta name="twitter:description" content="ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T17:13:41.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T18:20:00.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -510,7 +510,7 @@
 </tr>
 <tr data-bai-block="74">
 <td><strong>ปิดใช้งานเมนู</strong></td>
-<td>เมนูที่เลือกยังแสดงอยู่แต่คลิกไม่ได้ หน้าของเมนูยังเปิดด้วยที่อยู่ได้</td>
+<td>เมนูที่เลือกยังแสดงอยู่แต่คลิกไม่ได้ หน้าของเมนูยังเปิดด้วยที่อยู่ได้ แต่แผงบนแดชบอร์ดของเมนูนั้นจะหายไป</td>
 <td>เมนูชุดเดียวกัน</td>
 <td>ไม่มี</td>
 </tr>
@@ -733,7 +733,7 @@
 </p>
 <p><a id="scheduler-default-options"></a></p>
 <h3 data-bai-block="132" id="admin_system_settings-จำนวนครงทลองสรางเซสชนใหม">จำนวนครั้งที่ลองสร้างเซสชันใหม่<a class="hash-link" href="#admin_system_settings-จำนวนครงทลองสรางเซสชนใหม" aria-label="Direct link to จำนวนครั้งที่ลองสร้างเซสชันใหม่">#</a></h3>
-<p data-bai-block="133">กล่องโต้ตอบนี้บันทึกจำนวนครั้งที่ลองใหม่ของตัวจัดกำหนดการแต่ละตัว เซิร์ฟเวอร์เก็บค่านี้ไว้ แต่ไม่ได้ใช้ตัดสินว่าจะลองเริ่มเซสชันอีกครั้งเมื่อใด จำนวนครั้งที่ใช้จริงกำหนดใน <strong>ตัวเลือกเซสชันเริ่มต้น</strong> &gt; <strong>ตัวเลือก Handler</strong> ของ<a href="./admin_resources.html#manage-resource-group">กลุ่มทรัพยากร</a> เมื่อลองเริ่มไม่สำเร็จครบจำนวนนั้น เซสชันที่รออยู่จะมีลำดับความสำคัญต่ำลง จึงไม่ขวางเซสชันอื่น หากไม่ได้กำหนดจำนวนครั้งไว้ที่นั่น จะไม่จำกัดจำนวนครั้งที่ลองใหม่และลำดับความสำคัญจะไม่เปลี่ยน</p>
+<p data-bai-block="133">กล่องโต้ตอบนี้บันทึกจำนวนครั้งที่ลองใหม่ของตัวจัดกำหนดการแต่ละตัว เซิร์ฟเวอร์เก็บค่านี้ไว้ แต่ไม่ได้ใช้ตัดสินว่าจะลองเริ่มเซสชันอีกครั้งเมื่อใด จำนวนครั้งที่ใช้จริงกำหนดใน <strong>ตัวเลือกเซสชันเริ่มต้น</strong> &gt; <strong>ตัวเลือก Handler</strong> ของ<a href="./admin_resources.html#manage-resource-group">กลุ่มทรัพยากร</a> เมื่อลองเริ่มไม่สำเร็จครบจำนวนนั้น เซสชันที่รออยู่จะมีลำดับความสำคัญต่ำลง จึงไม่ขวางเซสชันอื่น กลุ่มทรัพยากรใหม่เริ่มต้นที่ 5 หากเว้นช่องว่างไว้ (<strong>ไม่จำกัด</strong>) จะไม่จำกัดจำนวนครั้งที่ลองใหม่และลำดับความสำคัญจะไม่เปลี่ยน</p>
 <ol>
 <li data-bai-block="134">ข้าง <strong>ตัวจัดกำหนดการ</strong> คลิก <strong>กำหนดค่า</strong></li>
 <li data-bai-block="135">เลือกตัวจัดกำหนดการ: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> หรือ <strong>Fair Share</strong> การเลือกนี้ไม่เปลี่ยนตัวจัดกำหนดการที่กลุ่มทรัพยากรใช้อยู่</li>

@@ -22,7 +22,7 @@ To let a user manage a project, you do not need to create a role. Use [Set Proje
 
 ## System roles and custom roles
 
-The column **Source** on the **Roles** tab shows where a role comes from.
+The column **Source** on the **Roles** tab shows where a role comes from. One system role, whose name starts with `public_member`, is given to all users. Its scope is not a domain, project or user, but everything the server makes available to all users.
 
 | | **System** | **Custom** |
 |---|---|---|
@@ -73,7 +73,6 @@ For a system role, the tab is read-only. Click **View Presets** to go to the pre
 | Create storage folders in one project | Project | **Folder** | **Read**, **Create** |
 | See all sessions of a domain | Domain | **Session** | **Read** |
 | Manage the deployments of a domain | Domain | **Deployment** | **Read**, **Create**, **Update** |
-| Delete container images of a domain | Domain | **Image** | **Read**, **Soft Delete** |
 
 <a id="manage-user-assignments"></a>
 

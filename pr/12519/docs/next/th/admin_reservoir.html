@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Reservoir" />
   <meta name="twitter:description" content="นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"th","description":"นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T16:50:59.000Z","url":"https://webui.docs.backend.ai/next/th/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"th","description":"นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T18:15:12.000Z","url":"https://webui.docs.backend.ai/next/th/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -214,7 +214,7 @@
 <li data-bai-block="19">ตรวจดูเวอร์ชันและขนาด แล้วคลิก <strong>ดึง</strong></li>
 </ol>
 <p data-bai-block="20">การแจ้งเตือนจะแสดงความคืบหน้า สำหรับเวอร์ชันใหม่ล่าสุด จะคลิก <strong>ดึงเวอร์ชันล่าสุด</strong> ในรายการโมเดลก็ได้</p>
-<p data-bai-block="21">หากต้องการหยุด ให้คลิก <strong>ยกเลิก</strong> ในข้อความแจ้งบนหน้าของอาร์ติแฟกต์แล้วยืนยัน ระบบจะลบไฟล์ที่ดาวน์โหลดมาแล้ว และการดึงครั้งถัดไปจะเริ่มใหม่ตั้งแต่ต้น</p>
+<p data-bai-block="21">หากต้องการยกเลิกการดึง ให้คลิก <strong>ยกเลิก</strong> ในข้อความแจ้งบนหน้าของอาร์ติแฟกต์แล้วยืนยัน สถานะของเวอร์ชันจะกลับเป็น <strong>SCANNED</strong> การดาวน์โหลดที่เริ่มไปแล้วอาจทำต่อในเบื้องหลังจนเสร็จ แล้วสถานะจะเปลี่ยนเป็น <strong>AVAILABLE</strong> หรือเป็น <strong>NEEDS_APPROVAL</strong> หากเซิร์ฟเวอร์ตั้งค่าไว้ให้ขออนุมัติ หากไม่ต้องการเวอร์ชันนั้น ให้<a href="#remove-a-model-version">ลบเวอร์ชัน</a> การนำเข้าไปยังโฟลเดอร์ก็เช่นกัน ไฟล์อาจยังเข้ามาในโฟลเดอร์หลังจากยกเลิก</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
 <h2 data-bai-block="22" id="admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร">นำเข้าเวอร์ชันไปยังโฟลเดอร์<a class="hash-link" href="#admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร" aria-label="Direct link to นำเข้าเวอร์ชันไปยังโฟลเดอร์">#</a></h2>
 <p data-bai-block="23">การนำเข้าจะดาวน์โหลดไฟล์ของเวอร์ชันไปยังโฟลเดอร์โมเดลในโปรเจกต์คลังโมเดล เวอร์ชันต้องเป็น <strong>SCANNED</strong> และเซิร์ฟเวอร์ต้องมี<a href="./admin_model_store.html#admin-model-store-management">โปรเจกต์คลังโมเดล</a> โปรเจกต์นี้สร้างใน WebUI ไม่ได้</p>
@@ -235,7 +235,7 @@
 <p data-bai-block="30">การแจ้งเตือนจะแสดงความคืบหน้าและมีลิงก์ไปยังโฟลเดอร์</p>
 <p><a id="remove-a-model-version"></a></p>
 <h2 data-bai-block="31" id="admin_reservoir-ลบเวอรชน">ลบเวอร์ชัน<a class="hash-link" href="#admin_reservoir-ลบเวอรชน" aria-label="Direct link to ลบเวอร์ชัน">#</a></h2>
-<p data-bai-block="32">การลบเวอร์ชันจะลบไฟล์ของเวอร์ชันออกจากที่เก็บของ Reservoir ไฟล์ที่นำเข้าไปยังโฟลเดอร์แล้วจะยังอยู่ในโฟลเดอร์ เวอร์ชันจะยังอยู่ในรายการเป็น <strong>SCANNED</strong> จึงดึงใหม่ได้</p>
+<p data-bai-block="32">การลบเวอร์ชันจะลบไฟล์ของเวอร์ชันออกจากที่เก็บของ Reservoir หากที่เก็บนี้ไม่ใช่พื้นที่จัดเก็บออบเจ็กต์ ระบบจะแสดงข้อผิดพลาดและไฟล์จะยังอยู่ แม้เวอร์ชันจะแสดงเป็น <strong>SCANNED</strong> ในกรณีนี้ ให้ติดต่อผู้ดูแลที่เก็บเพื่อขอให้ลบไฟล์ ส่วนไฟล์ที่นำเข้าไปยังโฟลเดอร์แล้วจะยังอยู่ในโฟลเดอร์ เวอร์ชันจะยังอยู่ในรายการเป็น <strong>SCANNED</strong> จึงดึงใหม่ได้</p>
 <ol>
 <li data-bai-block="33">ในหน้าของอาร์ติแฟกต์ คลิก <strong>ลบเวอร์ชันนี้</strong> ในแถวของเวอร์ชัน หากต้องการลบหลายเวอร์ชัน ให้เลือกเวอร์ชันแล้วคลิก <strong>ลบเวอร์ชันที่เลือก</strong></li>
 <li data-bai-block="34">ตรวจดูเวอร์ชัน แล้วคลิก <strong>ลบ</strong></li>

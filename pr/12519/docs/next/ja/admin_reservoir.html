@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Reservoir" />
   <meta name="twitter:description" content="Hugging FaceのモデルをBackend.AIに取り込み、モデルフォルダに入れられます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでReservoirをクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"ja","description":"Hugging FaceのモデルをBackend.AIに取り込み、モデルフォルダに入れられます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでReservoirをクリックします。","dateModified":"2026-12-28T16:46:57.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"ja","description":"Hugging FaceのモデルをBackend.AIに取り込み、モデルフォルダに入れられます。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでReservoirをクリックします。","dateModified":"2026-12-28T18:13:17.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -214,7 +214,7 @@
 <li data-bai-block="19">バージョンとサイズを確認し、<strong>引く</strong>をクリックします。</li>
 </ol>
 <p data-bai-block="20">進み具合が通知に表示されます。最新のバージョンは、モデルの一覧で<strong>最新バージョンをプルします</strong>をクリックしてもプルできます。</p>
-<p data-bai-block="21">中止するには、アーティファクトのページの案内で<strong>キャンセル</strong>をクリックし、確定します。それまでにダウンロードしたファイルは削除され、次のプルは最初から始まります。</p>
+<p data-bai-block="21">プルを取りやめるには、アーティファクトのページの案内で<strong>キャンセル</strong>をクリックし、確定します。バージョンの状態は<strong>SCANNED</strong>に戻ります。すでに始まったダウンロードは、バックグラウンドで完了することがあります。その場合、状態は<strong>AVAILABLE</strong>に、サーバーが承認を求める設定では<strong>NEEDS_APPROVAL</strong>に変わります。不要な場合は、<a href="#remove-a-model-version">バージョンを削除</a>します。フォルダへのインポートでも同じで、キャンセルした後にファイルがフォルダに入ることがあります。</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
 <h2 data-bai-block="22" id="admin_reservoir-バージョンをフォルダにインポートする">バージョンをフォルダにインポートする<a class="hash-link" href="#admin_reservoir-バージョンをフォルダにインポートする" aria-label="Direct link to バージョンをフォルダにインポートする">#</a></h2>
 <p data-bai-block="23">バージョンのファイルを、モデルストアのプロジェクトのモデルフォルダにダウンロードします。バージョンが<strong>SCANNED</strong>で、サーバーに<a href="./admin_model_store.html#admin-model-store-management">モデルストアのプロジェクト</a>がある必要があります。このプロジェクトは、WebUIでは作成できません。</p>
@@ -235,7 +235,7 @@
 <p data-bai-block="30">進み具合とフォルダへのリンクが通知に表示されます。</p>
 <p><a id="remove-a-model-version"></a></p>
 <h2 data-bai-block="31" id="admin_reservoir-バージョンを削除する">バージョンを削除する<a class="hash-link" href="#admin_reservoir-バージョンを削除する" aria-label="Direct link to バージョンを削除する">#</a></h2>
-<p data-bai-block="32">バージョンのファイルを、Reservoirのストレージから削除します。フォルダにインポートしたファイルは残ります。バージョンは<strong>SCANNED</strong>として一覧に残るため、もう一度プルできます。</p>
+<p data-bai-block="32">バージョンのファイルを、Reservoirのストレージから削除します。このストレージがオブジェクトストレージでない場合は、エラーが表示され、バージョンが<strong>SCANNED</strong>と表示されてもファイルは残ります。その場合は、ストレージの担当者にファイルの削除を依頼してください。フォルダにインポートしたファイルは残ります。バージョンは<strong>SCANNED</strong>として一覧に残るため、もう一度プルできます。</p>
 <ol>
 <li data-bai-block="33">アーティファクトのページで、バージョンの行の<strong>このバージョンを削除</strong>をクリックします。複数の場合は、選択してから<strong>選択したバージョンを削除します</strong>をクリックします。</li>
 <li data-bai-block="34">バージョンを確認し、<strong>削除</strong>をクリックします。</li>

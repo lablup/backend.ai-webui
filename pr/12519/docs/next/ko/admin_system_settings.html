@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="시스템 설정" />
   <meta name="twitter:description" content="로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-28T17:13:41.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-28T18:20:00.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -510,7 +510,7 @@
 </tr>
 <tr data-bai-block="74">
 <td><strong>메뉴 비활성화</strong></td>
-<td>고른 메뉴가 보이지만 클릭할 수 없습니다. 주소를 직접 입력하면 페이지가 열립니다.</td>
+<td>고른 메뉴가 보이지만 클릭할 수 없습니다. 주소를 직접 입력하면 페이지가 열립니다. 그 메뉴에 딸린 대시보드 패널은 사라집니다.</td>
 <td>위와 같은 메뉴</td>
 <td>없음</td>
 </tr>
@@ -733,7 +733,7 @@
 </p>
 <p><a id="scheduler-default-options"></a></p>
 <h3 data-bai-block="132" id="admin_system_settings-세션-재시도-횟수">세션 재시도 횟수<a class="hash-link" href="#admin_system_settings-세션-재시도-횟수" aria-label="Direct link to 세션 재시도 횟수">#</a></h3>
-<p data-bai-block="133">이 창에서는 스케줄러마다 재시도 횟수를 저장합니다. 서버는 이 값을 보관하지만, 세션을 언제 다시 시도할지 정할 때는 쓰지 않습니다. 실제 재시도 횟수는 <a href="./admin_resources.html#manage-resource-group">자원 그룹</a>의 <strong>기본 세션 옵션</strong> &gt; <strong>Handler 옵션</strong>에서 정합니다. 그 횟수만큼 실패한 대기 세션은 우선순위가 낮아지므로 다른 세션을 막지 않습니다. <strong>Handler 옵션</strong>에서 횟수를 정하지 않으면 시도 횟수에 제한이 없고 우선순위도 그대로입니다.</p>
+<p data-bai-block="133">이 창에서는 스케줄러마다 재시도 횟수를 저장합니다. 서버는 이 값을 보관하지만, 세션을 언제 다시 시도할지 정할 때는 쓰지 않습니다. 실제 재시도 횟수는 <a href="./admin_resources.html#manage-resource-group">자원 그룹</a>의 <strong>기본 세션 옵션</strong> &gt; <strong>Handler 옵션</strong>에서 정합니다. 그 횟수만큼 실패한 대기 세션은 우선순위가 낮아지므로 다른 세션을 막지 않습니다. 새 자원 그룹의 기본값은 5입니다. 칸을 비우면(<strong>무제한</strong>) 시도 횟수에 제한이 없고 우선순위도 그대로입니다.</p>
 <ol>
 <li data-bai-block="134"><strong>스케줄러</strong> 옆의 <strong>설정</strong>을 클릭합니다.</li>
 <li data-bai-block="135">스케줄러를 고릅니다. <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong>, <strong>Fair Share</strong>가 있습니다. 여기서 골라도 자원 그룹이 쓰는 스케줄러는 바뀌지 않습니다.</li>

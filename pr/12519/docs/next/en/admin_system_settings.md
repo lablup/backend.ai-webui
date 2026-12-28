@@ -142,7 +142,7 @@ The server limit is the maximum upload size of the storage proxy, 100 GiB unless
 | Setting | What it does | Values | Default |
 |---|---|---|---|
 | **Hide menus** | Removes the selected menus and blocks their pages, for every role. Dashboard panels that belong to them disappear too. | Menus of users, project admins and admins | None |
-| **Disable menus** | The selected menus stay visible but cannot be clicked. The pages still open by their address. | The same menus | None |
+| **Disable menus** | The selected menus stay visible but cannot be clicked. The pages still open by their address. Dashboard panels that belong to these menus disappear. | The same menus | None |
 | **Hide agents** | Removes the **Agent Summary** menu and the choice of an agent for a new session. Users who are not superadmins no longer see agents in the session list and on the dashboard. | On, off | On |
 | **Show agent network usage** | Shows network traffic in the agent list and in agent details. | On, off | On |
 | **Enable Reservoir** | Shows the [**Reservoir**](admin_reservoir.md#reservoir) menu to superadmins. | On, off | Off |
@@ -256,7 +256,7 @@ Sessions on several nodes talk to each other over an overlay network. See [clust
 
 ### Session creation retries
 
-This dialog saves a number of retries for each scheduler. The server keeps the number but does not use it to decide when a session is tried again. The number that counts is set in **Default Session Options** > **Handler Options** of the [resource group](admin_resources.md#manage-resource-group): after that many failed tries, a waiting session gets a lower priority, so that it does not block the others. If no number is set there, the number of tries has no limit and the priority stays the same.
+This dialog saves a number of retries for each scheduler. The server keeps the number but does not use it to decide when a session is tried again. The number that counts is set in **Default Session Options** > **Handler Options** of the [resource group](admin_resources.md#manage-resource-group). After that many failed tries, a waiting session gets a lower priority, so that it does not block the others. A new resource group starts with 5. If the field is empty (**Unlimited**), the number of tries has no limit and the priority stays the same.
 
 1. Next to **Scheduler**, click **Config**.
 2. Select the scheduler: **FIFO**, **LIFO**, **DRF** or **Fair Share**. This does not change which scheduler a resource group uses.

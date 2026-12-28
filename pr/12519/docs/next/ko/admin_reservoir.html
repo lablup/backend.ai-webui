@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="리저버" />
   <meta name="twitter:description" content="Hugging Face의 모델을 Backend.AI로 가져와 모델 폴더에 넣습니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 리저버를 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리저버","inLanguage":"ko","description":"Hugging Face의 모델을 Backend.AI로 가져와 모델 폴더에 넣습니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 리저버를 클릭합니다.","dateModified":"2026-12-28T16:43:14.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리저버","inLanguage":"ko","description":"Hugging Face의 모델을 Backend.AI로 가져와 모델 폴더에 넣습니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 리저버를 클릭합니다.","dateModified":"2026-12-28T18:13:17.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -214,7 +214,7 @@
 <li data-bai-block="19">버전과 크기를 확인하고 <strong>가져오기</strong>를 클릭합니다.</li>
 </ol>
 <p data-bai-block="20">진행 상황은 알림에 나타납니다. 최신 버전은 모델 목록에서 <strong>최신 버전 가져오기</strong>를 클릭해도 됩니다.</p>
-<p data-bai-block="21">멈추려면 아티팩트 페이지의 안내에서 <strong>취소</strong>를 클릭하고 확인합니다. 그때까지 받은 파일은 지워지고, 다시 가져오면 처음부터 받습니다.</p>
+<p data-bai-block="21">가져오기를 그만두려면 아티팩트 페이지의 안내에서 <strong>취소</strong>를 클릭하고 확인합니다. 버전의 상태가 <strong>SCANNED</strong>로 돌아갑니다. 이미 시작한 내려받기는 뒤에서 끝날 수 있으며, 그러면 상태가 <strong>AVAILABLE</strong>로, 서버가 승인을 받도록 설정되어 있으면 <strong>NEEDS_APPROVAL</strong>로 바뀝니다. 필요 없으면 <a href="#remove-a-model-version">버전을 제거</a>합니다. 폴더로 가져올 때도 마찬가지로, 취소한 뒤에 파일이 폴더에 들어올 수 있습니다.</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
 <h2 data-bai-block="22" id="admin_reservoir-폴더로-가져오기">폴더로 가져오기<a class="hash-link" href="#admin_reservoir-폴더로-가져오기" aria-label="Direct link to 폴더로 가져오기">#</a></h2>
 <p data-bai-block="23">버전의 파일을 모델 스토어 프로젝트의 모델 폴더로 내려받습니다. 버전의 상태가 <strong>SCANNED</strong>이고, 서버에 <a href="./admin_model_store.html#admin-model-store-management">모델 스토어 프로젝트</a>가 있어야 합니다. 이 프로젝트는 WebUI에서 만들 수 없습니다.</p>
@@ -235,7 +235,7 @@
 <p data-bai-block="30">진행 상황은 알림에 나타나며, 알림에 폴더로 가는 링크가 있습니다.</p>
 <p><a id="remove-a-model-version"></a></p>
 <h2 data-bai-block="31" id="admin_reservoir-버전-제거하기">버전 제거하기<a class="hash-link" href="#admin_reservoir-버전-제거하기" aria-label="Direct link to 버전 제거하기">#</a></h2>
-<p data-bai-block="32">버전의 파일을 리저버의 스토리지에서 지웁니다. 폴더로 가져온 파일은 폴더에 그대로 남습니다. 버전은 <strong>SCANNED</strong> 상태로 목록에 남으므로 다시 가져올 수 있습니다.</p>
+<p data-bai-block="32">버전의 파일을 리저버의 스토리지에서 지웁니다. 이 스토리지가 객체 스토리지가 아니면 오류가 나타나고, 버전이 <strong>SCANNED</strong>로 보여도 파일은 남습니다. 이때는 스토리지를 운영하는 사람에게 파일을 지워 달라고 요청합니다. 폴더로 가져온 파일은 폴더에 그대로 남습니다. 버전은 <strong>SCANNED</strong> 상태로 목록에 남으므로 다시 가져올 수 있습니다.</p>
 <ol>
 <li data-bai-block="33">아티팩트 페이지에서 그 버전 행의 <strong>해당 버전 제거하기</strong>를 클릭합니다. 여러 버전을 제거하려면 버전을 선택하고 <strong>선택한 버전 제거하기</strong>를 클릭합니다.</li>
 <li data-bai-block="34">버전을 확인하고 <strong>제거</strong>를 클릭합니다.</li>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Maintenance" />
   <meta name="twitter:description" content="Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Maintenance","inLanguage":"en","description":"Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses.","dateModified":"2026-12-28T16:43:14.000Z","url":"https://webui.docs.backend.ai/next/en/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Maintenance","inLanguage":"en","description":"Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses.","dateModified":"2026-12-28T18:17:18.000Z","url":"https://webui.docs.backend.ai/next/en/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (82918d1)">v26.11.0-alpha.0 (82918d1)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0ffb689)">v26.11.0-alpha.0 (0ffb689)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -216,23 +216,23 @@
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="12">Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy.</p>
+<p data-bai-block="12">Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. The <strong>PROJECTS</strong> policy deletes files too. It deletes the personal projects of permanently deleted users and everything still in them. That includes the shared folders, with their files, that an administrator kept when deleting the user. Session records and kept deployments are deleted too if they belong to the personal project, not to another project. Copy files you still need to another folder first.</p>
 </div></div>
 
 
 <ol>
-<li data-bai-block="13">On the <strong>Data Retention Policy</strong> tab, click <strong>Create Policy</strong>.</li>
-<li data-bai-block="14">In <strong>Policy Target</strong>, select the <a href="#retention-targets">kind of data</a>. Each kind can have one policy.</li>
+<li data-bai-block="13">On the <strong>Data Retention Policy</strong> tab, find the row of the <a href="#retention-targets">kind of data</a>. The server starts with a policy for each kind, turned off.</li>
+<li data-bai-block="14">Click <strong>Edit</strong> in the row.</li>
 <li data-bai-block="15">Enter the <strong>Retention Period (Days)</strong>, 1 or more.</li>
 <li data-bai-block="16">Turn on <strong>Enabled</strong>. While it is off, nothing is deleted.</li>
-<li data-bai-block="17">Click <strong>Create</strong>.</li>
+<li data-bai-block="17">Click <strong>Save</strong>.</li>
 </ol>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>Figure 50.2</figcaption></figure>
 </p>
-<p data-bai-block="19">To change a policy, click <strong>Edit</strong> in its row. To remove it, click <strong>Delete</strong> and type the name of the target.</p>
+<p data-bai-block="19">To remove a policy, click <strong>Delete</strong> in its row and type the name of the target. To create it again, click <strong>Create Policy</strong> and select the kind in <strong>Policy Target</strong>. <strong>Enabled</strong> is already on there: turn it off if nothing may be deleted yet. <strong>PROJECTS</strong> cannot be selected there, so turn that policy off instead of deleting it.</p>
 <p><a id="retention-targets"></a></p>
 <h3 data-bai-block="20" id="admin_maintenance-what-each-policy-deletes">What each policy deletes<a class="hash-link" href="#admin_maintenance-what-each-policy-deletes" aria-label="Direct link to What each policy deletes">#</a></h3>
-<p data-bai-block="21">A policy deletes records in the database, not files in storage folders. Sessions and deployments that are running stay.</p>
+<p data-bai-block="21">Except for <strong>PROJECTS</strong>, a policy deletes only records in the database, not files in storage folders, and sessions and deployments that are running stay.</p>
 <table>
 <thead>
 <tr data-bai-block="22">
@@ -281,45 +281,50 @@
 <td>The usage totals per domain, project and user</td>
 <td>the recorded time span ends</td>
 </tr>
+<tr data-bai-block="31">
+<td><strong>PROJECTS</strong></td>
+<td>The personal projects of permanently deleted users, with what is still in them: session records, the folders that an administrator kept (files included), and kept deployments that were created in that project</td>
+<td>the project last changes, normally when the user is permanently deleted</td>
+</tr>
 </tbody></table>
 <p><a id="client-ip-masking"></a></p>
-<h2 data-bai-block="31" id="admin_maintenance-mask-client-ip-addresses">Mask client IP addresses<a class="hash-link" href="#admin_maintenance-mask-client-ip-addresses" aria-label="Direct link to Mask client IP addresses">#</a></h2>
-<p data-bai-block="32">Backend.AI stores the IP addresses of clients in the login history and in the audit logs. A masking policy changes an address before it is stored. Addresses that are already stored stay as they are.</p>
+<h2 data-bai-block="32" id="admin_maintenance-mask-client-ip-addresses">Mask client IP addresses<a class="hash-link" href="#admin_maintenance-mask-client-ip-addresses" aria-label="Direct link to Mask client IP addresses">#</a></h2>
+<p data-bai-block="33">Backend.AI stores the IP addresses of clients in the login history and in the audit logs. A masking policy changes an address before it is stored. Addresses that are already stored stay as they are.</p>
 <ol>
-<li data-bai-block="33"><p>On the <strong>Client IP Masking</strong> tab, click <strong>Create Policy</strong>.</p>
+<li data-bai-block="34"><p>On the <strong>Client IP Masking</strong> tab, click <strong>Create Policy</strong>.</p>
 </li>
-<li data-bai-block="34"><p>In <strong>Policy Target</strong>, select <strong>Login History</strong>, <strong>Audit Logs</strong>, or <strong>Default</strong> for every target without a policy of its own. Each target can have one policy.</p>
+<li data-bai-block="35"><p>In <strong>Policy Target</strong>, select <strong>Login History</strong>, <strong>Audit Logs</strong>, or <strong>Default</strong> for every target without a policy of its own. Each target can have one policy.</p>
 </li>
-<li data-bai-block="35"><p>In <strong>Masking Mode</strong>, select what is stored:</p>
+<li data-bai-block="36"><p>In <strong>Masking Mode</strong>, select what is stored:</p>
 <table>
 <thead>
-<tr data-bai-block="36">
+<tr data-bai-block="37">
 <th>Mode</th>
 <th>What is stored</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="37">
+<tbody><tr data-bai-block="38">
 <td><strong>None</strong></td>
 <td>The full address</td>
 </tr>
-<tr data-bai-block="38">
+<tr data-bai-block="39">
 <td><strong>Truncate</strong></td>
 <td>The first part of the address, the rest as zeros</td>
 </tr>
-<tr data-bai-block="39">
+<tr data-bai-block="40">
 <td><strong>Drop</strong></td>
 <td>No address</td>
 </tr>
 </tbody></table>
 </li>
-<li data-bai-block="40"><p>For <strong>Truncate</strong>, enter how many leading bits to keep, up to 32 in <strong>IPv4 Prefix Length</strong> and 128 in <strong>IPv6 Prefix Length</strong>. Empty fields mean 24 and 48.</p>
+<li data-bai-block="41"><p>For <strong>Truncate</strong>, enter how many leading bits to keep, up to 32 in <strong>IPv4 Prefix Length</strong> and 128 in <strong>IPv6 Prefix Length</strong>. Empty fields mean 24 and 48.</p>
 </li>
-<li data-bai-block="41"><p>Click <strong>Create</strong>.</p>
+<li data-bai-block="42"><p>Click <strong>Create</strong>.</p>
 </li>
 </ol>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>Figure 50.3</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>Figure 50.3</figcaption></figure>
 </p>
-<p data-bai-block="43">To change a policy, click <strong>Edit</strong> in its row. The target cannot be changed. To remove it, click <strong>Delete</strong> and type the name of the target. The target then follows the <strong>Default</strong> policy. If you delete the <strong>Default</strong> policy, targets without their own policy store full addresses.</p>
+<p data-bai-block="44">To change a policy, click <strong>Edit</strong> in its row. The target cannot be changed. To remove it, click <strong>Delete</strong> and type the name of the target. The target then follows the <strong>Default</strong> policy. If you delete the <strong>Default</strong> policy, targets without their own policy store full addresses.</p>
 
 </section>
     <div class="page-footer">

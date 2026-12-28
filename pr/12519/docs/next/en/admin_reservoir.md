@@ -41,7 +41,7 @@ Pulling downloads the files of a version to the storage of Reservoir, not to a f
 
 A notification shows the progress. For the newest version, you can also click **Pull latest version** in the list of models.
 
-To stop, click **Cancel** in the notice on the page of the artifact, and confirm. The files downloaded so far are deleted, and the next pull starts from the beginning.
+To give up on a pull, click **Cancel** in the notice on the page of the artifact, and confirm. The version goes back to **SCANNED**. A download that has already started can still finish in the background, and the version then becomes **AVAILABLE**, or **NEEDS_APPROVAL** if the server asks for an approval. If you do not need it, [remove it](#remove-a-model-version). The same applies to an import to a folder: its files can still arrive there.
 
 <a id="import-a-model-version-to-a-folder"></a>
 
@@ -64,7 +64,7 @@ A notification shows the progress and has a link to the folder.
 
 ## Remove a version
 
-Removing a version deletes its files from the storage of Reservoir. Files that were imported to a folder stay there. The version stays in the list as **SCANNED**, so you can pull it again.
+Removing a version deletes its files from the storage of Reservoir. If that storage is not an object storage, an error appears and the files stay, although the version shows **SCANNED**. In that case, ask whoever runs the storage to delete them. Files that were imported to a folder stay there. The version stays in the list as **SCANNED**, so you can pull it again.
 
 1. On the page of the artifact, click **Remove this version** in the row of the version. To remove several, select them and click **Remove Selected Versions**.
 2. Check the versions and click **Remove**.
