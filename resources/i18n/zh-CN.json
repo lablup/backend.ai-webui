@@ -449,8 +449,8 @@
     "DeploymentModels": "{{name}}的模型",
     "History": "历史",
     "HistoryAttachmentsNotStored": "聊天记录的浏览器存储空间已满。部分附件不会保存到聊天记录中。",
-    "HistoryNotStored": "聊天记录的浏览器存储空间已满。此聊天的最近更改将在重新加载后丢失。",
-    "HistoryOlderChatsNotStored": "聊天记录的浏览器存储空间已满。较早的聊天将不再保存，重新加载后会丢失。",
+    "HistoryCannotBeStored": "此浏览器无法保存聊天记录。此聊天的最近更改将在重新加载后丢失。",
+    "HistoryOldestChatsRemoved": "聊天记录的浏览器存储空间已满。最早的聊天已被删除。",
     "NewChat": "新聊天",
     "NoDesiredReplicas": "该部署的目标副本数为 0，因此无法响应。请将目标副本数设置为 1 或更多以使用它。",
     "SelectAgent": "选择代理",
@@ -536,7 +536,8 @@
     "RevealSessionId": "显示会话 ID",
     "SessionIdMasked": "已隐藏 - {{masked}}",
     "Title": "登录 Backend.AI WebUI Agent CLI",
-    "VerificationCode": "验证码"
+    "VerificationCode": "验证码",
+    "VerificationCodeUnavailable": "浏览器仅在 HTTPS 或 localhost 上计算验证码，因此无法从此页面移交会话。请通过 HTTPS 打开 WebUI 并重新开始登录（bai-agent login --endpoint … --webui https://…），或按下方说明将会话 ID 粘贴到 CLI。"
   },
   "clientIpMasking": {
     "ClientIpMasking": "客户端 IP 掩码",
@@ -1043,6 +1044,7 @@
       "CannotDeletePipelineFolder": "您无法删除管道文件夹。",
       "CannotDeployFromAdminMenu": "部署需要在项目的数据页面中创建；管理员菜单不支持此操作。",
       "CannotRestorePipelineFolder": "您无法还原管道文件夹。",
+      "CheckingCreatePermission": "正在检查您是否可以在此项目中创建文件夹…",
       "Cloneable": "可克隆",
       "ConfirmCreateFolderVisibleToMembers": "创建的文件夹将对此项目（{{projectName}}）的其他成员可见。确定要在此项目中创建吗？",
       "Control": "控制",
@@ -1060,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "电子邮件邀请将使用文件夹的共享挂载权限（{{permission}}）。用户接受后可以更改。",
       "ErrorMessage": "错误信息",
       "ExcludedFolders": "以下没有删除权限的文件夹将被排除在外。",
+      "FailedToCheckCreatePermission": "无法检查您是否可以在此项目中创建文件夹。再次点击“{{createLabel}}”即可重新检查。",
       "FailedToDeleteFolders": "无法删除文件夹：{{folderNames}}",
       "FileRenamed": "文件重命名",
       "FolderCreated": "文件夹已创建",

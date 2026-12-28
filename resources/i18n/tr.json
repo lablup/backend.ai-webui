@@ -449,8 +449,8 @@
     "DeploymentModels": "{{name}}'nin Modelleri",
     "History": "Tarih",
     "HistoryAttachmentsNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Bazı ekler sohbet geçmişine kaydedilmiyor.",
-    "HistoryNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Bu sohbetteki son değişiklikler yeniden yüklendikten sonra kaybolacak.",
-    "HistoryOlderChatsNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Eski sohbetler artık kaydedilmiyor ve yeniden yüklendikten sonra kaybolacak.",
+    "HistoryCannotBeStored": "Bu tarayıcı sohbet geçmişini kaydedemiyor. Bu sohbetteki son değişiklikler yeniden yüklendikten sonra kaybolacak.",
+    "HistoryOldestChatsRemoved": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. En eski sohbetler kaldırıldı.",
     "NewChat": "Yeni sohbet",
     "NoDesiredReplicas": "Bu dağıtım için istenen kopya sayısı 0 olduğundan yanıt veremiyor. Kullanmak için istenen kopya sayısını 1 veya daha fazla olarak ayarlayın.",
     "SelectAgent": "Aracı Seç",
@@ -536,7 +536,8 @@
     "RevealSessionId": "Oturum kimliğini göster",
     "SessionIdMasked": "Gizli - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI'de oturum açın",
-    "VerificationCode": "Doğrulama kodu"
+    "VerificationCode": "Doğrulama kodu",
+    "VerificationCodeUnavailable": "Tarayıcı doğrulama kodunu yalnızca HTTPS veya localhost üzerinde hesaplar, bu nedenle bu sayfa oturumu aktaramaz. WebUI'yi HTTPS üzerinden açıp oturum açmayı yeniden başlatın (bai-agent login --endpoint … --webui https://…) veya oturum kimliğini aşağıda gösterildiği gibi CLI'ye yapıştırın."
   },
   "clientIpMasking": {
     "ClientIpMasking": "İstemci IP Maskeleme",
@@ -1043,6 +1044,7 @@
       "CannotDeletePipelineFolder": "Boru hattı klasörlerini silemezsiniz.",
       "CannotDeployFromAdminMenu": "Dağıtımlar bir projenin Veri sayfasından oluşturulur; yönetici menüsü bunu desteklemez.",
       "CannotRestorePipelineFolder": "Boru hattı klasörlerini geri yükleyemezsiniz.",
+      "CheckingCreatePermission": "Bu projede klasör oluşturup oluşturamayacağınız kontrol ediliyor…",
       "Cloneable": "klonlanabilir",
       "ConfirmCreateFolderVisibleToMembers": "Oluşturduğunuz klasör bu projenin ({{projectName}}) diğer üyeleri tarafından görülebilir. Bu projede oluşturmak istediğinizden emin misiniz?",
       "Control": "Kontrol",
@@ -1060,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "E-posta daveti, klasörün paylaşım montaj iznini ({{permission}}) alır. Kullanıcı kabul ettikten sonra değiştirilebilir.",
       "ErrorMessage": "Hata mesajı",
       "ExcludedFolders": "Silme izni olmayan aşağıdaki klasör(ler) hariç tutulacaktır.",
+      "FailedToCheckCreatePermission": "Bu projede klasör oluşturup oluşturamayacağınız kontrol edilemedi. Yeniden kontrol etmek için \"{{createLabel}}\" düğmesine tekrar basın.",
       "FailedToDeleteFolders": "Klasörler silinemedi: {{folderNames}}",
       "FileRenamed": "Dosya Yeniden Adlandırıldı",
       "FolderCreated": "Klasör oluşturuldu",

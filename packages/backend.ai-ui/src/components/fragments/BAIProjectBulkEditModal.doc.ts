@@ -15,7 +15,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Modal that applies one project resource policy to several projects at once. It reads the plural fragment `BAIProjectBulkEditModalFragment` on `GroupNode` (`name`, `row_id`), so the caller spreads that fragment on the project nodes in its list query and passes the selected array as `selectedProjectsFrgmt`. The body lists the affected project names in an info alert and offers a single field, backed by BAIProjectResourcePolicySelect inside a Suspense boundary. Confirming validates the form and fires one `modify_group` mutation per selected `row_id`, calling `onOk` only when every mutation has SUCCEEDED — the mutations run through `Promise.all`, and `useMutationWithPromise` rejects on a GraphQL or network error, so one failure skips `onOk` and leaves the modal open. Remaining props go to BAIModal, but `title`, `okText` and `confirmLoading` are applied after the spread and cannot be overridden.',
+      'Modal that applies one project resource policy to several projects at once. It reads the plural fragment `BAIProjectBulkEditModalFragment` on `GroupNode` (`id`, `name`, `row_id`), so the caller spreads that fragment on the project nodes in its list query and passes the selected array as `selectedProjectsFrgmt`. The body lists the affected project names in an info alert and offers a single field, backed by BAIProjectResourcePolicySelect inside a Suspense boundary. Confirming validates the form and fires one `modify_group` mutation per selected `row_id`, calling `onOk` only when every mutation has SUCCEEDED. When one is refused (`ok: false`) or fails, the modal waits for the rest, shows the reasons as error messages, skips `onOk` and stays open with the input; cancelling then also calls `onCancelAfterPartialSave` with the projects that were saved. Remaining props go to BAIModal, but `title`, `okText` and `confirmLoading` are applied after the spread and cannot be overridden.',
     bestPractices: [
       {
         guidance: true,
@@ -35,7 +35,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Assume `onOk` runs no matter what: a single failed mutation rejects the `Promise.all` and `onOk` never fires, so the projects that did update are left without the refetch it would have triggered.',
+          'Assume `onOk` runs no matter what: after a single failed mutation it never fires, so refetch in `onCancelAfterPartialSave` too, or the projects that did update keep their old values in the list.',
       },
       {
         guidance: false,
@@ -56,7 +56,13 @@ export const docs = {
       name: 'onOk',
       type: '(e: React.MouseEvent<HTMLButtonElement>) => void',
       description:
-        'Called only when every `modify_group` mutation resolved. Close the modal, clear the selection and refetch here — and note that a partial failure skips this entirely, even though some projects were already modified.',
+        'Called only when every `modify_group` mutation answered `ok: true`. Close the modal, clear the selection and refetch here; after a partial failure the modal stays open and `onCancelAfterPartialSave` covers the saved ones.',
+    },
+    {
+      name: 'onCancelAfterPartialSave',
+      type: '(savedProjectIds: string[]) => void',
+      description:
+        'Called right after `onCancel` when a save went through for some projects only, with the global `id`s that were saved. Refetch and drop those projects from the selection here.',
     },
     {
       name: 'title',
@@ -85,10 +91,14 @@ export const docs = {
   selectedProjectsFrgmt={selectedProjectList}
   onOk={() => {
     updateFetchKey();
-    toggleBulkEditModal();
+    setOpenBulkEditModal(false);
     setSelectedProjectList([]);
   }}
-  onCancel={() => toggleBulkEditModal()}
+  onCancelAfterPartialSave={(savedProjectIds) => {
+    updateFetchKey();
+    savedProjectIds.forEach(removeFromSelection);
+  }}
+  onCancel={() => setOpenBulkEditModal(false)}
 />`,
     },
   ],

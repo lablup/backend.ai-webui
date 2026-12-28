@@ -449,8 +449,8 @@
     "DeploymentModels": "Modelos de {{name}}",
     "History": "Historia",
     "HistoryAttachmentsNotStored": "El almacenamiento del navegador para el historial de chat está lleno. Algunos adjuntos no se guardan en el historial de chat.",
-    "HistoryNotStored": "El almacenamiento del navegador para el historial de chat está lleno. Los cambios recientes de este chat se perderán al recargar.",
-    "HistoryOlderChatsNotStored": "El almacenamiento del navegador para el historial de chat está lleno. Los chats más antiguos ya no se guardan y se perderán al recargar.",
+    "HistoryCannotBeStored": "Este navegador no puede guardar el historial de chat. Los cambios recientes de este chat se perderán al recargar.",
+    "HistoryOldestChatsRemoved": "El almacenamiento del navegador para el historial de chat está lleno. Se han eliminado los chats más antiguos.",
     "NewChat": "Nuevo chat",
     "NoDesiredReplicas": "El número deseado de réplicas para este despliegue es 0, por lo que no puede responder. Establezca el número deseado de réplicas en 1 o más para usarlo.",
     "SelectAgent": "Seleccionar agente",
@@ -536,7 +536,8 @@
     "RevealSessionId": "Mostrar el ID de sesión",
     "SessionIdMasked": "Oculto - {{masked}}",
     "Title": "Iniciar sesión en la Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Código de verificación"
+    "VerificationCode": "Código de verificación",
+    "VerificationCodeUnavailable": "El navegador solo calcula el código de verificación en HTTPS o localhost, por lo que esta página no puede transferir la sesión. Abra la WebUI por HTTPS e inicie de nuevo el inicio de sesión (bai-agent login --endpoint … --webui https://…), o pegue el ID de sesión en la CLI como se muestra a continuación."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Enmascaramiento de IP del cliente",
@@ -1043,6 +1044,7 @@
       "CannotDeletePipelineFolder": "No puede eliminar las carpetas de tuberías.",
       "CannotDeployFromAdminMenu": "Los despliegues se crean desde la página Datos de un proyecto; el menú de administración no lo admite.",
       "CannotRestorePipelineFolder": "No puedes restaurar las carpetas de tuberías.",
+      "CheckingCreatePermission": "Comprobando si puedes crear carpetas en este proyecto…",
       "Cloneable": "Clonable",
       "ConfirmCreateFolderVisibleToMembers": "La carpeta que cree será visible para otros miembros de este proyecto ({{projectName}}). ¿Desea crearla en este proyecto?",
       "Control": "Controlar",
@@ -1060,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "Una invitación por correo electrónico recibe el permiso de montaje compartido de la carpeta ({{permission}}). Puede cambiarse después de que el usuario acepte.",
       "ErrorMessage": "Mensaje de error",
       "ExcludedFolders": "Se excluirán las siguientes carpetas que no tengan permiso de eliminación.",
+      "FailedToCheckCreatePermission": "No se pudo comprobar si puedes crear carpetas en este proyecto. Pulsa «{{createLabel}}» otra vez para volver a comprobarlo.",
       "FailedToDeleteFolders": "No se pudieron eliminar las carpetas: {{folderNames}}",
       "FileRenamed": "Archivo renombrado",
       "FolderCreated": "Carpeta creada",

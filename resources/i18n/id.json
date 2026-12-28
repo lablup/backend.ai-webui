@@ -449,8 +449,8 @@
     "DeploymentModels": "Model dari {{name}}",
     "History": "Sejarah",
     "HistoryAttachmentsNotStored": "Penyimpanan browser untuk riwayat obrolan penuh. Beberapa lampiran tidak disimpan dalam riwayat obrolan.",
-    "HistoryNotStored": "Penyimpanan browser untuk riwayat obrolan penuh. Perubahan terbaru pada obrolan ini akan hilang setelah memuat ulang.",
-    "HistoryOlderChatsNotStored": "Penyimpanan browser untuk riwayat obrolan penuh. Obrolan lama tidak lagi disimpan dan akan hilang setelah memuat ulang.",
+    "HistoryCannotBeStored": "Browser ini tidak dapat menyimpan riwayat obrolan. Perubahan terbaru pada obrolan ini akan hilang setelah memuat ulang.",
+    "HistoryOldestChatsRemoved": "Penyimpanan browser untuk riwayat obrolan penuh. Obrolan terlama telah dihapus.",
     "NewChat": "Obrolan Baru",
     "NoDesiredReplicas": "Jumlah replika yang diinginkan untuk penerapan ini adalah 0, sehingga tidak dapat merespons. Setel jumlah replika yang diinginkan menjadi 1 atau lebih untuk menggunakannya.",
     "SelectAgent": "Pilih Agen",
@@ -536,7 +536,8 @@
     "RevealSessionId": "Tampilkan ID sesi",
     "SessionIdMasked": "Tersembunyi - {{masked}}",
     "Title": "Masuk ke Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Kode verifikasi"
+    "VerificationCode": "Kode verifikasi",
+    "VerificationCodeUnavailable": "Peramban hanya menghitung kode verifikasi di HTTPS atau localhost, sehingga halaman ini tidak dapat menyerahkan sesi. Buka WebUI melalui HTTPS dan mulai login lagi (bai-agent login --endpoint … --webui https://…), atau tempel ID sesi ke CLI seperti yang ditunjukkan di bawah."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Penyamaran IP Klien",
@@ -1043,6 +1044,7 @@
       "CannotDeletePipelineFolder": "Anda tidak dapat menghapus folder pipa.",
       "CannotDeployFromAdminMenu": "Penerapan dibuat dari halaman Data pada sebuah proyek; menu admin tidak mendukungnya.",
       "CannotRestorePipelineFolder": "Anda tidak dapat mengembalikan folder pipa.",
+      "CheckingCreatePermission": "Memeriksa apakah Anda dapat membuat folder di proyek ini…",
       "Cloneable": "Dapat diklon",
       "ConfirmCreateFolderVisibleToMembers": "Folder yang Anda buat akan terlihat oleh anggota lain proyek ini ({{projectName}}). Yakin ingin membuatnya di proyek ini?",
       "Control": "Kontrol",
@@ -1060,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "Undangan e-mail menerima izin mount berbagi folder ({{permission}}). Izin ini dapat diubah setelah pengguna menerima undangan.",
       "ErrorMessage": "Pesan Galat",
       "ExcludedFolders": "Folder berikut yang tidak memiliki izin hapus akan dikecualikan.",
+      "FailedToCheckCreatePermission": "Tidak dapat memeriksa apakah Anda dapat membuat folder di proyek ini. Tekan \"{{createLabel}}\" lagi untuk memeriksa ulang.",
       "FailedToDeleteFolders": "Gagal menghapus folder: {{folderNames}}",
       "FileRenamed": "File sudah diganti nama",
       "FolderCreated": "Folder dibuat",

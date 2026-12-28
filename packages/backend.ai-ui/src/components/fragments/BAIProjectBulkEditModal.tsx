@@ -1,7 +1,8 @@
 import { BAIProjectBulkEditModalFragment$key } from '../../__generated__/BAIProjectBulkEditModalFragment.graphql';
 import { BAIProjectBulkEditModalProjectMutation } from '../../__generated__/BAIProjectBulkEditModalProjectMutation.graphql';
+import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
-import { useMutationWithPromise } from '../../hooks';
+import { useErrorMessageResolver, useMutationWithPromise } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIFlex from '../BAIFlex';
 import BAIListAlert from '../BAIListAlert';
@@ -9,20 +10,26 @@ import BAIModal, { BAIModalProps } from '../BAIModal';
 import BAISelect from '../BAISelect';
 import BAIProjectResourcePolicySelect from './BAIProjectResourcePolicySelect';
 import * as _ from 'lodash-es';
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export interface BAIProjectBulkEditModalProps extends BAIModalProps {
   selectedProjectsFrgmt: BAIProjectBulkEditModalFragment$key;
+  /** Called after `onCancel` when some projects were saved, with their `id`s. */
+  onCancelAfterPartialSave?: (savedProjectIds: Array<string>) => void;
 }
 
 const BAIProjectBulkEditModal = ({
   selectedProjectsFrgmt,
+  onCancelAfterPartialSave,
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
+  const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [form] = Form.useForm();
   const [isSaving, setIsSaving] = useState(false);
+  const savedProjectIdsRef = useRef(new Set<string>());
   const mutateProjectWithPromise =
     useMutationWithPromise<BAIProjectBulkEditModalProjectMutation>(graphql`
       mutation BAIProjectBulkEditModalProjectMutation(
@@ -31,6 +38,7 @@ const BAIProjectBulkEditModal = ({
       ) {
         modify_group(gid: $gid, props: $props) {
           ok
+          msg
         }
       }
     `);
@@ -39,6 +47,7 @@ const BAIProjectBulkEditModal = ({
     graphql`
       fragment BAIProjectBulkEditModalFragment on GroupNode
       @relay(plural: true) {
+        id
         name
         row_id
       }
@@ -52,24 +61,47 @@ const BAIProjectBulkEditModal = ({
       confirmLoading={isSaving}
       title={t('comp:BAIProjectBulkEditModal.UpdateMultipleProjects')}
       okText={t('general.button.Save')}
+      onCancel={(e) => {
+        const savedProjectIds = [...savedProjectIdsRef.current];
+        savedProjectIdsRef.current.clear();
+        tableProps.onCancel?.(e);
+        if (savedProjectIds.length > 0) {
+          onCancelAfterPartialSave?.(savedProjectIds);
+        }
+      }}
       onOk={(e) => {
         setIsSaving(true);
         form
           .validateFields()
-          .then((values) => {
-            const promises = _.map(
-              _.compact(_.map(selectedProjects, (project) => project.row_id)),
-              (id) => {
-                return mutateProjectWithPromise({
-                  gid: id,
-                  props: {
-                    resource_policy: values.resource_policy,
-                  },
-                });
-              },
+          .then(async (values) => {
+            const results = await Promise.allSettled(
+              _.map(
+                _.filter(selectedProjects, (project) => !!project.row_id),
+                async ({ id, row_id }) => {
+                  const { modify_group } = await mutateProjectWithPromise({
+                    gid: row_id ?? '',
+                    props: {
+                      resource_policy: values.resource_policy,
+                    },
+                  });
+                  if (!modify_group?.ok) {
+                    throw new Error(modify_group?.msg ?? '');
+                  }
+                  savedProjectIdsRef.current.add(id);
+                },
+              ),
             );
-
-            return Promise.all(promises).then(() => tableProps.onOk?.(e));
+            const failures = results.filter(
+              (result) => result.status === 'rejected',
+            );
+            if (failures.length > 0) {
+              _.uniq(
+                failures.map(({ reason }) => getErrorMessage(reason)),
+              ).forEach((reason) => message.error(reason));
+              return;
+            }
+            savedProjectIdsRef.current.clear();
+            tableProps.onOk?.(e);
           })
           .finally(() => setIsSaving(false));
       }}

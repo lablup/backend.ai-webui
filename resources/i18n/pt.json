@@ -449,8 +449,8 @@
     "DeploymentModels": "Modelos de {{name}}",
     "History": "História",
     "HistoryAttachmentsNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. Alguns anexos não são guardados no histórico de conversas.",
-    "HistoryNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. As alterações recentes desta conversa desaparecerão após recarregar.",
-    "HistoryOlderChatsNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. As conversas mais antigas deixaram de ser guardadas e desaparecerão após recarregar.",
+    "HistoryCannotBeStored": "Este navegador não consegue guardar o histórico de conversas. As alterações recentes desta conversa desaparecerão após recarregar.",
+    "HistoryOldestChatsRemoved": "O armazenamento do navegador para o histórico de conversas está cheio. As conversas mais antigas foram removidas.",
     "NewChat": "Novo chat",
     "NoDesiredReplicas": "O número desejado de réplicas para esta implementação é 0, pelo que não pode responder. Defina o número desejado de réplicas para 1 ou mais para a utilizar.",
     "SelectAgent": "Selecionar agente",
@@ -536,7 +536,8 @@
     "RevealSessionId": "Mostrar o ID de sessão",
     "SessionIdMasked": "Oculto - {{masked}}",
     "Title": "Iniciar sessão na Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Código de verificação"
+    "VerificationCode": "Código de verificação",
+    "VerificationCodeUnavailable": "O navegador só calcula o código de verificação em HTTPS ou localhost, pelo que esta página não pode transferir a sessão. Abra a WebUI por HTTPS e inicie novamente a sessão a partir da CLI (bai-agent login --endpoint … --webui https://…), ou cole o ID de sessão na CLI como indicado abaixo."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Mascaramento de IP do cliente",
@@ -1043,6 +1044,7 @@
       "CannotDeletePipelineFolder": "Você não pode excluir pastas de pipeline.",
       "CannotDeployFromAdminMenu": "As implementações são criadas na página Dados de um projeto; o menu de administração não tem suporte para isso.",
       "CannotRestorePipelineFolder": "Você não pode restaurar pastas de pipeline.",
+      "CheckingCreatePermission": "A verificar se pode criar pastas neste projeto…",
       "Cloneable": "Clonável",
       "ConfirmCreateFolderVisibleToMembers": "A pasta que criar ficará visível para outros membros deste projeto ({{projectName}}). Quer mesmo criá-la neste projeto?",
       "Control": "Ao controle",
@@ -1060,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "Um convite por e-mail recebe a permissão de montagem partilhada da pasta ({{permission}}). Pode ser alterada depois de o utilizador aceitar.",
       "ErrorMessage": "Mensagem de erro",
       "ExcludedFolders": "As pastas abaixo que não têm permissão para excluir serão ignoradas.",
+      "FailedToCheckCreatePermission": "Não foi possível verificar se pode criar pastas neste projeto. Prima \"{{createLabel}}\" novamente para voltar a verificar.",
       "FailedToDeleteFolders": "Falha ao excluir pastas: {{folderNames}}",
       "FileRenamed": "Arquivo renomeado",
       "FolderCreated": "Pasta criada",

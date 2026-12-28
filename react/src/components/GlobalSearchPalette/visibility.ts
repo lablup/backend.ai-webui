@@ -17,10 +17,15 @@ const tabGateKey = (menuKey: string, param: string, key: string): string =>
 /**
  * The one hand-maintained table in the search core: tabs whose strip is built
  * behind a runtime guard the extractor cannot see. Verified against the pages
- * themselves (`EnvironmentPage`).
+ * themselves (`EnvironmentPage`, `WebUISettingsPage`).
  */
 export const TAB_GATES: Readonly<Record<string, TabGate>> = {
   [tabGateKey('environment', 'tab', 'registry')]: (ctx) => ctx.isSuperAdmin,
+  // The `settings` menu key governs this tab without a menu entry of its own.
+  [tabGateKey('system-settings', 'tab', 'configurations')]: (ctx) =>
+    ctx.isSuperAdmin &&
+    !ctx.blockedMenuKeys.has('settings') &&
+    !ctx.disabledMenuKeys.has('settings'),
 };
 
 /** Whether the menu still offers the page, i.e. neither blocked nor inactive. */

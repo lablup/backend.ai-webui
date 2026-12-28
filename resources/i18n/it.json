@@ -449,8 +449,8 @@
     "DeploymentModels": "Modelli di {{name}}",
     "History": "La storia",
     "HistoryAttachmentsNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Alcuni allegati non vengono salvati nella cronologia delle chat.",
-    "HistoryNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Le modifiche recenti a questa chat andranno perse dopo il ricaricamento.",
-    "HistoryOlderChatsNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Le chat meno recenti non vengono più salvate e andranno perse dopo il ricaricamento.",
+    "HistoryCannotBeStored": "Questo browser non può salvare la cronologia delle chat. Le modifiche recenti a questa chat andranno perse dopo il ricaricamento.",
+    "HistoryOldestChatsRemoved": "L'archiviazione del browser per la cronologia delle chat è piena. Le chat meno recenti sono state rimosse.",
     "NewChat": "Nuova chiacchierata",
     "NoDesiredReplicas": "Il numero di repliche desiderato per questa distribuzione è 0, quindi non può rispondere. Imposta il numero di repliche desiderato su 1 o più per utilizzarla.",
     "SelectAgent": "Seleziona agente",
@@ -536,7 +536,8 @@
     "RevealSessionId": "Mostra l'ID di sessione",
     "SessionIdMasked": "Nascosto - {{masked}}",
     "Title": "Accedi con la Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Codice di verifica"
+    "VerificationCode": "Codice di verifica",
+    "VerificationCodeUnavailable": "Il browser calcola il codice di verifica solo su HTTPS o localhost, quindi questa pagina non può trasferire la sessione. Apri la WebUI tramite HTTPS e avvia di nuovo l'accesso (bai-agent login --endpoint … --webui https://…), oppure incolla l'ID di sessione nella CLI come indicato di seguito."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Mascheramento dell'IP client",
@@ -1043,6 +1044,7 @@
       "CannotDeletePipelineFolder": "Non puoi eliminare le cartelle della pipeline.",
       "CannotDeployFromAdminMenu": "Le distribuzioni vengono create dalla pagina Dati di un progetto; il menu di amministrazione non lo supporta.",
       "CannotRestorePipelineFolder": "Non puoi ripristinare le cartelle della pipeline.",
+      "CheckingCreatePermission": "Verifica del permesso di creare cartelle in questo progetto in corso…",
       "Cloneable": "Clonabile",
       "ConfirmCreateFolderVisibleToMembers": "La cartella creata sarà visibile agli altri membri di questo progetto ({{projectName}}). Vuoi davvero crearla in questo progetto?",
       "Control": "Controllo",
@@ -1060,6 +1062,7 @@
       "EmailInviteUsesSharedMountPermission": "Un invito via e-mail riceve l'autorizzazione di montaggio condivisa della cartella ({{permission}}). Può essere modificata dopo che l'utente ha accettato.",
       "ErrorMessage": "Messaggio di errore",
       "ExcludedFolders": "Le seguenti cartelle senza permesso di eliminazione saranno escluse.",
+      "FailedToCheckCreatePermission": "Impossibile verificare se puoi creare cartelle in questo progetto. Premi di nuovo \"{{createLabel}}\" per ripetere la verifica.",
       "FailedToDeleteFolders": "Impossibile eliminare le cartelle: {{folderNames}}",
       "FileRenamed": "File rinominato",
       "FolderCreated": "Cartella creata",
