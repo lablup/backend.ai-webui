@@ -51,9 +51,10 @@ A batch session has three more fields:
 **Session Name** is optional. Without one, the session gets a random name. A name has 4 to 64 characters: letters, digits, hyphens (`-`), underscores (`_`) and periods (`.`). The first and last characters must be a letter, a digit or an underscore.
 
 <a id="environments-and-resource-allocation"></a>
+
 ## Environments
 
-In **Environments / Version**, select the software the session starts with, and its version. The image already contains the packages of that environment.
+In **Environments / Version**, select the software the session starts with, and its version. Each environment is a container image with its packages already installed.
 
 To use an image that is not in the list, enter its full name in **Image Name (Manual)**. The field is shown only if your administrator allows it.
 
@@ -65,7 +66,6 @@ To use an image that is not in the list, enter its full name in **Image Name (Ma
 
 1. Under **Variable**, click **Add environment variables**. A row appears.
 2. Enter the name and the value. A name contains only letters, digits and underscores, and does not start with a digit.
-3. To delete a row, click **Remove**.
 
 Do not put quotation marks around a value: they become part of it.
 
@@ -90,7 +90,7 @@ Some accelerators have no memory of their own and use the memory of the host. Th
 
 ### Select an agent
 
-By default the scheduler chooses the server. If your administrator shows **Select Agent**, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session can be placed on only one of them.
+By default the scheduler chooses the server. If your administrator shows **Select Agent**, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.
 
 Selecting an agent is supported only for sessions with a single container.
 
@@ -104,7 +104,7 @@ If the size needs more than what is free now, the session waits as **PENDING**.
 
 ### Limit the number of threads
 
-By default, a session starts as many OpenMP and OpenBLAS threads as it has CPU cores. If your program starts several such processes, the threads compete and the program slows down. In that case:
+By default, every process in a session starts as many OpenMP and OpenBLAS threads as the session has CPU cores. If your program starts several processes, the threads compete and the program slows down. In that case:
 
 1. In **High-Performance Computing Optimizations**, turn off **Use automatic OpenMP optimization**.
 2. Set **Number of OpenMP threads** and **Number of OpenBLAS threads** to 1 or 2.
@@ -128,7 +128,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 Two folders cannot have overlapping container paths. The launcher shows an error until you change one of them.
 
-In the list, **Invited** marks a folder shared from a project other than the current one and **My Project**. To look into a folder you selected, click its name. The [folder explorer](#explore-folder) opens.
+In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, click its name. The [folder explorer](#explore-folder) opens.
 
 Folders with an [auto-mount setting](#automount-folder) are mounted without being selected. They are listed under **Automount Folders**.
 
@@ -139,7 +139,7 @@ If a folder can no longer be mounted, for example because its sharing has ended,
 
 ## Network
 
-To reach a server that you run inside the session, enter its port in **Preopen Ports**. You need no image of your own for this.
+To reach a server that you run inside the session, enter its port in **Preopen Ports**.
 
 - Enter ports from 1024 to 65535, or a range such as `8000:8010`. Press Enter, a comma or a space after each one.
 - The same port cannot be entered twice, and your administrator sets how many are allowed.
@@ -168,7 +168,10 @@ If the total exceeds your remaining session quota, a warning appears and some of
 
 ## Recent History
 
-To start a session with the settings of an earlier one, click **Recent History** at the top of the launcher, then click a session name. **Confirm and Launch** opens with those settings, and the session gets a new name based on the old one.
+To start a session with the settings of an earlier one:
+
+1. At the top of the launcher, click **Recent History**.
+2. Click the name of a session. **Confirm and Launch** opens with its settings. The new session gets a name based on the old one.
 
 The list holds the five latest sessions. To keep an entry longer, pin it. You can also rename an entry. The history is saved with your account, so you see it in every browser.
 
