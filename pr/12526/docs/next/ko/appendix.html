@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>부록 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Backend.AI는 다양한 사전 빌드된 ML 및 HPC 커널 이미지를 제공합니다. 따라서 사용자는 패키지를 직접 설치하지 않아도 주요 라이브러리와 패키지를 즉시 활용할 수 있습니다. 여기서는 여러 ML 라이브러리의 다양한 버전을 즉시 활용하는 예제를 살펴보겠습니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/appendix.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="부록" />
+  <meta property="og:description" content="Backend.AI는 다양한 사전 빌드된 ML 및 HPC 커널 이미지를 제공합니다. 따라서 사용자는 패키지를 직접 설치하지 않아도 주요 라이브러리와 패키지를 즉시 활용할 수 있습니다. 여기서는 여러 ML 라이브러리의 다양한 버전을 즉시 활용하는 예제를 살펴보겠습니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/appendix.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="부록" />
+  <meta name="twitter:description" content="Backend.AI는 다양한 사전 빌드된 ML 및 HPC 커널 이미지를 제공합니다. 따라서 사용자는 패키지를 직접 설치하지 않아도 주요 라이브러리와 패키지를 즉시 활용할 수 있습니다. 여기서는 여러 ML 라이브러리의 다양한 버전을 즉시 활용하는 예제를 살펴보겠습니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"부록","inLanguage":"ko","description":"Backend.AI는 다양한 사전 빌드된 ML 및 HPC 커널 이미지를 제공합니다. 따라서 사용자는 패키지를 직접 설치하지 않아도 주요 라이브러리와 패키지를 즉시 활용할 수 있습니다. 여기서는 여러 ML 라이브러리의 다양한 버전을 즉시 활용하는 예제를 살펴보겠습니다.","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ko/appendix.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/appendix.html" />
+  <link rel="alternate" hreflang="en" href="../en/appendix.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/appendix.html" />
+  <link rel="alternate" hreflang="th" href="../th/appendix.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/appendix.html" />
+  <link rel="alternate" type="text/markdown" href="./appendix.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="appendix"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (535f399)">v26.11.0-alpha.0 (535f399)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/appendix.html" lang="ko" selected>한국어</option><option value="../en/appendix.html" lang="en">English</option><option value="../ja/appendix.html" lang="ja">日本語</option><option value="../th/appendix.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html">관리자</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html" aria-current="true">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="appendix"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">참고 자료</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html" aria-current="true">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./trouble_shooting.html">FAQ 및 문제 해결</a></li>
+      <li><a class="doc-tree__link" href="./appendix.html" aria-current="page">부록</a></li>
+      <li><a class="doc-tree__link" href="./license_agreement.html">사용권 계약 조건</a></li>
+      <li><a class="doc-tree__link" href="./disclaimer.html">면책 조항</a></li>
+      <li><a class="doc-tree__link" href="./references.html">참고 자료</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./trouble_shooting.html">참고 자료</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">부록</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-appendix">
+<h1 data-bai-block="0" id="appendix-부록">부록<a class="hash-link" href="#appendix-부록" aria-label="Direct link to 부록">#</a></h1>
+<p><a id="multi-version-machine-learning-container-support"></a></p>
+<h2 data-bai-block="1" id="appendix-다중-버전-머신러닝-컨테이너-지원">다중 버전 머신러닝 컨테이너 지원<a class="hash-link" href="#appendix-다중-버전-머신러닝-컨테이너-지원" aria-label="Direct link to 다중 버전 머신러닝 컨테이너 지원">#</a></h2>
+<p data-bai-block="2">Backend.AI는 다양한 사전 빌드된 ML 및 HPC 커널 이미지를 제공합니다. 따라서 사용자는 패키지를 직접 설치하지 않아도 주요 라이브러리와 패키지를 즉시 활용할 수 있습니다. 여기서는 여러 ML 라이브러리의 다양한 버전을 즉시 활용하는 예제를 살펴보겠습니다.</p>
+<p data-bai-block="3">세션 페이지로 이동하여 세션 시작 다이얼로그를 엽니다. 설치 환경에 따라 다양한 커널 이미지가 제공될 수 있습니다.</p>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/various_kernel_images.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="930" /><figcaption>그림 54.1</figcaption></figure>
+</p>
+<p data-bai-block="5">여기서 TensorFlow 2.3 환경을 선택하여 세션을 생성합니다.</p>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/session_launch_dialog_tf23.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="798" /><figcaption>그림 54.2</figcaption></figure>
+</p>
+<p data-bai-block="7">생성된 세션의 웹 터미널을 열고 다음 Python 명령을 실행합니다. TensorFlow 2.3 버전이 설치되어 있는 것을 확인할 수 있습니다.</p>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/tf23_version_print.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3806" height="530" /><figcaption>그림 54.3</figcaption></figure>
+</p>
+<p data-bai-block="9">이번에는 TensorFlow 1.15 환경을 선택하여 연산 세션을 생성합니다. 자원이 부족한 경우 이전 세션을 삭제합니다.</p>
+<p><figure data-bai-block="10" class="doc-figure"><img src="./images/session_launch_dialog_tf115.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="798" /><figcaption>그림 54.4</figcaption></figure>
+</p>
+<p data-bai-block="11">생성된 세션의 웹 터미널을 열고 이전과 동일한 Python 명령을 실행합니다. TensorFlow 1.15(.4) 버전이 설치되어 있는 것을 확인할 수 있습니다.</p>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/tf115_version_print.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2522" height="470" /><figcaption>그림 54.5</figcaption></figure>
+</p>
+<p data-bai-block="13">마지막으로, PyTorch 1.9 버전을 사용하여 연산 세션을 생성합니다.</p>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/session_launch_dialog_pytorch17.webp" alt="" class="doc-image" style="width:740px" loading="lazy" decoding="async" width="1480" height="890" /><figcaption>그림 54.6</figcaption></figure>
+</p>
+<p data-bai-block="15">생성된 세션의 웹 터미널을 열고 다음 Python 명령을 실행합니다. PyTorch 1.9 버전이 설치되어 있는 것을 확인할 수 있습니다.</p>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/pytorch17_version_print.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2852" height="552" /><figcaption>그림 54.7</figcaption></figure>
+</p>
+<p data-bai-block="17">이처럼 Backend.AI를 통해 TensorFlow, PyTorch 등 주요 라이브러리의 다양한 버전을 별도의 설치 작업 없이 즉시 활용할 수 있습니다.</p>
+<p><a id="backend-ai-server-installation-guide"></a></p>
+<h2 data-bai-block="18" id="appendix-backendai-서버-설치-가이드">Backend.AI 서버 설치 가이드<a class="hash-link" href="#appendix-backendai-서버-설치-가이드" aria-label="Direct link to Backend.AI 서버 설치 가이드">#</a></h2>
+<p data-bai-block="19">Backend.AI 서버 데몬/서비스를 설치하려면 다음 하드웨어 사양을 충족해야 합니다. 최적의 성능을 위해서는 각 자원 수량을 두 배로 늘리는 것을 권장합니다.</p>
+<ul>
+<li data-bai-block="20">Manager: 2코어, 4 GiB 메모리</li>
+<li data-bai-block="21">Agent: 4코어, 32 GiB 메모리, NVIDIA GPU (GPU 워크로드용), &gt; 512 GiB SSD</li>
+<li data-bai-block="22">Webserver: 2코어, 4 GiB 메모리</li>
+<li data-bai-block="23">App Proxy: 2코어, 4 GiB 메모리</li>
+<li data-bai-block="24">PostgreSQL DB: 2코어, 4 GiB 메모리</li>
+<li data-bai-block="25">Redis: 1코어, 2 GiB 메모리</li>
+<li data-bai-block="26">Etcd: 1코어, 2 GiB 메모리</li>
+</ul>
+<p data-bai-block="27">각 서비스를 설치하기 전에 사전 설치해야 하는 필수 호스트 의존 패키지는 다음과 같습니다.</p>
+<ul>
+<li data-bai-block="28">WebUI: 최신 브라우저를 실행할 수 있는 운영체제 (Windows, Mac OS, Ubuntu 등)</li>
+<li data-bai-block="29">Manager: Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)</li>
+<li data-bai-block="30">Agent: docker (≥19.03), CUDA/CUDA Toolkit (≥8, 11 권장), nvidia-docker v2, Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)</li>
+<li data-bai-block="31">Webserver: Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)</li>
+<li data-bai-block="32">App Proxy: docker (≥19.03), docker-compose (≥1.24)</li>
+<li data-bai-block="33">PostgreSQL DB: docker (≥19.03), docker-compose (≥1.24)</li>
+<li data-bai-block="34">Redis: docker (≥19.03), docker-compose (≥1.24)</li>
+<li data-bai-block="35">Etcd: docker (≥19.03), docker-compose (≥1.24)</li>
+</ul>
+<p data-bai-block="36">Enterprise 버전의 경우, Backend.AI 서버 데몬은 Lablup 지원팀에 의해 설치되며, 초기 설치 후 다음 자료 및 서비스가 제공됩니다.</p>
+<ul>
+<li data-bai-block="37">DVD 1장 (Backend.AI 패키지 포함)</li>
+<li data-bai-block="38">사용자 GUI 가이드 매뉴얼</li>
+<li data-bai-block="39">관리자 GUI 가이드 매뉴얼</li>
+<li data-bai-block="40">설치 보고서</li>
+<li data-bai-block="41">초기 사용자/관리자 현장 튜토리얼 (3-5시간)</li>
+</ul>
+<p data-bai-block="42">제품 유지보수 및 지원 정보: 상용 계약에는 기본적으로 Enterprise 버전의 월간/연간 구독료가 포함됩니다. 초기 설치 후 약 2주간 초기 사용자/관리자 교육(1-2회)과 유/무선 고객 지원 서비스가 제공되며, 3-6개월간 마이너 릴리스 업데이트 지원과 온라인 채널을 통한 고객 지원 서비스가 제공됩니다. 이후 제공되는 유지보수 및 지원 서비스는 계약 조건에 따라 세부 사항이 달라질 수 있습니다.</p>
+<p><a id="backend-ai-feature-details"></a></p>
+<h2 data-bai-block="43" id="appendix-backendai-기능-상세">Backend.AI 기능 상세<a class="hash-link" href="#appendix-backendai-기능-상세" aria-label="Direct link to Backend.AI 기능 상세">#</a></h2>
+<p data-bai-block="44"><strong>가속기 지원</strong></p>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>카테고리</th>
+<th>최소 사양</th>
+<th>전용 기능</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td>AMD</td>
+<td>MI250X 이상</td>
+<td></td>
+</tr>
+<tr data-bai-block="47">
+<td>Furiosa</td>
+<td>Warboy / RNGD</td>
+<td></td>
+</tr>
+<tr data-bai-block="48">
+<td>Google</td>
+<td>TPU</td>
+<td></td>
+</tr>
+<tr data-bai-block="49">
+<td>Graphcore</td>
+<td>IPU</td>
+<td></td>
+</tr>
+<tr data-bai-block="50">
+<td>Groq</td>
+<td>Groqcard</td>
+<td></td>
+</tr>
+<tr data-bai-block="51">
+<td>HyperAccel</td>
+<td>LPU</td>
+<td></td>
+</tr>
+<tr data-bai-block="52">
+<td>Intel</td>
+<td>Gaudi 2 및 3</td>
+<td>메모리 사용 기반 자동 유휴 자원 회수</td>
+</tr>
+<tr data-bai-block="53">
+<td>NVIDIA 지원</td>
+<td>CUDA compute capability 7.5 이상<br>- 모델 추론: NVIDIA Hopper 이상 (대상 양자화에 따라 다름)<br>- 모델 학습: NVIDIA Ampere 이상</td>
+<td>(엔터프라이즈) 컨테이너를 위한 분할 GPU(fGPU) 가상화 및 공유<br>컨테이너 레벨 멀티 GPU<br>여러 CUDA 라이브러리 버전 지원<br>GPUDirect 스토리지 지원<br>NGC (NVIDIA GPU Cloud) 이미지 통합<br>GPU-GPU 네트워크 자동 구성</td>
+</tr>
+<tr data-bai-block="54">
+<td>Rebellions</td>
+<td>ATOM / ATOM+ / ATOM-Max</td>
+<td></td>
+</tr>
+<tr data-bai-block="55">
+<td>Sapeon</td>
+<td>X220 / X330</td>
+<td></td>
+</tr>
+<tr data-bai-block="56">
+<td>Tenstorrent</td>
+<td>Wormhole</td>
+<td></td>
+</tr>
+</tbody></table>
+<p data-bai-block="57"><strong>기타 기능</strong></p>
+<table>
+<thead>
+<tr data-bai-block="58">
+<th>카테고리</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="59">
+<td>스케일링</td>
+<td>베어메탈 / VM 온프레미스 설치</td>
+</tr>
+<tr data-bai-block="60">
+<td></td>
+<td>하이브리드 클라우드 (온프레미스 + 클라우드)</td>
+</tr>
+<tr data-bai-block="61">
+<td></td>
+<td>폴리클라우드 (멀티 클라우드 페더레이션)</td>
+</tr>
+<tr data-bai-block="62">
+<td>스케줄링</td>
+<td>GUI 관리자를 통한 통합 스케줄링 및 모니터링</td>
+</tr>
+<tr data-bai-block="63">
+<td></td>
+<td>사용자별 자원 정책</td>
+</tr>
+<tr data-bai-block="64">
+<td></td>
+<td>키페어별 자원 정책</td>
+</tr>
+<tr data-bai-block="65">
+<td></td>
+<td>프로젝트별 자원 정책</td>
+</tr>
+<tr data-bai-block="66">
+<td></td>
+<td>가용성 슬롯 기반 스케줄링</td>
+</tr>
+<tr data-bai-block="67">
+<td></td>
+<td>(엔터프라이즈) 활용 기반 자원 관리</td>
+</tr>
+<tr data-bai-block="68">
+<td>클러스터 파티셔닝</td>
+<td>H/W 사양 및 용도별 자원 그룹</td>
+</tr>
+<tr data-bai-block="69">
+<td></td>
+<td>(엔터프라이즈) 자원 그룹에 대한 사용자 접근 제어</td>
+</tr>
+<tr data-bai-block="70">
+<td></td>
+<td>(엔터프라이즈) 자원 그룹에 대한 프로젝트 접근 제어</td>
+</tr>
+<tr data-bai-block="71">
+<td>보안</td>
+<td>하이퍼바이저/컨테이너를 통한 샌드박싱</td>
+</tr>
+<tr data-bai-block="72">
+<td></td>
+<td>각 사용자에 대한 접근 로그</td>
+</tr>
+<tr data-bai-block="73">
+<td></td>
+<td>세션(컨테이너)별 로그</td>
+</tr>
+<tr data-bai-block="74">
+<td>UI / UX</td>
+<td>GUI 웹 인터페이스</td>
+</tr>
+<tr data-bai-block="75">
+<td></td>
+<td>(엔터프라이즈) 관리자 GUI 웹 인터페이스</td>
+</tr>
+<tr data-bai-block="76">
+<td></td>
+<td>(엔터프라이즈) MLOps 파이프라인 웹 인터페이스</td>
+</tr>
+<tr data-bai-block="77">
+<td>데이터 관리</td>
+<td>EFS, NFS, SMB 및 분산 파일 시스템 (CephFS, GlusterFS, HDFS 등)</td>
+</tr>
+<tr data-bai-block="78">
+<td></td>
+<td>(엔터프라이즈) 스토리지 솔루션 통합: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA</td>
+</tr>
+<tr data-bai-block="79">
+<td></td>
+<td>사용자/프로젝트별 세분화된 데이터 접근 제어</td>
+</tr>
+<tr data-bai-block="80">
+<td></td>
+<td>사용자/프로젝트별 스토리지 쿼타 관리*</td>
+</tr>
+<tr data-bai-block="81">
+<td>개발자 지원</td>
+<td>범용 프로그래밍 언어 (Python, C/C++ 등)</td>
+</tr>
+<tr data-bai-block="82">
+<td></td>
+<td>인터랙티브 웹 앱 (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio 등)</td>
+</tr>
+<tr data-bai-block="83">
+<td></td>
+<td>다양한 유형의 연산 세션 제공 (대화형, 배치, 추론)</td>
+</tr>
+<tr data-bai-block="84">
+<td>데이터 사이언티스트용</td>
+<td>여러 버전의 라이브러리를 실행하는 사용자 (예: TensorFlow, PyTorch)</td>
+</tr>
+<tr data-bai-block="85">
+<td></td>
+<td>여러 버전의 라이브러리를 동시에 사용하는 사용자</td>
+</tr>
+<tr data-bai-block="86">
+<td></td>
+<td>ML 라이브러리의 주기적인 업데이트</td>
+</tr>
+<tr data-bai-block="87">
+<td>고객 지원 (엔터프라이즈)</td>
+<td>온사이트 설치 (베어메탈 / VM)</td>
+</tr>
+<tr data-bai-block="88">
+<td></td>
+<td>구성 지원 (온프레미스 + 클라우드)</td>
+</tr>
+<tr data-bai-block="89">
+<td></td>
+<td>관리자 / 사용자 교육</td>
+</tr>
+<tr data-bai-block="90">
+<td></td>
+<td>최신 버전 업데이트 지원</td>
+</tr>
+<tr data-bai-block="91">
+<td></td>
+<td>우선 개발 및 에스컬레이션</td>
+</tr>
+<tr data-bai-block="92">
+<td></td>
+<td>맞춤형 컨테이너 이미지 / 커널 또는 커널 저장소</td>
+</tr>
+</tbody></table>
+<p data-bai-block="93">* 디렉토리 쿼타 관리를 지원하는 스토리지에서만 사용 가능합니다.</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/appendix/appendix.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./trouble_shooting.html">
+        <div class="pagination-nav__sublabel">이전</div>
+        <div class="pagination-nav__label">&laquo; FAQ 및 문제 해결</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./license_agreement.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">사용권 계약 조건 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-%EB%8B%A4%EC%A4%91-%EB%B2%84%EC%A0%84-%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88-%EC%A7%80%EC%9B%90" data-toc-target="appendix-다중-버전-머신러닝-컨테이너-지원">다중 버전 머신러닝 컨테이너 지원</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-backendai-%EC%84%9C%EB%B2%84-%EC%84%A4%EC%B9%98-%EA%B0%80%EC%9D%B4%EB%93%9C" data-toc-target="appendix-backendai-서버-설치-가이드">Backend.AI 서버 설치 가이드</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-backendai-%EA%B8%B0%EB%8A%A5-%EC%83%81%EC%84%B8" data-toc-target="appendix-backendai-기능-상세">Backend.AI 기능 상세</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/appendix/appendix.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"gpu-virtualization-and-fractional-gpu-allocation":"./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation","appendix-gpu-가상화-및-분할-gpu-할당":"./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation","automated-job-scheduling":"./resource_sharing.html#automated-job-scheduling","appendix-자동-작업-스케줄링":"./resource_sharing.html#automated-job-scheduling","convert-a-compute-session-to-a-new-private-docker-image":"./my_environments.html#convert-a-compute-session-to-a-new-private-docker-image","appendix-실행-중인-연산-세션을-새로운-비공개-docker-이미지로-변환":"./my_environments.html#convert-a-compute-session-to-a-new-private-docker-image","integration-examples":"./session_apps.html#integration-examples","appendix-연동-예제":"./session_apps.html#integration-examples","appendix-mlflow-사용하기":"./session_apps.html#session_apps-mlflow-%EC%82%AC%EC%9A%A9%ED%95%98%EA%B8%B0"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>

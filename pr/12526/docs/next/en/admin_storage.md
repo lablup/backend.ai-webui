@@ -1,0 +1,124 @@
+---
+navTitle: Storages
+---
+
+<a id="storages"></a>
+
+# Storages
+
+A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how much space they get.
+
+Only superadmins can open it: in the admin console, **Infrastructure** > **Resources**, tab **Storages**.
+
+<a id="storage-host-detail-drawer"></a>
+
+## Open a storage host
+
+On the **Storages** tab, click the name of a host. **Storage Host Info** opens with the usage of the host at the top and three tabs below.
+
+![](images/storage_host_detail_drawer.webp)
+
+| Tab | Use it to |
+|---|---|
+| **Project Folder Permissions** | Choose which domains and projects can use the host for project folders |
+| **User Folder Permissions** | Choose what users can do with their own folders on the host |
+| **Capacity** | Limit the space of one user or project |
+
+<a id="storage-permissions"></a>
+
+## What the permissions mean
+
+| Permission | What it allows on this host |
+|---|---|
+| **Create**, **Modify**, **Delete** | Create, change and delete folders |
+| **Mount** | Mount folders in sessions |
+| **Download**, **Upload** | Download and upload files |
+| **Invite** | Invite others to a user folder |
+| **Set Permission** | Set the permission of single users on a project folder |
+
+If **Mount** is on and **Download** or **Upload** is off, users can work with the files in a session but cannot transfer them in that direction. The dialog asks you to confirm this.
+
+<a id="project-folder-permission"></a>
+
+## Set the permissions for project folders
+
+A project folder has every permission that its domain or its project grants. To take a permission away, remove it in both places.
+
+![](images/project_folder_permission_tab.webp)
+
+1. Open the **Project Folder Permissions** tab. It shows your current domain and its projects.
+2. Click **Edit Permissions** next to the domain or a project.
+3. Select the permissions.
+4. Click **Save**.
+
+In the **Projects** table, the marks show where a permission comes from: **Set on project** or **Inherited from domain**. If both grant it, you see only **Set on project**.
+
+To give several projects the same permissions, select them and click **Edit Permissions**. You can select projects on one page of the list at a time.
+
+:::warning
+For several projects, the dialog starts with everything selected. Saving replaces the permissions of all of them.
+:::
+
+<a id="user-folder-permission"></a>
+
+## Set the permissions for user folders
+
+For their own folders, users have every permission that at least one of these grants:
+
+- the [keypair resource policy](admin_resource_policies.md#keypair-resource-policy) of their main access key
+- their domain
+- a project they belong to
+
+This tab changes the policies. To take a permission away, remove it from all three.
+
+![](images/user_folder_permission_tab.webp)
+
+1. Open the **User Folder Permissions** tab.
+2. To find the policy of one person, add a filter on **User**. It has only users of your current domain. **Assigned Keypairs** then shows which keypairs of this person use each policy, with the main access key first.
+3. Click **Edit Permissions** next to the policy.
+4. Select the permissions.
+5. Click **Save**.
+
+The change applies to everyone with that policy. Users keep a permission that their domain or a project also grants.
+
+<a id="quota-settings"></a>
+
+## Limit the space of a user or project
+
+A quota works only on storage that supports it, such as XFS, CephFS, NetApp or Pure Storage. On other hosts, the **Capacity** tab says that quotas are not supported.
+
+Without a quota of its own, a user or project has the **Max Folder Size** of its [user policy](admin_resource_policies.md#user-resource-policy) or [project policy](admin_resource_policies.md#project-resource-policy).
+
+<a id="set-user-quota"></a>
+<a id="set-project-quota"></a>
+
+### Set a quota
+
+1. Open the **Capacity** tab.
+2. Choose **For User** or **For Project**.
+3. Choose the user or project. The list of users has only those of your current domain.
+4. Click **Edit** next to the quota scope ID. **Quota Settings** opens.
+5. Enter the **Hard Limit** in GB (10⁹ bytes).
+6. Click **OK**.
+
+![](images/per_user_quota.webp)
+
+<a id="unset-quota"></a>
+
+### Remove a quota
+
+1. On the **Capacity** tab, choose the user or project.
+2. Click **Unset** next to the quota scope ID and confirm.
+
+The **Max Folder Size** of the policy applies again.
+
+<a id="admin-storage-folders"></a>
+
+## Manage the folders of all users and projects
+
+**Data** in the **Operations** group of the admin console lists every storage folder of the cluster. The **Data** page of the user console shows only the folders you can use yourself.
+
+- To find a folder, choose the usage mode, such as **General** or **Models**, or add a filter, for example on **Name**, **Location** or **Status**.
+- To delete a folder, move it to the trash first. **Restore** and **Delete** are then on the **Trash** tab. The [Data page](vfolder.md#vfolders) describes these steps.
+- **Create Folder** always creates a project folder here, so you choose the project in the dialog.
+- To deploy a model from a folder, use the **Data** page of its project. This page cannot create deployments.
