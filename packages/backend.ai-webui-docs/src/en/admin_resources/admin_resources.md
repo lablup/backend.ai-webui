@@ -73,7 +73,7 @@ Use resource groups to offer different kinds of machines separately, for example
 2. Enter a **Name**. You cannot change it later.
 3. Set the other fields. They are described under [resource group settings](#scheduling-methods).
 4. Click **Create**.
-5. Add agents: change **Resource Group** in the [settings of each agent](#set-schedulable-status-of-agent-nodes).
+5. Add agents: change **Resource Group** in the [settings of each agent](#set-schedulable-status-of-agent-nodes). A session cannot start in a group without agents.
 6. For a project of another domain, add the group to **Allowed Resource Groups** of the [project](#manage-projects).
 
 Your current domain can use the new group from the start. If the group is public, that means everyone in the domain, in every project.

@@ -68,7 +68,7 @@ A weight has no effect while the resource group uses another scheduler or cannot
 
 - **The Fair Share Scheduler is not enabled for the selected resource group**: the group uses another scheduler. Change it in the [resource group settings](#scheduling-methods). The **Resource Group** step does not show this message.
 - A warning icon next to the name in the **Domain** step: the domain cannot use the resource group. If its projects are allowed to, you can leave it as it is.
-- A warning icon next to the name in the **Project** step: the project cannot use the resource group. Add the group to **Allowed Resource Groups** of the [project](#manage-projects).
+- A warning icon next to the name in the **Project** step: the project cannot use the resource group. Add the group to **Allowed Resource Groups** of the [project](#manage-projects). If only the dialog shows this message and there is no icon, the domain already allows the group and you need not change anything.
 - A message in the **User** step: users of the project cannot use the resource group. The remedy is the same as for the project.
 
 <a id="fair-share-user"></a>

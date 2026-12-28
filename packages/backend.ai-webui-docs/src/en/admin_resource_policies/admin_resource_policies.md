@@ -15,8 +15,8 @@ There are three kinds of policy, one on each tab.
 | Tab | Assigned to | Limits |
 |---|---|---|
 | **Keypair Resource Policy** | A keypair | Resources, sessions and storage hosts |
-| **User Resource Policy** | A user, however many keypairs they have | Folders, logins, sessions of a model service and customized images |
-| **Project Resource Policy** | A project | Folders and networks of the project |
+| **User Resource Policy** | A user, however many keypairs they have | Logins, sessions of a model service, customized images, and folders created through the API without naming a project |
+| **Project Resource Policy** | A project, such as the personal project of a user | Folders and networks of the project |
 
 ![](../images/resource_policy_page.webp)
 
@@ -36,7 +36,7 @@ A new policy limits nobody until you assign it. A new user normally starts with 
 
 - **Keypair**: on the **Users** page, open the **Credentials** tab, click **Edit** next to the keypair and choose the policy in **Resource Policy**. In the WebUI, only the policy of the user's [main access key](#create-and-update-users) counts.
 - **User**: choose the policy when you [edit the user](#create-and-update-users).
-- **Project**: choose the policy when you [edit the project](#manage-projects).
+- **Project**: choose the policy when you [edit the project](#manage-projects). The personal project of a user is named after the user. To see it in the list, remove the **Type** filter.
 
 <a id="edit-a-resource-policy"></a>
 
@@ -52,7 +52,7 @@ The change applies to every keypair, user or project that has the policy. **Max 
 
 ## Delete a policy
 
-A policy that is still assigned cannot be deleted. Inactive keypairs and users count too, so assign another policy to them first. To find the keypairs, filter the **Credentials** tab by **Resource Policy**.
+A policy that is still assigned cannot be deleted. The message is then `Foreign key constraint violated.` Inactive keypairs, inactive users and the personal projects of users count too, so assign another policy to them first. To find the keypairs, filter the **Credentials** tab by **Resource Policy**.
 
 :::danger
 A deleted policy cannot be restored.
@@ -85,7 +85,7 @@ In **Session Lifetime (s)**, **Concurrent Sessions**, **Idle timeout (s)**, **Ma
 | **Cluster Size** | The largest number of containers in one session. |
 | **Session Lifetime (s)** | How long a session can exist, in seconds. After that it is terminated, even if it is busy. |
 | **Max Pending Session Count** | How many sessions can wait in the **PENDING** status at the same time. |
-| **Concurrent Sessions** | How many sessions the user can have at the same time, with all keypairs together. |
+| **Concurrent Sessions** | How many sessions the user can run at the same time, with all keypairs together. A session above the limit waits in the **PENDING** status. |
 | **Idle timeout (s)** | A session ends when nothing has been connected to its apps for this many seconds, even if a program is running. Batch sessions are not checked. See [idle checks](#idleness-checks). |
 | **Max Concurrent SFTP Sessions** | How many SFTP sessions the user can have at the same time, with all keypairs together. |
 | **Allowed hosts** | The storage hosts that the user can use. In the table, this is the column **Storage Nodes**. |
@@ -104,8 +104,8 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 
 | Setting | What it does |
 |---|---|
-| **Max Folder Count** | How many folders the user can create. 0 means no limit. |
-| **Max Folder Size** | How much storage all folders of the user can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the user's first folder is created on a storage host. After that, [set a quota](#set-user-quota). |
+| **Max Folder Count** | How many folders the user can create through the API without naming a project. 0 means no limit. Folders created in **My Project** count toward the [project resource policy](#project-resource-policy) of the user's personal project. |
+| **Max Folder Size** | How much storage the folders created through the API without naming a project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the first such folder is created on a storage host. After that, [set a quota](#set-user-quota). |
 | **Max Concurrent Logins** | How many login sessions the user can have at the same time. With 0, the user cannot log in. |
 | **Max Session Count Per Model Session** | How many sessions (replicas) one model service of the user can have, when it is created in the earlier way, through the model service API. A high value can overload the scheduler. |
 | **Max Customized Image Count** | How many [customized images](#my-environments) the user can create. |
@@ -118,7 +118,7 @@ The first three have an **Unlimited** checkbox. The last two always need a numbe
 
 ![=520px](../images/create_project_resource_policy.webp)
 
-The limits count for the project as a whole, not for each member. All of them have an **Unlimited** checkbox.
+The limits count for the project as a whole, not for each member. The policy of a user's personal project limits the folders that the user creates in **My Project**. All limits have an **Unlimited** checkbox.
 
 | Setting | What it does |
 |---|---|
