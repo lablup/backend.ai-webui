@@ -437,6 +437,7 @@
     "Yes": "Evet"
   },
   "chatui": {
+    "AttachmentNotStored": "Tarayıcı depolama sınırı nedeniyle ek kaydedilmedi",
     "Attachments": "Ekler",
     "CannotFindModel": "LLM modelleri bulunamadı. OpenAI ile temel yolu ve belirteç uyumluluğunu doğrulayın, ardından 'Model Bilgilerini Yenile' düğmesine basın",
     "ChatTitle": "Sohbet başlığı",
@@ -447,6 +448,9 @@
     "Deployment": "Dağıtım",
     "DeploymentModels": "{{name}}'nin Modelleri",
     "History": "Tarih",
+    "HistoryAttachmentsNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Bazı ekler sohbet geçmişine kaydedilmiyor.",
+    "HistoryNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Bu sohbetteki son değişiklikler yeniden yüklendikten sonra kaybolacak.",
+    "HistoryOlderChatsNotStored": "Sohbet geçmişi için ayrılan tarayıcı depolama alanı dolu. Eski sohbetler artık kaydedilmiyor ve yeniden yüklendikten sonra kaybolacak.",
     "NewChat": "Yeni sohbet",
     "NoDesiredReplicas": "Bu dağıtım için istenen kopya sayısı 0 olduğundan yanıt veremiyor. Kullanmak için istenen kopya sayısını 1 veya daha fazla olarak ayarlayın.",
     "SelectAgent": "Aracı Seç",
