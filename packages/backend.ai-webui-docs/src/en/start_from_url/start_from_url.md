@@ -17,10 +17,10 @@ On the [dashboard](#dashboard), click **Start Now** on the **Start From URL** ca
 The session downloads the notebook, not your browser. The address must be reachable from the session, so `localhost` and `127.0.0.1` do not work. Addresses with a port, a space (`%20`) or a `?` part are not accepted.
 
 1. In **Import Notebook**, enter the address of the notebook in **Notebook URL**. It must end with `.ipynb`. The address of a notebook page on GitHub works too.
-2. Click **Import & Run**. A session starts and downloads the notebook to `/home/work`. To choose the environment and resources yourself, or to mount a folder, open the menu next to the button and click **Start with options**.
+2. Click **Import & Run**. A session starts and downloads the notebook to `/home/work`. To choose the environment and resources yourself, or to mount a folder where you can keep the notebook, open the menu next to the button and click **Start with options**.
 3. When the session runs, click **Launch Jupyter Notebook** in the notification. If you closed it, open Jupyter from the [app launcher](#use_session) of the session.
 
-The notebook is deleted when the session ends. To keep it, copy it to a mounted folder.
+The notebook is deleted when the session ends. To keep it, copy it to a mounted folder. If the session has none, download it to your computer in Jupyter.
 
 ![=800px](../images/start_from_url_notebook.webp)
 

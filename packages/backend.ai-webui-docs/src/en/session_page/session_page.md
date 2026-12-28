@@ -73,7 +73,7 @@ Click a session name. The session detail panel shows the environment, the mounte
 
 ![=799px](../images/session_detail.webp)
 
-The buttons at the top right [open apps](#use_session), show the logs and terminate the session. While an [idleness check](#idleness-checks) applies to a running session, **Reclamation Status** shows the time left, or how close the session is to the threshold. A warning appears if the session got fewer resources than you requested.
+The buttons at the top right [open apps](#use_session), show the logs and terminate the session. While an [idleness check](#idleness-checks) applies to a running session, **Reclamation Status** shows the time left until the session is terminated, or how close it is to the threshold. A warning appears if the session got fewer resources than you requested.
 
 <a id="session-scheduling-history"></a>
 
@@ -160,7 +160,7 @@ Files outside mounted folders are deleted when the session ends. Move what you w
 
 ### Force a stuck session to end
 
-Do this only when the status of a session has not changed for an unusually long time. For a session in **PENDING**, which only waits for resources, the normal **Terminate** is enough. A session in **ERROR** has already ended and cannot be force-terminated.
+Click the normal **Terminate** first and wait, because removing the containers can take a while. Force the session to end only if its status still does not change for an unusually long time, and ask your administrator first. For a session in **PENDING**, which only waits for resources, the normal **Terminate** is enough. A session in **ERROR** has already ended and cannot be force-terminated.
 
 :::warning
 The session is ended without waiting for its containers, which can stay on the agent, the server that ran them. Tell your administrator, who may have to remove them by hand.

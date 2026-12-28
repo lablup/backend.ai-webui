@@ -23,7 +23,7 @@ A cluster session gives you the containers and the network. Your code has to div
 1. [Start a new session](#start-a-new-session) as usual and mount a folder for your data and code. Other files, and packages you install in `main1`, are not in the other containers.
 2. In **Resource Allocation**, set the resources of one container. Every container gets the same amount: with 4 CPU cores and three containers, the session uses 12 cores. Accelerators can be set only in whole numbers.
 3. In **Cluster Mode**, select a mode:
-   - **Single Node**: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays **PENDING**. Then use fewer resources or **Multi Node**.
+   - **Single Node**: all containers run on one agent, so they exchange data fast. If no agent has room for all of them, the session stays **PENDING**. In that case, terminate it and start a new session with fewer resources or with **Multi Node**.
    - **Multi Node**: each container is placed by itself, on one or several agents. Choose this when one agent is too small. It is selected at first.
 4. Below **Cluster Mode**, set the number of containers, including the main one. With 1, you get a normal session. Your administrator sets the maximum. If you cannot change the number, only one container is allowed.
 5. Launch the session.
