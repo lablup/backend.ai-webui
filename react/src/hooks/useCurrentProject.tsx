@@ -7,7 +7,7 @@ import { PROJECT_AGNOSTIC_PATHNAME_REGEX } from '../helper/projectAgnosticRoutes
 import { useRecentProjectGroup } from './backendai';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { atomWithDefault, loadable } from 'jotai/utils';
+import { atomWithDefault, unwrap } from 'jotai/utils';
 import * as _ from 'lodash-es';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
@@ -223,9 +223,19 @@ export const useResourceGroupsForCurrentProject = () => {
   return useAtomValue(resourceGroupsForCurrentProjectAtom);
 };
 
-const resourceGroupsForCurrentProjectLoadableAtom = loadable(
+const unwrappedResourceGroupsAtom = unwrap(
   resourceGroupsForCurrentProjectAtom,
+  () => 'loading' as const,
 );
+
+// `undefined` after a failed request: `unwrap` throws the error when read.
+const resourceGroupsStatusAtom = atom((get) => {
+  try {
+    return get(unwrappedResourceGroupsAtom);
+  } catch {
+    return undefined;
+  }
+});
 
 // `isMissing`: the loaded list has no resource group a session or deployment can
 // use. `isMissingIncludingSFTP`: it has no SFTP one either (a regular user's list
@@ -233,21 +243,14 @@ const resourceGroupsForCurrentProjectLoadableAtom = loadable(
 export const useResourceGroupStatusForCurrentProject = () => {
   useSuspendedBackendaiClient();
   const currentProject = useCurrentProjectValue();
-  const resourceGroups = useAtomValue(
-    resourceGroupsForCurrentProjectLoadableAtom,
-  );
+  const resourceGroups = useAtomValue(resourceGroupsStatusAtom);
+  const loaded = resourceGroups === 'loading' ? undefined : resourceGroups;
   return {
-    isLoading: resourceGroups.state === 'loading',
+    isLoading: resourceGroups === 'loading',
     isMissing:
-      !!currentProject.id &&
-      resourceGroups.state === 'hasData' &&
-      Array.isArray(resourceGroups.data.nonSftpResourceGroups) &&
-      resourceGroups.data.nonSftpResourceGroups.length === 0,
+      !!currentProject.id && loaded?.nonSftpResourceGroups?.length === 0,
     isMissingIncludingSFTP:
-      !!currentProject.id &&
-      resourceGroups.state === 'hasData' &&
-      Array.isArray(resourceGroups.data.allResourceGroups) &&
-      resourceGroups.data.allResourceGroups.length === 0,
+      !!currentProject.id && loaded?.allResourceGroups?.length === 0,
   };
 };
 
