@@ -258,8 +258,7 @@ The dialog exposes the following fields. A field you leave untouched is not chan
 selected users:
 
 - **Projects**: Assign the selected users to one or more projects.
-- **User Status**: Set the accounts to Active, Inactive, or Inactive (include keypair). Before Verification is
-  also in the list, but an existing account cannot be changed to it.
+- **User Status**: Set the accounts to Active, Inactive, Inactive (include keypair), or Before Verification.
 - **Resource Policy**: Apply a user resource policy to every selected account.
 - **Container UID**, **Container GID**, **Supplementary GID**: Set the numeric IDs assigned to processes inside the container.
 
@@ -973,7 +972,7 @@ To create a new project resource policy, click the **Create** button at the top 
 ![=520px](../images/create_project_resource_policy.webp)
 
 - **Name**: The name of the project resource policy.
-- **Max Folder Count**: The maximum number of folders that one project can have.
+- **Max Folder Count**: The maximum number of project folders that an administrator can create.
   If the project folder count exceeds this value, the administrator will not be able to create
   a new project folder. If set to Unlimited, it will be displayed as "∞".
 - **Max Folder Size**: The maximum size of the project's storage space. If the project's storage
