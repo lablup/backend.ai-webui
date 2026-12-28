@@ -4,7 +4,7 @@ navTitle: Quickstart
 
 # Quickstart
 
-Run Python code on a Backend.AI server and keep the result, starting from an empty account. You need the address of your WebUI and an account. If you have neither, ask your administrator.
+Run Python code on a Backend.AI server and keep the result. You need the address of your WebUI and an account. If you do not have them, ask your administrator.
 
 You will make two things: a **storage folder**, which keeps your files, and a **compute session**, which runs your code. A session is temporary. When it ends, only the files in a folder are left.
 
@@ -35,26 +35,32 @@ If the login form has a **Sign up** link, you can [create an account yourself](#
 1. In the sidebar, click **Sessions**.
 2. Click **Start Session**. **Start new session** opens at its first step, **Session Type**.
 3. Leave **Interactive** selected and click **Next**.
-4. In **Environments / Version**, select a Python environment. A resource group and a resource preset are already selected. Keep them and click **Next**.
-5. Under **Data & Storage**, open **Select Folder** and select `my-first-folder`. The row below shows where the session finds it: `/home/work/my-first-folder`.
-6. Click **Skip to review**.
-7. Check that `my-first-folder` is listed under **Data & Storage**, then click **Launch**.
+4. In **Environments / Version**, select a Python environment.
+5. Keep the resource group and the resource preset that are already selected, and click **Next**.
+6. Under **Data & Storage**, open **Select Folder** and select `my-first-folder`. The row below shows where the session finds it: `/home/work/my-first-folder`.
 
-![=640px](images/launch_session_data.webp)
+   ![=640px](images/launch_session_data.webp)
+
+7. Click **Skip to review**.
+8. Check that `my-first-folder` is listed under **Data & Storage**, then click **Launch**. The list of sessions opens, and a notification shows the state of your session.
+9. Wait until the notification says **RUNNING**. The first start can take longer, because the server may have to download the environment.
 
 If a dialog says **No storage folder is mounted**, click **Cancel**, go back to **Data & Storage**, and select the folder.
 
-The list of sessions opens, and a notification shows the state of your session. Wait until it says `RUNNING`. The first start can take longer, because the server may have to download the environment. `PENDING` means that the session waits for free resources. If it stays that way, [start it again with a smaller preset](#environments-and-resource-allocation).
+**PENDING** means that the session waits for free resources. If it stays that way, [start it again with a smaller preset](#environments-and-resource-allocation).
 
 <a id="quickstart-open-an-app"></a>
 
 ## 4. Run code in Jupyter Notebook
 
 1. In the notification, click **See App Dialog**, the first of the four buttons. If the notification is gone, click the name of your session in the list. The same buttons are at the top of **Session Info**.
+
+   ![=480px](images/session_notification.webp)
+
 2. Click **Jupyter Notebook**. It opens in a new browser tab. If no tab opens, allow pop-ups for the WebUI in your browser and click again.
 3. In Jupyter, open `my-first-folder`. What you save outside it is lost when the session ends.
 4. Click **New** and select the notebook environment at the top of the menu.
-5. Enter the code below and press Shift+Enter. The result appears under the cell.
+5. Enter the code below and press `Shift+Enter`. The result appears under the cell.
 
    ```python
    with open("hello.txt", "w") as f:
@@ -63,8 +69,6 @@ The list of sessions opens, and a notification shows the state of your session. 
    ```
 
 6. Save the notebook and close the tab. The session keeps running.
-
-![=480px](images/session_notification.webp)
 
 <a id="quickstart-clean-up"></a>
 
