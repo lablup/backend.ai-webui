@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เซสชันที่ไม่ได้ใช้งาน" />
   <meta name="twitter:description" content="ดูได้ว่า Backend.AI จะยุติเซสชันที่ทำงานนานเกินไปหรือแทบไม่ได้ใช้งานเมื่อใด และเตรียมตัวได้ก่อนถึงเวลานั้น…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันที่ไม่ได้ใช้งาน","inLanguage":"th","description":"ดูได้ว่า Backend.AI จะยุติเซสชันที่ทำงานนานเกินไปหรือแทบไม่ได้ใช้งานเมื่อใด และเตรียมตัวได้ก่อนถึงเวลานั้น…","dateModified":"2026-12-28T17:07:05.000Z","url":"https://webui.docs.backend.ai/next/th/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เซสชันที่ไม่ได้ใช้งาน","inLanguage":"th","description":"ดูได้ว่า Backend.AI จะยุติเซสชันที่ทำงานนานเกินไปหรือแทบไม่ได้ใช้งานเมื่อใด และเตรียมตัวได้ก่อนถึงเวลานั้น…","dateModified":"2026-12-28T18:14:45.000Z","url":"https://webui.docs.backend.ai/next/th/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d70494f)">v26.11.0-alpha.0 (d70494f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -193,7 +193,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="11">หากเซสชันไม่มีโฟลเดอร์ที่เมานต์ ให้ดาวน์โหลดไฟล์มายังคอมพิวเตอร์ของคุณ เช่น จากรายการไฟล์ของ Jupyter เพราะเพิ่มโฟลเดอร์ให้เซสชันที่กำลังทำงานอยู่ไม่ได้</p>
-<p data-bai-block="12">เวลาที่เหลือของ <strong>อายุการใช้งานสูงสุดของเซสชัน</strong> และ <strong>หมดเวลาเครือข่ายว่าง</strong> จะเป็นสีส้มเมื่อเหลือน้อยกว่า 4 ชั่วโมง และเป็นสีแดงเมื่อเหลือน้อยกว่า 1 ชั่วโมง หากต้องการรับการแจ้งเตือน 30 นาทีและ 10 นาทีก่อนที่เซสชันของคุณเองจะจบ ให้เปิด<a href="./header.html#session-monitor">ตัวตรวจสอบเซสชัน</a> แต่จะไม่มีการแจ้งเตือนนี้สำหรับ <strong>ตัวตรวจสอบการใช้งาน</strong></p>
+<p data-bai-block="12">เวลาที่เหลือของ <strong>อายุการใช้งานสูงสุดของเซสชัน</strong> และ <strong>หมดเวลาเครือข่ายว่าง</strong> จะเป็นสีส้มเมื่อเหลือน้อยกว่า 4 ชั่วโมง และเป็นสีแดงเมื่อเหลือน้อยกว่า 1 ชั่วโมง หากต้องการรับการแจ้งเตือน 30 นาทีและ 10 นาทีก่อนที่เซสชันของคุณเองจะจบ ให้เปิด<a href="./header.html#session-monitor">ตัวตรวจสอบเซสชัน</a> แล้วเลือก <strong>การยุติเนื่องจากไม่ใช้งานที่ใกล้ที่สุด พร้อมการแจ้งเตือน</strong> ในการตั้งค่าของตัวตรวจสอบ การแจ้งเตือนจะมาเฉพาะขณะที่เปิด WebUI อยู่ และจะไม่มีการแจ้งเตือนนี้สำหรับ <strong>ตัวตรวจสอบการใช้งาน</strong></p>
 <h2 data-bai-block="13" id="session_idle_checks-วธวดการใชทรพยากร">วิธีวัดการใช้ทรัพยากร<a class="hash-link" href="#session_idle_checks-วธวดการใชทรพยากร" aria-label="Direct link to วิธีวัดการใช้ทรัพยากร">#</a></h2>
 <p data-bai-block="14">เซสชันใหม่มี <strong>ระยะเวลาผ่อนผัน</strong> ซึ่งแสดงพร้อมเวลาที่เหลือของระยะนี้ ระหว่างนั้น <strong>ตัวตรวจสอบการใช้งาน</strong> จะไม่ยุติเซสชัน แม้จะไม่ได้ใช้งาน</p>
 <p data-bai-block="15">หลังจากนั้น ตัวตรวจสอบจะดูการใช้งานเฉลี่ยในช่วงเวลาล่าสุด ผู้ดูแลระบบเป็นผู้กำหนดความยาวของช่วงนี้ จึงสอบถามได้ การใช้ GPU เพียงครู่เดียวไม่ทำให้ระยะเวลาผ่อนผันเริ่มใหม่ เพราะนับเฉพาะค่าเฉลี่ย ระบบจะไม่ตรวจสอบทรัพยากรที่ไม่มีเกณฑ์หรือที่เซสชันไม่มี</p>

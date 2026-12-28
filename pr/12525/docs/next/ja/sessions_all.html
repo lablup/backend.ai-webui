@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="新規セッション開始" />
   <meta name="twitter:description" content="コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"新規セッション開始","inLanguage":"ja","description":"コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。","dateModified":"2026-12-28T16:43:56.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"新規セッション開始","inLanguage":"ja","description":"コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。","dateModified":"2026-12-28T18:21:31.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
   <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d70494f)">v26.11.0-alpha.0 (d70494f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -259,8 +259,8 @@
 <p data-bai-block="44">専用のメモリを持たず、ホストのメモリを使うアクセラレータもあります。その場合、アクセラレータのメモリは個別に設定できません。</p>
 <p data-bai-block="45">必要な量が現在の空きリソースを超えると、セッションは<strong>PENDING</strong>のまま待機し、必要な量が空くと自動的に開始します。</p>
 <h3 data-bai-block="46" id="sessions_all-エージェントを選択する">エージェントを選択する<a class="hash-link" href="#sessions_all-エージェントを選択する" aria-label="Direct link to エージェントを選択する">#</a></h3>
-<p data-bai-block="47">通常は、セッションを実行するサーバーであるエージェントをスケジューラが選びます。管理者が<strong>エージェントの選択</strong>を表示する設定にしている場合は、候補を自分で指定できます。一覧には、エージェントごとの空きリソースが表示されます。複数選択しても、セッションはそのうちの1つで実行されます。</p>
-<p data-bai-block="48">エージェントを選択できるのは、コンテナが1つのセッションだけです。</p>
+<p data-bai-block="47">通常は、セッションを実行するサーバーであるエージェントをスケジューラが選びます。管理者が<strong>エージェントの選択</strong>を表示する設定にしている場合は、使いたいエージェントを自分で指定できます。一覧には、エージェントごとの空きリソースが表示されます。</p>
+<p data-bai-block="48">選択したエージェントに十分な空きリソースがあれば、スケジューラはそのエージェントを使います。足りない場合、セッションは別のエージェントで実行されます。選択したエージェントだけを使うように管理者が設定している場合は、空きが出るまで待機します。</p>
 <h3 data-bai-block="49" id="sessions_all-複数のコンテナを使う">複数のコンテナを使う<a class="hash-link" href="#sessions_all-複数のコンテナを使う" aria-label="Direct link to 複数のコンテナを使う">#</a></h3>
 <p data-bai-block="50">1つのセッションを複数のコンテナで実行するには、<strong>クラスターモード</strong>で<strong>マルチ</strong>または<strong>シングル</strong>を選択し、その下でノードまたはコンテナの数を設定します。どのコンテナにも、上で設定したリソースが割り当てられます。2以上にすると、アクセラレータの量は整数でしか設定できません。どちらを選ぶかは、<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>で説明しています。</p>
 <p><figure data-bai-block="51" class="doc-figure"><img src="./images/cluster_mode.webp" alt="" class="doc-image" style="width:652px" loading="lazy" decoding="async" width="1304" height="384" /><figcaption>図 9.6</figcaption></figure>
@@ -288,7 +288,7 @@
 </ol>
 <p><figure data-bai-block="65" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>図 9.8</figcaption></figure>
 </p>
-<p data-bai-block="66">2つのフォルダのコンテナのパスが同じ場合は、どちらかを変更するまで、ランチャーにエラーが表示されます。自動マウントフォルダも対象です。</p>
+<p data-bai-block="66"><code>/home/work</code>の外では、<code>/home</code>、<code>/mnt</code>、<code>/opt</code>、<code>/tmp</code>、<code>/usr</code>などのシステムフォルダの中のパスは使えません。入力時にエラーは表示されませんが、セッションは開始されません。2つのフォルダのコンテナのパスが同じ場合は、どちらかを変更するまで、ランチャーにエラーが表示されます。自動マウントフォルダも対象です。</p>
 <p data-bai-block="67">一覧の<strong>招待済み</strong>は、共有されたフォルダのうち、現在のプロジェクトにも<strong>マイプロジェクト</strong>にも属さないものを示します。選択したフォルダの中を見たり、ファイルをアップロードしたりするには、フォルダ名をクリックします。<a href="./vfolder.html#explore-folder">フォルダエクスプローラー</a>が開きます。</p>
 <p data-bai-block="68"><a href="./mount_vfolder.html#automount-folder">自動マウント</a>を設定したフォルダは、選択しなくてもマウントされます。対象のフォルダは<strong>自動マウントフォルダ</strong>に表示されます。</p>
 <p data-bai-block="69">共有が終了したなどの理由でマウントできなくなったフォルダは、選択から外れ、通知が表示されます。</p>

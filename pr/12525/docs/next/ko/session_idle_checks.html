@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="유휴 세션" />
   <meta name="twitter:description" content="너무 오래 실행되거나 거의 쓰지 않는 세션은 Backend.AI가 자동으로 종료합니다. 언제 종료될지 미리 보고 대비할 수 있습니다. 어떤 검사를 적용하고 기준을 얼마로 할지는 관리자가 정합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"유휴 세션","inLanguage":"ko","description":"너무 오래 실행되거나 거의 쓰지 않는 세션은 Backend.AI가 자동으로 종료합니다. 언제 종료될지 미리 보고 대비할 수 있습니다. 어떤 검사를 적용하고 기준을 얼마로 할지는 관리자가 정합니다.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/ko/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"유휴 세션","inLanguage":"ko","description":"너무 오래 실행되거나 거의 쓰지 않는 세션은 Backend.AI가 자동으로 종료합니다. 언제 종료될지 미리 보고 대비할 수 있습니다. 어떤 검사를 적용하고 기준을 얼마로 할지는 관리자가 정합니다.","dateModified":"2026-12-28T18:14:45.000Z","url":"https://webui.docs.backend.ai/next/ko/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d70494f)">v26.11.0-alpha.0 (d70494f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -193,7 +193,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="11">마운트한 폴더가 없는 세션이면 Jupyter의 파일 목록 같은 곳에서 파일을 내 컴퓨터로 내려받으세요. 실행 중인 세션에는 폴더를 추가할 수 없습니다.</p>
-<p data-bai-block="12"><strong>최대 세션 수명 시간</strong>과 <strong>네트워크 트래픽 기반 유휴 시간</strong>은 남은 시간이 4시간보다 적으면 주황색, 1시간보다 적으면 빨간색으로 나옵니다. 내 세션이 끝나기 30분 전과 10분 전에 알림을 받으려면 <a href="./header.html#session-monitor">세션 모니터</a>를 켭니다. <strong>사용량 기반 자원 수거</strong>로 끝날 때는 이 알림이 오지 않습니다.</p>
+<p data-bai-block="12"><strong>최대 세션 수명 시간</strong>과 <strong>네트워크 트래픽 기반 유휴 시간</strong>은 남은 시간이 4시간보다 적으면 주황색, 1시간보다 적으면 빨간색으로 나옵니다. 내 세션이 끝나기 30분 전과 10분 전에 알림을 받으려면 <a href="./header.html#session-monitor">세션 모니터</a>를 켜고, 모니터의 설정에서 <strong>가장 가까운 유휴 종료와 알림</strong>을 선택합니다. 알림은 WebUI가 열려 있는 동안에만 옵니다. <strong>사용량 기반 자원 수거</strong>로 끝날 때는 이 알림이 오지 않습니다.</p>
 <h2 data-bai-block="13" id="session_idle_checks-자원-사용률을-재는-방법">자원 사용률을 재는 방법<a class="hash-link" href="#session_idle_checks-자원-사용률을-재는-방법" aria-label="Direct link to 자원 사용률을 재는 방법">#</a></h2>
 <p data-bai-block="14">새 세션에는 유예 기간이 있으며, <strong>최초 회수 판단까지</strong> 남은 시간으로 나옵니다. 이 기간에는 세션을 쓰지 않아도 <strong>사용량 기반 자원 수거</strong>로 종료되지 않습니다.</p>
 <p data-bai-block="15">그다음부터는 관리자가 정한 최근 기간의 평균 사용률을 봅니다. 기간이 얼마인지는 관리자에게 물어보세요. GPU를 잠깐 써도 유예 기간이 다시 시작되지는 않으며, 평균만 따집니다. 기준이 없거나 세션에 없는 자원은 검사하지 않습니다.</p>

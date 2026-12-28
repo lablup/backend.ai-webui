@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Idle Sessions" />
   <meta name="twitter:description" content="You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens.","dateModified":"2026-12-28T17:06:30.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens.","dateModified":"2026-12-28T18:14:45.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8108873)">v26.11.0-alpha.0 (8108873)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d70494f)">v26.11.0-alpha.0 (d70494f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -193,7 +193,7 @@
 </tr>
 </tbody></table>
 <p data-bai-block="11">If the session has no mounted folder, download the files to your computer, for example from the file list of Jupyter. You cannot add a folder to a running session.</p>
-<p data-bai-block="12">The time left for <strong>Max Session Lifetime</strong> and <strong>Network Idle Timeout</strong> is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the <a href="./header.html#session-monitor">session monitor</a>. It gives no such notification for the <strong>Utilization Checker</strong>.</p>
+<p data-bai-block="12">The time left for <strong>Max Session Lifetime</strong> and <strong>Network Idle Timeout</strong> is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the <a href="./header.html#session-monitor">session monitor</a>, open its settings and select <strong>Nearest idle termination, with alerts</strong>. The notification comes only while the WebUI is open. There is none for the <strong>Utilization Checker</strong>.</p>
 <h2 data-bai-block="13" id="session_idle_checks-how-resource-use-is-measured">How resource use is measured<a class="hash-link" href="#session_idle_checks-how-resource-use-is-measured" aria-label="Direct link to How resource use is measured">#</a></h2>
 <p data-bai-block="14">A new session has a <strong>Grace Period</strong>, and you see how much of it is left. The <strong>Utilization Checker</strong> does not terminate it during this time, even if it is idle.</p>
 <p data-bai-block="15">After that, the checker looks at the average use over a recent period. Your administrator sets how long it is and can tell you. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold, or that the session does not have, are not checked.</p>

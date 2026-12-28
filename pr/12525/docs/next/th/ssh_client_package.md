@@ -37,6 +37,8 @@ backend.ai --help
 
 ### รันด้วย Docker
 
+โดยปกติให้[ติดตั้งไคลเอนต์ด้วย pip](#prepare-directly-from-host-with-a-python-virtual-environment) อิมเมจนี้มีเฉพาะบางเวอร์ชัน หาก Docker แจ้งว่าไม่พบอิมเมจ ให้ติดตั้งด้วย pip
+
 ```bash
 export VERSION="<เวอร์ชันของเซิร์ฟเวอร์>"
 docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash

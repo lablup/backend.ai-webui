@@ -37,6 +37,8 @@ The tab also offers the client as one file for Linux and for Macs with Apple Sil
 
 ### Run it with Docker
 
+Normally, [install the client with pip](#prepare-directly-from-host-with-a-python-virtual-environment). This image exists for some versions only. If Docker reports that it cannot find the image, use pip.
+
 ```bash
 export VERSION="<version of your server>"
 docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash

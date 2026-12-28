@@ -94,9 +94,9 @@ If you ask for more than what is free now, the session waits as **PENDING** unti
 
 ### Select an agent
 
-By default the scheduler chooses the agent, the server that runs the session. If your administrator shows **Select Agent**, you can name candidates instead. The list shows what is free on each agent. Even if you select several, the session runs on one of them.
+By default the scheduler chooses the agent, the server that runs the session. If your administrator shows **Select Agent**, you can name the agents you prefer. The list shows what is free on each agent.
 
-Selecting an agent is supported only for sessions with a single container.
+The scheduler uses the agents you selected if they have enough free resources. If not, the session runs on another agent, or waits if your administrator allows only the selected ones.
 
 ### Use several containers
 
@@ -128,7 +128,7 @@ Only files in a mounted folder survive the session. You can mount the same folde
 
 ![=700px](images/launch_session_data.webp)
 
-If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
+Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The launcher does not warn you, but the session does not start. If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
 
 In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, or to upload files to it, click its name. The [folder explorer](vfolder.md#explore-folder) opens.
 

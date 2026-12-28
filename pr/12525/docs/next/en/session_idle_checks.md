@@ -25,7 +25,7 @@ The first two checks below are listed by name. The **Utilization Checker** is sh
 
 If the session has no mounted folder, download the files to your computer, for example from the file list of Jupyter. You cannot add a folder to a running session.
 
-The time left for **Max Session Lifetime** and **Network Idle Timeout** is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the [session monitor](header.md#session-monitor). It gives no such notification for the **Utilization Checker**.
+The time left for **Max Session Lifetime** and **Network Idle Timeout** is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the [session monitor](header.md#session-monitor), open its settings and select **Nearest idle termination, with alerts**. The notification comes only while the WebUI is open. There is none for the **Utilization Checker**.
 
 ## How resource use is measured
 

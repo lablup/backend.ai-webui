@@ -37,6 +37,8 @@ backend.ai --help
 
 ### Dockerで実行する
 
+通常は、[クライアントをpipでインストール](#prepare-directly-from-host-with-a-python-virtual-environment)してください。このイメージがあるのは、一部のバージョンだけです。イメージが見つからないと表示された場合は、pipでインストールします。
+
 ```bash
 export VERSION="<サーバーのバージョン>"
 docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
