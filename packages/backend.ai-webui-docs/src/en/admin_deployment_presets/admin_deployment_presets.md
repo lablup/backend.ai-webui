@@ -15,6 +15,7 @@ A preset holds an image, a runtime, resources, and the other settings of a deplo
 
 If a deployment already works well, you can start from it: in its **Revision History**, click **Create preset from this**.
 
+<a id="preset-review-step"></a>
 <a id="create-a-deployment-preset"></a>
 
 ## Create a deployment preset
@@ -60,7 +61,6 @@ If a deployment already works well, you can start from it: in its **Revision His
 
 The command that starts the model server itself belongs in **Service Configuration**, not in **Startup Command**.
 
-<a id="preset-review-step"></a>
 <a id="edit-a-deployment-preset"></a>
 
 ## Edit a deployment preset

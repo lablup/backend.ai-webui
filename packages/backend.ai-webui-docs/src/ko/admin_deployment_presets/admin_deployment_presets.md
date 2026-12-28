@@ -15,6 +15,7 @@ navTitle: 배포 프리셋
 
 이미 잘 동작하는 배포가 있으면 그 설정으로 시작할 수 있습니다. 배포의 **리비전 히스토리**에서 **이 리비전으로 프리셋 생성**을 클릭합니다.
 
+<a id="preset-review-step"></a>
 <a id="create-a-deployment-preset"></a>
 
 ## 배포 프리셋 생성하기
@@ -60,7 +61,6 @@ navTitle: 배포 프리셋
 
 모델 서버를 시작하는 명령은 **실행 준비 명령어**가 아니라 **서비스 구성**에 입력합니다.
 
-<a id="preset-review-step"></a>
 <a id="edit-a-deployment-preset"></a>
 
 ## 배포 프리셋 수정하기
