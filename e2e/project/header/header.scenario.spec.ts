@@ -4,6 +4,7 @@ import {
   signIn,
   uniqueName,
 } from '../../utils/scenario-account';
+import { removeFolders } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
 import {
   loginAsUser,
@@ -137,29 +138,7 @@ test.describe('Header scenarios', { tag: ['@header'] }, () => {
     async ({ page, request, cleanup }) => {
       const account = await createAccount(cleanup);
       const folderName = uniqueName('noti');
-      cleanup(async () => {
-        const { adminVFolders } = await apiGql<{
-          adminVFolders: { items: { entityId: string }[] };
-        }>(
-          `query ($name: String!) {
-             adminVFolders(filter: { name: { equals: $name } }) {
-               items { entityId }
-             }
-           }`,
-          { name: folderName },
-        );
-        for (const { entityId } of adminVFolders.items) {
-          const id = { id: entityId };
-          await apiGql(
-            `mutation ($id: UUID!) { deleteVFolder(id: $id) { entityId } }`,
-            id,
-          );
-          await apiGql(
-            `mutation ($id: UUID!) { purgeVFolder(id: $id) { entityId } }`,
-            id,
-          );
-        }
-      });
+      cleanup(() => removeFolders(folderName));
 
       await signIn(page, request, account);
       // Creating a folder is what puts an entry in the list.

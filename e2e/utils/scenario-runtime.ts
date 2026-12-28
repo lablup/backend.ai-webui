@@ -10,6 +10,7 @@ type Cleanup = (remove: () => Promise<unknown>) => void;
 
 export async function createRuntimeVariant(cleanup: Cleanup) {
   const name = uniqueName('variant');
+  cleanup(() => removeRuntimeVariant(name));
   const { adminCreateRuntimeVariant } = await apiGql<{
     adminCreateRuntimeVariant: { entityId: string };
   }>(
@@ -18,14 +19,24 @@ export async function createRuntimeVariant(cleanup: Cleanup) {
      }`,
     { input: { name, description: 'Made by a scenario' } },
   );
-  const id = adminCreateRuntimeVariant.entityId;
-  cleanup(() =>
-    apiGql(
-      `mutation ($id: UUID!) { purgeRuntimeVariant(id: $id) { entityId } }`,
-      { id },
-    ),
+  return { entityId: adminCreateRuntimeVariant.entityId, name };
+}
+
+async function removeRuntimeVariant(name: string) {
+  const { adminRuntimeVariants } = await apiGql<{
+    adminRuntimeVariants: { items: { entityId: string }[] };
+  }>(
+    `query ($filter: AdminRuntimeVariantFilter) {
+       adminRuntimeVariants(filter: $filter, limit: 1) { items { entityId } }
+     }`,
+    { filter: { name: { equals: name } } },
   );
-  return { entityId: id, name };
+  const variant = adminRuntimeVariants.items[0];
+  if (!variant) return;
+  await apiGql(
+    `mutation ($id: UUID!) { purgeRuntimeVariant(id: $id) { entityId } }`,
+    { id: variant.entityId },
+  );
 }
 
 export type ServerParameter = {

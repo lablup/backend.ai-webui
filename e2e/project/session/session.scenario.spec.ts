@@ -1,5 +1,6 @@
 // Scenario tests of the Sessions feature (rules: e2e/README.md).
 import { apiGql, test } from '../../utils/scenario-api';
+import { imageId, resourceGroupId } from '../../utils/scenario-project';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { expect as baseExpect, type Page } from '@playwright/test';
 
@@ -73,15 +74,9 @@ const createSession = async (
   name: string,
   input: Record<string, unknown> = {},
 ) => {
-  const { myProjects, adminImages, adminResourceGroups } = await apiGql<{
+  const { myProjects } = await apiGql<{
     myProjects: { items: { entityId: string; name: string }[] };
-    adminImages: { items: { entityId: string }[] };
-    adminResourceGroups: { items: { entityId: string; name: string }[] };
-  }>(
-    `{ myProjects(limit: 100) { items { entityId name } }
-       adminImages(limit: 1) { items { entityId } }
-       adminResourceGroups { items { entityId name } } }`,
-  );
+  }>(`{ myProjects(limit: 100) { items { entityId name } } }`);
   endSessionsAfter(cleanup, name);
   const { createSession: created } = await apiGql<{
     createSession: { entityId: string };
@@ -92,10 +87,8 @@ const createSession = async (
     {
       input: {
         projectId: myProjects.items.find((p) => p.name === 'default')!.entityId,
-        imageId: adminImages.items[0].entityId,
-        resourceGroupId: adminResourceGroups.items.find(
-          (g) => g.name === 'default',
-        )!.entityId,
+        imageId: await imageId(),
+        resourceGroupId: await resourceGroupId(),
         name,
         sessionType: 'INTERACTIVE',
         resources: [
@@ -666,6 +659,8 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
       await expect(option).toContainText(
         'Exceeds the resources you can allocate with the current resource group and image',
       );
+      // The launcher may still be reading the presets through the mock.
+      await page.unrouteAll({ behavior: 'wait' });
     },
   );
 

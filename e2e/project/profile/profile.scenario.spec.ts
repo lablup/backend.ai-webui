@@ -34,7 +34,9 @@ test.describe('Profile scenarios', { tag: ['@profile'] }, () => {
       // The current address stays in the list, so the account keeps its access.
       const addresses = [myClientIp.clientIp, '203.0.113.7'];
       // The server stores each address as a network.
-      const stored = addresses.map((address) => `${address}/32`);
+      const stored = addresses.map(
+        (address) => `${address}/${address.includes(':') ? 128 : 32}`,
+      );
       const fullName = uniqueName('name');
 
       await openMyAccount(page);

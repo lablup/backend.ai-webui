@@ -53,21 +53,16 @@ test.describe(
         await signIn(page, request, admin);
         await navigateTo(page, 'admin/dashboard');
 
-        await expect(card(page, 'activeAgents')).toBeVisible();
+        await expect(card(page, 'activeAgents')).toContainText(/ALIVE\s*[1-9]/);
         // Every project is counted, so at least this test's session runs.
         await expect(
           card(page, 'projectSessionStatus').getByRole('button', {
             name: /^Running [1-9]/,
           }),
         ).toBeVisible();
-        // The resources of the agents, beside the sessions.
-        for (const heading of [
-          'Agent Statistics',
-          'Total Resources in Resource Group',
-        ]) {
-          await expect(
-            page.getByRole('heading', { name: heading, exact: true }),
-          ).toBeVisible();
+        // The resources of the agents, with this test's session using CPU.
+        for (const key of ['agentStats', 'totalResourceWithinResourceGroup']) {
+          await expect(card(page, key)).toContainText(/CPU\s*[1-9]/);
         }
       },
     );

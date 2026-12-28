@@ -1,4 +1,5 @@
 // Scenario tests of the Domain session feature (rules: e2e/README.md).
+import { createDomain } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
 import {
   createProject,
@@ -24,26 +25,10 @@ test.describe('Domain session scenarios', { tag: ['@domain-session'] }, () => {
       const mark = uniqueName('ds');
 
       // Another domain, able to run a session.
-      const domainName = uniqueName('dom');
-      const { adminCreateDomain } = await apiGql<{
-        adminCreateDomain: { entityId: string };
-      }>(
-        `mutation ($input: CreateDomainInput!) {
-           adminCreateDomain(input: $input) { entityId }
-         }`,
-        { input: { name: domainName } },
+      const { entityId: otherDomainId, name: domainName } = await createDomain(
+        cleanup,
+        'dom',
       );
-      const otherDomainId = adminCreateDomain.entityId;
-      cleanup(async () => {
-        await apiGql(
-          `mutation ($id: UUID!) { deleteDomain(id: $id) { entityId } }`,
-          { id: otherDomainId },
-        );
-        await apiGql(
-          `mutation ($id: UUID!) { purgeDomain(id: $id) { entityId } }`,
-          { id: otherDomainId },
-        );
-      });
       await apiGql(
         `mutation ($input: DomainResourceGroupPairInput!) {
            linkDomainResourceGroup(input: $input) { __typename }

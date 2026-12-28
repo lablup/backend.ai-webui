@@ -6,7 +6,7 @@ import {
   type ScenarioAccount,
 } from '../../utils/scenario-account';
 import { gql, test } from '../../utils/scenario-api';
-import { webServerEndpoint } from '../../utils/test-util';
+import { webServerEndpoint, webuiEndpoint } from '../../utils/test-util';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { generateKeyPairSync } from 'node:crypto';
 
@@ -244,7 +244,34 @@ test.describe('Settings scenarios', { tag: ['@settings'] }, () => {
       const name = 'Edit Bootstrap Script';
       const dialog = page.getByRole('dialog', { name });
 
+      // A stored script to replace: the editor shows it once it has read it,
+      // and only then keeps what is typed.
+      const stored = 'echo e2e-stored';
+      const { myUser } = await gql<{ myUser: { entityId: string } }>(
+        page,
+        `{ myUser { entityId } }`,
+      );
+      const { createBootstrapScript } = await gql<{
+        createBootstrapScript: { fieldId: string };
+      }>(
+        page,
+        `mutation ($input: CreateBootstrapScriptInput!) {
+           createBootstrapScript(input: $input) { fieldId }
+         }`,
+        { input: { userId: myUser.entityId, script: stored } },
+      );
+      await gql(
+        page,
+        `mutation ($id: UUID!) {
+           switchDefaultBootstrapScript(id: $id) { fieldId }
+         }`,
+        { id: createBootstrapScript.fieldId },
+      );
+
       await openScript(page, 'items-edit-bootstrap-script');
+      await expect(
+        dialog.getByRole('textbox', { name: 'Shell Script' }),
+      ).toContainText(stored);
       await typeScript(page, name, script);
       await dialog.getByRole('button', { name: 'Save And Close' }).click();
       await expect(dialog).toBeHidden();
@@ -476,7 +503,10 @@ test.describe('Settings scenarios', { tag: ['@settings'] }, () => {
       const devTool = ['www.react-grab.com', 'fonts.googleapis.com'];
       const outbound: string[] = [];
       await page.route(
-        (url) => !['127.0.0.1', 'localhost'].includes(url.hostname),
+        (url) =>
+          ![webuiEndpoint, webServerEndpoint].some(
+            (endpoint) => new URL(endpoint).hostname === url.hostname,
+          ),
         (route) => {
           const { hostname, href } = new URL(route.request().url());
           if (!devTool.includes(hostname)) outbound.push(href);

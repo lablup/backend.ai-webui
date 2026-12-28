@@ -3,9 +3,12 @@
 import { resolveE2EParts } from '../../e2e-parts';
 import { uniqueName } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
+import { runnableImage } from '../../utils/scenario-project';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { clickRowAction } from '../../utils/user-profile-util';
 import { expect, type Page } from '@playwright/test';
+import { readFileSync } from 'fs';
+import path from 'path';
 
 const LIST = { type: 'route', description: '/admin/deployments' };
 
@@ -52,34 +55,32 @@ async function removePreset(name: string) {
 
 /** The `nim` runtime and a ready image no other test registered. */
 async function presetParts() {
-  const { adminRuntimeVariants, adminImages } = await apiGql<{
+  const { adminRuntimeVariants } = await apiGql<{
     adminRuntimeVariants: { items: { entityId: string }[] };
-    adminImages: { items: { entityId: string; image: string }[] };
   }>(`{ adminRuntimeVariants(filter: { name: { equals: "nim" } }) {
           items { entityId }
-        }
-        adminImages(filter: { state: { equals: READY } }, limit: 100) {
-          items { entityId image }
         } }`);
-  const image = adminImages.items.find((i) => !i.image.startsWith('e2e-'))!;
+  const image = await runnableImage();
   return {
     runtimeVariantId: adminRuntimeVariants.items[0].entityId,
     imageId: image.entityId,
-    imageName: image.image,
+    imageName: image.name,
+    architecture: image.architecture,
   };
 }
 
 async function createPreset(cleanup: Cleanup) {
   const name = uniqueName('preset');
   cleanup(() => removePreset(name));
-  const { imageName: _, ...ids } = await presetParts();
+  const { runtimeVariantId, imageId } = await presetParts();
   await apiGql(
     `mutation ($input: CreateDeploymentRevisionPresetInput!) {
        adminCreateDeploymentRevisionPreset(input: $input) { entityId }
      }`,
     {
       input: {
-        ...ids,
+        runtimeVariantId,
+        imageId,
         name,
         description: 'Before',
         clusterMode: 'SINGLE_NODE',
@@ -93,6 +94,39 @@ async function createPreset(cleanup: Cleanup) {
     },
   );
   return name;
+}
+
+/**
+ * How the image picker shows a canonical name `<registry>/<path>:<tag>`: the
+ * last path part, aliased or start-cased, and the first piece of the tag.
+ */
+function shownImage(canonical: string) {
+  // A registry port has a `:` too: the tag's is the one after the last `/`.
+  const [base, tag = ''] = canonical.split('/').pop()!.split(':');
+  const { tagAlias, tagReplace } = JSON.parse(
+    readFileSync(
+      path.join(__dirname, '../../../resources/image_metadata.json'),
+      'utf8',
+    ),
+  ) as Record<'tagAlias' | 'tagReplace', Record<string, string>>;
+  const rule = Object.entries(tagReplace).find(([from]) =>
+    new RegExp(from).test(base),
+  );
+  const alias =
+    tagAlias[base] ?? (rule && base.replace(new RegExp(rule[0]), rule[1]));
+  return {
+    name: alias
+      ? new RegExp(`^${alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
+      : // Start case splits words at `-`, `_` and between letters and digits.
+        new RegExp(
+          `^${base
+            .match(/[a-z]+|\d+|\./gi)!
+            .map((word) => (word === '.' ? '\\.' : word))
+            .join('[ _-]*')}$`,
+          'i',
+        ),
+    version: tag.split(/[^a-zA-Z\d.]+/)[0],
+  };
 }
 
 const rowOf = (page: Page, name: string) =>
@@ -136,7 +170,7 @@ test.describe(
         ],
       },
       async ({ page, request, cleanup }) => {
-        const { imageName, ...parts } = await presetParts();
+        const { imageName, architecture, ...parts } = await presetParts();
         const name = uniqueName('preset');
         cleanup(() => removePreset(name));
 
@@ -156,16 +190,35 @@ test.describe(
           .getByRole('combobox', { name: 'Image', exact: true })
           .click();
         const picker = page.getByRole('dialog', { name: 'Image', exact: true });
-        // The list shows `lablup/my-kernel:tag` as "My Kernel".
-        const shownName = new RegExp(
-          imageName.split(':')[0].split('/').pop()!.replace(/[-_]/g, '.'),
-          'i',
-        );
+        // The canonical name is what the picker's search matches.
+        const searched = page.waitForResponse((response) => {
+          const request = response.request();
+          return (
+            !!request
+              .postData()
+              ?.includes('query BAIScopedImageSelectPaginatedQuery') &&
+            request.postDataJSON().variables.filter?.name?.contains ===
+              imageName
+          );
+        });
         await picker
           .getByRole('combobox', { name: 'Search options' })
-          .fill(imageName.split(':')[0]);
-        // Named, so the unfiltered list shown before the search answers is not picked.
-        await picker.getByRole('option', { name: shownName }).first().click();
+          .fill(imageName);
+        const { data } = await (await searched).json();
+        const options = picker.getByRole('option');
+        // The unfiltered list stays until the search's rows are shown.
+        await expect(options).toHaveCount(
+          data.publicImages.items.length +
+            (data.scopedImages?.items.length ?? 0),
+        );
+        const shown = shownImage(imageName);
+        // A longer tag contains this one and sorts after it: take the first.
+        await options
+          .filter({ has: page.getByText(shown.name) })
+          .filter({ has: page.getByText(shown.version, { exact: true }) })
+          .filter({ has: page.getByText(architecture, { exact: true }) })
+          .first()
+          .click();
         await expect(picker).toBeHidden();
         await page
           .getByRole('spinbutton', { name: 'CPU', exact: true })
@@ -247,7 +300,10 @@ test.describe(
             resourceSlots: before!.resourceSlots,
           });
         await openList(page, name);
-        await expect(rowOf(page, name)).toBeVisible();
+        // The description column is hidden; the row shows the new replica count.
+        await expect(
+          rowOf(page, name).getByRole('cell', { name: '3', exact: true }),
+        ).toBeVisible();
       },
     );
 
