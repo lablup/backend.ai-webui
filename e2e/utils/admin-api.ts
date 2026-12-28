@@ -64,17 +64,28 @@ export async function gqlAdmin<T = any>(
 }
 
 /**
+ * True only when `createdAt` is a readable time more than `minAgeMs` ago. A
+ * missing or unreadable time counts as new, so a sweep keeps what it cannot date.
+ */
+function isOlderThan(
+  createdAt: string | null | undefined,
+  minAgeMs: number,
+): boolean {
+  const created = new Date(createdAt ?? NaN).getTime();
+  return Number.isFinite(created) && Date.now() - created > minAgeMs;
+}
+
+/**
  * Lists every user whose email matches `pattern`, across all statuses
  * (`is_active: null` returns active + inactive). Pagination-immune.
  */
 export async function listUsersByPattern(
   api: APIRequestContext,
   pattern: RegExp,
-): Promise<Array<{ email: string }>> {
-  const data = await gqlAdmin<{ users: Array<{ email: string }> }>(
-    api,
-    `query { users(is_active: null) { email } }`,
-  );
+): Promise<Array<{ email: string; created_at: string | null }>> {
+  const data = await gqlAdmin<{
+    users: Array<{ email: string; created_at: string | null }>;
+  }>(api, `query { users(is_active: null) { email created_at } }`);
   return (data.users ?? []).filter((u) => pattern.test(u.email));
 }
 
@@ -160,6 +171,25 @@ export async function sweepProfileTestUsersViaApi(
   return purged;
 }
 
+/**
+ * Purges every user whose email matches `pattern` and that is older than
+ * `minAgeMs`. A purge cannot be undone, so the gate is a day: no run lasts that
+ * long, and another run's account is never taken while it is in use.
+ */
+export async function sweepStaleUsersViaApi(
+  api: APIRequestContext,
+  pattern: RegExp,
+  minAgeMs = 24 * 60 * 60 * 1000,
+): Promise<number> {
+  const matches = await listUsersByPattern(api, pattern);
+  let purged = 0;
+  for (const { email, created_at } of matches) {
+    if (!isOlderThan(created_at, minAgeMs)) continue;
+    if (await purgeUserViaApi(api, email)) purged++;
+  }
+  return purged;
+}
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -180,25 +210,40 @@ function toRawUUID(id: string): string {
   return raw;
 }
 
+/** `deleteModelDeployment` is a soft-delete: the row stays with these statuses. */
+const LIVE_DEPLOYMENT_STATUS_FILTER = { notIn: ['STOPPING', 'STOPPED'] };
+
 /**
- * Lists every deployment whose display name matches `pattern`. `limit: 300`
- * comfortably covers realistic leak volumes without needing offset
- * pagination.
+ * Lists every live deployment whose display name matches `pattern`.
+ * `limit: 300` comfortably covers realistic leak volumes without needing offset
+ * pagination. Soft-deleted deployments are filtered out server-side, so the
+ * stopped rows of earlier runs cannot fill the window and hide a live leak.
  */
-export async function listDeploymentsByPattern(
+export async function listLiveDeploymentsByPattern(
   api: APIRequestContext,
   pattern: RegExp,
-): Promise<Array<{ id: string; name: string }>> {
+): Promise<Array<{ id: string; name: string; createdAt: string }>> {
   const data = await gqlAdmin<{
     adminDeployments: {
-      edges: Array<{ node: { id: string; metadata: { name: string } } }>;
+      edges: Array<{
+        node: { id: string; metadata: { name: string; createdAt: string } };
+      }>;
     };
   }>(
     api,
-    `query { adminDeployments(limit: 300) { edges { node { id metadata { name } } } } }`,
+    `query($filter: DeploymentFilter) {
+      adminDeployments(filter: $filter, limit: 300) {
+        edges { node { id metadata { name createdAt } } }
+      }
+    }`,
+    { filter: { status: LIVE_DEPLOYMENT_STATUS_FILTER } },
   );
   return (data.adminDeployments?.edges ?? [])
-    .map((e) => ({ id: e.node.id, name: e.node.metadata.name }))
+    .map(({ node }) => ({
+      id: node.id,
+      name: node.metadata.name,
+      createdAt: node.metadata.createdAt,
+    }))
     .filter((d) => pattern.test(d.name));
 }
 
@@ -228,9 +273,11 @@ export async function deleteDeploymentViaApi(
 }
 
 /**
- * Sweep-deletes every deployment whose display name matches `pattern` — by
+ * Sweep-deletes every live deployment whose display name matches `pattern` — by
  * default the `e2e-plan-*` / `e2e-token-*` shells the deployment specs
- * create (deployment-lifecycle.spec.ts / deployment-access-token.spec.ts).
+ * create (deployment-lifecycle.spec.ts / deployment-access-token.spec.ts) —
+ * and that is older than `minAgeMs`, so a concurrent run's in-use deployments
+ * survive.
  * These names are NOT covered by sweepServices'/sweepVFolders' `/e2e-svc-/`
  * `/e2e-mod-/` patterns in global-cleanup.teardown.ts, and the per-test
  * `cleanupDeploymentSafely` (a UI-delete flow, same fragility as the test
@@ -242,14 +289,106 @@ export async function deleteDeploymentViaApi(
 export async function sweepLeftoverDeploymentsViaApi(
   api: APIRequestContext,
   pattern: RegExp = /^e2e-(plan|token)-/i,
+  minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
-  const matches = await listDeploymentsByPattern(api, pattern);
+  const matches = await listLiveDeploymentsByPattern(api, pattern);
   let deleted = 0;
-  for (const { id } of matches) {
+  for (const { id, createdAt } of matches) {
+    if (!isOlderThan(createdAt, minAgeMs)) continue;
     if (await deleteDeploymentViaApi(api, id)) deleted++;
   }
   if (deleted > 0) {
     console.log(`Swept ${deleted} leftover deployment(s) matching ${pattern}`);
   }
   return deleted;
+}
+
+// Past the trash: the manager is deleting it or already has, so nothing is left to do.
+const PURGED_VFOLDER_STATUSES = new Set([
+  'delete-ongoing',
+  'delete-complete',
+  'delete-error',
+]);
+const VFOLDER_PURGE_DEADLINE_MS = 15_000;
+const VFOLDER_PURGE_POLL_MS = 500;
+
+interface VFolderRow {
+  id: string;
+  name: string;
+  status: string;
+  created_at: string | null;
+}
+
+async function listVFolders(
+  api: APIRequestContext,
+  filter: string,
+): Promise<VFolderRow[]> {
+  const data = await gqlAdmin<{ vfolder_list: { items: VFolderRow[] } }>(
+    api,
+    `query($filter: String) {
+      vfolder_list(limit: 500, offset: 0, filter: $filter) {
+        items { id name status created_at }
+      }
+    }`,
+    { filter },
+  );
+  return data.vfolder_list.items;
+}
+
+/** Moves one folder to the trash when it is not there yet, then deletes it for good. */
+async function purgeVFolderViaApi(
+  api: APIRequestContext,
+  { id, name }: VFolderRow,
+): Promise<void> {
+  // Another folder may have the same name, so the id picks the one to delete.
+  const readStatus = async () =>
+    (await listVFolders(api, `name == ${JSON.stringify(name)}`)).find(
+      (folder) => folder.id === id,
+    )?.status;
+  const deadline = Date.now() + VFOLDER_PURGE_DEADLINE_MS;
+  for (;;) {
+    const status = await readStatus();
+    if (!status || PURGED_VFOLDER_STATUSES.has(status)) return;
+    const res =
+      status === 'delete-pending'
+        ? await api.post('/func/folders/delete-from-trash-bin', {
+            data: { vfolder_id: id },
+          })
+        : await api.delete('/func/folders', { data: { vfolder_id: id } });
+    // Only a folder the manager moved on meanwhile is worth another look.
+    if (!res.ok() && (await readStatus()) === status) {
+      throw new Error(`${status}: ${res.status()} ${await res.text()}`);
+    }
+    if (Date.now() >= deadline) throw new Error(`still ${status}`);
+    await new Promise((resolve) => setTimeout(resolve, VFOLDER_PURGE_POLL_MS));
+  }
+}
+
+/**
+ * Permanently deletes the `e2e-*` / `.e2e-*` folders older than `minAgeMs`: the
+ * leftovers of an earlier run. A day, because no spec keeps a folder that long.
+ * Best-effort: a folder the manager refuses (still mounted) is skipped.
+ */
+export async function sweepStaleE2EVFoldersViaApi(
+  api: APIRequestContext,
+  minAgeMs = 24 * 60 * 60 * 1000,
+): Promise<number> {
+  let removed = 0;
+  const folders = await listVFolders(
+    api,
+    '((name ilike "e2e-%") | (name ilike ".e2e-%")) & (status != "delete-complete")',
+  );
+  for (const folder of folders) {
+    if (PURGED_VFOLDER_STATUSES.has(folder.status)) continue;
+    if (!isOlderThan(folder.created_at, minAgeMs)) continue;
+    try {
+      await purgeVFolderViaApi(api, folder);
+      removed++;
+    } catch (error) {
+      console.warn(
+        `[admin-api] could not remove folder "${folder.name}" (skipping): ${String(error).slice(0, 300)}`,
+      );
+    }
+  }
+  return removed;
 }
