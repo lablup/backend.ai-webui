@@ -153,21 +153,35 @@ const Panel = ({ provider }: { provider: ChatProviderData }) => {
   );
 };
 
-const renderPanel = async (provider: Partial<ChatProviderData>) => {
+const renderPanel = async (
+  provider: Partial<ChatProviderData>,
+  tokens: string[] = ['deployment-token'],
+) => {
   const environment = createMockEnvironment();
   const resolveDeployment = (operation: OperationDescriptor) =>
     MockPayloadGenerator.generate(operation, {
       ModelDeployment: () => {
         const id = operation.request.variables.deploymentId;
+        const isPrevious = atob(id) === 'ModelDeployment:previous';
         return {
           id,
           networkAccess: {
-            endpointUrl:
-              atob(id) === 'ModelDeployment:previous'
-                ? PREVIOUS_DEPLOYMENT_URL
-                : DEPLOYMENT_URL,
+            endpointUrl: isPrevious ? PREVIOUS_DEPLOYMENT_URL : DEPLOYMENT_URL,
           },
           replicaState: { desiredReplicaCount: 1 },
+          accessTokens: {
+            edges: (isPrevious ? ['previous-token'] : tokens).map(
+              (token, index) => ({
+                node: {
+                  token,
+                  createdAt: `2026-01-0${9 - index}T00:00:00Z`,
+                  expiresAt: token.startsWith('expired')
+                    ? '2026-01-10T00:00:00Z'
+                    : null,
+                },
+              }),
+            ),
+          },
         };
       },
     });
@@ -574,16 +588,45 @@ describe('ChatCard request keys', () => {
     expect(getCustomEndpointApiKey(PANEL_ID)).toBe('second-key');
   });
 
-  it('calls a deployment with the chosen token', async () => {
-    await renderPanel({ deploymentId: 'deployment', apiKey: 'chosen-token' });
+  it.each([
+    ['the chosen token', 'older-token', 'Bearer older-token'],
+    [
+      'the newest valid token when none is chosen',
+      undefined,
+      'Bearer newer-token',
+    ],
+    [
+      'the newest valid token in place of a deleted one',
+      'deleted-token',
+      'Bearer newer-token',
+    ],
+    [
+      'the newest valid token in place of an expired one',
+      'expired-token',
+      'Bearer newer-token',
+    ],
+  ])('calls a deployment with %s', async (_name, apiKey, expected) => {
+    await renderPanel({ deploymentId: 'deployment', apiKey }, [
+      'expired-token',
+      'newer-token',
+      'older-token',
+    ]);
     await waitFor(() => expect(sentKeys(DEPLOYMENT_URL)).toHaveLength(1));
 
-    expect(sentKeys(DEPLOYMENT_URL)).toEqual([
-      ['/v1/models', 'Bearer chosen-token'],
-    ]);
+    expect(sentKeys(DEPLOYMENT_URL)).toEqual([['/v1/models', expected]]);
   });
 
-  it('calls a newly chosen deployment without a key until one is chosen', async () => {
+  it('calls a deployment without a key when it has no valid token', async () => {
+    await renderPanel(
+      { deploymentId: 'deployment', apiKey: 'deleted-token' },
+      [],
+    );
+    await waitFor(() => expect(sentKeys(DEPLOYMENT_URL)).toHaveLength(1));
+
+    expect(sentKeys(DEPLOYMENT_URL)).toEqual([['/v1/models', null]]);
+  });
+
+  it('calls a newly chosen deployment with its own token', async () => {
     await renderPanel({ deploymentId: 'previous', apiKey: 'previous-token' });
     await waitFor(() =>
       expect(sentKeys(PREVIOUS_DEPLOYMENT_URL)).toHaveLength(1),
@@ -592,6 +635,8 @@ describe('ChatCard request keys', () => {
     await userEvent.click(screen.getByText('choose deployment'));
     await waitFor(() => expect(sentKeys(DEPLOYMENT_URL)).toHaveLength(1));
 
-    expect(sentKeys(DEPLOYMENT_URL)).toEqual([['/v1/models', null]]);
+    expect(sentKeys(DEPLOYMENT_URL)).toEqual([
+      ['/v1/models', 'Bearer deployment-token'],
+    ]);
   });
 });
