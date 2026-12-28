@@ -835,6 +835,8 @@ test("generateWebDiff — detects new and deleted pages across two languages", a
       writePage(head, lang, "kept", page("<p>Kept page.</p>", { lang, slug: "kept" }));
       writePage(head, lang, "fresh", page("<p>Fresh page.</p>", { lang, slug: "fresh" }));
     }
+    // A page that moved leaves a forward under its old name (ADR 0073).
+    writePage(head, "ko", "gone", "<!doctype html><html><head></head><body></body></html>");
 
     const manifest = await generateWebDiff(makeConfig(root), {
       base,

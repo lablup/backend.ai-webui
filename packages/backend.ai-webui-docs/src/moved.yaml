@@ -30,4 +30,5 @@ deployment.md#choosing-a-token-on-the-chat-page: deployment_access.md#choosing-a
 deployment.md#browsing-and-searching-models: model_store.md#browsing-and-searching-models
 deployment.md#model-card-details: model_store.md#model-card-details
 admin_menu.md#deployment-detail-page: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#project: admin_scheduler.md#editing-fair-share-weights
 admin_menu.md#user: admin_scheduler.md#fair-share-user
