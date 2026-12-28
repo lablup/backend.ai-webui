@@ -161,6 +161,8 @@ The table includes the following columns:
 
 The same bulk operations (Show Usage and Bulk Edit) are available when rows are selected.
 
+<a id="editing-fair-share-weights"></a>
+
 ## Editing fair share weights
 
 To edit the fair share weight for a domain, project, or user, click the **Settings** (gear) action
