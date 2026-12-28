@@ -278,7 +278,6 @@ function reportPersistResult(
 const backgroundSaveListeners = new Set<(chat: ChatHistoryData) => void>();
 
 export function useHistory(id: string, provider: ChatProviderData) {
-  'use memo';
   const { logger } = useBAILogger();
   const { message } = App.useApp();
   const { t } = useTranslation();

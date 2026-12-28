@@ -72,12 +72,12 @@ interface DeploymentStatusCategoryControlProps {
 const DeploymentStatusCategoryControl: React.FC<
   DeploymentStatusCategoryControlProps
 > = ({ value, onChange }) => {
-  'use memo';
   const { t } = useTranslation();
   const servingId = useId();
   const pausedId = useId();
   return (
     <BAISegmentedControl
+      aria-label={t('general.Status')}
       value={value}
       onChange={(next) => onChange(next as DeploymentStatusCategory)}
     >

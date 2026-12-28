@@ -12,7 +12,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  * caller's project memberships.
  */
 export const useModelStoreProject = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const userId: string = baiClient.user_uuid;
 

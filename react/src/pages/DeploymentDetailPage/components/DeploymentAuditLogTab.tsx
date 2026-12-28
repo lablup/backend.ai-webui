@@ -24,7 +24,6 @@ interface DeploymentAuditLogTabProps {
 const DeploymentAuditLogTab: React.FC<DeploymentAuditLogTabProps> = ({
   deploymentId,
 }) => {
-  'use memo';
   const [auditLogQueryRef, loadAuditLogQuery] =
     useQueryLoader<ScopedAuditLogQueryType>(ScopedAuditLogQuery);
 

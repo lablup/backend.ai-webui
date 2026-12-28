@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Sila masukkan kedua-dua registri dan projek.",
     "Project": "Projek",
     "ProjectCreated": "Projek telah berjaya dibuat",
+    "ProjectCreatedWithoutResourceGroups": "Projek telah dibuat, tetapi kumpulan sumbernya tidak disimpan.",
     "ProjectResourcePolicy": "Dasar Sumber",
     "ProjectUpdated": "Projek telah dikemas kini.",
     "Registry": "Registry",

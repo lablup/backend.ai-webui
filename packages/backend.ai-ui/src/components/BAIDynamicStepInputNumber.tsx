@@ -5,10 +5,14 @@
  `BAIDynamicStepInputNumber` — adapter over ui-common `StepNumberInput`
  (FR-4087). It keeps the names its call sites pass: `dynamicSteps` (with its
  default ladder), `disabled`, and `addonAfter`, a unit string shown as
- `units`. Without a `label`, the field is named by its placeholder, then by
- the translated "Select", and the label is hidden.
+ `units`. Without a `label`, the field is named by the enclosing Form.Item's
+ label, its placeholder, then the translated "Select", and the label is hidden.
 */
-import { nodeToAccessibleLabel } from '../helper/astryxLabel';
+import { FormItemInputContext } from '../form-engine';
+import {
+  nodeToAccessibleLabel,
+  resolveAccessibleLabel,
+} from '../helper/astryxLabel';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import {
   StepNumberInput,
@@ -39,7 +43,10 @@ export interface BAIDynamicStepInputNumberProps extends Omit<
   disabled?: boolean;
   /** A unit string, shown in the field. */
   addonAfter?: ReactNode;
-  /** Accessible name. Hidden when absent (the field usually sits under one). */
+  /**
+   * Accessible name; falls back to the enclosing Form.Item's label, then
+   * `placeholder`. Hidden when absent.
+   */
   label?: string;
   /** Accepted and ignored, as before the move. */
   style?: React.CSSProperties;
@@ -63,8 +70,8 @@ const BAIDynamicStepInputNumber: React.FC<BAIDynamicStepInputNumberProps> = ({
   decreaseLabel,
   defaultValue,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
+  const formItemLabel = React.useContext(FormItemInputContext).label;
   return (
     <StepNumberInput
       steps={dynamicSteps}
@@ -78,7 +85,10 @@ const BAIDynamicStepInputNumber: React.FC<BAIDynamicStepInputNumberProps> = ({
       units={
         addonAfter === undefined ? undefined : nodeToAccessibleLabel(addonAfter)
       }
-      label={label ?? placeholder ?? t('general.Select')}
+      label={
+        resolveAccessibleLabel(label, formItemLabel, placeholder) ||
+        t('general.Select')
+      }
       isLabelHidden={isLabelHidden ?? label === undefined}
       increaseLabel={increaseLabel}
       decreaseLabel={decreaseLabel}

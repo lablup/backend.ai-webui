@@ -24,7 +24,6 @@ const useFolderStats = (
   trash: number | null,
   limit: number | null | undefined,
 ): Array<StatRowItem> => {
-  'use memo';
   const { t } = useTranslation();
   return [
     {
@@ -48,7 +47,6 @@ const MineFolders: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // The app-wide FolderInvitationResponseModalOpener opens on `?invitation=true`, as the invitation notification does.
   const [, setInvitationParam] = useQueryState(
@@ -127,7 +125,6 @@ const ProjectFolders: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
 }) => {
-  'use memo';
   // The policy field takes `ID!`, the folder field `UUID!`: the same id twice.
   const variables = useDeferredValue({
     projectId,
@@ -182,7 +179,6 @@ const DomainFolders: React.FC<{ domainId: string; fetchKey: string }> = ({
   domainId,
   fetchKey,
 }) => {
-  'use memo';
   const variables = useDeferredValue({ domainId });
   const data = useLazyLoadQuery<FoldersPanelDomainQuery>(
     graphql`
@@ -224,7 +220,6 @@ const FolderCounts: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return <MineFolders projectId={scope.projectId} fetchKey={fetchKey} />;
@@ -236,7 +231,6 @@ const FolderCounts: React.FC<{ scope: CardScope; fetchKey: string }> = ({
 };
 /** Folders in the page's scope (trash apart) against the folder limit, and the trash. */
 const FoldersPanel: React.FC<PanelComponentProps> = ({ scope, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

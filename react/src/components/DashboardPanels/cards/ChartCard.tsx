@@ -21,7 +21,6 @@ export const chartCard = (
     vars,
     scope,
   }) => {
-    'use memo';
     const { t } = useTranslation();
     const [userInfo] = useCurrentUserInfo();
     // The session source reads a project or domain; the member board counts the viewer's own sessions.

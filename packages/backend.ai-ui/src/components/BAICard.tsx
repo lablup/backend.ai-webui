@@ -225,7 +225,6 @@ const BAICard: React.FC<BAICardProps> = ({
   children,
   ...cardProps
 }) => {
-  'use memo';
   const extraNode =
     extra ||
     (extraButtonTitle ? (

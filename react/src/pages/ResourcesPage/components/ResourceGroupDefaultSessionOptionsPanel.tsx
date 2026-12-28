@@ -36,7 +36,6 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 // TODO(needs-backend): BA-8374 — the spec carries only the image's raw UUID;
 // resolve it here until the manager returns the `ImageV2` node itself.
 const SpecImageMetaRow: React.FC<{ imageId: string }> = ({ imageId }) => {
-  'use memo';
   const { adminImagesV2 } =
     useLazyLoadQuery<ResourceGroupDefaultSessionOptionsPanelImageQuery>(
       graphql`
@@ -72,7 +71,6 @@ interface ResourceGroupDefaultSessionOptionsPanelContentProps {
 const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
   ResourceGroupDefaultSessionOptionsPanelContentProps
 > = ({ resourceGroupFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const [editingSection, setEditingSection] =
@@ -278,7 +276,6 @@ const ResourceGroupDefaultSessionOptionsPanel: React.FC<{
   resourceGroupName: string;
   fetchKey: string;
 }> = ({ resourceGroupName, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   // Its own query and its own pagination args (so its own store record): a
   // manager error inside the options nulls this node, not the drawer's.

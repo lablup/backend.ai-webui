@@ -95,7 +95,6 @@ const defaultSnapshotOf = (tab: TabKey): TabSnapshot => ({
 // `BAICard tabList`, which now renders the strip as the card's header chrome
 // (full-bleed rail, tab label on the body inset). See `AgentSummaryPage`.
 const ResourcesPage: React.FC<ResourcesPageProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const {
     tab: urlTab,

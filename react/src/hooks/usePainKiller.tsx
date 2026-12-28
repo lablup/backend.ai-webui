@@ -64,7 +64,6 @@ const regexTable: {
 };
 
 export const usePainKiller = () => {
-  'use memo';
   const { t } = useTranslation();
   const isDebugMode = isActAsDebugMode();
   const relieve = (msg: string) => {

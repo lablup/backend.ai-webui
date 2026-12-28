@@ -120,8 +120,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   style,
   ref,
 }) => {
-  'use memo';
-
   const { t } = useBAIi18n();
   const { token } = useTheme();
 

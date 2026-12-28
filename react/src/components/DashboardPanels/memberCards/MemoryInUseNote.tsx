@@ -85,7 +85,6 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
   fetchKey,
   refreshedAt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // The last 15 minutes before the refresh, in 5-minute steps: the newest points the manager has.
   const end = Math.floor(refreshedAt / 1000);

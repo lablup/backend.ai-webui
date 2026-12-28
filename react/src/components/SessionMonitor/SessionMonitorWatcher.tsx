@@ -47,7 +47,6 @@ const idleAlertDescriptionKey = (
  * idle-termination alerts. The same on every page; renders nothing.
  */
 const SessionMonitorWatcher: React.FC = () => {
-  'use memo';
   // Experimental: off until the user turns it on in User settings.
   const [enabled] = useBAISettingUserState('experimental_session_monitor');
   const setScope = useSetAtom(sessionMonitorScopeAtom);
@@ -58,7 +57,6 @@ const SessionMonitorWatcher: React.FC = () => {
 };
 
 const ResolvedSessionMonitorWatcher: React.FC = () => {
-  'use memo';
   // Deferred, not re-keyed: a new condition keeps the chip on the last
   // answer while its count loads.
   const scope = useDeferredValue(useSessionMonitorScope());
@@ -68,7 +66,6 @@ const ResolvedSessionMonitorWatcher: React.FC = () => {
 const ScopedSessionMonitorWatcher: React.FC<{ scope: SessionMonitorScope }> = ({
   scope,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [fetchKey, setFetchKey] = useAtom(sessionMonitorFetchKeyAtom);
   const deferredFetchKey = useDeferredValue(fetchKey);

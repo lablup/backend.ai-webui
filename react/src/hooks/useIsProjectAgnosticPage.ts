@@ -35,7 +35,6 @@ export { PROJECT_AGNOSTIC_MENU_KEYS } from '../helper/projectAgnosticRoutes';
  * must NOT -- they receive the decision via their required `project` prop.
  */
 export const useIsProjectAgnosticPage = (): boolean => {
-  'use memo';
   const menuKey = useCurrentMenuKey();
   const scope = useRouteScope();
   const { pathname } = useLocation();

@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The agent list on the admin Agents page. It reads the plural `BAIAgentTableFragment` on `AgentNode`, so the caller spreads that fragment on every agent node in its own query and passes the resulting array as `agentsFragment`. Twelve columns are built internally — ID / endpoint, region, architecture, version, start time with a live "running for" badge, lost time, per-slot allocation bars, live utilization, disk percentage, resource group, status badges and version tokens, and schedulable — and every cell that parses a JSON field (`occupied_slots`, `available_slots`, `live_stat`, `compute_plugins`) sits behind an error boundary that degrades to a single warning icon instead of failing the page. Version and lost time are `defaultHidden`: they exist so the server-side `version` and `lost_at` orderings are reachable, and the user opts into them through the table column settings. Eight columns carry a sorter — ID (ordered by `id`), region, version, start time, lost time, resource group, status and schedulable; architecture, allocation, utilization and disk percentage render but cannot be sorted, because the server has no order key for them. It needs a connected BAI client and the resource-slot metadata provider above it, since unit labels and elapsed time come from there. Everything except `dataSource`, `columns` and `onChangeOrder` passes through to BAITable.',
+      'The agent list on the admin Agents page. It reads the plural `BAIAgentTableFragment` on `AgentNode`, so the caller spreads that fragment on every agent node in its own query and passes the resulting array as `agentsFrgmt`. Twelve columns are built internally — ID / endpoint, region, architecture, version, start time with a live "running for" badge, lost time, per-slot allocation bars, live utilization, disk percentage, resource group, status badges and version tokens, and schedulable — and every cell that parses a JSON field (`occupied_slots`, `available_slots`, `live_stat`, `compute_plugins`) sits behind an error boundary that degrades to a single warning icon instead of failing the page. Version and lost time are `defaultHidden`: they exist so the server-side `version` and `lost_at` orderings are reachable, and the user opts into them through the table column settings. Eight columns carry a sorter — ID (ordered by `id`), region, version, start time, lost time, resource group, status and schedulable; architecture, allocation, utilization and disk percentage render but cannot be sorted, because the server has no order key for them. It needs a connected BAI client and the resource-slot metadata provider above it, since unit labels and elapsed time come from there. Everything except `dataSource`, `columns` and `onChangeOrder` passes through to BAITable.',
     bestPractices: [
       {
         guidance: true,
@@ -52,7 +52,7 @@ export const docs = {
   },
   props: [
     {
-      name: 'agentsFragment',
+      name: 'agentsFrgmt',
       type: 'BAIAgentTableFragment$key',
       description:
         'Plural fragment reference for the rows. Spread `BAIAgentTableFragment` on each `AgentNode` and pass the array; rows are keyed by the node `id`.',
@@ -89,7 +89,7 @@ export const docs = {
         'Agent list with a replaced region column (match by key, never by index)',
       code: `<BAIAgentTable
   resizable
-  agentsFragment={filterOutEmpty(agent_nodes?.edges.map((e) => e?.node) ?? [])}
+  agentsFrgmt={filterOutEmpty(agent_nodes?.edges.map((e) => e?.node) ?? [])}
   onClickAgentName={(agent) => setCurrentAgentInfo(agent)}
   customizeColumns={(baseColumns) =>
     _.map(baseColumns, (column) =>

@@ -57,8 +57,6 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
   dateRange,
   fetchKey,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();

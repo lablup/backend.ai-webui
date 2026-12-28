@@ -19,7 +19,6 @@ const DownloadModal: React.FC<DownloadModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   return (

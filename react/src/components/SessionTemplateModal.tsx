@@ -45,6 +45,8 @@ interface ParsedSessionHistory
 const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
   ...modalProps
 }) => {
+  // Compiling would freeze the relative creation times while the modal stays mounted.
+  'use no memo';
   const { t } = useTranslation();
   const [sessionHistory, { update: updateSessionHistory }] =
     useRecentSessionHistory();
@@ -61,7 +63,7 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
     value: string;
   } | null>(null);
 
-  // eslint-disable-next-line bai/no-manual-memoization -- no 'use memo' here: it would freeze the relative creation times while the modal stays mounted
+  // eslint-disable-next-line bai/no-manual-memoization -- the body is 'use no memo', so this is the only memoization
   const parsedSessionHistory: Array<ParsedSessionHistory> = useMemo(() => {
     const parseToFormValues = (history: SessionHistory, isPinned: boolean) => {
       const params = new URLSearchParams(history.params);

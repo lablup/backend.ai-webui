@@ -170,7 +170,6 @@ const DeploymentRevisionCompareDrawer: React.FC<
   onShowsUnchangedChange,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const [revealsSecrets, setRevealsSecrets] = useState(false);

@@ -366,7 +366,6 @@ export const ChartBox: React.FC<{
   fixedHeight?: number;
   children: React.ReactNode | ((height: number) => React.ReactNode);
 }> = ({ fixedHeight, children }) => {
-  'use memo';
   const rootRef = useRef<HTMLElement>(null);
   const [measuredHeight, setMeasuredHeight] = useState(0);
   useResizeObserver(
@@ -402,7 +401,6 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
   onRemove,
   panelId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const chart = resolveChart(descriptor.resourceType, descriptor.chart);
   const [mountedAt] = useState(() => Date.now());
@@ -553,7 +551,6 @@ const useRankedAuditEntityTypes = (
   filter: PanelDescriptor['filter'],
   fetchKey?: string,
 ): Array<string> => {
-  'use memo';
   const auditFilter = (
     filter && typeof filter === 'object' ? filter : null
   ) as ResourceChartPanelAuditLogTypesQuery['variables']['filter'];
@@ -933,7 +930,6 @@ export const ResourceChartContent: React.FC<{
   /** Makes a donut's legend rows buttons that report their group's filter (without the chart's window); left out in the panel modal's preview. */
   onSelectGroup?: (filter: ChartCount['filter'], label: string) => void;
 }> = ({ descriptor, fetchKey, now, onSelectGroup }) => {
-  'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
   const source = descriptor.resourceType;
@@ -1100,7 +1096,6 @@ const CountChart: React.FC<{
   points: ReadonlyArray<{ count: ChartCount; value: number | null }>;
   fixedHeight?: number;
 }> = ({ chart, label, points, fixedHeight }) => {
-  'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
   const isTime = isTimeChartType(chart.type);
@@ -1191,7 +1186,6 @@ const RadarCountChart: React.FC<{
   points: ReadonlyArray<{ count: ChartCount; value: number | null }>;
   fixedHeight?: number;
 }> = ({ label, points, fixedHeight }) => {
-  'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
   const axes = points.map(({ count }) => count.label(t));

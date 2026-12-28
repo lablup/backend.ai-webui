@@ -30,7 +30,6 @@ export interface UseBAITableSettingModalResult {
  * `useDataGridSettingsModal` under the BUI return shape.
  */
 export const useBAITableSettingModal = (): UseBAITableSettingModalResult => {
-  'use memo';
   const { isOpen, close, triggerProps } = useDataGridSettingsModal();
   return { open: isOpen, close, triggerProps };
 };
@@ -70,7 +69,6 @@ const BAITableSettingModal: React.FC<BAITableSettingModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   return (
     <LazyDataGridSettingsModal
       {...modalProps}

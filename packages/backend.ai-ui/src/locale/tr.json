@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Lütfen hem kayıt defterini hem de projeyi girin.",
     "Project": "Proje",
     "ProjectCreated": "Proje oluşturuldu.",
+    "ProjectCreatedWithoutResourceGroups": "Proje oluşturuldu, ancak kaynak grupları kaydedilmedi.",
     "ProjectResourcePolicy": "Kaynak Politikası",
     "ProjectUpdated": "Proje güncellendi.",
     "Registry": "Kayıt Deposu",

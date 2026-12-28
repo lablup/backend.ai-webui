@@ -59,8 +59,6 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
   onReadyChange,
   onSubmittingChange,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const formRef = useRef<FormInstance<UserProfileFormValues>>(null);
   const { message, modal } = App.useApp();

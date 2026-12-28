@@ -81,7 +81,6 @@ const PublicCheckbox: React.FC<{
   label: string;
   disabled?: boolean;
 }> = ({ checked, onChange, label, disabled }) => {
-  'use memo';
   return (
     <BAICheckboxInput
       value={checked ?? false}
@@ -104,7 +103,6 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [form] = Form.useForm<FormValues>();

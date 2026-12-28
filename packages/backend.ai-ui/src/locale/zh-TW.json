@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "請同時輸入 registry 與 project。",
     "Project": "專案",
     "ProjectCreated": "專案已建立",
+    "ProjectCreatedWithoutResourceGroups": "專案已建立，但其資源群組未儲存。",
     "ProjectResourcePolicy": "資源策略",
     "ProjectUpdated": "專案已更新。",
     "Registry": "映像註冊表",

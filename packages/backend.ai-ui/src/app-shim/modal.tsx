@@ -274,7 +274,6 @@ const AppShimModalTask: React.FC<{ task: ModalTask; store: ModalStore }> = ({
   task,
   store,
 }) => {
-  'use memo';
   const { runOk, runCancel } = store;
   const { t } = useBAIi18n();
   const { kind, options } = task;
@@ -378,7 +377,6 @@ const AppShimModalTask: React.FC<{ task: ModalTask; store: ModalStore }> = ({
 export const AppShimModalHost: React.FC<{ store?: ModalStore }> = ({
   store = rootModalStore,
 }) => {
-  'use memo';
   const currentTasks = useSyncExternalStore(store.subscribe, store.getSnapshot);
   return (
     <>

@@ -124,7 +124,6 @@ const BAIDeploymentStatusBadge: React.FC<BAIDeploymentStatusBadgeProps> = ({
   status,
   ...badgeProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   return (

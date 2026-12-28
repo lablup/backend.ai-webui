@@ -15,7 +15,6 @@ import { ErrorBoundary } from 'react-error-boundary';
 
 /** The member dashboard: every card owns its query and follows the filter bar. */
 const DashboardPage: React.FC = () => {
-  'use memo';
   // The URL project, never the header's (ADR 0001): the header follows the URL only after an effect.
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
   const project: ProjectContextOrNull =

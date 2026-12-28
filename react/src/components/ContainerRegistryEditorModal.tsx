@@ -93,7 +93,6 @@ interface ContainerRegistryEditorModalProps extends Omit<
 const ContainerRegistryEditorModal: React.FC<
   ContainerRegistryEditorModalProps
 > = ({ containerRegistryFrgmt = null, onOk, initialValues, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message, modal } = App.useApp();

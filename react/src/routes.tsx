@@ -1459,7 +1459,6 @@ export const mainLayoutChildRoutes: RouteObject[] = [
  * run, so non-superadmins must not mount the runner (FR-3892).
  */
 const AutoDiagnosticsEffect = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const setDiagnosticsBadgeSeverity = useSetAtom(diagnosticsBadgeSeverityAtom);
   const isSuperAdmin = !!baiClient?.is_superadmin;
@@ -1483,7 +1482,6 @@ const isHttpsUrl = (value: unknown): value is string => {
 };
 
 const ProductAnalyticsGate = () => {
-  'use memo';
   const [analyticsConfig] = useMyAppConfig<{
     posthogKey?: unknown;
     posthogHost?: unknown;
@@ -1509,7 +1507,6 @@ const ProductAnalyticsGate = () => {
 
 /** Suspends until sign-in, so lazy children are not fetched for the login page. */
 const AfterSignIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  'use memo';
   useSuspendedBackendaiClient();
   return <>{children}</>;
 };
@@ -1530,7 +1527,6 @@ const STokenGuard: React.FC<{
   /** Starts the shell download once the token login passed the manager version check. */
   preloadShell?: boolean;
 }> = ({ children, preloadShell = false }) => {
-  'use memo';
   const [sToken, clearSToken] = useSToken();
   const setPluginApiEndpoint = useSetAtom(pluginApiEndpointState);
   if (!sToken) {
@@ -1658,7 +1654,6 @@ export const routes: RouteObject[] = [
     path: '/edu-applauncher',
     errorElement: <ErrorView />,
     Component: () => {
-      'use memo';
       const [sToken, clearSToken] = useLauncherSToken();
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as
@@ -1699,7 +1694,6 @@ export const routes: RouteObject[] = [
     path: '/applauncher',
     errorElement: <ErrorView />,
     Component: () => {
-      'use memo';
       const [sToken, clearSToken] = useLauncherSToken();
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as

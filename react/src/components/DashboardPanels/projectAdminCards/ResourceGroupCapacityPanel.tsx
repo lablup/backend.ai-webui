@@ -17,7 +17,6 @@ const ResourceGroupCapacity: React.FC<{
   resourceGroupName: string;
   fetchKey: string;
 }> = ({ resourceGroupName, fetchKey }) => {
-  'use memo';
   const variables = useDeferredValue({ resourceGroupName });
   const data = useLazyLoadQuery<ResourceGroupCapacityPanelQuery>(
     graphql`
@@ -64,7 +63,6 @@ const ResourceGroupCapacityPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <MemberCard

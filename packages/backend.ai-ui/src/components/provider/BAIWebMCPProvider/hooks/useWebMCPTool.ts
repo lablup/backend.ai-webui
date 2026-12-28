@@ -50,7 +50,6 @@ export const getWebMCPModelContext = (): WebMCPModelContext | undefined => {
  * once the host gate is on.
  */
 export const useBAIWebMCPActive = (): boolean => {
-  'use memo';
   const { enabled, pageRegistry } = use(BAIWebMCPContext);
   return (
     enabled &&
@@ -71,7 +70,6 @@ export const useBAIWebMCPActive = (): boolean => {
  *   the registration ended come back as `{ error: { code, message } }`.
  */
 const useWebMCPTool = (tool: WebMCPTool | null): void => {
-  'use memo';
   const { enabled, pageRegistry } = use(BAIWebMCPContext);
   const { logger } = useBAILogger();
 

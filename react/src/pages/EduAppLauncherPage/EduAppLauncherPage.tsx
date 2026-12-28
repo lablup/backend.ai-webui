@@ -43,7 +43,6 @@ const EduAppLauncherPageContent: React.FC<{
   sToken: string | null;
   extraParams: Record<string, string>;
 }> = ({ sToken, extraParams }) => {
-  'use memo';
   const apiEndpoint = useResolvedApiEndpoint();
 
   return (

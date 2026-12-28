@@ -76,7 +76,6 @@ const AdminPrometheusPreset = ({
   onReload,
   tableSettings,
 }: AdminPrometheusPresetProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
 
@@ -156,6 +155,7 @@ const AdminPrometheusPreset = ({
                   fallback={
                     <BAISelect
                       loading
+                      disabled
                       label={t('prometheusQueryPreset.Category')}
                       isLabelHidden
                       style={{ width: '100%' }}

@@ -71,7 +71,6 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   columnOverrides,
   onColumnOverridesChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const buildProjectPath = useProjectPath();
   const healthById = new Map(

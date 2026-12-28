@@ -73,7 +73,6 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

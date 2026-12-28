@@ -32,17 +32,16 @@ interface DeleteVFolderModalV2Props extends Omit<
 > {
   /** App-level contract, kept: consumers outside this area use it. */
   open?: boolean;
-  vfolderFrgmts?: DeleteVFolderModalV2Fragment$key;
+  vfolderNodesFrgmt?: DeleteVFolderModalV2Fragment$key;
   /** `failedIds` are the Relay ids of the folders that were not moved to trash. */
   onRequestClose?: (success: boolean, failedIds?: string[]) => void;
 }
 
 const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
-  vfolderFrgmts,
+  vfolderNodesFrgmt,
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -64,7 +63,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
         permissions
       }
     `,
-    vfolderFrgmts,
+    vfolderNodesFrgmt,
   );
 
   const [commitBulkDeleteMutation, isInFlightBulkDelete] =

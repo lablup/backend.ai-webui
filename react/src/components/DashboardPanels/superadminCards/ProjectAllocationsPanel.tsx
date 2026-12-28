@@ -46,7 +46,6 @@ const SLOT_ORDER = ['cpu', 'mem'];
 
 /** A cell whose read failed; "-" stays for a read the viewer may not make. */
 const CellError: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   return <Text type="supporting">{t('dashboard.card.Error')}</Text>;
 };
@@ -57,7 +56,6 @@ const AllocationCell: React.FC<{
   resourceType: string;
   fetchKey: string;
 }> = ({ projectId, resourceType, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const formatAmount = useFormatSlotAmount();
@@ -149,7 +147,6 @@ const ProjectList: React.FC<{ domainId: string; fetchKey: string }> = ({
   domainId,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const offeredSlots = useDashboardResourceGroups()?.offeredSlots;
@@ -254,7 +251,6 @@ const ProjectAllocationsPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.ResourceAllocationByProject'),

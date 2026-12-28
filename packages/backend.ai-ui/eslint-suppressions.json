@@ -1,2 +1,22 @@
 {
+  "src/components/BAIKeypairResourcePolicyV2Table.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/BAISelect.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/BAISessionCrowdScene.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  },
+  "src/components/Table/BAINameActionCell.tsx": {
+    "bai/no-nested-component": {
+      "count": 1
+    }
+  }
 }

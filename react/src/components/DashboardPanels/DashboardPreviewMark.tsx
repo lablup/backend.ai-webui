@@ -21,7 +21,6 @@ const DashboardPreviewMark: React.FC<{
   mark: PreviewMark;
   children: React.ReactNode;
 }> = ({ mark, children }) => {
-  'use memo';
   const { t } = useTranslation();
   const label =
     mark.kind === 'added'

@@ -161,7 +161,6 @@ const ResolvedIcon: React.FC<{
   style?: React.CSSProperties;
   className?: string;
 }> = ({ icon: Icon, size, style, className }) => {
-  'use memo';
   return (
     <Icon
       className={className}
@@ -177,7 +176,6 @@ const SuspendingIcon: React.FC<AuthorIconProps> = ({
   style,
   className,
 }) => {
-  'use memo';
   const resolvedIcon = use(getIconPromise(author));
 
   if (!resolvedIcon) return null;
@@ -202,7 +200,6 @@ const AuthorIcon: React.FC<AuthorIconProps> = ({
   style,
   className,
 }) => {
-  'use memo';
   if (!findAuthorIconLoader(author)) return null;
 
   return (

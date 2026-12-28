@@ -24,7 +24,6 @@ const REACHABILITY_PROBE_TIMEOUT_MS = 5_000;
 // hazard — the block's `!important` border override targeted antd's own
 // alert box.
 const NetworkStatusBanner = () => {
-  'use memo';
   const { t } = useTranslation();
   const network = useNetwork();
   const client = useSuspendedBackendaiClient();

@@ -29,6 +29,7 @@ import {
   parseFrontmatter,
   frontmatterString,
 } from "./markdown-extensions.js";
+import { mapOutsideCode } from "./code-fences.js";
 import type { ResolvedDocConfig } from "./config.js";
 import { DEFAULT_CODE_LIGHT_THEME } from "./config.js";
 import { highlight as shikiHighlight } from "./shiki-highlighter.js";
@@ -62,7 +63,8 @@ export interface AnchorRegistry {
 }
 
 export interface LinkDiagnostic {
-  type: "broken-link" | "duplicate-anchor" | "ambiguous-link";
+  type: "broken-link" | "duplicate-anchor" | "ambiguous-link" | "duplicate-page";
+  /** The anchor; for `duplicate-page`, the slug the pages share. */
   anchorId: string;
   sourceFile: string;
   message: string;
@@ -81,7 +83,7 @@ function rewriteImagePathsForWeb(
 ): string {
   const mdDir = path.dirname(mdFilePath);
   const langDir = path.resolve(srcDir, lang);
-  return markdown.replace(
+  return mapOutsideCode(markdown, (prose) => prose.replace(
     /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi,
     (match, alt, imgPath) => {
       // Skip already-absolute URLs
@@ -101,7 +103,7 @@ function rewriteImagePathsForWeb(
       const webPath = "/" + relToLang.split(path.sep).join("/");
       return `![${alt}](${webPath})`;
     },
-  );
+  ));
 }
 
 /**
@@ -208,6 +210,31 @@ function detectDuplicateAnchors(
 }
 
 /**
+ * Detect pages that share a slug: both are written to `<slug>.html`, so only
+ * the last one would be published. One page listed twice loses nothing.
+ */
+function detectDuplicatePages(
+  pages: ReadonlyArray<{ slug: string; filePath: string }>,
+  diagnostics: LinkDiagnostic[],
+): void {
+  const pathsBySlug = new Map<string, Set<string>>();
+  for (const { slug, filePath } of pages) {
+    const paths = pathsBySlug.get(slug) ?? new Set();
+    pathsBySlug.set(slug, paths.add(path.posix.normalize(filePath)));
+  }
+  for (const [slug, paths] of pathsBySlug) {
+    if (paths.size < 2) continue;
+    const files = [...paths].join(", ");
+    diagnostics.push({
+      type: "duplicate-page",
+      anchorId: slug,
+      sourceFile: files,
+      message: `${slug}.html: ${files}`,
+    });
+  }
+}
+
+/**
  * Rewrite fragment-only links (#anchor) using the global anchor registry.
  *
  * Resolution order for each href="#anchorId":
@@ -305,7 +332,16 @@ function reportLinkDiagnostics(diagnostics: LinkDiagnostic[]): void {
   const broken = diagnostics.filter((d) => d.type === "broken-link");
   const duplicates = diagnostics.filter((d) => d.type === "duplicate-anchor");
   const ambiguous = diagnostics.filter((d) => d.type === "ambiguous-link");
+  const duplicatePages = diagnostics.filter((d) => d.type === "duplicate-page");
 
+  if (duplicatePages.length > 0) {
+    console.warn(
+      `\n⚠ Pages with the same address (${duplicatePages.length}) — only the last one is published, rename the others:`,
+    );
+    for (const d of duplicatePages) {
+      console.warn(`  ${d.message}`);
+    }
+  }
   if (duplicates.length > 0) {
     console.warn(`\n⚠ Duplicate anchors (${duplicates.length}):`);
     for (const d of duplicates) {
@@ -585,7 +621,7 @@ async function precomputeShikiBlocks(
                 // unwrap so we can put our own .cmd-line wrapper on it without
                 // emitting nested .line elements.
                 const inner = unwrapShikiSingleLine(tokenized.innerHtml);
-                return `<span class="line cmd-line" data-prompt="${ln.prompt}">${inner}</span>`;
+                return `<span class="line cmd-line" data-prompt="${ln.prompt ?? " "}">${inner}</span>`;
               }
               return `<span class="line output-line">${escapeHtml(ln.text)}</span>`;
             }),
@@ -698,6 +734,10 @@ export async function processMarkdownFilesForWeb(
   // ── Build anchor registry from rendered HTML (accurate IDs) ──
   const registry = buildAnchorRegistryFromRendered(rendered);
   detectDuplicateAnchors(registry, diagnostics);
+  detectDuplicatePages(
+    rendered.map((r) => ({ slug: r.chapter.slug, filePath: r.filePath })),
+    diagnostics,
+  );
   options?.onAnchorRegistry?.(registry);
 
   // ── Pass 2: Rewrite cross-page links using the registry ──────

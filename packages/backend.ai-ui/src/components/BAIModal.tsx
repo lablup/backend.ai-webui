@@ -124,11 +124,9 @@ const FooterButtonsContext = createContext<{
   cancel: React.ReactNode;
 }>({ ok: null, cancel: null });
 const OkBtn: React.FC = () => {
-  'use memo';
   return use(FooterButtonsContext).ok;
 };
 const CancelBtn: React.FC = () => {
-  'use memo';
   return use(FooterButtonsContext).cancel;
 };
 
@@ -419,7 +417,6 @@ const BAIModal: React.FC<BAIModalProps> = ({
   wrapProps: _wrapProps,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [windowState, setWindowState] = useState<WindowState>('default');
 

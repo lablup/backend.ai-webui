@@ -29,8 +29,6 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
   loading,
   onClickResourceGroupName,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const {
@@ -138,7 +136,7 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
         }}
       />
       <ResourceGroupFairShareTable
-        resourceGroupNodeFragment={
+        resourceGroupNodeFrgmt={
           resourceGroups?.edges?.map((edge) => edge?.node) || null
         }
         onClickGroupName={(name) => {

@@ -141,7 +141,6 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
   isRefetching,
   queryRefs,
 }) => {
-  'use memo';
   const [editMode, setEditMode] = useAtom(dashboardEditModeAtom);
   const setBoardSorts = useSetAtom(boardSortsAtom);
   const setSettingOverrides = useSetAtom(panelSettingOverridesAtom);

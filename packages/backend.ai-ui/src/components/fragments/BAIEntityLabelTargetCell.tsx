@@ -30,7 +30,6 @@ const BAIEntityLabelTargetCellContent = ({
   editDisabledReason,
   onLabelClick,
 }: BAIEntityLabelTargetCellProps) => {
-  'use memo';
   const [fetchKey, setFetchKey] = useState(0);
   const [, startRefreshTransition] = useTransition();
   const [isModalOpen, setIsModalOpen] = useState(false);

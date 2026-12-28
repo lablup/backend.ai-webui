@@ -39,7 +39,6 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
   revisionCardRef,
   addRevisionDisabledReason,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const deployment = useFragment(

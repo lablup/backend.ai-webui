@@ -14,8 +14,6 @@ interface ProjectResourceGroupWarningIconProps {
 const ProjectResourceGroupWarningIcon: React.FC<
   ProjectResourceGroupWarningIconProps
 > = ({ projectFairShareFrgmt }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 

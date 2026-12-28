@@ -39,7 +39,6 @@ const MemberCard: React.FC<MemberCardProps> = ({
   resetKeys = [],
   children,
 }) => {
-  'use memo';
   const headerSettings = use(PanelHeaderSettingsContext);
   const retryKeys = [
     fetchKey,
@@ -73,7 +72,6 @@ const MemberCard: React.FC<MemberCardProps> = ({
 
 /** Shown in a member card's body when the page has no project. */
 export const NoProjectText: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   return <Text type="supporting">{t('dashboard.card.NoProject')}</Text>;
 };

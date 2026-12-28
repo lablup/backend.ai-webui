@@ -62,7 +62,6 @@ const BAILoginSessionTable = ({
   onChangeOrder,
   ...tableProps
 }: BAILoginSessionTableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const loginSessions = useFragment<BAILoginSessionTableFragment$key>(

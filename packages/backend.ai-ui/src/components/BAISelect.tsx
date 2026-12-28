@@ -311,7 +311,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   variant,
   ...restProps
 }: BAISelectProps<ValueType, OptionType>): React.ReactElement {
-  'use memo';
   const { t } = useBAIi18n();
   const formItemLabel =
     React.useContext(FormItemInputContext).label || undefined;

@@ -39,7 +39,6 @@ const FailedLogins: React.FC<{
   timeRange: DateTimeWindow;
   fetchKey: string;
 }> = ({ domainName, range, timeRange, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const {
     baiPaginationOption,
@@ -145,7 +144,6 @@ const FailedLoginsPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.FailedLogins'),

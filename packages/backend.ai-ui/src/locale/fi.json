@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Anna sekä rekisteri että projekti.",
     "Project": "Projekti",
     "ProjectCreated": "Projekti on luotu.",
+    "ProjectCreatedWithoutResourceGroups": "Projekti luotiin, mutta sen resurssiryhmiä ei tallennettu.",
     "ProjectResourcePolicy": "Resurssipolitiikka",
     "ProjectUpdated": "Projekti on päivitetty.",
     "Registry": "Rekisteri",

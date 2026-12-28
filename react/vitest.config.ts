@@ -34,6 +34,8 @@ const forkPoolTests = [
   'src/components/Chat/ChatModel.test.ts',
   'src/components/Chat/customEndpointKeyStore.test.ts',
   'src/components/GlobalSearchPalette/GlobalSearchPalette.test.tsx',
+  'src/components/WebUIAssistant/WebUIAssistantConnectModal.test.tsx',
+  'src/components/WebUIAssistant/WebUIAssistantEndpointForm.test.tsx',
   'src/components/WebUIAssistant/assistantToolChat.test.ts',
   'src/helper/loadConfigFromWebServer.test.ts',
   'src/hooks/useBackendAIAppLauncher.errors.test.ts',
@@ -55,7 +57,7 @@ const forkPoolTests = [
  *
  * The intent is that a single source file produces the same transformed
  * code under both `vite:dev` and `vitest`, so tests and the running app
- * exercise identical code paths (e.g., React Compiler `'use memo'`
+ * exercise identical code paths (e.g., React Compiler
  * optimisations are active in tests too).
  */
 export default defineConfig({
@@ -110,7 +112,7 @@ export default defineConfig({
       { srcDir: buiSrc, artifactDirectory: buiArtifactDir },
       { srcDir: reactSrc, artifactDirectory: reactArtifactDir },
     ]),
-    react({ compiler: { compilationMode: 'annotation' } }),
+    react({ compiler: true }),
     svgr({ include: '**/*.svg?react' }),
     schemaValidator(),
   ],

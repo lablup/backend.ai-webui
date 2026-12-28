@@ -74,7 +74,6 @@ const DeploymentOverviewContent: React.FC<{
   onClickSchedulingHistoryAction: onClickSchedulingHistory,
   onEditLabels,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -197,7 +196,6 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
   onRefetch,
   autoUpdateDelay = null,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

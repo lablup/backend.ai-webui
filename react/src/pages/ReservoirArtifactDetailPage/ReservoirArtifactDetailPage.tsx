@@ -72,7 +72,6 @@ type RevisionNode = NonNullable<
 >['edges'][number]['node'];
 
 const ReservoirArtifactDetailPage = () => {
-  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('artifact');

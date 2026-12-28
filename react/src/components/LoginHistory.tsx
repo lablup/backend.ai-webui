@@ -82,7 +82,6 @@ const LoginHistory = ({
   onReload,
   ...tableProps
 }: LoginHistoryProps) => {
-  'use memo';
   const { t } = useTranslation();
 
   const filter = queryRef.variables.filter ?? undefined;

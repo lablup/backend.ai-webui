@@ -43,8 +43,6 @@ interface PluginPageElement extends HTMLElement {
 const pluginLoadingStartedState = atom<boolean>(false);
 
 function PluginLoader() {
-  'use memo';
-
   // The effective login config carries `plugin.page` from the file, the
   // endpoint config merged by loadConfigFromWebServer, and the public
   // app-config override (`pluginPage`), whichever applies.

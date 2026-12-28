@@ -52,6 +52,18 @@ export const suspenseRootRestriction = {
     "A component must not wrap its own output in <Suspense>, in any return shape, through another component in its file, or under a renamed Suspense import. Export the component that suspends and let each caller place the boundary (ADR 0051).",
 };
 
+const queryRefName = "/^queryRef$|QueryRef$/";
+const queryRefCondition = (field) =>
+  `:matches([${field}.name=${queryRefName}], [${field}.type='BinaryExpression'][${field}.operator=/^!==?$/][${field}.left.name=${queryRefName}])`;
+export const suspenseWithPreloadedModalRestriction = {
+  selector: [
+    `LogicalExpression[operator='&&']${queryRefCondition("left")} > ${suspenseRoot}.right`,
+    `ConditionalExpression[alternate.raw='null']${queryRefCondition("test")} > ${suspenseRoot}.consequent`,
+  ].join(", "),
+  message:
+    "A <Suspense> that mounts with a preloaded query reference shows its fallback at once, so the modal opens with a skeleton. Keep the boundary mounted outside the queryRef condition (ADR 0053, docs/adr/0053-preloaded-queries-for-click-opened-modals.md).",
+};
+
 const nullFallbackMessage =
   "An error boundary must not render null. Handle an expected error inside the component, or let an unexpected one reach a boundary with a visible fallback (ADR 0049, docs/adr/0049-error-boundary-fallback-policy.md).";
 const fallbackPropFunction =

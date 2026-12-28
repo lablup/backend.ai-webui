@@ -80,8 +80,6 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
   isDirectorySizeVisible = false,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useBAIi18n();
   const [currentPath, setCurrentPath] = useState(
     toExplorerPath(defaultPath ?? ''),

@@ -21,7 +21,6 @@ import { useTranslation } from 'react-i18next';
 
 interface InformationPageProps {}
 const InformationPage: React.FC<InformationPageProps> = () => {
-  'use memo';
   const { t } = useTranslation();
 
   const baiClient = useSuspendedBackendaiClient();

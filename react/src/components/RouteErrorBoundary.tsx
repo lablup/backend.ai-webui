@@ -44,7 +44,6 @@ export const getRouteErrorStatus = (error: unknown): number | undefined => {
 };
 
 const RouteErrorBoundary = () => {
-  'use memo';
   const { t } = useTranslation();
   const error = useRouteError();
 

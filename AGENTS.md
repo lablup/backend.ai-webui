@@ -94,7 +94,7 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 
 ### React Essentials (detail: `.github/instructions/react.instructions.md`, auto-loaded via applyTo)
 
-- Use `'use memo'` directive at the top of component bodies for React Compiler optimization. Never remove existing `'use memo'`.
+- The React Compiler compiles every component and hook in its default infer mode (ADR 0061): write no `'use memo'` directive, and start a body that must stay uncompiled with `'use no memo'` and its reason.
 - Use `BAIButton` `action` prop for async operations (auto loading state). Reach for Astryx first, then a `BAI*` wrapper when it adds real behaviour; never introduce a new Ant Design import.
 - Follow Relay fragment architecture: query orchestrator (useLazyLoadQuery) + fragment component (useFragment).
 - Fragment prop naming: `queryRef` for Query types, `{typeName}Frgmt` for others.

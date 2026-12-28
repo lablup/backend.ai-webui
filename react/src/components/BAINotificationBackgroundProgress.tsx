@@ -15,8 +15,6 @@ interface BAINotificationBackgroundProgressProps {
 const BAINotificationBackgroundProgress: React.FC<
   BAINotificationBackgroundProgressProps
 > = ({ backgroundTask, showDate }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   return _.isNumber(backgroundTask?.percent) ? (

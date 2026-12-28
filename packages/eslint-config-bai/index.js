@@ -13,4 +13,5 @@ export {
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
+  suspenseWithPreloadedModalRestriction,
 } from "./react.js";

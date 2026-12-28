@@ -78,7 +78,6 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
   className,
   onClick,
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const { modal, message } = App.useApp();

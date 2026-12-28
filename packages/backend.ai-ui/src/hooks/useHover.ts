@@ -15,7 +15,6 @@ export interface UseHoverOptions {
 }
 
 const useHover = (target: BasicTarget, options?: UseHoverOptions): boolean => {
-  'use memo';
   const { onEnter, onLeave, onChange } = options || {};
   const [isHovering, setIsHovering] = useState(false);
 

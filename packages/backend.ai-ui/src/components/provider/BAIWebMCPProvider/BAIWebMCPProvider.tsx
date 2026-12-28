@@ -20,7 +20,6 @@ const BAIWebMCPProvider = ({
   pageRegistry,
   children,
 }: BAIWebMCPProviderProps) => {
-  'use memo';
   return (
     <BAIWebMCPContext.Provider value={{ enabled, pageRegistry }}>
       {children}

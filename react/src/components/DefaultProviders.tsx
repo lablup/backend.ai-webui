@@ -264,7 +264,6 @@ export const RoutingEventHandler = () => {
 export const DefaultProvidersForReactRoot: React.FC<{
   children?: React.ReactNode;
 }> = ({ children }) => {
-  'use memo';
   const [lang] = useCurrentLanguage();
   const { t } = useTranslation();
   const { token } = useTheme();

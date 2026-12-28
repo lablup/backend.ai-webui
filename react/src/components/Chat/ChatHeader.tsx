@@ -128,7 +128,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   onChangeParameter,
   onClearMessage,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const webuiNavigate = useWebUINavigate();

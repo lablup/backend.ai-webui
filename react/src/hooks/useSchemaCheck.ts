@@ -17,7 +17,6 @@ import { useRef } from 'react';
  * last check could not load it, so a submit can say so (ADR 0050, section 3).
  */
 export const useSchemaCheck = () => {
-  'use memo';
   const { logger } = useBAILogger();
   const isSkippedRef = useRef(false);
 

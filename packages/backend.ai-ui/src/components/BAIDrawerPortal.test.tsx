@@ -55,7 +55,6 @@ const Nested: React.FC<{
   onDrawerOpenChange: (isOpen: boolean) => void;
   onModalOpenChange: (isOpen: boolean) => void;
 }> = ({ onDrawerOpenChange, onModalOpenChange }) => {
-  'use memo';
   const [isModalOpen, setIsModalOpen] = useState(false);
   return (
     <BAIDrawerPortal isOpen onOpenChange={onDrawerOpenChange} label="Details">
@@ -182,7 +181,6 @@ describe('BAIDrawerPortal', () => {
     const onDrawerClose = vi.fn();
     const onModalOpenChange = vi.fn();
     const NonScrim: React.FC = () => {
-      'use memo';
       const [isModalOpen, setIsModalOpen] = useState(false);
       return (
         <BAIDrawer

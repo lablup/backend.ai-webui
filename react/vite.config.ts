@@ -1103,7 +1103,7 @@ export default defineConfig(({ command, mode }) => {
         { srcDir: buiSrc, artifactDirectory: buiArtifactDir },
         { srcDir: reactSrc, artifactDirectory: reactArtifactDir },
       ]),
-      react({ compiler: { compilationMode: 'annotation' } }),
+      react({ compiler: true }),
 
       svgr({
         include: '**/*.svg?react',

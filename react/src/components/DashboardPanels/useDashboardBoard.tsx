@@ -96,7 +96,6 @@ type BoardStore = (
 
 /** Keeps the page's active board in `userConfig.dashboard` (manager app config). */
 const useAppConfigBoardStore: BoardStore = (page, catalog) => {
-  'use memo';
   const boards = useDashboardBoards(page, catalog);
   return {
     board: boards.activeBoard,
@@ -189,7 +188,6 @@ export const useDashboardBoard = ({
   deniedPanelIds,
   draftActions,
 }: UseDashboardBoardOptions): UseDashboardBoardResult => {
-  'use memo';
   const { t } = useTranslation();
   const role = useCurrentUserRole();
   const isProjectAdmin = useIsCurrentProjectAdmin();

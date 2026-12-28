@@ -36,7 +36,6 @@ const LoginEndpointStep: React.FC<LoginEndpointStepProps> = ({
   history = [],
   onDeleteEndpoint = () => {},
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [endpoint, setEndpoint] = useState(defaultEndpoint);
 

@@ -87,7 +87,6 @@ const retentionPolicyVariablesOf = (
 });
 
 const MaintenancePage = () => {
-  'use memo';
   const { t } = useTranslation();
   const [queryParams, setQueryParams] = useQueryStates(
     {

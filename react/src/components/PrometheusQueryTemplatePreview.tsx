@@ -33,7 +33,6 @@ const DEBOUNCE_MS = 800;
 const PrometheusQueryTemplatePreview: React.FC<{
   queryTemplate: string;
 }> = ({ queryTemplate }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ErrorBoundary
@@ -77,7 +76,6 @@ const PrometheusQueryTemplatePreview: React.FC<{
 const PrometheusQueryTemplatePreviewContent: React.FC<{
   queryTemplate: string;
 }> = ({ queryTemplate }) => {
-  'use memo';
   const { t } = useTranslation();
   const trimmed = queryTemplate.trim();
   const fetchTemplate = useDebouncedDeferredValue(trimmed, {

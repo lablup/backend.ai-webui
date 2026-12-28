@@ -51,7 +51,6 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   'aria-label': ariaLabel,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   // An undefined `value` leaves the select uncontrolled.

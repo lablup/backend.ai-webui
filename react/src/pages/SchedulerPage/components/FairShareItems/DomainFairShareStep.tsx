@@ -40,8 +40,6 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
   loading,
   onClickDomainName,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const [selectedRows, setSelectedRows] = useState<Array<DomainFairShare>>([]);
@@ -171,7 +169,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
         }}
       />
       <DomainFairShareTable
-        domainFairShareNodeFragment={
+        domainFairShareNodeFrgmt={
           domainFairShares?.edges?.map((edge) => edge?.node) || null
         }
         loading={

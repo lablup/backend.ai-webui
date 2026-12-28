@@ -32,7 +32,6 @@ const ResourceGroupTotal: React.FC<{
   isRefetching: boolean;
   displayType: 'used' | 'free';
 }> = ({ resourceGroup, fetchKey, isRefetching, displayType }) => {
-  'use memo';
   const isSuperAdmin = useCurrentUserRole() === 'superadmin';
   const variables = {
     resourceGroup,
@@ -70,7 +69,6 @@ const ResourceGroupTotalPanel: React.FC<PanelComponentProps> = ({
   fetchKey,
   isRefetching,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();

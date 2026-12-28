@@ -56,7 +56,6 @@ const BAIAdminRetentionPolicyTable = ({
   onChangeOrder,
   ...tableProps
 }: BAIAdminRetentionPolicyTableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const retentionPolicies =

@@ -33,7 +33,6 @@ const UserInfoModal: React.FC<Props> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isLabelable = useIsLabelableEntityType('user');

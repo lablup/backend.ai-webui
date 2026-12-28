@@ -253,7 +253,6 @@ const ProjectAdminSettingModal = ({
   onCancel,
   ...modalProps
 }: ProjectAdminSettingModalProps) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();
@@ -491,7 +490,12 @@ const ProjectAdminSettingModal = ({
           <BAIFlex gap="xs" align="start">
             <Suspense
               fallback={
-                <BAISelect mode="multiple" loading style={{ flex: 1 }} />
+                <BAISelect
+                  mode="multiple"
+                  loading
+                  disabled
+                  style={{ flex: 1 }}
+                />
               }
             >
               <Form.Item

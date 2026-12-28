@@ -32,7 +32,6 @@ export const SessionNodesPanelContent: React.FC<{
   /** Modal preview: keep rows inert (no detail-drawer navigation). */
   disableSessionDetail?: boolean;
 }> = ({ descriptor, fetchKey, onChangeOrder, disableSessionDetail }) => {
-  'use memo';
   const queryScope = useDashboardQueryScope();
   const webUINavigate = useWebUINavigate();
   const location = useLocation();

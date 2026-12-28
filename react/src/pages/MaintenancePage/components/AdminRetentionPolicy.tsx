@@ -85,7 +85,6 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
 
