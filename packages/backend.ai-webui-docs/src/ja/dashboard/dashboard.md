@@ -3,6 +3,7 @@ navTitle: ダッシュボード
 ---
 
 <a id="dashboard"></a>
+<a id="user-dashboard"></a>
 
 # ダッシュボード
 

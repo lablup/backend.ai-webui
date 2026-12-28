@@ -3,10 +3,11 @@ navTitle: Dashboard
 ---
 
 <a id="dashboard"></a>
+<a id="user-dashboard"></a>
 
 # Dashboard
 
-Start new work here, and see your sessions and the resources that are still free. The dashboard shows the project selected in the top bar. Project admins and superadmins have another dashboard in their own menus.
+Start new work here, and see your sessions and the resources that are still free. Most cards show the project selected in the top bar. Project admins and superadmins have another dashboard in their own menus.
 
 ![](../images/dashboard.webp)
 
@@ -27,6 +28,8 @@ Start new work here, and see your sessions and the resources that are still free
 
 ## Cards that show something
 
+For words such as agent, resource group and preset, see [Key concepts](#key-concepts).
+
 | Card | What it shows |
 |---|---|
 | **My Sessions** | Your sessions in this project by status and by type. Click a number to list those sessions. |
@@ -42,6 +45,8 @@ Start new work here, and see your sessions and the resources that are still free
 | **My Activity** | What you did, from the audit log. |
 
 **Total Resources in Resource Group** and **Agent Statistics** may be missing, because your administrator can hide them.
+
+To find out whether you can start a session now, add **Resource Presets**.
 
 <a id="customizing-the-dashboard-layout"></a>
 
@@ -71,13 +76,13 @@ The cards refresh every minute. To change this, open the menu next to the refres
 
 ## Add your own panel
 
-A custom panel lists, counts or charts the items that match a condition you set, for example the sessions that ended with an error.
+A custom panel lists, counts or charts the items that match a condition you set, for example the sessions that failed.
 
 1. Click **Edit**, then **Add** under **Custom panels** in the sidebar. **Add panel** opens.
 2. In **Panel type**, select how the panel shows the items.
 3. In **Data source**, select what it is about.
 4. In **Title**, describe the condition you are going to set, because the panel does not show it. Without a title, the panel has the name of the data source.
-5. In **Condition**, narrow down the items. The preview below shows what matches. Click a column there to sort.
+5. In **Condition**, narrow down the items. For the sessions that failed, choose **Result** and `failure`. The preview below shows what matches. Click a column there to sort.
 6. Click **Add**.
 
 ![](../images/dashboard_panel_modal.webp)
@@ -86,7 +91,7 @@ To change or remove a panel later, click **Edit** or **Delete** next to it in th
 
 | Data source | What the panel can contain |
 |---|---|
-| **Sessions** | The sessions of the current project |
+| **Sessions** | The sessions of the current project that you are allowed to see |
 | **Deployments** | Your own deployments in the current project |
 | **Data & Storage** | Folders, for superadmins only |
 | **Audit Log** | Your own actions |
@@ -95,7 +100,7 @@ To change or remove a panel later, click **Edit** or **Delete** next to it in th
 |---|---|
 | **Table** | The matching items |
 | **Count** | Their number |
-| **Chart** | Their number per group (**Compare groups**) or over time (**Created over time**). To compare groups, select a property in **Group by**. **Show table** adds the list below. |
+| **Chart** | Their number per group (**Compare groups**) or over time (**Created over time**). To compare groups, select a property in **Group by**. **Show table** adds a list of the items under the chart. |
 | **Grid** | For sessions only: up to 100 sessions, with their resources as cells colored by use |
 
 **Grid** is offered only while **Session resource grid view** is on in the [experimental features](#experimental-features). If you turn it off, existing grids are shown as tables. A grid's display settings are chosen in the preview, not on the panel.

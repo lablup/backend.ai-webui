@@ -4,15 +4,15 @@ navTitle: Overview
 
 # Overview
 
-With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and give the resources back when you are done. Backend.AI WebUI is where you do all this. It runs in a browser or as a [desktop app](#install-the-desktop-app).
+With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and end it to give the resources back when you are done. Backend.AI WebUI is where you do all this. It runs in a browser or as a [desktop app](#install-the-desktop-app).
 
-To see it in practice, follow the [Quickstart](#quickstart-log-in). To look up a word, read on.
+To see it in practice, follow the [Quickstart](#quickstart-log-in). For the words used in this manual, see [Key concepts](#key-concepts).
 
 <a id="who-can-do-what"></a>
 
 ## Who can do what
 
-People use the WebUI in one of three roles:
+Your role is shown in the menu that opens when you [click your name](#user-menu).
 
 | You are | What you can do |
 |---|---|
@@ -20,29 +20,33 @@ People use the WebUI in one of three roles:
 | A project admin | Also manage the users, sessions, folders and deployments of a project. See [Project Settings](#project-admin-features). |
 | A superadmin | Manage everything on the server. See [Admin Console](#admin-features). |
 
-A domain admin has no pages of its own in the WebUI.
-
 <a id="key-concepts"></a>
 
 ## Key concepts
+
+<a id="where-you-work"></a>
 
 ### Where you work
 
 | Term | What it is |
 |---|---|
-| **Compute session** | An isolated environment on a server where your code runs. It is like a Linux computer of your own that you use for a while. Its files are deleted with it, except those in a mounted folder. |
-| **Image** | What a session starts with: the operating system, Python and frameworks such as PyTorch. There are images for different versions, so you do not install them yourself. |
+| **Compute session** | An isolated environment on a server where your code runs. It is like a Linux computer of your own that you use for a while. When it ends, only the files in a mounted folder are left. |
+| **Image** | What a session starts with: the operating system, Python and frameworks such as PyTorch. They are already installed, and different images have different versions of them. |
 | **App** | A program you open in a session from the browser, such as Jupyter Notebook or a terminal |
 | **Storage folder** | A place for files that must stay when a session ends. You mount it in a session to use it there. It is also called a virtual folder, or vfolder. |
 | **Deployment** | A model that runs at an address, so that people and programs can use it |
+
+<a id="what-you-belong-to"></a>
 
 ### What you belong to
 
 | Term | What it is |
 |---|---|
-| **Project** | A group of people who work together. Sessions and deployments always belong to one project. You can be in several. |
+| **Project** | A group of people who work together. Sessions, deployments and folders always belong to one project. You can be in several. |
 | **My Project** | A project of your own, for work that you do not share |
-| **Domain** | The organization that the projects belong to, such as a company. You are in one domain. |
+| **Domain** | The organization that the projects belong to, such as a company. You are in one domain. The WebUI has no separate pages for domain admins. |
+
+<a id="what-your-work-runs-on"></a>
 
 ### What your work runs on
 
@@ -53,6 +57,8 @@ A domain admin has no pages of its own in the WebUI.
 | **Resource policy** | The limits set by your administrator: how much you, your keypair or your project can use at the same time |
 | **Resource preset** | A ready-made set of CPU, memory and GPU to choose when you start a session |
 | **Fractional GPU** | A part of a GPU, so that several sessions [share one](#gpu-virtualization-and-fractional-gpu-allocation). It needs the Enterprise edition. |
+
+<a id="how-programs-log-in"></a>
 
 ### How programs log in
 

@@ -6,7 +6,7 @@ navTitle: Settings & Logs
 
 # Settings & Logs
 
-Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and read the log when something fails. Click **Preferences** in the user menu at the right end of the top bar. The **Settings & Logs** dialog opens over the page you are on.
+Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and look at what the WebUI asked the server. Click **Preferences** in the user menu at the right end of the top bar. The **Settings & Logs** dialog opens over the page you are on.
 
 ![](../images/user_settings_page.webp)
 
@@ -16,7 +16,7 @@ The dialog also has your [login sessions](#login-sessions-tab), your [login hist
 
 ## Change a setting
 
-In **General**, a change takes effect at once. There is nothing to save, except in the script editor.
+In **General**, a change takes effect at once. Only the dialogs for your scripts and your SSH public key have a save button. Most settings apply to this browser only. The narrow sidebar and most experimental features follow your account.
 
 | Setting | What it does |
 |---|---|
@@ -36,24 +36,24 @@ In **General**, a change takes effect at once. There is nothing to save, except 
 
 - To see only what you changed, select **Display Only Changes**.
 - To undo one change, click the reset button next to that setting.
-- To undo all changes, click **Reset** at the top and confirm. You cannot take this back, so look at your changes first.
+- To undo all changes, click **Reset** at the top and confirm. You cannot take this back, so look at your changes first. Your scripts and keys stay as they are.
 
 <a id="edit-bootstrap-script"></a>
 
 ## Run a script when a session starts
 
-A bootstrap script runs once in every new session, for example to install a package.
+A bootstrap script runs once in every new session, for example to create a folder with `mkdir -p ~/results`.
 
 1. In **General**, click **Config** under **Edit Bootstrap Script**.
 2. Write the script and click **Save And Close**. It applies to sessions you start from now on.
 
-Keep it short: you cannot use the session until the script has ended. For work that takes long, use a terminal in the running session.
+Keep it short: you cannot use the session until the script has ended. For work that takes long, use a terminal in the running session. To have Python packages in every session, [keep them in a folder](#using-pip-with-automountfolder).
 
 <a id="edit-user-config-script"></a>
 
-## Bring your shell and editor settings
+## Use the same shell and editor settings in every session
 
-Your `.bashrc` and a few other settings files can be the same in all your sessions, for example with your own command aliases.
+Write your `.bashrc` and a few other settings files once and use them in all your sessions, for example to have your own command aliases. Your file replaces the default one of the session.
 
 1. In **General**, click **Config** under **Edit User Config Script**.
 2. In **User Config Script**, select the file: `.bashrc`, `.zshrc`, `.tmux.conf.local`, `.vimrc` or `.Renviron`.
@@ -81,7 +81,7 @@ These features are not finished. They can change or disappear. Select one under 
 
 | Feature | What it adds |
 |---|---|
-| **AI Agents** | The **AI Agents** menu |
+| **AI Agents** | The **AI Agents** menu, where you chat with a model that has instructions prepared for it |
 | **Import from Hugging Face** | [Bringing in a model from Hugging Face](#start-from-url), if your server has model serving |
 | **Session resource grid view** | A [grid view of sessions](#session-list-view-and-refresh), colored by how busy they are |
 | **Session monitor** | The [number of sessions you watch](#session-monitor) in the top bar |
@@ -91,11 +91,8 @@ These features are not finished. They can change or disappear. Select one under 
 
 ## Read the log
 
-When something fails, **Logs** shows what the WebUI asked the server and what the server answered.
+**Logs** lists the requests that the WebUI sent to the server and that the server accepted. Failed requests are not in the list. When something fails in the WebUI, copy the message on the screen for your administrator. Errors inside a session are in [the log of the session](#query-compute-session-log).
 
-1. Select **Display only error** to see the failures.
-2. Read **Error Title** and **Error Message**. Copy them if you ask your administrator for help.
-
-The log holds the latest 3,000 entries and stays in this browser only. To choose its columns, click the gear button below the table.
+The log keeps only recent requests, in this browser, and is deleted when you log out. To choose its columns, click the gear button below the table.
 
 To empty the log for good, click **Clear Logs** and type `Clear Logs`.

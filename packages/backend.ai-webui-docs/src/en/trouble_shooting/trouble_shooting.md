@@ -4,13 +4,13 @@ navTitle: Troubleshooting
 
 # Troubleshooting
 
-Find what you see on this page, and what to do about it. Some problems are described where they happen:
+Look for what you see in the headings below. These problems are described on other pages:
 
 - [You cannot log in](#if-you-cannot-log-in)
 - [SSH or SFTP does not connect](#connection-errors)
 - [A chat model does not answer](#model-connection-settings)
 
-For anything else, open **Logs** in [Settings & Logs](#logs-tab). It shows what the server answered. Send that to your administrator.
+For anything else, tell your administrator what you did, when, and what the message on the screen said.
 
 <a id="offline-banner"></a>
 
@@ -53,16 +53,17 @@ The pages **Page not Found...** and **Unauthorized Access** have a button that t
 
 If other apps such as the terminal open, your own Jupyter may be in the way. This happens when you installed Jupyter with pip in a folder that is mounted at `/home/work/.local` in every session.
 
-1. Turn off the [auto-mount](#automount-folder) of that folder.
+1. Open the terminal of a session and run `pip uninstall jupyter notebook jupyterlab`. The other packages in the folder stay.
 2. Start a new session and open Jupyter Notebook there.
+3. If it still does not open, turn off the [auto-mount](#automount-folder) of that folder and start another session. Sessions then do not have any of the packages in it.
 
-If no app opens in any session, tell your administrator.
+If you never installed Jupyter, or if other apps do not open either, tell your administrator.
 
 <a id="install_pip_pkg"></a>
 
 ## Installed Python packages are gone in the next session
 
-Packages that you install with pip go to `~/.local`, which is deleted with the session. [Keep them in a folder](#using-pip-with-automountfolder) that is mounted in every session.
+Packages that you install with pip go to `/home/work/.local`, which is deleted with the session. [Keep them in a folder](#using-pip-with-automountfolder) that is mounted in every session.
 
 <a id="installing_apt_pkg"></a>
 
@@ -77,7 +78,7 @@ These commands need `sudo`, which is normally not allowed in a session.
 
 ## An SFTP transfer stops
 
-A connection opened from the desktop app runs through the app. When you close the app, the transfer stops.
+A connection opened from the desktop app runs through the app. When you close the app, the transfer stops. If you did not close it, see [Connection errors](#connection-errors).
 
 1. Start the desktop app again and log in.
 2. Open [SSH / SFTP](#ssh-sftp-container) in the session again. The connection does not come back by itself.
@@ -91,7 +92,7 @@ A connection opened from the desktop app runs through the app. When you close th
 
 ### Users cannot open apps
 
-If no app opens for anybody, the App Proxy is the first thing to check. Restart it on the server. If only SSH or SFTP fails, ask for the exact message and look it up in [Connection errors](#connection-errors).
+If no app opens for anybody, check the App Proxy first. It is the server program that connects a browser to the apps in a session. Restart it, or ask the person who installed the server. If only SSH or SFTP fails, ask for the exact message and look it up in [Connection errors](#connection-errors).
 
 <a id="used-resources-do-not-match"></a>
 

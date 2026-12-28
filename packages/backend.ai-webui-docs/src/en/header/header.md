@@ -14,7 +14,7 @@ The sidebar on the left opens the pages of the WebUI. The top bar holds what you
 
 | Menu | What you do there |
 |---|---|
-| **Dashboard** | [See your sessions and free resources](#dashboard), and start something new |
+| **Dashboard** | [See your sessions and free resources](#user-dashboard), and start something new |
 | **Data** | [Keep and share files in storage folders](#vfolders) |
 | **Sessions** | [Start and manage compute sessions](#session-page) |
 | **My Environments** | [Manage the images you saved from your sessions](#my-environments) |
@@ -23,7 +23,7 @@ The sidebar on the left opens the pages of the WebUI. The top bar holds what you
 | **Model Store** | [Deploy a model that is ready to use](#model-store) |
 | **Statistics** | [Look up what you used](#allocation-history) |
 
-Your administrator decides whether **Agent Summary** and **FastTrack** appear too. **AI Agents** appears when you turn on that [experimental feature](#experimental-features).
+Your administrator decides whether **Agent Summary** (the free resources of each agent) and **FastTrack** (a separate product for pipelines) appear too. **AI Agents** appears when you turn on that [experimental feature](#experimental-features).
 
 To make the sidebar narrow or wide again, click the arrow on its right edge or press `[`.
 
@@ -43,6 +43,8 @@ Your sessions, deployments and project folders belong to a project, and each pro
 
 To switch, click the project name in the top bar and select another one. **My Project** is your personal project. When you log in, the project you used last is selected.
 
+The pages then show what belongs to the selected project. Sessions in your other projects keep running.
+
 If you are on a project admin page and select a project you do not manage, **Leave admin mode?** opens. Click **Confirm** to go on to that project's normal pages.
 
 The admin console has no project selector, because its pages cover all projects.
@@ -61,7 +63,7 @@ Search finds pages, tabs and settings by name, and runs a few common actions.
 
 ![=640px](../images/global_search_palette.webp)
 
-Without a word, it lists what you opened last and these actions:
+Before you type, the search lists what you opened last and these actions:
 
 - **Create**: start a session, create a folder, or create a deployment.
 - **Appearance**: change the display mode or the language.
@@ -77,13 +79,15 @@ Click the bell or press `]` to see what the WebUI is doing for you, for example 
 
 ## Login session timer
 
-If the server limits how long you stay logged in, the top bar shows the time left. At zero you are logged out. To start the time again, click **Extend login session** next to it.
+If your administrator has turned the timer on, the top bar shows how long you stay logged in. At zero you are logged out, but your compute sessions keep running. To restart the timer, click **Extend login session** next to it.
+
+Without the timer, the server can still log you out after a while.
 
 <a id="theme-mode"></a>
 
 ## Display mode
 
-Click the sun or moon button to switch between light and dark mode. When the **WebUI Assistant** [experimental feature](#experimental-features) is on, its button takes this place. Change the mode with [Search](#search) instead.
+Click the sun or moon button to switch between light and dark mode. When the **WebUI Assistant** [experimental feature](#experimental-features) is on, its button replaces the sun or moon button. You then change the mode with [Search](#search).
 
 <a id="help"></a>
 
@@ -109,8 +113,8 @@ Click your name in the upper-right corner. The menu shows your name, your email 
 |---|---|
 | **Switch to Admin Console**, **Switch to User Console** | Moves between the admin pages and the normal pages. Only superadmins see it. |
 | **About Backend.AI** | Shows the versions of the WebUI and the server, and the license. |
-| **My Account** | [Changes your name, password, 2FA and keypairs](#my-account). |
-| **Preferences** | [Changes the settings of the WebUI and shows its logs](#user-settings). |
+| **My Account** | [Changes your name, password and 2FA](#my-account). |
+| **Preferences** | [Changes the settings of the WebUI and your keypairs, and shows the logs](#user-settings). |
 | **Downloads** | [Downloads the desktop app or the command-line client](#download-the-app). Your administrator decides whether it appears. |
 | **Log Out** | Logs you out. |
 
@@ -127,23 +131,24 @@ To get the desktop app, which is the WebUI without a browser:
 
 1. On the **Desktop App** tab, select your operating system in **OS**.
 2. Click the button for the processor of your computer.
+3. [Install the app](#install-the-desktop-app).
 
 To use Backend.AI from the command line, open the **CLI** tab and choose one of two ways:
 
 - **Download standalone executable** needs no Python. Select your operating system, click the button for your processor, then run the commands shown below the buttons.
-- **Install via pip** shows commands that install the client version of your server. It needs Python 3.13. Copy the commands, and replace `<your-access-key>` and `<your-secret-key>` with [your own keypair](#my-account) before you run them.
+- **Install via pip** shows commands that install the client version of your server. It needs Python 3.13. Copy the commands, and replace `<your-access-key>` and `<your-secret-key>` with [your own keypair](#my-keypair-information) before you run them.
 
 <a id="session-monitor"></a>
 
 ## Session monitor
 
-The session monitor counts your sessions in the top bar on every page. Click it to open the list of those sessions. To choose what it watches and shows, click the gear in that list.
+The session monitor is an [experimental feature](#experimental-features). Turn on **Session monitor** in **Preferences** to use it.
 
-It is an [experimental feature](#experimental-features). Turn on **Session monitor** in **Preferences** to use it.
+It counts your sessions in the top bar on every page. Click it to open the list of those sessions. To choose what it watches and shows, click the gear in that list.
 
 ![=618px](../images/session_monitor_popover.webp)
 
-If **Nearest idle termination, with alerts** is on in its settings, you get a notification 30 and 10 minutes before the server ends an idle session.
+If **Nearest idle termination, with alerts** is on in its settings, you get a notification 30 and 10 minutes before the server ends an [idle session](#idleness-checks).
 
 <a id="announcement-banner"></a>
 

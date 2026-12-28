@@ -24,7 +24,7 @@ sections:
     description: Backend.AI가 처음이라면 한 번 읽어 보세요.
     items:
       - { icon: play, title: 빠른 시작, description: "짧은 코드를 실행하며 첫 세션을 처음부터 끝까지 따라 하기", link: quickstart.md }
-      - { icon: book, title: 주요 개념, description: "사용자, 프로젝트, 도메인, 세션, 폴더", link: overview/overview.md#key-concepts }
+      - { icon: book, title: 주요 개념, description: "세션, 폴더, 프로젝트, 도메인, 자원 그룹", link: overview/overview.md#key-concepts }
       - { icon: terminal, title: 설치, description: "브라우저로 쓰거나 데스크톱 앱 설치하기", link: installation/installation.md }
       - { icon: settings, title: 상단 바, description: "프로젝트 선택, 알림, 사용자 메뉴", link: header/header.md }
   - type: cards

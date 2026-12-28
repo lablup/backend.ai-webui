@@ -6,14 +6,14 @@ navTitle: Quickstart
 
 Run Python code on a Backend.AI server and keep the result. You need the address of your WebUI and an account. If you do not have them, ask your administrator.
 
-You will make two things: a **storage folder**, which keeps your files, and a **compute session**, which runs your code. A session is temporary. When it ends, only the files in a folder are left.
+You will make two things: a storage folder, which keeps your files, and a compute session, which runs your code. A session is temporary. When it ends, only the files in a folder are left.
 
 <a id="quickstart-log-in"></a>
 
 ## 1. Log in
 
 1. Open the address of your WebUI in a browser.
-2. If you are asked for a **Login Endpoint**, enter the server address your administrator gave you and click **Continue**.
+2. If you are asked for a **Login Endpoint**, enter the address of the Backend.AI server and click **Continue**. If you do not have it, ask your administrator.
 3. Enter your email or username and your password, then click **Login**.
 
 If the login form has a **Sign up** link, you can [create an account yourself](#sign-up). If you are asked for a one-time password, see [how to log in with 2FA](#otp-login).
@@ -42,22 +42,20 @@ If the login form has a **Sign up** link, you can [create an account yourself](#
    ![=640px](images/launch_session_data.webp)
 
 7. Click **Skip to review**.
-8. Check that `my-first-folder` is listed under **Data & Storage**, then click **Launch**. The list of sessions opens, and a notification shows the state of your session.
+8. Check that `my-first-folder` is listed under **Data & Storage**, then click **Launch**. If a dialog says **No storage folder is mounted**, click **Cancel**, go back to **Data & Storage**, and select the folder. The list of sessions opens, and a notification shows the state of your session.
 9. Wait until the notification says **RUNNING**. The first start can take longer, because the server may have to download the environment.
 
-If a dialog says **No storage folder is mounted**, click **Cancel**, go back to **Data & Storage**, and select the folder.
-
-**PENDING** means that the session waits for free resources. If it stays that way, [start it again with a smaller preset](#environments-and-resource-allocation).
+**PENDING** means that the session waits for free resources. If it stays that way, [terminate the session](#quickstart-clean-up) and [start it again with a smaller preset](#environments-and-resource-allocation).
 
 <a id="quickstart-open-an-app"></a>
 
 ## 4. Run code in Jupyter Notebook
 
-1. In the notification, click **See App Dialog**, the first of the four buttons. If the notification is gone, click the name of your session in the list. You find the button at the top of **Session Info** too.
+1. In the notification, click **See App Dialog**, the first of the four buttons. If the notification is gone, click the name of your session in the list and click the same button at the top of **Session Info**.
 
    ![=480px](images/session_notification.webp)
 
-2. Click **Jupyter Notebook**. It opens in a new browser tab. If no tab opens, allow pop-ups for the WebUI in your browser and click again.
+2. Click **Jupyter Notebook**. It opens in a new browser tab. If no tab opens, allow pop-ups for the WebUI in your browser and click again. If **Jupyter Notebook** is not there, the environment does not include it. Terminate the session and start one with another Python environment.
 3. In Jupyter, open `my-first-folder`. What you save outside it is lost when the session ends.
 4. Click **New** and select the notebook environment at the top of the menu.
 5. Enter the code below and press `Shift+Enter`. The result appears under the cell.
@@ -68,7 +66,7 @@ If a dialog says **No storage folder is mounted**, click **Cancel**, go back to 
    print(open("hello.txt").read())
    ```
 
-6. Save the notebook and close the tab. The session keeps running.
+6. Save the notebook and close the tab. The session keeps running, but the server may end it if you [do not use it for a long time](#idleness-checks).
 
 <a id="quickstart-clean-up"></a>
 
@@ -93,7 +91,7 @@ Keep the folder for your next session. To remove it, [move it to the trash and d
 
 | When you want to … | Read |
 |---|---|
-| choose a GPU, or run a job without watching it | [Start a new session](#create_session) |
+| choose a GPU, or run a batch job that ends by itself | [Start a new session](#create_session) |
 | upload files from your computer | [Explore a folder](#explore-folder) |
 | keep installed Python packages | [Install pip packages in a folder](#using-pip-with-automountfolder) |
 | work from your own editor or terminal | [Connect with SSH or SFTP](#ssh-sftp-container) |

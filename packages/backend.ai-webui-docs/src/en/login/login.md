@@ -23,9 +23,9 @@ If two-factor authentication is on for your account, you are then asked for [a o
 
 ### Choose the server
 
-The login form asks for a server only when your administrator has not set one.
+If your administrator has not set a server, you are asked for its address before you log in.
 
-1. In **Login Endpoint**, enter the address of the Backend.AI Webserver, starting with `http://` or `https://`.
+1. In **Login Endpoint**, enter the address of the Backend.AI Webserver, starting with `http://` or `https://`. It can differ from the address of the WebUI. If you do not know it, ask your administrator.
 2. Click **Continue**. The login form for that server appears.
 
 The WebUI remembers the address and skips this step next time. Addresses you used before are listed under the field. To use another server, click **Change endpoint** on the login form.
@@ -34,14 +34,14 @@ The WebUI remembers the address and skips this step next time. Addresses you use
 
 ### Log in with an API key
 
-If your administrator allows it, the login form lets you choose between **Session** (email and password) and **API** (a keypair).
+If your administrator allows it, the login form lets you choose between **Session** (email and password) and **API** (a keypair). You cannot select **API** when the WebUI connects through a Backend.AI Webserver.
+
+Your administrator can tell you the address of the Backend.AI Manager. Your keys are in [your keypairs](#my-keypair-information). If you cannot log in yet, ask your administrator for them.
 
 1. Select **API**.
-2. In **Endpoint**, enter the address of the Backend.AI Manager. If you do not see the field, click **Advanced**.
+2. In **Endpoint**, enter the address of the Manager. If you do not see the field, click **Advanced**.
 3. Enter the **API Key** and the **Secret Key** of your keypair.
 4. Click **Login**.
-
-You cannot select **API** when the WebUI connects through a Backend.AI Webserver.
 
 <a id="sso-login"></a>
 
@@ -72,10 +72,10 @@ If two-factor authentication (2FA) is on for your account, **One-time password**
 If your administrator requires 2FA and you have not set it up, a setup dialog appears after you click **Login**.
 
 1. Scan the QR code with your authenticator app, or type the key shown below the QR code into the app.
-2. Enter the 6-digit code from the app. The login form returns and asks for a one-time password.
+2. Enter the 6-digit code from the app and click **OK**. The login form returns and asks for a one-time password.
 3. Enter the next code from the app and click **Login**.
 
-From then on, every login asks for a code. You can [turn 2FA on or off in your account settings](#2fa-setup).
+From then on, every login asks for a code. You can [turn 2FA on or off in your account settings](#2fa-setup). If you lose your authenticator app, ask your administrator to turn 2FA off.
 
 <a id="sign-up"></a>
 
@@ -86,13 +86,13 @@ You can create an account yourself if the login form has a **Sign up** link. If 
 1. On the login form, click **Sign up**.
 2. Enter your **Email**. **User Name** is optional.
 3. If **Invitation Token** is shown, enter the token your administrator gave you.
-4. Enter a password in **Password** and again in **Verify Password**. It needs at least 8 characters, with a letter, a number and a symbol.
+4. Enter a password in **Password** and again in **Verify Password**. It needs at least 8 characters, with an English letter, a number and a symbol.
 5. Read the **Terms of Service** and the **Privacy Policy**, and select the checkbox to agree.
 6. Click **Sign up**.
 
 ![=400px](../images/signup_dialog.webp)
 
-If you receive a verification email, open the link in it before you log in.
+If you receive a verification email, open the link in it before you log in. If no email comes and you cannot log in, ask your administrator whether your account needs approval.
 
 <a id="when-you-forgot-your-password"></a>
 
@@ -119,7 +119,7 @@ Click your name in the upper-right corner and select **Log Out**. If the top bar
 | Message | What it means | What to do |
 |---|---|---|
 | **Login information mismatch. Check your information** | The email, username or password is wrong. | Type them again. If you forgot the password, [reset it](#when-you-forgot-your-password). |
-| **There have been too many login failures in a short time. Login is blocked for a while.** | The server blocks more attempts for some time. | Wait, then try again. |
+| **There have been too many login failures in a short time. Login is blocked for a while.** | The server blocks more attempts for some time. | Wait, then try again. If it is urgent, ask your administrator to lift the block. |
 | **Cannot connect to the server.** and a hint | The server is down, or your network does not reach it. | Check your network. If other sites open, tell your administrator. |
 | **Login failed. Check login information.** | The server refused the login for another reason. | Read the reason below the message, and send it to your administrator if it does not help. |
 | **This server serves no config.toml. Check that the address is a Backend.AI Webserver.** | The address belongs to something other than a Backend.AI Webserver. | Ask your administrator for the right address. |
@@ -128,10 +128,10 @@ Click your name in the upper-right corner and select **Log Out**. If the top bar
 
 ### Logged in elsewhere
 
-If your account is already logged in on another browser or computer, **Logged in elsewhere** opens. **Login** ends the other login and logs you in here. **Cancel** leaves the other login as it is.
+If your account is already logged in on another browser or computer, **Logged in elsewhere** opens. **Login** ends the other login and logs you in here. Your compute sessions keep running. **Cancel** leaves the other login as it is.
 
 :::warning
-If you did not log in anywhere else, someone may know your password. Click **Login** to end the other login, then [change your password](#my-account).
+The other login can be a browser that you closed without logging out. If you cannot explain it, someone may know your password. Click **Login** to end the other login, then [change your password](#my-account).
 :::
 
 <a id="expired-password"></a>
@@ -140,17 +140,17 @@ If you did not log in anywhere else, someone may know your password. Click **Log
 
 If your password has expired, **Please change your password.** opens when you click **Login**.
 
-1. In **New Password** and **New password (again)**, enter a password different from the current one. It needs at least 8 characters, with a letter, a number and a symbol.
+1. In **New Password** and **New password (again)**, enter a password different from the current one. It needs at least 8 characters, with an English letter, a number and a symbol.
 2. Click **Update**. You are logged in with the new password.
 
 <a id="unsupported-manager-version"></a>
 
 ### Unsupported Backend.AI version
 
-A WebUI version works only with Backend.AI managers of a certain version or later. If yours is older, **Unsupported Backend.AI version** opens and you cannot log in. If you were still logged in, you are logged out.
+A WebUI version works only with Backend.AI managers of a certain version or later. If the manager of your server is older, **Unsupported Backend.AI version** opens and you cannot log in. If you were still logged in, you are logged out.
 
 The dialog shows the version of this WebUI, the oldest manager version it can log in to (only the first two numbers count), and the version of your server. Your administrator needs all three.
 
-If the dialog has a **Change endpoint** button, click it and connect to a newer server. Otherwise ask your administrator to upgrade Backend.AI, or for a WebUI that fits its version.
+If the dialog has a **Change endpoint** button, click it and connect to a newer server. Otherwise ask your administrator to upgrade Backend.AI or to give you a WebUI that works with the present version.
 
 If you came through a link from another portal, the same information appears on a page without buttons. Ask your administrator in that case too.
