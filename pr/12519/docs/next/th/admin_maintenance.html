@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การบำรุงรักษา" />
   <meta name="twitter:description" content="ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การบำรุงรักษา","inLanguage":"th","description":"ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…","dateModified":"2026-12-28T16:33:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การบำรุงรักษา","inLanguage":"th","description":"ใช้หน้านี้แก้ตัวเลขการใช้งานให้ถูกต้อง รีเฟรชรายการอิมเมจ และกำหนดว่า Backend.AI จะเก็บข้อมูลเก่าและที่อยู่ IP ของไคลเอนต์ไว้นานเท่าใด…","dateModified":"2026-12-28T16:40:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -205,7 +205,7 @@
 <tr data-bai-block="7">
 <td><strong>สแกนรายการอิมเมจใหม่จากพื้นที่เก็บข้อมูล</strong></td>
 <td><strong>สแกนอิมเมจใหม่</strong></td>
-<td>มีการพุชอิมเมจใหม่ไปยังรีจิสทรีคอนเทนเนอร์ที่ลงทะเบียนไว้ แต่อิมเมจยังไม่แสดง งานนี้อาจใช้เวลานาน</td>
+<td>มีการพุชอิมเมจใหม่ไปยังรีจิสทรีคอนเทนเนอร์ที่ลงทะเบียนไว้ แต่อิมเมจยังไม่แสดง การสแกนอาจใช้เวลานาน หากต้องการสแกนเพียงรีจิสทรีเดียว ดู<a href="./admin_environments.html#manage-docker-registry">จัดการรีจิสทรี</a></td>
 </tr>
 </tbody></table>
 <p data-bai-block="8">หากต้องการเขียนประกาศถึงผู้ใช้ทุกคน ดู<a href="./admin_system_settings.html#system-announcement">วิธีเผยแพร่ประกาศ</a></p>
@@ -229,7 +229,7 @@
 </ol>
 <p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>รูปที่ 50.2</figcaption></figure>
 </p>
-<p data-bai-block="19">หากต้องการเปลี่ยนนโยบาย ให้คลิก <strong>แก้ไข</strong> ในแถวนั้น หากต้องการนำออก ให้คลิก <strong>ลบ</strong> แล้วพิมพ์ชื่อเป้าหมาย หลังจากนั้น ระบบจะเก็บข้อมูลประเภทนี้ไว้ต่อไป</p>
+<p data-bai-block="19">หากต้องการเปลี่ยนนโยบาย ให้คลิก <strong>แก้ไข</strong> ในแถวนั้น หากต้องการนำออก ให้คลิก <strong>ลบ</strong> แล้วพิมพ์ชื่อเป้าหมาย</p>
 <p><a id="client-ip-masking"></a></p>
 <h2 data-bai-block="20" id="admin_maintenance-ปกปดทอย-ip-ของไคลเอนต">ปกปิดที่อยู่ IP ของไคลเอนต์<a class="hash-link" href="#admin_maintenance-ปกปดทอย-ip-ของไคลเอนต" aria-label="Direct link to ปกปิดที่อยู่ IP ของไคลเอนต์">#</a></h2>
 <p data-bai-block="21">Backend.AI จัดเก็บที่อยู่ IP ของไคลเอนต์ในประวัติการเข้าสู่ระบบและบันทึกการตรวจสอบ นโยบายการปกปิดจะเปลี่ยนที่อยู่ก่อนจัดเก็บ ส่วนที่อยู่ที่จัดเก็บไว้แล้วจะคงเดิม</p>

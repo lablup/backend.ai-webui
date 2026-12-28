@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การจัดการ RBAC" />
   <meta name="twitter:description" content="ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การจัดการ RBAC","inLanguage":"th","description":"ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…","dateModified":"2026-12-28T16:33:17.000Z","url":"https://webui.docs.backend.ai/next/th/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การจัดการ RBAC","inLanguage":"th","description":"ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…","dateModified":"2026-12-28T16:40:17.000Z","url":"https://webui.docs.backend.ai/next/th/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
   <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
   <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -362,36 +362,8 @@
 <p><a id="role-list"></a>
 <a id="view-role-details"></a></p>
 <h2 data-bai-block="75" id="rbac_management-คนหาบทบาท">ค้นหาบทบาท<a class="hash-link" href="#rbac_management-คนหาบทบาท" aria-label="Direct link to ค้นหาบทบาท">#</a></h2>
-<p data-bai-block="76">แท็บ <strong>บทบาท</strong> แสดงบทบาทที่ใช้งานอยู่ หากต้องการดูบทบาทอื่น ให้เลือก <strong>ไม่ได้ใช้งาน</strong> กรองรายการได้ตามคุณสมบัติต่อไปนี้</p>
-<table>
-<thead>
-<tr data-bai-block="77">
-<th>ตัวกรอง</th>
-<th>สิ่งที่ค้นหา</th>
-</tr>
-</thead>
-<tbody><tr data-bai-block="78">
-<td><strong>ชื่อบทบาท</strong></td>
-<td>บทบาทที่มีข้อความนี้ในชื่อ</td>
-</tr>
-<tr data-bai-block="79">
-<td><strong>แหล่งที่มา</strong></td>
-<td>บทบาทแบบ <strong>ระบบ</strong> หรือ <strong>กำหนดเอง</strong></td>
-</tr>
-<tr data-bai-block="80">
-<td><strong>ผู้ใช้ที่ถูกมอบหมาย</strong></td>
-<td>บทบาทของผู้ใช้คนใดคนหนึ่ง</td>
-</tr>
-<tr data-bai-block="81">
-<td><strong>ประเภทขอบเขต</strong></td>
-<td>บทบาทสำหรับโดเมน โปรเจกต์ หรือผู้ใช้</td>
-</tr>
-<tr data-bai-block="82">
-<td><strong>รหัสขอบเขต</strong></td>
-<td>บทบาทสำหรับโดเมน โปรเจกต์ หรือผู้ใช้ที่มี ID ตรงกันเท่านั้น</td>
-</tr>
-</tbody></table>
-<p data-bai-block="83">สำหรับบทบาทของระบบ คอลัมน์ <strong>พรีเซ็ตบทบาท</strong> จะแสดงพรีเซ็ตที่ใช้สร้างบทบาท คลิกชื่อบทบาทเพื่อดูรายละเอียด สิทธิ์ และผู้ใช้</p>
+<p data-bai-block="76">แท็บ <strong>บทบาท</strong> แสดงบทบาทที่ใช้งานอยู่ หากต้องการดูบทบาทอื่น ให้เลือก <strong>ไม่ได้ใช้งาน</strong> หากต้องการกรองรายการ ให้ใช้ <strong>ชื่อบทบาท</strong> (ป้อนเพียงบางส่วนของชื่อก็ได้) <strong>แหล่งที่มา</strong> หรือ <strong>ประเภทขอบเขต</strong> ส่วน <strong>ผู้ใช้ที่ถูกมอบหมาย</strong> ใช้ค้นหาบทบาทของผู้ใช้คนใดคนหนึ่ง และ <strong>รหัสขอบเขต</strong> ใช้ค้นหาบทบาทสำหรับโดเมน โปรเจกต์ หรือผู้ใช้ที่มี ID ตรงกันเท่านั้น</p>
+<p data-bai-block="77">สำหรับบทบาทของระบบ คอลัมน์ <strong>พรีเซ็ตบทบาท</strong> จะแสดงพรีเซ็ตที่ใช้สร้างบทบาท คลิกชื่อบทบาทเพื่อดูรายละเอียด สิทธิ์ และผู้ใช้</p>
 
 </section>
     <div class="page-footer">

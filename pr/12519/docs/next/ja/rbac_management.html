@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="RBAC管理" />
   <meta name="twitter:description" content="ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC管理","inLanguage":"ja","description":"ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。","dateModified":"2026-12-28T16:34:12.000Z","url":"https://webui.docs.backend.ai/next/ja/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"RBAC管理","inLanguage":"ja","description":"ロールを使うと、スーパー管理者にしなくても、特定のユーザーに通常より多くの操作を許可できます（ロールベースのアクセス制御）。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでRBAC管理をクリックします。","dateModified":"2026-12-28T16:38:22.000Z","url":"https://webui.docs.backend.ai/next/ja/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
   <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
   <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -362,36 +362,8 @@
 <p><a id="role-list"></a>
 <a id="view-role-details"></a></p>
 <h2 data-bai-block="75" id="rbac_management-ロールを探す">ロールを探す<a class="hash-link" href="#rbac_management-ロールを探す" aria-label="Direct link to ロールを探す">#</a></h2>
-<p data-bai-block="76"><strong>ロール</strong>タブには、アクティブなロールが表示されます。それ以外のロールを見るには、<strong>非アクティブ</strong>を選択します。次の項目で絞り込めます。</p>
-<table>
-<thead>
-<tr data-bai-block="77">
-<th>フィルター</th>
-<th>見つかるロール</th>
-</tr>
-</thead>
-<tbody><tr data-bai-block="78">
-<td><strong>ロール名</strong></td>
-<td>名前にその文字が含まれるロール</td>
-</tr>
-<tr data-bai-block="79">
-<td><strong>ソース</strong></td>
-<td><strong>システム</strong>ロールまたは<strong>カスタム</strong>ロール</td>
-</tr>
-<tr data-bai-block="80">
-<td><strong>割り当てられたユーザー</strong></td>
-<td>特定のユーザーが持つロール</td>
-</tr>
-<tr data-bai-block="81">
-<td><strong>スコープタイプ</strong></td>
-<td>ドメイン、プロジェクト、ユーザーのいずれかを対象とするロール</td>
-</tr>
-<tr data-bai-block="82">
-<td><strong>スコープID</strong></td>
-<td>特定の1つのドメイン、プロジェクト、ユーザーを対象とするロール</td>
-</tr>
-</tbody></table>
-<p data-bai-block="83">システムロールの場合、<strong>ロールプリセット</strong>列に、もとになったプリセットが表示されます。ロールの詳細、権限、ユーザーを見るには、名前をクリックします。</p>
+<p data-bai-block="76"><strong>ロール</strong>タブには、アクティブなロールが表示されます。それ以外のロールを見るには、<strong>非アクティブ</strong>を選択します。一覧は、<strong>ロール名</strong>（名前の一部だけでもかまいません）、<strong>ソース</strong>、<strong>スコープタイプ</strong>で絞り込めます。<strong>割り当てられたユーザー</strong>では特定のユーザーが持つロールを、<strong>スコープID</strong>では特定の1つのドメイン、プロジェクト、ユーザーを対象とするロールを探せます。</p>
+<p data-bai-block="77">システムロールの場合、<strong>ロールプリセット</strong>列に、もとになったプリセットが表示されます。ロールの詳細、権限、ユーザーを見るには、名前をクリックします。</p>
 
 </section>
     <div class="page-footer">

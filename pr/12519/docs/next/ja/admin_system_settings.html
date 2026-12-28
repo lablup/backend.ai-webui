@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="システム設定" />
   <meta name="twitter:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:34:12.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-28T16:38:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -222,7 +222,7 @@
 <p data-bai-block="20">WebUIが認識できない項目や使えない項目は除かれ、一覧で表示されます。</p>
 <p><a id="system-settings-reference"></a></p>
 <h2 data-bai-block="21" id="admin_system_settings-設定の一覧">設定の一覧<a class="hash-link" href="#admin_system_settings-設定の一覧" aria-label="Direct link to 設定の一覧">#</a></h2>
-<p data-bai-block="22">グループと名前は、画面と同じです。「デフォルト」は、何も保存していないときの値です。</p>
+<p data-bai-block="22">「デフォルト」は、何も保存していないときの値です。</p>
 <p><a id="system-settings-sign-in"></a></p>
 <h3 data-bai-block="23" id="admin_system_settings-サインイン">サインイン<a class="hash-link" href="#admin_system_settings-サインイン" aria-label="Direct link to サインイン">#</a></h3>
 <table>
@@ -723,7 +723,7 @@
 </p>
 <p><a id="overlay-network-mtu"></a></p>
 <h3 data-bai-block="126" id="admin_system_settings-オーバーレイネットワークのmtuを設定する">オーバーレイネットワークのMTUを設定する<a class="hash-link" href="#admin_system_settings-オーバーレイネットワークのmtuを設定する" aria-label="Direct link to オーバーレイネットワークのMTUを設定する">#</a></h3>
-<p data-bai-block="127">複数のノードで動くセッションは、オーバーレイネットワークで通信します。詳しくは<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>をご覧ください。</p>
+<p data-bai-block="127">複数のノードで動くセッションは、オーバーレイネットワークで通信します。詳しくは<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>をご覧ください。MTUを変更するのは、ネットワークが対応している値がわかっている場合だけにしてください。</p>
 <ol>
 <li data-bai-block="128"><strong>オーバーレイネットワーク</strong>の横の<strong>構成</strong>をクリックします。</li>
 <li data-bai-block="129"><strong>MTU</strong>を15000以下で入力します。サーバーに任せるには、<strong>設定を解除</strong>を選択します。</li>
@@ -731,104 +731,103 @@
 </ol>
 <p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 54.4</figcaption></figure>
 </p>
-<p data-bai-block="132">MTUを変更するのは、ネットワークが対応している値がわかっている場合だけにしてください。</p>
 <p><a id="scheduler-default-options"></a></p>
-<h3 data-bai-block="133" id="admin_system_settings-セッションの開始を再試行する回数を設定する">セッションの開始を再試行する回数を設定する<a class="hash-link" href="#admin_system_settings-セッションの開始を再試行する回数を設定する" aria-label="Direct link to セッションの開始を再試行する回数を設定する">#</a></h3>
-<p data-bai-block="134">セッションを開始できない場合、スケジューラは再試行します。ここで設定した回数を超えると、待ち行列の次のセッションに移ります。<a href="./admin_resources.html#scheduling-methods">リソースグループ</a>に独自の値がある場合、この値は使われません。</p>
+<h3 data-bai-block="132" id="admin_system_settings-セッションの開始を再試行する回数を設定する">セッションの開始を再試行する回数を設定する<a class="hash-link" href="#admin_system_settings-セッションの開始を再試行する回数を設定する" aria-label="Direct link to セッションの開始を再試行する回数を設定する">#</a></h3>
+<p data-bai-block="133">セッションを開始できない場合、スケジューラは再試行します。ここで設定した回数を超えると、1つのセッションがほかのセッションを妨げないように、待ち行列の次のセッションに移ります。<a href="./admin_resources.html#scheduling-methods">リソースグループ</a>に独自の値がある場合、この値は使われません。</p>
 <ol>
-<li data-bai-block="135"><strong>スケジューラー</strong>の横の<strong>構成</strong>をクリックします。</li>
-<li data-bai-block="136">スケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。</li>
-<li data-bai-block="137"><strong>セッション作成の再試行</strong>に数値を入力します。値を消すには、<strong>設定を解除</strong>を選択します。<strong>FIFO</strong>以外のスケジューラで使えるのは、0と<strong>設定を解除</strong>だけです。</li>
-<li data-bai-block="138"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="134"><strong>スケジューラー</strong>の横の<strong>構成</strong>をクリックします。</li>
+<li data-bai-block="135">再試行の回数を設定するスケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。</li>
+<li data-bai-block="136"><strong>セッション作成の再試行</strong>に数値を入力します。値を消すには、<strong>設定を解除</strong>を選択します。<strong>FIFO</strong>以外のスケジューラで使えるのは、0と<strong>設定を解除</strong>だけです。</li>
+<li data-bai-block="137"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="139" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 54.5</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 54.5</figcaption></figure>
 </p>
 <p><a id="set-up-openid-connect"></a></p>
-<h3 data-bai-block="140" id="admin_system_settings-openid-connectでのログインを設定する">OpenID Connectでのログインを設定する<a class="hash-link" href="#admin_system_settings-openid-connectでのログインを設定する" aria-label="Direct link to OpenID Connectでのログインを設定する">#</a></h3>
-<p data-bai-block="141">ユーザーが、Keycloak、Microsoft Entra ID、OktaなどのIDプロバイダーでログインできるようにします。マネージャーにOpenID Connectプラグインがインストールされ、有効になっている必要があります。</p>
+<h3 data-bai-block="139" id="admin_system_settings-openid-connectでのログインを設定する">OpenID Connectでのログインを設定する<a class="hash-link" href="#admin_system_settings-openid-connectでのログインを設定する" aria-label="Direct link to OpenID Connectでのログインを設定する">#</a></h3>
+<p data-bai-block="140">ユーザーが、Keycloak、Microsoft Entra ID、OktaなどのIDプロバイダーでログインできるようにします。マネージャーにOpenID Connectプラグインがインストールされ、有効になっている必要があります。</p>
 <ol>
-<li data-bai-block="142">プロバイダーで、<code>&lt;WebUIのアドレス&gt;/func/openid/redirect</code>をリダイレクトURIとして登録します。IDトークンに<code>groups</code>クレームが含まれるように設定します。</li>
-<li data-bai-block="143"><strong>SSO プロバイダー</strong>の<strong>OpenID Connect</strong>の横にある<strong>構成</strong>をクリックします。</li>
-<li data-bai-block="144"><strong>ディスカバリー URL (well-known)</strong> に、プロバイダーのアドレスを入力します。ない場合は、その下の発行者とエンドポイントを入力します。</li>
-<li data-bai-block="145"><strong>クライアント ID</strong>を入力し、<strong>クライアント認証</strong>を選択します。クライアントシークレットか、秘密鍵とその証明書を使います。</li>
-<li data-bai-block="146"><strong>WebUI アドレス</strong>に、ログインの後でユーザーが戻るアドレスを入力します。</li>
-<li data-bai-block="147">ほかのホストにも戻れるようにする場合は、<strong>許可するリダイレクト先ホスト</strong>に入力します。プロバイダーにも、各ホストの<code>/func/openid/redirect</code>を登録します。空欄にすると、どのホストも許可されます。</li>
-<li data-bai-block="148"><strong>トークン署名シークレット</strong>を入力します。</li>
-<li data-bai-block="149"><strong>プロバイダーグループのマッピング</strong>で、プロバイダーのグループごとにドメインとプロジェクトを設定します。ユーザーに当てはまる最初の行が使われます。どのグループにも属していないユーザーは、OpenID Connectではログインできません。</li>
-<li data-bai-block="150"><strong>保存</strong>をクリックします。</li>
-<li data-bai-block="151">マネージャーを再起動します。最初に設定したときと、プロバイダーのエンドポイントを変更したときに必要です。</li>
-<li data-bai-block="152"><strong>システム設定</strong>タブの<strong>SSO サインインを許可</strong>で、<strong>OpenID</strong>を選択します。ログインページにボタンが表示されます。</li>
+<li data-bai-block="141">プロバイダーで、<code>&lt;WebUIのアドレス&gt;/func/openid/redirect</code>をリダイレクトURIとして登録します。IDトークンに<code>groups</code>クレームが含まれるように設定します。</li>
+<li data-bai-block="142"><strong>SSO プロバイダー</strong>の<strong>OpenID Connect</strong>の横にある<strong>構成</strong>をクリックします。</li>
+<li data-bai-block="143"><strong>ディスカバリー URL (well-known)</strong> に、プロバイダーのアドレスを入力します。ない場合は、その下の発行者とエンドポイントを入力します。</li>
+<li data-bai-block="144"><strong>クライアント ID</strong>を入力し、<strong>クライアント認証</strong>を選択します。クライアントシークレットか、秘密鍵とその証明書を使います。</li>
+<li data-bai-block="145"><strong>WebUI アドレス</strong>に、ログインの後でユーザーが戻るアドレスを入力します。</li>
+<li data-bai-block="146">ほかのホストにも戻れるようにする場合は、<strong>許可するリダイレクト先ホスト</strong>に入力します。プロバイダーにも、各ホストの<code>/func/openid/redirect</code>を登録します。空欄にすると、どのホストも許可されます。</li>
+<li data-bai-block="147"><strong>トークン署名シークレット</strong>を入力します。</li>
+<li data-bai-block="148"><strong>プロバイダーグループのマッピング</strong>で、プロバイダーのグループごとにドメインとプロジェクトを設定します。ユーザーに当てはまる最初の行が使われます。どのグループにも属していないユーザーは、OpenID Connectではログインできません。</li>
+<li data-bai-block="149"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="150">マネージャーを再起動します。最初に設定したときと、プロバイダーのエンドポイントを変更したときに必要です。</li>
+<li data-bai-block="151"><strong>システム設定</strong>タブの<strong>SSO サインインを許可</strong>で、<strong>OpenID</strong>を選択します。ログインページにボタンが表示されます。</li>
 </ol>
-<p><figure data-bai-block="153" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>図 54.6</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>図 54.6</figcaption></figure>
 </p>
 <p><a id="installed-accelerator-plugins"></a></p>
-<h3 data-bai-block="154" id="admin_system_settings-対応しているアクセラレータを確認する">対応しているアクセラレータを確認する<a class="hash-link" href="#admin_system_settings-対応しているアクセラレータを確認する" aria-label="Direct link to 対応しているアクセラレータを確認する">#</a></h3>
-<p data-bai-block="155"><strong>プラグイン</strong>と<strong>エンタープライズ機能</strong>には、WebUIが対応しているアクセラレータの種類が表示されます。チェックが付いているのは、マネージャーが認識しているアクセラレータです。つまり、そのプラグインがインストールされています。ここでは変更できません。</p>
-<p><figure data-bai-block="156" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>図 54.7</figcaption></figure>
+<h3 data-bai-block="153" id="admin_system_settings-対応しているアクセラレータを確認する">対応しているアクセラレータを確認する<a class="hash-link" href="#admin_system_settings-対応しているアクセラレータを確認する" aria-label="Direct link to 対応しているアクセラレータを確認する">#</a></h3>
+<p data-bai-block="154"><strong>プラグイン</strong>と<strong>エンタープライズ機能</strong>には、WebUIが対応しているアクセラレータの種類が表示されます。チェックが付いているのは、マネージャーが認識しているアクセラレータです。つまり、そのプラグインがインストールされています。ここでは変更できません。</p>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>図 54.7</figcaption></figure>
 </p>
-<p data-bai-block="157">Backend.AIは、次のベンダーのアクセラレータに対応しています。</p>
+<p data-bai-block="156">Backend.AIは、次のベンダーのアクセラレータに対応しています。</p>
 <ul>
-<li data-bai-block="158"><strong>NVIDIA</strong><ul>
-<li data-bai-block="159">Spark (GB10)</li>
-<li data-bai-block="160">Blackwell (B300、B200、RTX PRO 6000など)</li>
-<li data-bai-block="161">Hopper (H200、H100 NVLなど)</li>
-<li data-bai-block="162">Grace Superchip (GB300、GB200、GH200など)</li>
-<li data-bai-block="163">Turing (Titan RTX、RTX 8000、T4)</li>
-<li data-bai-block="164">Ampere (A100、A40、A10など)</li>
-<li data-bai-block="165">Ada Lovelace (L40S、L4)</li>
-<li data-bai-block="166">Jetson (TX、Xavier、Orin、Thorなど)</li>
+<li data-bai-block="157"><strong>NVIDIA</strong><ul>
+<li data-bai-block="158">Spark (GB10)</li>
+<li data-bai-block="159">Blackwell (B300、B200、RTX PRO 6000など)</li>
+<li data-bai-block="160">Hopper (H200、H100 NVLなど)</li>
+<li data-bai-block="161">Grace Superchip (GB300、GB200、GH200など)</li>
+<li data-bai-block="162">Turing (Titan RTX、RTX 8000、T4)</li>
+<li data-bai-block="163">Ampere (A100、A40、A10など)</li>
+<li data-bai-block="164">Ada Lovelace (L40S、L4)</li>
+<li data-bai-block="165">Jetson (TX、Xavier、Orin、Thorなど)</li>
 </ul>
 </li>
-<li data-bai-block="167"><strong>Intel</strong><ul>
-<li data-bai-block="168">Gaudi 3</li>
-<li data-bai-block="169">Gaudi 2</li>
-<li data-bai-block="170">Gaudi 1</li>
-<li data-bai-block="171">Arc</li>
+<li data-bai-block="166"><strong>Intel</strong><ul>
+<li data-bai-block="167">Gaudi 3</li>
+<li data-bai-block="168">Gaudi 2</li>
+<li data-bai-block="169">Gaudi 1</li>
+<li data-bai-block="170">Arc</li>
 </ul>
 </li>
-<li data-bai-block="172"><strong>AMD</strong><ul>
-<li data-bai-block="173">Instinct MIシリーズ (MI300Xを含む)</li>
-<li data-bai-block="174">MI300A</li>
-<li data-bai-block="175">MI250</li>
+<li data-bai-block="171"><strong>AMD</strong><ul>
+<li data-bai-block="172">Instinct MIシリーズ (MI300Xを含む)</li>
+<li data-bai-block="173">MI300A</li>
+<li data-bai-block="174">MI250</li>
 </ul>
 </li>
-<li data-bai-block="176"><strong>Rebellions</strong><ul>
-<li data-bai-block="177">ATOM Max</li>
-<li data-bai-block="178">ATOM+</li>
-<li data-bai-block="179">REBEL</li>
+<li data-bai-block="175"><strong>Rebellions</strong><ul>
+<li data-bai-block="176">ATOM Max</li>
+<li data-bai-block="177">ATOM+</li>
+<li data-bai-block="178">REBEL</li>
 </ul>
 </li>
-<li data-bai-block="180"><strong>FuriosaAI</strong><ul>
-<li data-bai-block="181">RNGD</li>
+<li data-bai-block="179"><strong>FuriosaAI</strong><ul>
+<li data-bai-block="180">RNGD</li>
 </ul>
 </li>
-<li data-bai-block="182"><strong>Tenstorrent</strong><ul>
-<li data-bai-block="183">Wormhole n150s</li>
-<li data-bai-block="184">Wormhole n300s</li>
+<li data-bai-block="181"><strong>Tenstorrent</strong><ul>
+<li data-bai-block="182">Wormhole n150s</li>
+<li data-bai-block="183">Wormhole n300s</li>
 </ul>
 </li>
-<li data-bai-block="185"><strong>Google</strong><ul>
-<li data-bai-block="186">TPU v7 (Ironwood)</li>
-<li data-bai-block="187">Coral TPU v5p</li>
-<li data-bai-block="188">Coral TPU v5e</li>
-<li data-bai-block="189">TPU v4</li>
+<li data-bai-block="184"><strong>Google</strong><ul>
+<li data-bai-block="185">TPU v7 (Ironwood)</li>
+<li data-bai-block="186">Coral TPU v5p</li>
+<li data-bai-block="187">Coral TPU v5e</li>
+<li data-bai-block="188">TPU v4</li>
 </ul>
 </li>
-<li data-bai-block="190"><strong>Graphcore</strong><ul>
-<li data-bai-block="191">C600 IPU</li>
-<li data-bai-block="192">Bow IPU</li>
+<li data-bai-block="189"><strong>Graphcore</strong><ul>
+<li data-bai-block="190">C600 IPU</li>
+<li data-bai-block="191">Bow IPU</li>
 </ul>
 </li>
-<li data-bai-block="193"><strong>HyperAccel</strong><ul>
-<li data-bai-block="194">LPU</li>
+<li data-bai-block="192"><strong>HyperAccel</strong><ul>
+<li data-bai-block="193">LPU</li>
 </ul>
 </li>
-<li data-bai-block="195"><strong>Groq</strong><ul>
-<li data-bai-block="196">LPU</li>
+<li data-bai-block="194"><strong>Groq</strong><ul>
+<li data-bai-block="195">LPU</li>
 </ul>
 </li>
-<li data-bai-block="197"><strong>Cerebras</strong><ul>
-<li data-bai-block="198">WSE-3</li>
+<li data-bai-block="196"><strong>Cerebras</strong><ul>
+<li data-bai-block="197">WSE-3</li>
 </ul>
 </li>
 </ul>

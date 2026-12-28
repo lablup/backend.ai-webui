@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การวินิจฉัยและข้อมูลระบบ" />
   <meta name="twitter:description" content="ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การวินิจฉัยและข้อมูลระบบ","inLanguage":"th","description":"ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T16:33:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การวินิจฉัยและข้อมูลระบบ","inLanguage":"th","description":"ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T16:40:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_diagnostics.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_diagnostics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_diagnostics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -186,7 +186,7 @@
 <p data-bai-block="1">ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก <strong>การวินิจฉัย</strong> หรือ <strong>ข้อมูล</strong> ในแถบด้านข้าง</p>
 <p><a id="diagnostics"></a></p>
 <h2 data-bai-block="2" id="admin_diagnostics-เรยกใชการวนจฉย">เรียกใช้การวินิจฉัย<a class="hash-link" href="#admin_diagnostics-เรยกใชการวนจฉย" aria-label="Direct link to เรียกใช้การวินิจฉัย">#</a></h2>
-<p data-bai-block="3">ระบบจะตรวจสอบเมื่อเปิด <strong>การวินิจฉัย</strong> และจะตรวจสอบรายการส่วนใหญ่เมื่อคุณเข้าสู่ระบบด้วย จุดสีแดงบนไอคอนในแถบด้านข้างหมายความว่ามีบางอย่างใช้งานไม่ได้ ส่วนจุดสีเหลืองคือคำเตือน ปัญหาใน <strong>การกำหนดค่าแอป</strong> จะแสดงเฉพาะในหน้านี้</p>
+<p data-bai-block="3">ระบบจะตรวจสอบเมื่อเปิด <strong>การวินิจฉัย</strong> และจะตรวจสอบรายการส่วนใหญ่เมื่อคุณเข้าสู่ระบบด้วย ผลจะแสดงที่ไอคอนในแถบด้านข้าง จุดสีแดงหมายความว่ามีบางอย่างใช้งานไม่ได้ ส่วนจุดสีเหลืองคือคำเตือน ปัญหาใน <strong>การกำหนดค่าแอป</strong> จะแสดงเฉพาะในหน้านี้</p>
 <ol>
 <li data-bai-block="4">เปิด <strong>การวินิจฉัย</strong></li>
 <li data-bai-block="5">เปิด <strong>แสดงเฉพาะรายการที่ล้มเหลว</strong> หากไม่มีปัญหา จะมีข้อความ &quot;ไม่มีรายการที่ล้มเหลว การวินิจฉัยทั้งหมดผ่านแล้ว&quot;</li>

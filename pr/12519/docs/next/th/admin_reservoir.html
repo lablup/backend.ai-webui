@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Reservoir" />
   <meta name="twitter:description" content="นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"th","description":"นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T15:59:37.000Z","url":"https://webui.docs.backend.ai/next/th/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reservoir","inLanguage":"th","description":"นำโมเดลจาก Hugging Face เข้ามาในระบบ Backend.AI ของคุณและเก็บไว้ในโฟลเดอร์โมเดล เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-28T16:40:17.000Z","url":"https://webui.docs.backend.ai/next/th/admin_reservoir.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_reservoir.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_reservoir.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_reservoir.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (664ffd8)">v26.11.0-alpha.0 (664ffd8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2ba60e8)">v26.11.0-alpha.0 (2ba60e8)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -213,7 +213,7 @@
 <p data-bai-block="19">หากต้องการหยุด ให้คลิก <strong>ยกเลิก</strong> ในข้อความแจ้งบนหน้าของอาร์ติแฟกต์แล้วยืนยัน ระบบจะลบไฟล์ที่ดาวน์โหลดมาแล้ว และการดึงครั้งถัดไปจะเริ่มใหม่ตั้งแต่ต้น</p>
 <p><a id="import-a-model-version-to-a-folder"></a></p>
 <h2 data-bai-block="20" id="admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร">นำเข้าเวอร์ชันไปยังโฟลเดอร์<a class="hash-link" href="#admin_reservoir-นำเขาเวอรชนไปยงโฟลเดอร" aria-label="Direct link to นำเข้าเวอร์ชันไปยังโฟลเดอร์">#</a></h2>
-<p data-bai-block="21">ขั้นตอนนี้จะดาวน์โหลดไฟล์ของเวอร์ชันไปยังโฟลเดอร์โมเดลในโปรเจกต์คลังโมเดล เวอร์ชันต้องเป็น <strong>SCANNED</strong> และเซิร์ฟเวอร์ต้องมีโปรเจกต์คลังโมเดล</p>
+<p data-bai-block="21">การนำเข้าจะดาวน์โหลดไฟล์ของเวอร์ชันไปยังโฟลเดอร์โมเดลในโปรเจกต์คลังโมเดล เวอร์ชันต้องเป็น <strong>SCANNED</strong> และเซิร์ฟเวอร์ต้องมีโปรเจกต์คลังโมเดล</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
 <div class="admonition-content">
@@ -231,14 +231,14 @@
 <p data-bai-block="28">การแจ้งเตือนจะแสดงความคืบหน้าและมีลิงก์ไปยังโฟลเดอร์</p>
 <p><a id="remove-a-model-version"></a></p>
 <h2 data-bai-block="29" id="admin_reservoir-ลบเวอรชน">ลบเวอร์ชัน<a class="hash-link" href="#admin_reservoir-ลบเวอรชน" aria-label="Direct link to ลบเวอร์ชัน">#</a></h2>
-<p data-bai-block="30">ขั้นตอนนี้จะลบไฟล์ที่ดาวน์โหลดไว้ของเวอร์ชัน เวอร์ชันจะยังอยู่ในรายการเป็น <strong>SCANNED</strong> จึงดึงใหม่ได้</p>
+<p data-bai-block="30">การนำเวอร์ชันออกจะลบไฟล์ที่ดาวน์โหลดไว้ เวอร์ชันจะยังอยู่ในรายการเป็น <strong>SCANNED</strong> จึงดึงใหม่ได้</p>
 <ol>
 <li data-bai-block="31">ในหน้าของอาร์ติแฟกต์ คลิก <strong>ลบเวอร์ชันนี้</strong> ในแถวของเวอร์ชัน หากต้องการลบหลายเวอร์ชัน ให้เลือกเวอร์ชันแล้วคลิก <strong>ลบเวอร์ชันที่เลือก</strong></li>
 <li data-bai-block="32">ตรวจดูเวอร์ชัน แล้วคลิก <strong>ลบ</strong></li>
 </ol>
 <p><a id="deactivate-a-model"></a></p>
 <h2 data-bai-block="33" id="admin_reservoir-ปดใชงานหรอเปดใชงานโมเดล">ปิดใช้งานหรือเปิดใช้งานโมเดล<a class="hash-link" href="#admin_reservoir-ปดใชงานหรอเปดใชงานโมเดล" aria-label="Direct link to ปิดใช้งานหรือเปิดใช้งานโมเดล">#</a></h2>
-<p data-bai-block="34">หากต้องการนำโมเดลออกจากรายการโดยไม่ลบ ให้คลิก <strong>ปิดใช้งาน</strong> ในแถวของโมเดลแล้วยืนยัน จะเลือกหลายโมเดลก่อนก็ได้ โมเดลจะย้ายไปยังรายการ <strong>ไม่ทำงาน</strong> หากต้องการนำกลับมา ให้คลิก <strong>เปิดใช้งาน</strong> ในรายการนั้น</p>
+<p data-bai-block="34">หากต้องการนำโมเดลออกจากรายการโดยไม่ลบ ให้คลิก <strong>ปิดใช้งาน</strong> ในแถวของโมเดลแล้วยืนยัน หากมีหลายโมเดล ให้เลือกโมเดลเหล่านั้นแล้วคลิก <strong>ปิดใช้งาน</strong> โมเดลจะย้ายไปยังรายการ <strong>ไม่ทำงาน</strong> หากต้องการนำกลับมา ให้คลิก <strong>เปิดใช้งาน</strong> ในรายการนั้น</p>
 <p><a id="reservoir-version-status"></a></p>
 <h2 data-bai-block="35" id="admin_reservoir-สถานะของเวอรชน">สถานะของเวอร์ชัน<a class="hash-link" href="#admin_reservoir-สถานะของเวอรชน" aria-label="Direct link to สถานะของเวอร์ชัน">#</a></h2>
 <table>
