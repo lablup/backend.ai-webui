@@ -6,6 +6,7 @@ import FolderCreateModal from './FolderCreateModal';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { BackgroundRefreshProvider } from 'backend.ai-ui';
 import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -859,5 +860,150 @@ describe('FolderCreateModal auto-mount', () => {
       vfolderId: VFOLDER_UUID,
       mountDestination: '/home/work/data',
     });
+  });
+});
+
+describe('FolderCreateModal after a failed permission refresh', () => {
+  /** A mock environment whose refreshes can be marked as failed. */
+  const renderWithRefreshState = () => {
+    const listeners = new Set<() => void>();
+    let isFailed = false;
+    const environment = Object.assign(createMockEnvironment(), {
+      subscribeToFailures: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      hasFailedRefresh: () => isFailed,
+      isRefreshFailed: () => isFailed,
+    });
+    render(
+      <BackgroundRefreshProvider
+        environment={
+          environment as unknown as React.ComponentProps<
+            typeof BackgroundRefreshProvider
+          >['environment']
+        }
+      >
+        <FolderCreateModal
+          open
+          project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
+          onRequestClose={vi.fn()}
+        />
+      </BackgroundRefreshProvider>,
+    );
+    const answerAll = async (permissions: string[]) => {
+      for (const operation of [...environment.mock.getAllOperations()]) {
+        await act(async () =>
+          environment.mock.resolve(operation, {
+            data: { myScopePermissions: { item: { permissions } } },
+          }),
+        );
+      }
+    };
+    const allowAll = () => answerAll(['CREATE']);
+    const setFailed = (next: boolean) =>
+      act(async () => {
+        isFailed = next;
+        listeners.forEach((listener) => listener());
+      });
+    const failRefresh = () => setFailed(true);
+    const recover = () => setFailed(false);
+    return { environment, allowAll, answerAll, failRefresh, recover };
+  };
+
+  it('turns Create off and says that the permission is not known', async () => {
+    clientState.isSuperadmin = false;
+    clientState.skipSharedConfirm = false;
+    try {
+      const user = userEvent.setup();
+      const { environment, allowAll, failRefresh } = renderWithRefreshState();
+      await waitFor(() =>
+        expect(environment.mock.getAllOperations()).toHaveLength(2),
+      );
+      await allowAll();
+      await failRefresh();
+      expect(screen.getByTestId('refresh-failure-notice')).toHaveTextContent(
+        'data.explorer.CouldNotCheckPermission',
+      );
+      await fillFolderNameAndSubmit(user, 'contract-folder');
+      expect(screen.getByTestId('create-folder-button')).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(folderOperations(environment)).toHaveLength(0);
+    } finally {
+      clientState.isSuperadmin = true;
+      clientState.skipSharedConfirm = true;
+    }
+  });
+
+  it('replaces the missing-permission error with the notice until a refresh succeeds', async () => {
+    const NO_PERMISSION = 'data.folders.NoPermissionToCreateFolderInProject';
+    const CHECK_FAILED = 'data.explorer.CouldNotCheckPermission';
+    clientState.isSuperadmin = false;
+    try {
+      const { environment, answerAll, failRefresh, recover } =
+        renderWithRefreshState();
+      await waitFor(() =>
+        expect(environment.mock.getAllOperations()).toHaveLength(2),
+      );
+      await answerAll(['READ']);
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('refresh-failure-notice'),
+      ).not.toBeInTheDocument();
+
+      await failRefresh();
+      expect(screen.getByTestId('refresh-failure-notice')).toHaveTextContent(
+        CHECK_FAILED,
+      );
+      expect(screen.queryByText(NO_PERMISSION)).not.toBeInTheDocument();
+      const button = screen.getByTestId('create-folder-button');
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toHaveAttribute('aria-busy', 'true');
+
+      await recover();
+      expect(await screen.findByText(NO_PERMISSION)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('refresh-failure-notice'),
+      ).not.toBeInTheDocument();
+      expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    } finally {
+      clientState.isSuperadmin = true;
+    }
+  });
+
+  it('still sends the auto-mount the user turned on', async () => {
+    const user = userEvent.setup();
+    const { environment, allowAll, failRefresh } = renderWithRefreshState();
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    await allowAll();
+    const autoMountSwitch = screen.getByRole('switch', {
+      name: 'autoMount.AutoMountSettings',
+    });
+    await waitFor(() =>
+      expect(autoMountSwitch).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await user.click(autoMountSwitch);
+    await failRefresh();
+    await user.type(
+      screen.getByRole('textbox', { name: 'autoMount.MountDestination' }),
+      '/home/work/data',
+    );
+    await fillFolderNameAndSubmit(user, 'auto-mount-folder');
+    const operationOf = (name: string) =>
+      environment.mock
+        .getAllOperations()
+        .find((operation) => operation.request.node.params.name === name);
+    await waitFor(() =>
+      expect(operationOf('FolderCreateModalProjectMutation')).toBeDefined(),
+    );
+    const create = operationOf('FolderCreateModalProjectMutation')!;
+    environment.mock.resolve(create, MockPayloadGenerator.generate(create));
+    await waitFor(() =>
+      expect(operationOf('FolderCreateModalAutoMountMutation')).toBeDefined(),
+    );
   });
 });

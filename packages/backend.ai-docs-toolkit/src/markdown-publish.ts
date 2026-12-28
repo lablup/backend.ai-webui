@@ -8,8 +8,10 @@
  * code are left alone — the WebUI splits the file on those markers.
  */
 import { mapOutsideCode } from "./code-fences.js";
+import { diagramsToImages, publishedImagePath } from "./site-syntax.js";
 import path from "path";
 import type { AnchorRegistry } from "./markdown-processor-web.js";
+import { safeDecode } from "./page-address.js";
 
 export interface PublishMarkdownOptions {
   /** Path of the file actually read, relative to `src/<lang>/` (POSIX). */
@@ -18,6 +20,18 @@ export interface PublishMarkdownOptions {
   version: string;
   /** Slug of the other page that owns `anchorId`, or undefined to leave the link. */
   resolveAnchorPage: (anchorId: string) => string | undefined;
+  /** Prefix from the published file to the language root. Default: "". */
+  rootPrefix?: string;
+  /** Page of a link to another Markdown file; null leaves the link. */
+  resolveFileLink?: (
+    href: string,
+  ) => { slug: string | undefined; hash: string } | null;
+  /** Image folders beside the language folder that are published inside it. */
+  sharedFolders?: readonly string[];
+  /** `markdown.callouts`: a block in the body of a `!!!` callout is not code. */
+  callouts?: boolean;
+  /** `markdown.diagrams`: show diagram blocks as images of this folder. */
+  diagramFolder?: string;
   /** Clock for `|year|` / `|date|` / `|version_date|`; tests pin it. */
   now?: Date;
 }
@@ -30,7 +44,10 @@ export interface PublishedMarkdown {
 const FRONTMATTER_RE = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
 // Same image pattern as the HTML pipeline's `rewriteImagePathsForWeb`.
 const IMAGE_RE = /!\[([^\]]*)\]\(([^)]+\.(?:png|jpe?g|gif|svg|webp))\)/gi;
-const FRAGMENT_LINK_RE = /\]\(#([^)\s]+)\)/g;
+const FRAGMENT_LINK_RE = /(\]\()(#[^)\s]+)(?=\))/g;
+// Also with a title, in `<…>`, as a reference definition and as an HTML link.
+const LINK_RE =
+  /(\]\([ \t]*<?|^ {0,3}\[[^\]\n]+\]:[ \t]*<?|<a\s[^<>]*?\bhref\s*=\s*["']?)([^)\s<>"']+)/gim;
 // No whitespace inside the bars and no neighbouring `|` or word character,
 // so a table cell such as `| col | version |` never matches.
 const TEMPLATE_VAR_RE =
@@ -39,8 +56,10 @@ const TEMPLATE_VAR_RE =
 const splitLines = (text: string): string[] => text.split(/(?<=\n)/);
 
 /** Apply `rewrite` to everything outside fenced blocks and inline code spans. */
-const mapProse = (text: string, rewrite: (prose: string) => string): string =>
-  mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
+export const mapProse = (
+  text: string,
+  rewrite: (prose: string) => string,
+): string => mapOutsideCode(text, (prose) => mapParagraphs(prose, rewrite));
 
 /** Code spans never cross a blank line, so match them paragraph by paragraph. */
 function mapParagraphs(
@@ -125,30 +144,42 @@ export function rewriteMarkdownForPublish(
   );
 
   const sourceDir = path.posix.dirname(opts.sourcePath);
+  const rootPrefix = opts.rootPrefix ?? "";
+  const linkRe = opts.resolveFileLink ? LINK_RE : FRAGMENT_LINK_RE;
   let crossPageLinks = 0;
   body = mapProse(body, (prose) =>
     prose
       .replace(IMAGE_RE, (match, alt: string, imgPath: string) => {
         if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(imgPath)) return match;
-        const fromLangRoot = path.posix.normalize(
-          path.posix.join(sourceDir, imgPath),
+        const published = publishedImagePath(
+          path.posix.normalize(path.posix.join(sourceDir, imgPath)),
+          opts.sharedFolders,
         );
-        if (fromLangRoot.startsWith("../")) return match;
-        return `![${alt}](${fromLangRoot})`;
+        return published === null
+          ? match
+          : `![${alt}](${rootPrefix}${published})`;
       })
-      .replace(FRAGMENT_LINK_RE, (match, rawId: string) => {
-        let anchorId = rawId;
-        try {
-          anchorId = decodeURIComponent(rawId);
-        } catch {
-          // Malformed escape: look it up as written.
+      .replace(linkRe, (match, lead: string, href: string) => {
+        if (href.startsWith("#")) {
+          const page = opts.resolveAnchorPage(safeDecode(href.slice(1)));
+          if (!page) return match;
+          crossPageLinks++;
+          return `${lead}${rootPrefix}${page}.md${href}`;
         }
-        const page = opts.resolveAnchorPage(anchorId);
-        if (!page) return match;
-        crossPageLinks++;
-        return `](${page}.md#${rawId})`;
+        const target = opts.resolveFileLink?.(href);
+        if (!target?.slug) return match;
+        const hash = target.hash ? `#${target.hash}` : "";
+        return `${lead}${rootPrefix}${target.slug}.md${hash}`;
       }),
   );
+
+  if (opts.diagramFolder) {
+    body = diagramsToImages(
+      body,
+      `${rootPrefix}${opts.diagramFolder}`,
+      opts.callouts,
+    );
+  }
 
   return { markdown: frontmatter + body, crossPageLinks };
 }

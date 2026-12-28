@@ -437,6 +437,7 @@
     "Yes": "Đúng"
   },
   "chatui": {
+    "AttachmentNotStored": "Tệp đính kèm không được lưu do giới hạn bộ nhớ của trình duyệt",
     "Attachments": "Tệp đính kèm",
     "CannotFindModel": "Các mô hình LLM không tìm thấy. Xác minh đường dẫn cơ sở và khả năng tương thích mã thông báo với OpenAI, sau đó nhấn 'Làm mới thông tin mô hình'",
     "ChatTitle": "Tiêu đề trò chuyện",
@@ -447,6 +448,9 @@
     "Deployment": "Triển khai",
     "DeploymentModels": "Các mô hình của {{name}}",
     "History": "Lịch sử",
+    "HistoryAttachmentsNotStored": "Bộ nhớ trình duyệt dành cho lịch sử trò chuyện đã đầy. Một số tệp đính kèm sẽ không được lưu trong lịch sử trò chuyện.",
+    "HistoryCannotBeStored": "Trình duyệt này không thể lưu lịch sử trò chuyện. Các thay đổi gần đây trong cuộc trò chuyện này sẽ mất sau khi tải lại.",
+    "HistoryOldestChatsRemoved": "Bộ nhớ trình duyệt dành cho lịch sử trò chuyện đã đầy. Các cuộc trò chuyện cũ nhất đã bị xóa.",
     "NewChat": "Cuộc trò truyện mới",
     "NoDesiredReplicas": "Số lượng bản sao mong muốn cho triển khai này là 0, do đó không thể phản hồi. Đặt số lượng bản sao mong muốn thành 1 trở lên để sử dụng.",
     "SelectAgent": "Chọn Agent",
@@ -1013,6 +1017,7 @@
     "User": "Người dùng",
     "explorer": {
       "Actions": "Hành động",
+      "CouldNotCheckPermission": "Không thể kiểm tra quyền của bạn. Vui lòng thử lại sau.",
       "EditFile": "Chỉnh sửa tệp",
       "EditFileUnsavedChangesDescription": "Các thay đổi của bạn sẽ bị mất nếu bạn không lưu chúng.",
       "EditFileUnsavedChangesTitle": "Bạn có muốn lưu các thay đổi bạn đã thực hiện đối với {{fileName}} không?",
@@ -2013,6 +2018,7 @@
     "PleaseInputLoginInfo": "Vui lòng nhập ID và mật khẩu để đăng nhập.",
     "PleaseInputOTPCode": "Vui lòng nhập mã 2FA của bạn để đăng nhập.",
     "PleaseWait": "Vui lòng đợi để đăng nhập.",
+    "ReloadToContinue": "Bạn đã đăng nhập. Hãy tải lại trang để tiếp tục.",
     "SecretKey": "Chìa khoá bí mật",
     "SendChangePasswordEmail": "Gửi email thay đổi mật khẩu",
     "ServerMaintenance": "Máy chủ hiện đang bảo trì. Vui lòng thử lại sau.",

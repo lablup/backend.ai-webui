@@ -62,6 +62,7 @@ export class RefreshScheduler {
   private readonly listeners = new Set<() => void>();
   private readonly hidden = new Set<string>();
   private readonly pending = new Set<string>();
+  private readonly lastRanges = new Map<string, number>();
   private readonly now: () => number;
   private lastTickAt: number;
 
@@ -122,8 +123,16 @@ export class RefreshScheduler {
     return this.pending.size > 0;
   }
 
-  getLastTickAt() {
-    return this.lastTickAt;
+  /** Marks a subscriber as showing the result of an earlier visit, or `null` once it shows its own. */
+  setLastRange(id: string, at: number | null) {
+    if (at === null) this.lastRanges.delete(id);
+    else this.lastRanges.set(id, at);
+    this.notify();
+  }
+
+  /** The last refresh, or the oldest result still shown from an earlier visit. */
+  getLastRefreshAt() {
+    return Math.min(this.lastTickAt, ...this.lastRanges.values());
   }
 
   /** Notifies after every tick or manual refresh, and when the in-flight state changes. */

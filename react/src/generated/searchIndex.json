@@ -531,6 +531,7 @@
         "button.Confirm",
         "button.MoreActions",
         "button.RefreshModelInformation",
+        "chatui.AttachmentNotStored",
         "chatui.Attachments",
         "chatui.CannotFindModel",
         "chatui.ChatTitle",
@@ -607,7 +608,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -817,6 +819,7 @@
         "data.SelectStorageHost",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.ValueRequired",
         "data.folders.CheckingCreatePermission",
         "data.folders.Cloneable",
@@ -1229,6 +1232,7 @@
         "data.SharedFolderPermission",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.EditFile",
         "data.explorer.EditFileUnsavedChangesDescription",
         "data.explorer.EditFileUnsavedChangesTitle",
@@ -1578,6 +1582,7 @@
         "data.SelectStorageHost",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.EditFile",
         "data.explorer.EditFileUnsavedChangesDescription",
         "data.explorer.EditFileUnsavedChangesTitle",
@@ -3894,6 +3899,7 @@
         "button.Confirm",
         "button.MoreActions",
         "button.RefreshModelInformation",
+        "chatui.AttachmentNotStored",
         "chatui.Attachments",
         "chatui.CannotFindModel",
         "chatui.ChatTitle",
@@ -3970,7 +3976,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -4180,6 +4187,7 @@
         "data.SelectStorageHost",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.ValueRequired",
         "data.folders.CheckingCreatePermission",
         "data.folders.Cloneable",
@@ -4686,6 +4694,7 @@
         "button.Confirm",
         "button.MoreActions",
         "button.RefreshModelInformation",
+        "chatui.AttachmentNotStored",
         "chatui.Attachments",
         "chatui.CannotFindModel",
         "chatui.ChatTitle",
@@ -4762,7 +4771,8 @@
         "modelService.Token",
         "sourceCodeViewer.Copied",
         "sourceCodeViewer.Copy",
-        "theme.FailedToReadFile"
+        "theme.FailedToReadFile",
+        "webui.menu.AIAgents"
       ]
     },
     {
@@ -4972,6 +4982,7 @@
         "data.SelectStorageHost",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.ValueRequired",
         "data.folders.CheckingCreatePermission",
         "data.folders.Cloneable",
@@ -5368,6 +5379,7 @@
         "data.SharedFolderPermission",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.EditFile",
         "data.explorer.EditFileUnsavedChangesDescription",
         "data.explorer.EditFileUnsavedChangesTitle",
@@ -5704,6 +5716,7 @@
         "data.ReadWrite",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.EditFile",
         "data.explorer.EditFileUnsavedChangesDescription",
         "data.explorer.EditFileUnsavedChangesTitle",
@@ -6166,6 +6179,7 @@
         "data.SelectStorageHost",
         "data.UsageMode",
         "data.User",
+        "data.explorer.CouldNotCheckPermission",
         "data.explorer.EditFile",
         "data.explorer.EditFileUnsavedChangesDescription",
         "data.explorer.EditFileUnsavedChangesTitle",

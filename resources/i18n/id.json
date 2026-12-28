@@ -437,6 +437,7 @@
     "Yes": "Iya"
   },
   "chatui": {
+    "AttachmentNotStored": "Lampiran tidak disimpan karena batas penyimpanan browser",
     "Attachments": "Lampiran",
     "CannotFindModel": "Model LLM tidak ditemukan. Verifikasi jalur dasar dan kompatibilitas token dengan OpenAI, lalu tekan 'Menyegarkan Informasi Model'",
     "ChatTitle": "Judul obrolan",
@@ -447,6 +448,9 @@
     "Deployment": "Deployment",
     "DeploymentModels": "Model dari {{name}}",
     "History": "Sejarah",
+    "HistoryAttachmentsNotStored": "Penyimpanan browser untuk riwayat obrolan penuh. Beberapa lampiran tidak disimpan dalam riwayat obrolan.",
+    "HistoryCannotBeStored": "Browser ini tidak dapat menyimpan riwayat obrolan. Perubahan terbaru pada obrolan ini akan hilang setelah memuat ulang.",
+    "HistoryOldestChatsRemoved": "Penyimpanan browser untuk riwayat obrolan penuh. Obrolan terlama telah dihapus.",
     "NewChat": "Obrolan Baru",
     "NoDesiredReplicas": "Jumlah replika yang diinginkan untuk penerapan ini adalah 0, sehingga tidak dapat merespons. Setel jumlah replika yang diinginkan menjadi 1 atau lebih untuk menggunakannya.",
     "SelectAgent": "Pilih Agen",
@@ -1013,6 +1017,7 @@
     "User": "Pengguna",
     "explorer": {
       "Actions": "Tindakan",
+      "CouldNotCheckPermission": "Tidak dapat memeriksa izin Anda. Coba lagi nanti.",
       "EditFile": "Edit file",
       "EditFileUnsavedChangesDescription": "Perubahan Anda akan hilang jika tidak disimpan.",
       "EditFileUnsavedChangesTitle": "Apakah Anda ingin menyimpan perubahan yang Anda buat pada {{fileName}}?",
@@ -2013,6 +2018,7 @@
     "PleaseInputLoginInfo": "Silakan masukkan ID dan password untuk login.",
     "PleaseInputOTPCode": "Harap masukkan kode 2FA Anda untuk login.",
     "PleaseWait": "Harap tunggu untuk login.",
+    "ReloadToContinue": "Anda sudah masuk. Muat ulang halaman untuk melanjutkan.",
     "SecretKey": "Kunci Rahasia",
     "SendChangePasswordEmail": "Kirim email ubah kata sandi",
     "ServerMaintenance": "Server sedang dalam pemeliharaan. Silakan coba lagi nanti.",

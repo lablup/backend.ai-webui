@@ -20,6 +20,7 @@
 
 import type { Chapter } from "./markdown-processor.js";
 import type { NavGroup, NavItem } from "./book-config.js";
+import { navSections, sectionTitleBySlug } from "./nav-sections.js";
 import type { ResolvedBrandingConfig, ResolvedDocConfig } from "./config.js";
 import {
   DEFAULT_PRIMARY_COLOR,
@@ -28,6 +29,16 @@ import {
   WEBSITE_LABELS,
 } from "./config.js";
 import { escapeHtml } from "./markdown-extensions.js";
+import {
+  pageSectionId,
+  langRoot,
+  pageDepth,
+  pageHref,
+  pageSlug,
+  pageUrl,
+  resolvePageUrls,
+} from "./page-address.js";
+import type { PageUrls } from "./page-address.js";
 import {
   RESERVED_HOME_SLUG,
   slugFromNavPath,
@@ -237,6 +248,8 @@ export interface PageVersionContext {
 export interface PageAssets {
   /** Hashed `styles.css` filename, e.g. `styles.deadbeef.css`. Required. */
   styles: string;
+  /** Hashed `sections.css` filename; only on sites with top-level sections. */
+  sections?: string;
   /** Hashed `search.js` filename, e.g. `search.cafef00d.js`. Required. */
   search: string;
   /** Hashed `code-copy.js` filename. Optional — added by F4. */
@@ -279,6 +292,71 @@ export interface PageAssets {
   brandLogoDark?: string;
 }
 
+/** Href of another page of this language, seen from the page being built. */
+type HrefTo = (slug: string) => string;
+
+interface SectionLink {
+  title: string;
+  href: string;
+  pageCount: number;
+  icon: string;
+  /** `page` on the page the link opens, `true` elsewhere in the section. */
+  current?: "page" | "true";
+}
+
+/** One link per top-level section, to the first page that was built. */
+function buildSectionLinks(
+  chapters: Chapter[],
+  currentSlug: string,
+  navGroups: NavGroup[],
+  config: ResolvedDocConfig,
+  hrefTo: HrefTo,
+): SectionLink[] {
+  const pageUrls = resolvePageUrls(config);
+  const built = new Set(chapters.map((c) => c.slug));
+  return navSections(navGroups).flatMap((section) => {
+    const slugs = section.pages
+      .map((page) => pageSlug(page.path, pageUrls))
+      .filter((slug) => built.has(slug));
+    if (slugs.length === 0) return [];
+    return [
+      {
+        title: section.title,
+        href: hrefTo(slugs[0]),
+        pageCount: slugs.length,
+        icon: sidebarCategoryIconSvg(section.groups[0]),
+        current:
+          slugs[0] === currentSlug
+            ? ("page" as const)
+            : slugs.includes(currentSlug)
+              ? ("true" as const)
+              : undefined,
+      },
+    ];
+  });
+}
+
+function renderSectionLinks(links: SectionLink[], className: string): string {
+  return links
+    .map(
+      (link) =>
+        `<li><a class="${className}" href="${escapeHtml(link.href)}"${link.current ? ` aria-current="${link.current}"` : ""}>${escapeHtml(link.title)}</a></li>`,
+    )
+    .join("");
+}
+
+/**
+ * Tab row under the topbar. The inline script brings the current tab into view
+ * before the first paint when the row overflows.
+ */
+function buildSectionTabs(links: SectionLink[], lang: string): string {
+  if (links.length === 0) return "";
+  const labels = WEBSITE_LABELS[lang] ?? WEBSITE_LABELS.en;
+  return `
+<nav class="bai-sections" aria-label="${escapeHtml(labels.sections ?? "Sections")}"><ul class="bai-sections__list">${renderSectionLinks(links, "bai-sections__link")}</ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>`;
+}
+
 /**
  * Build sidebar HTML for a multi-page website.
  *
@@ -294,44 +372,45 @@ function buildWebsiteSidebar(
   metadata: WebsiteMetadata,
   config: ResolvedDocConfig,
   navGroups: NavGroup[],
-  versionSwitcherHtml: string = "",
+  versionSwitcherHtml: string,
+  hrefTo: HrefTo,
+  sectionLinks: SectionLink[],
 ): string {
   const langLabel = config.languageLabels[metadata.lang] || metadata.lang;
 
-  // Build a map of nav.path -> index in `chapters` so we can render the
-  // group's items in `book.config.yaml` order while still highlighting the
-  // active one (which is identified by index, not by path/title).
+  // `chapters` leaves out listed pages that have no file, so chapters are
+  // found by slug; the index only numbers the entries.
+  const pageUrls = resolvePageUrls(config);
+  const chapterBySlug = new Map(chapters.map((c) => [c.slug, c]));
+  const chapterOf = (navPath: string): Chapter | undefined =>
+    chapterBySlug.get(pageSlug(navPath, pageUrls));
+  const currentSlug = chapters[currentIndex]?.slug;
   const indexByPath = new Map<string, number>();
-  // The chapter index sequence matches the flattened nav order produced by
-  // `loadBookConfig`, but path may not be on the Chapter (it's derived
-  // from nav). Walk navGroups + a mirror counter so we know each item's
-  // global index.
   let counter = 0;
   for (const group of navGroups) {
     for (const item of group.items) {
       indexByPath.set(item.path, counter);
-      counter++;
+      // A category's own page is its name, not a numbered entry.
+      if (item.path !== group.indexPath) counter++;
     }
   }
 
   const renderItem = (item: NavItem, globalIndex: number): string => {
-    const num = globalIndex + 1;
-    const chapter = chapters[globalIndex];
+    const num = sectionLinks.length > 0 ? "" : `${globalIndex + 1}. `;
+    const chapter = chapterOf(item.path);
     if (!chapter) {
-      // Defensive fallback: chapter array length and nav length should
-      // always match because both are derived from the same flattened
-      // navigation. If they don't, render a plain text entry rather than
-      // throwing — keeps the build alive while the mismatch is debugged.
-      return `<li><span>${num}. ${escapeHtml(item.title ?? item.path)}</span></li>`;
+      return `<li><span>${num}${escapeHtml(item.title ?? item.path)}</span></li>`;
     }
-    const isActive = globalIndex === currentIndex;
-    const href = `./${chapter.slug}.html`;
+    const isActive = chapter.slug === currentSlug;
+    const href = hrefTo(chapter.slug);
     const activeClass = isActive ? ' class="active" aria-current="page"' : "";
-    return `<li><a href="${href}"${activeClass}>${num}. ${escapeHtml(chapter.title)}</a></li>`;
+    return `<li><a href="${href}"${activeClass}>${num}${escapeHtml(chapter.title)}</a></li>`;
   };
 
   const renderGroup = (group: NavGroup, isAnonymous: boolean): string => {
-    const itemsHtml = group.items
+    // The category name itself links to its page.
+    const listed = group.items.filter((item) => item.path !== group.indexPath);
+    const itemsHtml = listed
       .map((item) => renderItem(item, indexByPath.get(item.path) ?? -1))
       .join("\n");
 
@@ -340,9 +419,10 @@ function buildWebsiteSidebar(
       return `<ul class="doc-sidebar-nav">${itemsHtml}</ul>`;
     }
 
-    const containsActive = group.items.some(
-      (item) => indexByPath.get(item.path) === currentIndex,
-    );
+    const containsActive = group.items.some((item) => {
+      const slug = chapterOf(item.path)?.slug;
+      return slug !== undefined && slug === currentSlug;
+    });
     const openAttr = containsActive ? " open" : "";
     const groupSlug = slugify(group.category) || "group";
     // Phase 2 (FR-2726): each summary now carries a leading icon + a
@@ -350,11 +430,15 @@ function buildWebsiteSidebar(
     // pass the whole group so the icon helper can key off the first
     // item's path (language-stable) instead of the localized label.
     const iconSvg = sidebarCategoryIconSvg(group);
-    const itemCount = group.items.length;
+    const itemCount = listed.length;
+    const indexPage = group.indexPath ? chapterOf(group.indexPath) : undefined;
+    const labelHtml = indexPage
+      ? `<a class="doc-sidebar-group__label" href="${hrefTo(indexPage.slug)}"${indexPage.slug === currentSlug ? ' aria-current="page"' : ""}>${escapeHtml(group.category)}</a>`
+      : `<span class="doc-sidebar-group__label">${escapeHtml(group.category)}</span>`;
     return `<details class="doc-sidebar-group"${openAttr}>
   <summary class="doc-sidebar-group__summary">
     <span class="doc-sidebar-group__icon" aria-hidden="true">${iconSvg}</span>
-    <span class="doc-sidebar-group__label">${escapeHtml(group.category)}</span>
+    ${labelHtml}
     <span class="doc-sidebar-group__count" aria-label="${itemCount} pages">${itemCount}</span>
   </summary>
   <ul class="doc-sidebar-nav doc-sidebar-nav--grouped" data-group="${escapeHtml(groupSlug)}">
@@ -363,10 +447,27 @@ function buildWebsiteSidebar(
 </details>`;
   };
 
-  const isLegacyFlat = navGroups.length === 1 && navGroups[0].category === "";
-  const groupsHtml = navGroups
-    .map((g) => renderGroup(g, isLegacyFlat))
-    .join("\n");
+  const labels = WEBSITE_LABELS[metadata.lang] ?? WEBSITE_LABELS.en;
+  const currentSection = sectionLinks.find((link) => link.current);
+  let groupsHtml: string;
+  let sectionMenuHtml = "";
+  if (sectionLinks.length > 0 && !currentSection) {
+    // The generated home page belongs to no section, so it lists them.
+    groupsHtml = `<ul class="doc-sidebar-nav">${renderSectionLinks(sectionLinks, "doc-sidebar-section")}</ul>`;
+  } else {
+    groupsHtml = navGroups
+      .filter((g) => g.section === currentSection?.title)
+      .map((g) => renderGroup(g, g.category === ""))
+      .join("\n");
+  }
+  if (currentSection) {
+    // Stands in for the tab row in the narrow-screen drawer; CSS hides it otherwise.
+    sectionMenuHtml = `    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">${escapeHtml(labels.sections ?? "Sections")}</span><span class="doc-sidebar-sections__current">${escapeHtml(currentSection.title)}</span></summary>
+      <ul>${renderSectionLinks(sectionLinks, "doc-sidebar-sections__link")}</ul>
+    </details>
+`;
+  }
 
   // Phase 2 (FR-2726): the brand block, version pill, and search input now
   // live in the topbar. The legacy sidebar header / search input are
@@ -382,7 +483,6 @@ function buildWebsiteSidebar(
   // its purpose is clear without inheriting the topbar's tight chrome.
   // When `versionSwitcherHtml` is empty (non-versioned build), nothing
   // is rendered and the sidebar opens directly with the nav.
-  const labels = WEBSITE_LABELS[metadata.lang] ?? WEBSITE_LABELS.en;
   const versionLabel = labels.versionLabel ?? "Version";
   const versionBlockHtml = versionSwitcherHtml
     ? `  <div class="doc-sidebar-version">
@@ -404,7 +504,11 @@ function buildWebsiteSidebar(
   const isHome = currentIndex === -1;
   const introClass = isHome ? "doc-sidebar-intro active" : "doc-sidebar-intro";
   const introCurrent = isHome ? ' aria-current="page"' : "";
-  const introHtml = `  <a class="${introClass}"${introCurrent} href="./index.html">
+  const hasHomePage = chapters.some((c) => c.slug === RESERVED_HOME_SLUG);
+  const introHtml =
+    hasHomePage || sectionLinks.length > 0
+      ? ""
+      : `  <a class="${introClass}"${introCurrent} href="${hrefTo(RESERVED_HOME_SLUG)}">
     <span class="doc-sidebar-intro__icon" aria-hidden="true">${SIDEBAR_INTRO_ICON_SVG}</span>
     <span class="doc-sidebar-intro__label">${escapeHtml(introLabel)}</span>
   </a>
@@ -421,7 +525,7 @@ function buildWebsiteSidebar(
   return `
 <aside class="doc-sidebar">
 ${versionBlockHtml}  <div class="doc-sidebar__scroll">
-${introHtml}    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+${sectionMenuHtml}${introHtml}    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
       ${groupsHtml}
     </nav>
   </div>
@@ -539,17 +643,21 @@ function buildBreadcrumb(
   chapter: Chapter,
   category: string,
   lang: string,
+  hrefTo: HrefTo,
+  parents: Array<{ title: string; href?: string }> = [{ title: category }],
 ): string {
   const labels = WEBSITE_LABELS[lang] ?? WEBSITE_LABELS.en;
   const homeLabel = labels.home ?? "Home";
   const segments: string[] = [
-    `<li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">${escapeHtml(homeLabel)}</a></li>`,
+    `<li class="breadcrumb__item"><a class="breadcrumb__link" href="${hrefTo(RESERVED_HOME_SLUG)}">${escapeHtml(homeLabel)}</a></li>`,
   ];
-  if (category) {
-    // Category is not a navigable destination on its own (no per-category
-    // landing page), so render it as plain text rather than a stub link.
+  for (const { title, href } of parents) {
+    if (!title) continue;
+    // Plain text when there is no page behind the name.
     segments.push(
-      `<li class="breadcrumb__item breadcrumb__item--category">${escapeHtml(category)}</li>`,
+      href
+        ? `<li class="breadcrumb__item"><a class="breadcrumb__link" href="${escapeHtml(href)}">${escapeHtml(title)}</a></li>`
+        : `<li class="breadcrumb__item breadcrumb__item--category">${escapeHtml(title)}</li>`,
     );
   }
   segments.push(
@@ -560,6 +668,42 @@ function buildBreadcrumb(
     ${segments.join("\n    ")}
   </ol>
 </nav>`;
+}
+
+/**
+ * Section and category above the page, as links when they have a page. One that
+ * only repeats the page (a one-page section, a category's own page) is left out.
+ */
+function breadcrumbParents(
+  chapter: Chapter,
+  chapters: Chapter[],
+  category: string,
+  navGroups: NavGroup[],
+  sectionLinks: SectionLink[],
+  hrefTo: HrefTo,
+  pageUrls: PageUrls,
+): Array<{ title: string; href?: string }> {
+  const group = navGroups.find((g) =>
+    g.items.some((item) => pageSlug(item.path, pageUrls) === chapter.slug),
+  );
+  const section = sectionLinks.find((link) => link.current);
+  const indexSlug = group?.indexPath && pageSlug(group.indexPath, pageUrls);
+  if (!section && !indexSlug) return [{ title: category }];
+  return [
+    {
+      title: section?.title ?? "",
+      href: section?.current === "true" ? section.href : undefined,
+    },
+    {
+      title: category,
+      href:
+        indexSlug &&
+        indexSlug !== chapter.slug &&
+        chapters.some((c) => c.slug === indexSlug)
+          ? hrefTo(indexSlug)
+          : undefined,
+    },
+  ].filter((parent) => parent.href || parent.title !== chapter.title);
 }
 
 /**
@@ -679,7 +823,7 @@ function getHelpLabel(lang: string): string {
  * Build the main content HTML for a single chapter.
  */
 function buildPageContent(chapter: Chapter): string {
-  return `<section class="chapter" id="chapter-${chapter.slug}">
+  return `<section class="chapter" id="${pageSectionId(chapter.slug)}">
 ${chapter.htmlContent}
 </section>`;
 }
@@ -691,8 +835,18 @@ function buildPaginationNav(
   allChapters: Chapter[],
   currentIndex: number,
   lang: string,
+  hrefTo: HrefTo,
+  sectionBySlug: ReadonlyMap<string, string>,
 ): string {
   const labels = WEBSITE_LABELS[lang] ?? WEBSITE_LABELS.en;
+  // Name the section when the link leaves the current one.
+  const currentSection = sectionBySlug.get(allChapters[currentIndex].slug);
+  const inSection = (target: Chapter): string => {
+    const section = sectionBySlug.get(target.slug);
+    return section === undefined || section === currentSection
+      ? ""
+      : ` &middot; ${escapeHtml(section)}`;
+  };
   const prev = currentIndex > 0 ? allChapters[currentIndex - 1] : null;
   const next =
     currentIndex < allChapters.length - 1
@@ -700,15 +854,15 @@ function buildPaginationNav(
       : null;
 
   const prevHtml = prev
-    ? `<a class="pagination-nav__link pagination-nav__link--prev" href="./${prev.slug}.html">
-        <div class="pagination-nav__sublabel">${labels.previous}</div>
+    ? `<a class="pagination-nav__link pagination-nav__link--prev" href="${hrefTo(prev.slug)}">
+        <div class="pagination-nav__sublabel">${labels.previous}${inSection(prev)}</div>
         <div class="pagination-nav__label">&laquo; ${escapeHtml(prev.title)}</div>
       </a>`
     : "<span></span>";
 
   const nextHtml = next
-    ? `<a class="pagination-nav__link pagination-nav__link--next" href="./${next.slug}.html">
-        <div class="pagination-nav__sublabel">${labels.next}</div>
+    ? `<a class="pagination-nav__link pagination-nav__link--next" href="${hrefTo(next.slug)}">
+        <div class="pagination-nav__sublabel">${labels.next}${inSection(next)}</div>
         <div class="pagination-nav__label">${escapeHtml(next.title)} &raquo;</div>
       </a>`
     : "<span></span>";
@@ -787,8 +941,10 @@ function buildPageMetadata(context: WebPageContext): string {
  * two. Used for stylesheet, search script, favicon, and root-relative
  * navigation URLs so the same builder works in both layouts.
  */
-function rootPrefix(context: { versionContext?: PageVersionContext }): string {
-  const depth = context.versionContext?.rootDepth ?? 2;
+function rootPrefix(context: WebPageContext): string {
+  const depth =
+    (context.versionContext?.rootDepth ?? 2) +
+    pageDepth(context.chapter.slug, resolvePageUrls(context.config));
   // Each segment between the page and `dist/web/` adds one `../`.
   // Depth 2 = `<lang>/foo.html` → 1 hop up. Depth 3 = `<v>/<lang>/foo.html` → 2 hops.
   const hops = Math.max(0, depth - 1);
@@ -834,6 +990,11 @@ function buildHeadAssetTags(
     buildThemeBootstrapScript(),
     `<link rel="stylesheet" href="${prefix}assets/${escapeHtml(assets.styles)}" />`,
   ];
+  if (assets.sections) {
+    lines.push(
+      `<link rel="stylesheet" href="${prefix}assets/${escapeHtml(assets.sections)}" />`,
+    );
+  }
 
   if (assets.favicon) {
     lines.push(
@@ -1045,12 +1206,13 @@ function buildVersionBanner(context: WebPageContext): string {
   // Build the link target: same slug in latest if available, else the
   // latest version's index page. We mirror the version-switcher's
   // fallback rule so the banner never points at a 404.
-  const hops = Math.max(0, ver.rootDepth - 1);
-  const prefix = "../".repeat(hops);
+  const prefix = rootPrefix(context);
   const targetExists = ver.slugAvailability[ver.latest] === true;
-  const href = targetExists
-    ? `${prefix}${ver.latest}/${context.metadata.lang}/${ver.slug}.html`
-    : `${prefix}${ver.latest}/${context.metadata.lang}/index.html`;
+  const targetUrl = pageUrl(
+    targetExists ? ver.slug : RESERVED_HOME_SLUG,
+    resolvePageUrls(context.config),
+  );
+  const href = `${prefix}${ver.latest}/${context.metadata.lang}/${targetUrl}`;
 
   // Variant selection:
   //   `next` is the unreleased preview channel → preview variant.
@@ -1212,6 +1374,13 @@ function buildVersionSwitcher(context: WebPageContext): string {
   // — the `rel` keywords are required to prevent reverse-tabnabbing
   // attacks on the legacy origin. The `<select>` is reset to `current`
   // afterwards so re-picking the same item still fires `change`.
+  const pageUrls = resolvePageUrls(context.config);
+  const destJs =
+    pageUrls === "folder"
+      ? `prefix + target + '/' + lang + '/' + (hasSlug && slug !== '${RESERVED_HOME_SLUG}' ? slug + '/' : '')`
+      : `hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html'`;
   const inlineScript = `(function(){
   var sel = document.currentScript && document.currentScript.previousElementSibling;
   if (!sel || sel.tagName !== 'SELECT') return;
@@ -1240,9 +1409,7 @@ function buildVersionSwitcher(context: WebPageContext): string {
         sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
       } catch (_) {}
     }
-    var dest = hasSlug
-      ? prefix + target + '/' + lang + '/' + slug + '.html'
-      : prefix + target + '/' + lang + '/index.html';
+    var dest = ${destJs};
     window.location.assign(dest);
   });
 })();`;
@@ -1258,7 +1425,7 @@ function buildVersionSwitcher(context: WebPageContext): string {
       data-current="${escapeHtml(ver.current)}"
       data-lang="${escapeHtml(context.metadata.lang)}"
       data-slug="${escapeHtml(ver.slug)}"
-      data-root-depth="${ver.rootDepth}"
+      data-root-depth="${ver.rootDepth + pageDepth(ver.slug, pageUrls)}"
       data-availability="${escapeHtml(availabilityJson)}"${legacyDataAttr}
     >${optionsHtml}${legacyOptionHtml}</select>
     <script>${inlineScript}</script>`;
@@ -1541,7 +1708,7 @@ function buildBaiTopbar(
   return `<header class="bai-topbar" role="banner">
   <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation">${menuIconSvg}</button>
   <div class="bai-topbar__brandgroup">
-    <a class="bai-topbar__brand" href="./index.html">
+    <a class="bai-topbar__brand" href="${pageHref(context.chapter.slug, RESERVED_HOME_SLUG, resolvePageUrls(config))}">
       ${brandLogoHtml}
       ${subLabelHtml}
     </a>
@@ -1652,12 +1819,21 @@ export function buildWebPage(context: WebPageContext): string {
   } = context;
 
   const prefix = rootPrefix(context);
+  const pageUrls = resolvePageUrls(config);
+  const hrefTo: HrefTo = (slug) => pageHref(chapter.slug, slug, pageUrls);
 
   // FR-2733: build the version switcher once and thread it into the
   // sidebar. `buildVersionSwitcher` returns "" in non-versioned mode,
   // and `buildWebsiteSidebar` skips the wrapper block on empty input
   // so non-versioned builds render unchanged.
   const versionSwitcherHtml = buildVersionSwitcher(context);
+  const sectionLinks = buildSectionLinks(
+    allChapters,
+    chapter.slug,
+    navGroups,
+    config,
+    hrefTo,
+  );
   const sidebar = buildWebsiteSidebar(
     allChapters,
     currentIndex,
@@ -1665,13 +1841,34 @@ export function buildWebPage(context: WebPageContext): string {
     config,
     navGroups,
     versionSwitcherHtml,
+    hrefTo,
+    sectionLinks,
   );
   // Phase 2 (FR-2726): the topbar replaces the legacy in-page header
   // (lang switcher) and version-selector header. We omit pageHeader /
   // headerBar from the body output below; they're folded into the topbar.
-  const topbar = buildBaiTopbar(context, peers, prefix);
+  const topbar =
+    buildBaiTopbar(context, peers, prefix) +
+    buildSectionTabs(sectionLinks, metadata.lang);
   void buildPageHeader;
-  const breadcrumb = buildBreadcrumb(chapter, category, metadata.lang);
+  const breadcrumb =
+    chapter.slug === RESERVED_HOME_SLUG
+      ? ""
+      : buildBreadcrumb(
+          chapter,
+          category,
+          metadata.lang,
+          hrefTo,
+          breadcrumbParents(
+            chapter,
+            allChapters,
+            category,
+            navGroups,
+            sectionLinks,
+            hrefTo,
+            pageUrls,
+          ),
+        );
   const innerContent = buildPageContent(chapter);
   const rightRailToc = buildRightRailToc(
     chapter,
@@ -1684,6 +1881,8 @@ export function buildWebPage(context: WebPageContext): string {
     allChapters,
     currentIndex,
     metadata.lang,
+    hrefTo,
+    sectionTitleBySlug(navGroups, pageUrls),
   );
   const articleFooter = buildArticleFooter(config);
   const langLabel = config.languageLabels[metadata.lang] || metadata.lang;
@@ -1731,6 +1930,14 @@ export function buildWebPage(context: WebPageContext): string {
     `data-copy-label="${escapeHtml(labels.copy ?? "Copy")}"`,
     `data-copied-label="${escapeHtml(labels.copied ?? "Copied!")}"`,
     `data-copy-failed-label="${escapeHtml(labels.copyFailed ?? "Copy failed")}"`,
+    // search.js loads the index from the language folder.
+    ...(pageUrls === "folder"
+      ? [`data-lang-root="${langRoot(chapter.slug, pageUrls)}"`]
+      : []),
+    ...(sectionLinks.length > 0 ? ["data-sections"] : []),
+    ...(config.website?.searchUnit === "section"
+      ? ['data-search-unit="section"']
+      : []),
   ].join(" ");
 
   return `<!DOCTYPE html>
@@ -2028,15 +2235,18 @@ export interface HomePageContext {
  * exist. Returns `undefined` for an empty group, in which case the
  * caller renders the card as plain text rather than a dead link.
  */
-function firstChapterSlugInGroup(group: NavGroup): string | undefined {
+function firstChapterSlugInGroup(
+  group: NavGroup,
+  pageUrls: PageUrls,
+): string | undefined {
   const first = group.items[0];
   if (!first) return undefined;
-  // Reuse the shared `slugFromNavPath` helper (also used by the
+  // Reuse the shared `pageSlug` helper (also used by the
   // markdown processor + website generator) so the sidebar card
   // targets and the on-disk chapter filenames cannot drift apart
   // — a duplicate local implementation here would silently diverge
   // the day someone tweaked the slug rules in markdown-processor.ts.
-  return slugFromNavPath(first.path);
+  return pageSlug(first.path, pageUrls);
 }
 
 export function buildHomePage(context: HomePageContext): string {
@@ -2110,7 +2320,16 @@ export function buildHomePage(context: HomePageContext): string {
   };
 
   const prefix = rootPrefix(fakeWebContext);
+  const pageUrls = resolvePageUrls(config);
+  const hrefTo: HrefTo = (slug) => pageHref(RESERVED_HOME_SLUG, slug, pageUrls);
   const versionSwitcherHtml = buildVersionSwitcher(fakeWebContext);
+  const sectionLinks = buildSectionLinks(
+    allChapters,
+    RESERVED_HOME_SLUG,
+    navGroups,
+    config,
+    hrefTo,
+  );
   // Sidebar uses the real `allChapters` (not the synthetic one) so the
   // numbered list matches every chapter's standalone page.
   const sidebar = buildWebsiteSidebar(
@@ -2120,8 +2339,12 @@ export function buildHomePage(context: HomePageContext): string {
     config,
     navGroups,
     versionSwitcherHtml,
+    hrefTo,
+    sectionLinks,
   );
-  const topbar = buildBaiTopbar(fakeWebContext, peers, prefix);
+  const topbar =
+    buildBaiTopbar(fakeWebContext, peers, prefix) +
+    buildSectionTabs(sectionLinks, metadata.lang);
   const versionBanner = buildVersionBanner(fakeWebContext);
   const versionNotice = buildVersionNotice(fakeWebContext);
   const articleFooter = buildArticleFooter(config);
@@ -2142,7 +2365,7 @@ export function buildHomePage(context: HomePageContext): string {
   // (empty nav), suppress the CTA rather than emit a dead link.
   const firstChapterSlug = allChapters[0]?.slug;
   const ctaQuickstart = firstChapterSlug
-    ? `<a class="home-cta home-cta--primary" href="./${escapeHtml(firstChapterSlug)}.html">${escapeHtml(labels.homeQuickstartCta ?? "Get started")}<span class="home-cta__arrow" aria-hidden="true">&rarr;</span></a>`
+    ? `<a class="home-cta home-cta--primary" href="${escapeHtml(hrefTo(firstChapterSlug))}">${escapeHtml(labels.homeQuickstartCta ?? "Get started")}<span class="home-cta__arrow" aria-hidden="true">&rarr;</span></a>`
     : "";
 
   const repoUrl = config.website?.repoUrl;
@@ -2178,16 +2401,27 @@ export function buildHomePage(context: HomePageContext): string {
   // for legacy flat configs (`category === ""`) — there is nothing
   // useful to title that card with.
   const pagesSuffix = labels.homePagesSuffix ?? "pages";
-  const categoryCardsHtml = navGroups
-    .filter((g) => g.category)
-    .map((group) => {
-      const slug = firstChapterSlugInGroup(group);
-      const iconSvg = sidebarCategoryIconSvg(group);
-      const inner = `<span class="home-card__icon" aria-hidden="true">${iconSvg}</span>
-        <h3 class="home-card__title">${escapeHtml(group.category)}</h3>
-        <p class="home-card__count">${group.items.length} ${escapeHtml(pagesSuffix)}</p>`;
-      if (slug) {
-        return `<a class="home-card" href="./${escapeHtml(slug)}.html">${inner}</a>`;
+  const cards =
+    sectionLinks.length > 0
+      ? sectionLinks
+      : navGroups
+          .filter((g) => g.category)
+          .map((group) => {
+            const slug = firstChapterSlugInGroup(group, pageUrls);
+            return {
+              title: group.category,
+              href: slug && hrefTo(slug),
+              pageCount: group.items.length,
+              icon: sidebarCategoryIconSvg(group),
+            };
+          });
+  const categoryCardsHtml = cards
+    .map((card) => {
+      const inner = `<span class="home-card__icon" aria-hidden="true">${card.icon}</span>
+        <h3 class="home-card__title">${escapeHtml(card.title)}</h3>
+        <p class="home-card__count">${card.pageCount} ${escapeHtml(pagesSuffix)}</p>`;
+      if (card.href) {
+        return `<a class="home-card" href="${escapeHtml(card.href)}">${inner}</a>`;
       }
       return `<div class="home-card home-card--disabled">${inner}</div>`;
     })
@@ -2230,6 +2464,9 @@ export function buildHomePage(context: HomePageContext): string {
     `data-copy-label="${escapeHtml(labels.copy ?? "Copy")}"`,
     `data-copied-label="${escapeHtml(labels.copied ?? "Copied!")}"`,
     `data-copy-failed-label="${escapeHtml(labels.copyFailed ?? "Copy failed")}"`,
+    ...(config.website?.searchUnit === "section"
+      ? ['data-search-unit="section"']
+      : []),
   ].join(" ");
 
   return `<!DOCTYPE html>
@@ -2237,7 +2474,7 @@ export function buildHomePage(context: HomePageContext): string {
 <head>
   ${headTags}
 </head>
-<body ${copyDataAttrs} data-page="home">
+<body ${copyDataAttrs}${sectionLinks.length > 0 ? " data-sections" : ""} data-page="home">
 ${topbar}
 ${versionBanner}
 <div class="doc-page doc-page--home">
@@ -2356,6 +2593,8 @@ function redirectPageSeoBlock(
  * `./<lang>/index.html` shape is used.
  */
 export interface RootRedirectIndexPageOptions {
+  /** With `folder`, the redirect goes to `<lang>/`, not `<lang>/index.html`. */
+  pageUrls?: PageUrls;
   title: string;
   productName: string;
   languages: Array<{ lang: string; label: string }>;
@@ -2445,6 +2684,7 @@ export function buildRootRedirectIndexPage(
   // Mounted pages (`dist/web/<basePath>/index.html`) sit one level below
   // the site root, so their version-dir targets climb one level.
   const hrefBase = basePath ? "../" : "./";
+  const indexFile = opts.pageUrls === "folder" ? "" : "index.html";
   const safeTitle = escapeHtml(title);
   const safeProduct = escapeHtml(productName);
   // BCP-47 tags are case-insensitive (`zh-CN` ≡ `zh-cn`). The redirect
@@ -2486,7 +2726,7 @@ export function buildRootRedirectIndexPage(
   const noscriptItems = languages
     .map(
       (l) =>
-        `      <li><a hreflang="${escapeHtml(l.lang)}" lang="${escapeHtml(l.lang)}" href="${hrefBase}${versionHrefSegment}${escapeHtml(l.lang)}/index.html">${escapeHtml(l.label)}</a></li>`,
+        `      <li><a hreflang="${escapeHtml(l.lang)}" lang="${escapeHtml(l.lang)}" href="${hrefBase}${versionHrefSegment}${escapeHtml(l.lang)}/${indexFile}">${escapeHtml(l.label)}</a></li>`,
     )
     .join("\n");
   // Loop-safety guard regex source (see comment inside the script).
@@ -2550,7 +2790,7 @@ export function buildRootRedirectIndexPage(
   // Map the matched (lower-cased) tag back to its original config
   // casing so the URL hits the actual on-disk directory name.
   var dir=Object.prototype.hasOwnProperty.call(HREFS,picked)?HREFS[picked]:HREFS[FALLBACK];
-  window.location.replace(HREF_BASE+VERSION_PREFIX+dir+"/index.html");
+  window.location.replace(HREF_BASE+VERSION_PREFIX+dir+"/${indexFile}");
 })();`;
 
   return `<!DOCTYPE html>

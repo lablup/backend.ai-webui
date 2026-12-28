@@ -1317,6 +1317,11 @@
     "WARNING": "CẢNH BÁO",
     "YouAreAboutToCancelThisVersion": "Bạn sắp hủy phiên bản này"
   },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Không thể làm mới nội dung này.",
+    "ShowingPreviousContent": "Không thể làm mới một phần nội dung. Nội dung trước đó đang được hiển thị.",
+    "TryAgain": "Thử lại"
+  },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Chọn nhóm tài nguyên"
   },
@@ -1564,6 +1569,7 @@
     "ArchiveDownloadStarted": "Đã bắt đầu tải xuống {{count}} mục.",
     "ChangeFileExtension": "Thay đổi phần mở rộng tệp",
     "ChangeFileExtensionDesc": "Thay đổi tiện ích mở rộng tệp có thể khiến tệp trở nên không thể sử dụng hoặc mở không chính xác. \nBạn có muốn tiếp tục không?",
+    "CouldNotCheckPermission": "Không thể kiểm tra quyền của bạn. Vui lòng thử lại sau.",
     "CreateANewFile": "Tạo tệp mới",
     "CreateANewFolder": "Tạo một thư mục mới",
     "CreateFile": "Tạo tệp",

@@ -437,6 +437,7 @@
     "Yes": "Ya"
   },
   "chatui": {
+    "AttachmentNotStored": "Lampiran tidak disimpan kerana had storan pelayar",
     "Attachments": "Lampiran",
     "CannotFindModel": "Model LLM tidak dijumpai. Sahkan laluan asas dan keserasian token dengan Openai, kemudian tekan 'Refresh Model Maklumat'",
     "ChatTitle": "Tajuk sembang",
@@ -447,6 +448,9 @@
     "Deployment": "Penggunaan",
     "DeploymentModels": "Model {{name}}",
     "History": "Sejarah",
+    "HistoryAttachmentsNotStored": "Storan pelayar untuk sejarah sembang penuh. Sesetengah lampiran tidak disimpan dalam sejarah sembang.",
+    "HistoryCannotBeStored": "Pelayar ini tidak dapat menyimpan sejarah sembang. Perubahan terkini pada sembang ini akan hilang selepas muat semula.",
+    "HistoryOldestChatsRemoved": "Storan pelayar untuk sejarah sembang penuh. Sembang paling lama telah dialih keluar.",
     "NewChat": "Sembang Baharu",
     "NoDesiredReplicas": "Bilangan replika yang dikehendaki untuk penggunaan ini ialah 0, jadi ia tidak boleh membalas. Tetapkan bilangan replika yang dikehendaki kepada 1 atau lebih untuk menggunakannya.",
     "SelectAgent": "Pilih Ejen",
@@ -1013,6 +1017,7 @@
     "User": "Pengguna",
     "explorer": {
       "Actions": "Tindakan",
+      "CouldNotCheckPermission": "Tidak dapat menyemak kebenaran anda. Cuba lagi nanti.",
       "EditFile": "Edit fail",
       "EditFileUnsavedChangesDescription": "Perubahan anda akan hilang jika anda tidak menyimpannya.",
       "EditFileUnsavedChangesTitle": "Adakah anda ingin menyimpan perubahan yang anda buat pada {{fileName}}?",
@@ -2013,6 +2018,7 @@
     "PleaseInputLoginInfo": "Sila masukkan ID dan kata laluan untuk log masuk.",
     "PleaseInputOTPCode": "Sila masukkan kod 2FA anda untuk log masuk.",
     "PleaseWait": "Sila tunggu untuk log masuk.",
+    "ReloadToContinue": "Anda sudah log masuk. Muat semula halaman untuk meneruskan.",
     "SecretKey": "Kunci Rahsia",
     "SendChangePasswordEmail": "Hantar e-mel kata laluan perubahan",
     "ServerMaintenance": "Pelayan sedang dalam penyelenggaraan. Sila cuba lagi kemudian.",
