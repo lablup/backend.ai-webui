@@ -23,8 +23,8 @@ To try a query in Prometheus itself, copy it from the **Query Template** column 
 1. Click **Create Preset**.
 2. Enter a **Name** that no other preset has.
 3. In **Metric Name**, enter the name of the Prometheus metric that the query uses. Auto-scaling rules show the metric under this name.
-4. Enter the **Query Template**, written in PromQL. A preview below the field shows the current result. If it is empty, enter `up` for a moment. If that shows a value, the connection works and the query is the problem.
-5. Fill in the other fields if you need them.
+4. Enter the **Query Template**, written in PromQL. A preview below the field shows the current result, without the **Time Window** and the labels you enter below. If it is empty, enter `up` for a moment. If that shows a value, the connection works; then test your query with real values in place of the placeholders.
+5. If an auto-scaling rule will use the preset and the metric has the label `deployment_id`, add that label to **Filter Labels** and use `${{labels}}` in the query. Without it, the rule also reads the values of other deployments. Fill in the other fields if you need them.
 6. Click **Create**.
 
 ![=520px](../images/admin_prometheus_preset_create_modal.webp)

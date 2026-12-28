@@ -33,7 +33,7 @@ Project admins do not use this console. They manage their project under [**Proje
 | **Sessions** | [Find and end any user's session](#admin-sessions), and [set the order of waiting sessions](#unified-view-for-pending-sessions) |
 | **Deployments** | Manage [deployments](#admin-deployments-page), the [model store](#admin-model-store-management), [deployment presets](#deployment-presets), [runtime parameters](#runtime-variant-presets), and [Prometheus presets](#prometheus-query-presets) |
 | **Environments** | Manage [images, resource presets, and registries](#manage-images) |
-| **Reservoir** | Bring models from Hugging Face into model folders. Shown only if it is enabled for your cluster |
+| **Reservoir** | Bring models from Hugging Face into model folders. Shown when **Enable Reservoir** is on in the [system settings](#system-settings) |
 | **Scheduler** | [Share resources fairly between users](#fair-share-scheduler) |
 | **Resource Policies** | [Limit the resources and sessions of a keypair, and the folders of a user or project](#manage-resource-policy) |
 
