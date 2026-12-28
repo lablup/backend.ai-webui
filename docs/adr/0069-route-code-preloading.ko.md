@@ -47,7 +47,7 @@ flowchart LR
 - **Slow connection**: `navigator.connection`이 `saveData`나 `4g`가 아닌 `effectiveType`을 알리면 idle preload는 다음 page로 넘어가지 않고 멈춘다. 이 API가 없는 browser는 빠른 것으로 본다.
 - **Large pages**: `handle`에 `skipIdlePreload: true`가 있는 route는 idle preload에서 빠진다. chat page에 이 값이 있다.
 - **Every link component**: `preloadOnLinkIntent`는 document에서 event를 듣는다. 그래서 `WebUILink`, `BAILink`와 route를 가리키는 다른 모든 `<a href>`에 적용되고, 새 link component에는 이를 위한 코드가 필요 없다.
-- **Failure**: WebKit에서는 실패한 다운로드가 page를 다시 load할 때까지 실패로 남을 수 있다([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md)). 그래서 browser가 offline이면 preload를 시작하지 않고, idle preload는 첫 실패에서 멈춘다. preload가 실패한 page는 열 때 다시 내려받는다. 그것도 실패하면, 클릭 뒤 다운로드가 실패한 page와 같이 reload 버튼이 있는 error boundary를 보인다.
+- **Failure**: 옛 Chromium에서는, 그리고 WebKit의 일부 경우에는, 실패한 다운로드가 page를 다시 load할 때까지 실패로 남는다([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md)). 그래서 browser가 offline이면 preload를 시작하지 않고, idle preload는 첫 실패에서 멈춘다. preload가 실패한 page는 browser가 실패를 기억하지 않는 한 열 때 다시 내려받는다. 내려받지 못하면, 클릭 뒤 다운로드가 실패한 page와 같이 reload 버튼이 있는 error boundary를 보인다.
 
 ### 3. 코드만 받는다
 

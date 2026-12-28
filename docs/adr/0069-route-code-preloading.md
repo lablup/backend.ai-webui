@@ -47,7 +47,7 @@ flowchart LR
 - **Slow connection**: The idle preload stops before the next page when `navigator.connection` reports `saveData` or an `effectiveType` other than `4g`. A browser without that API counts as fast.
 - **Large pages**: A route with `skipIdlePreload: true` in its `handle` is left out of the idle preload. The chat page has it.
 - **Every link component**: `preloadOnLinkIntent` listens on the document, so `WebUILink`, `BAILink` and any other `<a href>` to a route are covered, and a new link component needs no code for it.
-- **Failure**: In WebKit a failed download can stay failed until the page is reloaded ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). No preload therefore starts while the browser is offline, and the idle preload stops at its first failure. A page whose preload failed is downloaded again when it is opened. If that fails too, it shows its error boundary with the reload button, as a page whose download fails after the click does.
+- **Failure**: In older Chromium versions, and in some cases in WebKit, a failed download stays failed until the page is reloaded ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). No preload therefore starts while the browser is offline, and the idle preload stops at its first failure. A page whose preload failed is downloaded again when it is opened, unless the browser kept the failure. Without a successful download it shows its error boundary with the reload button, as a page whose download fails after the click does.
 
 ### 3. Code only
 
