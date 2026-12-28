@@ -2,6 +2,7 @@
 import { uniqueName } from '../../utils/scenario-admin';
 import { apiGql, test } from '../../utils/scenario-api';
 import {
+  adminPartOnly,
   createResourceGroup,
   findResourceGroup,
   removeResourceGroup,
@@ -39,6 +40,8 @@ test.describe('Resource group scenarios', { tag: ['@resource-group'] }, () => {
       annotation: [AGENTS],
     },
     async ({ page, cleanup }) => {
+      // The page links the new group to a domain of the server.
+      adminPartOnly();
       const name = uniqueName('rg-create');
       cleanup(() => removeResourceGroup(name));
       await navigateTo(page, LIST);

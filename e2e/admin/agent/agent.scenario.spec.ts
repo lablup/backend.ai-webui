@@ -22,14 +22,18 @@ type Agent = {
 const AGENT_FIELDS =
   'entityId name schedulable resourceGroupId resourceGroup { name }';
 
-/** A live agent outside the default resource group, the one the tests change. */
-async function changeableAgent() {
+async function liveAgents() {
   const { adminAgents } = await apiGql<{ adminAgents: { items: Agent[] } }>(
     `{ adminAgents(filter: { status: { equals: ALIVE } }, limit: 100) {
          items { ${AGENT_FIELDS} }
        } }`,
   );
-  const agent = adminAgents.items.find(
+  return adminAgents.items;
+}
+
+/** A live agent outside the default resource group, the one the tests change. */
+async function changeableAgent() {
+  const agent = (await liveAgents()).find(
     (a) => a.resourceGroup.name !== 'default',
   );
   if (!agent) throw new Error('no live agent outside the default group');
@@ -48,6 +52,15 @@ async function findAgent(name: string) {
 
 const rowOf = (page: Page, text: string) =>
   page.getByRole('row').filter({ hasText: text });
+
+/** The agent list narrowed to one name, so the row is on its first page. */
+const openAgentList = (page: Page, name: string) =>
+  navigateTo(
+    page,
+    `admin/agent?${new URLSearchParams({
+      filter: JSON.stringify({ name: { equals: name } }),
+    })}`,
+  );
 
 async function openAgent(page: Page, name: string) {
   await rowOf(page, name).getByText(name, { exact: true }).click();
@@ -90,8 +103,8 @@ test.describe('Agent scenarios', { tag: ['@agent'] }, () => {
       annotation: [AGENTS],
     },
     async ({ page }) => {
-      const agent = await changeableAgent();
-      await navigateTo(page, 'admin/agent');
+      const [agent] = await liveAgents();
+      await openAgentList(page, agent.name);
 
       await expect(rowOf(page, agent.name)).toBeVisible();
       await page.getByRole('radio', { name: 'Inactive' }).click();
@@ -126,7 +139,7 @@ test.describe('Agent scenarios', { tag: ['@agent'] }, () => {
         );
       });
       await setSchedulable(agent.entityId, true);
-      await navigateTo(page, 'admin/agent');
+      await openAgentList(page, agent.name);
 
       const drawer = await openAgent(page, agent.name);
       await drawer

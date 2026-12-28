@@ -60,6 +60,20 @@ async function openVolume(page: Page, name: string) {
   return drawer;
 }
 
+/** Narrows the policy table of the drawer to one name, as a user does. */
+async function filterByName(page: Page, drawer: Locator, name: string) {
+  await drawer
+    .getByRole('group', { name: 'Search filters' })
+    .getByRole('combobox')
+    .click();
+  await page.getByRole('option', { name: 'Name', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Value', exact: true }).fill(name);
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  // The typeahead reopens over the rows. A click elsewhere closes it, and
+  // Escape could reach the drawer.
+  await drawer.getByText('Storage Host Info').click();
+}
+
 const dialogWith = (page: Page, text: string) =>
   page.getByRole('dialog').filter({ hasText: text });
 
@@ -122,6 +136,7 @@ test.describe('Storage scenarios', { tag: ['@storage'] }, () => {
       await drawer
         .getByRole('button', { name: 'User Folder Permissions' })
         .click();
+      await filterByName(page, drawer, policy.name);
       await rowOf(page, policy.name)
         .getByRole('button', { name: 'Edit Permissions', exact: true })
         .click();

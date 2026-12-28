@@ -9,8 +9,10 @@ const MAINTENANCE = { type: 'route', description: '/admin/maintenance' };
 const LIST = 'admin/maintenance?tab=retention-policy';
 
 // Every policy made here is disabled: the sweep never reads a disabled one, so
-// no data is removed. Each test has a category of its own.
-const DAYS = 36500;
+// no data is removed. A policy has no name, so an unusual number of days marks
+// the ones made here. Each test has a category of its own.
+const DAYS = 36497;
+const EDITED_DAYS = DAYS + 1;
 
 type Cleanup = (remove: () => Promise<unknown>) => void;
 
@@ -34,17 +36,28 @@ async function findPolicy(category: string) {
   return adminRetentionPolicies.items[0];
 }
 
-/** Fails on a policy the cluster already has, then removes the test's own. */
+const purge = (id: string) =>
+  apiGql(
+    `mutation ($id: UUID!) { purgeRetentionPolicy(id: $id) { entityId } }`,
+    { id },
+  );
+
+/**
+ * Removes the policy an earlier run left, fails on any other one the cluster
+ * has, then registers the removal of the test's own.
+ */
 async function claim(cleanup: Cleanup, category: string) {
+  const left = await findPolicy(category);
+  if (
+    left?.enabled === false &&
+    [DAYS, EDITED_DAYS].includes(left.retentionPeriodDays)
+  ) {
+    await purge(left.entityId);
+  }
   expect(await findPolicy(category)).toBeUndefined();
   cleanup(async () => {
     const policy = await findPolicy(category);
-    if (policy) {
-      await apiGql(
-        `mutation ($id: UUID!) { purgeRetentionPolicy(id: $id) { entityId } }`,
-        { id: policy.entityId },
-      );
-    }
+    if (policy) await purge(policy.entityId);
   });
 }
 
@@ -101,7 +114,7 @@ test.describe(
           .click();
         await expect(toast(page, 'Retention policy created.')).toBeVisible();
 
-        await expect(rowOf(page, 'Logs')).toContainText(/36,?500/);
+        await expect(rowOf(page, 'Logs')).toContainText(/36,?497/);
         expect(await findPolicy('LOGS')).toMatchObject({
           retentionPeriodDays: DAYS,
           enabled: false,
@@ -127,13 +140,13 @@ test.describe(
           .filter({ hasText: 'Edit Policy' });
         await modal
           .getByRole('spinbutton', { name: 'Retention Period (Days)' })
-          .fill(String(DAYS + 1));
+          .fill(String(EDITED_DAYS));
         await modal.getByRole('button', { name: 'Save', exact: true }).click();
         await expect(toast(page, 'Retention policy updated.')).toBeVisible();
 
-        await expect(rowOf(page, 'Login History')).toContainText(/36,?501/);
+        await expect(rowOf(page, 'Login History')).toContainText(/36,?498/);
         expect(await findPolicy('LOGIN')).toMatchObject({
-          retentionPeriodDays: DAYS + 1,
+          retentionPeriodDays: EDITED_DAYS,
           enabled: false,
         });
       },

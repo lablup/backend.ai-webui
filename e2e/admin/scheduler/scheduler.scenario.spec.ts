@@ -48,6 +48,16 @@ async function createProjectIn(
   return { entityId: createProject.entityId, name };
 }
 
+/** `YYYY-MM-DD` of the local day `count` days before today. */
+const daysAgo = (count: number) => {
+  const day = new Date();
+  day.setDate(day.getDate() - count);
+  return day.toLocaleDateString('sv');
+};
+
+/** The `MM/DD` the chart writes for a `YYYY-MM-DD` day. */
+const monthDay = (day: string) => day.slice(5).replace('-', '/');
+
 const openFairShare = (page: Page, resourceGroupId: string) =>
   navigateTo(
     page,
@@ -146,14 +156,42 @@ test.describe('Scheduler scenarios', { tag: ['@scheduler'] }, () => {
     },
   );
 
+  // Usage buckets come from a periodic job over finished kernels, so the
+  // bucket read is answered by the test.
   test(
     'Admin can view the usage graph',
     {
-      tag: ['@scenario', '@sc:scheduler.view-usage'],
+      tag: ['@scenario', '@sc:scheduler.view-usage', '@mock'],
       annotation: [SCHEDULER],
     },
     async ({ page, cleanup }) => {
       const { domain, group } = await createLinkedDomain(cleanup, 'usage');
+      // Three days of average daily CPU usage of the domain.
+      const usage = [3, 7, 5];
+      const days = usage.map((_, index) => daysAgo(usage.length - index));
+      const requests: unknown[] = [];
+      await page.route('**/admin/gql', async (route) => {
+        const body = route.request().postDataJSON();
+        if (
+          !body?.query?.includes('UsageBucketChartContentDomainBucketsQuery')
+        ) {
+          return route.fallback();
+        }
+        requests.push(body.variables);
+        const response = await route.fetch();
+        const json = await response.json();
+        json.data.domainBuckets = {
+          totalCount: usage.length,
+          items: usage.map((quantity, index) => ({
+            id: `bucket-${index}`,
+            domainId: domain.entityId,
+            periodStart: days[index],
+            averageDailyUsage: [{ slotName: 'cpu', quantity: `${quantity}` }],
+            domain: { id: domain.entityId, name: domain.name },
+          })),
+        };
+        await route.fulfill({ response, json });
+      });
       await openFairShare(page, group.entityId);
 
       await rowOf(page, domain.name).getByRole('checkbox').click();
@@ -169,10 +207,30 @@ test.describe('Scheduler scenarios', { tag: ['@scheduler'] }, () => {
       await expect(modal).toContainText(group.name);
       await expect(modal).toContainText(domain.name);
       await expect(
-        modal.getByRole('heading', {
-          name: 'No usage data available for the selected period',
-        }),
+        modal.getByRole('button', { name: 'CPU', exact: true }),
       ).toBeVisible();
+      await expect(modal.locator('.recharts-legend-wrapper')).toContainText(
+        domain.name,
+      );
+      for (const day of days) {
+        await expect(modal.locator('.recharts-xAxis')).toContainText(
+          monthDay(day),
+        );
+      }
+      // The pointer at the middle of the plot shows the second day.
+      await modal.locator('.recharts-wrapper').hover();
+      const tooltip = modal.locator('.recharts-tooltip-wrapper');
+      await expect(tooltip).toContainText(
+        `${monthDay(days[1])} - Average Daily Usage`,
+      );
+      await expect(tooltip).toContainText(`${domain.name} :${usage[1]}`);
+
+      expect(requests[0]).toMatchObject({
+        resourceGroupId: group.entityId,
+        domainIds: [domain.entityId],
+        periodStart: { after: daysAgo(7) },
+        periodEnd: { before: daysAgo(0) },
+      });
     },
   );
 });

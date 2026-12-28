@@ -46,6 +46,22 @@ async function domainFragment() {
 
 const domainSettings = async () => (await domainFragment())?.settings.settings;
 
+/** Removes one setting from the domain document: its row then has the default. */
+async function clearDomainSetting(key: string) {
+  const fragment = await domainFragment();
+  if (!fragment?.settings.settings) return;
+  const { [key]: _removed, ...rest } = fragment.settings.settings;
+  await apiGql(
+    `mutation ($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+       updateAppConfigFragment(id: $id, input: $input) { entityId }
+     }`,
+    {
+      id: fragment.entityId,
+      input: { settings: { ...fragment.settings, settings: rest } },
+    },
+  );
+}
+
 /** Puts the domain document back as it is now, also when there is none. */
 async function restoreDomainDocument(cleanup: Cleanup) {
   const before = await domainFragment();
@@ -90,7 +106,7 @@ test.describe(
         adminPartOnly();
         await restoreDomainDocument(cleanup);
         const key = 'allowCLIDownloadPanel';
-        const before = (await domainSettings())?.[key];
+        await clearDomainSetting(key);
         await openWebUISettings(page);
         const row = settingRow(page, key);
         const box = rowCheckbox(row);
@@ -108,7 +124,7 @@ test.describe(
         await expect(changedMarker(row)).toBeHidden();
         await expect
           .poll(async () => (await domainSettings())?.[key])
-          .toBe(before);
+          .toBeUndefined();
       },
     );
 
@@ -120,6 +136,8 @@ test.describe(
       },
       async ({ page }) => {
         await openWebUISettings(page);
+        const key = 'allowCLIDownloadPanel';
+        const checked = await rowCheckbox(settingRow(page, key)).isChecked();
         await page.getByTestId('webui-settings-json-config').click();
 
         const dialog = page.getByRole('dialog', { name: 'JSON Config' });
@@ -127,6 +145,7 @@ test.describe(
         await expect(editor).toContainText('"domain"');
         await expect(editor).toContainText('"global"');
         await expect(editor).toContainText('"public"');
+        await expect(editor).toContainText(`"${key}": ${checked}`);
         await dialog.getByRole('button', { name: 'Cancel' }).click();
         await expect(dialog).toBeHidden();
       },

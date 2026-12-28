@@ -8,8 +8,12 @@ import { expect, type Page } from '@playwright/test';
 const MAINTENANCE = { type: 'route', description: '/admin/maintenance' };
 const LIST = 'admin/maintenance?tab=client-ip-masking';
 
-// The policies made here keep every address as observed (`NONE`, or the whole
-// address with `TRUNCATE`), and each test has a target of its own.
+// A policy has no name, so the values mark the ones made here: `TRUNCATE` that
+// keeps the whole IPv4 address and drops the last bit or two of an IPv6 one,
+// which no operator would choose. Each test has a target of its own.
+const OWN = { mode: 'TRUNCATE', ipv4Prefix: 32, ipv6Prefix: 127 };
+const EDITED_IPV6_PREFIX = 126;
+
 type Cleanup = (remove: () => Promise<unknown>) => void;
 
 async function findPolicy(targetType: string) {
@@ -33,19 +37,31 @@ async function findPolicy(targetType: string) {
   return adminClientIpMaskingPolicies.items[0];
 }
 
-/** Fails on a policy the cluster already has, then removes the test's own. */
+const purge = (id: string) =>
+  apiGql(
+    `mutation ($id: UUID!) {
+       purgeClientIpMaskingPolicy(id: $id) { entityId }
+     }`,
+    { id },
+  );
+
+/**
+ * Removes the policy an earlier run left, fails on any other one the cluster
+ * has, then registers the removal of the test's own.
+ */
 async function claim(cleanup: Cleanup, targetType: string) {
+  const left = await findPolicy(targetType);
+  if (
+    left?.mode === OWN.mode &&
+    left.ipv4Prefix === OWN.ipv4Prefix &&
+    [OWN.ipv6Prefix, EDITED_IPV6_PREFIX].includes(left.ipv6Prefix ?? 0)
+  ) {
+    await purge(left.entityId);
+  }
   expect(await findPolicy(targetType)).toBeUndefined();
   cleanup(async () => {
     const policy = await findPolicy(targetType);
-    if (policy) {
-      await apiGql(
-        `mutation ($id: UUID!) {
-           purgeClientIpMaskingPolicy(id: $id) { entityId }
-         }`,
-        { id: policy.entityId },
-      );
-    }
+    if (policy) await purge(policy.entityId);
   });
 }
 
@@ -55,12 +71,14 @@ async function createPolicy(cleanup: Cleanup, targetType: string) {
     `mutation ($input: CreateClientIPMaskingPolicyInput!) {
        adminCreateClientIpMaskingPolicy(input: $input) { entityId }
      }`,
-    { input: { targetType, mode: 'NONE' } },
+    { input: { targetType, ...OWN } },
   );
 }
 
-const rowOf = (page: Page, text: string) =>
-  page.getByRole('row').filter({ hasText: text });
+const rowOf = (page: Page, target: string) =>
+  page
+    .getByRole('row')
+    .filter({ has: page.getByText(target, { exact: true }) });
 
 async function pickOption(page: Page, label: string, option: string) {
   const dialog = page.getByRole('dialog');
@@ -93,16 +111,23 @@ test.describe('IP masking scenarios', { tag: ['@ip-masking'] }, () => {
         .getByRole('dialog')
         .filter({ hasText: 'Create Policy' });
       await pickOption(page, 'Policy Target', 'Login History');
-      await pickOption(page, 'Masking Mode', 'None');
+      await pickOption(page, 'Masking Mode', 'Truncate');
+      await modal
+        .getByRole('spinbutton', { name: 'IPv4 Prefix Length' })
+        .fill(String(OWN.ipv4Prefix));
+      await modal
+        .getByRole('spinbutton', { name: 'IPv6 Prefix Length' })
+        .fill(String(OWN.ipv6Prefix));
       await modal.getByRole('button', { name: 'Create', exact: true }).click();
       await expect(
         toast(page, 'Client IP masking policy saved.'),
       ).toBeVisible();
 
-      await expect(rowOf(page, 'Login History')).toContainText('None');
-      expect(await findPolicy('LOGIN_HISTORY')).toMatchObject({
-        mode: 'NONE',
-      });
+      await expect(rowOf(page, 'Login History')).toContainText('Truncate');
+      await expect(rowOf(page, 'Login History')).toContainText(
+        String(OWN.ipv6Prefix),
+      );
+      expect(await findPolicy('LOGIN_HISTORY')).toMatchObject(OWN);
     },
   );
 
@@ -120,23 +145,20 @@ test.describe('IP masking scenarios', { tag: ['@ip-masking'] }, () => {
         .getByRole('button', { name: 'Edit', exact: true })
         .click();
       const modal = page.getByRole('dialog').filter({ hasText: 'Edit Policy' });
-      await pickOption(page, 'Masking Mode', 'Truncate');
-      await modal
-        .getByRole('spinbutton', { name: 'IPv4 Prefix Length' })
-        .fill('32');
       await modal
         .getByRole('spinbutton', { name: 'IPv6 Prefix Length' })
-        .fill('128');
+        .fill(String(EDITED_IPV6_PREFIX));
       await modal.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(
         toast(page, 'Client IP masking policy saved.'),
       ).toBeVisible();
 
-      await expect(rowOf(page, 'Audit Logs')).toContainText('Truncate');
+      await expect(rowOf(page, 'Audit Logs')).toContainText(
+        String(EDITED_IPV6_PREFIX),
+      );
       expect(await findPolicy('AUDIT_LOGS')).toMatchObject({
-        mode: 'TRUNCATE',
-        ipv4Prefix: 32,
-        ipv6Prefix: 128,
+        ...OWN,
+        ipv6Prefix: EDITED_IPV6_PREFIX,
       });
     },
   );
