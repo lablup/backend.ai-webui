@@ -188,6 +188,13 @@ packages/backend.ai-webui-docs/
 2. Add a navigation entry in `src/book.config.yaml` for **all 4 languages**
 3. Create the corresponding files in `src/ko/`, `src/ja/`, `src/th/`
 
+### Moving a Page or a Section
+
+Old addresses keep working (ADR 0073). Move the section in all 4 languages together with
+the `<a id>` in front of its heading, then run `pnpm run check:addresses`. It prints the
+lines to paste into `src/moved.yaml`, one per page that is gone or section it cannot find.
+`src/addresses.json` is generated; do not edit it or write it again during the move.
+
 ### Markdown Conventions
 
 - One `# H1` per file as the page title

@@ -58,6 +58,7 @@ Read these before writing or editing documentation:
 - Check `resources/i18n/{lang}.json` in the main project for actual UI label translations
 - Images use the same filename in every language (`![](images/filename.webp)`), but each language directory holds its own capture
 - Keep all 4 language versions structurally identical
+- After moving, renaming or removing a page or heading, run `pnpm run check:addresses` and paste the lines it prints into `src/moved.yaml`
 
 ### Code blocks (cheat sheet)
 

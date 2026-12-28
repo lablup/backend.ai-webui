@@ -49,7 +49,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'schema:ResourcePreset',
     reason: 'name-exact',
     contains: [
-      'docs:admin_menu#admin_menu-manage-resource-preset',
+      'docs:admin_environments#admin_environments-manage-resource-preset',
       'schema:Query.resource_preset',
       // The `verb-delete` verb names the preset in its context, so it rides along.
       'term:verb-delete',
@@ -88,10 +88,9 @@ const EXPECTATIONS: Expectation[] = [
     // which is what the title-length tie-break picks. The schema's
     // `SchedulingResult` ties at 80 but loses on description coverage.
     query: 'scheduling',
-    top: 'docs:deployment#deployment-scheduling-history',
+    top: 'docs:deployment_manage#deployment_manage-scheduling-history',
     reason: 'heading-phrase',
     contains: [
-      'docs:appendix#appendix-automated-job-scheduling',
       'schema:SchedulingResult',
     ],
   },
@@ -123,7 +122,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:keypair',
     reason: 'exact-title',
     contains: [
-      'docs:admin_menu#admin_menu-manage-users-keypairs',
+      'docs:admin_credentials#admin_credentials-manage-users-keypairs',
       'schema:Query.keypair',
     ],
     normalisedTo: ['keypair', 'Keypair'],
@@ -133,7 +132,10 @@ const EXPECTATIONS: Expectation[] = [
     query: 'agent',
     top: 'term:agent',
     reason: 'exact-title',
-    contains: ['docs:admin_menu#admin_menu-manage-agent-nodes', 'schema:Agent'],
+    contains: [
+      'docs:admin_resources#admin_resources-manage-agent-nodes',
+      'schema:Agent',
+    ],
     uiLabels: { 'schema:ComputeSessionNode.agent_ids': 'Agent' },
     normalisedTo: ['agent'],
   },
@@ -159,7 +161,7 @@ const EXPECTATIONS: Expectation[] = [
     // (the trailing `v2` does not count), but the manual's own heading carries
     // all three too and wins at 75.
     query: 'resource policy keypair',
-    top: 'docs:admin_menu#admin_menu-keypair-resource-policy',
+    top: 'docs:admin_resource_policies#admin_resource_policies-keypair-resource-policy',
     reason: 'heading-tokens',
     contains: ['schema:KeypairResourcePolicyV2'],
   },
@@ -170,7 +172,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:resource-group',
     reason: 'exact-title',
     contains: [
-      'docs:admin_menu#admin_menu-resource-group',
+      'docs:admin_scheduler#admin_scheduler-resource-group',
       'schema:ScalingGroup',
       'schema:ComputeSessionNode.scaling_group',
     ],
