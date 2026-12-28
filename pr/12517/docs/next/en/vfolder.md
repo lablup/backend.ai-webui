@@ -28,7 +28,7 @@ The **Project** column shows where a folder belongs. **Invited** next to the pro
 
 You can also filter by name, **Status**, **Location**, **Usage Mode**, **Cloneable** and **Auto-mount**. Two values of **Usage Mode** mark special folders:
 - <a id="models"></a>**Models**: folders with the files of a model. To deploy one, click **Deploy as Service** next to its name and follow [Quick deployment](deployment.md#quick-deploy). The button is disabled if the current project has no resource group for sessions or deployments. The value is shown only if your administrator has enabled model folders.
-- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at `/pipeline`. **Move to trash bin** next to their name is disabled. When you delete several folders at once, do not select them: they are not left out, and go to the trash with the others. The value is shown only if your server uses FastTrack.
+- <a id="pipeline-folders"></a>**Pipeline**: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted under `/pipeline`. **Move to trash bin** next to their name is disabled. When you delete several folders at once, do not select them: they are not left out, and go to the trash with the others. The value is shown only if your server uses FastTrack.
 
 To see how much space is left on a storage host that supports quotas, click the icon in the title of the **Host** column. **Quota per storage volume** shows it. For the limits of one folder, open the folder and see **Max Size** and **Max Files** in the **Metadata** tab.
 
@@ -81,7 +81,7 @@ Deleted files cannot be restored. The **Trash** tab on the **Data** page is only
 - To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in **More actions** (⋮).
 - To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.
 
-**Upload** and **Create File** are disabled if you may not write to the folder, or if you do not have the `upload-file` permission on its storage host. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the `upload-file` permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
+**Upload**, **Create Folder** and **Create File** are disabled if you may not write to the folder. They also need a permission on its storage host: `upload-file` for **Upload**, `create-vfolder` for **Create Folder**, and both for **Create File**. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the missing permission and name the **Host** shown in the **Metadata** tab. It is enough if your domain, your project or your keypair resource policy grants it.
 
 If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.
 
@@ -152,7 +152,7 @@ If some folders cannot be deleted, a dialog lists them with the reason under **E
 
 ### Restore a folder
 
-1. In the **Trash** tab, click **Restore** next to the folder's name. For several folders, select their checkboxes and click **Restore** above the list.
+1. In the **Trash** tab, click **Restore** next to the folder's name. For several folders, select their checkboxes and click **Restore** above the list. For a [pipeline folder](#pipeline-folders), the button next to the name is disabled.
 2. Click **Confirm**, or **Restore** if you selected several folders.
 
 <a id="delete-a-folder-permanently"></a>

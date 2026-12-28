@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="เมานต์โฟลเดอร์จัดเก็บ" />
   <meta name="twitter:description" content="เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เมานต์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…","dateModified":"2026-12-28T16:36:11.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เมานต์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…","dateModified":"2026-12-28T18:12:58.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (116b377)">v26.11.0-alpha.0 (116b377)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -166,7 +166,7 @@
 <p data-bai-block="11">แต่ละโฟลเดอร์ที่เลือกมีช่องที่ไม่บังคับสองช่อง</p>
 <ul>
 <li data-bai-block="12"><strong>พาธในโฟลเดอร์ (source)</strong>: เมานต์ไดเรกทอรีในโฟลเดอร์แทนทั้งโฟลเดอร์ คลิกที่ช่องเพื่อเลือกจากรายการในโฟลเดอร์ ใช้ <code>..</code> ในพาธไม่ได้</li>
-<li data-bai-block="13"><strong>พาธในคอนเทนเนอร์ (destination)</strong>: เมานต์โฟลเดอร์ไว้ที่อื่น หากป้อน <code>/workspace</code> โฟลเดอร์จะอยู่ที่ <code>/workspace</code> หากป้อน <code>data</code> โฟลเดอร์จะอยู่ที่ <code>/home/work/data</code> หากต้องการตรวจดู ให้รัน <code>ls</code> ตามด้วยพาธนี้</li>
+<li data-bai-block="13"><strong>พาธในคอนเทนเนอร์ (destination)</strong>: เมานต์โฟลเดอร์ไว้ที่อื่น หากป้อน <code>/workspace</code> โฟลเดอร์จะอยู่ที่ <code>/workspace</code> หากป้อน <code>data</code> โฟลเดอร์จะอยู่ที่ <code>/home/work/data</code> หากต้องการตรวจดู ให้รัน <code>ls</code> ตามด้วยพาธนี้ หากใช้พาธนอก <code>/home/work</code> ห้ามใช้พาธในโฟลเดอร์ระบบ เช่น <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code> หรือ <code>/usr</code> ตัวเปิดเซสชันจะไม่เตือน แต่เซสชันจะเริ่มไม่ได้</li>
 </ul>
 <p data-bai-block="14">สองโฟลเดอร์ใช้พาธในคอนเทนเนอร์เดียวกันไม่ได้ โดยนับพาธของโฟลเดอร์ที่เมานต์อัตโนมัติด้วย</p>
 <p><a id="automount-folder"></a></p>
@@ -180,7 +180,7 @@
 <ol>
 <li data-bai-block="20">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
 <li data-bai-block="21">ในแท็บ <strong>ข้อมูลเมตา</strong> ไปที่ <strong>เมานต์อัตโนมัติ</strong> แล้วคลิก <strong>เพิ่มการเมานต์อัตโนมัติ</strong></li>
-<li data-bai-block="22">ป้อน <strong>พาธที่เมานต์</strong> ในเซสชัน เช่น <code>/home/work/datasets</code></li>
+<li data-bai-block="22">ป้อน <strong>พาธที่เมานต์</strong> ในเซสชัน เช่น <code>/home/work/datasets</code> หากป้อนพาธในโฟลเดอร์ระบบที่อยู่นอก <code>/home/work</code> เช่น <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code> หรือ <code>/usr</code> ระบบจะไม่รับพาธนั้นและไม่บันทึกการเมานต์อัตโนมัติ</li>
 <li data-bai-block="23">หากต้องการเมานต์เพียงบางส่วนของโฟลเดอร์ ให้ป้อนส่วนนั้นในช่อง <strong>พาธย่อย</strong> จุด (<code>.</code>) หมายถึงทั้งโฟลเดอร์</li>
 <li data-bai-block="24">เลือก <strong>สิทธิ์การเมานต์</strong> แล้วคลิก <strong>เพิ่ม</strong></li>
 </ol>
@@ -190,7 +190,7 @@
 <p data-bai-block="27">คอลัมน์ <strong>เมานต์อัตโนมัติ</strong> ในหน้า <strong>ข้อมูล</strong> แสดงว่าโฟลเดอร์ใดเมานต์อัตโนมัติ เมื่อเริ่มเซสชัน โฟลเดอร์เหล่านี้จะแสดงใน <strong>โฟลเดอร์ที่ mount อัตโนมัติ</strong> และเลือกซ้ำไม่ได้</p>
 <p><a id="using-automount-folder"></a></p>
 <h2 data-bai-block="28" id="mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน">เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน<a class="hash-link" href="#mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน" aria-label="Direct link to เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน">#</a></h2>
-<p data-bai-block="29">แพ็กเกจที่ติดตั้งในเซสชันจะหายไปพร้อมกับเซสชัน หากต้องการใช้ในเซสชันต่อ ๆ ไป ให้ติดตั้งในโฟลเดอร์ที่เมานต์อัตโนมัติตามพาธที่ระบุด้านล่าง</p>
+<p data-bai-block="29">แพ็กเกจที่ติดตั้งในเซสชันจะหายไปพร้อมกับเซสชัน หากต้องการใช้แพ็กเกจ Python ในเซสชันต่อ ๆ ไป ให้ติดตั้งในโฟลเดอร์ที่เมานต์อัตโนมัติตามพาธที่ระบุด้านล่าง</p>
 <p><a id="using-pip-with-automountfolder"></a></p>
 <h3 data-bai-block="30" id="mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip">ติดตั้งแพ็กเกจ Python ด้วย pip<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip" aria-label="Direct link to ติดตั้งแพ็กเกจ Python ด้วย pip">#</a></h3>
 <p data-bai-block="31"><code>pip</code> ติดตั้งแพ็กเกจของผู้ใช้ไว้ใน <code>/home/work/.local</code></p>
@@ -207,26 +207,8 @@
 </ol>
 <p data-bai-block="37">เซสชันใหม่จะใช้ <code>tqdm</code> ได้โดยไม่ต้องติดตั้งอีก แพ็กเกจจะเก็บแยกตามเวอร์ชันของ Python หากใช้เซสชันที่มีเวอร์ชันอื่น ให้ติดตั้งใหม่</p>
 <p><a id="using-linuxbrew-with-automountfolder"></a></p>
-<h3 data-bai-block="38" id="mount_vfolder-ตดตงแพกเกจดวย-homebrew">ติดตั้งแพ็กเกจด้วย Homebrew<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจดวย-homebrew" aria-label="Direct link to ติดตั้งแพ็กเกจด้วย Homebrew">#</a></h3>
-<p data-bai-block="39"><code>apt</code> และ <code>yum</code> ต้องใช้ <code>sudo</code> ซึ่งใช้ในเซสชันไม่ได้หากผู้ดูแลระบบไม่ได้อนุญาต ส่วน <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> ทำงานได้โดยไม่ต้องใช้ <code>sudo</code></p>
-<ol>
-<li data-bai-block="40"><p><a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a> ในช่อง <strong>โครงการปลายทาง</strong> เลือก <strong>โปรเจกต์ของฉัน</strong> เพื่อให้เมานต์เฉพาะในเซสชันของคุณเอง</p>
-</li>
-<li data-bai-block="41"><p>ในกล่องโต้ตอบเดียวกัน เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> และกำหนด <strong>พาธที่เมานต์</strong> เป็น <code>/home/linuxbrew/.linuxbrew</code> ปล่อยให้ <strong>สิทธิ์การเมานต์</strong> เป็น <strong>อ่านและเขียน</strong></p>
-</li>
-<li data-bai-block="42"><p>เริ่มเซสชันใหม่แล้วเปิดเทอร์มินัล</p>
-</li>
-<li data-bai-block="43"><p>ติดตั้ง Homebrew</p>
-<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">/bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="45"><p>ทำให้ใช้คำสั่ง <code>brew</code> ในเทอร์มินัลนี้ได้</p>
-<div data-bai-block="46" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#79B8FF">eval</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">/home/linuxbrew/.linuxbrew/bin/brew</span><span style="color:#9ECBFF"> shellenv)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="47"><p>ติดตั้งแพ็กเกจ</p>
-<div data-bai-block="48" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span></code></pre></div>
-</li>
-</ol>
-<p data-bai-block="49">เซสชันใหม่จะใช้ Homebrew และแพ็กเกจที่ติดตั้งด้วย Homebrew ได้ หากเซสชันใหม่หา <code>brew</code> ไม่พบ ให้รันคำสั่งในขั้นตอนที่ 5 อีกครั้ง หากต้องการให้รันในทุกเซสชัน ให้เพิ่มคำสั่งนี้ใน <code>.bashrc</code> ใน<a href="./user_settings.html#general-tab">การตั้งค่าผู้ใช้</a></p>
+<h3 data-bai-block="38" id="mount_vfolder-แพกเกจทตดตงดวย-homebrew">แพ็กเกจที่ติดตั้งด้วย Homebrew<a class="hash-link" href="#mount_vfolder-แพกเกจทตดตงดวย-homebrew" aria-label="Direct link to แพ็กเกจที่ติดตั้งด้วย Homebrew">#</a></h3>
+<p data-bai-block="39"><a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew</a> เก็บแพ็กเกจไว้ใน <code>/home/linuxbrew</code> ซึ่งเมานต์โฟลเดอร์จัดเก็บไว้ที่นั่นไม่ได้ แพ็กเกจจึงหายไปพร้อมกับเซสชัน หากต้องการใช้แพ็กเกจในทุกเซสชัน ให้ติดต่อผู้ดูแลระบบเพื่อขอเพิ่มแพ็กเกจลงในอิมเมจ</p>
 
 </section>
     <div class="page-footer">
@@ -255,7 +237,7 @@
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%97%E0%B9%80%E0%B8%A1%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B8%AD%E0%B8%95%E0%B9%82%E0%B8%99%E0%B8%A1%E0%B8%95" data-toc-target="mount_vfolder-โฟลเดอรทเมานตอตโนมต">โฟลเดอร์ที่เมานต์อัตโนมัติ</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%80%E0%B8%81%E0%B8%9A%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88%E0%B8%97%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%84%E0%B8%A7%E0%B9%83%E0%B8%8A%E0%B9%83%E0%B8%99%E0%B8%97%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99" data-toc-target="mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน">เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88-python-%E0%B8%94%E0%B8%A7%E0%B8%A2-pip" data-toc-target="mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip">ติดตั้งแพ็กเกจ Python ด้วย pip</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88%E0%B8%94%E0%B8%A7%E0%B8%A2-homebrew" data-toc-target="mount_vfolder-ตดตงแพกเกจดวย-homebrew">ติดตั้งแพ็กเกจด้วย Homebrew</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88%E0%B8%97%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B8%94%E0%B8%A7%E0%B8%A2-homebrew" data-toc-target="mount_vfolder-แพกเกจทตดตงดวย-homebrew">แพ็กเกจที่ติดตั้งด้วย Homebrew</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

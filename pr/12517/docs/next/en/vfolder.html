@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Data" />
   <meta name="twitter:description" content="Keep your files in a storage folder, because everything else in a session is deleted when the session ends." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Data","inLanguage":"en","description":"Keep your files in a storage folder, because everything else in a session is deleted when the session ends.","dateModified":"2026-12-28T16:52:31.000Z","url":"https://webui.docs.backend.ai/next/en/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Data","inLanguage":"en","description":"Keep your files in a storage folder, because everything else in a session is deleted when the session ends.","dateModified":"2026-12-28T18:12:58.000Z","url":"https://webui.docs.backend.ai/next/en/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (116b377)">v26.11.0-alpha.0 (116b377)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,7 +165,7 @@
 <p data-bai-block="11">You can also filter by name, <strong>Status</strong>, <strong>Location</strong>, <strong>Usage Mode</strong>, <strong>Cloneable</strong> and <strong>Auto-mount</strong>. Two values of <strong>Usage Mode</strong> mark special folders:</p>
 <ul>
 <li data-bai-block="12"><a id="models"></a><strong>Models</strong>: folders with the files of a model. To deploy one, click <strong>Deploy as Service</strong> next to its name and follow <a href="./deployment.html#quick-deploy">Quick deployment</a>. The button is disabled if the current project has no resource group for sessions or deployments. The value is shown only if your administrator has enabled model folders.</li>
-<li data-bai-block="13"><a id="pipeline-folders"></a><strong>Pipeline</strong>: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted at <code>/pipeline</code>. <strong>Move to trash bin</strong> next to their name is disabled. When you delete several folders at once, do not select them: they are not left out, and go to the trash with the others. The value is shown only if your server uses FastTrack.</li>
+<li data-bai-block="13"><a id="pipeline-folders"></a><strong>Pipeline</strong>: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted under <code>/pipeline</code>. <strong>Move to trash bin</strong> next to their name is disabled. When you delete several folders at once, do not select them: they are not left out, and go to the trash with the others. The value is shown only if your server uses FastTrack.</li>
 </ul>
 <p data-bai-block="14">To see how much space is left on a storage host that supports quotas, click the icon in the title of the <strong>Host</strong> column. <strong>Quota per storage volume</strong> shows it. For the limits of one folder, open the folder and see <strong>Max Size</strong> and <strong>Max Files</strong> in the <strong>Metadata</strong> tab.</p>
 <p><a id="create-storage-folder"></a>
@@ -232,7 +232,7 @@
 <li data-bai-block="40">To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in <strong>More actions</strong> (⋮).</li>
 <li data-bai-block="41">To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.</li>
 </ul>
-<p data-bai-block="42"><strong>Upload</strong> and <strong>Create File</strong> are disabled if you may not write to the folder, or if you do not have the <code>upload-file</code> permission on its storage host. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the <code>upload-file</code> permission and name the <strong>Host</strong> shown in the <strong>Metadata</strong> tab. It is enough if your domain, your project or your keypair resource policy grants it.</p>
+<p data-bai-block="42"><strong>Upload</strong>, <strong>Create Folder</strong> and <strong>Create File</strong> are disabled if you may not write to the folder. They also need a permission on its storage host: <code>upload-file</code> for <strong>Upload</strong>, <code>create-vfolder</code> for <strong>Create Folder</strong>, and both for <strong>Create File</strong>. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the missing permission and name the <strong>Host</strong> shown in the <strong>Metadata</strong> tab. It is enough if your domain, your project or your keypair resource policy grants it.</p>
 <p data-bai-block="43">If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.</p>
 <p><a id="edit-text-files"></a></p>
 <h3 data-bai-block="44" id="vfolder-edit-text-files">Edit text files<a class="hash-link" href="#vfolder-edit-text-files" aria-label="Direct link to Edit text files">#</a></h3>
@@ -301,7 +301,7 @@
 <p><a id="restore-or-permanently-delete"></a></p>
 <h3 data-bai-block="75" id="vfolder-restore-a-folder">Restore a folder<a class="hash-link" href="#vfolder-restore-a-folder" aria-label="Direct link to Restore a folder">#</a></h3>
 <ol>
-<li data-bai-block="76">In the <strong>Trash</strong> tab, click <strong>Restore</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Restore</strong> above the list.</li>
+<li data-bai-block="76">In the <strong>Trash</strong> tab, click <strong>Restore</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Restore</strong> above the list. For a <a href="#pipeline-folders">pipeline folder</a>, the button next to the name is disabled.</li>
 <li data-bai-block="77">Click <strong>Confirm</strong>, or <strong>Restore</strong> if you selected several folders.</li>
 </ol>
 <p><a id="delete-a-folder-permanently"></a></p>

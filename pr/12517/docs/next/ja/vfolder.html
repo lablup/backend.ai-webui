@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="データ" />
   <meta name="twitter:description" content="ファイルはストレージフォルダに保存します。フォルダの外に保存したファイルは、セッションが終了するとすべて削除されます。セッションでフォルダを使うには、セッションを開始するときにフォルダをマウントします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"データ","inLanguage":"ja","description":"ファイルはストレージフォルダに保存します。フォルダの外に保存したファイルは、セッションが終了するとすべて削除されます。セッションでフォルダを使うには、セッションを開始するときにフォルダをマウントします。","dateModified":"2026-12-28T16:55:53.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"データ","inLanguage":"ja","description":"ファイルはストレージフォルダに保存します。フォルダの外に保存したファイルは、セッションが終了するとすべて削除されます。セッションでフォルダを使うには、セッションを開始するときにフォルダをマウントします。","dateModified":"2026-12-28T18:12:58.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (116b377)">v26.11.0-alpha.0 (116b377)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,7 +165,7 @@
 <p data-bai-block="11">名前、<strong>状態</strong>、<strong>ロケーション</strong>、<strong>使用モード</strong>、<strong>クローン可能</strong>、<strong>自動マウント</strong>で絞り込むこともできます。<strong>使用モード</strong>のうち、次の2つは特別なフォルダを表します。</p>
 <ul>
 <li data-bai-block="12"><a id="models"></a><strong>モデル</strong>: モデルのファイルを入れるフォルダです。デプロイするには、フォルダ名の横の<strong>サービスとしてデプロイ</strong>をクリックし、<a href="./deployment.html#quick-deploy">モデルフォルダからデプロイする</a>の手順に従います。セッションやデプロイに使えるリソースグループが現在のプロジェクトにない場合、ボタンは無効になります。使用モードの<strong>モデル</strong>は、管理者がモデルフォルダを有効にしている場合にだけ表示されます。</li>
-<li data-bai-block="13"><a id="pipeline-folders"></a><strong>パイプラインフォルダ</strong>: FastTrackでパイプラインを実行すると作成されるフォルダです。パイプラインのタスクごとに1つ作成され、<code>/pipeline</code>にマウントされます。名前の横の<strong>ゴミ箱に移動します</strong>は無効になっています。複数のフォルダをまとめて削除するときは、選択しないでください。自動的に除外されず、ほかのフォルダと一緒にゴミ箱に移動します。サーバーでFastTrackを使っている場合にだけ表示されます。</li>
+<li data-bai-block="13"><a id="pipeline-folders"></a><strong>パイプラインフォルダ</strong>: FastTrackでパイプラインを実行すると作成されるフォルダです。パイプラインのタスクごとに1つ作成され、<code>/pipeline</code>の下にマウントされます。名前の横の<strong>ゴミ箱に移動します</strong>は無効になっています。複数のフォルダをまとめて削除するときは、選択しないでください。自動的に除外されず、ほかのフォルダと一緒にゴミ箱に移動します。サーバーでFastTrackを使っている場合にだけ表示されます。</li>
 </ul>
 <p data-bai-block="14">クォータに対応しているストレージホストの残りの容量を見るには、<strong>ホスト</strong>列のタイトルにあるアイコンをクリックします。<strong>ストレージボリュームごとの利用可能量</strong>に表示されます。フォルダごとの上限を見るには、フォルダを開き、<strong>メタデータ</strong>タブの<strong>最大サイズ</strong>と<strong>最大ファイル数</strong>を確認します。</p>
 <p><a id="create-storage-folder"></a>
@@ -232,7 +232,7 @@
 <li data-bai-block="40">ダウンロード、名前の変更、削除は、項目名の横のボタンで行います。表示する幅が足りないときは、一部のボタンが<strong>その他の操作</strong>（⋮）に入ります。</li>
 <li data-bai-block="41">複数の項目をまとめて削除またはダウンロードするには、チェックボックスを選択します。ダウンロードすると、1つのzipファイルにまとめられます。</li>
 </ul>
-<p data-bai-block="42">フォルダに書き込む権限がない場合や、そのストレージホストの<code>upload-file</code>権限がない場合、<strong>アップロード</strong>と<strong>ファイル作成</strong>は無効になります。ほかのユーザーから共有されたフォルダの場合は、その人に書き込みの権限を依頼してください。自分が作成していないプロジェクトのフォルダの場合は、プロジェクトの管理者に依頼してください。それ以外の場合は、<strong>メタデータ</strong>タブの<strong>ホスト</strong>を確認し、そのホストの<code>upload-file</code>権限を管理者に依頼してください。ドメイン、プロジェクト、キーペアリソースポリシーのどれか1つで許可されていれば十分です。</p>
+<p data-bai-block="42">フォルダに書き込む権限がない場合、<strong>アップロード</strong>、<strong>フォルダー作成</strong>、<strong>ファイル作成</strong>は無効になります。フォルダのストレージホストの権限も必要です。<strong>アップロード</strong>には<code>upload-file</code>、<strong>フォルダー作成</strong>には<code>create-vfolder</code>、<strong>ファイル作成</strong>には両方の権限が必要です。ほかのユーザーから共有されたフォルダの場合は、その人に書き込みの権限を依頼してください。自分が作成していないプロジェクトのフォルダの場合は、プロジェクトの管理者に依頼してください。それ以外の場合は、<strong>メタデータ</strong>タブの<strong>ホスト</strong>を確認し、そのホストで不足している権限を管理者に依頼してください。ドメイン、プロジェクト、キーペアリソースポリシーのどれか1つで許可されていれば十分です。</p>
 <p data-bai-block="43">1つのディレクトリに非常に多くのファイルがあると、一覧にすべて表示されないことがあります。すべてを見るには、フォルダをセッションにマウントし、ターミナルで確認します。</p>
 <p><a id="edit-text-files"></a></p>
 <h3 data-bai-block="44" id="vfolder-テキストファイルを編集する">テキストファイルを編集する<a class="hash-link" href="#vfolder-テキストファイルを編集する" aria-label="Direct link to テキストファイルを編集する">#</a></h3>
@@ -301,7 +301,7 @@
 <p><a id="restore-or-permanently-delete"></a></p>
 <h3 data-bai-block="75" id="vfolder-フォルダを復元する">フォルダを復元する<a class="hash-link" href="#vfolder-フォルダを復元する" aria-label="Direct link to フォルダを復元する">#</a></h3>
 <ol>
-<li data-bai-block="76"><strong>ゴミ箱</strong>タブで、フォルダ名の横の<strong>復元する</strong>をクリックします。複数の場合は、チェックボックスを選択してから、一覧の上の<strong>復元する</strong>をクリックします。</li>
+<li data-bai-block="76"><strong>ゴミ箱</strong>タブで、フォルダ名の横の<strong>復元する</strong>をクリックします。複数の場合は、チェックボックスを選択してから、一覧の上の<strong>復元する</strong>をクリックします。<a href="#pipeline-folders">パイプラインフォルダ</a>では、名前の横のボタンは無効になっています。</li>
 <li data-bai-block="77"><strong>確認</strong>をクリックします。複数のフォルダを選択した場合は<strong>復元する</strong>をクリックします。</li>
 </ol>
 <p><a id="delete-a-folder-permanently"></a></p>

@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="데이터" />
   <meta name="twitter:description" content="세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 폴더를 마운트합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"데이터","inLanguage":"ko","description":"세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 폴더를 마운트합니다.","dateModified":"2026-12-28T16:53:07.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"데이터","inLanguage":"ko","description":"세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 폴더를 마운트합니다.","dateModified":"2026-12-28T18:12:58.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (116b377)">v26.11.0-alpha.0 (116b377)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (5a5b7a9)">v26.11.0-alpha.0 (5a5b7a9)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -165,7 +165,7 @@
 <p data-bai-block="11">이름, <strong>상태</strong>, <strong>위치</strong>, <strong>사용 방식</strong>, <strong>복사 가능 여부</strong>, <strong>자동 마운트</strong>로도 목록을 거를 수 있습니다. <strong>사용 방식</strong>이 <strong>모델</strong>이나 <strong>파이프라인</strong>인 폴더는 용도가 정해져 있습니다.</p>
 <ul>
 <li data-bai-block="12"><a id="models"></a><strong>모델</strong>: 모델 파일을 담는 폴더입니다. 배포하려면 폴더 이름 옆의 <strong>서비스로 배포</strong>를 클릭하고 <a href="./deployment.html#quick-deploy">빠른 배포</a>를 따릅니다. 현재 프로젝트에 세션이나 배포에 쓸 자원 그룹이 없으면 버튼이 비활성화됩니다. 이 값은 관리자가 모델 폴더를 켠 경우에만 나타납니다.</li>
-<li data-bai-block="13"><a id="pipeline-folders"></a><strong>파이프라인</strong>: FastTrack에서 파이프라인을 실행할 때 생기는 폴더입니다. 파이프라인의 작업마다 폴더가 하나씩 생기고 <code>/pipeline</code>에 마운트됩니다. 이름 옆의 <strong>휴지통으로 이동</strong>은 비활성화되어 있습니다. 여러 폴더를 한 번에 삭제할 때는 이 폴더를 선택하지 마세요. 제외되지 않고 다른 폴더와 함께 휴지통으로 갑니다. 이 값은 서버에서 FastTrack을 쓸 때만 나타납니다.</li>
+<li data-bai-block="13"><a id="pipeline-folders"></a><strong>파이프라인</strong>: FastTrack에서 파이프라인을 실행할 때 생기는 폴더입니다. 파이프라인의 작업마다 폴더가 하나씩 생기고 <code>/pipeline</code> 아래에 마운트됩니다. 이름 옆의 <strong>휴지통으로 이동</strong>은 비활성화되어 있습니다. 여러 폴더를 한 번에 삭제할 때는 이 폴더를 선택하지 마세요. 제외되지 않고 다른 폴더와 함께 휴지통으로 갑니다. 이 값은 서버에서 FastTrack을 쓸 때만 나타납니다.</li>
 </ul>
 <p data-bai-block="14">용량 제한을 지원하는 스토리지 호스트에 남은 용량을 보려면 <strong>호스트</strong> 열 제목의 아이콘을 클릭합니다. <strong>스토리지 볼륨별 가용량</strong>에 표시됩니다. 폴더 하나의 한도는 폴더를 열고 <strong>메타데이터</strong> 탭의 <strong>최대 크기</strong>와 <strong>최대 파일 개수</strong>에서 확인합니다.</p>
 <p><a id="create-storage-folder"></a>
@@ -232,7 +232,7 @@
 <li data-bai-block="40">다운로드, 이름 변경, 삭제 버튼은 항목 이름 옆에 있습니다. 자리가 좁으면 일부는 <strong>추가 작업</strong>(⋮)에 들어 있습니다.</li>
 <li data-bai-block="41">여러 항목을 한꺼번에 삭제하거나 다운로드하려면 체크박스를 선택합니다. 다운로드한 항목은 zip 파일 하나로 묶입니다.</li>
 </ul>
-<p data-bai-block="42">폴더에 쓸 권한이 없거나 폴더의 스토리지 호스트에 <code>upload-file</code> 권한이 없으면 <strong>업로드</strong>와 <strong>파일 생성</strong>이 비활성화됩니다. 공유받은 폴더라면 공유한 사람에게 쓰기 권한을 요청합니다. 내가 만들지 않은 프로젝트 폴더라면 프로젝트 관리자에게 요청합니다. 둘 다 아니면 <strong>메타데이터</strong> 탭에서 <strong>호스트</strong>를 확인하고 관리자에게 그 호스트의 <code>upload-file</code> 권한을 요청합니다. 도메인, 프로젝트, 키페어 자원 정책 가운데 하나에만 있어도 됩니다.</p>
+<p data-bai-block="42">폴더에 쓸 권한이 없으면 <strong>업로드</strong>, <strong>폴더 생성</strong>, <strong>파일 생성</strong>이 비활성화됩니다. 폴더의 스토리지 호스트 권한도 필요합니다. <strong>업로드</strong>에는 <code>upload-file</code>, <strong>폴더 생성</strong>에는 <code>create-vfolder</code>, <strong>파일 생성</strong>에는 두 권한이 모두 있어야 합니다. 공유받은 폴더라면 공유한 사람에게 쓰기 권한을 요청합니다. 내가 만들지 않은 프로젝트 폴더라면 프로젝트 관리자에게 요청합니다. 둘 다 아니면 <strong>메타데이터</strong> 탭에서 <strong>호스트</strong>를 확인하고 관리자에게 그 호스트에서 부족한 권한을 요청합니다. 도메인, 프로젝트, 키페어 자원 정책 가운데 하나에만 있어도 됩니다.</p>
 <p data-bai-block="43">한 폴더에 파일이 아주 많으면 목록에 일부가 나오지 않을 수 있습니다. 전부 보려면 폴더를 세션에 마운트하고 터미널에서 확인합니다.</p>
 <p><a id="edit-text-files"></a></p>
 <h3 data-bai-block="44" id="vfolder-텍스트-파일-편집하기">텍스트 파일 편집하기<a class="hash-link" href="#vfolder-텍스트-파일-편집하기" aria-label="Direct link to 텍스트 파일 편집하기">#</a></h3>
@@ -301,7 +301,7 @@
 <p><a id="restore-or-permanently-delete"></a></p>
 <h3 data-bai-block="75" id="vfolder-폴더-복원하기">폴더 복원하기<a class="hash-link" href="#vfolder-폴더-복원하기" aria-label="Direct link to 폴더 복원하기">#</a></h3>
 <ol>
-<li data-bai-block="76"><strong>휴지통</strong> 탭에서 폴더 이름 옆의 <strong>복원</strong>을 클릭합니다. 여러 폴더는 체크박스로 선택하고 목록 위의 <strong>복원</strong>을 클릭합니다.</li>
+<li data-bai-block="76"><strong>휴지통</strong> 탭에서 폴더 이름 옆의 <strong>복원</strong>을 클릭합니다. 여러 폴더는 체크박스로 선택하고 목록 위의 <strong>복원</strong>을 클릭합니다. <a href="#pipeline-folders">파이프라인 폴더</a>는 이름 옆의 버튼이 비활성화되어 있습니다.</li>
 <li data-bai-block="77"><strong>확인</strong>을 클릭합니다. 여러 폴더를 선택했다면 <strong>복원</strong>을 클릭합니다.</li>
 </ol>
 <p><a id="delete-a-folder-permanently"></a></p>
