@@ -224,7 +224,7 @@ This cannot be undone. The account is deleted with its keypairs and its folders,
 
 If you need files from the user's folders, copy them to another place **before you deactivate the account**. You can open the folders with [Use as this user](#use-as-this-user), which works only while the account is active. If it is already inactive, activate it again first.
 
-The folders are deleted even while a session still uses them, also when another user runs that session. A user who still has a deployment is not deleted unless you choose to delete the deployments too in step 4. By the time the deletion is refused, their sessions have been ended and the deletion of their folders has started. Step 1 prevents both.
+The folders are deleted even while a session still uses them, also when another user runs that session. The server can refuse to delete a user who still has a deployment. By then, their sessions have been ended and the deletion of their folders has started. Step 1 prevents both.
 
 Only accounts in the **Inactive** list can be deleted. The list also holds accounts in **Before Verification**, so check that you have not selected someone who is waiting for approval.
 
