@@ -25,7 +25,7 @@ The buttons next to **Model Folder** open the folder, create a new one, and load
 The runtime decides what comes next:
 
 - A runtime that reads its settings from files in the model folder, such as **Custom**, shows [Service Configuration](#service-configuration).
-- Any other runtime, such as vLLM or SGLang, shows [Runtime Parameters](#runtime-parameters).
+- Any other runtime, such as vLLM or SGLang, shows [Runtime Parameters](#runtime-parameters), if it has any.
 
 <a id="service-configuration"></a>
 
@@ -40,7 +40,9 @@ Here you say how your own server is started.
 | **Command** | The command that starts your server, for example `python -m http.server 8000`. |
 | **Port** | The port your server listens on, from 2 to 65535. |
 
-Fill in both **Command** and **Port**, or neither. If both are empty, the [model definition file](#model-definition-guide) in the folder is used. If you enter only a command, the port is 8000, even if the file names another one. The grey text in an empty field is the value from the file.
+Fill in both **Command** and **Port**, or neither. If both are empty, the [model definition file](#model-definition-guide) in the folder is used. If you enter only a command, the port is 8000, even if the file names another one. The grey text in an empty field is the value from `model-definition.yaml`, or the default of the runtime.
+
+If you enter a command, a port or a [pre-start action](#pre-start-actions-field), turn on [Enable Health Check](#health-check-and-pre-start-actions) here too. Otherwise the form switches the health check off, even if the file has one.
 
 <a id="shell-operators"></a>
 
@@ -98,7 +100,7 @@ With a health check, the system asks your server at regular intervals whether it
 |---|---|---|
 | **Path** | The path that is called | `/health` |
 | **Interval** | Seconds between two checks | 10 |
-| **Max Retries** | Failed checks in a row before the replica counts as unhealthy | 10 |
+| **Max Retries** | Failed checks in a row that are allowed | 10 |
 | **Max Wait Time** | Seconds to wait for one answer | 15 |
 | **Status Code** | The HTTP status of a healthy answer | 200 |
 | **Startup Grace Period** | Seconds a starting replica has to pass its first check. Failed checks do not count until then. A replica that does not pass in time is stopped. | 60 |
@@ -121,7 +123,7 @@ These run in each replica before your server starts, for example to create a fol
 
 | Field | What it does |
 |---|---|
-| **Environments / Version** | The image the replicas run. The list has all images, not only those that fit the runtime, so choose one that contains the runtime. |
+| **Environments / Version** | The image the replicas run. The list has all images, not only those that fit the runtime, and one is already selected. Check that it contains the runtime. |
 | **Image Name (Manual)** | An image you name yourself. It is shown only if your administrator allows it. Typing here clears the choice above. |
 | Environment variables | Names and values for the program in the replica. Each value is passed exactly as you type it, so quotes become part of it. |
 
@@ -129,7 +131,7 @@ These run in each replica before your server starts, for example to create a fol
 
 ### Name an image yourself
 
-Enter the name as the registry has it, for example `cr.backend.ai/stable/python:3.10-ubuntu20.04`. To get a certain architecture, add it after `@`: `cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64`.
+Enter the name as the registry has it, for example `cr.backend.ai/stable/python:3.10-ubuntu20.04`. Without an architecture, the server's default one is used. To get another one, add it after `@`: `cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64`.
 
 The image must be registered on this server. This is checked when you click **Add Revision**. If the image is not found, the revision is not created and the field shows an error.
 
@@ -141,9 +143,9 @@ These resources are for each replica. A deployment with three replicas needs thr
 
 | Field | What it does |
 |---|---|
-| **Resource Presets** | A fixed set of CPU, memory and accelerators that fits the deployment's resource group. It is not the deployment preset of **Preset Mode**. |
+| **Resource Presets** | A fixed set of CPU, memory and accelerators. A preset that does not fit is disabled, and the list says why. It is not the deployment preset of **Preset Mode**. |
 | CPU, memory and accelerators | Your own amounts. They are hidden if your administrator allows presets only. |
-| **Cluster Mode** | Whether a replica runs in one container or in several. Leave the size at 1 unless your model is spread over several containers. |
+| **Cluster Mode** | Whether the containers of one replica run on one node (**Single Node**) or on several (**Multi Node**). The size is the number of containers. Leave it at 1 unless your model is spread over several. |
 
 The resource group is not in this form. It belongs to the deployment and cannot be changed.
 

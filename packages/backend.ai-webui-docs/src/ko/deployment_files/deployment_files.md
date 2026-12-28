@@ -6,14 +6,14 @@ navTitle: 배포 설정 파일
 
 # 배포 설정 파일
 
-배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포하는 사람이 입력할 것이 줄어듭니다. 두 파일 모두 없어도 됩니다.
+배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포하는 사람이 정할 것이 줄어듭니다. 두 파일 모두 없어도 됩니다.
 
 | 파일 | 내용 |
 |---|---|
 | `model-definition.yaml` | 서버를 시작하고 확인하는 방법: 명령어, 포트, 헬스 체크 |
 | `deployment-config.yaml` | 서버를 실행할 환경: 이미지, 자원, 환경 변수 |
 
-**커스텀**처럼 모델 폴더의 파일을 읽는 런타임에서만 쓰입니다. vLLM과 SGLang은 두 파일을 모두 무시합니다.
+**Custom**처럼 모델 폴더의 파일을 읽는 런타임에서만 쓰입니다. vLLM과 SGLang은 두 파일을 모두 무시합니다.
 
 <a id="model-definition-guide"></a>
 
@@ -45,7 +45,7 @@ models:
 
 1. 내용을 고쳐 `model-definition.yaml`로 저장합니다. `model-definition.yml`도 됩니다.
 2. 모델 폴더의 맨 위에 [업로드](#uploading-model-definition-file-to-model-type-folder)합니다.
-3. **커스텀** 런타임으로 [리비전을 추가](#add-revision)하고, **명령어**와 **포트**는 비워 둡니다.
+3. **Custom** 런타임으로 [리비전을 추가](#add-revision)하고, **명령어**, **포트**, 시작 전 작업은 비워 둡니다.
 
 파일 이름이나 위치가 다르면 [모델 정의 파일 경로](#advanced-settings)에 입력합니다.
 
@@ -79,7 +79,7 @@ models:
 
 ### 헬스 체크가 하는 일
 
-사용자의 요청은 정상인 복제본에만 전달됩니다. 너무 자주 실패한 복제본은 빠지고, 확인에 다시 성공하면 돌아옵니다.
+사용자의 요청은 정상인 복제본에만 전달됩니다. 너무 자주 실패한 복제본은 빠지고, 확인에 다시 성공하면 돌아옵니다. 회복하지 못하면 제거될 수 있습니다.
 
 ![](../images/health_check_app_proxy.svg)
 
@@ -165,6 +165,8 @@ pre_start_actions:
 
 `resource_slots`, `resource_opts`, `environ`은 항목별로 합쳐집니다. 다시 정하지 않은 항목은 앞의 값을 유지합니다.
 
+**고급 모드**의 창은 이미지, CPU, 메모리, 공유 메모리를 항상 직접 보냅니다. 파일에 있는 이 값들은 프리셋으로 배포할 때만 쓰입니다.
+
 `deployment-config.yaml`이 없으면 예전에 쓰던 `service-definition.toml`을 읽습니다. 새 폴더에는 `deployment-config.yaml`을 쓰세요.
 
 <a id="uploading-model-definition-file-to-model-type-folder"></a>
@@ -177,4 +179,4 @@ pre_start_actions:
 
 ![](../images/model_definition_file_upload.webp)
 
-파일은 거기에서 바로 고칠 수도 있습니다. WebUI의 편집기로 저장하면 구조가 잘못된 곳을 먼저 알려 줍니다.
+파일은 거기에서 바로 고칠 수도 있습니다. WebUI의 편집기는 구조가 잘못된 곳을 알려 주고, 그런 파일을 저장하기 전에 저장할지 묻습니다.
