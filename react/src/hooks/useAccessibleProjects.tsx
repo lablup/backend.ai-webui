@@ -44,7 +44,6 @@ interface UseAccessibleProjectsOptions {
 export const useAccessibleProjects = (
   options?: UseAccessibleProjectsOptions,
 ) => {
-  'use memo';
   const loginConfig = useEffectiveLoginConfig();
   const currentDomainName = useCurrentDomainValue();
   const userRole = useCurrentUserRole();
@@ -121,7 +120,6 @@ export const useAccessibleProjects = (
 
 /** Whether `projectId` is the current user's own personal project. */
 export const useIsPersonalProject = (projectId?: string | null) => {
-  'use memo';
   const { personalProject } = useAccessibleProjects();
   return !!projectId && personalProject?.id === projectId;
 };

@@ -99,7 +99,6 @@ interface AgentSessionsProps {
  * boundary.
  */
 const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
-  'use memo';
   const { t } = useTranslation();
   const [sessionDetailId, setSessionDetailId] = useState<string | null>(null);
 

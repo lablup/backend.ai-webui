@@ -3,8 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { PendingSessionsPanelReasonQuery } from '../../../__generated__/PendingSessionsPanelReasonQuery.graphql';
+import type { SessionSchedulingHistoryModalQuery } from '../../../__generated__/SessionSchedulingHistoryModalQuery.graphql';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
-import SessionSchedulingHistoryModal from '../../SessionSchedulingHistoryModal';
+import SessionSchedulingHistoryModal, {
+  SessionSchedulingHistoryQuery,
+} from '../../SessionSchedulingHistoryModal';
 import type { CardScope } from '../cardScope';
 import type { PanelComponentProps, PanelSettings } from '../types';
 import { useResetPageOn } from '../useResetPageOn';
@@ -29,7 +32,7 @@ import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useQueryLoader } from 'react-relay';
 
 // Rows that fit, with the header and the pager, in the card's default three board rows (96px each).
 const PAGE_SIZE = 4;
@@ -42,7 +45,6 @@ const PendingReason: React.FC<{ sessionId: string; fetchKey: string }> = ({
   sessionId,
   fetchKey,
 }) => {
-  'use memo';
   const data = useLazyLoadQuery<PendingSessionsPanelReasonQuery>(
     graphql`
       query PendingSessionsPanelReasonQuery($scope: SessionScope!) {
@@ -80,7 +82,6 @@ export const PendingReasonCell: React.FC<{
   /** `undefined` when the history could not be read. */
   reason: string | null | undefined;
 }> = ({ reason }) => {
-  'use memo';
   const { t } = useTranslation();
   if (reason === undefined) return '-';
   return reason ? (
@@ -178,10 +179,11 @@ const PendingSessionTable: React.FC<{
   columnOverrides,
   onChangeSettings,
 }) => {
-  'use memo';
   const { t } = useTranslation();
-  // The id outlives `open` until after-close, so the closing modal keeps its content.
-  const [historySessionId, setHistorySessionId] = useState<string | null>(null);
+  const [historyQueryRef, loadHistoryQuery, disposeHistoryQuery] =
+    useQueryLoader<SessionSchedulingHistoryModalQuery>(
+      SessionSchedulingHistoryQuery,
+    );
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const {
     baiPaginationOption,
@@ -196,7 +198,15 @@ const PendingSessionTable: React.FC<{
   // Deferred together, so a page change keeps the current rows until the next page arrives.
   const deferredPage = useDeferredValue(page);
   const openHistory = (session: SessionV2InList) => {
-    setHistorySessionId(session.entityId);
+    loadHistoryQuery(
+      {
+        scope: { sessionId: session.entityId },
+        orderBy: [{ field: 'UPDATED_AT', direction: 'DESC' }],
+        limit: 10,
+        offset: 0,
+      },
+      { fetchPolicy: 'network-only' },
+    );
     setIsHistoryOpen(true);
   };
 
@@ -264,7 +274,8 @@ const PendingSessionTable: React.FC<{
           />
         )}
       </SessionList>
-      {historySessionId ? (
+      {historyQueryRef ? (
+        // eslint-disable-next-line no-restricted-syntax -- a row click opens this modal, outside the preloaded scope (ADR 0053)
         <Suspense fallback={null}>
           <BAIUnmountAfterClose>
             <SessionSchedulingHistoryModal
@@ -272,9 +283,10 @@ const PendingSessionTable: React.FC<{
               variant="standard"
               width={1200}
               open={isHistoryOpen}
-              sessionId={historySessionId}
+              queryRef={historyQueryRef}
+              onReload={loadHistoryQuery}
               onCancel={() => setIsHistoryOpen(false)}
-              afterClose={() => setHistorySessionId(null)}
+              afterClose={disposeHistoryQuery}
             />
           </BAIUnmountAfterClose>
         </Suspense>
@@ -291,7 +303,6 @@ const PendingSessionsPanel: React.FC<PanelComponentProps> = ({
   panel,
   onChangeSettings,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

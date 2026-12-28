@@ -35,8 +35,6 @@ interface AgentResourcesProps {
 }
 
 const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const { showAgentNetworkStats } = useEffectiveLoginConfig();

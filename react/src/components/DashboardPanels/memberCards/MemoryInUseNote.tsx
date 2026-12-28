@@ -4,6 +4,7 @@
  */
 import type { MemoryInUseNoteMetricNamesQuery } from '../../../__generated__/MemoryInUseNoteMetricNamesQuery.graphql';
 import type { MemoryInUseNoteQuery } from '../../../__generated__/MemoryInUseNoteQuery.graphql';
+import { useRangeQuery } from '../lastRange';
 import { Text } from '@lablup/ui-common/Text';
 import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
@@ -85,7 +86,6 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
   fetchKey,
   refreshedAt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // The last 15 minutes before the refresh, in 5-minute steps: the newest points the manager has.
   const end = Math.floor(refreshedAt / 1000);
@@ -96,7 +96,7 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
     step: '5m',
     value_type: valueType,
   });
-  const data = useLazyLoadQuery<MemoryInUseNoteQuery>(
+  const data = useRangeQuery<MemoryInUseNoteQuery>(
     graphql`
       query MemoryInUseNoteQuery(
         $userId: UUID!

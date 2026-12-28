@@ -28,8 +28,6 @@ interface LogoPreviewerProps {
 }
 
 const LogoPreviewer: React.FC<LogoPreviewerProps> = ({ mode }) => {
-  'use memo';
-
   const { message } = App.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 

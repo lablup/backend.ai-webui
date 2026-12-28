@@ -31,7 +31,6 @@ interface VSCodeDesktopConnectionModalProps extends BAIModalProps {
 const VSCodeDesktopConnectionModal: React.FC<
   VSCodeDesktopConnectionModalProps
 > = ({ sessionId, host = '127.0.0.1', port, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 

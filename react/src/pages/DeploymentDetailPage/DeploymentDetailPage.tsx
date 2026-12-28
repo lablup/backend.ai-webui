@@ -145,7 +145,6 @@ const scrollToSectionWhenSettled = (
 };
 
 const DeploymentDetailPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [currentUser] = useCurrentUserInfo();
@@ -691,7 +690,6 @@ const DeploymentDetailPage: React.FC = () => {
  * the visual treatment is consistent across error states.
  */
 const DeploymentInaccessibleResult: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const { firstAvailableMenuItem } = useWebUIMenuItems();

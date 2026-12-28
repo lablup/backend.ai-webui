@@ -34,7 +34,6 @@ const DashboardFilterBar: React.FC<DashboardFilterBarProps> = ({
   isRefetching,
   children,
 }) => {
-  'use memo';
   const scheduler = useDashboardRefreshScheduler();
   const lastRefreshAt = useDashboardLastRefreshAt();
   // While a card is still loading the button spins and holds the next tick back.

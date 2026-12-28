@@ -37,7 +37,6 @@ const WebUISettingSizeInput: React.FC<WebUISettingSizeInputProps> = ({
   width,
   onChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const value = savedValue ?? defaultValue;
   // Unticking Unlimited stores nothing until a size is entered.

@@ -59,7 +59,6 @@ const UpdateUsersModal = ({
   usersFrgmt,
   ...modalProps
 }: UpdateUsersModalProps) => {
-  'use memo';
   const { t } = useTranslation();
   const currentDomain = useCurrentDomainValue();
   const { token } = useTheme();

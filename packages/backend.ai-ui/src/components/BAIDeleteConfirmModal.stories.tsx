@@ -1,5 +1,3 @@
-'use memo';
-
 import BAIButton from './BAIButton';
 import BAICheckbox from './BAICheckbox';
 import BAIDeleteConfirmModal from './BAIDeleteConfirmModal';

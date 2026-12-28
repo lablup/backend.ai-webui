@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Harap masukkan registri dan proyek.",
     "Project": "Proyek",
     "ProjectCreated": "Proyek berhasil dibuat.",
+    "ProjectCreatedWithoutResourceGroups": "Proyek telah dibuat, tetapi grup sumber dayanya tidak tersimpan.",
     "ProjectResourcePolicy": "Kebijakan Sumber Daya",
     "ProjectUpdated": "Proyek telah diperbarui.",
     "Registry": "Registri",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "Tarik {{version}} versi berhasil dibatalkan.",
     "WARNING": "PERINGATAN",
     "YouAreAboutToCancelThisVersion": "Anda akan membatalkan versi ini"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Konten ini gagal disegarkan.",
+    "ShowingPreviousContent": "Sebagian konten gagal disegarkan. Konten sebelumnya ditampilkan.",
+    "TryAgain": "Coba lagi"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Pilih Grup Sumber Daya"
@@ -1563,6 +1569,7 @@
     "ArchiveDownloadStarted": "Unduhan {{count}} item telah dimulai.",
     "ChangeFileExtension": "Ubah ekstensi file",
     "ChangeFileExtensionDesc": "Mengubah ekstensi file dapat menyebabkan file menjadi tidak dapat digunakan atau dibuka secara tidak benar. \nApakah Anda ingin melanjutkan?",
+    "CouldNotCheckPermission": "Tidak dapat memeriksa izin Anda. Coba lagi nanti.",
     "CreateANewFile": "Buat file baru",
     "CreateANewFolder": "Buat folder baru",
     "CreateFile": "Buat File",

@@ -10,13 +10,13 @@ import {
   useHistory,
 } from '../../components/Chat/ChatHistory';
 import {
+  DEFAULT_BASE_PATH,
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
 import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
 import type { ChatSummary } from '../../components/Chat/chatHistoryDB';
 import type { ChatHistoryStore } from '../../components/Chat/chatHistoryStore';
-import { useRefreshedLazyLoadQuery } from '../../components/Chat/useRefreshedLazyLoadQuery';
 import WebUINavigate from '../../components/WebUINavigate';
 import { useCurrentDomain, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -37,6 +37,7 @@ import {
   BAISkeleton,
   BAITable,
   BAITextInput,
+  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -54,8 +55,6 @@ import { graphql } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 function useDefaultDeploymentId(project: ProjectContextOrNull) {
-  'use memo';
-
   const { myDeployments } = useRefreshedLazyLoadQuery<ChatPageQuery>(
     graphql`
       query ChatPageQuery($filter: DeploymentFilter) {
@@ -103,7 +102,7 @@ export function useChatProviderData(
     : undefined;
 
   return {
-    basePath: 'v1', // Use OpenAPI 'v1' for OpenAI compatibility basePath,
+    basePath: DEFAULT_BASE_PATH,
     baseURL: customBaseURL ?? '',
     deploymentId: customBaseURL
       ? ''
@@ -131,8 +130,6 @@ const ChatHistoryPanel = ({
   onClickRemove,
   onClickHistory,
 }: ChatHistoryPanelProps) => {
-  'use memo';
-
   const { token } = useTheme();
   const { t } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -267,7 +264,6 @@ export const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   editable,
   onChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(label);
@@ -342,8 +338,6 @@ interface PureChatPageProps {
 }
 
 const PureChatPage = ({ store, id, isLoadingNext }: PureChatPageProps) => {
-  'use memo';
-
   const { t } = useTranslation();
   // The project comes from the URL only (ADR 0001); `/admin/chat` has none.
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
@@ -559,7 +553,6 @@ function isClonable(chatLength: number) {
 }
 
 const ChatPage: React.FC = () => {
-  'use memo';
   const { id } = useParams();
   // Keeps the open chat on screen while the next one is read.
   const shownId = useDeferredValue(id);

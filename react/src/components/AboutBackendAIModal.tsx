@@ -19,15 +19,10 @@ const AboutBackendAIModal = ({
   const { rawThemeConfig } = useCustomThemeConfig();
   const { isDarkMode } = useThemeMode();
   const baiClient = useSuspendedBackendaiClient();
-  // @ts-ignore
   const packageVersion = globalThis.packageVersion;
-  // @ts-ignore
   const packageValidUntil = globalThis.packageValidUntil;
-  // @ts-ignore
   const packageEdition = globalThis.packageEdition;
-  // @ts-ignore
   const buildNumber = globalThis.buildNumber;
-  // @ts-ignore
   const isElectron = globalThis.isElectron;
 
   return (

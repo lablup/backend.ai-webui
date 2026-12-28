@@ -100,7 +100,6 @@ const AutoUpdateFetchKeyButton: React.FC<AutoUpdateFetchKeyButtonProps> = ({
   defaultAutoUpdateDelay = null,
   ...props
 }) => {
-  'use memo';
   const settingName = `fetchKeyAutoUpdateDelay.${settingId}` as const;
   const [autoUpdateDelay, setAutoUpdateDelay] =
     useBAISettingUserState(settingName);

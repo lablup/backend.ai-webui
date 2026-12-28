@@ -46,7 +46,6 @@ const TrendStat: React.FC<TrendStatProps> = ({
   trendColor = 'neutral',
   ...statProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
   const color = colors.semantic[trendColor];

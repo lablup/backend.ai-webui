@@ -76,7 +76,6 @@ const NOTICE_I18N_KEYS: Partial<Record<SaveStatus, string>> = {
 
 /** The history of the signed-in account. Suspends until `id` can be shown. */
 export function useChatHistoryStore(id?: string) {
-  'use memo';
   const client = useSuspendedBackendaiClient();
   const store = getChatHistoryStore(
     getChatHistoryOwner(client._config.endpoint, client.user_uuid),
@@ -90,7 +89,6 @@ export function useHistory(
   id: string,
   provider: ChatProviderData,
 ) {
-  'use memo';
   const { logger } = useBAILogger();
   const { message } = App.useApp();
   const { t } = useTranslation();

@@ -24,7 +24,6 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  * collapses to 0; these are antd's metrics, shared by every host image row.
  */
 export const ImageMetaDivider: React.FC = () => {
-  'use memo';
   const { token } = useTheme();
   return (
     <Divider
@@ -47,7 +46,6 @@ export const ImageTagTokens: React.FC<ImageTagTokensProps> = ({
   facts,
   highlightKeyword,
 }) => {
-  'use memo';
   return (
     <BAIFlex direction="row" align="center" gap="xxs" wrap="wrap">
       {_.map(facts, (fact, index) => {
@@ -92,7 +90,6 @@ interface UNSAFELazySessionImageTagProps {
 export const UNSAFELazySessionImageTag: React.FC<
   UNSAFELazySessionImageTagProps
 > = ({ sessionId }) => {
-  'use memo';
   const { compute_session } =
     useLazyLoadQuery<ImageTagsUNSAFELazySessionImageTagQuery>(
       graphql`

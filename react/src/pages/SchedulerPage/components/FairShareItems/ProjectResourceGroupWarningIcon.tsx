@@ -14,8 +14,6 @@ interface ProjectResourceGroupWarningIconProps {
 const ProjectResourceGroupWarningIcon: React.FC<
   ProjectResourceGroupWarningIconProps
 > = ({ projectFairShareFrgmt }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -38,6 +36,7 @@ const ProjectResourceGroupWarningIcon: React.FC<
           $domainName: String
         ) {
           group(id: $projectId, domain_name: $domainName) {
+            id
             scaling_groups
           }
           domain(name: $domainName) {
@@ -46,6 +45,8 @@ const ProjectResourceGroupWarningIcon: React.FC<
         }
       `,
       { projectId, domainName },
+      // One request per row: saving a project's resource groups marks its record stale.
+      { fetchPolicy: 'store-or-network' },
     );
 
   const projectScalingGroups = group?.scaling_groups ?? [];

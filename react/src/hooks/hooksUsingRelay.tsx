@@ -6,8 +6,31 @@ import { useSuspendedBackendaiClient, useCurrentDomain } from '.';
 import { hooksUsingRelay_KeyPairQuery } from '../__generated__/hooksUsingRelay_KeyPairQuery.graphql';
 import { hooksUsingRelay_KeyPairResourcePolicyQuery } from '../__generated__/hooksUsingRelay_KeyPairResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
-import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
+import {
+  SIGNED_32BIT_MAX_INT,
+  useIsRefreshFailed,
+  useUpdatableState,
+} from 'backend.ai-ui';
 import { graphql, FetchPolicy, useLazyLoadQuery } from 'react-relay';
+
+const keyPairQuery = graphql`
+  query hooksUsingRelay_KeyPairQuery($accessKey: String!) {
+    keypair(access_key: $accessKey) {
+      id
+      resource_policy
+      concurrency_used
+    }
+  }
+`;
+
+const keyPairResourcePolicyQuery = graphql`
+  query hooksUsingRelay_KeyPairResourcePolicyQuery($name: String!) {
+    keypair_resource_policy(name: $name) {
+      max_containers_per_session
+      max_concurrent_sessions
+    }
+  }
+`;
 
 interface FetchOptions {
   fetchKey?: string | number;
@@ -19,19 +42,10 @@ const useKeyPairLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
-  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   // TODO(needs-backend): #11102 KeyPairV2 has no `concurrency_used`, so this stays on legacy `keypair`.
   const { keypair } = useLazyLoadQuery<hooksUsingRelay_KeyPairQuery>(
-    graphql`
-      query hooksUsingRelay_KeyPairQuery($accessKey: String!) {
-        keypair(access_key: $accessKey) {
-          id
-          resource_policy
-          concurrency_used
-        }
-      }
-    `,
+    keyPairQuery,
     {
       accessKey: accessKey,
     },
@@ -53,21 +67,13 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
-  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const baiClient = useSuspendedBackendaiClient();
   const [keypair] = useKeyPairLazyLoadQuery(baiClient?._config.accessKey);
 
   const { keypair_resource_policy } =
     useLazyLoadQuery<hooksUsingRelay_KeyPairResourcePolicyQuery>(
-      graphql`
-        query hooksUsingRelay_KeyPairResourcePolicyQuery($name: String!) {
-          keypair_resource_policy(name: $name) {
-            max_containers_per_session
-            max_concurrent_sessions
-          }
-        }
-      `,
+      keyPairResourcePolicyQuery,
       {
         name: keypair?.resource_policy || '',
       },
@@ -81,6 +87,16 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
     updateFetchKey();
   };
 
+  const isKeyPairRefreshFailed =
+    useIsRefreshFailed<hooksUsingRelay_KeyPairQuery>(keyPairQuery, {
+      accessKey: baiClient?._config.accessKey,
+    });
+  const isPolicyRefreshFailed =
+    useIsRefreshFailed<hooksUsingRelay_KeyPairResourcePolicyQuery>(
+      keyPairResourcePolicyQuery,
+      { name: keypair?.resource_policy || '' },
+    );
+
   return [
     {
       keypairResourcePolicy: (keypair_resource_policy || {}) as NonNullable<
@@ -91,9 +107,12 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
         max:
           (keypair_resource_policy || {}).max_concurrent_sessions ||
           SIGNED_32BIT_MAX_INT,
+        // Unknown once a refresh failed: an old remainder must not be shown.
         remaining:
-          ((keypair_resource_policy || {}).max_concurrent_sessions ||
-            SIGNED_32BIT_MAX_INT) - ((keypair || {}).concurrency_used || 0),
+          isKeyPairRefreshFailed || isPolicyRefreshFailed
+            ? undefined
+            : ((keypair_resource_policy || {}).max_concurrent_sessions ||
+                SIGNED_32BIT_MAX_INT) - ((keypair || {}).concurrency_used || 0),
       },
     },
     { refresh },
@@ -110,7 +129,6 @@ export const useScopedImageReference = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
 ): string | null => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const data = useLazyLoadQuery<hooksUsingRelay_ScopedImageReferenceQuery>(

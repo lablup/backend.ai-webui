@@ -24,7 +24,6 @@ const tabParser = parseAsStringLiteral([
 ]).withDefault('allocation-history');
 
 const StatisticsPage: React.FC<StatisticsPageProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

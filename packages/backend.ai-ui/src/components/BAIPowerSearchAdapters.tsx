@@ -240,8 +240,6 @@ export interface BAIPowerSearchChromeProps {
  * `BAIPowerSearchAdapters.css` styles against.
  */
 export const BAIPowerSearchEditor = (props: PowerSearchEditorProps) => {
-  'use memo';
-
   return (
     <div className="bai-power-search-editor">
       <PowerSearchFilterEditor {...props} />

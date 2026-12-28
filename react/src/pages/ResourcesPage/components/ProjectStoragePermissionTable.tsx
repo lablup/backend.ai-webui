@@ -87,7 +87,6 @@ const ProjectStoragePermissionTable: React.FC<
   loading,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

@@ -103,7 +103,6 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
   initialBranch,
   ...formProps
 }) => {
-  'use memo';
   const { logger } = useBAILogger();
   const formRef = useRef<FormInstance<ImportFromURLFormValues> | null>(null);
   const loginConfig = useEffectiveLoginConfig();
@@ -294,7 +293,7 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
     upsertNotification({
       key: `folder-create-success-${vfolderLocalId}`,
       icon: 'folder',
-      node: vfolder.notificationFrgmt,
+      nodeFrgmt: vfolder.notificationFrgmt,
       description: t('data.folders.FolderCreated'),
       open: true,
       duration: 0,

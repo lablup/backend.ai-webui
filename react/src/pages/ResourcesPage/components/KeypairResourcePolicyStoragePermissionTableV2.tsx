@@ -61,7 +61,6 @@ interface KeypairResourcePolicyStoragePermissionTableV2Props extends BAITablePro
 const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
   KeypairResourcePolicyStoragePermissionTableV2Props
 > = ({ storageVolumeFrgmt, policiesFrgmt, selectedUserId, ...tableProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const storageVolume = useFragment(

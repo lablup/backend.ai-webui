@@ -44,7 +44,6 @@ type Phase =
   { kind: 'consent' } | { kind: 'done' } | { kind: 'failed'; reason: string };
 
 const CliLoginPage = () => {
-  'use memo';
   return (
     <>
       <CSSTokenVariables />
@@ -56,7 +55,6 @@ const CliLoginPage = () => {
 };
 
 export const CliLoginConsent = () => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const [userInfo] = useCurrentUserInfo();

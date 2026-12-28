@@ -359,7 +359,6 @@ export function useInitializeConfig(): {
   loginConfig: LoginConfigState | null;
   loadConfig: () => Promise<void>;
 } {
-  'use memo';
   const store = useStore();
   const { logger } = useBAILogger();
 

@@ -96,8 +96,6 @@ const BAIMultiStepNotificationItem: React.FC<{
   onCancel?: () => void;
   showDate?: boolean;
 }> = ({ notification, onRetry, onCancel, showDate }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { multiStep } = notification;

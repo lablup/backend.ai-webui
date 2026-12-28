@@ -7,6 +7,7 @@ import { legacyScopeId } from '../cardScope';
 import ScopedCard from '../cards/ScopedCard';
 import StatRow from '../charts/StatRow';
 import { countText, readCounts } from '../countAliases';
+import { useRangeQuery } from '../lastRange';
 import { readPrimary } from '../panelPermission';
 import type { DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
@@ -23,7 +24,7 @@ import {
 } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 /** The newest started sessions the queue wait is computed over. */
 const WAIT_SAMPLE_SIZE = 100;
@@ -34,7 +35,6 @@ const SessionLaunches: React.FC<{
   timeRange: DateTimeWindow;
   fetchKey: string;
 }> = ({ scopeId, timeRange, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const variables = useDeferredValue({
     scopeId,
@@ -44,7 +44,7 @@ const SessionLaunches: React.FC<{
     pending: launchOutcomeFilter(timeRange, 'pending'),
     sampleSize: WAIT_SAMPLE_SIZE,
   });
-  const data = useLazyLoadQuery<SessionLaunchesPanelQuery>(
+  const data = useRangeQuery<SessionLaunchesPanelQuery>(
     graphql`
       query SessionLaunchesPanelQuery(
         $scopeId: ScopeField
@@ -96,7 +96,7 @@ const SessionLaunches: React.FC<{
       }
     `,
     variables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchKey },
   );
   const counts = readCounts(data, LAUNCH_OUTCOMES);
   const sampled = filterOutNullAndUndefined(
@@ -154,7 +154,6 @@ const SessionLaunchesPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.SessionLaunches'),

@@ -71,8 +71,6 @@ const BAIBadge: React.FC<BAIBadgeProps> = ({
   style,
   ...restProps
 }) => {
-  'use memo';
-
   return (
     <span
       {...restProps}

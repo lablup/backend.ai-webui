@@ -27,7 +27,6 @@ const ChangePasswordPage: React.FC = () => {
 };
 
 const ChangePasswordPageContent: React.FC = () => {
-  'use memo';
   const apiEndpoint = useApiEndpoint();
 
   return <ChangePasswordViewLazy apiEndpoint={apiEndpoint} active={true} />;

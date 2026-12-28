@@ -127,8 +127,6 @@ export interface BAIRuntimeVariantPresetSettingModalProps extends Omit<
 const BAIRuntimeVariantPresetSettingModal: React.FC<
   BAIRuntimeVariantPresetSettingModalProps
 > = ({ presetFrgmt, onRequestClose, categoryOptions, ...baiModalProps }) => {
-  'use memo';
-
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

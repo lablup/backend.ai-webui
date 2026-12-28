@@ -23,8 +23,6 @@ const XRDPConnectionInfoModal: React.FC<XRDPConnectionInfoModalProps> = ({
   port,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const rdpUrl = `rdp://${host}:${port}`;
 

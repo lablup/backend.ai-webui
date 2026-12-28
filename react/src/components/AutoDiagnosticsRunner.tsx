@@ -5,7 +5,6 @@
 import { useAutoDiagnostics } from '../hooks/useAutoDiagnostics';
 
 const AutoDiagnosticsRunner = () => {
-  'use memo';
   useAutoDiagnostics();
   return null;
 };

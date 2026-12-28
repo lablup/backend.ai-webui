@@ -21,7 +21,6 @@ type BAITransProps = Omit<React.ComponentProps<typeof Trans>, 'i18n'>;
  * path provably consistent across every `<BAITrans>` usage.
  */
 export const BAITrans = (props: BAITransProps) => {
-  'use memo';
   // Forward all standard Trans props (children, components, count, defaults,
   // i18nKey, ns, parent, t, tOptions, values, shouldUnescape, …) while
   // forcing the i18n binding to BUI's instance.

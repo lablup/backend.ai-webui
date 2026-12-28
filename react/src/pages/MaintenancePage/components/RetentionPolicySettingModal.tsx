@@ -65,7 +65,6 @@ const RetentionPolicySettingModal: React.FC<
   onViewExistingPolicy,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

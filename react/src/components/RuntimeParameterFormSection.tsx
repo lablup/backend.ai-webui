@@ -227,7 +227,6 @@ const toFormValue = (
 
 /** The message for an argument value the agent cannot read as meant. */
 const useArgSyntaxMessage = () => {
-  'use memo';
   const { t } = useTranslation();
   return (issue: ArgSyntaxIssue): string => {
     switch (issue) {
@@ -246,7 +245,6 @@ const useArgSyntaxMessage = () => {
  * submit, JSON without quotes is a warning.
  */
 const useArgSyntaxRules = () => {
-  'use memo';
   const syntaxMessage = useArgSyntaxMessage();
   const issueOf = (current: unknown) => checkArgSyntax(valueToText(current));
   return [
@@ -271,7 +269,6 @@ const useArgSyntaxRules = () => {
 };
 
 const useIssueMessage = () => {
-  'use memo';
   const { t } = useTranslation();
   return (issue: RuntimeParamValueIssue): string => {
     switch (issue.kind) {
@@ -327,7 +324,6 @@ const RuntimeParameterFormSection: React.FC<
   initialPresetValues,
   initialCustomArgs,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const form = Form.useFormInstance();
@@ -859,7 +855,6 @@ const ParameterRow: React.FC<ParameterRowProps> = ({
   isRequired,
   children,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { hideExternalLinks } = useEffectiveLoginConfig();
   return (
@@ -910,7 +905,6 @@ interface ResultingArgsProps {
 
 /** What the rows amount to, as typed: the arguments, and the environment variables. */
 const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const defined = Form.useWatch(RUNTIME_PARAMS_NAMESPACE) as
     RuntimeParameterValues | undefined;
@@ -999,7 +993,6 @@ const SliderWithValue: React.FC<SliderWithValueProps> = ({
   max,
   step,
 }) => {
-  'use memo';
   const decimals = (String(step).split('.')[1] ?? '').length;
   const valueChars = Math.max(
     min.toFixed(decimals).length,
@@ -1054,7 +1047,6 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   onToggleRaw,
   onRemove,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const issueMessage = useIssueMessage();
   const argSyntaxRules = useArgSyntaxRules();
@@ -1270,7 +1262,6 @@ const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
   runtimeVariant,
   onRemove,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const argSyntaxRules = useArgSyntaxRules();
   return (

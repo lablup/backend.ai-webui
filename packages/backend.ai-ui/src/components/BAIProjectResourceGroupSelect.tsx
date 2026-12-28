@@ -34,7 +34,6 @@ const BAIProjectResourceGroupSelect: React.FC<
   loading,
   ...selectProps
 }) => {
-  'use memo';
   const [controllableSearchValue, setControllableSearchValue] =
     useControllableValue<string>({
       value:

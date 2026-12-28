@@ -80,7 +80,6 @@ const svgBaseProps = {
 } as const;
 
 const Icon = forwardRef<HTMLSpanElement, IconComponentProps>((props, ref) => {
-  'use memo';
   const {
     className,
     component: Component,

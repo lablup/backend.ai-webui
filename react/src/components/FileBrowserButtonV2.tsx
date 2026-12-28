@@ -58,7 +58,6 @@ const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (project === null) {
@@ -119,7 +118,6 @@ const FileBrowserButtonWithProject: React.FC<
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { logger } = useBAILogger();
@@ -130,7 +128,7 @@ const FileBrowserButtonWithProject: React.FC<
   const baiClient = useSuspendedBackendaiClient();
   const currentDomain = useCurrentDomainValue();
   const currentUserAccessKey = baiClient?._config?.accessKey;
-  const { unitedAllowedPermissionByVolume } =
+  const { unitedAllowedPermissionByVolume, isRefreshFailed } =
     useMergedAllowedStorageHostPermission(
       currentDomain,
       project.id,
@@ -157,14 +155,18 @@ const FileBrowserButtonWithProject: React.FC<
     vfolderNodeFrgmt,
   );
 
-  const hasAccessPermission = _.includes(
-    unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
-    MOUNT_IN_SESSION_PERMISSION,
-  );
+  const hasAccessPermission =
+    !isRefreshFailed &&
+    _.includes(
+      unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
+      MOUNT_IN_SESSION_PERMISSION,
+    );
 
   const getTooltipTitle = () => {
     if (disabledReason) {
       return disabledReason;
+    } else if (isRefreshFailed) {
+      return t('data.explorer.CouldNotCheckPermission');
     } else if (!hasAccessPermission) {
       return t('data.explorer.NoPermissionToMountFolder');
     } else if (filebrowserImage === null) {

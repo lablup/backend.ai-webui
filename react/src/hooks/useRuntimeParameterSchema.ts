@@ -82,7 +82,6 @@ export interface RuntimeParameterGroup {
 export function useRuntimeParameterSchema(
   runtimeVariant: string | undefined,
 ): RuntimeParameterGroup[] | null {
-  'use memo';
   // Step 1: Resolve variant name → UUID
   const variantData = useLazyLoadQuery<useRuntimeParameterSchemaVariantsQuery>(
     graphql`
@@ -176,7 +175,9 @@ export function useRuntimeParameterSchema(
           { name: { equals: '__none__' } },
       orderBy: [{ field: 'RANK', direction: 'ASC' }],
     },
-    { fetchPolicy: 'store-or-network' },
+    // Not `store-and-network`: a list that changes after the first render makes
+    // `RuntimeParameterFormSection` start over and drop what the user typed.
+    { fetchPolicy: 'network-only' },
   );
 
   if (!runtimeVariant || !variantId) return null;

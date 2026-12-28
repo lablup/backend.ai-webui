@@ -8,6 +8,7 @@ import { DeploymentNodesPanelContent } from './DeploymentNodesPanel';
 import PanelFrame from './PanelFrame';
 import { SessionNodesPanelContent } from './SessionNodesPanel';
 import { chartTableFilter } from './chartSources';
+import { useRangeQuery } from './lastRange';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useDashboardQueryScope } from './useDashboardFilters';
@@ -16,7 +17,6 @@ import { BAISkeleton, BAITable } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
 import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLazyLoadQuery } from 'react-relay';
 
 export interface ResourceTablePanelProps {
   descriptor: PanelDescriptor;
@@ -52,7 +52,6 @@ const ResourceTablePanel: React.FC<ResourceTablePanelProps> = ({
   onRemove,
   panelId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   return (
@@ -74,7 +73,6 @@ const ResourceTablePanel: React.FC<ResourceTablePanelProps> = ({
 export const ResourceTableBody: React.FC<
   Pick<ResourceTablePanelProps, 'descriptor' | 'fetchKey' | 'panelId'>
 > = ({ descriptor, fetchKey, panelId }) => {
-  'use memo';
   const [boardSorts, setBoardSorts] = useAtom(boardSortsAtom);
   const sortKey = panelId ?? descriptor.resourceType;
   const boardSort = boardSorts[sortKey];
@@ -142,7 +140,6 @@ export const ResourceTableContent: React.FC<{
   /** Turns row links off, as in the panel modal's preview. */
   disableNavigation?: boolean;
 }> = ({ descriptor, fetchKey, onChangeOrder, disableNavigation }) => {
-  'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
   const config = resourceRegistry[descriptor.resourceType];
@@ -179,8 +176,7 @@ export const ResourceTableContent: React.FC<{
   });
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const data = useLazyLoadQuery(config.query, deferredVariables, {
-    fetchPolicy: 'store-and-network',
+  const data = useRangeQuery(config.query, deferredVariables, {
     fetchKey: deferredFetchKey,
   });
   const connection = config.selectConnection(data);

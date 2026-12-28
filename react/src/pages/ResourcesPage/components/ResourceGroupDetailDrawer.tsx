@@ -91,7 +91,6 @@ const ResourceGroupDetailDrawerSettingModalContent: React.FC<
     queryRef: PreloadedQuery<ResourceGroupDetailDrawerSettingModalQuery>;
   }
 > = ({ queryRef, onRequestClose, ...modalProps }) => {
-  'use memo';
   const { scaling_group } =
     usePreloadedQuery<ResourceGroupDetailDrawerSettingModalQuery>(
       SettingModalQuery,
@@ -122,7 +121,6 @@ const ResourceGroupDetailDrawerSettingModalContent: React.FC<
 const ResourceGroupDetailDrawerSettingModal: React.FC<
   ResourceGroupDetailDrawerSettingModalProps
 > = ({ queryRef, ...modalProps }) => {
-  'use memo';
   return queryRef ? (
     <ResourceGroupDetailDrawerSettingModalContent
       queryRef={queryRef}
@@ -149,7 +147,6 @@ const ResourceGroupDetailDrawerContent: React.FC<{
   onEditLabels,
   onLabelClick,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { md } = useBAIBreakpoint();
@@ -356,7 +353,6 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
   onLabelClick,
   ...drawerProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const resourceGroup = useFragment(
     graphql`

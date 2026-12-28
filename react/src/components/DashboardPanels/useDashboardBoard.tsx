@@ -10,6 +10,7 @@ import { useIsCurrentProjectAdmin } from '../../hooks/useCurrentUserProjectRoles
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import DashboardPanelContent from './DashboardPanelContent';
 import DashboardPreviewMark from './DashboardPreviewMark';
+import { forgetShownRange, panelRefreshId } from './DashboardRefreshContext';
 import PanelFrame from './PanelFrame';
 import { PanelHeaderSettingsContext } from './PanelSettingsHeaderControls';
 import {
@@ -79,6 +80,7 @@ import { BAIBoardItemErrorBoundary, type BAIBoardItem } from 'backend.ai-ui';
 import { useAtom } from 'jotai';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
+import { useRelayEnvironment } from 'react-relay';
 
 /** Where a board is kept. The next storage backend replaces `useBoardStore`, nothing else. */
 type BoardStore = (
@@ -96,7 +98,6 @@ type BoardStore = (
 
 /** Keeps the page's active board in `userConfig.dashboard` (manager app config). */
 const useAppConfigBoardStore: BoardStore = (page, catalog) => {
-  'use memo';
   const boards = useDashboardBoards(page, catalog);
   return {
     board: boards.activeBoard,
@@ -189,8 +190,8 @@ export const useDashboardBoard = ({
   deniedPanelIds,
   draftActions,
 }: UseDashboardBoardOptions): UseDashboardBoardResult => {
-  'use memo';
   const { t } = useTranslation();
+  const relayEnvironment = useRelayEnvironment();
   const role = useCurrentUserRole();
   const isProjectAdmin = useIsCurrentProjectAdmin();
   const loginConfig = useEffectiveLoginConfig();
@@ -430,6 +431,9 @@ export const useDashboardBoard = ({
         key={`${viewLegacyPanel.panelType}:${JSON.stringify(viewLegacyPanel.descriptor)}`}
         title={resolvePanelTitle(viewLegacyPanel.descriptor, t)}
         status="error"
+        onError={() =>
+          forgetShownRange(relayEnvironment, panelRefreshId(viewPanel.id))
+        }
       >
         <DashboardPanelContent
           panel={viewPanel}

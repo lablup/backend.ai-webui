@@ -59,7 +59,6 @@ const SFTPServerButtonV2: React.FC<SFTPServerButtonV2Props> = ({
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   if (project === null) {
@@ -118,8 +117,6 @@ const SFTPServerButtonWithProject: React.FC<
   disabledReason,
   ...buttonProps
 }) => {
-  'use memo';
-
   const { logger } = useBAILogger();
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
@@ -131,7 +128,7 @@ const SFTPServerButtonWithProject: React.FC<
   const loginConfig = useEffectiveLoginConfig();
   const currentDomain = useCurrentDomainValue();
   const currentUserAccessKey = baiClient?._config?.accessKey;
-  const { unitedAllowedPermissionByVolume } =
+  const { unitedAllowedPermissionByVolume, isRefreshFailed } =
     useMergedAllowedStorageHostPermission(
       currentDomain,
       project.id,
@@ -167,14 +164,18 @@ const SFTPServerButtonWithProject: React.FC<
     vhostInfo?.volume_info[vfolderNode?.host || '']?.sftp_scaling_groups;
   // Verify that the passed project has access to the volumes in the folder.
   // Check the user has the mount-in-session permission united by domain, project, and keypair resource policy.
-  const hasAccessPermission = _.includes(
-    unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
-    MOUNT_IN_SESSION_PERMISSION,
-  );
+  const hasAccessPermission =
+    !isRefreshFailed &&
+    _.includes(
+      unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
+      MOUNT_IN_SESSION_PERMISSION,
+    );
 
   const getTooltipTitle = () => {
     if (disabledReason) {
       return disabledReason;
+    } else if (isRefreshFailed) {
+      return t('data.explorer.CouldNotCheckPermission');
     } else if (!hasAccessPermission) {
       return t('data.explorer.NoPermissionToMountFolder');
     } else if (_.isEmpty(sftpScalingGroupsByProject)) {

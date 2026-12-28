@@ -60,7 +60,6 @@ CodeHead.displayName = 'CodeHead';
 
 const ChatMessageContentBlock = memo<{ block?: string; isStreaming?: boolean }>(
   ({ block, isStreaming }) => {
-    'use memo';
     const { token } = useTheme();
     const renderPre = (props: React.HTMLProps<HTMLPreElement>) => {
       return <pre {...props} style={{ overflow: 'auto', marginTop: 0 }} />;
@@ -277,16 +276,20 @@ const ChatMessageContent: React.FC<{
   children?: string;
   isStreaming?: boolean;
 }> = ({ children, isStreaming }) => {
-  'use memo';
   const blocks = parseMarkdownIntoBlocks(children ?? '');
 
-  return blocks.map((block, index) => (
-    <ChatMessageContentBlock
-      block={block}
-      key={`block_${index}`}
-      isStreaming={isStreaming}
-    />
-  ));
+  // A fragment, not the bare array, so the compiler selects this component.
+  return (
+    <>
+      {blocks.map((block, index) => (
+        <ChatMessageContentBlock
+          block={block}
+          key={`block_${index}`}
+          isStreaming={isStreaming}
+        />
+      ))}
+    </>
+  );
 };
 
 ChatMessageContent.displayName = 'ChatMessageContent';

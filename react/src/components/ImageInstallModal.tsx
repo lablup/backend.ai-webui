@@ -40,8 +40,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
   setInstallingImages,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const { upsertSessionNotification } = useSessionCreationNotification();

@@ -16,7 +16,7 @@ export interface BAIDeactivateArtifactsModalProps extends Omit<
   BAIModalProps,
   'onOk'
 > {
-  selectedArtifactsFragment: BAIDeactivateArtifactsModalArtifactsFragmentKey;
+  selectedArtifactsFrgmt: BAIDeactivateArtifactsModalArtifactsFragmentKey;
   /** Called once the request settles; `failedArtifactIds` are the Relay ids of the artifacts that were not deactivated. */
   onOk?: (
     e: React.MouseEvent<HTMLButtonElement>,
@@ -31,7 +31,7 @@ interface ArtifactDeactivationFailure {
 }
 
 const BAIDeactivateArtifactsModal = ({
-  selectedArtifactsFragment,
+  selectedArtifactsFrgmt,
   onOk,
   onCancel,
   ...modalProps
@@ -48,7 +48,7 @@ const BAIDeactivateArtifactsModal = ({
           name
         }
       `,
-      selectedArtifactsFragment,
+      selectedArtifactsFrgmt,
     );
 
   const [deleteArtifacts, isInflightDeleteArtifacts] =

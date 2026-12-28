@@ -54,8 +54,6 @@ const FairShareWeightSettingModal: React.FC<
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { token } = useTheme();

@@ -25,8 +25,6 @@ export const SETTING_ARRIVAL_HIGHLIGHT_MS = 1500;
 export const useSettingArrival = (
   titles: ReadonlyArray<string>,
 ): string | null => {
-  'use memo';
-
   const { t } = useTranslation();
   const location = useWebUILocation();
   const navigate = useWebUINavigate();

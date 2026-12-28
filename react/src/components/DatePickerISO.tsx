@@ -62,7 +62,6 @@ const DatePickerISO: React.FC<DatePickerISOProps> = ({
   disabledDate,
   ...rest
 }) => {
-  'use memo';
   const [, setControllableValue] = useControllableValue({
     value,
     onChange,

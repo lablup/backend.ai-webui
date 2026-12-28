@@ -405,7 +405,6 @@ export function useMyAppConfig(
   configName: AppConfigName,
   subKey?: AppConfigSubKey,
 ) {
-  'use memo';
   const store = useStore();
   const environment = useRelayEnvironment();
   const { status, configs } = useAtomValue(myAppConfigState);
@@ -546,7 +545,6 @@ export const useScopedAppConfig = (
   scope: AppConfigScope,
   configNames: Array<AppConfigName>,
 ) => {
-  'use memo';
   const environment = useRelayEnvironment();
   const store = useStore();
   const { id: signedInDomainId } = useCurrentDomain();

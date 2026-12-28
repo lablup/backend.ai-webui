@@ -4,6 +4,7 @@
  */
 import { BAIApp } from '../../app-shim';
 import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
+import { preloadOnLinkIntent } from '../../helper/routePreload';
 import { useWebUINavigate } from '../../hooks';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -44,6 +45,7 @@ import {
   BAIAppShell,
   BAIFlex,
   BAIOverlayScrollbar,
+  BAIRefreshFailureNotice,
   BAIResourceSlotsProvider,
   BAISkeleton,
   useBAIBreakpoint,
@@ -80,7 +82,6 @@ export const mainContentDivRefState = atom<React.RefObject<HTMLElement | null>>(
  * purpose (the header lives in the content column). Full rationale: PR #8935.
  */
 function MainLayout() {
-  'use memo';
   const { t } = useTranslation();
   const navigate = useWebUINavigate();
   const [compactSidebarActive] = useBAISettingUserState('compact_sidebar');
@@ -132,6 +133,8 @@ function MainLayout() {
   // Plugin config is now set directly by useInitializeConfig in LoginView.
   // useSetupWebUIPluginEffect is kept as a no-op for backward compatibility.
   useSetupWebUIPluginEffect();
+
+  useEffect(() => preloadOnLinkIntent(), []);
 
   // Register logout/app-close/beforeunload event listeners at the app level.
   // These were previously in the Lit shell (backend-ai-webui.ts).
@@ -376,6 +379,14 @@ function MainLayout() {
                             style={{ flexGrow: 1 }}
                           >
                             <BAIErrorBoundary>
+                              <BAIRefreshFailureNotice
+                                style={{
+                                  position: 'sticky',
+                                  top: 0,
+                                  zIndex: 1,
+                                  marginBottom: token('--spacing-4'),
+                                }}
+                              />
                               <AutoAdminPrimaryColorProvider>
                                 <ResourceSlotsWrapper>
                                   <Outlet />
@@ -418,7 +429,6 @@ function MainLayout() {
  * app-wide in `DefaultProvidersForReactRoot`.
  */
 const ResourceSlotsWrapper = ({ children }: { children: React.ReactNode }) => {
-  'use memo';
   const { resourceSlotsInRG } = useResourceSlotsDetails();
 
   return (
@@ -440,7 +450,6 @@ const RouteAccessBreadcrumbGate = ({
 }: {
   children: React.ReactNode;
 }) => {
-  'use memo';
   const decision = useRouteAccessDecision();
 
   if (decision === 'unauthorized' || decision === 'blocked') {
@@ -455,8 +464,6 @@ const AutoAdminPrimaryColorProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  'use memo';
-
   // Apply the admin primary color on any non-project scope (global `admin` and
   // `projectAdmin`). Derived from the matched route handle via `useRouteScope`
   // rather than the role-filtered `isSelectedAdminCategoryMenu`, so the admin
@@ -483,7 +490,6 @@ const AutoAdminPrimaryColorProvider = ({
  * feature handle (login utils, error, etc.). Applied to the AppShell root.
  */
 const usePageTestId = () => {
-  'use memo';
   const location = useLocation();
   const currentMenuKey = useCurrentMenuKey();
   const cleanPath = location.pathname.replace(/^\//, '').replace(/\//g, '-');
@@ -540,7 +546,6 @@ export const CSSTokenVariables = () => {
  * splash goes only after the account's theme family is applied.
  */
 const DismissSplashOnMount = () => {
-  'use memo';
   useEffect(() => {
     (globalThis as any).__dismissSplash?.();
     (globalThis as any).__mainLayoutReady = true;
@@ -554,7 +559,6 @@ const DismissSplashOnMount = () => {
 
 // Asks `entityTypes` once after login; label UIs read the cached answer.
 const PrefetchLabelableEntityTypes = () => {
-  'use memo';
   useLabelableEntityTypes();
   return null;
 };

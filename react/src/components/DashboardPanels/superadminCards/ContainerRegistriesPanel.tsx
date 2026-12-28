@@ -25,7 +25,6 @@ type RegistryRow = NonNullable<
 >;
 
 const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const {
     baiPaginationOption,
@@ -110,7 +109,6 @@ const ContainerRegistriesPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = { title: t('dashboard.card.ContainerRegistries') };
   return (

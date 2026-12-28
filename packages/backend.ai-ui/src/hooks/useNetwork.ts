@@ -54,7 +54,6 @@ function getConnectionProperty(): Omit<NetworkState, 'since' | 'online'> {
 }
 
 function useNetwork(): NetworkState {
-  'use memo';
   const [state, setState] = useState<NetworkState>(() => ({
     since: undefined,
     online: navigator?.onLine,

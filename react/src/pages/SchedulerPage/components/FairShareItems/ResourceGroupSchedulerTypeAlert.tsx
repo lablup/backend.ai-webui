@@ -19,8 +19,6 @@ interface ResourceGroupSchedulerTypeAlertProps {
 const ResourceGroupSchedulerTypeAlert: React.FC<
   ResourceGroupSchedulerTypeAlertProps
 > = ({ resourceGroupFrgmt, ...bannerProps }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const resourceGroup = useFragment(

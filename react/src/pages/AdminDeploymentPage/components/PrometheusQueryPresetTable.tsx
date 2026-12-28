@@ -65,7 +65,6 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
   onChangeOrder,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const presets = useFragment(

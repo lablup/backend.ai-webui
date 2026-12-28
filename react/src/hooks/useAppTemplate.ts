@@ -61,7 +61,6 @@ export const useSuspendedAppTemplateConfig = (): AppTemplateConfig => {
 export const useSuspendedFilteredAppTemplate = (
   servicePorts?: ServicePort[] | null,
 ) => {
-  'use memo';
   const { appTemplate } = useSuspendedAppTemplateConfig();
 
   const loginConfig = useEffectiveLoginConfig();

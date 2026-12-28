@@ -35,8 +35,6 @@ const LOGO_SIZE_CONFIG: Record<
 const LogoSizeSettingItem: React.FC<LogoSizeSettingItemProps> = ({
   logoType = 'wide',
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { getThemeConfigValue, updateThemeConfigValue } =

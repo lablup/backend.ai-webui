@@ -199,7 +199,6 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
   openLauncher,
   readEnvironment,
 }) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
   const mountableHosts = useMountableStorageHosts(project.id);

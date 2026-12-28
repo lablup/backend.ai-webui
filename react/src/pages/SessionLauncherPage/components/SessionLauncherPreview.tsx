@@ -48,11 +48,12 @@ import {
   mountableVFolderScope,
   resolveVFolderMounts,
   useSuspendedAutoMountedVFolders,
+  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 // The batch timeout select's unit values (SessionLauncherPage).
 const BATCH_TIMEOUT_UNIT_LABEL_KEYS: Record<string, string> = {
@@ -69,7 +70,6 @@ const BATCH_TIMEOUT_UNIT_LABEL_KEYS: Record<string, string> = {
  * `Image` form value with no fragment, so the row is drawn here (ADR 0005).
  */
 const SessionLauncherImageRow: React.FC = () => {
-  'use memo';
   const form = Form.useFormInstance<SessionLauncherFormValue>();
   const [, { tagAlias }] = useBackendAIImageMetaData();
 
@@ -113,6 +113,8 @@ const SessionLauncherPreview: React.FC<{
   onClickEditStep: (stepKey: SessionLauncherStepKey) => void;
   currentProjectId: string;
 }> = ({ onClickEditStep, currentProjectId }) => {
+  // Reads form values and errors during render, which the compiler would cache.
+  'use no memo';
   const app = App.useApp();
   const { t } = useTranslation();
   const form = Form.useFormInstance<SessionLauncherFormValue>();
@@ -122,18 +124,18 @@ const SessionLauncherPreview: React.FC<{
   const currentProject = useCurrentProjectValue();
   const mountableHosts = useMountableStorageHosts(currentProjectId);
   // `allocationPreset` holds the preset's id; this resolves it to a name.
-  const { resource_presets } = useLazyLoadQuery<SessionLauncherPreviewQuery>(
-    graphql`
-      query SessionLauncherPreviewQuery {
-        resource_presets {
-          id
-          name
+  const { resource_presets } =
+    useRefreshedLazyLoadQuery<SessionLauncherPreviewQuery>(
+      graphql`
+        query SessionLauncherPreviewQuery {
+          resource_presets {
+            id
+            name
+          }
         }
-      }
-    `,
-    {},
-    { fetchPolicy: 'store-or-network' },
-  );
+      `,
+      {},
+    );
   const allocationPreset = form.getFieldValue('allocationPreset');
   // Names how the resources were allocated, ahead of the numbers.
   const allocationMethodLabel = !allocationPreset

@@ -58,15 +58,13 @@ const isEnableSorter = (key: string) => {
 };
 
 interface ResourceGroupFairShareTableProps extends BAITableProps<ResourceGroup> {
-  resourceGroupNodeFragment: ResourceGroupFairShareTableFragment$key | null;
+  resourceGroupNodeFrgmt: ResourceGroupFairShareTableFragment$key | null;
   onClickGroupName?: (resourceGroupName: string) => void;
 }
 
 const ResourceGroupFairShareTable: React.FC<
   ResourceGroupFairShareTableProps
-> = ({ resourceGroupNodeFragment, onClickGroupName, ...tableProps }) => {
-  'use memo';
-
+> = ({ resourceGroupNodeFrgmt, onClickGroupName, ...tableProps }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -126,7 +124,7 @@ const ResourceGroupFairShareTable: React.FC<
         ...ResourceGroupFairShareSettingModalFragment
       }
     `,
-    resourceGroupNodeFragment,
+    resourceGroupNodeFrgmt,
   );
 
   const columns: BAIColumnsType<ResourceGroup> = [

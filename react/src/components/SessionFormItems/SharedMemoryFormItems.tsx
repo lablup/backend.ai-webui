@@ -31,7 +31,6 @@ const AutomaticShmemSwitch: React.FC<{
   /** Injected by `Form.Item`. */
   onChange?: (value: boolean) => void;
 }> = ({ autoLabel, manualLabel, onToggle, checked, onChange }) => {
-  'use memo';
   return (
     <BAISwitch
       size="sm"
@@ -65,7 +64,6 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
   onChangeResourceShmem,
   onChangeAutomaticShmem,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

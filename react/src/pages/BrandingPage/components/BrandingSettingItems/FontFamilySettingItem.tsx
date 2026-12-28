@@ -7,8 +7,6 @@ import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
 import { BAIUncontrolledInput } from 'backend.ai-ui';
 
 const FontFamilySettingItem: React.FC = () => {
-  'use memo';
-
   const { getThemeConfigValue, updateThemeConfigValue } =
     usePreviewThemeConfig();
 

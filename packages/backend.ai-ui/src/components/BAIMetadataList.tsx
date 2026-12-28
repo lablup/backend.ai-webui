@@ -52,7 +52,6 @@ const BAIMetadataList: React.FC<BAIMetadataListProps> = ({
   children,
   ...metadataListProps
 }) => {
-  'use memo';
   return (
     <MetadataList
       {...metadataListProps}
@@ -89,7 +88,6 @@ export const BAIMetadataListItem: React.FC<BAIMetadataListItemProps> = ({
   label,
   ...metadataListItemProps
 }) => {
-  'use memo';
   // The marker keeps the icon-slot rule in BAIMetadataList.css off a node label.
   const markedLabel =
     typeof label === 'string' ? (

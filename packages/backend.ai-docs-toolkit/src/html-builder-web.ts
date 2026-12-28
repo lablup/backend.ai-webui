@@ -202,6 +202,7 @@ export function buildWebDocument(
           primaryColorHover: config.branding.primaryColorHover,
           primaryColorActive: config.branding.primaryColorActive,
           primaryColorSoft: config.branding.primaryColorSoft,
+          dark: config.branding.dark,
         }
       : undefined,
   );

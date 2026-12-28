@@ -61,7 +61,6 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
   type,
   sessionFrgmt,
 }) => {
-  'use memo';
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const session = useFragment(
     graphql`

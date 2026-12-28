@@ -90,7 +90,6 @@ const BAIKeypairResourcePolicyV2Table = ({
   onChangeOrder,
   ...tableProps
 }: BAIKeypairResourcePolicyV2TableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const keypairResourcePolicies =

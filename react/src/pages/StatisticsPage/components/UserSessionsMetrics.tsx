@@ -60,7 +60,6 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const [usageFetchKey, updateUsageFetchKey] = useUpdatableState('first');

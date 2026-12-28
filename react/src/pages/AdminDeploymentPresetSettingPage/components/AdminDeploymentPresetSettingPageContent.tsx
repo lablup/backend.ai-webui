@@ -164,7 +164,6 @@ const ImageSelectField: React.FC<{
   // array arm never occurs in practice) — `Form.Item` injects this untyped.
   onChange?: (value: string | Array<string> | undefined) => void;
 }> = ({ value, onChange }) => {
-  'use memo';
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
@@ -262,8 +261,6 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   onSubmit,
   isSubmitting,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const screens = useBAIBreakpoint();

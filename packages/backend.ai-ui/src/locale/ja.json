@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "レジストリとプロジェクトの両方を入力してください。",
     "Project": "プロジェクト",
     "ProjectCreated": "プロジェクトが作成されました",
+    "ProjectCreatedWithoutResourceGroups": "プロジェクトは作成されましたが、リソースグループは保存されませんでした。",
     "ProjectResourcePolicy": "リソースポリシー",
     "ProjectUpdated": "プロジェクトが更新されました。",
     "Registry": "レジストリ",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "{{version}}バージョンのプルは正常にキャンセルされました。",
     "WARNING": "警告",
     "YouAreAboutToCancelThisVersion": "このバージョンをキャンセルしようとしています"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "この内容を更新できませんでした。",
+    "ShowingPreviousContent": "一部の内容を更新できませんでした。以前の内容を表示しています。",
+    "TryAgain": "再試行"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "リソースグループを選択"
@@ -1563,6 +1569,7 @@
     "ArchiveDownloadStarted": "{{count}}件のダウンロードが開始されました。",
     "ChangeFileExtension": "ファイル拡張子を変更します",
     "ChangeFileExtensionDesc": "ファイル拡張子を変更すると、ファイルが使用できなくなったり、誤って開いたりすることがあります。\n先に進みたいですか？",
+    "CouldNotCheckPermission": "権限を確認できませんでした。しばらくしてからもう一度お試しください。",
     "CreateANewFile": "新しいファイルを作成します",
     "CreateANewFolder": "新しいフォルダーを作成します",
     "CreateFile": "ファイル作成",

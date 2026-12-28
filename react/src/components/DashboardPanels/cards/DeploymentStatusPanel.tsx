@@ -63,7 +63,6 @@ const useMineDeployments = (
   projectId: string,
   { limit, offset, orderBy, withDetails, fetchKey }: PageArgs,
 ): DeploymentPage => {
-  'use memo';
   const data = useLazyLoadQuery<DeploymentStatusPanelMineQuery>(
     graphql`
       query DeploymentStatusPanelMineQuery(
@@ -114,7 +113,6 @@ const useProjectDeployments = (
   projectId: string,
   { limit, offset, orderBy, withDetails, fetchKey }: PageArgs,
 ): DeploymentPage => {
-  'use memo';
   const data = useLazyLoadQuery<DeploymentStatusPanelProjectQuery>(
     graphql`
       query DeploymentStatusPanelProjectQuery(
@@ -163,7 +161,6 @@ const MineDeployments: React.FC<
     children: (page: DeploymentPage) => React.ReactNode;
   }
 > = ({ projectId, children, ...args }) => {
-  'use memo';
   return children(useMineDeployments(projectId, args));
 };
 
@@ -173,7 +170,6 @@ const ProjectDeployments: React.FC<
     children: (page: DeploymentPage) => React.ReactNode;
   }
 > = ({ projectId, children, ...args }) => {
-  'use memo';
   return children(useProjectDeployments(projectId, args));
 };
 
@@ -183,7 +179,6 @@ const DomainDeployments: React.FC<
     children: (page: DeploymentPage) => React.ReactNode;
   }
 > = ({ domainId, children, limit, offset, orderBy, withDetails, fetchKey }) => {
-  'use memo';
   const data = useLazyLoadQuery<DeploymentStatusPanelDomainQuery>(
     graphql`
       query DeploymentStatusPanelDomainQuery(
@@ -233,7 +228,6 @@ const DeploymentPageOf: React.FC<
     children: (page: DeploymentPage) => React.ReactNode;
   }
 > = ({ scope, ...args }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return <MineDeployments projectId={scope.projectId} {...args} />;
@@ -254,7 +248,6 @@ const DeploymentList: React.FC<{
   columnOverrides: PanelSettings['columnOverrides'];
   onChangeSettings?: PanelComponentProps['onChangeSettings'];
 }> = ({ scope, fetchKey, columnOverrides, onChangeSettings }) => {
-  'use memo';
   const {
     baiPaginationOption,
     tablePaginationOption,
@@ -329,7 +322,6 @@ const DeploymentStatusPanel: React.FC<PanelComponentProps> = ({
   panel,
   onChangeSettings,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

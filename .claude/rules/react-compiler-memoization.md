@@ -1,5 +1,5 @@
 ---
-description: Rely on the React Compiler (`'use memo'`) instead of manual `useMemo` / `useCallback`
+description: Rely on the React Compiler (infer mode) instead of manual `useMemo` / `useCallback`
 paths:
   - "react/**/*.{tsx,ts}"
   - "packages/backend.ai-ui/**/*.{tsx,ts}"
@@ -7,7 +7,7 @@ paths:
 
 # React Compiler Memoization Rule
 
-This project runs **React 19** (the exact version is the `react` pin in `pnpm-workspace.yaml`) with the **React Compiler in annotation mode** (Oxc, through `@vitejs/plugin-react`). The compiler owns memoization. Add the `'use memo'` directive to each component and hook body, and write plain values and plain functions.
+This project runs **React 19** (the exact version is the `react` pin in `pnpm-workspace.yaml`) with the **React Compiler in its default infer mode** (Oxc, through `@vitejs/plugin-react`; ADR 0061). The compiler owns memoization: it compiles every component and hook without a directive, so write plain values and plain functions.
 
 ## Why
 
@@ -17,20 +17,24 @@ This project runs **React 19** (the exact version is the `react` pin in `pnpm-wo
 
 ## Rules
 
-1. **Add `'use memo'` at the top of every component body and every custom hook body** that would benefit from memoization. This is almost all of them. Never remove an existing `'use memo'` directive.
-2. **Do not introduce `useMemo` or `useCallback`** in new code. Replace existing usages with plain values and plain functions when you touch them, and add `'use memo'` if the enclosing function doesn't already have it. The lint rule `bai/no-manual-memoization` (ADR 0060) fails a new usage in `react/` and `packages/backend.ai-ui/`. #12066 emptied its suppressions baseline (ADR 0054); each usage left in the tree carries a disable comment with its reason (rule 6).
+1. **Write no `'use memo'` directive.** The compiler picks a top-level function named like a component (PascalCase) or a hook (`use…`) that renders JSX or calls a hook. A new component or hook is such a named top-level function; an anonymous inline component, a component that returns an array instead of JSX, a hook defined inside a factory, or a hook that calls no hook is not picked up, and does not get the directive either: return a fragment, or make the body call a hook (ADR 0061, Decision 2).
+2. **Do not introduce `useMemo` or `useCallback`** in new code. Replace existing usages with plain values and plain functions when you touch them. The lint rule `bai/no-manual-memoization` (ADR 0060) fails a new usage in `react/` and `packages/backend.ai-ui/`. #12066 emptied its suppressions baseline (ADR 0054); each usage left in the tree carries a disable comment with its reason (rule 6).
 3. **Callbacks passed to JSX** (`onClick`, `onChange`, `action`, `onSubmit`, …) must be plain inline or named functions. The compiler memoizes them.
 4. **Values derived from props / state** should be plain `const` declarations. If the derivation is expensive *and* measurably slow, consider extracting to a separate module or a hook — but still no `useMemo`.
-5. **Exception — `useEffectEvent`**: when you need a callback inside an effect that should read the latest props/state without triggering re-runs, use `useEffectEvent` (see `use-effect-event.md`). This is complementary to `'use memo'` and does not replace it.
+5. **Exception — `useEffectEvent`**: when you need a callback inside an effect that should read the latest props/state without triggering re-runs, use `useEffectEvent` (see `use-effect-event.md`). This is complementary to the compiler and does not replace it.
 6. **Exception — identity-sensitive external APIs**: if a third-party API requires a stable reference across renders (e.g., a subscription that can only be installed once), prefer `useRef` or an effect-scoped closure over `useCallback`. `useCallback`'s identity guarantees are still weaker than the compiler's. When neither fits, keep the hook behind `// eslint-disable-next-line bai/no-manual-memoization -- <reason>` as a last resort; the reason is what review reads.
+7. **Opt out with `'use no memo'`** only when compiling a body changes what it does (ADR 0061, Decision 3):
+   - it reads form values or errors through a form instance (`getFieldValue`, `getFieldError`, `getFieldWarning`, …) or the current time (`dayjs()`, `Date.now()`, …) during render. The compiler keys those reads on a value that never changes (the form instance) or on nothing, so the rendered output stops updating;
+   - it is a component defined inside another function, such as a test body, and an effect or callback of it reads or writes a variable of that function. The compiler moves the callback to module scope, where the variable does not exist, and the call throws `ReferenceError`.
+
+   Put a one-line reason above the directive, which must be the body's first statement. Prefer `Form.useWatch` or a `Form.Item` with `shouldUpdate` (`form-store-ownership.md`) when you are rewriting the component anyway.
 
 ## Pattern
 
-### ✅ Correct — plain functions, `'use memo'` directive
+### ✅ Correct — plain functions, no directive
 
 ```tsx
 const UserProfile: React.FC<Props> = ({ user, onSelect }) => {
-  'use memo';
   // Host component (`react/src/**`) — use `useTranslation` from
   // `react-i18next`. Inside `packages/backend.ai-ui/src/**`, swap this
   // for `useBAIi18n` from BUI's internal hook (see
@@ -55,7 +59,6 @@ const UserProfile: React.FC<Props> = ({ user, onSelect }) => {
 
 ```tsx
 export const useSomething = (): [Value, (next: Value) => void] => {
-  'use memo';
   const [value, setValue] = useState<Value>(initial);
 
   const update = (next: Value) => {
@@ -67,11 +70,21 @@ export const useSomething = (): [Value, (next: Value) => void] => {
 };
 ```
 
+### ✅ Correct — opting out a body that reads the form during render
+
+```tsx
+const LaunchPreview: React.FC = () => {
+  // Reads form values and errors during render, which the compiler would cache.
+  'use no memo';
+  const form = Form.useFormInstance<LaunchFormValue>();
+  return <BAIText>{form.getFieldValue('sessionName')}</BAIText>;
+};
+```
+
 ### ❌ Wrong — manual `useCallback` wrapping a simple handler
 
 ```tsx
 const UserProfile: React.FC<Props> = ({ user, onSelect }) => {
-  // no 'use memo'
   const handleClick = useCallback(() => {
     onSelect(user.id);
   }, [onSelect, user.id]);
@@ -84,7 +97,6 @@ const UserProfile: React.FC<Props> = ({ user, onSelect }) => {
 
 ```tsx
 const UserProfile: React.FC<Props> = ({ user }) => {
-  // no 'use memo'
   const fullName = useMemo(
     () => `${user.firstName} ${user.lastName}`,
     [user.firstName, user.lastName],
@@ -97,18 +109,17 @@ const UserProfile: React.FC<Props> = ({ user }) => {
 
 When editing a file that contains `useMemo` or `useCallback`:
 
-1. Add `'use memo'` to the enclosing component / hook body if it is not already there.
-2. Unwrap each `useMemo(() => expr, deps)` into `const value = expr;`.
-3. Unwrap each `useCallback(fn, deps)` into the original function body, as a plain `const fn = (...)` or inline in JSX.
-4. Drop the `useMemo` / `useCallback` import if it becomes unused.
-5. Keep a usage that carries a `bai/no-manual-memoization` disable comment unless its reason no longer holds. The compiler skips a body with a `react-hooks/*` disable comment or a dynamic `import()`, so unwrapping there removes the memoization.
-6. Run `bash scripts/verify.sh` — the React Compiler is part of the build pipeline; if the compiler cannot safely memoize something (e.g., mutation in a closure), the lint rule `react-hooks/*` or the build itself will surface the problem.
+1. Unwrap each `useMemo(() => expr, deps)` into `const value = expr;`.
+2. Unwrap each `useCallback(fn, deps)` into the original function body, as a plain `const fn = (...)` or inline in JSX.
+3. Drop the `useMemo` / `useCallback` import if it becomes unused.
+4. Keep a usage that carries a `bai/no-manual-memoization` disable comment unless its reason no longer holds. The compiler skips a body with a `react-hooks/*` disable comment or a dynamic `import()`, so unwrapping there removes the memoization.
+5. Run `bash scripts/verify.sh` — the React Compiler is part of the build pipeline; if the compiler cannot safely memoize something (e.g., mutation in a closure), the lint rule `react-hooks/*` or the build itself will surface the problem.
 
 ## Verification
 
 After editing a memoization-relevant file, confirm:
 
-- `'use memo'` appears on the first line of the component / hook body.
+- No `'use memo'` directive was added; a `'use no memo'` carries its one-line reason (rule 7).
 - No new `useMemo` or `useCallback` imports or calls were introduced; `bai/no-manual-memoization` reports any that were.
 - `bash scripts/verify.sh` passes — the compiler is exercised during `pnpm run lint` and the TypeScript build.
 - For hooks: existing call sites still behave correctly. The compiler's output is observably equivalent to the hand-rolled version in almost every case; if not, the compiler surfaces a diagnostic.
@@ -116,6 +127,7 @@ After editing a memoization-relevant file, confirm:
 ## Related
 
 - `use-effect-event.md` — companion rule for the `useEffectEvent` primitive used inside effects.
+- ADR 0061 — `docs/adr/0061-react-compiler-in-infer-mode.md`, the compiler mode and the `'use no memo'` opt-out.
 - ADR 0060 — `docs/adr/0060-lint-rule-for-manual-memoization-hooks.md`, the lint rule and the forms it reports.
 - `eslint-bulk-suppressions.md` — how the baseline shrinks (ADR 0054).
-- `CLAUDE.md` → "React Essentials" — project-wide React conventions, including the `'use memo'` requirement.
+- `CLAUDE.md` → "React Essentials" — project-wide React conventions.

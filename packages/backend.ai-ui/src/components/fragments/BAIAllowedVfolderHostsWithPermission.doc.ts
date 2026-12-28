@@ -46,16 +46,16 @@ export const docs = {
   },
   props: [
     {
-      name: 'allowedHostPermissionFrgmtFromKeyPair',
+      name: 'keyPairAllowedHostPermissionFrgmt',
       type: 'BAIAllowedVfolderHostsWithPermissionFromKeyPairResourcePolicyFragment$key',
       description:
-        'Fragment reference on KeyPairResourcePolicy, read for its allowed_vfolder_hosts JSON string. Give this or allowedHostPermissionFrgmtFromGroup, never both.',
+        'Fragment reference on KeyPairResourcePolicy, read for its allowed_vfolder_hosts JSON string. Give this or groupAllowedHostPermissionFrgmt, never both.',
     },
     {
-      name: 'allowedHostPermissionFrgmtFromGroup',
+      name: 'groupAllowedHostPermissionFrgmt',
       type: 'BAIAllowedVfolderHostsWithPermissionFromGroupFragment$key',
       description:
-        'Fragment reference on GroupNode, read for the same allowed_vfolder_hosts field. Give this or allowedHostPermissionFrgmtFromKeyPair, never both.',
+        'Fragment reference on GroupNode, read for the same allowed_vfolder_hosts field. Give this or keyPairAllowedHostPermissionFrgmt, never both.',
     },
     {
       name: 'allowedVfolderHostEntries',
@@ -73,7 +73,7 @@ export const docs = {
   render: (text, row) =>
     text && row ? (
       <BAIAllowedVfolderHostsWithPermission
-        allowedHostPermissionFrgmtFromKeyPair={row}
+        keyPairAllowedHostPermissionFrgmt={row}
       />
     ) : (
       '-'
@@ -84,7 +84,7 @@ export const docs = {
       label: 'From a project node',
       code: `<Suspense fallback={<BAISkeleton active />}>
   <BAIAllowedVfolderHostsWithPermission
-    allowedHostPermissionFrgmtFromGroup={groupNode}
+    groupAllowedHostPermissionFrgmt={groupNode}
   />
 </Suspense>`,
     },
