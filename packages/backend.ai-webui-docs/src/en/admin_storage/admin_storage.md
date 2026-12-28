@@ -69,7 +69,7 @@ For their own folders, users have every permission that at least one of these gr
 - their domain
 - a project they belong to
 
-This tab changes the keypair resource policies. To take a permission away, remove it everywhere it is granted. You change the permissions of the domain and the projects on the **Project Folder Permissions** tab. They apply to project folders too. **Create** is different: in **My Project**, only the domain and the user's personal project count.
+This tab changes the keypair resource policies. To take a permission away, remove it everywhere it is granted. You change the permissions of the domain and the projects on the **Project Folder Permissions** tab. They apply to project folders too.
 
 ![](../images/user_folder_permission_tab.webp)
 
@@ -87,7 +87,7 @@ The change applies to everyone with that policy, in project folders too. To chan
 
 A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the **Capacity** tab says that quotas are not supported. On WEKA, you can change a quota but not set one where there is none. On Hammerspace, **Edit** and **Unset** change nothing, although a success message appears.
 
-When the first folder of a project is created on a host, the **Max Folder Size** of the [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. This is also true for the personal project of a user, which holds the folders in **My Project**. For folders created through the API without naming a project, the [user policy](#user-resource-policy) sets the limit. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.
+When the first folder of a project is created on a host, the **Max Folder Size** of the [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. This is also true for the personal project of a user and the folders created there on the **Data** page. For folders created by importing a GitHub or GitLab repository, or through the API without naming a project, the [user policy](#user-resource-policy) sets the limit. They also appear in **My Project**. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.
 
 <a id="set-user-quota"></a>
 <a id="set-project-quota"></a>
@@ -95,7 +95,7 @@ When the first folder of a project is created on a host, the **Max Folder Size**
 ### Set a quota
 
 1. Open the **Capacity** tab.
-2. Choose **For Project**, also for the folders in the **My Project** of a user. **For User** is for folders created through the API without naming a project, and for users' own folders from before server version 26.9.
+2. Choose **For Project**, also for folders that a user created in **My Project** on the **Data** page. **For User** is for folders created by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. It is also for users' own folders from before server version 26.10.
 3. Choose the project or user. The personal project of a user is named after the user. The list of users has only those of your current domain.
 4. Click **Edit** next to the quota scope ID. **Quota Settings** opens.
 5. Enter the **Hard Limit** in GB (10⁹ bytes). At the limit, no more data can be written. Files that are already there stay, even if you set less than is in use.
