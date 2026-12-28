@@ -84,6 +84,12 @@ function useReportStoreError(chatHistoryCache: ChatHistoryCache) {
   };
 }
 
+// A reply can be saved through a page that was left while it streamed. The page
+// open now shows its own copy of the chat, so it has to hear about that save.
+const backgroundSaveListeners = new Set<
+  (chatHistoryCache: ChatHistoryCache, chat: ChatHistoryData) => void
+>();
+
 export function useHistory(
   chatHistoryCache: ChatHistoryCache,
   id: string,
@@ -127,6 +133,10 @@ export function useHistory(
       if (select) {
         activeChatIdRef.current = mergedData.id;
         setChat({ ...mergedData });
+      } else {
+        backgroundSaveListeners.forEach((onSaved) =>
+          onSaved(chatHistoryCache, mergedData),
+        );
       }
       setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
     },
@@ -294,6 +304,22 @@ export function useHistory(
     },
     [updateLatestChatData],
   );
+
+  useEffect(() => {
+    const onSaved = (
+      savedCache: ChatHistoryCache,
+      savedChat: ChatHistoryData,
+    ) => {
+      // Another account's reply is not shown here.
+      if (savedCache !== chatHistoryCache) return;
+      if (activeChatIdRef.current === savedChat.id) setChat(savedChat);
+      setHistory([...chatHistoryCache.getAll().sort(sortHistoryByUpdatedAt)]);
+    };
+    backgroundSaveListeners.add(onSaved);
+    return () => {
+      backgroundSaveListeners.delete(onSaved);
+    };
+  }, [chatHistoryCache]);
 
   useEffect(() => {
     // Create a new chat history if it doesn't exist
