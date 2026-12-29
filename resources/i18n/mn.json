@@ -2256,7 +2256,8 @@
     "StepFailed": "Алхам амжилтгүй",
     "StepProgress": "Алхам {{current}}/{{total}}: {{label}}",
     "StepWarning": "Үйлдэл шаардлагатай",
-    "SuccessfullyUpdated": "Амжилттай шинэчлэгдсэн"
+    "SuccessfullyUpdated": "Амжилттай шинэчлэгдсэн",
+    "TaskConnectionLost": "Энэ даалгаврыг хянах явцад холболт тасарлаа. Даалгавар үргэлжилж байж магадгүй."
   },
   "project": {
     "Activate": "Идэвхжүүлэх",

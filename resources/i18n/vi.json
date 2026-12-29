@@ -2256,7 +2256,8 @@
     "StepFailed": "Bước thất bại",
     "StepProgress": "Bước {{current}}/{{total}}: {{label}}",
     "StepWarning": "Cần thực hiện hành động",
-    "SuccessfullyUpdated": "Cập nhật thành công"
+    "SuccessfullyUpdated": "Cập nhật thành công",
+    "TaskConnectionLost": "Mất kết nối khi đang theo dõi tác vụ này. Tác vụ có thể vẫn đang chạy."
   },
   "project": {
     "Activate": "Kích hoạt",

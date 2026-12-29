@@ -2256,7 +2256,8 @@
     "StepFailed": "步骤失败",
     "StepProgress": "步骤 {{current}}/{{total}}: {{label}}",
     "StepWarning": "需要操作",
-    "SuccessfullyUpdated": "成功更新"
+    "SuccessfullyUpdated": "成功更新",
+    "TaskConnectionLost": "跟踪此任务时连接中断。任务可能仍在运行。"
   },
   "project": {
     "Activate": "激活",

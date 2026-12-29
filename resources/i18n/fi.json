@@ -2256,7 +2256,8 @@
     "StepFailed": "Vaihe epäonnistui",
     "StepProgress": "Vaihe {{current}}/{{total}}: {{label}}",
     "StepWarning": "Toimenpide vaaditaan",
-    "SuccessfullyUpdated": "Päivitetty onnistuneesti"
+    "SuccessfullyUpdated": "Päivitetty onnistuneesti",
+    "TaskConnectionLost": "Yhteys katkesi tehtävän seurannan aikana. Tehtävä voi olla yhä käynnissä."
   },
   "project": {
     "Activate": "Ota käyttöön",

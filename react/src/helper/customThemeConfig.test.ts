@@ -236,7 +236,7 @@ describe('customThemeConfig (v2 appearance bootstrap)', () => {
     });
   });
 
-  describe('applyJoinedServerAppearance (Electron endpoint step)', () => {
+  describe('applyJoinedServerAppearance (login endpoint step)', () => {
     const target = { domainName: 'default', restBase: 'https://b.example' };
 
     it("replaces the previous server's appearance with the joined one", async () => {

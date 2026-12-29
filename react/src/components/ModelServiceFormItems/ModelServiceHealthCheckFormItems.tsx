@@ -11,6 +11,7 @@ import {
   BAINumberInput,
   BAITextInput,
 } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -59,7 +60,13 @@ const ModelServiceHealthCheckFormItems: React.FC<
           {t('modelService.EnableHealthCheck')}
         </BAICheckboxInput>
       </Form.Item>
-      <Form.Item dependencies={[[...namePrefix, 'enableHealthCheck']]} noStyle>
+      <Form.Item
+        shouldUpdate={(prev, next) =>
+          _.get(prev, [...namePrefix, 'enableHealthCheck']) !==
+          _.get(next, [...namePrefix, 'enableHealthCheck'])
+        }
+        noStyle
+      >
         {({ getFieldValue }: FormInstance) =>
           getFieldValue([...namePrefix, 'enableHealthCheck']) ? (
             <BAIFlex direction="column" align="stretch" gap="xs">
