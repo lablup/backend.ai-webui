@@ -7,6 +7,8 @@ import {
   myAppConfigState,
   setMyAppConfigs,
 } from '../hooks/useAppConfig';
+// Registers the `backendaiwebui.settings:set` listener these tests dispatch to.
+import '../hooks/useBAISetting';
 import { jotaiStore } from '../jotaiStore';
 import { startAccountUserSettingsSync } from './accountUserSettingsSync';
 import {
