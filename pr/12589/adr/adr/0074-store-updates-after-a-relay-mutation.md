@@ -4,16 +4,16 @@
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- A mutation that changes fields of an entity already in the Relay store selects those fields in its response. Relay merges the response into the [normalized record](#glossary) by `id`, every component that reads the record renders the new values, and the caller sends no refetch.
+- A mutation that changes fields of an entity already in the Relay store selects those fields in its response. Relay merges the response into the [normalized record](#glossary) by `id`, every component that reads the record renders the new values, and the caller sends no [refetch](#glossary).
 - A mutation that only changes an entity's state, such as activating or deactivating it, is such an update. The row stays in its list with the new state, even when the list's filter no longer matches it, until the user refreshes the list.
-- A mutation that adds a row to a list or removes one from it, a create or a delete, refetches the list.
+- A mutation that adds a row to a list or removes one from it, such as a create, a delete or a restore, refetches the list.
 - An update keeps its refetch only when the [payload](#glossary) cannot return what changed.
 - The decision covers `react/src` and `packages/backend.ai-ui/src`. Review checks it; no lint rule does.
 
 ## Context
 
 - **Normalized store**: Relay keeps one record per `id`, and every fragment that selects a field of that record reads the same copy. Relay writes a mutation response into the store the same way it writes a query response.
-- **Refetch after every success**: The usual call site is `onRequestClose={(success) => { if (success) updateFetchKey(); }}`. `react/src` and `packages/backend.ai-ui/src` update a [fetch key](#glossary) about 130 times in 82 files. After an update, that call sends the list query again for values the mutation response could have carried, and the list shows its loading state.
+- **Refetch after every success**: The usual call site is `onRequestClose={(success) => { if (success) updateFetchKey(); }}`. `react/src` and `packages/backend.ai-ui/src` update a [fetch key](#glossary) about 130 times in 82 files. After an update, that call sends the list query again for values the mutation response could have carried, and the list shows its loading state. A page that preloads its query (ADR 0053) refetches with `onReload(variables, { fetchPolicy: 'network-only' })` instead.
 - **Payloads that carry the entity**: Most mutation payloads in `data/schema.graphql` return the changed entity, such as `ModifyUser.user` and `UpdateResourcePresetPayload.resourcePreset`.
 - **Payloads without the entity**: Some legacy payloads return only `ok` and `msg`, such as `ModifyAgent`, `ModifyImage`, `ModifyKeyPair`, `ModifyScalingGroup`, `ModifyResourcePreset` and the three `Modify*ResourcePolicy` types.
 
@@ -22,7 +22,7 @@
 ```mermaid
 flowchart TD
   done["Mutation"] -- "success" --> what{"What did the mutation change?"}
-  what -- "a row was added or removed" --> refetch["Caller updates the fetch key and the list query runs again"]
+  what -- "a row was added or removed" --> refetch["Caller refetches and the list query runs again"]
   what -- "fields or state of an entity in the store" --> carry{"Can the payload return every changed field the list reads?"}
   carry -- "yes" --> select["Mutation selects those fields"]
   select -- "response fields" --> merge["Relay merges them into the record by id"]
@@ -38,36 +38,39 @@ flowchart TD
 - **Fragment spread**: The mutation spreads the fragment the row already renders when one exists, so the selection follows the component. Without such a fragment, the author lists the fields.
 - **Computed fields**: The mutation also selects a field the server computes from the change, such as a status or a timestamp.
 - **Partial selection**: A field that the input can change, a component reads and the payload omits leaves that component on the old value. The author adds the field, or keeps the refetch under section 4.
-- **Call site**: The call site does not update the fetch key after such a mutation.
+- **Call site**: The call site sends no refetch after such a mutation.
 
 ### 2. A patched row stays in its list
 
-- **State change**: A mutation that leaves the entity in place with a new state is an update and not a delete. Activating or deactivating a user, a keypair or an image is one. The mutation selects the state field, and the row stays in the list it was shown in, with its new state, even when that list shows only the other state.
+- **State change**: The mutation behind an Activate or Deactivate action changes the entity's state and keeps the entity in the list. It is an update and not a delete. Activating or deactivating a user is one. The mutation selects the state field, and the row stays in the list it was shown in, with its new state, even when that list shows only the other state.
 - **Filter and sort**: When the changed field is part of the list's `filter` or `orderBy`, the call site still sends no refetch. The row keeps its place and shows the values the user just saved.
+- **Actions offered by tab or filter**: An action that a page offers because of the selected tab or filter, such as the bulk Purge on the inactive users tab, checks the state of each selected row before it runs. A row can stay on a tab whose filter it no longer matches.
 - **List count**: The total of the list and a count in its tab label follow the same rule. They keep their value until the list query runs again.
 - **Other list**: A list with its own query, such as the inactive tab, gains the row when its query next runs.
-- **Next refresh**: The list query evaluates its filter and sort again when the user presses the refresh button (`BAIFetchKeyButton`), changes the filter, the sort or the page, or opens the page again. The row then moves or leaves.
+- **Next refresh**: The list query evaluates its filter and sort again for the page on screen when the user presses the refresh button (`BAIFetchKeyButton`), changes the filter or the sort, or opens the page again. The row then moves or leaves.
 
 ### 3. A create or delete refetches the list
 
-- **Row added or removed**: The caller updates the list's fetch key after a mutation that creates an entity or deletes one, whether the delete is permanent or moves the entity to a trash.
+- **Row added or removed**: The caller refetches the list after the mutation behind a Create, Delete, Move to trash, Restore or Purge action. Each of them puts a row into a list or takes one out, also when the server keeps the entity and only changes its status.
 - **List-editing directives**: New code does not use Relay's `@appendEdge`, `@prependEdge`, `@deleteEdge` or `@deleteRecord`. The server decides a row's position by sort, filter and page, and the client cannot compute it. `BAIImportArtifactModal.tsx` uses `@appendEdge` from before this decision.
 
 ### 4. Updates that keep the refetch
 
-| Case                                                                             | Example                                                                                                                                           |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The payload does not return the entity the list reads                            | `ModifyAgent` returns only `ok` and `msg`; the legacy container registry save returns a V1 record while `ContainerRegistryList` reads V2 records. |
-| The mutation changes entities the payload does not return                        | A resource policy change that recomputes the quota of several users.                                                                              |
-| The page shows a total or usage that the server computes from the changed values | A resource usage summary above the list. The list's own count is section 2.                                                                       |
+| Case                                                                             | Example                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The payload does not return the entity the list reads                            | `ModifyAgent` returns only `ok` and `msg`; the legacy container registry save returns a V1 record while `ContainerRegistryList` reads V2 records; `adminUpdateKeypairV2` returns a `KeyPairV2` while `AdminUserCredentialList` reads `KeyPair` records from `keypair_list`. |
+| The mutation changes entities the payload does not return                        | A resource policy change that recomputes the quota of several users.                                                                                                                                                                                                        |
+| The page shows a total or usage that the server computes from the changed values | A resource usage summary above the list. The list's own count is section 2.                                                                                                                                                                                                 |
 
 - **Reason comment**: A refetch after an update carries a one-line comment that names the reason, such as `// ModifyAgent returns only ok and msg`.
 - **Hand-written `updater`**: An `updater` passed to the mutation may write a field into the store only when the mutation sent that field and the server stores it unchanged. For a value the server transforms, the call site refetches.
+- **`invalidateRecord()`**: One case uses neither. When many rows each read the changed value through their own small `store-or-network` query, the mutation's `updater` calls `invalidateRecord()` on the record, as [ADR 0063](0063-query-result-retention-between-pages.md) section 2 decides. `BAIProjectSettingModal.tsx` does this for `modify_group`.
 
 ### 5. The call site decides the refetch
 
 - **`success` argument**: A modal calls `onRequestClose(success)` with `true` whenever its mutation succeeded. It does not pass `false` to stop the caller's refetch.
-- **Create or update**: A modal that serves both takes a nullable `*Frgmt` prop, where `null` means create. The caller refetches only for create: `if (success && !editingFrgmt) updateFetchKey()`.
+- **Preloaded query**: [ADR 0053](0053-preloaded-queries-for-click-opened-modals.md) section 4 passes `'network-only'` to `onReload` after a mutation. This decision narrows that reload to the mutations of section 3 and the cases of section 4.
+- **Create or update**: A modal that serves both takes a nullable `*Frgmt` prop, where `null` means create. The caller refetches for create, and for update only in a case of section 4. When the update's payload returns the entity, the call is `if (success && !editingFrgmt) updateFetchKey()`.
 
 ### 6. Existing call sites and review
 
@@ -86,6 +89,8 @@ flowchart TD
 
 - **Request count**: An update sends one request, and the list shows no loading state after it.
 - **Rows outside the filter**: A list can show a row that no longer matches its filter or sort, and a count that is off by that row, until the next refresh.
+- **Page boundary**: With `limit` and `offset`, a page the user opens after the change is counted by the server without the changed row, while the page already on screen is not requested again. One row that moved up into the earlier page is on neither page until the user refreshes. This is accepted.
+- **Tab-gated actions**: A page that gates an action on its tab or filter has to check each row's own state before it drops the refetch after a state change.
 - **Selection upkeep**: A field added to a row's fragment that a mutation can change has to reach that mutation's selection. A fragment spread does this without a second edit; a hand-listed selection does not.
 - **Two forms in the tree**: Call sites written before this decision keep their refetch until an author changes them.
 
@@ -101,8 +106,9 @@ Related: [ADR 0053](0053-preloaded-queries-for-click-opened-modals.md) (how a cl
 
 ## Glossary
 
-| Term              | Meaning                                                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Normalized record | Relay stores each entity once under its `id`, and every query, fragment and mutation response that returns that entity reads or writes this one record. |
-| Payload           | The object type a mutation field returns, such as `ModifyUser`, whose fields the mutation document selects.                                             |
-| Fetch key         | A value passed to a query as `fetchKey`; a call such as `updateFetchKey()` changes it, and the query runs again.                                        |
+| Term              | Meaning                                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normalized record | Relay stores each entity once under its `id`, and every query, fragment and mutation response that returns that entity reads or writes this one record.  |
+| Payload           | The object type a mutation field returns, such as `ModifyUser`, whose fields the mutation document selects.                                              |
+| Refetch           | The call site runs the list query again: it updates a fetch key, calls `onReload` or `loadQuery` with `'network-only'` (ADR 0053), or calls `refetch()`. |
+| Fetch key         | A value passed to a query as `fetchKey`; a call such as `updateFetchKey()` changes it, and the query runs again.                                         |
