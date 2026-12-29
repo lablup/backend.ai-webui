@@ -355,12 +355,12 @@ dialog, do something on another page, and open **Logs** again.
 :::
 
 :::note
-Log entries show the request URL, field names, and other values, but sensitive
-values (such as passwords, tokens, and secret keys), environment variable
-values, and script contents are stored as `********`. This also applies to entries
-already in the log. If you send logs to an administrator who needs a masked
-value to investigate, such as an environment variable, tell them that value
-separately.
+Log entries show the request URL, field names, and other values. Values such as
+passwords, tokens, environment variables, and script contents are masked as
+`********`, including in entries already in the log. Review a log before you
+send it to an administrator. If a masked value is needed to investigate a
+problem, tell them separately, but never share passwords, tokens, or secret
+keys.
 :::
 
 If you want to hide or show certain columns, click the gear icon at the bottom
