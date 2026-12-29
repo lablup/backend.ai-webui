@@ -14,6 +14,7 @@ import { MyKeypairManagementModalSwitchMainKeyMutation } from '../__generated__/
 import { App } from '../app-shim';
 import { convertToOrderBy } from '../helper';
 import { csvLiteral, downloadCSV, escapeCsvValue } from '../helper/csv-util';
+import { useEventWhileMounted } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -249,6 +250,10 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
     deferredQueryRef,
   );
 
+  const refreshList = useEventWhileMounted(() =>
+    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
+  );
+
   const mainAccessKey = data.defaultKeypair?.edges?.[0]?.node?.accessKey;
   const keypairNodes = filterOutNullAndUndefined(
     data.myKeypairs?.edges?.map((edge) => edge?.node),
@@ -309,7 +314,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: false },
       },
       onCompleted: () => {
-        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
+        refreshList();
         message.success(t('credential.KeypairDeactivated'));
       },
       onError: (error) => {
@@ -325,7 +330,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: true },
       },
       onCompleted: () => {
-        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
+        refreshList();
         message.success(t('credential.KeypairRestored'));
       },
       onError: (error) => {
@@ -341,7 +346,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey },
       },
       onCompleted: () => {
-        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
+        refreshList();
         message.success(t('credential.KeypairDeleted'));
       },
       onError: (error) => {
