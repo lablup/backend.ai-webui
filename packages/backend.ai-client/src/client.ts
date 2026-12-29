@@ -81,7 +81,8 @@ const SERVER_PATH_PREFIX = '/server';
 
 /** The GraphQL path; `apiURL` serves it at `/api/admin/gql`. */
 const GRAPHQL_PATH = '/admin/gql';
-const PUBLIC_APP_CONFIG_PATH = '/app-configs/public/get';
+/** The merged public app config read, below `/api/v2`; open before login. */
+export const PUBLIC_APP_CONFIG_PATH = '/app-configs/public/get';
 const PROBE_APP_CONFIG_NAME = 'publicConfigByDomain';
 
 /**

@@ -41,10 +41,10 @@ describe('resolvePublicConfigTarget', () => {
 describe('fetchPublicDomainConfigOnce', () => {
   const target = { domainName: 'default', restBase: 'https://a' };
   const payload = {
-    app_configs: [
+    items: [
       {
-        config_name: 'publicConfigByDomain',
-        config: {
+        name: 'publicConfigByDomain',
+        settings: {
           default: { appearance: { schemaVersion: 2 }, settings: { x: 1 } },
           other: { settings: { x: 2 } },
         },
@@ -65,12 +65,15 @@ describe('fetchPublicDomainConfigOnce', () => {
       fetchPublicDomainConfigOnce(target),
       fetchPublicDomainConfigOnce(target),
     ]);
-    expect(a).toEqual(payload.app_configs[0].config.default);
+    expect(a).toEqual(payload.items[0].settings.default);
     expect(b).toBe(a);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(
-      'https://a/func/v2/app-config/public/get',
+      'https://a/api/v2/app-configs/public/get',
     );
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+      names: ['publicConfigByDomain'],
+    });
   });
 
   it('is undefined without a target, a slice, or on failure', async () => {
