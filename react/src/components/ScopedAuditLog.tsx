@@ -61,46 +61,40 @@ export interface ScopedAuditLogProps extends Omit<
   targetScope: AuditLogUserScope;
 }
 
-export interface ScopedAuditLogViewProps extends Omit<
-  BAIAuditLogNodesProps,
-  'auditLogFrgmt' | 'loading' | 'dataSource' | 'pagination'
-> {
-  items: ReadonlyArray<
-    BAIAuditLogNodesProps['auditLogFrgmt'][number] & {
-      readonly triggeredBy: string | null | undefined;
-    }
-  >;
-  total: number;
-  pageSize: number;
-  current: number;
-  onPageChange: (current: number, pageSize: number) => void;
-  filter: React.ComponentProps<typeof BAIGraphQLPropertyFilter>['value'];
-  onFilterChange: (
-    filter: React.ComponentProps<typeof BAIGraphQLPropertyFilter>['value'],
-  ) => void;
-  onRefresh: () => void;
-  isRefetching: boolean;
-  /** Where the audited entity lives; the requesters are searched there. */
-  targetScope: AuditLogUserScope;
-}
-
-/** The filter bar, refresh button and table of a scoped audit log. */
-export const ScopedAuditLogView = ({
-  items,
-  total,
-  pageSize,
-  current,
-  onPageChange,
-  filter,
-  onFilterChange,
-  onRefresh,
-  isRefetching,
+/**
+ * ScopedAuditLog - Reads a preloaded `scopedAuditLogs` query and renders it as
+ * a `BAIAuditLogNodes` table with a filter bar and a refresh button. Mirrors the
+ * `DeploymentSchedulingHistoryModal` idiom: the consumer owns `useQueryLoader` /
+ * `loadQuery` (and the target); this view reads the `queryRef` via
+ * `usePreloadedQuery` and re-runs filter / refresh / paging through `onReload`.
+ * Reading the *deferred* `queryRef` keeps the previous rows visible while the
+ * next result loads (inline loading, no Suspense-fallback flash). Render inside a
+ * `Suspense` (+ `BAIErrorBoundary`) boundary.
+ */
+const ScopedAuditLog = ({
+  queryRef,
+  onReload,
   targetScope,
   ...tableProps
-}: ScopedAuditLogViewProps) => {
+}: ScopedAuditLogProps) => {
   'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
+
+  const filter = queryRef.variables.filter ?? undefined;
+  const pageSize = queryRef.variables.limit ?? 10;
+  const offset = queryRef.variables.offset ?? 0;
+  const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
+
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isRefetching = deferredQueryRef !== queryRef;
+
+  const data = usePreloadedQuery<ScopedAuditLogQueryType>(
+    ScopedAuditLogQuery,
+    deferredQueryRef,
+  );
+
+  const items = data.scopedAuditLogs.items;
   const userEmails = useScopedAuditLogUserEmails(
     _.uniq(_.compact(_.map(items, (item) => item.triggeredBy))),
     targetScope,
@@ -112,7 +106,12 @@ export const ScopedAuditLogView = ({
       <BAIFlex justify="between" wrap="wrap" gap="sm">
         <BAIGraphQLPropertyFilter
           value={filter}
-          onChange={onFilterChange}
+          onChange={(next) => {
+            onReload(
+              { ...queryRef.variables, filter: next, offset: 0 },
+              { fetchPolicy: 'network-only' },
+            );
+          }}
           filterProperties={[
             {
               key: 'status',
@@ -169,7 +168,7 @@ export const ScopedAuditLogView = ({
           value={fetchKey}
           onChange={(key) => {
             updateFetchKey(key);
-            onRefresh();
+            onReload(queryRef.variables, { fetchPolicy: 'network-only' });
           }}
           loading={isRefetching}
         />
@@ -180,72 +179,23 @@ export const ScopedAuditLogView = ({
         pagination={{
           pageSize,
           current,
-          total,
-          onChange: onPageChange,
+          total: data.scopedAuditLogs.totalCount,
+          onChange: (nextCurrent, nextPageSize) => {
+            onReload(
+              {
+                ...queryRef.variables,
+                limit: nextPageSize,
+                offset: nextCurrent > 1 ? (nextCurrent - 1) * nextPageSize : 0,
+              },
+              { fetchPolicy: 'network-only' },
+            );
+          },
         }}
         auditLogFrgmt={items}
         userEmails={userEmails}
         {...tableProps}
       />
     </BAIFlex>
-  );
-};
-
-/**
- * ScopedAuditLog - Reads a preloaded `scopedAuditLogs` query and renders it as
- * a `ScopedAuditLogView`. Mirrors the
- * `DeploymentSchedulingHistoryModal` idiom: the consumer owns `useQueryLoader` /
- * `loadQuery` (and the target); this view reads the `queryRef` via
- * `usePreloadedQuery` and re-runs filter / refresh / paging through `onReload`.
- * Reading the *deferred* `queryRef` keeps the previous rows visible while the
- * next result loads (inline loading, no Suspense-fallback flash). Render inside a
- * `Suspense` (+ `BAIErrorBoundary`) boundary.
- */
-const ScopedAuditLog = ({
-  queryRef,
-  onReload,
-  ...viewProps
-}: ScopedAuditLogProps) => {
-  'use memo';
-  const pageSize = queryRef.variables.limit ?? 10;
-  const offset = queryRef.variables.offset ?? 0;
-
-  const deferredQueryRef = useDeferredValue(queryRef);
-
-  const data = usePreloadedQuery<ScopedAuditLogQueryType>(
-    ScopedAuditLogQuery,
-    deferredQueryRef,
-  );
-
-  return (
-    <ScopedAuditLogView
-      items={data.scopedAuditLogs.items}
-      total={data.scopedAuditLogs.totalCount}
-      pageSize={pageSize}
-      current={pageSize ? Math.floor(offset / pageSize) + 1 : 1}
-      onPageChange={(nextCurrent, nextPageSize) => {
-        onReload(
-          {
-            ...queryRef.variables,
-            limit: nextPageSize,
-            offset: nextCurrent > 1 ? (nextCurrent - 1) * nextPageSize : 0,
-          },
-          { fetchPolicy: 'network-only' },
-        );
-      }}
-      filter={queryRef.variables.filter ?? undefined}
-      onFilterChange={(next) => {
-        onReload(
-          { ...queryRef.variables, filter: next, offset: 0 },
-          { fetchPolicy: 'network-only' },
-        );
-      }}
-      onRefresh={() => {
-        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
-      }}
-      isRefetching={deferredQueryRef !== queryRef}
-      {...viewProps}
-    />
   );
 };
 

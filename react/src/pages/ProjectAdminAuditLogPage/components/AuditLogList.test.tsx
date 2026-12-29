@@ -4,6 +4,7 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
+import { AUDIT_ENTITY_TYPES } from '../../../components/DashboardPanels/superadminCards/superadminCardData';
 import AuditLogList from './AuditLogList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
@@ -167,6 +168,22 @@ describe('AuditLogList', () => {
         status: { equals: 'ERROR' },
       },
     });
+  });
+
+  it('offers each target type once, deployment included', async () => {
+    renderList('');
+    await screen.findByText('actor@example.com');
+    const select = screen.getByRole('button', {
+      name: /^auditLog\.TargetType/,
+      hidden: true,
+    });
+    await userEvent.click(select);
+    const options = within(
+      document.getElementById(select.getAttribute('aria-controls')!)!,
+    ).getAllByRole('option', { hidden: true });
+    expect(options.map((option) => option.textContent)).toEqual(
+      AUDIT_ENTITY_TYPES.map((type) => `rbac.types.${type.toUpperCase()}`),
+    );
   });
 
   it('opens the detail of a row with the request id and the target link', async () => {

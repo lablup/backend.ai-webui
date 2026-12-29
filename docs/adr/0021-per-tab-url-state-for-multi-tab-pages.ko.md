@@ -101,6 +101,7 @@ flowchart TD
 | `DeploymentListPage`           | `model`, `general`                           |
 | `ProjectAdminDeploymentsPage`  | `model`, `general`                           |
 | `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
+| `DeploymentDetailPage`         | `overview`, `revisions`, `replicas`, `auto-scaling` |
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
 
