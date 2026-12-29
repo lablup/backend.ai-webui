@@ -224,6 +224,7 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
   const userEmails = useScopedAuditLogUserEmails(
     _.uniq(_.compact(items.map((item) => item.triggeredBy))),
     { projectId: project?.id },
+    fetchKey,
   );
   const targetNames = useAuditLogTargetNames(items, project?.id ?? null);
 

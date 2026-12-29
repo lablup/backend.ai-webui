@@ -44,7 +44,11 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   useCurrentUserInfo: () => [{ uuid: 'me', email: 'me@example.com' }],
 }));
 vi.mock('../../../components/AutoUpdateFetchKeyButton', () => ({
-  default: () => null,
+  default: ({ onChange }: { onChange: (key: string) => void }) => (
+    <button type="button" onClick={() => onChange('next')}>
+      refresh
+    </button>
+  ),
 }));
 
 const LOG = {
@@ -65,14 +69,29 @@ const renderList = (
     isAdmin = false,
     totalCount = 1,
     items = [LOG],
-  }: { isAdmin?: boolean; totalCount?: number; items?: Array<typeof LOG> } = {},
+    isFirstSearchRejected = false,
+  }: {
+    isAdmin?: boolean;
+    totalCount?: number;
+    items?: Array<typeof LOG>;
+    isFirstSearchRejected?: boolean;
+  } = {},
 ) => {
   mockRole = isAdmin ? 'superadmin' : 'user';
   const onUrlUpdate = vi.fn();
   const environment = createMockEnvironment();
   const requests: Record<string, any> = {};
+  let searchCount = 0;
   const resolve = (operation: any) => {
     requests[operation.request.node.params.name] = operation.request.variables;
+    if (
+      operation.request.node.params.name ===
+        'useScopedAuditLogUserEmailsQuery' &&
+      ++searchCount === 1 &&
+      isFirstSearchRejected
+    ) {
+      return { data: null, errors: [{ message: 'Forbidden' }], extensions: {} };
+    }
     return MockPayloadGenerator.generate(operation, {
       AuditLogPage: () => ({ totalCount, items }),
       Session: () => ({ entityId: SESSION_ID, name: 'my-session' }),
@@ -111,6 +130,15 @@ const renderList = (
 };
 
 describe('AuditLogList', () => {
+  it('asks a refused actor search again on refresh', async () => {
+    renderList('', { isFirstSearchRejected: true });
+    expect(await screen.findByText(ACTOR_ID)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+
+    expect(await screen.findByText('actor@example.com')).toBeInTheDocument();
+  });
+
   it('asks the project for the last 24 hours by default', async () => {
     const { requests } = renderList('');
     await screen.findByText('actor@example.com');

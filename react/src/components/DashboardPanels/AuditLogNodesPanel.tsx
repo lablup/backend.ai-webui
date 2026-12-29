@@ -71,6 +71,7 @@ export const AuditLogNodesPanelContent: React.FC<{
     _.uniq(_.compact(logs.map((log) => log.triggeredBy))),
     // The viewer's own log names no scope: the viewer is its only requester.
     queryScope.ownerId ? {} : { projectId: queryScope.projectId },
+    fetchKey,
   );
 
   return (

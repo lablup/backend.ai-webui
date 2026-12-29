@@ -13,9 +13,11 @@ import ScopedAuditLog, {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { loadQuery, RelayEnvironmentProvider } from 'react-relay';
+import type { GraphQLSingularResponse } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 const { VIEWER_ID } = vi.hoisted(() => ({
@@ -45,7 +47,13 @@ vi.mock('../hooks/backendai', async (importOriginal) => ({
   useCurrentUserRole: () => 'admin',
   useCurrentUserInfo: () => [{ uuid: VIEWER_ID, email: 'viewer@example.com' }],
 }));
-vi.mock('./AutoUpdateFetchKeyButton', () => ({ default: () => null }));
+vi.mock('./AutoUpdateFetchKeyButton', () => ({
+  default: ({ onChange }: { onChange: (key: string) => void }) => (
+    <button type="button" onClick={() => onChange('next')}>
+      refresh
+    </button>
+  ),
+}));
 
 const REQUESTER_ID = '11111111-1111-4111-8111-111111111111';
 
@@ -55,7 +63,17 @@ const renderAuditLog = (
     requesterIds = [REQUESTER_ID],
     isSearchRejected = false,
     isSessionExpired = false,
-  }: { requesterIds?: string[]; isSearchRejected?: boolean } = {},
+    email = 'requester@example.com',
+    queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    }),
+  }: {
+    requesterIds?: string[];
+    isSearchRejected?: boolean | 'once';
+    isSessionExpired?: boolean;
+    email?: string;
+    queryClient?: QueryClient;
+  } = {},
 ) => {
   const environment = createMockEnvironment();
   const userQueries: any[] = [];
@@ -70,10 +88,14 @@ const renderAuditLog = (
           name: 'AuthorizationError',
         });
       }
-      if (isSearchRejected) {
+      if (
+        isSearchRejected === true ||
+        (isSearchRejected === 'once' && userQueries.length === 1)
+      ) {
         return {
           data: null,
           errors: [{ message: 'Forbidden', path: ['scopedUsers'] }],
+          extensions: {},
         };
       }
     }
@@ -86,7 +108,7 @@ const renderAuditLog = (
       }),
       User: () => ({
         entityId: REQUESTER_ID,
-        email: 'requester@example.com',
+        email,
       }),
     });
   };
@@ -103,14 +125,14 @@ const renderAuditLog = (
   );
   // `loadQuery` starts before the resolver queue can see the operation, so the
   // page is resolved explicitly and the queue serves the user search.
-  environment.mock.resolveMostRecentOperation(resolve);
-  environment.mock.queueOperationResolver(resolve);
-  render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+  environment.mock.resolveMostRecentOperation(
+    (operation) => resolve(operation) as GraphQLSingularResponse,
+  );
+  // One function each: the mock drops every queued copy of the one it used.
+  environment.mock.queueOperationResolver((operation) => resolve(operation));
+  environment.mock.queueOperationResolver((operation) => resolve(operation));
+  const { unmount } = render(
+    <QueryClientProvider client={queryClient}>
       <RelayEnvironmentProvider environment={environment}>
         <ErrorBoundary
           fallbackRender={({ error }) => <span>{(error as Error).name}</span>}
@@ -126,7 +148,7 @@ const renderAuditLog = (
       </RelayEnvironmentProvider>
     </QueryClientProvider>,
   );
-  return userQueries;
+  return { userQueries, unmount };
 };
 
 const TARGET = { projectId: 'target-project', domainId: 'target-domain' };
@@ -144,7 +166,7 @@ describe('ScopedAuditLog requester search', () => {
     ['any other user', 'user', TARGET, { projectIds: ['target-project'] }],
   ] as const)('%s', async (_name, role, targetScope, userScope) => {
     mockRole = role;
-    const userQueries = renderAuditLog(targetScope);
+    const { userQueries } = renderAuditLog(targetScope);
 
     expect(
       await screen.findByText(/requester@example\.com/),
@@ -162,7 +184,7 @@ describe('ScopedAuditLog requester search', () => {
     'a %s reads adminUsers',
     async (role) => {
       mockRole = role;
-      const userQueries = renderAuditLog(TARGET);
+      const { userQueries } = renderAuditLog(TARGET);
 
       expect(
         await screen.findByText(/requester@example\.com/),
@@ -175,6 +197,38 @@ describe('ScopedAuditLog requester search', () => {
       ]);
     },
   );
+
+  it('shows a changed email when the log is opened again', async () => {
+    mockRole = 'user';
+    const queryClient = new QueryClient();
+    const first = renderAuditLog(TARGET, { queryClient });
+    expect(
+      await screen.findByText(/requester@example\.com/),
+    ).toBeInTheDocument();
+    first.unmount();
+    // A suspense query is fresh for a second at least.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+
+    renderAuditLog(TARGET, { queryClient, email: 'renamed@example.com' });
+
+    // The cached email stays on screen while the new one is read.
+    expect(
+      await screen.findByText(/requester@example\.com/),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/renamed@example\.com/)).toBeInTheDocument();
+  });
+
+  it('asks a refused search again on refresh', async () => {
+    mockRole = 'user';
+    renderAuditLog(TARGET, { isSearchRejected: 'once' });
+    expect(await screen.findByText(REQUESTER_ID)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+
+    expect(
+      await screen.findByText(/requester@example\.com/),
+    ).toBeInTheDocument();
+  });
 
   it('leaves an expired session to the error boundary', async () => {
     mockRole = 'user';
@@ -190,7 +244,7 @@ describe('ScopedAuditLog requester search', () => {
     'shows only the own email when %s',
     async (_name, targetScope, isSearchRejected, searchCount) => {
       mockRole = 'user';
-      const userQueries = renderAuditLog(targetScope, {
+      const { userQueries } = renderAuditLog(targetScope, {
         requesterIds: [VIEWER_ID, REQUESTER_ID],
         isSearchRejected,
       });

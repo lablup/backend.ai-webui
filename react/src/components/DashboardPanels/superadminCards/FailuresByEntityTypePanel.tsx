@@ -69,6 +69,7 @@ export const FailedEntries: React.FC<{
         <AuditLogRows
           // The superadmin page searches every user, with no scope.
           targetScope={{}}
+          fetchKey={fetchKey}
           data={data}
           hideTriggeredBy={false}
           copyableDescription

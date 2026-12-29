@@ -12,7 +12,7 @@ import type { PanelPage } from './types';
 import { DashboardFilterContext } from './useDashboardFilters';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -50,11 +50,13 @@ vi.mock('./cards/ScopedCard', async () => {
   return {
     default: ({
       scope,
+      fetchKey,
       children,
     }: {
       scope: Parameters<typeof resolveCardScope>[0];
+      fetchKey: string;
       children: (scope: unknown, key: string) => React.ReactNode;
-    }) => children(resolveCardScope(scope), 'key'),
+    }) => children(resolveCardScope(scope), fetchKey),
   };
 });
 
@@ -62,7 +64,7 @@ const renderPanel = (
   kind: 'card' | 'custom panel',
   page: PanelPage,
   requesterId: string,
-  { isSearchRejected = false } = {},
+  { isSearchRejected = false as boolean | 'once' } = {},
 ) => {
   const environment = createMockEnvironment();
   const userQueries: Array<Record<string, unknown>> = [];
@@ -71,7 +73,10 @@ const renderPanel = (
       if (operation.request.node.params.name.includes('UserEmails')) {
         userQueries.push(operation.request.variables);
         // The server's answer to a refused search: the root field is non-null.
-        if (isSearchRejected) {
+        if (
+          isSearchRejected === true ||
+          (isSearchRejected === 'once' && userQueries.length === 1)
+        ) {
           return { data: null, errors: [{ message: 'Forbidden' }] } as any;
         }
       }
@@ -92,8 +97,9 @@ const renderPanel = (
     urlProjectId: page === 'admin' ? null : PROJECT_ID,
     currentDomain: DOMAIN,
   });
-  render(
-    <QueryClientProvider client={new QueryClient()}>
+  const queryClient = new QueryClient();
+  const panel = (fetchKey: string) => (
+    <QueryClientProvider client={queryClient}>
       <RelayEnvironmentProvider environment={environment}>
         <DashboardFilterContext
           value={{
@@ -109,12 +115,13 @@ const renderPanel = (
                   panel: {},
                   scope,
                   vars: { range: 'now-24h', refreshedAt: Date.now() },
-                  fetchKey: 'key',
+                  fetchKey,
                   manualFetchKey: 'key',
                 } as unknown as React.ComponentProps<typeof AuditLogPanel>)}
               />
             ) : (
               <AuditLogNodesPanelContent
+                fetchKey={fetchKey}
                 descriptor={
                   {} as React.ComponentProps<
                     typeof AuditLogNodesPanelContent
@@ -125,9 +132,11 @@ const renderPanel = (
           </Suspense>
         </DashboardFilterContext>
       </RelayEnvironmentProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return userQueries;
+  const { rerender } = render(panel('key'));
+  const refresh = () => rerender(panel('next'));
+  return { userQueries, refresh };
 };
 
 describe.each(['card', 'custom panel'] as const)(
@@ -137,7 +146,7 @@ describe.each(['card', 'custom panel'] as const)(
       'reads adminUsers for a %s',
       async (role) => {
         accountRole = effectiveRole = role;
-        const userQueries = renderPanel(kind, 'admin', REQUESTER_ID);
+        const { userQueries } = renderPanel(kind, 'admin', REQUESTER_ID);
 
         expect(
           await screen.findByText(/requester@example\.com/),
@@ -158,7 +167,7 @@ describe.each(['card', 'custom panel'] as const)(
       'searches the project of the page for a %s',
       async (_name, role) => {
         accountRole = effectiveRole = role;
-        const userQueries = renderPanel(kind, 'projectAdmin', REQUESTER_ID);
+        const { userQueries } = renderPanel(kind, 'projectAdmin', REQUESTER_ID);
 
         expect(
           await screen.findByText(/requester@example\.com/),
@@ -176,7 +185,7 @@ describe.each(['card', 'custom panel'] as const)(
 
     it('keeps the rows and the UUIDs when the search is refused', async () => {
       accountRole = effectiveRole = 'user';
-      const userQueries = renderPanel(kind, 'projectAdmin', REQUESTER_ID, {
+      const { userQueries } = renderPanel(kind, 'projectAdmin', REQUESTER_ID, {
         isSearchRejected: true,
       });
 
@@ -184,9 +193,23 @@ describe.each(['card', 'custom panel'] as const)(
       expect(userQueries).toHaveLength(1);
     }, 30_000);
 
+    it('asks a refused search again on refresh', async () => {
+      accountRole = effectiveRole = 'user';
+      const { refresh } = renderPanel(kind, 'projectAdmin', REQUESTER_ID, {
+        isSearchRejected: 'once',
+      });
+      expect(await screen.findByText(REQUESTER_ID)).toBeInTheDocument();
+
+      act(refresh);
+
+      expect(
+        await screen.findByText(/requester@example\.com/),
+      ).toBeInTheDocument();
+    }, 30_000);
+
     it('shows a user the own email and searches no one', async () => {
       accountRole = effectiveRole = 'user';
-      const userQueries = renderPanel(kind, 'project', VIEWER_ID);
+      const { userQueries } = renderPanel(kind, 'project', VIEWER_ID);
 
       // The member card has no actor column: the viewer is every row's actor.
       expect(

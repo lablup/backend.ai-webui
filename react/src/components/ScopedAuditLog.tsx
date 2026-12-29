@@ -104,6 +104,7 @@ export const ScopedAuditLogView = ({
   const userEmails = useScopedAuditLogUserEmails(
     _.uniq(_.compact(_.map(items, (item) => item.triggeredBy))),
     targetScope,
+    fetchKey,
   );
 
   return (

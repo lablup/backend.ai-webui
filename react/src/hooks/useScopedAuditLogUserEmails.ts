@@ -6,7 +6,7 @@ import type { useScopedAuditLogUserEmailsQuery } from '../__generated__/useScope
 import { useCurrentUserInfo } from './backendai';
 import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useEffectiveUserRole } from './useIsDomainAdmin';
-import { useBAILogger } from 'backend.ai-ui';
+import { useBAILogger, useUpdateEffect } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useDeferredValue } from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
@@ -53,6 +53,8 @@ const userEmailsQuery = graphql`
 export const useScopedAuditLogUserEmails = (
   ids: string[],
   { projectId, domainId }: AuditLogUserScope,
+  /** The fetch key of the log's refresh; a failed search is asked again then. */
+  fetchKey: string | undefined,
 ) => {
   'use memo';
   const environment = useRelayEnvironment();
@@ -78,7 +80,7 @@ export const useScopedAuditLogUserEmails = (
   };
   // Not `useLazyLoadQuery`: a refused search answers `data: null`, which Relay
   // throws past `@catch`, and the audit log rows must stay.
-  const { data } = useSuspenseTanQuery<
+  const { data, refetch } = useSuspenseTanQuery<
     useScopedAuditLogUserEmailsQuery['response'] | 'failed' | null
   >({
     queryKey: ['auditLogUserEmails', currentUser.uuid, variables],
@@ -101,9 +103,11 @@ export const useScopedAuditLogUserEmails = (
         return 'failed';
       }
     },
-    // A failure is asked again on the next mount.
-    staleTime: (query) => (query.state.data === 'failed' ? 0 : Infinity),
   });
+  // Not the `fetchKey` of `useSuspenseTanQuery`, which shows the fallback again.
+  useUpdateEffect(() => {
+    if (data === 'failed') refetch();
+  }, [fetchKey]);
   const answer = data === 'failed' ? null : data;
   const users = isAdmin ? answer?.adminUsers : answer?.scopedUsers;
   return {

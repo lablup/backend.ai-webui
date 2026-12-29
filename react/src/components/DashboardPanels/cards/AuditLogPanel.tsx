@@ -584,6 +584,8 @@ export const AuditLogRows: React.FC<{
   data: ListData;
   /** What the card reads; the requesters are searched there. */
   targetScope: AuditLogUserScope;
+  /** The fetch key of the card's refresh. */
+  fetchKey: string;
   hideTriggeredBy: boolean;
   loading: boolean;
   current: number;
@@ -598,6 +600,7 @@ export const AuditLogRows: React.FC<{
 }> = ({
   data,
   targetScope,
+  fetchKey,
   hideTriggeredBy,
   loading,
   current,
@@ -613,6 +616,7 @@ export const AuditLogRows: React.FC<{
   const userEmails = useScopedAuditLogUserEmails(
     _.uniq(_.compact(_.map(logs?.items, (log) => log.triggeredBy))),
     targetScope,
+    fetchKey,
   );
   const order = auditColumnOrder(hideTriggeredBy);
   return (
@@ -797,6 +801,7 @@ const AuditLogTable: React.FC<{
     <AuditLogRows
       data={data}
       targetScope={targetScope}
+      fetchKey={fetchKey}
       hideTriggeredBy={hideTriggeredBy}
       fitCardWidth
       showSizeChanger={false}
