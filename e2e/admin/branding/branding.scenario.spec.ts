@@ -102,19 +102,9 @@ test.describe('Branding scenarios', { tag: ['@branding'] }, () => {
     'changes server-global settings; runs only with E2E_PART=admin',
   );
 
-  test.fixme(
+  test(
     'Admin can change the logo and theme and apply them to the domain',
-    {
-      tag: ['@scenario', '@sc:branding.apply'],
-      annotation: [
-        ROUTE,
-        {
-          type: 'fixme',
-          description:
-            'The WebUI reads the public settings from /func/v2/app-config/public/get, which the v2 manager does not serve, so applied branding never shows after a reload.',
-        },
-      ],
-    },
+    { tag: ['@scenario', '@sc:branding.apply'], annotation: [ROUTE] },
     async ({ page, request, cleanup }) => {
       await signInToDomain(page, request);
       await openBranding(page);

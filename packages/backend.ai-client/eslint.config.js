@@ -1,7 +1,8 @@
-import { base } from 'eslint-config-bai';
+import { base, noFuncPath } from 'eslint-config-bai';
 
 export default [
   ...base,
+  noFuncPath,
 
   {
     ignores: ['dist/**'],

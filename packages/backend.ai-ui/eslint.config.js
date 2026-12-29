@@ -1,6 +1,7 @@
 import {
   base,
   iconGlyphRestrictions,
+  noFuncPath,
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
@@ -45,6 +46,7 @@ const i18nSchema = JSON.parse(
 export default [
   ...base,
   ...react,
+  noFuncPath,
 
   {
     languageOptions: {

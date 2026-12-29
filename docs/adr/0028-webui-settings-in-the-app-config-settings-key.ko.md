@@ -19,7 +19,7 @@
 ## Context
 
 - **What existed**: 메뉴 숨김, 세션 자원 상한, 로그인 화면 옵션 같은 WebUI 설정은 `config.toml`에만 있었다. 값을 바꾸려면 배포 파일을 고쳐 다시 배포해야 했고, 한 webserver가 서빙하는 모든 도메인이 같은 값을 썼다.
-- **What app config is**: manager가 스코프별 JSON 문서를 저장하는 곳이다. webui는 이미 테마(`publicConfigByDomain.<domain>.appearance`)와 공지(`domainConfig.announcement`)를 여기에 둔다. PUBLIC 문서는 로그인 전에 REST(`POST /func/v2/app-config/public/get`)로 익명으로 읽힌다.
+- **What app config is**: manager가 스코프별 JSON 문서를 저장하는 곳이다. webui는 이미 테마(`publicConfigByDomain.<domain>.appearance`)와 공지(`domainConfig.announcement`)를 여기에 둔다. PUBLIC 문서는 로그인 전에 REST(`POST /api/v2/app-configs/public/get`)로 익명으로 읽힌다.
 - **Why a decision is needed**: 설정이 사는 곳이 배포 파일에서 manager 문서로 옮겨 가고, 값을 바꾸는 사람이 배포 담당자에서 관리자로 바뀐다. 문서 구조, 키 이름, 파일과의 관계, 파일에 남길 키를 정해 두지 않으면 기능마다 다른 서브키가 생긴다.
 
 ## 설계도

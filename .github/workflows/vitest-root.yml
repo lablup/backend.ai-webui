@@ -19,10 +19,12 @@ on:
       - react/patches/portless@*.patch
       # Exercised by scripts/upload-release.test.ts.
       - upload-release.js
-      # Exercised by scripts/eslint-shared-restricted-syntax.test.ts.
+      # Exercised by scripts/eslint-shared-restricted-syntax.test.ts and
+      # scripts/eslint-no-func-path.test.ts.
       - packages/eslint-config-bai/**
       - react/eslint.config.js
       - packages/backend.ai-ui/eslint.config.js
+      - packages/backend.ai-client/eslint.config.js
       - pnpm-workspace.yaml
       - package.json
       - .github/workflows/vitest-root.yml

@@ -1,4 +1,5 @@
 export { base } from "./base.js";
+export { noFuncPath, noFuncPathRule } from "./no-func-path.js";
 export {
   bailinkEllipsisRestriction,
   nullFallbackErrorBoundaryRestrictions,
