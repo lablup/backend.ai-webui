@@ -90,6 +90,29 @@ the default password hash of BSD, is used, so even the server admins cannot
 know the user's password.
 :::
 
+<a id="unsupported-backendai-version"></a>
+
+### Unsupported Backend.AI version
+
+This version of the WebUI works with Backend.AI 26.10 or later. Every 26.10
+version works, including release candidates. The WebUI checks the version of the
+Backend.AI manager after you log in. If the manager is older, the WebUI does not
+open and shows the **Unsupported Backend.AI version** notice with the following
+information:
+
+- **WebUI version**: The version of the WebUI you are using.
+- **Minimum compatible Backend.AI version**: The oldest Backend.AI version this
+  WebUI works with.
+- **Current Backend.AI manager version**: The version of the manager you tried to
+  log in to.
+
+To connect to a different server, click the `Change endpoint` button in the
+notice. If the notice has no such button, ask your administrator to upgrade the
+Backend.AI manager.
+
+If you log in through a link that contains a login token (sToken), the notice
+shows the same version information but has no buttons.
+
 <a id="sso-login"></a>
 
 ### SSO login (SAML / OpenID)
@@ -163,6 +186,15 @@ By clicking the user icon in the upper-right corner, you will see the user menu.
 You can log out by selecting the `Log Out` menu item.
 
 ![=175px](../images/signout_button.webp)
+
+:::note
+If the server cannot confirm your logout, the WebUI shows the warning "Signed out
+on this device, but the server could not confirm it. Your server session may still
+be active." The login dialog then appears each time you open the WebUI, until you
+log in again or the server confirms the logout. Logging in from the login dialog
+first ends the session that is still active in the same browser, including in its
+other tabs. That session stays ended even if you enter a wrong password.
+:::
 
 :::note
 If your system has a login session timer enabled, you will be automatically
