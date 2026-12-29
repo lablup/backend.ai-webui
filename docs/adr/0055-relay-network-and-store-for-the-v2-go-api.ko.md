@@ -51,6 +51,7 @@ flowchart LR
 | Relay fetch | `createFetchFn`이 operation 글을 바꾸지 않고 `newSignedRequest('POST', '/admin/gql')`로 보내고 응답 본문 전체를 Relay에 넘긴다. 401은 `AuthorizationError`가 된다                   |
 | 구독        | 없다. `createRelayEnvironment(fetch)`는 subscribe 함수 없이 network를 만들고, `graphql-sse`는 의존성이 아니다                                                                       |
 | 도달 확인   | `Client.probeServer`가 로그인 전에 열린 경로 `/api/v2/app-configs/public/get`에 POST한다. problem+json 4xx도 응답으로 센다                                                          |
+| 옛 경로     | `bai/no-func-path` lint 규칙이 `react`, `backend.ai-ui`, `backend.ai-client` 소스의 `/func` 경로 조각을 막는다                                                                      |
 
 ### 3. 에러
 

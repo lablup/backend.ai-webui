@@ -19,7 +19,7 @@
 ## Context
 
 - **What existed**: WebUI settings such as hidden menus, session resource caps and login page options lived only in `config.toml`. Changing one meant editing the deployment file and redeploying, and every domain a webserver served used the same values.
-- **What app config is**: the manager's store of per-scope JSON documents. The webui already keeps the theme (`publicConfigByDomain.<domain>.appearance`) and the announcement (`domainConfig.announcement`) there. The PUBLIC document is read anonymously before sign-in over REST (`POST /func/v2/app-config/public/get`).
+- **What app config is**: the manager's store of per-scope JSON documents. The webui already keeps the theme (`publicConfigByDomain.<domain>.appearance`) and the announcement (`domainConfig.announcement`) there. The PUBLIC document is read anonymously before sign-in over REST (`POST /api/v2/app-configs/public/get`).
 - **Why a decision is needed**: the settings move from a deployment file to manager documents, and the person who changes them moves from whoever deploys to an administrator. Without a fixed document shape, key names, relation to the file and list of file-only keys, every feature would add its own sub-key.
 
 ## Diagram

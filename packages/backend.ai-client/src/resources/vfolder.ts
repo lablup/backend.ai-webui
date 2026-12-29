@@ -290,17 +290,7 @@ export class VFolder {
     const rqst = this.client.newSignedRequest('POST', rqstUrl, body);
     const res = await this.client._wrapWithPromise(rqst);
     const token = res['token'];
-    let tusUrl;
-    if (this.client._apiVersionMajor < 6) {
-      tusUrl = this.client._config.endpoint;
-      if (this.client._config.connectionMode === 'SESSION') {
-        tusUrl = tusUrl + '/func';
-      }
-      tusUrl = tusUrl + `${this.urlPrefix}/_/tus/upload/${token}`;
-    } else {
-      tusUrl = `${res.url}?${new URLSearchParams({ token }).toString()}`;
-    }
-    return Promise.resolve(tusUrl);
+    return `${res.url}?${new URLSearchParams({ token }).toString()}`;
   }
 
   /**
@@ -488,21 +478,6 @@ export class VFolder {
       null,
     );
     return this.client._wrapWithPromise(rqst, true);
-  }
-
-  /**
-   * Get download URL in a Virtual folder with token.
-   *
-   * @param {string} token - Temporary token to download specific file.
-   */
-  get_download_url_with_token(token: string = ''): string {
-    const params = { token };
-    let q = new URLSearchParams(params).toString();
-    if (this.client._config.connectionMode === 'SESSION') {
-      return `${this.client._config.endpoint}/func${this.urlPrefix}/_/download_with_token?${q}`;
-    } else {
-      return `${this.client._config.endpoint}${this.urlPrefix}/_/download_with_token?${q}`;
-    }
   }
 
   /**

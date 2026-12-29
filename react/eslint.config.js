@@ -1,6 +1,7 @@
 import {
   base,
   iconGlyphRestrictions,
+  noFuncPath,
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
@@ -174,6 +175,7 @@ const restrictedSyntax = [
 export default [
   ...base,
   ...react,
+  noFuncPath,
 
   {
     languageOptions: {
