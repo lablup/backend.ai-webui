@@ -95,16 +95,16 @@ describe('customThemeConfig (v2 appearance bootstrap)', () => {
           json: () => Promise.resolve(staticDoc),
         } as unknown as Response);
       }
-      if (String(url).endsWith('/func/v2/app-config/public/get')) {
+      if (String(url).endsWith('/api/v2/app-configs/public/get')) {
         return Promise.resolve({
           ok: restStatus === 200,
           status: restStatus,
           json: () =>
             Promise.resolve({
-              app_configs: [
+              items: [
                 {
-                  config_name: 'publicConfigByDomain',
-                  config: publicConfigByDomain,
+                  name: 'publicConfigByDomain',
+                  settings: publicConfigByDomain,
                 },
               ],
             }),
