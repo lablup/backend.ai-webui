@@ -8,6 +8,7 @@ import type { MaintenanceSettingListScanStatesQuery } from '../../../__generated
 import SettingList, { SettingGroup } from '../../../components/SettingList';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { Button } from '@lablup/ui-common/Button';
+import { useErrorMessageResolver } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Redo2 } from 'lucide-react';
 import { useState } from 'react';
@@ -220,6 +221,7 @@ const MaintenanceSettingList = () => {
   const [isRescanning, setIsRescanning] = useState(false);
 
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
   const environment = useRelayEnvironment();
 
@@ -262,8 +264,7 @@ const MaintenanceSettingList = () => {
               : t('maintenance.RescanImageFinished');
           },
           rejected: (data) =>
-            (data as Error | undefined)?.message ||
-            t('maintenance.RescanFailed'),
+            getErrorMessage(data, t('maintenance.RescanFailed')),
         },
       },
     });

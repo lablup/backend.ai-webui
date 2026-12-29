@@ -19,6 +19,12 @@ import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 
+const message = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+
+vi.mock('../../../app-shim', () => ({
+  App: { useApp: () => ({ message }) },
+}));
+
 vi.mock('react-i18next', async () => {
   const React = await import('react');
   return {
@@ -68,8 +74,19 @@ const EXISTING_POLICY = {
 
 type SeenOperation = { name: string; variables: Record<string, any> };
 
+const RELAY_ERROR = Object.assign(
+  new Error('No data returned for operation `%s`, got error(s): %s'),
+  { source: { errors: [{ message: 'server reason' }] } },
+);
+
+const FAILURES: Array<[string, Error, string]> = [
+  ['the reason the server gave', RELAY_ERROR, 'server reason'],
+  ['the network error', new Error('Failed to fetch'), 'Failed to fetch'],
+];
+
 const setupEnvironment = (
   existingCategoryPolicyEntityId: string | null = null,
+  updateFailure?: Error,
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const seenOperations: Array<SeenOperation> = [];
@@ -87,6 +104,7 @@ const setupEnvironment = (
       });
     }
     if (name === 'RetentionPolicySettingModalUpdateMutation') {
+      if (updateFailure) return updateFailure;
       return MockPayloadGenerator.generate(operation, {
         RetentionPolicy: () => ({
           ...EXISTING_POLICY,
@@ -154,8 +172,8 @@ const EditModalHost = ({
   );
 };
 
-const renderEditModal = () => {
-  const { environment, seenOperations } = setupEnvironment();
+const renderEditModal = (updateFailure?: Error) => {
+  const { environment, seenOperations } = setupEnvironment(null, updateFailure);
   const onRequestClose = vi.fn();
   render(
     <RelayEnvironmentProvider environment={environment}>
@@ -344,5 +362,20 @@ describe('RetentionPolicySettingModal', () => {
       expect(onRequestClose).toHaveBeenCalledWith(true);
     });
     expect(screen.getByTestId('listed-days')).toHaveTextContent('90');
+  });
+
+  it.each(FAILURES)('shows %s', async (_label, failure, shown) => {
+    const user = userEvent.setup();
+    const { onRequestClose } = renderEditModal(failure);
+
+    const daysInput = await screen.findByLabelText(
+      'retentionPolicy.RetentionPeriodDays',
+    );
+    await user.clear(daysInput);
+    await user.type(daysInput, '90');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => expect(message.error).toHaveBeenCalledWith(shown));
+    expect(onRequestClose).not.toHaveBeenCalled();
   });
 });

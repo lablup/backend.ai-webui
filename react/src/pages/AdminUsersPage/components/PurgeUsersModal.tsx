@@ -13,6 +13,7 @@ import {
   filterOutNullAndUndefined,
   useBAILogger,
   usePartialBulkFailures,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
@@ -66,6 +67,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   );
 
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const [isPending, setIsPending] = useState(false);
@@ -142,7 +144,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
         },
         onError: (error) => {
           setIsPending(false);
-          message.error(error.message);
+          message.error(getErrorMessage(error));
           logger.error(error);
           reject(error);
         },

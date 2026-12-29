@@ -6,7 +6,6 @@ import { RolePresetPermissionTableAddMutation } from '../../../__generated__/Rol
 import { RolePresetPermissionTableFragment$key } from '../../../__generated__/RolePresetPermissionTableFragment.graphql';
 import { RolePresetPermissionTableQuery } from '../../../__generated__/RolePresetPermissionTableQuery.graphql';
 import { RolePresetPermissionTableRemoveMutation } from '../../../__generated__/RolePresetPermissionTableRemoveMutation.graphql';
-import { reasonMessage } from '../../../helper/mutationError';
 import RBACPermissionGrid, {
   PERMISSION_BULK_MAX_ITEMS,
   type RBACPermissionChanges,
@@ -17,6 +16,7 @@ import {
   useBAILogger,
   useFetchKey,
   useMutationWithPromise,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
@@ -36,6 +36,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
 }) => {
   'use memo';
   const { logger } = useBAILogger();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const rolePreset = useFragment(
     graphql`
@@ -195,7 +196,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
               failures.push({
                 entityType,
                 bit,
-                message: reasonMessage(reason),
+                message: getErrorMessage(reason),
               }),
             );
           },
@@ -232,7 +233,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
               failures.push({
                 entityType,
                 bit,
-                message: reasonMessage(reason),
+                message: getErrorMessage(reason),
               }),
             );
           },

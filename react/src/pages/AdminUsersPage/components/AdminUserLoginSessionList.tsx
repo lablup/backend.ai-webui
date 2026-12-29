@@ -24,6 +24,7 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   useBAILogger,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LogOut, RotateCw, UsersRound } from 'lucide-react';
@@ -51,6 +52,7 @@ const STATUS_LABEL_KEYS = {
 const AdminUserLoginSessionList: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message, modal } = App.useApp();
   const { logger } = useBAILogger();
   const {
@@ -158,7 +160,7 @@ const AdminUserLoginSessionList: React.FC = () => {
         },
         onError: (error) => {
           logger.error(error);
-          message.error(error.message || t('loginSession.RevokeFailed'));
+          message.error(getErrorMessage(error, t('loginSession.RevokeFailed')));
           resolve();
         },
       });
@@ -183,7 +185,7 @@ const AdminUserLoginSessionList: React.FC = () => {
         },
         onError: (error) => {
           logger.error(error);
-          message.error(error.message || t('loginSession.RevokeFailed'));
+          message.error(getErrorMessage(error, t('loginSession.RevokeFailed')));
           resolve();
         },
       });

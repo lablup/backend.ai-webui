@@ -30,6 +30,7 @@ import {
   type BAIColumnType,
   type GraphQLFilter,
   BAIUnmountAfterClose,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -57,6 +58,7 @@ const clientIpMaskingFilterParser = parseAsJson<ClientIpMaskingFilter>(
 const AdminClientIpMaskingPolicyList: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const [isRefetchPending, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useUpdatableState('initial-fetch');
@@ -151,7 +153,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
         refetch();
       },
       onError: (error) => {
-        message.error(error.message);
+        message.error(getErrorMessage(error));
       },
     });
   };

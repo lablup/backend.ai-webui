@@ -54,6 +54,7 @@ import {
   useBAILogger,
   useToggle,
   useStatusPolling,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -166,6 +167,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
   const { logger } = useBAILogger();
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
 
   const bailClient = useSuspendedBackendaiClient();
@@ -337,7 +339,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           resolve();
         },
         onError: (error) => {
-          message.error(error?.message);
+          message.error(getErrorMessage(error));
           logger.error(error);
           resolve();
         },

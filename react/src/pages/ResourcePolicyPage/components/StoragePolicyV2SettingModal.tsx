@@ -30,6 +30,7 @@ import {
   SIGNED_32BIT_MAX_INT,
   GBToBytes,
   bytesToGB,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef } from 'react';
@@ -70,6 +71,7 @@ const StoragePolicyV2SettingModal: React.FC<
 > = ({ storagePolicyFrgmt = null, onOk, onCancel, ...baiModalProps }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const { message } = App.useApp();
 
@@ -161,7 +163,10 @@ const StoragePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message || t('resourcePolicy.CannotCreateStoragePolicy'),
+                getErrorMessage(
+                  error,
+                  t('resourcePolicy.CannotCreateStoragePolicy'),
+                ),
               );
             },
           });
@@ -204,7 +209,10 @@ const StoragePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message || t('resourcePolicy.CannotUpdateStoragePolicy'),
+                getErrorMessage(
+                  error,
+                  t('resourcePolicy.CannotUpdateStoragePolicy'),
+                ),
               );
             },
           });
