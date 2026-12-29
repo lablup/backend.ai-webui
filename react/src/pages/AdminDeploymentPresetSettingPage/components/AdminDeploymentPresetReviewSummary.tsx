@@ -6,6 +6,7 @@ import type { AdminDeploymentPresetFormValue } from '../../../components/AdminDe
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import SourceCodeView from '../../../components/SourceCodeView';
 import type { FormInstance } from '../../../form-engine';
+import { toResourceSlotQuantityInput } from '../../../helper/resourceSlotFormValues';
 import { useScopedImageReference } from '../../../hooks/hooksUsingRelay';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
@@ -13,7 +14,13 @@ import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { HStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
-import { BAICard, BAIFlex, BAIMetadataList, BAIText } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAIMetadataList,
+  BAIText,
+  useBAIResourceSlots,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleX } from 'lucide-react';
 import React from 'react';
@@ -75,6 +82,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
   // that getFieldsValue() omits; its overload returns `any`, so annotate here.
   const values: AdminDeploymentPresetFormValue = form.getFieldsValue(true);
   const imageReference = useScopedImageReference(values.imageId);
+  const { mergedResourceSlots } = useBAIResourceSlots();
 
   const basicInfoHasError = BASIC_INFO_FIELDS.some((f) =>
     errorFieldNames.includes(f),
@@ -302,7 +310,15 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                     ...Object.fromEntries(
                       (values.resourceSlots ?? [])
                         .filter(Boolean)
-                        .map((s) => [s?.resourceType, s?.quantity]),
+                        // The chips read the server's quantity (bytes).
+                        .map((s) => [
+                          s?.resourceType,
+                          toResourceSlotQuantityInput(
+                            s?.resourceType ?? '',
+                            s?.quantity,
+                            mergedResourceSlots,
+                          )?.quantity ?? s?.quantity,
+                        ]),
                     ),
                   } as any
                 }

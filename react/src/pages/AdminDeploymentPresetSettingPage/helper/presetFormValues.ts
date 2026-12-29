@@ -17,6 +17,7 @@ import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
 } from '../../../helper/modelServiceCommand';
+import { toResourceSlotFormValue } from '../../../helper/resourceSlotFormValues';
 import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;
@@ -62,35 +63,29 @@ export const EMPTY_MODEL_SEED: ModelConfigFormValue = {
   service: { execution: 'shell', shell: DEFAULT_MODEL_SERVICE_SHELL },
 };
 
-const BYTES_PER_GIB = 1073741824;
-const BYTES_PER_MIB = 1048576;
+type ResourceSlotFormats = Parameters<typeof toResourceSlotFormValue>[1];
 
 /** Splits resource slots into the form's fixed cpu / mem fields and the rest. */
 export const resourceSlotsToFormValue = (
   slots: Maybe<ReadonlyArray<Maybe<ResourceSlotSource>>>,
+  slotFormats: ResourceSlotFormats,
 ): Pick<AdminDeploymentPresetFormValue, 'resourceSlots'> & {
   cpu?: string;
   mem?: string;
 } => {
   const list = (slots ?? []).filter((s): s is ResourceSlotSource => s != null);
-  const cpuSlot = list.find((s) => s.slotName === 'cpu');
-  const memSlot = list.find((s) => s.slotName === 'mem');
-  let mem: string | undefined;
-  if (memSlot?.quantity) {
-    const bytes = parseFloat(memSlot.quantity);
-    const gib = bytes / BYTES_PER_GIB;
-    mem = Number.isInteger(gib)
-      ? `${gib}g`
-      : `${Math.round(bytes / BYTES_PER_MIB)}m`;
-  }
+  const formValueOf = (slot: ResourceSlotSource | undefined) => {
+    const value = slot ? toResourceSlotFormValue(slot, slotFormats) : null;
+    return value === null ? undefined : String(value);
+  };
   return {
-    cpu: cpuSlot?.quantity ? String(parseFloat(cpuSlot.quantity)) : undefined,
-    mem,
+    cpu: formValueOf(list.find((s) => s.slotName === 'cpu')),
+    mem: formValueOf(list.find((s) => s.slotName === 'mem')),
     resourceSlots: list
       .filter((s) => s.slotName !== 'cpu' && s.slotName !== 'mem')
       .map((s) => ({
         resourceType: s.slotName,
-        quantity: String(parseFloat(s.quantity)),
+        quantity: formValueOf(s) ?? '',
       })),
   };
 };
@@ -173,6 +168,7 @@ export const modelDefinitionToFormValue = (
  */
 export const revisionToPresetFormValues = (
   revision: RevisionPresetSource,
+  slotFormats: ResourceSlotFormats,
   modelRevision?: Maybe<ModelRevisionPresetSource>,
 ): Partial<AdminDeploymentPresetFormValue> => {
   const deploymentName = revision.deployment?.name;
@@ -197,7 +193,7 @@ export const revisionToPresetFormValues = (
         ? clusterMode
         : undefined,
     clusterSize: revision.clusterSize ?? undefined,
-    ...resourceSlotsToFormValue(revision.resourceSlots),
+    ...resourceSlotsToFormValue(revision.resourceSlots, slotFormats),
     environ: jsonToEntries(environ).map((e) => ({
       variable: e.name,
       value: e.value,

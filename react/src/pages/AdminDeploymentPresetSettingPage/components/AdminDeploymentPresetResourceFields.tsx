@@ -5,6 +5,7 @@
 import type { ResourceSlotTypeInfo } from '../../../components/AdminDeploymentPresetFormTypes';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
+import { toResourceSlotQuantityInput } from '../../../helper/resourceSlotFormValues';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIDynamicUnitInputNumber,
@@ -13,6 +14,8 @@ import {
   type BAINumberInputProps,
   BAISelect,
   BAITextInput,
+  isBytesResourceSlot,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import { CircleMinus } from 'lucide-react';
 import React from 'react';
@@ -64,8 +67,15 @@ export const ResourceSlotRow: React.FC<{
   listItemName: number;
   restField: object;
   resourceSlotTypes: ReadonlyArray<ResourceSlotTypeInfo>;
+  slotFormats: Parameters<typeof isBytesResourceSlot>[1];
   onRemove: () => void;
-}> = ({ listItemName, restField, resourceSlotTypes, onRemove }) => {
+}> = ({
+  listItemName,
+  restField,
+  resourceSlotTypes,
+  slotFormats,
+  onRemove,
+}) => {
   'use memo';
   const { t } = useTranslation();
 
@@ -90,6 +100,9 @@ export const ResourceSlotRow: React.FC<{
     slotType?.slotType === 'unique-count' ||
     slotType?.slotType === 'bytes';
   const precision = slotType?.numberFormat?.roundLength ?? 0;
+  // A byte count is entered in GiB.
+  const isBytes =
+    !!selectedSlotName && isBytesResourceSlot(selectedSlotName, slotFormats);
 
   const quantityLabel =
     slotType?.displayName ?? t('session.launcher.EnvironmentVariableValue');
@@ -111,13 +124,32 @@ export const ResourceSlotRow: React.FC<{
         {...restField}
         name={[listItemName, 'quantity']}
         style={{ marginBottom: 0, flex: 1 }}
-        rules={[{ required: true, message: '' }]}
+        rules={[
+          { required: true, message: '' },
+          {
+            // A value that is not a number is left out of the saved slots.
+            validator: (_rule, value) =>
+              !value ||
+              toResourceSlotQuantityInput(selectedSlotName, value, slotFormats)
+                ? Promise.resolve()
+                : Promise.reject(
+                    new Error(t('error.AllowsPositiveNumberOnly')),
+                  ),
+          },
+        ]}
         getValueFromEvent={(v: number | null) => (v != null ? String(v) : '')}
         getValueProps={(v: string) => ({
           value: v !== '' && v != null ? Number(v) : undefined,
         })}
       >
-        {isNumericType ? (
+        {isBytes ? (
+          <InputNumberWithUnit
+            aria-label={quantityLabel}
+            min={0}
+            step={1}
+            unit={resourceSlotUnit(selectedSlotName, slotFormats)}
+          />
+        ) : isNumericType ? (
           <InputNumberWithUnit
             aria-label={quantityLabel}
             min={0}

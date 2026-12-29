@@ -17,14 +17,15 @@ import { deploymentKindOf } from '../../helper/deploymentKind';
 import {
   buildModelDefinitionJson,
   entriesToJson,
-  toSlotQuantity,
 } from '../../helper/deploymentRevisionJson';
 import {
   preStartActionsToInput,
   resolveCommandShell,
 } from '../../helper/modelServiceCommand';
 import { buildPath } from '../../helper/pathBuilder';
+import { toResourceSlotQuantityInput } from '../../helper/resourceSlotFormValues';
 import { useWebUINavigate } from '../../hooks';
+import { useResourceSlotsDetails } from '../../hooks/backendai';
 import type { RuntimeVariantPresetValueEntry } from '../../hooks/useRuntimeParameterSchema';
 import AdminDeploymentPresetSettingPageContent, {
   type AdminDeploymentPresetFormValue,
@@ -35,6 +36,7 @@ import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAlert,
   BAIFlex,
+  BAISkeleton,
   isValidUUID,
   useBAILogger,
   useMutationWithPromise,
@@ -168,6 +170,9 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   const { logger } = useBAILogger();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The slot formats decide which values are bytes, so the form waits for them.
+  const { mergedResourceSlots, isLoading: isLoadingSlotFormats } =
+    useResourceSlotsDetails();
 
   // Runtime parameter state lives in `RuntimeParameterFormSection` (managed by
   // the content component, which also URL-syncs it and renders it in the review
@@ -175,8 +180,8 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   // the standalone preset values (`{ presetId, value }`) without re-rendering
   // the page on every slider/input change.
   const collectRuntimePresetValuesRef = useRef<
-    () => RuntimeVariantPresetValueEntry[]
-  >(() => []);
+    () => RuntimeVariantPresetValueEntry[] | null
+  >(() => null);
 
   // Fetch preset in edit mode (@skip avoids the request in create mode).
   const { deploymentRevisionPreset: presetFrgmt } =
@@ -501,21 +506,24 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const resourceSlotInputs = [
-        ...(values.cpu ? [{ slotName: 'cpu', quantity: values.cpu }] : []),
-        ...(values.mem ? [{ slotName: 'mem', quantity: values.mem }] : []),
-        ...(values.resourceSlots ?? []).map((slot) => ({
-          slotName: slot.resourceType,
-          quantity: slot.quantity,
-        })),
-      ].map((slot) => ({
-        slotName: slot.slotName,
-        quantity: toSlotQuantity(slot.quantity),
-      }));
-      const presetValueInputs = presetValues.map((entry) => ({
-        runtimeVariantPresetId: entry.presetId,
-        value: entry.value,
-      }));
+      const resourceSlotInputs = _.compact(
+        [
+          { resourceType: 'cpu', quantity: values.cpu },
+          { resourceType: 'mem', quantity: values.mem },
+          ...(values.resourceSlots ?? []),
+        ].map((slot) =>
+          toResourceSlotQuantityInput(
+            slot.resourceType,
+            slot.quantity,
+            mergedResourceSlots,
+          ),
+        ),
+      );
+      const presetValueInputs =
+        presetValues?.map((entry) => ({
+          runtimeVariantPresetId: entry.presetId,
+          value: entry.value,
+        })) ?? null;
       if (mode === 'edit' && presetId) {
         await commitUpdate({
           id: presetId,
@@ -547,7 +555,8 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
               values.modelDefinition,
               !!reads,
             ),
-            presetValues: presetValueInputs.length ? presetValueInputs : null,
+            // An empty list clears the saved values; null keeps them.
+            presetValues: presetValueInputs,
             deploymentDefaults: {
               openToPublic: values.openToPublic ?? null,
               replicaCount: values.replicaCount ?? null,
@@ -584,7 +593,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
               values.modelDefinition,
               !!reads,
             ),
-            presetValues: presetValueInputs.length ? presetValueInputs : null,
+            presetValues: presetValueInputs?.length ? presetValueInputs : null,
             deploymentDefaults: {
               openToPublic: values.openToPublic ?? null,
               replicaCount: values.replicaCount!,
@@ -653,20 +662,25 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
         />
       ) : null}
 
-      <AdminDeploymentPresetSettingPageContent
-        mode={mode}
-        form={form}
-        presetFrgmt={presetFrgmt}
-        sourceRevisionFrgmt={sourceRevision}
-        sourceModelRevisionFrgmt={sourceModelRevision}
-        defaultRuntimeVariantId={defaultRuntimeVariantId}
-        runtimeVariants={runtimeVariantList}
-        resourceSlotTypes={resourceSlotTypeList}
-        collectRuntimePresetValuesRef={collectRuntimePresetValuesRef}
-        onCancel={navigateToList}
-        onSubmit={handleSubmit}
-        isSubmitting={isSubmitting}
-      />
+      {isLoadingSlotFormats ? (
+        <BAISkeleton />
+      ) : (
+        <AdminDeploymentPresetSettingPageContent
+          mode={mode}
+          form={form}
+          presetFrgmt={presetFrgmt}
+          sourceRevisionFrgmt={sourceRevision}
+          sourceModelRevisionFrgmt={sourceModelRevision}
+          defaultRuntimeVariantId={defaultRuntimeVariantId}
+          runtimeVariants={runtimeVariantList}
+          resourceSlotTypes={resourceSlotTypeList}
+          slotFormats={mergedResourceSlots}
+          collectRuntimePresetValuesRef={collectRuntimePresetValuesRef}
+          onCancel={navigateToList}
+          onSubmit={handleSubmit}
+          isSubmitting={isSubmitting}
+        />
+      )}
     </BAIFlex>
   );
 };

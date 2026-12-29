@@ -2034,6 +2034,7 @@
         "button.Previous",
         "button.Yes",
         "dialog.error.Error",
+        "error.AllowsPositiveNumberOnly",
         "general.Enable",
         "general.Example",
         "general.InvalidJSONFormat",

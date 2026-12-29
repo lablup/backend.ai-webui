@@ -123,15 +123,18 @@ export interface AdminDeploymentPresetSettingPageContentProps {
   }>;
   /** Resource slot type definitions for dynamic slot key selector. */
   resourceSlotTypes?: ReadonlyArray<ResourceSlotTypeInfo>;
+  /** Which slots count bytes. Read once at mount, so load it first. */
+  slotFormats: Parameters<typeof resourceSlotsToFormValue>[1];
   /**
    * Populated with a getter that returns the current runtime-variant preset
    * values (`{ presetId, value }`). Runtime parameter state is owned here (so
    * it can be URL-synced and shown in the review step); the parent page reads
    * the collected values at submit time through this ref without re-rendering
-   * on every slider/input change.
+   * on every slider/input change. `null` while the preset definitions are not
+   * read, so the saved values are not replaced.
    */
   collectRuntimePresetValuesRef?: React.RefObject<
-    () => RuntimeVariantPresetValueEntry[]
+    () => RuntimeVariantPresetValueEntry[] | null
   >;
   onCancel?: () => void;
   onSubmit?: () => Promise<void>;
@@ -248,6 +251,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   defaultRuntimeVariantId,
   runtimeVariants = [],
   resourceSlotTypes = [],
+  slotFormats,
   collectRuntimePresetValuesRef,
   onSubmit,
   isSubmitting,
@@ -436,9 +440,10 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
 
   // Collect the touched, non-default runtime parameter values as a standalone
   // list keyed by preset id. Exposed to the parent page (for submit) via ref.
-  const collectRuntimePresetValues = (): RuntimeVariantPresetValueEntry[] => {
+  const collectRuntimePresetValues = ():
+    RuntimeVariantPresetValueEntry[] | null => {
     const groups = runtimeParamGroupsRef.current;
-    if (!groups) return [];
+    if (!groups) return null;
     return buildRuntimeVariantPresetValues(
       groups,
       readRuntimeParamStringValues(),
@@ -500,7 +505,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         clusterMode:
           preset.clusterMode === 'MULTI_NODE' ? 'MULTI_NODE' : 'SINGLE_NODE',
         clusterSize: preset.clusterSize,
-        ...resourceSlotsToFormValue(preset.resourceSlots),
+        ...resourceSlotsToFormValue(preset.resourceSlots, slotFormats),
         startupCommand: preset.startupCommand ?? undefined,
         bootstrapScript: preset.bootstrapScript ?? undefined,
         environ: jsonToEntries(preset.environ).map((e) => ({
@@ -533,6 +538,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
             {
               ...revisionToPresetFormValues(
                 sourceRevision,
+                slotFormats,
                 sourceModelRevision,
               ),
               ...(isSourceImageSelectable ? {} : { imageId: undefined }),
@@ -548,6 +554,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     sourceModelRevision,
     isSourceImageSelectable,
     defaultRuntimeVariantId,
+    slotFormats,
   ]);
 
   const applyInitialValues = useEffectEvent(() => {
@@ -598,7 +605,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
             // double-storing and a conflicting restore path.
             RUNTIME_PARAMS_NAMESPACE,
           ]) as Partial<AdminDeploymentPresetFormValue>,
-          runtimeParams: collectRuntimePresetValues(),
+          runtimeParams: collectRuntimePresetValues() ?? [],
         },
         { history: 'replace' },
       );
@@ -910,6 +917,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                           listItemName={name}
                           restField={rest}
                           resourceSlotTypes={resourceSlotTypes}
+                          slotFormats={slotFormats}
                           onRemove={() => remove(name)}
                         />
                       ))}
