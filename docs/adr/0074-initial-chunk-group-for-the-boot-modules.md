@@ -26,7 +26,7 @@ flowchart LR
 
 ### 1. `boot` is the eighth initial chunk group
 
-- **Config**: `initialChunkGroups` in `react/vite.config.ts` holds `boot` with the test `/[\\/]react[\\/]src[\\/](hooks|helper)/`, priority 10 and `tags: ['$initial']`, without `maxSize`.
+- **Config**: `initialChunkGroups` in `react/vite.config.ts` holds `boot` with the test `/[\\/]react[\\/]src[\\/](hooks|helper)[\\/]/`, priority 10 and `tags: ['$initial']`, without `maxSize`.
 - **Dependencies**: The group also takes the dependencies of its modules that no group of higher priority took, such as `react/src/jotaiStore.ts` and `react/src/global-stores.ts`.
 
 Measured 2026-12-29 on a production build:

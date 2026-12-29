@@ -26,7 +26,7 @@ flowchart LR
 
 ### 1. `boot` is the eighth initial chunk group
 
-- **Config**: `react/vite.config.ts`의 `initialChunkGroups`에 test `/[\\/]react[\\/]src[\\/](hooks|helper)/`, priority 10, `tags: ['$initial']`인 `boot`를 `maxSize` 없이 둔다.
+- **Config**: `react/vite.config.ts`의 `initialChunkGroups`에 test `/[\\/]react[\\/]src[\\/](hooks|helper)[\\/]/`, priority 10, `tags: ['$initial']`인 `boot`를 `maxSize` 없이 둔다.
 - **Dependencies**: group은 자기 모듈의 dependency 가운데 priority가 더 높은 group이 가져가지 않은 것도 가져간다. `react/src/jotaiStore.ts`와 `react/src/global-stores.ts`가 그 예다.
 
 2026-12-29에 production build로 측정한 값:
