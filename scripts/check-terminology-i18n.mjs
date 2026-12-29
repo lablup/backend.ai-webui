@@ -1631,5 +1631,6 @@ const invokedPath = (() => {
   }
 })();
 if (invokedPath === __filename) {
-  process.exit(main());
+  // Not process.exit(): it can cut off output still being written to a pipe.
+  process.exitCode = main();
 }
