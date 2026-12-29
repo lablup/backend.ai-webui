@@ -16,8 +16,8 @@ import {
 } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('./hooks', async (importOriginal) => {
-  const originalModule = await importOriginal<typeof import('./hooks')>();
+vi.mock('../hooks', async (importOriginal) => {
+  const originalModule = await importOriginal<typeof import('../hooks')>();
   return {
     ...originalModule,
     // `WebUINavigate` only calls this to wait for the client.
@@ -30,8 +30,8 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock('./hooks/useRouteScope', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./hooks/useRouteScope')>()),
+vi.mock('../hooks/useRouteScope', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useRouteScope')>()),
   useActiveProjectName: () => 'team-nlp',
 }));
 

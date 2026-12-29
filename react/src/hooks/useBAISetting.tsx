@@ -2,8 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ChatParameters } from '../components/Chat/ChatModel';
-import type { RecentSearchHit } from '../components/GlobalSearchPalette/types';
 import { backendaiOptions } from '../global-stores';
 import { applyMyUserConfig, myAppConfigState } from '../helper/appConfig';
 import { BAIAppearanceConfig } from '../helper/customThemeConfig';
@@ -16,6 +14,8 @@ import {
   USER_SETTINGS_CONFIG_KEY,
 } from '../helper/userSettingsAppConfig';
 import { jotaiStore } from '../jotaiStore';
+import type { ChatParameters } from '../types/chat';
+import type { RecentSearchHit } from '../types/globalSearch';
 import type { AgentEndpointBindings, AgentProfile } from './useAIAgent';
 import { type BAIBoardItem, BAITableColumnOverrideRecord } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue } from 'jotai';

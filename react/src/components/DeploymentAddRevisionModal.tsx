@@ -49,7 +49,6 @@ import {
 import {
   AUTOMATIC_DEFAULT_SHMEM,
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-  type ResourceAllocationFormValue,
 } from '../helper/resourceAllocationDefaults';
 import {
   toResourceSlotFormValue,
@@ -74,12 +73,15 @@ import { useMountableStorageHosts } from '../hooks/useMountableStorageHosts';
 import { useRouteScope } from '../hooks/useRouteScope';
 import {
   buildRuntimeVariantPresetValues,
-  type RuntimeParameterGroup,
   type RuntimeVariantPresetValueEntry,
 } from '../hooks/useRuntimeParameterSchema';
 import { useCommonEnvVarConfigs } from '../hooks/useVariantConfigs';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
+import type { EnvVarFormListValue } from '../types/envVar';
+import type { ImageEnvironmentFormInput } from '../types/image';
 import type { ProjectContextOrNull } from '../types/projectContext';
+import type { ResourceAllocationFormValue } from '../types/resourceAllocation';
+import type { RuntimeParameterGroup } from '../types/runtimeParameter';
 import type {
   ModelHealthCheckFormValue,
   PreStartActionFormValue,
@@ -91,12 +93,10 @@ import type {
   DeploymentFirstRevisionModalProps,
   DeploymentInitialRevisionInput,
 } from './DeploymentSettingModal';
-import EnvVarFormList, { type EnvVarFormListValue } from './EnvVarFormList';
+import EnvVarFormList from './EnvVarFormList';
 import FolderCreateModal from './FolderCreateModal';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import ImageEnvironmentSelectFormItems, {
-  type ImageEnvironmentFormInput,
-} from './ImageEnvironmentSelectFormItems';
+import ImageEnvironmentSelectFormItems from './ImageEnvironmentSelectFormItems';
 import ModelCardDrawer from './ModelCardDrawer';
 import ModelCardSelect from './ModelCardSelect';
 import ModelServiceHealthCheckFormItems from './ModelServiceFormItems/ModelServiceHealthCheckFormItems';

@@ -18,7 +18,7 @@ import {
   UNIFIED_SLOT_TAG_PREFIX,
   isUnifiedAcceleratorSlot,
 } from '../helper/unifiedAcceleratorSlot';
-import type { SessionLauncherFormValue } from '../pages/SessionLauncherPage/SessionLauncherPage';
+import type { SessionLauncherFormValue } from '../types/sessionLauncher';
 import { useSetBAINotification } from './useBAINotification';
 import {
   useCurrentProjectValue,

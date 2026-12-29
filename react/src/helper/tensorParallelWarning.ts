@@ -5,7 +5,7 @@
 import type {
   RuntimeParameterGroup,
   RuntimeVariantPresetDef,
-} from '../hooks/useRuntimeParameterSchema';
+} from '../types/runtimeParameter';
 
 /**
  * Helpers that relate a runtime variant's tensor-parallelism (TP) parameter to

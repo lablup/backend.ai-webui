@@ -2,13 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ResourceNumbersOfSession } from '../components/ResourceNumbersOfSession';
+import type { ResourceAllocationFormValue } from '../types/resourceAllocation';
 import { getUnifiedSlotNameFromTag } from './unifiedAcceleratorSlot';
 import * as _ from 'lodash-es';
 
-type ResourceNumbersResource = React.ComponentProps<
-  typeof ResourceNumbersOfSession
->['resource'];
+type ResourceNumbersResource = ResourceAllocationFormValue['resource'];
 
 type SlotQuantity = {
   readonly slotName: string;

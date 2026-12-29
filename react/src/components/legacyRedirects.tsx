@@ -25,9 +25,9 @@
  * read the dynamic param (`:deploymentId` / `:serviceId` / `:presetId` /
  * `:artifactId`) and forward it.
  */
-import WebUINavigate from './components/WebUINavigate';
-import { buildPath, RouteScope, FeatureKey } from './helper/pathBuilder';
-import { useActiveProjectName } from './hooks/useRouteScope';
+import { buildPath, RouteScope, FeatureKey } from '../helper/pathBuilder';
+import { useActiveProjectName } from '../hooks/useRouteScope';
+import WebUINavigate from './WebUINavigate';
 import { BAIAlert, BAIFlex } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';

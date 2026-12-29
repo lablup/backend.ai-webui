@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ChatParameters } from './ChatModel';
+import type { ChatParameters } from '../../types/chat';
 import { ChatParametersSliders } from './ChatParametersSliders';
 import { Button } from '@lablup/ui-common/Button';
 import { Popover } from '@lablup/ui-common/Popover';

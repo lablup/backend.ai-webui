@@ -97,7 +97,7 @@ const RouteAccessGuard = React.lazy(
   () => import('./components/RouteAccessGuard'),
 );
 const loadMenuRedirects = () => import('./components/MenuRedirects');
-const loadLegacyRedirects = () => import('./legacyRedirects');
+const loadLegacyRedirects = () => import('./components/legacyRedirects');
 const DefaultMenuRedirect = React.lazy(() =>
   loadMenuRedirects().then((m) => ({ default: m.DefaultMenuRedirect })),
 );
@@ -1914,7 +1914,7 @@ export const routes: RouteObject[] = [
         <DefaultProvidersForReactRoot>
           <STokenGuard preloadShell>
             <Suspense>
-              <LoginView />
+              <LoginView onManagerSupported={preloadAfterSignIn} />
             </Suspense>
             {/* Signed-out visitors never load the shell; LoginView stays up
                 until MainLayout dispatches `main-layout-ready`. */}
@@ -1988,7 +1988,7 @@ export const routes: RouteObject[] = [
                   // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                   fallback={null}
                 >
-                  <LoginView />
+                  <LoginView onManagerSupported={preloadAfterSignIn} />
                 </ErrorBoundary>
                 <ErrorBoundary
                   // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049

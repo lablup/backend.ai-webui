@@ -2,7 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { HitTranslator, SearchHit, SearchHitKind } from './types';
+import type { SearchHitKind } from '../../types/globalSearch';
+import type { HitTranslator, SearchHit } from './types';
 import Fuse from 'fuse.js';
 import * as _ from 'lodash-es';
 

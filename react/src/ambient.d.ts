@@ -29,7 +29,7 @@ interface BackendAIOptions {
   exists(key: string, namespace?: string): boolean;
 }
 
-type BackendAIClient = import('./hooks').BackendAIClient;
+type BackendAIClient = import('./types/backendAIClient').BackendAIClient;
 
 declare module globalThis {
   // eslint-disable-next-line no-var

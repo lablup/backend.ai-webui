@@ -8,7 +8,7 @@ import {
   MergedResourceLimits,
   ResourcePreset,
 } from '../../hooks/useResourceLimitAndRemaining';
-import { Image } from '../ImageEnvironmentSelectFormItems';
+import type { Image } from '../../types/image';
 import { getUnavailableSlotNames } from '../ResourcePresetSelect';
 import {
   getAllocatablePresetIds,

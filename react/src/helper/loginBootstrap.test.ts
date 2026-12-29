@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { BackendAIClient } from '../hooks';
+import type { BackendAIClient } from '../types/backendAIClient';
 import {
   LoginBootstrapIncompleteError,
   UnsupportedManagerVersionError,

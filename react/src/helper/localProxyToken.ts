@@ -1,4 +1,4 @@
-import { type BackendAIClient } from '../hooks';
+import type { BackendAIClient } from '../types/backendAIClient';
 
 /**
  * Request the local (v1) wsproxy's per-instance secret token (FR-3227).

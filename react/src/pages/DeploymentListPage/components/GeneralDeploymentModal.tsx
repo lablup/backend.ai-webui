@@ -18,13 +18,9 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import CreationRefusalBanner from '../../../components/CreationRefusalBanner';
 import type { DeploymentAddRevisionModalCreatedRevision } from '../../../components/DeploymentAddRevisionModal';
-import EnvVarFormList, {
-  type EnvVarFormListValue,
-} from '../../../components/EnvVarFormList';
+import EnvVarFormList from '../../../components/EnvVarFormList';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
-import ImageEnvironmentSelectFormItems, {
-  type ImageEnvironmentFormInput,
-} from '../../../components/ImageEnvironmentSelectFormItems';
+import ImageEnvironmentSelectFormItems from '../../../components/ImageEnvironmentSelectFormItems';
 import ResourceAllocationFormItems from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import {
   getSupportedAcceleratorTypes,
@@ -40,7 +36,6 @@ import {
 import {
   AUTOMATIC_DEFAULT_SHMEM,
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-  type ResourceAllocationFormValue,
 } from '../../../helper/resourceAllocationDefaults';
 import {
   toResourceSlotFormValue,
@@ -53,7 +48,10 @@ import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHost
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
+import type { EnvVarFormListValue } from '../../../types/envVar';
+import type { ImageEnvironmentFormInput } from '../../../types/image';
 import type { ProjectContext } from '../../../types/projectContext';
+import type { ResourceAllocationFormValue } from '../../../types/resourceAllocation';
 import { Banner } from '@lablup/ui-common/Banner';
 import { useTheme } from '@lablup/ui-common/theme';
 import {

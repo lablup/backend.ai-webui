@@ -12,7 +12,7 @@ import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContext } from '../../../types/projectContext';
-import type { SessionLauncherFormValue } from '../SessionLauncherPage';
+import type { SessionLauncherFormValue } from '../../../types/sessionLauncher';
 import {
   BAIVFolderMountConfigInput,
   mountableVFolderScope,

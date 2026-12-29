@@ -18,10 +18,8 @@ import {
   deriveCommandModeState,
 } from '../../../helper/modelServiceCommand';
 import { toResourceSlotFormValue } from '../../../helper/resourceSlotFormValues';
-import type {
-  RuntimeParameterGroup,
-  RuntimeVariantPresetValueEntry,
-} from '../../../hooks/useRuntimeParameterSchema';
+import type { RuntimeVariantPresetValueEntry } from '../../../hooks/useRuntimeParameterSchema';
+import type { RuntimeParameterGroup } from '../../../types/runtimeParameter';
 import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;

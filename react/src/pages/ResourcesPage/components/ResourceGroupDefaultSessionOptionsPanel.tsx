@@ -6,8 +6,8 @@ import { ResourceGroupDefaultSessionOptionsPanelFragment$key } from '../../../__
 import { ResourceGroupDefaultSessionOptionsPanelQuery } from '../../../__generated__/ResourceGroupDefaultSessionOptionsPanelQuery.graphql';
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import { formatDuration } from '../../../helper';
-import { ResourceAllocationFormValue } from '../../../helper/resourceAllocationDefaults';
 import { getSchedulingProfilePath } from '../../../helper/schedulingProfilePath';
+import type { ResourceAllocationFormValue } from '../../../types/resourceAllocation';
 import ResourceGroupDefaultSessionOptionsModal from './ResourceGroupDefaultSessionOptionsModal';
 import './ResourceGroupDefaultSessionOptionsPanel.css';
 import ResourceGroupOptionsSection from './ResourceGroupOptionsSection';

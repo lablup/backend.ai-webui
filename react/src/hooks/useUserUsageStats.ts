@@ -2,7 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { UserStatsData, useSuspendedBackendaiClient } from '.';
+import { useSuspendedBackendaiClient } from '.';
+import type { UserStatsData } from '../types/backendAIClient';
 import { useSuspenseTanQuery } from './reactQueryAlias';
 
 type Options = {

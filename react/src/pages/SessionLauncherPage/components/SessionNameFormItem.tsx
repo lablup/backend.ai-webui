@@ -10,10 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 interface SessionNameFormItemProps extends FormItemProps {}
 
-export interface SessionNameFormItemValue {
-  sessionName: string;
-}
-
 const SessionNameFormItem: React.FC<SessionNameFormItemProps> = ({
   ...formItemProps
 }) => {

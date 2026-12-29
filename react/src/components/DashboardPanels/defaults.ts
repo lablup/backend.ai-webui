@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { DEFAULT_SESSION_GRID_VIEW } from '../../helper/sessionResourceGridData';
-import { generateUUID } from '../../helper/uuid';
+import { generateUUID } from '../../uuid';
 import { resolveChart } from './chartSources';
 import { DEFAULT_RANGE, isStoredRange } from './panelSettings';
 import { chartUsesPeriod } from './types';

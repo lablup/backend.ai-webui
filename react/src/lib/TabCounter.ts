@@ -9,7 +9,7 @@
  *
  * TypeScript version for React consumption.
  */
-import { generateUUID } from '../helper/uuid';
+import { generateUUID } from '../uuid';
 
 interface TabData {
   url?: string;

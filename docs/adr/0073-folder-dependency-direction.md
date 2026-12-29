@@ -53,7 +53,7 @@ A row is above the rows after it.
 
 | Layer        | Path (under `react/src/`)                                                                                                                                                                                  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Entry files  | `index.tsx`, `App.tsx`, `routes.tsx`, `legacyRedirects.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                                               |
+| Entry files  | `index.tsx`, `App.tsx`, `routes.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                                               |
 | `pages`      | `pages/`                                                                                                                                                                                                   |
 | `components` | `components/`, `astryx-theme/`                                                                                                                                                                             |
 | `hooks`      | `hooks/`                                                                                                                                                                                                   |

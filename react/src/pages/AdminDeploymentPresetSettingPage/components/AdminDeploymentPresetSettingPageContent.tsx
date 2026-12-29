@@ -31,10 +31,10 @@ import { useCurrentDomain } from '../../../hooks';
 import {
   buildRuntimeVariantPresetValues,
   collectTouchedRuntimePresetParams,
-  type RuntimeParameterGroup,
   type RuntimeVariantPresetValueEntry,
 } from '../../../hooks/useRuntimeParameterSchema';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
+import type { RuntimeParameterGroup } from '../../../types/runtimeParameter';
 import {
   EMPTY_MODEL_SEED,
   mergeURLFormValues,

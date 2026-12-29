@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { tEn as resolveEn } from '../../../__test__/i18nBundles';
+import type { RecentSearchHit } from '../../types/globalSearch';
 import { PALETTE_ACTIONS } from './actions';
 import type { MenuHitSource } from './buildHits';
 import {
@@ -13,7 +14,7 @@ import {
   warmGlobalSearch,
 } from './searchArtifacts';
 import { getSearchIndex } from './searchIndex.types';
-import type { HitTranslator, RecentSearchHit, SearchContext } from './types';
+import type { HitTranslator, SearchContext } from './types';
 import type { i18n as I18n } from 'i18next';
 import * as _ from 'lodash-es';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

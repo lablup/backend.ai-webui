@@ -2,11 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { PortSelectFormValues } from '../types/sessionLauncher';
 import * as _ from 'lodash-es';
-
-export interface PortSelectFormValues {
-  ports: string[];
-}
 
 export const MIN_PORT = 1024;
 export const MAX_PORT = 65535;

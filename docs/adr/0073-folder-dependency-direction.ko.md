@@ -53,7 +53,7 @@ flowchart TD
 
 | 계층         | 경로 (`react/src/` 기준)                                                                                                                                                                                   |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 진입 파일    | `index.tsx`, `App.tsx`, `routes.tsx`, `legacyRedirects.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                                               |
+| 진입 파일    | `index.tsx`, `App.tsx`, `routes.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                                               |
 | `pages`      | `pages/`                                                                                                                                                                                                   |
 | `components` | `components/`, `astryx-theme/`                                                                                                                                                                             |
 | `hooks`      | `hooks/`                                                                                                                                                                                                   |

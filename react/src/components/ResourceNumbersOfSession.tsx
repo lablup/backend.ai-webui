@@ -2,9 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ResourceAllocationFormValue } from '../helper/resourceAllocationDefaults';
 import { isUnifiedAcceleratorSlot } from '../helper/unifiedAcceleratorSlot';
 import { useResourceSlotsDetails } from '../hooks/backendai';
+import type { ResourceAllocationFormValue } from '../types/resourceAllocation';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';

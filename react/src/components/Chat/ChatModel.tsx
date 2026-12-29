@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AIAgent } from '../../hooks/useAIAgent';
+import type { ChatParameters } from '../../types/chat';
 import { APICallError } from 'ai';
 import type { UIMessage } from 'ai';
 
@@ -16,15 +17,6 @@ export interface ChatProviderData {
   agentId?: string;
   modelId?: string;
   apiKey?: string;
-}
-
-export interface ChatParameters {
-  maxOutputTokens: number;
-  temperature: number;
-  topP: number;
-  topK: number;
-  frequencyPenalty: number;
-  presencePenalty: number;
 }
 
 export type ChatMessage = UIMessage;

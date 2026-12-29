@@ -11,8 +11,11 @@
  * inspection and regresses silently when routes are added or moved, so we
  * pin it here with `matchRoutes` (the exact matcher the data router uses).
  */
+import LoginView from './components/LoginView';
 import { DOMAIN_ADMIN_PAGE_KEY_SET } from './hooks/useWebUIMenuItems';
-import { mainLayoutChildRoutes } from './routes';
+import { preloadAfterSignIn } from './preload';
+import { mainLayoutChildRoutes, routes } from './routes';
+import { Children, isValidElement, type ReactNode } from 'react';
 import { matchRoutes, type RouteObject } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
@@ -163,5 +166,24 @@ describe('the admin pages of a domain admin', () => {
     const keys = new Set<string>();
     collectAdminAccessMenuKeys(adminRoute?.children ?? [], 'admin', keys);
     expect([...keys].sort()).toEqual([...DOMAIN_ADMIN_PAGE_KEY_SET].sort());
+  });
+});
+
+describe('only the login routes that lead to the shell preload (ADR 0073)', () => {
+  const preloadsOf = (node: ReactNode): unknown[] =>
+    Children.toArray(node).flatMap((child) => {
+      if (!isValidElement<Record<string, unknown>>(child)) return [];
+      return child.type === LoginView
+        ? [child.props.onManagerSupported]
+        : preloadsOf(child.props.children as ReactNode);
+    });
+
+  it.each([
+    ['/', [preloadAfterSignIn, preloadAfterSignIn]],
+    ['/interactive-login', [undefined]],
+    ['/cli-login', [undefined]],
+  ])('%s', (path, expected) => {
+    const route = routes.find((r) => r.path === path);
+    expect(preloadsOf(route?.element)).toEqual(expected);
   });
 });

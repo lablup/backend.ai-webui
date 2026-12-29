@@ -9,7 +9,7 @@ import {
 import { useWebUINavigate } from '../../../hooks';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useProjectPath } from '../../../hooks/useRouteScope';
-import type { SessionLauncherFormValue } from '../../../pages/SessionLauncherPage/SessionLauncherPage';
+import type { SessionLauncherFormValue } from '../../../types/sessionLauncher';
 import { DeploymentFirstRevisionModal } from '../../DeploymentAddRevisionModal';
 import DeploymentSettingModal from '../../DeploymentSettingModal';
 import FolderCreateModal from '../../FolderCreateModal';

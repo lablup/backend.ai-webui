@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { generateUUID } from '../../helper/uuid';
 import {
   AGENT_PREFILL_PARAM,
   DASHBOARD_DRAFT_PARAM,
   WEBUI_URL_SOFT_LIMIT,
 } from '../../helper/webmcpConstants';
+import { generateUUID } from '../../uuid';
 import {
   actionTargetId,
   BOARD_COLUMNS,

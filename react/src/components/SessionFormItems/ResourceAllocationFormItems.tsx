@@ -8,7 +8,6 @@ import {
   type Store,
   useFormValidateMessages,
 } from '../../form-engine';
-import type { ResourceAllocationFormValue } from '../../helper/resourceAllocationDefaults';
 import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import {
   useResourceSlots,
@@ -22,12 +21,10 @@ import {
 } from '../../hooks/useResourceLimitAndRemaining';
 import { useSessionResourcePresets } from '../../hooks/useSessionResourcePresets';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
+import type { Image, ImageEnvironmentFormInput } from '../../types/image';
 import { ProjectContext } from '../../types/projectContext';
+import type { ResourceAllocationFormValue } from '../../types/resourceAllocation';
 import AgentSelect from '../AgentSelect';
-import {
-  Image,
-  ImageEnvironmentFormInput,
-} from '../ImageEnvironmentSelectFormItems';
 import InputNumberWithSlider from '../InputNumberWithSlider';
 import ResourcePresetSelect, {
   toSessionResourcePreset,
