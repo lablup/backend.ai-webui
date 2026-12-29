@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { PermissionDeniedError } from '../../helper/permissionDenied';
 import {
   DashboardRefreshProvider,
   useDashboardRefreshScheduler,
@@ -22,6 +21,7 @@ import {
 } from './panelPermission';
 import type { DashboardBoard, PanelDefinition } from './types';
 import { act, render, renderHook, screen } from '@testing-library/react';
+import { PermissionDeniedError } from 'backend.ai-ui';
 import React from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { describe, expect, it, vi } from 'vitest';

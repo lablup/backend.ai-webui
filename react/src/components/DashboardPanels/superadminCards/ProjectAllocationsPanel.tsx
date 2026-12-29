@@ -7,7 +7,6 @@ import type {
   ProjectAllocationsPanelQuery,
   ProjectAllocationsPanelQuery$data,
 } from '../../../__generated__/ProjectAllocationsPanelQuery.graphql';
-import { isPermissionDenied } from '../../../helper/permissionDenied';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import ScopedCard from '../cards/ScopedCard';
@@ -23,6 +22,7 @@ import {
   BAISkeleton,
   BAITable,
   useBAIResourceSlots,
+  isPermissionDenied,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue } from 'react';

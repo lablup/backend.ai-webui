@@ -9,6 +9,7 @@ import {
   type ContainerRegistryNamespaceScanState,
 } from '../__generated__/useScanImageStateQuery.graphql';
 import { usePainKiller } from './usePainKiller';
+import { thrownPermissionDeniedCode } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import {
@@ -331,10 +332,10 @@ export const useDescribeScanImageError = () => {
     if (error?.isTimeout) {
       return t('environment.ImportImageScanTimedOut');
     }
-    const statusCode = error?.statusCode;
-    if (statusCode === 403 || error?.error_code?.endsWith('_forbidden')) {
+    if (thrownPermissionDeniedCode(error)) {
       return messages.forbidden;
     }
+    const statusCode = error?.statusCode;
     // `client.ts` stamps 408 on both its own 30s deadline and a user abort;
     // the manager keeps scanning either way, so a retry is safe.
     if (statusCode === 408) {

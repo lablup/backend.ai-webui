@@ -27,6 +27,7 @@ import {
   BAIText,
   formatNumber,
   useBAIBreakpoint,
+  isPermissionDeniedCode,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -50,7 +51,7 @@ import {
 } from 'recharts';
 
 // The refusals the card explains; any other failure is its error boundary's.
-const REFUSAL = /_(bad-request|forbidden|too-many-requests)$/;
+const REFUSAL = /_(bad-request|too-many-requests)$/;
 
 interface SessionUsageTrendProps {
   sessionFrgmt: SessionUsageTrendFragment$key;
@@ -222,7 +223,12 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
         return { range, series: data?.scopedSessionMetric.result ?? [] };
       } catch (error) {
         const code = getErrorCode(error) ?? '';
-        if (!isMetricStoreError(code) && !REFUSAL.test(code)) throw error;
+        if (
+          !isMetricStoreError(code) &&
+          !REFUSAL.test(code) &&
+          !isPermissionDeniedCode(code)
+        )
+          throw error;
         return { range, series: [], code };
       }
     },
@@ -258,7 +264,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
       ? t('session.usageTrend.NoPreset')
       : isMetricStoreError(code)
         ? t('session.usageTrend.StoreUnavailable')
-        : code.endsWith('_forbidden')
+        : isPermissionDeniedCode(code)
           ? t('session.usageTrend.Forbidden')
           : code.endsWith('_too-many-requests')
             ? t('session.usageTrend.TooManyRequests')

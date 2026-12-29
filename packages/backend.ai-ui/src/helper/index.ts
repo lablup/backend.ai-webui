@@ -9,6 +9,7 @@ export * from './formatNumber';
 export * from './resourceSlot';
 export * from './inputValidationError';
 export * from './lazyWithPreload';
+export * from './permissionDenied';
 export * from './runtimeVariantPresetUI';
 export * from './unitConversion';
 export * from './updateInput';

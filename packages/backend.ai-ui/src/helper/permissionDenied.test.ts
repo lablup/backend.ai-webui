@@ -5,6 +5,7 @@
 import {
   PermissionDeniedError,
   isPermissionDenied,
+  isPermissionDeniedCode,
   thrownPermissionDeniedCode,
 } from './permissionDenied';
 import { describe, expect, it } from 'vitest';
@@ -61,5 +62,32 @@ describe('thrownPermissionDeniedCode', () => {
         new PermissionDeniedError('user_auth_forbidden'),
       ),
     ).toBe('user_auth_forbidden');
+  });
+});
+
+describe('a denial on every path', () => {
+  const code = 'image_read_forbidden';
+
+  it.each([
+    [
+      'a GraphQL error',
+      { source: { errors: [{ extensions: { code } }] } },
+      code,
+    ],
+    [
+      'a REST error',
+      { isError: true, statusCode: 403, error_code: code },
+      code,
+    ],
+    ['a 403 without a code', { isError: true, statusCode: 403 }, 'forbidden'],
+    ['a 401', { isError: true, statusCode: 401, error_code: code }, null],
+  ])('reads %s', (_name, error, expected) => {
+    expect(thrownPermissionDeniedCode(error)).toBe(expected);
+  });
+
+  it('reads the same code among the errors of a field', () => {
+    expect(isPermissionDenied([{ extensions: { code } }])).toBe(true);
+    expect(isPermissionDeniedCode(code)).toBe(true);
+    expect(isPermissionDeniedCode(undefined)).toBe(false);
   });
 });

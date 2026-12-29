@@ -30,6 +30,7 @@ import {
   BAISkeleton,
   BAIText,
   INITIAL_FETCH_KEY,
+  isPermissionDeniedCode,
   useBAIBreakpoint,
   useFetchKey,
 } from 'backend.ai-ui';
@@ -121,9 +122,10 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   if (
     result &&
     !result.ok &&
-    !result.errors.every((error) =>
-      /_(forbidden|not-found)$/.test(getErrorCode(error) ?? ''),
-    )
+    !result.errors.every((error) => {
+      const code = getErrorCode(error) ?? '';
+      return isPermissionDeniedCode(code) || code.endsWith('_not-found');
+    })
   ) {
     throw new Error(
       result.errors.map((error) => getErrorCode(error)).join(', ') ||

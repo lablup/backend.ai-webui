@@ -23,7 +23,8 @@ let queryData: Record<string, unknown> = {};
 let queryVariables: Record<string, unknown> = {};
 let mockIsDomainAdmin = false;
 
-vi.mock('backend.ai-ui', () => ({
+vi.mock('backend.ai-ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('backend.ai-ui')>()),
   useBAILogger: () => ({ logger }),
 }));
 vi.mock('react-relay', () => ({

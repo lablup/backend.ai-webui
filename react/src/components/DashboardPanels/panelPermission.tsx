@@ -2,15 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { useDashboardRefreshScheduler } from './DashboardRefreshContext';
+import { Text } from '@lablup/ui-common/Text';
 import {
+  useBAILogger,
   PermissionDeniedError,
   isPermissionDenied,
   permissionDeniedCode,
   thrownPermissionDeniedCode,
-} from '../../helper/permissionDenied';
-import { useDashboardRefreshScheduler } from './DashboardRefreshContext';
-import { Text } from '@lablup/ui-common/Text';
-import { useBAILogger } from 'backend.ai-ui';
+} from 'backend.ai-ui';
 import React, { createContext, use, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';

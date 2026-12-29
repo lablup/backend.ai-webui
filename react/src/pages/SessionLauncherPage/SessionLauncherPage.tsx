@@ -15,6 +15,7 @@ import ResourceAllocationFormItems from '../../components/SessionFormItems/Resou
 import SessionTemplateModal from '../../components/SessionTemplateModal';
 import { Form, type FormInstance } from '../../form-engine';
 import { formatDuration } from '../../helper';
+import { parseForbiddenCode } from '../../helper/forbiddenError';
 import { RESOURCE_ALLOCATION_INITIAL_FORM_VALUES } from '../../helper/resourceAllocationDefaults';
 import {
   type LauncherStepKey,
@@ -450,13 +451,14 @@ const SessionLauncherPageContent: React.FC<{
         // If there are any failed session creations, show the first error message
         if (results?.rejected && results.rejected.length > 0) {
           const error = results.rejected[0].reason;
+          const forbidden = parseForbiddenCode(error?.error_code);
           if (error?.error_code === 'session_create_already-exists') {
             app.modal.error({
               title: t('session.launcher.SessionAlreadyExists'),
             });
           } else if (
-            error?.error_code === 'storage_access_forbidden' ||
-            error?.error_code === 'vfolder_access_forbidden'
+            forbidden?.action === 'access' &&
+            (forbidden.target === 'storage' || forbidden.target === 'vfolder')
           ) {
             app.modal.error({
               title: t('session.launcher.StorageAccessForbidden'),

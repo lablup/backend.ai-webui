@@ -2,10 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  PermissionDeniedError,
-  permissionDeniedCode,
-} from '../../helper/permissionDenied';
 import { readSecondary } from './panelPermission';
 import {
   MAX_BUCKETS,
@@ -13,6 +9,7 @@ import {
   type BucketPlan,
   type DateTimeWindow,
 } from './timeRange';
+import { PermissionDeniedError, permissionDeniedCode } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import type { Result } from 'relay-runtime';
 

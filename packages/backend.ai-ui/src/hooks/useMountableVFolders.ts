@@ -3,6 +3,7 @@ import type {
   VFolderScope,
 } from '../__generated__/BAIScopedVFolderSelectQuery.graphql';
 import type { useMountableVFoldersAutoMountedQuery } from '../__generated__/useMountableVFoldersAutoMountedQuery.graphql';
+import { isPermissionDenied } from '../helper/permissionDenied';
 import { useFetchKey } from './useFetchKey';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -122,9 +123,7 @@ export const useSuspendedAutoMountedVFolders = ({
   const loadError: AutoMountedVFoldersLoadError | undefined =
     scopedVFolderAutoMounts.ok
       ? undefined
-      : _.some(scopedVFolderAutoMounts.errors, (error) =>
-            _.endsWith(_.get(error, 'extensions.code'), '_forbidden'),
-          )
+      : isPermissionDenied(scopedVFolderAutoMounts.errors)
         ? 'forbidden'
         : 'failed';
   const autoMountedFolders: Array<AutoMountedFolder> = _.compact(
