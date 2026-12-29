@@ -55,6 +55,8 @@ import React, {
   type ReactNode,
 } from 'react';
 
+export { default as BAIAlertDialog } from './BAIAlertDialog';
+export type { BAIAlertDialogProps } from './BAIAlertDialog';
 export { message, modal };
 export type { MessageApi, ModalApi, AppShimMessageConfig };
 export type {
