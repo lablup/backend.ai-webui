@@ -23,6 +23,7 @@ import { useThemeMode } from '../hooks/useThemeMode';
 import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
 import I18nKeyMarkers, { appendI18nKeyMarker } from './I18nKeyMarkers';
+import LoginSessionExpiredNotifier from './LoginSessionExpiredNotifier';
 import NotificationHost from './NotificationHost';
 import { useTheme } from '@lablup/ui-common/theme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -293,6 +294,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                             the Suspense below so toasts work on every route and
                             in both anonymous and authenticated states. */}
                       <NotificationHost />
+                      <LoginSessionExpiredNotifier />
                       {process.env.NODE_ENV === 'development' && (
                         <I18nKeyMarkers />
                       )}

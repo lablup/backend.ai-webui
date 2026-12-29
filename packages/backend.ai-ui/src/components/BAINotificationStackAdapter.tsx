@@ -50,6 +50,8 @@ export interface BAINotificationSource {
   /** Presence enables the action button; navigation itself stays in the hook. */
   to?: unknown;
   toText?: string;
+  onAction?: () => void;
+  isClosable?: boolean;
   open?: boolean;
   backgroundTask?: {
     status: 'pending' | 'rejected' | 'resolved';
@@ -152,9 +154,10 @@ export function toBAINotificationStackItems<T extends BAINotificationSource>(
           // 0% bar, which reads as "stuck". An indeterminate bar reads as "busy".
           isProgressIndeterminate: isPending && percent === undefined,
           actionText: getActionText?.(notification) ?? notification.toText,
-          onAction: notification.to
-            ? () => onNavigate?.(notification)
-            : undefined,
+          onAction:
+            notification.onAction ??
+            (notification.to ? () => onNavigate?.(notification) : undefined),
+          isClosable: notification.isClosable,
           onRetry: notification.onRetry ?? undefined,
           onCancel: notification.onCancel ?? undefined,
           cancelText,

@@ -3,8 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { isActAsDebugMode } from '../helper/actAs';
+import { isLoginSessionExpiredState } from '../helper/loginSessionExpired';
 import { useActiveErrorBoundaryControl } from '../hooks/useActiveErrorBoundary';
-import { isLoginSessionExpiredState } from './LoginSessionExtendButton';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';

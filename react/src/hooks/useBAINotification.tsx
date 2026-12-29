@@ -46,6 +46,10 @@ export interface BAINotificationArgs {
    */
   duration?: number | null;
   type?: 'success' | 'info' | 'warning' | 'error';
+  /** `false` removes the floating notice's close button. */
+  isClosable?: boolean;
+  /** The action button when there is no `to`; its label is `toText`. */
+  onAction?: () => void;
 }
 
 // Helper type to ensure promise and onChange.resolved have matching types
