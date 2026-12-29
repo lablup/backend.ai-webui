@@ -26,8 +26,8 @@ import {
 } from '../../../helper/deploymentStatusCategory';
 import { buildPath } from '../../../helper/pathBuilder';
 import { useWebUILocation, useWebUINavigate } from '../../../hooks';
+import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
-import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
@@ -68,7 +68,7 @@ export interface AdminDeploymentProps {
 
 const AdminDeployment = ({ kind, tableSettings }: AdminDeploymentProps) => {
   'use memo';
-  const { domain: domainScope } = useCurrentScope();
+  const [{ domainId }] = useCurrentUserInfo();
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -344,7 +344,7 @@ const AdminDeployment = ({ kind, tableSettings }: AdminDeploymentProps) => {
       renderInput: ({ onAddCondition, value, isDisabled }) => (
         <Suspense fallback={<BAISelect disabled loading />}>
           <BAIScopedUserSelect
-            scope={domainScope}
+            scope={{ domainIds: [domainId] }}
             valuePropName="id"
             label={t('deployment.Owner')}
             isLabelHidden

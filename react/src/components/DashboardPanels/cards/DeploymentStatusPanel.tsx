@@ -10,8 +10,8 @@ import type {
   ScopedDeploymentFilter,
 } from '../../../__generated__/DeploymentStatusPanelScopedQuery.graphql';
 import { convertToV2OrderBy } from '../../../helper';
+import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
-import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import type { CardScope } from '../cardScope';
 import DeploymentHealthTable, {
   needsDeploymentDetails,
@@ -66,7 +66,7 @@ const DeploymentPageOf: React.FC<
   }
 > = ({ scope, children, limit, offset, orderBy, withDetails, fetchKey }) => {
   'use memo';
-  const { userId } = useCurrentScope();
+  const [{ uuid: userId }] = useCurrentUserInfo();
   // The viewer's own deployments in the page's project, or the project's, or the domain's.
   const searchScope =
     scope.kind === 'mine'

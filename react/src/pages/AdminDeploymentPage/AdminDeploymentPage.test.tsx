@@ -26,8 +26,9 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
   useIsLabelableEntityType: () => false,
 }));
-vi.mock('../../hooks/useCurrentProject', () => ({
-  useCurrentScope: () => ({ domain: { id: 'domain-1', name: 'default' } }),
+vi.mock('../../hooks/backendai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
+  useCurrentUserInfo: () => [{ uuid: 'viewer-uuid', domainId: 'domain-1' }],
 }));
 vi.mock('../../hooks/useRouteScope', () => ({
   useProjectPath: () => (path: string) => `/admin/${path}`,

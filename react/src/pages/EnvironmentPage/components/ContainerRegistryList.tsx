@@ -19,9 +19,9 @@ import ContainerRegistryCredentialModal from '../../../components/ContainerRegis
 import ContainerRegistryNamespaceModal from '../../../components/ContainerRegistryNamespaceModal';
 import ContainerRegistryServerModal from '../../../components/ContainerRegistryServerModal';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
+import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
-import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
 import {
   useDescribeScanImageError,
@@ -100,7 +100,7 @@ const ContainerRegistryList: React.FC<{
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
   const columnSetting = useBAITableSettingModal();
-  const { domainId } = useCurrentScope();
+  const [{ domainId }] = useCurrentUserInfo();
   const scanNamespace = useScanContainerRegistryNamespace();
   const describeScanError = useDescribeScanImageError();
   const { t } = useTranslation();
