@@ -1029,7 +1029,12 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                 Image field. Reuses the Add Revision modal's section so the
                 preset can pre-seed runtime-variant preset values; values live
                 in the section's own state and are read at submit time. */}
-            <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
+            <BAIFormItem
+              noStyle
+              shouldUpdate={(prev, cur) =>
+                prev.runtimeVariantId !== cur.runtimeVariantId
+              }
+            >
               {(formArg) => {
                 const { getFieldValue } =
                   formArg as FormInstance<AdminDeploymentPresetFormValue>;
