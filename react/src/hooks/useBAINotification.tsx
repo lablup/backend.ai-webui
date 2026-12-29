@@ -63,7 +63,7 @@ interface BAINotificationArgs {
 // Helper type to ensure promise and onChange.resolved have matching types
 type BackgroundTaskConfig<T> = {
   taskId?: string;
-  percent?: number;
+  percent?: number | null;
   status: 'pending' | 'rejected' | 'resolved';
   onChange?: {
     pending?:
@@ -114,7 +114,7 @@ export interface NotificationState<T = any> extends BAINotificationArgs {
       label: string;
       status:
         'idle' | 'pending' | 'resolved' | 'rejected' | 'warned' | 'cancelled';
-      progress?: number;
+      progress?: number | null;
     }>;
     overallStatus:
       'idle' | 'running' | 'completed' | 'failed' | 'warned' | 'cancelled';
