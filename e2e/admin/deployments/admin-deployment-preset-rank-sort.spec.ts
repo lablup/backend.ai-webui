@@ -1,7 +1,7 @@
 // Covers the Rank column added to Admin Settings > Deployments > Deployment
 // Presets in #9639 (FR-3914), which made the existing RANK ordering reachable.
 import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
-import { loginAsAdmin } from '../../utils/test-util';
+import { getSortableColumnHeader, loginAsAdmin } from '../../utils/test-util';
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
 const PRESETS_PATH = 'admin/deployments?tab=deployment-presets';
@@ -115,9 +115,8 @@ test.describe(
     });
 
     test('Admin can sort deployment presets by rank', async ({ page }) => {
-      // The "lower first" tooltip trigger sits in the title, so its name joins
-      // the header's: "Rank Display ordering …".
-      const rankHeader = page.getByRole('columnheader', { name: /^Rank\b/ });
+      // The Rank column carries the "lower first" tooltip.
+      const rankHeader = getSortableColumnHeader(page, 'Rank');
       await expect(rankHeader).toBeVisible({ timeout: 30000 });
       await expect(
         rankHeader.getByRole('button', {

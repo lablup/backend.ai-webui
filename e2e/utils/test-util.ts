@@ -892,13 +892,21 @@ export function getTableRefreshButton(page: Page) {
 }
 
 /**
- * A sortable header is named by its label alone, while its text also holds the
- * hidden sort hint ("Sort ascending"), so match the name and not the text.
- * Exact, so a short label does not match a longer header sharing a prefix; a
- * title that also holds a help icon needs its own locator.
+ * A BAITable column header's accessible NAME is overridden by its sort
+ * button's aria-label ("Sort by <field>", using the raw field key rather than
+ * the display label) for sortable columns; match the header's visible TEXT
+ * instead. Anchored exactly (`^...$`) so a short label doesn't substring-match
+ * a longer header sharing a prefix. See
+ * `e2e/admin/deployments/prometheus-preset/preset-crud.spec.ts` (`presetColumnHeader`) /
+ * `e2e/environment/registry.spec.ts` (`registryColumnHeader`) for the
+ * original pattern (ledger id
+ * `e2e/*::sortable-column-header-accessible-name-override`).
  */
 export function getSortableColumnHeader(scope: Page | Locator, label: string) {
-  return scope.getByRole('columnheader', { name: label, exact: true });
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return scope
+    .getByRole('columnheader')
+    .filter({ hasText: new RegExp(`^${escaped}$`) });
 }
 
 /**
