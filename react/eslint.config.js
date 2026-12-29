@@ -3,6 +3,7 @@ import {
   folderDirection,
   iconGlyphRestrictions,
   noFuncPath,
+  noRawOnErrorMessage,
   noRoundedSizeValue,
   react,
   reactRestrictedSyntax,
@@ -215,6 +216,7 @@ export default [
   ...react,
   noFuncPath,
   noRoundedSizeValue,
+  noRawOnErrorMessage,
   folderDirection({
     root: fileURLToPath(new URL('./src', import.meta.url)),
     layers: folderLayers,

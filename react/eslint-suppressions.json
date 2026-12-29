@@ -1,4 +1,14 @@
 {
+  "src/components/DeploymentAddRevisionModal.tsx": {
+    "bai/no-raw-on-error-message": {
+      "count": 1
+    }
+  },
+  "src/pages/SchedulerPage/components/FairShareItems/FairShareWeightSettingModal.tsx": {
+    "bai/no-raw-on-error-message": {
+      "count": 1
+    }
+  },
   "src/pages/WebUISettingsPage/helper/sizeSetting.ts": {
     "bai/no-rounded-size-value": {
       "count": 1

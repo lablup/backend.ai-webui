@@ -3,6 +3,7 @@ import {
   folderDirection,
   iconGlyphRestrictions,
   noFuncPath,
+  noRawOnErrorMessage,
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
@@ -70,6 +71,7 @@ export default [
   ...base,
   ...react,
   noFuncPath,
+  noRawOnErrorMessage,
   folderDirection({
     root: fileURLToPath(new URL("./src", import.meta.url)),
     layers: folderLayers,
