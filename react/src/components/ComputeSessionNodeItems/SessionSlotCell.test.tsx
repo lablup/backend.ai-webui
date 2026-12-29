@@ -128,6 +128,8 @@ describe('SessionSlotCell tooltip without live stats (#11850)', () => {
     while (el && el !== document.body) {
       fireEvent.pointerEnter(el);
       fireEvent.mouseEnter(el);
+      // The tooltip opens on a move over the trigger, not on arrival alone.
+      fireEvent.mouseMove(el, { movementX: 1 });
       el = el.parentElement;
     }
   };

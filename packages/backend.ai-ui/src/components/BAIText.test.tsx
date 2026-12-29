@@ -231,8 +231,10 @@ describe('BAIText ellipsis', () => {
     // The tooltip repeats the text, so the clamp box is addressed by class.
     const box = (text: string) =>
       screen.getByText(text, { selector: '.bai-text-content' });
+    // The tooltip opens on a move over the trigger, not on arrival alone.
     const hover = (node: HTMLElement) => {
       fireEvent.mouseEnter(node);
+      fireEvent.mouseMove(node, { movementX: 1 });
       act(() => {
         vi.runAllTimers();
       });
