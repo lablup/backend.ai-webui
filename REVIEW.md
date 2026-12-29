@@ -80,6 +80,10 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   Report these even though behaviour does not change.
   (`.github/instructions/react.instructions.md` — Composition;
   `.claude/rules/extracting-functions-and-hooks.md`.)
+- **A lint baseline that grew.** A rule's total in `react/eslint-suppressions.json` or
+  `packages/backend.ai-ui/eslint-suppressions.json` is higher than on `main`, or a file's count
+  went up without code moving into it. No script checks this. (`.claude/rules/eslint-bulk-suppressions.md`,
+  ADR 0054.)
 - **A decision that contradicts an ADR in force** without a superseding ADR in the same PR.
   (`.claude/rules/adr.md`.)
 

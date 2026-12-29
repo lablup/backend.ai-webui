@@ -4,6 +4,8 @@ paths:
   - "react/**/*.{tsx,ts}"
   - "packages/backend.ai-ui/**/*.{tsx,ts}"
   - "data/schema.graphql"
+  - "e2e/**/*.ts"
+  - "e2e-agent/**/*.ts"
 ---
 
 # GraphQL Pagination Argument Mode Rule

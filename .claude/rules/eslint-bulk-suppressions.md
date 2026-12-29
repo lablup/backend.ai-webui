@@ -1,6 +1,8 @@
 ---
 description: A lint rule existing code violates lands as error with a baseline in eslint-suppressions.json, and the baseline only shrinks
 paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
   - "**/eslint.config.js"
   - "**/eslint-suppressions.json"
   - "packages/eslint-config-bai/**"
