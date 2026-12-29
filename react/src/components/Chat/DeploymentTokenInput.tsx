@@ -10,6 +10,7 @@ import {
   BAITextInput,
   useBAILogger,
   useControllableValue,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { PlusIcon } from 'lucide-react';
@@ -44,6 +45,7 @@ const DeploymentTokenInput: React.FC<DeploymentTokenInputProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const [controllableValue, setControllableValue] =
@@ -87,7 +89,7 @@ const DeploymentTokenInput: React.FC<DeploymentTokenInputProps> = ({
       },
       onError: (error) => {
         logger.error(error);
-        message.error(error.message ?? t('dialog.ErrorOccurred'));
+        message.error(getErrorMessage(error, t('dialog.ErrorOccurred')));
       },
     });
   };

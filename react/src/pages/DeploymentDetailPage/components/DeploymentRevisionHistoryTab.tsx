@@ -57,6 +57,7 @@ import {
   type BAIColumnType,
   type BAIGraphQLFilterProperty,
   type GraphQLFilter,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -207,6 +208,7 @@ const DeploymentRevisionHistoryTab: React.FC<
 > = ({ deploymentFrgmt, deploymentId, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -518,7 +520,7 @@ const DeploymentRevisionHistoryTab: React.FC<
         onError: (error: Error) => {
           setRollingBackRevisionId(null);
           logger.error(error);
-          message.error(error?.message || t('general.ErrorOccurred'));
+          message.error(getErrorMessage(error, t('general.ErrorOccurred')));
           resolve(false);
         },
       };

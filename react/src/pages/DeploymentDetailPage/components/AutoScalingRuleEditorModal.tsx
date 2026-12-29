@@ -27,6 +27,7 @@ import {
   BAISkeleton,
   useBAILogger,
   SIGNED_32BIT_MAX_INT,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { RefObject, useRef, useState } from 'react';
@@ -604,6 +605,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
 
@@ -721,7 +723,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
               onRequestClose(true);
             },
             onError: (error) => {
-              message.error(error.message);
+              message.error(getErrorMessage(error));
               // Keep modal open so the user can correct the input and retry
             },
           });
@@ -756,7 +758,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
               onRequestClose(true);
             },
             onError: (error) => {
-              message.error(error.message);
+              message.error(getErrorMessage(error));
               // Keep modal open so the user can correct the input and retry
             },
           });

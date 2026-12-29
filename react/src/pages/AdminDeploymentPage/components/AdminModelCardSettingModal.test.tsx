@@ -2,9 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { message } from '../../../app-shim';
 import AdminModelCardSettingModal from './AdminModelCardSettingModal';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
@@ -153,5 +154,44 @@ describe('AdminModelCardSettingModal model-storage folder picker', () => {
         CREATED_VFOLDER_UUID,
       );
     });
+  });
+});
+
+const failures = [
+  {
+    kind: 'a Relay error with the server reason',
+    error: Object.assign(
+      new Error('No data returned for operation, got error(s): refused'),
+      { source: { errors: [{ message: 'server refused it' }] } },
+    ),
+    shown: 'server refused it',
+  },
+  {
+    kind: 'a network error',
+    error: new Error('Failed to fetch'),
+    shown: 'Failed to fetch',
+  },
+];
+
+describe('AdminModelCardSettingModal failed save', () => {
+  it.each(failures)('shows $kind', async ({ error, shown }) => {
+    const user = userEvent.setup();
+    const showError = vi.spyOn(message, 'error');
+    const { environment } = renderModal();
+
+    await user.type(
+      screen.getAllByRole('textbox')[0] as HTMLElement,
+      'my-model-card',
+    );
+    await user.click(await screen.findByTestId('mock-vfolder-select'));
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).not.toHaveLength(0),
+    );
+    act(() =>
+      environment.mock.reject(environment.mock.getMostRecentOperation(), error),
+    );
+
+    expect(showError).toHaveBeenCalledWith(shown);
   });
 });
