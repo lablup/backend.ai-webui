@@ -162,6 +162,12 @@ describe('backendAiTheme', () => {
     );
   });
 
+  it('gives form controls the same neutral edge as an emphasized border', () => {
+    expect(brandTheme.tokens?.['--color-border-control']).toBe(
+      'light-dark(#D9D9D9, #424242)',
+    );
+  });
+
   it('gives chips on a dark media surface their own fill and border (#11538)', () => {
     expect(brandTheme.__onDark?.tokens['--color-background-muted']).toBe(
       'rgba(255,255,255,0.16)',

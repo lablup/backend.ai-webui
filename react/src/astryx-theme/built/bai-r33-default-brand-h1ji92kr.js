@@ -7,14 +7,14 @@
  */
 
 /**
- * bai-r33-default-brand-h10lscus theme — built by `astryx theme build`
+ * bai-r33-default-brand-h1ji92kr theme — built by `astryx theme build`
  * Import the CSS file alongside this module:
  *
- *   import { baiR33DefaultBrandH10lscusTheme } from './bai-r33-default-brand-h10lscus';
+ *   import { baiR33DefaultBrandH1ji92krTheme } from './bai-r33-default-brand-h1ji92kr';
  *   import './backendai-default-built.css';
  */
-export const baiR33DefaultBrandH10lscusTheme = {
-  name: 'bai-r33-default-brand-h10lscus',
+export const baiR33DefaultBrandH1ji92krTheme = {
+  name: 'bai-r33-default-brand-h1ji92kr',
   __built: true,
   tokens: {
     "--font-size-4xs": "0.375rem",
@@ -156,7 +156,7 @@ export const baiR33DefaultBrandH10lscusTheme = {
     "--color-warning-muted": "light-dark(#FAAD1433, #FAAD143F)",
     "--color-border": "light-dark(#F0F0F0, #303030)",
     "--color-border-emphasized": "light-dark(#D9D9D9, #424242)",
-    "--color-border-control": "light-dark(#95867D, #74655D)",
+    "--color-border-control": "light-dark(#D9D9D9, #424242)",
     "--color-skeleton": "light-dark(rgba(0,0,0,0.15), rgba(255,255,255,0.18))",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(black, white)",
@@ -246,7 +246,7 @@ export const baiR33DefaultBrandH10lscusTheme = {
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral"
   },
-  __localTokenLineage: ["neutral","bai-r33-default-brand-h10lscus"],
+  __localTokenLineage: ["neutral","bai-r33-default-brand-h1ji92kr"],
   components: {
     "heading": {
       "level:1": {

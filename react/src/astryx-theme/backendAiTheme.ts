@@ -393,6 +393,8 @@ const ANTD_NEUTRAL_BORDERS = {
   // antd `colorBorder` — input outlines, the breadcrumb rule, any border the
   // user is meant to read as a real edge. The emphasized step.
   '--color-border-emphasized': ['#D9D9D9', '#424242'] as [string, string],
+  // The edge of inputs, selects and checkboxes, its own role since Astryx 0.7.26.
+  '--color-border-control': ['#D9D9D9', '#424242'] as [string, string],
 };
 
 /**
