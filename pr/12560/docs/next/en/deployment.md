@@ -84,7 +84,7 @@ When the deployment already has a current revision, a **Load current revision** 
 Quickly add a revision using a pre-defined deployment preset.
 
 - **Model Source**: Where this revision's model comes from — **Model Folder** or **Model Card**. The selector below changes to match your choice, and switching the source clears the model and preset selections you already made.
-- **Model Folder** *(Model Folder source)*: The storage folder to mount on each replica. For which folders are listed and what the project labels mean, see [Model folder mount](#model-folder-mount).
+- **Model Folder** *(Model Folder source)*: The storage folder to mount on each replica.
 - **Model Card** *(Model Card source)*: The model card to deploy. Its backing model folder is mounted on each replica, and only presets compatible with that card are offered. Click the ⓘ button next to the selector to open the **Model Card Detail** drawer for the selected card.
 - **Preset**: A deployment preset compatible with the deployment's resource group. Click the ⓘ button next to the selector to view the preset details. With the **Model Card** source, the selector stays disabled with the hint *"Please select a model card first."* until you pick a card.
 
@@ -110,15 +110,13 @@ At the bottom of the modal, check **Apply immediately after adding** to activate
 
 The subsections below describe revision-level fields in detail. They apply both when adding a revision manually in **Advanced Mode** and when you want to understand what each field controls.
 
-<a id="model-folder-mount"></a>
-
 #### Model folder mount
 
 Every revision mounts one model storage folder into each replica. The fields directly below the folder selector control where that folder appears inside the container.
 
 ![=780px](images/add_revision_model_folder_mount.webp)
 
-- **Model Folder**: The model storage folder to mount on each replica. The list contains your own model folders, including folders shared with you, and the model folders of the deployment's project. It shows the project that owns each folder (**My Project** for your personal project). An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
+- **Model Folder**: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (**My Project** for your personal project). An **Invited** label marks a folder shared from a project other than the deployment's project and your personal project.
 - **Mount Destination For Model Folder**: The path inside the container where the model storage folder is mounted (default: `/models`).
 - **Subpath**: A subfolder inside the model folder to mount instead of the folder root. Click the field to open a directory picker and choose the subfolder from the selected model folder's directory tree. Leave it unset to mount the folder root.
 
@@ -251,7 +249,7 @@ The **Cluster and Resources** section lets you specify the compute resources to 
 Expand the **Advanced Settings** collapse panel to point at the model definition file and to mount additional storage folders alongside the model storage folder.
 
 - **Model Definition File Path**: The path to the model definition file within the model storage folder (default: `model-definition.yaml`). Shown only for runtime variants that read their configuration from the model folder, such as `Custom`.
-- **Additional Mounts**: Storage folders to mount into the inference server container. Pick a folder with the folder selector to add it as a mount row with its own source and container path fields, as in the session launcher's [Data & Storage](mount_vfolder.md#session-mounts) step. The list leaves out model folders and shows the owning project and the **Invited** label as described in [Model folder mount](#model-folder-mount).
+- **Additional Mounts**: Storage folders to mount into the inference server container. Pick a folder with the folder selector to add it as a mount row with its own source and container path fields, as in the session launcher's [Data & Storage](mount_vfolder.md#session-mounts) step.
 
 <a id="custom-runtime-config-files"></a>
 
@@ -596,7 +594,7 @@ The **Revision History** tab lists all revisions added to the deployment, sorted
 
 ![](images/revision_history_tab.webp)
 
-Above the table sit a property filter bar and a refresh button. You can narrow the list by **Revision Number**, **Created At**, **Cluster Mode**, **Image**, and **Model Folder**. The **Image** and **Model Folder** values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The **Model Folder** dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the **Invited** label in the same way. See [Model folder mount](#model-folder-mount).
+Above the table sit a property filter bar and a refresh button. You can narrow the list by **Revision Number**, **Created At**, **Cluster Mode**, **Image**, and **Model Folder**. The **Image** and **Model Folder** values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The **Model Folder** dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the **Invited** label in the same way.
 
 The table includes the following columns:
 

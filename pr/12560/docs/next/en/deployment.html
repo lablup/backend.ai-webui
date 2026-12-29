@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Deployments" />
   <meta name="twitter:description" content="Backend.AI lets you deploy AI models as inference services through the Deployments feature." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-29T03:29:01.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-29T07:22:33.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -277,7 +277,7 @@
 <p data-bai-block="40">Quickly add a revision using a pre-defined deployment preset.</p>
 <ul>
 <li data-bai-block="41"><strong>Model Source</strong>: Where this revision&#39;s model comes from — <strong>Model Folder</strong> or <strong>Model Card</strong>. The selector below changes to match your choice, and switching the source clears the model and preset selections you already made.</li>
-<li data-bai-block="42"><strong>Model Folder</strong> <em>(Model Folder source)</em>: The storage folder to mount on each replica. For which folders are listed and what the project labels mean, see <a href="#model-folder-mount">Model folder mount</a>.</li>
+<li data-bai-block="42"><strong>Model Folder</strong> <em>(Model Folder source)</em>: The storage folder to mount on each replica.</li>
 <li data-bai-block="43"><strong>Model Card</strong> <em>(Model Card source)</em>: The model card to deploy. Its backing model folder is mounted on each replica, and only presets compatible with that card are offered. Click the ⓘ button next to the selector to open the <strong>Model Card Detail</strong> drawer for the selected card.</li>
 <li data-bai-block="44"><strong>Preset</strong>: A deployment preset compatible with the deployment&#39;s resource group. Click the ⓘ button next to the selector to view the preset details. With the <strong>Model Card</strong> source, the selector stays disabled with the hint <em>&quot;Please select a model card first.&quot;</em> until you pick a card.</li>
 </ul>
@@ -296,13 +296,12 @@
 <p data-bai-block="55">At the bottom of the modal, check <strong>Apply immediately after adding</strong> to activate the new revision immediately upon creation. If unchecked, the revision is saved in an inactive state and you can apply it later from the Revisions tab.</p>
 <h3 data-bai-block="56" id="deployment-add-revision-field-reference">Add revision: field reference<a class="hash-link" href="#deployment-add-revision-field-reference" aria-label="Direct link to Add revision: field reference">#</a></h3>
 <p data-bai-block="57">The subsections below describe revision-level fields in detail. They apply both when adding a revision manually in <strong>Advanced Mode</strong> and when you want to understand what each field controls.</p>
-<p><a id="model-folder-mount"></a></p>
 <h4 data-bai-block="58" id="deployment-model-folder-mount">Model folder mount<a class="hash-link" href="#deployment-model-folder-mount" aria-label="Direct link to Model folder mount">#</a></h4>
 <p data-bai-block="59">Every revision mounts one model storage folder into each replica. The fields directly below the folder selector control where that folder appears inside the container.</p>
 <p><figure data-bai-block="60" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>Figure 11.5</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="61"><strong>Model Folder</strong>: The model storage folder to mount on each replica. The list contains your own model folders, including folders shared with you, and the model folders of the deployment&#39;s project. It shows the project that owns each folder (<strong>My Project</strong> for your personal project). An <strong>Invited</strong> label marks a folder shared from a project other than the deployment&#39;s project and your personal project.</li>
+<li data-bai-block="61"><strong>Model Folder</strong>: The model storage folder to mount on each replica. The folder list shows the project that owns each folder (<strong>My Project</strong> for your personal project). An <strong>Invited</strong> label marks a folder shared from a project other than the deployment&#39;s project and your personal project.</li>
 <li data-bai-block="62"><strong>Mount Destination For Model Folder</strong>: The path inside the container where the model storage folder is mounted (default: <code>/models</code>).</li>
 <li data-bai-block="63"><strong>Subpath</strong>: A subfolder inside the model folder to mount instead of the folder root. Click the field to open a directory picker and choose the subfolder from the selected model folder&#39;s directory tree. Leave it unset to mount the folder root.</li>
 </ul>
@@ -427,7 +426,7 @@
 <p data-bai-block="137">Expand the <strong>Advanced Settings</strong> collapse panel to point at the model definition file and to mount additional storage folders alongside the model storage folder.</p>
 <ul>
 <li data-bai-block="138"><strong>Model Definition File Path</strong>: The path to the model definition file within the model storage folder (default: <code>model-definition.yaml</code>). Shown only for runtime variants that read their configuration from the model folder, such as <code>Custom</code>.</li>
-<li data-bai-block="139"><strong>Additional Mounts</strong>: Storage folders to mount into the inference server container. Pick a folder with the folder selector to add it as a mount row with its own source and container path fields, as in the session launcher&#39;s <a href="./mount_vfolder.html#session-mounts">Data &amp; Storage</a> step. The list leaves out model folders and shows the owning project and the <strong>Invited</strong> label as described in <a href="#model-folder-mount">Model folder mount</a>.</li>
+<li data-bai-block="139"><strong>Additional Mounts</strong>: Storage folders to mount into the inference server container. Pick a folder with the folder selector to add it as a mount row with its own source and container path fields, as in the session launcher&#39;s <a href="./mount_vfolder.html#session-mounts">Data &amp; Storage</a> step.</li>
 </ul>
 <p><a id="custom-runtime-config-files"></a></p>
 <h3 data-bai-block="140" id="deployment-configuration-files-for-custom-runtime">Configuration files for custom runtime<a class="hash-link" href="#deployment-configuration-files-for-custom-runtime" aria-label="Direct link to Configuration files for custom runtime">#</a></h3>
@@ -761,7 +760,7 @@ please refer to the <a href="./vfolder.html#explore-folder">Explore Folder</a> s
 <p data-bai-block="285">The <strong>Revision History</strong> tab lists all revisions added to the deployment, sorted from newest to oldest by default.</p>
 <p><figure data-bai-block="286" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 11.15</figcaption></figure>
 </p>
-<p data-bai-block="287">Above the table sit a property filter bar and a refresh button. You can narrow the list by <strong>Revision Number</strong>, <strong>Created At</strong>, <strong>Cluster Mode</strong>, <strong>Image</strong>, and <strong>Model Folder</strong>. The <strong>Image</strong> and <strong>Model Folder</strong> values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The <strong>Model Folder</strong> dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the <strong>Invited</strong> label in the same way. See <a href="#model-folder-mount">Model folder mount</a>.</p>
+<p data-bai-block="287">Above the table sit a property filter bar and a refresh button. You can narrow the list by <strong>Revision Number</strong>, <strong>Created At</strong>, <strong>Cluster Mode</strong>, <strong>Image</strong>, and <strong>Model Folder</strong>. The <strong>Image</strong> and <strong>Model Folder</strong> values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The <strong>Model Folder</strong> dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the <strong>Invited</strong> label in the same way.</p>
 <p data-bai-block="288">The table includes the following columns:</p>
 <ul>
 <li data-bai-block="289"><strong>Revision (ID)</strong>: The revision number and its UUID. The revision number is an incrementing integer; lower numbers are older revisions. Click the revision number to open the revision detail drawer.</li>

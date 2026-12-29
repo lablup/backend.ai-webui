@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-29T03:29:01.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-29T07:22:33.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -277,7 +277,7 @@
 <p data-bai-block="40">미리 정의된 배포 프리셋으로 리비전을 빠르게 추가합니다.</p>
 <ul>
 <li data-bai-block="41"><strong>모델 소스</strong>: 이 리비전의 모델을 어디에서 가져올지 선택합니다. <strong>모델 폴더</strong> 또는 <strong>모델 카드</strong> 중 하나를 선택하며, 선택에 따라 아래 선택기가 바뀝니다. 소스를 변경하면 이미 선택한 모델과 프리셋 선택이 초기화됩니다.</li>
-<li data-bai-block="42"><strong>모델 폴더</strong> <em>(모델 폴더 소스)</em>: 각 복제본에 마운트될 스토리지 폴더입니다. 목록에 표시되는 폴더와 프로젝트 표시의 의미는 <a href="#model-folder-mount">모델 폴더 마운트</a>를 참고하세요.</li>
+<li data-bai-block="42"><strong>모델 폴더</strong> <em>(모델 폴더 소스)</em>: 각 복제본에 마운트될 스토리지 폴더입니다.</li>
 <li data-bai-block="43"><strong>모델 카드</strong> <em>(모델 카드 소스)</em>: 배포할 모델 카드입니다. 해당 카드의 모델 폴더가 각 복제본에 마운트되며, 그 카드와 호환되는 프리셋만 표시됩니다. 선택기 옆의 ⓘ 버튼을 클릭하면 선택한 카드의 <strong>모델 카드 상세</strong> 드로어가 열립니다.</li>
 <li data-bai-block="44"><strong>프리셋</strong>: 배포의 자원 그룹과 호환되는 배포 프리셋입니다. 옆의 ⓘ 버튼을 클릭하면 프리셋의 전체 구성을 확인할 수 있습니다. <strong>모델 카드</strong> 소스에서는 카드를 선택하기 전까지 <em>&quot;모델 카드를 먼저 선택해 주세요.&quot;</em> 안내와 함께 선택기가 비활성화된 상태로 유지됩니다.</li>
 </ul>
@@ -296,13 +296,12 @@
 <p data-bai-block="55">모달 하단의 <strong>추가 후 바로 적용</strong> 체크박스를 선택하면 리비전이 생성된 직후 바로 활성화됩니다. 선택하지 않으면 비활성 상태로 저장되며, 이후 리비전 탭에서 직접 적용할 수 있습니다.</p>
 <h3 data-bai-block="56" id="deployment-리비전-추가-필드-참고">리비전 추가: 필드 참고<a class="hash-link" href="#deployment-리비전-추가-필드-참고" aria-label="Direct link to 리비전 추가: 필드 참고">#</a></h3>
 <p data-bai-block="57">아래 하위 섹션에서는 리비전 단위 필드를 자세히 설명합니다. <strong>고급 모드</strong>에서 리비전을 수동으로 추가할 때와 각 필드가 무엇을 제어하는지 이해하고자 할 때 모두 적용됩니다.</p>
-<p><a id="model-folder-mount"></a></p>
 <h4 data-bai-block="58" id="deployment-모델-폴더-마운트">모델 폴더 마운트<a class="hash-link" href="#deployment-모델-폴더-마운트" aria-label="Direct link to 모델 폴더 마운트">#</a></h4>
 <p data-bai-block="59">리비전마다 하나의 모델 스토리지 폴더가 각 복제본에 마운트됩니다. 폴더 선택기 바로 아래의 필드에서 해당 폴더가 컨테이너 내부의 어느 위치에 나타날지 지정합니다.</p>
 <p><figure data-bai-block="60" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>그림 11.5</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="61"><strong>모델 폴더</strong>: 각 복제본에 마운트할 모델 스토리지 폴더입니다. 목록에는 공유받은 폴더를 포함한 사용자의 모델 폴더와 배포가 속한 프로젝트의 모델 폴더가 표시됩니다. 각 폴더를 소유한 프로젝트도 함께 표시됩니다(개인 프로젝트는 <strong>내 프로젝트</strong>). <strong>초대됨</strong> 라벨은 배포의 프로젝트와 개인 프로젝트가 아닌 다른 프로젝트에서 공유된 폴더를 나타냅니다.</li>
+<li data-bai-block="61"><strong>모델 폴더</strong>: 각 복제본에 마운트할 모델 스토리지 폴더입니다. 폴더 목록에는 각 폴더를 소유한 프로젝트가 표시됩니다(개인 프로젝트는 <strong>내 프로젝트</strong>). <strong>초대됨</strong> 라벨은 배포의 프로젝트와 개인 프로젝트가 아닌 다른 프로젝트에서 공유된 폴더를 나타냅니다.</li>
 <li data-bai-block="62"><strong>모델 폴더 마운트할 경로</strong>: 컨테이너 내부에 모델 스토리지 폴더가 마운트되는 경로입니다 (기본값: <code>/models</code>).</li>
 <li data-bai-block="63"><strong>서브경로</strong>: 폴더 루트 대신 마운트할 모델 폴더 내부의 하위 폴더입니다. 필드를 클릭하면 디렉터리 선택 창이 열리며, 선택한 모델 폴더의 디렉터리 트리에서 하위 폴더를 고릅니다. 비워 두면 폴더 루트가 마운트됩니다.</li>
 </ul>
@@ -427,7 +426,7 @@
 <p data-bai-block="137"><strong>고급 설정</strong> 펼침 패널을 열면 모델 정의 파일 경로를 지정하고, 모델 스토리지 폴더 외에 추가 스토리지 폴더를 마운트할 수 있습니다.</p>
 <ul>
 <li data-bai-block="138"><strong>모델 정의 파일 경로</strong>: 모델 스토리지 폴더 내 모델 정의 파일의 경로입니다 (기본값: <code>model-definition.yaml</code>). <code>Custom</code> 처럼 모델 폴더에서 설정을 읽는 런타임 변형에서만 표시됩니다.</li>
-<li data-bai-block="139"><strong>추가 마운트</strong>: 추론 서버 컨테이너에 마운트할 스토리지 폴더입니다. 폴더 선택기에서 폴더를 선택하면 세션 시작의 <a href="./mount_vfolder.html#session-mounts">데이터 및 폴더</a> 단계와 동일하게 폴더 안의 경로(source)와 컨테이너 경로(destination) 입력란을 가진 마운트 행으로 추가됩니다. 목록에서 모델 폴더는 제외되며, 소유 프로젝트와 <strong>초대됨</strong> 라벨은 <a href="#model-folder-mount">모델 폴더 마운트</a>에서 설명한 것과 같은 방식으로 표시됩니다.</li>
+<li data-bai-block="139"><strong>추가 마운트</strong>: 추론 서버 컨테이너에 마운트할 스토리지 폴더입니다. 폴더 선택기에서 폴더를 선택하면 세션 시작의 <a href="./mount_vfolder.html#session-mounts">데이터 및 폴더</a> 단계와 동일하게 폴더 안의 경로(source)와 컨테이너 경로(destination) 입력란을 가진 마운트 행으로 추가됩니다.</li>
 </ul>
 <p><a id="custom-runtime-config-files"></a></p>
 <h3 data-bai-block="140" id="deployment-custom-런타임-구성-파일">Custom 런타임 구성 파일<a class="hash-link" href="#deployment-custom-런타임-구성-파일" aria-label="Direct link to Custom 런타임 구성 파일">#</a></h3>
@@ -740,7 +739,7 @@
 <p data-bai-block="283"><strong>리비전 히스토리</strong> 탭은 배포에 추가된 모든 리비전을 최신순으로 표시합니다.</p>
 <p><figure data-bai-block="284" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 11.15</figcaption></figure>
 </p>
-<p data-bai-block="285">테이블 위에는 속성 필터 바와 새로 고침 버튼이 있습니다. <strong>리비전 번호</strong>, <strong>생성일</strong>, <strong>클러스터 모드</strong>, <strong>이미지</strong>, <strong>모델 폴더</strong> 로 목록을 좁힐 수 있습니다. <strong>이미지</strong> 와 <strong>모델 폴더</strong> 값은 식별자를 직접 입력하는 대신 드롭다운에서 선택하며, 적용된 필터 태그에는 선택한 이름이 표시됩니다. <strong>모델 폴더</strong> 드롭다운은 리비전 추가 모달의 폴더 선택기와 동일한 범위에서 삭제된 폴더를 제외한 모델 용도 폴더만 표시하며, 소유 프로젝트와 <strong>초대됨</strong> 라벨도 같은 방식으로 표시합니다. <a href="#model-folder-mount">모델 폴더 마운트</a>를 참고하세요.</p>
+<p data-bai-block="285">테이블 위에는 속성 필터 바와 새로 고침 버튼이 있습니다. <strong>리비전 번호</strong>, <strong>생성일</strong>, <strong>클러스터 모드</strong>, <strong>이미지</strong>, <strong>모델 폴더</strong> 로 목록을 좁힐 수 있습니다. <strong>이미지</strong> 와 <strong>모델 폴더</strong> 값은 식별자를 직접 입력하는 대신 드롭다운에서 선택하며, 적용된 필터 태그에는 선택한 이름이 표시됩니다. <strong>모델 폴더</strong> 드롭다운은 리비전 추가 모달의 폴더 선택기와 동일한 범위에서 삭제된 폴더를 제외한 모델 용도 폴더만 표시하며, 소유 프로젝트와 <strong>초대됨</strong> 라벨도 같은 방식으로 표시합니다.</p>
 <p data-bai-block="286">테이블에는 다음 컬럼이 포함됩니다:</p>
 <ul>
 <li data-bai-block="287"><strong>리비전 (ID)</strong>: 리비전 번호와 UUID입니다. 리비전 번호는 증가하는 정수이며, 숫자가 낮을수록 이전 리비전입니다. 리비전 번호를 클릭하면 리비전 상세 드로어가 열립니다.</li>

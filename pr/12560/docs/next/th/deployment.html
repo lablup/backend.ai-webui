@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-29T03:29:01.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-29T07:22:33.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -277,7 +277,7 @@
 <p data-bai-block="40">เพิ่ม Revision อย่างรวดเร็วโดยใช้ deployment preset ที่กำหนดไว้ล่วงหน้า</p>
 <ul>
 <li data-bai-block="41"><strong>แหล่งที่มาของโมเดล</strong>: เลือกว่าโมเดลของ Revision นี้มาจากที่ใด ระหว่าง <strong>โฟลเดอร์โมเดล</strong> หรือ <strong>การ์ดโมเดล</strong> ตัวเลือกด้านล่างจะเปลี่ยนไปตามที่คุณเลือก และการสลับแหล่งที่มาจะล้างการเลือกโมเดลและ preset ที่เลือกไว้ก่อนหน้า</li>
-<li data-bai-block="42"><strong>โฟลเดอร์โมเดล</strong> <em>(แหล่งที่มาแบบโฟลเดอร์โมเดล)</em>: โฟลเดอร์จัดเก็บที่จะเมาต์ในแต่ละ replica ดูว่ารายการแสดงโฟลเดอร์ใดบ้างและป้ายโปรเจกต์มีความหมายอย่างไรได้ที่ <a href="#model-folder-mount">การเมาต์โฟลเดอร์โมเดล</a></li>
+<li data-bai-block="42"><strong>โฟลเดอร์โมเดล</strong> <em>(แหล่งที่มาแบบโฟลเดอร์โมเดล)</em>: โฟลเดอร์จัดเก็บที่จะเมาต์ในแต่ละ replica</li>
 <li data-bai-block="43"><strong>การ์ดโมเดล</strong> <em>(แหล่งที่มาแบบการ์ดโมเดล)</em>: การ์ดโมเดลที่จะปรับใช้ โฟลเดอร์โมเดลที่รองรับการ์ดนั้นจะถูกเมาต์ในแต่ละ replica และจะแสดงเฉพาะ preset ที่เข้ากันได้กับการ์ดนั้นเท่านั้น คลิกปุ่ม ⓘ ข้างตัวเลือกเพื่อเปิดลิ้นชัก <strong>รายละเอียดการ์ดโมเดล</strong> ของการ์ดที่เลือก</li>
 <li data-bai-block="44"><strong>พรีเซ็ต</strong>: deployment preset ที่เข้ากันได้กับ resource group ของการปรับใช้ คลิกปุ่ม ⓘ ข้างตัวเลือกเพื่อดูรายละเอียดของ preset เมื่อใช้แหล่งที่มาแบบ <strong>การ์ดโมเดล</strong> ตัวเลือกนี้จะถูกปิดใช้งานพร้อมคำแนะนำ <em>&quot;โปรดเลือกการ์ดโมเดลก่อน&quot;</em> จนกว่าคุณจะเลือกการ์ด</li>
 </ul>
@@ -296,13 +296,12 @@
 <p data-bai-block="55">ที่ด้านล่างของหน้าต่าง ให้เลือก <strong>เปิดใช้งานอัตโนมัติหลังจากเพิ่ม</strong> เพื่อเปิดใช้งาน Revision ทันทีหลังจากสร้าง หากไม่ได้เลือก Revision จะถูกบันทึกในสถานะไม่ได้ใช้งาน และคุณสามารถนำมาใช้ภายหลังได้จากแท็บ Revisions</p>
 <h3 data-bai-block="56" id="deployment-ฟลดอางอง-revision-add-revision">ฟิลด์อ้างอิง Revision: Add Revision<a class="hash-link" href="#deployment-ฟลดอางอง-revision-add-revision" aria-label="Direct link to ฟิลด์อ้างอิง Revision: Add Revision">#</a></h3>
 <p data-bai-block="57">ส่วนย่อยด้านล่างนี้อธิบายฟิลด์ระดับ Revision อย่างละเอียด ซึ่งใช้ได้ทั้งเมื่อเพิ่ม Revision ด้วยตนเองใน <strong>โหมดขั้นสูง</strong> และเมื่อต้องการทำความเข้าใจว่าแต่ละฟิลด์ควบคุมอะไร</p>
-<p><a id="model-folder-mount"></a></p>
 <h4 data-bai-block="58" id="deployment-การเมาตโฟลเดอรโมเดล">การเมาต์โฟลเดอร์โมเดล<a class="hash-link" href="#deployment-การเมาตโฟลเดอรโมเดล" aria-label="Direct link to การเมาต์โฟลเดอร์โมเดล">#</a></h4>
 <p data-bai-block="59">ทุก Revision จะเมาต์โฟลเดอร์จัดเก็บโมเดลหนึ่งโฟลเดอร์ลงในแต่ละเรพลิกา ฟิลด์ที่อยู่ใต้ตัวเลือกโฟลเดอร์จะกำหนดว่าโฟลเดอร์นั้นจะปรากฏที่ตำแหน่งใดภายในคอนเทนเนอร์</p>
 <p><figure data-bai-block="60" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>รูปที่ 11.5</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="61"><strong>โฟลเดอร์โมเดล</strong>: โฟลเดอร์จัดเก็บโมเดลที่จะเมาต์ในแต่ละเรพลิกา รายการจะแสดงโฟลเดอร์โมเดลของคุณ รวมถึงโฟลเดอร์ที่แชร์กับคุณ และโฟลเดอร์โมเดลของโปรเจกต์ของการปรับใช้ พร้อมโปรเจกต์ที่เป็นเจ้าของแต่ละโฟลเดอร์ (<strong>โปรเจกต์ของฉัน</strong> สำหรับโปรเจกต์ส่วนตัวของคุณ) ป้าย <strong>ได้รับเชิญ</strong> ระบุโฟลเดอร์ที่แชร์มาจากโปรเจกต์อื่นที่ไม่ใช่โปรเจกต์ของการปรับใช้และโปรเจกต์ส่วนตัวของคุณ</li>
+<li data-bai-block="61"><strong>โฟลเดอร์โมเดล</strong>: โฟลเดอร์จัดเก็บโมเดลที่จะเมาต์ในแต่ละเรพลิกา รายการโฟลเดอร์จะแสดงโปรเจกต์ที่เป็นเจ้าของแต่ละโฟลเดอร์ (<strong>โปรเจกต์ของฉัน</strong> สำหรับโปรเจกต์ส่วนตัวของคุณ) ป้าย <strong>ได้รับเชิญ</strong> ระบุโฟลเดอร์ที่แชร์มาจากโปรเจกต์อื่นที่ไม่ใช่โปรเจกต์ของการปรับใช้และโปรเจกต์ส่วนตัวของคุณ</li>
 <li data-bai-block="62"><strong>ปลายทางการเมาท์สำหรับโฟลเดอร์โมเดล</strong>: เส้นทางภายในคอนเทนเนอร์ที่โฟลเดอร์จัดเก็บโมเดลถูกเมาต์ (ค่าเริ่มต้น: <code>/models</code>)</li>
 <li data-bai-block="63"><strong>พาธย่อย</strong>: โฟลเดอร์ย่อยภายในโฟลเดอร์โมเดลที่จะเมาต์แทนรากของโฟลเดอร์ คลิกที่ฟิลด์นี้เพื่อเปิดตัวเลือกไดเรกทอรี แล้วเลือกโฟลเดอร์ย่อยจากโครงสร้างไดเรกทอรีของโฟลเดอร์โมเดลที่เลือกไว้ เว้นว่างไว้เพื่อเมาต์รากของโฟลเดอร์</li>
 </ul>
@@ -427,7 +426,7 @@
 <p data-bai-block="137">ขยายแผง <strong>การตั้งค่าขั้นสูง</strong> เพื่อระบุไฟล์กำหนดโมเดล และเมาต์โฟลเดอร์จัดเก็บเพิ่มเติมควบคู่กับโฟลเดอร์จัดเก็บโมเดล</p>
 <ul>
 <li data-bai-block="138"><strong>เส้นทางไฟล์นิยามโมเดล</strong>: เส้นทางไปยังไฟล์กำหนดโมเดลภายในโฟลเดอร์จัดเก็บโมเดล (ค่าเริ่มต้น: <code>model-definition.yaml</code>) แสดงเฉพาะ runtime variant ที่อ่านการตั้งค่าจากโฟลเดอร์โมเดล เช่น <code>Custom</code></li>
-<li data-bai-block="139"><strong>การเมาท์เพิ่มเติม</strong>: โฟลเดอร์จัดเก็บที่จะเมาต์ลงในคอนเทนเนอร์ inference server เมื่อเลือกโฟลเดอร์จากตัวเลือกโฟลเดอร์ โฟลเดอร์นั้นจะถูกเพิ่มเป็นแถวที่มีช่องพาธในโฟลเดอร์ (source) และพาธในคอนเทนเนอร์ (destination) เช่นเดียวกับขั้นตอน <a href="./mount_vfolder.html#session-mounts">ข้อมูลและการจัดเก็บ</a> ของการเริ่มเซสชัน รายการนี้ไม่รวมโฟลเดอร์โมเดล และแสดงโปรเจกต์ที่เป็นเจ้าของและป้าย <strong>ได้รับเชิญ</strong> ตามที่อธิบายไว้ใน <a href="#model-folder-mount">การเมาต์โฟลเดอร์โมเดล</a></li>
+<li data-bai-block="139"><strong>การเมาท์เพิ่มเติม</strong>: โฟลเดอร์จัดเก็บที่จะเมาต์ลงในคอนเทนเนอร์ inference server เมื่อเลือกโฟลเดอร์จากตัวเลือกโฟลเดอร์ โฟลเดอร์นั้นจะถูกเพิ่มเป็นแถวที่มีช่องพาธในโฟลเดอร์ (source) และพาธในคอนเทนเนอร์ (destination) เช่นเดียวกับขั้นตอน <a href="./mount_vfolder.html#session-mounts">ข้อมูลและการจัดเก็บ</a> ของการเริ่มเซสชัน</li>
 </ul>
 <p><a id="custom-runtime-config-files"></a></p>
 <h3 data-bai-block="140" id="deployment-ไฟลการกำหนดคาสำหรบ-custom-runtime">ไฟล์การกำหนดค่าสำหรับ Custom Runtime<a class="hash-link" href="#deployment-ไฟลการกำหนดคาสำหรบ-custom-runtime" aria-label="Direct link to ไฟล์การกำหนดค่าสำหรับ Custom Runtime">#</a></h3>
@@ -743,7 +742,7 @@
 <p data-bai-block="285">แท็บ <strong>ประวัติ Revision</strong> แสดงรายการ Revision ทั้งหมดที่เพิ่มในการปรับใช้ เรียงจากใหม่ไปเก่าตามค่าเริ่มต้น</p>
 <p><figure data-bai-block="286" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>รูปที่ 11.15</figcaption></figure>
 </p>
-<p data-bai-block="287">เหนือตารางมีแถบตัวกรองคุณสมบัติและปุ่มรีเฟรช คุณสามารถกรองรายการตาม <strong>หมายเลข Revision</strong>, <strong>วันที่สร้าง</strong>, <strong>โหมดคลัสเตอร์</strong>, <strong>อิมเมจ</strong> และ <strong>โฟลเดอร์โมเดล</strong> ได้ ค่าของ <strong>อิมเมจ</strong> และ <strong>โฟลเดอร์โมเดล</strong> จะเลือกจากรายการแบบเลื่อนลงแทนการพิมพ์ตัวระบุ และแท็กตัวกรองที่ได้จะแสดงชื่อที่คุณเลือก รายการแบบเลื่อนลงของ <strong>โฟลเดอร์โมเดล</strong> แสดงเฉพาะโฟลเดอร์ที่ใช้งานแบบโมเดลโดยไม่รวมโฟลเดอร์ที่ถูกลบแล้ว จากขอบเขตเดียวกับตัวเลือกโฟลเดอร์ในหน้าต่างเพิ่ม Revision และแสดงโปรเจกต์ที่เป็นเจ้าของและป้าย <strong>ได้รับเชิญ</strong> ในลักษณะเดียวกัน ดู <a href="#model-folder-mount">การเมาต์โฟลเดอร์โมเดล</a></p>
+<p data-bai-block="287">เหนือตารางมีแถบตัวกรองคุณสมบัติและปุ่มรีเฟรช คุณสามารถกรองรายการตาม <strong>หมายเลข Revision</strong>, <strong>วันที่สร้าง</strong>, <strong>โหมดคลัสเตอร์</strong>, <strong>อิมเมจ</strong> และ <strong>โฟลเดอร์โมเดล</strong> ได้ ค่าของ <strong>อิมเมจ</strong> และ <strong>โฟลเดอร์โมเดล</strong> จะเลือกจากรายการแบบเลื่อนลงแทนการพิมพ์ตัวระบุ และแท็กตัวกรองที่ได้จะแสดงชื่อที่คุณเลือก รายการแบบเลื่อนลงของ <strong>โฟลเดอร์โมเดล</strong> แสดงเฉพาะโฟลเดอร์ที่ใช้งานแบบโมเดลโดยไม่รวมโฟลเดอร์ที่ถูกลบแล้ว จากขอบเขตเดียวกับตัวเลือกโฟลเดอร์ในหน้าต่างเพิ่ม Revision และแสดงโปรเจกต์ที่เป็นเจ้าของและป้าย <strong>ได้รับเชิญ</strong> ในลักษณะเดียวกัน</p>
 <p data-bai-block="288">ตารางประกอบด้วยคอลัมน์ต่อไปนี้:</p>
 <ul>
 <li data-bai-block="289"><strong>Revision (ID)</strong>: หมายเลข Revision และ UUID ของมัน หมายเลข Revision เป็นจำนวนเต็มที่เพิ่มขึ้น ตัวเลขที่น้อยกว่าคือ Revision ที่เก่ากว่า คลิกหมายเลข Revision เพื่อเปิด drawer รายละเอียด Revision</li>
