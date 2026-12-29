@@ -1,3 +1,4 @@
+import { createAdminApiContext } from '../../admin-api';
 import { readEffectiveWebUISetting } from '../../webui-settings-util';
 import { Page, expect } from '@playwright/test';
 
@@ -81,7 +82,17 @@ export class SessionAPIHelper {
 
         const [lang, architecture] = defaultImage.split('@');
 
+        // Name the current project like the launcher does (useStartSession):
+        // without it the manager falls back to a project this server lacks
+        // and answers 404 "No ProjectRow matches the given key".
+        const projectName = client.current_group;
+        if (!projectName) {
+          throw new Error('backendaiclient has no current project');
+        }
+
         const resources: Record<string, any> = {
+          group_name: projectName,
+          domain: client._config?.domainName,
           type: opts.sessionType,
           cluster_mode: 'single-node',
           cluster_size: 1,
@@ -128,30 +139,67 @@ export class SessionAPIHelper {
 
   /**
    * Terminate a session via the Backend.AI API and wait for TERMINATED status.
-   * Silently skips if the session is already terminated or not found.
+   * Silently skips if the session is already terminated or not found; any
+   * other failure is thrown so the caller can fall back to `forceTerminate`.
    */
   async terminate(sessionName: string, waitTimeoutMs = 60000): Promise<void> {
-    const destroyed = await this.page
-      .evaluate(async (name) => {
-        const client = (globalThis as any).backendaiclient;
-        try {
-          await client.destroy(name);
-          return true;
-        } catch (e: any) {
-          const msg = e?.message || '';
-          // Already terminated or not found — skip
-          if (msg.includes('404') || msg.includes('No matching')) return false;
-          throw e;
-        }
-      }, sessionName)
-      .catch((e) => {
-        console.log(`Failed to terminate session ${sessionName}:`, e);
-        return false;
-      });
+    const destroyed = await this.page.evaluate(async (name) => {
+      const client = (globalThis as any).backendaiclient;
+      try {
+        await client.destroy(name);
+        return true;
+      } catch (e: any) {
+        const msg = e?.message || '';
+        // Already terminated or not found — skip
+        if (msg.includes('404') || msg.includes('No matching')) return false;
+        throw new Error(
+          `Failed to terminate session ${name}: ${msg || JSON.stringify(e)}`,
+        );
+      }
+    }, sessionName);
 
     if (destroyed) {
       await this.waitForStatus(sessionName, ['TERMINATED'], waitTimeoutMs);
     }
+  }
+
+  /**
+   * Force-terminates a session the page's user owns (e.g. one stuck in
+   * PREPARED) and waits for TERMINATED. The manager only honours `forced` for
+   * admins, so the request is sent as the admin on behalf of the owner's
+   * access key. Throws if the manager refuses or the session does not go.
+   */
+  async forceTerminate(
+    sessionName: string,
+    waitTimeoutMs = 60000,
+  ): Promise<void> {
+    const ownerAccessKey: string | undefined = await this.page.evaluate(
+      () => (globalThis as any).backendaiclient?._config?.accessKey,
+    );
+    if (!ownerAccessKey) {
+      throw new Error('backendaiclient has no access key to force-terminate');
+    }
+    const api = await createAdminApiContext();
+    try {
+      const query = new URLSearchParams({
+        owner_access_key: ownerAccessKey,
+        forced: 'true',
+      });
+      const res = await api.delete(
+        `/func/session/${encodeURIComponent(sessionName)}?${query.toString()}`,
+      );
+      // Already terminated or not found.
+      if (res.status() === 404) return;
+      if (!res.ok()) {
+        const body = (await res.text().catch(() => '')).slice(0, 300);
+        throw new Error(
+          `Force-terminating session ${sessionName} failed (${res.status()}): ${body}`,
+        );
+      }
+    } finally {
+      await api.dispose();
+    }
+    await this.waitForStatus(sessionName, ['TERMINATED'], waitTimeoutMs);
   }
 
   /** The session's status, `TERMINATED` once it is gone, or `ERROR:<message>`. */
