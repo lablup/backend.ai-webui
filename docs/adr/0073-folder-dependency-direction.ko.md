@@ -59,7 +59,7 @@ flowchart TD
 | 바닥 파일    | `global-stores.ts`, `RelayEnvironment.ts`, `jotaiStore.ts`, `uuid.ts`, `reportWebVitals.ts`, `usePromiseTracker.ts`, `types/`, `app-shim/`, `form-engine/`, `__generated__/`, `generated/` |
 
 - **Entry files**: 진입 파일은 앱을 조립한다. `components/DefaultProviders.tsx`는 `components/`에 있지만 진입 파일이다.
-- **Shared store**: `jotaiStore`는 `react/src/jotaiStore.ts`에 둔다. `uuid.ts`는 `helper/`에서 `react/src/uuid.ts`로 옮긴다.
+- **Files to create**: 이 결정 시점에 `react/src/jotaiStore.ts`와 `react/src/uuid.ts`는 없다. `components/DefaultProviders.tsx`의 `jotaiStore`와 `helper/uuid.ts`를 이 두 경로로 옮긴다.
 - **Page folders**: 페이지 폴더의 `components/`, `hooks/`, `helper/`도 같은 순서를 따른다.
 - **New top-level paths**: `react/src` 바로 아래에 파일이나 폴더를 더하는 PR은 이 표에 그 경로의 계층을 적는다.
 
@@ -81,7 +81,7 @@ flowchart TD
 - **File cycles**: type import와 `import()`를 뺀 import를 따라갔을 때 자기 자신으로 돌아오는 파일이 없어야 한다. 같은 계층 안에서도 같다.
 - **Excluded files**: test, story, `*.doc.ts`는 이 규칙의 대상이 아니다.
 - **Page entry exception**: `pages` 아래 계층은 페이지 진입 파일 `pages/<Name>Page/<Name>Page.tsx`를 import해도 된다(ADR 0024).
-- **Lint**: `packages/eslint-config-bai`의 자체 규칙이 두 package의 방향을 검사한다. 남은 위반은 [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)의 baseline에 기록한다.
+- **Lint**: 이 결정 시점에 방향을 검사하는 lint 규칙은 없다. `packages/eslint-config-bai`에 자체 규칙을 만들어 두 package의 방향과 5절의 패키지 입구 import를 검사하고, 남은 위반은 [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)의 baseline에 기록한다.
 
 ### 4. 계층마다 할 일
 
@@ -100,12 +100,12 @@ flowchart TD
 
 ### 6. `BAIAlertDialog`의 자리
 
-- **Location**: `BAIAlertDialog.tsx`는 `app-shim/`에 둔다. `app-shim/modal.tsx`가 확인 modal을 그릴 때 이 component를 쓴다.
+- **Location**: `BAIAlertDialog.tsx`를 `components/`에서 `app-shim/`으로 옮긴다. `app-shim/modal.tsx`가 확인 modal을 그릴 때 이 component를 쓴다.
 - **Public name**: 패키지가 내보내는 이름 `BAIAlertDialog`와 `BAIAlertDialogProps`는 바꾸지 않는다.
 
 ### 7. 로그인 후 미리 읽기
 
-- **Callback owner**: `routes.tsx`가 `preload.ts`의 `preloadAfterSignIn`을 `LoginView`와 `STokenLoginBoundary`에 `onManagerSupported` prop으로 넣는다.
+- **Callback owner**: `routes.tsx`가 `preload.ts`의 `preloadAfterSignIn`을 `onManagerSupported` prop으로 넣는다. `STokenLoginBoundary`에는 이 prop이 있고, `LoginView`에는 새로 만든다.
 - **No direct import**: `components`는 `preload.ts`를 import하지 않는다. 미리 읽기를 부르는 시점은 [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md)대로 manager 버전 검사를 통과한 뒤다.
 - **Replaced prop**: `LoginView`의 `onManagerSupported` prop이 ADR 0052의 Callers 항목에 적힌 `waitForMainLayout` prop을 대신한다.
 
@@ -126,7 +126,7 @@ flowchart TD
 - **Placement answer**: 새 함수, 상수, type을 어느 폴더에 둘지 import하는 쪽의 계층으로 정할 수 있다.
 - **One-way moves**: 아래 계층이 필요로 하는 함수, 상수, type은 component 파일과 hook 파일에서 나와야 하므로 파일 수가 늘어난다.
 - **Direct paths**: `backend.ai-ui` 안에서는 import 경로가 길어지고, 파일을 옮기면 import하는 파일을 함께 고친다.
-- **Unchecked rules**: lint는 방향만 검사한다. 파일 순환과 4절의 자리는 review가 검사한다.
+- **Unchecked rules**: 3절의 lint 규칙은 방향과 패키지 입구 import만 검사한다. 파일 순환과 4절의 자리는 review가 검사한다.
 
 ## 출처
 
