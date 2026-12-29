@@ -83,7 +83,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { resourceGroups, domainFairShares } =
+  const { resourceGroups, allowedDomains, domainFairShares } =
     useLazyLoadQuery<DomainFairShareStepQuery>(
       graphql`
         query DomainFairShareStepQuery(
@@ -103,6 +103,11 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
                 ...FairShareWeightSettingModal_ResourceGroupFragment
               }
             }
+          }
+          allowedDomains: adminAllowedDomainsForResourceGroupV2(
+            resourceGroupName: $resourceGroupName
+          ) {
+            items
           }
           domainFairShares: rgDomainFairShares(
             scope: { resourceGroupName: $resourceGroupName }
@@ -172,6 +177,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
         domainFairShareNodeFrgmt={
           domainFairShares?.edges?.map((edge) => edge?.node) || null
         }
+        allowedDomainNames={allowedDomains?.items}
         loading={
           loading ||
           queryVariables !== deferredQueryVariables ||

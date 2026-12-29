@@ -86,7 +86,7 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { resourceGroups, projectFairShares } =
+  const { resourceGroups, allowedProjects, allowedDomains, projectFairShares } =
     useLazyLoadQuery<ProjectFairShareStepQuery>(
       graphql`
         query ProjectFairShareStepQuery(
@@ -107,6 +107,16 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
                 ...FairShareWeightSettingModal_ResourceGroupFragment
               }
             }
+          }
+          allowedProjects: adminAllowedProjectsForResourceGroupV2(
+            resourceGroupName: $resourceGroupName
+          ) {
+            items
+          }
+          allowedDomains: adminAllowedDomainsForResourceGroupV2(
+            resourceGroupName: $resourceGroupName
+          ) {
+            items
           }
           projectFairShares: rgProjectFairShares(
             scope: {
@@ -179,6 +189,8 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
         projectFairShareNodeFrgmt={
           projectFairShares?.edges?.map((edge) => edge?.node) || null
         }
+        allowedProjectIds={allowedProjects?.items}
+        allowedDomainNames={allowedDomains?.items}
         loading={
           loading ||
           queryVariables !== deferredQueryVariables ||
