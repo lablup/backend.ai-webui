@@ -263,6 +263,27 @@ describe('DeploymentRevisionHistoryTab activation', () => {
   });
 });
 
+describe('DeploymentRevisionHistoryTab model columns', () => {
+  it('shows the values of the joined model revision', async () => {
+    await renderTab('MODEL_DEPLOYMENT', {
+      modelRevisions: [
+        {
+          fieldId: 'model-revision-id',
+          deploymentRevisionId: 'revision-id',
+          modelMountConfig: {
+            vfolderId: 'folder-id',
+            vfolder: { entityId: 'folder-id', name: 'llama-folder' },
+          },
+          runtimeVariant: { name: 'vllm' },
+        },
+      ],
+    });
+
+    expect(screen.getByText('llama-folder')).toBeInTheDocument();
+    expect(screen.getByText('vllm')).toBeInTheDocument();
+  });
+});
+
 describe('DeploymentRevisionHistoryTab new revision window', () => {
   it('opens the general window for a general deployment', async () => {
     await openFromHistory(null);
