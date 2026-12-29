@@ -181,7 +181,7 @@ describe('DeploymentAccessTokensCard — disabled create button states (FR-3679)
     ).not.toBeInTheDocument();
 
     await userEvent.click(button);
-    expect(onCreateClick).toHaveBeenCalledOnce();
+    expect(onCreateClick).toHaveBeenCalledTimes(1);
   });
 });
 

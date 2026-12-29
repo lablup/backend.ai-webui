@@ -179,6 +179,16 @@ const scrollToSectionWhenSettled = (
 
 const DeploymentDetailPage: React.FC = () => {
   'use memo';
+  const { deploymentId = '' } = useParams<{ deploymentId: string }>();
+
+  // Tab queries and the token window do not carry over to another deployment.
+  return <DeploymentDetail key={deploymentId} deploymentId={deploymentId} />;
+};
+
+const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
+  deploymentId,
+}) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [currentUser] = useCurrentUserInfo();
@@ -204,11 +214,6 @@ const DeploymentDetailPage: React.FC = () => {
   const isChatBlocked = !!loginConfig.blockList?.includes(
     routeScope === 'project' ? 'chat' : 'admin-chat',
   );
-
-  const { deploymentId: deploymentIdParam } = useParams<{
-    deploymentId: string;
-  }>();
-  const deploymentId = deploymentIdParam ?? '';
 
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
@@ -256,13 +261,18 @@ const DeploymentDetailPage: React.FC = () => {
     moveToHashTab();
   }, [hash, search, locationState]);
 
+  // Picking the open tab again would push the same address.
+  const selectTab = (tab: string) => {
+    if (tab !== shownTab) onTabChange(tab as DeploymentDetailTab);
+  };
+
   // A section on another tab is scrolled to once that tab has mounted it.
   const sectionToShowRef = useRef<React.RefObject<HTMLDivElement | null>>(null);
   const showSection = (
     tab: DeploymentDetailTab,
     sectionRef: React.RefObject<HTMLDivElement | null>,
   ) => {
-    if (tab !== shownTab) onTabChange(tab);
+    selectTab(tab);
     if (sectionRef.current) {
       scrollSectionIntoView(sectionRef.current);
     } else {
@@ -687,7 +697,7 @@ const DeploymentDetailPage: React.FC = () => {
             )}
         </BAIFlex>
       </BAIFlex>
-      <BAITabList value={shownTab} onChange={onTabChange}>
+      <BAITabList value={shownTab} onChange={selectTab}>
         <Tab value="overview" label={t('deployment.tab.Overview')} />
         <Tab value="revisions" label={t('deployment.tab.Revision')} />
         <Tab value="replicas" label={t('deployment.tab.Replicas')} />

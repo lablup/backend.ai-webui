@@ -156,7 +156,9 @@ const renderPage = (
       .getAllOperations()
       .filter((operation) => operation.request.node.params.name === name)
       .length;
-  return { requested, router };
+  const answerPage = () =>
+    act(() => environment.mock.resolveMostRecentOperation(resolvePage));
+  return { requested, router, answerPage };
 };
 
 const PATH = '/deployments/deployment-0000';
@@ -218,6 +220,30 @@ describe('DeploymentDetailPage tabs', () => {
     renderPage(`${PATH}?tab=nope`);
 
     expect(await screen.findByTestId('basic-info-card')).toBeInTheDocument();
+  });
+
+  it('adds no history entry when the open tab is picked again', async () => {
+    renderPage(`${PATH}?tab=replicas`);
+    await screen.findByTestId('replicas-card');
+    const entries = window.history.length;
+
+    await userEvent.setup().click(tab('Replicas'));
+
+    expect(window.history.length).toBe(entries);
+  });
+
+  it('starts over with the tabs of another deployment', async () => {
+    const { router, answerPage } = renderPage(
+      `${PATH}?tab=revisions&rvFilter=abc`,
+    );
+    const user = userEvent.setup();
+    await screen.findByTestId('revision-card');
+
+    await act(() => router.navigate('/deployments/deployment-1111'));
+    await answerPage();
+    await user.click(tab('Revision'));
+
+    expect(window.location.search).toBe('?tab=revisions');
   });
 
   it('keeps the location state, which holds the list address', async () => {

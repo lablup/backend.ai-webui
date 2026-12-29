@@ -12,6 +12,7 @@ import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 /**
@@ -63,13 +64,15 @@ vi.mock('./components/DeploymentLogButton', () => ({ default: () => null }));
 
 const TOKEN = 'secret-token-value';
 
-it('opens the token window after the tab is left mid-creation', async () => {
+beforeEach(() => {
+  Element.prototype.scrollIntoView = () => {};
+});
+
+// Renders the page and leaves a token creation waiting for the manager.
+const startTokenCreation = async () => {
   window.history.replaceState(null, '', '/deployments/deployment-0000');
-  const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map(
-    (level) => vi.spyOn(console, level),
-  );
   const environment = createMockEnvironment();
-  environment.mock.queueOperationResolver((operation) =>
+  const resolvePage = (operation: OperationDescriptor) =>
     MockPayloadGenerator.generate(operation, {
       Deployment: () => ({
         id: 'deployment-node-id',
@@ -83,8 +86,8 @@ it('opens the token window after the tab is left mid-creation', async () => {
         targetRevisionId: 'revision-1',
         creator: { email: 'me@backend.ai' },
       }),
-    }),
-  );
+    });
+  environment.mock.queueOperationResolver(resolvePage);
   const router = createBrowserRouter([
     {
       path: '/deployments/:deploymentId',
@@ -126,18 +129,29 @@ it('opens the token window after the tab is left mid-creation', async () => {
     return found!;
   });
 
+  const answerMutation = () =>
+    act(() =>
+      environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation, {
+          CreateDeploymentAccessTokenPayload: () => ({ token: TOKEN }),
+        }),
+      ),
+    );
+  return { environment, router, resolvePage, user, answerMutation };
+};
+
+it('opens the token window after the tab is left mid-creation', async () => {
+  const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map(
+    (level) => vi.spyOn(console, level),
+  );
+  const { user, answerMutation } = await startTokenCreation();
+
   await user.click(
     screen.getByRole('button', { name: 'deployment.tab.Replicas' }),
   );
   expect(screen.getByTestId('replicas-card')).toBeInTheDocument();
-  act(() =>
-    environment.mock.resolve(
-      mutation,
-      MockPayloadGenerator.generate(mutation, {
-        CreateDeploymentAccessTokenPayload: () => ({ token: TOKEN }),
-      }),
-    ),
-  );
+  answerMutation();
 
   expect(await screen.findByText(TOKEN)).toBeInTheDocument();
   expect(window.location.href).not.toContain(TOKEN);
@@ -146,4 +160,16 @@ it('opens the token window after the tab is left mid-creation', async () => {
   expect(consoleSpies.flatMap((spy) => spy.mock.calls).join(' ')).not.toContain(
     TOKEN,
   );
+});
+
+it('leaves the token window behind with its deployment', async () => {
+  const { environment, router, resolvePage, answerMutation } =
+    await startTokenCreation();
+  answerMutation();
+  expect(await screen.findByText(TOKEN)).toBeInTheDocument();
+
+  await act(() => router.navigate('/deployments/deployment-1111'));
+  await act(() => environment.mock.resolveMostRecentOperation(resolvePage));
+
+  expect(screen.queryByText(TOKEN)).not.toBeInTheDocument();
 });
