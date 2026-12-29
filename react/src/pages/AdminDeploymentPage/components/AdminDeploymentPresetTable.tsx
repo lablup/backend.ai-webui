@@ -9,7 +9,8 @@ import type {
 import {
   type BAIEntityLabel,
   BAIColumnType,
-  BAIEntityLabelTargetCell,
+  BAIEntityLabelCell,
+  BAIEntityLabelSettingModal,
   BAIFlex,
   BAINameActionCell,
   BAIQuestionIconWithTooltip,
@@ -21,11 +22,12 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   useIsLabelableEntityType,
+  useReloadEntityLabels,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -75,13 +77,21 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
   'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('deployment_preset');
+  const reloadEntityLabels = useReloadEntityLabels();
+  const [labelingPreset, setLabelingPreset] =
+    useState<DeploymentPresetNodeInList | null>(null);
 
   const presets = useFragment(
     graphql`
       fragment AdminDeploymentPresetTableFragment on DeploymentRevisionPreset
       @relay(plural: true) {
+        id
         entityId
         name @required(action: NONE)
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
+          ...BAIEntityLabelTokensFragment
+          ...BAIEntityLabelSettingModalFragment
+        }
         description
         rank
         runtimeVariantId
@@ -268,10 +278,9 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         key: 'labels',
         title: t('entityLabel.Labels'),
         render: (_value: unknown, record: DeploymentPresetNodeInList) => (
-          <BAIEntityLabelTargetCell
-            entityType="deployment_preset"
-            entityId={record.entityId}
-            name={record.name}
+          <BAIEntityLabelCell
+            entityLabelsFrgmt={record.entityLabels}
+            onEdit={() => setLabelingPreset(record)}
             onLabelClick={onLabelClick}
           />
         ),
@@ -287,18 +296,39 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
     : baseColumns;
 
   return (
-    <BAITable
-      scroll={{ x: 'max-content' }}
-      rowKey="entityId"
-      dataSource={filteredPresets}
-      columns={allColumns}
-      onChangeOrder={(order) => {
-        onChangeOrder?.(
-          (order as (typeof availablePresetSorterValues)[number]) || null,
-        );
-      }}
-      {...tableProps}
-    />
+    <>
+      <BAITable
+        scroll={{ x: 'max-content' }}
+        rowKey="entityId"
+        dataSource={filteredPresets}
+        columns={allColumns}
+        onChangeOrder={(order) => {
+          onChangeOrder?.(
+            (order as (typeof availablePresetSorterValues)[number]) || null,
+          );
+        }}
+        {...tableProps}
+      />
+      <BAIEntityLabelSettingModal
+        open={!!labelingPreset}
+        entityType="deployment_preset"
+        targets={
+          labelingPreset
+            ? [
+                {
+                  entityId: labelingPreset.entityId,
+                  name: labelingPreset.name,
+                },
+              ]
+            : []
+        }
+        entityLabelsFrgmt={labelingPreset?.entityLabels}
+        onRequestClose={(success) => {
+          if (success && labelingPreset) reloadEntityLabels(labelingPreset.id);
+          setLabelingPreset(null);
+        }}
+      />
+    </>
   );
 };
 

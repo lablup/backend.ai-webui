@@ -109,6 +109,7 @@ export {
   useIsLabelableEntityType,
 } from './useLabelableEntityTypes';
 export type { BAILabelableEntityType } from './useLabelableEntityTypes';
+export { default as useReloadEntityLabels } from './useReloadEntityLabels';
 export { useInterval, useIntervalValue } from './useIntervalValue';
 export {
   useStatusPolling,

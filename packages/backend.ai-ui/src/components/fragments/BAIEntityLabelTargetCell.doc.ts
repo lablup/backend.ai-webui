@@ -5,23 +5,15 @@ export const docs = {
   name: 'BAIEntityLabelTargetCell',
   displayName: 'BAI Entity Label Target Cell',
   category: 'Table & List',
-  keywords: [
-    'label',
-    'entity label',
-    'detail',
-    'drawer',
-    'modal',
-    'table',
-    'edit',
-  ],
+  keywords: ['label', 'entity label', 'detail', 'drawer', 'modal', 'edit'],
   usage: {
     description:
-      'BAIEntityLabelCell plus its editor for a detail drawer, modal or table row where only the entity type and UUID are at hand, not a node that carries `entityLabels`: it loads the labels through the root `scopedEntityLabels(scope:)` query by entity type and UUID, opens BAIEntityLabelSettingModal from "Edit labels", and refetches after a save. In a table it is one query per row, so it suits paged admin lists, not long scrolling ones.',
+      'BAIEntityLabelCell plus its editor for a detail drawer or modal where only the entity type and UUID are at hand, not a node that carries `entityLabels`: it loads the labels through the root `scopedEntityLabels(scope:)` query by entity type and UUID, opens BAIEntityLabelSettingModal from "Edit labels", and refetches after a save. A table selects `entityLabels` in its row fragment instead.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Render it, as a MetadataListItem or a table column, only when `useIsLabelableEntityType` reports the type, as the other Labels rows do.',
+          'Render it only when `useIsLabelableEntityType` reports the type, as the other Labels rows do.',
       },
       {
         guidance: true,

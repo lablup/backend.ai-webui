@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8274421d05f8e268b71a09192db04e26>>
+ * @generated SignedSource<<f77445e4cad73eb794e7e1206c1e8bdf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -599,6 +599,65 @@ return {
                   (v7/*: any*/)
                 ],
                 "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "limit",
+                    "value": 100
+                  },
+                  {
+                    "kind": "Literal",
+                    "name": "orderBy",
+                    "value": [
+                      {
+                        "key": "ASC"
+                      }
+                    ]
+                  }
+                ],
+                "concreteType": "EntityLabelPage",
+                "kind": "LinkedField",
+                "name": "entityLabels",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "EntityLabel",
+                    "kind": "LinkedField",
+                    "name": "items",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "key",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "value",
+                        "storageKey": null
+                      },
+                      (v7/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "fieldId",
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
               }
             ],
             "storageKey": null
@@ -609,12 +668,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c37bea6443ea3545f50d61588315f5aa",
+    "cacheID": "86e2f3b404b98af9e2fbdce0f05c08ac",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminUsersPageQuery",
     "operationKind": "query",
-    "text": "query ProjectAdminUsersPageQuery(\n  $scope: UserScope!\n  $filter: ScopedUserFilter\n  $orderBy: [UserOrderBy!] = [{createdAt: DESC}]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedUsers(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      ...BAIAdminUserV2TableFragment\n    }\n  }\n}\n\nfragment BAIAdminUserV2TableFragment on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  integrationName\n  role\n  isActive\n  state\n  desiredState\n  allowedClientIps\n  totp {\n    activated\n    activatedAt\n  }\n  password {\n    changeRequired\n  }\n  container {\n    uid\n    mainGid\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    entityId\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    entityId\n    name\n    id\n  }\n}\n"
+    "text": "query ProjectAdminUsersPageQuery(\n  $scope: UserScope!\n  $filter: ScopedUserFilter\n  $orderBy: [UserOrderBy!] = [{createdAt: DESC}]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedUsers(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      ...BAIAdminUserV2TableFragment\n    }\n  }\n}\n\nfragment BAIAdminUserV2TableFragment on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  integrationName\n  role\n  isActive\n  state\n  desiredState\n  allowedClientIps\n  totp {\n    activated\n    activatedAt\n  }\n  password {\n    changeRequired\n  }\n  container {\n    uid\n    mainGid\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    entityId\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    entityId\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
   }
 };
 })();

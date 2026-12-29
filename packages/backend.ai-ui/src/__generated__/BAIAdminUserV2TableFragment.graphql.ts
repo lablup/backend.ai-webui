@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9d9d16ea886750e96d77598fe2565317>>
+ * @generated SignedSource<<ced13241dd150ee852afbce59e3c6abd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -27,6 +27,9 @@ export type BAIAdminUserV2TableFragment$data = ReadonlyArray<{
   } | null | undefined;
   readonly email: string;
   readonly entityId: string;
+  readonly entityLabels: {
+    readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
+  };
   readonly fullName: string | null | undefined;
   readonly id: string;
   readonly integrationName: string | null | undefined;
@@ -86,6 +89,11 @@ v2 = {
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
+},
+v3 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 100
 };
 return {
   "argumentDefinitions": [
@@ -312,11 +320,7 @@ return {
         {
           "alias": null,
           "args": [
-            {
-              "kind": "Literal",
-              "name": "limit",
-              "value": 100
-            }
+            (v3/*: any*/)
           ],
           "concreteType": "ProjectPage",
           "kind": "LinkedField",
@@ -341,6 +345,38 @@ return {
           "storageKey": "projects(limit:100)"
         }
       ]
+    },
+    {
+      "alias": null,
+      "args": [
+        (v3/*: any*/),
+        {
+          "kind": "Literal",
+          "name": "orderBy",
+          "value": [
+            {
+              "key": "ASC"
+            }
+          ]
+        }
+      ],
+      "concreteType": "EntityLabelPage",
+      "kind": "LinkedField",
+      "name": "entityLabels",
+      "plural": false,
+      "selections": [
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelTokensFragment"
+        },
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelSettingModalFragment"
+        }
+      ],
+      "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
     }
   ],
   "type": "User",
@@ -348,6 +384,6 @@ return {
 };
 })();
 
-(node as any).hash = "1c455180f60793b0d0cfbd939dafc4b3";
+(node as any).hash = "1222f94423747094161d931b4016b0f8";
 
 export default node;

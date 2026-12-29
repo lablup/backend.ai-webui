@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f18808b2b8ad2765d79ab5e17025cb04>>
+ * @generated SignedSource<<6622a4967ab460ca404de420f6fafb92>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -678,6 +678,61 @@ return {
                 "storageKey": "projects(limit:100)"
               },
               {
+                "alias": null,
+                "args": [
+                  (v14/*: any*/),
+                  {
+                    "kind": "Literal",
+                    "name": "orderBy",
+                    "value": [
+                      {
+                        "key": "ASC"
+                      }
+                    ]
+                  }
+                ],
+                "concreteType": "EntityLabelPage",
+                "kind": "LinkedField",
+                "name": "entityLabels",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "EntityLabel",
+                    "kind": "LinkedField",
+                    "name": "items",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "key",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "value",
+                        "storageKey": null
+                      },
+                      (v7/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "fieldId",
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
+              },
+              {
                 "alias": "generalProjects",
                 "args": [
                   {
@@ -750,12 +805,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ca49ee2f56b27780678a5b10a3d6657d",
+    "cacheID": "a04eb3b1e6d428401de8614801d6691e",
     "id": null,
     "metadata": {},
     "name": "AdminUserManagementQuery",
     "operationKind": "query",
-    "text": "query AdminUserManagementQuery(\n  $scope: UserScope!\n  $filter: ScopedUserFilter\n  $orderBy: [UserOrderBy!] = [{createdAt: DESC}]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedUsers(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      email\n      isActive\n      state\n      desiredState\n      ...BAIAdminUserV2TableFragment_1wLHi5\n      ...PurgeUsersModalFragment\n      ...UpdateUsersModalFragment\n      ...UserInfoModalFragment\n      ...UserSettingModalFragment\n      ...WebMCPAdminUserToolsFragment\n    }\n  }\n}\n\nfragment BAIAdminUserV2TableFragment_1wLHi5 on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  integrationName\n  role\n  isActive\n  state\n  desiredState\n  allowedClientIps\n  totp {\n    activated\n    activatedAt\n  }\n  password {\n    changeRequired\n  }\n  container {\n    uid\n    mainGid\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    entityId\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    entityId\n    name\n    id\n  }\n  projects(limit: 100) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n\nfragment PurgeUsersModalFragment on User {\n  id\n  entityId\n  email\n}\n\nfragment UpdateUsersModalFragment on User {\n  id\n  entityId\n  email\n  generalProjects: projects(filter: {type: {equals: GENERAL}}, limit: 100) {\n    items {\n      entityId\n      type\n      id\n    }\n  }\n}\n\nfragment UserInfoModalFragment on User {\n  entityId\n  email\n  username\n  fullName\n  description\n  role\n  isActive\n  state\n  desiredState\n  totp {\n    activated\n  }\n  password {\n    changeRequired\n  }\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  projects(limit: 100) {\n    items {\n      id\n      name\n    }\n  }\n}\n\nfragment UserSettingModalFragment on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  role\n  isActive\n  emailVerified\n  password {\n    changeRequired\n  }\n  allowedClientIps\n  totp {\n    activated\n  }\n  domainId\n  resourcePolicyId\n  container {\n    uid\n    mainGid\n  }\n  generalProjects: projects(filter: {type: {equals: GENERAL}}, limit: 100) {\n    items {\n      id\n      entityId\n      name\n      type\n    }\n  }\n}\n\nfragment WebMCPAdminUserToolsFragment on User {\n  entityId\n  email\n  username\n  fullName\n  role\n  isActive\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    id\n  }\n}\n"
+    "text": "query AdminUserManagementQuery(\n  $scope: UserScope!\n  $filter: ScopedUserFilter\n  $orderBy: [UserOrderBy!] = [{createdAt: DESC}]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedUsers(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      email\n      isActive\n      state\n      desiredState\n      ...BAIAdminUserV2TableFragment_1wLHi5\n      ...PurgeUsersModalFragment\n      ...UpdateUsersModalFragment\n      ...UserInfoModalFragment\n      ...UserSettingModalFragment\n      ...WebMCPAdminUserToolsFragment\n    }\n  }\n}\n\nfragment BAIAdminUserV2TableFragment_1wLHi5 on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  integrationName\n  role\n  isActive\n  state\n  desiredState\n  allowedClientIps\n  totp {\n    activated\n    activatedAt\n  }\n  password {\n    changeRequired\n  }\n  container {\n    uid\n    mainGid\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    entityId\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    entityId\n    name\n    id\n  }\n  projects(limit: 100) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment PurgeUsersModalFragment on User {\n  id\n  entityId\n  email\n}\n\nfragment UpdateUsersModalFragment on User {\n  id\n  entityId\n  email\n  generalProjects: projects(filter: {type: {equals: GENERAL}}, limit: 100) {\n    items {\n      entityId\n      type\n      id\n    }\n  }\n}\n\nfragment UserInfoModalFragment on User {\n  entityId\n  email\n  username\n  fullName\n  description\n  role\n  isActive\n  state\n  desiredState\n  totp {\n    activated\n  }\n  password {\n    changeRequired\n  }\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  projects(limit: 100) {\n    items {\n      id\n      name\n    }\n  }\n}\n\nfragment UserSettingModalFragment on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  role\n  isActive\n  emailVerified\n  password {\n    changeRequired\n  }\n  allowedClientIps\n  totp {\n    activated\n  }\n  domainId\n  resourcePolicyId\n  container {\n    uid\n    mainGid\n  }\n  generalProjects: projects(filter: {type: {equals: GENERAL}}, limit: 100) {\n    items {\n      id\n      entityId\n      name\n      type\n    }\n  }\n}\n\nfragment WebMCPAdminUserToolsFragment on User {\n  entityId\n  email\n  username\n  fullName\n  role\n  isActive\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    id\n  }\n}\n"
   }
 };
 })();

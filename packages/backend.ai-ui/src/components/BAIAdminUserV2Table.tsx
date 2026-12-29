@@ -5,6 +5,7 @@ import type {
 import { filterOutEmpty, filterOutNullAndUndefined } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import { useIsLabelableEntityType } from '../hooks/useLabelableEntityTypes';
+import useReloadEntityLabels from '../hooks/useReloadEntityLabels';
 import BAIBooleanToken from './BAIBooleanToken';
 import BAIFlex from './BAIFlex';
 import BAIQuestionIconWithTooltip from './BAIQuestionIconWithTooltip';
@@ -12,11 +13,12 @@ import BAIText from './BAIText';
 import BAITokenList from './BAITokenList';
 import BAITable, { type BAITableProps } from './Table/BAITable';
 import type { BAIColumnType } from './Table/tableTypes';
-import BAIEntityLabelTargetCell from './fragments/BAIEntityLabelTargetCell';
+import BAIEntityLabelCell from './fragments/BAIEntityLabelCell';
+import BAIEntityLabelSettingModal from './fragments/BAIEntityLabelSettingModal';
 import type { BAIEntityLabel } from './fragments/BAIEntityLabelTokens';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import React from 'react';
+import React, { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export type UserV2InList = NonNullable<
@@ -73,6 +75,8 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
   'use memo';
   const { t } = useBAIi18n();
   const isLabelable = useIsLabelableEntityType('user');
+  const reloadEntityLabels = useReloadEntityLabels();
+  const [labelingUser, setLabelingUser] = useState<UserV2InList | null>(null);
 
   const users = useFragment(
     graphql`
@@ -128,6 +132,10 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
             entityId
             name
           }
+        }
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
+          ...BAIEntityLabelTokensFragment
+          ...BAIEntityLabelSettingModalFragment
         }
       }
     `,
@@ -324,15 +332,13 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
         render: (__, record) =>
           record.updatedAt ? dayjs(record.updatedAt).format('lll') : '-',
       },
-      // Each row loads and edits its own labels.
       isLabelable && {
         key: 'labels',
         title: t('comp:BAIEntityLabelTokens.Labels'),
         render: (__, record) => (
-          <BAIEntityLabelTargetCell
-            entityType="user"
-            entityId={record.entityId}
-            name={record.email}
+          <BAIEntityLabelCell
+            entityLabelsFrgmt={record.entityLabels}
+            onEdit={() => setLabelingUser(record)}
             onLabelClick={onLabelClick}
           />
         ),
@@ -348,20 +354,41 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
     : baseColumns;
 
   return (
-    <BAITable<UserV2InList>
-      scroll={{ x: 'max-content' }}
-      resizable
-      rowKey="id"
-      size="small"
-      dataSource={filterOutNullAndUndefined(users)}
-      columns={allColumns}
-      onChangeOrder={(order) => {
-        onChangeOrder?.(
-          (order as (typeof availableUserV2SorterValues)[number]) || null,
-        );
-      }}
-      {...tableProps}
-    />
+    <>
+      <BAITable<UserV2InList>
+        scroll={{ x: 'max-content' }}
+        resizable
+        rowKey="id"
+        size="small"
+        dataSource={filterOutNullAndUndefined(users)}
+        columns={allColumns}
+        onChangeOrder={(order) => {
+          onChangeOrder?.(
+            (order as (typeof availableUserV2SorterValues)[number]) || null,
+          );
+        }}
+        {...tableProps}
+      />
+      <BAIEntityLabelSettingModal
+        open={!!labelingUser}
+        entityType="user"
+        targets={
+          labelingUser
+            ? [
+                {
+                  entityId: labelingUser.entityId,
+                  name: labelingUser.email ?? undefined,
+                },
+              ]
+            : []
+        }
+        entityLabelsFrgmt={labelingUser?.entityLabels}
+        onRequestClose={(success) => {
+          if (success && labelingUser) reloadEntityLabels(labelingUser.id);
+          setLabelingUser(null);
+        }}
+      />
+    </>
   );
 };
 

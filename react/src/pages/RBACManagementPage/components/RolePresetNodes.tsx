@@ -14,17 +14,19 @@ import { Token } from '@lablup/ui-common/Token';
 import {
   type BAIEntityLabel,
   BAIColumnType,
-  BAIEntityLabelTargetCell,
+  BAIEntityLabelCell,
+  BAIEntityLabelSettingModal,
   BAITable,
   BAITableProps,
   tokenColorForTagColor,
   useIsLabelableEntityType,
+  useReloadEntityLabels,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import { Settings } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -61,6 +63,9 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
   'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role_preset');
+  const reloadEntityLabels = useReloadEntityLabels();
+  const [labelingRolePreset, setLabelingRolePreset] =
+    useState<RolePresetNodeInList | null>(null);
   const [hiddenColumnKeys, setHiddenColumnKeys] =
     useHiddenColumnKeysSetting('RolePresetList');
   const columnSetting = useBAITableSettingModal();
@@ -77,6 +82,10 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
         updatedAt
         permissionPresets {
           totalCount
+        }
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
+          ...BAIEntityLabelTokensFragment
+          ...BAIEntityLabelSettingModalFragment
         }
       }
     `,
@@ -135,17 +144,15 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
       render: (updatedAt: string) =>
         updatedAt ? dayjs(updatedAt).format('YYYY-MM-DD HH:mm') : '-',
     },
-    // RolePreset carries no entityLabels field, so each row loads its own.
     ...(isLabelable
       ? [
           {
             key: 'labels',
             title: t('entityLabel.Labels'),
             render: (_value: unknown, record: RolePresetNodeInList) => (
-              <BAIEntityLabelTargetCell
-                entityType="role_preset"
-                entityId={record.entityId}
-                name={record.name ?? undefined}
+              <BAIEntityLabelCell
+                entityLabelsFrgmt={record.entityLabels}
+                onEdit={() => setLabelingRolePreset(record)}
                 onLabelClick={onLabelClick}
               />
             ),
@@ -187,6 +194,26 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
         }
         onChangeOrder={(order) => {
           onChangeOrder?.(order || null);
+        }}
+      />
+      <BAIEntityLabelSettingModal
+        open={!!labelingRolePreset}
+        entityType="role_preset"
+        targets={
+          labelingRolePreset
+            ? [
+                {
+                  entityId: labelingRolePreset.entityId,
+                  name: labelingRolePreset.name ?? undefined,
+                },
+              ]
+            : []
+        }
+        entityLabelsFrgmt={labelingRolePreset?.entityLabels}
+        onRequestClose={(success) => {
+          if (success && labelingRolePreset)
+            reloadEntityLabels(labelingRolePreset.id);
+          setLabelingRolePreset(null);
         }}
       />
       <TableColumnsSettingModal
