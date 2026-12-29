@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "fix/gh-11969-model-values-unread",
+  "baseSha": "3fc91e27e20fc1a9ff3b0a31300487e02fd499f7",
+  "headSha": "0f02e4968f8aa4f66f088df8fe67c0cf420d7672",
+  "adrs": [
+    {
+      "id": "0065",
+      "status": "modified",
+      "title": "Deployments listed by kind, each kind through its own API",
+      "files": {
+        "en": {
+          "path": "adr/0065-deployments-listed-by-kind.md",
+          "status": "unchanged"
+        },
+        "ko": {
+          "path": "adr/0065-deployments-listed-by-kind.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
