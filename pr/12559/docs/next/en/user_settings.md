@@ -327,11 +327,7 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
 - **WebUI Assistant**: Adds a chat panel button to the top bar that guides you
   through using the WebUI, based on this user manual. The first time you open
   the panel, you connect it to a chat model deployment or to an
-  OpenAI-compatible endpoint. If you change the endpoint's **Base URL** to a
-  different server, the **API key** field is emptied, so enter the key for that
-  server if it needs one; changing only the path on the same server keeps the
-  key.
-  The chat assistant goes beyond guidance and can
+  OpenAI-compatible endpoint. The chat assistant goes beyond guidance and can
   act on the WebUI directly. It opens the page you ask for and fills in the
   session launcher in advance so that you can check it before launching. When
   it proposes a dashboard layout, it first previews it on the board before

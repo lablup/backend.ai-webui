@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-29T03:31:48.770Z",
+  "generatedAt": "2026-12-29T07:08:27.500Z",
   "languages": [
     "en",
     "ja",
@@ -13,9 +13,9 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 6,
+        "changes": 5,
         "added": 4,
-        "modified": 2,
+        "modified": 1,
         "removed": 0,
         "images": 1,
         "newPages": 0,
@@ -30,13 +30,12 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/en/user_settings/user_settings.md",
           "counts": {
             "added": 4,
-            "modified": 2,
+            "modified": 1,
             "removed": 0,
             "images": 1,
-            "total": 6
+            "total": 5
           },
           "fingerprints": [
-            "e36fde512a57",
             "d8f0177bad18",
             "f0b31e832e10",
             "749d42465233",
@@ -49,9 +48,9 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 6,
+        "changes": 5,
         "added": 4,
-        "modified": 2,
+        "modified": 1,
         "removed": 0,
         "images": 1,
         "newPages": 0,
@@ -66,13 +65,12 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/user_settings/user_settings.md",
           "counts": {
             "added": 4,
-            "modified": 2,
+            "modified": 1,
             "removed": 0,
             "images": 1,
-            "total": 6
+            "total": 5
           },
           "fingerprints": [
-            "6d2e8ac2fae1",
             "9c8d13c63151",
             "fc51719133ce",
             "bcaf1497b5ba",
@@ -85,9 +83,9 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 6,
+        "changes": 5,
         "added": 4,
-        "modified": 2,
+        "modified": 1,
         "removed": 0,
         "images": 1,
         "newPages": 0,
@@ -102,13 +100,12 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/user_settings/user_settings.md",
           "counts": {
             "added": 4,
-            "modified": 2,
+            "modified": 1,
             "removed": 0,
             "images": 1,
-            "total": 6
+            "total": 5
           },
           "fingerprints": [
-            "6207f110bb6c",
             "79c2912d97d5",
             "85847080260d",
             "2325ae1bddd7",
@@ -121,9 +118,9 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 6,
+        "changes": 5,
         "added": 4,
-        "modified": 2,
+        "modified": 1,
         "removed": 0,
         "images": 1,
         "newPages": 0,
@@ -138,13 +135,12 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/th/user_settings/user_settings.md",
           "counts": {
             "added": 4,
-            "modified": 2,
+            "modified": 1,
             "removed": 0,
             "images": 1,
-            "total": 6
+            "total": 5
           },
           "fingerprints": [
-            "9e5c1e91373f",
             "7c80b2ebe950",
             "06116550fbf1",
             "4fc7ba9b5a9f",
