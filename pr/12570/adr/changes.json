@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "fix/gh-12566-preload-preset-count",
+  "baseSha": "d793b2907a803c405d13724b902916f18902f279",
+  "headSha": "674311146c7ca3f6a034aeb28d6d42d131d20795",
+  "adrs": [
+    {
+      "id": "0053",
+      "status": "modified",
+      "title": "Preloaded queries for click-opened modals",
+      "files": {
+        "en": {
+          "path": "adr/0053-preloaded-queries-for-click-opened-modals.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0053-preloaded-queries-for-click-opened-modals.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
