@@ -26,12 +26,15 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
+const slotsState = vi.hoisted(() => ({ isLoading: false }));
+
 vi.mock('../hooks/backendai', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/backendai')>();
   return {
     ...originalModule,
     useResourceSlotsDetails: () => ({
+      isLoading: slotsState.isLoading,
       mergedResourceSlots: {
         cpu: { description: 'CPU', display_unit: 'Core' },
         mem: {
@@ -125,6 +128,36 @@ describe('ManageImageResourceLimitModal', () => {
     expect(await screen.findByText('Memory')).toBeInTheDocument();
     expect(screen.getByDisplayValue('1')).toBeInTheDocument();
     expect(screen.queryByDisplayValue('1073741824')).not.toBeInTheDocument();
+  });
+
+  it('shows no input until the slot formats are read', async () => {
+    slotsState.isLoading = true;
+    const environment = createMockEnvironment();
+    const tree = () => (
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <Harness />
+        </Suspense>
+      </RelayEnvironmentProvider>
+    );
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        Image: () => imageWith([{ slotName: 'cuda.mem', min: '17179869184' }]),
+      }),
+    );
+    const { rerender } = render(tree());
+
+    expect(
+      await screen.findByText('environment.ModifyMinimumImageResourceLimit'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+
+    slotsState.isLoading = false;
+    rerender(tree());
+
+    expect(
+      await screen.findByRole('spinbutton', { name: 'GPU Memory' }),
+    ).toHaveValue('16');
   });
 
   it('says there is nothing to edit for an image with no limits', async () => {

@@ -66,6 +66,28 @@ describe('resource slot form values', () => {
     },
   );
 
+  it.each(['Infinity', '1,024m', '-1', '-1g'])(
+    'gives no value for %s as a size',
+    (text) => {
+      for (const slotName of ['mem', 'cuda.mem']) {
+        expect(
+          toResourceSlotFormValue({ slotName, quantity: text }, slots),
+        ).toBeNull();
+      }
+      expect(toResourceSlotQuantityInput('mem', text, slots)).toBeNull();
+      expect(toSharedMemoryBytes(text)).toBeNull();
+    },
+  );
+
+  it('reads a byte count the server writes with an exponent', () => {
+    expect(
+      toResourceSlotFormValue(
+        { slotName: 'cuda.mem', quantity: '1E+9' },
+        slots,
+      ),
+    ).toBe(0.931322574615478515625);
+  });
+
   it('converts a shared memory size both ways', () => {
     expect(toSharedMemoryFormValue(67108864)).toBe('64m');
     expect(toSharedMemoryBytes('64m')).toBe(67108864);

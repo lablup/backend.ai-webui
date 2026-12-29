@@ -40,8 +40,13 @@ import { DEPLOYMENT_NAME_MAX_LENGTH } from '../../../helper/deploymentName';
 import {
   entriesToJson,
   jsonToEntries,
-  toSlotQuantity,
 } from '../../../helper/deploymentRevisionJson';
+import {
+  toResourceSlotFormValue,
+  toResourceSlotQuantityInput,
+  toSharedMemoryBytes,
+  toSharedMemoryFormValue,
+} from '../../../helper/resourceSlotFormValues';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../../hooks';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useProjectPath } from '../../../hooks/useRouteScope';
@@ -72,12 +77,9 @@ import {
   useSuspendedAutoMountedVFolders,
   useVFolderMountConfigFormRule,
   type VFolderMountConfigValue,
-  convertToBinaryUnit,
   formatResourceSlotAmount,
   isBytesResourceSlot,
   resourceSlotUnit,
-  toResourceSlotAmount,
-  toResourceSlotQuantity,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -401,14 +403,11 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       !followsPrevious &&
       resource?.acceleratorType &&
       (resource.accelerator ?? 0) > 0
-        ? {
-            slotName: resource.acceleratorType,
-            quantity: toResourceSlotQuantity(
-              resource.acceleratorType,
-              resource.accelerator ?? 0,
-              mergedResourceSlots,
-            ),
-          }
+        ? (toResourceSlotQuantityInput(
+            resource.acceleratorType,
+            resource.accelerator,
+            mergedResourceSlots,
+          ) ?? undefined)
         : undefined;
     const previous = [
       ...(followsPrevious && acceleratorSlot ? [acceleratorSlot] : []),
@@ -483,22 +482,22 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
           resource: {
             cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
             mem:
-              convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)
-                ?.value ?? '0g',
+              toResourceSlotFormValue(
+                { slotName: 'mem', quantity: memSlot?.quantity ?? '0' },
+                mergedResourceSlots,
+              ) ?? '0g',
             // The automatic rule writes `AUTOMATIC_DEFAULT_SHMEM` itself, so an
             // untouched field still equals this.
             shmem:
-              (sourceShmem &&
-                convertToBinaryUnit(sourceShmem, 'm', 2)?.value) ||
-              AUTOMATIC_DEFAULT_SHMEM,
+              toSharedMemoryFormValue(sourceShmem) ?? AUTOMATIC_DEFAULT_SHMEM,
             ...(acceleratorSlot
               ? {
                   acceleratorType: acceleratorSlot.slotName,
-                  accelerator: toResourceSlotAmount(
-                    acceleratorSlot.slotName,
-                    String(acceleratorSlot.quantity),
-                    mergedResourceSlots,
-                  ),
+                  accelerator:
+                    toResourceSlotFormValue(
+                      acceleratorSlot,
+                      mergedResourceSlots,
+                    ) ?? 0,
                 }
               : {}),
           },
@@ -786,23 +785,18 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     }
   };
 
-  // The form holds sizes in GiB with two decimals, so an unchanged size goes
-  // back as the revision wrote it.
-  const isPrefilled = (values: FormValues, field: 'mem' | 'shmem') =>
-    values.resource[field] === initialValues.resource?.[field];
-
   // An untouched field sends what the revision had, or nothing. Without one, a
   // manual size is the user's choice even when it equals the initial default.
   const resolveShmem = (values: FormValues) => {
     if (
       source &&
-      isPrefilled(values, 'shmem') &&
+      values.resource.shmem === initialValues.resource?.shmem &&
       (sourceShmem || values.enabledAutomaticShmem)
     ) {
       return sourceShmem;
     }
     const { shmem } = values.resource;
-    return shmem ? toSlotQuantity(shmem) : undefined;
+    return shmem ? String(toSharedMemoryBytes(shmem) ?? shmem) : undefined;
   };
 
   const submit = async (values: FormValues) => {
@@ -887,10 +881,10 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       message.error(t('deployment.ResourcesNotReady'));
       return;
     }
+    // Text that is not a size goes as typed, for the server to reject.
     const memory =
-      memSlot && isPrefilled(values, 'mem')
-        ? String(memSlot.quantity)
-        : toSlotQuantity(resource.mem);
+      toResourceSlotQuantityInput('mem', resource.mem, mergedResourceSlots)
+        ?.quantity ?? String(resource.mem);
     const shmem = resolveShmem(values);
     // Closed while the lookups ran: nothing is sent.
     if (!isOpenRef.current) return;
@@ -1124,19 +1118,17 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
               const resource = formRef.current?.getFieldValue('resource');
               const slotName = resource?.acceleratorType;
               const amount = resource?.accelerator;
+              const input = slotName
+                ? toResourceSlotQuantityInput(
+                    slotName,
+                    amount,
+                    mergedResourceSlots,
+                  )
+                : null;
               // Kept as the server's quantity, as a preset's is.
               setPickedAccelerator({
                 slotName,
-                quantity:
-                  slotName && amount !== undefined && amount !== null
-                    ? Number(
-                        toResourceSlotQuantity(
-                          slotName,
-                          amount,
-                          mergedResourceSlots,
-                        ),
-                      )
-                    : undefined,
+                quantity: input ? Number(input.quantity) : undefined,
               });
             });
           }

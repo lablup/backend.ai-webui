@@ -13,11 +13,17 @@ import {
 
 type ResourceSlotFormats = Parameters<typeof isBytesResourceSlot>[1];
 
+// Stricter than `convertToBinaryUnit`, which reads `1,024m` as 1 byte.
+const SIZE_TEXT = /^(\d+(\.\d*)?|\.\d+)(\s*[a-z]*|e\+?\d+)$/i;
+
 // A size in bytes or with a unit; `null` when it is absent or not a number.
 const toSizeText = (value: unknown): string | null => {
   const text = String(value ?? '').trim();
   try {
-    return text && convertToBinaryUnit(text, '') ? text : null;
+    return SIZE_TEXT.test(text) &&
+      Number.isFinite(convertToBinaryUnit(text, '')?.number)
+      ? text
+      : null;
   } catch {
     return null;
   }

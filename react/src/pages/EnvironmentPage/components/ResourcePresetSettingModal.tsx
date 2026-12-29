@@ -14,7 +14,12 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
 import { reasonMessage } from '../../../helper/mutationError';
-import { toExactSizeInput } from '../../../helper/toExactSizeInput';
+import {
+  toResourceSlotFormValue,
+  toResourceSlotQuantityInput,
+  toSharedMemoryBytes,
+  toSharedMemoryFormValue,
+} from '../../../helper/resourceSlotFormValues';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
@@ -30,6 +35,8 @@ import {
   BAITextInput,
   buildUpdateInput,
   convertToBinaryUnit,
+  isBytesResourceSlot,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Fragment, Suspense, useRef } from 'react';
@@ -74,7 +81,9 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
   const formRef = useRef<FormInstance>(null);
 
   const [resourceSlots] = useResourceSlots();
-  const { mergedResourceSlots } = useResourceSlotsDetails();
+  // The slot formats decide which values are bytes, so the form waits for them.
+  const { mergedResourceSlots, isLoading: isLoadingSlotFormats } =
+    useResourceSlotsDetails();
 
   const resourcePreset = useFragment(
     graphql`
@@ -163,14 +172,10 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
         resource_slots: _.fromPairs(
           _.map(resourcePreset.resourceSlots, (entry) => [
             entry.slotName,
-            _.includes(entry.slotName, 'mem')
-              ? toExactSizeInput(entry.quantity)
-              : _.toString(_.toNumber(entry.quantity)),
+            toResourceSlotFormValue(entry, mergedResourceSlots),
           ]),
         ),
-        shared_memory: resourcePreset.sharedMemory
-          ? toExactSizeInput(_.toString(resourcePreset.sharedMemory))
-          : null,
+        shared_memory: toSharedMemoryFormValue(resourcePreset.sharedMemory),
       }
     : {
         resource_slots: {
@@ -183,24 +188,13 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
     return formRef.current
       ?.validateFields()
       .then((values) => {
-        const slots = _.pickBy(
-          _.mapValues(values?.resource_slots, (value, key) => {
-            if (value && _.includes(key, 'mem')) {
-              return convertToBinaryUnit(value, '', 0)?.numberFixed;
-            }
-            return value;
-          }),
-          _.negate(_.isNil),
+        // An empty slot is left out; the rules reject text with no number.
+        const resourceSlotsInput = _.compact(
+          _.map(values?.resource_slots, (value, slotName) =>
+            toResourceSlotQuantityInput(slotName, value, mergedResourceSlots),
+          ),
         );
-        const resourceSlotsInput = _.map(slots, (quantity, slotName) => ({
-          slotName,
-          quantity: _.toString(quantity),
-        }));
-        const sharedMemory = values?.shared_memory
-          ? _.toNumber(
-              convertToBinaryUnit(values?.shared_memory, '', 0)?.numberFixed,
-            )
-          : null;
+        const sharedMemory = toSharedMemoryBytes(values?.shared_memory);
 
         const handleCompleted =
           (successMessage: string) =>
@@ -339,6 +333,7 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
         isInFlightCommitUpdateResourceGroup
       }
       okText={resourcePreset ? t('button.Save') : t('button.Create')}
+      loading={isLoadingSlotFormats}
     >
       <Form
         ref={formRef}
@@ -408,13 +403,27 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
                         : []),
                       {
                         validator(__, value) {
+                          if (_.isNil(value) || value === '') {
+                            return Promise.resolve();
+                          }
+                          const input = toResourceSlotQuantityInput(
+                            resourceSlotKey,
+                            value,
+                            mergedResourceSlots,
+                          );
+                          // Without a number the slot would not be saved.
+                          if (!input) {
+                            return Promise.reject(
+                              new Error(t('error.AllowsPositiveNumberOnly')),
+                            );
+                          }
                           if (
-                            value &&
-                            _.includes(resourceSlotKey, 'mem') &&
-                            // @ts-ignore
-                            convertToBinaryUnit(value, 'p').number >
-                              // @ts-ignore
-                              convertToBinaryUnit('300p', 'p').number
+                            isBytesResourceSlot(
+                              resourceSlotKey,
+                              mergedResourceSlots,
+                            ) &&
+                            Number(input.quantity) >
+                              convertToBinaryUnit('300p', '')!.number
                           ) {
                             return Promise.reject(
                               new Error(
@@ -427,7 +436,7 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
                       },
                     ]}
                   >
-                    {_.includes(resourceSlotKey, 'mem') ? (
+                    {resourceSlotKey === 'mem' ? (
                       <BAIDynamicUnitInputNumber
                         style={{ width: '100%' }}
                         defaultUnit="g"
@@ -446,8 +455,10 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
                         min={resourceSlotKey === 'cpu' ? 1 : 0}
                         step={_.includes(resourceSlotKey, '.shares') ? 0.1 : 1}
                         units={
-                          _.get(mergedResourceSlots, resourceSlotKey)
-                            ?.display_unit
+                          resourceSlotUnit(
+                            resourceSlotKey,
+                            mergedResourceSlots,
+                          ) || undefined
                         }
                       />
                     )}

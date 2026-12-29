@@ -17,7 +17,7 @@ import {
   UNIFIED_SLOT_TAG_PREFIX,
   isUnifiedAcceleratorSlot,
 } from '../components/SessionFormItems/ResourceAllocationFormItems';
-import { toSlotQuantity } from '../helper/deploymentRevisionJson';
+import { toResourceSlotQuantityInput } from '../helper/resourceSlotFormValues';
 import type { SessionLauncherFormValue } from '../pages/SessionLauncherPage/SessionLauncherPage';
 import { useSetBAINotification } from './useBAINotification';
 import {
@@ -29,7 +29,6 @@ import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   generateRandomString,
   resolveVFolderMounts,
-  toResourceSlotQuantity,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -315,24 +314,25 @@ export const useStartSession = () => {
         slotName: 'cpu',
         quantity: String(values.resource.cpu),
       },
-      values.resource && {
-        slotName: 'mem',
-        quantity: toSlotQuantity(values.resource.mem),
-      },
+      values.resource &&
+        // Text that is not a size goes as typed, for the server to reject.
+        (toResourceSlotQuantityInput(
+          'mem',
+          values.resource.mem,
+          mergedResourceSlots,
+        ) ?? { slotName: 'mem', quantity: String(values.resource.mem) }),
       // Add accelerator only if specified. Unified-memory slots
       // auto-allocate from the shared host pool, so never send an
       // accelerator quantity for them.
       values.resource?.acceleratorType &&
         values.resource?.accelerator &&
         values.resource?.accelerator > 0 &&
-        !isUnifiedAcceleratorSlot(values.resource.acceleratorType) && {
-          slotName: values.resource.acceleratorType,
-          quantity: toResourceSlotQuantity(
-            values.resource.acceleratorType,
-            values.resource.accelerator,
-            mergedResourceSlots,
-          ),
-        },
+        !isUnifiedAcceleratorSlot(values.resource.acceleratorType) &&
+        toResourceSlotQuantityInput(
+          values.resource.acceleratorType,
+          values.resource.accelerator,
+          mergedResourceSlots,
+        ),
     ]);
     const isBatch = values.sessionType === 'batch';
     const timeoutSec =

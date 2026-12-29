@@ -235,6 +235,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
                 name="sessionExecutionSpec"
                 clusterModeName="clusterMode"
                 resourceGroupName={resourceGroup.name}
+                slots={formSlots}
               />
             ) : null}
           </BAIFlex>
