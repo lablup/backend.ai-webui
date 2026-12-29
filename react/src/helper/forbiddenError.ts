@@ -4,7 +4,7 @@
  */
 
 export interface ForbiddenCode {
-  /** Entity the server refused, e.g. `image` or `model-deployment`. */
+  /** Entity the server refused, e.g. `image` or `resource-group`. */
   target: string;
   action: string;
 }

@@ -24,4 +24,15 @@ describe('CreationRefusalBanner', () => {
       screen.getByText('no gadgets (gadget_create_forbidden)'),
     ).toBeInTheDocument();
   });
+
+  it('words a refused deployment create as the missing permission', () => {
+    render(
+      <CreationRefusalBanner
+        kind="deployment"
+        error={{ error_code: 'deployment_create_forbidden' }}
+      />,
+    );
+
+    expect(screen.getByText('forbidden.CreateDeployment')).toBeInTheDocument();
+  });
 });

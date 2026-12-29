@@ -33,7 +33,6 @@ export const useCreationFailure = () => {
       vfolder_update: t('forbidden.VFolder'),
       session_create: t('forbidden.CreateSession'),
       deployment_create: t('forbidden.CreateDeployment'),
-      'model-deployment_create': t('forbidden.CreateDeployment'),
       deployment_update: t('forbidden.UpdateDeployment'),
     };
     const knownReason = refusal ? reasons[refusal] : undefined;
