@@ -6,6 +6,7 @@ import { DeploymentRevisionHistoryTabActivateModelMutation } from '../../../__ge
 import { DeploymentRevisionHistoryTabActivateMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateMutation.graphql';
 import { DeploymentRevisionHistoryTabComparePairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabComparePairQuery.graphql';
 import {
+  DeploymentRevisionFilter,
   DeploymentRevisionHistoryTabListQuery,
   DeploymentRevisionOrderBy,
 } from '../../../__generated__/DeploymentRevisionHistoryTabListQuery.graphql';
@@ -300,7 +301,7 @@ const DeploymentRevisionHistoryTab: React.FC<
         key === 'modelVfolderId' ? undefined : value,
       );
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-        ? (toV2GraphQLFilter(parsed) ?? null)
+        ? (toV2GraphQLFilter<DeploymentRevisionFilter>(parsed) ?? null)
         : null;
     } catch {
       return null;
