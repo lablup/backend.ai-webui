@@ -29,7 +29,6 @@ import {
   entriesToJson,
   jsonToEntries,
   parseModelDefinition,
-  toSlotQuantity,
 } from '../helper/deploymentRevisionJson';
 import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import {
@@ -48,6 +47,11 @@ import {
   type ParsedModelDefinition,
 } from '../helper/parseModelDefinitionYaml';
 import {
+  toResourceSlotFormValue,
+  toResourceSlotQuantityInput,
+  toSharedMemoryFormValue,
+} from '../helper/resourceSlotFormValues';
+import {
   getExtraArgsEnvName,
   mergeExtraArgsEnv,
   splitExtraArgsEnv,
@@ -57,7 +61,6 @@ import {
   findTensorParallelParam,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
-import { toExactSizeInput } from '../helper/toExactSizeInput';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { useIsOpenRef } from '../hooks/useIsOpenRef';
@@ -144,9 +147,6 @@ import {
   useVFolderMountConfigFormRule,
   type VFolderFilter,
   type VFolderMountConfigValue,
-  isBytesResourceSlot,
-  toResourceSlotAmount,
-  toResourceSlotQuantity,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -922,16 +922,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       }
     `);
 
-  // A stored accelerator quantity in the unit of the form field.
-  const toAcceleratorAmount = (slotName: string, quantity: string) => {
-    if (isBytesResourceSlot(slotName, mergedResourceSlots)) {
-      return toResourceSlotAmount(slotName, quantity, mergedResourceSlots);
-    }
-    return slotName === 'cuda.shares'
-      ? parseFloat(quantity)
-      : parseInt(quantity, 10);
-  };
-
   // Build a Custom-form prefill object from a preset node read off the
   // singular `deploymentRevisionPreset(id:)` query (resolved via
   // `fetchPresetData`).
@@ -972,15 +962,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       allocationPreset: 'custom',
       resource: {
         cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
-        mem: toExactSizeInput(String(memSlot?.quantity ?? '0')),
-        shmem: toExactSizeInput(shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM),
+        mem:
+          toResourceSlotFormValue(
+            { slotName: 'mem', quantity: memSlot?.quantity ?? '0' },
+            mergedResourceSlots,
+          ) ?? '0g',
+        shmem:
+          toSharedMemoryFormValue(
+            shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+          ) ?? AUTOMATIC_DEFAULT_SHMEM,
         ...(acceleratorSlot
           ? {
               acceleratorType: acceleratorSlot.slotName,
-              accelerator: toAcceleratorAmount(
-                acceleratorSlot.slotName,
-                String(acceleratorSlot.quantity),
-              ),
+              accelerator:
+                toResourceSlotFormValue(acceleratorSlot, mergedResourceSlots) ??
+                0,
             }
           : {}),
       },
@@ -1159,15 +1155,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       allocationPreset: 'custom',
       resource: {
         cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
-        mem: toExactSizeInput(String(memSlot?.quantity ?? '0')),
-        shmem: toExactSizeInput(shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM),
+        mem:
+          toResourceSlotFormValue(
+            { slotName: 'mem', quantity: memSlot?.quantity ?? '0' },
+            mergedResourceSlots,
+          ) ?? '0g',
+        shmem:
+          toSharedMemoryFormValue(
+            shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+          ) ?? AUTOMATIC_DEFAULT_SHMEM,
         ...(acceleratorSlot
           ? {
               acceleratorType: acceleratorSlot.slotName,
-              accelerator: toAcceleratorAmount(
-                acceleratorSlot.slotName,
-                String(acceleratorSlot.quantity),
-              ),
+              accelerator:
+                toResourceSlotFormValue(acceleratorSlot, mergedResourceSlots) ??
+                0,
             }
           : {}),
       },
@@ -1633,21 +1635,27 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
     const slotEntries: { slotName: string; quantity: string }[] = [
       { slotName: 'cpu', quantity: String(values.resource.cpu) },
-      { slotName: 'mem', quantity: toSlotQuantity(values.resource.mem) },
+      // Text that is not a size goes as typed, for the server to reject.
+      toResourceSlotQuantityInput(
+        'mem',
+        values.resource.mem,
+        mergedResourceSlots,
+      ) ?? { slotName: 'mem', quantity: String(values.resource.mem) },
     ];
     if (
       values.resource.acceleratorType &&
       values.resource.accelerator &&
       values.resource.accelerator > 0
     ) {
-      slotEntries.push({
-        slotName: values.resource.acceleratorType,
-        quantity: toResourceSlotQuantity(
-          values.resource.acceleratorType,
-          values.resource.accelerator,
-          mergedResourceSlots,
-        ),
-      });
+      slotEntries.push(
+        ..._.compact([
+          toResourceSlotQuantityInput(
+            values.resource.acceleratorType,
+            values.resource.accelerator,
+            mergedResourceSlots,
+          ),
+        ]),
+      );
     }
 
     const optsEntries: { name: string; value: string }[] = [];

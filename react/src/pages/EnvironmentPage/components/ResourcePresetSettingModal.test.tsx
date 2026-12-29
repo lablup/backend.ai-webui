@@ -47,12 +47,16 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+const slotNames = vi.hoisted(
+  () => ({ cpu: 'count', mem: 'bytes' }) as Record<string, string>,
+);
+
 vi.mock('../../../hooks/backendai', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../../../hooks/backendai')>();
   return {
     ...originalModule,
-    useResourceSlots: () => [{ cpu: 'count', mem: 'bytes' }],
+    useResourceSlots: () => [slotNames],
     useResourceSlotsDetails: () => ({ mergedResourceSlots: {} }),
   };
 });
@@ -477,6 +481,73 @@ describe('ResourcePresetSettingModal edit contract', () => {
           operation.name === 'ResourcePresetSettingModalModifyMutation',
       ),
     ).toBe(false);
+  });
+});
+
+describe('ResourcePresetSettingModal byte and count slots', () => {
+  beforeAll(() => {
+    slotNames['cuda.mem'] = 'bytes';
+    slotNames['cuda.device'] = 'count';
+  });
+  afterAll(() => {
+    delete slotNames['cuda.mem'];
+    delete slotNames['cuda.device'];
+  });
+
+  const PRESET = {
+    ...EXISTING_PRESET,
+    resourceSlots: [
+      { slotName: 'cpu', quantity: '2' },
+      { slotName: 'mem', quantity: '100000000' },
+      { slotName: 'cuda.mem', quantity: '17179869184' },
+      { slotName: 'cuda.device', quantity: '0' },
+    ],
+  };
+
+  it('fills GPU memory in GiB and sends a rename without the slots', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal(PRESET);
+
+    const presetName = await screen.findByLabelText(
+      'resourcePreset.PresetName',
+    );
+    expect(screen.getByLabelText('cuda.mem')).toHaveValue('16');
+    await user.clear(presetName);
+    await user.type(presetName, 'renamed-preset');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const modify = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
+      );
+      expect(modify?.variables.input).toEqual({ name: 'renamed-preset' });
+    });
+  });
+
+  it('sends memory, GPU memory and counts, keeping a 0', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal(PRESET);
+
+    const gpuMemory = await screen.findByLabelText('cuda.mem');
+    await user.clear(gpuMemory);
+    await user.type(gpuMemory, '8');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const modify = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
+      );
+      expect(modify?.variables.input).toEqual({
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '2' },
+          { slotName: 'mem', quantity: '100000000' },
+          { slotName: 'cuda.mem', quantity: '8589934592' },
+          { slotName: 'cuda.device', quantity: '0' },
+        ],
+      });
+    });
   });
 });
 

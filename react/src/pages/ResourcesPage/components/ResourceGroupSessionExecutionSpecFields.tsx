@@ -257,7 +257,9 @@ export const SessionExecutionSpecFormFields: React.FC<{
   name: string;
   clusterModeName: string;
   resourceGroupName: string;
-}> = ({ name, clusterModeName, resourceGroupName }) => {
+  /** The slot formats the caller converts the values with. */
+  slots: Parameters<typeof toResourceSlotFormValue>[1];
+}> = ({ name, clusterModeName, resourceGroupName, slots }) => {
   'use memo';
   const { t } = useTranslation();
   const { resourceSlotsInRG } = useResourceSlotsDetails(resourceGroupName);
@@ -352,7 +354,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
               <BAINumberInput
                 width="100%"
                 aria-label="CPU"
-                units={resourceSlotsInRG?.cpu?.display_unit || undefined}
+                units={slots?.cpu?.display_unit || undefined}
                 min={0}
               />
             </BAIFormItem>
@@ -437,7 +439,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
                       <BAITextInput
                         aria-label={t('resourceGroup.Quantity')}
                         placeholder={
-                          resourceSlotsInRG?.[
+                          slots?.[
                             currentResources?.[fieldName]?.resourceType ?? ''
                           ]?.display_unit || undefined
                         }

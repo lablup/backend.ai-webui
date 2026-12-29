@@ -2308,6 +2308,7 @@
         "environment.SupportedAccelerators",
         "environment.Tags",
         "environment.Version",
+        "error.AllowsPositiveNumberOnly",
         "general.ContainerRegistry",
         "general.Control",
         "general.Deleting",

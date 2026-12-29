@@ -105,12 +105,13 @@ describe('useStartSession image lookup by name', () => {
   });
 });
 
-describe('useStartSession accelerator quantity', () => {
-  it.each([
-    ['cuda.mem', 16, '17179869184'],
-    ['cuda.device', 2, '2'],
-    ['cuda.shares', 2.5, '2.5'],
-  ])('sends %s %s as %s', async (acceleratorType, accelerator, quantity) => {
+describe('useStartSession resource slots', () => {
+  const sentResources = async (resource: {
+    cpu: number;
+    mem: string;
+    acceleratorType?: string;
+    accelerator?: number;
+  }) => {
     const environment = createMockEnvironment();
     const { result } = renderHook(() => useStartSession(), {
       wrapper: ({ children }) => (
@@ -124,7 +125,7 @@ describe('useStartSession accelerator quantity', () => {
       .startSessionWithDefault({
         sessionName: 'my-session',
         environments: { manual: 'cr.backend.ai/stable/python:3.9' },
-        resource: { cpu: 1, mem: '1g', acceleratorType, accelerator },
+        resource,
       })
       .catch(() => {});
     await waitFor(() =>
@@ -140,11 +141,48 @@ describe('useStartSession accelerator quantity', () => {
       }),
     );
 
-    await waitFor(() =>
-      expect(
+    return waitFor(() => {
+      const sent =
         environment.mock.getMostRecentOperation().request.variables.input
-          ?.resources,
-      ).toContainEqual({ slotName: acceleratorType, quantity }),
-    );
+          ?.resources;
+      expect(sent).toBeDefined();
+      return sent;
+    });
+  };
+
+  it.each([
+    ['cuda.mem', 16, '17179869184'],
+    ['cuda.device', 2, '2'],
+    ['cuda.shares', 2.5, '2.5'],
+  ])(
+    'sends the memory, the cpu and %s %s as %s',
+    async (acceleratorType, accelerator, quantity) => {
+      expect(
+        await sentResources({
+          cpu: 1,
+          mem: '95.367431640625m',
+          acceleratorType,
+          accelerator,
+        }),
+      ).toEqual([
+        { slotName: 'cpu', quantity: '1' },
+        { slotName: 'mem', quantity: '100000000' },
+        { slotName: acceleratorType, quantity },
+      ]);
+    },
+  );
+
+  it('sends no accelerator of 0', async () => {
+    expect(
+      await sentResources({
+        cpu: 2,
+        mem: '1g',
+        acceleratorType: 'cuda.mem',
+        accelerator: 0,
+      }),
+    ).toEqual([
+      { slotName: 'cpu', quantity: '2' },
+      { slotName: 'mem', quantity: '1073741824' },
+    ]);
   });
 });

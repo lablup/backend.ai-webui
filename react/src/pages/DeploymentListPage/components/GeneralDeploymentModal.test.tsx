@@ -793,6 +793,47 @@ describe('general deployment window', () => {
     expect(variables.input).toEqual(UNCHANGED);
   });
 
+  // The form's minimum memory is 128 MiB: smaller loaded sizes are only shown.
+  const withMemory = (quantity: string) => ({
+    currentRevision: {
+      ...REVISION,
+      resourceSlots: [
+        { slotName: 'cpu', quantity: '2' },
+        { slotName: 'mem', quantity },
+      ],
+      resourceOpts: { shmem: '1048577' },
+    },
+  });
+
+  it('shows 100,000,000 bytes of memory unrounded', async () => {
+    await renderAddRevision(withMemory('100000000'));
+    await imageVersionSelected();
+    await resourcesShown();
+
+    expect(screen.getAllByDisplayValue('95.367431640625')).not.toHaveLength(0);
+  });
+
+  it('sends the unrounded memory and shared memory back', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision(withMemory('200000000'));
+    await imageVersionSelected();
+    await resourcesShown();
+    await settle();
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
+
+    const { input } = await sentInput(
+      environment,
+      'GeneralDeploymentModalAddMutation',
+    );
+    expect(input.resourceSlots).toEqual([
+      { slotName: 'cpu', quantity: '2' },
+      { slotName: 'mem', quantity: '200000000' },
+    ]);
+    expect(input.resourceOpts).toEqual({ shmem: '1048577' });
+  });
+
   it('changes the command and the port, and keeps the rest', async () => {
     const user = userEvent.setup();
     const environment = await renderAddRevision();
