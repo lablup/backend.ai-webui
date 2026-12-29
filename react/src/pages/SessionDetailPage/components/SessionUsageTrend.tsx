@@ -27,6 +27,7 @@ import {
   BAIText,
   formatNumber,
   useBAIBreakpoint,
+  isPermissionDeniedCode,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -258,7 +259,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
       ? t('session.usageTrend.NoPreset')
       : isMetricStoreError(code)
         ? t('session.usageTrend.StoreUnavailable')
-        : code.endsWith('_forbidden')
+        : isPermissionDeniedCode(code)
           ? t('session.usageTrend.Forbidden')
           : code.endsWith('_too-many-requests')
             ? t('session.usageTrend.TooManyRequests')

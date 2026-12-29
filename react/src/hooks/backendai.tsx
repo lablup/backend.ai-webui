@@ -6,7 +6,6 @@ import { useSuspendedBackendaiClient } from '.';
 import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
 import type { backendaiResourceSlotTypesQuery } from '../__generated__/backendaiResourceSlotTypesQuery.graphql';
 import { maskUserIdentity } from '../helper';
-import { thrownPermissionDeniedCode } from '../helper/permissionDenied';
 import { roleFromV2, type UserRole } from '../helper/userRole';
 import { useSuspenseTanQuery, useTanQuery } from './reactQueryAlias';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
@@ -17,6 +16,7 @@ import {
   type ResourceSlotName,
   useUpdatableState,
   useViewer,
+  thrownPermissionDeniedCode,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';

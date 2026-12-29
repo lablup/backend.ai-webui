@@ -3,21 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 
-/** The error codes a field or request the viewer may not read comes back with. */
-export const PERMISSION_DENIED_CODES: ReadonlyArray<string> = [
-  'permission_access_forbidden',
-  'user_auth_forbidden',
-];
-
-/** A v2 code is `{domain}_{operation}_{detail}`; `forbidden` as the detail is a denial. */
-const isDeniedCode = (code: unknown): code is string =>
-  typeof code === 'string' &&
-  (PERMISSION_DENIED_CODES.includes(code) || code.endsWith('_forbidden'));
+/** A code is `{domain}_{operation}_{detail}`; `forbidden` as the detail is a denial. */
+export const isPermissionDeniedCode = (code: unknown): code is string =>
+  typeof code === 'string' && code.endsWith('_forbidden');
 
 const deniedCodeOf = (error: unknown): string | null => {
   const code = (error as { extensions?: { code?: unknown } } | null)?.extensions
     ?.code;
-  return isDeniedCode(code) ? code : null;
+  return isPermissionDeniedCode(code) ? code : null;
 };
 
 /** The permission code among a field's errors (`@catch(to: RESULT)`), or null. */
@@ -59,7 +52,7 @@ export const thrownPermissionDeniedCode = (error: unknown): string | null => {
     name?: unknown;
   };
   if (statusCode === 401 || name === 'AuthorizationError') return null;
-  if (isDeniedCode(error_code)) return error_code;
+  if (isPermissionDeniedCode(error_code)) return error_code;
   if (statusCode === 403) return 'forbidden';
   // A resolver error answers HTTP 200 with `errors[]` and null data; Relay
   // throws "No data returned" and keeps the response errors on `source`.

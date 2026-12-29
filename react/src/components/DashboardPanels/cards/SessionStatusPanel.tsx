@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionStatusPanelQuery } from '../../../__generated__/SessionStatusPanelQuery.graphql';
-import { PermissionDeniedError } from '../../../helper/permissionDenied';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import SessionListModal, {
   type SessionListSelection,
@@ -16,7 +15,11 @@ import { toDonutRows } from '../memberCards/memberCardData';
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
-import { BAIFlex, useSessionTypeLabel } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  useSessionTypeLabel,
+  PermissionDeniedError,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';

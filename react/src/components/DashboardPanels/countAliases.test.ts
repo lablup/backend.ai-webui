@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { PermissionDeniedError } from '../../helper/permissionDenied';
 import {
   bucketVariables,
   countDelta,
@@ -20,6 +19,7 @@ import {
   planBuckets,
   windowRange,
 } from './timeRange';
+import { PermissionDeniedError } from 'backend.ai-ui';
 
 const WINDOW = {
   after: '2026-10-25T12:00:00.000Z',

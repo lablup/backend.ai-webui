@@ -5,11 +5,10 @@
 import { useCurrentDomain } from '.';
 import { useAccessibleProjectsDomainQuery } from '../__generated__/useAccessibleProjectsDomainQuery.graphql';
 import { useAccessibleProjectsQuery } from '../__generated__/useAccessibleProjectsQuery.graphql';
-import { isPermissionDenied } from '../helper/permissionDenied';
 import { useCurrentUserRole } from './backendai';
 import { useIsDomainAdmin } from './useIsDomainAdmin';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
-import { useBAILogger } from 'backend.ai-ui';
+import { useBAILogger, isPermissionDenied } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useEffect, useEffectEvent } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
