@@ -32,13 +32,14 @@ to do in each.
 
 Ask **what changed**, not **did it succeed**.
 
-| What the mutation changed                                            | What to do                                                                            |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Fields of an entity already in the store** (update)                | Select the changed fields on the returned node. Relay merges by `id`. **No refetch.** |
-| Same, but a changed field is in the list's **filter/orderBy**        | **Still no refetch — patch the row.** The row may stop matching the active filter, and that is accepted: the user should see the values they just edited on the row they touched, and every list carries a manual refresh (`BAIFetchKeyButton`) for re-evaluating the predicate. |
-| Same, but the payload returns only `ok`/`msg` (legacy)               | Keep the refetch and comment why (§4). Nothing to merge.                              |
-| **List membership** — a row added or removed (create/delete)         | Refetch the list (§6). Don't patch the connection.                                    |
-| Server-derived fields you did not send (computed status, timestamps) | Select those too; refetch only if the server cannot return them (§7).                 |
+| What the mutation changed                                             | What to do                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fields of an entity already in the store** (update)                 | Select the changed fields on the returned node. Relay merges by `id`. **No refetch.**                                                                                                                                                                                            |
+| Same, but a changed field is in the list's **filter/orderBy**         | **Still no refetch — patch the row.** The row may stop matching the active filter, and that is accepted: the user should see the values they just edited on the row they touched, and every list carries a manual refresh (`BAIFetchKeyButton`) for re-evaluating the predicate. |
+| Same, but the payload returns only `ok`/`msg` (legacy)                | Keep the refetch and comment why (§4). Nothing to merge.                                                                                                                                                                                                                         |
+| **Only the entity's state** — activate / deactivate                   | An update: select the state field. **No refetch.** The row stays in its list with the new state until the next refresh, even when the list shows only the other state (ADR 0074 §2).                                                                                             |
+| **List membership** — a row added, or removed for good (create/purge) | Refetch the list (§6). Don't patch the connection.                                                                                                                                                                                                                               |
+| Server-derived fields you did not send (computed status, timestamps)  | Select those too; refetch only if the server cannot return them (§7).                                                                                                                                                                                                            |
 
 ## 2. Update: fill the selection set
 
@@ -186,7 +187,7 @@ If a caller genuinely cannot know, enrich the result rather than lying about
 success — `ContainerRegistryEditorModal` already passes
 `onOk('create' | 'modify')`.
 
-## 6. Create and delete: refetch
+## 6. Create and permanent delete: refetch
 
 **Refetch the list. Don't patch the connection.**
 
@@ -207,9 +208,9 @@ refetch when:
 
 - The mutation has **side effects on other entities** the payload doesn't cover
   (e.g. changing a resource policy recomputes several users' quotas).
-- **Aggregates** shown alongside the list (counts, totals, usage) are computed
-  server-side.
-- **Bulk mutations** where per-record payloads are impractical.
+- **Totals or usage** shown alongside the list are computed server-side from
+  the changed values. The list's own total and tab count are not a reason:
+  they wait for the next refresh like the row (ADR 0074 §2).
 
 Leave a one-line reason in these cases. After an update, an unexplained refetch
 reads as the anti-pattern.
@@ -227,7 +228,7 @@ matchable the same way.
 ## Review Checklist
 
 - [ ] No `if (success) updateFetchKey()` where the mutation was an **update**
-- [ ] No refetch added *because* a changed field is a filter/orderBy property — stale-under-filter is accepted; the manual refresh covers re-evaluation
+- [ ] No refetch added _because_ a changed field is a filter/orderBy property — stale-under-filter is accepted; the manual refresh covers re-evaluation
 - [ ] Every update mutation payload selects the fields the UI reads
 - [ ] Prefer spreading the consumer's fragment over hand-listing fields
 - [ ] Schema checked (`data/schema.graphql`) before concluding a refetch is required
@@ -238,4 +239,5 @@ matchable the same way.
 
 ## Related
 
+- ADR 0074 (`docs/adr/0074-store-updates-after-a-relay-mutation.md`) — the decision this skill details
 - FR-3170 — the audit epic; FR-3372 — this analysis
