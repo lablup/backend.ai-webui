@@ -1,0 +1,57 @@
+{
+  "base": "v2",
+  "head": "refactor/gh-11969-permission-denied-helper",
+  "baseSha": "5bff8de2eed1139a5da573eb4004c3d462500694",
+  "headSha": "d599c5d611ec2773b1d34546a1ccef990572d69a",
+  "adrs": [
+    {
+      "id": "0026",
+      "status": "modified",
+      "title": "Dashboard boards in manager app config",
+      "files": {
+        "en": {
+          "path": "adr/0026-dashboard-boards-in-manager-app-config.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0026-dashboard-boards-in-manager-app-config.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0027",
+      "status": "modified",
+      "title": "Dashboard refresh bar and per-card settings",
+      "files": {
+        "en": {
+          "path": "adr/0027-dashboard-filter-bar.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0027-dashboard-filter-bar.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0035",
+      "status": "modified",
+      "title": "Personal settings in the user app config",
+      "files": {
+        "en": {
+          "path": "adr/0035-personal-settings-in-the-user-app-config.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0035-personal-settings-in-the-user-app-config.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
