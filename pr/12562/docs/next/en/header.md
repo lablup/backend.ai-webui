@@ -34,8 +34,7 @@ switching you to another project.
 If you do not belong to any project, the page shows
 `No accessible projects.` together with
 `Ask your administrator to grant you access to a project.`
-The project selector is disabled and its list does not open. Hovering over it or
-focusing it with the keyboard shows the `No accessible projects.` tooltip.
+The project selector is disabled and its list does not open.
 
 :::note
 The project selector is not shown on the administration pages under
