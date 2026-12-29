@@ -219,7 +219,9 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
       ) {
         updateMyKeypair(input: $input) {
           keypair {
+            id
             isActive
+            modifiedAt
           }
         }
       }
@@ -238,8 +240,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
 
   const deferredQueryRef = useDeferredValue(queryRef);
   const isRefetching = deferredQueryRef !== queryRef;
-  // Row-level UI (Controls cell, empty text) follows the rendered dataset,
-  // not the pending filter.
+  // The empty text follows the rendered dataset, not the pending filter.
   const deferredActiveFilter: ActiveFilter = deferredQueryRef.variables.filter
     ?.isActive
     ? 'active'
@@ -314,7 +315,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: false },
       },
       onCompleted: () => {
-        refreshList();
         message.success(t('credential.KeypairDeactivated'));
       },
       onError: (error) => {
@@ -330,7 +330,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: true },
       },
       onCompleted: () => {
-        refreshList();
         message.success(t('credential.KeypairRestored'));
       },
       onError: (error) => {
@@ -417,7 +416,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                       },
                       offset: 0,
                     },
-                    { fetchPolicy: 'store-and-network' },
+                    { fetchPolicy: 'network-only' },
                   );
                 }}
               >
@@ -536,7 +535,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                 title: t('credential.Controls'),
                 fixed: 'right' as const,
                 render: (_: unknown, record: KeypairNode) => {
-                  if (deferredActiveFilter === 'active') {
+                  if (record.isActive) {
                     const isMain = record.isDefault;
                     return (
                       <BAIFlex gap="xxs">
@@ -551,20 +550,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                               handleSwitchMainKey(record.accessKey ?? '')
                             }
                           >
-                            {/* PILOT-DECISION: antd's `color: token('--color-info')`
-                                icon tint has no ghost-`IconButton` colour
-                                escape hatch (P5, closed variant enum) —
-                                dropped, default ghost styling.
-                                QA-FINDINGS Q-37 — SUPERSEDED. The escape hatch
-                                is `className`, not `variant`: legacy was
-                                `BAIButton type="text" style={{ color:
-                                token('--color-info') }}`, and `--color-text-accent`
-                                carries that hue per route without a token read.
-                                This control is one of two identical-looking
-                                glyphs in the row (the other is the disabled
-                                `BanIcon` on the main key), so an accented,
-                                obviously-actionable one also separates them.
-                                See `packages/backend.ai-ui/src/styles/actionAccent.css`. */}
                             <IconButton
                               className="bai-action-accent"
                               icon={<KeyRoundIcon size="1em" />}
@@ -576,11 +561,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                           </BAIPopconfirm>
                         )}
                         {isMain ? (
-                          // PILOT-DECISION (P18, ticket-18 precedent): antd's
-                          // `Tooltip` wrapping a `disabled` icon button has no
-                          // Astryx destination — `IconButton` has no
-                          // `disabledMessage`. The hover explanation is
-                          // dropped; the disabled state itself is preserved.
                           <IconButton
                             icon={<BanIcon size="1em" />}
                             label={t('credential.MainKeyCannotDeactivate')}

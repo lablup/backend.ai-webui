@@ -115,9 +115,11 @@ async function deactivateKeypair(
     page.getByText('Are you sure you want to deactivate this keypair?'),
   ).toBeVisible();
   await confirmIn(page, 'Deactivate').click();
-  await expect(
-    toastViewport(page).getByText('Keypair deactivated.'),
-  ).toBeVisible({ timeout: MUTATION_TIMEOUT });
+  // The row stays on the Active tab with its inactive controls once the
+  // mutation answers; a toast from an earlier deactivate cannot stand in for it.
+  await expect(row.getByRole('button', { name: 'Restore' })).toBeVisible({
+    timeout: MUTATION_TIMEOUT,
+  });
 }
 
 // Helper to delete an inactive keypair by its access key (must be in Inactive tab)
@@ -404,14 +406,31 @@ test.describe(
         await expect(row).toBeVisible({ timeout: 5000 });
       });
 
-      await test.step('deactivate moves it out of the Active list', async () => {
+      await test.step('deactivate keeps it on the Active tab as inactive until the list reloads', async () => {
         await row.getByRole('button', { name: 'Deactivate' }).click();
         await expect(deactivateQuestion).toBeVisible();
         await confirmIn(page, 'Deactivate').click();
         await expect(
           toastViewport(page).getByText('Keypair deactivated.'),
         ).toBeVisible({ timeout: MUTATION_TIMEOUT });
-        await expect(row).toBeHidden({ timeout: 5000 });
+        await expect(row.getByRole('button', { name: 'Restore' })).toBeVisible({
+          timeout: MUTATION_TIMEOUT,
+        });
+        await expect(
+          row.getByRole('button', { name: 'Delete Keypair' }),
+        ).toBeVisible();
+        await expect(
+          row.getByRole('button', { name: 'Deactivate' }),
+        ).toBeHidden();
+        await expect(activeRadio).toBeChecked();
+
+        await inactiveRadio.click();
+        await expect(inactiveRadio).toBeChecked();
+        await expect(row).toBeVisible({ timeout: 10000 });
+
+        await activeRadio.click();
+        await expect(activeRadio).toBeChecked();
+        await expect(row).toBeHidden({ timeout: 10000 });
       });
 
       const restoreQuestion = page.getByText(/restore this keypair/i);
@@ -438,7 +457,11 @@ test.describe(
           await expect(restoreQuestion).toBeVisible({ timeout: 3000 });
         }).toPass({ timeout: 15000 });
         await confirmIn(page, 'Restore').click();
-        await expect(row).toBeHidden({ timeout: MUTATION_TIMEOUT });
+        await expect(
+          row.getByRole('button', { name: 'Deactivate' }),
+        ).toBeVisible({ timeout: MUTATION_TIMEOUT });
+        await expect(row.getByRole('button', { name: 'Restore' })).toBeHidden();
+        await expect(inactiveRadio).toBeChecked();
         await activeRadio.click();
         await expect(activeRadio).toBeChecked();
         await expect(row).toBeVisible({ timeout: 10000 });
