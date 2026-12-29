@@ -7,7 +7,7 @@
 - `react/src`에는 다른 어떤 파일도 import하지 않는 export가 496개 있었다. TypeScript와 ESLint는 이 export들이 tree에 있어도 통과했다.
 - ESLint 규칙 `import-x/no-unused-modules`는 `react/eslint.config.js`에서 error다. 이 규칙은 type export를 포함해 [unused export](#용어)를 보고한다.
 - 이 규칙은 `eslint-plugin-import-x`에 들어 있고, 이 plugin이 workspace의 모든 package에서 `eslint-plugin-import`를 대체한다. `eslint-plugin-import`에는 ESLint 10용 release가 없고, 같은 이름의 규칙이 ESLint 10에서 throw한다.
-- 기존 위반 496건은 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)인 `react/eslint-suppressions.json`에 기록한다(ADR 0054). #12055가 이 위반들을 제거한다.
+- 규칙을 켤 때 있던 위반 496건은 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)인 `react/eslint-suppressions.json`에 기록했다(ADR 0054). #12055가 이 위반들을 제거해 baseline에는 이 규칙의 항목이 없다.
 - test에 적힌 import는 export의 사용으로 세므로, 규칙은 test만 import하는 module을 보고하지 않는다.
 
 ## Context
@@ -62,7 +62,7 @@ flowchart LR
 
 ### 4. Baseline
 
-- **Recorded violations**: `react/eslint-suppressions.json`은 249개 파일의 위반 496건을 담는다.
+- **Recorded violations**: 규칙을 켤 때 `react/eslint-suppressions.json`은 249개 파일의 위반 496건을 담았다. #12055가 이 위반들을 제거해 이 파일에는 이 규칙의 항목이 없다.
 - **Rules**: ADR 0054를 따른다. 합계는 늘지 않고, 고친 파일은 `pnpm --prefix react run lint:prune`으로 prune하며, `eslint-disable` 주석으로 위반을 넘기지 않는다.
 - **Fix**: 작성자는 그 파일이 이름을 쓰면 `export` keyword를 지우고, 아무도 쓰지 않으면 선언을 지운다. 작성자는 규칙을 통과시키려고 import를 추가하지 않는다.
 - **File loaded without an import**: 두 번째 entry 파일이나 build input처럼 무언가가 import 없이 export를 읽는 파일은, `src/index.tsx`와 같이 `react/eslint.config.js`에 있는 이 규칙 block의 `ignores`에 추가한다.
@@ -107,7 +107,7 @@ flowchart LR
 ## 출처
 
 - #11941 — 이 규칙을 켠 issue.
-- #12055 — baseline에 기록된 export를 제거한다.
+- #12055 — baseline에 기록된 export를 제거했다.
 - [eslint-plugin-import-x](https://github.com/un-ts/eslint-plugin-import-x) — plugin과 그 `no-unused-modules` 규칙.
 - `.claude/rules/no-unused-exports.md` — 작업 절차.
 - 2026-12-21 결정.

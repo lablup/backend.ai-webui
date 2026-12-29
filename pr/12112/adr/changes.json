@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-12107-architecture-md-size",
-  "baseSha": "bc5960242299ecd1c152b077848debd09c02acd9",
-  "headSha": "6f231b37304e29b8749d4592c0be6e2350195277",
+  "baseSha": "b72d7f2a73a8028f66d3e450e6dc3043793932c2",
+  "headSha": "7c61d3d958600040113eb42564457295693ed37f",
   "adrs": [],
   "architecture": {
     "en": "modified",
