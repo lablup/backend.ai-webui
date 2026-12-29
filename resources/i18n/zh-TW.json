@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "排程器的最後一則回應訊息。",
       "LaunchCancelled": "已取消",
       "LaunchStarted": "已啟動",
+      "LimitUnreadable": "無法讀取限制。",
       "LongRunningSessions": "長時間執行的工作階段",
       "MeanQueueWait": "平均排隊時間（已排程）",
       "MedianQueueWait": "排隊時間中位數（已排程）",

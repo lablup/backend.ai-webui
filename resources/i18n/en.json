@@ -930,6 +930,7 @@
       "LatestSchedulingReasonTooltip": "The last response message from the scheduler.",
       "LaunchCancelled": "Cancelled",
       "LaunchStarted": "Started",
+      "LimitUnreadable": "The limits could not be read.",
       "LongRunningSessions": "Long-running Sessions",
       "MeanQueueWait": "Mean queue wait (scheduled)",
       "MedianQueueWait": "Median queue wait (scheduled)",

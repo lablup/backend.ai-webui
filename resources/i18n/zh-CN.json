@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "调度器的最后一条响应消息。",
       "LaunchCancelled": "已取消",
       "LaunchStarted": "已启动",
+      "LimitUnreadable": "无法读取限制。",
       "LongRunningSessions": "长时间运行的会话",
       "MeanQueueWait": "平均排队时间（已调度）",
       "MedianQueueWait": "排队时间中位数（已调度）",

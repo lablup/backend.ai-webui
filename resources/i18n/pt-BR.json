@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "A última mensagem de resposta do agendador.",
       "LaunchCancelled": "Canceladas",
       "LaunchStarted": "Iniciadas",
+      "LimitUnreadable": "Não foi possível ler os limites.",
       "LongRunningSessions": "Sessões de longa duração",
       "MeanQueueWait": "Espera média na fila (agendadas)",
       "MedianQueueWait": "Espera mediana na fila (agendadas)",

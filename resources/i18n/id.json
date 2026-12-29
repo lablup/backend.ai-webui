@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Pesan respons terakhir dari penjadwal.",
       "LaunchCancelled": "Dibatalkan",
       "LaunchStarted": "Dimulai",
+      "LimitUnreadable": "Batas tidak dapat dibaca.",
       "LongRunningSessions": "Sesi yang Berjalan Lama",
       "MeanQueueWait": "Rata-rata waktu antre (terjadwal)",
       "MedianQueueWait": "Median waktu antre (terjadwal)",

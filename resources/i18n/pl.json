@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Ostatni komunikat odpowiedzi harmonogramu.",
       "LaunchCancelled": "Anulowane",
       "LaunchStarted": "Uruchomione",
+      "LimitUnreadable": "Nie można odczytać limitów.",
       "LongRunningSessions": "Długo działające sesje",
       "MeanQueueWait": "Średni czas w kolejce (zaplanowane)",
       "MedianQueueWait": "Mediana czasu w kolejce (zaplanowane)",

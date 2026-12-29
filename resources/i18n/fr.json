@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Le dernier message de réponse du planificateur.",
       "LaunchCancelled": "Annulées",
       "LaunchStarted": "Démarrées",
+      "LimitUnreadable": "Impossible de lire les limites.",
       "LongRunningSessions": "Sessions de longue durée",
       "MeanQueueWait": "Attente moyenne en file (planifiées)",
       "MedianQueueWait": "Attente médiane en file (planifiées)",

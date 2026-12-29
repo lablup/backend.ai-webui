@@ -26,7 +26,7 @@ type Statistic = {
   metadata: { title: string; displayUnit: string };
 };
 
-/** A usage row in the slot's display unit; an unlimited limit is an infinite total. */
+/** A usage row in the slot's display unit; unlimited is an infinite total, unknown is none. */
 export const toStatistic = (
   row: UsageRow,
   slot: SlotInfo | undefined,
@@ -37,12 +37,15 @@ export const toStatistic = (
     isBytesResourceSlot(row.resourceType, slots)
       ? processMemoryValue(value, displayUnit)
       : value;
-  const total =
-    row.limit === null ? Number.POSITIVE_INFINITY : inUnit(row.limit);
+  const total = row.isLimitUnknown
+    ? undefined
+    : row.limit === null
+      ? Number.POSITIVE_INFINITY
+      : inUnit(row.limit);
   const used = inUnit(row.used);
   return {
     used: { current: used, total },
-    free: { current: Math.max(0, total - used), total },
+    free: { current: Math.max(0, (total ?? used) - used), total },
     metadata: {
       title: slot?.human_readable_name ?? row.resourceType,
       displayUnit,
