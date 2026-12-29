@@ -2,56 +2,127 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import QuotaPerStorageVolumeDashboardItem from '../QuotaPerStorageVolumeDashboardItem';
 import { useDashboardRefreshQuery } from './DashboardRefreshContext';
-import AuditLogPanel from './cards/AuditLogPanel';
-import { chartCard } from './cards/ChartCard';
-import DeploymentStatusPanel from './cards/DeploymentStatusPanel';
-import FoldersPanel from './cards/FoldersPanel';
-import LongRunningSessionsPanel from './cards/LongRunningSessionsPanel';
-import NodeGpuUtilizationPanel from './cards/NodeGpuUtilizationPanel';
-import PendingSessionsPanel from './cards/PendingSessionsPanel';
-import RecentSessionsPanel from './cards/RecentSessionsPanel';
-import ResourceAllocationPanel from './cards/ResourceAllocationPanel';
-import SessionStatusPanel from './cards/SessionStatusPanel';
-import UsersPanel from './cards/UsersPanel';
 import { DEFAULT_PANEL_LAYOUTS, presetKey } from './defaults';
-import MemberAgentStatsPanel from './memberCards/MemberAgentStatsPanel';
-import MyResourcesPanel from './memberCards/MyResourcesPanel';
-import MyTotalResourcePanel from './memberCards/MyTotalResourcePanel';
-import ResourceGroupTotalPanel from './memberCards/ResourceGroupTotalPanel';
-import ResourcePresetsPanel from './memberCards/ResourcePresetsPanel';
-import {
-  CreateFolderPanel,
-  RecentHistoryPanel,
-  StartBatchSessionPanel,
-  StartDeploymentPanel,
-  StartFromURLPanel,
-  StartSessionPanel,
-} from './memberCards/StartActionPanels';
-import ResourceGroupCapacityPanel from './projectAdminCards/ResourceGroupCapacityPanel';
 import { resourceKeys, resourceRegistry } from './resourceRegistry';
-import AgentStatsPanel from './superadminCards/AgentStatsPanel';
-import AgentsPanel from './superadminCards/AgentsPanel';
-import ContainerRegistriesPanel from './superadminCards/ContainerRegistriesPanel';
-import FailedLoginsPanel from './superadminCards/FailedLoginsPanel';
-import FailuresByEntityTypePanel from './superadminCards/FailuresByEntityTypePanel';
-import ProjectAllocationsPanel from './superadminCards/ProjectAllocationsPanel';
-import ResourcePoliciesPanel from './superadminCards/ResourcePoliciesPanel';
-import SchedulingFailuresPanel from './superadminCards/SchedulingFailuresPanel';
-import SessionLaunchesPanel from './superadminCards/SessionLaunchesPanel';
-import TopFailureCausesPanel from './superadminCards/TopFailureCausesPanel';
 import type {
+  PanelChart,
   PanelComponentProps,
   PanelDefinition,
   PanelPage,
   PanelSize,
   PanelType,
+  ResourceKey,
 } from './types';
 import { BAIBoardItemErrorBoundary, BAISkeleton } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
+
+const QuotaPerStorageVolumeDashboardItem = lazy(
+  () => import('../QuotaPerStorageVolumeDashboardItem'),
+);
+const AuditLogPanel = lazy(() => import('./cards/AuditLogPanel'));
+const DeploymentStatusPanel = lazy(
+  () => import('./cards/DeploymentStatusPanel'),
+);
+const FoldersPanel = lazy(() => import('./cards/FoldersPanel'));
+const LongRunningSessionsPanel = lazy(
+  () => import('./cards/LongRunningSessionsPanel'),
+);
+const NodeGpuUtilizationPanel = lazy(
+  () => import('./cards/NodeGpuUtilizationPanel'),
+);
+const PendingSessionsPanel = lazy(() => import('./cards/PendingSessionsPanel'));
+const RecentSessionsPanel = lazy(() => import('./cards/RecentSessionsPanel'));
+const ResourceAllocationPanel = lazy(
+  () => import('./cards/ResourceAllocationPanel'),
+);
+const SessionStatusPanel = lazy(() => import('./cards/SessionStatusPanel'));
+const UsersPanel = lazy(() => import('./cards/UsersPanel'));
+const MemberAgentStatsPanel = lazy(
+  () => import('./memberCards/MemberAgentStatsPanel'),
+);
+const MyResourcesPanel = lazy(() => import('./memberCards/MyResourcesPanel'));
+const MyTotalResourcePanel = lazy(
+  () => import('./memberCards/MyTotalResourcePanel'),
+);
+const ResourceGroupTotalPanel = lazy(
+  () => import('./memberCards/ResourceGroupTotalPanel'),
+);
+const ResourcePresetsPanel = lazy(
+  () => import('./memberCards/ResourcePresetsPanel'),
+);
+const ResourceGroupCapacityPanel = lazy(
+  () => import('./projectAdminCards/ResourceGroupCapacityPanel'),
+);
+const AgentStatsPanel = lazy(() => import('./superadminCards/AgentStatsPanel'));
+const AgentsPanel = lazy(() => import('./superadminCards/AgentsPanel'));
+const ContainerRegistriesPanel = lazy(
+  () => import('./superadminCards/ContainerRegistriesPanel'),
+);
+const FailedLoginsPanel = lazy(
+  () => import('./superadminCards/FailedLoginsPanel'),
+);
+const FailuresByEntityTypePanel = lazy(
+  () => import('./superadminCards/FailuresByEntityTypePanel'),
+);
+const ProjectAllocationsPanel = lazy(
+  () => import('./superadminCards/ProjectAllocationsPanel'),
+);
+const ResourcePoliciesPanel = lazy(
+  () => import('./superadminCards/ResourcePoliciesPanel'),
+);
+const SchedulingFailuresPanel = lazy(
+  () => import('./superadminCards/SchedulingFailuresPanel'),
+);
+const SessionLaunchesPanel = lazy(
+  () => import('./superadminCards/SessionLaunchesPanel'),
+);
+const TopFailureCausesPanel = lazy(
+  () => import('./superadminCards/TopFailureCausesPanel'),
+);
+const RecentHistoryPanel = lazy(() =>
+  import('./memberCards/StartActionPanels').then((module) => ({
+    default: module.RecentHistoryPanel,
+  })),
+);
+const StartSessionPanel = lazy(() =>
+  import('./memberCards/StartActionPanels').then((module) => ({
+    default: module.StartSessionPanel,
+  })),
+);
+const StartBatchSessionPanel = lazy(() =>
+  import('./memberCards/StartActionPanels').then((module) => ({
+    default: module.StartBatchSessionPanel,
+  })),
+);
+const CreateFolderPanel = lazy(() =>
+  import('./memberCards/StartActionPanels').then((module) => ({
+    default: module.CreateFolderPanel,
+  })),
+);
+const StartDeploymentPanel = lazy(() =>
+  import('./memberCards/StartActionPanels').then((module) => ({
+    default: module.StartDeploymentPanel,
+  })),
+);
+const StartFromURLPanel = lazy(() =>
+  import('./memberCards/StartActionPanels').then((module) => ({
+    default: module.StartFromURLPanel,
+  })),
+);
+
+const chartCard = (
+  resourceType: ResourceKey,
+  chart: PanelChart,
+  titleKey: string,
+) =>
+  lazy(() =>
+    import('./cards/ChartCard').then((module) => ({
+      default: module.chartCard(resourceType, chart, titleKey),
+    })),
+  );
 
 // Cards that predate the catalog, each wrapped as its page wrapped it; the
 // rest live in `cards/` (shared by pages), `memberCards/` and `superadminCards/`.

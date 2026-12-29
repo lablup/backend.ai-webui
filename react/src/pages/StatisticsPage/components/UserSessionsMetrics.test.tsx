@@ -143,4 +143,45 @@ describe('UserSessionsMetrics', () => {
 
     expect(board.props?.items[0]).toMatchObject({ id: 'cpu_util', rowSpan: 5 });
   });
+
+  it('rebuilds the items on a window resize only when it crosses 2160px', async () => {
+    const originalMatchMedia = window.matchMedia;
+    const originalWidth = window.innerWidth;
+    const listeners = new Set<() => void>();
+    const isWide = () => window.innerWidth >= 2161;
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(min-width: 2161px)' && isWide(),
+      media: query,
+      addEventListener: (_type: string, listener: () => void) =>
+        listeners.add(listener),
+      removeEventListener: (_type: string, listener: () => void) =>
+        listeners.delete(listener),
+    })) as unknown as typeof window.matchMedia;
+    const resizeTo = (width: number) =>
+      act(async () => {
+        const wasWide = isWide();
+        window.innerWidth = width;
+        window.dispatchEvent(new Event('resize'));
+        if (wasWide !== isWide()) listeners.forEach((listener) => listener());
+      });
+
+    try {
+      window.innerWidth = 1200;
+      await setup();
+      const items = board.props?.items;
+      const renderCount = board.renderCount;
+      expect(items?.[0].columnSpan).toBe(2);
+
+      await resizeTo(1600);
+      await resizeTo(2160);
+      expect(board.props?.items).toBe(items);
+      expect(board.renderCount).toBe(renderCount);
+
+      await resizeTo(2161);
+      expect(board.props?.items[0].columnSpan).toBe(3);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      window.innerWidth = originalWidth;
+    }
+  });
 });

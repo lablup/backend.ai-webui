@@ -43,9 +43,6 @@ test(
       .getByRole("dialog")
       .filter({ hasText: "Create a new storage folder" })
       .filter({ hasText: "Folder name" });
-    const notice = screen
-      .getByRole("status")
-      .filter({ hasText: "can be seen by other members of this project" });
 
     await app.open("/data");
     await expect(
@@ -60,6 +57,10 @@ test(
       .not.toBe(project);
     const groupId = await projectId(browser, project);
     expect(groupId).toBeTruthy();
+    // The visibility notice is the help text of the "Target Project" item.
+    const notice = createDialog.getByText(
+      `Project folders can be seen by other members of this project (${project}).`,
+    );
 
     await agent.act(
       'Press "Create Folder", read the notice in the dialog that folders created in the current project are visible to its members, then press "Cancel"',
