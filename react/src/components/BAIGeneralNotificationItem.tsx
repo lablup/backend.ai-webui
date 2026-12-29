@@ -28,6 +28,7 @@ const BAIGeneralNotificationItem: React.FC<{
   const { token } = useTheme();
   const [showExtraDescription, setShowExtraDescription] = useState(false);
 
+  const heading = notification.message ?? notification.title;
   const explicitIcon = notification.icon === 'folder' ? <FolderIcon /> : null;
   const icon =
     explicitIcon ||
@@ -76,11 +77,11 @@ const BAIGeneralNotificationItem: React.FC<{
                 marginBottom: '1em',
               }}
             >
-              {_.isString(notification.message)
-                ? _.truncate(notification.message, {
+              {_.isString(heading)
+                ? _.truncate(heading, {
                     length: 200,
                   })
-                : notification.message}
+                : heading}
             </Text>
           </BAIFlex>
           <BAIFlex direction="row" align="end" gap={'xxs'} justify="between">
@@ -110,6 +111,15 @@ const BAIGeneralNotificationItem: React.FC<{
                   {notification.toText ??
                     notification.toTextKey ??
                     t('notification.SeeDetail')}
+                </Link>
+              </BAIFlex>
+            ) : notification.onAction ? (
+              <BAIFlex style={{ flexShrink: 0 }}>
+                <Link
+                  style={{ whiteSpace: 'nowrap' }}
+                  onClick={notification.onAction}
+                >
+                  {notification.toText ?? t('notification.SeeDetail')}
                 </Link>
               </BAIFlex>
             ) : null}

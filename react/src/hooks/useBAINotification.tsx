@@ -46,6 +46,10 @@ export interface BAINotificationArgs {
    */
   duration?: number | null;
   type?: 'success' | 'info' | 'warning' | 'error';
+  /** `false` removes the floating notice's close button. */
+  isClosable?: boolean;
+  /** The action button when there is no `to`; its label is `toText`. */
+  onAction?: () => void;
 }
 
 // Helper type to ensure promise and onChange.resolved have matching types
@@ -395,11 +399,11 @@ export const useSetBAINotification = () => {
   };
 
   /**
-   * Function to permanently clear all notifications.
+   * Function to permanently clear all notifications that can be closed.
    */
   const clearAllNotifications = () => {
     _activeNotificationKeys.splice(0, _activeNotificationKeys.length);
-    setNotifications([]);
+    setNotifications((prev) => prev.filter((n) => n.isClosable === false));
   };
 
   /**
@@ -421,7 +425,9 @@ export const useSetBAINotification = () => {
    */
   const clearNotification = (key: React.Key) => {
     _.remove(_activeNotificationKeys, (k) => k === key);
-    setNotifications((prev) => prev.filter((n) => n.key !== key));
+    setNotifications((prev) =>
+      prev.filter((n) => n.key !== key || n.isClosable === false),
+    );
   };
 
   /**

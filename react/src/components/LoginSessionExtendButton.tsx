@@ -2,6 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  isLoginSessionExpiredState,
+  isRequestSessionExpiredState,
+} from '../helper/loginSessionExpired';
 import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBaiSignedRequestWithPromise } from '../hooks/useBaiSignedRequestWithPromise';
 import { Button } from '@lablup/ui-common/Button';
@@ -14,7 +18,7 @@ import {
   useUpdatableState,
 } from 'backend.ai-ui';
 import { default as dayjs } from 'dayjs';
-import { atom, useAtom } from 'jotai';
+import { useAtom, useAtomValue, useStore } from 'jotai';
 import { Clock, Repeat2Icon } from 'lucide-react';
 import React, { useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,8 +28,6 @@ interface LoginSessionExtendButtonProps {
   /** Narrow header: the remaining time becomes the extend button's label. */
   isCompact?: boolean;
 }
-
-export const isLoginSessionExpiredState = atom(false);
 
 const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
   isCompact,
@@ -43,21 +45,31 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
   const [isLoginSessionExpired, setIsLoginSessionExpired] = useAtom(
     isLoginSessionExpiredState,
   );
+  const isRequestSessionExpired = useAtomValue(isRequestSessionExpiredState);
+  const store = useStore();
 
   const { data } = useSuspenseTanQuery<{
     expires: string;
   }>({
     queryKey: ['TimeContainerExpires', fetchKey],
-    queryFn: () => {
-      return baiRequestWithPromise({
-        method: 'POST',
-        url: `/server/extend-login-session`,
-      });
+    queryFn: async () => {
+      try {
+        return await baiRequestWithPromise({
+          method: 'POST',
+          url: `/server/extend-login-session`,
+        });
+      } catch (error) {
+        // The notice covers an expired session; throwing would replace the screen.
+        if (store.get(isRequestSessionExpiredState)) {
+          return { expires: dayjs().toISOString() };
+        }
+        throw error;
+      }
     },
     staleTime: 1000,
   });
 
-  if (isLoginSessionExpired) {
+  if (isLoginSessionExpired && !isRequestSessionExpired) {
     const error = new Error('Login session expired');
     error.name = 'AuthorizationError';
     throw error;

@@ -17,6 +17,7 @@
  * renderHook with a MemoryRouter wrapper so that useNavigate works.
  */
 import { backendaiOptions, backendaiUtils } from '../global-stores';
+import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
 import {
   INTENTIONAL_LOGOUT_FLAG,
   LogoutEventHandler,
@@ -48,6 +49,15 @@ vi.mock('react-i18next', async (importOriginal) => {
   return {
     ...actual,
     useTranslation: () => ({ t: (key: string) => key }),
+  };
+});
+
+vi.mock('../helper/userSettingsAppConfig', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../helper/userSettingsAppConfig')>();
+  return {
+    ...actual,
+    flushUserSettingsSyncWithin: vi.fn(actual.flushUserSettingsSyncWithin),
   };
 });
 
@@ -270,6 +280,21 @@ describe('performLogoutCleanup (via useLogout)', () => {
 
     // The flag must be set so that the next page load skips silent re-login
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
+  });
+
+  it('marks the client signed out before it flushes the settings', async () => {
+    makeFakeClient();
+    let readyAtFlush: boolean | undefined;
+    vi.mocked(flushUserSettingsSyncWithin).mockImplementationOnce(async () => {
+      readyAtFlush = (globalThis as any).backendaiclient.ready;
+    });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(readyAtFlush).toBe(false);
   });
 
   it('does NOT set INTENTIONAL_LOGOUT_FLAG when there is no client to clean up', async () => {

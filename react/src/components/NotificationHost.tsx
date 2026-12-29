@@ -86,7 +86,13 @@ export const BAINotificationStackHost: React.FC = () => {
     <BAINotificationStack
       // Newest last = newest nearest the corner, as antd's `bottomRight`
       // stack ordered it (the jotai list is newest-first).
-      notifications={items.reverse()}
+      // A notice that cannot be closed stays inside `maxVisible`.
+      notifications={items
+        .reverse()
+        .sort(
+          (a, b) =>
+            Number(a.isClosable === false) - Number(b.isClosable === false),
+        )}
       onClose={closeNotification}
       // FR-3829: keep the floating stack short. The rest stay in the
       // notification drawer and render as the visible ones close.

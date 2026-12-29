@@ -110,6 +110,9 @@ async function performLogoutCleanup(
       }),
     );
 
+    // A 401 during the logout is not an expired session (ADR 0075).
+    globalThis.backendaiclient.ready = false;
+
     // Send the debounced account settings while the client can still write.
     await flushUserSettingsSyncWithin();
     const { ok: serverLoggedOut, logoutUrl } = await logoutBackendAIClient();

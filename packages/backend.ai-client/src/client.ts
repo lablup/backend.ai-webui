@@ -400,7 +400,20 @@ export class Client {
         throw body;
       }
     } catch (err) {
-      if (retry > 0) {
+      // ADR 0075: the one place that decides the login session has expired.
+      const isSessionExpired =
+        this.ready &&
+        resp?.status === 401 &&
+        errorCode === 'auth_authenticate_unauthorized' &&
+        !/is not allowed IP address/.test(
+          body?.msg ?? body?.errors?.[0]?.message ?? '',
+        );
+      if (isSessionExpired) {
+        document?.dispatchEvent(
+          new CustomEvent('backend-ai-login-session-expired'),
+        );
+      }
+      if (retry > 0 && !isSessionExpired) {
         await new Promise((r) => setTimeout(r, 2000)); // Retry after 2 seconds.
         return this._wrapWithPromise(
           rqst,
@@ -979,6 +992,8 @@ export class Client {
       safeStorage.removeItem('backendaiwebui.logs');
     }
     safeStorage.removeItem('backendaiwebui.sessionid');
+    // A request refused from here on is the logout, not an expired session.
+    this.ready = false;
     const result = await this._wrapWithPromise(
       this.newPublicRequest('POST', '/auth/logout', null),
     );
