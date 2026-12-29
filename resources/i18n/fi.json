@@ -1455,6 +1455,7 @@
     "CompareChanged": "Muutettu",
     "CompareChangedCount": "Muutetut asetukset: {{count}}",
     "CompareField": "Asetus",
+    "CompareModelNotCompared": "Yhden version mallin arvoja ei voitu lukea, joten niitä ei verrattu.",
     "CompareMounts": "Liitokset",
     "CompareNoDifferences": "Ei eroja. Ota Näytä muuttumattomat käyttöön nähdäksesi kaikki asetukset.",
     "CompareRemoved": "Poistettu",

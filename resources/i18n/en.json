@@ -1442,6 +1442,7 @@
     "CompareChanged": "Changed",
     "CompareChangedCount": "Changed settings: {{count}}",
     "CompareField": "Setting",
+    "CompareModelNotCompared": "The model values of a revision could not be read, so they were not compared.",
     "CompareMounts": "Mounts",
     "CompareNoDifferences": "No differences. Turn on Show unchanged to see every setting.",
     "CompareRemoved": "Removed",

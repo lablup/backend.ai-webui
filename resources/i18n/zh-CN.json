@@ -1455,6 +1455,7 @@
     "CompareChanged": "已更改",
     "CompareChangedCount": "已更改的设置: {{count}}",
     "CompareField": "设置",
+    "CompareModelNotCompared": "无法读取某个修订版本的模型值，因此未进行比较。",
     "CompareMounts": "挂载",
     "CompareNoDifferences": "没有差异。开启“显示未更改项”以查看所有设置。",
     "CompareRemoved": "已删除",

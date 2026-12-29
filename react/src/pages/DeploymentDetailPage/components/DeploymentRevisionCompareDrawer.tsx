@@ -21,6 +21,7 @@ import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import {
   BAIDrawer,
+  BAIAlert,
   BAIIconWithTooltip,
   type BAIDrawerProps,
   BAIFlex,
@@ -154,6 +155,7 @@ const DeploymentRevisionCompareDrawer: React.FC<
     rightModelRevisionFrgmt,
   );
 
+  const skipsModelFields = isModelDeployment && (!leftModel || !rightModel);
   const rows = diffRevisions(
     {
       ...left,
@@ -169,7 +171,7 @@ const DeploymentRevisionCompareDrawer: React.FC<
       modelMountConfig: rightModel?.modelMountConfig,
       modelDefinition: rightModel?.modelDefinitionOverride,
     },
-    { skipsModelFields: isModelDeployment && (!leftModel || !rightModel) },
+    { skipsModelFields },
   );
   const changedCount = rows.filter((row) => row.status !== 'same').length;
   const visibleRows = showsUnchanged
@@ -409,8 +411,20 @@ const DeploymentRevisionCompareDrawer: React.FC<
             </BAISwitch>
           </BAIFlex>
         </BAIFlex>
+        {skipsModelFields ? (
+          <BAIAlert
+            type="warning"
+            showIcon
+            title={t('deployment.CompareModelNotCompared')}
+          />
+        ) : null}
         {visibleRows.length === 0 ? (
-          <Text color="secondary">{t('deployment.CompareNoDifferences')}</Text>
+          // Without the model values, "no differences" is not known.
+          skipsModelFields ? null : (
+            <Text color="secondary">
+              {t('deployment.CompareNoDifferences')}
+            </Text>
+          )
         ) : (
           REVISION_DIFF_GROUPS.filter(
             (group) => groupedRows[group]?.length,

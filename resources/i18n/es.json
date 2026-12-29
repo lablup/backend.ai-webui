@@ -1455,6 +1455,7 @@
     "CompareChanged": "Cambiado",
     "CompareChangedCount": "Ajustes cambiados: {{count}}",
     "CompareField": "Ajuste",
+    "CompareModelNotCompared": "No se pudieron leer los valores del modelo de una revisión, por lo que no se compararon.",
     "CompareMounts": "Montajes",
     "CompareNoDifferences": "No hay diferencias. Active Mostrar sin cambios para ver todos los ajustes.",
     "CompareRemoved": "Eliminado",

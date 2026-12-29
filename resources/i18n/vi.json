@@ -1455,6 +1455,7 @@
     "CompareChanged": "Đã thay đổi",
     "CompareChangedCount": "Cài đặt đã thay đổi: {{count}}",
     "CompareField": "Cài đặt",
+    "CompareModelNotCompared": "Không thể đọc giá trị mô hình của một bản sửa đổi nên chúng không được so sánh.",
     "CompareMounts": "Điểm gắn kết",
     "CompareNoDifferences": "Không có khác biệt. Bật Hiển thị mục không đổi để xem mọi cài đặt.",
     "CompareRemoved": "Đã xóa",

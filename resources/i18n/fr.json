@@ -1455,6 +1455,7 @@
     "CompareChanged": "Modifié",
     "CompareChangedCount": "Paramètres modifiés : {{count}}",
     "CompareField": "Paramètre",
+    "CompareModelNotCompared": "Les valeurs de modèle d'une révision n'ont pas pu être lues et n'ont donc pas été comparées.",
     "CompareMounts": "Montages",
     "CompareNoDifferences": "Aucune différence. Activez Afficher les éléments inchangés pour voir tous les paramètres.",
     "CompareRemoved": "Supprimé",
