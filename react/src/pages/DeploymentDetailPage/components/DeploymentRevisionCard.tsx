@@ -17,6 +17,7 @@ import { graphql, useFragment } from 'react-relay';
 interface DeploymentRevisionCardProps {
   deploymentFrgmt: DeploymentRevisionCard_deployment$key | null;
   revisionFetchKey: string;
+  /** Called inside the button's transition, which shows its loading state. */
   onAddRevision: () => void;
   revisionCardRef?: React.RefObject<HTMLDivElement | null>;
   /**
@@ -100,9 +101,6 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
             icon={<PlusIcon />}
             disabled={!!addRevisionDisabledReason}
             title={addRevisionDisabledReason}
-            // `action` (not `onClick`) wraps the open state update in
-            // `startTransition` so the page stays interactive while the
-            // modal mounts.
             action={async () => {
               onAddRevision();
             }}

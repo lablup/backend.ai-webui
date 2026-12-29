@@ -221,7 +221,9 @@ type DeploymentMetadataMock = {
   projectV2: { basicInfo: { name: string } } | null;
 };
 
-const TestRenderer: React.FC = () => {
+const TestRenderer: React.FC<{ hasNoPresets: boolean }> = ({
+  hasNoPresets,
+}) => {
   const data = useLazyLoadQuery<DeploymentAddRevisionModalTestQuery>(
     graphql`
       query DeploymentAddRevisionModalTestQuery($id: ID!)
@@ -238,12 +240,16 @@ const TestRenderer: React.FC = () => {
     <DeploymentAddRevisionModal
       open
       deploymentFrgmt={data.deployment}
+      hasNoPresets={hasNoPresets}
       onRequestClose={vi.fn()}
     />
   );
 };
 
-const renderModal = (metadata: DeploymentMetadataMock) => {
+const renderModal = (
+  metadata: DeploymentMetadataMock,
+  { hasNoPresets = false }: { hasNoPresets?: boolean } = {},
+) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const queryClient = new QueryClient();
   environment.mock.queueOperationResolver((operation) =>
@@ -251,7 +257,6 @@ const renderModal = (metadata: DeploymentMetadataMock) => {
       ModelDeploymentMetadata: () => metadata,
       // Keep the "Load current revision" path quiet: no current revision.
       ModelDeployment: () => ({ currentRevision: null }),
-      DeploymentRevisionPresetConnection: () => ({ count: 1 }),
     }),
   );
   render(
@@ -259,7 +264,7 @@ const renderModal = (metadata: DeploymentMetadataMock) => {
       <RelayEnvironmentProvider environment={environment}>
         <>
           <Suspense fallback={null}>
-            <TestRenderer />
+            <TestRenderer hasNoPresets={hasNoPresets} />
           </Suspense>
         </>
       </RelayEnvironmentProvider>
@@ -435,6 +440,20 @@ describe('model definition path with allowCustomModelDefinitionPath', () => {
         isHidden: false,
       }),
     ).toBeNull();
+  });
+});
+
+describe('DeploymentAddRevisionModal without presets (#12566)', () => {
+  it('shows the alert instead of the preset form and blocks submission', async () => {
+    renderModal(DEPLOYMENT_METADATA, { hasNoPresets: true });
+
+    expect(
+      await screen.findByText('deployment.NoPresetsAvailable'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-preset-select')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 });
 

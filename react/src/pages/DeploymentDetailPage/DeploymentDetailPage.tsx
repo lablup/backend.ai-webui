@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
+import type { PreloadedAddRevisionModalPresetCountQuery } from '../../__generated__/PreloadedAddRevisionModalPresetCountQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import type { DeploymentCreatedLocationState } from '../../components/DeploymentSettingModal';
@@ -24,13 +25,14 @@ import { toProjectContext } from '../../types/projectContext';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
 import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
-import DeploymentAddRevisionModal, {
-  type DeploymentAddRevisionModalCreatedRevision,
-} from './components/DeploymentAddRevisionModal';
+import type { DeploymentAddRevisionModalCreatedRevision } from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
+import PreloadedAddRevisionModal, {
+  AddRevisionPresetCountQuery,
+} from './components/PreloadedAddRevisionModal';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -62,7 +64,7 @@ import React, {
   useTransition,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useQueryLoader } from 'react-relay';
 import { useLocation, useParams } from 'react-router-dom';
 
 // Poll interval (ms) for refreshing the page query while a revision rollout is
@@ -183,8 +185,12 @@ const DeploymentDetailPage: React.FC = () => {
   const [replicaFetchKey, updateReplicaFetchKey] = useFetchKey();
   const [
     addRevisionOpen,
-    { setLeft: closeAddRevision, setRight: openAddRevision },
+    { setLeft: closeAddRevision, setRight: showAddRevision },
   ] = useToggle(false);
+  const [presetCountQueryRef, loadPresetCount] =
+    useQueryLoader<PreloadedAddRevisionModalPresetCountQuery>(
+      AddRevisionPresetCountQuery,
+    );
   // Lifted here so the "Private deployment" alert can open the same
   // create-access-token modal that DeploymentAccessTokensCard owns — the alert
   // CTA and the section's "+" button share one flow.
@@ -424,6 +430,13 @@ const DeploymentDetailPage: React.FC = () => {
         ? t('deployment.accessToken.EndpointNotIssuedYet')
         : undefined;
 
+  // Call inside a transition (a button's `action`, a modal's `onOk`): the modal
+  // suspends on the count, which would blank the page outside one.
+  const openAddRevision = () => {
+    loadPresetCount({}, { fetchPolicy: 'network-only' });
+    showAddRevision();
+  };
+
   const handleRefetch = () => {
     startRefetchTransition(() => updateFetchKey());
   };
@@ -543,9 +556,6 @@ const DeploymentDetailPage: React.FC = () => {
             <BAIButton
               type="primary"
               icon={<PlusIcon />}
-              // `action` (not `onClick`) wraps the open state update in
-              // `startTransition` so the page stays interactive while
-              // the modal mounts.
               action={async () => {
                 openAddRevision();
               }}
@@ -656,14 +666,12 @@ const DeploymentDetailPage: React.FC = () => {
           </BAIFlex>
         </BAIModal>
       </BAIUnmountAfterClose>
-      {/* No page-level Suspense boundary needed: the modal renders its chrome
-          from a non-suspending `useFragment` and each lazy `*Select` (model
-          folder / preset / runtime variant) catches its own suspense at the
-          `Form.Item` level with a skeleton, so opening the modal never blanks
-          this region. */}
+      {/* No Suspense boundary here: every opener runs in a transition, and
+          each lazy `*Select` inside the modal has its own boundary. */}
       <BAIUnmountAfterClose>
-        <DeploymentAddRevisionModal
+        <PreloadedAddRevisionModal
           open={addRevisionOpen}
+          presetCountQueryRef={presetCountQueryRef}
           onRequestClose={handleAddRevisionRequestClose}
           deploymentFrgmt={deployment}
         />

@@ -8,7 +8,6 @@ import type {
 } from '../../../__generated__/DeploymentAddRevisionModalAddMutation.graphql';
 import type { DeploymentAddRevisionModalCardDetailQuery } from '../../../__generated__/DeploymentAddRevisionModalCardDetailQuery.graphql';
 import type { DeploymentAddRevisionModalManualImageQuery } from '../../../__generated__/DeploymentAddRevisionModalManualImageQuery.graphql';
-import type { DeploymentAddRevisionModalPresetCountQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import type { DeploymentAddRevisionModalPresetDetailQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetDetailQuery.graphql';
 import type {
   DeploymentAddRevisionModalSelectedPresetQuery,
@@ -234,6 +233,8 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
   // persisted mode. When omitted, the modal behaves as a plain "Add revision"
   // entry — Custom mode shows the alert with a button that loads on demand.
   sourceRevisionFrgmt?: DeploymentAddRevisionModal_revisionSource$key | null;
+  // Shows the "no presets" alert in place of the Preset form.
+  hasNoPresets: boolean;
   open?: boolean;
 }
 
@@ -471,6 +472,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   onRequestClose,
   deploymentFrgmt,
   sourceRevisionFrgmt,
+  hasNoPresets,
   open,
   ...restModalProps
 }) => {
@@ -785,51 +787,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // Bumped on every prefill: the section hydrates on mount, and a prefill with
   // the same runtime already selected must hydrate again.
   const [runtimeParamsHydrationKey, setRuntimeParamsHydrationKey] = useState(0);
-
-  // The preset "empty state" probe runs as a side-effect fetchQuery rather
-  // than part of the main `useLazyLoadQuery`, because reading the count
-  // from the lazy query throws a Suspense up to the nearest parent
-  // boundary — which, with no inner boundary, lands in the deployment
-  // detail page and blanks the whole page while the modal opens.
-  // `undefined` means "still probing"; we render the form optimistically
-  // until the answer arrives.
-  const [hasNoPresets, setHasNoPresets] = useState<boolean | undefined>(
-    undefined,
-  );
-  useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    fetchQuery<DeploymentAddRevisionModalPresetCountQuery>(
-      relayEnvironment,
-      graphql`
-        query DeploymentAddRevisionModalPresetCountQuery {
-          deploymentRevisionPresets(
-            orderBy: [{ field: RANK, direction: "ASC" }]
-            first: 1
-          ) {
-            count
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'network-only' },
-    )
-      .toPromise()
-      .then((result) => {
-        if (cancelled) return;
-        setHasNoPresets((result?.deploymentRevisionPresets?.count ?? 0) === 0);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        // On error, assume presets exist — the BAIAvailablePresetSelect's
-        // own paginated query will surface a per-select empty state if it
-        // also fails.
-        setHasNoPresets(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, relayEnvironment]);
 
   // The parent deployment's vfolder is the default Model Folder. Users can
   // override it in this mode (in contrast to the VFolder/ModelStore entry
