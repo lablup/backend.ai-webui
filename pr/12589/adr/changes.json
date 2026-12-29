@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-12588-relay-mutation-adr",
+  "baseSha": "d793b2907a803c405d13724b902916f18902f279",
+  "headSha": "ce9b69f40973b584bcb86aa3774edc291acdd9ad",
+  "adrs": [
+    {
+      "id": "0074",
+      "status": "added",
+      "title": "Store updates after a Relay mutation",
+      "files": {
+        "en": {
+          "path": "adr/0074-store-updates-after-a-relay-mutation.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0074-store-updates-after-a-relay-mutation.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
