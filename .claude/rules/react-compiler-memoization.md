@@ -109,7 +109,7 @@ After editing a memoization-relevant file, confirm:
 
 - `'use memo'` appears on the first line of the component / hook body.
 - No new `useMemo` or `useCallback` imports or calls were introduced.
-- `bash scripts/verify.sh` passes — the compiler is exercised during `pnpm run lint` and the TypeScript build.
+- `bash scripts/verify.sh` passes — the compiler is exercised during its lint lane and the TypeScript build.
 - For hooks: existing call sites still behave correctly. The compiler's output is observably equivalent to the hand-rolled version in almost every case; if not, the compiler surfaces a diagnostic.
 
 ## Related
