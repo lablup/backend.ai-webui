@@ -7,6 +7,7 @@
  * refuses `/server/login` while the browser holds a session.
  */
 import { Form, type FormInstance } from '../form-engine';
+import { checkEndpoint } from '../helper/electronEndpoint';
 import { LoginBootstrapIncompleteError } from '../helper/loginBootstrap';
 import { connectViaGQL } from '../helper/loginSessionAuth';
 import {
@@ -24,9 +25,11 @@ const PASSWORDS: Record<string, string> = {
   'b@example.com': 'password-b',
 };
 
-const { server, orchestration } = vi.hoisted(() => ({
+const { server, orchestration, endpointStep } = vi.hoisted(() => ({
+  endpointStep: { isReal: false },
   server: {
     session: null as string | null,
+    isUnreachable: false,
     isLogoutFailing: false,
     isAccountInfoFailing: false,
     requests: [] as string[],
@@ -66,6 +69,7 @@ vi.mock('../helper/loginSessionAuth', async (importOriginal) => ({
     },
   }),
   probeLoginSessionForLogin: async () => {
+    if (server.isUnreachable) throw new TypeError('Failed to fetch');
     if (server.session && server.isAccountInfoFailing) {
       throw new LoginBootstrapIncompleteError(null);
     }
@@ -97,9 +101,26 @@ vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
   useConfigRefreshPageEffect: () => {},
 }));
 
-vi.mock('../hooks/useElectronEndpointStep', () => ({
-  useElectronEndpointStep: () => ({ isConfirmed: true }),
+vi.mock('../helper/electronEndpoint', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../helper/electronEndpoint')>()),
+  checkEndpoint: vi.fn(),
 }));
+
+vi.mock('../hooks/useElectronEndpointStep', async (importOriginal) => {
+  const { useElectronEndpointStep } =
+    await importOriginal<typeof import('../hooks/useElectronEndpointStep')>();
+  return {
+    useElectronEndpointStep: (
+      options: Parameters<typeof useElectronEndpointStep>[0],
+    ) => {
+      const step = useElectronEndpointStep({
+        ...options,
+        isEnabled: options.isEnabled && endpointStep.isReal,
+      });
+      return endpointStep.isReal ? step : { isConfirmed: true };
+    },
+  };
+});
 
 vi.mock('./LoginFormPanel', () => ({
   default: (props: {
@@ -107,6 +128,7 @@ vi.mock('./LoginFormPanel', () => ({
     form: FormInstance;
     loginError: { message: string } | null;
     onLogin: () => void;
+    endpointStep?: React.ReactNode;
   }) => (
     <Form form={props.form}>
       <Form.Item name="user_id">
@@ -118,6 +140,7 @@ vi.mock('./LoginFormPanel', () => ({
       <button onClick={props.onLogin}>Login</button>
       <p role="alert">{props.loginError?.message}</p>
       <p>{props.isOpen ? 'panel open' : 'panel closed'}</p>
+      {props.isOpen ? props.endpointStep : null}
     </Form>
   ),
 }));
@@ -144,6 +167,7 @@ beforeEach(() => {
   localStorage.setItem('backendaiwebui.api_endpoint', ENDPOINT);
   Object.assign(server, {
     session: null,
+    isUnreachable: false,
     isLogoutFailing: false,
     isAccountInfoFailing: false,
     requests: [],
@@ -347,5 +371,60 @@ describe('LoginView session sign-in', () => {
     await waitFor(() => expect(onConnected).toHaveBeenCalledTimes(1));
     expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
     expect(server.requests).toEqual(['logout']);
+  });
+});
+
+describe('LoginView with an unreachable stored endpoint', () => {
+  beforeEach(() => {
+    endpointStep.isReal = true;
+    server.isUnreachable = true;
+    vi.mocked(checkEndpoint)
+      .mockReset()
+      .mockResolvedValue({ ok: false, error: 'unreachable' });
+  });
+  afterEach(() => {
+    endpointStep.isReal = false;
+  });
+
+  it('asks for the endpoint on Go to login without checking the failed one again', async () => {
+    renderLoginView();
+    await act(async () => orchestration.onLogin(false));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'login.GoToLogin' }),
+    );
+
+    expect(screen.getByText('panel open')).toBeInTheDocument();
+    expect(screen.getByTestId('login-endpoint-step-input')).toHaveValue(
+      ENDPOINT,
+    );
+    expect(screen.getByText('login.EndpointUnreachable')).toBeInTheDocument();
+    expect(checkEndpoint).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByTestId('login-endpoint-step-continue'));
+    expect(checkEndpoint).toHaveBeenCalledTimes(1);
+    expect(checkEndpoint).toHaveBeenCalledWith(ENDPOINT);
+  });
+
+  it('still checks the webserver on Go to login when only the manager of an API-mode sign-in failed', async () => {
+    const webserver = 'https://webserver.example.com';
+    localStorage.setItem('backendaiwebui.electron_server_endpoint', webserver);
+    vi.mocked(checkEndpoint).mockResolvedValue({
+      ok: true,
+      endpoint: webserver,
+      hasDomain: true,
+    });
+    renderLoginView();
+    await act(async () => orchestration.onLogin(false));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'login.GoToLogin' }),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId('login-endpoint-step-input'),
+      ).not.toBeInTheDocument(),
+    );
+    expect(checkEndpoint).toHaveBeenCalledTimes(1);
+    expect(checkEndpoint).toHaveBeenCalledWith(webserver);
   });
 });

@@ -17,7 +17,8 @@ interface ElectronEndpointStep {
   /** The confirmed server named no domain, so its PUBLIC settings were not read. */
   hasNoDomain: boolean;
   continueWith: (raw: string) => Promise<void>;
-  changeEndpoint: () => void;
+  /** Asks for the endpoint again, with why the current one failed if known. */
+  changeEndpoint: (reason?: EndpointError) => void;
 }
 
 /**
@@ -78,11 +79,11 @@ export function useElectronEndpointStep({
     error,
     hasNoDomain,
     continueWith,
-    changeEndpoint: () => {
+    changeEndpoint: (reason) => {
       autoTriedRef.current = true;
       setIsAutoPending(false);
       setConfirmed(null);
-      setError(null);
+      setError(reason ?? null);
       setHasNoDomain(false);
     },
   };
