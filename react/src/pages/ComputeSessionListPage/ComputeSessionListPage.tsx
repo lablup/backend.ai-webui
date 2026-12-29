@@ -19,6 +19,7 @@ import SessionNodes, {
   availableSessionSorterValues,
 } from '../../components/SessionNodes';
 import { handleRowSelectionChange } from '../../helper';
+import { isSessionTerminable } from '../../helper/sessionStatus';
 import { SESSION_V2_STATUS_BUCKETS } from '../../helper/sessionStatusBuckets';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
@@ -161,10 +162,6 @@ const ComputeSessionListPage = () => {
       tablePaginationOption,
     };
   }, [queryParams, order, filter, tablePaginationOption]);
-
-  const isNotRunningCategory = (status?: string | null) => {
-    return status === 'TERMINATED' || status === 'CANCELLED';
-  };
 
   // `mySessions` holds only the caller's sessions: even admins/monitors
   // (who hold read permission on all project sessions) see their own here.
@@ -500,7 +497,13 @@ const ComputeSessionListPage = () => {
                   preserveSelectedRowKeys: true,
                   getCheckboxProps(record) {
                     return {
-                      disabled: isNotRunningCategory(record.state),
+                      // A row picked before its termination began stays uncheckable.
+                      disabled:
+                        !isSessionTerminable(
+                          record.state,
+                          record.desiredState,
+                        ) &&
+                        !selectedSessionList.some(({ id }) => id === record.id),
                     };
                   },
                   onChange: (selectedRowKeys) => {

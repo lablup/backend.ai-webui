@@ -2,15 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  SessionActionButtonsFragment$data,
-  SessionActionButtonsFragment$key,
-} from '../../__generated__/SessionActionButtonsFragment.graphql';
+import { SessionActionButtonsFragment$key } from '../../__generated__/SessionActionButtonsFragment.graphql';
 import { SessionActionButtonsStartMutation } from '../../__generated__/SessionActionButtonsStartMutation.graphql';
 import { SessionActionButtonsStopMutation } from '../../__generated__/SessionActionButtonsStopMutation.graphql';
 import { App } from '../../app-shim';
 import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
-import { isTerminationPending } from '../../helper/sessionStatus';
+import {
+  isSessionTerminable,
+  isTerminationPending,
+} from '../../helper/sessionStatus';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
 import ContainerLogModal from './ContainerLogModalLazy';
@@ -70,14 +70,6 @@ interface SessionActionButtonsProps {
   /** Write the label on the logs and terminate buttons. */
   showLabels?: boolean;
 }
-
-const isActive = (session: SessionActionButtonsFragment$data) => {
-  if (session.sessionType === 'SYSTEM') {
-    return session.state === 'RUNNING';
-  }
-  if (isTerminationPending(session.state, session.desiredState)) return false;
-  return !['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(session.state);
-};
 
 /**
  * QA-FINDINGS Q-19 (measured): `'large'` maps to Astryx **`md`**, not `lg`.
@@ -209,7 +201,8 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
     isStarting ||
     session.desiredState === 'RUNNING' ||
     isTerminationPending(session.state, session.desiredState);
-  const isTerminateDisabled = !session || !isActive(session);
+  const isTerminateDisabled =
+    !session || !isSessionTerminable(session.state, session.desiredState);
   const isLogDisabled = !session || isNotYetAllocatedSession(session.state);
 
   const requestStateChange = (
