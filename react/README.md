@@ -1,6 +1,6 @@
 # backend-ai-webui-react
 
-Main React application for Backend.AI WebUI, built with React 19 + Ant Design 6 + Relay 20 (GraphQL).
+Main React application for Backend.AI WebUI, built with React 19 + Astryx + Relay 20 (GraphQL), and bundled with Vite. Astryx is imported through `@lablup/ui-common`.
 
 ## Project Structure
 
@@ -12,13 +12,15 @@ react/
     hooks/            # Custom React hooks
     helper/           # Utility functions
     __generated__/    # Relay compiler output
-  craco.config.cjs    # Webpack customization via Craco
+  vite.config.ts      # Vite configuration
 ```
 
 ## Development
 
+Run these from the repository root.
+
 ```console
-$ pnpm run dev    # Start dev server (TypeScript watch + Relay watch + React dev server, default port: 9081)
+$ pnpm run dev    # Start dev server (TypeScript watch + Relay watch + React dev server under Portless)
 $ pnpm run wsproxy    # Start websocket proxy (required for local dev)
 ```
 
@@ -41,8 +43,7 @@ import logo from "./logo.svg";
 - Use inline styles for component-specific values that tokens already cover.
 - For rules inline styles cannot express (pseudo-classes, descendant selectors,
   media queries), add a **co-located `.css` file next to the component and import
-  it there**, using `var(--…)` Astryx custom properties for every value. This
-  replaced `antd-style` / `createStyles`, which to-astryx ticket 33 removed.
+  it there**, using `var(--…)` Astryx custom properties for every value.
 
 ```jsx
 // DO: inline styles for simple, token-backed values

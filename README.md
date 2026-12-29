@@ -152,12 +152,12 @@ You can debug the app.
 Backend.AI Web UI is built with
 
 - `react` 19 as library for web UI
-- `vite` 6 as bundler and dev server
+- `vite` 8 as bundler and dev server
 - `relay` / GraphQL as data-fetching layer
 - Astryx as component library, imported through `@lablup/ui-common`, with StyleX `xstyle` for styling
 - `jotai` for global UI state management
 - `typescript` for type safety
-- `eslint` 9 (flat config) + `prettier` for code quality
+- `eslint` 10 (flat config) + `prettier` for code quality
 - `pnpm` as package manager
 - `electron` as app shell
 
@@ -168,15 +168,15 @@ View [Code of conduct](https://github.com/lablup/backend.ai-webui/blob/main/CODE
 ### Project Structure
 
 ```
-react/                  # Main React application (Webpack/Craco)
+react/                  # Main React application (Vite)
   src/                  # Application source code (components, pages, hooks)
-  craco.config.cjs      # Webpack customization via Craco
+  vite.config.ts        # Vite configuration
 packages/               # Monorepo workspace packages
   backend.ai-ui/        # Shared React component library (Vite build)
+  backend.ai-client/    # Backend.AI client library (tsup build)
   backend.ai-webui-docs/# User manual documentation
   eslint-config-bai/    # Shared ESLint configuration
-src/                    # Utilities and websocket proxy
-  lib/                  # Backend.AI client library
+src/                    # Websocket proxy
   wsproxy/              # WebSocket proxy for desktop app
 data/                   # GraphQL schema files
 e2e/                    # Playwright E2E tests
