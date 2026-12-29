@@ -1,5 +1,6 @@
 import {
   base,
+  folderDirection,
   iconGlyphRestrictions,
   noFuncPath,
   noRoundedSizeValue,
@@ -11,6 +12,7 @@ import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
 import * as jsoncParser from 'jsonc-eslint-parser';
+import { fileURLToPath } from 'node:url';
 
 const crossPackageRelativeImportBan = {
   regex: '\\.\\./packages/',
@@ -173,11 +175,65 @@ const restrictedSyntax = [
   ...devToolImportBan,
 ];
 
+// ADR 0073 section 1: the layers of react/src, highest first.
+const folderLayers = [
+  {
+    name: 'entry files',
+    paths: [
+      'index.tsx',
+      'App.tsx',
+      'routes.tsx',
+      'preload.ts',
+      'components/DefaultProviders.tsx',
+    ],
+  },
+  { name: 'pages', paths: ['pages'] },
+  { name: 'components', paths: ['components', 'astryx-theme'] },
+  { name: 'hooks', paths: ['hooks'] },
+  { name: 'helper', paths: ['helper', 'diagnostics', 'lib'] },
+  {
+    name: 'base files',
+    paths: [
+      'global-stores.ts',
+      'RelayEnvironment.ts',
+      'jotaiStore.ts',
+      'uuid.ts',
+      'reportWebVitals.ts',
+      'usePromiseTracker.ts',
+      'ambient.d.ts',
+      'types',
+      'app-shim',
+      'form-engine',
+      '__generated__',
+      'generated',
+    ],
+  },
+];
+
 export default [
   ...base,
   ...react,
   noFuncPath,
   noRoundedSizeValue,
+  folderDirection({
+    root: fileURLToPath(new URL('./src', import.meta.url)),
+    layers: folderLayers,
+    aliases: { src: '' },
+    exclude: [
+      '\\.(test|stories)\\.tsx?$',
+      '\\.doc\\.ts$',
+      '(^|/)__tests?__(/|$)',
+      '^setupTests(\\.ts)?$',
+    ],
+    pageEntry: {
+      pattern: '^pages/([^/]+)/\\1$',
+      layers: ['components', 'hooks', 'helper'],
+    },
+    folderOrder: {
+      scope: '^pages/[^/]+/',
+      folders: ['components', 'hooks', 'helper'],
+    },
+  }),
 
   {
     languageOptions: {

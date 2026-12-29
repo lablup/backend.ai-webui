@@ -1,5 +1,6 @@
 import {
   base,
+  folderDirection,
   iconGlyphRestrictions,
   noFuncPath,
   react,
@@ -11,6 +12,7 @@ import storybookPlugin from "eslint-plugin-storybook";
 import * as jsoncParser from "jsonc-eslint-parser";
 import globals from "globals";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 
 // Embedded inline (not referenced by path) so the schema CONTENT is part of
 // the resolved config: editing i18n.schema.json then invalidates `--cache`d
@@ -43,10 +45,43 @@ const i18nSchema = JSON.parse(
   fs.readFileSync(new URL("./i18n.schema.json", import.meta.url), "utf8"),
 );
 
+// ADR 0073 section 2: the layers of src, highest first.
+const folderLayers = [
+  { name: "package entry", paths: ["index.ts"] },
+  { name: "components", paths: ["components"] },
+  { name: "app-shim", paths: ["app-shim"] },
+  { name: "hooks", paths: ["hooks"] },
+  { name: "helper", paths: ["helper"] },
+  {
+    name: "base folders",
+    paths: [
+      "locale",
+      "icons",
+      "theme",
+      "styles",
+      "form-engine",
+      "__generated__",
+      "astryx-theme-augmentations.d.ts",
+    ],
+  },
+];
+
 export default [
   ...base,
   ...react,
   noFuncPath,
+  folderDirection({
+    root: fileURLToPath(new URL("./src", import.meta.url)),
+    layers: folderLayers,
+    aliases: { "backend.ai-ui": "", "backend.ai-ui/dist": "" },
+    exclude: [
+      "\\.(test|stories)\\.tsx?$",
+      "\\.doc\\.ts$",
+      "(^|/)__tests?__(/|$)",
+      "^(tests|astryx-docs)(/|$)",
+    ],
+    packageEntry: "index.ts",
+  }),
 
   {
     languageOptions: {
