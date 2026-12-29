@@ -90,6 +90,29 @@ the default password hash of BSD, is used, so even the server admins cannot
 know the user's password.
 :::
 
+<a id="unsupported-backendai-version"></a>
+
+### Unsupported Backend.AI version
+
+This version of the WebUI works with Backend.AI 26.10 or later. Every 26.10
+version works, including release candidates. The WebUI checks the version of the
+Backend.AI manager after you log in. If the manager is older, the WebUI does not
+open and shows the **Unsupported Backend.AI version** notice with the following
+information:
+
+- **WebUI version**: The version of the WebUI you are using.
+- **Minimum compatible Backend.AI version**: The oldest Backend.AI version this
+  WebUI works with.
+- **Current Backend.AI manager version**: The version of the manager you tried to
+  log in to.
+
+To connect to a different server, click the `Change endpoint` button in the
+notice. If the notice has no such button, ask your administrator to upgrade the
+Backend.AI manager.
+
+If you log in through a link that contains a login token (sToken), the notice
+shows the same version information but has no buttons.
+
 <a id="sso-login"></a>
 
 ### SSO login (SAML / OpenID)
