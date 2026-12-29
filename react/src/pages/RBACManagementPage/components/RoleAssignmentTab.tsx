@@ -9,7 +9,6 @@ import {
   RoleAssignmentTabQuery,
 } from '../../../__generated__/RoleAssignmentTabQuery.graphql';
 import { App } from '../../../app-shim';
-import { reasonMessage } from '../../../helper/mutationError';
 import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import AssignRoleModal from './AssignRoleModal';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -32,6 +31,7 @@ import {
   usePartialBulkFailures,
   type BAIColumnsType,
   type PartialBulkFailureRow,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -73,6 +73,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -433,7 +434,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
                       roleId,
                       userId,
                       userLabel: label,
-                      message: reasonMessage(error),
+                      message: getErrorMessage(error),
                     })),
                   };
                 },

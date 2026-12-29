@@ -4,7 +4,6 @@
  */
 import { RBACPermissionGridMatrixQuery } from '../../../__generated__/RBACPermissionGridMatrixQuery.graphql';
 import { App } from '../../../app-shim';
-import { reasonMessage } from '../../../helper/mutationError';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
 import './RBACPermissionGrid.css';
 import { Button } from '@lablup/ui-common/Button';
@@ -22,6 +21,7 @@ import {
   BAITable,
   BAITextInput,
   useDebounceFn,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import { Search } from 'lucide-react';
 import React, { useState } from 'react';
@@ -137,6 +137,7 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
 
   const { permissionMatrix } = useLazyLoadQuery<RBACPermissionGridMatrixQuery>(
@@ -247,7 +248,7 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       });
     } catch (error) {
       onRefresh();
-      message.error(reasonMessage(error));
+      message.error(getErrorMessage(error));
       return;
     }
     setFailures(nextFailures);

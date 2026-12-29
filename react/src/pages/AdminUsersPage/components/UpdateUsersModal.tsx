@@ -25,6 +25,7 @@ import {
   useMutationWithPromise,
   BAINumberInput,
   SIGNED_32BIT_MAX_INT,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Suspense, useRef, useState } from 'react';
@@ -55,6 +56,7 @@ const UpdateUsersModal = ({
 }: UpdateUsersModalProps) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { id: currentDomainId } = useCurrentDomain();
   // The resource policy list and the admin project search are superadmin reads.
   const isSuperAdmin = useIsSuperAdmin();
@@ -317,7 +319,7 @@ const UpdateUsersModal = ({
                 }
               })
               .catch((error) => {
-                message.error(error.message);
+                message.error(getErrorMessage(error));
                 logger.error(error);
               })
               .finally(() => setIsPending(false));

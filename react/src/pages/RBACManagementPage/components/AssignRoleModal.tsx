@@ -6,7 +6,6 @@ import { AssignRoleModalBulkAssignMutation } from '../../../__generated__/Assign
 import { AssignRoleModalJoinProjectMutation } from '../../../__generated__/AssignRoleModalJoinProjectMutation.graphql';
 import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
-import { reasonMessage } from '../../../helper/mutationError';
 import {
   assignUsersToRole,
   isAlreadyAssignedFailure,
@@ -22,6 +21,7 @@ import {
   usePartialBulkFailures,
   type BAIColumnsType,
   type PartialBulkFailureRow,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import _ from 'lodash';
 import React, { Suspense, useRef, useState } from 'react';
@@ -62,6 +62,7 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const formRef = useRef<FormInstance<{ userIds: string[] }>>(null);
@@ -172,7 +173,7 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
                 return {
                   assigned: 0,
                   failed: chunk.map((userId) =>
-                    toFailure(userId, reasonMessage(error)),
+                    toFailure(userId, getErrorMessage(error)),
                   ),
                 };
               },
@@ -206,7 +207,7 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
                 return {
                   assigned: 0,
                   failed: chunk.map((item) =>
-                    toFailure(item.userId, reasonMessage(error)),
+                    toFailure(item.userId, getErrorMessage(error)),
                   ),
                 };
               },

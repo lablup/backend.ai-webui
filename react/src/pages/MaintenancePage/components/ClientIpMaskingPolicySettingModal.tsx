@@ -21,6 +21,7 @@ import {
   BAIQuestionIconWithTooltip,
   BAISelect,
   useBAILogger,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef, useState } from 'react';
@@ -184,6 +185,7 @@ const ClientIpMaskingPolicySettingModal: React.FC<
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const relayEnv = useRelayEnvironment();
@@ -299,7 +301,7 @@ const ClientIpMaskingPolicySettingModal: React.FC<
             onRequestClose(true);
           },
           onError: (error: Error) => {
-            message.error(error?.message || t('general.ErrorOccurred'));
+            message.error(getErrorMessage(error, t('general.ErrorOccurred')));
           },
         };
         if (policy) {

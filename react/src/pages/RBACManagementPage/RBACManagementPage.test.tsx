@@ -19,6 +19,12 @@ import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 /** `roleDetail` carries the role's UUID, on the list or off it. */
 
+const message = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+
+vi.mock('../../app-shim', () => ({
+  App: { useApp: () => ({ message }) },
+}));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -31,6 +37,32 @@ vi.mock('react-i18next', () => ({
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
   useIsLabelableEntityType: () => false,
+  BAINameActionCell: ({
+    title,
+    onTitleClick,
+    actions = [],
+  }: {
+    title: string;
+    onTitleClick?: () => void;
+    actions?: Array<{
+      key: string;
+      title: string;
+      onClick?: () => void;
+      popConfirm?: { onConfirm: () => void };
+    }>;
+  }) => (
+    <>
+      <span onClick={onTitleClick}>{title}</span>
+      {actions.map((action) => (
+        <button
+          key={action.key}
+          onClick={action.popConfirm?.onConfirm ?? action.onClick}
+        >
+          {action.title}
+        </button>
+      ))}
+    </>
+  ),
 }));
 
 vi.mock('../../hooks/useHiddenColumnKeysSetting', () => ({
@@ -46,9 +78,22 @@ vi.mock('./components/RoleFormModal', () => ({ default: () => null }));
 const LISTED_ID = '11111111-1111-4111-8111-111111111111';
 const UNLISTED_ID = '22222222-2222-4222-8222-222222222222';
 
+const RELAY_ERROR = Object.assign(
+  new Error('No data returned for operation `%s`, got error(s): %s'),
+  { source: { errors: [{ message: 'server reason' }] } },
+);
+
+const FAILURES: Array<[string, Error, string]> = [
+  ['the reason the server gave', RELAY_ERROR, 'server reason'],
+  ['the network error', new Error('Failed to fetch'), 'Failed to fetch'],
+];
+
 const renderPage = (
   searchParams: string,
-  { unlistedRoleExists = true }: { unlistedRoleExists?: boolean } = {},
+  {
+    unlistedRoleExists = true,
+    mutationFailure,
+  }: { unlistedRoleExists?: boolean; mutationFailure?: Error } = {},
 ) => {
   const environment = createMockEnvironment();
   const operations: Array<{ name: string; variables: object }> = [];
@@ -59,6 +104,12 @@ const renderPage = (
         variables: operation.request.variables,
       });
       resolve();
+      if (
+        mutationFailure &&
+        operation.request.node.params.operationKind === 'mutation'
+      ) {
+        return mutationFailure;
+      }
       return MockPayloadGenerator.generate(operation, {
         Query: () => ({
           adminRoles: {
@@ -138,5 +189,17 @@ describe('RBACManagementPage role detail', () => {
     expect(await screen.findAllByText('listed-role')).not.toHaveLength(0);
     expect(screen.queryByText('role-detail-body')).not.toBeInTheDocument();
     expect(byIdRequests()).toEqual([]);
+  });
+});
+
+describe('RBACManagementPage failure messages', () => {
+  it.each(FAILURES)('shows %s', async (_label, failure, shown) => {
+    renderPage('', { mutationFailure: failure });
+
+    await userEvent.click(
+      (await screen.findAllByRole('button', { name: 'rbac.Deactivate' }))[0],
+    );
+
+    await waitFor(() => expect(message.error).toHaveBeenCalledWith(shown));
   });
 });

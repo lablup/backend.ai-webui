@@ -31,6 +31,7 @@ import {
   filterOutNullAndUndefined,
   useFetchKey,
   convertToDecimalUnit,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -111,6 +112,7 @@ const StoragePolicyV2 = ({
 }: StoragePolicyV2Props) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const relayEnvironment = useRelayEnvironment();
@@ -391,7 +393,7 @@ const StoragePolicyV2 = ({
                     resolve();
                   },
                   onError(err) {
-                    message.error(err?.message);
+                    message.error(getErrorMessage(err));
                     setDeletingPolicy(null);
                     resolve();
                   },

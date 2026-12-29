@@ -6,7 +6,6 @@ import { RolePermissionSummaryTableFragment$key } from '../../../__generated__/R
 import { RolePermissionSummaryTableGrantMutation } from '../../../__generated__/RolePermissionSummaryTableGrantMutation.graphql';
 import { RolePermissionSummaryTableQuery } from '../../../__generated__/RolePermissionSummaryTableQuery.graphql';
 import { RolePermissionSummaryTableRevokeMutation } from '../../../__generated__/RolePermissionSummaryTableRevokeMutation.graphql';
-import { reasonMessage } from '../../../helper/mutationError';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
 import RBACPermissionGrid, {
   PERMISSION_BULK_MAX_ITEMS,
@@ -22,6 +21,7 @@ import {
   useBAILogger,
   useFetchKey,
   useMutationWithPromise,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
@@ -47,6 +47,7 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
 
   const role = useFragment(
@@ -201,7 +202,7 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
               failures.push({
                 entityType,
                 bit,
-                message: reasonMessage(reason),
+                message: getErrorMessage(reason),
               }),
             );
           },
@@ -233,7 +234,7 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
               failures.push({
                 entityType,
                 bit,
-                message: reasonMessage(reason),
+                message: getErrorMessage(reason),
               }),
             );
           },

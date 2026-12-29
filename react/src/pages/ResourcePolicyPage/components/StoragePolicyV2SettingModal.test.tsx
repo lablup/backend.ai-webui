@@ -46,6 +46,16 @@ const EXISTING_POLICY = {
   permissions: ['CREATE', 'DELETE'],
 };
 
+const RELAY_ERROR = Object.assign(
+  new Error('No data returned for operation `%s`, got error(s): %s'),
+  { source: { errors: [{ message: 'server reason' }] } },
+);
+
+const FAILURES: Array<[string, Error, string]> = [
+  ['the reason the server gave', RELAY_ERROR, 'server reason'],
+  ['the network error', new Error('Failed to fetch'), 'Failed to fetch'],
+];
+
 const EditHost = () => {
   const data = useLazyLoadQuery<StoragePolicyV2SettingModalTestQuery>(
     graphql`
@@ -69,10 +79,13 @@ const EditHost = () => {
   );
 };
 
-const renderModal = (mode: 'create' | 'edit') => {
+const renderModal = (mode: 'create' | 'edit', failure?: Error) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const resolve = (operation: OperationDescriptor) => {
     environment.mock.queueOperationResolver((next) => resolve(next));
+    if (failure && operation.request.node.params.operationKind === 'mutation') {
+      return failure;
+    }
     return MockPayloadGenerator.generate(operation, {
       StoragePolicy: () => EXISTING_POLICY,
     });
@@ -135,5 +148,20 @@ describe('StoragePolicyV2SettingModal success messages', () => {
         'resourcePolicy.StoragePolicyUpdated',
       ),
     );
+  });
+});
+
+describe('StoragePolicyV2SettingModal failure messages', () => {
+  it.each(FAILURES)('shows %s', async (_label, failure, shown) => {
+    const user = userEvent.setup();
+    renderModal('create', failure);
+
+    await user.type(
+      await screen.findByRole('textbox', { name: 'resourcePolicy.Name' }),
+      'new-policy',
+    );
+    await user.click(screen.getByRole('button', { name: /button.Create/ }));
+
+    await waitFor(() => expect(message.error).toHaveBeenCalledWith(shown));
   });
 });

@@ -41,6 +41,7 @@ import {
   convertToBinaryUnit,
   isBytesResourceSlot,
   resourceSlotUnit,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -91,6 +92,7 @@ const ResourcePolicyV2SettingModal: React.FC<
 > = ({ resourcePolicyFrgmt = null, onOk, onCancel, ...baiModalProps }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);
   const [resourceSlots] = useResourceSlots();
@@ -288,8 +290,10 @@ const ResourcePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message ||
+                getErrorMessage(
+                  error,
                   t('resourcePolicy.CannotCreateResourcePolicy'),
+                ),
               );
             },
           });
@@ -335,8 +339,10 @@ const ResourcePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message ||
+                getErrorMessage(
+                  error,
                   t('resourcePolicy.CannotUpdateResourcePolicy'),
+                ),
               );
             },
           });
