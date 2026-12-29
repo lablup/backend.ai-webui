@@ -501,17 +501,11 @@ resource groups, deployments, folders, Prometheus presets and roles.
 
 `e2e/utils/test-util-antd.ts` — the filename is historical; treat it as "shared DOM helpers".
 
-| Helper                                                                    | State                                                                           |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `getFormItemControlByLabel(page, label)`                                  | current — `.uic-form-item` based                                                |
-| `getNotificationMessageBox(page)` / `getNotificationDescriptionBox(page)` | current — testid based                                                          |
-| `getMenuItem(page, name)`                                                 | current — `getByRole('link', { exact: true })`                                  |
-| `checkActiveTab(tabs, name)`                                              | **stale** (`.ant-tabs-tab-active`) — use `getByRole('tab', { selected: true })` |
-| `getTableHeaders(locator)` / `findColumnIndex(table, title)`              | **stale** (`.ant-table-thead th`) — use `getByRole('columnheader')`             |
-| `getCardItemByCardTitle(page, title)`                                     | **stale** (`.ant-card`) — scope by heading or testid                            |
-
-Fix a stale helper (and its call sites) when your change depends on it; do not build new tests
-on one.
+| Helper                                                                    | State                                          |
+| ------------------------------------------------------------------------- | ---------------------------------------------- |
+| `getFormItemControlByLabel(page, label)`                                  | current — `.uic-form-item` based               |
+| `getNotificationMessageBox(page)` / `getNotificationDescriptionBox(page)` | current — testid based                         |
+| `getMenuItem(page, name)`                                                 | current — `getByRole('link', { exact: true })` |
 
 ---
 

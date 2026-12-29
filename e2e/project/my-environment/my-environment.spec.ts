@@ -44,9 +44,7 @@ test.describe(
       const imagesTable = page.locator('table').filter({
         has: getSortableColumnHeader(page, 'Full image path'),
       });
-      const dataRows = imagesTable.locator(
-        'tbody tr:not(.ant-table-measure-row)',
-      );
+      const dataRows = imagesTable.locator('tbody tr');
       await expect(dataRows.first()).toBeVisible({ timeout: 10000 });
 
       await test.step('search by a word of the first row', async () => {
