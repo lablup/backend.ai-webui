@@ -112,11 +112,15 @@ describe('badgeVariantForStatus', () => {
     expect(badgeVariantForStatus('replica', 'WARMING_UP')).toBe('info');
   });
 
-  it('maps vfolder states across V1 kebab-case and V2 UPPERCASE vocabularies', () => {
-    expect(badgeVariantForStatus('vfolder', 'READY')).toBe('warning');
-    expect(badgeVariantForStatus('vfolder', 'ready')).toBe('warning');
-    expect(badgeVariantForStatus('vfolder', 'DELETE_ERROR')).toBe('error');
-    expect(badgeVariantForStatus('vfolder', 'delete-pending')).toBe('neutral');
+  it('lists every `VFolderState`, with FAILED in the failure colour', () => {
+    expect(STATUS_BADGE_VARIANT.vfolder).toEqual({
+      CREATING: 'info',
+      READY: 'warning',
+      FAILED: 'error',
+      DELETED: 'neutral',
+      PURGING: 'neutral',
+    });
+    expect(badgeVariantForStatus('vfolder', 'FAILED')).toBe('error');
   });
 
   it('drops unknown states and Relay future enum values to neutral', () => {
