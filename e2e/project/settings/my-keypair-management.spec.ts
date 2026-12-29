@@ -214,6 +214,7 @@ test.describe(
         name: 'Active',
         exact: true,
       });
+      const inactiveRadio = modal.getByRole('radio', { name: 'Inactive' });
 
       await test.step('banner, default Active filter and columns', async () => {
         const banner = getMainAccessKeyBanner(modal);
@@ -265,11 +266,13 @@ test.describe(
       });
 
       await test.step('switch to Inactive and back to Active', async () => {
-        await switchKeypairTab(modal, 'Inactive');
+        await inactiveRadio.click();
+        await expect(inactiveRadio).toBeChecked();
         await expect(
           getSortableColumnHeader(modal, 'Access Key'),
         ).toBeVisible();
-        await switchKeypairTab(modal, 'Active');
+        await activeRadio.click();
+        await expect(activeRadio).toBeChecked();
         await expect(rows.first()).toBeVisible({ timeout: 10000 });
       });
 
