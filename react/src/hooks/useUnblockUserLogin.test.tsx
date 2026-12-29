@@ -54,6 +54,21 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+const FAILURES = [
+  {
+    name: 'the reason the server gave',
+    error: Object.assign(new Error('No data returned for operation `x`.'), {
+      source: { errors: [{ message: 'refused by the server' }] },
+    }),
+    shown: 'refused by the server',
+  },
+  {
+    name: 'a network error',
+    error: new Error('Failed to fetch'),
+    shown: 'Failed to fetch',
+  },
+];
+
 describe('useUnblockUserLogin', () => {
   it('clears the block of the user by id', async () => {
     const { result } = renderUnblock();
@@ -73,18 +88,18 @@ describe('useUnblockUserLogin', () => {
     expect(messageSuccess).toHaveBeenCalledWith('credential.LoginUnblocked');
   });
 
-  it('reports a failed request as an error', async () => {
+  it.each(FAILURES)('shows $name', async ({ error, shown }) => {
     const { result } = renderUnblock();
     let done!: Promise<void>;
     act(() => {
       done = result.current(USER_ID);
     });
     act(() => {
-      environment.mock.rejectMostRecentOperation(new Error('refused'));
+      environment.mock.rejectMostRecentOperation(error);
     });
     await done;
 
-    expect(messageError).toHaveBeenCalledWith('refused');
+    expect(messageError).toHaveBeenCalledWith(shown);
     expect(messageSuccess).not.toHaveBeenCalled();
   });
 });

@@ -31,6 +31,7 @@ import {
   BAIUnmountAfterClose,
   BAIText,
   formatBinarySizeExactly,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw, Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
@@ -52,6 +53,7 @@ interface ResourcePresetListProps {}
 const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const [isRefetchPending, startRefetchTransition] = useTransition();
   const [editingResourcePreset, setEditingResourcePreset] =
@@ -324,7 +326,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
               }
             },
             onError: (error) => {
-              message.error(error?.message);
+              message.error(getErrorMessage(error));
             },
           });
         }}

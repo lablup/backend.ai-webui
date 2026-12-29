@@ -20,6 +20,7 @@ import {
   BAIUnmountAfterClose,
   type BAITableProps,
   formatNumber,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
@@ -39,6 +40,7 @@ const StoragePermissionPolicyTable: React.FC<
 > = ({ policiesFrgmt, ...tableProps }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const [editingRow, setEditingRow] = useState<StoragePolicyRow | null>(null);
 
@@ -94,7 +96,11 @@ const StoragePermissionPolicyTable: React.FC<
             resolve({ ok: true });
           }
         },
-        onError: (err) => resolve({ ok: false, msg: err?.message }),
+        onError: (err) =>
+          resolve({
+            ok: false,
+            msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
+          }),
       });
     });
   };

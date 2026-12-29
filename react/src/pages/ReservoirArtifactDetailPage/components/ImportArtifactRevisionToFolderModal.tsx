@@ -23,6 +23,7 @@ import {
   notDeletedVFolderFilter,
   useBAILogger,
   useToggle,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -72,6 +73,7 @@ const ImportArtifactRevisionToFolderModal = ({
 }: ImportArtifactRevisionToFolderModalProps) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const { message } = App.useApp();
 
@@ -230,8 +232,10 @@ const ImportArtifactRevisionToFolderModal = ({
                 },
                 onError: (error) => {
                   message.error(
-                    error.message ??
+                    getErrorMessage(
+                      error,
                       t('importArtifactRevisionToFolderModal.FailedToImport'),
+                    ),
                   );
                 },
               });

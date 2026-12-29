@@ -15,6 +15,7 @@ import {
   BAIText,
   useBAILogger,
   BAITextInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +43,7 @@ const ScanArtifactModelsFromHuggingFaceModal = ({
 }: ScanArtifactModelsFromHuggingFaceModalProps) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const { logger } = useBAILogger();
   const formRef =
@@ -126,10 +128,12 @@ const ScanArtifactModelsFromHuggingFaceModal = ({
                 },
                 onError: (error) => {
                   message.error(
-                    error.message ??
+                    getErrorMessage(
+                      error,
                       t(
                         'scanArtifactModelsFromHuggingFaceModal.FailedToScanModelFromHuggingFace',
                       ),
+                    ),
                   );
                 },
               });
