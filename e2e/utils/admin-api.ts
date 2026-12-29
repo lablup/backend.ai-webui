@@ -548,41 +548,65 @@ const TERMINAL_DEPLOYMENT_STATES = new Set(['TERMINATING', 'TERMINATED']);
 const LIVE_DEPLOYMENT_STATE_FILTER = { notIn: ['TERMINATING', 'TERMINATED'] };
 
 /**
+ * What a cleanup still has to remove: the live deployments, and every model
+ * deployment, since a terminated one stays until it is purged.
+ */
+const REMOVABLE_DEPLOYMENT_FILTER = {
+  OR: [
+    { state: LIVE_DEPLOYMENT_STATE_FILTER },
+    { managedBy: { equals: 'MODEL_DEPLOYMENT' } },
+  ],
+};
+
+const isRemovableDeployment = (d: {
+  state: string;
+  managedBy: string | null;
+}) =>
+  d.managedBy === 'MODEL_DEPLOYMENT' ||
+  !TERMINAL_DEPLOYMENT_STATES.has(d.state);
+
+/**
  * Lists every deployment whose name matches `pattern`, reading every page.
- * With `liveOnly`, terminated deployments are filtered out server-side, so
- * the accumulated terminated rows of earlier runs do not slow the read.
+ * With `removableOnly`, terminated general deployments are filtered out
+ * server-side, so the accumulated rows of earlier runs do not slow the read.
  */
 export async function listDeploymentsByPattern(
   api: APIRequestContext,
   pattern: RegExp,
-  options: { liveOnly?: boolean } = {},
+  options: { removableOnly?: boolean } = {},
 ): Promise<
-  Array<{ id: string; name: string; status: string; createdAt: string }>
+  Array<{
+    id: string;
+    name: string;
+    status: string;
+    managedBy: string | null;
+    createdAt: string;
+  }>
 > {
   const deployments = await gqlAdminAllPages<{
     entityId: string;
     name: string;
     state: string;
+    managedBy: string | null;
     createdAt: string;
   }>(api, 'adminDeployments', {
     args: 'filter: $filter,',
     variableDeclarations: ', $filter: AdminDeploymentFilter',
     variables: {
-      filter: options.liveOnly ? { state: LIVE_DEPLOYMENT_STATE_FILTER } : null,
+      filter: options.removableOnly ? REMOVABLE_DEPLOYMENT_FILTER : null,
     },
-    selection: 'entityId name state createdAt',
+    selection: 'entityId name state managedBy createdAt',
   });
   return deployments
+    .filter((d) => !options.removableOnly || isRemovableDeployment(d))
     .map((d) => ({
       id: d.entityId,
       name: d.name,
       status: d.state,
+      managedBy: d.managedBy,
       createdAt: d.createdAt,
     }))
-    .filter((d) => pattern.test(d.name))
-    .filter(
-      (d) => !options.liveOnly || !TERMINAL_DEPLOYMENT_STATES.has(d.status),
-    );
+    .filter((d) => pattern.test(d.name));
 }
 
 /**
@@ -606,17 +630,19 @@ export async function deleteDeploymentViaApi(
     );
     if (terminateDeployment.managedBy === 'MODEL_DEPLOYMENT') {
       // A purge is refused until the replicas are gone, which can take minutes.
-      extendTestTimeout(150_000);
+      // The test timeout is left alone: from a hook it could only be shortened.
       await expect
         .poll(
-          async () =>
-            (
-              await gqlAdmin<{ deployment: { state: string } }>(
-                api,
-                `query($id: UUID!) { deployment(id: $id) { state } }`,
-                { id: rawId },
-              )
-            ).deployment.state,
+          // A failed read is retried; `expect.poll` would stop on a throw.
+          () =>
+            gqlAdmin<{ deployment: { state: string } }>(
+              api,
+              `query($id: UUID!) { deployment(id: $id) { state } }`,
+              { id: rawId },
+            ).then(
+              ({ deployment }) => deployment.state,
+              (error) => String(error),
+            ),
           { timeout: 150_000 },
         )
         .toBe('TERMINATED');
@@ -669,41 +695,44 @@ export async function setDeploymentTagsViaApi(
 }
 
 /**
- * Terminates every live (not yet TERMINATING/TERMINATED) deployment named
- * exactly `name`. Used by `createTestResources().cleanup()`. Returns how many
- * live deployments it found and how many of those it terminated; `found: 0`
+ * Removes every deployment named exactly `name` that is still to be removed
+ * (`REMOVABLE_DEPLOYMENT_FILTER`). Used by `createTestResources().cleanup()`.
+ * Returns how many it found and how many of those it removed; `found: 0`
  * means the deployment was already gone (not an error), and `deleted < found`
- * means a terminate failed. Throws only when the lookup itself fails; a failed
- * terminate is reported through `deleteDeploymentViaApi`'s warning.
+ * means a removal failed. Throws only when the lookup itself fails; a failed
+ * removal is reported through `deleteDeploymentViaApi`'s warning.
  */
 export async function deleteDeploymentsByNameViaApi(
   api: APIRequestContext,
   name: string,
 ): Promise<{ found: number; deleted: number }> {
   const data = await gqlAdmin<{
-    adminDeployments: { items: Array<{ entityId: string; state: string }> };
+    adminDeployments: {
+      items: Array<{
+        entityId: string;
+        state: string;
+        managedBy: string | null;
+      }>;
+    };
   }>(
     api,
     `query($filter: AdminDeploymentFilter) {
       adminDeployments(filter: $filter, limit: 50) {
-        items { entityId state }
+        items { entityId state managedBy }
       }
     }`,
     {
-      filter: {
-        name: { equals: name },
-        state: LIVE_DEPLOYMENT_STATE_FILTER,
-      },
+      filter: { name: { equals: name }, ...REMOVABLE_DEPLOYMENT_FILTER },
     },
   );
-  const live = (data.adminDeployments?.items ?? []).filter(
-    (n) => !TERMINAL_DEPLOYMENT_STATES.has(n.state),
+  const targets = (data.adminDeployments?.items ?? []).filter(
+    isRemovableDeployment,
   );
   let deleted = 0;
-  for (const { entityId } of live) {
+  for (const { entityId } of targets) {
     if (await deleteDeploymentViaApi(api, entityId)) deleted++;
   }
-  return { found: live.length, deleted };
+  return { found: targets.length, deleted };
 }
 
 /**
@@ -715,7 +744,7 @@ export async function deleteDeploymentsByNameViaApi(
 export const E2E_DEPLOYMENT_PATTERN = /^e2e-(plan|token|fr\d+|gh\d+)-/i;
 
 /**
- * Sweep-deletes every live deployment whose display name matches `pattern` —
+ * Sweep-deletes every removable deployment whose display name matches `pattern` —
  * by default every e2e deployment prefix in `E2E_DEPLOYMENT_PATTERN` — and that
  * is older than `minAgeMs`, so a concurrent run's in-use deployments survive
  * (same age gate as `sweepStaleProjectsViaApi`). These
@@ -723,8 +752,8 @@ export const E2E_DEPLOYMENT_PATTERN = /^e2e-(plan|token|fr\d+|gh\d+)-/i;
  * `/e2e-mod-/` patterns in global-cleanup.teardown.ts, and a per-test
  * UI-delete flow (same fragility as the test body it backstops) can itself
  * fail when a test already failed mid-modal — leaking a PENDING deployment.
- * Already terminated (TERMINATING/TERMINATED) deployments are skipped, so the
- * returned count is the number of deployments this sweep actually deleted.
+ * A terminated general deployment is skipped, while a terminated model
+ * deployment is purged. Runs in a test body, whose timeout it extends.
  * API-based and pagination-immune for the same reason
  * `sweepProfileTestUsersViaApi` is.
  */
@@ -734,14 +763,15 @@ export async function sweepLeftoverDeploymentsViaApi(
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
   const matches = await listDeploymentsByPattern(api, pattern, {
-    liveOnly: true,
+    removableOnly: true,
   });
   const stale = matches.filter(({ createdAt }) => {
     const created = new Date(createdAt).getTime();
     return Number.isFinite(created) && Date.now() - created > minAgeMs;
   });
   let deleted = 0;
-  for (const { id } of stale) {
+  for (const { id, managedBy } of stale) {
+    if (managedBy === 'MODEL_DEPLOYMENT') extendTestTimeout(150_000);
     if (await deleteDeploymentViaApi(api, id)) deleted++;
   }
   if (deleted > 0) {
@@ -916,7 +946,7 @@ export async function createDeploymentWithRevisionViaApi(
         resourceGroupId: resourceGroup.entityId,
         name: options.name,
         openToPublic: false,
-        strategy: 'ROLLING',
+        strategy: 'rolling',
         replicaCount: 0,
         initialRevision: {
           clusterMode: 'SINGLE_NODE',
