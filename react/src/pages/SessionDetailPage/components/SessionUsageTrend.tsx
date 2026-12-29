@@ -51,7 +51,7 @@ import {
 } from 'recharts';
 
 // The refusals the card explains; any other failure is its error boundary's.
-const REFUSAL = /_(bad-request|forbidden|too-many-requests)$/;
+const REFUSAL = /_(bad-request|too-many-requests)$/;
 
 interface SessionUsageTrendProps {
   sessionFrgmt: SessionUsageTrendFragment$key;
@@ -223,7 +223,12 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
         return { range, series: data?.scopedSessionMetric.result ?? [] };
       } catch (error) {
         const code = getErrorCode(error) ?? '';
-        if (!isMetricStoreError(code) && !REFUSAL.test(code)) throw error;
+        if (
+          !isMetricStoreError(code) &&
+          !REFUSAL.test(code) &&
+          !isPermissionDeniedCode(code)
+        )
+          throw error;
         return { range, series: [], code };
       }
     },
