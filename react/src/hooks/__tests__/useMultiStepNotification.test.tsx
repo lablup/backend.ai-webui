@@ -733,5 +733,31 @@ describe('useMultiStepNotification', () => {
       expect(lastNotice().backgroundTask.percent).toBeNull();
       expect(lastNotice().multiStep.steps[1].progress).toBeNull();
     });
+
+    it('fails an SSE step that lost its connection, and retry runs it again', async () => {
+      let handlers!: Parameters<typeof listenToBackgroundTask>[1];
+      mockedListenToBackgroundTask.mockImplementation((_taskId, given) => {
+        handlers = given;
+        return vi.fn();
+      });
+      const executor = vi.fn(async () => ({ taskId: 'task-790' }));
+      const steps = [{ label: 'SSE Step', type: 'sse' as const, executor }];
+      const { result } = renderHook(() =>
+        useMultiStepNotification({ ...baseConfig, steps }),
+      );
+
+      await act(async () => result.current.start());
+      await act(async () => handlers.onConnectionLost?.());
+      expect(result.current.state.overallStatus).toBe('failed');
+      expect(lastNotice()).toMatchObject({
+        description: 'notification.TaskConnectionLost',
+        backgroundTask: { status: 'rejected' },
+      });
+
+      await act(async () => result.current.retry());
+      expect(executor).toHaveBeenCalledTimes(2);
+      await act(async () => handlers.onDone?.({}));
+      expect(result.current.state.overallStatus).toBe('completed');
+    });
   });
 });

@@ -2256,7 +2256,8 @@
     "StepFailed": "Schritt fehlgeschlagen",
     "StepProgress": "Schritt {{current}}/{{total}}: {{label}}",
     "StepWarning": "Aktion erforderlich",
-    "SuccessfullyUpdated": "Erfolgreich aktualisiert"
+    "SuccessfullyUpdated": "Erfolgreich aktualisiert",
+    "TaskConnectionLost": "Die Verbindung wurde beim Verfolgen dieser Aufgabe unterbrochen. Sie läuft möglicherweise noch."
   },
   "project": {
     "Activate": "Aktivieren",

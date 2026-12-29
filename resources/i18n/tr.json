@@ -2256,7 +2256,8 @@
     "StepFailed": "Adım başarısız oldu",
     "StepProgress": "Adım {{current}}/{{total}}: {{label}}",
     "StepWarning": "İşlem gerekli",
-    "SuccessfullyUpdated": "Başarıyla güncellendi"
+    "SuccessfullyUpdated": "Başarıyla güncellendi",
+    "TaskConnectionLost": "Bu görev izlenirken bağlantı kesildi. Görev hâlâ çalışıyor olabilir."
   },
   "project": {
     "Activate": "Etkinleştir",

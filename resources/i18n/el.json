@@ -2256,7 +2256,8 @@
     "StepFailed": "Το βήμα απέτυχε",
     "StepProgress": "Βήμα {{current}}/{{total}}: {{label}}",
     "StepWarning": "Απαιτείται ενέργεια",
-    "SuccessfullyUpdated": "Ενημερώθηκε με επιτυχία"
+    "SuccessfullyUpdated": "Ενημερώθηκε με επιτυχία",
+    "TaskConnectionLost": "Η σύνδεση χάθηκε κατά την παρακολούθηση αυτής της εργασίας. Ενδέχεται να εκτελείται ακόμη."
   },
   "project": {
     "Activate": "Ενεργοποίηση",

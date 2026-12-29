@@ -2256,7 +2256,8 @@
     "StepFailed": "Langkah gagal",
     "StepProgress": "Langkah {{current}}/{{total}}: {{label}}",
     "StepWarning": "Tindakan diperlukan",
-    "SuccessfullyUpdated": "Berjaya Dikemas kini"
+    "SuccessfullyUpdated": "Berjaya Dikemas kini",
+    "TaskConnectionLost": "Sambungan terputus semasa menjejaki tugas ini. Tugas mungkin masih berjalan."
   },
   "project": {
     "Activate": "Aktifkan",
