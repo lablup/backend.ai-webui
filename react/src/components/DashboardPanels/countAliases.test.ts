@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { PermissionDeniedError } from '../../helper/permissionDenied';
 import {
   bucketVariables,
   countDelta,
@@ -13,7 +14,6 @@ import {
   readSuccessFailure,
   successFailureVariables,
 } from './countAliases';
-import { PermissionDeniedError } from './panelPermission';
 import {
   MAX_BUCKETS,
   customRange,

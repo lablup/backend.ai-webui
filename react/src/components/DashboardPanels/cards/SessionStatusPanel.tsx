@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionStatusPanelQuery } from '../../../__generated__/SessionStatusPanelQuery.graphql';
+import { PermissionDeniedError } from '../../../helper/permissionDenied';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import SessionListModal, {
   type SessionListSelection,
@@ -12,7 +13,7 @@ import DonutChart from '../charts/DonutChart';
 import StatRow from '../charts/StatRow';
 import { countText } from '../countAliases';
 import { toDonutRows } from '../memberCards/memberCardData';
-import { PermissionDeniedError, readPrimary } from '../panelPermission';
+import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
 import { BAIFlex, useSessionTypeLabel } from 'backend.ai-ui';

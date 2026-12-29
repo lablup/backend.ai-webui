@@ -2,10 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  createWriteQueue,
-  type WriteBatch,
-} from '../components/DashboardPanels/writeQueue';
+import { createWriteQueue, type WriteBatch } from './writeQueue';
 import * as _ from 'lodash-es';
 
 /**
