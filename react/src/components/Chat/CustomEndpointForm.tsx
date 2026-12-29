@@ -92,20 +92,19 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
     const key = values.apiKey?.trim() || undefined;
     setIsProbing(true);
     setFailure(undefined);
-    try {
-      const result = await fetchOpenAIModels(normalized, key);
-      if (result.error) {
-        setFailure({ error: result.error, baseURL: normalized });
-        return;
-      }
-      if (result.data.length === 0) {
-        setFailure({ error: { kind: 'no-models' }, baseURL: normalized });
-        return;
-      }
-      onSubmit({ baseURL: normalized, apiKey: key }, result.data);
-    } finally {
-      setIsProbing(false);
-    }
+    await fetchOpenAIModels(normalized, key)
+      .then((result) => {
+        if (result.error) {
+          setFailure({ error: result.error, baseURL: normalized });
+          return;
+        }
+        if (result.data.length === 0) {
+          setFailure({ error: { kind: 'no-models' }, baseURL: normalized });
+          return;
+        }
+        onSubmit({ baseURL: normalized, apiKey: key }, result.data);
+      })
+      .finally(() => setIsProbing(false));
   };
 
   const submit = () => {

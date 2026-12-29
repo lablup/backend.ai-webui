@@ -462,7 +462,7 @@ export function useMultiStepNotification(
     overallStatus: OverallStatus,
     currentStep: number,
     {
-      message = config.message,
+      message,
       description,
       actionButton,
       percent,
@@ -479,7 +479,7 @@ export function useMultiStepNotification(
   ) => {
     upsertNotification({
       key: config.key,
-      message,
+      message: message ?? config.message,
       description: description ?? null,
       backgroundTask: {
         status:
@@ -572,7 +572,7 @@ export function useMultiStepNotification(
       }
     }
 
-    for (let i = startIndex; i < total; i++) {
+    for (const i of _.range(startIndex, total)) {
       if (signal.aborted) return;
       const step = steps[i];
 

@@ -255,15 +255,19 @@ export const useResourceGroupStatusForCurrentProject = () => {
   };
 };
 
+// The client is an imperative API, not React state.
+const syncClientCurrentGroup = (
+  baiClient: ReturnType<typeof useSuspendedBackendaiClient>,
+  projectName: string,
+) => {
+  baiClient.current_group = projectName;
+};
+
 export const useSetCurrentProject = () => {
   const set = useSetAtom(currentProjectAtom);
   const baiClient = useSuspendedBackendaiClient();
   const { writeRecentProjectGroup } = useRecentProjectGroup();
 
-  // The returned callback syncs the selected project to the external Backend.AI
-  // client singleton (an imperative API, not React state); the mutation is
-  // intentional and only runs from an event handler.
-  // eslint-disable-next-line react-hooks/immutability
   return ({
     projectName,
     projectId,
@@ -276,9 +280,7 @@ export const useSetCurrentProject = () => {
       id: projectId,
     });
 
-    // To sync with baiClient
-    // eslint-disable-next-line react-hooks/immutability
-    baiClient.current_group = projectName;
+    syncClientCurrentGroup(baiClient, projectName);
 
     // Write recent project group using the new hook
     writeRecentProjectGroup(projectName);

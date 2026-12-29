@@ -176,11 +176,9 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   const connectCustom = async () => {
     if (isConnecting) return;
     setIsConnecting(true);
-    try {
-      await endpointFormRef.current?.submit();
-    } finally {
-      setIsConnecting(false);
-    }
+    await Promise.resolve(endpointFormRef.current?.submit()).finally(() =>
+      setIsConnecting(false),
+    );
   };
 
   const connectDeployment = async () => {
@@ -189,23 +187,23 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     const apiKey = needsToken ? token : undefined;
     setFailure(undefined);
     setIsConnecting(true);
-    try {
-      const probe = await fetchOpenAIModels(baseURL, apiKey);
-      if (isClosedRef.current) return;
-      if (probe.error || probe.data.length === 0) {
-        setFailure(
-          isAuthRejected(probe.error)
-            ? t('webuiAssistant.ConnectionRejected')
-            : t('webuiAssistant.EndpointUnreachable', { url: baseURL }),
-        );
-        return;
-      }
-      await save({ baseURL, apiKey, deploymentId });
-    } catch (error) {
-      message.error(getErrorMessage(error));
-    } finally {
-      setIsConnecting(false);
-    }
+    await fetchOpenAIModels(baseURL, apiKey)
+      .then(async (probe) => {
+        if (isClosedRef.current) return;
+        if (probe.error || probe.data.length === 0) {
+          setFailure(
+            isAuthRejected(probe.error)
+              ? t('webuiAssistant.ConnectionRejected')
+              : t('webuiAssistant.EndpointUnreachable', { url: baseURL }),
+          );
+          return;
+        }
+        await save({ baseURL, apiKey, deploymentId });
+      })
+      .catch((error) => {
+        message.error(getErrorMessage(error));
+      })
+      .finally(() => setIsConnecting(false));
   };
 
   return (

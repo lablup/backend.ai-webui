@@ -108,10 +108,8 @@ export const useDashboardBoards = (
   useEffect(() => {
     currentWrite = async (batch) => {
       try {
-        for (const [
-          writtenPage,
-          { update, resolve: resolveStored, keep },
-        ] of batch) {
+        for (const [writtenPage, pageWrite] of batch) {
+          const { update, resolve: resolveStored, keep } = pageWrite;
           // Replayed on the latest stored document, so this tab's earlier writes survive.
           await setStoredDashboard((dashboard) => {
             const stored = dashboard?.[writtenPage];

@@ -8,12 +8,14 @@ const useBAIAnonymousClient = (apiEndpoint: string): BAIClient => {
   // `use` cannot be called inside try/catch, so read the context first.
   const baiAnonymousClient = use(BAIAnonymousClientContext);
 
+  if (!baiAnonymousClient) {
+    const error = new Error(
+      'useBAIAnonymousClient must be used within a BAIClientProvider',
+    );
+    logger.error('Error using BAI Anonymous Client:', error);
+    throw error;
+  }
   try {
-    if (!baiAnonymousClient) {
-      throw new Error(
-        'useBAIAnonymousClient must be used within a BAIClientProvider',
-      );
-    }
     return baiAnonymousClient(apiEndpoint);
   } catch (error) {
     logger.error('Error using BAI Anonymous Client:', error);

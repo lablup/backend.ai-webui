@@ -62,14 +62,12 @@ const UserSettingsGeneralPane = () => {
   }>();
   const persistThemeFamily = async (next: string | undefined) => {
     setPendingThemeFamily({ family: next });
-    try {
-      await setUserConfigThemeFamily(next);
-      setThemeFamily(next);
-    } catch (error) {
-      message.error(getErrorMessage(error));
-    } finally {
-      setPendingThemeFamily(undefined);
-    }
+    await setUserConfigThemeFamily(next)
+      .then(() => setThemeFamily(next))
+      .catch((error) => {
+        message.error(getErrorMessage(error));
+      })
+      .finally(() => setPendingThemeFamily(undefined));
   };
   // Branding preview mode shows the edited default theme as-is, so the theme
   // (family) setting is hidden there (useCustomThemeConfig ignores it in that

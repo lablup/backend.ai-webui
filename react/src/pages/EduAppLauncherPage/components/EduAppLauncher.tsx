@@ -546,7 +546,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
           try {
             const credResponse =
               await g.backendaiclient.eduApp.get_user_credential(sToken);
-            credentialScript = credResponse?.['script'];
+            credentialScript = credResponse?.script;
             logger.info('[_createEduSession] step 4c result', {
               has_credential_script: !!credentialScript,
               credential_script_length: credentialScript?.length,

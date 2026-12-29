@@ -495,7 +495,7 @@ const ImportImageModalContent: React.FC<{
   // button loading and the modal undismissable forever (FR-3940).
   const handleAdd = async () => {
     onSubmittingChange(true);
-    try {
+    const addLines = async () => {
       const runOutcomes: Record<string, LineOutcome> = {};
       const addedInThisRun: Array<string> = [];
       const remainingRawLines: Array<string> = [];
@@ -561,9 +561,8 @@ const ImportImageModalContent: React.FC<{
         });
         onRequestClose();
       }
-    } finally {
-      onSubmittingChange(false);
-    }
+    };
+    await addLines().finally(() => onSubmittingChange(false));
   };
 
   // `handleAdd` describes every per-line failure itself, so a rejection here is

@@ -259,7 +259,7 @@ export const useBackendAIAppLauncher = (
     envs?: Record<string, unknown> | null;
     args?: Record<string, unknown> | null;
   }) => {
-    try {
+    const requestProxyUri = async () => {
       const loginSessionToken = baiClient._config._session_id;
       const tokenResponse = await baiClient.computeSession.startService(
         loginSessionToken,
@@ -284,7 +284,8 @@ export const useBackendAIAppLauncher = (
         `v2/proxy/${token}/${session?.row_id}/add?${new URLSearchParams({ app }).toString()}`,
         tokenResponse.wsproxy_addr,
       ).href;
-    } catch (err) {
+    };
+    return requestProxyUri().catch((err: unknown) => {
       // Wrap in AppLaunchError if not already
       if (err instanceof AppLaunchError) {
         throw err;
@@ -316,7 +317,7 @@ export const useBackendAIAppLauncher = (
         'configuring',
         err,
       );
-    }
+    });
   };
 
   /**
@@ -605,23 +606,23 @@ export const useBackendAIAppLauncher = (
           // a bogus `127.0.0.1:undefined` connection dialog — surface each
           // failure as a launch error instead, like the Lit-era launcher did.
           // (FR-3359)
-          let redirectURI: string | undefined;
-          try {
-            const result = await sendRequest({
-              method: 'GET',
-              uri: redirectCheckUrl.href,
+          const redirectURI: string | undefined = await sendRequest({
+            method: 'GET',
+            uri: redirectCheckUrl.href,
+          })
+            .then((result) => {
+              if (isSendRequestErrorResponse(result)) throw result;
+              return result?.redirectURI;
+            })
+            .catch((error: unknown) => {
+              logger.error('Failed to fetch TCP connection info:', error);
+              throw new AppLaunchError(
+                getUnresponsiveServerMessage(error) ??
+                  t('session.launcher.ProxyNotReady'),
+                'connecting',
+                error,
+              );
             });
-            if (isSendRequestErrorResponse(result)) throw result;
-            redirectURI = result?.redirectURI;
-          } catch (error) {
-            logger.error('Failed to fetch TCP connection info:', error);
-            throw new AppLaunchError(
-              getUnresponsiveServerMessage(error) ??
-                t('session.launcher.ProxyNotReady'),
-              'connecting',
-              error,
-            );
-          }
           if (!redirectURI) {
             throw new AppLaunchError(
               t('session.launcher.ProxyNotReady'),
@@ -687,40 +688,32 @@ export const useBackendAIAppLauncher = (
       response.url?.includes('protocol=tcp') &&
       redirectUrl
     ) {
-      try {
-        const redirectBody = await sendRequest({
-          method: 'GET',
-          uri: redirectUrl,
-        });
-        if (isSendRequestErrorResponse(redirectBody)) throw redirectBody;
-        const finalUrl = redirectBody?.redirect;
-
-        if (finalUrl) {
-          const decodedUrl = decodeURIComponent(finalUrl);
-
+      const gatewayMatch = await sendRequest({
+        method: 'GET',
+        uri: redirectUrl,
+      })
+        .then((redirectBody) => {
+          if (isSendRequestErrorResponse(redirectBody)) throw redirectBody;
+          const finalUrl: string | undefined = redirectBody?.redirect;
           // Extract gateway from URL (format: gateway=tcp://host:port)
-          const gatewayMatch = decodedUrl.match(
-            /gateway=tcp:\/\/([^:]+):(\d+)/,
+          return finalUrl
+            ? decodeURIComponent(finalUrl).match(
+                /gateway=tcp:\/\/([^:]+):(\d+)/,
+              )
+            : null;
+        })
+        .catch((error: unknown) => {
+          logger.error('Failed to parse generic TCP app URL:', error);
+          throw new AppLaunchError(
+            getUnresponsiveServerMessage(error) ??
+              t('session.launcher.ProxyNotReady'),
+            'connecting',
+            error,
           );
-
-          if (gatewayMatch) {
-            const [, gatewayHost, gatewayPort] = gatewayMatch;
-
-            if (gatewayHost && gatewayPort) {
-              tcpHost = gatewayHost;
-              tcpPort = gatewayPort;
-              directTCPSupported = true;
-            }
-          }
-        }
-      } catch (error) {
-        logger.error('Failed to parse generic TCP app URL:', error);
-        throw new AppLaunchError(
-          getUnresponsiveServerMessage(error) ??
-            t('session.launcher.ProxyNotReady'),
-          'connecting',
-          error,
-        );
+        });
+      if (gatewayMatch) {
+        [, tcpHost, tcpPort] = gatewayMatch;
+        directTCPSupported = true;
       }
       // The TCP connection dialog is useless without a resolved gateway —
       // fail the launch instead of showing `127.0.0.1:undefined`. (FR-3359)

@@ -32,6 +32,9 @@ const FORM_NAME = 'themeJson';
 // The id Form.Item names in the editor's aria-describedby (`<field id>_help`).
 const ISSUES_ID = `${FORM_NAME}_text_help`;
 
+const loadThemeSchemaValidator = () =>
+  import('../../../../../../resources/theme.schema.json?validator');
+
 interface ThemeJsonConfigModalProps extends BAIModalProps {
   onRequestClose: () => void;
 }
@@ -253,8 +256,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   const issues = await schemaCheck.check(
                     text,
                     'json',
-                    () =>
-                      import('../../../../../../resources/theme.schema.json?validator'),
+                    loadThemeSchemaValidator,
                   );
                   if (issues.length > 0) {
                     return Promise.reject(

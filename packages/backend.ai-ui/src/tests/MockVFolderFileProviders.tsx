@@ -113,15 +113,18 @@ const matchesVFolderFilter = (
  */
 const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
   folders,
-  // The path picker's `vfolderV2` is answered from the same rows by default.
-  vfolders = (folders ?? []).map((folder): MockVFolder => ({
-    name: folder.name,
-    row_id: folder.id,
-  })),
+  vfolders: vfoldersProp,
   trees = {},
   suspenseFallback,
   children,
 }) => {
+  // The path picker's `vfolderV2` is answered from the same rows by default.
+  const vfolders =
+    vfoldersProp ??
+    (folders ?? []).map((folder): MockVFolder => ({
+      name: folder.name,
+      row_id: folder.id,
+    }));
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );

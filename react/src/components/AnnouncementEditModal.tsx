@@ -124,37 +124,37 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
       return; // the form item shows the field error
     }
     if (!values) return;
+    const next: DomainAnnouncement = {
+      enabled,
+      title: values.title.trim(),
+      body: body.trim() || undefined,
+      updatedAt: new Date().toISOString(),
+    };
     setSaving(enabled ? 'publish' : 'draft');
-    try {
-      const next: DomainAnnouncement = {
-        enabled,
-        title: values.title.trim(),
-        body: body.trim() || undefined,
-        updatedAt: new Date().toISOString(),
-      };
-      await writeAnnouncement(next);
-      appMessage.success(t('summary.AnnouncementUpdated'));
-      onRequestClose(true);
-    } catch (error) {
-      appMessage.error(getErrorMessage(error));
-      logger.error(error);
-    } finally {
-      setSaving(undefined);
-    }
+    await writeAnnouncement(next)
+      .then(() => {
+        appMessage.success(t('summary.AnnouncementUpdated'));
+        onRequestClose(true);
+      })
+      .catch((error) => {
+        appMessage.error(getErrorMessage(error));
+        logger.error(error);
+      })
+      .finally(() => setSaving(undefined));
   };
 
   const handleDelete = async () => {
     setIsDeleting(true);
-    try {
-      await writeAnnouncement(undefined);
-      appMessage.success(t('summary.AnnouncementDeleted'));
-      onRequestClose(true);
-    } catch (error) {
-      appMessage.error(getErrorMessage(error));
-      logger.error(error);
-    } finally {
-      setIsDeleting(false);
-    }
+    await writeAnnouncement(undefined)
+      .then(() => {
+        appMessage.success(t('summary.AnnouncementDeleted'));
+        onRequestClose(true);
+      })
+      .catch((error) => {
+        appMessage.error(getErrorMessage(error));
+        logger.error(error);
+      })
+      .finally(() => setIsDeleting(false));
   };
 
   // Delete removes the announcement from the domain config, so it goes

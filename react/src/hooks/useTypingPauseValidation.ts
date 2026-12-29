@@ -88,16 +88,17 @@ export const useTypingPauseValidation = <
       // lock back until the action ends.
       flushSync(() => setIsChecking(true));
       const checked = formRef.current?.getFieldValue(name);
-      try {
+      const validateUnchanged = async () => {
         const values = await formRef.current?.validateFields();
         if (formRef.current?.getFieldValue(name) !== checked) {
           throw new Error('The value changed while it was validated');
         }
         return values;
-      } finally {
+      };
+      return validateUnchanged().finally(() => {
         submitCountRef.current -= 1;
         if (submitCountRef.current === 0) setIsChecking(false);
-      }
+      });
     },
   };
 };

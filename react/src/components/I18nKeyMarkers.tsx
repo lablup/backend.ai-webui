@@ -72,6 +72,7 @@ interface HoveredKey {
 }
 
 let hoverSequence = 0;
+const nextHoverId = () => ++hoverSequence;
 
 const I18nKeyIcon: React.FC<{
   i18nKey: string;
@@ -93,7 +94,7 @@ const I18nKeyIcon: React.FC<{
       aria-label={i18nKey}
       onMouseEnter={(e) =>
         onHoverChange({
-          id: ++hoverSequence,
+          id: nextHoverId(),
           anchorRef: { current: e.currentTarget },
           i18nKey,
         })

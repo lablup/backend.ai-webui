@@ -240,7 +240,7 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
         errors.push(getErrorMessage(error));
       }
     };
-    try {
+    const runSteps = async () => {
       if (plan.purgeAllowList.length > 0) {
         await runStep(async () => {
           const res = await commitPurgeAllowList({
@@ -285,13 +285,14 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
       } else {
         message.success(t('diagnostics.AppConfigFixtureRepaired'));
       }
-    } finally {
+    };
+    await runSteps().finally(() => {
       // Close even on failure: the refetched plan may no longer purge anything.
       setIsPurgeModalOpen(false);
       disposePurgeImpactQuery();
       setIsRepairing(false);
       refetch();
-    }
+    });
   };
 
   const hasPurge = hasAppConfigFixturePurge(plan);

@@ -38,6 +38,8 @@ export interface BAIInteractiveLoginButtonProps extends Omit<
   label?: string;
 }
 
+const DEFAULT_ICON = <LogIn size="1em" />;
+
 const BAIInteractiveLoginButton = ({
   webserverUrl,
   appName,
@@ -48,7 +50,7 @@ const BAIInteractiveLoginButton = ({
   showFailureAlert = true,
   label,
   variant = 'primary',
-  icon = <LogIn size="1em" />,
+  icon = DEFAULT_ICON,
   ...buttonProps
 }: BAIInteractiveLoginButtonProps) => {
   const { t } = useBAIi18n();
@@ -93,14 +95,15 @@ const BAIInteractiveLoginButton = ({
     setIsRelaying(true);
     try {
       await handleSessionVerified(result.sessionId);
-      if (isCurrent()) setIsVerified(true);
+      // A superseded relay's flag was already cleared by the newer probe.
+      if (!isCurrent()) return;
+      setIsVerified(true);
+      setIsRelaying(false);
     } catch {
       if (!isCurrent()) return;
+      setIsRelaying(false);
       reportFailure('relay_failed');
       handleFailure('relay_failed');
-    } finally {
-      // A superseded relay's flag was already cleared by the newer probe.
-      if (isCurrent()) setIsRelaying(false);
     }
   });
 

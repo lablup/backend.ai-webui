@@ -64,33 +64,20 @@ const OverlayNetworkSettingModal = ({
           return formRef.current
             .validateFields()
             .then(async (values) => {
-              try {
-                if (values.mtu_checkbox) {
-                  const { result } = await baiClient.setting.delete(
-                    'network/overlay/mtu',
-                    true,
-                  );
-                  if (result === 'ok') {
-                    message.success(t('notification.SuccessfullyUpdated'));
-                    onRequestClose();
-                  } else {
-                    throw new Error();
-                  }
-                } else {
-                  const { result } = await baiClient.setting.set(
-                    'network/overlay/mtu',
-                    values.mtu,
-                  );
-                  if (result === 'ok') {
-                    message.success(t('notification.SuccessfullyUpdated'));
-                    onRequestClose();
-                  } else {
-                    throw new Error();
-                  }
-                }
-              } catch (e: any) {
+              const saveMtu = async () => {
+                const { result } = values.mtu_checkbox
+                  ? await baiClient.setting.delete('network/overlay/mtu', true)
+                  : await baiClient.setting.set(
+                      'network/overlay/mtu',
+                      values.mtu,
+                    );
+                if (result !== 'ok') throw new Error();
+                message.success(t('notification.SuccessfullyUpdated'));
+                onRequestClose();
+              };
+              await saveMtu().catch((e: any) => {
                 message.error(e?.message ?? t('settings.FailedToSaveSettings'));
-              }
+              });
             })
             .catch(() => {});
         }
@@ -104,7 +91,12 @@ const OverlayNetworkSettingModal = ({
           required
         >
           <BAIFlex gap="sm" align="center">
-            <Form.Item noStyle dependencies={['mtu_checkbox']}>
+            <Form.Item
+              noStyle
+              shouldUpdate={(prev, cur) =>
+                prev.mtu_checkbox !== cur.mtu_checkbox
+              }
+            >
               {() => {
                 return (
                   <Form.Item
