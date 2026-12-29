@@ -95,6 +95,20 @@ async function issueNewKeypair(
   return accessKey;
 }
 
+async function switchKeypairTab(modal: Locator, tab: 'Active' | 'Inactive') {
+  const radio = modal.getByRole('radio', { name: tab, exact: true });
+  await radio.click();
+  await expect(radio).toBeChecked();
+  const mainKeyControl = modal.getByRole('button', {
+    name: 'Cannot deactivate the main access key. Switch to another key first.',
+  });
+  if (tab === 'Active') {
+    await expect(mainKeyControl).toBeVisible({ timeout: 10000 });
+  } else {
+    await expect(mainKeyControl).toBeHidden({ timeout: 10000 });
+  }
+}
+
 // Helper to deactivate a keypair by its access key (must be in Active tab)
 async function deactivateKeypair(
   page: import('@playwright/test').Page,
@@ -104,7 +118,7 @@ async function deactivateKeypair(
   // Make sure we're on the Active tab. `BAISegmentedControl` (the
   // Active/Inactive toggle) renders a real `<button role="radio">`, not antd's
   // `<label>`-wrapped radio.
-  await modal.getByRole('radio', { name: 'Active', exact: true }).click();
+  await switchKeypairTab(modal, 'Active');
   const row = modal.locator('tbody tr').filter({ hasText: accessKey });
   await expect(row).toBeVisible();
   // Click the Deactivate button in that row (`IconButton` with
@@ -115,8 +129,6 @@ async function deactivateKeypair(
     page.getByText('Are you sure you want to deactivate this keypair?'),
   ).toBeVisible();
   await confirmIn(page, 'Deactivate').click();
-  // The row stays on the Active tab with its inactive controls once the
-  // mutation answers; a toast from an earlier deactivate cannot stand in for it.
   await expect(row.getByRole('button', { name: 'Restore' })).toBeVisible({
     timeout: MUTATION_TIMEOUT,
   });
@@ -129,7 +141,7 @@ async function deleteInactiveKeypair(
 ) {
   const modal = page.getByRole('dialog', { name: 'My Keypair Management' });
   // Make sure we're on the Inactive tab
-  await modal.getByRole('radio', { name: 'Inactive' }).click();
+  await switchKeypairTab(modal, 'Inactive');
   const row = modal.locator('tbody tr').filter({ hasText: accessKey });
   await expect(row).toBeVisible();
   // Click the Delete Keypair button in the Controls cell of that row
@@ -202,7 +214,6 @@ test.describe(
         name: 'Active',
         exact: true,
       });
-      const inactiveRadio = modal.getByRole('radio', { name: 'Inactive' });
 
       await test.step('banner, default Active filter and columns', async () => {
         const banner = getMainAccessKeyBanner(modal);
@@ -254,13 +265,11 @@ test.describe(
       });
 
       await test.step('switch to Inactive and back to Active', async () => {
-        await inactiveRadio.click();
-        await expect(inactiveRadio).toBeChecked();
+        await switchKeypairTab(modal, 'Inactive');
         await expect(
           getSortableColumnHeader(modal, 'Access Key'),
         ).toBeVisible();
-        await activeRadio.click();
-        await expect(activeRadio).toBeChecked();
+        await switchKeypairTab(modal, 'Active');
         await expect(rows.first()).toBeVisible({ timeout: 10000 });
       });
 
@@ -424,19 +433,16 @@ test.describe(
         ).toBeHidden();
         await expect(activeRadio).toBeChecked();
 
-        await inactiveRadio.click();
-        await expect(inactiveRadio).toBeChecked();
+        await switchKeypairTab(modal, 'Inactive');
         await expect(row).toBeVisible({ timeout: 10000 });
 
-        await activeRadio.click();
-        await expect(activeRadio).toBeChecked();
+        await switchKeypairTab(modal, 'Active');
         await expect(row).toBeHidden({ timeout: 10000 });
       });
 
       const restoreQuestion = page.getByText(/restore this keypair/i);
       await test.step('cancel restore keeps it inactive', async () => {
-        await inactiveRadio.click();
-        await expect(inactiveRadio).toBeChecked();
+        await switchKeypairTab(modal, 'Inactive');
         await expect(row).toBeVisible({ timeout: 10000 });
         // A deferred Relay commit can swap the row node mid-click; retry as a unit.
         await expect(async () => {
@@ -462,13 +468,12 @@ test.describe(
         ).toBeVisible({ timeout: MUTATION_TIMEOUT });
         await expect(row.getByRole('button', { name: 'Restore' })).toBeHidden();
         await expect(inactiveRadio).toBeChecked();
-        await activeRadio.click();
-        await expect(activeRadio).toBeChecked();
+        await switchKeypairTab(modal, 'Active');
         await expect(row).toBeVisible({ timeout: 10000 });
       });
 
       await deactivateKeypair(page, accessKey);
-      await inactiveRadio.click();
+      await switchKeypairTab(modal, 'Inactive');
       await expect(row).toBeVisible({ timeout: 10000 });
 
       const deleteDialog = page.getByRole('dialog', {
