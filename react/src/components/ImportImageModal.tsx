@@ -868,7 +868,11 @@ const ImportImageModalContent: React.FC<{
               }
               refreshRegistries();
             }}
-            onCancel={() => setPrefilledRegistry(null)}
+            onCancel={(saved) => {
+              setPrefilledRegistry(null);
+              // An unfinished save still stored the namespace.
+              if (saved) refreshRegistries();
+            }}
           />
         </BAIUnmountAfterClose>
       </Suspense>

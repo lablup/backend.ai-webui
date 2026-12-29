@@ -734,6 +734,11 @@ const ContainerRegistryList: React.FC<{
               editing?.modal === 'namespace' ? editingRegistry : null
             }
             onOk={handleSaved}
+            onCancel={(saved) => {
+              // An unfinished save still stored the namespace.
+              if (saved) page.updateFetchKey();
+              closeModals();
+            }}
           />
         </BAIUnmountAfterClose>
       </Suspense>
