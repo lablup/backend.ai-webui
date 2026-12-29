@@ -52,6 +52,7 @@ import {
   combineFilters,
   filterOutNullAndUndefined,
   useBAILogger,
+  useReloadEntityLabelsOnClose,
   useToggle,
   useStatusPolling,
   useErrorMessageResolver,
@@ -176,6 +177,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
   const [selectedUserForInfoModal, setSelectedUserForInfoModal] =
     useState<UserNode | null>(null);
+  useReloadEntityLabelsOnClose(selectedUserForInfoModal?.id);
   const [selectedUserForSettingModal, setSelectedUserForSettingModal] =
     useState<UserNode | null>(null);
   const [openCreateModal, setOpenCreateModal] = useState<boolean>(false);

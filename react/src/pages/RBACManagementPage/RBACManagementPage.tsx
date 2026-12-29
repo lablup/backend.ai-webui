@@ -47,6 +47,7 @@ import {
   entityLabelFilterProperties,
   useIsLabelableEntityType,
   useErrorMessageResolver,
+  useReloadEntityLabelsOnClose,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, BanIcon, PlusIcon, UndoIcon } from 'lucide-react';
@@ -151,6 +152,7 @@ const RoleListTab: React.FC = () => {
           offset: $offset
         ) {
           items {
+            id
             entityId
             ...RoleNodesFragment
             ...WebMCPRoleListToolsFragment
@@ -253,6 +255,7 @@ const RoleListTab: React.FC = () => {
   const selectedRole = roleNodes.find(
     (role) => role.entityId === selectedRoleId,
   );
+  useReloadEntityLabelsOnClose(selectedRole?.id);
   const unlistedRoleId =
     !selectedRole && selectedRoleId && isValidUUID(selectedRoleId.toLowerCase())
       ? selectedRoleId

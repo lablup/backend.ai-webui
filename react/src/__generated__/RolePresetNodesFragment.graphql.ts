@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3e6d07dce0aaa6b12122325d7bb7eecf>>
+ * @generated SignedSource<<2fe2168c629e90fad2496c2098db2283>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,9 @@ export type RolePresetNodesFragment$data = ReadonlyArray<{
   readonly autoAssign: boolean;
   readonly createdAt: string;
   readonly entityId: string;
+  readonly entityLabels: {
+    readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
+  };
   readonly id: string;
   readonly name: string;
   readonly permissionPresets: {
@@ -102,12 +105,48 @@ const node: ReaderFragment = {
         }
       ],
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        },
+        {
+          "kind": "Literal",
+          "name": "orderBy",
+          "value": [
+            {
+              "key": "ASC"
+            }
+          ]
+        }
+      ],
+      "concreteType": "EntityLabelPage",
+      "kind": "LinkedField",
+      "name": "entityLabels",
+      "plural": false,
+      "selections": [
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelTokensFragment"
+        },
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelSettingModalFragment"
+        }
+      ],
+      "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
     }
   ],
   "type": "RolePreset",
   "abstractKey": null
 };
 
-(node as any).hash = "c0f90b0e080f98630009164fc81d09ae";
+(node as any).hash = "63f22ea549dec0d0e9ca30cc7c0f58e8";
 
 export default node;

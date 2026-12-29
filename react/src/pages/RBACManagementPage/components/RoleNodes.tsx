@@ -17,12 +17,14 @@ import {
   type BAIEntityLabel,
   BAIColumnType,
   BAIDoubleToken,
-  BAIEntityLabelTargetCell,
+  BAIEntityLabelCell,
+  BAIEntityLabelSettingModal,
   BAIFlex,
   BAIId,
   BAITable,
   BAITableProps,
   useIsLabelableEntityType,
+  useReloadEntityLabels,
   tokenColorForTagColor,
   tokenColorForStatus,
   useBAITableSettingModal,
@@ -30,7 +32,7 @@ import {
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import { Settings } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -65,6 +67,8 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
   'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role');
+  const reloadEntityLabels = useReloadEntityLabels();
+  const [labelingRole, setLabelingRole] = useState<RoleNodeInList | null>(null);
   const [hiddenColumnKeys, setHiddenColumnKeys] =
     useHiddenColumnKeysSetting('RoleList');
   const columnSetting = useBAITableSettingModal();
@@ -97,6 +101,10 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
           ... on User {
             email
           }
+        }
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
+          ...BAIEntityLabelTokensFragment
+          ...BAIEntityLabelSettingModalFragment
         }
       }
     `,
@@ -207,17 +215,15 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
       render: (updatedAt: string) =>
         updatedAt ? dayjs(updatedAt).format('YYYY-MM-DD HH:mm') : '-',
     },
-    // Role carries no entityLabels field, so each row loads its own.
     ...(isLabelable
       ? [
           {
             key: 'labels',
             title: t('entityLabel.Labels'),
             render: (_value: unknown, record: RoleNodeInList) => (
-              <BAIEntityLabelTargetCell
-                entityType="role"
-                entityId={record.entityId}
-                name={record.name}
+              <BAIEntityLabelCell
+                entityLabelsFrgmt={record.entityLabels}
+                onEdit={() => setLabelingRole(record)}
                 onLabelClick={onLabelClick}
               />
             ),
@@ -262,6 +268,25 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
         }
         onChangeOrder={(order) => {
           onChangeOrder?.(order || null);
+        }}
+      />
+      <BAIEntityLabelSettingModal
+        open={!!labelingRole}
+        entityType="role"
+        targets={
+          labelingRole
+            ? [
+                {
+                  entityId: labelingRole.entityId,
+                  name: labelingRole.name,
+                },
+              ]
+            : []
+        }
+        entityLabelsFrgmt={labelingRole?.entityLabels}
+        onRequestClose={(success) => {
+          if (success && labelingRole) reloadEntityLabels(labelingRole.id);
+          setLabelingRole(null);
         }}
       />
       <TableColumnsSettingModal

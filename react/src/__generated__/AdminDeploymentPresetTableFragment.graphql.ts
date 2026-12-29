@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<614b3f19af165477199c1a899b33abb9>>
+ * @generated SignedSource<<ba3d1c83d0695a2649f2e6fabc23f31d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -23,6 +23,10 @@ export type AdminDeploymentPresetTableFragment$data = ReadonlyArray<{
   };
   readonly description: string | null | undefined;
   readonly entityId: string;
+  readonly entityLabels: {
+    readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
+  };
+  readonly id: string;
   readonly image: {
     readonly architecture: string;
     readonly id: string;
@@ -50,14 +54,14 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "id",
   "storageKey": null
 },
 v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "name",
   "storageKey": null
 };
 return {
@@ -68,6 +72,7 @@ return {
   },
   "name": "AdminDeploymentPresetTableFragment",
   "selections": [
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -77,8 +82,44 @@ return {
     },
     {
       "kind": "RequiredField",
-      "field": (v0/*: any*/),
+      "field": (v1/*: any*/),
       "action": "NONE"
+    },
+    {
+      "alias": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        },
+        {
+          "kind": "Literal",
+          "name": "orderBy",
+          "value": [
+            {
+              "key": "ASC"
+            }
+          ]
+        }
+      ],
+      "concreteType": "EntityLabelPage",
+      "kind": "LinkedField",
+      "name": "entityLabels",
+      "plural": false,
+      "selections": [
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelTokensFragment"
+        },
+        {
+          "args": null,
+          "kind": "FragmentSpread",
+          "name": "BAIEntityLabelSettingModalFragment"
+        }
+      ],
+      "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
     },
     {
       "alias": null,
@@ -109,8 +150,8 @@ return {
       "name": "runtimeVariant",
       "plural": false,
       "selections": [
-        (v1/*: any*/),
-        (v0/*: any*/)
+        (v0/*: any*/),
+        (v1/*: any*/)
       ],
       "storageKey": null
     },
@@ -150,8 +191,8 @@ return {
       "name": "image",
       "plural": false,
       "selections": [
-        (v1/*: any*/),
         (v0/*: any*/),
+        (v1/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -221,6 +262,6 @@ return {
 };
 })();
 
-(node as any).hash = "c9ba435ef293181ec92c53ca759e18d2";
+(node as any).hash = "3d4e576935fcb19e06dec7fabbaa24ea";
 
 export default node;

@@ -26,6 +26,7 @@ import {
   toEntityLabelFilter,
   entityLabelFilterProperties,
   useIsLabelableEntityType,
+  useReloadEntityLabelsOnClose,
 } from 'backend.ai-ui';
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { useDeferredValue } from 'react';
@@ -108,6 +109,7 @@ const RolePresetListTab: React.FC = () => {
   const selectedRolePreset = rolePresetNodes.find(
     (rolePreset) => rolePreset.id === selectedRolePresetId,
   );
+  useReloadEntityLabelsOnClose(selectedRolePreset?.id);
 
   return (
     <BAIFlex direction="column" align="stretch" gap={'sm'}>
