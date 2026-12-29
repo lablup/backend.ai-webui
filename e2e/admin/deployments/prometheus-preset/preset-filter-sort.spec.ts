@@ -19,9 +19,13 @@ function presetDataRows(page: Page) {
     .filter({ hasNot: page.getByRole('columnheader') });
 }
 
-// Exact, so "Name" does not match "Metric Name" too.
+// The sortable "Name" header is named by its sort button; match its exact
+// text so "Metric Name" does not match too.
 function presetColumnHeader(page: Page, label: string) {
-  return page.getByRole('columnheader', { name: label, exact: true });
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return page
+    .getByRole('columnheader')
+    .filter({ hasText: new RegExp(`^${escaped}$`) });
 }
 
 /**

@@ -12,8 +12,13 @@ const PRESET_TAB_PATH = 'admin/deployments?tab=prometheus-preset';
 const resources = createTestResources();
 test.afterEach(() => resources.cleanup());
 
+// Sortable headers take their accessible name from the sort button, which
+// falls back to the column key ("Sort by createdAt"), so match the header text.
 function presetColumnHeader(page: Page, label: string) {
-  return page.getByRole('columnheader', { name: label, exact: true });
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return page
+    .getByRole('columnheader')
+    .filter({ hasText: new RegExp(`^${escaped}$`) });
 }
 
 async function applyColumnSettings(
