@@ -4,7 +4,9 @@
  */
 
 /** A code is `{domain}_{operation}_{detail}`; `forbidden` as the detail is a denial. */
-export const isPermissionDeniedCode = (code: unknown): code is string =>
+export const isPermissionDeniedCode = (
+  code: unknown,
+): code is `${string}_forbidden` =>
   typeof code === 'string' && code.endsWith('_forbidden');
 
 const deniedCodeOf = (error: unknown): string | null => {
