@@ -7,7 +7,7 @@ import {
   jsonToEntries,
   parseModelDefinition,
 } from '../helper/deploymentRevisionJson';
-import type { ResourceAllocationFormValue } from '../helper/resourceAllocationDefaults';
+import type { ResourceAllocationFormValue } from '../types/resourceAllocation';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import { Heading } from '@lablup/ui-common/Heading';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';

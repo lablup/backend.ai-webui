@@ -8,7 +8,7 @@ import {
   usePinnedSessionHistory,
   useRecentSessionHistory,
 } from '../hooks/useRecentSessionHistory';
-import type { SessionLauncherFormValue } from '../pages/SessionLauncherPage/SessionLauncherPage';
+import type { SessionLauncherFormValue } from '../types/sessionLauncher';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';

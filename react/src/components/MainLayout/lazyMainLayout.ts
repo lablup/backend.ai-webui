@@ -15,7 +15,7 @@ export const preloadMainLayout = () =>
     import('./AdminScopeLayout'),
     import('../RouteAccessGuard'),
     import('../MenuRedirects'),
-    import('../../legacyRedirects'),
+    import('../legacyRedirects'),
   ])
     .then(([mainLayout]) => mainLayout)
     .catch((error: unknown) => {

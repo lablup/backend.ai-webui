@@ -8,7 +8,7 @@ import {
   matchRuntimeParams,
   parseRuntimeArgs,
 } from '../helper/runtimeParameterArgs';
-import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema';
+import type { RuntimeVariantPresetDef } from '../types/runtimeParameter';
 import { Link } from '@lablup/ui-common/Link';
 import { usePopover } from '@lablup/ui-common/Popover';
 import { Token } from '@lablup/ui-common/Token';

@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionLauncherWebMCPToolFoldersQuery } from '../../../__generated__/SessionLauncherWebMCPToolFoldersQuery.graphql';
-import { generateUUID } from '../../../helper/uuid';
 import {
   AGENT_PREFILL_PARAM,
   WEBUI_URL_SOFT_LIMIT,
@@ -12,6 +11,7 @@ import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContext } from '../../../types/projectContext';
+import { generateUUID } from '../../../uuid';
 import {
   buildSessionPrefill,
   isRequestedImage,

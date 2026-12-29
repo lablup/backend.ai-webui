@@ -8,6 +8,7 @@ import {
   FormItemProps,
   FormListProps,
 } from '../form-engine';
+import type { EnvVarConfig, EnvVarFormListValue } from '../types/envVar';
 import { usePopover } from '@lablup/ui-common/Popover';
 import {
   colorVars,
@@ -20,13 +21,6 @@ import { BAIDynamicList, BAITextInput } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-export interface EnvVarConfig {
-  variable: string;
-  placeholder?: string;
-  required?: boolean;
-  description?: string;
-}
 
 /**
  * The value input's placeholder depends on the SIBLING `variable` field.
@@ -386,10 +380,6 @@ interface EnvVarFormListProps extends Omit<FormListProps, 'children'> {
   optionalEnvVars?: EnvVarConfig[];
 }
 
-export interface EnvVarFormListValue {
-  variable: string;
-  value: string;
-}
 const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
   formItemProps,
   requiredEnvVars,

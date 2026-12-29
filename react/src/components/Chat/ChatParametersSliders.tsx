@@ -4,9 +4,10 @@
  */
 // `Form` state engine stays (SHIM); visuals are BAIFormItem.
 import { Form } from '../../form-engine';
+import type { ChatParameters } from '../../types/chat';
 import BAIFormItem from '../BAIFormItem';
 import InputNumberWithSlider from '../InputNumberWithSlider';
-import { DEFAULT_CHAT_PARAMETERS, type ChatParameters } from './ChatModel';
+import { DEFAULT_CHAT_PARAMETERS } from './ChatModel';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIFlex, BAIQuestionIconWithTooltip, BAISwitch } from 'backend.ai-ui';

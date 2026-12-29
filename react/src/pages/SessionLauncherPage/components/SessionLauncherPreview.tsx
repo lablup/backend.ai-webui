@@ -24,10 +24,8 @@ import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useSessionResourcePresets } from '../../../hooks/useSessionResourcePresets';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
-import type {
-  SessionLauncherFormValue,
-  SessionLauncherStepKey,
-} from '../SessionLauncherPage';
+import type { SessionLauncherFormValue } from '../../../types/sessionLauncher';
+import type { SessionLauncherStepKey } from '../SessionLauncherPage';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Card } from '@lablup/ui-common/Card';

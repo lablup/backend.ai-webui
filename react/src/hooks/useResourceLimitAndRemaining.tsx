@@ -3,9 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { useResourceLimitAndRemainingQuery } from '../__generated__/useResourceLimitAndRemainingQuery.graphql';
-import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { AUTOMATIC_DEFAULT_SHMEM } from '../helper/resourceAllocationDefaults';
 import { useResourceSlots } from '../hooks/backendai';
+import type { Image } from '../types/image';
 import { useResourceGroupIdByName } from './useSessionResourcePresets';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {

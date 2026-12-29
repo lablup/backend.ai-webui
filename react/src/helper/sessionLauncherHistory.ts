@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { SessionLauncherFormValue } from '../pages/SessionLauncherPage/SessionLauncherPage';
+import type { SessionLauncherFormValue } from '../types/sessionLauncher';
 import { normalizeLegacyMountFields } from './vfolderMounts';
 import { generateRandomString } from 'backend.ai-ui';
 import * as _ from 'lodash-es';

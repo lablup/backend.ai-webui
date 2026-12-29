@@ -3,11 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../app-shim';
-import { generateUUID } from '../../helper/uuid';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useIsCurrentProjectAdmin } from '../../hooks/useCurrentUserProjectRoles';
 import { useEffectiveUserRole } from '../../hooks/useIsDomainAdmin';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
+import { generateUUID } from '../../uuid';
 import DashboardPanelContent from './DashboardPanelContent';
 import DashboardPreviewMark from './DashboardPreviewMark';
 import PanelFrame from './PanelFrame';

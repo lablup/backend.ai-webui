@@ -82,7 +82,6 @@ import {
 } from '../hooks/useWebUIConfig';
 import { pluginApiEndpointState } from '../hooks/useWebUIPluginState';
 import { jotaiStore } from '../jotaiStore';
-import { preloadAfterSignIn } from '../preload';
 import LoginEndpointStep from './LoginEndpointStep';
 import LoginFormPanel, { type EndpointHistoryEntry } from './LoginFormPanel';
 import { Button } from '@lablup/ui-common/Button';
@@ -162,7 +161,9 @@ const LoginView: React.FC<{
    * @default true
    */
   waitForMainLayout?: boolean;
-}> = ({ waitForMainLayout = true }) => {
+  /** Runs once the manager version passed the check, before sign-in ends. */
+  onManagerSupported?: () => void;
+}> = ({ waitForMainLayout = true, onManagerSupported }) => {
   'use memo';
 
   const { t } = useTranslation();
@@ -616,7 +617,7 @@ const LoginView: React.FC<{
           bootstrap,
           () => attempt !== loginAttemptRef.current,
           // ADR 0052: the shell downloads only once the manager is supported.
-          waitForMainLayout ? preloadAfterSignIn : undefined,
+          onManagerSupported,
         );
       } catch (err: unknown) {
         if (!(err instanceof UnsupportedManagerVersionError)) throw err;
@@ -629,7 +630,7 @@ const LoginView: React.FC<{
       postConnectSetup(client);
       return true;
     },
-    [endpoints, postConnectSetup, waitForMainLayout],
+    [endpoints, postConnectSetup, onManagerSupported],
   );
 
   /**

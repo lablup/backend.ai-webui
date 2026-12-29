@@ -2,7 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { RecentSearchHit, SearchHit } from './types';
+import type { RecentSearchHit } from '../../types/globalSearch';
+import type { SearchHit } from './types';
 import {
   RECENT_SEARCH_HITS_LIMIT,
   useRecentSearchHits,

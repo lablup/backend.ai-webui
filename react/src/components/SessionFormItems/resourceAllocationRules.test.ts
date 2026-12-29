@@ -6,7 +6,7 @@ import '../../../__test__/matchMedia.mock.js';
 import { toSlotQuantity } from '../../helper/deploymentRevisionJson';
 import { AUTOMATIC_DEFAULT_SHMEM } from '../../helper/resourceAllocationDefaults';
 import { ResourcePreset } from '../../hooks/useResourceLimitAndRemaining';
-import { Image } from '../ImageEnvironmentSelectFormItems';
+import type { Image } from '../../types/image';
 import {
   getPresetUnavailableReason,
   presetUnavailableReasonText,

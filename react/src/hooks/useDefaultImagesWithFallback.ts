@@ -8,7 +8,7 @@ import {
   resolveImageFullName,
 } from '../helper';
 import { launcherImagesQueryOptions } from '../helper/launcherImages';
-import type { Image } from '../helper/launcherImages';
+import type { Image } from '../types/image';
 import { useCurrentDomain } from './index';
 import { useCurrentProjectValue } from './useCurrentProject';
 import { useEffectiveLoginConfig } from './useWebUIConfig';

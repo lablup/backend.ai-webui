@@ -2,12 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { SearchHitKind } from '../../types/globalSearch';
 import type { SearchableItem } from '@lablup/ui-common/Typeahead';
 import type { ReactNode } from 'react';
 import type { To } from 'react-router-dom';
-
-/** The four things v1 can honestly deep-link to. */
-export type SearchHitKind = 'page' | 'tab' | 'settingItem' | 'action';
 
 /** Resolves an i18n key in one locale. Never stores strings in the index. */
 export type HitTranslator = (key: string) => string;
@@ -95,12 +93,4 @@ export interface SearchContext {
   blockedMenuKeys: ReadonlySet<string>;
   t: HitTranslator;
   tEn: HitTranslator;
-}
-
-/** Persisted shape of a recently selected hit (`UserSettings`). Entries written
- * before v1 shipped also carry a `labelKey`; it is read from the live hit now. */
-export interface RecentSearchHit {
-  id: string;
-  kind: SearchHitKind;
-  selectedAt: string;
 }

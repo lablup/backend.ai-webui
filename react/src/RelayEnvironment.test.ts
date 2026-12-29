@@ -1,5 +1,5 @@
 import { createFetchFn, getDataID } from './RelayEnvironment';
-import type { BackendAIClient } from './hooks';
+import type { BackendAIClient } from './types/backendAIClient';
 import type { RequestParameters } from 'relay-runtime';
 import { describe, expect, it, vi } from 'vitest';
 

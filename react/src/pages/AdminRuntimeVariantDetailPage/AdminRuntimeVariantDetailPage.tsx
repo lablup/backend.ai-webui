@@ -6,9 +6,9 @@ import type { AdminRuntimeVariantDetailPageQuery } from '../../__generated__/Adm
 import { ResourceNumbersOfSession } from '../../components/ResourceNumbersOfSession';
 import { parseModelDefinition } from '../../helper/deploymentRevisionJson';
 import { buildPath } from '../../helper/pathBuilder';
-import type { ResourceAllocationFormValue } from '../../helper/resourceAllocationDefaults';
 import { useWebUINavigate } from '../../hooks';
 import { useBAIOffsetPageState } from '../../hooks/reactPaginationQueryOptions';
+import type { ResourceAllocationFormValue } from '../../types/resourceAllocation';
 import { Heading } from '@lablup/ui-common/Heading';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {

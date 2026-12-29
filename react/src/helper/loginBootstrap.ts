@@ -7,7 +7,7 @@ import type {
   loginBootstrapQuery,
   loginBootstrapQuery$data,
 } from '../__generated__/loginBootstrapQuery.graphql';
-import type { BackendAIClient } from '../hooks';
+import type { BackendAIClient } from '../types/backendAIClient';
 import {
   MIN_SUPPORTED_MANAGER_LINE,
   isSupportedManagerVersion,

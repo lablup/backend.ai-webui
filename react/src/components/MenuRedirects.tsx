@@ -8,8 +8,8 @@ import {
   getPathFromMenuKey,
   useWebUIMenuItems,
 } from '../hooks/useWebUIMenuItems';
-import { AdminRedirect, ProjectScopedRedirect } from '../legacyRedirects';
 import WebUINavigate from './WebUINavigate';
+import { AdminRedirect, ProjectScopedRedirect } from './legacyRedirects';
 import React from 'react';
 
 export const DefaultMenuRedirect: React.FC = () => {

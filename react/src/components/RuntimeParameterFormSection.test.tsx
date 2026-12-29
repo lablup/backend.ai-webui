@@ -7,7 +7,7 @@ import { Form, type FormInstance } from '../form-engine';
 import type {
   RuntimeParameterGroup,
   RuntimeVariantPresetDef,
-} from '../hooks/useRuntimeParameterSchema';
+} from '../types/runtimeParameter';
 import RuntimeParameterFormSection, {
   type RuntimeCustomParamRow,
 } from './RuntimeParameterFormSection';

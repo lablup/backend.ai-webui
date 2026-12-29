@@ -6,36 +6,12 @@ import type { launcherImagesImageFragment$key } from '../__generated__/launcherI
 import type { launcherImagesNamespacesQuery } from '../__generated__/launcherImagesNamespacesQuery.graphql';
 import type { launcherImagesPublicQuery } from '../__generated__/launcherImagesPublicQuery.graphql';
 import type { launcherImagesScopedQuery } from '../__generated__/launcherImagesScopedQuery.graphql';
+import type { Image } from '../types/image';
 import { thrownPermissionDeniedCode } from './permissionDenied';
 import { parseImageTag } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql, readInlineData } from 'react-relay';
 import type { Environment } from 'relay-runtime';
-
-/** An image of the launcher's environment select, in the shape the launcher's rules read. */
-export type Image = {
-  /** The image `entityId`. */
-  id: string;
-  /** The canonical name, `registry/namespace:tag`. */
-  name: string;
-  registry: string;
-  namespace: string;
-  tag: string;
-  architecture: string;
-  /** The image name without its registry and project, `python` of `cr.backend.ai/stable/python`. */
-  base_image_name: string;
-  /** The part of the tag before the first `-`. */
-  version: string;
-  /** The tokens after the version of the tag. */
-  tags: Array<{ key: string; value: string | null }>;
-  labels: Array<{ key: string; value: string }>;
-  resource_limits: Array<{
-    key: string;
-    min?: string | null;
-    max?: string | null;
-  }>;
-  supported_accelerators: Array<string>;
-};
 
 const IMAGE_PAGE_LIMIT = 100;
 const NAMESPACE_LIMIT = 100;

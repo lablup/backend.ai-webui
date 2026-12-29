@@ -118,8 +118,11 @@ describe('generated search index', () => {
     // Each of these reaches >= 10 entries through transitive imports, so a
     // count-only noise filter deletes it from its own page.
     const owned: Array<[string, string]> = [
-      ['session.launcher.SharedMemory', '/project/:projectName/session/start'],
-      ['session.launcher.ClusterMode', '/project/:projectName/session/start'],
+      [
+        'session.launcher.EnvironmentVariable',
+        '/project/:projectName/session/start',
+      ],
+      ['session.launcher.Accelerator', '/project/:projectName/session/start'],
       ['data.Foldername', '/project/:projectName/data'],
       ['data.UsageMode', '/project/:projectName/data'],
       ['data.Host', '/project/:projectName/data'],

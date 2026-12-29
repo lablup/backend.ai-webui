@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import '../../__test__/matchMedia.mock.js';
-import type { Image } from '../components/ImageEnvironmentSelectFormItems';
+import type { Image } from '../types/image';
 import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
 import { renderHook, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';

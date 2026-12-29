@@ -2,18 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { RecentSearchHit } from '../../types/globalSearch';
 import { PALETTE_ACTIONS } from './actions';
 import type { PaletteActionGroup } from './actions';
 import { buildActionHits, buildHits } from './buildHits';
 import type { MenuHitSource } from './buildHits';
 import { RECENT_HIT_ID_PREFIX, warmRanker } from './rank';
 import { getSearchIndex } from './searchIndex.types';
-import type {
-  HitTranslator,
-  RecentSearchHit,
-  SearchContext,
-  SearchHit,
-} from './types';
+import type { HitTranslator, SearchContext, SearchHit } from './types';
 import { TAB_GATES, isHitVisible } from './visibility';
 import type { TFunction, i18n as I18n } from 'i18next';
 import * as _ from 'lodash-es';

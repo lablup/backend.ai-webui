@@ -21,7 +21,7 @@
 // Backend.AI client classes on globalThis.
 // Must be available before any component calls createBackendAIClient().
 // ---------------------------------------------------------------------------
-import { generateUUID } from './helper/uuid';
+import { generateUUID } from './uuid';
 import * as ai from 'backend.ai-client';
 
 (globalThis as any).BackendAIClient = ai.backend.Client;

@@ -11,7 +11,7 @@ import {
   findSessionNameProblem,
   type SessionNameProblem,
 } from '../../../hooks/useValidateSessionName';
-import type { SessionLauncherFormValue } from '../SessionLauncherPage';
+import type { SessionLauncherFormValue } from '../../../types/sessionLauncher';
 import type { VFolderMountConfigValue } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 

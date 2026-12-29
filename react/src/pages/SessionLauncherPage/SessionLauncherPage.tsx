@@ -6,11 +6,8 @@ import { App } from '../../app-shim';
 import DatePickerISO from '../../components/DatePickerISO';
 import EnvVarFormList, {
   sanitizeSensitiveEnv,
-  EnvVarFormListValue,
 } from '../../components/EnvVarFormList';
-import ImageEnvironmentSelectFormItems, {
-  ImageEnvironmentFormInput,
-} from '../../components/ImageEnvironmentSelectFormItems';
+import ImageEnvironmentSelectFormItems from '../../components/ImageEnvironmentSelectFormItems';
 import { mainContentDivRefState } from '../../components/MainLayout/MainLayout';
 import PortSelectFormItem from '../../components/PortSelectFormItem';
 import { ResourceNumbersOfSession } from '../../components/ResourceNumbersOfSession';
@@ -18,11 +15,7 @@ import ResourceAllocationFormItems from '../../components/SessionFormItems/Resou
 import SessionTemplateModal from '../../components/SessionTemplateModal';
 import { Form, type FormInstance } from '../../form-engine';
 import { formatDuration } from '../../helper';
-import { PortSelectFormValues } from '../../helper/portValues';
-import {
-  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-  ResourceAllocationFormValue,
-} from '../../helper/resourceAllocationDefaults';
+import { RESOURCE_ALLOCATION_INITIAL_FORM_VALUES } from '../../helper/resourceAllocationDefaults';
 import {
   type LauncherStepKey,
   launcherStepKeysOf,
@@ -40,6 +33,7 @@ import { useShowSessionCreationError } from '../../hooks/useShowSessionCreationE
 import { useStartSession } from '../../hooks/useStartSession';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { toProjectContext } from '../../types/projectContext';
+import type { SessionLauncherFormValue } from '../../types/sessionLauncher';
 import LaunchMultipleSessionsModal from './components/LaunchMultipleSessionsModal';
 import SessionLauncherAgentPrefillNotice from './components/SessionLauncherAgentPrefillNotice';
 import SessionLauncherValidationTour from './components/SessionLauncherErrorTourProps';
@@ -47,9 +41,7 @@ import SessionLauncherFormIncompatibleValueChecker from './components/SessionLau
 import SessionLauncherPreview from './components/SessionLauncherPreview';
 import SessionLauncherStorageStep from './components/SessionLauncherStorageStep';
 import SessionLauncherWebMCPTool from './components/SessionLauncherWebMCPTool';
-import SessionNameFormItem, {
-  SessionNameFormItemValue,
-} from './components/SessionNameFormItem';
+import SessionNameFormItem from './components/SessionNameFormItem';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
@@ -67,7 +59,6 @@ import {
   BAIFlex,
   BAIIntervalView,
   BAIUnmountAfterClose,
-  type VFolderMountConfigValue,
   useBAILogger,
   useDebounceFn,
   useErrorMessageResolver,
@@ -118,43 +109,6 @@ type SessionLauncherFormData = Omit<
   Required<OptionalFieldsOnly<SessionLauncherFormValue>>,
   'mounts'
 >;
-
-interface SessionLauncherValue {
-  sessionType: 'interactive' | 'batch';
-  batch: {
-    enabled: boolean;
-    scheduleDate?: string;
-    command?: string;
-    timeoutEnabled?: boolean;
-    timeout?: string;
-    timeoutUnit?: string;
-  };
-  allocationPreset: string;
-  envvars: EnvVarFormListValue[];
-  hpcOptimization: {
-    autoEnabled: boolean;
-    OMP_NUM_THREADS?: string;
-    OPENBLAS_NUM_THREADS?: string;
-  };
-  bootstrap_script?: string;
-  reuseIfExists?: boolean;
-}
-
-export interface SessionLauncherVFolderMountValues {
-  vfolderMounts?: VFolderMountConfigValue[];
-  /**
-   * Deprecated mount-by-name field. Only `SessionLauncherFormIncompatibleValueChecker`
-   * still reads it, to warn about and clear a stale `?formValues=` param.
-   */
-  mounts?: string[];
-}
-
-export type SessionLauncherFormValue = SessionLauncherValue &
-  SessionNameFormItemValue &
-  ImageEnvironmentFormInput &
-  ResourceAllocationFormValue &
-  SessionLauncherVFolderMountValues &
-  PortSelectFormValues;
 
 type SessionMode = 'normal' | 'inference' | 'import';
 

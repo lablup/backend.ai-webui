@@ -17,12 +17,14 @@ import {
   unquoteArgValue,
 } from '../helper/runtimeParameterArgs';
 import {
-  PresetUIType,
-  RuntimeParameterGroup,
-  RuntimeVariantPresetDef,
   RuntimeVariantPresetValueEntry,
   useRuntimeParameterSchema,
 } from '../hooks/useRuntimeParameterSchema';
+import type {
+  PresetUIType,
+  RuntimeParameterGroup,
+  RuntimeVariantPresetDef,
+} from '../types/runtimeParameter';
 import RuntimeParameterAddInput, {
   type RuntimeParamBatchPreviewEntry,
 } from './RuntimeParameterAddInput';

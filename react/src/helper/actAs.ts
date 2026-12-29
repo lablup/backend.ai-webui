@@ -10,8 +10,8 @@
  * keeps the super-admin view. The opener hands the target over through a
  * one-time nonce in `localStorage`, so a crafted link alone cannot turn it on.
  */
+import { generateUUID } from '../uuid';
 import { updateDocumentTitle } from './documentTitle';
-import { generateUUID } from './uuid';
 
 export interface ActAsTarget {
   userId: string;

@@ -4,10 +4,10 @@
  */
 'use memo';
 import { Form, FormInstance } from '../../../form-engine';
-import type { ResourceAllocationFormValue } from '../../../helper/resourceAllocationDefaults';
 import { useCurrentResourcePolicyLazyLoadQuery } from '../../../hooks/hooksUsingRelay';
 import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { useResourceLimitAndRemaining } from '../../../hooks/useResourceLimitAndRemaining';
+import type { ResourceAllocationFormValue } from '../../../types/resourceAllocation';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';

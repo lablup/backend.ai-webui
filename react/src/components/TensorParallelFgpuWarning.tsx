@@ -9,8 +9,8 @@ import {
   fgpuQuantityFromResourceSlots,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
-import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema';
 import { useRuntimeParameterSchema } from '../hooks/useRuntimeParameterSchema';
+import type { RuntimeVariantPresetDef } from '../types/runtimeParameter';
 import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import React, { Suspense } from 'react';

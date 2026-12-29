@@ -64,8 +64,8 @@ const KNOWN_MISSING_KEYS = new Set([]);
  * An entry OWNS a key when it declares it within this many import hops of the
  * route component. Ownership — not the raw entry count — decides where a
  * shared key survives: chrome (`time.*`, `button.Cancel`) is owned by many
- * pages at once, while page vocabulary (`session.launcher.SharedMemory`) is
- * owned by one or two and merely leaks deep into the rest.
+ * pages at once, while page vocabulary (`session.launcher.EnvironmentVariable`)
+ * is owned by a few and merely leaks deep into the rest.
  */
 const OWNER_DEPTH = 4;
 
@@ -83,7 +83,7 @@ const SKIP_IMPORT_EXT =
   /\.(css|scss|sass|less|svg|png|jpe?g|gif|webp|graphql|json|md|txt|woff2?)$/;
 
 /** Legacy flat URLs are redirect shims onto the canonical path — never indexed. */
-const SHIM_COMPONENT_FILES = ['react/src/legacyRedirects.tsx'];
+const SHIM_COMPONENT_FILES = ['react/src/components/legacyRedirects.tsx'];
 
 /** Route chrome: renders on the page, but its keys are not page content. */
 const ROUTE_CHROME_COMPONENTS = [
@@ -1076,8 +1076,9 @@ function applyTabOverrides(routePath, tabs) {
  *
  * A key below NOISE_THRESHOLD entries is page vocabulary by definition and is
  * kept wherever it appears. Above it, the raw count says nothing — deep
- * transitive imports put `session.launcher.SharedMemory` on 19 entries just as
- * surely as `button.Cancel` — so placement is decided by OWNERSHIP instead:
+ * transitive imports put `session.launcher.EnvironmentVariable` on 16 entries
+ * just as surely as `button.Cancel` — so placement is decided by OWNERSHIP
+ * instead:
  *
  *   owners(k) = entries declaring k within OWNER_DEPTH hops of the route
  *   - owned by >= NOISE_THRESHOLD entries -> chrome; dropped everywhere

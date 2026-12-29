@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { generateUUID } from '../../helper/uuid';
+import { generateUUID } from '../../uuid';
 import './DashboardBoardSection.css';
 import {
   addBoard,

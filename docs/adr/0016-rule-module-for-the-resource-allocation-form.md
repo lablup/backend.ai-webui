@@ -52,7 +52,7 @@ The FR-3523 loop came from the edge from `form` to `effect`. When `resourceKey` 
 
 ### 1. The rules live in `applyRule` alone
 
-- **Module**: `react/src/components/SessionFormItems/resourceAllocationRules.ts` is a function module that uses no React hooks. `getAutomaticShmem` and `pickChangedResourceValues` also live here, and `ResourceAllocationFormItems.tsx` re-exports them. The form value type `ResourceAllocationFormValue` and `AUTOMATIC_DEFAULT_SHMEM` are in `react/src/helper/resourceAllocationDefaults.ts`, and importers take them from there. `getUnavailableSlotNames` is imported from `react/src/components/ResourcePresetSelect.tsx`.
+- **Module**: `react/src/components/SessionFormItems/resourceAllocationRules.ts` is a function module that uses no React hooks. `getAutomaticShmem` and `pickChangedResourceValues` also live here, and `ResourceAllocationFormItems.tsx` re-exports them. The form value type `ResourceAllocationFormValue` is in `react/src/types/resourceAllocation.ts`, `AUTOMATIC_DEFAULT_SHMEM` is in `react/src/helper/resourceAllocationDefaults.ts`, and importers take each from its file. `getUnavailableSlotNames` is imported from `react/src/components/ResourcePresetSelect.tsx`.
 - **Signature**: `applyRule(values: ResourceValues, event: RuleEvent, ctx: RuleContext): RulePatch`. `values` is the whole form as the handler sees it, and the form engine has already written the edited field before it calls `onChange`, so `values` holds the new value.
 - **Events**: A `RuleEvent` says what happened.
 

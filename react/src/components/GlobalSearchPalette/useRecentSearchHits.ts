@@ -3,8 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
+import type { RecentSearchHit } from '../../types/globalSearch';
 import { baseHitId } from './rank';
-import type { RecentSearchHit, SearchHit } from './types';
+import type { SearchHit } from './types';
 import { useEventNotStable } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 

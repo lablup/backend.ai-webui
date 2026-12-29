@@ -7,13 +7,10 @@ import { useWebUINavigate } from '../../hooks';
 import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import type { ChatParameters } from '../../types/chat';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import AIAgentSelect from './AIAgentSelect';
-import {
-  getCustomEndpointHost,
-  type ChatModel,
-  type ChatParameters,
-} from './ChatModel';
+import { getCustomEndpointHost, type ChatModel } from './ChatModel';
 import ChatParametersButton from './ChatParametersButton';
 import type {
   DeploymentListSelectProps,

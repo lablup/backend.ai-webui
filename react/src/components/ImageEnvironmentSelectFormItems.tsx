@@ -11,15 +11,13 @@ import {
   parseImageString,
   removeArchitectureFromImageFullName,
 } from '../helper';
-import {
-  launcherImagesQueryOptions,
-  type Image,
-} from '../helper/launcherImages';
+import { launcherImagesQueryOptions } from '../helper/launcherImages';
 import { useBackendAIImageMetaData, useCurrentDomain } from '../hooks';
 import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
+import type { Image, ImageEnvironmentFormInput } from '../types/image';
 import { ImageMetaDivider, ImageTagTokens } from './ImageTags';
 import {
   DropdownMenu,
@@ -48,8 +46,6 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRelayEnvironment } from 'react-relay';
 
-export type { Image };
-
 type ImageGroup = {
   groupName: string;
   environmentGroups: {
@@ -75,16 +71,6 @@ const getDedicatedAccelerators = (image: Image | undefined): string[] => {
       (accelerator): accelerator is string => !!accelerator,
     ),
   );
-};
-
-export type ImageEnvironmentFormInput = {
-  environments: {
-    environment: string;
-    version: string;
-    image: Image | undefined;
-    manual?: string;
-    customizedTag?: string;
-  };
 };
 
 interface ImageEnvironmentSelectFormItemsProps {

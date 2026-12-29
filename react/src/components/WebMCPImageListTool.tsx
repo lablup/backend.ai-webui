@@ -4,9 +4,9 @@
  */
 import { compareImageVersions, isPrivateImage } from '../helper';
 import { launcherImagesQueryOptions } from '../helper/launcherImages';
-import type { Image as ImageNode } from '../helper/launcherImages';
 import { useCurrentDomain, useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import type { Image as ImageNode } from '../types/image';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWebMCPTool, webMCPError, type WebMCPTool } from 'backend.ai-ui';
 import * as _ from 'lodash-es';

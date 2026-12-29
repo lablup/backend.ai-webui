@@ -2,17 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  AUTOMATIC_DEFAULT_SHMEM,
-  type ResourceAllocationFormValue,
-} from '../../helper/resourceAllocationDefaults';
+import { AUTOMATIC_DEFAULT_SHMEM } from '../../helper/resourceAllocationDefaults';
 import { toExactSizeInput } from '../../helper/toExactSizeInput';
 import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import type {
   MergedResourceLimits,
   ResourcePreset,
 } from '../../hooks/useResourceLimitAndRemaining';
-import type { Image } from '../ImageEnvironmentSelectFormItems';
+import type { Image } from '../../types/image';
+import type { ResourceAllocationFormValue } from '../../types/resourceAllocation';
 import { getUnavailableSlotNames } from '../ResourcePresetSelect';
 import {
   addNumberWithUnits,
