@@ -30,6 +30,8 @@ flowchart TD
   hooks -- "function, constant, type" --> helper["helper, diagnostics, lib"]
   helper -- "store, environment, type" --> base["Base files"]
   components -. "page entry file, ADR 0024 exception" .-> pages
+  hooks -. "page entry file, ADR 0024 exception" .-> pages
+  helper -. "page entry file, ADR 0024 exception" .-> pages
 ```
 
 ### `backend.ai-ui/src`
@@ -49,14 +51,14 @@ flowchart TD
 
 A row is above the rows after it.
 
-| Layer        | Path (under `react/src/`)                                                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Entry files  | `index.tsx`, `App.tsx`, `routes.tsx`, `legacyRedirects.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                               |
-| `pages`      | `pages/`                                                                                                                                                                                   |
-| `components` | `components/`, `astryx-theme/`                                                                                                                                                             |
-| `hooks`      | `hooks/`                                                                                                                                                                                   |
-| `helper`     | `helper/`, `diagnostics/`, `lib/`                                                                                                                                                          |
-| Base files   | `global-stores.ts`, `RelayEnvironment.ts`, `jotaiStore.ts`, `uuid.ts`, `reportWebVitals.ts`, `usePromiseTracker.ts`, `types/`, `app-shim/`, `form-engine/`, `__generated__/`, `generated/` |
+| Layer        | Path (under `react/src/`)                                                                                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entry files  | `index.tsx`, `App.tsx`, `routes.tsx`, `legacyRedirects.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                                               |
+| `pages`      | `pages/`                                                                                                                                                                                                   |
+| `components` | `components/`, `astryx-theme/`                                                                                                                                                                             |
+| `hooks`      | `hooks/`                                                                                                                                                                                                   |
+| `helper`     | `helper/`, `diagnostics/`, `lib/`                                                                                                                                                                          |
+| Base files   | `global-stores.ts`, `RelayEnvironment.ts`, `jotaiStore.ts`, `uuid.ts`, `reportWebVitals.ts`, `usePromiseTracker.ts`, `ambient.d.ts`, `types/`, `app-shim/`, `form-engine/`, `__generated__/`, `generated/` |
 
 - **Entry files**: an entry file assembles the app. `components/DefaultProviders.tsx` sits in `components/` and is an entry file.
 - **Files to create**: `react/src/jotaiStore.ts` and `react/src/uuid.ts` do not exist at the time of this decision. `jotaiStore` in `components/DefaultProviders.tsx` and `helper/uuid.ts` move to these two paths.
@@ -65,33 +67,33 @@ A row is above the rows after it.
 
 ### 2. Layer order of `packages/backend.ai-ui/src`
 
-| Layer         | Path (under `packages/backend.ai-ui/src/`)                                 |
-| ------------- | -------------------------------------------------------------------------- |
-| Package entry | `index.ts`                                                                 |
-| `components`  | `components/` (with `fragments/`, `Table/`, `baiClient/`, `provider/`)     |
-| `app-shim`    | `app-shim/`                                                                |
-| `hooks`       | `hooks/`                                                                   |
-| `helper`      | `helper/`                                                                  |
-| Base folders  | `locale/`, `icons/`, `theme/`, `styles/`, `form-engine/`, `__generated__/` |
+| Layer         | Path (under `packages/backend.ai-ui/src/`)                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| Package entry | `index.ts`                                                                                                    |
+| `components`  | `components/` (with `fragments/`, `Table/`, `baiClient/`, `provider/`)                                        |
+| `app-shim`    | `app-shim/`                                                                                                   |
+| `hooks`       | `hooks/`                                                                                                      |
+| `helper`      | `helper/`                                                                                                     |
+| Base          | `locale/`, `icons/`, `theme/`, `styles/`, `form-engine/`, `__generated__/`, `astryx-theme-augmentations.d.ts` |
 
 ### 3. Direction rules
 
 - **Downward only**: a file imports files of its own layer and of lower layers. It may skip layers on the way down.
 - **Type imports**: `import type` and `import()` follow the direction too. A type that several layers use lives below all of them, for example in `types/`.
 - **File cycles**: following imports, without type imports and `import()`, leads from no file back to itself. This holds inside one layer too.
-- **Excluded files**: tests, stories and `*.doc.ts` files are outside these rules.
+- **Excluded files**: these rules cover TypeScript files. Tests, stories, `*.doc.ts` files, `react/src/setupTests.ts`, and `__test__/`, `tests/` and `astryx-docs/` of `packages/backend.ai-ui/src` are outside them.
 - **Page entry exception**: a layer below `pages` may import a page entry file `pages/<Name>Page/<Name>Page.tsx` (ADR 0024).
 - **Lint**: no lint rule checks the direction at the time of this decision. A custom rule added to `packages/eslint-config-bai` checks the direction of both packages and the package entry imports of section 5, and the remaining violations go into the baseline of [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.md).
 
 ### 4. Duties of each layer
 
-| Duty              | Place                                                                                                                                                                                                                                              |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Requests          | `pages`, `components` and `hooks` declare and commit Relay operations. The Relay network is set up in `RelayEnvironment.ts`. A REST request goes through a method of `backend.ai-client`, and a `helper` function takes the client as an argument. |
-| Permission checks | Entry files apply route access conditions. Functions that read a permission denial from a response or an error live in `helper` (`helper/forbiddenError.ts`). `components` draw the notice that permission is missing.                             |
-| Unit conversion   | It lives in `helper`. `react/src/helper/resourceSlotFormValues.ts` converts between form values and request values ([ADR 0072](0072-rounded-size-conversion-value-banned.md)).                                                                     |
-| Error messages    | `useErrorMessageResolver` in `hooks` turns a server error into a message. The `components` or `hooks` code that commits the operation shows the message.                                                                                           |
-| Form rules        | A rule that uses `t()` or a form instance lives in the `components` file that draws the form. A function that only checks a value lives in `helper`.                                                                                               |
+| Duty              | Place                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requests          | `pages`, `components` and `hooks` declare and commit the Relay operations that React hooks run. A `helper` function that runs an operation outside React hooks, with `fetchQuery`, declares it itself, as the sign-in functions, the functions that wait for a status and the image list functions do. The Relay network is set up in `RelayEnvironment.ts`. A manager REST request of a signed-in client goes through a method of `backend.ai-client`, and a `helper` function takes that client as an argument or reads `globalThis.backendaiclient`. A `helper` function sends a request that needs no signed-in client, such as the public app config or the app proxy, with `fetch`. |
+| Permission checks | Entry files apply route access conditions. Functions that read a permission denial from a response or an error live in `helper` (`helper/forbiddenError.ts`). `components` draw the notice that permission is missing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Unit conversion   | It lives in `helper`. `react/src/helper/resourceSlotFormValues.ts` converts between form values and request values ([ADR 0072](0072-rounded-size-conversion-value-banned.md)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Error messages    | `useErrorMessageResolver` in `hooks` turns a server error into a message. The `components` or `hooks` code that commits the operation shows the message.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Form rules        | A rule that uses `t()` or a form instance lives in the `components` file that draws the form. A function that only checks a value lives in `helper`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 5. No import of the package entry
 
@@ -105,9 +107,10 @@ A row is above the rows after it.
 
 ### 7. Preload after sign-in
 
-- **Callback owner**: `routes.tsx` passes `preloadAfterSignIn` of `preload.ts` as the `onManagerSupported` prop. `STokenLoginBoundary` has this prop, and `LoginView` gets it.
+- **Callback owner**: `routes.tsx` passes `preloadAfterSignIn` of `preload.ts` as the `onManagerSupported` prop to `STokenLoginBoundary`, which has this prop, and to `LoginView` of the login routes that lead to the shell, which gets it.
 - **No direct import**: `components` do not import `preload.ts`. The preload still runs after the manager version check, as [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md) says.
-- **Replaced prop**: the `onManagerSupported` prop of `LoginView` replaces the `waitForMainLayout` prop that the Callers item of ADR 0052 names.
+- **Panel closing and preload**: the `waitForMainLayout` prop of `LoginView` stays and only decides when the login panel closes. `LoginView` preloads only when it receives `onManagerSupported`. A login route without the shell passes `waitForMainLayout={false}` and no callback.
+- **Sentences to change**: the Callers item of ADR 0052 and the "Login routes without the shell" item of [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md) say that `waitForMainLayout` decides the preload. The PR that changes the code changes both sentences.
 
 ## Rejected alternatives
 
@@ -131,7 +134,7 @@ A row is above the rows after it.
 ## Sources
 
 - GitHub issue [#11969](https://github.com/lablup/backend.ai-webui/issues/11969), decided on 2026-12-29.
-- Related: [ADR 0024](0024-per-page-placement-by-usage-count.md) (page entry file imports), [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.md), [ADR 0072](0072-rounded-size-conversion-value-banned.md).
+- Related: [ADR 0024](0024-per-page-placement-by-usage-count.md) (page entry file imports), [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md), [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.md), [ADR 0072](0072-rounded-size-conversion-value-banned.md).
 
 ## Glossary
 

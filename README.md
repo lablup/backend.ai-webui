@@ -264,12 +264,12 @@ If your branch name contains an `FR-XXXX` issue number, the URL is `https://fr-X
 | `bash scripts/verify.sh`    | Run Relay + Lint + Format + TypeScript checks (parallel lanes; `VERIFY_TESTS=1` adds Vitest) |
 | `pnpm run electron:d`       | Run Electron in dev mode                                       |
 | `pnpm run electron:d:hmr`   | Run Electron in dev mode with HMR (live debug)                 |
-| `pnpm run test`             | Jest unit tests (root: scripts/, src/)                         |
-| `cd react && pnpm run test` | Jest unit tests for React app                                  |
+| `pnpm run test`             | Vitest unit tests (root: scripts/, src/)                       |
+| `cd react && pnpm run test` | Vitest unit tests for React app                                |
 
 ### Unit Testing
 
-The project uses `Playwright` as E2E testing framework and `Jest` as JavaScript testing framework.
+The project uses `Playwright` as E2E testing framework and `Vitest` as JavaScript testing framework.
 
 #### Playwright test
 
@@ -305,7 +305,7 @@ On another terminal:
 $ pnpm run test      # Run tests (tests are located in `tests` directory)
 ```
 
-#### Jest test
+#### Vitest test
 
 To perform JavaScript test,
 On a terminal;
