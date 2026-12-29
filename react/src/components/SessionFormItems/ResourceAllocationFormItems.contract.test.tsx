@@ -4,9 +4,8 @@
  */
 import '../../../__test__/matchMedia.mock.js';
 import { Form } from '../../form-engine';
-import ResourceAllocationFormItems, {
-  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-} from './ResourceAllocationFormItems';
+import { RESOURCE_ALLOCATION_INITIAL_FORM_VALUES } from '../../helper/resourceAllocationDefaults';
+import ResourceAllocationFormItems from './ResourceAllocationFormItems';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';

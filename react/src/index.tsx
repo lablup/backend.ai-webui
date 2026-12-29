@@ -6,7 +6,6 @@
 // This import has side effects: it instantiates the four singleton stores
 // and assigns them to globalThis for backward compatibility with Lit code.
 import App from './App';
-import { jotaiStore } from './components/DefaultProviders';
 import './global-stores';
 import {
   adoptActAsHandoff,
@@ -16,6 +15,7 @@ import {
 import { loadCustomThemeConfig } from './helper/customThemeConfig';
 import { updateDocumentTitle } from './helper/documentTitle';
 import { ThemeModeProvider } from './hooks/useThemeMode';
+import { jotaiStore } from './jotaiStore';
 import reportWebVitals from './reportWebVitals';
 // Last eager stylesheet; StyleX output is appended to it.
 import './stylex-output.css';

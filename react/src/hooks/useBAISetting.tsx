@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ChatParameters } from '../components/Chat/ChatModel';
-import { jotaiStore } from '../components/DefaultProviders';
 import type { RecentSearchHit } from '../components/GlobalSearchPalette/types';
 import { backendaiOptions } from '../global-stores';
 import { BAIAppearanceConfig } from '../helper/customThemeConfig';
@@ -15,6 +14,7 @@ import {
   USER_SETTING_STORAGE_PREFIX,
   USER_SETTINGS_CONFIG_KEY,
 } from '../helper/userSettingsAppConfig';
+import { jotaiStore } from '../jotaiStore';
 import type { AgentEndpointBindings, AgentProfile } from './useAIAgent';
 import { applyMyUserConfig, myAppConfigState } from './useAppConfig';
 import { type BAIBoardItem, BAITableColumnOverrideRecord } from 'backend.ai-ui';

@@ -4,9 +4,9 @@
  */
 import type { AdminRuntimeVariantDetailPageQuery } from '../../__generated__/AdminRuntimeVariantDetailPageQuery.graphql';
 import { ResourceNumbersOfSession } from '../../components/ResourceNumbersOfSession';
-import type { ResourceAllocationFormValue } from '../../components/SessionFormItems/ResourceAllocationFormItems';
 import { parseModelDefinition } from '../../helper/deploymentRevisionJson';
 import { buildPath } from '../../helper/pathBuilder';
+import type { ResourceAllocationFormValue } from '../../helper/resourceAllocationDefaults';
 import { useWebUINavigate } from '../../hooks';
 import { useBAIOffsetPageState } from '../../hooks/reactPaginationQueryOptions';
 import { Heading } from '@lablup/ui-common/Heading';

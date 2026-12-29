@@ -48,13 +48,9 @@ const { mockRequest } = vi.hoisted(() => ({
   mockRequest: vi.fn(),
 }));
 
-vi.mock('../helper', async (importOriginal) => {
-  const originalModule = await importOriginal<typeof import('../helper')>();
-  return {
-    ...originalModule,
-    useBaiSignedRequestWithPromise: () => mockRequest,
-  };
-});
+vi.mock('../hooks/useBaiSignedRequestWithPromise', () => ({
+  useBaiSignedRequestWithPromise: () => mockRequest,
+}));
 
 vi.mock('../hooks/useCurrentUserProjectRoles', () => ({
   useCurrentUserProjectRoles: () => ({

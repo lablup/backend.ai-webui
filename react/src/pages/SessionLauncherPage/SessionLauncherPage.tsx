@@ -16,13 +16,14 @@ import PortSelectFormItem, {
   PortSelectFormValues,
 } from '../../components/PortSelectFormItem';
 import { ResourceNumbersOfSession } from '../../components/ResourceNumbersOfSession';
-import ResourceAllocationFormItems, {
-  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-  ResourceAllocationFormValue,
-} from '../../components/SessionFormItems/ResourceAllocationFormItems';
+import ResourceAllocationFormItems from '../../components/SessionFormItems/ResourceAllocationFormItems';
 import SessionTemplateModal from '../../components/SessionTemplateModal';
 import { Form, type FormInstance } from '../../form-engine';
 import { formatDuration } from '../../helper';
+import {
+  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
+  ResourceAllocationFormValue,
+} from '../../helper/resourceAllocationDefaults';
 import {
   type LauncherStepKey,
   launcherStepKeysOf,

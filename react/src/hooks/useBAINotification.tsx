@@ -2,21 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useWebUINavigate } from '.';
 import { BAINodeNotificationItemFragment$key } from '../__generated__/BAINodeNotificationItemFragment.graphql';
-import BAINodeNotificationItem from '../components/BAINodeNotificationItem';
 import { SSEEventHandlerTypes, listenToBackgroundTask } from '../helper';
 import { useBAISettingUserState } from './useBAISetting';
-import {
-  toBAINotificationStackItems,
-  BAINotificationStack,
-} from 'backend.ai-ui';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import * as _ from 'lodash-es';
 import React, {
   Key,
   ReactNode,
-  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -24,11 +17,6 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { To, createPath } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
-
-// Only multi-step background tasks use it, so it loads with the first one.
-const BAIMultiStepNotificationItem = React.lazy(
-  () => import('../components/BAIMultiStepNotificationItem'),
-);
 
 /**
  * Keys that have already been announced. Its only remaining job is the
@@ -181,78 +169,6 @@ function _upsertDesktopNotification(
     }
   };
 }
-
-/**
- * The floating notification stack — the whole visible half of this module.
- *
- * Ticket 29 replaced the imperative `app.notification.open()/destroy()` effect
- * with this component: the jotai list IS the rendered state, so there is no
- * second source of truth to keep in sync (the class of bug that produced the
- * "zombie re-open" and the `setHoverKeys` render loop this file used to guard
- * against). `NotificationHost` mounts it once, app-wide.
- *
- * The presentation lives in `BAINotificationStack`; the mapping in
- * `BAINotificationStackAdapter`. Everything routed, translated or Relay-bound
- * is injected from here, which is why those two stay antd-free.
- */
-export const BAINotificationStackHost: React.FC = () => {
-  'use memo';
-  const _notifications = useAtomValue(notificationListState);
-  const { closeNotification } = useSetBAINotification();
-  const webuiNavigate = useWebUINavigate();
-  const { t } = useTranslation();
-
-  const items = toBAINotificationStackItems(_notifications, {
-    onNavigate: (notification) => {
-      if (notification.to) {
-        webuiNavigate(notification.to);
-      }
-      closeNotification(notification.key);
-    },
-    getActionText: (notification) =>
-      notification.toText ??
-      (notification.toTextKey
-        ? t(notification.toTextKey)
-        : t('notification.SeeDetail')),
-    cancelText: t('button.Cancel'),
-    retryText: t('button.Retry'),
-    // `node` and `multiStep` render a complete notice of their own (folder /
-    // session link, status tag, step list), so they take the body outright.
-    renderContent: (notification) =>
-      notification.node ? (
-        <BAINodeNotificationItem
-          notification={notification}
-          nodeFrgmt={notification.node}
-        />
-      ) : notification.multiStep ? (
-        <Suspense fallback={null}>
-          <BAIMultiStepNotificationItem
-            notification={notification}
-            onRetry={notification.onRetry ?? undefined}
-            onCancel={notification.onCancel ?? undefined}
-          />
-        </Suspense>
-      ) : null,
-    // Only the general notice needs the disclosure wired here — the two
-    // renderers above draw their own `extraDescription`.
-    renderExtra: (notification) =>
-      notification.node || notification.multiStep
-        ? null
-        : notification.extraDescription,
-  });
-
-  return (
-    <BAINotificationStack
-      // Newest last = newest nearest the corner, as antd's `bottomRight`
-      // stack ordered it (the jotai list is newest-first).
-      notifications={items.reverse()}
-      onClose={closeNotification}
-      // FR-3829: keep the floating stack short. The rest stay in the
-      // notification drawer and render as the visible ones close.
-      maxVisible={MAX_VISIBLE_NOTIFICATIONS}
-    />
-  );
-};
 
 /**
  * Custom hook that listens to background tasks and updates notifications

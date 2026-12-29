@@ -4,7 +4,7 @@
  */
 import type { useResourceLimitAndRemainingQuery } from '../__generated__/useResourceLimitAndRemainingQuery.graphql';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
-import { AUTOMATIC_DEFAULT_SHMEM } from '../components/SessionFormItems/ResourceAllocationFormItems';
+import { AUTOMATIC_DEFAULT_SHMEM } from '../helper/resourceAllocationDefaults';
 import { useResourceSlots } from '../hooks/backendai';
 import { useResourceGroupIdByName } from './useSessionResourcePresets';
 import { useEffectiveLoginConfig } from './useWebUIConfig';

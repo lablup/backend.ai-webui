@@ -30,7 +30,7 @@ vi.mock('./loginBootstrap', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./loginBootstrap')>()),
   probeLoginSession: vi.fn(),
 }));
-vi.mock('../components/DefaultProviders', async () => ({
+vi.mock('../jotaiStore', async () => ({
   jotaiStore: (await import('jotai')).createStore(),
 }));
 vi.mock('../RelayEnvironment', async () => {
@@ -42,7 +42,7 @@ const environment = RelayEnvironment as unknown as RelayMockEnvironment;
 
 // One real store per file: start every test from empty settings layers.
 beforeEach(async () => {
-  const { jotaiStore } = await import('../components/DefaultProviders');
+  const { jotaiStore } = await import('../jotaiStore');
   const {
     baseLoginConfigState,
     domainWebUISettingsState,
@@ -162,7 +162,7 @@ describe('connectViaGQL', () => {
   });
 
   test("layers the domain's settings document from the same read onto the config", async () => {
-    const { jotaiStore } = await import('../components/DefaultProviders');
+    const { jotaiStore } = await import('../jotaiStore');
     const { loginConfigState } = await import('../hooks/useWebUIConfig');
     queueResponses([
       meWith(

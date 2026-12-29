@@ -127,8 +127,6 @@ vi.mock('./SessionFormItems/ResourceAllocationFormItems', async () => {
           ),
         ),
       ),
-    RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: {},
-    AUTOMATIC_DEFAULT_SHMEM: '64m',
   };
 });
 

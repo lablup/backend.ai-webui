@@ -25,11 +25,7 @@ import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpene
 import ImageEnvironmentSelectFormItems, {
   type ImageEnvironmentFormInput,
 } from '../../../components/ImageEnvironmentSelectFormItems';
-import ResourceAllocationFormItems, {
-  AUTOMATIC_DEFAULT_SHMEM,
-  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-  type ResourceAllocationFormValue,
-} from '../../../components/SessionFormItems/ResourceAllocationFormItems';
+import ResourceAllocationFormItems from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import {
   getSupportedAcceleratorTypes,
   type RuleContext,
@@ -41,6 +37,11 @@ import {
   entriesToJson,
   jsonToEntries,
 } from '../../../helper/deploymentRevisionJson';
+import {
+  AUTOMATIC_DEFAULT_SHMEM,
+  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
+  type ResourceAllocationFormValue,
+} from '../../../helper/resourceAllocationDefaults';
 import {
   toResourceSlotFormValue,
   toResourceSlotQuantityInput,
