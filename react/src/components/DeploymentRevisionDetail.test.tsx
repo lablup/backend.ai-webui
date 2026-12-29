@@ -31,12 +31,22 @@ vi.mock('./SourceCodeView', () => ({ default: () => null }));
 
 type RevisionStatus = ComponentProps<typeof DeploymentRevisionDetail>['status'];
 
-const TestRenderer = ({ status }: { status?: RevisionStatus }) => {
+type DetailProps = Pick<
+  ComponentProps<typeof DeploymentRevisionDetail>,
+  'status' | 'isModelDeployment'
+>;
+
+const TestRenderer = (props: DetailProps) => {
   const data = useLazyLoadQuery<DeploymentRevisionDetailTestQuery>(
     graphql`
       query DeploymentRevisionDetailTestQuery @relay_test_operation {
         deploymentRevision(id: "00000000-0000-0000-0000-000000000001") {
           ...DeploymentRevisionDetail_revision
+        }
+        modelDeployment(id: "00000000-0000-0000-0000-000000000002") {
+          currentRevision {
+            ...DeploymentRevisionDetail_modelRevision
+          }
         }
       }
     `,
@@ -45,27 +55,30 @@ const TestRenderer = ({ status }: { status?: RevisionStatus }) => {
   return data.deploymentRevision ? (
     <DeploymentRevisionDetail
       revisionFrgmt={data.deploymentRevision}
-      status={status}
+      modelRevisionFrgmt={data.modelDeployment?.currentRevision}
+      {...props}
     />
   ) : null;
 };
 
 const renderDetail = (
   status?: RevisionStatus,
-  modelMountConfig: object | null = {
-    definitionPath: 'custom-definition.yaml',
+  modelRevision: object | null = {
+    modelMountConfig: { definitionPath: 'custom-definition.yaml' },
   },
+  isModelDeployment = true,
 ) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      DeploymentRevision: () => ({ modelMountConfig }),
+      ModelDeployment: () => ({ currentRevision: modelRevision }),
+      ModelRevision: () => modelRevision ?? {},
     }),
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
-        <TestRenderer status={status} />
+        <TestRenderer status={status} isModelDeployment={isModelDeployment} />
       </Suspense>
     </RelayEnvironmentProvider>,
   );
@@ -115,18 +128,54 @@ describe('DeploymentRevisionDetail status badge', () => {
 });
 
 describe('DeploymentRevisionDetail model rows', () => {
+  it('reads their values from the model revision', async () => {
+    renderDetail('none', {
+      modelMountConfig: {
+        vfolderId: 'folder-id',
+        mountDestination: '/models',
+        vfolder: { entityId: 'folder-id', name: 'llama' },
+      },
+      runtimeVariant: {
+        name: 'vllm',
+        presets: { items: [{ entityId: 'p1', displayName: 'DType' }] },
+      },
+      presetValues: [{ runtimeVariantPresetId: 'p1', value: 'bf16' }],
+      modelDefinitionOverride: {
+        models: [{ name: 'llama-7b', model_path: '/models/llama' }],
+      },
+    });
+    expect(await screen.findByText('vllm')).toBeInTheDocument();
+    expect(screen.getByText('- DType: bf16')).toBeInTheDocument();
+    expect(screen.getByText('/models')).toBeInTheDocument();
+    expect(screen.getByText('llama-7b')).toBeInTheDocument();
+    expect(screen.getByText('/models/llama')).toBeInTheDocument();
+  });
+
   it('keeps them for a model revision whose folder is purged', async () => {
-    renderDetail('none', { vfolderId: null, vfolder: null });
+    renderDetail('none', {
+      modelMountConfig: { vfolderId: null, vfolder: null },
+    });
     expect(
       await screen.findByText('deployment.ModelFolder'),
     ).toBeInTheDocument();
   });
 
-  it('drops them for a revision that names no model', async () => {
+  it('keeps them as `-` for a revision without a model revision', async () => {
     renderDetail('current', null);
+    expect(
+      await screen.findByText('deployment.ModelFolder'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('deployment.RuntimeVariant')).toBeInTheDocument();
+  });
+
+  it('drops them for a general deployment', async () => {
+    renderDetail('current', null, false);
     expect(await screen.findByText('deployment.Current')).toBeInTheDocument();
     expect(
       screen.queryByText('deployment.ModelFolder'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.RuntimeVariant'),
     ).not.toBeInTheDocument();
   });
 });

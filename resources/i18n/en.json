@@ -1418,6 +1418,7 @@
     "ApplyConfirm": "Apply selected revision #{{revisionNumber}}?",
     "ApplyDisabled": "Cannot select the current revision or one that is being applied.",
     "ApplyDisabledDeploymentStopped": "Cannot apply a revision while the deployment is stopped.",
+    "ApplyDisabledRecentOnly": "Only the 100 most recent revisions can be applied.",
     "ApplyDisabledWhileRollingBack": "Cannot apply a revision while a rollback is in progress.",
     "ApplyRevision": "Apply revision",
     "ApplyRevisionNumber": "Apply #{{revisionNumber}}",

@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Appliquer la Revision #{{revisionNumber}} sélectionnée ?",
     "ApplyDisabled": "Impossible de sélectionner une Revision en cours de déploiement ou déjà déployée.",
     "ApplyDisabledDeploymentStopped": "Impossible d'appliquer une révision tant que le déploiement est arrêté.",
+    "ApplyDisabledRecentOnly": "Seules les 100 révisions les plus récentes peuvent être appliquées.",
     "ApplyDisabledWhileRollingBack": "Impossible d'appliquer une révision pendant une restauration.",
     "ApplyRevision": "Appliquer la Revision",
     "ApplyRevisionNumber": "Appliquer #{{revisionNumber}}",

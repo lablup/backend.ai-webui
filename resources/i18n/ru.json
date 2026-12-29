@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Применить выбранную Revision #{{revisionNumber}}?",
     "ApplyDisabled": "Нельзя выбрать Revision, которая находится в процессе развёртывания или уже развёрнута.",
     "ApplyDisabledDeploymentStopped": "Невозможно применить ревизию, пока развёртывание остановлено.",
+    "ApplyDisabledRecentOnly": "Применить можно только 100 последних ревизий.",
     "ApplyDisabledWhileRollingBack": "Невозможно применить ревизию во время отката.",
     "ApplyRevision": "Применить Revision",
     "ApplyRevisionNumber": "Применить #{{revisionNumber}}",

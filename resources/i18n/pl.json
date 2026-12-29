@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Zastosować wybraną Revision #{{revisionNumber}}?",
     "ApplyDisabled": "Nie można wybrać Revision, która jest właśnie wdrażana lub jest aktualnie wdrożona.",
     "ApplyDisabledDeploymentStopped": "Nie można zastosować wersji, gdy wdrożenie jest zatrzymane.",
+    "ApplyDisabledRecentOnly": "Można zastosować tylko 100 najnowszych wersji.",
     "ApplyDisabledWhileRollingBack": "Nie można zastosować wersji w trakcie wycofywania.",
     "ApplyRevision": "Zastosuj Revision",
     "ApplyRevisionNumber": "Zastosuj #{{revisionNumber}}",

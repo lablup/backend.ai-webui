@@ -2,7 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { DeploymentAddRevisionModalAddModelRevisionMutation } from '../__generated__/DeploymentAddRevisionModalAddModelRevisionMutation.graphql';
+import type {
+  DeploymentAddRevisionModalAddModelRevisionMutation,
+  DeploymentAddRevisionModalAddModelRevisionMutation$data,
+} from '../__generated__/DeploymentAddRevisionModalAddModelRevisionMutation.graphql';
 import type {
   DeploymentAddRevisionModalAddMutation,
   DeploymentAddRevisionModalAddMutation$data,
@@ -239,6 +242,10 @@ export type DeploymentAddRevisionModalCreatedRevision = NonNullable<
   DeploymentAddRevisionModalAddMutation$data['addDeploymentRevision']
 >;
 
+// The model revision `addModelRevision` returns, for the same drawer.
+export type DeploymentAddRevisionModalCreatedModelRevision =
+  DeploymentAddRevisionModalAddModelRevisionMutation$data['addModelRevision'];
+
 interface DeploymentAddRevisionModalProps extends BAIModalProps {
   // `createdRevision` is the fragment ref of the revision just added (taken
   // straight from the `addDeploymentRevision` mutation response). The caller uses
@@ -247,6 +254,7 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
   onRequestClose: (
     success?: boolean,
     createdRevision?: DeploymentAddRevisionModalCreatedRevision | null,
+    createdModelRevision?: DeploymentAddRevisionModalCreatedModelRevision | null,
   ) => void;
   /** The deployment the revision is added to. Omitted in the first-revision mode. */
   deploymentFrgmt?: DeploymentAddRevisionModal_deployment$key | null;
@@ -921,6 +929,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       ) {
         addModelRevision(modelDeploymentId: $modelDeploymentId, input: $input) {
           id
+          ...DeploymentRevisionDetail_modelRevision
           deploymentRevision {
             id
             ...DeploymentRevisionDetail_revision
@@ -1898,7 +1907,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }
           submittedForm.resetFields();
           message.success(t('deployment.RevisionAdded'));
-          onRequestClose(true, response.addModelRevision.deploymentRevision);
+          onRequestClose(
+            true,
+            response.addModelRevision.deploymentRevision,
+            response.addModelRevision,
+          );
         },
         onError: (error) => {
           if (parseForbiddenCode(getErrorCode(error))) {

@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Áp dụng Revision #{{revisionNumber}} đã chọn?",
     "ApplyDisabled": "Không thể chọn Revision đang được triển khai hoặc đã được triển khai hiện tại.",
     "ApplyDisabledDeploymentStopped": "Không thể áp dụng bản sửa đổi khi triển khai đã dừng.",
+    "ApplyDisabledRecentOnly": "Chỉ có thể áp dụng 100 bản sửa đổi gần đây nhất.",
     "ApplyDisabledWhileRollingBack": "Không thể áp dụng bản sửa đổi khi đang khôi phục.",
     "ApplyRevision": "Áp dụng Revision",
     "ApplyRevisionNumber": "Áp dụng #{{revisionNumber}}",

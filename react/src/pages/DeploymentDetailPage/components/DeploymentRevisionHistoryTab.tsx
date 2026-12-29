@@ -2,9 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { DeploymentRevisionHistoryTabActivateModelMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateModelMutation.graphql';
 import { DeploymentRevisionHistoryTabActivateMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateMutation.graphql';
 import { DeploymentRevisionHistoryTabComparePairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabComparePairQuery.graphql';
 import {
+  DeploymentRevisionFilter,
   DeploymentRevisionHistoryTabListQuery,
   DeploymentRevisionOrderBy,
 } from '../../../__generated__/DeploymentRevisionHistoryTabListQuery.graphql';
@@ -18,11 +20,7 @@ import { convertToV2OrderBy } from '../../../helper';
 import { deploymentKindOf } from '../../../helper/deploymentKind';
 import { parseModelDefinition } from '../../../helper/deploymentRevisionJson';
 import { buildPath } from '../../../helper/pathBuilder';
-import {
-  useCurrentDomain,
-  useSuspendedBackendaiClient,
-  useWebUINavigate,
-} from '../../../hooks';
+import { useCurrentDomain, useWebUINavigate } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import GeneralDeploymentModal from '../../DeploymentListPage/components/GeneralDeploymentModal';
@@ -50,12 +48,10 @@ import {
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
-  BAIScopedVFolderSelect,
-  mountableVFolderScope,
-  notDeletedVFolderFilter,
   INITIAL_FETCH_KEY,
   isDeploymentInStoppedCategory,
   isValidUUID,
+  toV2GraphQLFilter,
   useBAILogger,
   useFetchKey,
   type BAIColumnType,
@@ -98,6 +94,10 @@ type RevisionNode = NonNullable<
   >['items'][number]
 >;
 
+type ModelRevisionNode = NonNullable<
+  DeploymentRevisionHistoryTabListQuery['response']['modelDeployment']
+>['revisions']['items'][number];
+
 type RollbackTarget = Pick<RevisionNode, 'id' | 'fieldId' | 'revisionNumber'>;
 
 const availableRevisionSorterKeys = ['revisionNumber', 'createdAt'] as const;
@@ -115,6 +115,8 @@ export interface DeploymentRevisionHistoryTabProps {
 interface RevisionCompareFromUrlProps {
   deploymentId: string;
   fieldIds: ReadonlyArray<string>;
+  modelRevisions: ReadonlyArray<ModelRevisionNode>;
+  isModelDeployment: boolean;
   currentRevisionId?: string | null;
   deployingRevisionId?: string | null;
   showsUnchanged: boolean;
@@ -128,6 +130,7 @@ interface RevisionCompareFromUrlProps {
 const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
   deploymentId,
   fieldIds,
+  modelRevisions,
   applyDisabledReasonOf,
   onApply,
   onClose,
@@ -172,6 +175,12 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
       onClose={onClose}
       leftRevisionFrgmt={left}
       rightRevisionFrgmt={right}
+      leftModelRevisionFrgmt={_.find(modelRevisions, {
+        deploymentRevisionId: left.fieldId,
+      })}
+      rightModelRevisionFrgmt={_.find(modelRevisions, {
+        deploymentRevisionId: right.fieldId,
+      })}
       applyDisabledReason={applyDisabledReasonOf(right.fieldId, right.id)}
       // Apply replaces the current revision, so it is offered only when the diff starts there.
       onApply={
@@ -198,7 +207,6 @@ const DeploymentRevisionHistoryTab: React.FC<
 > = ({ deploymentFrgmt, deploymentId, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -264,20 +272,6 @@ const DeploymentRevisionHistoryTab: React.FC<
         desiredState
         projectId
         managedBy
-        currentRevision {
-          runtimeVariantId
-          modelDefinition
-          modelMountConfig {
-            vfolderId
-          }
-        }
-        targetRevision {
-          runtimeVariantId
-          modelDefinition
-          modelMountConfig {
-            vfolderId
-          }
-        }
         ...DeploymentAddRevisionModal_deployment
         ...GeneralDeploymentModal_deployment
       }
@@ -303,9 +297,12 @@ const DeploymentRevisionHistoryTab: React.FC<
   const parseRevisionFilter = (filter: string | null) => {
     if (!filter) return null;
     try {
-      const parsed = JSON.parse(filter);
+      // A link saved before may still name the removed model folder filter.
+      const parsed = JSON.parse(filter, (key, value) =>
+        key === 'modelVfolderId' ? undefined : value,
+      );
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-        ? parsed
+        ? (toV2GraphQLFilter<DeploymentRevisionFilter>(parsed) ?? null)
         : null;
     } catch {
       return null;
@@ -339,7 +336,7 @@ const DeploymentRevisionHistoryTab: React.FC<
     (fetchKey === undefined || fetchKey === INITIAL_FETCH_KEY) &&
     internalFetchKey === INITIAL_FETCH_KEY;
 
-  const { deployment: listData } =
+  const { deployment: listData, modelDeployment } =
     useLazyLoadQuery<DeploymentRevisionHistoryTabListQuery>(
       graphql`
         query DeploymentRevisionHistoryTabListQuery(
@@ -348,6 +345,7 @@ const DeploymentRevisionHistoryTab: React.FC<
           $orderBy: [DeploymentRevisionOrderBy!]
           $limit: Int
           $offset: Int
+          $isModelDeployment: Boolean!
         ) {
           deployment(id: $deploymentId) {
             currentRevisionId
@@ -369,25 +367,11 @@ const DeploymentRevisionHistoryTab: React.FC<
                 createdAt
                 clusterMode
                 clusterSize
-                runtimeVariant {
-                  name
-                }
-                modelDefinition
                 startupCommand
-                revisionPreset {
-                  name
-                }
                 image {
                   id
                   name
                   architecture
-                }
-                modelMountConfig {
-                  vfolderId
-                  vfolder {
-                    entityId
-                    name
-                  }
                 }
                 ...DeploymentRevisionDetail_revision
                 ...DeploymentAddRevisionModal_revisionSource
@@ -395,9 +379,34 @@ const DeploymentRevisionHistoryTab: React.FC<
               }
             }
           }
+          # The model values of a row. A revision past the 100 newest has none.
+          modelDeployment(id: $deploymentId) @include(if: $isModelDeployment) {
+            revisions(limit: 100) {
+              items {
+                fieldId
+                deploymentRevisionId
+                runtimeVariant {
+                  name
+                }
+                revisionPreset {
+                  name
+                }
+                modelDefinitionOverride
+                modelMountConfig {
+                  vfolderId
+                  vfolder {
+                    entityId
+                    name
+                  }
+                }
+                ...DeploymentRevisionDetail_modelRevision
+                ...DeploymentRevisionCompareDrawer_modelRevision
+              }
+            }
+          }
         }
       `,
-      { deploymentId, ...queryVars },
+      { deploymentId, isModelDeployment, ...queryVars },
       {
         fetchKey: combinedFetchKey,
         fetchPolicy: isInitialFetch ? 'store-and-network' : 'network-only',
@@ -427,6 +436,45 @@ const DeploymentRevisionHistoryTab: React.FC<
       }
     `);
 
+  const [commitActivateModel] =
+    useMutation<DeploymentRevisionHistoryTabActivateModelMutation>(graphql`
+      mutation DeploymentRevisionHistoryTabActivateModelMutation(
+        $modelDeploymentId: UUID!
+        $input: ActivateModelRevisionInput!
+      ) {
+        activateModelRevision(
+          modelDeploymentId: $modelDeploymentId
+          input: $input
+        ) {
+          id
+          currentRevisionId
+          currentRevision {
+            id
+            deploymentRevisionId
+            ...DeploymentRevisionDetail_modelRevision
+          }
+          deployment {
+            id
+            currentRevisionId
+            targetRevisionId
+            desiredState
+            currentRevision {
+              id
+              ...DeploymentRevisionDetail_revision
+            }
+            targetRevision {
+              id
+              ...DeploymentRevisionDetail_revision
+            }
+          }
+        }
+      }
+    `);
+
+  const modelRevisions = modelDeployment?.revisions.items ?? [];
+  const modelRevisionOf = (deploymentRevisionId: string) =>
+    _.find(modelRevisions, { deploymentRevisionId });
+
   const currentRevisionId = listData?.currentRevisionId;
   const deployingRevisionId = listData?.targetRevisionId;
   const revisionHistory = listData?.revisions;
@@ -451,12 +499,11 @@ const DeploymentRevisionHistoryTab: React.FC<
   const handleRollback = (revision: RollbackTarget): Promise<boolean> => {
     return new Promise<boolean>((resolve) => {
       setRollingBackRevisionId(revision.id);
-      commitActivate({
-        variables: {
-          deploymentId: deployment.entityId,
-          input: { revisionId: revision.fieldId },
-        },
-        onCompleted: (_res, errors) => {
+      const callbacks = {
+        onCompleted: (
+          _res: unknown,
+          errors: ReadonlyArray<{ message: string }> | null | undefined,
+        ) => {
           setRollingBackRevisionId(null);
           if (errors && errors.length > 0) {
             logger.error(errors[0]);
@@ -472,12 +519,32 @@ const DeploymentRevisionHistoryTab: React.FC<
           handleRefresh();
           resolve(true);
         },
-        onError: (error) => {
+        onError: (error: Error) => {
           setRollingBackRevisionId(null);
           logger.error(error);
           message.error(error?.message || t('general.ErrorOccurred'));
           resolve(false);
         },
+      };
+      if (isModelDeployment) {
+        commitActivateModel({
+          variables: {
+            modelDeploymentId: deployment.entityId,
+            // Apply is disabled for a row without a model revision.
+            input: {
+              revisionId: modelRevisionOf(revision.fieldId)?.fieldId ?? '',
+            },
+          },
+          ...callbacks,
+        });
+        return;
+      }
+      commitActivate({
+        variables: {
+          deploymentId: deployment.entityId,
+          input: { revisionId: revision.fieldId },
+        },
+        ...callbacks,
       });
     });
   };
@@ -488,9 +555,11 @@ const DeploymentRevisionHistoryTab: React.FC<
       ? t('deployment.ApplyDisabled')
       : isDeploymentStopped
         ? t('deployment.ApplyDisabledDeploymentStopped')
-        : rollingBackRevisionId === recordId
-          ? t('deployment.ApplyDisabledWhileRollingBack')
-          : undefined;
+        : isModelDeployment && !modelRevisionOf(fieldId)
+          ? t('deployment.ApplyDisabledRecentOnly')
+          : rollingBackRevisionId === recordId
+            ? t('deployment.ApplyDisabledWhileRollingBack')
+            : undefined;
 
   // The drawer also blocks Apply while any rollback runs, not only this revision's.
   const drawerApplyDisabledReason = drawerRevision
@@ -700,8 +769,11 @@ const DeploymentRevisionHistoryTab: React.FC<
             title: t('deployment.ModelFolder'),
             key: 'modelFolder',
             render: (_value, record) => {
-              const vfolder = record.modelMountConfig?.vfolder;
-              const vfolderId = record.modelMountConfig?.vfolderId;
+              const mountConfig = modelRevisionOf(
+                record.fieldId,
+              )?.modelMountConfig;
+              const vfolder = mountConfig?.vfolder;
+              const vfolderId = mountConfig?.vfolderId;
               if (!vfolder && !vfolderId) return '-';
               if (vfolder) {
                 return (
@@ -717,19 +789,23 @@ const DeploymentRevisionHistoryTab: React.FC<
           {
             title: t('deployment.RuntimeVariant'),
             key: 'runtimeVariantName',
-            render: (_value, record) => record.runtimeVariant?.name ?? '-',
+            render: (_value, record) =>
+              modelRevisionOf(record.fieldId)?.runtimeVariant?.name ?? '-',
           },
           {
             title: t('modelStore.Preset'),
             key: 'revisionPreset',
-            render: (_value, record) => record.revisionPreset?.name ?? '-',
+            render: (_value, record) =>
+              modelRevisionOf(record.fieldId)?.revisionPreset?.name ?? '-',
           },
           {
             title: t('deployment.ModelVersion'),
             key: 'modelVersion',
             defaultHidden: true,
             render: (_value, record) => {
-              const model = parseModelDefinition(record.modelDefinition)[0];
+              const model = parseModelDefinition(
+                modelRevisionOf(record.fieldId)?.modelDefinitionOverride,
+              )[0];
               if (!model) return '-';
               const name = model.name ?? '-';
               // metadata.version may be a string or a number — coerce to a display string
@@ -827,43 +903,6 @@ const DeploymentRevisionHistoryTab: React.FC<
         />
       ),
     },
-    ...(isModelDeployment
-      ? ([
-          {
-            key: 'modelVfolderId',
-            propertyLabel: t('deployment.ModelFolder'),
-            type: 'uuid' as const,
-            fixedOperator: 'equals' as const,
-            rule: uuidRule,
-            renderInput: ({ onAddCondition, value, isDisabled }) => (
-              <BAIScopedVFolderSelect
-                // `modelVfolderId` is a `UUIDFilter`; the select's value is the folder UUID.
-                label={t('deployment.ModelFolder')}
-                isLabelHidden
-                // Same scope as the revision creation picker.
-                scope={mountableVFolderScope(
-                  baiClient.user_uuid,
-                  deployment.projectId,
-                )}
-                filter={{
-                  AND: [
-                    notDeletedVFolderFilter,
-                    { usageMode: { equals: 'MODEL' } },
-                  ],
-                }}
-                value={value}
-                isDisabled={isDisabled}
-                onChange={(next, option) =>
-                  onAddCondition(
-                    next as string | undefined,
-                    Array.isArray(option) ? option[0]?.label : option?.label,
-                  )
-                }
-              />
-            ),
-          },
-        ] satisfies Array<BAIGraphQLFilterProperty>)
-      : []),
   ] satisfies Array<BAIGraphQLFilterProperty>;
 
   const filterValue: GraphQLFilter | undefined = queryParams.rvFilter
@@ -875,6 +914,12 @@ const DeploymentRevisionHistoryTab: React.FC<
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
           revisionFrgmt={drawerRevision?.frgmt}
+          modelRevisionFrgmt={
+            drawerRevision
+              ? modelRevisionOf(drawerRevision.frgmt.fieldId)
+              : null
+          }
+          isModelDeployment={isModelDeployment}
           status={drawerRevision?.status}
           open={!!drawerRevision}
           onClose={() => setDrawerRevision(null)}
@@ -1063,6 +1108,8 @@ const DeploymentRevisionHistoryTab: React.FC<
             <RevisionCompareFromUrl
               deploymentId={deploymentId}
               fieldIds={comparedIds}
+              modelRevisions={modelRevisions}
+              isModelDeployment={isModelDeployment}
               currentRevisionId={currentRevisionId}
               deployingRevisionId={deployingRevisionId}
               showsUnchanged={queryParams.showUnchanged}

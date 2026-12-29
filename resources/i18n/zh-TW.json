@@ -1432,6 +1432,7 @@
     "ApplyConfirm": "套用所選 Revision #{{revisionNumber}} 嗎？",
     "ApplyDisabled": "無法選取正在部署或目前已部署的 Revision。",
     "ApplyDisabledDeploymentStopped": "部署已停止時無法套用修訂版本。",
+    "ApplyDisabledRecentOnly": "僅能套用最近的 100 個修訂版本。",
     "ApplyDisabledWhileRollingBack": "復原進行中時無法套用修訂版本。",
     "ApplyRevision": "套用 Revision",
     "ApplyRevisionNumber": "套用 #{{revisionNumber}}",

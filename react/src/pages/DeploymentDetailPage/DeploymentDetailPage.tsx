@@ -5,6 +5,7 @@
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import DeploymentAddRevisionModal, {
+  type DeploymentAddRevisionModalCreatedModelRevision,
   type DeploymentAddRevisionModalCreatedRevision,
 } from '../../components/DeploymentAddRevisionModal';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
@@ -240,6 +241,8 @@ const DeploymentDetailPage: React.FC = () => {
   // like "Initial Delay" that the form prefills but does not echo back.
   const [createdRevisionFrgmt, setCreatedRevisionFrgmt] =
     useState<DeploymentAddRevisionModalCreatedRevision | null>(null);
+  const [createdModelRevisionFrgmt, setCreatedModelRevisionFrgmt] =
+    useState<DeploymentAddRevisionModalCreatedModelRevision | null>(null);
 
   const { deployment: deploymentResult } =
     useLazyLoadQuery<DeploymentDetailPageQuery>(
@@ -417,6 +420,7 @@ const DeploymentDetailPage: React.FC = () => {
   const handleAddRevisionRequestClose = (
     success?: boolean,
     createdRevision?: DeploymentAddRevisionModalCreatedRevision | null,
+    createdModelRevision?: DeploymentAddRevisionModalCreatedModelRevision | null,
   ) => {
     closeAddRevision();
     if (success) {
@@ -426,6 +430,7 @@ const DeploymentDetailPage: React.FC = () => {
       // can render from the Relay store without waiting on the refetch.
       if (createdRevision) {
         setCreatedRevisionFrgmt(createdRevision);
+        setCreatedModelRevisionFrgmt(createdModelRevision ?? null);
       }
       startRefetchTransition(() => {
         updateFetchKey();
@@ -621,6 +626,7 @@ const DeploymentDetailPage: React.FC = () => {
       <DeploymentRevisionCard
         deploymentFrgmt={deployment}
         revisionFetchKey={revisionFetchKey}
+        fetchKey={fetchKey}
         revisionCardRef={revisionsSectionRef}
       />
       <DeploymentReplicasCard
@@ -682,6 +688,8 @@ const DeploymentDetailPage: React.FC = () => {
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
           revisionFrgmt={createdRevisionFrgmt}
+          modelRevisionFrgmt={createdModelRevisionFrgmt}
+          isModelDeployment={isModelDeployment}
           open={!!createdRevisionFrgmt}
           onClose={() => setCreatedRevisionFrgmt(null)}
         />

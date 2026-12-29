@@ -7,4 +7,5 @@
 - The model values of a model deployment come from `modelDeployment(id)`, which `components/ModelDeploymentModelMetadata` queries inside the Model card: it errors for a general deployment, so the page query does not ask for it.
 - A page opened without a list sets the breadcrumb's `listHref` to the list tab of its kind (`hooks/useDeploymentListCrumb`).
 - Because it serves several URL spaces it is the sanctioned page-level reader of the ambient project (ADR 0001) and is excluded from the project-agnostic ESLint block.
+- A model deployment reads the model values of a revision from its `ModelRevision` and activates it with `activateModelRevision`. The two are joined by `deploymentRevisionId` over the 100 newest; a revision without one shows `-` and cannot be applied.
 - `DeploymentRevisionDetailDrawer` is used by other deployment pages and stays in `react/src/components`.

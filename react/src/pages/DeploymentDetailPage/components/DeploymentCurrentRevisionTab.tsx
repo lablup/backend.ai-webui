@@ -2,23 +2,28 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentCurrentRevisionTabModelQuery } from '../../../__generated__/DeploymentCurrentRevisionTabModelQuery.graphql';
 import type { DeploymentCurrentRevisionTab_deployment$key } from '../../../__generated__/DeploymentCurrentRevisionTab_deployment.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import DeploymentRevisionDetail from '../../../components/DeploymentRevisionDetail';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
+import { deploymentKindOf } from '../../../helper/deploymentKind';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import { LoaderCircle } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 interface DeploymentCurrentRevisionTabProps {
   deploymentFrgmt:
     DeploymentCurrentRevisionTab_deployment$key | null | undefined;
+  /** The page's refresh key. */
+  fetchKey?: string;
 }
 
 /**
@@ -32,7 +37,7 @@ interface DeploymentCurrentRevisionTabProps {
  */
 const DeploymentCurrentRevisionTab: React.FC<
   DeploymentCurrentRevisionTabProps
-> = ({ deploymentFrgmt }) => {
+> = ({ deploymentFrgmt, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
@@ -41,8 +46,11 @@ const DeploymentCurrentRevisionTab: React.FC<
     graphql`
       fragment DeploymentCurrentRevisionTab_deployment on Deployment {
         id
+        entityId
+        managedBy
         currentRevision {
           id
+          fieldId
           revisionNumber
           ...DeploymentRevisionDetail_revision
         }
@@ -57,22 +65,64 @@ const DeploymentCurrentRevisionTab: React.FC<
     deploymentFrgmt,
   );
 
+  const isModelDeployment = deploymentKindOf(deployment?.managedBy) === 'model';
+  const currentRevision = deployment?.currentRevision;
+  const targetRevision = deployment?.targetRevision;
+
+  const { modelDeployment } =
+    useLazyLoadQuery<DeploymentCurrentRevisionTabModelQuery>(
+      graphql`
+        query DeploymentCurrentRevisionTabModelQuery(
+          $id: UUID!
+          $isModelDeployment: Boolean!
+        ) {
+          modelDeployment(id: $id) @include(if: $isModelDeployment) {
+            currentRevision {
+              deploymentRevisionId
+              ...DeploymentRevisionDetail_modelRevision
+            }
+            # The revision being applied is not the current one yet.
+            revisions(limit: 100) {
+              items {
+                deploymentRevisionId
+                ...DeploymentRevisionDetail_modelRevision
+              }
+            }
+          }
+        }
+      `,
+      { id: deployment?.entityId ?? '', isModelDeployment },
+      {
+        // A page refresh or a new current or target revision reads them again.
+        fetchKey: `${fetchKey}-${currentRevision?.id}-${targetRevision?.id}`,
+        fetchPolicy: isModelDeployment ? 'store-and-network' : 'store-only',
+      },
+    );
+  const modelRevisionOf = (deploymentRevisionId?: string) =>
+    _.find(
+      _.compact([
+        modelDeployment?.currentRevision,
+        ...(modelDeployment?.revisions.items ?? []),
+      ]),
+      { deploymentRevisionId },
+    );
+
   const [drawerState, setDrawerState] = useState<{
     revisionFrgmt: DeploymentRevisionDetail_revision$key;
+    revisionId?: string;
     status?: 'current' | 'deploying' | 'none';
     title?: string;
   } | null>(null);
 
   const handleShowRevisionDrawer = (
     frgmt: DeploymentRevisionDetail_revision$key,
+    revisionId?: string,
     status?: 'current' | 'deploying' | 'none',
     title?: string,
   ) => {
-    setDrawerState({ revisionFrgmt: frgmt, status, title });
+    setDrawerState({ revisionFrgmt: frgmt, revisionId, status, title });
   };
 
-  const currentRevision = deployment?.currentRevision;
-  const targetRevision = deployment?.targetRevision;
   const isDeployingDifferentRevision =
     !!targetRevision && targetRevision.id !== currentRevision?.id;
 
@@ -97,6 +147,7 @@ const DeploymentCurrentRevisionTab: React.FC<
               onClick={() =>
                 handleShowRevisionDrawer(
                   targetRevision,
+                  targetRevision.fieldId,
                   'deploying',
                   t('deployment.ApplyingRevisionDetail'),
                 )
@@ -108,6 +159,8 @@ const DeploymentCurrentRevisionTab: React.FC<
       {currentRevision ? (
         <DeploymentRevisionDetail
           revisionFrgmt={currentRevision}
+          modelRevisionFrgmt={modelRevisionOf(currentRevision.fieldId)}
+          isModelDeployment={isModelDeployment}
           status="current"
         />
       ) : !isDeployingDifferentRevision ? (
@@ -120,6 +173,8 @@ const DeploymentCurrentRevisionTab: React.FC<
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
           revisionFrgmt={drawerState?.revisionFrgmt}
+          modelRevisionFrgmt={modelRevisionOf(drawerState?.revisionId)}
+          isModelDeployment={isModelDeployment}
           status={drawerState?.status}
           title={drawerState?.title}
           open={!!drawerState}

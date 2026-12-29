@@ -7,7 +7,7 @@ import '../../../__test__/resizeObserver.mock.js';
 import DeploymentListPage from './DeploymentListPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
@@ -15,7 +15,7 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
-/** Which window the create button of each tab opens. */
+/** The create button of each tab, and the revision drawer over a refresh. */
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -158,5 +158,78 @@ describe('DeploymentListPage create button', () => {
     expect(
       screen.queryByRole('textbox', { name: 'deployment.StartCommand' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentListPage revision drawer', () => {
+  it('keeps the model values of the clicked revision after a refresh', async () => {
+    const user = userEvent.setup();
+    let number = 1;
+    const environment = createMockEnvironment();
+    // Each operation reads the `number` of its time.
+    for (let i = 0; i < 10; i += 1) {
+      environment.mock.queueOperationResolver((operation) =>
+        MockPayloadGenerator.generate(operation, {
+          ModelDeploymentPage: () => ({
+            totalCount: 1,
+            items: [
+              {
+                id: 'model-deployment-id',
+                currentRevision: {
+                  id: `model-revision-${number}`,
+                  runtimeVariant: {
+                    id: `variant-${number}`,
+                    name: `runtime-${number}`,
+                    presets: { items: [] },
+                  },
+                },
+                deployment: {
+                  id: 'deployment-global-id',
+                  managedBy: 'MODEL_DEPLOYMENT',
+                  state: 'READY',
+                  desiredState: 'READY',
+                  targetRevisionId: null,
+                  currentRevision: {
+                    id: `revision-${number}`,
+                    revisionNumber: number,
+                  },
+                },
+              },
+            ],
+          }),
+          JSON: () => ({}),
+        }),
+      );
+    }
+    render(
+      <MemoryRouter initialEntries={['/deployments']}>
+        <NuqsTestingAdapter>
+          <QueryClientProvider client={new QueryClient()}>
+            <RelayEnvironmentProvider environment={environment}>
+              <Suspense fallback={null}>
+                <DeploymentListPage />
+              </Suspense>
+            </RelayEnvironmentProvider>
+          </QueryClientProvider>
+        </NuqsTestingAdapter>
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByText('#1'));
+    expect(await screen.findByText('runtime-1')).toBeInTheDocument();
+
+    number = 2;
+    const refresh = screen.getByRole('button', {
+      name: 'comp:BAIFetchKeyButton.Refresh',
+      hidden: true,
+    });
+    await waitFor(() => expect(refresh).not.toHaveAttribute('aria-disabled'), {
+      timeout: 5000,
+    });
+    fireEvent.click(refresh);
+
+    expect(await screen.findByText('#2')).toBeInTheDocument();
+    expect(screen.getByText('runtime-1')).toBeInTheDocument();
+    expect(screen.queryByText('runtime-2')).not.toBeInTheDocument();
   });
 });

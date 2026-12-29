@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Сонгосон Revision #{{revisionNumber}}-ыг хэрэглэх үү?",
     "ApplyDisabled": "Байршуулагдаж байгаа эсвэл одоо байршуулсан Revision-ыг сонгох боломжгүй.",
     "ApplyDisabledDeploymentStopped": "Байршуулалт зогссон үед хувилбарыг хэрэглэх боломжгүй.",
+    "ApplyDisabledRecentOnly": "Зөвхөн хамгийн сүүлийн 100 хувилбарыг хэрэглэх боломжтой.",
     "ApplyDisabledWhileRollingBack": "Буцаалт явагдаж байх үед хувилбарыг хэрэглэх боломжгүй.",
     "ApplyRevision": "Revision хэрэглэх",
     "ApplyRevisionNumber": "#{{revisionNumber}}-г хэрэглэх",

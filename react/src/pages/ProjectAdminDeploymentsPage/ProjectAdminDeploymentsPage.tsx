@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentRevisionDetail_modelRevision$key } from '../../__generated__/DeploymentRevisionDetail_modelRevision.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import type {
   DeploymentOrderBy,
@@ -93,8 +94,11 @@ const ProjectAdminDeploymentsContent: React.FC<
   const isLabelable = useIsLabelableEntityType('deployment');
   const [labelingDeployment, setLabelingDeployment] =
     useState<ModelDeploymentNodeInList | null>(null);
-  const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
-    useState<DeploymentRevisionDetail_revision$key | null>(null);
+  const [drawerRevision, setDrawerRevision] = useState<{
+    frgmt: DeploymentRevisionDetail_revision$key;
+    // Kept with the revision, so a list refresh cannot mix two revisions.
+    modelRevisionFrgmt?: DeploymentRevisionDetail_modelRevision$key | null;
+  } | null>(null);
 
   const [statusCategory, setStatusCategory] = useQueryState(
     'statusCategory',
@@ -180,6 +184,9 @@ const ProjectAdminDeploymentsContent: React.FC<
           totalCount
           items {
             ...BAIModelDeploymentNodes_modelDeployments
+            currentRevision {
+              ...DeploymentRevisionDetail_modelRevision
+            }
             deployment {
               id
               entityId
@@ -465,7 +472,14 @@ const ProjectAdminDeploymentsContent: React.FC<
                       }
                       return (
                         <Link
-                          onClick={() => setDrawerRevisionFrgmt(revision)}
+                          onClick={() =>
+                            setDrawerRevision({
+                              frgmt: revision,
+                              modelRevisionFrgmt: modelDeployments.find(
+                                (item) => item.deployment?.id === record.id,
+                              )?.currentRevision,
+                            })
+                          }
                         >{`#${revision.revisionNumber}`}</Link>
                       );
                     },
@@ -555,9 +569,11 @@ const ProjectAdminDeploymentsContent: React.FC<
       />
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
-          open={!!drawerRevisionFrgmt}
-          revisionFrgmt={drawerRevisionFrgmt}
-          onClose={() => setDrawerRevisionFrgmt(null)}
+          open={!!drawerRevision}
+          revisionFrgmt={drawerRevision?.frgmt}
+          modelRevisionFrgmt={drawerRevision?.modelRevisionFrgmt}
+          isModelDeployment={isModel}
+          onClose={() => setDrawerRevision(null)}
         />
       </BAIUnmountAfterClose>
     </>

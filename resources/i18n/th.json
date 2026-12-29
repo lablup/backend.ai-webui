@@ -1428,6 +1428,7 @@
     "ApplyConfirm": "ใช้ Revision #{{revisionNumber}} ที่เลือกไว้?",
     "ApplyDisabled": "ไม่สามารถเลือก Revision ที่กำลังถูกปรับใช้หรือถูกปรับใช้อยู่ในปัจจุบันได้",
     "ApplyDisabledDeploymentStopped": "ไม่สามารถใช้การแก้ไขขณะที่การปรับใช้หยุดอยู่",
+    "ApplyDisabledRecentOnly": "ใช้ได้เฉพาะการแก้ไข 100 รายการล่าสุดเท่านั้น",
     "ApplyDisabledWhileRollingBack": "ไม่สามารถใช้การแก้ไขขณะกำลังย้อนกลับ",
     "ApplyRevision": "ใช้ Revision",
     "ApplyRevisionNumber": "ใช้ #{{revisionNumber}}",

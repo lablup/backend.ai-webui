@@ -10,7 +10,7 @@ import { formatShellCommand } from '../../../helper/parseCliCommand';
 
 type Maybe<T> = T | null | undefined;
 
-/** The `DeploymentRevision` fields the compare view reads, all optional. */
+/** A revision's fields and, for its model, the ones of its `ModelRevision`. */
 export interface RevisionDiffInput {
   clusterMode?: Maybe<string>;
   clusterSize?: Maybe<number>;
@@ -251,6 +251,18 @@ const unionKeys = <K>(...maps: ReadonlyArray<Map<K, unknown>>): K[] => {
   return keys;
 };
 
+// The rows read from a revision's model.
+const MODEL_ROW_FIELDS: ReadonlySet<string> = new Set([
+  'runtimeVariant',
+  'presetValue',
+  'modelFolder',
+  'mountDestination',
+  'definitionPath',
+  'subpath',
+  'modelName',
+  ...MODEL_SETTING_FIELDS,
+]);
+
 /**
  * Compares two revisions field by field. `left` is the baseline, `right` the
  * revision being looked at, so `added` means `right` sets what `left` lacks.
@@ -258,6 +270,8 @@ const unionKeys = <K>(...maps: ReadonlyArray<Map<K, unknown>>): K[] => {
 export const diffRevisions = (
   left: Maybe<RevisionDiffInput>,
   right: Maybe<RevisionDiffInput>,
+  /** Leaves the model rows uncompared, when one side's model was not read. */
+  { skipsModelFields = false }: { skipsModelFields?: boolean } = {},
 ): RevisionDiffRow[] => {
   const rows: RevisionDiffRow[] = [];
   const push = (
@@ -280,7 +294,10 @@ export const diffRevisions = (
       ...(extra.path ? { path: extra.path } : {}),
       left: l,
       right: r,
-      status: statusOf(l, r),
+      status:
+        skipsModelFields && MODEL_ROW_FIELDS.has(field)
+          ? 'same'
+          : statusOf(l, r),
       ...(extra.isSecret ? { isSecret: true } : {}),
     });
   };

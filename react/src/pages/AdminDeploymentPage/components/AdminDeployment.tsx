@@ -157,6 +157,9 @@ const AdminDeployment = ({ kind, tableSettings }: AdminDeploymentProps) => {
           totalCount
           items {
             ...BAIModelDeploymentNodes_modelDeployments
+            currentRevision {
+              ...DeploymentRevisionDetail_modelRevision
+            }
             deployment {
               id
               entityId
@@ -660,6 +663,12 @@ const AdminDeployment = ({ kind, tableSettings }: AdminDeploymentProps) => {
         <DeploymentRevisionDetailDrawer
           open={!!drawerRevision}
           revisionFrgmt={drawerRevision}
+          modelRevisionFrgmt={
+            modelDeployments.find(
+              (item) => item.deployment?.id === drawerRevisionId,
+            )?.currentRevision
+          }
+          isModelDeployment={isModel}
           onClose={() => setDrawerRevisionId(null)}
         />
       </BAIUnmountAfterClose>
