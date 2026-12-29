@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "chore/gh-11969-lint-rounded-size-value",
+  "baseSha": "5855dc697bd7ca49fe6b96e0d2db70e37b34c4e4",
+  "headSha": "9bb364ff25441c503461b977d01e7f83a94bf057",
+  "adrs": [
+    {
+      "id": "0072",
+      "status": "added",
+      "title": "Rounded `value` of size conversion banned in the host app",
+      "files": {
+        "en": {
+          "path": "adr/0072-rounded-size-conversion-value-banned.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0072-rounded-size-conversion-value-banned.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
