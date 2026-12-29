@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-12100-review-high-tier",
-  "baseSha": "ac6c3d2377047df70439bcb8cf5b2c44445cf40a",
-  "headSha": "e4f9f2ff2b9ec257dd15863139b7e542b2c528af",
+  "baseSha": "b7cd3c5791b236e7c4ae0d524a7f0b46ff269325",
+  "headSha": "1826dfb3a1900f2f4723260fab004bcc68b2e4d6",
   "adrs": [
     {
       "id": "0015",

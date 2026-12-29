@@ -68,7 +68,7 @@ flowchart LR
 ## Consequences
 
 - **Steering files are High**: `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/**`, `.github/**`, the verification harness, and the lint, build, and test configuration are High even though some are Markdown. High takes precedence over Low.
-- **Measured split**: Over the last 200 first-parent commits on `main` (2026-12-02 to 2026-12-22), the lists rated 85 High, 58 Medium, and 57 Low. Before the filename stems were tightened and `docs/**` left the High list, the same commits rated 90 High, 53 Medium, and 57 Low.
+- **Measured split**: Over the last 200 first-parent commits on `main` (2026-12-02 to 2026-12-22), the lists rated 85 High, 58 Medium, and 57 Low. Before the filename stems were tightened and `docs/adr/**` and `docs/ARCHITECTURE.md` left the High list, the same commits rated 90 High, 53 Medium, and 57 Low.
 - **Stem limit**: The other stems (`*login*`, `*keypair*`, `*role*`, `*delete*`, `*terminate*`, and the rest) match by name alone, and a glob cannot exclude a path. A test, a generated file, or an unrelated file whose name carries one of them (`LoginView.test.tsx`, `KeypairResourcePolicySelect.tsx`, `resolveRoleTheme.ts`) is High.
 - **Path-based limit**: The tier looks only at paths, so a PR that changes risky code in a path not on the High list is reviewed as Medium. The Medium tier reviewer checks the security items in `REVIEW.md` directly.
 - **Plugin dependency**: A gate that ships `skills/pr-ready-gate/scripts/risk-tier.sh` runs this policy; that started at fw 29.0.0, and fw has since moved to calendar versions (26.11.x), so a session checks for the script, not the version number. A gate without it does not read `REVIEW.md`.
