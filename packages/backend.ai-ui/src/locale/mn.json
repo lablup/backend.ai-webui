@@ -1522,6 +1522,7 @@
     "DomainName": "Домайн",
     "EndpointURL": "Төгсгөлийн цэгийн URL",
     "FailedToDeleteDeployment": "Байршуулалт устгаж чадсангүй.",
+    "FailedToLoadModel": "Загварыг ачаалж чадсангүй.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Дүрс",
     "Lifecycle": "Амьдралын мөчлөг",

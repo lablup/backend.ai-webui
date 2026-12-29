@@ -1522,6 +1522,7 @@
     "DomainName": "Домен",
     "EndpointURL": "URL конечной точки",
     "FailedToDeleteDeployment": "Не удалось удалить развёртывание.",
+    "FailedToLoadModel": "Не удалось загрузить модель.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Образ",
     "Lifecycle": "Жизненный цикл",

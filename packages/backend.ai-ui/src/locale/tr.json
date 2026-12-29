@@ -1522,6 +1522,7 @@
     "DomainName": "Alan Adı",
     "EndpointURL": "Uç Nokta URL'si",
     "FailedToDeleteDeployment": "Dağıtım silinemedi.",
+    "FailedToLoadModel": "Model yüklenemedi.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "İmaj",
     "Lifecycle": "Yaşam Döngüsü",

@@ -1522,6 +1522,7 @@
     "DomainName": "Dominio",
     "EndpointURL": "URL del punto final",
     "FailedToDeleteDeployment": "Error al eliminar el despliegue.",
+    "FailedToLoadModel": "No se pudo cargar el modelo.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Imagen",
     "Lifecycle": "Ciclo de vida",

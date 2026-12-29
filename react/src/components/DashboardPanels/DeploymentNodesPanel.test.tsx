@@ -45,19 +45,22 @@ const modelLookups = (environment: ReturnType<typeof createMockEnvironment>) =>
 
 const renderPanel = async (managedBy: string | null) => {
   const environment = createMockEnvironment();
-  render(
-    <QueryClientProvider client={new QueryClient()}>
+  const queryClient = new QueryClient();
+  const panel = (fetchKey?: string) => (
+    <QueryClientProvider client={queryClient}>
       <RelayEnvironmentProvider environment={environment}>
         <Suspense fallback={null}>
           <DeploymentNodesPanelContent
+            fetchKey={fetchKey}
             descriptor={
               { resource: 'deployment' } as unknown as PanelDescriptor
             }
           />
         </Suspense>
       </RelayEnvironmentProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const { rerender } = render(panel());
   await act(async () => {
     environment.mock.resolveMostRecentOperation((operation) =>
       MockPayloadGenerator.generate(operation, {
@@ -75,12 +78,15 @@ const renderPanel = async (managedBy: string | null) => {
       }),
     );
   });
-  return environment;
+  return {
+    environment,
+    refresh: (fetchKey: string) => rerender(panel(fetchKey)),
+  };
 };
 
 describe('DeploymentNodesPanelContent model column', () => {
   it('shows the model of a model deployment', async () => {
-    const environment = await renderPanel('MODEL_DEPLOYMENT');
+    const { environment } = await renderPanel('MODEL_DEPLOYMENT');
 
     // The rows do not wait for the model.
     expect(screen.getByText('my-deployment')).toBeInTheDocument();
@@ -107,8 +113,8 @@ describe('DeploymentNodesPanelContent model column', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('keeps the rows when the model cannot be read', async () => {
-    const environment = await renderPanel('MODEL_DEPLOYMENT');
+  it('says so in the model cell when the model cannot be read', async () => {
+    const { environment } = await renderPanel('MODEL_DEPLOYMENT');
     await act(async () => {
       environment.mock.reject(
         modelLookups(environment)[0],
@@ -117,10 +123,40 @@ describe('DeploymentNodesPanelContent model column', () => {
     });
 
     expect(screen.getByText('my-deployment')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('comp:BAIModelDeploymentNodes.FailedToLoadModel'),
+    ).toBeInTheDocument();
+  });
+
+  it('says so when a refresh cannot read the model', async () => {
+    const { environment, refresh } = await renderPanel('MODEL_DEPLOYMENT');
+    await act(async () => {
+      const [lookup] = modelLookups(environment);
+      environment.mock.resolve(
+        lookup,
+        MockPayloadGenerator.generate(lookup, {
+          ModelDeployment: () => ({ entityId: 'deployment-id' }),
+          VFolder: () => ({ name: 'my-model' }),
+        }),
+      );
+    });
+
+    await act(async () => refresh('next'));
+    await act(async () => {
+      environment.mock.reject(
+        modelLookups(environment)[0],
+        new Error('refused'),
+      );
+    });
+
+    expect(
+      screen.getByLabelText('comp:BAIModelDeploymentNodes.FailedToLoadModel'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('my-model')).not.toBeInTheDocument();
   });
 
   it('asks nothing more without a model deployment', async () => {
-    const environment = await renderPanel(null);
+    const { environment } = await renderPanel(null);
 
     expect(screen.getByText('my-deployment')).toBeInTheDocument();
     expect(modelLookups(environment)).toHaveLength(0);

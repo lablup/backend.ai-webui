@@ -28,6 +28,7 @@ const query = graphql`
 /**
  * The model deployments of the model deployment rows of a deployment table.
  * Never suspends or throws: the table keeps its rows while this loads or fails.
+ * `failedIds` are the model rows whose last lookup failed.
  */
 export const useModelDeploymentsOfRows = ({
   scope,
@@ -53,6 +54,7 @@ export const useModelDeploymentsOfRows = ({
         useModelDeploymentsOfRowsQuery['response']['scopedModelDeployments']
       >['items']
     >();
+  const [failedRequest, setFailedRequest] = useState<string | null>(null);
   const ids = enabled
     ? rows
         .filter((row) => row.managedBy === 'MODEL_DEPLOYMENT')
@@ -80,9 +82,14 @@ export const useModelDeploymentsOfRows = ({
       query,
       variables,
     ).subscribe({
-      next: (response) => setItems(response.scopedModelDeployments?.items),
-      error: (error: Error) =>
-        logger.error('Failed to read the model deployments', error),
+      next: (response) => {
+        setItems(response.scopedModelDeployments?.items);
+        setFailedRequest(response.scopedModelDeployments ? null : request);
+      },
+      error: (error: Error) => {
+        logger.error('Failed to read the model deployments', error);
+        setFailedRequest(request);
+      },
     });
     return () => {
       subscription.unsubscribe();
@@ -90,5 +97,8 @@ export const useModelDeploymentsOfRows = ({
     };
   }, [request, fetchKey, environment, logger]);
 
-  return items;
+  return {
+    modelDeployments: items,
+    failedIds: new Set(request && failedRequest === request ? ids : []),
+  };
 };

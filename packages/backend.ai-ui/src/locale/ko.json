@@ -1522,6 +1522,7 @@
     "DomainName": "도메인",
     "EndpointURL": "엔드포인트 URL",
     "FailedToDeleteDeployment": "배포 삭제에 실패했습니다.",
+    "FailedToLoadModel": "모델을 불러오지 못했습니다.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "이미지",
     "Lifecycle": "라이프사이클",

@@ -1522,6 +1522,7 @@
     "DomainName": "網域",
     "EndpointURL": "端點URL",
     "FailedToDeleteDeployment": "刪除部署失敗。",
+    "FailedToLoadModel": "無法載入模型。",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "映像檔",
     "Lifecycle": "生命週期",

@@ -1522,6 +1522,7 @@
     "DomainName": "Τομέας",
     "EndpointURL": "URL Τελικού Σημείου",
     "FailedToDeleteDeployment": "Αποτυχία διαγραφής ανάπτυξης.",
+    "FailedToLoadModel": "Δεν ήταν δυνατή η φόρτωση του μοντέλου.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Εικόνα",
     "Lifecycle": "Κύκλος ζωής",

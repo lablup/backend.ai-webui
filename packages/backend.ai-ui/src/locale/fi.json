@@ -1522,6 +1522,7 @@
     "DomainName": "Toimialue",
     "EndpointURL": "Päätepisteen URL",
     "FailedToDeleteDeployment": "Käyttöönoton poistaminen epäonnistui.",
+    "FailedToLoadModel": "Mallin lataaminen epäonnistui.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Kuva",
     "Lifecycle": "Elinkaari",

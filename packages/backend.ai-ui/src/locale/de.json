@@ -1522,6 +1522,7 @@
     "DomainName": "Domain",
     "EndpointURL": "Endpunkt URL",
     "FailedToDeleteDeployment": "Fehler beim Löschen des Deployments.",
+    "FailedToLoadModel": "Das Modell konnte nicht geladen werden.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Image",
     "Lifecycle": "Lebenszyklus",

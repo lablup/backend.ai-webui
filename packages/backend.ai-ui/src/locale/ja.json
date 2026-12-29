@@ -1522,6 +1522,7 @@
     "DomainName": "ドメイン",
     "EndpointURL": "エンドポイントURL",
     "FailedToDeleteDeployment": "デプロイメントの削除に失敗しました。",
+    "FailedToLoadModel": "モデルを読み込めませんでした。",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "イメージ",
     "Lifecycle": "ライフサイクル",

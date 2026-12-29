@@ -1522,6 +1522,7 @@
     "DomainName": "Domena",
     "EndpointURL": "URL punktu końcowego",
     "FailedToDeleteDeployment": "Nie udało się usunąć wdrożenia.",
+    "FailedToLoadModel": "Nie udało się wczytać modelu.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Obraz",
     "Lifecycle": "Cykl życia",
