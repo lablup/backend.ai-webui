@@ -6,6 +6,6 @@
  * Core: @astryxdesign/core@0.7.26
  */
 
-/// <reference path="./bai-r32-default-brand-h10lscus.variants.d.ts" />
+/// <reference path="./bai-r33-default-brand-h10lscus.variants.d.ts" />
 import type { DefinedTheme } from '@astryxdesign/core/theme';
-export declare const baiR32DefaultBrandH10lscusTheme: DefinedTheme;
+export declare const baiR33DefaultBrandH10lscusTheme: DefinedTheme;

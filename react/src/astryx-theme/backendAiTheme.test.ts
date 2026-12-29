@@ -171,6 +171,16 @@ describe('backendAiTheme', () => {
     );
   });
 
+  it.each([
+    ['--color-neutral', 'rgba(255,255,255,0.16)'],
+    ['--color-border-emphasized', 'rgba(255,255,255,0.35)'],
+    ['--color-text-secondary', 'rgba(255,255,255,0.85)'],
+    ['--color-overlay-hover', 'rgba(255,255,255,0.16)'],
+    ['--color-overlay-pressed', 'rgba(255,255,255,0.18)'],
+  ])('sets %s for content on a dark media surface', (name, value) => {
+    expect(brandTheme.__onDark?.tokens[name]).toBe(value);
+  });
+
   describe('theme name numbering', () => {
     it('is deterministic and encodes rev/family/role', () => {
       const name = computeThemeName(shippedOptions);
