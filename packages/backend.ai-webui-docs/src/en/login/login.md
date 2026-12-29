@@ -42,6 +42,13 @@ Enter your email (or username) and password, then click the `Login` button.
 
 ![](../images/login_dialog.webp)
 
+Logging in from the login dialog with your email (or username) and password
+always starts a new login session. If a login session is still active in the
+same browser, it ends first, including in the browser's other tabs. That session
+stays ended even if you enter a wrong password. While you are logged in,
+reloading the page or opening the WebUI in another tab continues your login
+session without the login dialog.
+
 :::note
 The login screen displays an animated Diagonal Weave background pattern behind the
 login dialog. The animation is automatically disabled if your operating system is set
@@ -205,6 +212,13 @@ By clicking the user icon in the upper-right corner, you will see the user menu.
 You can log out by selecting the `Log Out` menu item.
 
 ![=175px](../images/signout_button.webp)
+
+:::note
+If the server cannot confirm your logout, the WebUI shows the warning "Signed
+out on this device, but the server could not confirm it. Your server session may
+still be active." The login dialog then appears with this warning each time you
+open the WebUI, until you log in again or the server confirms the logout.
+:::
 
 :::note
 If your system has a login session timer enabled, you will be automatically
