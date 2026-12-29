@@ -64,6 +64,11 @@ If needed, setting the name of the session (optional) is also available.
       However, keep in mind that this feature does not guarantee that the session will start at the registered time.
       It may still stay at 'PENDING' due to the lack of resources, etc. Rather, it guarantees that
       the session WILL NOT run until the start time.
+      The start time must be later than the current time. If you enter an earlier time,
+      "The start time must be after the current time." appears below the field, and if you enter
+      a nonexistent date or text that is not a date, "Invalid value" appears. Until you correct the date or time,
+      or clear `Enable`, the **Session Type** card on the **Confirm and Launch** step is marked with an error
+      and the `Launch` button is disabled.
     - **Batch Job Timeout Duration**: Check `Enable` to set the timeout duration of a batch-type compute session.
       The session will automatically terminate if the specified time is exceeded.
 
