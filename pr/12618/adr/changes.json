@@ -1,0 +1,42 @@
+{
+  "base": "v2",
+  "head": "refactor/gh-11969-permission-denied",
+  "baseSha": "414c4a0b7360ed8d10bb12910e4f887ff0b81d9d",
+  "headSha": "0243324250c7753fcb0001c58ca0e9476b440196",
+  "adrs": [
+    {
+      "id": "0027",
+      "status": "modified",
+      "title": "Dashboard refresh bar and per-card settings",
+      "files": {
+        "en": {
+          "path": "adr/0027-dashboard-filter-bar.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0027-dashboard-filter-bar.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0073",
+      "status": "modified",
+      "title": "Folder dependency direction",
+      "files": {
+        "en": {
+          "path": "adr/0073-folder-dependency-direction.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0073-folder-dependency-direction.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
