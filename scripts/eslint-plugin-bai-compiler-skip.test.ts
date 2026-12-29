@@ -21,6 +21,8 @@ const skipped = (name: string, line: number, declaredAt = line) => ({
   line: declaredAt,
 });
 
+const wholeFile = /leaves every component and hook in this file uncompiled/;
+
 const saveWithFinally = `
   const save = async () => {
     try { await run(); } finally { done(); }
@@ -84,11 +86,57 @@ const Save = () => {${saveWithFinally}
         errors: [skipped("Save", 4, 2), skipped("Other", 10, 8)],
       },
       {
+        name: "a directive in a nested handler, which opts nothing out",
+        filename,
+        code: `const Save = () => {
+  const save = async () => {
+    "use no memo";
+    try { await run(); } finally { done(); }
+  };
+  return <button onClick={save} />;
+};`,
+        errors: [skipped("Save", 4, 1)],
+      },
+      {
+        name: "a directive in a factory, which does not reach the component",
+        filename,
+        code: `const make = () => {
+  "use no memo";
+  const Save = () => {${saveWithFinally}
+  };
+  return Save;
+};`,
+        errors: [skipped("Save", 5, 3)],
+      },
+      {
+        name: "a block disable comment inside a function, which stops the whole file",
+        filename,
+        code: `const Before = ({ x }) => <b onClick={() => x}>{x}</b>;
+// eslint-disable-next-line rule-to-test/bai/no-react-compiler-skip
+const useRun = (fn, deps) => {
+  /* eslint-disable react-hooks/exhaustive-deps */
+  useEffect(fn, deps);
+};
+const Other = ({ x }) => <b onClick={() => x}>{x}</b>;`,
+        errors: [{ message: wholeFile, line: 4 }],
+      },
+      {
+        name: "a next-line disable comment, which stops only its own function",
+        filename,
+        code: `const useRun = (fn, deps) => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(fn, deps);
+};
+const Other = ({ x }) => <b onClick={() => x}>{x}</b>;`,
+        errors: [skipped("useRun", 2, 1)],
+      },
+      {
         name: "a react-hooks disable comment outside every function",
         filename,
         code: `/* eslint-disable react-hooks/exhaustive-deps */
-const Save = () => <button />;`,
-        errors: [{ message: /leaves every component and hook in this file/ }],
+const Save = () => <button />;
+const Other = () => <button />;`,
+        errors: [{ message: wholeFile, line: 1 }],
       },
       {
         name: "try/finally in an event handler",

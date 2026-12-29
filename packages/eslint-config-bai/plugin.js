@@ -623,7 +623,7 @@ const noReactCompilerSkip = {
       skipped:
         "The React Compiler leaves `{{name}}` uncompiled, so nothing in it is memoized. Line {{line}}: {{reason}} (.claude/rules/react-compiler-memoization.md, rule 8).",
       skippedFile:
-        "The React Compiler leaves every component and hook in this file uncompiled: {{reason}} (.claude/rules/react-compiler-memoization.md, rule 8).",
+        "The React Compiler leaves every component and hook in this file uncompiled because of this comment: {{reason}} (.claude/rules/react-compiler-memoization.md, rule 8).",
     },
   },
   create(context) {
@@ -636,11 +636,18 @@ const noReactCompilerSkip = {
         });
         if (errors.length === 0) return;
         const bytes = Buffer.from(text);
+        const comments = new Set(
+          sourceCode.getAllComments().map((comment) => comment.range[0]),
+        );
+        // The compiler counts UTF-8 bytes, ESLint counts UTF-16 units.
+        const diagnostics = errors
+          .filter(({ labels }) => labels?.length)
+          .map(({ message, labels }) => ({
+            message,
+            index: bytes.subarray(0, labels[0].start).toString().length,
+          }));
         const reported = new Set();
-        for (const { message, labels } of errors) {
-          if (!labels?.length) continue;
-          // The compiler counts UTF-8 bytes, ESLint counts UTF-16 units.
-          const index = bytes.subarray(0, labels[0].start).toString().length;
+        for (const { message, index } of diagnostics) {
           const functions = [];
           for (
             let node = sourceCode.getNodeByRangeIndex(index);
@@ -649,15 +656,21 @@ const noReactCompilerSkip = {
           ) {
             if (isFunction(node)) functions.unshift(node);
           }
-          if ([sourceCode.ast, ...functions].some(hasNoMemoDirective)) continue;
           // A factory is not compiled itself, the component inside it is.
           const fn =
             functions.find((node) => compiledName.test(boundName(node))) ??
             functions[0];
           const start = sourceCode.getLocFromIndex(index);
           const reason = message.replace(/^\(BuildHIR::[^)]*\) /, "");
-          // A disable comment outside every function stops the whole file.
-          if (!fn) {
+          if (hasNoMemoDirective(sourceCode.ast)) continue;
+          // A disable comment repeats once per function it stops, so a repeated
+          // one stops the whole file.
+          const stopsFile =
+            comments.has(index) &&
+            diagnostics.filter((other) => other.index === index).length > 1;
+          if (!fn || stopsFile) {
+            if (reported.has(index)) continue;
+            reported.add(index);
             context.report({
               loc: { start, end: start },
               messageId: "skippedFile",
@@ -665,7 +678,7 @@ const noReactCompilerSkip = {
             });
             continue;
           }
-          if (reported.has(fn)) continue;
+          if (reported.has(fn) || hasNoMemoDirective(fn)) continue;
           reported.add(fn);
           let nameNode = fn;
           while (

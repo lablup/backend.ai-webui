@@ -32,7 +32,7 @@ flowchart TD
 ### 1. What the rule reports
 
 - **Compiler options**: 규칙은 `react({ compiler: true })`처럼 기본 옵션으로 `transformSync`를 부르되 `reportDiagnostics: true`를 더하고, 출력은 버린다.
-- **Location**: component나 hook마다 한 번, 그 이름에 보고한다. 그래서 선언 위의 disable 주석 하나로 충분하다. 메시지는 첫 진단의 줄 번호를 알려 준다. 어느 함수에도 속하지 않는 진단은 그 자리에 보고한다.
+- **Location**: component나 hook마다 한 번, 그 이름에 보고한다. 그래서 선언 위의 disable 주석 하나로 충분하다. 메시지는 첫 진단의 줄 번호를 알려 준다. 파일 전체를 막는 disable 주석은 주석 위치에 보고한다.
 - **Not selected**: 이름 없는 default export처럼 `infer` mode가 고르지 않는 함수는 보고하지 않는다(ADR 0061, Decision 2).
 - **Files**: `react/`와 `packages/backend.ai-ui/`의 `src/**/*.{ts,tsx}`다. `*.test.*`, `*.stories.*`, `*.doc.*`, `__test__/`, `__tests__/`, `__generated__/`는 제외한다.
 
@@ -65,8 +65,8 @@ flowchart TD
 ## Consequences
 
 - **New skips**: compiler가 함수를 skip하게 만드는 변경은 lint-staged와 `verify.sh`에서 실패한다.
-- **`react-hooks` disable comments**: `react-hooks/exhaustive-deps`나 `react-hooks/rules-of-hooks`의 disable 주석이 있으면 compiler는 그 주석이 든 component를 skip하고, 주석이 어느 함수에도 속하지 않으면 파일 전체를 skip한다. 이제 그런 주석도 lint에서 실패한다.
-- **Compiler upgrades**: 새 버전은 더 많은 구문을 지원할 수도 있고, 전에 compile하던 함수를 skip할 수도 있다. 버전을 올리는 PR에서 둘 다 드러난다. 새 보고가 나오거나, 필요 없어진 disable 주석이 나온다.
+- **`react-hooks` disable comments**: `react-hooks/exhaustive-deps`나 `react-hooks/rules-of-hooks`의 disable 주석이 있으면 compiler는 그 주석이 든 component를 skip하므로, 이제 그런 주석도 lint에서 실패한다. block 주석(`/* eslint-disable … */`)은 어디에 있든, 짝이 되는 `eslint-enable`이 있어도 파일의 모든 component와 hook을 막으며, 규칙은 이를 주석 위치에 보고한다.
+- **Compiler upgrades**: 새 버전은 더 많은 구문을 지원할 수도 있고, 전에 compile하던 함수를 skip할 수도 있다. 두 package를 lint하는 workflow가 catalog, lockfile, `packages/eslint-config-bai/`의 변경에도 돌기 때문에, 새 보고와 필요 없어진 disable 주석이 모두 버전을 올리는 PR에서 드러난다.
 - **Lint time**: 두 package의 source file 1,253개를 compile하는 데 core 하나로 약 5초가 걸린다.
 
 ## 출처
