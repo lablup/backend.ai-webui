@@ -53,7 +53,7 @@ flowchart LR
 - **Override scope**: `REVIEW.md`의 `### High`·`### Low` 목록은 gate의 기본 목록을 통째로 대신한다. 기본 목록에서 유지할 glob은 `REVIEW.md`에 다시 적는다.
 - **Dropped defaults**: `REVIEW.md` 목록은 gate 기본 목록 중 일부를 일부러 빼거나 좁힌다. `**/auth*`는 `AuthorIcon.tsx` 같은 무관한 파일에 맞아서 뺐고, 저장소 전체의 `*credential*`·`*purge*`·`*delete*`는 매뉴얼 screenshot에 맞아서 `react/src`와 BUI `src`로 좁혔다. `**/electron*/**`는 실제 경로인 `electron-app/**`로 바꿨다. `packages/backend.ai-client/**`는 `src/**`로 좁혀, client package의 문서와 테스트는 Low로 떨어진다.
 - **Filename stems**: scope stem은 scope를 계산하는 module(`*scope.{ts,tsx}`, 예: `useRouteScope.ts`)과 scope layout(`*scopelayout*`)에 맞고, 모든 `Scoped*` select에 맞지는 않는다. e2e glob은 로그인 helper(`utils/*login*`, `auth.setup*`)에 맞고, 로그인 spec은 다른 테스트처럼 Low다.
-- **Decision records**: ADR과 `docs/ARCHITECTURE.md`가 있는 `docs/**`는 어느 목록에도 없다. `.claude/rules/adr.md`가 ADR을 코드와 같은 PR에 넣게 하므로 그 PR은 코드의 tier를 따르고, ADR만 바꾼 PR은 Medium이다. Low 목록은 `docs/**`에 맞지 않도록 Markdown을 위치로 적는다(루트의 `*.md`, 그리고 `changes`·`packages`·`react`·`resources` 아래의 `**/*.md`).
+- **Decision records**: ADR과 `docs/ARCHITECTURE.md`는 어느 목록에도 없다. `.claude/rules/adr.md`가 ADR을 코드와 같은 PR에 넣게 하므로 그 PR은 코드의 tier를 따르고, ADR만 바꾼 PR은 Medium이다. Low 목록은 `docs/**`에 맞지 않도록 Markdown을 위치로 적는다(루트의 `*.md`, 그리고 `changes`·`packages`·`react`·`resources` 아래의 `**/*.md`). ADR viewer인 `docs/index.html`은 공개되는 preview에서 Markdown을 HTML로 그리므로 High 목록에 있다.
 
 ### 3. finding은 tag를 달고 모두 답을 받는다
 

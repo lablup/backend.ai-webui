@@ -144,9 +144,10 @@ review: Low → `/code-review medium`, 0 suggested approvals; Medium → `high`,
 `xhigh` plus a security review, 2 approvals. Approvals are a suggestion; branch protection
 decides. Files that steer the reviewer, the agents or CI (`REVIEW.md`, `AGENTS.md`, `.claude/**`,
 `.github/**`, the verification harness and its lanes, lint/build/test configs) are High even
-though some are Markdown: High wins over Low. `docs/**` (the ADRs and `docs/ARCHITECTURE.md`)
-is on neither list: an ADR lands in the same PR as its code (`.claude/rules/adr.md`) and takes
-that code's tier, and a PR that changes only ADRs is Medium. These lists replace the gate's
+though some are Markdown: High wins over Low. The ADRs and `docs/ARCHITECTURE.md` are on
+neither list: an ADR lands in the same PR as its code (`.claude/rules/adr.md`) and takes that
+code's tier, and a PR that changes only ADRs is Medium. The ADR viewer, `docs/index.html`, is
+High: it renders Markdown as HTML on the published preview. These lists replace the gate's
 built-in ones, so a default worth keeping is listed here again.
 
 ### High
@@ -161,6 +162,7 @@ built-in ones, so a default worth keeping is listed here again.
 scripts/**
 react/scripts/**
 .husky/**
+docs/index.html
 **/*.config.{js,mjs,ts,cjs,mts}
 **/tsconfig*.json
 packages/eslint-config-bai/**
