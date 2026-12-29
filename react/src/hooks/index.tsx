@@ -43,11 +43,11 @@ export const useWebUILocation = () => useLocation();
  *
  * `key` names the search param, for a tab set nested in a page tab. Pass
  * `isActive: false` while that page tab is hidden, so the URL of another tab
- * is not stored as this set's.
+ * is not stored as this set's. `keepState` carries the location state over.
  */
 export const useTabQuerySnapshot = <T extends string>(
   tabParser: ReturnType<SingleParserBuilder<T>['withDefault']>,
-  { key: paramKey = 'tab', isActive = true } = {},
+  { key: paramKey = 'tab', isActive = true, keepState = false } = {},
 ) => {
   'use memo';
   const location = useWebUILocation();
@@ -67,11 +67,14 @@ export const useTabQuerySnapshot = <T extends string>(
 
   const onTabChange = (key: string) => {
     // No pathname — a partial { search } resolves against the current location.
-    navigate({
-      search:
-        queryMapRef.current[key] ??
-        `?${new URLSearchParams({ [paramKey]: key })}`,
-    });
+    navigate(
+      {
+        search:
+          queryMapRef.current[key] ??
+          `?${new URLSearchParams({ [paramKey]: key })}`,
+      },
+      keepState ? { state: location.state } : undefined,
+    );
   };
 
   return { currentTab, onTabChange };

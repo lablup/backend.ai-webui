@@ -86,8 +86,8 @@ flowchart TD
 
 ### 3. A host with self-contained tabs calls `useTabQuerySnapshot`
 
-- **Signature**: `useTabQuerySnapshot(tabParser, { key, isActive })` (`key` is `tab` and `isActive` is `true` unless a nested tab set says otherwise, ADR 0065) in `react/src/hooks/index.tsx` returns `{ currentTab, onTabChange }`. The host passes `currentTab` to `BAICard`'s `activeTabKey` and `onTabChange` to its `onTabChange`.
-- **What the hook stores**: The hook keeps the raw `location.search` of each visited tab in a `queryMapRef`. `onTabChange(key)` calls `useWebUINavigate()` with only `search`, set to the stored string or to `?<key option>=<tab>` (`?tab=<tab>` by default), so the pathname stays. The navigation pushes a history entry.
+- **Signature**: `useTabQuerySnapshot(tabParser, { key, isActive, keepState })` (`key` is `tab` and `isActive` is `true` unless a nested tab set says otherwise, ADR 0065; `keepState` is `false`) in `react/src/hooks/index.tsx` returns `{ currentTab, onTabChange }`. The host passes `currentTab` to `BAICard`'s `activeTabKey` and `onTabChange` to its `onTabChange`.
+- **What the hook stores**: The hook keeps the raw `location.search` of each visited tab in a `queryMapRef`. `onTabChange(key)` calls `useWebUINavigate()` with only `search`, set to the stored string or to `?<key option>=<tab>` (`?tab=<tab>` by default), so the pathname stays. With `keepState`, the navigation also passes the current location state on; otherwise the state is dropped. The navigation pushes a history entry.
 - **Children**: Each child tab declares its own URL keys and is not changed by the host. The host does not hoist a child's keys into its own state and does not pass them down as props.
 - **Callers**:
 

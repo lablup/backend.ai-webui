@@ -2,6 +2,8 @@
 
 - Serves three routes: `/project/:projectName/deployments/:deploymentId`, `/project/:projectName/admin/deployments/:deploymentId` and `/admin/deployments/:deploymentId`; respectively any project member, project admins of that project, plus superadmin members by URL (`access: 'projectAdmin'`), and superadmin only.
 - Detail of one deployment. `managedBy` picks the kind, not the address (ADR 0065): a model deployment shows its model, endpoint and Start chat; a general deployment shows what it runs, how to reach it and View logs. Basic info, revisions, replicas, auto-scaling rules and access tokens are the same cards for both, in `components/`.
+- The banners and the title sit above four tabs (`?tab=`, `useTabQuerySnapshot` of ADR 0021, default `overview`): `overview` (summary, basic info, access tokens), `revisions`, `replicas`, `auto-scaling`. Only the active tab is mounted, so polling, the create-token flow (`components/DeploymentAccessTokenCreation`) and anything a banner opens belong to the page.
+- `#revisions` and `#access-tokens` move `?tab` to their tab; picking a tab drops the hash. A section on another tab is shown with `showSection`.
 - The audit log of a model deployment merges the records of its two entity types, `deployment` and `model_deployment` (`components/ModelDeploymentAuditLog`); a general deployment reads `deployment` only.
 - Add revision opens `DeploymentAddRevisionModal` for a model deployment, else the list page's `GeneralDeploymentModal` (`helper/revisionWindow`).
 - The model values of a model deployment come from `modelDeployment(id)`, which `components/ModelDeploymentModelMetadata` queries inside the Model card: it errors for a general deployment, so the page query does not ask for it.

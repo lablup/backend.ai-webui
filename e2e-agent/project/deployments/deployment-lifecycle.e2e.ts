@@ -47,9 +47,15 @@ const listRow = (screen: Screen, name: string) =>
   screen.getByRole("row", new RegExp(escapeRegExp(name)));
 const statusTab = (screen: Screen, label: string) =>
   screen.getByRole("radio", new RegExp(`^${label}\\b`));
-// The revision card's tab bar is a `nav` of plain buttons, not role="tab".
+// The page's tabs and the revision card's are `nav`s of plain buttons, not
+// role="tab".
+const pageTab = (screen: Screen, label: string) =>
+  screen.getByRole("button", label, { exact: true });
 const revisionTab = (screen: Screen, label: string) =>
-  screen.getByRole("navigation", "Tabs").getByRole("button", label);
+  screen
+    .getByRole("navigation", "Tabs")
+    .filter({ hasText: "Revision History" })
+    .getByRole("button", label);
 const columnHeader = (screen: Screen, label: string | RegExp) =>
   screen
     .getByRole("columnheader")
@@ -487,10 +493,9 @@ test(
         .filter({ hasText: "No revision is deployed" }),
     ).toBeVisible({ timeout: 20_000 });
 
-    await agent.act(
-      'Look at the "Basic Information" card and the revision tabs',
-      { timeout: ACT_TIMEOUT },
-    );
+    await agent.act('Look at the "Basic Information" card', {
+      timeout: ACT_TIMEOUT,
+    });
     await expect(screen.getByRole("button", "Edit")).toBeVisible({
       timeout: 20_000,
     });
@@ -506,6 +511,7 @@ test(
         timeout: 20_000,
       });
     }
+    await pageTab(screen, "Revision").tap();
     await expect(revisionTab(screen, "Revision History")).toHaveAttribute(
       "aria-current",
       "true",
@@ -517,18 +523,17 @@ test(
       screen.getByRole("button", "Add Revision").first(),
     ).toBeVisible();
 
-    await agent.act(
-      'Look at the "Replicas", "Auto-scaling" and "Access Tokens" sections',
-      { timeout: ACT_TIMEOUT },
-    );
+    await pageTab(screen, "Replicas").tap();
     await expect(columnHeader(screen, "Replica ID")).toBeVisible({
       timeout: 20_000,
     });
     await expect(columnHeader(screen, "Health Status")).toBeVisible();
+    await pageTab(screen, "Auto-scaling").tap();
     await expect(screen.getByRole("button", "Add Rules")).toBeVisible({
       timeout: 20_000,
     });
     await expect(columnHeader(screen, "Metric Source")).toBeVisible();
+    await pageTab(screen, "Overview").tap();
     await expect(
       screen.getByRole("button", "Create Access Token"),
     ).toBeDisabled({ timeout: 20_000 });
@@ -880,6 +885,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await pageTab(screen, "Auto-scaling").tap();
     await agent.act('Press "Add Rules" in "Auto-scaling"', {
       timeout: ACT_TIMEOUT,
     });
@@ -924,6 +930,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await pageTab(screen, "Auto-scaling").tap();
     await agent.act('Press "Add Rules" in "Auto-scaling"', {
       timeout: ACT_TIMEOUT,
     });
@@ -979,6 +986,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await pageTab(screen, "Revision").tap();
     await agent.act('Look at the "Revision History" tab, which is open', {
       timeout: ACT_TIMEOUT,
     });
@@ -1227,6 +1235,7 @@ test(
       { timeout: ACT_TIMEOUT },
     );
     await expect(warningBanner(screen, NO_REVISION)).toHaveCount(0);
+    await pageTab(screen, "Revision").tap();
     await expect(revisionTab(screen, "Current Revision")).toBeVisible();
   },
 );

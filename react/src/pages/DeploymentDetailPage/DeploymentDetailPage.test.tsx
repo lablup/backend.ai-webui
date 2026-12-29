@@ -200,7 +200,10 @@ vi.mock('./components/SwitchToProjectButton', async () => {
   };
 });
 
-const renderPage = (deploymentOverrides: Record<string, any> = {}) => {
+const renderPage = (
+  deploymentOverrides: Record<string, any> = {},
+  search = '',
+) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation: any) =>
     MockPayloadGenerator.generate(operation, {
@@ -226,7 +229,9 @@ const renderPage = (deploymentOverrides: Record<string, any> = {}) => {
     <QueryClientProvider client={new QueryClient()}>
       <NuqsTestingAdapter>
         <RelayEnvironmentProvider environment={environment}>
-          <MemoryRouter initialEntries={['/deployments/deployment-0000']}>
+          <MemoryRouter
+            initialEntries={[`/deployments/deployment-0000${search}`]}
+          >
             <>
               <Suspense fallback={null}>
                 <Routes>
@@ -254,7 +259,7 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
 
   it('admin URL space (null): no mismatch alert, no switch-project shortcut, Add-revision CTA not suppressed', async () => {
     mockIsProjectAgnosticPage = true;
-    renderPage();
+    renderPage({}, '?tab=replicas');
 
     expect(await screen.findByText('test-deployment')).toBeInTheDocument();
     // The deployment belongs to a different project than the ambient decoy,
@@ -274,7 +279,7 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
   });
 
   it('general URL space (narrowed ambient): mismatch alert + switch shortcut + suppressed CTA, exactly as today', async () => {
-    renderPage();
+    renderPage({}, '?tab=replicas');
 
     expect(
       await screen.findByText('deployment.NotInProject'),

@@ -42,6 +42,7 @@ async function createPreset(
 }
 
 async function openAddAutoScalingRuleModal(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'Auto-scaling', exact: true }).click();
   await page.getByRole('button', { name: 'Add Rules' }).click();
   const ruleModal = page.getByRole('dialog', { name: 'Add Auto Scaling Rule' });
   await expect(ruleModal).toBeVisible({ timeout: 20000 });

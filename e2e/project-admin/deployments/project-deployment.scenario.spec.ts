@@ -114,6 +114,9 @@ test.describe(
           main.getByRole('heading', { name, exact: true }),
         ).toBeVisible();
         // The revision it was created with is the current one.
+        await main
+          .getByRole('button', { name: 'Revision', exact: true })
+          .click();
         await expect(
           main.getByRole('row').filter({ hasText: 'SINGLE_NODE / 1' }),
         ).toContainText('Current');
