@@ -68,7 +68,7 @@ flowchart LR
 ## Consequences
 
 - **Steering files are High**: `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/**`, `.github/**`, 검증 harness, lint·build·test 설정은 일부가 Markdown이어도 High이다. High가 Low보다 우선한다.
-- **Measured split**: `main`의 최근 first-parent commit 200개(2026-12-02~2026-12-22)에서 이 목록은 High 85, Medium 58, Low 57로 나눴다. filename stem을 좁히고 `docs/**`를 High 목록에서 빼기 전에는 같은 commit이 High 90, Medium 53, Low 57이었다.
+- **Measured split**: `main`의 최근 first-parent commit 200개(2026-12-02~2026-12-22)에서 이 목록은 High 85, Medium 58, Low 57로 나눴다. filename stem을 좁히고 `docs/adr/**`와 `docs/ARCHITECTURE.md`를 High 목록에서 빼기 전에는 같은 commit이 High 90, Medium 53, Low 57이었다.
 - **Stem limit**: 나머지 stem(`*login*`, `*keypair*`, `*role*`, `*delete*`, `*terminate*` 등)은 이름만으로 맞고, glob은 path를 제외할 수 없다. 이름에 그 stem이 들어간 테스트, 생성 파일, 무관한 파일(`LoginView.test.tsx`, `KeypairResourcePolicySelect.tsx`, `resolveRoleTheme.ts`)은 High이다.
 - **Path-based limit**: tier는 path만 보므로, High 목록에 없는 path에서 위험한 코드를 바꾼 PR은 Medium으로 리뷰된다. `REVIEW.md`의 보안 항목은 Medium tier 리뷰어가 직접 확인한다.
 - **Plugin dependency**: 이 정책을 실행하는 것은 `skills/pr-ready-gate/scripts/risk-tier.sh`가 있는 gate다. fw 29.0.0에서 시작했지만 fw는 이후 calendar version(26.11.x)으로 바뀌었으므로, session은 버전 숫자가 아닌 이 script가 있는지를 확인한다. 이 script가 없는 gate는 `REVIEW.md`를 읽지 않는다.
