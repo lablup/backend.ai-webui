@@ -2004,7 +2004,7 @@
     "NoImagesAreSelected": "Kuvia ei ole valittu",
     "PasswordsDoNotMatch": "Salasana ja vahvistus eivät täsmää.",
     "Port": "Satama",
-    "PortMustBeInRange": "Portin on oltava välillä 0-65534",
+    "PortMustBeInRange": "Portin on oltava välillä 1025-65534",
     "PortMustBeUnique": "Portin on oltava yksilöllinen jokaisessa sovelluksessa",
     "PortReservedForInternalUse": "Portit 2000-2003, 2200 ja 7681 on varattu sisäiseen käyttöön.",
     "Private": "Yksityinen",

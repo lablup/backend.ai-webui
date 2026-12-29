@@ -2004,7 +2004,7 @@
     "NoImagesAreSelected": "Es sind keine Bilder ausgewählt",
     "PasswordsDoNotMatch": "Passwort und Bestätigung stimmen nicht überein.",
     "Port": "Hafen",
-    "PortMustBeInRange": "Port muss zwischen 0 und 65534 . liegen",
+    "PortMustBeInRange": "Port muss zwischen 1025 und 65534 liegen",
     "PortMustBeUnique": "Port muss für jede App eindeutig sein",
     "PortReservedForInternalUse": "Die Ports 2000 bis 2003, 2200 und 7681 sind für den internen Gebrauch reserviert",
     "Private": "Privat",

@@ -2004,7 +2004,7 @@
     "NoImagesAreSelected": "Não há imagens selecionadas",
     "PasswordsDoNotMatch": "A senha e a confirmação não coincidem.",
     "Port": "Porta",
-    "PortMustBeInRange": "A porta deve estar entre 0 e 65534",
+    "PortMustBeInRange": "A porta deve estar entre 1025 e 65534",
     "PortMustBeUnique": "A porta deve ser única para cada aplicativo",
     "PortReservedForInternalUse": "As portas 2000 a 2003, 2200 e 7681 são reservadas para uso interno",
     "Private": "Privado",
