@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { MemberAgentStatsPanelQuery } from '../../../__generated__/MemberAgentStatsPanelQuery.graphql';
-import { AgentStatsView, type AgentSlotTotals } from '../../AgentStats';
+import { AgentStatsView, type AgentSlotTotals } from '../AgentStats';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import { countText } from '../countAliases';
 import { PanelPermissionBoundary, readPrimary } from '../panelPermission';

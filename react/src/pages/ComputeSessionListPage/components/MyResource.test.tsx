@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import '../../__test__/matchMedia.mock.js';
-import '../../__test__/resizeObserver.mock.js';
+import '../../../../__test__/matchMedia.mock.js';
+import '../../../../__test__/resizeObserver.mock.js';
 import MyResource from './MyResource';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
@@ -17,7 +17,7 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
-vi.mock('../hooks/useCurrentProject', () => ({
+vi.mock('../../../hooks/useCurrentProject', () => ({
   useCurrentProjectValue: () => ({ id: 'project-0000', name: 'default' }),
   useCurrentResourceGroup: () => ({ id: 'group-0000', name: 'default' }),
 }));

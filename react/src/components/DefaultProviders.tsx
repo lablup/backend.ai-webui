@@ -9,6 +9,7 @@ import { FormConfigProvider } from '../form-engine';
 import { isActAsDebugMode } from '../helper/actAs';
 import { preloadBuiLocale, useBuiLocale } from '../helper/bui-language';
 import { createI18nFetchBackend } from '../helper/i18nFetchBackend';
+import { pageToolRegistry } from '../helper/pageToolRegistry';
 import { resolveStoredLanguage } from '../helper/storedLanguage';
 import {
   backendaiClientPromise,
@@ -22,7 +23,6 @@ import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
 import I18nKeyMarkers, { appendI18nKeyMarker } from './I18nKeyMarkers';
 import NotificationHost from './NotificationHost';
-import { pageToolRegistry } from './WebUIAssistant/pageToolRegistry';
 import { useTheme } from '@lablup/ui-common/theme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {

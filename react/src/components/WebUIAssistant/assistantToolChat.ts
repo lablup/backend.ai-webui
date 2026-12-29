@@ -2,14 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { PREPARE_SESSION_INPUT_SCHEMA } from '../../helper/webmcpPrepareSessionSchema';
-import { getAIErrorMessage, type ChatMessage } from '../Chat/ChatModel';
-import { manualSectionURL, type ManualSection } from './manualSection';
 import {
   waitForTool,
   waitForToolsToSettle,
   type PageToolRegistry,
-} from './pageToolRegistry';
+} from '../../helper/pageToolRegistry';
+import { PREPARE_SESSION_INPUT_SCHEMA } from '../../helper/webmcpPrepareSessionSchema';
+import { getAIErrorMessage, type ChatMessage } from '../Chat/ChatModel';
+import { manualSectionURL, type ManualSection } from './manualSection';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
   createUIMessageStream,

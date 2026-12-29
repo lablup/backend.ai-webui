@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<470da9ad1756d99e0249bbd66fb63558>>
+ * @generated SignedSource<<3bf4b649bfd36797034a577c9b0c2891>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,12 +10,12 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type MyResourceQuery$variables = {
+export type MyTotalResourceStatisticsQuery$variables = {
   projectId: string;
   resourceGroupId: string;
   skip: boolean;
 };
-export type MyResourceQuery$data = {
+export type MyTotalResourceStatisticsQuery$data = {
   readonly effectiveResourceLimits?: Result<{
     readonly assignable: ReadonlyArray<{
       readonly quantity: string | null | undefined;
@@ -37,9 +37,9 @@ export type MyResourceQuery$data = {
     };
   }, unknown>;
 };
-export type MyResourceQuery = {
-  response: MyResourceQuery$data;
-  variables: MyResourceQuery$variables;
+export type MyTotalResourceStatisticsQuery = {
+  response: MyTotalResourceStatisticsQuery$data;
+  variables: MyTotalResourceStatisticsQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -172,7 +172,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "MyResourceQuery",
+    "name": "MyTotalResourceStatisticsQuery",
     "selections": [
       {
         "condition": "skip",
@@ -194,7 +194,7 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "MyResourceQuery",
+    "name": "MyTotalResourceStatisticsQuery",
     "selections": [
       {
         "condition": "skip",
@@ -207,16 +207,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "90a1d6d0d53d11eae40816ca40a74320",
+    "cacheID": "7c036bc02a89c8535b3f351123406bf8",
     "id": null,
     "metadata": {},
-    "name": "MyResourceQuery",
+    "name": "MyTotalResourceStatisticsQuery",
     "operationKind": "query",
-    "text": "query MyResourceQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n  $skip: Boolean!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) @skip(if: $skip) {\n    assignable {\n      slotName\n      quantity\n    }\n    breakdown {\n      user {\n        used {\n          slotName\n          quantity\n        }\n      }\n      resourceGroup {\n        capacity {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query MyTotalResourceStatisticsQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n  $skip: Boolean!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) @skip(if: $skip) {\n    assignable {\n      slotName\n      quantity\n    }\n    breakdown {\n      user {\n        used {\n          slotName\n          quantity\n        }\n      }\n      resourceGroup {\n        capacity {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "56afe7b70199b15aa6ee1e8a83c852e9";
+(node as any).hash = "5639784f41d4b13bfd125f9c81d9279a";
 
 export default node;

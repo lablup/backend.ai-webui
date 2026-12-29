@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import AgentStats from './AgentStats';
-import { DetailLinkContext } from './DashboardPanels/detailLink';
+import { DetailLinkContext } from './detailLink';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -33,13 +33,13 @@ vi.mock('react-relay', async (importOriginal) => {
   };
 });
 
-vi.mock('../hooks/backendai', () => ({
+vi.mock('../../hooks/backendai', () => ({
   useResourceSlotsDetails: () => ({ isLoading: true, resourceSlotsInRG: {} }),
 }));
 
-vi.mock('../hooks/useRouteScope', async (importOriginal) => {
+vi.mock('../../hooks/useRouteScope', async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import('../hooks/useRouteScope')>();
+    await importOriginal<typeof import('../../hooks/useRouteScope')>();
   return {
     ...actual,
     useProjectPath: () => () => '/admin/agent',
