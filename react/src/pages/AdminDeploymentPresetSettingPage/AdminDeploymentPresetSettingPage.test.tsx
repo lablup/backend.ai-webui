@@ -20,6 +20,13 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock('../../hooks/backendai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
+  useResourceSlotsDetails: () => ({
+    mergedResourceSlots: {},
+    isLoading: false,
+  }),
+}));
 vi.mock('../../app-shim', () => ({
   App: { useApp: () => ({ message: {} }) },
 }));

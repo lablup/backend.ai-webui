@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { toResourceSlotQuantityInput } from '../../../helper/resourceSlotFormValues';
 import {
   EMPTY_MODEL_SEED,
   mergeURLFormValues,
@@ -15,6 +16,11 @@ import {
 } from './presetFormValues';
 
 const IMAGE_UUID = '11111111-2222-3333-4444-555555555555';
+
+const slots = {
+  'cuda.mem': { display_unit: 'GiB', number_format: { binary: true } },
+  'cuda.shares': { display_unit: 'fGPU', number_format: { binary: false } },
+};
 
 const revision: RevisionPresetSource = {
   revisionNumber: 3,
@@ -67,23 +73,33 @@ const modelRevision: ModelRevisionPresetSource = {
 
 describe('resourceSlotsToFormValue', () => {
   it('splits cpu and mem from the other slots', () => {
-    expect(resourceSlotsToFormValue(revision.resourceSlots)).toEqual({
+    expect(resourceSlotsToFormValue(revision.resourceSlots, slots)).toEqual({
       cpu: '4',
       mem: '16g',
       resourceSlots: [{ resourceType: 'cuda.shares', quantity: '0.5' }],
     });
   });
 
-  it('falls back to MiB for memory that is not a whole GiB', () => {
+  it.each([
+    ['1610612736', '1.5g'],
+    ['100000000', '95.367431640625m'],
+  ])('keeps every byte of %s bytes of memory', (quantity, mem) => {
     expect(
-      resourceSlotsToFormValue([
-        { slotName: 'mem', quantity: String(1536 * 1048576) },
-      ]).mem,
-    ).toBe('1536m');
+      resourceSlotsToFormValue([{ slotName: 'mem', quantity }], slots).mem,
+    ).toBe(mem);
+  });
+
+  it('shows GPU memory in GiB', () => {
+    expect(
+      resourceSlotsToFormValue(
+        [{ slotName: 'cuda.mem', quantity: '17179869184' }],
+        slots,
+      ).resourceSlots,
+    ).toEqual([{ resourceType: 'cuda.mem', quantity: '16' }]);
   });
 
   it('returns no cpu / mem for an empty list', () => {
-    expect(resourceSlotsToFormValue(null)).toEqual({
+    expect(resourceSlotsToFormValue(null, slots)).toEqual({
       cpu: undefined,
       mem: undefined,
       resourceSlots: [],
@@ -108,7 +124,7 @@ describe('modelDefinitionToFormValue', () => {
 });
 
 describe('revisionToPresetFormValues', () => {
-  const values = revisionToPresetFormValues(revision, modelRevision);
+  const values = revisionToPresetFormValues(revision, slots, modelRevision);
 
   it('suggests a whitespace-free name from the deployment and revision', () => {
     expect(values.name).toBe('my-llm-rev3');
@@ -127,6 +143,26 @@ describe('revisionToPresetFormValues', () => {
       openToPublic: true,
       replicaCount: 2,
     });
+  });
+
+  it('gives back the bytes of the revision when saved', () => {
+    const stored = [
+      { slotName: 'mem', quantity: '100000000' },
+      { slotName: 'cuda.mem', quantity: '100000001' },
+    ];
+    const { mem, resourceSlots } = revisionToPresetFormValues(
+      { resourceSlots: stored },
+      slots,
+    );
+
+    expect([
+      toResourceSlotQuantityInput('mem', mem, slots),
+      toResourceSlotQuantityInput(
+        'cuda.mem',
+        resourceSlots?.[0]?.quantity,
+        slots,
+      ),
+    ]).toEqual(stored);
   });
 
   it('maps the model definition, including the service config', () => {
@@ -148,7 +184,7 @@ describe('revisionToPresetFormValues', () => {
   });
 
   it('fills no model value without a model revision', () => {
-    const withoutModel = revisionToPresetFormValues(revision);
+    const withoutModel = revisionToPresetFormValues(revision, slots);
 
     expect(withoutModel.runtimeVariantId).toBeUndefined();
     expect(withoutModel.modelDefinition?.enabled).toBe(false);
@@ -158,14 +194,13 @@ describe('revisionToPresetFormValues', () => {
 
   it('does not seed a replica count below the field minimum', () => {
     expect(
-      revisionToPresetFormValues({
-        deployment: { replicaCount: 0 },
-      }).replicaCount,
+      revisionToPresetFormValues({ deployment: { replicaCount: 0 } }, slots)
+        .replicaCount,
     ).toBe(undefined);
   });
 
   it('leaves the name empty when the deployment is not resolvable', () => {
-    expect(revisionToPresetFormValues({ revisionNumber: 1 }).name).toBe(
+    expect(revisionToPresetFormValues({ revisionNumber: 1 }, slots).name).toBe(
       undefined,
     );
   });
@@ -173,10 +208,13 @@ describe('revisionToPresetFormValues', () => {
 
 describe('revisionToPresetFormValues of a general deployment', () => {
   it('takes the environ of the revision', () => {
-    const { environ } = revisionToPresetFormValues({
-      environ: { BACKEND_MODEL_PATH: '/models' },
-      deployment: { managedBy: null },
-    });
+    const { environ } = revisionToPresetFormValues(
+      {
+        environ: { BACKEND_MODEL_PATH: '/models' },
+        deployment: { managedBy: null },
+      },
+      slots,
+    );
     expect(environ).toEqual([
       { variable: 'BACKEND_MODEL_PATH', value: '/models' },
     ]);
