@@ -47,6 +47,11 @@ import {
   type ParsedModelDefinition,
 } from '../helper/parseModelDefinitionYaml';
 import {
+  AUTOMATIC_DEFAULT_SHMEM,
+  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
+  type ResourceAllocationFormValue,
+} from '../helper/resourceAllocationDefaults';
+import {
   toResourceSlotFormValue,
   toResourceSlotQuantityInput,
   toSharedMemoryFormValue,
@@ -106,11 +111,7 @@ import RuntimeParameterFormSection, {
   type RuntimeCustomParamValues,
   type RuntimeParameterValues,
 } from './RuntimeParameterFormSection';
-import ResourceAllocationFormItems, {
-  AUTOMATIC_DEFAULT_SHMEM,
-  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-  type ResourceAllocationFormValue,
-} from './SessionFormItems/ResourceAllocationFormItems';
+import ResourceAllocationFormItems from './SessionFormItems/ResourceAllocationFormItems';
 import PresetTensorParallelFgpuWarning from './TensorParallelFgpuWarning';
 import './collapsible-section.css';
 import { Banner } from '@lablup/ui-common/Banner';

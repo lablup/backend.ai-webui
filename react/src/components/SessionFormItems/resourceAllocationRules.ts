@@ -2,6 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  AUTOMATIC_DEFAULT_SHMEM,
+  type ResourceAllocationFormValue,
+} from '../../helper/resourceAllocationDefaults';
 import { toExactSizeInput } from '../../helper/toExactSizeInput';
 import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import type {
@@ -18,25 +22,6 @@ import {
   type useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-
-export interface ResourceAllocationFormValue {
-  resource: {
-    cpu: number;
-    mem: string;
-    shmem?: string;
-    accelerator?: number;
-    acceleratorType?: string;
-  };
-  resourceGroup: string;
-  num_of_sessions?: number;
-  cluster_mode: 'single-node' | 'multi-node';
-  cluster_size: number;
-  enabledAutomaticShmem: boolean;
-  allocationPreset?: string;
-  agent?: string[] | string;
-}
-
-export const AUTOMATIC_DEFAULT_SHMEM = '64m';
 
 /**
  * The shmem the automatic rule picks for a memory size `M_plus_S`: `1g` once

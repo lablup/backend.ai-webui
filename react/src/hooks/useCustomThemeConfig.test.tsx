@@ -10,8 +10,8 @@ import {
 } from './useCustomThemeConfig';
 import { act, renderHook } from '@testing-library/react';
 
-// Avoid importing the real useBAISetting (which pulls in DefaultProviders and
-// the whole app graph). Mirror its localStorage layout so tests can seed
+// Avoid importing the real useBAISetting (which brings the settings store and
+// useAppConfig with it). Mirror its localStorage layout so tests can seed
 // user settings (e.g. the preview draft) via setUserSetting below.
 vi.mock('./useBAISetting', () => ({
   useBAISettingUserState: (key: string) => {

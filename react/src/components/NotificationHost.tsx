@@ -2,12 +2,98 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { useWebUINavigate } from '../hooks';
 import {
-  BAINotificationStackHost,
+  MAX_VISIBLE_NOTIFICATIONS,
+  notificationListState,
   useBAINotificationEffect,
   useSetBAINotification,
 } from '../hooks/useBAINotification';
-import React, { useEffect, useEffectEvent } from 'react';
+import BAINodeNotificationItem from './BAINodeNotificationItem';
+import {
+  toBAINotificationStackItems,
+  BAINotificationStack,
+} from 'backend.ai-ui';
+import { useAtomValue } from 'jotai';
+import React, { Suspense, useEffect, useEffectEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+
+// Only multi-step background tasks use it, so it loads with the first one.
+const BAIMultiStepNotificationItem = React.lazy(
+  () => import('./BAIMultiStepNotificationItem'),
+);
+
+/**
+ * The floating notification stack — the whole visible half of this module.
+ *
+ * Ticket 29 replaced the imperative `app.notification.open()/destroy()` effect
+ * with this component: the jotai list IS the rendered state, so there is no
+ * second source of truth to keep in sync (the class of bug that produced the
+ * "zombie re-open" and the `setHoverKeys` render loop `useBAINotification.tsx`
+ * used to guard against). `NotificationHost` mounts it once, app-wide.
+ *
+ * The presentation lives in `BAINotificationStack`; the mapping in
+ * `BAINotificationStackAdapter`. Everything routed, translated or Relay-bound
+ * is injected from here, which is why those two stay antd-free.
+ */
+export const BAINotificationStackHost: React.FC = () => {
+  'use memo';
+  const _notifications = useAtomValue(notificationListState);
+  const { closeNotification } = useSetBAINotification();
+  const webuiNavigate = useWebUINavigate();
+  const { t } = useTranslation();
+
+  const items = toBAINotificationStackItems(_notifications, {
+    onNavigate: (notification) => {
+      if (notification.to) {
+        webuiNavigate(notification.to);
+      }
+      closeNotification(notification.key);
+    },
+    getActionText: (notification) =>
+      notification.toText ??
+      (notification.toTextKey
+        ? t(notification.toTextKey)
+        : t('notification.SeeDetail')),
+    cancelText: t('button.Cancel'),
+    retryText: t('button.Retry'),
+    // `node` and `multiStep` render a complete notice of their own (folder /
+    // session link, status tag, step list), so they take the body outright.
+    renderContent: (notification) =>
+      notification.node ? (
+        <BAINodeNotificationItem
+          notification={notification}
+          nodeFrgmt={notification.node}
+        />
+      ) : notification.multiStep ? (
+        <Suspense fallback={null}>
+          <BAIMultiStepNotificationItem
+            notification={notification}
+            onRetry={notification.onRetry ?? undefined}
+            onCancel={notification.onCancel ?? undefined}
+          />
+        </Suspense>
+      ) : null,
+    // Only the general notice needs the disclosure wired here — the two
+    // renderers above draw their own `extraDescription`.
+    renderExtra: (notification) =>
+      notification.node || notification.multiStep
+        ? null
+        : notification.extraDescription,
+  });
+
+  return (
+    <BAINotificationStack
+      // Newest last = newest nearest the corner, as antd's `bottomRight`
+      // stack ordered it (the jotai list is newest-first).
+      notifications={items.reverse()}
+      onClose={closeNotification}
+      // FR-3829: keep the floating stack short. The rest stay in the
+      // notification drawer and render as the visible ones close.
+      maxVisible={MAX_VISIBLE_NOTIFICATIONS}
+    />
+  );
+};
 
 /**
  * Single, always-mounted notification host for the whole app.

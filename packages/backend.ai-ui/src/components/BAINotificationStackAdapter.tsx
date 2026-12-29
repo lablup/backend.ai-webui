@@ -22,8 +22,8 @@
  call site type-checks with no cast.
 
  Ticket 29 did the rewire on exactly that seam: `useBAINotification.tsx` lost
- its `app.notification.open()` effect and gained `BAINotificationStackHost`,
- which `components/NotificationHost.tsx` now renders (one line) where it
+ its `app.notification.open()` effect to `BAINotificationStackHost`, which
+ `components/NotificationHost.tsx` now defines and renders (one line) where it
  already mounts `useBAINotificationEffect`.
 
  The `type`/`backgroundTask.status` -> `BannerStatus` table is the only real

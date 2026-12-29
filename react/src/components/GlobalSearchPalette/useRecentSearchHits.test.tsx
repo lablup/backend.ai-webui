@@ -11,7 +11,7 @@ import { act, renderHook } from '@testing-library/react';
 import * as _ from 'lodash-es';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-// The real `useBAISetting` drags in `DefaultProviders`; the store is all this
+// The real `useBAISetting` brings the settings store; a plain object is all this
 // hook needs (same shape as the other setting-backed hook tests).
 let store: Record<string, unknown> = {};
 vi.mock('../../hooks/useBAISetting', () => ({

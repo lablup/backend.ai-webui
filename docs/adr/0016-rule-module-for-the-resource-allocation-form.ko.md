@@ -52,7 +52,7 @@ flowchart LR
 
 ### 1. 규칙은 `applyRule` 하나에 산다
 
-- **Module**: `react/src/components/SessionFormItems/resourceAllocationRules.ts`는 React hook을 쓰지 않는 함수 모듈이다. 폼 값의 타입 `ResourceAllocationFormValue`, `AUTOMATIC_DEFAULT_SHMEM`, `getAutomaticShmem`, `pickChangedResourceValues`도 여기에 있고, `ResourceAllocationFormItems.tsx`가 re-export하므로 기존 importer는 바뀌지 않는다. `getUnavailableSlotNames`는 `react/src/components/ResourcePresetSelect.tsx`에서 import한다.
+- **Module**: `react/src/components/SessionFormItems/resourceAllocationRules.ts`는 React hook을 쓰지 않는 함수 모듈이다. `getAutomaticShmem`, `pickChangedResourceValues`도 여기에 있고, `ResourceAllocationFormItems.tsx`가 re-export한다. 폼 값의 타입 `ResourceAllocationFormValue`와 `AUTOMATIC_DEFAULT_SHMEM`은 `react/src/helper/resourceAllocationDefaults.ts`에 있고, importer는 거기서 가져온다. `getUnavailableSlotNames`는 `react/src/components/ResourcePresetSelect.tsx`에서 import한다.
 - **Signature**: `applyRule(values: ResourceValues, event: RuleEvent, ctx: RuleContext): RulePatch`. `values`는 핸들러가 보는 폼 전체이고, 폼 엔진은 `onChange`를 부르기 전에 편집된 필드를 이미 써 두므로 `values`에는 새 값이 들어 있다.
 - **Events**: `RuleEvent`는 무슨 일이 일어났는지를 말한다.
 

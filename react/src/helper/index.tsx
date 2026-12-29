@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '../hooks';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { compareNumberWithUnits } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -32,25 +31,6 @@ export const baiSignedRequestWithPromise = <ResponseType = any,>({
 }): Promise<ResponseType> => {
   const request = client?.newSignedRequest(method, url, body, null);
   return client?._wrapWithPromise(request);
-};
-
-export const useBaiSignedRequestWithPromise = () => {
-  const baiClient = useSuspendedBackendaiClient();
-  return <ResponseType = any,>({
-    method,
-    url,
-    body = null,
-  }: {
-    method: string;
-    url: string;
-    body?: any;
-  }): Promise<ResponseType> =>
-    baiSignedRequestWithPromise<ResponseType>({
-      method,
-      url,
-      body,
-      client: baiClient,
-    });
 };
 
 /**

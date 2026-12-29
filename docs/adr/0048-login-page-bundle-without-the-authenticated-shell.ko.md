@@ -3,6 +3,8 @@
 > Decision 2절의 trigger 표는 [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md)이 대신한다. `preloadAfterSignIn`은 로그인의 매니저 버전 검사가 통과한 뒤 `connectViaGQL`의 `onManagerSupported`에서만 실행되고, 키 입력, submit, 살아 있는 session, sToken 시점에는 더 이상 실행되지 않는다. **Preload set**, **Login routes without the shell**, **Handoff** 항목은 그대로 발효 중이다.
 >
 > [ADR 0073](0073-folder-dependency-direction.ko.md) 7절이 **Login routes without the shell** 항목의 한 부분을 대신한다. `LoginView`가 미리 읽는지는 `waitForMainLayout` prop이 아니라 `LoginView`가 받는 `onManagerSupported` callback이 정한다. 그 항목의 나머지와 위 줄이 발효 중이라고 적은 다른 항목은 그대로 발효 중이다.
+>
+> [ADR 0074](0074-initial-chunk-group-for-the-boot-modules.ko.md)가 5절의 두 부분을 대신한다. **No group for `react/src`** 항목과, `boot`를 더해 여덟이 되는 initial chunk group 수다. 그 절의 나머지와 위 줄이 발효 중이라고 적은 항목은 그대로 발효 중이다.
 
 ## Summary
 

@@ -79,8 +79,8 @@ import {
   type RawTomlConfig,
 } from '../hooks/useWebUIConfig';
 import { pluginApiEndpointState } from '../hooks/useWebUIPluginState';
+import { jotaiStore } from '../jotaiStore';
 import { preloadAfterSignIn } from '../preload';
-import { jotaiStore } from './DefaultProviders';
 import LoginEndpointStep from './LoginEndpointStep';
 import LoginFormPanel, { type EndpointHistoryEntry } from './LoginFormPanel';
 import { Button } from '@lablup/ui-common/Button';

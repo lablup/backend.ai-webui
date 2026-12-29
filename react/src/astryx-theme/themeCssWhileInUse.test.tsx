@@ -18,7 +18,7 @@ import { useWebUIThemes } from './useWebUIThemes';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The real hook pulls in `DefaultProviders` and the whole app graph.
+// The real hook brings the settings store and `useAppConfig` with it.
 vi.mock('../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],
 }));

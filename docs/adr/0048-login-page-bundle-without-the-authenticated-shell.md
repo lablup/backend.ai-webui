@@ -3,6 +3,8 @@
 > [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md) replaces the trigger table of Decision section 2: `preloadAfterSignIn` runs only from `connectViaGQL`'s `onManagerSupported`, after the manager version check of a sign-in passes, and no longer at a keystroke, a submit, a live session or an sToken. The **Preload set**, **Login routes without the shell** and **Handoff** items stay in force.
 >
 > [ADR 0073](0073-folder-dependency-direction.md) section 7 replaces one part of the **Login routes without the shell** item: the `onManagerSupported` callback that `LoginView` receives decides whether it preloads, not its `waitForMainLayout` prop. The rest of that item, and the other items the line above keeps in force, stay in force.
+>
+> [ADR 0074](0074-initial-chunk-group-for-the-boot-modules.md) replaces two parts of Decision section 5: the **No group for `react/src`** item, and the number of initial chunk groups, which is eight with `boot`. The rest of that section, and the items the lines above keep in force, stay in force.
 
 ## Summary
 

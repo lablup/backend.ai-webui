@@ -13,10 +13,10 @@ import type { useStartSessionResourceGroupQuery } from '../__generated__/useStar
 import type { useStartSessionReuseQuery } from '../__generated__/useStartSessionReuseQuery.graphql';
 import { transformPortValuesToNumbers } from '../components/PortSelectFormItem';
 import {
-  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
   UNIFIED_SLOT_TAG_PREFIX,
   isUnifiedAcceleratorSlot,
 } from '../components/SessionFormItems/ResourceAllocationFormItems';
+import { RESOURCE_ALLOCATION_INITIAL_FORM_VALUES } from '../helper/resourceAllocationDefaults';
 import { toResourceSlotQuantityInput } from '../helper/resourceSlotFormValues';
 import type { SessionLauncherFormValue } from '../pages/SessionLauncherPage/SessionLauncherPage';
 import { useSetBAINotification } from './useBAINotification';

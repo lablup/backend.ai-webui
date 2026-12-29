@@ -48,7 +48,7 @@ import { vi, type Mock, type MockedFunction } from 'vitest';
 // Module mocks
 // ---------------------------------------------------------------------------
 
-vi.mock('./DefaultProviders', () => ({
+vi.mock('../jotaiStore', () => ({
   __esModule: true,
   jotaiStore: { get: () => null, set: () => {} },
 }));

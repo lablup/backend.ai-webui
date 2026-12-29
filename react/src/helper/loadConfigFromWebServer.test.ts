@@ -32,7 +32,7 @@ vi.mock('../hooks/useWebUIConfig', () => ({
   autoLogoutState: Symbol('autoLogoutState'),
   loginPluginState: Symbol('loginPluginState'),
 }));
-vi.mock('../components/DefaultProviders', () => ({
+vi.mock('../jotaiStore', () => ({
   jotaiStore: {
     // The effective config is derived in the real module; these tests only read rawConfigState.
     get: (atom: unknown) =>

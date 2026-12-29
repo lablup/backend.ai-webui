@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { jotaiStore } from '../components/DefaultProviders';
+import { jotaiStore } from '../jotaiStore';
 import { clearMyAppConfigs, setMyAppConfigs } from './useAppConfig';
 import { useBAISettingUserState } from './useBAISetting';
 import { renderHook } from '@testing-library/react';

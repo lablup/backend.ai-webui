@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { jotaiStore } from '../components/DefaultProviders';
 import {
   applyMyUserConfig,
   myAppConfigState,
   sendMyUserConfig,
 } from '../hooks/useAppConfig';
+import { jotaiStore } from '../jotaiStore';
 import { getActAsTarget } from './actAs';
 import {
   flushUserSettingsSync,

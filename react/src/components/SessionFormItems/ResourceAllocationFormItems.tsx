@@ -8,6 +8,7 @@ import {
   type Store,
   useFormValidateMessages,
 } from '../../form-engine';
+import type { ResourceAllocationFormValue } from '../../helper/resourceAllocationDefaults';
 import {
   getUnifiedSlotNameFromTag,
   isUnifiedAcceleratorSlot,
@@ -47,7 +48,6 @@ import {
   getSupportedAcceleratorTypes,
   acceleratorTypeErrorTarget,
   NON_ACCELERATOR_SLOTS,
-  type ResourceAllocationFormValue,
   RuleContext,
   RuleEvent,
 } from './resourceAllocationRules';
@@ -88,26 +88,9 @@ import React, {
 import { Trans, useTranslation } from 'react-i18next';
 
 export {
-  AUTOMATIC_DEFAULT_SHMEM,
   getAutomaticShmem,
   pickChangedResourceValues,
-  type ResourceAllocationFormValue,
 } from './resourceAllocationRules';
-export const RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: DeepPartial<ResourceAllocationFormValue> =
-  {
-    resource: {
-      cpu: 0,
-      mem: '0g',
-      shmem: '0g',
-      accelerator: 0,
-    },
-    num_of_sessions: 1,
-    cluster_mode: 'multi-node',
-    cluster_size: 1,
-    enabledAutomaticShmem: true,
-    agent: ['auto'],
-  };
-
 export const isMinOversMaxValue = (min: number, max: number) => {
   return min >= max;
 };

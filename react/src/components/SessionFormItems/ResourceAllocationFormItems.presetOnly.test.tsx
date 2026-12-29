@@ -5,10 +5,9 @@
 import '../../../__test__/matchMedia.mock.js';
 import { Form } from '../../form-engine';
 import { toSlotQuantity } from '../../helper/deploymentRevisionJson';
+import { RESOURCE_ALLOCATION_INITIAL_FORM_VALUES } from '../../helper/resourceAllocationDefaults';
 import type { Image } from '../ImageEnvironmentSelectFormItems';
-import ResourceAllocationFormItems, {
-  RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
-} from './ResourceAllocationFormItems';
+import ResourceAllocationFormItems from './ResourceAllocationFormItems';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import {

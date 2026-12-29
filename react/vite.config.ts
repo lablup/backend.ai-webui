@@ -657,6 +657,8 @@ const initialGroup = (name: string, test: RegExp, priority: number) => ({
   tags: ['$initial' as const],
 });
 const initialChunkGroups = [
+  // The app's own boot modules (ADR 0074).
+  initialGroup('boot', /[\\/]react[\\/]src[\\/](hooks|helper)[\\/]/, 10),
   initialGroup('framework', nodeModules('react|react-dom|scheduler'), 30),
   initialGroup(
     'relay',

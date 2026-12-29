@@ -16,8 +16,8 @@ import { MediaTheme } from '@lablup/ui-common/theme';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-// `useCustomThemeConfig` reaches into `useBAISetting`, which drags in
-// `DefaultProviders` and the whole app graph. Same shim as
+// `useCustomThemeConfig` reaches into `useBAISetting`, which brings the
+// settings store and `useAppConfig` with it. Same shim as
 // `useCustomThemeConfig.test.tsx`.
 vi.mock('../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],

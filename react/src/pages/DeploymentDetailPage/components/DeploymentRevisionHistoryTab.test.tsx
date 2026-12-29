@@ -69,8 +69,6 @@ vi.mock(
   '../../../components/SessionFormItems/ResourceAllocationFormItems',
   () => ({
     default: () => null,
-    RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: {},
-    AUTOMATIC_DEFAULT_SHMEM: '64m',
   }),
 );
 

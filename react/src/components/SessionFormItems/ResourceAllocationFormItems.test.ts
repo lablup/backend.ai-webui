@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import '../../../__test__/matchMedia.mock.js';
+import { AUTOMATIC_DEFAULT_SHMEM } from '../../helper/resourceAllocationDefaults';
 import {
   MergedResourceLimits,
   ResourcePreset,
@@ -10,7 +11,6 @@ import {
 import { Image } from '../ImageEnvironmentSelectFormItems';
 import { getUnavailableSlotNames } from '../ResourcePresetSelect';
 import {
-  AUTOMATIC_DEFAULT_SHMEM,
   getAllocatablePresetIds,
   getAutomaticShmem,
   getUnifiedSlotNameFromTag,

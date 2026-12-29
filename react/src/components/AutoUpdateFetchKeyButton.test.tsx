@@ -12,8 +12,8 @@ import {
   myAppConfigState,
   setMyAppConfigs,
 } from '../hooks/useAppConfig';
+import { jotaiStore } from '../jotaiStore';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
-import { jotaiStore } from './DefaultProviders';
 import '@testing-library/jest-dom';
 import { act, render } from '@testing-library/react';
 import { Provider } from 'jotai';

@@ -3,8 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 'use memo';
-import type { ResourceAllocationFormValue } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import { Form, FormInstance } from '../../../form-engine';
+import type { ResourceAllocationFormValue } from '../../../helper/resourceAllocationDefaults';
 import { useCurrentResourcePolicyLazyLoadQuery } from '../../../hooks/hooksUsingRelay';
 import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { useResourceLimitAndRemaining } from '../../../hooks/useResourceLimitAndRemaining';

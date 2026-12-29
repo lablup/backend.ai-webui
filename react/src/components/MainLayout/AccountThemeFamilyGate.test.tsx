@@ -25,7 +25,7 @@ vi.mock('../../hooks/useAppConfig', () => ({
   useMyAppConfig: () => mockUseMyAppConfig(),
 }));
 
-// The real hook pulls in `DefaultProviders` and the whole app graph.
+// The real hook brings the settings store and `useAppConfig` with it.
 vi.mock('../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],
 }));

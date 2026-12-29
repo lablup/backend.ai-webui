@@ -429,7 +429,7 @@ export async function connectViaGQL(
     'publicConfig',
     response?.myAppConfigs,
   );
-  const { jotaiStore } = await import('../components/DefaultProviders');
+  const { jotaiStore } = await import('../jotaiStore');
   const {
     baseLoginConfigState,
     loginConfigState,
@@ -670,7 +670,7 @@ export async function loadConfigFromWebServer(
 
   // Merge onto the bundled config.toml, not the current state: that may
   // already carry another endpoint's server config.
-  const { jotaiStore } = await import('../components/DefaultProviders');
+  const { jotaiStore } = await import('../jotaiStore');
   const { rawConfigState } = await import('../hooks/useWebUIConfig');
   const { config: bundledConfig } = await fetchAppConfigOnce();
   const currentConfig = structuredClone(bundledConfig ?? {});
