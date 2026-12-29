@@ -2,9 +2,10 @@ import type {
   AuditLogTargetInput,
   ScopedAuditLogQuery as ScopedAuditLogQueryType,
 } from '../__generated__/ScopedAuditLogQuery.graphql';
-import type { ScopedAuditLogUserEmailsQuery } from '../__generated__/ScopedAuditLogUserEmailsQuery.graphql';
-import { useCurrentUserInfo } from '../hooks/backendai';
-import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
+import {
+  useScopedAuditLogUserEmails,
+  type AuditLogUserScope,
+} from '../hooks/useScopedAuditLogUserEmails';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import {
   BAIAuditLogNodes,
@@ -19,7 +20,6 @@ import { useTranslation } from 'react-i18next';
 import {
   graphql,
   PreloadedQuery,
-  useLazyLoadQuery,
   usePreloadedQuery,
   UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
@@ -48,35 +48,6 @@ export const ScopedAuditLogQuery = graphql`
   }
 `;
 
-const ScopedAuditLogUserEmailsQuery = graphql`
-  query ScopedAuditLogUserEmailsQuery(
-    $ids: [UUID!]!
-    $userScope: UserScope!
-    $readAdminUsers: Boolean!
-    $readScopedUsers: Boolean!
-  ) {
-    adminUsers(filter: { entityId: { in: $ids } }, limit: 100)
-      @include(if: $readAdminUsers)
-      @catch(to: NULL) {
-      items {
-        entityId
-        email
-      }
-    }
-    scopedUsers(
-      orderBy: [{ email: ASC }]
-      scope: $userScope
-      filter: { entityId: { in: $ids } }
-      limit: 100
-    ) @include(if: $readScopedUsers) @catch(to: NULL) {
-      items {
-        entityId
-        email
-      }
-    }
-  }
-`;
-
 export interface ScopedAuditLogProps extends Omit<
   BAIAuditLogNodesProps,
   'auditLogFrgmt' | 'loading' | 'dataSource' | 'pagination'
@@ -87,51 +58,8 @@ export interface ScopedAuditLogProps extends Omit<
     options?: UseQueryLoaderLoadQueryOptions,
   ) => void;
   /** Where the audited entity lives; the requesters are searched there. */
-  targetScope: { projectId?: string | null; domainId?: string | null };
+  targetScope: AuditLogUserScope;
 }
-
-/**
- * The emails of the requesters of the page. The viewer's own is always there;
- * others come from a user search, and one the viewer cannot read has no entry.
- */
-export const useScopedAuditLogUserEmails = (
-  ids: string[],
-  { projectId, domainId }: ScopedAuditLogProps['targetScope'],
-) => {
-  'use memo';
-  const [currentUser] = useCurrentUserInfo();
-  const userRole = useEffectiveUserRole();
-  const isAdmin = userRole === 'superadmin' || userRole === 'monitor';
-  // The search needs the permission on every scope it names, so it names one.
-  const userScope =
-    userRole === 'admin' && domainId
-      ? { domainIds: [domainId] }
-      : projectId
-        ? { projectIds: [projectId] }
-        : null;
-  const deferredIds = useDeferredValue(ids);
-  const readAdminUsers = !_.isEmpty(deferredIds) && isAdmin;
-  const readScopedUsers = !_.isEmpty(deferredIds) && !isAdmin && !!userScope;
-  const data = useLazyLoadQuery<ScopedAuditLogUserEmailsQuery>(
-    ScopedAuditLogUserEmailsQuery,
-    {
-      ids: deferredIds,
-      userScope: userScope ?? { projectIds: [] },
-      readAdminUsers,
-      readScopedUsers,
-    },
-    // No request when there is nothing to read: the table shows the UUIDs.
-    {
-      fetchPolicy:
-        readAdminUsers || readScopedUsers ? 'store-or-network' : 'store-only',
-    },
-  );
-  const users = isAdmin ? data.adminUsers : data.scopedUsers;
-  return {
-    [currentUser.uuid]: currentUser.email,
-    ..._.fromPairs(_.map(users?.items, (user) => [user.entityId, user.email])),
-  };
-};
 
 export interface ScopedAuditLogViewProps extends Omit<
   BAIAuditLogNodesProps,
@@ -153,7 +81,7 @@ export interface ScopedAuditLogViewProps extends Omit<
   onRefresh: () => void;
   isRefetching: boolean;
   /** Where the audited entity lives; the requesters are searched there. */
-  targetScope: ScopedAuditLogProps['targetScope'];
+  targetScope: AuditLogUserScope;
 }
 
 /** The filter bar, refresh button and table of a scoped audit log. */

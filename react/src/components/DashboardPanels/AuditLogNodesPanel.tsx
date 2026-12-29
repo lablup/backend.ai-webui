@@ -5,16 +5,17 @@
 import type { resourceRegistryAuditLogQuery } from '../../__generated__/resourceRegistryAuditLogQuery.graphql';
 import { rbacTypeLabel } from '../../helper/rbacElementTypes';
 import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOptions';
+import { useScopedAuditLogUserEmails } from '../../hooks/useScopedAuditLogUserEmails';
 import { isClusterAuditScope } from './cards/AuditLogPanel';
 import { chartTableFilter } from './chartSources';
 import { readPrimary } from './panelPermission';
 import { auditLogClusterQuery, resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useAuditLogQueryScope } from './useAuditLogQueryScope';
-import { useAuditLogUserEmails } from './useAuditLogUserEmails';
 import { useDashboardQueryScope } from './useDashboardFilters';
 import { useResetPageOn } from './useResetPageOn';
 import { BAIAuditLogNodes } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLazyLoadQuery } from 'react-relay';
@@ -66,8 +67,10 @@ export const AuditLogNodesPanelContent: React.FC<{
   );
   const connection = readPrimary(data.scopedAuditLogs);
   const logs = connection?.items ?? [];
-  const userEmails = useAuditLogUserEmails(
-    logs.flatMap((log) => (log.triggeredBy ? [log.triggeredBy] : [])),
+  const userEmails = useScopedAuditLogUserEmails(
+    _.uniq(_.compact(logs.map((log) => log.triggeredBy))),
+    // The viewer's own log names no scope: the viewer is its only requester.
+    queryScope.ownerId ? {} : { projectId: queryScope.projectId },
   );
 
   return (

@@ -14,6 +14,10 @@ import type {
 import { rbacTypeLabel } from '../../../helper/rbacElementTypes';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
+import {
+  useScopedAuditLogUserEmails,
+  type AuditLogUserScope,
+} from '../../../hooks/useScopedAuditLogUserEmails';
 import type { CardScope } from '../cardScope';
 import SuccessFailureStats from '../charts/SuccessFailureStats';
 import {
@@ -35,7 +39,6 @@ import {
   type AuditLogScope,
   type PanelComponentProps,
 } from '../types';
-import { useAuditLogUserEmails } from '../useAuditLogUserEmails';
 import ScopedCard from './ScopedCard';
 import {
   BAIAuditLogNodes,
@@ -579,6 +582,8 @@ export const auditColumnOrder = (hideTriggeredBy: boolean): Array<string> =>
 /** One page of audit log rows in the dashboard's columns, with the table's pager. */
 export const AuditLogRows: React.FC<{
   data: ListData;
+  /** What the card reads; the requesters are searched there. */
+  targetScope: AuditLogUserScope;
   hideTriggeredBy: boolean;
   loading: boolean;
   current: number;
@@ -592,6 +597,7 @@ export const AuditLogRows: React.FC<{
   showSizeChanger?: boolean;
 }> = ({
   data,
+  targetScope,
   hideTriggeredBy,
   loading,
   current,
@@ -604,10 +610,9 @@ export const AuditLogRows: React.FC<{
   'use memo';
   const { t } = useTranslation();
   const logs = readPrimary(data.logs);
-  const userEmails = useAuditLogUserEmails(
-    (logs?.items ?? []).flatMap((log) =>
-      log.triggeredBy ? [log.triggeredBy] : [],
-    ),
+  const userEmails = useScopedAuditLogUserEmails(
+    _.uniq(_.compact(_.map(logs?.items, (log) => log.triggeredBy))),
+    targetScope,
   );
   const order = auditColumnOrder(hideTriggeredBy);
   return (
@@ -703,6 +708,7 @@ export const hasLiveCounts = (live: {
 
 const AuditLogTable: React.FC<{
   scope: AuditLogScope;
+  targetScope: AuditLogUserScope;
   /** The viewer's own actions: every row's actor is the viewer, so the column is left out. */
   hideTriggeredBy: boolean;
   range: string;
@@ -712,6 +718,7 @@ const AuditLogTable: React.FC<{
   manualFetchKey: string;
 }> = ({
   scope,
+  targetScope,
   hideTriggeredBy,
   range,
   refreshedAt,
@@ -789,6 +796,7 @@ const AuditLogTable: React.FC<{
   const renderList = (data: ListData) => (
     <AuditLogRows
       data={data}
+      targetScope={targetScope}
       hideTriggeredBy={hideTriggeredBy}
       fitCardWidth
       showSizeChanger={false}
@@ -863,6 +871,12 @@ const AuditLogPanel: React.FC<PanelComponentProps> = ({
         const table = (scope: AuditLogScope) => (
           <AuditLogTable
             scope={scope}
+            // The viewer's own log names no scope: the viewer is its only requester.
+            targetScope={
+              cardScope.kind === 'project'
+                ? { projectId: cardScope.projectId }
+                : {}
+            }
             hideTriggeredBy={cardScope.kind === 'mine'}
             range={vars.range}
             refreshedAt={vars.refreshedAt}

@@ -16,8 +16,8 @@ import {
   rangeToDateTimeFilter,
   withinWindow,
 } from '../../../components/DashboardPanels/timeRange';
-import { useScopedAuditLogUserEmails } from '../../../components/ScopedAuditLog';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useScopedAuditLogUserEmails } from '../../../hooks/useScopedAuditLogUserEmails';
 import AuditLogActor from './AuditLogActor';
 import AuditLogDetailDrawer from './AuditLogDetailDrawer';
 import AuditLogTarget from './AuditLogTarget';

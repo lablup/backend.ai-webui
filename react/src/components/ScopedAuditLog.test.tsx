@@ -58,7 +58,7 @@ const renderAuditLog = (
   const userQueries: any[] = [];
   const resolve = (operation: any) => {
     if (
-      operation.request.node.params.name === 'ScopedAuditLogUserEmailsQuery'
+      operation.request.node.params.name === 'useScopedAuditLogUserEmailsQuery'
     ) {
       userQueries.push(operation.request.variables);
       if (isSearchRejected) {

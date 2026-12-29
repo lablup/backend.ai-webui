@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d47522fabb41cfb028721347823f2c67>>
+ * @generated SignedSource<<71ba8cee1e19174e0aeec3f494f9d94a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,13 +14,13 @@ export type UserScope = {
   projectIds?: ReadonlyArray<string> | null | undefined;
   roleIds?: ReadonlyArray<string> | null | undefined;
 };
-export type ScopedAuditLogUserEmailsQuery$variables = {
+export type useScopedAuditLogUserEmailsQuery$variables = {
   ids: ReadonlyArray<string>;
   readAdminUsers: boolean;
   readScopedUsers: boolean;
   userScope: UserScope;
 };
-export type ScopedAuditLogUserEmailsQuery$data = {
+export type useScopedAuditLogUserEmailsQuery$data = {
   readonly adminUsers?: {
     readonly items: ReadonlyArray<{
       readonly email: string;
@@ -34,9 +34,9 @@ export type ScopedAuditLogUserEmailsQuery$data = {
     }>;
   } | null | undefined;
 };
-export type ScopedAuditLogUserEmailsQuery = {
-  response: ScopedAuditLogUserEmailsQuery$data;
-  variables: ScopedAuditLogUserEmailsQuery$variables;
+export type useScopedAuditLogUserEmailsQuery = {
+  response: useScopedAuditLogUserEmailsQuery$data;
+  variables: useScopedAuditLogUserEmailsQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -165,7 +165,7 @@ return {
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "ScopedAuditLogUserEmailsQuery",
+    "name": "useScopedAuditLogUserEmailsQuery",
     "selections": [
       {
         "condition": "readAdminUsers",
@@ -222,7 +222,7 @@ return {
       (v2/*: any*/)
     ],
     "kind": "Operation",
-    "name": "ScopedAuditLogUserEmailsQuery",
+    "name": "useScopedAuditLogUserEmailsQuery",
     "selections": [
       {
         "condition": "readAdminUsers",
@@ -261,16 +261,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "19d77543d549072c8064d8cf22d67c00",
+    "cacheID": "e5242234f6e2f918c81a288468a0f710",
     "id": null,
     "metadata": {},
-    "name": "ScopedAuditLogUserEmailsQuery",
+    "name": "useScopedAuditLogUserEmailsQuery",
     "operationKind": "query",
-    "text": "query ScopedAuditLogUserEmailsQuery(\n  $ids: [UUID!]!\n  $userScope: UserScope!\n  $readAdminUsers: Boolean!\n  $readScopedUsers: Boolean!\n) {\n  adminUsers(filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readAdminUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n  scopedUsers(orderBy: [{email: ASC}], scope: $userScope, filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readScopedUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n}\n"
+    "text": "query useScopedAuditLogUserEmailsQuery(\n  $ids: [UUID!]!\n  $userScope: UserScope!\n  $readAdminUsers: Boolean!\n  $readScopedUsers: Boolean!\n) {\n  adminUsers(filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readAdminUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n  scopedUsers(orderBy: [{email: ASC}], scope: $userScope, filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readScopedUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "93669ad365ed4baf928480f565fa364a";
+(node as any).hash = "992fd585df0ec79972d7a871f1c43003";
 
 export default node;
