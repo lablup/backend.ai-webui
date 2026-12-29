@@ -2,18 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { TotalResourceWithinResourceGroupQuery } from '../__generated__/TotalResourceWithinResourceGroupQuery.graphql';
+import { TotalResourceWithinResourceGroupQuery } from '../../../__generated__/TotalResourceWithinResourceGroupQuery.graphql';
+import { readPrimary } from '../../../components/DashboardPanels/panelPermission';
+import SharedResourceGroupSelectForCurrentProject from '../../../components/SharedResourceGroupSelectForCurrentProject';
 import {
   useCurrentUserRole,
   useResourceSlotsDetails,
-} from '../hooks/backendai';
+} from '../../../hooks/backendai';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroup,
-} from '../hooks/useCurrentProject';
-import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import { readPrimary } from './DashboardPanels/panelPermission';
-import SharedResourceGroupSelectForCurrentProject from './SharedResourceGroupSelectForCurrentProject';
+} from '../../../hooks/useCurrentProject';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import { Heading } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {

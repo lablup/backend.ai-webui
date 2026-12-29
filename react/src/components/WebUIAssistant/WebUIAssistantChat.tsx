@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { pageToolRegistry } from '../../helper/pageToolRegistry';
 import { useWebUILocation } from '../../hooks';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useHelpURL, useManualBaseURL } from '../../hooks/useHelpURL';
@@ -37,7 +38,6 @@ import {
 import { generateAssistantText } from './generateAssistantText';
 import { loadHostedManual } from './hostedManual';
 import type { ManualSection } from './manualSection';
-import { pageToolRegistry } from './pageToolRegistry';
 import { streamChatCompletion } from './streamChatCompletion';
 import {
   WEBUI_ASSISTANT_PROFILE,

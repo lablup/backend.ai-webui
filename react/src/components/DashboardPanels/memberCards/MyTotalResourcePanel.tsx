@@ -2,9 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { MyTotalResourceStatistics } from '../../MyResource';
 import type { PanelComponentProps } from '../types';
 import MemberCard, { NoProjectText, mineProjectId } from './MemberCard';
+import { MyTotalResourceStatistics } from './MyTotalResourceStatistics';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 

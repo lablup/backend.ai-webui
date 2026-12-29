@@ -53,7 +53,7 @@ flowchart LR
 
 ### 2. host registry는 assistant를 위해서만 있다
 
-- **File**: `react/src/components/WebUIAssistant/pageToolRegistry.ts`가 `createPageToolRegistry()`와 앱 하나에 하나인 `pageToolRegistry`를 내보낸다.
+- **File**: `react/src/helper/pageToolRegistry.ts`가 `createPageToolRegistry()`와 앱 하나에 하나인 `pageToolRegistry`를 내보낸다.
 - **Type**: `PageToolRegistry extends WebMCPModelContext`이고 `list(): ReadonlyArray<WebMCPToolDescriptor>`, `get(name): WebMCPToolDescriptor | undefined`, `subscribe(listener): () => void`를 가진다. signal이 abort되면 tool을 지우되, 같은 이름을 더 새 등록이 차지했으면 지우지 않는다. 이미 abort된 signal로는 아무것도 등록하지 않는다.
 - **Settling**: `waitForToolsToSettle(registry, { quietMs = 400, timeoutMs = 4000 })`는 `quietMs` 동안 등록이나 해제가 없거나 `timeoutMs`가 지나면 resolve한다.
 - **Gate**: `DefaultProvidersForReactRoot`는 `experimental_webui_assistant`가 켜져 있을 때만 `pageRegistry={pageToolRegistry}`를 넘긴다. assistant가 꺼져 있으면 `pageToolRegistry`는 비어 있고, tool component는 브라우저 agent를 위해 보내는 query만 보낸다.
