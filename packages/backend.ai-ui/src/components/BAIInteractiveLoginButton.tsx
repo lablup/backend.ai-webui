@@ -38,8 +38,6 @@ export interface BAIInteractiveLoginButtonProps extends Omit<
   label?: string;
 }
 
-const DEFAULT_ICON = <LogIn size="1em" />;
-
 const BAIInteractiveLoginButton = ({
   webserverUrl,
   appName,
@@ -50,7 +48,7 @@ const BAIInteractiveLoginButton = ({
   showFailureAlert = true,
   label,
   variant = 'primary',
-  icon = DEFAULT_ICON,
+  icon,
   ...buttonProps
 }: BAIInteractiveLoginButtonProps) => {
   const { t } = useBAIi18n();
@@ -140,7 +138,7 @@ const BAIInteractiveLoginButton = ({
         <Button
           {...buttonProps}
           variant={variant}
-          icon={icon}
+          icon={icon ?? <LogIn size="1em" />}
           isLoading={isProbing || isRelaying}
           label={
             isProbing

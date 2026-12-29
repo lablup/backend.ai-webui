@@ -19,17 +19,15 @@ export interface BAISelectionLabelProps extends Omit<
   onClearSelection?: () => void;
 }
 
-const DEFAULT_CLEAR_ICON = <CircleXIcon />;
-
 const BAISelectionLabel: React.FC<BAISelectionLabelProps> = ({
   onClearSelection,
-  clearIcon = DEFAULT_CLEAR_ICON,
+  clearIcon,
   ...selectionLabelProps
 }) => {
   return (
     <SelectionLabel
       {...selectionLabelProps}
-      clearIcon={clearIcon}
+      clearIcon={clearIcon ?? <CircleXIcon />}
       onClear={onClearSelection}
     />
   );
