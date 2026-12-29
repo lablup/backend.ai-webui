@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ユーザー設定" />
   <meta name="twitter:description" content="ユーザー設定ダイアログでは、Backend.AI WebUIの環境をカスタマイズできます。 右上の人アイコンをクリックし、環境設定メニューを選択すると、表示中のページの 上に開きます。閉じると元の作業にそのまま戻れます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー設定","inLanguage":"ja","description":"ユーザー設定ダイアログでは、Backend.AI WebUIの環境をカスタマイズできます。 右上の人アイコンをクリックし、環境設定メニューを選択すると、表示中のページの 上に開きます。閉じると元の作業にそのまま戻れます。","dateModified":"2026-12-29T04:23:16.000Z","url":"https://webui.docs.backend.ai/next/ja/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー設定","inLanguage":"ja","description":"ユーザー設定ダイアログでは、Backend.AI WebUIの環境をカスタマイズできます。 右上の人アイコンをクリックし、環境設定メニューを選択すると、表示中のページの 上に開きます。閉じると元の作業にそのまま戻れます。","dateModified":"2026-12-29T04:33:31.000Z","url":"https://webui.docs.backend.ai/next/ja/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/user_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/user_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/user_settings.html" />
@@ -542,11 +542,12 @@ PPKキーに変換する必要がある場合があります。</p>
 <div data-bai-block="114" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="115">ログにはリクエストのURLやフィールド名などが表示されますが、パスワード、トークン、
-シークレットキーなどの機密性の高い値、環境変数の値、スクリプトの内容は
-<code>********</code> として保存されます。これは、すでに記録されているログにも適用されます。
-管理者にログを送る際、環境変数の値など、マスクされた値が調査に必要な場合は、
-その値を別途伝えてください。</p>
+<p data-bai-block="115">ログにはリクエストのURLやフィールド名などが表示されます。パスワード、トークン、
+環境変数の値、スクリプトの内容などの値は、すでに記録されているログも含めて
+<code>********</code> とマスクされます。管理者にログを送る前に、内容を確認してください。
+マスクされた値が調査に必要な場合は別途伝えてください。ただし、パスワード、
+トークン、APIキーなどの認証情報は、環境変数に設定したものも含めて共有しないで
+ください。</p>
 </div></div>
 
 

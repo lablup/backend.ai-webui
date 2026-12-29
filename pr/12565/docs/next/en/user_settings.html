@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="User Settings" />
   <meta name="twitter:description" content="The User Settings dialog allows you to customize your Backend.AI WebUI experience." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"User Settings","inLanguage":"en","description":"The User Settings dialog allows you to customize your Backend.AI WebUI experience.","dateModified":"2026-12-29T04:23:16.000Z","url":"https://webui.docs.backend.ai/next/en/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"User Settings","inLanguage":"en","description":"The User Settings dialog allows you to customize your Backend.AI WebUI experience.","dateModified":"2026-12-29T04:33:31.000Z","url":"https://webui.docs.backend.ai/next/en/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/user_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/user_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/user_settings.html" />
@@ -550,12 +550,12 @@ dialog, do something on another page, and open <strong>Logs</strong> again.</p>
 <div data-bai-block="114" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
 <div class="admonition-content">
 
-<p data-bai-block="115">Log entries show the request URL, field names, and other values, but sensitive
-values (such as passwords, tokens, and secret keys), environment variable
-values, and script contents are stored as <code>********</code>. This also applies to entries
-already in the log. If you send logs to an administrator who needs a masked
-value to investigate, such as an environment variable, tell them that value
-separately.</p>
+<p data-bai-block="115">Log entries show the request URL, field names, and other values. Values such as
+passwords, tokens, environment variables, and script contents are masked as
+<code>********</code>, including in entries already in the log. Review a log before you
+send it to an administrator. If a masked value is needed to investigate a
+problem, tell them separately, but never share passwords, tokens, API keys, or
+other credentials, including those kept in environment variables.</p>
 </div></div>
 
 
