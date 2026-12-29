@@ -118,7 +118,7 @@ async function deactivateKeypair(
   // Make sure we're on the Active tab. `BAISegmentedControl` (the
   // Active/Inactive toggle) renders a real `<button role="radio">`, not antd's
   // `<label>`-wrapped radio.
-  await switchKeypairTab(modal, 'Active');
+  await modal.getByRole('radio', { name: 'Active', exact: true }).click();
   const row = modal.locator('tbody tr').filter({ hasText: accessKey });
   await expect(row).toBeVisible();
   // Click the Deactivate button in that row (`IconButton` with
@@ -388,11 +388,6 @@ test.describe(
       const modal = await openKeypairModal(page);
       const accessKey = await issueNewKeypair(page);
       const row = getKeypairTableRows(page).filter({ hasText: accessKey });
-      const activeRadio = modal.getByRole('radio', {
-        name: 'Active',
-        exact: true,
-      });
-      const inactiveRadio = modal.getByRole('radio', { name: 'Inactive' });
       await test.step('cancel Set as Main keeps the main key', async () => {
         const originalMainKey = await getMainAccessKey(modal);
         await expect(row).toBeVisible({ timeout: 10000 });
@@ -428,13 +423,6 @@ test.describe(
         await expect(row.getByRole('button', { name: 'Restore' })).toBeVisible({
           timeout: MUTATION_TIMEOUT,
         });
-        await expect(
-          row.getByRole('button', { name: 'Delete Keypair' }),
-        ).toBeVisible();
-        await expect(
-          row.getByRole('button', { name: 'Deactivate' }),
-        ).toBeHidden();
-        await expect(activeRadio).toBeChecked();
 
         await switchKeypairTab(modal, 'Inactive');
         await expect(row).toBeVisible({ timeout: 10000 });
@@ -469,8 +457,6 @@ test.describe(
         await expect(
           row.getByRole('button', { name: 'Deactivate' }),
         ).toBeVisible({ timeout: MUTATION_TIMEOUT });
-        await expect(row.getByRole('button', { name: 'Restore' })).toBeHidden();
-        await expect(inactiveRadio).toBeChecked();
         await switchKeypairTab(modal, 'Active');
         await expect(row).toBeVisible({ timeout: 10000 });
       });

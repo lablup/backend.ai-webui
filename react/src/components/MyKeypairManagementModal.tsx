@@ -14,7 +14,6 @@ import { MyKeypairManagementModalSwitchMainKeyMutation } from '../__generated__/
 import { App } from '../app-shim';
 import { convertToOrderBy } from '../helper';
 import { csvLiteral, downloadCSV, escapeCsvValue } from '../helper/csv-util';
-import { useEventWhileMounted } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -219,9 +218,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
       ) {
         updateMyKeypair(input: $input) {
           keypair {
-            id
             isActive
-            modifiedAt
           }
         }
       }
@@ -249,10 +246,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
   const data = usePreloadedQuery<MyKeypairManagementModalQuery>(
     MyKeypairManagementQuery,
     deferredQueryRef,
-  );
-
-  const refreshList = useEventWhileMounted(() =>
-    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
 
   const mainAccessKey = data.defaultKeypair?.edges?.[0]?.node?.accessKey;
@@ -345,7 +338,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey },
       },
       onCompleted: () => {
-        refreshList();
+        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
         message.success(t('credential.KeypairDeleted'));
       },
       onError: (error) => {
@@ -416,7 +409,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                       },
                       offset: 0,
                     },
-                    { fetchPolicy: 'network-only' },
+                    { fetchPolicy: 'store-and-network' },
                   );
                 }}
               >

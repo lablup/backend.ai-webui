@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1d16d00d220ef15d92a12c0ea21d8951>>
+ * @generated SignedSource<<146b12dd2f519882a8c91ecf66985700>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,9 +19,7 @@ export type MyKeypairManagementModalDeactivateMyKeypairMutation$variables = {
 export type MyKeypairManagementModalDeactivateMyKeypairMutation$data = {
   readonly updateMyKeypair: {
     readonly keypair: {
-      readonly id: string;
       readonly isActive: boolean | null | undefined;
-      readonly modifiedAt: string | null | undefined;
     };
   } | null | undefined;
 };
@@ -40,62 +38,49 @@ var v0 = [
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
-      }
-    ],
-    "concreteType": "UpdateMyKeypairPayload",
-    "kind": "LinkedField",
-    "name": "updateMyKeypair",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "KeyPairV2",
-        "kind": "LinkedField",
-        "name": "keypair",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "isActive",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "modifiedAt",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "input",
+    "variableName": "input"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "isActive",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "MyKeypairManagementModalDeactivateMyKeypairMutation",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "UpdateMyKeypairPayload",
+        "kind": "LinkedField",
+        "name": "updateMyKeypair",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "KeyPairV2",
+            "kind": "LinkedField",
+            "name": "keypair",
+            "plural": false,
+            "selections": [
+              (v2/*: any*/)
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -104,19 +89,50 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "MyKeypairManagementModalDeactivateMyKeypairMutation",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "UpdateMyKeypairPayload",
+        "kind": "LinkedField",
+        "name": "updateMyKeypair",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "KeyPairV2",
+            "kind": "LinkedField",
+            "name": "keypair",
+            "plural": false,
+            "selections": [
+              (v2/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "019178d0ffa67accf8968cdcbbb1b3b8",
+    "cacheID": "496a879e5b407a736c6d75dc1b4f08ae",
     "id": null,
     "metadata": {},
     "name": "MyKeypairManagementModalDeactivateMyKeypairMutation",
     "operationKind": "mutation",
-    "text": "mutation MyKeypairManagementModalDeactivateMyKeypairMutation(\n  $input: UpdateMyKeypairInput!\n) {\n  updateMyKeypair(input: $input) {\n    keypair {\n      id\n      isActive\n      modifiedAt\n    }\n  }\n}\n"
+    "text": "mutation MyKeypairManagementModalDeactivateMyKeypairMutation(\n  $input: UpdateMyKeypairInput!\n) {\n  updateMyKeypair(input: $input) {\n    keypair {\n      isActive\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2e61200e6ff23c515d42f718e027faf8";
+(node as any).hash = "54d9e1b4ca9e35416b89e78f9737b8c7";
 
 export default node;
