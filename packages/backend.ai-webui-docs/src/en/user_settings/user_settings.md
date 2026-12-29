@@ -327,7 +327,11 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
 - **WebUI Assistant**: Adds a chat panel button to the top bar that guides you
   through using the WebUI, based on this user manual. The first time you open
   the panel, you connect it to a chat model deployment or to an
-  OpenAI-compatible endpoint. The chat assistant goes beyond guidance and can
+  OpenAI-compatible endpoint. If you change the endpoint's **Base URL** to a
+  different server, the **API key** field is emptied, so enter the key for that
+  server if it needs one; changing only the path on the same server keeps the
+  key.
+  The chat assistant goes beyond guidance and can
   act on the WebUI directly. It opens the page you ask for and fills in the
   session launcher in advance so that you can check it before launching. When
   it proposes a dashboard layout, it first previews it on the board before
@@ -339,8 +343,10 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
 
 Displays detailed information of various logs recorded on the client side. Open
 this category to find out more about errors that occurred.
-You can search and filter error logs, refresh the list, and clear all logs by
-clicking the **Clear Logs** button at the top right.
+You can search and filter the logs, and refresh the list. To delete all logs,
+click the **Clear Logs** button at the top right. Sensitive values such as
+passwords and tokens are masked, so you may see `********` in the
+**Request Url** and **Parameters** columns.
 
 ![](../images/user_log.webp)
 
@@ -350,6 +356,15 @@ seem to work properly. The log is a collection of requests to the server and
 responses from the server, and the page behind this dialog sends none while
 you are reading them. To check that logs are being stacked properly, close the
 dialog, do something on another page, and open **Logs** again.
+:::
+
+Clicking **Clear Logs** opens a confirmation dialog. Type **Clear Logs** into
+the confirmation field to enable the **Delete** button, then click **Delete**.
+
+![=520px](../images/clear_logs_confirm.webp)
+
+:::danger
+Clearing the logs is **irreversible** — deleted logs cannot be restored.
 :::
 
 If you want to hide or show certain columns, click the gear icon at the bottom
