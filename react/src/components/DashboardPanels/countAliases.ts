@@ -5,8 +5,8 @@
 import {
   PermissionDeniedError,
   permissionDeniedCode,
-  readSecondary,
-} from './panelPermission';
+} from '../../helper/permissionDenied';
+import { readSecondary } from './panelPermission';
 import {
   MAX_BUCKETS,
   planBuckets,

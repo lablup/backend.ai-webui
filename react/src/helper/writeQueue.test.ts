@@ -2,13 +2,16 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { DEFAULT_BOARD_VARS } from './dashboardConfig';
+import { DEFAULT_BOARD_VARS } from '../components/DashboardPanels/dashboardConfig';
 import {
   applyPageUpdate,
   createDashboardWriter,
   type PageWrite,
-} from './dashboardStore';
-import type { DashboardPageConfig, PanelPage } from './types';
+} from '../components/DashboardPanels/dashboardStore';
+import type {
+  DashboardPageConfig,
+  PanelPage,
+} from '../components/DashboardPanels/types';
 import { createWriteQueue, type WriteBatch } from './writeQueue';
 
 const DELAY = 800;

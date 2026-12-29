@@ -5,7 +5,7 @@
 import { useCurrentDomain } from '.';
 import { useAccessibleProjectsDomainQuery } from '../__generated__/useAccessibleProjectsDomainQuery.graphql';
 import { useAccessibleProjectsQuery } from '../__generated__/useAccessibleProjectsQuery.graphql';
-import { isPermissionDenied } from '../components/DashboardPanels/panelPermission';
+import { isPermissionDenied } from '../helper/permissionDenied';
 import { useCurrentUserRole } from './backendai';
 import { useIsDomainAdmin } from './useIsDomainAdmin';
 import { useEffectiveLoginConfig } from './useWebUIConfig';

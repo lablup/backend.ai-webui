@@ -98,7 +98,7 @@ stateDiagram-v2
 
 - **Optimistic state**: `update`는 다음 page config를 jotai atom `optimisticDashboardAtom`에 바로 넣어 화면에 보여 주고, update 함수를 queue에 넣는다. 쓰기와 `useRefetchMyAppConfig`가 끝나면 atom의 값이 그 쓰기가 보여 준 값과 같을 때만 지운다. 쓰기가 실패하면 atom을 지워 서버 값으로 돌아가고 오류 message를 띄운다. 쓰기는 성공하고 refetch만 실패하면 atom을 남긴다.
 - **Replay on the server value**: 쓰기는 page config 값을 보내지 않는다. `useUpdateMyUserAppConfig`가 USER fragment 원본을 다시 읽으면, 그 `dashboard.<page>` 값을 `resolveBoards`로 page config로 만들고 queue에 쌓인 update 함수를 순서대로 적용한 결과를 upsert한다. 다른 탭이나 기기가 저장한 보드와 이름은 이 탭의 변경과 겹치지 않는 한 남는다. 그래서 update 함수는 config만 보고 결과를 정해야 한다. 새 보드의 id 같은 값은 함수 밖에서 정한다.
-- **Write queue**: `createWriteQueue`(`writeQueue.ts`)가 800ms(`DASHBOARD_WRITE_DELAY_MS`) 안에 들어온 update를 page마다 하나로 이어 붙이고(`combinePageWrites`), 앞선 쓰기가 끝난 뒤에만 다음 쓰기를 시작한다. 앱 전체에 queue는 `useDashboardBoards.tsx`의 module 하나다. 끌기와 크기 바꾸기는 이벤트마다 쓰기를 보내지 않는다.
+- **Write queue**: `createWriteQueue`(`react/src/helper/writeQueue.ts`)가 800ms(`DASHBOARD_WRITE_DELAY_MS`) 안에 들어온 update를 page마다 하나로 이어 붙이고(`combinePageWrites`), 앞선 쓰기가 끝난 뒤에만 다음 쓰기를 시작한다. 앱 전체에 queue는 `useDashboardBoards.tsx`의 module 하나다. 끌기와 크기 바꾸기는 이벤트마다 쓰기를 보내지 않는다.
 - **Flush**: 탭이 숨겨질 때(`visibilitychange`가 `hidden`), `pagehide`, 보드가 unmount될 때 queue를 debounce 없이 바로 보낸다.
 
 ### 5. localStorage 보드는 옮기지 않는다

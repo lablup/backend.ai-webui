@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../app-shim';
+import type { WriteBatch } from '../../helper/writeQueue';
 import { useCurrentDomainValue } from '../../hooks';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import {
@@ -22,7 +23,6 @@ import type {
   PanelDefinition,
   PanelPage,
 } from './types';
-import type { WriteBatch } from './writeQueue';
 import { useErrorMessageResolver } from 'backend.ai-ui';
 import { atom, useSetAtom, useAtomValue } from 'jotai';
 import * as _ from 'lodash-es';
