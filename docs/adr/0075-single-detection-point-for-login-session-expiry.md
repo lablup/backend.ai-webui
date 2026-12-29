@@ -4,7 +4,7 @@
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- `Client._wrapWithPromise` of `backend.ai-client` is the only code that decides from a response that the login session has [expired](#glossary).
+- `Client._wrapWithPromise` of `backend.ai-client` is the only code that decides from a response that the login session has [expired](#glossary) for the app as a whole. `BAIErrorBoundary` still reads the error of a failed query to draw its own expired screen.
 - The client reports the expiry with a `document` event, and the screens only read the [expiry state](#glossary).
 - The WebUI keeps the screen on view and shows one notice with a button that signs in again.
 
@@ -44,7 +44,8 @@ A refused request reports an expiry when all of these hold.
 
 ### 2. Screens only watch the state
 
-- **One listener**: `LoginSessionExpiredNotifier`, mounted beside `NotificationHost`, turns the event into the state and the notice. Other code does not read a 401 to decide that the session expired.
+- **One listener**: `LoginSessionExpiredNotifier`, mounted beside `NotificationHost`, turns the event into the state and the notice. Other code does not read a 401 to turn on the state or show the notice.
+- **Failed queries**: `BAIErrorBoundary` is the exception. It reads a 401 or an `AuthorizationError` of the error it caught and draws the expired screen, without turning on the state.
 - **State**: `isRequestSessionExpiredState` stays `true` until the page reloads. The header countdown writes `isLoginSessionExpiredState`, which never clears the request's state.
 
 ### 3. One notice over the current screen
