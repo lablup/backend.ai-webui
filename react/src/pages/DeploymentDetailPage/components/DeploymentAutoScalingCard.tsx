@@ -26,6 +26,7 @@ import {
   filterOutNullAndUndefined,
   isDeploymentInStoppedCategory,
   useMutationWithPromise,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -125,6 +126,7 @@ const DeploymentAutoScalingCardContent: React.FC<
 > = ({ deploymentId, isEndpointDestroying, isOwnedByCurrentUser }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
 
@@ -347,7 +349,7 @@ const DeploymentAutoScalingCardContent: React.FC<
             .catch((error) => {
               const errors = Array.isArray(error) ? error : [error];
               for (const err of errors) {
-                message.error(err?.message || t('dialog.ErrorOccurred'));
+                message.error(getErrorMessage(err, t('dialog.ErrorOccurred')));
               }
             });
         }}

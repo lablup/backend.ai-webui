@@ -52,6 +52,7 @@ import {
   useBAILogger,
   type BAITableSettings,
   BAICheckboxInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -175,6 +176,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
   'use memo';
 
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { token } = useTheme();
   const { logger } = useBAILogger();
@@ -294,9 +296,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
         onError: reject,
       });
     });
-
-  const getErrorMessage = (error: unknown) =>
-    (error as Error)?.message || t('general.ErrorOccurred');
 
   // The card is gone and its folder stays where it was.
   const folderKept = (failure: ModelCardDeleteFailure) => ({
@@ -723,7 +722,8 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
             withFolders: alsoDeleteFolder,
             purgeCards,
             deleteFolders,
-            getErrorMessage,
+            getErrorMessage: (error) =>
+              getErrorMessage(error, t('general.ErrorOccurred')),
           });
           const failure = result.cardFailures[0];
           if (failure) {
@@ -799,7 +799,8 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
             withFolders: alsoDeleteFoldersBulk,
             purgeCards,
             deleteFolders,
-            getErrorMessage,
+            getErrorMessage: (error) =>
+              getErrorMessage(error, t('general.ErrorOccurred')),
           });
           const successCount = result.purged.length;
           const folderFailures = result.folderFailures.map(folderKept);

@@ -4,9 +4,10 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
+import { message } from '../../../app-shim';
 import DeploymentAccessTokensCard from './DeploymentAccessTokensCard';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -223,5 +224,50 @@ describe('DeploymentAccessTokensCard — the list carries no token text', () => 
         name: 'deployment.accessToken.Token',
       }),
     ).not.toBeInTheDocument();
+  });
+});
+
+const failures = [
+  {
+    kind: 'a Relay error with the server reason',
+    error: Object.assign(
+      new Error('No data returned for operation, got error(s): refused'),
+      { source: { errors: [{ message: 'server refused it' }] } },
+    ),
+    shown: 'server refused it',
+  },
+  {
+    kind: 'a network error',
+    error: new Error('Failed to fetch'),
+    shown: 'Failed to fetch',
+  },
+];
+
+describe('DeploymentAccessTokensCard — a failed delete', () => {
+  it.each(failures)('shows $kind', async ({ error, shown }) => {
+    const user = userEvent.setup();
+    const showError = vi.spyOn(message, 'error');
+    renderCard({ tokenRows: [TOKEN_ROW] });
+    await flushPendingOperations();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: /deployment\.accessToken\.Delete/,
+      }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.type(
+      within(dialog).getByRole('textbox'),
+      'data.folders.DeleteForeverConfirmText',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    act(() =>
+      lastEnvironment.mock.reject(
+        lastEnvironment.mock.getMostRecentOperation(),
+        error,
+      ),
+    );
+
+    expect(showError).toHaveBeenCalledWith(shown);
   });
 });

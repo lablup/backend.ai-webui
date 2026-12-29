@@ -30,6 +30,7 @@ import {
   toEntityLabelFilter,
   entityLabelFilterProperties,
   useIsLabelableEntityType,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import { PlusIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
@@ -81,6 +82,7 @@ const AdminDeploymentPreset = ({
   'use memo';
 
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const webuiNavigate = useWebUINavigate();
@@ -261,7 +263,9 @@ const AdminDeploymentPreset = ({
                 },
                 onError: (error) => {
                   logger.error(error);
-                  message.error(error?.message || t('general.ErrorOccurred'));
+                  message.error(
+                    getErrorMessage(error, t('general.ErrorOccurred')),
+                  );
                   reject();
                 },
               });
