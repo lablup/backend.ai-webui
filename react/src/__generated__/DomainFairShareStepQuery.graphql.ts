@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3a5b37c96255e5700a57048b8a15cdf7>>
+ * @generated SignedSource<<8666f08ab72d75353f908227a85e5d50>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -138,25 +138,7 @@ v6 = [
     "variableName": "resourceGroupName"
   }
 ],
-v7 = {
-  "alias": "allowedDomains",
-  "args": (v6/*: any*/),
-  "concreteType": "AllowedDomainsPayload",
-  "kind": "LinkedField",
-  "name": "adminAllowedDomainsForResourceGroupV2",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "items",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v8 = [
+v7 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -183,11 +165,29 @@ v8 = [
     "name": "scope"
   }
 ],
-v9 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "count",
+  "storageKey": null
+},
+v9 = {
+  "alias": "allowedDomains",
+  "args": (v6/*: any*/),
+  "concreteType": "AllowedDomainsPayload",
+  "kind": "LinkedField",
+  "name": "adminAllowedDomainsForResourceGroupV2",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "items",
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 },
 v10 = {
@@ -262,20 +262,15 @@ return {
       },
       {
         "kind": "RequiredField",
-        "field": (v7/*: any*/),
-        "action": "THROW"
-      },
-      {
-        "kind": "RequiredField",
         "field": {
           "alias": "domainFairShares",
-          "args": (v8/*: any*/),
+          "args": (v7/*: any*/),
           "concreteType": "DomainFairShareConnection",
           "kind": "LinkedField",
           "name": "rgDomainFairShares",
           "plural": false,
           "selections": [
-            (v9/*: any*/),
+            (v8/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -306,6 +301,11 @@ return {
           ],
           "storageKey": null
         },
+        "action": "THROW"
+      },
+      {
+        "kind": "RequiredField",
+        "field": (v9/*: any*/),
         "action": "THROW"
       }
     ],
@@ -377,16 +377,15 @@ return {
         ],
         "storageKey": null
       },
-      (v7/*: any*/),
       {
         "alias": "domainFairShares",
-        "args": (v8/*: any*/),
+        "args": (v7/*: any*/),
         "concreteType": "DomainFairShareConnection",
         "kind": "LinkedField",
         "name": "rgDomainFairShares",
         "plural": false,
         "selections": [
-          (v9/*: any*/),
+          (v8/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -581,20 +580,21 @@ return {
           }
         ],
         "storageKey": null
-      }
+      },
+      (v9/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "e2f9288d33b519d0219ffb97e93de821",
+    "cacheID": "827bc269539a538bdd0b752034379f30",
     "id": null,
     "metadata": {},
     "name": "DomainFairShareStepQuery",
     "operationKind": "query",
-    "text": "query DomainFairShareStepQuery(\n  $resourceGroupName: String!\n  $filter: RGDomainFairShareFilter\n  $order: [DomainFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroups: adminResourceGroups(filter: {name: {equals: $resourceGroupName}}, limit: 1) {\n    edges {\n      node {\n        ...ResourceGroupSchedulerTypeAlertFragment\n        ...FairShareWeightSettingModal_ResourceGroupFragment\n        id\n      }\n    }\n  }\n  allowedDomains: adminAllowedDomainsForResourceGroupV2(resourceGroupName: $resourceGroupName) {\n    items\n  }\n  domainFairShares: rgDomainFairShares(scope: {resourceGroupName: $resourceGroupName}, filter: $filter, orderBy: $order, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...DomainFairShareTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment DomainFairShareTableFragment on DomainFairShare {\n  domain {\n    basicInfo {\n      name\n    }\n    lifecycle {\n      isActive\n    }\n    id\n  }\n  id\n  resourceGroupName\n  domainName\n  spec {\n    weight\n    usesDefault\n  }\n  calculationSnapshot {\n    fairShareFactor\n    normalizedUsage\n    averageDailyDecayedUsage {\n      entries {\n        resourceType\n        quantity\n      }\n    }\n  }\n  createdAt\n  updatedAt\n  ...DomainResourceGroupWarningIconFragment\n  ...FairShareWeightSettingModal_DomainFragment\n  ...UsageBucketModal_DomainFragment\n}\n\nfragment DomainResourceGroupAlertFragment on DomainFairShare {\n  domainName\n  resourceGroupName\n}\n\nfragment DomainResourceGroupWarningIconFragment on DomainFairShare {\n  domainName\n  resourceGroupName\n}\n\nfragment FairShareWeightSettingModal_DomainFragment on DomainFairShare {\n  resourceGroup {\n    name\n    id\n  }\n  domain {\n    basicInfo {\n      name\n    }\n    id\n  }\n  spec {\n    weight\n  }\n  ...DomainResourceGroupAlertFragment\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  scheduler {\n    type\n  }\n  name\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  scheduler {\n    type\n  }\n}\n\nfragment UsageBucketChartContent_DomainFragment on DomainFairShare {\n  id\n  domainName\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment UsageBucketModal_DomainFragment on DomainFairShare {\n  id\n  domain {\n    basicInfo {\n      name\n    }\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  ...UsageBucketChartContent_DomainFragment\n}\n"
+    "text": "query DomainFairShareStepQuery(\n  $resourceGroupName: String!\n  $filter: RGDomainFairShareFilter\n  $order: [DomainFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroups: adminResourceGroups(filter: {name: {equals: $resourceGroupName}}, limit: 1) {\n    edges {\n      node {\n        ...ResourceGroupSchedulerTypeAlertFragment\n        ...FairShareWeightSettingModal_ResourceGroupFragment\n        id\n      }\n    }\n  }\n  domainFairShares: rgDomainFairShares(scope: {resourceGroupName: $resourceGroupName}, filter: $filter, orderBy: $order, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...DomainFairShareTableFragment\n        id\n      }\n    }\n  }\n  allowedDomains: adminAllowedDomainsForResourceGroupV2(resourceGroupName: $resourceGroupName) {\n    items\n  }\n}\n\nfragment DomainFairShareTableFragment on DomainFairShare {\n  domain {\n    basicInfo {\n      name\n    }\n    lifecycle {\n      isActive\n    }\n    id\n  }\n  id\n  resourceGroupName\n  domainName\n  spec {\n    weight\n    usesDefault\n  }\n  calculationSnapshot {\n    fairShareFactor\n    normalizedUsage\n    averageDailyDecayedUsage {\n      entries {\n        resourceType\n        quantity\n      }\n    }\n  }\n  createdAt\n  updatedAt\n  ...DomainResourceGroupWarningIconFragment\n  ...FairShareWeightSettingModal_DomainFragment\n  ...UsageBucketModal_DomainFragment\n}\n\nfragment DomainResourceGroupAlertFragment on DomainFairShare {\n  domainName\n  resourceGroupName\n}\n\nfragment DomainResourceGroupWarningIconFragment on DomainFairShare {\n  domainName\n  resourceGroupName\n}\n\nfragment FairShareWeightSettingModal_DomainFragment on DomainFairShare {\n  resourceGroup {\n    name\n    id\n  }\n  domain {\n    basicInfo {\n      name\n    }\n    id\n  }\n  spec {\n    weight\n  }\n  ...DomainResourceGroupAlertFragment\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  scheduler {\n    type\n  }\n  name\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  scheduler {\n    type\n  }\n}\n\nfragment UsageBucketChartContent_DomainFragment on DomainFairShare {\n  id\n  domainName\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment UsageBucketModal_DomainFragment on DomainFairShare {\n  id\n  domain {\n    basicInfo {\n      name\n    }\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  ...UsageBucketChartContent_DomainFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "165ba29c4ddbe9d2516111147358ad2f";
+(node as any).hash = "68d2aa3b7cb6292242c622989a2e0039";
 
 export default node;

@@ -104,11 +104,6 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
               }
             }
           }
-          allowedDomains: adminAllowedDomainsForResourceGroupV2(
-            resourceGroupName: $resourceGroupName
-          ) @required(action: THROW) {
-            items
-          }
           domainFairShares: rgDomainFairShares(
             scope: { resourceGroupName: $resourceGroupName }
             filter: $filter
@@ -124,6 +119,12 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
                 ...DomainFairShareTableFragment
               }
             }
+          }
+          # After the fair shares: SchedulerPage reads the first null field from the error.
+          allowedDomains: adminAllowedDomainsForResourceGroupV2(
+            resourceGroupName: $resourceGroupName
+          ) @required(action: THROW) {
+            items
           }
         }
       `,

@@ -108,16 +108,6 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
               }
             }
           }
-          allowedProjects: adminAllowedProjectsForResourceGroupV2(
-            resourceGroupName: $resourceGroupName
-          ) @required(action: THROW) {
-            items
-          }
-          allowedDomains: adminAllowedDomainsForResourceGroupV2(
-            resourceGroupName: $resourceGroupName
-          ) @required(action: THROW) {
-            items
-          }
           projectFairShares: rgProjectFairShares(
             scope: {
               resourceGroupName: $resourceGroupName
@@ -136,6 +126,17 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
                 ...ProjectFairShareTableFragment
               }
             }
+          }
+          # After the fair shares: SchedulerPage reads the first null field from the error.
+          allowedProjects: adminAllowedProjectsForResourceGroupV2(
+            resourceGroupName: $resourceGroupName
+          ) @required(action: THROW) {
+            items
+          }
+          allowedDomains: adminAllowedDomainsForResourceGroupV2(
+            resourceGroupName: $resourceGroupName
+          ) @required(action: THROW) {
+            items
           }
         }
       `,
