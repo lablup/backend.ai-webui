@@ -28,7 +28,6 @@ import type {
 } from '../../__generated__/AdminRuntimeVariantPresetQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import BAITabs from '../../components/BAITabs';
-import { sanitizeDeploymentFilter } from '../../components/DeploymentStatusCategoryControl';
 import {
   convertFirstV2OrderByToString,
   convertToV2OrderBy,
@@ -37,6 +36,7 @@ import {
   deploymentKindParamKey,
   deploymentKindParser,
 } from '../../helper/deploymentKind';
+import { sanitizeDeploymentFilter } from '../../helper/deploymentStatusCategory';
 import {
   ADMIN_MODEL_CARD_FILTER_KEYS,
   sanitizeModelCardFilter,

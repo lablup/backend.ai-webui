@@ -9,11 +9,7 @@ import {
   useFormValidateMessages,
 } from '../../form-engine';
 import type { ResourceAllocationFormValue } from '../../helper/resourceAllocationDefaults';
-import {
-  getUnifiedSlotNameFromTag,
-  isUnifiedAcceleratorSlot,
-  UNIFIED_SLOT_TAG_PREFIX,
-} from '../../helper/unifiedAcceleratorSlot';
+import { isUnifiedAcceleratorSlot } from '../../helper/unifiedAcceleratorSlot';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
@@ -93,12 +89,6 @@ export {
 } from './resourceAllocationRules';
 export const isMinOversMaxValue = (min: number, max: number) => {
   return min >= max;
-};
-
-export {
-  getUnifiedSlotNameFromTag,
-  isUnifiedAcceleratorSlot,
-  UNIFIED_SLOT_TAG_PREFIX,
 };
 
 export type MergedResourceAllocationFormValue = ResourceAllocationFormValue &

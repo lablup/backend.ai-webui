@@ -17,18 +17,19 @@ import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton'
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import DeploymentSettingModal from '../../components/DeploymentSettingModal';
-import DeploymentStatusCategoryControl, {
+import DeploymentStatusCategoryControl from '../../components/DeploymentStatusCategoryControl';
+import {
+  deploymentKindParser,
+  type DeploymentKind,
+} from '../../helper/deploymentKind';
+import {
   DEPLOYMENT_STATUS_CATEGORIES,
   deploymentStatusCategoryFilter,
   isDeploymentTerminationRequested,
   sanitizeDeploymentFilter,
   DEPLOYMENT_FILTER_KEYS,
   MODEL_DEPLOYMENT_FILTER_KEYS,
-} from '../../components/DeploymentStatusCategoryControl';
-import {
-  deploymentKindParser,
-  type DeploymentKind,
-} from '../../helper/deploymentKind';
+} from '../../helper/deploymentStatusCategory';
 import {
   useTabQuerySnapshot,
   useWebUILocation,

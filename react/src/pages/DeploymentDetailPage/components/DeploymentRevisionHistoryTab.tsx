@@ -14,11 +14,11 @@ import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__gen
 import { App } from '../../../app-shim';
 import DeploymentAddRevisionModal from '../../../components/DeploymentAddRevisionModal';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
-import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
 import FolderLink from '../../../components/FolderLink';
 import { convertToV2OrderBy } from '../../../helper';
 import { deploymentKindOf } from '../../../helper/deploymentKind';
 import { parseModelDefinition } from '../../../helper/deploymentRevisionJson';
+import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
 import { buildPath } from '../../../helper/pathBuilder';
 import { useCurrentDomain, useWebUINavigate } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';

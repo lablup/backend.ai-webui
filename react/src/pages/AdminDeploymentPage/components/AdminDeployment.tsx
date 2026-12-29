@@ -14,15 +14,16 @@ import { App } from '../../../app-shim';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
-import DeploymentStatusCategoryControl, {
+import DeploymentStatusCategoryControl from '../../../components/DeploymentStatusCategoryControl';
+import type { DeploymentKind } from '../../../helper/deploymentKind';
+import {
   type DeploymentStatusCategory,
   deploymentStatusCategoryFilter,
   isDeploymentTerminationRequested,
   splitDeploymentFilter,
   ADMIN_DEPLOYMENT_FILTER_KEYS,
   ADMIN_MODEL_DEPLOYMENT_FILTER_KEYS,
-} from '../../../components/DeploymentStatusCategoryControl';
-import type { DeploymentKind } from '../../../helper/deploymentKind';
+} from '../../../helper/deploymentStatusCategory';
 import { buildPath } from '../../../helper/pathBuilder';
 import { useWebUILocation, useWebUINavigate } from '../../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';

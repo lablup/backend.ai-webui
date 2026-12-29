@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { findBrandIconLoader } from '../helper/modelBrandIcons';
 import type { BrandIconType } from './brandIcons/createBrandIcon';
+import { findBrandIconLoader } from './brandIcons/modelBrandIcons';
 import { useTheme } from '@lablup/ui-common/theme';
 import { Bot } from 'lucide-react';
 import React, { Suspense, use } from 'react';

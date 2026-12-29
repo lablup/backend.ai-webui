@@ -3,6 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form, type FormItemProps } from '../form-engine';
+import {
+  isPortRangeStr,
+  isValidPortStr,
+  MAX_PORT,
+  MIN_PORT,
+  transformPortValuesToNumbers,
+} from '../helper/portValues';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { Token } from '@lablup/ui-common/Token';
 import { BAITagsInput } from 'backend.ai-ui';
@@ -13,12 +20,6 @@ import { Trans, useTranslation } from 'react-i18next';
 
 interface Props extends FormItemProps {}
 
-export interface PortSelectFormValues {
-  ports: string[];
-}
-
-const MIN_PORT = 1024;
-const MAX_PORT = 65535;
 const PortSelectFormItem: React.FC<Props> = ({
   name = 'ports',
   ...formItemProps
@@ -145,45 +146,6 @@ export const PortToken: React.FC<PortTokenProps> = ({
   );
 };
 
-export const isValidPortStr = (portStr: string) => {
-  // consider range as valid
-  if (isPortRangeStr(portStr)) {
-    const splitPortRange = portStr.split(':');
-    const [start, end] = splitPortRange.map((v) => parseInt(v));
-    return start >= MIN_PORT && end <= MAX_PORT;
-  } else if (
-    portStr === parseInt(portStr).toString() &&
-    parseInt(portStr) >= MIN_PORT &&
-    parseInt(portStr) <= MAX_PORT
-  ) {
-    return true;
-  }
-  return false;
-};
-
-export const isPortRangeStr = (portRange: string) => {
-  const splitPortRange = portRange.split(':');
-  if (splitPortRange.length === 2) {
-    const [start, end] = splitPortRange.map((v) => parseInt(v));
-    return start <= end;
-  }
-  return false;
-};
-
-export const parsePortRangeToNumbers = (portRange: string) => {
-  const [start, end] = portRange.split(':').map((v) => parseInt(v));
-  return _.range(start, end + 1);
-};
-
-export const transformPortValuesToNumbers = (
-  values: PortSelectFormValues['ports'],
-) => {
-  return _.flatten(
-    _.map(values, (v) =>
-      isPortRangeStr(v) ? parsePortRangeToNumbers(v) : parseInt(v),
-    ),
-  );
-};
 // const portGuides = {
 //   '5432': 'PostgreSQL',
 //   '3306': 'MySQL',

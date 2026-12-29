@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { BrandIconType } from '../components/brandIcons/createBrandIcon';
+import type { BrandIconType } from './createBrandIcon';
 
 /**
  * Mapping of model name keywords to a vendored brand icon (ticket 30 replaced
@@ -20,69 +20,69 @@ const BRAND_ICON_MAPPINGS: Array<{
   // OpenAI / GPT family (Mono only — no Color variant)
   {
     keywords: ['gpt', 'openai', 'dall-e', 'chatgpt', 'o1-', 'o3-', 'o4-'],
-    loader: () => import('../components/brandIcons/generated/OpenAIMono'),
+    loader: () => import('./generated/OpenAIMono'),
   },
   // Anthropic / Claude family (Mono only)
   {
     keywords: ['claude', 'anthropic'],
-    loader: () => import('../components/brandIcons/generated/AnthropicMono'),
+    loader: () => import('./generated/AnthropicMono'),
   },
   {
     keywords: ['gemma'],
-    loader: () => import('../components/brandIcons/generated/GemmaColor'),
+    loader: () => import('./generated/GemmaColor'),
   },
   {
     keywords: ['gemini'],
-    loader: () => import('../components/brandIcons/generated/GeminiColor'),
+    loader: () => import('./generated/GeminiColor'),
   },
   {
     keywords: ['llama', 'codellama'],
-    loader: () => import('../components/brandIcons/generated/MetaColor'),
+    loader: () => import('./generated/MetaColor'),
   },
   {
     keywords: ['mistral', 'mixtral'],
-    loader: () => import('../components/brandIcons/generated/MistralColor'),
+    loader: () => import('./generated/MistralColor'),
   },
   {
     keywords: ['qwen', 'qwq'],
-    loader: () => import('../components/brandIcons/generated/QwenColor'),
+    loader: () => import('./generated/QwenColor'),
   },
   {
     keywords: ['deepseek'],
-    loader: () => import('../components/brandIcons/generated/DeepSeekColor'),
+    loader: () => import('./generated/DeepSeekColor'),
   },
   {
     keywords: ['falcon'],
-    loader: () => import('../components/brandIcons/generated/TIIColor'),
+    loader: () => import('./generated/TIIColor'),
   },
   {
     keywords: ['stable', 'stability', 'sdxl'],
-    loader: () => import('../components/brandIcons/generated/StabilityColor'),
+    loader: () => import('./generated/StabilityColor'),
   },
   {
     keywords: ['cohere', 'command-r'],
-    loader: () => import('../components/brandIcons/generated/CohereColor'),
+    loader: () => import('./generated/CohereColor'),
   },
   {
     keywords: ['phi-', 'microsoft'],
-    loader: () => import('../components/brandIcons/generated/MicrosoftColor'),
+    loader: () => import('./generated/MicrosoftColor'),
   },
   {
     keywords: ['nvidia', 'nemotron'],
-    loader: () => import('../components/brandIcons/generated/NvidiaColor'),
+    loader: () => import('./generated/NvidiaColor'),
   },
   {
     keywords: ['yi-'],
-    loader: () => import('../components/brandIcons/generated/YiColor'),
+    loader: () => import('./generated/YiColor'),
   },
   {
     keywords: ['baichuan'],
-    loader: () => import('../components/brandIcons/generated/BaichuanColor'),
+    loader: () => import('./generated/BaichuanColor'),
   },
   // Grok / xAI (Mono only)
   {
     keywords: ['grok'],
-    loader: () => import('../components/brandIcons/generated/GrokMono'),
+    loader: () => import('./generated/GrokMono'),
   },
 ];
 
