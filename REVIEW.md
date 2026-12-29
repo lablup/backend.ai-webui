@@ -190,10 +190,12 @@ react/src/hooks/useRouteAccess*
 react/src/hooks/useSToken*
 react/src/**/*login*
 react/src/**/*logout*
+react/src/**/*signout*
 react/src/**/*password*
 react/src/**/*totp*
 react/src/**/*accesstoken*
 react/src/**/*proxytoken*
+react/src/**/*deploymenttoken*
 react/src/**/*keypair*
 react/src/**/*credential*
 react/src/**/*permission*
@@ -205,6 +207,7 @@ react/src/**/*delete*
 react/src/**/*purge*
 react/src/**/*terminate*
 packages/backend.ai-ui/src/**/*login*
+packages/backend.ai-ui/src/**/*password*
 packages/backend.ai-ui/src/**/*keypair*
 packages/backend.ai-ui/src/**/*credential*
 packages/backend.ai-ui/src/**/*permission*
@@ -242,7 +245,8 @@ The security stems are scoped to `react/src`, BUI `src` and the e2e login helper
 kept as the gate's repo-wide `**/auth*` / `**/*credential*` defaults, which match
 `AuthorIcon.tsx` and the manual's screenshots. The scope stem matches a module that works out a
 scope (`useRouteScope.ts`, `dashboardScope.ts`) and the scope layouts, not every `Scoped*`
-select. The token stems are `*accesstoken*` and `*proxytoken*`, because `*token*` alone matches
-every `BAI*Token` chip. The e2e globs match the sign-in helpers (`utils/*login*`,
-`auth.setup*`), not the login specs, which are Low like other tests. The client package's docs
-and tests fall to Low on purpose; its `src/**` and `.prettierrc*` stay High.
+select. The token stems are `*accesstoken*`, `*proxytoken*` and `*deploymenttoken*`, because
+`*token*` alone matches every `BAI*Token` chip. The e2e globs match the sign-in helpers
+(`utils/*login*`, `auth.setup*`), not the login specs, which are Low like other tests. The
+client package's docs and tests fall to Low on purpose; its `src/**` and `.prettierrc*` stay
+High.
