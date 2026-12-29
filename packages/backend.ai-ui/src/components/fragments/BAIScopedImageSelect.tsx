@@ -18,9 +18,9 @@ import {
   ImageFilter,
 } from '../../__generated__/BAIScopedImageSelectPaginatedQuery.graphql';
 import { BAIScopedImageSelectValueQuery } from '../../__generated__/BAIScopedImageSelectValueQuery.graphql';
-import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import useDebouncedDeferredValue from '../../hooks/useDebouncedDeferredValue';
 import { useEventNotStable } from '../../hooks/useEventNotStable';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,

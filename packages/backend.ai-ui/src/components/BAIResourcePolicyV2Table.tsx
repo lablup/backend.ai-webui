@@ -1,21 +1,17 @@
-import {
-  BAIColumnsType,
-  BAIColumnType,
-  BAIFlex,
-  BAIQuestionIconWithTooltip,
-  BAIResourceNumberWithIcon,
-  BAITable,
-  BAITableProps,
-  BAIText,
-  filterOutEmpty,
-  filterOutNullAndUndefined,
-  ResourceTypeIcon,
-} from '..';
 import type {
   BAIResourcePolicyV2TableFragment$data,
   BAIResourcePolicyV2TableFragment$key,
 } from '../__generated__/BAIResourcePolicyV2TableFragment.graphql';
+import { filterOutEmpty, filterOutNullAndUndefined } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import BAIFlex from './BAIFlex';
+import BAIQuestionIconWithTooltip from './BAIQuestionIconWithTooltip';
+import BAIResourceNumberWithIcon, {
+  ResourceTypeIcon,
+} from './BAIResourceNumberWithIcon';
+import BAIText from './BAIText';
+import BAITable, { type BAITableProps } from './Table/BAITable';
+import type { BAIColumnsType, BAIColumnType } from './Table/tableTypes';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';

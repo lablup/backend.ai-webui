@@ -1,3 +1,4 @@
+import { BAIConfigProvider } from '../components/provider';
 import { loadBAILanguage } from '../locale';
 import { loadBAILocale } from '../locale/uiCommonMessages';
 /**
@@ -9,7 +10,6 @@ import { loadBAILocale } from '../locale/uiCommonMessages';
  `confirm` relies on and the catalog strings arriving under BUI's provider.
 */
 import BAIAlertDialog from './BAIAlertDialog';
-import { BAIConfigProvider } from './provider';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

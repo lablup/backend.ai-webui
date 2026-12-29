@@ -1,9 +1,9 @@
-import { useFetchKey } from '.';
 import type {
   ScopedVFolderFilter as VFolderFilter,
   VFolderScope,
 } from '../__generated__/BAIScopedVFolderSelectQuery.graphql';
 import type { useMountableVFoldersAutoMountedQuery } from '../__generated__/useMountableVFoldersAutoMountedQuery.graphql';
+import { useFetchKey } from './useFetchKey';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 

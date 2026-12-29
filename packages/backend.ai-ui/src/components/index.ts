@@ -366,8 +366,6 @@ export { default as BAIVFolderIdenticon } from './BAIVFolderIdenticon';
 export type { BAIVFolderIdenticonProps } from './BAIVFolderIdenticon';
 export { default as BAIDrawer } from './BAIDrawer';
 export type { BAIDrawerProps } from './BAIDrawer';
-export { default as BAIAlertDialog } from './BAIAlertDialog';
-export type { BAIAlertDialogProps } from './BAIAlertDialog';
 export * from './Table';
 export * from './fragments';
 export * from './provider';
