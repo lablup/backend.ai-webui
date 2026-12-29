@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-12474-fair-share-access-query",
+  "baseSha": "bf9df26401a743ce5459aeb3b73f087b68d4b455",
+  "headSha": "66d524c8b6a77d985a16ae42b1537a35590aaf0b",
+  "adrs": [
+    {
+      "id": "0063",
+      "status": "modified",
+      "title": "Query result retention between pages",
+      "files": {
+        "en": {
+          "path": "adr/0063-query-result-retention-between-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0063-query-result-retention-between-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
