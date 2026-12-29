@@ -35,7 +35,7 @@ This project runs **React 19** (the exact version is the `react` pin in `pnpm-wo
    | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
    | `finally`, or `throw` inside `try`                        | `.then().catch().finally()` on the promise; keep the error handling as it was |
    | `import()`, or `++` on a module variable                  | a module-level function                                                       |
-   | JSX, or a member of another parameter (`b = a.x`), as a default parameter value | a module-level constant, or the default chosen in the body                    |
+   | JSX, or a member of another parameter (`b = a.x`), as a default parameter value | `??` where the value is used: `icon={icon ?? <LogIn size="1em" />}` |
    | `??=`, `++` on a variable a callback captures             | an `if` with an assignment, a value computed from the index                   |
    | An `eslint-disable` for `react-hooks/exhaustive-deps` or `react-hooks/rules-of-hooks` | fix what it reports, or move that code into a hook of its own |
    | A ref read or written during render                       | an effect or a handler                                                        |
