@@ -2,9 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import MyResource from '../../../components/MyResource';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import './ConfigurableResourceCard.css';
+import MyResource from './MyResource';
 import MyResourceWithinResourceGroup from './MyResourceWithinResourceGroup';
 import TotalResourceWithinResourceGroup, {
   useIsAvailableTotalResourceWithinResourceGroup,
