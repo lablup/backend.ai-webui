@@ -10,6 +10,7 @@ import {
   ScopedModelDeploymentFilter,
 } from '../../__generated__/DeploymentListPageQuery.graphql';
 import type { DeploymentListPageTerminateMutation } from '../../__generated__/DeploymentListPageTerminateMutation.graphql';
+import type { DeploymentRevisionDetail_modelRevision$key } from '../../__generated__/DeploymentRevisionDetail_modelRevision.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import { App } from '../../app-shim';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
@@ -108,7 +109,8 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
     useState<ModelDeploymentNodeInList | null>(null);
   const [drawerRevision, setDrawerRevision] = useState<{
     frgmt: DeploymentRevisionDetail_revision$key;
-    deploymentId: string;
+    // Kept with the revision, so a list refresh cannot mix two revisions.
+    modelRevisionFrgmt?: DeploymentRevisionDetail_modelRevision$key | null;
   } | null>(null);
 
   const currentProject = useCurrentProjectValue();
@@ -499,7 +501,9 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
                           onClick={() =>
                             setDrawerRevision({
                               frgmt: revision,
-                              deploymentId: record.id,
+                              modelRevisionFrgmt: modelDeployments.find(
+                                (item) => item.deployment?.id === record.id,
+                              )?.currentRevision,
                             })
                           }
                         >{`#${revision.revisionNumber}`}</Link>
@@ -621,11 +625,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
         <DeploymentRevisionDetailDrawer
           open={!!drawerRevision}
           revisionFrgmt={drawerRevision?.frgmt}
-          modelRevisionFrgmt={
-            modelDeployments.find(
-              (item) => item.deployment?.id === drawerRevision?.deploymentId,
-            )?.currentRevision
-          }
+          modelRevisionFrgmt={drawerRevision?.modelRevisionFrgmt}
           isModelDeployment={isModel}
           onClose={() => setDrawerRevision(null)}
         />

@@ -18,6 +18,8 @@ import { graphql, useFragment } from 'react-relay';
 interface DeploymentRevisionCardProps {
   deploymentFrgmt: DeploymentRevisionCard_deployment$key | null;
   revisionFetchKey: string;
+  /** The page's refresh key. */
+  fetchKey: string;
   revisionCardRef?: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -30,6 +32,7 @@ interface DeploymentRevisionCardProps {
 const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
   deploymentFrgmt,
   revisionFetchKey,
+  fetchKey,
   revisionCardRef,
 }) => {
   'use memo';
@@ -94,7 +97,10 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
       {activeRevisionTab === 'currentRevision' && (
         <BAIErrorBoundary resetKeys={[revisionFetchKey]}>
           <Suspense fallback={<BAISkeleton rows={4} />}>
-            <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
+            <DeploymentCurrentRevisionTab
+              deploymentFrgmt={deployment}
+              fetchKey={fetchKey}
+            />
           </Suspense>
         </BAIErrorBoundary>
       )}

@@ -25,7 +25,7 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   useResourceSlotsDetails: () => ({ mergedResourceSlots: {} }),
 }));
 
-const Drawer = () => {
+const Drawer = ({ missingRight }: { missingRight?: boolean }) => {
   const { left, right, model } =
     useLazyLoadQuery<DeploymentRevisionCompareDrawerTestQuery>(
       graphql`
@@ -54,7 +54,10 @@ const Drawer = () => {
       leftRevisionFrgmt={left}
       rightRevisionFrgmt={right}
       leftModelRevisionFrgmt={model?.revisions.items[0]}
-      rightModelRevisionFrgmt={model?.revisions.items[1]}
+      rightModelRevisionFrgmt={
+        missingRight ? undefined : model?.revisions.items[1]
+      }
+      isModelDeployment
       showsUnchanged={false}
       onShowsUnchangedChange={() => {}}
     />
@@ -76,36 +79,40 @@ const modelRevision = (runtime: string, folder: string, command: string) => ({
   },
 });
 
+const renderDrawer = (missingRight?: boolean) => {
+  const environment = createMockEnvironment();
+  environment.mock.queueOperationResolver((operation) =>
+    MockPayloadGenerator.generate(operation, {
+      DeploymentRevision: () => ({
+        clusterMode: 'SINGLE_NODE',
+        clusterSize: 1,
+        resourceSlots: [],
+        resourceOpts: {},
+        resourceGroup: null,
+        environ: {},
+        mounts: [],
+        image: null,
+      }),
+      ModelRevisionPage: () => ({
+        items: [
+          modelRevision('vllm', 'folder-a', 'serve a'),
+          modelRevision('sglang', 'folder-b', 'serve b'),
+        ],
+      }),
+    }),
+  );
+  render(
+    <RelayEnvironmentProvider environment={environment}>
+      <Suspense fallback={null}>
+        <Drawer missingRight={missingRight} />
+      </Suspense>
+    </RelayEnvironmentProvider>,
+  );
+};
+
 describe('DeploymentRevisionCompareDrawer', () => {
   it('compares the model values of the two model revisions', async () => {
-    const environment = createMockEnvironment();
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        DeploymentRevision: () => ({
-          clusterMode: 'SINGLE_NODE',
-          clusterSize: 1,
-          resourceSlots: [],
-          resourceOpts: {},
-          resourceGroup: null,
-          environ: {},
-          mounts: [],
-          image: null,
-        }),
-        ModelRevisionPage: () => ({
-          items: [
-            modelRevision('vllm', 'folder-a', 'serve a'),
-            modelRevision('sglang', 'folder-b', 'serve b'),
-          ],
-        }),
-      }),
-    );
-    render(
-      <RelayEnvironmentProvider environment={environment}>
-        <Suspense fallback={null}>
-          <Drawer />
-        </Suspense>
-      </RelayEnvironmentProvider>,
-    );
+    renderDrawer();
 
     for (const value of [
       'vllm',
@@ -118,5 +125,13 @@ describe('DeploymentRevisionCompareDrawer', () => {
       expect(await screen.findByText(value)).toBeInTheDocument();
     }
     expect(screen.queryByText('/models')).not.toBeInTheDocument();
+  });
+
+  it('leaves the model values uncompared when one side has none', async () => {
+    renderDrawer(true);
+
+    expect(
+      await screen.findByText('deployment.CompareNoDifferences'),
+    ).toBeInTheDocument();
   });
 });

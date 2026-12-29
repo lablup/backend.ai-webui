@@ -1431,7 +1431,7 @@
     "ApplyConfirm": "Aplicar a Revision #{{revisionNumber}} selecionada?",
     "ApplyDisabled": "Não é possível selecionar uma Revision que está a ser implementada ou que já está implementada.",
     "ApplyDisabledDeploymentStopped": "Não é possível aplicar uma revisão enquanto a implementação está parada.",
-    "ApplyDisabledNoModelRevision": "Esta revisão não tem revisão de modelo, por isso não pode ser aplicada.",
+    "ApplyDisabledRecentOnly": "Só é possível aplicar as 100 revisões mais recentes.",
     "ApplyDisabledWhileRollingBack": "Não é possível aplicar uma revisão durante uma reversão.",
     "ApplyRevision": "Aplicar Revision",
     "ApplyRevisionNumber": "Aplicar #{{revisionNumber}}",

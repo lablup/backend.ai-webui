@@ -22,6 +22,8 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 interface DeploymentCurrentRevisionTabProps {
   deploymentFrgmt:
     DeploymentCurrentRevisionTab_deployment$key | null | undefined;
+  /** The page's refresh key. */
+  fetchKey?: string;
 }
 
 /**
@@ -35,7 +37,7 @@ interface DeploymentCurrentRevisionTabProps {
  */
 const DeploymentCurrentRevisionTab: React.FC<
   DeploymentCurrentRevisionTabProps
-> = ({ deploymentFrgmt }) => {
+> = ({ deploymentFrgmt, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
@@ -91,8 +93,8 @@ const DeploymentCurrentRevisionTab: React.FC<
       `,
       { id: deployment?.entityId ?? '', isModelDeployment },
       {
-        // A new current or target revision reads them again.
-        fetchKey: `${currentRevision?.id}-${targetRevision?.id}`,
+        // A page refresh or a new current or target revision reads them again.
+        fetchKey: `${fetchKey}-${currentRevision?.id}-${targetRevision?.id}`,
         fetchPolicy: isModelDeployment ? 'store-and-network' : 'store-only',
       },
     );

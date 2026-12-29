@@ -114,6 +114,7 @@ export interface DeploymentRevisionCompareDrawerProps extends Omit<
   /** The model revisions of the two; a general deployment has none. */
   leftModelRevisionFrgmt?: DeploymentRevisionCompareDrawer_modelRevision$key | null;
   rightModelRevisionFrgmt?: DeploymentRevisionCompareDrawer_modelRevision$key | null;
+  isModelDeployment?: boolean;
   currentRevisionId?: string | null;
   deployingRevisionId?: string | null;
   applyDisabledReason?: string;
@@ -131,6 +132,7 @@ const DeploymentRevisionCompareDrawer: React.FC<
   rightRevisionFrgmt,
   leftModelRevisionFrgmt,
   rightModelRevisionFrgmt,
+  isModelDeployment,
   currentRevisionId,
   deployingRevisionId,
   applyDisabledReason,
@@ -167,6 +169,7 @@ const DeploymentRevisionCompareDrawer: React.FC<
       modelMountConfig: rightModel?.modelMountConfig,
       modelDefinition: rightModel?.modelDefinitionOverride,
     },
+    { skipsModelFields: isModelDeployment && (!leftModel || !rightModel) },
   );
   const changedCount = rows.filter((row) => row.status !== 'same').length;
   const visibleRows = showsUnchanged

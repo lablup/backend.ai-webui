@@ -123,16 +123,22 @@ const renderTab = async (
     modelRevisions = [
       { fieldId: 'model-revision-id', deploymentRevisionId: 'revision-id' },
     ],
-  }: { search?: string; modelRevisions?: ReadonlyArray<object> } = {},
+  }: {
+    search?: string;
+    modelRevisions?: ReadonlyArray<object>;
+  } = {},
 ) => {
+  // What the manager answers from the activation on.
+  let isActivated = false;
   const resolvers = {
     Deployment: () => ({
+      id: 'deployment-global-id',
       entityId: 'deployment-id',
       projectId: 'project-id',
       state: 'READY',
       desiredState: 'READY',
       managedBy,
-      currentRevisionId: 'current-id',
+      currentRevisionId: isActivated ? 'revision-id' : 'current-id',
       targetRevisionId: null,
     }),
     DeploymentRevisionPage: () => ({
@@ -149,6 +155,7 @@ const renderTab = async (
   }> = [];
   for (let i = 0; i < 20; i += 1) {
     environment.mock.queueOperationResolver((operation) => {
+      isActivated ||= operation.request.node.params.name.includes('Activate');
       operations.push({
         name: operation.request.node.params.name,
         variables: operation.request.variables,
@@ -229,6 +236,17 @@ describe('DeploymentRevisionHistoryTab activation', () => {
     });
     expect(operations[1].variables.isModelDeployment).toBe(false);
   });
+
+  it.each(['MODEL_DEPLOYMENT', null])(
+    'moves the Current mark after the activation (%s)',
+    async (managedBy) => {
+      await applyFromDrawer(managedBy);
+
+      expect(
+        (await screen.findAllByText('deployment.Current')).length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
   it('blocks Apply for a revision without a model revision', async () => {
     const { user } = await renderTab('MODEL_DEPLOYMENT', {

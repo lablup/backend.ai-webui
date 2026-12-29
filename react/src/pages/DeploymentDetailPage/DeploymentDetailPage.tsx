@@ -637,6 +637,7 @@ const DeploymentDetailPage: React.FC = () => {
       <DeploymentRevisionCard
         deploymentFrgmt={deployment}
         revisionFetchKey={revisionFetchKey}
+        fetchKey={fetchKey}
         revisionCardRef={revisionsSectionRef}
       />
       <DeploymentReplicasCard

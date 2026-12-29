@@ -1431,7 +1431,7 @@
     "ApplyConfirm": "選択した Revision #{{revisionNumber}} を適用しますか？",
     "ApplyDisabled": "デプロイ中または現在デプロイされている Revision は選択できません。",
     "ApplyDisabledDeploymentStopped": "デプロイが停止している間はリビジョンを適用できません。",
-    "ApplyDisabledNoModelRevision": "このリビジョンにはモデルリビジョンがないため、適用できません。",
+    "ApplyDisabledRecentOnly": "適用できるのは直近100件のリビジョンのみです。",
     "ApplyDisabledWhileRollingBack": "ロールバックの実行中はリビジョンを適用できません。",
     "ApplyRevision": "Revision を適用",
     "ApplyRevisionNumber": "#{{revisionNumber}} を適用",

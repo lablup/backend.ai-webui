@@ -116,6 +116,7 @@ interface RevisionCompareFromUrlProps {
   deploymentId: string;
   fieldIds: ReadonlyArray<string>;
   modelRevisions: ReadonlyArray<ModelRevisionNode>;
+  isModelDeployment: boolean;
   currentRevisionId?: string | null;
   deployingRevisionId?: string | null;
   showsUnchanged: boolean;
@@ -555,7 +556,7 @@ const DeploymentRevisionHistoryTab: React.FC<
       : isDeploymentStopped
         ? t('deployment.ApplyDisabledDeploymentStopped')
         : isModelDeployment && !modelRevisionOf(fieldId)
-          ? t('deployment.ApplyDisabledNoModelRevision')
+          ? t('deployment.ApplyDisabledRecentOnly')
           : rollingBackRevisionId === recordId
             ? t('deployment.ApplyDisabledWhileRollingBack')
             : undefined;
@@ -1108,6 +1109,7 @@ const DeploymentRevisionHistoryTab: React.FC<
               deploymentId={deploymentId}
               fieldIds={comparedIds}
               modelRevisions={modelRevisions}
+              isModelDeployment={isModelDeployment}
               currentRevisionId={currentRevisionId}
               deployingRevisionId={deployingRevisionId}
               showsUnchanged={queryParams.showUnchanged}

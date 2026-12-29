@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentRevisionDetail_modelRevision$key } from '../../__generated__/DeploymentRevisionDetail_modelRevision.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import type {
   DeploymentOrderBy,
@@ -95,7 +96,8 @@ const ProjectAdminDeploymentsContent: React.FC<
     useState<ModelDeploymentNodeInList | null>(null);
   const [drawerRevision, setDrawerRevision] = useState<{
     frgmt: DeploymentRevisionDetail_revision$key;
-    deploymentId: string;
+    // Kept with the revision, so a list refresh cannot mix two revisions.
+    modelRevisionFrgmt?: DeploymentRevisionDetail_modelRevision$key | null;
   } | null>(null);
 
   const [statusCategory, setStatusCategory] = useQueryState(
@@ -473,7 +475,9 @@ const ProjectAdminDeploymentsContent: React.FC<
                           onClick={() =>
                             setDrawerRevision({
                               frgmt: revision,
-                              deploymentId: record.id,
+                              modelRevisionFrgmt: modelDeployments.find(
+                                (item) => item.deployment?.id === record.id,
+                              )?.currentRevision,
                             })
                           }
                         >{`#${revision.revisionNumber}`}</Link>
@@ -567,11 +571,7 @@ const ProjectAdminDeploymentsContent: React.FC<
         <DeploymentRevisionDetailDrawer
           open={!!drawerRevision}
           revisionFrgmt={drawerRevision?.frgmt}
-          modelRevisionFrgmt={
-            modelDeployments.find(
-              (item) => item.deployment?.id === drawerRevision?.deploymentId,
-            )?.currentRevision
-          }
+          modelRevisionFrgmt={drawerRevision?.modelRevisionFrgmt}
           isModelDeployment={isModel}
           onClose={() => setDrawerRevision(null)}
         />

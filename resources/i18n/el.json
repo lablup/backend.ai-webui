@@ -1431,7 +1431,7 @@
     "ApplyConfirm": "Εφαρμογή επιλεγμένης Revision #{{revisionNumber}};",
     "ApplyDisabled": "Δεν είναι δυνατή η επιλογή Revision που βρίσκεται σε ανάπτυξη ή είναι ήδη αναπτυγμένη.",
     "ApplyDisabledDeploymentStopped": "Δεν είναι δυνατή η εφαρμογή αναθεώρησης όσο η ανάπτυξη είναι σταματημένη.",
-    "ApplyDisabledNoModelRevision": "Αυτή η αναθεώρηση δεν έχει αναθεώρηση μοντέλου και δεν μπορεί να εφαρμοστεί.",
+    "ApplyDisabledRecentOnly": "Μόνο οι 100 πιο πρόσφατες αναθεωρήσεις μπορούν να εφαρμοστούν.",
     "ApplyDisabledWhileRollingBack": "Δεν είναι δυνατή η εφαρμογή αναθεώρησης όσο εκτελείται επαναφορά.",
     "ApplyRevision": "Εφαρμογή Revision",
     "ApplyRevisionNumber": "Εφαρμογή #{{revisionNumber}}",
