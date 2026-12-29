@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-29T01:47:20.635Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 9,
+        "added": 9,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "Login",
+          "status": "modified",
+          "url": "next/en/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/login/login.md",
+          "counts": {
+            "added": 9,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 9
+          },
+          "fingerprints": [
+            "c47a1e511d79",
+            "f0fe30c25ab8",
+            "653c6123f6f0",
+            "9973d7c2a3ac",
+            "f822cd96e44f",
+            "45b8de0a3781",
+            "c146c053dfaf",
+            "6ee378ed06bf",
+            "1229675f88f9"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 9,
+        "added": 9,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "ログイン",
+          "status": "modified",
+          "url": "next/ja/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/login/login.md",
+          "counts": {
+            "added": 9,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 9
+          },
+          "fingerprints": [
+            "8ecb04f55d83",
+            "49d901a24b90",
+            "f83e02ec06da",
+            "97358c5492aa",
+            "3f031fa943d8",
+            "454de316aec7",
+            "7a70065239e0",
+            "05721faaa235",
+            "f01269a566cb"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 9,
+        "added": 9,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "로그인",
+          "status": "modified",
+          "url": "next/ko/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/login/login.md",
+          "counts": {
+            "added": 9,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 9
+          },
+          "fingerprints": [
+            "3c2f6f0b9abd",
+            "929d12a297bf",
+            "3ac867d8ac13",
+            "e45114a4f042",
+            "a95777fafc20",
+            "d92d3fe6c22a",
+            "129dbac8c22f",
+            "236c75ce3974",
+            "1cb9bc9daf22"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 9,
+        "added": 9,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "การเข้าสู่ระบบ",
+          "status": "modified",
+          "url": "next/th/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/login/login.md",
+          "counts": {
+            "added": 9,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 9
+          },
+          "fingerprints": [
+            "7d8dde329a89",
+            "d661547b7d23",
+            "ea8a0944fa90",
+            "8b49623201fe",
+            "e7eadcb49c69",
+            "f8274a57074d",
+            "063e973618f4",
+            "6e1eced44b39",
+            "d07801ca98f9"
+          ]
+        }
+      ]
+    }
+  }
+}
