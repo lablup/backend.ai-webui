@@ -46,6 +46,7 @@ function useControllableValue<T = any>(
   props?: ControllableProps,
   options?: UseControllableValueOptions<T>,
 ): [T, (v: SetStateAction<T>, ...args: any[]) => void];
+// eslint-disable-next-line bai/no-react-compiler-skip -- the ref is the state container and is read during render
 function useControllableValue<T = any>(
   defaultProps?: ControllableProps,
   options: UseControllableValueOptions<T> = {},

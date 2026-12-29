@@ -56,6 +56,8 @@ catalog:
   # converging up dedupes the two installed majors into one instance.
   lucide-react: ^1.70.0
   marked: ^16.4.2
+  # The build and the bai/no-react-compiler-skip lint rule run the same compiler (ADR 0075).
+  oxc-transform-react: ^0.152.0
   prettier: ^3.9.6
   prettier-plugin-sort-json: ^4.2.0
   qrcode.react: ^4.2.0

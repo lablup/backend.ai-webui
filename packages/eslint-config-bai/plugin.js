@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { transformSync } from "oxc-transform-react";
 
 // Project rules with ids of their own, so a rule can carry a suppressions baseline (ADR 0054).
 const memoHooks = new Set(["useMemo", "useCallback"]);
@@ -598,12 +599,109 @@ const noNestedComponent = {
   },
 };
 
+const hasNoMemoDirective = (node) => {
+  const body = node.type === "Program" ? node.body : node.body.body;
+  return (
+    Array.isArray(body) &&
+    body.some((statement) => statement.directive === "use no memo")
+  );
+};
+
+// The name the compiler selects a component or hook by (ADR 0061, Decision 2).
+const compiledName = /^(?:[A-Z]|use[A-Z0-9])/;
+
+// Runs the compiler of the build with its options (ADR 0061), so the two agree (ADR 0075).
+const noReactCompilerSkip = {
+  meta: {
+    type: "problem",
+    docs: {
+      description:
+        "Disallow components and hooks that the React Compiler leaves uncompiled.",
+    },
+    schema: [],
+    messages: {
+      skipped:
+        "The React Compiler leaves `{{name}}` uncompiled, so nothing in it is memoized. Line {{line}}: {{reason}} (.claude/rules/react-compiler-memoization.md, rule 8).",
+      skippedFile:
+        "The React Compiler leaves every component and hook in this file uncompiled: {{reason}} (.claude/rules/react-compiler-memoization.md, rule 8).",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    return {
+      "Program:exit"() {
+        const { text } = sourceCode;
+        const { errors } = transformSync(context.physicalFilename, text, {
+          reactCompiler: { reportDiagnostics: true },
+        });
+        if (errors.length === 0) return;
+        const bytes = Buffer.from(text);
+        const reported = new Set();
+        for (const { message, labels } of errors) {
+          if (!labels?.length) continue;
+          // The compiler counts UTF-8 bytes, ESLint counts UTF-16 units.
+          const index = bytes.subarray(0, labels[0].start).toString().length;
+          const functions = [];
+          for (
+            let node = sourceCode.getNodeByRangeIndex(index);
+            node;
+            node = node.parent
+          ) {
+            if (isFunction(node)) functions.unshift(node);
+          }
+          if ([sourceCode.ast, ...functions].some(hasNoMemoDirective)) continue;
+          // A factory is not compiled itself, the component inside it is.
+          const fn =
+            functions.find((node) => compiledName.test(boundName(node))) ??
+            functions[0];
+          const start = sourceCode.getLocFromIndex(index);
+          const reason = message.replace(/^\(BuildHIR::[^)]*\) /, "");
+          // A disable comment outside every function stops the whole file.
+          if (!fn) {
+            context.report({
+              loc: { start, end: start },
+              messageId: "skippedFile",
+              data: { reason },
+            });
+            continue;
+          }
+          if (reported.has(fn)) continue;
+          reported.add(fn);
+          let nameNode = fn;
+          while (
+            nameNode !== null &&
+            nameNode.type !== "VariableDeclarator" &&
+            !nameNode.id
+          ) {
+            nameNode = nameNode.parent;
+          }
+          const name = boundName(fn);
+          context.report({
+            loc: (name && nameNode?.id.loc) || {
+              start: fn.loc.start,
+              end: fn.loc.start,
+            },
+            messageId: "skipped",
+            data: { name: name ?? "this function", line: start.line, reason },
+          });
+        }
+      },
+    };
+  },
+};
+
 export const baiPlugin = {
   meta: {
     name: "eslint-plugin-bai",
-    // ESLint's cache keys a plugin by name@version, so the version follows this file's content.
+    // ESLint's cache keys a plugin by name@version, so the version follows this
+    // file's content and the compiler that no-react-compiler-skip runs.
     version: createHash("sha256")
       .update(readFileSync(new URL(import.meta.url)))
+      .update(
+        readFileSync(
+          new URL(import.meta.resolve("oxc-transform-react/package.json")),
+        ),
+      )
       .digest("hex")
       .slice(0, 12),
   },
@@ -612,6 +710,7 @@ export const baiPlugin = {
     "lodash-namespace-import": lodashNamespaceImport,
     "no-manual-memoization": noManualMemoization,
     "no-nested-component": noNestedComponent,
+    "no-react-compiler-skip": noReactCompilerSkip,
   },
 };
 

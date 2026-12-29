@@ -138,7 +138,7 @@
     "globals": "catalog:",
     "jsdom": "^29.1.1",
     "lightningcss": "^1.33.0",
-    "oxc-transform-react": "^0.152.0",
+    "oxc-transform-react": "catalog:",
     "oxc-transform-relay": "^0.154.0",
     "react-grab": "^0.1.50",
     "relay-compiler": "catalog:",

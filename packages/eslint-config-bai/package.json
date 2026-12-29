@@ -10,6 +10,9 @@
   "files": [
     "*.js"
   ],
+  "dependencies": {
+    "oxc-transform-react": "catalog:"
+  },
   "peerDependencies": {
     "eslint": "catalog:",
     "@eslint/js": "catalog:",
