@@ -16,10 +16,17 @@ export const noFuncPathRule = {
         context.report({ node, messageId: "funcPath" });
       }
     };
+    // The `source` of an import or export names a module, not a request path.
+    const isModulePath = (node) => node.parent.source === node;
     return {
-      Literal: (node) => check(node, node.value),
-      TemplateElement: (node) =>
-        check(node, node.value.cooked ?? node.value.raw),
+      Literal: (node) => {
+        if (!isModulePath(node)) check(node, node.value);
+      },
+      TemplateElement: (node) => {
+        if (!isModulePath(node.parent)) {
+          check(node, node.value.cooked ?? node.value.raw);
+        }
+      },
     };
   },
 };

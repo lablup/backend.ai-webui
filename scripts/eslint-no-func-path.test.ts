@@ -17,6 +17,11 @@ new RuleTester().run("no-func-path", noFuncPathRule, {
     "const a = `${endpoint}/functions/${id}`",
     "const a = 'func'",
     "const a = /\\/func\\//",
+    "import x from './func/foo'",
+    "export * from '../func'",
+    "export { a } from './func/a'",
+    "import('./func/foo')",
+    "import(`./func/${name}`)",
   ],
   invalid: [
     { code: "fetch('/func/admin/gql')", errors: [error] },
