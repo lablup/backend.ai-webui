@@ -1,8 +1,8 @@
 {
   "base": "v2",
   "head": "chore/gh-11969-no-func-path-lint",
-  "baseSha": "6e2738ec0db6e31d39e5bf0a1e45cb55a9f59da1",
-  "headSha": "4fd83754cdaaa167dbe4e9b40b4659e3f8e5ad51",
+  "baseSha": "713c39b4a021d6fb080fde9c19671eec3b218d7f",
+  "headSha": "d83ec8bee2874d15c241b99775cb8131f6c48387",
   "adrs": [
     {
       "id": "0028",
