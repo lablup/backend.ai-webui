@@ -11,7 +11,7 @@ import {
   writeLoginState,
 } from './login-state';
 import { userInfo, webServerEndpoint } from './test-util';
-import { request, type APIRequestContext } from '@playwright/test';
+import { expect, request, type APIRequestContext } from '@playwright/test';
 
 /**
  * Admin-side GraphQL helpers used by E2E scaffolding (setup/teardown).
@@ -586,22 +586,46 @@ export async function listDeploymentsByPattern(
 }
 
 /**
- * Terminates a single deployment by id via `terminateDeployment`. This is a
- * soft delete on the manager side (state goes to TERMINATING, then
- * TERMINATED), so it is safe to call even on an already-terminated
- * deployment. Defensive: swallows a GraphQL error and returns `false` rather
- * than throwing, so one bad id never blocks the rest of a sweep.
+ * Terminates a single deployment by id via `terminateDeployment`, which is
+ * safe on an already-terminated one. A model deployment is then waited for and
+ * purged; a general one stays as TERMINATED. Defensive: warns and returns
+ * `false` rather than throwing, so one bad id never blocks a sweep.
  */
 export async function deleteDeploymentViaApi(
   api: APIRequestContext,
   id: string,
 ): Promise<boolean> {
   try {
-    await gqlAdmin(
+    const rawId = toRawUUID(id);
+    const { terminateDeployment } = await gqlAdmin<{
+      terminateDeployment: { managedBy: string | null };
+    }>(
       api,
-      `mutation($id: UUID!) { terminateDeployment(id: $id) { entityId } }`,
-      { id: toRawUUID(id) },
+      `mutation($id: UUID!) { terminateDeployment(id: $id) { managedBy } }`,
+      { id: rawId },
     );
+    if (terminateDeployment.managedBy === 'MODEL_DEPLOYMENT') {
+      // A purge is refused until the replicas are gone, which can take minutes.
+      extendTestTimeout(150_000);
+      await expect
+        .poll(
+          async () =>
+            (
+              await gqlAdmin<{ deployment: { state: string } }>(
+                api,
+                `query($id: UUID!) { deployment(id: $id) { state } }`,
+                { id: rawId },
+              )
+            ).deployment.state,
+          { timeout: 150_000 },
+        )
+        .toBe('TERMINATED');
+      await gqlAdmin(
+        api,
+        `mutation($id: UUID!) { purgeModelDeployment(id: $id) { entityId } }`,
+        { id: rawId },
+      );
+    }
     return true;
   } catch (error) {
     console.warn(`[admin-api] could not delete deployment id=${id}:`, error);
@@ -802,7 +826,7 @@ export interface DeploymentWithRevision {
 }
 
 /**
- * Creates a deployment in `projectName` with zero replicas and an activated
+ * Creates a model deployment in `projectName` with zero replicas and an activated
  * current revision (custom runtime, a registered image, cpu/mem only), so
  * nothing is scheduled. Delete it with `deleteDeploymentViaApi`.
  */
@@ -880,11 +904,11 @@ export async function createDeploymentWithRevisionViaApi(
   }
 
   const created = await gqlAdmin<{
-    createDeployment: { entityId: string };
+    createModelDeployment: { entityId: string };
   }>(
     api,
-    `mutation($input: CreateDeploymentInput!) {
-      createDeployment(input: $input) { entityId }
+    `mutation($input: CreateModelDeploymentInput!) {
+      createModelDeployment(input: $input) { entityId }
     }`,
     {
       input: {
@@ -911,25 +935,35 @@ export async function createDeploymentWithRevisionViaApi(
       },
     },
   );
-  const id = created.createDeployment.entityId;
+  const id = created.createModelDeployment.entityId;
   options.onCreated?.(id);
 
+  type Revision = {
+    fieldId: string;
+    deploymentRevision: {
+      image: { name: string; architecture: string } | null;
+    } | null;
+  };
   type Read = {
-    deployment: {
-      currentRevision: {
-        image: { name: string; architecture: string } | null;
-      } | null;
-      revisions: { items: Array<{ fieldId: string }> };
+    modelDeployment: {
+      currentRevision: Revision | null;
+      revisions: { items: Revision[] };
     } | null;
   };
   const read = () =>
     gqlAdmin<Read>(
       api,
       `query($id: UUID!) {
-        deployment(id: $id) {
-          currentRevision { image { name architecture } }
-          revisions(orderBy: [{ createdAt: DESC }], limit: 1) {
-            items { fieldId }
+        modelDeployment(id: $id) {
+          currentRevision {
+            fieldId
+            deploymentRevision { image { name architecture } }
+          }
+          revisions(limit: 1) {
+            items {
+              fieldId
+              deploymentRevision { image { name architecture } }
+            }
           }
         }
       }`,
@@ -942,9 +976,10 @@ export async function createDeploymentWithRevisionViaApi(
   let lastError: string;
   for (;;) {
     try {
-      const { deployment } = await read();
+      const { modelDeployment } = await read();
       lastError = '';
-      const currentImage = deployment?.currentRevision?.image;
+      const currentImage =
+        modelDeployment?.currentRevision?.deploymentRevision?.image;
       if (currentImage?.name) {
         return {
           id,
@@ -953,12 +988,14 @@ export async function createDeploymentWithRevisionViaApi(
             : currentImage.name,
         };
       }
-      const revisionId = deployment?.revisions.items[0]?.fieldId;
+      const revisionId = modelDeployment?.revisions.items[0]?.fieldId;
       if (!activated && revisionId) {
         await gqlAdmin(
           api,
-          `mutation($id: UUID!, $input: ActivateDeploymentRevisionInput!) {
-            activateDeploymentRevision(id: $id, input: $input) { entityId }
+          `mutation($id: UUID!, $input: ActivateModelRevisionInput!) {
+            activateModelRevision(modelDeploymentId: $id, input: $input) {
+              entityId
+            }
           }`,
           { id, input: { revisionId } },
         );

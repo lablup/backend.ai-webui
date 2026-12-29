@@ -30,6 +30,7 @@ import {
   MOCK_RESOLVED_IMAGE_UUID,
   runtimeVariantSelectMocks,
   variantDefaultModelDefinitionMock,
+  currentRevisionMock,
 } from '../../mocks/serving/add-revision-mock';
 import {
   createDeploymentAndOpenPage,
@@ -107,6 +108,7 @@ async function setupCommandScenario(
   try {
     await setupGraphQLMocks(page, {
       ...runtimeVariantSelectMocks('custom', true),
+      DeploymentAddRevisionModalCurrentRevisionQuery: currentRevisionMock(),
       DeploymentAddRevisionModalVariantDefaultQuery:
         variantDefaultModelDefinitionMock(),
       DeploymentAddRevisionModalManualImageQuery: manualImageResolveMock(),

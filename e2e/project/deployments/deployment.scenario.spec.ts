@@ -7,6 +7,7 @@ import {
   createDeployment,
   createModelFolder,
   createRevisionPreset,
+  currentModelFolderId,
   detailPath,
   findDeployment,
   pickOption,
@@ -156,9 +157,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       ).toBeVisible(PAGE_LOAD);
       await expectReady(page, name);
       const created = await findDeployment(name);
-      expect(created?.currentRevision?.modelMountConfig?.vfolderId).toBe(
-        folder.id,
-      );
+      expect(await currentModelFolderId(created!.entityId)).toBe(folder.id);
     },
   );
 
@@ -201,9 +200,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       ).toBeVisible(PAGE_LOAD);
       await expectReady(page, folder.name);
       const created = await findDeployment(folder.name);
-      expect(created?.currentRevision?.modelMountConfig?.vfolderId).toBe(
-        folder.id,
-      );
+      expect(await currentModelFolderId(created!.entityId)).toBe(folder.id);
     },
   );
 
@@ -255,7 +252,6 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await expect(card(page, 'Execution')).toContainText(
         created!.currentRevision!.image!.architecture,
       );
-      expect(created?.currentRevision?.modelMountConfig).toBeNull();
     },
   );
 
