@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Το τελευταίο μήνυμα απόκρισης του χρονοπρογραμματιστή.",
       "LaunchCancelled": "Ακυρώθηκαν",
       "LaunchStarted": "Ξεκίνησαν",
+      "LimitUnreadable": "Δεν ήταν δυνατή η ανάγνωση των ορίων.",
       "LongRunningSessions": "Μακροχρόνιες συνεδρίες",
       "MeanQueueWait": "Μέση αναμονή (προγραμματισμένες)",
       "MedianQueueWait": "Διάμεση αναμονή (προγραμματισμένες)",

@@ -941,6 +941,7 @@
       "LatestSchedulingReasonTooltip": "ข้อความตอบกลับล่าสุดจากตัวจัดกำหนดการ",
       "LaunchCancelled": "ยกเลิก",
       "LaunchStarted": "เริ่มแล้ว",
+      "LimitUnreadable": "ไม่สามารถอ่านขีดจำกัดได้",
       "LongRunningSessions": "เซสชันที่ทำงานนาน",
       "MeanQueueWait": "เวลารอคิวเฉลี่ย (จัดตารางแล้ว)",
       "MedianQueueWait": "ค่ามัธยฐานเวลารอคิว (จัดตารางแล้ว)",

@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Zamanlayıcının son yanıt mesajı.",
       "LaunchCancelled": "İptal edildi",
       "LaunchStarted": "Başlatıldı",
+      "LimitUnreadable": "Sınırlar okunamadı.",
       "LongRunningSessions": "Uzun Süredir Çalışan Oturumlar",
       "MeanQueueWait": "Ortalama kuyruk bekleme (zamanlanan)",
       "MedianQueueWait": "Medyan kuyruk bekleme (zamanlanan)",

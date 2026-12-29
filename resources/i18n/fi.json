@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Ajoittajan viimeisin vastausviesti.",
       "LaunchCancelled": "Peruttu",
       "LaunchStarted": "Käynnistetty",
+      "LimitUnreadable": "Rajoituksia ei voitu lukea.",
       "LongRunningSessions": "Pitkään käynnissä olevat istunnot",
       "MeanQueueWait": "Keskimääräinen jonotusaika (ajoitetut)",
       "MedianQueueWait": "Jonotusajan mediaani (ajoitetut)",

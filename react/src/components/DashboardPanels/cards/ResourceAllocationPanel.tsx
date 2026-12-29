@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { ResourceAllocationPanelDomainQuery } from '../../../__generated__/ResourceAllocationPanelDomainQuery.graphql';
 import type { ResourceAllocationPanelQuery } from '../../../__generated__/ResourceAllocationPanelQuery.graphql';
-import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import type { CardScope } from '../cardScope';
 import ResourceUsageStatistics from '../memberCards/ResourceUsageStatistics';
@@ -15,7 +15,9 @@ import {
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
+import { heldQuantities, toDomainUsageRows } from './domainAllocationData';
 import { Text } from '@lablup/ui-common/Text';
+import { BAIFlex } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -34,16 +36,12 @@ const ScopeUsage: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({ rows }) => {
   );
 };
 
-/**
- * The limits and the usage of the project or the domain, read through the effective limits of
- * a project and a resource group (the limits of every scope come with it).
- */
-const ScopeAllocation: React.FC<{
-  scope: Exclude<CardScope, { kind: 'mine' }>;
+/** The project's limits and usage, read through the effective limits of a resource group. */
+const ProjectAllocation: React.FC<{
   projectId: string;
   resourceGroupId: string;
   fetchKey: string;
-}> = ({ scope, projectId, resourceGroupId, fetchKey }) => {
+}> = ({ projectId, resourceGroupId, fetchKey }) => {
   'use memo';
   const variables = useDeferredValue({ projectId, resourceGroupId });
   const data = useLazyLoadQuery<ResourceAllocationPanelQuery>(
@@ -66,15 +64,81 @@ const ScopeAllocation: React.FC<{
                 quantity
               }
             }
-            domain {
-              limits {
-                slotName
-                quantity
-              }
-              used {
-                slotName
-                quantity
-              }
+          }
+        }
+      }
+    `,
+    variables,
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  return (
+    <ScopeUsage
+      rows={toLimitUsageRows(
+        readPrimary(data.effectiveResourceLimits)?.breakdown.project,
+      )}
+    />
+  );
+};
+
+/**
+ * The domain's policy against what its unfinished sessions hold. Needs no project: the
+ * aggregate has no "not freed" condition, so the freed sums are read and subtracted.
+ */
+const DomainAllocation: React.FC<{ domainId: string; fetchKey: string }> = ({
+  domainId,
+  fetchKey,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const offeredSlots = useDashboardResourceGroups()?.offeredSlots;
+  const variables = useDeferredValue({ domainId });
+  const data = useLazyLoadQuery<ResourceAllocationPanelDomainQuery>(
+    graphql`
+      query ResourceAllocationPanelDomainQuery($domainId: UUID!) {
+        domain(id: $domainId) @catch(to: RESULT) {
+          resourcePolicyId
+          resourcePolicy {
+            defaultForUnspecified
+            totalResourceSlots {
+              slotName
+              quantity
+            }
+          }
+        }
+        allAllocations: scopedResourceAllocationAggregates(
+          scope: [{ domainId: $domainId }]
+          groupBy: { slotName: {} }
+          limit: 100
+        ) @catch(to: RESULT) {
+          error
+          groups {
+            key {
+              slotName
+            }
+            reserved {
+              sum
+            }
+            used {
+              sum
+            }
+          }
+        }
+        freedAllocations: scopedResourceAllocationAggregates(
+          scope: [{ domainId: $domainId }]
+          filter: { freedAt: { after: "1970-01-01T00:00:00Z" } }
+          groupBy: { slotName: {} }
+          limit: 100
+        ) @catch(to: RESULT) {
+          error
+          groups {
+            key {
+              slotName
+            }
+            reserved {
+              sum
+            }
+            used {
+              sum
             }
           }
         }
@@ -83,13 +147,36 @@ const ScopeAllocation: React.FC<{
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const breakdown = readPrimary(data.effectiveResourceLimits)?.breakdown;
+  // A sum that could not be read goes to the card's error state, never to zero.
+  const [all, freed] = [data.allAllocations, data.freedAllocations].map(
+    (result) => {
+      const answer = readPrimary(result)?.[0];
+      if (!answer || answer.error) {
+        throw new Error(answer?.error ?? 'Resource allocation sum unreadable');
+      }
+      return answer.groups;
+    },
+  );
+  const domain = readPrimary(data.domain);
+  // A policy id without a policy is one the viewer may not read, not an absent limit.
+  const policy = !domain
+    ? undefined
+    : domain.resourcePolicyId
+      ? (domain.resourcePolicy ?? undefined)
+      : null;
   return (
-    <ScopeUsage
-      rows={toLimitUsageRows(
-        scope.kind === 'project' ? breakdown?.project : breakdown?.domain,
+    <BAIFlex direction="column" align="stretch" gap="sm">
+      <ScopeUsage
+        rows={toDomainUsageRows(
+          heldQuantities(all, freed),
+          policy,
+          offeredSlots,
+        )}
+      />
+      {policy === undefined && (
+        <Text type="supporting">{t('dashboard.card.LimitUnreadable')}</Text>
       )}
-    />
+    </BAIFlex>
   );
 };
 
@@ -100,18 +187,16 @@ const Allocation: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   'use memo';
   const { t } = useTranslation();
   const resourceGroupId = useDashboardResourceGroups()?.defaultResourceGroup;
-  // The domain card has no project of its own: the header's project carries the domain's limits too.
-  const { projectId: headerProjectId } = useCurrentScope();
   if (scope.kind === 'mine') return null;
-  const projectId =
-    scope.kind === 'project' ? scope.projectId : headerProjectId;
-  if (!projectId || !resourceGroupId) {
+  if (scope.kind === 'domain') {
+    return <DomainAllocation domainId={scope.domainId} fetchKey={fetchKey} />;
+  }
+  if (!resourceGroupId) {
     return <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>;
   }
   return (
-    <ScopeAllocation
-      scope={scope}
-      projectId={projectId}
+    <ProjectAllocation
+      projectId={scope.projectId}
       resourceGroupId={resourceGroupId}
       fetchKey={fetchKey}
     />

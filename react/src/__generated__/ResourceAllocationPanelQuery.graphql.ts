@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a21b6e3059ac6f8f76fc132a222a608b>>
+ * @generated SignedSource<<89579e5d4f28efbd53e10583130e5361>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,16 +17,6 @@ export type ResourceAllocationPanelQuery$variables = {
 export type ResourceAllocationPanelQuery$data = {
   readonly effectiveResourceLimits: Result<{
     readonly breakdown: {
-      readonly domain: {
-        readonly limits: ReadonlyArray<{
-          readonly quantity: string | null | undefined;
-          readonly slotName: string;
-        }>;
-        readonly used: ReadonlyArray<{
-          readonly quantity: string;
-          readonly slotName: string;
-        }>;
-      };
       readonly project: {
         readonly limits: ReadonlyArray<{
           readonly quantity: string | null | undefined;
@@ -74,29 +64,7 @@ v1 = [
     "storageKey": null
   }
 ],
-v2 = [
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ResourceLimit",
-    "kind": "LinkedField",
-    "name": "limits",
-    "plural": true,
-    "selections": (v1/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ResourceSlotQuantity",
-    "kind": "LinkedField",
-    "name": "used",
-    "plural": true,
-    "selections": (v1/*: any*/),
-    "storageKey": null
-  }
-],
-v3 = {
+v2 = {
   "alias": null,
   "args": [
     {
@@ -136,17 +104,28 @@ v3 = {
           "kind": "LinkedField",
           "name": "project",
           "plural": false,
-          "selections": (v2/*: any*/),
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ScopeResourceUsage",
-          "kind": "LinkedField",
-          "name": "domain",
-          "plural": false,
-          "selections": (v2/*: any*/),
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ResourceLimit",
+              "kind": "LinkedField",
+              "name": "limits",
+              "plural": true,
+              "selections": (v1/*: any*/),
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ResourceSlotQuantity",
+              "kind": "LinkedField",
+              "name": "used",
+              "plural": true,
+              "selections": (v1/*: any*/),
+              "storageKey": null
+            }
+          ],
           "storageKey": null
         }
       ],
@@ -164,7 +143,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v3/*: any*/),
+        "field": (v2/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -177,20 +156,20 @@ return {
     "kind": "Operation",
     "name": "ResourceAllocationPanelQuery",
     "selections": [
-      (v3/*: any*/)
+      (v2/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "2e98b8284d1ad224b16626695863a1b8",
+    "cacheID": "a196d8e6389087bb73e4e983c2c65838",
     "id": null,
     "metadata": {},
     "name": "ResourceAllocationPanelQuery",
     "operationKind": "query",
-    "text": "query ResourceAllocationPanelQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) {\n    breakdown {\n      project {\n        limits {\n          slotName\n          quantity\n        }\n        used {\n          slotName\n          quantity\n        }\n      }\n      domain {\n        limits {\n          slotName\n          quantity\n        }\n        used {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ResourceAllocationPanelQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) {\n    breakdown {\n      project {\n        limits {\n          slotName\n          quantity\n        }\n        used {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f22e4822194d9aa4be7f2b89d4cc490c";
+(node as any).hash = "1631451e80c38d38dc44e674c45b6af9";
 
 export default node;

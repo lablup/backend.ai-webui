@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Хуваарьлагчийн сүүлийн хариу мессеж.",
       "LaunchCancelled": "Цуцалсан",
       "LaunchStarted": "Эхэлсэн",
+      "LimitUnreadable": "Хязгаарыг уншиж чадсангүй.",
       "LongRunningSessions": "Удаан ажиллаж буй сешнүүд",
       "MeanQueueWait": "Дундаж хүлээлт (хуваарилсан)",
       "MedianQueueWait": "Хүлээлтийн медиан (хуваарилсан)",

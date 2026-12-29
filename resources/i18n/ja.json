@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "スケジューラーの最後の応答メッセージです。",
       "LaunchCancelled": "キャンセル",
       "LaunchStarted": "開始済み",
+      "LimitUnreadable": "上限を読み取れませんでした。",
       "LongRunningSessions": "長時間実行中のセッション",
       "MeanQueueWait": "平均待機時間 (スケジュール済み)",
       "MedianQueueWait": "待機時間の中央値 (スケジュール済み)",

@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Последнее ответное сообщение планировщика.",
       "LaunchCancelled": "Отменены",
       "LaunchStarted": "Запущены",
+      "LimitUnreadable": "Не удалось прочитать ограничения.",
       "LongRunningSessions": "Долго работающие сеансы",
       "MeanQueueWait": "Среднее ожидание (запланированные)",
       "MedianQueueWait": "Медиана ожидания (запланированные)",

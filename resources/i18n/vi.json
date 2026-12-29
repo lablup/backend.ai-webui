@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Thông báo phản hồi cuối cùng của bộ lập lịch.",
       "LaunchCancelled": "Đã hủy",
       "LaunchStarted": "Đã khởi động",
+      "LimitUnreadable": "Không thể đọc giới hạn.",
       "LongRunningSessions": "Phiên chạy lâu",
       "MeanQueueWait": "Thời gian chờ trung bình (đã lên lịch)",
       "MedianQueueWait": "Trung vị thời gian chờ (đã lên lịch)",

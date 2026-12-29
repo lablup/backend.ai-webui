@@ -943,6 +943,7 @@
       "LatestSchedulingReasonTooltip": "Die letzte Antwortnachricht des Schedulers.",
       "LaunchCancelled": "Abgebrochen",
       "LaunchStarted": "Gestartet",
+      "LimitUnreadable": "Die Grenzwerte konnten nicht gelesen werden.",
       "LongRunningSessions": "Lang laufende Sitzungen",
       "MeanQueueWait": "Mittlere Wartezeit (geplant)",
       "MedianQueueWait": "Median der Wartezeit (geplant)",

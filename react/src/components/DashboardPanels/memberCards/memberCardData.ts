@@ -42,6 +42,8 @@ export interface UsageRow {
   used: number;
   /** `used` plus what the manager says is still assignable; null when unlimited. */
   limit: number | null;
+  /** The limit could not be read, so `limit` says nothing. */
+  isLimitUnknown?: boolean;
 }
 
 const toNumber = (value: unknown) => {
