@@ -2,13 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { MyResourcesInResourceGroup } from '../../../components/DashboardPanels/memberCards/MyResourcesPanel';
+import SharedResourceGroupSelectForCurrentProject from '../../../components/SharedResourceGroupSelectForCurrentProject';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroup,
   useCurrentResourceGroupValue,
-} from '../hooks/useCurrentProject';
-import { MyResourcesInResourceGroup } from './DashboardPanels/memberCards/MyResourcesPanel';
-import SharedResourceGroupSelectForCurrentProject from './SharedResourceGroupSelectForCurrentProject';
+} from '../../../hooks/useCurrentProject';
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
 import {

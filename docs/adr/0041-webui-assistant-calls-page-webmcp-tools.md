@@ -53,7 +53,7 @@ flowchart LR
 
 ### 2. The host registry exists only for the assistant
 
-- **File**: `react/src/components/WebUIAssistant/pageToolRegistry.ts` exports `createPageToolRegistry()` and the app's one `pageToolRegistry`.
+- **File**: `react/src/helper/pageToolRegistry.ts` exports `createPageToolRegistry()` and the app's one `pageToolRegistry`.
 - **Type**: `PageToolRegistry extends WebMCPModelContext` with `list(): ReadonlyArray<WebMCPToolDescriptor>`, `get(name): WebMCPToolDescriptor | undefined`, and `subscribe(listener): () => void`. An aborted signal removes the tool unless a newer registration has taken its name; a signal that is already aborted registers nothing.
 - **Settling**: `waitForToolsToSettle(registry, { quietMs = 400, timeoutMs = 4000 })` resolves once no tool has registered or unregistered for `quietMs`, or after `timeoutMs`.
 - **Gate**: `DefaultProvidersForReactRoot` passes `pageRegistry={pageToolRegistry}` only while `experimental_webui_assistant` is on. With the assistant off, `pageToolRegistry` stays empty, and the tool components run only the queries they run for a browser agent.

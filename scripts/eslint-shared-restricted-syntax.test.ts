@@ -22,7 +22,7 @@ const sharedSelectors = reactRestrictedSyntax.map((entry) => entry.selector);
 describe("shared no-restricted-syntax selectors", () => {
   it.each([
     ["react", "src/components/WebUILink.tsx"],
-    ["react", "src/components/AgentStats.test.tsx"],
+    ["react", "src/components/DashboardPanels/AgentStats.test.tsx"],
     ["packages/backend.ai-ui", "src/components/BAICard.tsx"],
   ])("reach %s/%s", async (workspace, file) => {
     expect(await appliedSelectors(workspace, file)).toEqual(

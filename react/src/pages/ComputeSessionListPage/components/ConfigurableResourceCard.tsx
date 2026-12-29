@@ -3,12 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import MyResource from '../../../components/MyResource';
-import MyResourceWithinResourceGroup from '../../../components/MyResourceWithinResourceGroup';
-import TotalResourceWithinResourceGroup, {
-  useIsAvailableTotalResourceWithinResourceGroup,
-} from '../../../components/TotalResourceWithinResourceGroup';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import './ConfigurableResourceCard.css';
+import MyResourceWithinResourceGroup from './MyResourceWithinResourceGroup';
+import TotalResourceWithinResourceGroup, {
+  useIsAvailableTotalResourceWithinResourceGroup,
+} from './TotalResourceWithinResourceGroup';
 import {
   DropdownMenu,
   type DropdownMenuOption,

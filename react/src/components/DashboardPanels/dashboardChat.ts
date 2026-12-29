@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { DASHBOARD_AGENT_PROFILE } from '../WebUIAssistant/webUIAssistantProfile';
 import {
   BOARD_COLUMNS,
   MAX_ROW_SPAN,
@@ -11,6 +10,7 @@ import {
   type DashboardAssistantAction,
   type DashboardAssistantCard,
 } from './assistantActions';
+import { DASHBOARD_AGENT_PROFILE } from './dashboardAgentProfile';
 import { createPanel } from './defaults';
 import {
   PANEL_FIELDS_HELP,

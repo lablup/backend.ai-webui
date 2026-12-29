@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { createPageToolRegistry } from '../../helper/pageToolRegistry';
 import {
   MANUAL_UNREADABLE,
   languageNameOf,
@@ -10,7 +11,6 @@ import {
   searchManualResult,
   toolSetOf,
 } from './assistantToolChat';
-import { createPageToolRegistry } from './pageToolRegistry';
 import type { WebMCPToolDescriptor } from 'backend.ai-ui';
 
 const descriptor = (

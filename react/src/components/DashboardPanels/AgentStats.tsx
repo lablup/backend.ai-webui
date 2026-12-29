@@ -2,11 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { AgentStatsFragment$key } from '../__generated__/AgentStatsFragment.graphql';
-import { useResourceSlotsDetails } from '../hooks/backendai';
-import PanelDetailLinkButton from './DashboardPanels/PanelDetailLinkButton';
-import { countText, readCount } from './DashboardPanels/countAliases';
-import { readPrimary } from './DashboardPanels/panelPermission';
+import { AgentStatsFragment$key } from '../../__generated__/AgentStatsFragment.graphql';
+import { useResourceSlotsDetails } from '../../hooks/backendai';
+import PanelDetailLinkButton from './PanelDetailLinkButton';
+import { countText, readCount } from './countAliases';
+import { readPrimary } from './panelPermission';
 import { Heading } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
