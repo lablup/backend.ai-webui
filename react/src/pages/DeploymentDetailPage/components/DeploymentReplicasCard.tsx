@@ -7,6 +7,7 @@ import {
   ReplicaOrderBy,
 } from '../../../__generated__/DeploymentReplicasCardListQuery.graphql';
 import { DeploymentReplicasCard_deployment$key } from '../../../__generated__/DeploymentReplicasCard_deployment.graphql';
+import type { DeploymentRevisionDetail_modelRevision$key } from '../../../__generated__/DeploymentRevisionDetail_modelRevision.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import { RouteSchedulingHistoryModalQuery } from '../../../__generated__/RouteSchedulingHistoryModalQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
@@ -14,6 +15,7 @@ import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import SessionDetailDrawer from '../../../components/SessionDetailDrawer';
 import { convertToV2OrderBy } from '../../../helper';
+import { deploymentKindOf } from '../../../helper/deploymentKind';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { ProjectContextOrNull } from '../../../types/projectContext';
 import ReplicaStatusBadge, { ReplicaStatus } from './ReplicaStatusBadge';
@@ -183,14 +185,16 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
     },
   );
 
-  const { entityId: deploymentId } = useFragment(
+  const { entityId: deploymentId, managedBy } = useFragment(
     graphql`
       fragment DeploymentReplicasCard_deployment on Deployment {
         entityId
+        managedBy
       }
     `,
     deploymentFrgmt,
   );
+  const isModelDeployment = deploymentKindOf(managedBy) === 'model';
 
   const parseReplicaFilter = (filter: string | null) => {
     if (!filter) return null;
@@ -242,10 +246,12 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,
   );
-  const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
-    useState<DeploymentRevisionDetail_revision$key | null>(null);
+  const [drawerRevision, setDrawerRevision] = useState<{
+    frgmt: DeploymentRevisionDetail_revision$key;
+    fieldId: string;
+  } | null>(null);
 
-  const { deployment: listData } =
+  const { deployment: listData, modelDeployment } =
     useLazyLoadQuery<DeploymentReplicasCardListQuery>(
       graphql`
         query DeploymentReplicasCardListQuery(
@@ -254,6 +260,7 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           $orderBy: [ReplicaOrderBy!]
           $limit: Int
           $offset: Int
+          $isModelDeployment: Boolean!
         ) {
           deployment(id: $deploymentId) {
             replicas(
@@ -286,9 +293,17 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
               }
             }
           }
+          modelDeployment(id: $deploymentId) @include(if: $isModelDeployment) {
+            revisions(limit: 100) {
+              items {
+                deploymentRevisionId
+                ...DeploymentRevisionDetail_modelRevision
+              }
+            }
+          }
         }
       `,
-      { deploymentId, ...queryVars },
+      { deploymentId, isModelDeployment, ...queryVars },
       {
         fetchKey: `${fetchKey}-${replicaFetchKey ?? ''}`,
         fetchPolicy: isInitialFetch ? 'store-and-network' : 'network-only',
@@ -477,9 +492,10 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           <>
             <Link
               onClick={() =>
-                setDrawerRevisionFrgmt(
-                  revision as DeploymentRevisionDetail_revision$key,
-                )
+                setDrawerRevision({
+                  frgmt: revision as DeploymentRevisionDetail_revision$key,
+                  fieldId: revision.fieldId,
+                })
               }
             >
               {revision.revisionNumber != null
@@ -607,9 +623,15 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
-          open={!!drawerRevisionFrgmt}
-          revisionFrgmt={drawerRevisionFrgmt}
-          onClose={() => setDrawerRevisionFrgmt(null)}
+          open={!!drawerRevision}
+          revisionFrgmt={drawerRevision?.frgmt}
+          modelRevisionFrgmt={
+            modelDeployment?.revisions.items.find(
+              (item) => item.deploymentRevisionId === drawerRevision?.fieldId,
+            ) as DeploymentRevisionDetail_modelRevision$key | undefined
+          }
+          isModelDeployment={isModelDeployment}
+          onClose={() => setDrawerRevision(null)}
         />
       </BAIUnmountAfterClose>
       {routeHistoryQueryRef != null && (

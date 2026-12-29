@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "선택하신 리비전 #{{revisionNumber}}을(를) 적용하시겠습니까?",
     "ApplyDisabled": "적용 중이거나 현재 적용된 리비전은 선택할 수 없습니다.",
     "ApplyDisabledDeploymentStopped": "배포가 중지된 상태에서는 리비전을 적용할 수 없습니다.",
+    "ApplyDisabledNoModelRevision": "모델 리비전이 없는 리비전은 적용할 수 없습니다.",
     "ApplyDisabledWhileRollingBack": "롤백이 진행 중일 때는 리비전을 적용할 수 없습니다.",
     "ApplyRevision": "리비전 적용",
     "ApplyRevisionNumber": "#{{revisionNumber}} 적용",

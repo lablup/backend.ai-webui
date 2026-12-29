@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Seçilen Revision #{{revisionNumber}} uygulanacak mı?",
     "ApplyDisabled": "Dağıtılmakta olan veya şu anda dağıtılmış Revision seçilemez.",
     "ApplyDisabledDeploymentStopped": "Dağıtım durdurulmuşken bir revizyon uygulanamaz.",
+    "ApplyDisabledNoModelRevision": "Bu revizyonun model revizyonu olmadığından uygulanamaz.",
     "ApplyDisabledWhileRollingBack": "Geri alma sürerken bir revizyon uygulanamaz.",
     "ApplyRevision": "Revision Uygula",
     "ApplyRevisionNumber": "#{{revisionNumber}} uygula",

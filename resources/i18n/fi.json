@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Otetaanko valittu Revision #{{revisionNumber}} käyttöön?",
     "ApplyDisabled": "Revision-versiota, joka on käyttöönottovaiheessa tai jo käytössä, ei voi valita.",
     "ApplyDisabledDeploymentStopped": "Versiota ei voi ottaa käyttöön, kun käyttöönotto on pysäytetty.",
+    "ApplyDisabledNoModelRevision": "Tällä revisiolla ei ole mallirevisiota, joten sitä ei voi ottaa käyttöön.",
     "ApplyDisabledWhileRollingBack": "Versiota ei voi ottaa käyttöön, kun palautus on käynnissä.",
     "ApplyRevision": "Ota Revision käyttöön",
     "ApplyRevisionNumber": "Ota käyttöön #{{revisionNumber}}",

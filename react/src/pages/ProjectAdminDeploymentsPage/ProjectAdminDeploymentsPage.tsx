@@ -93,8 +93,10 @@ const ProjectAdminDeploymentsContent: React.FC<
   const isLabelable = useIsLabelableEntityType('deployment');
   const [labelingDeployment, setLabelingDeployment] =
     useState<ModelDeploymentNodeInList | null>(null);
-  const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
-    useState<DeploymentRevisionDetail_revision$key | null>(null);
+  const [drawerRevision, setDrawerRevision] = useState<{
+    frgmt: DeploymentRevisionDetail_revision$key;
+    deploymentId: string;
+  } | null>(null);
 
   const [statusCategory, setStatusCategory] = useQueryState(
     'statusCategory',
@@ -180,6 +182,9 @@ const ProjectAdminDeploymentsContent: React.FC<
           totalCount
           items {
             ...BAIModelDeploymentNodes_modelDeployments
+            currentRevision {
+              ...DeploymentRevisionDetail_modelRevision
+            }
             deployment {
               id
               entityId
@@ -465,7 +470,12 @@ const ProjectAdminDeploymentsContent: React.FC<
                       }
                       return (
                         <Link
-                          onClick={() => setDrawerRevisionFrgmt(revision)}
+                          onClick={() =>
+                            setDrawerRevision({
+                              frgmt: revision,
+                              deploymentId: record.id,
+                            })
+                          }
                         >{`#${revision.revisionNumber}`}</Link>
                       );
                     },
@@ -555,9 +565,15 @@ const ProjectAdminDeploymentsContent: React.FC<
       />
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
-          open={!!drawerRevisionFrgmt}
-          revisionFrgmt={drawerRevisionFrgmt}
-          onClose={() => setDrawerRevisionFrgmt(null)}
+          open={!!drawerRevision}
+          revisionFrgmt={drawerRevision?.frgmt}
+          modelRevisionFrgmt={
+            modelDeployments.find(
+              (item) => item.deployment?.id === drawerRevision?.deploymentId,
+            )?.currentRevision
+          }
+          isModelDeployment={isModel}
+          onClose={() => setDrawerRevision(null)}
         />
       </BAIUnmountAfterClose>
     </>

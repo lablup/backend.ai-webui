@@ -106,8 +106,10 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
   const isLabelable = useIsLabelableEntityType('deployment');
   const [labelingDeployment, setLabelingDeployment] =
     useState<ModelDeploymentNodeInList | null>(null);
-  const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
-    useState<DeploymentRevisionDetail_revision$key | null>(null);
+  const [drawerRevision, setDrawerRevision] = useState<{
+    frgmt: DeploymentRevisionDetail_revision$key;
+    deploymentId: string;
+  } | null>(null);
 
   const currentProject = useCurrentProjectValue();
   const pageProject = toProjectContext(currentProject);
@@ -198,6 +200,9 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
           totalCount
           items {
             ...BAIModelDeploymentNodes_modelDeployments
+            currentRevision {
+              ...DeploymentRevisionDetail_modelRevision
+            }
             deployment {
               id
               entityId
@@ -491,7 +496,12 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
                       }
                       return (
                         <Link
-                          onClick={() => setDrawerRevisionFrgmt(revision)}
+                          onClick={() =>
+                            setDrawerRevision({
+                              frgmt: revision,
+                              deploymentId: record.id,
+                            })
+                          }
                         >{`#${revision.revisionNumber}`}</Link>
                       );
                     },
@@ -609,9 +619,15 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
       />
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
-          open={!!drawerRevisionFrgmt}
-          revisionFrgmt={drawerRevisionFrgmt}
-          onClose={() => setDrawerRevisionFrgmt(null)}
+          open={!!drawerRevision}
+          revisionFrgmt={drawerRevision?.frgmt}
+          modelRevisionFrgmt={
+            modelDeployments.find(
+              (item) => item.deployment?.id === drawerRevision?.deploymentId,
+            )?.currentRevision
+          }
+          isModelDeployment={isModel}
+          onClose={() => setDrawerRevision(null)}
         />
       </BAIUnmountAfterClose>
     </>

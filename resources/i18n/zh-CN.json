@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "应用所选 Revision #{{revisionNumber}} 吗？",
     "ApplyDisabled": "无法选择正在部署或当前已部署的 Revision。",
     "ApplyDisabledDeploymentStopped": "部署已停止时无法应用修订版本。",
+    "ApplyDisabledNoModelRevision": "此修订没有对应的模型修订，无法应用。",
     "ApplyDisabledWhileRollingBack": "回滚进行中时无法应用修订版本。",
     "ApplyRevision": "应用 Revision",
     "ApplyRevisionNumber": "应用 #{{revisionNumber}}",

@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Applicare la Revision #{{revisionNumber}} selezionata?",
     "ApplyDisabled": "Non è possibile selezionare una Revision che è in fase di distribuzione o già distribuita.",
     "ApplyDisabledDeploymentStopped": "Impossibile applicare una revisione mentre la distribuzione è arrestata.",
+    "ApplyDisabledNoModelRevision": "Questa revisione non ha una revisione del modello, quindi non può essere applicata.",
     "ApplyDisabledWhileRollingBack": "Impossibile applicare una revisione mentre è in corso un rollback.",
     "ApplyRevision": "Applica Revision",
     "ApplyRevisionNumber": "Applica #{{revisionNumber}}",

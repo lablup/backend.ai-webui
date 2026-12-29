@@ -92,7 +92,11 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
       ]}
     >
       {activeRevisionTab === 'currentRevision' && (
-        <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
+        <BAIErrorBoundary resetKeys={[revisionFetchKey]}>
+          <Suspense fallback={<BAISkeleton rows={4} />}>
+            <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
+          </Suspense>
+        </BAIErrorBoundary>
       )}
       {activeRevisionTab === 'revisionHistory' && deployment && (
         <BAIErrorBoundary resetKeys={[revisionFetchKey]}>

@@ -6,4 +6,5 @@
 - Add revision opens `DeploymentAddRevisionModal` for a model deployment and for an unowned deployment whose revision carries a model, else the list page's `GeneralDeploymentModal` (`helper/revisionWindow`).
 - A page opened without a list sets the breadcrumb's `listHref` to the list tab of its kind (`hooks/useDeploymentListCrumb`).
 - Because it serves several URL spaces it is the sanctioned page-level reader of the ambient project (ADR 0001) and is excluded from the project-agnostic ESLint block.
+- A model deployment reads the model values of a revision from its `ModelRevision` and activates it with `activateModelRevision`. The two are joined by `deploymentRevisionId` over the 100 newest; a revision without one shows `-` and cannot be applied.
 - `DeploymentRevisionDetailDrawer` is used by other deployment pages and stays in `react/src/components`.

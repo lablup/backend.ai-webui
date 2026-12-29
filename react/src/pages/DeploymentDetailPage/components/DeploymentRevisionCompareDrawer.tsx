@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentRevisionCompareDrawer_modelRevision$key } from '../../../__generated__/DeploymentRevisionCompareDrawer_modelRevision.graphql';
 import type {
   DeploymentRevisionCompareDrawer_revision$data,
   DeploymentRevisionCompareDrawer_revision$key,
@@ -51,6 +52,21 @@ const revisionFragment = graphql`
     resourceGroup {
       name
     }
+    environ
+    mounts {
+      vfolderId
+      mountDestination
+      mountPermission
+    }
+    image {
+      name
+      architecture
+    }
+  }
+`;
+
+const modelRevisionFragment = graphql`
+  fragment DeploymentRevisionCompareDrawer_modelRevision on ModelRevision {
     runtimeVariant {
       name
       presets(limit: 100) {
@@ -62,7 +78,6 @@ const revisionFragment = graphql`
         }
       }
     }
-    environ
     presetValues {
       runtimeVariantPresetId
       key
@@ -77,16 +92,7 @@ const revisionFragment = graphql`
         name
       }
     }
-    mounts {
-      vfolderId
-      mountDestination
-      mountPermission
-    }
-    image {
-      name
-      architecture
-    }
-    modelDefinition
+    modelDefinitionOverride
   }
 `;
 
@@ -105,6 +111,9 @@ export interface DeploymentRevisionCompareDrawerProps extends Omit<
   leftRevisionFrgmt?: DeploymentRevisionCompareDrawer_revision$key | null;
   /** The revision Apply switches to. */
   rightRevisionFrgmt?: DeploymentRevisionCompareDrawer_revision$key | null;
+  /** The model revisions of the two; a general deployment has none. */
+  leftModelRevisionFrgmt?: DeploymentRevisionCompareDrawer_modelRevision$key | null;
+  rightModelRevisionFrgmt?: DeploymentRevisionCompareDrawer_modelRevision$key | null;
   currentRevisionId?: string | null;
   deployingRevisionId?: string | null;
   applyDisabledReason?: string;
@@ -120,6 +129,8 @@ const DeploymentRevisionCompareDrawer: React.FC<
 > = ({
   leftRevisionFrgmt,
   rightRevisionFrgmt,
+  leftModelRevisionFrgmt,
+  rightModelRevisionFrgmt,
   currentRevisionId,
   deployingRevisionId,
   applyDisabledReason,
@@ -135,8 +146,28 @@ const DeploymentRevisionCompareDrawer: React.FC<
 
   const left = useFragment(revisionFragment, leftRevisionFrgmt);
   const right = useFragment(revisionFragment, rightRevisionFrgmt);
+  const leftModel = useFragment(modelRevisionFragment, leftModelRevisionFrgmt);
+  const rightModel = useFragment(
+    modelRevisionFragment,
+    rightModelRevisionFrgmt,
+  );
 
-  const rows = diffRevisions(left, right);
+  const rows = diffRevisions(
+    {
+      ...left,
+      runtimeVariant: leftModel?.runtimeVariant,
+      presetValues: leftModel?.presetValues,
+      modelMountConfig: leftModel?.modelMountConfig,
+      modelDefinition: leftModel?.modelDefinitionOverride,
+    },
+    {
+      ...right,
+      runtimeVariant: rightModel?.runtimeVariant,
+      presetValues: rightModel?.presetValues,
+      modelMountConfig: rightModel?.modelMountConfig,
+      modelDefinition: rightModel?.modelDefinitionOverride,
+    },
+  );
   const changedCount = rows.filter((row) => row.status !== 'same').length;
   const visibleRows = showsUnchanged
     ? rows

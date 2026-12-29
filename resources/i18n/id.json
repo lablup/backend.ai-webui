@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Terapkan Revision #{{revisionNumber}} yang dipilih?",
     "ApplyDisabled": "Tidak dapat memilih Revision yang sedang diterapkan atau sudah diterapkan saat ini.",
     "ApplyDisabledDeploymentStopped": "Tidak dapat menerapkan revisi saat penerapan dihentikan.",
+    "ApplyDisabledNoModelRevision": "Revisi ini tidak memiliki revisi model, sehingga tidak dapat diterapkan.",
     "ApplyDisabledWhileRollingBack": "Tidak dapat menerapkan revisi saat rollback sedang berlangsung.",
     "ApplyRevision": "Terapkan Revision",
     "ApplyRevisionNumber": "Terapkan #{{revisionNumber}}",

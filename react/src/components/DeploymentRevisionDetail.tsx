@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionDetailMountFolderQuery } from '../__generated__/DeploymentRevisionDetailMountFolderQuery.graphql';
+import type { DeploymentRevisionDetail_modelRevision$key } from '../__generated__/DeploymentRevisionDetail_modelRevision.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
 import {
   jsonToEntries,
@@ -85,6 +86,10 @@ export const ExtraMountFolderLink: React.FC<{ folderId: string }> = ({
 
 const DeploymentRevisionDetail: React.FC<{
   revisionFrgmt: DeploymentRevisionDetail_revision$key;
+  /** The model revision of `revisionFrgmt`; without it the model rows show `-`. */
+  modelRevisionFrgmt?: DeploymentRevisionDetail_modelRevision$key | null;
+  /** Shows the model rows, which a general deployment does not have. */
+  isModelDeployment?: boolean;
   status?: 'current' | 'deploying' | 'none';
   /**
    * When `true`, render the revision number and revision ID together in a
@@ -93,7 +98,13 @@ const DeploymentRevisionDetail: React.FC<{
    * revision detail drawer.
    */
   mergeRevisionInfo?: boolean;
-}> = ({ revisionFrgmt, status = 'none', mergeRevisionInfo = false }) => {
+}> = ({
+  revisionFrgmt,
+  modelRevisionFrgmt,
+  isModelDeployment = false,
+  status = 'none',
+  mergeRevisionInfo = false,
+}) => {
   'use memo';
   const { t } = useTranslation();
   const { allowCustomModelDefinitionPath } = useEffectiveLoginConfig();
@@ -113,7 +124,25 @@ const DeploymentRevisionDetail: React.FC<{
           quantity
         }
         resourceOpts
-        runtimeVariantId
+        environ
+        mounts {
+          vfolderId
+          mountDestination
+          mountPermission
+          subpath
+        }
+        image {
+          id
+          entityId
+          ...BAIImageNodeSimpleTagV2Fragment
+        }
+      }
+    `,
+    revisionFrgmt,
+  );
+  const modelRevision = useFragment(
+    graphql`
+      fragment DeploymentRevisionDetail_modelRevision on ModelRevision {
         runtimeVariant {
           name
           # The names of the preset values are read from the preset list of the
@@ -127,7 +156,6 @@ const DeploymentRevisionDetail: React.FC<{
             }
           }
         }
-        environ
         presetValues {
           runtimeVariantPresetId
           key
@@ -143,26 +171,15 @@ const DeploymentRevisionDetail: React.FC<{
             name
           }
         }
-        mounts {
-          vfolderId
-          mountDestination
-          mountPermission
-          subpath
-        }
-        image {
-          id
-          entityId
-          ...BAIImageNodeSimpleTagV2Fragment
-        }
-        modelDefinition
+        modelDefinitionOverride
       }
     `,
-    revisionFrgmt,
+    modelRevisionFrgmt ?? null,
   );
 
-  const mountConfig = revision.modelMountConfig;
-  // A revision of a general deployment names no model (ADR 0065).
-  const hasModel = !!mountConfig;
+  const mountConfig = modelRevision?.modelMountConfig;
+  // A general deployment names no model (ADR 0065).
+  const hasModel = isModelDeployment;
   const extraMounts = revision.mounts;
   // Drop empty / unnamed entries so the rendered shell block doesn't show
   // bare `="value"` lines if the backend ever returns one.
@@ -172,8 +189,8 @@ const DeploymentRevisionDetail: React.FC<{
   // Quantization). The label is the display name of the preset in the
   // runtime variant's preset list, then its name; a preset that list does not
   // hold (deleted, or past the first 100) shows the key the value was saved with.
-  const variantPresets = revision.runtimeVariant?.presets.items ?? [];
-  const presetValues = revision.presetValues.map((entry) => {
+  const variantPresets = modelRevision?.runtimeVariant?.presets.items ?? [];
+  const presetValues = (modelRevision?.presetValues ?? []).map((entry) => {
     const preset = variantPresets.find(
       (item) => item.entityId === entry.runtimeVariantPresetId,
     );
@@ -375,12 +392,12 @@ const DeploymentRevisionDetail: React.FC<{
           renderFallback()
         ),
     },
-    (hasModel || !!revision.runtimeVariant) && {
+    hasModel && {
       key: 'runtime-variant',
       label: t('deployment.RuntimeVariant'),
-      children: revision.runtimeVariant?.name || renderFallback(),
+      children: modelRevision?.runtimeVariant?.name || renderFallback(),
     },
-    (hasModel || presetValues.length > 0) && {
+    hasModel && {
       key: 'runtime-preset-values',
       label: t('modelService.RuntimeParamTitle'),
       children:
@@ -441,7 +458,7 @@ const DeploymentRevisionDetail: React.FC<{
     },
   ]);
 
-  const models = parseModelDefinition(revision.modelDefinition);
+  const models = parseModelDefinition(modelRevision?.modelDefinitionOverride);
   const modelItems: RevisionDetailItem[] = models.flatMap((model, idx) => {
     const prefix = models.length > 1 ? `[${idx}] ` : '';
     const items: RevisionDetailItem[] = filterOutEmpty([

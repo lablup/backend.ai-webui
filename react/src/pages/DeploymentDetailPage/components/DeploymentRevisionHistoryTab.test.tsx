@@ -20,7 +20,7 @@ import {
 import { MemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
-/** Which window "new revision from this" opens. */
+/** "New revision from this", activation and the model revision join. */
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -116,12 +116,15 @@ const Tab = () => {
   ) : null;
 };
 
-const openFromHistory = async (managedBy: string | null) => {
-  const model = {
-    runtimeVariantId: managedBy ? 'variant-id' : null,
-    modelDefinition: null,
-    modelMountConfig: null,
-  };
+const renderTab = async (
+  managedBy: string | null,
+  {
+    search = '',
+    modelRevisions = [
+      { fieldId: 'model-revision-id', deploymentRevisionId: 'revision-id' },
+    ],
+  }: { search?: string; modelRevisions?: ReadonlyArray<object> } = {},
+) => {
   const resolvers = {
     Deployment: () => ({
       entityId: 'deployment-id',
@@ -129,24 +132,33 @@ const openFromHistory = async (managedBy: string | null) => {
       state: 'READY',
       desiredState: 'READY',
       managedBy,
-      currentRevision: model,
-      targetRevision: null,
+      currentRevisionId: 'current-id',
+      targetRevisionId: null,
     }),
     DeploymentRevisionPage: () => ({
       totalCount: 1,
-      items: [{ fieldId: 'revision-id', revisionNumber: 1, ...model }],
+      items: [{ fieldId: 'revision-id', revisionNumber: 1 }],
     }),
+    ModelRevisionPage: () => ({ items: modelRevisions }),
     JSON: () => ({}),
   };
   const environment = createMockEnvironment();
+  const operations: Array<{
+    name: string;
+    variables: Record<string, any>;
+  }> = [];
   for (let i = 0; i < 20; i += 1) {
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, resolvers),
-    );
+    environment.mock.queueOperationResolver((operation) => {
+      operations.push({
+        name: operation.request.node.params.name,
+        variables: operation.request.variables,
+      });
+      return MockPayloadGenerator.generate(operation, resolvers);
+    });
   }
   render(
     <MemoryRouter>
-      <NuqsTestingAdapter>
+      <NuqsTestingAdapter searchParams={search}>
         <QueryClientProvider client={new QueryClient()}>
           <RelayEnvironmentProvider environment={environment}>
             <Suspense fallback={null}>
@@ -158,7 +170,13 @@ const openFromHistory = async (managedBy: string | null) => {
     </MemoryRouter>,
   );
   const user = userEvent.setup();
-  await user.click(await screen.findByText('#1'));
+  await screen.findByText('#1');
+  return { user, operations };
+};
+
+const openFromHistory = async (managedBy: string | null) => {
+  const { user } = await renderTab(managedBy);
+  await user.click(screen.getByText('#1'));
   await act(async () => {});
   await user.click(await screen.findByRole('button', { name: 'button.More' }));
   await user.click(
@@ -167,6 +185,83 @@ const openFromHistory = async (managedBy: string | null) => {
     }),
   );
 };
+
+const applyFromDrawer = async (managedBy: string | null) => {
+  const { user, operations } = await renderTab(managedBy);
+  await user.click(screen.getByText('#1'));
+  await act(async () => {});
+  const applyButtons = await screen.findAllByRole('button', {
+    name: 'deployment.Apply',
+  });
+  await user.click(applyButtons[applyButtons.length - 1]);
+  const confirmButtons = await screen.findAllByRole('button', {
+    name: 'deployment.Apply',
+  });
+  await user.click(confirmButtons[confirmButtons.length - 1]);
+  await act(async () => {});
+  return operations;
+};
+
+describe('DeploymentRevisionHistoryTab activation', () => {
+  it('activates the model revision of a model deployment', async () => {
+    const operations = await applyFromDrawer('MODEL_DEPLOYMENT');
+
+    expect(
+      operations.find(
+        (op) => op.name === 'DeploymentRevisionHistoryTabActivateModelMutation',
+      )?.variables,
+    ).toEqual({
+      modelDeploymentId: 'deployment-id',
+      input: { revisionId: 'model-revision-id' },
+    });
+  });
+
+  it('activates the deployment revision of a general deployment', async () => {
+    const operations = await applyFromDrawer(null);
+
+    expect(
+      operations.find(
+        (op) => op.name === 'DeploymentRevisionHistoryTabActivateMutation',
+      )?.variables,
+    ).toEqual({
+      deploymentId: 'deployment-id',
+      input: { revisionId: 'revision-id' },
+    });
+    expect(operations[1].variables.isModelDeployment).toBe(false);
+  });
+
+  it('blocks Apply for a revision without a model revision', async () => {
+    const { user } = await renderTab('MODEL_DEPLOYMENT', {
+      modelRevisions: [],
+    });
+    await user.click(screen.getByText('#1'));
+    await act(async () => {});
+
+    const applyButtons = await screen.findAllByRole('button', {
+      name: 'deployment.Apply',
+    });
+    expect(applyButtons[applyButtons.length - 1]).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('does not send the model folder filter of an old link', async () => {
+    const filter = {
+      AND: [
+        { modelVfolderId: { equals: 'folder-id' } },
+        { clusterMode: { equals: 'SINGLE_NODE' } },
+      ],
+    };
+    const { operations } = await renderTab('MODEL_DEPLOYMENT', {
+      search: `?rvFilter=${encodeURIComponent(JSON.stringify(filter))}`,
+    });
+
+    expect(operations[1].variables.filter).toEqual({
+      AND: [{ clusterMode: { equals: 'SINGLE_NODE' } }],
+    });
+  });
+});
 
 describe('DeploymentRevisionHistoryTab new revision window', () => {
   it('opens the general window for a general deployment', async () => {

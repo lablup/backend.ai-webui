@@ -1431,6 +1431,7 @@
     "ApplyConfirm": "Gunakan Revision #{{revisionNumber}} yang dipilih?",
     "ApplyDisabled": "Tidak boleh memilih Revision yang sedang digunakan atau sedang digunakan pada masa ini.",
     "ApplyDisabledDeploymentStopped": "Tidak boleh menggunakan semakan semasa penggunaan dihentikan.",
+    "ApplyDisabledNoModelRevision": "Semakan ini tidak mempunyai semakan model, jadi ia tidak boleh digunakan.",
     "ApplyDisabledWhileRollingBack": "Tidak boleh menggunakan semakan semasa rollback sedang berjalan.",
     "ApplyRevision": "Gunakan Revision",
     "ApplyRevisionNumber": "Guna #{{revisionNumber}}",

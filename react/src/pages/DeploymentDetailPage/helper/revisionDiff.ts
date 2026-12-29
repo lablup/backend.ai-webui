@@ -10,7 +10,7 @@ import { formatShellCommand } from '../../../helper/parseCliCommand';
 
 type Maybe<T> = T | null | undefined;
 
-/** The `DeploymentRevision` fields the compare view reads, all optional. */
+/** A revision's fields and, for its model, the ones of its `ModelRevision`. */
 export interface RevisionDiffInput {
   clusterMode?: Maybe<string>;
   clusterSize?: Maybe<number>;
