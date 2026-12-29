@@ -1,4 +1,3 @@
-import { BAIProjectResourcePolicySelect, BAIResourceGroupSelect } from '.';
 import { BAIProjectSettingModalCreateMutation } from '../../__generated__/BAIProjectSettingModalCreateMutation.graphql';
 import { BAIProjectSettingModalDefaultRegistryMutation } from '../../__generated__/BAIProjectSettingModalDefaultRegistryMutation.graphql';
 import { BAIProjectSettingModalFragment$key } from '../../__generated__/BAIProjectSettingModalFragment.graphql';
@@ -19,6 +18,8 @@ import BAITextArea from '../BAITextArea';
 import BAITextInput from '../BAITextInput';
 import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import BAIDomainSelectV2 from './BAIDomainSelectV2';
+import BAIProjectResourcePolicySelect from './BAIProjectResourcePolicySelect';
+import BAIResourceGroupSelect from './BAIResourceGroupSelect';
 import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';

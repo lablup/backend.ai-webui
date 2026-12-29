@@ -28,9 +28,9 @@ import {
   ScopedProjectFilter,
 } from '../../__generated__/BAIAdminProjectSelectPaginatedQuery.graphql';
 import { BAIAdminProjectSelectValueQuery } from '../../__generated__/BAIAdminProjectSelectValueQuery.graphql';
-import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import useDebouncedDeferredValue from '../../hooks/useDebouncedDeferredValue';
 import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,

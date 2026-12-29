@@ -9,8 +9,8 @@
  its namespace.
 */
 import { BAIBucketSelectQuery } from '../../__generated__/BAIBucketSelectQuery.graphql';
-import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue } from '../../hooks';
+import useDebouncedDeferredValue from '../../hooks/useDebouncedDeferredValue';
 import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,

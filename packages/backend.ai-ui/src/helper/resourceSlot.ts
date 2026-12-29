@@ -1,5 +1,5 @@
 import { formatNumber } from './formatNumber';
-import { convertToBinaryUnit } from './index';
+import { convertToBinaryUnit } from './unitConversion';
 
 type ResourceSlotFormats = Record<
   string,

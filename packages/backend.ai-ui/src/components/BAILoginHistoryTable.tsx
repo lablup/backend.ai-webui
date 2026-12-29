@@ -1,17 +1,15 @@
-import {
-  BAIColumnsType,
-  BAIColumnType,
-  BAITable,
-  BAITableProps,
-  tokenColorForStatus,
-  filterOutEmpty,
-  filterOutNullAndUndefined,
-} from '..';
 import type {
   BAILoginHistoryTableFragment$data,
   BAILoginHistoryTableFragment$key,
 } from '../__generated__/BAILoginHistoryTableFragment.graphql';
+import {
+  tokenColorForStatus,
+  filterOutEmpty,
+  filterOutNullAndUndefined,
+} from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import BAITable, { type BAITableProps } from './Table/BAITable';
+import type { BAIColumnsType, BAIColumnType } from './Table/tableTypes';
 import { Token } from '@lablup/ui-common/Token';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
