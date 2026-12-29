@@ -13,12 +13,13 @@ import { readSecondary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
 import { BAILink, useUpdateEffect } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import { parseAsString, useQueryState } from 'nuqs';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-/** Ready folders against the limit, and the trash; a limit of 0 means none. */
+/** Ready folders against the limit, and the trash; a limit of 0 allows none, `null` is no limit. */
 const useFolderStats = (
   ready: number | null,
   trash: number | null,
@@ -31,9 +32,9 @@ const useFolderStats = (
       key: 'ready',
       label: t('general.Folders'),
       value: countText(ready),
-      description: limit
-        ? t('dashboard.card.FolderLimit', { max: limit })
-        : undefined,
+      description: _.isNil(limit)
+        ? undefined
+        : t('dashboard.card.FolderLimit', { max: limit }),
     },
     {
       key: 'trash',

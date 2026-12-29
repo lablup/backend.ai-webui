@@ -183,23 +183,13 @@ export const STATUS_BADGE_VARIANT = {
     BATCH: 'cyan',
     INFERENCE: 'purple',
   },
-  /** VFolder operation status — V2 UPPERCASE + legacy V1 kebab-case. */
+  /** VFolder state (`VFolderState`). */
   vfolder: {
+    CREATING: 'info',
     READY: 'warning',
-    CLONING: 'warning',
-    DELETE_PENDING: 'neutral',
-    DELETE_ONGOING: 'neutral',
-    DELETE_COMPLETE: 'neutral',
-    DELETE_ERROR: 'error',
-    ready: 'warning',
-    performing: 'warning',
-    cloning: 'warning',
-    mounted: 'warning',
-    error: 'error',
-    'delete-pending': 'neutral',
-    'delete-ongoing': 'neutral',
-    'delete-complete': 'neutral',
-    'delete-error': 'error',
+    FAILED: 'error',
+    DELETED: 'neutral',
+    PURGING: 'neutral',
   },
   /** Model-service deployment status (BAIDeploymentStatusBadge). */
   deployment: {
