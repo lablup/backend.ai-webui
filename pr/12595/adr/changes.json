@@ -1,8 +1,8 @@
 {
-  "base": "refactor/gh-12591-compile-skipped-functions",
+  "base": "main",
   "head": "chore/gh-12592-compiler-skip-lint",
-  "baseSha": "91aa40ebe43639643f2b5a7313b21d642617fe4b",
-  "headSha": "f79eef65c6a1d369561e6ed0d5ab54514e5699f8",
+  "baseSha": "5591bff9f3fed598075c639785ac10784ab4c56d",
+  "headSha": "dde7d266f3687db21f519e66157e7db22420916c",
   "adrs": [
     {
       "id": "0075",

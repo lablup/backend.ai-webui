@@ -32,7 +32,7 @@ flowchart TD
 ### 1. What the rule reports
 
 - **Compiler options**: The rule calls `transformSync` with the default options, as `react({ compiler: true })` does, plus `reportDiagnostics: true`, and discards the output.
-- **Location**: One report per component or hook, on its name, so one disable comment above the declaration covers it. The message names the line of the first diagnostic. A diagnostic outside every function is reported where it is.
+- **Location**: One report per component or hook, on its name, so one disable comment above the declaration covers it. The message names the line of the first diagnostic. A disable comment that stops the whole file is reported on the comment.
 - **Not selected**: A function `infer` mode does not select, such as an anonymous default export, is not reported (ADR 0061, Decision 2).
 - **Files**: `src/**/*.{ts,tsx}` of `react/` and `packages/backend.ai-ui/`, without `*.test.*`, `*.stories.*`, `*.doc.*`, `__test__/`, `__tests__/` and `__generated__/`.
 
@@ -65,8 +65,8 @@ flowchart TD
 ## Consequences
 
 - **New skips**: A change that makes the compiler skip a function fails lint-staged and `verify.sh`.
-- **`react-hooks` disable comments**: A disable comment for `react-hooks/exhaustive-deps` or `react-hooks/rules-of-hooks` makes the compiler skip the component it is in, or the whole file when it is outside every function, so it now fails lint too.
-- **Compiler upgrades**: A new version can support more constructs or skip a function it compiled before. The upgrade PR sees both: a new report, or a disable comment that is no longer needed.
+- **`react-hooks` disable comments**: A disable comment for `react-hooks/exhaustive-deps` or `react-hooks/rules-of-hooks` makes the compiler skip the component it is in, so it now fails lint too. A block comment (`/* eslint-disable … */`) stops every component and hook in the file, wherever it is and even with a matching `eslint-enable`, and is reported on the comment.
+- **Compiler upgrades**: A new version can support more constructs or skip a function it compiled before. The upgrade PR sees both, a new report or a disable comment that is no longer needed, because the workflows that lint the two packages also run when the catalog, the lockfile or `packages/eslint-config-bai/` changes.
 - **Lint time**: Compiling the 1,253 source files of both packages takes about 5 seconds on one core.
 
 ## Sources
