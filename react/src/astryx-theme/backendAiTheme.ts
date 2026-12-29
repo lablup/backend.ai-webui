@@ -56,13 +56,14 @@ import {
   ANTD_ALIGN_TOKENS,
   BAI_SELF_COLOR_TOKENS,
   buildBaiCustomTokens,
+  ANTD_REVERSED_BAND_OVERLAYS,
 } from 'backend.ai-ui/theme';
 
 // Re-exported from BUI so this module keeps its ticket-02 public API.
 export { ANTD_ALIGN_TOKENS };
 
 /** Bump when the static recipe (align tokens, formulas) changes. */
-export const THEME_NAME_REV = 32;
+export const THEME_NAME_REV = 33;
 
 /**
  * NEUTRAL BACKGROUND FAMILY — pinned to the measured legacy antd values.
@@ -953,11 +954,6 @@ const ANTD_HOVER_PARITY = {
       // truncating trigger's `nowrap` reaches the bubble and its 300px content
       // cap can no longer wrap — the text paints outside the surface. FR-3573.
       whiteSpace: 'normal',
-      // A `Kbd` inside the bubble paints with these; the dark palette's
-      // `--color-neutral` (#262626) equals the composited bubble. FR-3726.
-      '--color-neutral': 'rgba(255,255,255,0.16)',
-      '--color-border-emphasized': 'rgba(255,255,255,0.35)',
-      '--color-text-secondary': 'rgba(255,255,255,0.85)',
     },
   },
   // antd's `.ant-tabs-tab:hover` recolours the LABEL and paints no background.
@@ -1306,6 +1302,12 @@ export function buildBackendAITheme(
       tokens: {
         '--color-background-muted': 'rgba(255,255,255,0.16)',
         '--color-border': 'rgba(255,255,255,0.35)',
+        // A media element re-declares every colour token, so a value set on an
+        // element around it is lost inside. `Kbd` paints with these. FR-3726.
+        '--color-neutral': 'rgba(255,255,255,0.16)',
+        '--color-border-emphasized': 'rgba(255,255,255,0.35)',
+        '--color-text-secondary': 'rgba(255,255,255,0.85)',
+        ...ANTD_REVERSED_BAND_OVERLAYS.light,
       },
     },
     // Component-level theme defaults (see SIDE_NAV_DENSITY above). This is

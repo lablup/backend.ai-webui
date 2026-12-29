@@ -132,7 +132,9 @@ test.describe(
       const headerIndex = await page
         .getByRole('columnheader')
         .evaluateAll((headers) =>
-          headers.findIndex((h) => h.textContent?.trim() === 'Modified At'),
+          headers.findIndex((h) =>
+            h.textContent?.trim().endsWith('Modified At'),
+          ),
         );
       expect(headerIndex).toBeGreaterThanOrEqual(0);
       await expect(row.locator(`td:nth-child(${headerIndex + 1})`)).toHaveText(
