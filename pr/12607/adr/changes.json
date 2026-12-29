@@ -1,0 +1,57 @@
+{
+  "base": "v2",
+  "head": "refactor/gh-11969-break-react-import-cycles",
+  "baseSha": "c39780c11b6f3be1819c5e1ebb0016156c638725",
+  "headSha": "d7785b6b766ba39fde973682ed51f37aa6767b83",
+  "adrs": [
+    {
+      "id": "0016",
+      "status": "modified",
+      "title": "Rule module for the resource allocation form",
+      "files": {
+        "en": {
+          "path": "adr/0016-rule-module-for-the-resource-allocation-form.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0016-rule-module-for-the-resource-allocation-form.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0048",
+      "status": "modified",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0074",
+      "status": "added",
+      "title": "Initial chunk group for the boot modules",
+      "files": {
+        "en": {
+          "path": "adr/0074-initial-chunk-group-for-the-boot-modules.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0074-initial-chunk-group-for-the-boot-modules.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
