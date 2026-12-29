@@ -324,11 +324,16 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
 - **WebUI Assistant**: Adds a chat panel button to the top bar that guides you
   through using the WebUI, based on this user manual. The first time you open
   the panel, you connect it to a chat model deployment or to an
-  OpenAI-compatible endpoint. The chat assistant goes beyond guidance and can
-  act on the WebUI directly. It opens the page you ask for and fills in the
-  session launcher in advance so that you can check it before launching. When
-  it proposes a dashboard layout, it first previews it on the board before
-  anything is actually applied.
+  OpenAI-compatible endpoint. With **Custom endpoint**, the **API key** is used
+  only for the server you entered it for: if you change the **Base URL** to
+  another server, the key field is emptied and you must enter the key again,
+  while changing only the path on the same server keeps it. The key is not saved,
+  so after reloading the page, connect a custom endpoint again with its key. A
+  connection to a deployment is restored automatically. The chat assistant goes
+  beyond guidance and can act on the WebUI directly. It opens the page you ask
+  for and fills in the session launcher in advance so that you can check it
+  before launching. When it proposes a dashboard layout, it first previews it on
+  the board before anything is actually applied.
 
 <a id="logs-tab"></a>
 
@@ -347,6 +352,15 @@ seem to work properly. The log is a collection of requests to the server and
 responses from the server, and the page behind this dialog sends none while
 you are reading them. To check that logs are being stacked properly, close the
 dialog, do something on another page, and open **Logs** again.
+:::
+
+:::note
+Log entries show the request URL, field names, and other values, but sensitive
+values (such as passwords, tokens, and secret keys), environment variable
+values, and script contents are stored as `********`. This also applies to entries
+already in the log. If you send logs to an administrator who needs a masked
+value to investigate, such as an environment variable, tell them that value
+separately.
 :::
 
 If you want to hide or show certain columns, click the gear icon at the bottom
