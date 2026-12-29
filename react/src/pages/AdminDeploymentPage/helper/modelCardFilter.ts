@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { sanitizeDeploymentFilter } from './deploymentStatusCategory';
+import { sanitizeDeploymentFilter } from '../../../helper/deploymentStatusCategory';
 import * as _ from 'lodash-es';
 
 export const ADMIN_MODEL_CARD_FILTER_KEYS = [

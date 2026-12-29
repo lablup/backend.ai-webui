@@ -38,10 +38,6 @@ import {
 } from '../../helper/deploymentKind';
 import { sanitizeDeploymentFilter } from '../../helper/deploymentStatusCategory';
 import {
-  ADMIN_MODEL_CARD_FILTER_KEYS,
-  sanitizeModelCardFilter,
-} from '../../helper/modelCardFilter';
-import {
   useCurrentDomain,
   useTabQuerySnapshot,
   useWebUILocation,
@@ -68,6 +64,10 @@ import AdminRuntimeVariantList, {
 import AdminRuntimeVariantPreset, {
   AdminRuntimeVariantPresetQuery,
 } from './components/AdminRuntimeVariantPreset';
+import {
+  ADMIN_MODEL_CARD_FILTER_KEYS,
+  sanitizeModelCardFilter,
+} from './helper/modelCardFilter';
 import { BAIFlex, BAISkeleton } from 'backend.ai-ui';
 import { BAICard, type BAICardProps } from 'backend.ai-ui';
 import * as _ from 'lodash-es';

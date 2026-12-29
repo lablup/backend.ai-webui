@@ -15,7 +15,6 @@ import {
 import { ContainerRegistryListServersQuery } from '../../../__generated__/ContainerRegistryListServersQuery.graphql';
 import { ContainerRegistryListUnlinkDomainMutation } from '../../../__generated__/ContainerRegistryListUnlinkDomainMutation.graphql';
 import { App } from '../../../app-shim';
-import ContainerRegistryCredentialModal from '../../../components/ContainerRegistryCredentialModal';
 import ContainerRegistryNamespaceModal from '../../../components/ContainerRegistryNamespaceModal';
 import ContainerRegistryServerModal from '../../../components/ContainerRegistryServerModal';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
@@ -29,6 +28,7 @@ import {
   type FinishedScan,
 } from '../../../hooks/useScanImage';
 import { useLastPageFallback } from '../../ProjectPage/hooks/useLastPageFallback';
+import ContainerRegistryCredentialModal from './ContainerRegistryCredentialModal';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
