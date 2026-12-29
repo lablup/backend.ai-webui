@@ -4,7 +4,7 @@
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
-- response를 보고 login session이 [만료](#용어)됐는지 판정하는 code는 `backend.ai-client`의 `Client._wrapWithPromise` 하나다.
+- response를 보고 앱 전체의 login session이 [만료](#용어)됐는지 판정하는 code는 `backend.ai-client`의 `Client._wrapWithPromise` 하나다. `BAIErrorBoundary`는 전과 같이 실패한 query의 error를 읽어 자기 만료 화면을 그린다.
 - client는 `document` event로 만료를 알리고, 화면은 [만료 상태](#용어)를 읽기만 한다.
 - WebUI는 지금 화면을 그대로 두고, 다시 로그인하는 button이 있는 알림을 하나 보여 준다.
 
@@ -44,7 +44,8 @@ flowchart LR
 
 ### 2. Screens only watch the state
 
-- **One listener**: `NotificationHost` 옆에 mount되는 `LoginSessionExpiredNotifier`가 event를 상태와 알림으로 바꾼다. 다른 code는 401을 읽어 session 만료를 판정하지 않는다.
+- **One listener**: `NotificationHost` 옆에 mount되는 `LoginSessionExpiredNotifier`가 event를 상태와 알림으로 바꾼다. 다른 code는 401을 읽어 상태를 켜거나 알림을 띄우지 않는다.
+- **Failed queries**: `BAIErrorBoundary`는 예외다. 잡은 error의 401이나 `AuthorizationError`를 읽어 만료 화면을 그리며, 상태는 켜지 않는다.
 - **State**: `isRequestSessionExpiredState`는 page를 reload할 때까지 `true`다. header의 countdown은 `isLoginSessionExpiredState`에 쓰고, 이 쓰기는 request가 켠 상태를 끄지 않는다.
 
 ### 3. One notice over the current screen
