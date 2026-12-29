@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-29T02:24:55.440Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 11,
+        "added": 6,
+        "modified": 4,
+        "removed": 1,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "Chat",
+          "status": "modified",
+          "url": "next/en/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/chat/chat.md",
+          "counts": {
+            "added": 6,
+            "modified": 4,
+            "removed": 1,
+            "images": 1,
+            "total": 11
+          },
+          "fingerprints": [
+            "5e96650f4189",
+            "be6f5df61ca3",
+            "d7f9cf7aaf4f",
+            "d350330d1a58",
+            "731e93efdd3d",
+            "eee03745c5ed",
+            "6752dbc6f540",
+            "eb7c675657be",
+            "1229675f88f9",
+            "1cc35388fce0",
+            "ac58d76b63be"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 10,
+        "added": 5,
+        "modified": 5,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "チャット",
+          "status": "modified",
+          "url": "next/ja/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/chat/chat.md",
+          "counts": {
+            "added": 5,
+            "modified": 5,
+            "removed": 0,
+            "images": 1,
+            "total": 10
+          },
+          "fingerprints": [
+            "df22fcb2b830",
+            "da6508df775b",
+            "7ee7bd969763",
+            "d5d80b163d1d",
+            "5ea3686002e7",
+            "4e85d568f893",
+            "acde753ec4a3",
+            "f01269a566cb",
+            "e49198bebb0c",
+            "27fccc4d1056"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 11,
+        "added": 6,
+        "modified": 4,
+        "removed": 1,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "채팅",
+          "status": "modified",
+          "url": "next/ko/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/chat/chat.md",
+          "counts": {
+            "added": 6,
+            "modified": 4,
+            "removed": 1,
+            "images": 1,
+            "total": 11
+          },
+          "fingerprints": [
+            "a3b367ba530b",
+            "91f419ad7448",
+            "925a39e7d20f",
+            "181f2a0a8e06",
+            "46b239fbb6f7",
+            "a2b933b350ec",
+            "c6341d8d5c47",
+            "d75f52c455de",
+            "1cb9bc9daf22",
+            "644d94e7c6fd",
+            "3a1471dff3ce"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 11,
+        "added": 6,
+        "modified": 4,
+        "removed": 1,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "แชท",
+          "status": "modified",
+          "url": "next/th/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/chat/chat.md",
+          "counts": {
+            "added": 6,
+            "modified": 4,
+            "removed": 1,
+            "images": 1,
+            "total": 11
+          },
+          "fingerprints": [
+            "fb9b2437e68c",
+            "afa43cb2afd9",
+            "967480b98f0f",
+            "a8bf5980a676",
+            "972e4eb6b992",
+            "7c4c3e68dcea",
+            "53cbc0a8fae8",
+            "e83ad7f9ce29",
+            "d07801ca98f9",
+            "acda721e5431",
+            "307777fd4c1b"
+          ]
+        }
+      ]
+    }
+  }
+}
