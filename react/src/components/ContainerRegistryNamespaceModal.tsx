@@ -234,61 +234,6 @@ const ContainerRegistryNamespaceModal: React.FC<
       `,
     );
 
-  /**
-   * Relates and unrelates the allowed projects, recording each one that
-   * changed. A project that failed is reported and makes the result `false`.
-   */
-  const syncAllowedProjects = async (
-    namespaceId: string,
-    currentIds: string[],
-    projectIds: string[],
-  ) => {
-    const toLink = _.difference(projectIds, currentIds);
-    const toUnlink = _.difference(currentIds, projectIds);
-    const failedMessages: string[] = [];
-    if (!_.isEmpty(toLink)) {
-      const { partialBulkLinkProjectContainerRegistry } =
-        await commitLinkProjects({
-          input: {
-            items: _.map(toLink, (projectId) => ({ projectId, namespaceId })),
-          },
-        });
-      const { successes, failed } = partialBulkLinkProjectContainerRegistry;
-      setSaved(
-        (prev) =>
-          prev && {
-            ...prev,
-            projectIds: _.union(prev.projectIds, _.map(successes, 'projectId')),
-          },
-      );
-      failedMessages.push(..._.map(failed, 'message'));
-    }
-    if (!_.isEmpty(toUnlink)) {
-      const { partialBulkUnlinkProjectContainerRegistry } =
-        await commitUnlinkProjects({
-          input: {
-            items: _.map(toUnlink, (projectId) => ({ projectId, namespaceId })),
-          },
-        });
-      const { successes, failed } = partialBulkUnlinkProjectContainerRegistry;
-      setSaved(
-        (prev) =>
-          prev && {
-            ...prev,
-            projectIds: _.without(
-              prev.projectIds,
-              ..._.map(successes, 'projectId'),
-            ),
-          },
-      );
-      failedMessages.push(..._.map(failed, 'message'));
-    }
-    _.forEach(_.uniq(failedMessages), (failedMessage) =>
-      message.error(failedMessage),
-    );
-    return _.isEmpty(failedMessages);
-  };
-
   const handleSave = async () => {
     const values = await formRef.current?.validateFields().catch(() => null);
     if (!values) return;
@@ -333,10 +278,62 @@ const ContainerRegistryNamespaceModal: React.FC<
           })
         ).adminCreateContainerRegistryNamespace;
       }
+      // Recorded after each request, so a later refusal keeps what was done.
       const currentIds = stored?.projectIds ?? [];
       setSaved({ namespace: target, settings, projectIds: currentIds });
-      if (await syncAllowedProjects(target.entityId, currentIds, projectIds)) {
+      const namespaceId = target.entityId;
+      const toLink = _.difference(projectIds, currentIds);
+      const toUnlink = _.difference(currentIds, projectIds);
+      const failedMessages: string[] = [];
+      if (!_.isEmpty(toLink)) {
+        const { partialBulkLinkProjectContainerRegistry } =
+          await commitLinkProjects({
+            input: {
+              items: _.map(toLink, (projectId) => ({ projectId, namespaceId })),
+            },
+          });
+        const { successes, failed } = partialBulkLinkProjectContainerRegistry;
+        setSaved(
+          (prev) =>
+            prev && {
+              ...prev,
+              projectIds: _.union(
+                prev.projectIds,
+                _.map(successes, 'projectId'),
+              ),
+            },
+        );
+        failedMessages.push(..._.map(failed, 'message'));
+      }
+      if (!_.isEmpty(toUnlink)) {
+        const { partialBulkUnlinkProjectContainerRegistry } =
+          await commitUnlinkProjects({
+            input: {
+              items: _.map(toUnlink, (projectId) => ({
+                projectId,
+                namespaceId,
+              })),
+            },
+          });
+        const { successes, failed } = partialBulkUnlinkProjectContainerRegistry;
+        setSaved(
+          (prev) =>
+            prev && {
+              ...prev,
+              projectIds: _.without(
+                prev.projectIds,
+                ..._.map(successes, 'projectId'),
+              ),
+            },
+        );
+        failedMessages.push(..._.map(failed, 'message'));
+      }
+      if (_.isEmpty(failedMessages)) {
         onOk(namespace ? 'modify' : 'create', target);
+      } else {
+        _.forEach(_.uniq(failedMessages), (failedMessage) =>
+          message.error(failedMessage),
+        );
       }
     } catch (error) {
       message.error(getErrorMessage(error, t('dialog.ErrorOccurred')));
