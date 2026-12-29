@@ -39,11 +39,9 @@ them are the ones most often missed.
 
 ## Terminology
 
-"compute session" (not "container" for the runtime), "storage folder" / "vfolder" (not
-"data folder"), "resource group" (not "scaling group"), "keypair" (one word), "domain" (not
-"organization"), "project" (not "group"), "fractional GPU (fGPU)" on first mention and then
-"fGPU". Check UI labels against `resources/i18n/{lang}.json` instead of writing them from
-memory; precedence between sources is in `AGENTS.md` (Terminology Precedence).
+Use the terms in `packages/backend.ai-webui-docs/TERMINOLOGY.md`. Check UI labels against
+`resources/i18n/{lang}.json` instead of writing them from memory; precedence between sources
+is in `AGENTS.md` (Terminology Precedence).
 
 ## Multilingual
 
