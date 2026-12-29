@@ -12,6 +12,7 @@ import { readPrimary } from './panelPermission';
 import { resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useDashboardQueryScope } from './useDashboardFilters';
+import { useModelDeploymentsOfRows } from './useModelDeploymentsOfRows';
 import { useResetPageOn } from './useResetPageOn';
 import { BAIModelDeploymentNodes } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
@@ -84,10 +85,17 @@ export const DeploymentNodesPanelContent: React.FC<{
   );
   const connection = readPrimary(data.scopedDeployments);
   const deployments = connection?.items ?? [];
+  const modelDeployments = useModelDeploymentsOfRows({
+    scope: deferredVariables.scope,
+    rows: deployments,
+    enabled: !columnOverrides?.model?.hidden,
+    fetchKey: deferredFetchKey,
+  });
 
   return (
     <BAIModelDeploymentNodes
       deploymentsFrgmt={deployments}
+      modelDeploymentsFrgmt={modelDeployments}
       order={descriptor.order ?? undefined}
       disableSorter={!onChangeOrder}
       onChangeOrder={

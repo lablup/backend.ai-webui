@@ -2,7 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { ModelDeploymentScope } from '../../../__generated__/useModelDeploymentsOfRowsQuery.graphql';
 import { useProjectPath } from '../../../hooks/useRouteScope';
+import { useModelDeploymentsOfRows } from '../useModelDeploymentsOfRows';
 import { Badge } from '@lablup/ui-common/Badge';
 import {
   BAIModelDeploymentNodes,
@@ -18,12 +20,17 @@ export type DeploymentHealthNode = React.ComponentProps<
   typeof BAIModelDeploymentNodes
 >['deploymentsFrgmt'][number] & {
   readonly id: string;
+  readonly entityId: string;
+  readonly managedBy?: string | null;
   readonly desiredReplicaCount?: number | null;
   readonly healthyReplicas?: { readonly totalCount: number } | null;
 };
 
 export interface DeploymentHealthTableProps {
   nodes: ReadonlyArray<DeploymentHealthNode>;
+  /** The scope the rows were read with. */
+  scope: ModelDeploymentScope;
+  fetchKey?: string;
   total: number;
   loading: boolean;
   pagination: {
@@ -62,6 +69,8 @@ export const needsDeploymentDetails = (
 /** Deployments with their status, replica summary and a healthy-replica badge; names open the deployment. */
 const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   nodes,
+  scope,
+  fetchKey,
   total,
   loading,
   pagination,
@@ -73,6 +82,13 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   'use memo';
   const { t } = useTranslation();
   const buildProjectPath = useProjectPath();
+  const modelDeployments = useModelDeploymentsOfRows({
+    scope,
+    rows: nodes,
+    // The model column starts hidden on this card.
+    enabled: columnOverrides?.model?.hidden === false,
+    fetchKey,
+  });
   const healthById = new Map(
     nodes.map((node) => [
       node.id,
@@ -85,11 +101,14 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   return (
     <BAIModelDeploymentNodes
       deploymentsFrgmt={nodes}
+      modelDeploymentsFrgmt={modelDeployments}
       loading={loading}
       order={order}
       onChangeOrder={onChangeOrder}
       customizeColumns={(base) => {
-        const columns = base.map((column) => ({
+        // The runtime variant column comes with the model; this card has none.
+        const shared = base.filter((column) => column.key !== 'runtimeVariant');
+        const columns = shared.map((column) => ({
           ...column,
           defaultHidden: !DEFAULT_COLUMN_KEYS.includes(String(column.key)),
           ...(column.key === 'name'
