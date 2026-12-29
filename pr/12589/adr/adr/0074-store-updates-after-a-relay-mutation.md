@@ -6,7 +6,7 @@
 
 - A mutation that changes fields of an entity already in the Relay store selects those fields in its response. Relay merges the response into the [normalized record](#glossary) by `id`, every component that reads the record renders the new values, and the caller sends no refetch.
 - A mutation that only changes an entity's state, such as activating or deactivating it, is such an update. The row stays in its list with the new state, even when the list's filter no longer matches it, until the user refreshes the list.
-- A mutation that adds a row, or removes one for good, refetches the list.
+- A mutation that adds a row to a list or removes one from it, a create or a delete, refetches the list.
 - An update keeps its refetch only when the [payload](#glossary) cannot return what changed.
 - The decision covers `react/src` and `packages/backend.ai-ui/src`. Review checks it; no lint rule does.
 
@@ -22,7 +22,7 @@
 ```mermaid
 flowchart TD
   done["Mutation"] -- "success" --> what{"What did the mutation change?"}
-  what -- "a row was added, or removed for good" --> refetch["Caller updates the fetch key and the list query runs again"]
+  what -- "a row was added or removed" --> refetch["Caller updates the fetch key and the list query runs again"]
   what -- "fields or state of an entity in the store" --> carry{"Can the payload return every changed field the list reads?"}
   carry -- "yes" --> select["Mutation selects those fields"]
   select -- "response fields" --> merge["Relay merges them into the record by id"]
@@ -42,15 +42,15 @@ flowchart TD
 
 ### 2. A patched row stays in its list
 
-- **State change**: A mutation that leaves the entity in place with a new state is an update and not a removal. Activating or deactivating a user, a keypair or an image is one. The mutation selects the state field, and the row stays in the list it was shown in, with its new state, even when that list shows only the other state.
+- **State change**: A mutation that leaves the entity in place with a new state is an update and not a delete. Activating or deactivating a user, a keypair or an image is one. The mutation selects the state field, and the row stays in the list it was shown in, with its new state, even when that list shows only the other state.
 - **Filter and sort**: When the changed field is part of the list's `filter` or `orderBy`, the call site still sends no refetch. The row keeps its place and shows the values the user just saved.
 - **List count**: The total of the list and a count in its tab label follow the same rule. They keep their value until the list query runs again.
 - **Other list**: A list with its own query, such as the inactive tab, gains the row when its query next runs.
 - **Next refresh**: The list query evaluates its filter and sort again when the user presses the refresh button (`BAIFetchKeyButton`), changes the filter, the sort or the page, or opens the page again. The row then moves or leaves.
 
-### 3. A create or permanent delete refetches the list
+### 3. A create or delete refetches the list
 
-- **Row added or removed**: The caller updates the list's fetch key after a mutation that creates an entity, or one after which no query returns the entity, such as a purge.
+- **Row added or removed**: The caller updates the list's fetch key after a mutation that creates an entity or deletes one, whether the delete is permanent or moves the entity to a trash.
 - **List-editing directives**: New code does not use Relay's `@appendEdge`, `@prependEdge`, `@deleteEdge` or `@deleteRecord`. The server decides a row's position by sort, filter and page, and the client cannot compute it. `BAIImportArtifactModal.tsx` uses `@appendEdge` from before this decision.
 
 ### 4. Updates that keep the refetch
