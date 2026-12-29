@@ -7,8 +7,8 @@
  * refuses `/server/login` while the browser holds a session.
  */
 import { Form, type FormInstance } from '../form-engine';
-import { checkEndpoint } from '../helper/electronEndpoint';
 import { LoginBootstrapIncompleteError } from '../helper/loginBootstrap';
+import { checkEndpoint } from '../helper/loginEndpoint';
 import { connectViaGQL } from '../helper/loginSessionAuth';
 import {
   isLogoutUnconfirmed,
@@ -101,19 +101,19 @@ vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
   useConfigRefreshPageEffect: () => {},
 }));
 
-vi.mock('../helper/electronEndpoint', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../helper/electronEndpoint')>()),
+vi.mock('../helper/loginEndpoint', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../helper/loginEndpoint')>()),
   checkEndpoint: vi.fn(),
 }));
 
-vi.mock('../hooks/useElectronEndpointStep', async (importOriginal) => {
-  const { useElectronEndpointStep } =
-    await importOriginal<typeof import('../hooks/useElectronEndpointStep')>();
+vi.mock('../hooks/useLoginEndpointStep', async (importOriginal) => {
+  const { useLoginEndpointStep } =
+    await importOriginal<typeof import('../hooks/useLoginEndpointStep')>();
   return {
-    useElectronEndpointStep: (
-      options: Parameters<typeof useElectronEndpointStep>[0],
+    useLoginEndpointStep: (
+      options: Parameters<typeof useLoginEndpointStep>[0],
     ) => {
-      const step = useElectronEndpointStep({
+      const step = useLoginEndpointStep({
         ...options,
         isEnabled: options.isEnabled && endpointStep.isReal,
       });

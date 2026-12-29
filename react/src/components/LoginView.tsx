@@ -34,7 +34,6 @@ import {
   devEmailOverride,
   devPasswordOverride,
 } from '../helper/devLoginOverrides';
-import { normalizeEndpoint } from '../helper/electronEndpoint';
 import {
   LoginBootstrapIncompleteError,
   SessionAuthFailureError,
@@ -46,6 +45,7 @@ import {
   refreshConfigFromToml,
   type LoginConfigState,
 } from '../helper/loginConfig';
+import { normalizeEndpoint } from '../helper/loginEndpoint';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
   LoginProbeCancelledError,
@@ -66,7 +66,7 @@ import {
   isLogoutUnconfirmed,
   markLogoutUnconfirmed,
 } from '../helper/unconfirmedLogout';
-import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
+import { useLoginEndpointStep } from '../hooks/useLoginEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
 import { forgetSharedLoginSessionExpiry } from '../hooks/useLoginSessionExpiration';
 import { forgetSTokenLogin } from '../hooks/useSToken';
@@ -114,8 +114,9 @@ interface SessionProbe {
 const DISPLAYABLE_OPENID_ERROR_CODE = /^[A-Za-z0-9_-]{1,64}$/;
 
 const STORED_API_ENDPOINT_KEY = 'backendaiwebui.api_endpoint';
-// Electron: the webserver the endpoint step confirmed. API-mode sign-in stores a
+// The webserver the endpoint step confirmed. API-mode sign-in stores a
 // manager in STORED_API_ENDPOINT_KEY, which serves no config.toml to confirm.
+// The key keeps its "electron" name: browsers already hold a value under it.
 const STORED_SERVER_ENDPOINT_KEY = 'backendaiwebui.electron_server_endpoint';
 const readStored = (key: string) =>
   (localStorage.getItem(key) ?? '').replace(/^"+|"+$/g, '');
@@ -246,7 +247,7 @@ const LoginView: React.FC<{
   const usesEndpointStep = (globalThis as Record<string, unknown>).isElectron
     ? !isEndpointPinned
     : isConfigLoaded && !isEndpointPinned;
-  const endpointStep = useElectronEndpointStep({
+  const endpointStep = useLoginEndpointStep({
     isEnabled: usesEndpointStep,
     isPanelOpen: isLoginPanelOpen,
     storedEndpoint: serverEndpoint,
@@ -357,7 +358,7 @@ const LoginView: React.FC<{
   // origin into `config.toml`), and a webserver cannot serve API-mode sign-in.
   // Derived, never stored: a config refresh re-applies the configured mode at
   // any time, so a value pinned once here would be silently reverted.
-  // Electron also signs in by session unless the confirmed server allows API
+  // The endpoint step also signs in by session unless the confirmed server allows API
   // sign-in, so a mode stored from an earlier version cannot strand the user.
   const isApiSigninBlocked =
     !!loginConfig.api_endpoint ||
@@ -1149,8 +1150,8 @@ const LoginView: React.FC<{
     const isReloginAfterPasswordChange = reloginAfterPasswordChangeRef.current;
     reloginAfterPasswordChangeRef.current = false;
 
-    // Electron signs in by session against the confirmed webserver; the form
-    // field is the manager for API mode.
+    // With the endpoint step, session sign-in goes to the confirmed webserver;
+    // the form field is the manager for API mode.
     const epInput =
       usesEndpointStep && effectiveConnectionMode === 'SESSION'
         ? serverEndpoint
