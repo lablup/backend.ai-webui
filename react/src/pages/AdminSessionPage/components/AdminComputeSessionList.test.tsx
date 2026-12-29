@@ -103,6 +103,7 @@ const renderList = async () => {
     );
   });
   await screen.findByRole('link', { name: 'running' });
+  return environment;
 };
 
 const row = (name: string) => screen.getByRole('link', { name }).closest('tr')!;
@@ -124,6 +125,37 @@ describe('AdminComputeSessionList termination', () => {
     expect(checkbox('running')).not.toHaveAttribute('aria-disabled', 'true');
     expect(checkbox('requested')).toHaveAttribute('aria-disabled', 'true');
     expect(checkbox('terminating')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('lets a picked row be unchecked once its termination is requested', async () => {
+    const environment = await renderList();
+    const checkbox = (name: string) => within(row(name)).getByRole('checkbox');
+
+    await userEvent.click(checkbox('running'));
+    act(() => {
+      environment.commitUpdate((store) => {
+        store
+          .get(btoa('Session:running'))
+          ?.setValue('TERMINATED', 'desiredState');
+      });
+    });
+
+    expect(checkbox('running')).toBeChecked();
+    expect(checkbox('running')).not.toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(checkbox('running'));
+    expect(checkbox('running')).not.toBeChecked();
+    expect(checkbox('running')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('selects no terminating row with select all', async () => {
+    await renderList();
+    const checkbox = (name: string) => within(row(name)).getByRole('checkbox');
+
+    await userEvent.click(screen.getAllByRole('checkbox')[0]);
+
+    expect(checkbox('running')).toBeChecked();
+    expect(checkbox('requested')).not.toBeChecked();
+    expect(checkbox('terminating')).not.toBeChecked();
   });
 
   it('offers the row action on a running session', async () => {

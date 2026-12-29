@@ -44,11 +44,15 @@ const Buttons = () => {
   return <SessionActionButtons sessionFrgmt={data.session ?? null} />;
 };
 
-const renderButtons = (state: string, desiredState: string) => {
+const renderButtons = (
+  state: string,
+  desiredState: string,
+  sessionType = 'INTERACTIVE',
+) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      Session: () => ({ state, desiredState, sessionType: 'INTERACTIVE' }),
+      Session: () => ({ state, desiredState, sessionType }),
     }),
   );
   render(
@@ -71,5 +75,15 @@ describe('SessionActionButtons terminate', () => {
       'aria-disabled',
       'true',
     );
+  });
+
+  it('is disabled on a system session once termination is requested', async () => {
+    expect(
+      await renderButtons('RUNNING', 'TERMINATED', 'SYSTEM'),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('is enabled on a pending system session', async () => {
+    expect(await renderButtons('PENDING', 'RUNNING', 'SYSTEM')).toBeEnabled();
   });
 });

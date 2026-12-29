@@ -497,10 +497,13 @@ const ComputeSessionListPage = () => {
                   preserveSelectedRowKeys: true,
                   getCheckboxProps(record) {
                     return {
-                      disabled: !isSessionTerminable(
-                        record.state,
-                        record.desiredState,
-                      ),
+                      // A row picked before its termination began stays uncheckable.
+                      disabled:
+                        !isSessionTerminable(
+                          record.state,
+                          record.desiredState,
+                        ) &&
+                        !selectedSessionList.some(({ id }) => id === record.id),
                     };
                   },
                   onChange: (selectedRowKeys) => {
