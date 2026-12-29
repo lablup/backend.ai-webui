@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { isDeploymentTerminating } from '../components/DeploymentStatusCategoryControl';
+import { isDeploymentTerminating } from '../helper/deploymentStatusCategory';
 import { useStatusPolling } from 'backend.ai-ui';
 import { graphql } from 'react-relay';
 

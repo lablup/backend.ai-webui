@@ -25,7 +25,7 @@ const route = vi.hoisted(() => ({
   scope: 'project' as 'project' | 'projectAdmin' | 'admin',
 }));
 
-vi.mock('../components/DefaultProviders', () => ({
+vi.mock('./useCurrentLanguage', () => ({
   useCurrentLanguage: () => ['ko'],
 }));
 vi.mock('./index', () => ({

@@ -9,8 +9,8 @@ import DeploymentAddRevisionModal, {
   type DeploymentAddRevisionModalCreatedRevision,
 } from '../../components/DeploymentAddRevisionModal';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
-import { isDeploymentTerminationRequested } from '../../components/DeploymentStatusCategoryControl';
 import { deploymentKindOf } from '../../helper/deploymentKind';
+import { isDeploymentTerminationRequested } from '../../helper/deploymentStatusCategory';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';

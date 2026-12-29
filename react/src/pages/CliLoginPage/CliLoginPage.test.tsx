@@ -46,10 +46,8 @@ let fetchMock: ReturnType<typeof vi.fn>;
 /** What the loopback listener answers. Reassign to make the hand-off fail. */
 let respondToCallback: () => Promise<Response>;
 
-// `fetch` is shared: i18next's HTTP backend (reached through `MainLayout` ->
-// `WebUIHeader` -> `WEBUIHelpButton` -> `hooks/useHelpURL` ->
-// `DefaultProviders`) loads `/resources/i18n/en.json` at an unpredictable
-// moment, so the hand-off is matched by URL, never by "was used".
+// `fetch` is shared with whatever the imported modules start, so the hand-off is
+// matched by URL, never by "was used".
 const CALLBACK_URL = /^http:\/\/127\.0\.0\.1:\d+\/callback$/;
 const callbackCalls = () =>
   fetchMock.mock.calls.filter(([input]) => CALLBACK_URL.test(String(input)));

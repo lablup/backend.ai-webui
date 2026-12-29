@@ -7,7 +7,7 @@ import { DeploymentAutoScalingCardListQuery } from '../../../__generated__/Deplo
 import { DeploymentAutoScalingCardPresetsQuery } from '../../../__generated__/DeploymentAutoScalingCardPresetsQuery.graphql';
 import { DeploymentAutoScalingCard_deployment$key } from '../../../__generated__/DeploymentAutoScalingCard_deployment.graphql';
 import { App } from '../../../app-shim';
-import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
+import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';

@@ -4,6 +4,7 @@
  */
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
+import { useCurrentLanguage } from '../../hooks/useCurrentLanguage';
 import {
   notificationDrawerOpenState,
   webUIAssistantDrawerOpenState,
@@ -12,7 +13,6 @@ import {
 import BAIErrorBoundary from '../BAIErrorBoundary';
 import { DEFAULT_CHAT_PARAMETERS } from '../Chat/ChatModel';
 import { useCustomEndpointApiKey } from '../Chat/customEndpointKeyStore';
-import { useCurrentLanguage } from '../DefaultProviders';
 import './WebUIAssistant.css';
 import { useCustomConnectionThisLoad } from './customConnectionThisLoad';
 import { WEBUI_ASSISTANT_PROFILE } from './webUIAssistantProfile';

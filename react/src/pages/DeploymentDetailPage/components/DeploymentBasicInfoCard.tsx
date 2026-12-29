@@ -10,11 +10,11 @@ import type {
 import { DeploymentSchedulingHistoryModalQuery } from '../../../__generated__/DeploymentSchedulingHistoryModalQuery.graphql';
 import { App } from '../../../app-shim';
 import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
-import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
 import {
   deploymentKindOf,
   deploymentKindParamKey,
 } from '../../../helper/deploymentKind';
+import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
 import { useWebUINavigate } from '../../../hooks';
 import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
 import { useProjectPath, useRouteScope } from '../../../hooks/useRouteScope';

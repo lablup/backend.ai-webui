@@ -7,7 +7,7 @@ import { BAIApp } from '../app-shim';
 import { useWebUIThemes, WebUIThemeProvider } from '../astryx-theme';
 import { FormConfigProvider } from '../form-engine';
 import { isActAsDebugMode } from '../helper/actAs';
-import { preloadBuiLocale, useBuiLocale } from '../helper/bui-language';
+import { useBuiLocale } from '../helper/bui-language';
 import { createI18nFetchBackend } from '../helper/i18nFetchBackend';
 import { pageToolRegistry } from '../helper/pageToolRegistry';
 import { resolveStoredLanguage } from '../helper/storedLanguage';
@@ -18,6 +18,7 @@ import {
 } from '../hooks';
 import { useDeviceMetaData, useImageMetaData } from '../hooks/backendai';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import { useCurrentLanguage } from '../hooks/useCurrentLanguage';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
@@ -41,14 +42,7 @@ import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import weekday from 'dayjs/plugin/weekday';
 import i18n from 'i18next';
-import React, {
-  ReactNode,
-  Suspense,
-  startTransition,
-  useEffect,
-  useLayoutEffect,
-  useState,
-} from 'react';
+import React, { ReactNode, Suspense, useLayoutEffect } from 'react';
 import { useTranslation, initReactI18next } from 'react-i18next';
 import { RelayEnvironmentProvider } from 'react-relay/hooks';
 import { useLocation } from 'react-router-dom';
@@ -160,47 +154,6 @@ if (import.meta.hot) {
     },
   );
 }
-
-export const useCurrentLanguage = () => {
-  // Resolve through the same helper as the i18n init above. On first visit
-  // the stored value is absent (legacy code may also have persisted the
-  // 'default' sentinel), and the mount effect below re-applies `lang` via
-  // `changeLanguage`. Without this resolution the effect would bounce i18n
-  // back to 'default' right after init — undoing the browser-language
-  // detection on the login screen — and set `dayjs.locale('default')` /
-  // `<html lang="default">` along the way.
-  const [lang, _setLang] = useState<string>(resolveStoredLanguage);
-  const { i18n } = useTranslation();
-
-  useEffect(() => {
-    // TODO: remove this hack to initialize i18next
-    const timeoutId = setTimeout(() => i18n?.changeLanguage(lang), 0);
-    // For changing locale globally, use dayjs.locale instead of dayjs().locale
-    dayjs.locale(lang);
-    document.documentElement.lang = lang;
-    return () => clearTimeout(timeoutId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      //@ts-ignore
-      const lang: string = e?.detail?.lang || 'en';
-      preloadBuiLocale(lang);
-      // A transition keeps the current UI on screen while the new BUI locale
-      // chunk loads, instead of falling back to the root Suspense boundary.
-      startTransition(() => _setLang(lang));
-      i18n?.changeLanguage(lang);
-      // For changing locale globally, use dayjs.locale instead of dayjs().locale
-      dayjs.locale(lang);
-      document.documentElement.lang = lang;
-    };
-    window.addEventListener('langChanged', handler);
-    return () => window.removeEventListener('langChanged', handler);
-  }, [i18n]);
-
-  return [lang] as const;
-};
 
 /**
  * Global message config for the app-shim's toast leg. `duration` is in

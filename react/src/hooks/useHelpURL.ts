@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentLanguage } from '../components/DefaultProviders';
 import {
   hasUrlCredentials,
   isValidUrl,
@@ -13,6 +12,7 @@ import {
   USER_SETTINGS_PARAM,
 } from '../helper/userSettingsModal';
 import { useWebUILocation } from './index';
+import { useCurrentLanguage } from './useCurrentLanguage';
 import { useCurrentMenuKey, useRouteScope } from './useRouteScope';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 

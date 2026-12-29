@@ -12,14 +12,13 @@ import ImageEnvironmentSelectFormItems, {
   ImageEnvironmentFormInput,
 } from '../../components/ImageEnvironmentSelectFormItems';
 import { mainContentDivRefState } from '../../components/MainLayout/MainLayout';
-import PortSelectFormItem, {
-  PortSelectFormValues,
-} from '../../components/PortSelectFormItem';
+import PortSelectFormItem from '../../components/PortSelectFormItem';
 import { ResourceNumbersOfSession } from '../../components/ResourceNumbersOfSession';
 import ResourceAllocationFormItems from '../../components/SessionFormItems/ResourceAllocationFormItems';
 import SessionTemplateModal from '../../components/SessionTemplateModal';
 import { Form, type FormInstance } from '../../form-engine';
 import { formatDuration } from '../../helper';
+import { PortSelectFormValues } from '../../helper/portValues';
 import {
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
   ResourceAllocationFormValue,
