@@ -112,13 +112,11 @@ export type ServerRevision = {
   fieldId: string;
   revisionNumber: number;
   image: { name: string; architecture: string } | null;
-  modelMountConfig: { vfolderId: string } | null;
   resourceSlots: { slotName: string; quantity: string }[] | null;
   environ: Record<string, string> | null;
 };
 
 const REVISION_FIELDS = `fieldId revisionNumber image { name architecture }
-  modelMountConfig { vfolderId }
   resourceSlots { slotName quantity }
   environ`;
 
@@ -149,6 +147,23 @@ export async function findDeployment(
     { name },
   );
   return adminDeployments.items[0];
+}
+
+/** The model folder of the current revision; only a model deployment has one. */
+export async function currentModelFolderId(deploymentId: string) {
+  const { modelDeployment } = await apiGql<{
+    modelDeployment: {
+      currentRevision: { modelMountConfig: { vfolderId: string } } | null;
+    };
+  }>(
+    `query ($id: UUID!) {
+       modelDeployment(id: $id) {
+         currentRevision { modelMountConfig { vfolderId } }
+       }
+     }`,
+    { id: deploymentId },
+  );
+  return modelDeployment.currentRevision?.modelMountConfig.vfolderId;
 }
 
 /** Only what removing needs, so a wrong field in a check cannot stop it. */

@@ -146,7 +146,7 @@ test.describe(
           await api.dispose();
         }
       }
-      // The soft-deleted deployment can hold the mount for a moment; retry.
+      // The mount can be held for a moment after the deployment is gone; retry.
       if (folderName) {
         await expect(() => purgeVFoldersByNameViaApi([folderName!])).toPass({
           timeout: 60_000,

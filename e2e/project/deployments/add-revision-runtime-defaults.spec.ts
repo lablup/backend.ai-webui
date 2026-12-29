@@ -38,6 +38,7 @@ import {
   MOCK_VFOLDER_PORT,
   runtimeVariantSelectMocks,
   variantDefaultModelDefinitionMock,
+  currentRevisionMock,
 } from '../../mocks/serving/add-revision-mock';
 import {
   createDeploymentAndOpenPage,
@@ -77,7 +78,10 @@ async function loginWithVariantMocks(
   >,
 ): Promise<void> {
   await loginAsAdmin(page, request);
-  await setupGraphQLMocks(page, extraMocks);
+  await setupGraphQLMocks(page, {
+    DeploymentAddRevisionModalCurrentRevisionQuery: currentRevisionMock(),
+    ...extraMocks,
+  });
 }
 
 test.describe(

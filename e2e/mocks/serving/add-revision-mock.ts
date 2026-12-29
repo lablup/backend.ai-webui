@@ -17,6 +17,8 @@
  *       supplies the variant's DB `defaultModelDefinition` baseline that drives
  *       the command / port / model-path / health-check PLACEHOLDERS (FR-3342,
  *       display-only).
+ *   - DeploymentAddRevisionModalCurrentRevisionQuery
+ *       answers "no current revision", so the form starts clean.
  *   - DeploymentAddRevisionModalManualImageQuery
  *       resolves a manually-typed image reference to a registered image id so a
  *       Custom-mode submit reaches the mutation without depending on the live
@@ -159,6 +161,27 @@ export function variantDefaultModelDefinitionMock() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Current revision of the model deployment
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * `DeploymentAddRevisionModalCurrentRevisionQuery` handler: the deployment has
+ * no current revision. The query is `@skip`ped when there is no deployment.
+ */
+export function currentRevisionMock() {
+  return (variables: Record<string, any>) =>
+    variables?.skip
+      ? {}
+      : {
+          modelDeployment: {
+            __typename: 'ModelDeployment',
+            id: btoa(`ModelDeployment:${variables?.id}`),
+            currentRevision: null,
+          },
+        };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Manual image resolver + add mutation
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -192,6 +215,10 @@ export function addRevisionMutationMock(capture: { input: any }) {
       addModelRevision: {
         __typename: 'ModelRevision',
         id: btoa(`ModelRevision:${MOCK_ADDED_REVISION_UUID}`),
+        runtimeVariant: null,
+        presetValues: [],
+        modelMountConfig: null,
+        modelDefinitionOverride: null,
         deploymentRevision: buildAddedRevision(),
       },
     };
@@ -200,29 +227,24 @@ export function addRevisionMutationMock(capture: { input: any }) {
 
 /**
  * Minimal `DeploymentRevision` shape satisfying the mutation's
- * `...DeploymentRevisionDetail_revision` + `deployment` selections. Every
- * optional block is nulled/emptied — the specs assert on the outgoing request
+ * `...DeploymentRevisionDetail_revision` + `deployment` selections; the model
+ * fields are on the `ModelRevision` around it. Optional blocks are nulled/emptied — the specs assert on the outgoing request
  * and the success toast, not on the returned revision detail.
  */
 export function buildAddedRevision(): Record<string, unknown> {
   return {
     __typename: 'DeploymentRevision',
     id: btoa(`DeploymentRevision:${MOCK_ADDED_REVISION_UUID}`),
+    fieldId: MOCK_ADDED_REVISION_UUID,
     revisionNumber: 1,
     createdAt: '2026-01-01T00:00:00+00:00',
-    clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
+    clusterMode: 'SINGLE_NODE',
+    clusterSize: 1,
     resourceSlots: [],
-    resourceConfig: { resourceOpts: { entries: [] } },
-    modelRuntimeConfig: {
-      runtimeVariant: { name: 'custom' },
-      inferenceRuntimeConfig: null,
-      environ: { entries: [] },
-      runtimeVariantPresetValues: [],
-    },
-    modelMountConfig: null,
-    extraMounts: [],
+    resourceOpts: {},
+    environ: {},
+    mounts: [],
     image: null,
-    modelDefinition: null,
     deployment: null,
   };
 }
