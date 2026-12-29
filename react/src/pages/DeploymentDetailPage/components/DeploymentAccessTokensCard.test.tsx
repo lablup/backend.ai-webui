@@ -38,6 +38,8 @@ vi.mock('react-i18next', async () => {
 
 const DEPLOYMENT_ID = '00000000-0000-4000-8000-000000000000';
 
+const onCreateClick = vi.fn();
+
 const Harness: React.FC<{
   isOwnedByCurrentUser?: boolean;
   isDeploymentDestroying?: boolean;
@@ -56,6 +58,7 @@ const Harness: React.FC<{
     <DeploymentAccessTokensCard
       deploymentFrgmt={data.deployment}
       deploymentId={DEPLOYMENT_ID}
+      onCreateClick={onCreateClick}
       {...props}
     />
   );
@@ -142,9 +145,7 @@ describe('DeploymentAccessTokensCard — disabled create button states (FR-3679)
     expect(button).toHaveAttribute('aria-describedby');
 
     await userEvent.click(button, { pointerEventsCheck: 0 });
-    expect(
-      screen.queryByText('deployment.accessToken.Expiration'),
-    ).not.toBeInTheDocument();
+    expect(onCreateClick).not.toHaveBeenCalled();
   });
 
   it('names the ownership reason when the current user is not the owner', async () => {
@@ -170,7 +171,7 @@ describe('DeploymentAccessTokensCard — disabled create button states (FR-3679)
     ).not.toBeInTheDocument();
   });
 
-  it('carries no reason and opens the modal when creation is allowed', async () => {
+  it('carries no reason and asks for the modal when creation is allowed', async () => {
     renderCard();
 
     const button = await waitFor(createButton);
@@ -180,9 +181,7 @@ describe('DeploymentAccessTokensCard — disabled create button states (FR-3679)
     ).not.toBeInTheDocument();
 
     await userEvent.click(button);
-    expect(await screen.findByRole('dialog')).toHaveTextContent(
-      'deployment.accessToken.Expiration',
-    );
+    expect(onCreateClick).toHaveBeenCalledOnce();
   });
 });
 

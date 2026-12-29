@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<892033a579a2947cf69a3c5ac1b65d1d>>
+ * @generated SignedSource<<f690c2055a3721c88bc5d9b5a2497756>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -83,13 +83,6 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
             "name": "url",
             "storageKey": null
           },
@@ -106,12 +99,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ae256de7f1a8209a8314da2b9cbec6c9",
+    "cacheID": "13d8c5a583726a859e035a21e5a2d821",
     "id": null,
     "metadata": {},
     "name": "DeploymentAccessTokensCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentAccessTokensCardTestQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentAccessTokensCard_deployment\n    id\n  }\n}\n\nfragment DeploymentAccessTokensCard_deployment on Deployment {\n  entityId\n  url\n}\n"
+    "text": "query DeploymentAccessTokensCardTestQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentAccessTokensCard_deployment\n    id\n  }\n}\n\nfragment DeploymentAccessTokensCard_deployment on Deployment {\n  url\n}\n"
   }
 };
 })();

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3feb121ba76f9fb0cde2fedebc1a6591>>
+ * @generated SignedSource<<2a60ab9ded112838ba17f2f1fa5557ee>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,11 +12,11 @@ import { ConcreteRequest } from 'relay-runtime';
 export type CreateDeploymentAccessTokenInput = {
   expiresAt?: string | null | undefined;
 };
-export type DeploymentAccessTokensCardCreateMutation$variables = {
+export type DeploymentAccessTokenCreationMutation$variables = {
   deploymentId: string;
   input: CreateDeploymentAccessTokenInput;
 };
-export type DeploymentAccessTokensCardCreateMutation$data = {
+export type DeploymentAccessTokenCreationMutation$data = {
   readonly createDeploymentAccessToken: {
     readonly accessToken: {
       readonly createdAt: string;
@@ -27,9 +27,9 @@ export type DeploymentAccessTokensCardCreateMutation$data = {
     readonly token: string;
   };
 };
-export type DeploymentAccessTokensCardCreateMutation = {
-  response: DeploymentAccessTokensCardCreateMutation$data;
-  variables: DeploymentAccessTokensCardCreateMutation$variables;
+export type DeploymentAccessTokenCreationMutation = {
+  response: DeploymentAccessTokenCreationMutation$data;
+  variables: DeploymentAccessTokenCreationMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -120,7 +120,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "DeploymentAccessTokensCardCreateMutation",
+    "name": "DeploymentAccessTokenCreationMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -129,20 +129,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "DeploymentAccessTokensCardCreateMutation",
+    "name": "DeploymentAccessTokenCreationMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c2ca8bacfdafc6a3be23680091ceb793",
+    "cacheID": "611cb4d07983bba6891a0fc12e1dc0ff",
     "id": null,
     "metadata": {},
-    "name": "DeploymentAccessTokensCardCreateMutation",
+    "name": "DeploymentAccessTokenCreationMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentAccessTokensCardCreateMutation(\n  $deploymentId: UUID!\n  $input: CreateDeploymentAccessTokenInput!\n) {\n  createDeploymentAccessToken(deploymentId: $deploymentId, input: $input) {\n    token\n    accessToken {\n      id\n      fieldId\n      createdAt\n      expiresAt\n    }\n  }\n}\n"
+    "text": "mutation DeploymentAccessTokenCreationMutation(\n  $deploymentId: UUID!\n  $input: CreateDeploymentAccessTokenInput!\n) {\n  createDeploymentAccessToken(deploymentId: $deploymentId, input: $input) {\n    token\n    accessToken {\n      id\n      fieldId\n      createdAt\n      expiresAt\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f008730f80cd1d743a1cfdb5b9faaa67";
+(node as any).hash = "964b11346b7ca63bb4a9c88c934234e9";
 
 export default node;

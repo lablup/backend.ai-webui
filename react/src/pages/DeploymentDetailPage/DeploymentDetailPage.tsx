@@ -13,7 +13,11 @@ import DeploymentAddRevisionModal, {
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import { deploymentKindOf } from '../../helper/deploymentKind';
 import { isDeploymentTerminationRequested } from '../../helper/deploymentStatusCategory';
-import { useWebUILocation, useWebUINavigate } from '../../hooks';
+import {
+  useTabQuerySnapshot,
+  useWebUILocation,
+  useWebUINavigate,
+} from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useDeploymentStatusPolling } from '../../hooks/useDeploymentStatusPolling';
@@ -32,6 +36,7 @@ import { toProjectContext } from '../../types/projectContext';
 import GeneralDeploymentModal from '../DeploymentListPage/components/GeneralDeploymentModal';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
 import './DeploymentDetailPage.css';
+import DeploymentAccessTokenCreation from './components/DeploymentAccessTokenCreation';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
@@ -92,7 +97,7 @@ const tabParser = parseAsStringLiteral([
 
 type DeploymentDetailTab = typeof tabParser.defaultValue;
 
-// Deep links name a section; its tab wins over `?tab` until the user picks one.
+// Deep links name a section; the page moves `?tab` to the section's tab.
 const TAB_BY_HASH: Record<string, DeploymentDetailTab> = {
   '#revisions': 'revisions',
   '#access-tokens': 'overview',
@@ -209,13 +214,12 @@ const DeploymentDetailPage: React.FC = () => {
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [revisionFetchKey, updateRevisionFetchKey] = useFetchKey();
   const [replicaFetchKey, updateReplicaFetchKey] = useFetchKey();
+  const [accessTokenFetchKey, updateAccessTokenFetchKey] = useFetchKey();
   const [
     addRevisionOpen,
     { setLeft: closeAddRevision, setRight: openAddRevision },
   ] = useToggle(false);
-  // Lifted here so the "Private deployment" alert can open the same
-  // create-access-token modal that DeploymentAccessTokensCard owns — the alert
-  // CTA and the section's "+" button share one flow.
+  // The "Private deployment" alert and the access tokens card open one flow.
   const [
     createAccessTokenOpen,
     { setLeft: closeCreateAccessToken, setRight: openCreateAccessToken },
@@ -227,20 +231,30 @@ const DeploymentDetailPage: React.FC = () => {
   // Deep links scroll a section into view via the URL hash (e.g. the Chat token
   // selector's shortcut lands on `#access-tokens`).
   const { hash, search, state: locationState } = useWebUILocation();
-  const currentTab =
-    TAB_BY_HASH[hash] ??
-    tabParser.parse(new URLSearchParams(search).get('tab') ?? '') ??
-    tabParser.defaultValue;
-
-  const selectTab = (tab: DeploymentDetailTab) => {
-    // The cards write their own keys past the router, so read the address bar.
-    const nextSearch = new URLSearchParams(window.location.search);
-    nextSearch.set('tab', tab);
+  const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser, {
+    // The breadcrumb's `listHref` is in the location state.
+    keepState: true,
+  });
+  // The hash's tab is shown from the first render, before the address moves.
+  const hashTab = TAB_BY_HASH[hash];
+  const shownTab = hashTab ?? currentTab;
+  const moveToHashTab = useEffectEvent(() => {
+    if (!hashTab) return;
+    const params = new URLSearchParams(search);
+    const tabInAddress = params.get('tab');
+    if (tabInAddress === hashTab) return;
+    // Keys written under another tab stay behind with it.
+    const nextSearch = tabInAddress ? new URLSearchParams() : params;
+    nextSearch.set('tab', hashTab);
     webuiNavigate(
-      { search: `?${nextSearch}`, hash: '' },
+      { search: `?${nextSearch}`, hash },
       { replace: true, state: locationState },
     );
-  };
+  });
+  // `state` too: the breadcrumb hook navigates on the same commit.
+  useEffect(() => {
+    moveToHashTab();
+  }, [hash, search, locationState]);
 
   // A section on another tab is scrolled to once that tab has mounted it.
   const sectionToShowRef = useRef<React.RefObject<HTMLDivElement | null>>(null);
@@ -248,7 +262,7 @@ const DeploymentDetailPage: React.FC = () => {
     tab: DeploymentDetailTab,
     sectionRef: React.RefObject<HTMLDivElement | null>,
   ) => {
-    selectTab(tab);
+    if (tab !== shownTab) onTabChange(tab);
     if (sectionRef.current) {
       scrollSectionIntoView(sectionRef.current);
     } else {
@@ -260,7 +274,7 @@ const DeploymentDetailPage: React.FC = () => {
     if (!section) return;
     sectionToShowRef.current = null;
     scrollSectionIntoView(section);
-  }, [currentTab]);
+  }, [shownTab]);
 
   const findHashSection = useEffectEvent(() => {
     // To make another section deep-linkable, add a `#hash → section ref` entry.
@@ -377,9 +391,7 @@ const DeploymentDetailPage: React.FC = () => {
   // the other tabs do not mount it.
   useInterval(
     handleRefetch,
-    currentTab !== 'overview' &&
-      isDeployingDifferentRevision &&
-      !isPendingRefetch
+    shownTab !== 'overview' && isDeployingDifferentRevision && !isPendingRefetch
       ? DEPLOYMENT_STATE_POLL_INTERVAL
       : null,
   );
@@ -675,18 +687,15 @@ const DeploymentDetailPage: React.FC = () => {
             )}
         </BAIFlex>
       </BAIFlex>
-      <BAITabList
-        value={currentTab}
-        onChange={(tab) => selectTab(tab as DeploymentDetailTab)}
-      >
+      <BAITabList value={shownTab} onChange={onTabChange}>
         <Tab value="overview" label={t('deployment.tab.Overview')} />
         <Tab value="revisions" label={t('deployment.tab.Revision')} />
         <Tab value="replicas" label={t('deployment.tab.Replicas')} />
         <Tab value="auto-scaling" label={t('deployment.tab.AutoScaling')} />
       </BAITabList>
-      <BAIErrorBoundary key={currentTab}>
+      <BAIErrorBoundary key={shownTab}>
         <Suspense fallback={<BAISkeleton />}>
-          {currentTab === 'overview' && (
+          {shownTab === 'overview' && (
             <>
               {isModelDeployment ? (
                 <ModelDeploymentSummary
@@ -715,25 +724,12 @@ const DeploymentDetailPage: React.FC = () => {
                 deploymentId={deploymentId}
                 isOwnedByCurrentUser={isOwnedByCurrentUser}
                 isDeploymentDestroying={isDeploymentDestroying}
-                isCreateModalOpen={createAccessTokenOpen}
-                onCreateModalOpenChange={(open) => {
-                  if (open) {
-                    openCreateAccessToken();
-                  } else {
-                    closeCreateAccessToken();
-                  }
-                }}
-                onTokenCreated={() => {
-                  // Refresh the page-level query so `accessTokens.count` updates;
-                  // otherwise the "Private deployment" alert (which is gated on
-                  // `hasAccessTokens === false`) stays visible after creation.
-                  handleRefetch();
-                  scrollSectionIntoView(accessTokensSectionRef.current);
-                }}
+                fetchKey={accessTokenFetchKey}
+                onCreateClick={openCreateAccessToken}
               />
             </>
           )}
-          {currentTab === 'revisions' && (
+          {shownTab === 'revisions' && (
             <DeploymentRevisionCard
               deploymentFrgmt={deployment}
               revisionFetchKey={revisionFetchKey}
@@ -741,18 +737,32 @@ const DeploymentDetailPage: React.FC = () => {
               revisionCardRef={revisionsSectionRef}
             />
           )}
-          {currentTab === 'replicas' && (
+          {shownTab === 'replicas' && (
             <DeploymentReplicasCard
               deploymentFrgmt={deployment}
               replicaFetchKey={replicaFetchKey}
               project={pageProject}
             />
           )}
-          {currentTab === 'auto-scaling' && (
+          {shownTab === 'auto-scaling' && (
             <DeploymentAutoScalingCard deploymentFrgmt={deployment} />
           )}
         </Suspense>
       </BAIErrorBoundary>
+      {/* Outside the tab panel: the token is shown once, on any tab. */}
+      <DeploymentAccessTokenCreation
+        deploymentId={deploymentId}
+        open={createAccessTokenOpen}
+        onRequestClose={closeCreateAccessToken}
+        onCreated={() => {
+          // The page query counts the tokens the private banner is gated on.
+          startRefetchTransition(() => {
+            updateFetchKey();
+            updateAccessTokenFetchKey();
+          });
+          scrollSectionIntoView(accessTokensSectionRef.current);
+        }}
+      />
       {/* Each modal suspends on its own queries; `null` keeps the page. */}
       {usesGeneralRevisionModal(deployment) ? (
         <Suspense fallback={null}>

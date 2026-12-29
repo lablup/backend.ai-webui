@@ -29,11 +29,8 @@ interface DeploymentCurrentRevisionTabProps {
 /**
  * DeploymentCurrentRevisionTab — content of the "Current revision" tab inside
  * `DeploymentRevisionCard`. Shows the active revision detail and the "applying"
- * banner while a different revision is rolling out. The rollout poll itself
- * lives at the page level (`DeploymentDetailPage` drives the page query's
- * auto-refetch via `BAIFetchKeyButton`'s `autoUpdateDelay`), so it keeps
- * running even when the user switches to another revision sub-tab and this
- * component unmounts.
+ * banner while a different revision is rolling out. `DeploymentDetailPage`
+ * polls the rollout, so it goes on when this component unmounts.
  */
 const DeploymentCurrentRevisionTab: React.FC<
   DeploymentCurrentRevisionTabProps

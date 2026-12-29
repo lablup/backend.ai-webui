@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4b7534b1ff6a59c6f473b2acb82bf5cf>>
+ * @generated SignedSource<<b836f9bc670ca27f52a59e28b0dc46d8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,6 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentAccessTokensCard_deployment$data = {
-  readonly entityId: string;
   readonly url: string | null | undefined;
   readonly " $fragmentType": "DeploymentAccessTokensCard_deployment";
 };
@@ -30,13 +29,6 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "url",
       "storageKey": null
     }
@@ -45,6 +37,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "3e2a0598bd275ac1ea0710e871d057e0";
+(node as any).hash = "6a80170a44bb2cdd792e61634190ba4a";
 
 export default node;

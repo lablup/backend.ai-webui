@@ -8,6 +8,7 @@ import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
@@ -71,15 +72,8 @@ vi.mock('./components/DeploymentAutoScalingCard', () => ({
   default: () => <div data-testid="auto-scaling-card" />,
 }));
 vi.mock('./components/DeploymentAccessTokensCard', () => ({
-  default: (props: {
-    cardRef: React.Ref<HTMLDivElement>;
-    isCreateModalOpen: boolean;
-  }) => (
-    <div
-      data-testid="access-tokens-card"
-      data-create-open={String(props.isCreateModalOpen)}
-      ref={props.cardRef}
-    />
+  default: (props: { cardRef: React.Ref<HTMLDivElement> }) => (
+    <div data-testid="access-tokens-card" ref={props.cardRef} />
   ),
 }));
 vi.mock('./components/ModelDeploymentSummary', () => ({
@@ -151,7 +145,10 @@ const renderPage = (
   ]);
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <RouterProvider router={router} />
+      {/* As `App.tsx` sets the router up. */}
+      <NuqsAdapter defaultOptions={{ shallow: false }}>
+        <RouterProvider router={router} useTransitions={false} />
+      </NuqsAdapter>
     </RelayEnvironmentProvider>,
   );
   const requested = (name: string) =>
@@ -159,9 +156,7 @@ const renderPage = (
       .getAllOperations()
       .filter((operation) => operation.request.node.params.name === name)
       .length;
-  const answerRefetch = () =>
-    act(() => environment.mock.resolveMostRecentOperation(resolvePage));
-  return { requested, answerRefetch };
+  return { requested, router };
 };
 
 const PATH = '/deployments/deployment-0000';
@@ -225,18 +220,27 @@ describe('DeploymentDetailPage tabs', () => {
     expect(await screen.findByTestId('basic-info-card')).toBeInTheDocument();
   });
 
-  it('keeps the keys a card wrote past the router', async () => {
-    renderPage(`${PATH}?tab=revisions`);
-    await screen.findByTestId('revision-card');
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${PATH}?tab=revisions&rvCurrent=2`,
-    );
+  it('keeps the location state, which holds the list address', async () => {
+    const { router } = renderPage(PATH);
+    await screen.findByTestId('basic-info-card');
+    const state = { listHref: '/deployments?rvFilter=abc' };
+    await act(() => router.navigate(PATH, { replace: true, state }));
 
     await userEvent.setup().click(tab('Replicas'));
 
-    expect(window.location.search).toBe('?tab=replicas&rvCurrent=2');
+    expect(router.state.location.state).toEqual(state);
+  });
+
+  it('leaves the keys of a tab behind and restores them', async () => {
+    renderPage(`${PATH}?tab=revisions&rvFilter=abc`);
+    const user = userEvent.setup();
+    await screen.findByTestId('revision-card');
+
+    await user.click(tab('Replicas'));
+    expect(window.location.search).toBe('?tab=replicas');
+
+    await user.click(tab('Revision'));
+    expect(window.location.search).toBe('?tab=revisions&rvFilter=abc');
   });
 });
 
@@ -253,16 +257,16 @@ describe('DeploymentDetailPage banner and new revision', () => {
       }),
     );
 
-    expect(await screen.findByTestId('access-tokens-card')).toHaveAttribute(
-      'data-create-open',
-      'true',
+    expect(await screen.findByRole('dialog')).toHaveTextContent(
+      'deployment.accessToken.Expiration',
     );
+    expect(screen.getByTestId('access-tokens-card')).toBeInTheDocument();
     expect(tabParam()).toBe('overview');
     await waitFor(() => expect(scrolled).toContain('access-tokens-card'));
   });
 
   it('opens the revisions tab and scrolls to its card after a new revision', async () => {
-    const { answerRefetch } = renderPage(PATH);
+    renderPage(PATH);
     const user = userEvent.setup();
     await screen.findByText('my-deployment');
 
@@ -272,9 +276,6 @@ describe('DeploymentDetailPage banner and new revision', () => {
     await user.click(
       await screen.findByRole('button', { name: 'save revision' }),
     );
-    // The new tab commits with the refetch the save started.
-    await answerRefetch();
-
     expect(await screen.findByTestId('revision-card')).toBeInTheDocument();
     expect(tabParam()).toBe('revisions');
     await waitFor(() => expect(scrolled).toEqual(['revision-card']));
@@ -283,16 +284,18 @@ describe('DeploymentDetailPage banner and new revision', () => {
 
 describe('DeploymentDetailPage hash links', () => {
   it.each([
-    ['#revisions', 'revision-card'],
-    ['#access-tokens', 'access-tokens-card'],
+    ['#revisions', 'revision-card', 'revisions'],
+    ['#access-tokens', 'access-tokens-card', 'overview'],
   ])(
     'opens and marks the section of %s over ?tab, until a tab is picked',
-    async (hash, card) => {
+    async (hash, card, hashTab) => {
       renderPage(`${PATH}?tab=auto-scaling${hash}`);
 
       expect(await screen.findByTestId(card)).toHaveAttribute(
         'data-deployment-arrival',
       );
+      await waitFor(() => expect(tabParam()).toBe(hashTab));
+      expect(window.location.hash).toBe(hash);
 
       await userEvent.setup().click(tab('Replicas'));
 
