@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-session-expiry-notice",
+  "baseSha": "9fd1d9a82a03d60966a4ee36452d00931b8d1c89",
+  "headSha": "3f10247599157ac8e1783a3f363de94de5fe8bac",
+  "adrs": [
+    {
+      "id": "0075",
+      "status": "added",
+      "title": "Single detection point for login session expiry",
+      "files": {
+        "en": {
+          "path": "adr/0075-single-detection-point-for-login-session-expiry.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0075-single-detection-point-for-login-session-expiry.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
