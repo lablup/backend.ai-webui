@@ -337,8 +337,15 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'runtimeVariant',
         title: t('comp:BAIModelDeploymentNodes.RuntimeVariant'),
         render: (__, record) =>
-          modelRevisions.get(record.entityId)?.runtimeVariant?.name ?? (
-            <Text color="secondary">-</Text>
+          failedModelEntityIds?.has(record.entityId) ? (
+            <BAIAlertIconWithTooltip
+              type="warning"
+              title={t('comp:BAIModelDeploymentNodes.FailedToLoadModel')}
+            />
+          ) : (
+            (modelRevisions.get(record.entityId)?.runtimeVariant?.name ?? (
+              <Text color="secondary">-</Text>
+            ))
           ),
       },
       showImageColumns && {
