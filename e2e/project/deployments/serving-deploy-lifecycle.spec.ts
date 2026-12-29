@@ -329,6 +329,8 @@ test.describe(
           page.getByRole('heading', { level: 3, name: DEPLOYMENT_NAME }),
         ).toBeVisible({ timeout: 20000 });
       }).toPass({ timeout: 90_000 });
+      // The tab stays in the URL, so the reloads below keep it.
+      await page.getByRole('button', { name: 'Replicas', exact: true }).click();
 
       const replicaRows = page.getByRole('row').filter({
         has: page.getByRole('button', { name: 'Replica Scheduling History' }),

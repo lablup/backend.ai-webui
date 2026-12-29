@@ -16,7 +16,6 @@ import {
 } from '../../../helper/deploymentKind';
 import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
 import { useWebUINavigate } from '../../../hooks';
-import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
 import { useProjectPath, useRouteScope } from '../../../hooks/useRouteScope';
 import DeploymentSchedulingHistoryModal, {
   DeploymentSchedulingHistoryQuery,
@@ -57,9 +56,7 @@ interface DeploymentBasicInfoCardProps {
   /**
    * Auto-refresh interval (ms) for the page query's refresh button, or `null`
    * to disable. The page sets this to a poll interval while a revision rollout
-   * is in flight so the deployment state keeps refreshing regardless of which
-   * revision sub-tab is active (the rollout poll used to live in the Current
-   * revision tab, which stopped polling once unmounted — FR-3104 review).
+   * is in flight.
    */
   autoUpdateDelay?: number | null;
 }
@@ -267,8 +264,6 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
   // Derive the stopped-category guard locally from this component's own
   // fragment status (rather than threading a boolean prop down from the page).
   const deploymentStatus = deployment?.state;
-  // A requested termination is read through `nodes(id)` until it settles.
-  useDeploymentStatusPolling(deployment ? [deployment] : [], onRefetch);
   const isStopping =
     isDeploymentInStoppedCategory(deploymentStatus) ||
     isDeploymentTerminationRequested(deployment);

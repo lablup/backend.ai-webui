@@ -53,6 +53,11 @@ const card = (page: Page, title: string) =>
 const rowOf = (scope: Page | Locator, text: string | RegExp) =>
   scope.getByRole('row').filter({ hasText: text });
 
+const openTab = (
+  page: Page,
+  name: 'Overview' | 'Revision' | 'Replicas' | 'Auto-scaling',
+) => page.getByRole('button', { name, exact: true }).click(PAGE_LOAD);
+
 /** Fills what Advanced Mode asks of a model revision. */
 async function fillAdvancedRevision(
   page: Page,
@@ -286,10 +291,12 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await expect(card(page, 'Basic Information')).toContainText(
         deployment.id,
       );
+      await openTab(page, 'Replicas');
       await expect(
         rowOf(card(page, 'Replicas'), replica.fieldId),
       ).toContainText('Running', PAGE_LOAD);
 
+      await openTab(page, 'Revision');
       await page
         .getByRole('button', { name: 'Audit Log', exact: true })
         .click();
@@ -365,6 +372,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       const memory = current.resourceSlots!.find((s) => s.slotName === 'mem')!;
       expect(Number(memory.quantity)).toBe(preset.memoryBytes);
       await openDetail(page, deployment);
+      await openTab(page, 'Revision');
       await expect(rowOf(page, '#2')).toContainText('Current', PAGE_LOAD);
     },
   );
@@ -408,6 +416,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       // The server adds the model's own variables.
       expect(current.environ).toMatchObject({ E2E_ENTRY: 'typed' });
       await openDetail(page, deployment);
+      await openTab(page, 'Revision');
       await expect(rowOf(page, '#2')).toContainText('Current', PAGE_LOAD);
     },
   );
@@ -428,6 +437,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await addRevision(deployment, folder.id, { E2E_STAGE: 'second-value' });
 
       await openDetail(page, deployment);
+      await openTab(page, 'Revision');
       await rowOf(page, '#1').getByRole('checkbox').check(PAGE_LOAD);
       await rowOf(page, '#2').getByRole('checkbox').check();
       await page.getByRole('button', { name: 'Compare', exact: true }).click();
@@ -460,6 +470,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await addRevision(deployment, folder.id, { E2E_STAGE: 'second-value' });
 
       await openDetail(page, deployment);
+      await openTab(page, 'Revision');
       await rowOf(page, '#1')
         .getByRole('button', { name: 'Apply', exact: true })
         .click(PAGE_LOAD);
@@ -477,6 +488,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
         )
         .toBe(1);
       await openDetail(page, deployment);
+      await openTab(page, 'Revision');
       await expect(rowOf(page, '#1')).toContainText('Current', PAGE_LOAD);
       await expect(rowOf(page, '#2')).not.toContainText('Current');
     },
@@ -519,6 +531,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       const server = (await findDeployment(deployment.name))!;
       expect(server.replicaCount).toBe(2);
       await openDetail(page, deployment);
+      await openTab(page, 'Replicas');
       for (const replica of server.replicas.items) {
         await expect(
           rowOf(card(page, 'Replicas'), replica.fieldId),
@@ -541,6 +554,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       });
 
       await openDetail(page, deployment);
+      await openTab(page, 'Auto-scaling');
       await page.getByRole('button', { name: 'Add Rules' }).click(PAGE_LOAD);
       const dialog = page.getByRole('dialog', {
         name: 'Add Auto Scaling Rule',
@@ -588,6 +602,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await createRule(deployment.id, METRIC_PRESET);
 
       await openDetail(page, deployment);
+      await openTab(page, 'Auto-scaling');
       const row = rowOf(card(page, 'Auto-scaling'), METRIC_PRESET);
       await row.getByRole('button', { name: 'Edit' }).click(PAGE_LOAD);
       const dialog = page.getByRole('dialog', {
@@ -627,6 +642,7 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
       await createRule(deployment.id, METRIC_PRESET);
 
       await openDetail(page, deployment);
+      await openTab(page, 'Auto-scaling');
       const row = rowOf(card(page, 'Auto-scaling'), METRIC_PRESET);
       await row.getByRole('button', { name: 'Delete' }).click(PAGE_LOAD);
       const dialog = page.getByRole('dialog', {

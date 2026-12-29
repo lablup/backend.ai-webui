@@ -160,6 +160,10 @@ test.describe(
         // folder, keyboard-selected, "Apply immediately after adding" left
         // checked).
         await addProvisionedRevision(page, fixtures);
+        // Adding a revision leaves the page on the Revision tab.
+        await page
+          .getByRole('button', { name: 'Overview', exact: true })
+          .click();
 
         // 4. Wait for "Create Access Token" to become enabled now that a
         // revision is attached.
