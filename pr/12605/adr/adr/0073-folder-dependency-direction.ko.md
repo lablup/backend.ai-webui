@@ -30,6 +30,8 @@ flowchart TD
   hooks -- "함수, 상수, type" --> helper["helper, diagnostics, lib"]
   helper -- "store, environment, type" --> base["바닥 파일"]
   components -. "페이지 진입 파일, ADR 0024 예외" .-> pages
+  hooks -. "페이지 진입 파일, ADR 0024 예외" .-> pages
+  helper -. "페이지 진입 파일, ADR 0024 예외" .-> pages
 ```
 
 ### `backend.ai-ui/src`
@@ -49,14 +51,14 @@ flowchart TD
 
 위 행이 위 계층이다.
 
-| 계층         | 경로 (`react/src/` 기준)                                                                                                                                                                   |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 진입 파일    | `index.tsx`, `App.tsx`, `routes.tsx`, `legacyRedirects.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                               |
-| `pages`      | `pages/`                                                                                                                                                                                   |
-| `components` | `components/`, `astryx-theme/`                                                                                                                                                             |
-| `hooks`      | `hooks/`                                                                                                                                                                                   |
-| `helper`     | `helper/`, `diagnostics/`, `lib/`                                                                                                                                                          |
-| 바닥 파일    | `global-stores.ts`, `RelayEnvironment.ts`, `jotaiStore.ts`, `uuid.ts`, `reportWebVitals.ts`, `usePromiseTracker.ts`, `types/`, `app-shim/`, `form-engine/`, `__generated__/`, `generated/` |
+| 계층         | 경로 (`react/src/` 기준)                                                                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 진입 파일    | `index.tsx`, `App.tsx`, `routes.tsx`, `legacyRedirects.tsx`, `preload.ts`, `components/DefaultProviders.tsx`                                                                                               |
+| `pages`      | `pages/`                                                                                                                                                                                                   |
+| `components` | `components/`, `astryx-theme/`                                                                                                                                                                             |
+| `hooks`      | `hooks/`                                                                                                                                                                                                   |
+| `helper`     | `helper/`, `diagnostics/`, `lib/`                                                                                                                                                                          |
+| 바닥 파일    | `global-stores.ts`, `RelayEnvironment.ts`, `jotaiStore.ts`, `uuid.ts`, `reportWebVitals.ts`, `usePromiseTracker.ts`, `ambient.d.ts`, `types/`, `app-shim/`, `form-engine/`, `__generated__/`, `generated/` |
 
 - **Entry files**: 진입 파일은 앱을 조립한다. `components/DefaultProviders.tsx`는 `components/`에 있지만 진입 파일이다.
 - **Files to create**: 이 결정 시점에 `react/src/jotaiStore.ts`와 `react/src/uuid.ts`는 없다. `components/DefaultProviders.tsx`의 `jotaiStore`와 `helper/uuid.ts`를 이 두 경로로 옮긴다.
@@ -65,33 +67,33 @@ flowchart TD
 
 ### 2. `packages/backend.ai-ui/src`의 계층 순서
 
-| 계층         | 경로 (`packages/backend.ai-ui/src/` 기준)                                  |
-| ------------ | -------------------------------------------------------------------------- |
-| 패키지 입구  | `index.ts`                                                                 |
-| `components` | `components/` (`fragments/`, `Table/`, `baiClient/`, `provider/` 포함)     |
-| `app-shim`   | `app-shim/`                                                                |
-| `hooks`      | `hooks/`                                                                   |
-| `helper`     | `helper/`                                                                  |
-| 바닥 폴더    | `locale/`, `icons/`, `theme/`, `styles/`, `form-engine/`, `__generated__/` |
+| 계층         | 경로 (`packages/backend.ai-ui/src/` 기준)                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| 패키지 입구  | `index.ts`                                                                                                    |
+| `components` | `components/` (`fragments/`, `Table/`, `baiClient/`, `provider/` 포함)                                        |
+| `app-shim`   | `app-shim/`                                                                                                   |
+| `hooks`      | `hooks/`                                                                                                      |
+| `helper`     | `helper/`                                                                                                     |
+| 바닥         | `locale/`, `icons/`, `theme/`, `styles/`, `form-engine/`, `__generated__/`, `astryx-theme-augmentations.d.ts` |
 
 ### 3. 방향 규칙
 
 - **Downward only**: 파일은 자기 계층과 아래 계층의 파일을 import한다. 계층을 건너뛰어 내려가도 된다.
 - **Type imports**: `import type`과 `import()`도 방향을 따른다. 여러 계층이 쓰는 type은 `types/`처럼 그 계층들보다 아래에 둔다.
 - **File cycles**: type import와 `import()`를 뺀 import를 따라갔을 때 자기 자신으로 돌아오는 파일이 없어야 한다. 같은 계층 안에서도 같다.
-- **Excluded files**: test, story, `*.doc.ts`는 이 규칙의 대상이 아니다.
+- **Excluded files**: 이 규칙은 TypeScript 파일에 적용한다. test, story, `*.doc.ts`, `react/src/setupTests.ts`, `packages/backend.ai-ui/src`의 `__test__/`, `tests/`, `astryx-docs/`는 대상이 아니다.
 - **Page entry exception**: `pages` 아래 계층은 페이지 진입 파일 `pages/<Name>Page/<Name>Page.tsx`를 import해도 된다(ADR 0024).
 - **Lint**: 이 결정 시점에 방향을 검사하는 lint 규칙은 없다. `packages/eslint-config-bai`에 자체 규칙을 만들어 두 package의 방향과 5절의 패키지 입구 import를 검사하고, 남은 위반은 [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)의 baseline에 기록한다.
 
 ### 4. 계층마다 할 일
 
-| 일        | 자리                                                                                                                                                                                                             |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 요청      | Relay operation은 `pages`, `components`, `hooks`가 선언하고 commit한다. Relay network 설정은 `RelayEnvironment.ts`에 둔다. REST 요청은 `backend.ai-client`의 method를 거치며, `helper`는 client를 인자로 받는다. |
-| 권한 판정 | route 접근 조건은 진입 파일이 건다. 응답과 에러에서 권한 거부를 읽는 함수는 `helper`에 둔다(`helper/forbiddenError.ts`). 권한이 없다는 안내는 `components`가 그린다.                                             |
-| 단위 변환 | `helper`에 둔다. form 값과 요청 값의 변환은 `react/src/helper/resourceSlotFormValues.ts`가 맡는다([ADR 0072](0072-rounded-size-conversion-value-banned.ko.md)).                                                  |
-| 에러 문구 | 서버 에러를 문구로 바꾸는 일은 `hooks`의 `useErrorMessageResolver`가 맡는다. 문구를 띄우는 일은 operation을 commit하는 `components`나 `hooks`가 한다.                                                            |
-| form 규칙 | `t()`나 form instance를 쓰는 규칙은 form을 그리는 `components`에 둔다. 값만 검사하는 함수는 `helper`에 둔다.                                                                                                     |
+| 일        | 자리                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 요청      | React hook이 실행하는 Relay operation은 `pages`, `components`, `hooks`가 선언하고 commit한다. React hook 밖에서 `fetchQuery`나 `commitMutation`으로 operation을 실행하는 함수는 그 operation을 직접 선언하며 `helper`에 둔다. 로그인 함수, 상태를 기다리는 함수, image 목록 함수, 사용자 설정을 읽고 저장하는 함수가 그렇다. 사용자 설정 함수는 이 결정 시점에 `hooks/useAppConfig.ts`에 있으며 `helper`로 옮긴다. Relay network 설정은 `RelayEnvironment.ts`에 둔다. 로그인한 client의 manager REST 요청은 `backend.ai-client`의 method를 거치며, `helper` 함수는 그 client를 인자로 받거나 `globalThis.backendaiclient`를 읽는다. public app config나 app proxy처럼 로그인한 client가 필요 없는 요청은 `helper` 함수가 `fetch`로 보낸다. |
+| 권한 판정 | route 접근 조건은 진입 파일이 건다. 응답과 에러에서 권한 거부를 읽는 함수는 `helper`에 둔다(`helper/forbiddenError.ts`). 권한이 없다는 안내는 `components`가 그린다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 단위 변환 | `helper`에 둔다. form 값과 요청 값의 변환은 `react/src/helper/resourceSlotFormValues.ts`가 맡는다([ADR 0072](0072-rounded-size-conversion-value-banned.ko.md)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 에러 문구 | 서버 에러를 문구로 바꾸는 일은 `hooks`의 `useErrorMessageResolver`가 맡는다. 문구를 띄우는 일은 operation을 commit하는 `components`나 `hooks`가 한다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| form 규칙 | `t()`나 form instance를 쓰는 규칙은 form을 그리는 `components`에 둔다. 값만 검사하는 함수는 `helper`에 둔다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### 5. 패키지 입구 import 금지
 
@@ -105,9 +107,10 @@ flowchart TD
 
 ### 7. 로그인 후 미리 읽기
 
-- **Callback owner**: `routes.tsx`가 `preload.ts`의 `preloadAfterSignIn`을 `onManagerSupported` prop으로 넣는다. `STokenLoginBoundary`에는 이 prop이 있고, `LoginView`에는 새로 만든다.
+- **Callback owner**: shell로 이어지는 로그인 route에서 `routes.tsx`가 `preload.ts`의 `preloadAfterSignIn`을 `onManagerSupported` prop으로 `STokenLoginBoundary`와 `LoginView`에 넣는다. `STokenLoginBoundary`에는 이 prop이 있고, `LoginView`에는 새로 만든다.
 - **No direct import**: `components`는 `preload.ts`를 import하지 않는다. 미리 읽기를 부르는 시점은 [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md)대로 manager 버전 검사를 통과한 뒤다.
-- **Replaced prop**: `LoginView`의 `onManagerSupported` prop이 ADR 0052의 Callers 항목에 적힌 `waitForMainLayout` prop을 대신한다.
+- **Panel closing and preload**: `LoginView`의 `waitForMainLayout` prop은 남으며 로그인 패널을 닫는 시점만 정한다. `LoginView`는 `onManagerSupported`를 받은 경우에만 미리 읽는다. shell이 없는 로그인 route는 `waitForMainLayout={false}`를 넘기고 callback을 넘기지 않는다.
+- **Replaced sentences**: ADR 0052의 Callers 항목과 [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md)의 "Login routes without the shell" 항목은 `waitForMainLayout`이 미리 읽기를 정한다고 적는다. 두 문서의 제목 아래 줄이 이 절이 그 부분을 대신한다고 알린다. 미리 읽기를 callback으로 옮기는 PR은 코드를 바꾸고 두 문서는 바꾸지 않는다.
 
 ## 대안과 기각 사유
 
@@ -131,7 +134,7 @@ flowchart TD
 ## 출처
 
 - GitHub issue [#11969](https://github.com/lablup/backend.ai-webui/issues/11969), 2026-12-29 결정.
-- 관련: [ADR 0024](0024-per-page-placement-by-usage-count.ko.md)(페이지 진입 파일 import), [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md), [ADR 0072](0072-rounded-size-conversion-value-banned.ko.md).
+- 관련: [ADR 0024](0024-per-page-placement-by-usage-count.ko.md)(페이지 진입 파일 import), [ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.ko.md), [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md), [ADR 0072](0072-rounded-size-conversion-value-banned.ko.md).
 
 ## 용어
 
