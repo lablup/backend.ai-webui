@@ -96,6 +96,11 @@ const imageWith = (
   resourceLimits: resourceLimits.map((limit) => ({ ...limit, max: null })),
 });
 
+const memoryInput = () =>
+  screen
+    .getAllByRole('spinbutton')
+    .find((input) => input.getAttribute('aria-label') !== 'CPU')!;
+
 const save = async (environment: ReturnType<typeof createMockEnvironment>) => {
   await userEvent.click(screen.getByRole('button', { name: 'button.Save' }));
   await waitFor(() =>
@@ -155,21 +160,62 @@ describe('ManageImageResourceLimitModal', () => {
     expect(await screen.findAllByText('CPU')).not.toHaveLength(0);
   });
 
-  it('keeps the bytes of a mem it did not change', async () => {
+  it.each([
+    ['another minimum changes', false],
+    ['the memory field was focused and left', true],
+  ])(
+    'keeps the bytes of an unchanged mem below 1 GiB when %s',
+    async (_name, focusMemory) => {
+      const environment = renderModal(
+        imageWith([
+          { slotName: 'cpu', min: '1' },
+          { slotName: 'mem', min: '100000000' },
+        ]),
+      );
+      const cpu = await screen.findByRole('spinbutton', { name: 'CPU' });
+      if (focusMemory) {
+        await userEvent.click(memoryInput());
+        await userEvent.tab();
+      }
+      await userEvent.clear(cpu);
+      await userEvent.type(cpu, '2');
+      await userEvent.tab();
+
+      expect(memoryInput()).toHaveValue('95.367431640625');
+      expect(await save(environment)).toEqual([
+        { slotName: 'cpu', min: '2', max: null },
+        { slotName: 'mem', min: '100000000', max: null },
+      ]);
+    },
+  );
+
+  it('rejects a new mem below 1 GiB', async () => {
     const environment = renderModal(
-      imageWith([
-        { slotName: 'cpu', min: '1' },
-        { slotName: 'mem', min: '1100000000' },
-      ]),
+      imageWith([{ slotName: 'mem', min: '2147483648' }]),
     );
-    const cpu = await screen.findByRole('spinbutton', { name: 'CPU' });
-    await userEvent.clear(cpu);
-    await userEvent.type(cpu, '2');
+    await screen.findByText('Memory');
+    // The unit key turns 2 GiB into 2 MiB.
+    await userEvent.type(memoryInput(), 'm');
+    await userEvent.tab();
+    await userEvent.click(screen.getByRole('button', { name: 'button.Save' }));
+
+    expect(
+      await screen.findByText('environment.ErrorMinimumValue'),
+    ).toBeInTheDocument();
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+  });
+
+  it('raises a typed mem below 1 GiB to 1 GiB', async () => {
+    const environment = renderModal(
+      imageWith([{ slotName: 'mem', min: '100000000' }]),
+    );
+    await screen.findByText('Memory');
+    await userEvent.clear(memoryInput());
+    await userEvent.type(memoryInput(), '50');
     await userEvent.tab();
 
     expect(await save(environment)).toEqual([
-      { slotName: 'cpu', min: '2', max: null },
-      { slotName: 'mem', min: '1100000000', max: null },
+      { slotName: 'mem', min: '1073741824', max: null },
     ]);
   });
 

@@ -84,6 +84,15 @@ const ManageImageResourceLimitModal: React.FC<
       )
     : [];
   const hasNoLimits = !!image && _.isEmpty(limits);
+  const initialValues = _.fromPairs(
+    _.map(limits, (item) => [
+      item.slotName,
+      toResourceSlotFormValue(
+        { slotName: item.slotName, quantity: item.min },
+        mergedResourceSlots,
+      ),
+    ]),
+  );
 
   const [commitModifyImageInput, isInFlightModifyImageInput] =
     useMutation<ManageImageResourceLimitModalMutation>(graphql`
@@ -193,19 +202,7 @@ const ManageImageResourceLimitModal: React.FC<
             status="info"
             title={t('environment.ResourceLimitAppliesToNewSessionsOnly')}
           />
-          <Form
-            ref={formRef}
-            layout="vertical"
-            initialValues={_.fromPairs(
-              _.map(limits, (item) => [
-                item.slotName,
-                toResourceSlotFormValue(
-                  { slotName: item.slotName, quantity: item.min },
-                  mergedResourceSlots,
-                ),
-              ]),
-            )}
-          >
+          <Form ref={formRef} layout="vertical" initialValues={initialValues}>
             {/* ADR 0020 R2: a fixed two-column split. */}
             <Grid columns={2} columnGap={6} rowGap={4} align="start">
               {_.map(_.chunk(limits, 2), (resourceLimitChunk, index) => (
@@ -226,9 +223,8 @@ const ManageImageResourceLimitModal: React.FC<
                         }
                         name={key}
                         rules={[
-                          // Minimum resource values are assumed as 1 CPU core and 1 GiB memory.
-                          // Accelerators (e.g., GPUs) have no minimum requirement and can be set arbitrarily.
-                          // To preserve the key, the UI marks this field as required to prevent users from submitting an empty value.
+                          // Required, to keep the slot's key. A new `mem` is at least 1 GiB;
+                          // a stored one left as it was passes. Accelerators have no minimum.
                           {
                             required: true,
                           },
@@ -237,6 +233,7 @@ const ManageImageResourceLimitModal: React.FC<
                               if (
                                 key === 'mem' &&
                                 value &&
+                                value !== initialValues[key] &&
                                 compareNumberWithUnits(
                                   value,
                                   DEFAULT_MIN_MEMORY,
