@@ -1,5 +1,7 @@
 # 0052 — Sign-in block on an unsupported manager version
 
+> [ADR 0073](0073-folder-dependency-direction.ko.md) 7절이 Decision 5절 **Callers** 항목의 한 부분을 대신한다. `LoginView`가 미리 읽는지는 `waitForMainLayout` prop이 아니라 `LoginView`가 받는 `onManagerSupported` callback이 정한다. **Replaced triggers** 항목이 발효 중이라고 적은 ADR 0048의 **Login routes without the shell** 항목도 같은 부분이 대체된다. 이 ADR의 나머지는 그대로 발효 중이다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
