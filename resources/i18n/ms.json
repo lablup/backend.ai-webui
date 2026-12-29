@@ -1535,7 +1535,6 @@
     "ModelDeployments": "Penempatan Model",
     "ModelFolder": "Folder Model",
     "ModelFolderTooltip": "Folder model yang dipasang dalam setiap replika. Hanya folder dalam mod penggunaan MODEL dengan status SEDIA disenaraikan.",
-    "ModelSettingsDropped": "Tetapan model semakan sebelumnya digugurkan.",
     "ModelSource": "Sumber Model",
     "ModelSourceMissingModelFolder": "Sumber model yang dipilih tiada folder model untuk dilekapkan. Pilih kad model atau folder model yang lain.",
     "ModelSourceTooltip": "Pilih sama ada model semakan ini berasal daripada folder model atau kad model.",

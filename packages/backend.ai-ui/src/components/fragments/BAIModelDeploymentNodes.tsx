@@ -66,8 +66,8 @@ export interface BAIModelDeploymentNodesProps extends Omit<
 > {
   deploymentsFrgmt: BAIModelDeploymentNodesFragment$key;
   /**
-   * The model deployments of the rows, matched by `entityId`. Adds the runtime
-   * variant column and reads the model from their model revision.
+   * The model deployments of the rows, matched by `entityId`. Fills the model
+   * column (`-` without it) and adds the runtime variant column.
    */
   modelDeploymentsFrgmt?: BAIModelDeploymentNodes_modelDeployments$key;
   /** Adds the image and port columns; spread the fragment with `withImage: true`. */
@@ -157,12 +157,6 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         currentRevision @include(if: $withDetails) {
           id
           revisionNumber
-          modelMountConfig {
-            vfolder {
-              id
-              name
-            }
-          }
         }
         entityLabels(orderBy: [{ key: ASC }], limit: 100)
           @include(if: $withDetails) {
@@ -312,10 +306,8 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'model',
         title: t('comp:BAIModelDeploymentNodes.Model'),
         render: (__, record) => {
-          const modelName = modelDeploymentsFrgmt
-            ? modelRevisions.get(record.entityId)?.modelMountConfig.vfolder
-                ?.name
-            : record.currentRevision?.modelMountConfig?.vfolder?.name;
+          const modelName = modelRevisions.get(record.entityId)
+            ?.modelMountConfig.vfolder?.name;
           if (!modelName) {
             return <Text color="secondary">-</Text>;
           }

@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { WebMCPDeploymentTools_deployments$key } from '../../../__generated__/WebMCPDeploymentTools_deployments.graphql';
+import type { WebMCPDeploymentTools_modelDeployments$key } from '../../../__generated__/WebMCPDeploymentTools_modelDeployments.graphql';
 import {
   createCurrentItemTool,
   openedItem,
@@ -50,6 +51,8 @@ const detailPath = (listPathname: string, id: string): string =>
 
 export interface WebMCPDeploymentListToolsProps {
   deploymentsFrgmt: WebMCPDeploymentTools_deployments$key;
+  /** The model deployments of the rows, on the model tab. */
+  modelDeploymentsFrgmt?: WebMCPDeploymentTools_modelDeployments$key;
   columnOverrides?: BAITableColumnOverrideRecord | null;
   page: number;
   pageSize: number;
@@ -66,6 +69,7 @@ const DeploymentListToolsRegistrar: React.FC<
   WebMCPDeploymentListToolsProps
 > = ({
   deploymentsFrgmt,
+  modelDeploymentsFrgmt,
   columnOverrides,
   page,
   pageSize,
@@ -98,6 +102,18 @@ const DeploymentListToolsRegistrar: React.FC<
         }
         currentRevision {
           revisionNumber
+        }
+      }
+    `,
+    deploymentsFrgmt,
+  );
+
+  const modelDeployments = useFragment(
+    graphql`
+      fragment WebMCPDeploymentTools_modelDeployments on ModelDeployment
+      @relay(plural: true) {
+        entityId
+        currentRevision {
           modelMountConfig {
             vfolder {
               name
@@ -106,7 +122,13 @@ const DeploymentListToolsRegistrar: React.FC<
         }
       }
     `,
-    deploymentsFrgmt,
+    modelDeploymentsFrgmt,
+  );
+  const modelFolders = new Map(
+    _.map(filterOutNullAndUndefined(modelDeployments), (item) => [
+      item.entityId,
+      item.currentRevision?.modelMountConfig.vfolder?.name,
+    ]),
   );
 
   const rows: Array<PageToolRow> = _.map(
@@ -119,8 +141,7 @@ const DeploymentListToolsRegistrar: React.FC<
       runningReplicas: deployment.runningReplicas.totalCount,
       desiredReplicas:
         deployment.desiredReplicaCount ?? deployment.replicaCount,
-      modelFolder:
-        deployment.currentRevision?.modelMountConfig?.vfolder?.name ?? null,
+      modelFolder: modelFolders.get(deployment.entityId) ?? null,
       createdAt: deployment.createdAt,
       endpointUrl: deployment.url ?? null,
       updatedAt: deployment.updatedAt,

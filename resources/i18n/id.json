@@ -1535,7 +1535,6 @@
     "ModelDeployments": "Deployment Model",
     "ModelFolder": "Folder Model",
     "ModelFolderTooltip": "Folder model yang dipasang di setiap replika. Hanya folder dalam mode penggunaan MODEL dengan status SIAP yang ditampilkan.",
-    "ModelSettingsDropped": "Pengaturan model dari revisi sebelumnya dihilangkan.",
     "ModelSource": "Sumber Model",
     "ModelSourceMissingModelFolder": "Sumber model yang dipilih tidak memiliki folder model untuk dipasang. Pilih kartu model atau folder model lain.",
     "ModelSourceTooltip": "Pilih apakah model revisi ini berasal dari folder model atau kartu model.",

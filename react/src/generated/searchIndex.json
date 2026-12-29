@@ -5924,7 +5924,6 @@
         "deployment.ModelDeployments",
         "deployment.ModelFolder",
         "deployment.ModelFolderTooltip",
-        "deployment.ModelSettingsDropped",
         "deployment.ModelSource",
         "deployment.ModelSourceMissingModelFolder",
         "deployment.ModelSourceTooltip",

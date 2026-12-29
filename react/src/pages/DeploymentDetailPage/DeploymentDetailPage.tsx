@@ -266,20 +266,6 @@ const DeploymentDetailPage: React.FC = () => {
             project {
               name
             }
-            currentRevision {
-              runtimeVariantId
-              modelDefinition
-              modelMountConfig {
-                vfolderId
-              }
-            }
-            targetRevision {
-              runtimeVariantId
-              modelDefinition
-              modelMountConfig {
-                vfolderId
-              }
-            }
             runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
               totalCount
             }
@@ -614,7 +600,10 @@ const DeploymentDetailPage: React.FC = () => {
         </BAIFlex>
       </BAIFlex>
       {isModelDeployment ? (
-        <ModelDeploymentSummary deploymentFrgmt={deployment} />
+        <ModelDeploymentSummary
+          deploymentFrgmt={deployment}
+          fetchKey={fetchKey}
+        />
       ) : (
         <GeneralDeploymentSummary
           deploymentFrgmt={deployment}

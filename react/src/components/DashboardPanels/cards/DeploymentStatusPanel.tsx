@@ -4,6 +4,7 @@
  */
 import type {
   DeploymentOrderBy,
+  DeploymentScope,
   DeploymentStatusPanelScopedQuery,
   DeploymentStatusPanelScopedQuery$data,
   ScopedDeploymentFilter,
@@ -59,11 +60,20 @@ const toPage = (page: ScopedPage | null | undefined): DeploymentPage => ({
 const DeploymentPageOf: React.FC<
   PageArgs & {
     scope: CardScope;
-    children: (page: DeploymentPage) => React.ReactNode;
+    children: (
+      page: DeploymentPage & { searchScope: DeploymentScope },
+    ) => React.ReactNode;
   }
 > = ({ scope, children, limit, offset, orderBy, withDetails, fetchKey }) => {
   'use memo';
   const { userId } = useCurrentScope();
+  // The viewer's own deployments in the page's project, or the project's, or the domain's.
+  const searchScope =
+    scope.kind === 'mine'
+      ? { userIds: [userId] }
+      : scope.kind === 'project'
+        ? { projectIds: [scope.projectId] }
+        : { domainIds: [scope.domainId] };
   const data = useLazyLoadQuery<DeploymentStatusPanelScopedQuery>(
     graphql`
       query DeploymentStatusPanelScopedQuery(
@@ -84,6 +94,8 @@ const DeploymentPageOf: React.FC<
           totalCount
           items {
             id
+            entityId
+            managedBy
             desiredReplicaCount
             healthyReplicas: replicas(
               filter: { healthState: { iEquals: "healthy" } }
@@ -97,13 +109,7 @@ const DeploymentPageOf: React.FC<
       }
     `,
     {
-      // The viewer's own deployments in the page's project, or the project's, or the domain's.
-      scope:
-        scope.kind === 'mine'
-          ? { userIds: [userId] }
-          : scope.kind === 'project'
-            ? { projectIds: [scope.projectId] }
-            : { domainIds: [scope.domainId] },
+      scope: searchScope,
       filter:
         scope.kind === 'mine'
           ? { ...LIVE, projectId: { equals: scope.projectId } }
@@ -115,7 +121,7 @@ const DeploymentPageOf: React.FC<
     },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  return children(toPage(readPrimary(data.deployments)));
+  return children({ ...toPage(readPrimary(data.deployments)), searchScope });
 };
 
 const DEFAULT_ORDER_BY: ReadonlyArray<DeploymentOrderBy> = [
@@ -159,9 +165,11 @@ const DeploymentList: React.FC<{
       }
       withDetails={deferredView.withDetails}
     >
-      {({ nodes, total }) => (
+      {({ nodes, total, searchScope }) => (
         <DeploymentHealthTable
           nodes={nodes}
+          scope={searchScope}
+          fetchKey={fetchKey}
           total={total}
           loading={
             deferredView.offset !== view.offset ||

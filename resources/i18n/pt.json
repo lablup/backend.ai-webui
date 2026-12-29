@@ -1535,7 +1535,6 @@
     "ModelDeployments": "Implementações de modelos",
     "ModelFolder": "Pasta do modelo",
     "ModelFolderTooltip": "A pasta do modelo montada em cada réplica. Apenas as pastas no modo de utilização MODELO com estado PRONTO são listadas.",
-    "ModelSettingsDropped": "As definições do modelo da revisão anterior são omitidas.",
     "ModelSource": "Origem do Modelo",
     "ModelSourceMissingModelFolder": "A origem de modelo selecionada não tem uma pasta de modelo para montar. Escolha outro cartão de modelo ou pasta de modelo.",
     "ModelSourceTooltip": "Escolha se o modelo desta revisão provém de uma pasta de modelo ou de um cartão de modelo.",

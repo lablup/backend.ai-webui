@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6dba83ee7f3a115605c1f2d198eacb20>>
+ * @generated SignedSource<<990024a1fdb49645fde61f7045f6414b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -91,14 +91,7 @@ v6 = {
   "name": "path",
   "storageKey": null
 },
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "vfolderId",
-  "storageKey": null
-},
-v8 = [
+v7 = [
   {
     "alias": null,
     "args": null,
@@ -273,7 +266,13 @@ v8 = [
     "name": "mounts",
     "plural": true,
     "selections": [
-      (v7/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "vfolderId",
+        "storageKey": null
+      },
       {
         "alias": null,
         "args": null,
@@ -365,63 +364,37 @@ v8 = [
     "name": "terminationGracePeriod",
     "storageKey": null
   },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "runtimeVariantId",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "modelDefinition",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ModelMountConfig",
-    "kind": "LinkedField",
-    "name": "modelMountConfig",
-    "plural": false,
-    "selections": [
-      (v7/*: any*/)
-    ],
-    "storageKey": null
-  },
   (v3/*: any*/)
 ],
-v9 = {
+v8 = {
   "alias": null,
   "args": null,
   "concreteType": "DeploymentRevision",
   "kind": "LinkedField",
   "name": "currentRevision",
   "plural": false,
-  "selections": (v8/*: any*/),
+  "selections": (v7/*: any*/),
   "storageKey": null
 },
-v10 = {
+v9 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "Deployment"
 },
-v11 = {
+v10 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "DeploymentRevision"
 },
-v12 = {
+v11 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "String"
 },
-v13 = {
+v12 = {
   "enumValues": [
     "SINGLE_NODE",
     "MULTI_NODE"
@@ -430,85 +403,73 @@ v13 = {
   "plural": false,
   "type": "ClusterMode"
 },
-v14 = {
+v13 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Int"
 },
-v15 = {
+v14 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "JSON"
 },
-v16 = {
+v15 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "DeploymentHealthCheck"
 },
-v17 = {
+v16 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Float"
 },
-v18 = {
+v17 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "String"
 },
-v19 = {
+v18 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "ID"
 },
-v20 = {
+v19 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "Image"
 },
-v21 = {
+v20 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "ImageLabel"
 },
-v22 = {
+v21 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "UUID"
 },
-v23 = {
+v22 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "DeploymentMetricsEndpoint"
 },
-v24 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "JSON"
-},
-v25 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "ModelMountConfig"
-},
-v26 = {
+v23 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "DeploymentRevisionMount"
 },
-v27 = {
+v24 = {
   "enumValues": [
     "NONE",
     "READ_ONLY",
@@ -518,13 +479,13 @@ v27 = {
   "plural": false,
   "type": "VFolderMountPermission"
 },
-v28 = {
+v25 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "DeploymentRevisionPort"
 },
-v29 = {
+v26 = {
   "enumValues": [
     "TCP",
     "HTTP",
@@ -536,19 +497,19 @@ v29 = {
   "plural": false,
   "type": "DeploymentPortProtocol"
 },
-v30 = {
+v27 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "ResourceSlotQuantity"
 },
-v31 = {
+v28 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Decimal"
 },
-v32 = {
+v29 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
@@ -649,7 +610,7 @@ return {
             "selections": (v4/*: any*/),
             "storageKey": null
           },
-          (v9/*: any*/),
+          (v8/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -657,7 +618,7 @@ return {
             "kind": "LinkedField",
             "name": "targetRevision",
             "plural": false,
-            "selections": (v8/*: any*/),
+            "selections": (v7/*: any*/),
             "storageKey": null
           },
           (v3/*: any*/)
@@ -672,7 +633,7 @@ return {
         "name": "deployment",
         "plural": false,
         "selections": [
-          (v9/*: any*/),
+          (v8/*: any*/),
           (v3/*: any*/)
         ],
         "storageKey": "deployment(id:\"other-id\")"
@@ -680,176 +641,164 @@ return {
     ]
   },
   "params": {
-    "cacheID": "35fabdfd4f9c1592203775f6d3d9aa8f",
+    "cacheID": "f0e28594b754ab9a16dfb4b4f160c8a3",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "deployment": (v10/*: any*/),
-        "deployment.currentRevision": (v11/*: any*/),
-        "deployment.currentRevision.bootstrapScript": (v12/*: any*/),
-        "deployment.currentRevision.callbackUrl": (v12/*: any*/),
-        "deployment.currentRevision.clusterMode": (v13/*: any*/),
-        "deployment.currentRevision.clusterSize": (v14/*: any*/),
-        "deployment.currentRevision.environ": (v15/*: any*/),
-        "deployment.currentRevision.healthCheck": (v16/*: any*/),
-        "deployment.currentRevision.healthCheck.expectedStatusCode": (v14/*: any*/),
-        "deployment.currentRevision.healthCheck.initialDelay": (v17/*: any*/),
-        "deployment.currentRevision.healthCheck.interval": (v17/*: any*/),
-        "deployment.currentRevision.healthCheck.maxRetries": (v14/*: any*/),
-        "deployment.currentRevision.healthCheck.maxWaitTime": (v17/*: any*/),
-        "deployment.currentRevision.healthCheck.path": (v18/*: any*/),
-        "deployment.currentRevision.healthCheck.port": (v14/*: any*/),
-        "deployment.currentRevision.id": (v19/*: any*/),
-        "deployment.currentRevision.image": (v20/*: any*/),
-        "deployment.currentRevision.image.architecture": (v18/*: any*/),
-        "deployment.currentRevision.image.id": (v19/*: any*/),
-        "deployment.currentRevision.image.image": (v18/*: any*/),
-        "deployment.currentRevision.image.labels": (v21/*: any*/),
-        "deployment.currentRevision.image.labels.key": (v18/*: any*/),
-        "deployment.currentRevision.image.labels.value": (v18/*: any*/),
-        "deployment.currentRevision.image.registryHost": (v18/*: any*/),
-        "deployment.currentRevision.image.tag": (v12/*: any*/),
-        "deployment.currentRevision.imageId": (v22/*: any*/),
-        "deployment.currentRevision.metricsEndpoint": (v23/*: any*/),
-        "deployment.currentRevision.metricsEndpoint.path": (v18/*: any*/),
-        "deployment.currentRevision.metricsEndpoint.port": (v14/*: any*/),
-        "deployment.currentRevision.modelDefinition": (v24/*: any*/),
-        "deployment.currentRevision.modelMountConfig": (v25/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolderId": (v22/*: any*/),
-        "deployment.currentRevision.mounts": (v26/*: any*/),
-        "deployment.currentRevision.mounts.mountDestination": (v12/*: any*/),
-        "deployment.currentRevision.mounts.mountPermission": (v27/*: any*/),
-        "deployment.currentRevision.mounts.subpath": (v12/*: any*/),
-        "deployment.currentRevision.mounts.vfolderId": (v22/*: any*/),
-        "deployment.currentRevision.ports": (v28/*: any*/),
-        "deployment.currentRevision.ports.port": (v14/*: any*/),
-        "deployment.currentRevision.ports.protocol": (v29/*: any*/),
-        "deployment.currentRevision.resourceOpts": (v15/*: any*/),
-        "deployment.currentRevision.resourceSlots": (v30/*: any*/),
-        "deployment.currentRevision.resourceSlots.quantity": (v31/*: any*/),
-        "deployment.currentRevision.resourceSlots.slotName": (v18/*: any*/),
-        "deployment.currentRevision.runtimeVariantId": (v22/*: any*/),
-        "deployment.currentRevision.startupCommand": (v12/*: any*/),
-        "deployment.currentRevision.terminationGracePeriod": (v17/*: any*/),
-        "deployment.entityId": (v32/*: any*/),
-        "deployment.id": (v19/*: any*/),
+        "deployment": (v9/*: any*/),
+        "deployment.currentRevision": (v10/*: any*/),
+        "deployment.currentRevision.bootstrapScript": (v11/*: any*/),
+        "deployment.currentRevision.callbackUrl": (v11/*: any*/),
+        "deployment.currentRevision.clusterMode": (v12/*: any*/),
+        "deployment.currentRevision.clusterSize": (v13/*: any*/),
+        "deployment.currentRevision.environ": (v14/*: any*/),
+        "deployment.currentRevision.healthCheck": (v15/*: any*/),
+        "deployment.currentRevision.healthCheck.expectedStatusCode": (v13/*: any*/),
+        "deployment.currentRevision.healthCheck.initialDelay": (v16/*: any*/),
+        "deployment.currentRevision.healthCheck.interval": (v16/*: any*/),
+        "deployment.currentRevision.healthCheck.maxRetries": (v13/*: any*/),
+        "deployment.currentRevision.healthCheck.maxWaitTime": (v16/*: any*/),
+        "deployment.currentRevision.healthCheck.path": (v17/*: any*/),
+        "deployment.currentRevision.healthCheck.port": (v13/*: any*/),
+        "deployment.currentRevision.id": (v18/*: any*/),
+        "deployment.currentRevision.image": (v19/*: any*/),
+        "deployment.currentRevision.image.architecture": (v17/*: any*/),
+        "deployment.currentRevision.image.id": (v18/*: any*/),
+        "deployment.currentRevision.image.image": (v17/*: any*/),
+        "deployment.currentRevision.image.labels": (v20/*: any*/),
+        "deployment.currentRevision.image.labels.key": (v17/*: any*/),
+        "deployment.currentRevision.image.labels.value": (v17/*: any*/),
+        "deployment.currentRevision.image.registryHost": (v17/*: any*/),
+        "deployment.currentRevision.image.tag": (v11/*: any*/),
+        "deployment.currentRevision.imageId": (v21/*: any*/),
+        "deployment.currentRevision.metricsEndpoint": (v22/*: any*/),
+        "deployment.currentRevision.metricsEndpoint.path": (v17/*: any*/),
+        "deployment.currentRevision.metricsEndpoint.port": (v13/*: any*/),
+        "deployment.currentRevision.mounts": (v23/*: any*/),
+        "deployment.currentRevision.mounts.mountDestination": (v11/*: any*/),
+        "deployment.currentRevision.mounts.mountPermission": (v24/*: any*/),
+        "deployment.currentRevision.mounts.subpath": (v11/*: any*/),
+        "deployment.currentRevision.mounts.vfolderId": (v21/*: any*/),
+        "deployment.currentRevision.ports": (v25/*: any*/),
+        "deployment.currentRevision.ports.port": (v13/*: any*/),
+        "deployment.currentRevision.ports.protocol": (v26/*: any*/),
+        "deployment.currentRevision.resourceOpts": (v14/*: any*/),
+        "deployment.currentRevision.resourceSlots": (v27/*: any*/),
+        "deployment.currentRevision.resourceSlots.quantity": (v28/*: any*/),
+        "deployment.currentRevision.resourceSlots.slotName": (v17/*: any*/),
+        "deployment.currentRevision.startupCommand": (v11/*: any*/),
+        "deployment.currentRevision.terminationGracePeriod": (v16/*: any*/),
+        "deployment.entityId": (v29/*: any*/),
+        "deployment.id": (v18/*: any*/),
         "deployment.project": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "Project"
         },
-        "deployment.project.id": (v19/*: any*/),
-        "deployment.project.name": (v18/*: any*/),
-        "deployment.projectId": (v32/*: any*/),
+        "deployment.project.id": (v18/*: any*/),
+        "deployment.project.name": (v17/*: any*/),
+        "deployment.projectId": (v29/*: any*/),
         "deployment.resourceGroup": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "ResourceGroup"
         },
-        "deployment.resourceGroup.id": (v19/*: any*/),
-        "deployment.resourceGroup.name": (v18/*: any*/),
-        "deployment.resourceGroupId": (v32/*: any*/),
-        "deployment.targetRevision": (v11/*: any*/),
-        "deployment.targetRevision.bootstrapScript": (v12/*: any*/),
-        "deployment.targetRevision.callbackUrl": (v12/*: any*/),
-        "deployment.targetRevision.clusterMode": (v13/*: any*/),
-        "deployment.targetRevision.clusterSize": (v14/*: any*/),
-        "deployment.targetRevision.environ": (v15/*: any*/),
-        "deployment.targetRevision.healthCheck": (v16/*: any*/),
-        "deployment.targetRevision.healthCheck.expectedStatusCode": (v14/*: any*/),
-        "deployment.targetRevision.healthCheck.initialDelay": (v17/*: any*/),
-        "deployment.targetRevision.healthCheck.interval": (v17/*: any*/),
-        "deployment.targetRevision.healthCheck.maxRetries": (v14/*: any*/),
-        "deployment.targetRevision.healthCheck.maxWaitTime": (v17/*: any*/),
-        "deployment.targetRevision.healthCheck.path": (v18/*: any*/),
-        "deployment.targetRevision.healthCheck.port": (v14/*: any*/),
-        "deployment.targetRevision.id": (v19/*: any*/),
-        "deployment.targetRevision.image": (v20/*: any*/),
-        "deployment.targetRevision.image.architecture": (v18/*: any*/),
-        "deployment.targetRevision.image.id": (v19/*: any*/),
-        "deployment.targetRevision.image.image": (v18/*: any*/),
-        "deployment.targetRevision.image.labels": (v21/*: any*/),
-        "deployment.targetRevision.image.labels.key": (v18/*: any*/),
-        "deployment.targetRevision.image.labels.value": (v18/*: any*/),
-        "deployment.targetRevision.image.registryHost": (v18/*: any*/),
-        "deployment.targetRevision.image.tag": (v12/*: any*/),
-        "deployment.targetRevision.imageId": (v22/*: any*/),
-        "deployment.targetRevision.metricsEndpoint": (v23/*: any*/),
-        "deployment.targetRevision.metricsEndpoint.path": (v18/*: any*/),
-        "deployment.targetRevision.metricsEndpoint.port": (v14/*: any*/),
-        "deployment.targetRevision.modelDefinition": (v24/*: any*/),
-        "deployment.targetRevision.modelMountConfig": (v25/*: any*/),
-        "deployment.targetRevision.modelMountConfig.vfolderId": (v22/*: any*/),
-        "deployment.targetRevision.mounts": (v26/*: any*/),
-        "deployment.targetRevision.mounts.mountDestination": (v12/*: any*/),
-        "deployment.targetRevision.mounts.mountPermission": (v27/*: any*/),
-        "deployment.targetRevision.mounts.subpath": (v12/*: any*/),
-        "deployment.targetRevision.mounts.vfolderId": (v22/*: any*/),
-        "deployment.targetRevision.ports": (v28/*: any*/),
-        "deployment.targetRevision.ports.port": (v14/*: any*/),
-        "deployment.targetRevision.ports.protocol": (v29/*: any*/),
-        "deployment.targetRevision.resourceOpts": (v15/*: any*/),
-        "deployment.targetRevision.resourceSlots": (v30/*: any*/),
-        "deployment.targetRevision.resourceSlots.quantity": (v31/*: any*/),
-        "deployment.targetRevision.resourceSlots.slotName": (v18/*: any*/),
-        "deployment.targetRevision.runtimeVariantId": (v22/*: any*/),
-        "deployment.targetRevision.startupCommand": (v12/*: any*/),
-        "deployment.targetRevision.terminationGracePeriod": (v17/*: any*/),
-        "other": (v10/*: any*/),
-        "other.currentRevision": (v11/*: any*/),
-        "other.currentRevision.bootstrapScript": (v12/*: any*/),
-        "other.currentRevision.callbackUrl": (v12/*: any*/),
-        "other.currentRevision.clusterMode": (v13/*: any*/),
-        "other.currentRevision.clusterSize": (v14/*: any*/),
-        "other.currentRevision.environ": (v15/*: any*/),
-        "other.currentRevision.healthCheck": (v16/*: any*/),
-        "other.currentRevision.healthCheck.expectedStatusCode": (v14/*: any*/),
-        "other.currentRevision.healthCheck.initialDelay": (v17/*: any*/),
-        "other.currentRevision.healthCheck.interval": (v17/*: any*/),
-        "other.currentRevision.healthCheck.maxRetries": (v14/*: any*/),
-        "other.currentRevision.healthCheck.maxWaitTime": (v17/*: any*/),
-        "other.currentRevision.healthCheck.path": (v18/*: any*/),
-        "other.currentRevision.healthCheck.port": (v14/*: any*/),
-        "other.currentRevision.id": (v19/*: any*/),
-        "other.currentRevision.image": (v20/*: any*/),
-        "other.currentRevision.image.architecture": (v18/*: any*/),
-        "other.currentRevision.image.id": (v19/*: any*/),
-        "other.currentRevision.image.image": (v18/*: any*/),
-        "other.currentRevision.image.labels": (v21/*: any*/),
-        "other.currentRevision.image.labels.key": (v18/*: any*/),
-        "other.currentRevision.image.labels.value": (v18/*: any*/),
-        "other.currentRevision.image.registryHost": (v18/*: any*/),
-        "other.currentRevision.image.tag": (v12/*: any*/),
-        "other.currentRevision.imageId": (v22/*: any*/),
-        "other.currentRevision.metricsEndpoint": (v23/*: any*/),
-        "other.currentRevision.metricsEndpoint.path": (v18/*: any*/),
-        "other.currentRevision.metricsEndpoint.port": (v14/*: any*/),
-        "other.currentRevision.modelDefinition": (v24/*: any*/),
-        "other.currentRevision.modelMountConfig": (v25/*: any*/),
-        "other.currentRevision.modelMountConfig.vfolderId": (v22/*: any*/),
-        "other.currentRevision.mounts": (v26/*: any*/),
-        "other.currentRevision.mounts.mountDestination": (v12/*: any*/),
-        "other.currentRevision.mounts.mountPermission": (v27/*: any*/),
-        "other.currentRevision.mounts.subpath": (v12/*: any*/),
-        "other.currentRevision.mounts.vfolderId": (v22/*: any*/),
-        "other.currentRevision.ports": (v28/*: any*/),
-        "other.currentRevision.ports.port": (v14/*: any*/),
-        "other.currentRevision.ports.protocol": (v29/*: any*/),
-        "other.currentRevision.resourceOpts": (v15/*: any*/),
-        "other.currentRevision.resourceSlots": (v30/*: any*/),
-        "other.currentRevision.resourceSlots.quantity": (v31/*: any*/),
-        "other.currentRevision.resourceSlots.slotName": (v18/*: any*/),
-        "other.currentRevision.runtimeVariantId": (v22/*: any*/),
-        "other.currentRevision.startupCommand": (v12/*: any*/),
-        "other.currentRevision.terminationGracePeriod": (v17/*: any*/),
-        "other.id": (v19/*: any*/)
+        "deployment.resourceGroup.id": (v18/*: any*/),
+        "deployment.resourceGroup.name": (v17/*: any*/),
+        "deployment.resourceGroupId": (v29/*: any*/),
+        "deployment.targetRevision": (v10/*: any*/),
+        "deployment.targetRevision.bootstrapScript": (v11/*: any*/),
+        "deployment.targetRevision.callbackUrl": (v11/*: any*/),
+        "deployment.targetRevision.clusterMode": (v12/*: any*/),
+        "deployment.targetRevision.clusterSize": (v13/*: any*/),
+        "deployment.targetRevision.environ": (v14/*: any*/),
+        "deployment.targetRevision.healthCheck": (v15/*: any*/),
+        "deployment.targetRevision.healthCheck.expectedStatusCode": (v13/*: any*/),
+        "deployment.targetRevision.healthCheck.initialDelay": (v16/*: any*/),
+        "deployment.targetRevision.healthCheck.interval": (v16/*: any*/),
+        "deployment.targetRevision.healthCheck.maxRetries": (v13/*: any*/),
+        "deployment.targetRevision.healthCheck.maxWaitTime": (v16/*: any*/),
+        "deployment.targetRevision.healthCheck.path": (v17/*: any*/),
+        "deployment.targetRevision.healthCheck.port": (v13/*: any*/),
+        "deployment.targetRevision.id": (v18/*: any*/),
+        "deployment.targetRevision.image": (v19/*: any*/),
+        "deployment.targetRevision.image.architecture": (v17/*: any*/),
+        "deployment.targetRevision.image.id": (v18/*: any*/),
+        "deployment.targetRevision.image.image": (v17/*: any*/),
+        "deployment.targetRevision.image.labels": (v20/*: any*/),
+        "deployment.targetRevision.image.labels.key": (v17/*: any*/),
+        "deployment.targetRevision.image.labels.value": (v17/*: any*/),
+        "deployment.targetRevision.image.registryHost": (v17/*: any*/),
+        "deployment.targetRevision.image.tag": (v11/*: any*/),
+        "deployment.targetRevision.imageId": (v21/*: any*/),
+        "deployment.targetRevision.metricsEndpoint": (v22/*: any*/),
+        "deployment.targetRevision.metricsEndpoint.path": (v17/*: any*/),
+        "deployment.targetRevision.metricsEndpoint.port": (v13/*: any*/),
+        "deployment.targetRevision.mounts": (v23/*: any*/),
+        "deployment.targetRevision.mounts.mountDestination": (v11/*: any*/),
+        "deployment.targetRevision.mounts.mountPermission": (v24/*: any*/),
+        "deployment.targetRevision.mounts.subpath": (v11/*: any*/),
+        "deployment.targetRevision.mounts.vfolderId": (v21/*: any*/),
+        "deployment.targetRevision.ports": (v25/*: any*/),
+        "deployment.targetRevision.ports.port": (v13/*: any*/),
+        "deployment.targetRevision.ports.protocol": (v26/*: any*/),
+        "deployment.targetRevision.resourceOpts": (v14/*: any*/),
+        "deployment.targetRevision.resourceSlots": (v27/*: any*/),
+        "deployment.targetRevision.resourceSlots.quantity": (v28/*: any*/),
+        "deployment.targetRevision.resourceSlots.slotName": (v17/*: any*/),
+        "deployment.targetRevision.startupCommand": (v11/*: any*/),
+        "deployment.targetRevision.terminationGracePeriod": (v16/*: any*/),
+        "other": (v9/*: any*/),
+        "other.currentRevision": (v10/*: any*/),
+        "other.currentRevision.bootstrapScript": (v11/*: any*/),
+        "other.currentRevision.callbackUrl": (v11/*: any*/),
+        "other.currentRevision.clusterMode": (v12/*: any*/),
+        "other.currentRevision.clusterSize": (v13/*: any*/),
+        "other.currentRevision.environ": (v14/*: any*/),
+        "other.currentRevision.healthCheck": (v15/*: any*/),
+        "other.currentRevision.healthCheck.expectedStatusCode": (v13/*: any*/),
+        "other.currentRevision.healthCheck.initialDelay": (v16/*: any*/),
+        "other.currentRevision.healthCheck.interval": (v16/*: any*/),
+        "other.currentRevision.healthCheck.maxRetries": (v13/*: any*/),
+        "other.currentRevision.healthCheck.maxWaitTime": (v16/*: any*/),
+        "other.currentRevision.healthCheck.path": (v17/*: any*/),
+        "other.currentRevision.healthCheck.port": (v13/*: any*/),
+        "other.currentRevision.id": (v18/*: any*/),
+        "other.currentRevision.image": (v19/*: any*/),
+        "other.currentRevision.image.architecture": (v17/*: any*/),
+        "other.currentRevision.image.id": (v18/*: any*/),
+        "other.currentRevision.image.image": (v17/*: any*/),
+        "other.currentRevision.image.labels": (v20/*: any*/),
+        "other.currentRevision.image.labels.key": (v17/*: any*/),
+        "other.currentRevision.image.labels.value": (v17/*: any*/),
+        "other.currentRevision.image.registryHost": (v17/*: any*/),
+        "other.currentRevision.image.tag": (v11/*: any*/),
+        "other.currentRevision.imageId": (v21/*: any*/),
+        "other.currentRevision.metricsEndpoint": (v22/*: any*/),
+        "other.currentRevision.metricsEndpoint.path": (v17/*: any*/),
+        "other.currentRevision.metricsEndpoint.port": (v13/*: any*/),
+        "other.currentRevision.mounts": (v23/*: any*/),
+        "other.currentRevision.mounts.mountDestination": (v11/*: any*/),
+        "other.currentRevision.mounts.mountPermission": (v24/*: any*/),
+        "other.currentRevision.mounts.subpath": (v11/*: any*/),
+        "other.currentRevision.mounts.vfolderId": (v21/*: any*/),
+        "other.currentRevision.ports": (v25/*: any*/),
+        "other.currentRevision.ports.port": (v13/*: any*/),
+        "other.currentRevision.ports.protocol": (v26/*: any*/),
+        "other.currentRevision.resourceOpts": (v14/*: any*/),
+        "other.currentRevision.resourceSlots": (v27/*: any*/),
+        "other.currentRevision.resourceSlots.quantity": (v28/*: any*/),
+        "other.currentRevision.resourceSlots.slotName": (v17/*: any*/),
+        "other.currentRevision.startupCommand": (v11/*: any*/),
+        "other.currentRevision.terminationGracePeriod": (v16/*: any*/),
+        "other.id": (v18/*: any*/)
       }
     },
     "name": "GeneralDeploymentModalTwoRevisionsTestQuery",
     "operationKind": "query",
-    "text": "query GeneralDeploymentModalTwoRevisionsTestQuery {\n  deployment(id: \"deployment-id\") {\n    ...GeneralDeploymentModal_deployment\n    currentRevision {\n      ...GeneralDeploymentModal_revision\n      id\n    }\n    id\n  }\n  other: deployment(id: \"other-id\") {\n    currentRevision {\n      ...GeneralDeploymentModal_revision\n      id\n    }\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_deployment on Deployment {\n  entityId\n  projectId\n  resourceGroupId\n  project {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n  targetRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_revision on DeploymentRevision {\n  imageId\n  image {\n    architecture\n    registryHost\n    image\n    tag\n    labels {\n      key\n      value\n    }\n    id\n  }\n  startupCommand\n  ports {\n    port\n    protocol\n  }\n  healthCheck {\n    port\n    path\n    interval\n    maxRetries\n    initialDelay\n    maxWaitTime\n    expectedStatusCode\n  }\n  metricsEndpoint {\n    port\n    path\n  }\n  environ\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  bootstrapScript\n  callbackUrl\n  terminationGracePeriod\n  runtimeVariantId\n  modelDefinition\n  modelMountConfig {\n    vfolderId\n  }\n}\n"
+    "text": "query GeneralDeploymentModalTwoRevisionsTestQuery {\n  deployment(id: \"deployment-id\") {\n    ...GeneralDeploymentModal_deployment\n    currentRevision {\n      ...GeneralDeploymentModal_revision\n      id\n    }\n    id\n  }\n  other: deployment(id: \"other-id\") {\n    currentRevision {\n      ...GeneralDeploymentModal_revision\n      id\n    }\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_deployment on Deployment {\n  entityId\n  projectId\n  resourceGroupId\n  project {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n  targetRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_revision on DeploymentRevision {\n  imageId\n  image {\n    architecture\n    registryHost\n    image\n    tag\n    labels {\n      key\n      value\n    }\n    id\n  }\n  startupCommand\n  ports {\n    port\n    protocol\n  }\n  healthCheck {\n    port\n    path\n    interval\n    maxRetries\n    initialDelay\n    maxWaitTime\n    expectedStatusCode\n  }\n  metricsEndpoint {\n    port\n    path\n  }\n  environ\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  bootstrapScript\n  callbackUrl\n  terminationGracePeriod\n}\n"
   }
 };
 })();

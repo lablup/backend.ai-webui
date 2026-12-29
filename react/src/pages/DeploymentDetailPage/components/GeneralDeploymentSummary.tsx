@@ -5,11 +5,7 @@
 import type { GeneralDeploymentSummary_deployment$key } from '../../../__generated__/GeneralDeploymentSummary_deployment.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { ExtraMountFolderLink } from '../../../components/DeploymentRevisionDetail';
-import FolderLink from '../../../components/FolderLink';
-import {
-  jsonToEntries,
-  parseModelDefinition,
-} from '../../../helper/deploymentRevisionJson';
+import { jsonToEntries } from '../../../helper/deploymentRevisionJson';
 import { startCommandOf } from '../helper/revisionRun';
 import DeploymentEndpointCard from './DeploymentEndpointCard';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -54,15 +50,6 @@ const GeneralDeploymentSummary: React.FC<{
           vfolderId
           mountDestination
         }
-        modelMountConfig {
-          vfolderId
-          mountDestination
-          vfolder {
-            entityId
-            name
-          }
-        }
-        modelDefinition
         ports {
           port
           protocol
@@ -75,18 +62,11 @@ const GeneralDeploymentSummary: React.FC<{
     deploymentFrgmt,
   );
   const revision = deployment.currentRevision ?? deployment.targetRevision;
-  const service = parseModelDefinition(revision?.modelDefinition)[0]?.service;
   const command = startCommandOf(revision);
-  const ports = revision?.ports.length
-    ? revision.ports.map((item) => `${item.port} ${item.protocol}`)
-    : service?.port
-      ? [String(service.port)]
-      : [];
-  const healthCheckPath =
-    revision?.healthCheck?.path ?? service?.healthCheck?.path;
-  // A deployment not moved to a model deployment yet mounts its model folder
-  // outside `mounts`.
-  const modelMount = revision?.modelMountConfig;
+  const ports = (revision?.ports ?? []).map(
+    (item) => `${item.port} ${item.protocol}`,
+  );
+  const healthCheckPath = revision?.healthCheck?.path;
   const mounts = revision?.mounts ?? [];
   const fallback = <Text color="secondary">-</Text>;
 
@@ -112,22 +92,8 @@ const GeneralDeploymentSummary: React.FC<{
               {jsonToEntries(revision?.environ).length}
             </MetadataListItem>
             <MetadataListItem label={t('deployment.Mounts')}>
-              {mounts.length > 0 || modelMount?.vfolderId ? (
+              {mounts.length > 0 ? (
                 <BAIFlex direction="column" align="start" gap="xxs">
-                  {modelMount?.vfolderId &&
-                  !mounts.some(
-                    (mount) => mount.vfolderId === modelMount.vfolderId,
-                  ) ? (
-                    // `vfolder` is null without the permission to read it.
-                    modelMount.vfolder ? (
-                      <FolderLink
-                        folderId={modelMount.vfolder.entityId}
-                        folderName={modelMount.vfolder.name}
-                      />
-                    ) : (
-                      <Text color="secondary">{modelMount.vfolderId}</Text>
-                    )
-                  ) : null}
                   {mounts.map((mount, index) =>
                     mount.vfolderId ? (
                       <Suspense

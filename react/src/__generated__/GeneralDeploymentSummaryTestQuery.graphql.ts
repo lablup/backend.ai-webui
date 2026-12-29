@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<63cecbde74eb2f72c937600b810e249e>>
+ * @generated SignedSource<<f880fbc0ecbb946f3dd809643afe0d62>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -36,28 +36,7 @@ v1 = {
   "name": "id",
   "storageKey": null
 },
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "vfolderId",
-  "storageKey": null
-},
-v4 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "mountDestination",
-  "storageKey": null
-},
-v5 = [
+v2 = [
   {
     "alias": null,
     "args": null,
@@ -67,7 +46,13 @@ v5 = [
     "plural": false,
     "selections": [
       (v1/*: any*/),
-      (v2/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
       {
         "alias": null,
         "args": null,
@@ -132,49 +117,21 @@ v5 = [
     "name": "mounts",
     "plural": true,
     "selections": [
-      (v3/*: any*/),
-      (v4/*: any*/)
-    ],
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ModelMountConfig",
-    "kind": "LinkedField",
-    "name": "modelMountConfig",
-    "plural": false,
-    "selections": [
-      (v3/*: any*/),
-      (v4/*: any*/),
       {
         "alias": null,
         "args": null,
-        "concreteType": "VFolder",
-        "kind": "LinkedField",
-        "name": "vfolder",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          (v2/*: any*/),
-          (v1/*: any*/)
-        ],
+        "kind": "ScalarField",
+        "name": "vfolderId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "mountDestination",
         "storageKey": null
       }
     ],
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "modelDefinition",
     "storageKey": null
   },
   {
@@ -222,103 +179,79 @@ v5 = [
   },
   (v1/*: any*/)
 ],
-v6 = {
+v3 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Int"
 },
-v7 = {
+v4 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "DeploymentRevision"
 },
-v8 = {
+v5 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "JSON"
 },
-v9 = {
+v6 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "DeploymentHealthCheck"
 },
-v10 = {
+v7 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "String"
 },
-v11 = {
+v8 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "ID"
 },
-v12 = {
+v9 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "Image"
 },
-v13 = {
+v10 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "ImageLabel"
 },
-v14 = {
+v11 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "String"
 },
-v15 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "JSON"
-},
-v16 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "ModelMountConfig"
-},
-v17 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "VFolder"
-},
-v18 = {
-  "enumValues": null,
-  "nullable": false,
-  "plural": false,
-  "type": "UUID"
-},
-v19 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "UUID"
-},
-v20 = {
+v12 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "DeploymentRevisionMount"
 },
-v21 = {
+v13 = {
+  "enumValues": null,
+  "nullable": true,
+  "plural": false,
+  "type": "UUID"
+},
+v14 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "DeploymentRevisionPort"
 },
-v22 = {
+v15 = {
   "enumValues": [
     "TCP",
     "HTTP",
@@ -378,7 +311,7 @@ return {
             "kind": "LinkedField",
             "name": "currentRevision",
             "plural": false,
-            "selections": (v5/*: any*/),
+            "selections": (v2/*: any*/),
             "storageKey": null
           },
           {
@@ -388,7 +321,7 @@ return {
             "kind": "LinkedField",
             "name": "targetRevision",
             "plural": false,
-            "selections": (v5/*: any*/),
+            "selections": (v2/*: any*/),
             "storageKey": null
           },
           {
@@ -430,7 +363,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bcbdd14dc6bde9d27ff637e59c458596",
+    "cacheID": "78d577f85eba0a613ddf1811c6b8b22b",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -446,76 +379,60 @@ return {
           "plural": false,
           "type": "DeploymentAccessTokenPage"
         },
-        "deployment.accessTokens.totalCount": (v6/*: any*/),
-        "deployment.currentRevision": (v7/*: any*/),
-        "deployment.currentRevision.environ": (v8/*: any*/),
-        "deployment.currentRevision.healthCheck": (v9/*: any*/),
-        "deployment.currentRevision.healthCheck.path": (v10/*: any*/),
-        "deployment.currentRevision.id": (v11/*: any*/),
-        "deployment.currentRevision.image": (v12/*: any*/),
-        "deployment.currentRevision.image.architecture": (v10/*: any*/),
-        "deployment.currentRevision.image.id": (v11/*: any*/),
-        "deployment.currentRevision.image.labels": (v13/*: any*/),
-        "deployment.currentRevision.image.labels.key": (v10/*: any*/),
-        "deployment.currentRevision.image.labels.value": (v10/*: any*/),
-        "deployment.currentRevision.image.name": (v10/*: any*/),
-        "deployment.currentRevision.image.tag": (v14/*: any*/),
-        "deployment.currentRevision.modelDefinition": (v15/*: any*/),
-        "deployment.currentRevision.modelMountConfig": (v16/*: any*/),
-        "deployment.currentRevision.modelMountConfig.mountDestination": (v10/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder": (v17/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.entityId": (v18/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.id": (v11/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.name": (v10/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolderId": (v19/*: any*/),
-        "deployment.currentRevision.mounts": (v20/*: any*/),
-        "deployment.currentRevision.mounts.mountDestination": (v14/*: any*/),
-        "deployment.currentRevision.mounts.vfolderId": (v19/*: any*/),
-        "deployment.currentRevision.ports": (v21/*: any*/),
-        "deployment.currentRevision.ports.port": (v6/*: any*/),
-        "deployment.currentRevision.ports.protocol": (v22/*: any*/),
-        "deployment.currentRevision.startupCommand": (v14/*: any*/),
-        "deployment.id": (v11/*: any*/),
+        "deployment.accessTokens.totalCount": (v3/*: any*/),
+        "deployment.currentRevision": (v4/*: any*/),
+        "deployment.currentRevision.environ": (v5/*: any*/),
+        "deployment.currentRevision.healthCheck": (v6/*: any*/),
+        "deployment.currentRevision.healthCheck.path": (v7/*: any*/),
+        "deployment.currentRevision.id": (v8/*: any*/),
+        "deployment.currentRevision.image": (v9/*: any*/),
+        "deployment.currentRevision.image.architecture": (v7/*: any*/),
+        "deployment.currentRevision.image.id": (v8/*: any*/),
+        "deployment.currentRevision.image.labels": (v10/*: any*/),
+        "deployment.currentRevision.image.labels.key": (v7/*: any*/),
+        "deployment.currentRevision.image.labels.value": (v7/*: any*/),
+        "deployment.currentRevision.image.name": (v7/*: any*/),
+        "deployment.currentRevision.image.tag": (v11/*: any*/),
+        "deployment.currentRevision.mounts": (v12/*: any*/),
+        "deployment.currentRevision.mounts.mountDestination": (v11/*: any*/),
+        "deployment.currentRevision.mounts.vfolderId": (v13/*: any*/),
+        "deployment.currentRevision.ports": (v14/*: any*/),
+        "deployment.currentRevision.ports.port": (v3/*: any*/),
+        "deployment.currentRevision.ports.protocol": (v15/*: any*/),
+        "deployment.currentRevision.startupCommand": (v11/*: any*/),
+        "deployment.id": (v8/*: any*/),
         "deployment.openToPublic": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "Boolean"
         },
-        "deployment.targetRevision": (v7/*: any*/),
-        "deployment.targetRevision.environ": (v8/*: any*/),
-        "deployment.targetRevision.healthCheck": (v9/*: any*/),
-        "deployment.targetRevision.healthCheck.path": (v10/*: any*/),
-        "deployment.targetRevision.id": (v11/*: any*/),
-        "deployment.targetRevision.image": (v12/*: any*/),
-        "deployment.targetRevision.image.architecture": (v10/*: any*/),
-        "deployment.targetRevision.image.id": (v11/*: any*/),
-        "deployment.targetRevision.image.labels": (v13/*: any*/),
-        "deployment.targetRevision.image.labels.key": (v10/*: any*/),
-        "deployment.targetRevision.image.labels.value": (v10/*: any*/),
-        "deployment.targetRevision.image.name": (v10/*: any*/),
-        "deployment.targetRevision.image.tag": (v14/*: any*/),
-        "deployment.targetRevision.modelDefinition": (v15/*: any*/),
-        "deployment.targetRevision.modelMountConfig": (v16/*: any*/),
-        "deployment.targetRevision.modelMountConfig.mountDestination": (v10/*: any*/),
-        "deployment.targetRevision.modelMountConfig.vfolder": (v17/*: any*/),
-        "deployment.targetRevision.modelMountConfig.vfolder.entityId": (v18/*: any*/),
-        "deployment.targetRevision.modelMountConfig.vfolder.id": (v11/*: any*/),
-        "deployment.targetRevision.modelMountConfig.vfolder.name": (v10/*: any*/),
-        "deployment.targetRevision.modelMountConfig.vfolderId": (v19/*: any*/),
-        "deployment.targetRevision.mounts": (v20/*: any*/),
-        "deployment.targetRevision.mounts.mountDestination": (v14/*: any*/),
-        "deployment.targetRevision.mounts.vfolderId": (v19/*: any*/),
-        "deployment.targetRevision.ports": (v21/*: any*/),
-        "deployment.targetRevision.ports.port": (v6/*: any*/),
-        "deployment.targetRevision.ports.protocol": (v22/*: any*/),
-        "deployment.targetRevision.startupCommand": (v14/*: any*/),
-        "deployment.url": (v14/*: any*/)
+        "deployment.targetRevision": (v4/*: any*/),
+        "deployment.targetRevision.environ": (v5/*: any*/),
+        "deployment.targetRevision.healthCheck": (v6/*: any*/),
+        "deployment.targetRevision.healthCheck.path": (v7/*: any*/),
+        "deployment.targetRevision.id": (v8/*: any*/),
+        "deployment.targetRevision.image": (v9/*: any*/),
+        "deployment.targetRevision.image.architecture": (v7/*: any*/),
+        "deployment.targetRevision.image.id": (v8/*: any*/),
+        "deployment.targetRevision.image.labels": (v10/*: any*/),
+        "deployment.targetRevision.image.labels.key": (v7/*: any*/),
+        "deployment.targetRevision.image.labels.value": (v7/*: any*/),
+        "deployment.targetRevision.image.name": (v7/*: any*/),
+        "deployment.targetRevision.image.tag": (v11/*: any*/),
+        "deployment.targetRevision.mounts": (v12/*: any*/),
+        "deployment.targetRevision.mounts.mountDestination": (v11/*: any*/),
+        "deployment.targetRevision.mounts.vfolderId": (v13/*: any*/),
+        "deployment.targetRevision.ports": (v14/*: any*/),
+        "deployment.targetRevision.ports.port": (v3/*: any*/),
+        "deployment.targetRevision.ports.protocol": (v15/*: any*/),
+        "deployment.targetRevision.startupCommand": (v11/*: any*/),
+        "deployment.url": (v11/*: any*/)
       }
     },
     "name": "GeneralDeploymentSummaryTestQuery",
     "operationKind": "query",
-    "text": "query GeneralDeploymentSummaryTestQuery {\n  deployment(id: \"deployment\") {\n    ...GeneralDeploymentSummary_deployment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment DeploymentEndpointCard_deployment on Deployment {\n  url\n  openToPublic\n  accessTokens {\n    totalCount\n  }\n}\n\nfragment GeneralDeploymentSummary_deployment on Deployment {\n  currentRevision {\n    image {\n      id\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n    startupCommand\n    environ\n    mounts {\n      vfolderId\n      mountDestination\n    }\n    modelMountConfig {\n      vfolderId\n      mountDestination\n      vfolder {\n        entityId\n        name\n        id\n      }\n    }\n    modelDefinition\n    ports {\n      port\n      protocol\n    }\n    healthCheck {\n      path\n    }\n    id\n  }\n  targetRevision {\n    image {\n      id\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n    startupCommand\n    environ\n    mounts {\n      vfolderId\n      mountDestination\n    }\n    modelMountConfig {\n      vfolderId\n      mountDestination\n      vfolder {\n        entityId\n        name\n        id\n      }\n    }\n    modelDefinition\n    ports {\n      port\n      protocol\n    }\n    healthCheck {\n      path\n    }\n    id\n  }\n  ...DeploymentEndpointCard_deployment\n}\n"
+    "text": "query GeneralDeploymentSummaryTestQuery {\n  deployment(id: \"deployment\") {\n    ...GeneralDeploymentSummary_deployment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment DeploymentEndpointCard_deployment on Deployment {\n  url\n  openToPublic\n  accessTokens {\n    totalCount\n  }\n}\n\nfragment GeneralDeploymentSummary_deployment on Deployment {\n  currentRevision {\n    image {\n      id\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n    startupCommand\n    environ\n    mounts {\n      vfolderId\n      mountDestination\n    }\n    ports {\n      port\n      protocol\n    }\n    healthCheck {\n      path\n    }\n    id\n  }\n  targetRevision {\n    image {\n      id\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n    startupCommand\n    environ\n    mounts {\n      vfolderId\n      mountDestination\n    }\n    ports {\n      port\n      protocol\n    }\n    healthCheck {\n      path\n    }\n    id\n  }\n  ...DeploymentEndpointCard_deployment\n}\n"
   }
 };
 })();
