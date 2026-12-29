@@ -1,2 +1,7 @@
 {
+  "src/pages/WebUISettingsPage/helper/sizeSetting.ts": {
+    "bai/no-rounded-size-value": {
+      "count": 1
+    }
+  }
 }
