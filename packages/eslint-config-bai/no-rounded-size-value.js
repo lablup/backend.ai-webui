@@ -1,6 +1,6 @@
 import { baiPlugin } from "./plugin.js";
 
-// `convertToBinaryUnit(...).value` is cut to two decimals: writing it to a form
+// `convertToBinaryUnit(...).value` is rounded to two decimals: writing it to a form
 // or a request changes the stored size (ADR 0072).
 const CONVERTER = "convertToBinaryUnit";
 
