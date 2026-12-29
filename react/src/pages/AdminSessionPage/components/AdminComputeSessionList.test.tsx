@@ -105,8 +105,7 @@ const renderList = async () => {
   await screen.findByRole('link', { name: 'running' });
 };
 
-const row = (name: string) =>
-  screen.getByRole('link', { name }).closest('tr')!;
+const row = (name: string) => screen.getByRole('link', { name }).closest('tr')!;
 
 const terminateAction = async (name: string) => {
   await userEvent.click(
