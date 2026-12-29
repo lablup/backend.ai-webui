@@ -24,11 +24,11 @@ type AddRevisionModalProps = Omit<
   'hasNoPresets'
 >;
 
-interface PresetCountReaderProps extends AddRevisionModalProps {
+interface PreloadedAddRevisionModalProps extends AddRevisionModalProps {
   presetCountQueryRef: PreloadedQuery<PreloadedAddRevisionModalPresetCountQuery>;
 }
 
-const PresetCountReader: React.FC<PresetCountReaderProps> = ({
+const PresetCountReader: React.FC<PreloadedAddRevisionModalProps> = ({
   presetCountQueryRef,
   ...modalProps
 }) => {
@@ -44,13 +44,6 @@ const PresetCountReader: React.FC<PresetCountReaderProps> = ({
   );
 };
 
-interface PreloadedAddRevisionModalProps extends AddRevisionModalProps {
-  presetCountQueryRef:
-    | PreloadedQuery<PreloadedAddRevisionModalPresetCountQuery>
-    | null
-    | undefined;
-}
-
 /**
  * The Add Revision modal, opened with an already requested preset count.
  * Call the query loader and set `open` in one transition: the opener keeps its
@@ -60,7 +53,6 @@ const PreloadedAddRevisionModal: React.FC<PreloadedAddRevisionModalProps> = ({
   presetCountQueryRef,
   ...modalProps
 }) => {
-  if (!presetCountQueryRef) return null;
   return (
     // A failed count is expected and not fatal: the preset select reports its
     // own state, so the modal opens with the form.

@@ -225,7 +225,7 @@ const DeploymentRevisionHistoryTab: React.FC<
   // The revision the Add Revision modal copies from; non-null opens the modal.
   const [sourceRevisionFrgmt, setSourceRevisionFrgmt] =
     useState<RevisionNode | null>(null);
-  const [presetCountQueryRef, loadPresetCount] =
+  const [presetCountQueryRef, loadPresetCount, disposePresetCount] =
     useQueryLoader<PreloadedAddRevisionModalPresetCountQuery>(
       AddRevisionPresetCountQuery,
     );
@@ -1076,7 +1076,7 @@ const DeploymentRevisionHistoryTab: React.FC<
           instead of a loading-modal shell that then swaps for the real modal.
           Mirrors `DeploymentDetailPage` / `VFolderNodesV2`. */}
       <Suspense fallback={null}>
-        <BAIUnmountAfterClose>
+        {presetCountQueryRef != null && (
           <PreloadedAddRevisionModal
             open={!!sourceRevisionFrgmt}
             presetCountQueryRef={presetCountQueryRef}
@@ -1084,10 +1084,11 @@ const DeploymentRevisionHistoryTab: React.FC<
             sourceRevisionFrgmt={sourceRevisionFrgmt}
             onRequestClose={(success) => {
               setSourceRevisionFrgmt(null);
+              disposePresetCount();
               if (success) handleRefresh();
             }}
           />
-        </BAIUnmountAfterClose>
+        )}
       </Suspense>
     </>
   );

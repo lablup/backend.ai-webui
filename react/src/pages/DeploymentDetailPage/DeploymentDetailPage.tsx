@@ -187,7 +187,7 @@ const DeploymentDetailPage: React.FC = () => {
     addRevisionOpen,
     { setLeft: closeAddRevision, setRight: showAddRevision },
   ] = useToggle(false);
-  const [presetCountQueryRef, loadPresetCount] =
+  const [presetCountQueryRef, loadPresetCount, disposePresetCount] =
     useQueryLoader<PreloadedAddRevisionModalPresetCountQuery>(
       AddRevisionPresetCountQuery,
     );
@@ -446,6 +446,7 @@ const DeploymentDetailPage: React.FC = () => {
     createdRevision?: DeploymentAddRevisionModalCreatedRevision | null,
   ) => {
     closeAddRevision();
+    disposePresetCount();
     if (success) {
       // Open the detail drawer for the revision that was just created so the
       // user immediately sees the persisted configuration (FR-3005). The
@@ -668,14 +669,14 @@ const DeploymentDetailPage: React.FC = () => {
       </BAIUnmountAfterClose>
       {/* No Suspense boundary here: every opener runs in a transition, and
           each lazy `*Select` inside the modal has its own boundary. */}
-      <BAIUnmountAfterClose>
+      {presetCountQueryRef != null && (
         <PreloadedAddRevisionModal
           open={addRevisionOpen}
           presetCountQueryRef={presetCountQueryRef}
           onRequestClose={handleAddRevisionRequestClose}
           deploymentFrgmt={deployment}
         />
-      </BAIUnmountAfterClose>
+      )}
       {/* Detail drawer auto-opened right after a revision is created. It
           renders from the mutation response fragment held in
           `createdRevisionFrgmt`, independent of the configuration section's
