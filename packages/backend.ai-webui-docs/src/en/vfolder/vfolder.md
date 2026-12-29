@@ -88,7 +88,7 @@ A new folder's **Default mount permission** is **Read only**. To change it, clic
 :::note
 To create a folder for yourself only, select **My Project** as the **Target Project**. If the field is not shown, the folder is created in the project selected in the top bar.
 
-If you do not have permission to create folders in the current project, a warning appears and **Create** is disabled. If the **Target Project** field is shown, select **My Project** to create the folder there instead.
+If you do not have permission to create folders in the current project, an error message appears and clicking **Create** does not create the folder. If the **Target Project** field is shown, select **My Project** to create the folder there instead. If a message says that your permission could not be checked, click **Try again** in the message, or click **Create** again if the message has no such button.
 :::
 
 The folders created here can be [mounted](#session-mounts) when creating a compute session. Folders are mounted
@@ -192,7 +192,8 @@ You can filter the log by **Time**, **Action**, **Operation**, **Result**, and *
 
 If you have permission to rename the storage folder, click the folder name to
 open the folder explorer and click the **Edit** button next to the folder name
-at the top of the explorer.
+at the top of the explorer. The button is not shown if you do not have
+permission to rename the folder.
 
 ![](../images/rename_vfolder.webp)
 
