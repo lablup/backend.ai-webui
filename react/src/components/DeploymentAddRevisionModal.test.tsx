@@ -165,8 +165,12 @@ vi.mock('./ImageEnvironmentSelectFormItems', async () => {
       ),
   };
 });
-vi.mock('./RuntimeParameterFormSection', () => ({
-  default: () => null,
+vi.mock('./RuntimeParameterFormSection', async () => ({
+  default: (props: any) => (
+    <output data-testid="mock-runtime-params">
+      {JSON.stringify(props.initialPresetValues ?? [])}
+    </output>
+  ),
   RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
 }));
 vi.mock('./EnvVarFormList', () => ({ default: () => null }));
@@ -251,7 +255,6 @@ type DeploymentMock = {
   resourceGroup: { name: string };
   projectId: string;
   project: { name: string; type: string } | null;
-  managedBy?: null;
 };
 
 const TestRenderer: React.FC<{ fromCurrentRevision?: boolean }> = ({
@@ -263,6 +266,8 @@ const TestRenderer: React.FC<{ fromCurrentRevision?: boolean }> = ({
       @relay_test_operation {
         deployment(id: $id) {
           ...DeploymentAddRevisionModal_deployment
+        }
+        modelDeployment(id: $id) {
           currentRevision {
             ...DeploymentAddRevisionModal_revisionSource
           }
@@ -277,23 +282,49 @@ const TestRenderer: React.FC<{ fromCurrentRevision?: boolean }> = ({
       open
       deploymentFrgmt={data.deployment}
       sourceRevisionFrgmt={
-        fromCurrentRevision ? data.deployment.currentRevision : null
+        fromCurrentRevision ? data.modelDeployment?.currentRevision : null
       }
       onRequestClose={vi.fn()}
     />
   );
 };
 
-const renderModal = (deployment: DeploymentMock) => {
+/** Answers the two queries on mount: the test's own and the modal's. */
+const queueQueryResolvers = (
+  environment: RelayMockEnvironment,
+  resolvers: object,
+  { failsCurrentRevision = false } = {},
+) => {
+  [0, 1].forEach(() =>
+    environment.mock.queueOperationResolver((operation) =>
+      failsCurrentRevision &&
+      operation.request.node.operation.name ===
+        'DeploymentAddRevisionModalCurrentRevisionQuery'
+        ? {
+            data: { modelDeployment: null },
+            errors: [{ message: 'Deployment not found' }],
+          }
+        : MockPayloadGenerator.generate(operation, resolvers),
+    ),
+  );
+};
+
+const renderModal = (
+  deployment: DeploymentMock,
+  options?: { failsCurrentRevision: boolean },
+) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const queryClient = new QueryClient();
-  environment.mock.queueOperationResolver((operation) =>
-    MockPayloadGenerator.generate(operation, {
+  queueQueryResolvers(
+    environment,
+    {
       // Keep the "Load current revision" path quiet: no current revision.
       JSON: () => ({}),
-      Deployment: () => ({ ...deployment, currentRevision: null }),
+      Deployment: () => deployment,
+      ModelDeployment: () => ({ currentRevision: null }),
       DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
-    }),
+    },
+    options,
   );
   render(
     <QueryClientProvider client={queryClient}>
@@ -313,7 +344,6 @@ const DEPLOYMENT_METADATA: DeploymentMock = {
   resourceGroup: { name: 'deployment-rg' },
   projectId: 'deployment-project-id',
   project: { name: 'deployment-project-name', type: 'GENERAL' },
-  managedBy: null,
 };
 
 describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', () => {
@@ -360,6 +390,22 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
       'data-show-project-select',
       'false',
     );
+  });
+
+  it('tells a current revision that could not be read apart from none', async () => {
+    renderModal(DEPLOYMENT_METADATA);
+    await screen.findByTestId('mock-vfolder-select');
+    expect(
+      screen.queryByText('deployment.FailedToLoadCurrentRevision'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says so when the current revision cannot be read', async () => {
+    renderModal(DEPLOYMENT_METADATA, { failsCurrentRevision: true });
+
+    expect(
+      await screen.findByText('deployment.FailedToLoadCurrentRevision'),
+    ).toBeInTheDocument();
   });
 
   it('locks the in-modal folder creation to the deployment project with a reason in the admin console', async () => {
@@ -743,8 +789,8 @@ describe('DeploymentAddRevisionModal manual image name', () => {
     });
     await waitFor(() =>
       expect(
-        findOperation('DeploymentAddRevisionModalAddMutation')?.request
-          .variables.input,
+        findOperation('DeploymentAddRevisionModalAddModelRevisionMutation')
+          ?.request.variables.input,
       ).toMatchObject({ imageId: IMAGE_ID }),
     );
   });
@@ -759,7 +805,7 @@ describe('DeploymentAddRevisionModal manual image name', () => {
       await screen.findByText('modelService.ManualImageNotFound'),
     ).toBeInTheDocument();
     expect(
-      findOperation('DeploymentAddRevisionModalAddMutation'),
+      findOperation('DeploymentAddRevisionModalAddModelRevisionMutation'),
     ).toBeUndefined();
   });
 });
@@ -788,36 +834,34 @@ describe('DeploymentAddRevisionModal mounts of a loaded revision', () => {
 
   const loadRevision = async ({
     mounts,
-    modelSubpath = null,
     fromCurrentRevision = false,
   }: {
     mounts: Array<ReturnType<typeof mount>>;
-    modelSubpath?: string | null;
     fromCurrentRevision?: boolean;
   }) => {
     const user = userEvent.setup();
     const environment: RelayMockEnvironment = createMockEnvironment();
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        JSON: () => ({}),
-        Deployment: () => ({
-          ...DEPLOYMENT_METADATA,
-          currentRevision: {
-            clusterMode: 'SINGLE_NODE',
-            clusterSize: 1,
-            resourceSlots: [],
-            presetValues: [],
-            mounts,
-            modelMountConfig: {
-              vfolderId: MODEL_ID,
-              vfolder: { entityId: MODEL_ID, name: 'llm' },
-              mountDestination: '/models',
-              subpath: modelSubpath,
-            },
+    queueQueryResolvers(environment, {
+      JSON: () => ({}),
+      Deployment: () => DEPLOYMENT_METADATA,
+      ModelDeployment: () => ({
+        currentRevision: {
+          clusterMode: 'SINGLE_NODE',
+          clusterSize: 1,
+          resourceSlots: [],
+          presetValues: [{ runtimeVariantPresetId: 'param-id', value: '2' }],
+          mounts,
+          runtimeVariantId: 'runtime-variant-id',
+          runtimeVariant: { name: 'vllm', readsVfolderConfigFiles: false },
+          modelMountConfig: {
+            vfolderId: MODEL_ID,
+            vfolder: { entityId: MODEL_ID, name: 'llm' },
+            mountDestination: '/models',
+            subpath: null,
           },
-        }),
+        },
       }),
-    );
+    });
     render(
       <QueryClientProvider client={new QueryClient()}>
         <RelayEnvironmentProvider environment={environment}>
@@ -848,82 +892,40 @@ describe('DeploymentAddRevisionModal mounts of a loaded revision', () => {
   const folders = (rows: Array<{ vfolderId: string; subpath: string }>) =>
     rows.map((row) => [row.vfolderId, row.subpath]);
 
+  // A model revision's `mounts` are the extra folders only.
   it.each([
     ['the Load current revision button', false],
     ['adding from a revision', true],
   ])(
-    'leaves the model folder out of the extra mounts through %s',
+    'fills the values of the model revision through %s',
     async (_entry, fromCurrentRevision) => {
       const { rows } = await loadRevision({
-        mounts: [mount(MODEL_ID, '/models'), mount(DATA_ID, '/home/work/data')],
+        mounts: [
+          mount(MODEL_ID, '/home/work/adapters', 'adapters'),
+          mount(DATA_ID, '/home/work/data'),
+        ],
         fromCurrentRevision,
       });
 
-      await waitFor(() => expect(folders(rows())).toEqual([[DATA_ID, '']]));
+      await waitFor(() =>
+        expect(folders(rows())).toEqual([
+          [MODEL_ID, 'adapters'],
+          [DATA_ID, ''],
+        ]),
+      );
+      expect(screen.getByTestId('mock-vfolder-select')).toHaveAttribute(
+        'data-value',
+        MODEL_ID,
+      );
+      expect(screen.getByTestId('mock-runtime-params').textContent).toContain(
+        '{"presetId":"param-id","value":"2"}',
+      );
     },
   );
-
-  it.each([
-    ['null and an empty string', null, ''],
-    ['an empty string and a dot', '', '.'],
-    ['a trailing slash', 'weights', 'weights/'],
-    ['a leading dot segment and a double slash', './a//b', 'a/b'],
-  ])(
-    'treats %s as the same subpath',
-    async (_case, modelSubpath, mountSubpath) => {
-      const { rows } = await loadRevision({
-        modelSubpath,
-        mounts: [
-          mount(MODEL_ID, '/models', mountSubpath),
-          mount(DATA_ID, '/home/work/data'),
-        ],
-      });
-
-      await waitFor(() => expect(folders(rows())).toEqual([[DATA_ID, '']]));
-    },
-  );
-
-  it('matches the model folder by folder and subpath, not by destination', async () => {
-    const { rows } = await loadRevision({
-      mounts: [mount(MODEL_ID, '/opt/model-path')],
-    });
-
-    await waitFor(() => expect(rows()).toEqual([]));
-  });
-
-  it('leaves a model folder mounted twice out altogether', async () => {
-    const { rows } = await loadRevision({
-      mounts: [mount(MODEL_ID, '/models'), mount(MODEL_ID, '/models')],
-    });
-
-    await waitFor(() => expect(rows()).toEqual([]));
-  });
-
-  it('keeps the model folder mounted from another subpath', async () => {
-    const { rows } = await loadRevision({
-      mounts: [
-        mount(MODEL_ID, '/models'),
-        mount(MODEL_ID, '/home/work/adapters', 'adapters'),
-      ],
-    });
-
-    await waitFor(() =>
-      expect(folders(rows())).toEqual([[MODEL_ID, 'adapters']]),
-    );
-  });
-
-  it('keeps the mounts of a revision whose mounts hold no model folder', async () => {
-    const { rows } = await loadRevision({
-      mounts: [mount(DATA_ID, '/home/work/data')],
-    });
-
-    await waitFor(() => expect(folders(rows())).toEqual([[DATA_ID, '']]));
-  });
 
   it('keeps each destination of a folder mounted more than once after the names arrive', async () => {
     const { environment, rows } = await loadRevision({
       mounts: [
-        mount(MODEL_ID, '/models'),
         mount(MODEL_ID, '/home/work/llm', 'base'),
         mount(MODEL_ID, '/opt/adapters', 'adapters'),
       ],
@@ -1031,19 +1033,17 @@ describe('DeploymentAddRevisionModal sizes of a loaded revision or preset', () =
       resourceOpts: shmem === undefined ? {} : { shmem },
     };
     const environment: RelayMockEnvironment = createMockEnvironment();
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        JSON: () => ({}),
-        Deployment: () => ({
-          ...DEPLOYMENT_METADATA,
-          currentRevision:
-            source === 'revision'
-              ? { ...loaded, presetValues: [], mounts: [] }
-              : null,
-        }),
-        DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
+    queueQueryResolvers(environment, {
+      JSON: () => ({}),
+      Deployment: () => DEPLOYMENT_METADATA,
+      ModelDeployment: () => ({
+        currentRevision:
+          source === 'revision'
+            ? { ...loaded, presetValues: [], mounts: [] }
+            : null,
       }),
-    );
+      DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
+    });
     render(
       <QueryClientProvider client={new QueryClient()}>
         <RelayEnvironmentProvider environment={environment}>
@@ -1111,7 +1111,9 @@ describe('DeploymentAddRevisionModal sizes of a loaded revision or preset', () =
       }),
     });
     const mutation = await waitFor(() => {
-      const operation = findOperation('DeploymentAddRevisionModalAddMutation');
+      const operation = findOperation(
+        'DeploymentAddRevisionModalAddModelRevisionMutation',
+      );
       expect(operation).toBeDefined();
       return operation!;
     });

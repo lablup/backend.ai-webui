@@ -8,10 +8,12 @@ import type { AdminDeploymentPresetSettingPageRequestedRuntimeVariantQuery } fro
 import type { AdminDeploymentPresetSettingPageResourceSlotTypesQuery } from '../../__generated__/AdminDeploymentPresetSettingPageResourceSlotTypesQuery.graphql';
 import type { AdminDeploymentPresetSettingPageRuntimeVariantsQuery } from '../../__generated__/AdminDeploymentPresetSettingPageRuntimeVariantsQuery.graphql';
 import type { AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery.graphql';
+import type { AdminDeploymentPresetSettingPageSourceModelRevisionQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSourceModelRevisionQuery.graphql';
 import type { AdminDeploymentPresetSettingPageSourceRevisionQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSourceRevisionQuery.graphql';
 import type { AdminDeploymentPresetSettingPageUpdateMutation } from '../../__generated__/AdminDeploymentPresetSettingPageUpdateMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
+import { deploymentKindOf } from '../../helper/deploymentKind';
 import {
   buildModelDefinitionJson,
   entriesToJson,
@@ -218,6 +220,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             revisionNumber
             deployment {
               name
+              managedBy
             }
             ...AdminDeploymentPresetSettingPageContent_sourceRevision
           }
@@ -229,6 +232,52 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       },
       { fetchPolicy: sourceRevisionUUID ? 'store-and-network' : 'store-only' },
     );
+
+  // The model values come from the model revision the source revision was made
+  // from, in the model deployment the address names. No match fills none.
+  const [sourceModelDeploymentIdParam] = useQueryState(
+    'sourceModelDeploymentId',
+    parseAsString,
+  );
+  const sourceModelDeploymentUUID =
+    sourceRevisionUUID &&
+    sourceModelDeploymentIdParam &&
+    isValidUUID(sourceModelDeploymentIdParam.toLowerCase())
+      ? sourceModelDeploymentIdParam.toLowerCase()
+      : null;
+  const { modelDeployment: sourceModelDeployment } =
+    useLazyLoadQuery<AdminDeploymentPresetSettingPageSourceModelRevisionQuery>(
+      graphql`
+        query AdminDeploymentPresetSettingPageSourceModelRevisionQuery(
+          $id: UUID!
+          $skip: Boolean!
+        ) {
+          modelDeployment(id: $id) @skip(if: $skip) {
+            revisions(limit: 100) {
+              items {
+                deploymentRevisionId
+                ...AdminDeploymentPresetSettingPageContent_sourceModelRevision
+              }
+            }
+          }
+        }
+      `,
+      {
+        id: sourceModelDeploymentUUID ?? '',
+        skip: !sourceModelDeploymentUUID,
+      },
+      {
+        fetchPolicy: sourceModelDeploymentUUID
+          ? 'store-and-network'
+          : 'store-only',
+      },
+    );
+  const sourceModelRevision = sourceModelDeployment?.revisions.items.find(
+    (item) => item.deploymentRevisionId === sourceRevisionUUID,
+  );
+  const lacksModelValues =
+    deploymentKindOf(sourceRevision?.deployment?.managedBy) === 'model' &&
+    !sourceModelRevision;
 
   // Create mode only: the runtime variant to select (the variant detail page
   // links here). An id of no variant is ignored.
@@ -596,12 +645,20 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
           />
         )
       ) : null}
+      {lacksModelValues ? (
+        <BAIAlert
+          type="warning"
+          showIcon
+          title={t('adminDeploymentPreset.SourceModelValuesNotFilled')}
+        />
+      ) : null}
 
       <AdminDeploymentPresetSettingPageContent
         mode={mode}
         form={form}
         presetFrgmt={presetFrgmt}
         sourceRevisionFrgmt={sourceRevision}
+        sourceModelRevisionFrgmt={sourceModelRevision}
         defaultRuntimeVariantId={defaultRuntimeVariantId}
         runtimeVariants={runtimeVariantList}
         resourceSlotTypes={resourceSlotTypeList}

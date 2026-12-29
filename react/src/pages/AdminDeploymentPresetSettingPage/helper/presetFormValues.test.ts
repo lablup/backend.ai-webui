@@ -10,6 +10,7 @@ import {
   restoreBlankedEnvironValues,
   restoreBlankedPreStartArgs,
   revisionToPresetFormValues,
+  type ModelRevisionPresetSource,
   type RevisionPresetSource,
 } from './presetFormValues';
 
@@ -26,9 +27,20 @@ const revision: RevisionPresetSource = {
     { slotName: 'mem', quantity: String(16 * 1073741824) },
     { slotName: 'cuda.shares', quantity: '0.500000' },
   ],
+  // What the server added for the source deployment.
+  environ: { HF_TOKEN: 'secret', BACKEND_MODEL_PATH: '/models' },
+  deployment: {
+    name: 'my llm',
+    managedBy: 'MODEL_DEPLOYMENT',
+    openToPublic: true,
+    replicaCount: 2,
+  },
+};
+
+const modelRevision: ModelRevisionPresetSource = {
   runtimeVariantId: 'variant-uuid',
   environ: { HF_TOKEN: 'secret' },
-  modelDefinition: {
+  modelDefinitionOverride: {
     models: [
       {
         name: 'llama',
@@ -51,7 +63,6 @@ const revision: RevisionPresetSource = {
       },
     ],
   },
-  deployment: { name: 'my llm', openToPublic: true, replicaCount: 2 },
 };
 
 describe('resourceSlotsToFormValue', () => {
@@ -97,7 +108,7 @@ describe('modelDefinitionToFormValue', () => {
 });
 
 describe('revisionToPresetFormValues', () => {
-  const values = revisionToPresetFormValues(revision);
+  const values = revisionToPresetFormValues(revision, modelRevision);
 
   it('suggests a whitespace-free name from the deployment and revision', () => {
     expect(values.name).toBe('my-llm-rev3');
@@ -136,6 +147,15 @@ describe('revisionToPresetFormValues', () => {
     });
   });
 
+  it('fills no model value without a model revision', () => {
+    const withoutModel = revisionToPresetFormValues(revision);
+
+    expect(withoutModel.runtimeVariantId).toBeUndefined();
+    expect(withoutModel.modelDefinition?.enabled).toBe(false);
+    // The deployment revision's also holds what the server added.
+    expect(withoutModel.environ).toEqual([]);
+  });
+
   it('does not seed a replica count below the field minimum', () => {
     expect(
       revisionToPresetFormValues({
@@ -148,6 +168,18 @@ describe('revisionToPresetFormValues', () => {
     expect(revisionToPresetFormValues({ revisionNumber: 1 }).name).toBe(
       undefined,
     );
+  });
+});
+
+describe('revisionToPresetFormValues of a general deployment', () => {
+  it('takes the environ of the revision', () => {
+    const { environ } = revisionToPresetFormValues({
+      environ: { BACKEND_MODEL_PATH: '/models' },
+      deployment: { managedBy: null },
+    });
+    expect(environ).toEqual([
+      { variable: 'BACKEND_MODEL_PATH', value: '/models' },
+    ]);
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c34d01b87470b9b053ea8cfd65566ed2>>
+ * @generated SignedSource<<7702e288a560e34b463c25d4a37ff332>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,10 +15,12 @@ export type DeploymentAddRevisionModalTestQuery$variables = {
 };
 export type DeploymentAddRevisionModalTestQuery$data = {
   readonly deployment: {
+    readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_deployment">;
+  } | null | undefined;
+  readonly modelDeployment: {
     readonly currentRevision: {
       readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_revisionSource">;
     } | null | undefined;
-    readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_deployment">;
   } | null | undefined;
 };
 export type DeploymentAddRevisionModalTestQuery = {
@@ -138,11 +140,22 @@ return {
             "args": null,
             "kind": "FragmentSpread",
             "name": "DeploymentAddRevisionModal_deployment"
-          },
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ModelDeployment",
+        "kind": "LinkedField",
+        "name": "modelDeployment",
+        "plural": false,
+        "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "DeploymentRevision",
+            "concreteType": "ModelRevision",
             "kind": "LinkedField",
             "name": "currentRevision",
             "plural": false,
@@ -183,13 +196,6 @@ return {
             "args": null,
             "kind": "ScalarField",
             "name": "projectId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "managedBy",
             "storageKey": null
           },
           {
@@ -244,50 +250,26 @@ return {
               (v2/*: any*/)
             ],
             "storageKey": null
-          },
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ModelDeployment",
+        "kind": "LinkedField",
+        "name": "modelDeployment",
+        "plural": false,
+        "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "DeploymentRevision",
+            "concreteType": "ModelRevision",
             "kind": "LinkedField",
             "name": "currentRevision",
             "plural": false,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ModelMountConfig",
-                "kind": "LinkedField",
-                "name": "modelMountConfig",
-                "plural": false,
-                "selections": [
-                  (v5/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "VFolder",
-                    "kind": "LinkedField",
-                    "name": "vfolder",
-                    "plural": false,
-                    "selections": [
-                      (v3/*: any*/),
-                      (v4/*: any*/),
-                      (v2/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  (v6/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "definitionPath",
-                    "storageKey": null
-                  },
-                  (v7/*: any*/)
-                ],
-                "storageKey": null
-              },
               {
                 "alias": null,
                 "args": null,
@@ -424,8 +406,43 @@ return {
               {
                 "alias": null,
                 "args": null,
+                "concreteType": "ModelMountConfig",
+                "kind": "LinkedField",
+                "name": "modelMountConfig",
+                "plural": false,
+                "selections": [
+                  (v5/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "VFolder",
+                    "kind": "LinkedField",
+                    "name": "vfolder",
+                    "plural": false,
+                    "selections": [
+                      (v3/*: any*/),
+                      (v4/*: any*/),
+                      (v2/*: any*/)
+                    ],
+                    "storageKey": null
+                  },
+                  (v6/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "definitionPath",
+                    "storageKey": null
+                  },
+                  (v7/*: any*/)
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
                 "kind": "ScalarField",
-                "name": "modelDefinition",
+                "name": "modelDefinitionOverride",
                 "storageKey": null
               },
               {
@@ -451,14 +468,15 @@ return {
               (v2/*: any*/)
             ],
             "storageKey": null
-          }
+          },
+          (v2/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "c8d8d31821cf169f62e2b4cb6e9aef93",
+    "cacheID": "dc8f40f50bdba2b4b49a862e758d83c0",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -477,130 +495,8 @@ return {
         "deployment.creator.email": (v8/*: any*/),
         "deployment.creator.entityId": (v9/*: any*/),
         "deployment.creator.id": (v10/*: any*/),
-        "deployment.currentRevision": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "DeploymentRevision"
-        },
-        "deployment.currentRevision.clusterMode": {
-          "enumValues": [
-            "SINGLE_NODE",
-            "MULTI_NODE"
-          ],
-          "nullable": false,
-          "plural": false,
-          "type": "ClusterMode"
-        },
-        "deployment.currentRevision.clusterSize": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "Int"
-        },
-        "deployment.currentRevision.environ": (v11/*: any*/),
-        "deployment.currentRevision.id": (v10/*: any*/),
-        "deployment.currentRevision.image": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "Image"
-        },
-        "deployment.currentRevision.image.architecture": (v8/*: any*/),
-        "deployment.currentRevision.image.id": (v10/*: any*/),
-        "deployment.currentRevision.image.name": (v8/*: any*/),
-        "deployment.currentRevision.modelDefinition": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "JSON"
-        },
-        "deployment.currentRevision.modelMountConfig": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "ModelMountConfig"
-        },
-        "deployment.currentRevision.modelMountConfig.definitionPath": (v12/*: any*/),
-        "deployment.currentRevision.modelMountConfig.mountDestination": (v8/*: any*/),
-        "deployment.currentRevision.modelMountConfig.subpath": (v12/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "VFolder"
-        },
-        "deployment.currentRevision.modelMountConfig.vfolder.entityId": (v9/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.id": (v10/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.name": (v8/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolderId": (v13/*: any*/),
-        "deployment.currentRevision.mounts": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "DeploymentRevisionMount"
-        },
-        "deployment.currentRevision.mounts.mountDestination": (v12/*: any*/),
-        "deployment.currentRevision.mounts.mountPermission": {
-          "enumValues": [
-            "NONE",
-            "READ_ONLY",
-            "READ_WRITE"
-          ],
-          "nullable": false,
-          "plural": false,
-          "type": "VFolderMountPermission"
-        },
-        "deployment.currentRevision.mounts.subpath": (v12/*: any*/),
-        "deployment.currentRevision.mounts.vfolderId": (v13/*: any*/),
-        "deployment.currentRevision.presetValues": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "DeploymentRevisionPresetValue"
-        },
-        "deployment.currentRevision.presetValues.runtimeVariantPresetId": (v13/*: any*/),
-        "deployment.currentRevision.presetValues.value": (v8/*: any*/),
-        "deployment.currentRevision.resourceOpts": (v11/*: any*/),
-        "deployment.currentRevision.resourceSlots": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "ResourceSlotQuantity"
-        },
-        "deployment.currentRevision.resourceSlots.quantity": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "Decimal"
-        },
-        "deployment.currentRevision.resourceSlots.slotName": (v8/*: any*/),
-        "deployment.currentRevision.revisionPresetId": (v13/*: any*/),
-        "deployment.currentRevision.runtimeVariant": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "RuntimeVariant"
-        },
-        "deployment.currentRevision.runtimeVariant.id": (v10/*: any*/),
-        "deployment.currentRevision.runtimeVariant.name": (v8/*: any*/),
-        "deployment.currentRevision.runtimeVariant.readsVfolderConfigFiles": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "Boolean"
-        },
-        "deployment.currentRevision.runtimeVariantId": (v13/*: any*/),
         "deployment.entityId": (v9/*: any*/),
         "deployment.id": (v10/*: any*/),
-        "deployment.managedBy": {
-          "enumValues": [
-            "MODEL_DEPLOYMENT"
-          ],
-          "nullable": true,
-          "plural": false,
-          "type": "DeploymentManager"
-        },
         "deployment.project": {
           "enumValues": null,
           "nullable": true,
@@ -627,16 +523,137 @@ return {
           "type": "ResourceGroup"
         },
         "deployment.resourceGroup.id": (v10/*: any*/),
-        "deployment.resourceGroup.name": (v8/*: any*/)
+        "deployment.resourceGroup.name": (v8/*: any*/),
+        "modelDeployment": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "ModelDeployment"
+        },
+        "modelDeployment.currentRevision": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "ModelRevision"
+        },
+        "modelDeployment.currentRevision.clusterMode": {
+          "enumValues": [
+            "SINGLE_NODE",
+            "MULTI_NODE"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "ClusterMode"
+        },
+        "modelDeployment.currentRevision.clusterSize": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "Int"
+        },
+        "modelDeployment.currentRevision.environ": (v11/*: any*/),
+        "modelDeployment.currentRevision.id": (v10/*: any*/),
+        "modelDeployment.currentRevision.image": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "Image"
+        },
+        "modelDeployment.currentRevision.image.architecture": (v8/*: any*/),
+        "modelDeployment.currentRevision.image.id": (v10/*: any*/),
+        "modelDeployment.currentRevision.image.name": (v8/*: any*/),
+        "modelDeployment.currentRevision.modelDefinitionOverride": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "JSON"
+        },
+        "modelDeployment.currentRevision.modelMountConfig": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "ModelMountConfig"
+        },
+        "modelDeployment.currentRevision.modelMountConfig.definitionPath": (v12/*: any*/),
+        "modelDeployment.currentRevision.modelMountConfig.mountDestination": (v8/*: any*/),
+        "modelDeployment.currentRevision.modelMountConfig.subpath": (v12/*: any*/),
+        "modelDeployment.currentRevision.modelMountConfig.vfolder": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "VFolder"
+        },
+        "modelDeployment.currentRevision.modelMountConfig.vfolder.entityId": (v9/*: any*/),
+        "modelDeployment.currentRevision.modelMountConfig.vfolder.id": (v10/*: any*/),
+        "modelDeployment.currentRevision.modelMountConfig.vfolder.name": (v8/*: any*/),
+        "modelDeployment.currentRevision.modelMountConfig.vfolderId": (v13/*: any*/),
+        "modelDeployment.currentRevision.mounts": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "DeploymentRevisionMount"
+        },
+        "modelDeployment.currentRevision.mounts.mountDestination": (v12/*: any*/),
+        "modelDeployment.currentRevision.mounts.mountPermission": {
+          "enumValues": [
+            "NONE",
+            "READ_ONLY",
+            "READ_WRITE"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "VFolderMountPermission"
+        },
+        "modelDeployment.currentRevision.mounts.subpath": (v12/*: any*/),
+        "modelDeployment.currentRevision.mounts.vfolderId": (v13/*: any*/),
+        "modelDeployment.currentRevision.presetValues": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "DeploymentRevisionPresetValue"
+        },
+        "modelDeployment.currentRevision.presetValues.runtimeVariantPresetId": (v13/*: any*/),
+        "modelDeployment.currentRevision.presetValues.value": (v8/*: any*/),
+        "modelDeployment.currentRevision.resourceOpts": (v11/*: any*/),
+        "modelDeployment.currentRevision.resourceSlots": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "ResourceSlotQuantity"
+        },
+        "modelDeployment.currentRevision.resourceSlots.quantity": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "Decimal"
+        },
+        "modelDeployment.currentRevision.resourceSlots.slotName": (v8/*: any*/),
+        "modelDeployment.currentRevision.revisionPresetId": (v13/*: any*/),
+        "modelDeployment.currentRevision.runtimeVariant": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "RuntimeVariant"
+        },
+        "modelDeployment.currentRevision.runtimeVariant.id": (v10/*: any*/),
+        "modelDeployment.currentRevision.runtimeVariant.name": (v8/*: any*/),
+        "modelDeployment.currentRevision.runtimeVariant.readsVfolderConfigFiles": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "Boolean"
+        },
+        "modelDeployment.currentRevision.runtimeVariantId": (v13/*: any*/),
+        "modelDeployment.id": (v10/*: any*/)
       }
     },
     "name": "DeploymentAddRevisionModalTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    currentRevision {\n      ...DeploymentAddRevisionModal_revisionSource\n      id\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on Deployment {\n  id\n  entityId\n  projectId\n  managedBy\n  project {\n    name\n    type\n    id\n  }\n  creator {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    id\n  }\n  modelDeployment(id: $id) {\n    currentRevision {\n      ...DeploymentAddRevisionModal_revisionSource\n      id\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on Deployment {\n  id\n  entityId\n  projectId\n  project {\n    name\n    type\n    id\n  }\n  creator {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinitionOverride\n  image {\n    id\n    name\n    architecture\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d4edea646366ab30a7b868bfd3941999";
+(node as any).hash = "108036b02f35151e30394a3454305749";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<805ae77994f34d65cf2934b000bf752d>>
+ * @generated SignedSource<<802f46fba3e42a8355da354ddec617a0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,29 +10,25 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
   readonly clusterMode: ClusterMode;
   readonly clusterSize: number;
   readonly deployment: {
+    readonly managedBy: DeploymentManager | null | undefined;
     readonly name: string;
     readonly openToPublic: boolean;
     readonly replicaCount: number;
   } | null | undefined;
   readonly environ: unknown;
   readonly imageId: string | null | undefined;
-  readonly modelDefinition: unknown | null | undefined;
-  readonly presetValues: ReadonlyArray<{
-    readonly runtimeVariantPresetId: string | null | undefined;
-    readonly value: string;
-  }>;
   readonly resourceOpts: unknown;
   readonly resourceSlots: ReadonlyArray<{
     readonly quantity: string;
     readonly slotName: string;
   }>;
   readonly revisionNumber: number;
-  readonly runtimeVariantId: string | null | undefined;
   readonly " $fragmentType": "AdminDeploymentPresetSettingPageContent_sourceRevision";
 };
 export type AdminDeploymentPresetSettingPageContent_sourceRevision$key = {
@@ -110,46 +106,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "runtimeVariantId",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "environ",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "DeploymentRevisionPresetValue",
-      "kind": "LinkedField",
-      "name": "presetValues",
-      "plural": true,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "runtimeVariantPresetId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "value",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "modelDefinition",
       "storageKey": null
     },
     {
@@ -165,6 +122,13 @@ const node: ReaderFragment = {
           "args": null,
           "kind": "ScalarField",
           "name": "name",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "managedBy",
           "storageKey": null
         },
         {
@@ -189,6 +153,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "102d336e55b8a25fe81f65490592a3eb";
+(node as any).hash = "2dfa3371dbbb4e3d3bea66dc2fff77c6";
 
 export default node;

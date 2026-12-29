@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f00bca8c99d0b0c14eff922ed6a7a1e9>>
+ * @generated SignedSource<<9e8a9e0bb11d95ffefdb01a32baf17ef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 export type AdminDeploymentPresetSettingPageSourceRevisionQuery$variables = {
   id: string;
   skip: boolean;
@@ -17,6 +18,7 @@ export type AdminDeploymentPresetSettingPageSourceRevisionQuery$variables = {
 export type AdminDeploymentPresetSettingPageSourceRevisionQuery$data = {
   readonly deploymentRevision?: {
     readonly deployment: {
+      readonly managedBy: DeploymentManager | null | undefined;
       readonly name: string;
     } | null | undefined;
     readonly id: string;
@@ -69,6 +71,13 @@ v4 = {
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "managedBy",
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -100,7 +109,8 @@ return {
                 "name": "deployment",
                 "plural": false,
                 "selections": [
-                  (v4/*: any*/)
+                  (v4/*: any*/),
+                  (v5/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -148,6 +158,7 @@ return {
                 "plural": false,
                 "selections": [
                   (v4/*: any*/),
+                  (v5/*: any*/),
                   (v2/*: any*/),
                   {
                     "alias": null,
@@ -223,46 +234,7 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "runtimeVariantId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
                 "name": "environ",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "DeploymentRevisionPresetValue",
-                "kind": "LinkedField",
-                "name": "presetValues",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "runtimeVariantPresetId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "value",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "modelDefinition",
                 "storageKey": null
               }
             ],
@@ -273,16 +245,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "20f244a286bff8a3e61e74422d5c8321",
+    "cacheID": "84e5e8c7b65d134b0561610244330e8b",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageSourceRevisionQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  deploymentRevision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      name\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {\n  revisionNumber\n  imageId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  runtimeVariantId\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelDefinition\n  deployment {\n    name\n    openToPublic\n    replicaCount\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  deploymentRevision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      name\n      managedBy\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {\n  revisionNumber\n  imageId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  environ\n  deployment {\n    name\n    managedBy\n    openToPublic\n    replicaCount\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "70d2aa0f89e42630a4421c7a3d24dde5";
+(node as any).hash = "e98f40de281c372b312b1e4c2f9fd5ee";
 
 export default node;
