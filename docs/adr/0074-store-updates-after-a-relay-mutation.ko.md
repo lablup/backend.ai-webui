@@ -43,6 +43,8 @@ flowchart TD
 ### 2. patch된 행은 목록에 남는다
 
 - **State change**: Activate나 Deactivate 동작의 mutation은 entity의 상태를 바꾸고 entity를 목록에 그대로 둔다. 이것은 delete가 아니라 update다. user의 활성화와 비활성화가 여기에 해당한다. mutation은 state field를 선택하고, 행은 보이던 목록에 새 상태로 남는다. 그 목록이 반대 상태만 보여 주더라도 그렇다.
+- **Visible action**: mutation의 이름이 아니라 page가 보여 주는 동작이 판정한다. Reservoir page의 Deactivate와 Activate는 `partialBulkDeleteArtifacts`와 `partialBulkRestoreArtifacts`를 실행하지만 state change다.
+- **Other labels**: 다른 이름의 동작은 사용자가 계속 보고 있는 행의 값을 바꾸는 것이면 update다. 목록에 행을 넣거나 목록에서 행을 빼는 것이 목적이면 3절에 해당한다.
 - **Filter and sort**: 바뀐 field가 목록의 `filter`나 `orderBy`에 들어 있어도 call site는 refetch를 보내지 않는다. 행은 제자리에 남아 사용자가 방금 저장한 값을 보여 준다.
 - **Actions offered by tab or filter**: inactive users tab의 일괄 Purge처럼 page가 선택된 tab이나 filter 때문에 제공하는 동작은 실행 전에 선택된 각 행의 상태를 확인한다. 행은 filter가 더 이상 맞지 않는 tab에 남을 수 있다.
 - **List count**: 목록의 total과 tab label의 count도 같은 규칙을 따른다. list query가 다시 실행될 때까지 값을 유지한다.
@@ -51,7 +53,7 @@ flowchart TD
 
 ### 3. create와 delete는 목록을 refetch한다
 
-- **Row added or removed**: Create, Delete, Move to trash, Restore, Purge 동작의 mutation 뒤에는 호출자가 목록을 refetch한다. 이 동작들은 모두 목록에 행을 넣거나 목록에서 행을 뺀다. server가 entity를 남겨 두고 status만 바꾸는 경우에도 같다.
+- **Row added or removed**: page가 Create, Delete, Move to trash, Restore, Purge로 보여 주는 동작의 mutation 뒤에는 호출자가 목록을 refetch한다. 이 동작들은 모두 목록에 행을 넣거나 목록에서 행을 뺀다. server가 entity를 남겨 두고 status만 바꾸는 경우에도 같다.
 - **List-editing directives**: 새 코드는 Relay의 `@appendEdge`, `@prependEdge`, `@deleteEdge`, `@deleteRecord`를 쓰지 않는다. 행의 위치는 server가 sort, filter, page로 정하고 client는 이를 계산할 수 없다. `BAIImportArtifactModal.tsx`는 이 결정 이전부터 `@appendEdge`를 쓰고 있다.
 
 ### 4. refetch를 유지하는 update
@@ -64,7 +66,7 @@ flowchart TD
 
 - **Reason comment**: update 뒤의 refetch에는 `// ModifyAgent returns only ok and msg`처럼 이유를 적은 한 줄 comment가 붙는다.
 - **Hand-written `updater`**: mutation에 넘기는 `updater`는 mutation이 보냈고 server가 그대로 저장하는 field만 store에 쓸 수 있다. server가 변형하는 값이라면 call site가 refetch한다.
-- **`invalidateRecord()`**: 둘 다 쓰지 않는 경우가 하나 있다. 여러 행이 바뀐 값을 각자의 작은 `store-or-network` query로 읽을 때는 [ADR 0063](0063-query-result-retention-between-pages.ko.md) 2절이 정한 대로 mutation의 `updater`가 그 record에 `invalidateRecord()`를 호출한다. `BAIProjectSettingModal.tsx`가 `modify_group`에 대해 이렇게 한다.
+- **`invalidateRecord()`**: 여러 행이 바뀐 값을 각자의 작은 `store-or-network` query로 읽을 때는 [ADR 0063](0063-query-result-retention-between-pages.ko.md) 2절이 정한 대로 mutation의 `updater`가 그 record에 `invalidateRecord()`도 호출한다. 이 호출은 그 작은 query들만 값을 다시 요청하게 한다. entity를 읽는 목록은 이 절에 따라 여전히 refetch한다. `BAIProjectSettingModal.tsx`는 `modify_group`에 대해 record를 invalidate하고, `ProjectPage`는 project 목록을 refetch한다.
 
 ### 5. refetch는 call site가 결정한다
 

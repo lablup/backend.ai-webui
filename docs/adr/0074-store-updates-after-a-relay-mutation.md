@@ -43,6 +43,8 @@ flowchart TD
 ### 2. A patched row stays in its list
 
 - **State change**: The mutation behind an Activate or Deactivate action changes the entity's state and keeps the entity in the list. It is an update and not a delete. Activating or deactivating a user is one. The mutation selects the state field, and the row stays in the list it was shown in, with its new state, even when that list shows only the other state.
+- **Visible action**: The action the page shows decides, not the name of the mutation. Deactivate and Activate on the Reservoir page run `partialBulkDeleteArtifacts` and `partialBulkRestoreArtifacts`, and they are state changes.
+- **Other labels**: An action with another label is an update when it changes a value on a row the user keeps looking at. It belongs to section 3 when its purpose is to put a row into the list or take one out.
 - **Filter and sort**: When the changed field is part of the list's `filter` or `orderBy`, the call site still sends no refetch. The row keeps its place and shows the values the user just saved.
 - **Actions offered by tab or filter**: An action that a page offers because of the selected tab or filter, such as the bulk Purge on the inactive users tab, checks the state of each selected row before it runs. A row can stay on a tab whose filter it no longer matches.
 - **List count**: The total of the list and a count in its tab label follow the same rule. They keep their value until the list query runs again.
@@ -51,7 +53,7 @@ flowchart TD
 
 ### 3. A create or delete refetches the list
 
-- **Row added or removed**: The caller refetches the list after the mutation behind a Create, Delete, Move to trash, Restore or Purge action. Each of them puts a row into a list or takes one out, also when the server keeps the entity and only changes its status.
+- **Row added or removed**: The caller refetches the list after the mutation behind an action the page shows as Create, Delete, Move to trash, Restore or Purge. Each of them puts a row into a list or takes one out, also when the server keeps the entity and only changes its status.
 - **List-editing directives**: New code does not use Relay's `@appendEdge`, `@prependEdge`, `@deleteEdge` or `@deleteRecord`. The server decides a row's position by sort, filter and page, and the client cannot compute it. `BAIImportArtifactModal.tsx` uses `@appendEdge` from before this decision.
 
 ### 4. Updates that keep the refetch
@@ -64,7 +66,7 @@ flowchart TD
 
 - **Reason comment**: A refetch after an update carries a one-line comment that names the reason, such as `// ModifyAgent returns only ok and msg`.
 - **Hand-written `updater`**: An `updater` passed to the mutation may write a field into the store only when the mutation sent that field and the server stores it unchanged. For a value the server transforms, the call site refetches.
-- **`invalidateRecord()`**: One case uses neither. When many rows each read the changed value through their own small `store-or-network` query, the mutation's `updater` calls `invalidateRecord()` on the record, as [ADR 0063](0063-query-result-retention-between-pages.md) section 2 decides. `BAIProjectSettingModal.tsx` does this for `modify_group`.
+- **`invalidateRecord()`**: When many rows each read the changed value through their own small `store-or-network` query, the mutation's `updater` also calls `invalidateRecord()` on the record, as [ADR 0063](0063-query-result-retention-between-pages.md) section 2 decides. The call makes only those small queries request the value again. A list that reads the entity still refetches under this section: `BAIProjectSettingModal.tsx` invalidates the record for `modify_group`, and `ProjectPage` refetches its project list.
 
 ### 5. The call site decides the refetch
 
