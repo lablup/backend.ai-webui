@@ -49,10 +49,7 @@ versiontag:
 	@sed -i -E 's/globalThis.buildNumber = "[^"]*"/globalThis.buildNumber = "${BUILD_NUMBER}"/g' index.html
 	@printf "$(YELLOW)Finished$(NC)\n"
 compile_keepversion:
-	@rm -rf build/web dist && mkdir -p build/web
-	@pnpm run copyindex && pnpm run copyresource && pnpm run copyconfig
-	@pnpm exec tsc
-	@pnpm --prefix ./react run build
+	@pnpm run build:web
 	@make compile_client_pkg
 compile: versiontag
 	@if [ ! -f "./config.toml" ]; then \
