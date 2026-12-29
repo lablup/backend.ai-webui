@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-deployment-detail-tabs",
+  "baseSha": "6c713b015576e776420b10d5c055c1dbfece616f",
+  "headSha": "cb2f6cdb8ffcab635c9890bd98e0593077861c56",
+  "adrs": [
+    {
+      "id": "0021",
+      "status": "modified",
+      "title": "Per-tab URL state for multi-tab pages",
+      "files": {
+        "en": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
