@@ -1,0 +1,27 @@
+{
+  "base": "refactor/gh-12591-compile-skipped-functions",
+  "head": "chore/gh-12592-compiler-skip-lint",
+  "baseSha": "91aa40ebe43639643f2b5a7313b21d642617fe4b",
+  "headSha": "f79eef65c6a1d369561e6ed0d5ab54514e5699f8",
+  "adrs": [
+    {
+      "id": "0075",
+      "status": "added",
+      "title": "Lint rule for functions React Compiler skips",
+      "files": {
+        "en": {
+          "path": "adr/0075-lint-rule-for-functions-react-compiler-skips.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0075-lint-rule-for-functions-react-compiler-skips.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
