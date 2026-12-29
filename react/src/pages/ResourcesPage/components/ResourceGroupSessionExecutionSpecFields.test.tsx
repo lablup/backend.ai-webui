@@ -5,6 +5,7 @@
 import {
   toKernelExecutionSpecInput,
   toSessionExecutionSpecFormValue,
+  type SessionExecutionSpecFormValue,
 } from './ResourceGroupSessionExecutionSpecFields';
 
 const slots = {
@@ -130,5 +131,46 @@ describe('accelerator slots through the form and back', () => {
     expect(toKernelExecutionSpecInput(value, slots).resources).toEqual([
       { slotName, quantity: stored },
     ]);
+  });
+});
+
+describe('rows and empty values of the kernel input', () => {
+  const inputOf = (
+    resources: Array<{ slotName: string; quantity: string }>,
+    edited: Partial<SessionExecutionSpecFormValue> = {},
+  ) =>
+    toKernelExecutionSpecInput(
+      {
+        ...toSessionExecutionSpecFormValue({ ...kernel, resources }, slots),
+        ...edited,
+      },
+      slots,
+    );
+
+  it('keeps a row whose quantity is not a number, as typed', () => {
+    expect(
+      inputOf([], {
+        resources: [{ resourceType: 'cuda.shares', quantity: ' abc ' }],
+      }).resources,
+    ).toEqual([{ slotName: 'cuda.shares', quantity: 'abc' }]);
+  });
+
+  it('sends a quantity of 0 as 0', () => {
+    const zeros = [
+      { slotName: 'cpu', quantity: '0' },
+      { slotName: 'cuda.mem', quantity: '0' },
+      { slotName: 'cuda.shares', quantity: '0' },
+    ];
+    expect(inputOf(zeros).resources).toEqual(zeros);
+  });
+
+  it('sends nothing for an absent cpu, mem and shared memory', () => {
+    const input = inputOf([]);
+    expect(input.resources).toEqual([]);
+    expect(input.sharedMemory).toBeNull();
+    expect(inputOf([], { mem: '', shmem: '' })).toMatchObject({
+      resources: [],
+      sharedMemory: null,
+    });
   });
 });

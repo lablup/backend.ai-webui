@@ -34,7 +34,11 @@ vi.mock('react-i18next', async () => {
 });
 
 vi.mock('../../../hooks/backendai', () => ({
-  useResourceSlotsDetails: () => ({ resourceSlotsInRG: {} }),
+  useResourceSlotsDetails: () => ({
+    resourceSlotsInRG: {},
+    mergedResourceSlots: {},
+    isLoading: false,
+  }),
 }));
 
 // The real fields read the slot list over REST and the image list; a button

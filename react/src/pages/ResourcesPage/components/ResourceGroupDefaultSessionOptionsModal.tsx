@@ -22,7 +22,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense, useRef } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -110,9 +110,14 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
     resourceGroupFrgmt,
   );
   const sessionProfile = resourceGroup.sessionProfile;
-  const { resourceSlotsInRG } = useResourceSlotsDetails(resourceGroup.name);
-  // The form takes its initial values once, so it mounts after the slot units.
-  const isLoadingSlots = !!sessionProfile && !resourceSlotsInRG;
+  const { mergedResourceSlots, isLoading } = useResourceSlotsDetails(
+    resourceGroup.name,
+  );
+  // Kept once the request settles, failed or not: the form reads and writes in
+  // the same units, and a retry by its fields does not unmount it.
+  const [formSlots, setFormSlots] = useState<typeof mergedResourceSlots>();
+  if (!formSlots && !isLoading) setFormSlots(mergedResourceSlots);
+  const isLoadingSlots = !!sessionProfile && !formSlots;
 
   const [commitSession, isSaving] =
     useMutation<ResourceGroupDefaultSessionOptionsModalSessionMutation>(graphql`
@@ -148,7 +153,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
         : 'SINGLE_NODE',
     sessionExecutionSpec: toSessionExecutionSpecFormValue(
       sessionProfile?.kernel,
-      resourceSlotsInRG,
+      formSlots,
     ),
   };
 
@@ -162,13 +167,10 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
         const isSessionChanged =
           merged.clusterMode !== initialValues.clusterMode ||
           !_.isEqual(
-            toKernelExecutionSpecInput(
-              merged.sessionExecutionSpec,
-              resourceSlotsInRG,
-            ),
+            toKernelExecutionSpecInput(merged.sessionExecutionSpec, formSlots),
             toKernelExecutionSpecInput(
               initialValues.sessionExecutionSpec,
-              resourceSlotsInRG,
+              formSlots,
             ),
           );
         if (!sessionProfile || !isSessionChanged) {
@@ -183,7 +185,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
               clusterMode: values.clusterMode,
               kernel: toKernelExecutionSpecInput(
                 values.sessionExecutionSpec,
-                resourceSlotsInRG,
+                formSlots,
               ),
             },
           },
