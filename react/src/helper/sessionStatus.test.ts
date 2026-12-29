@@ -7,6 +7,7 @@ import {
   getSessionKernelProgress,
   getEffectiveSessionState,
   isTerminationPending,
+  isSessionTerminable,
   isTransitionalSessionStatus,
 } from './sessionStatus';
 import { describe, expect, it } from 'vitest';
@@ -26,6 +27,31 @@ describe('termination pending', () => {
       'CANCELLED',
     );
     expect(getEffectiveSessionState('STOPPING', 'TERMINATED')).toBe('STOPPING');
+  });
+});
+
+describe('isSessionTerminable', () => {
+  it.each([
+    // state, desiredState, terminable
+    ['PENDING', 'RUNNING', true],
+    ['PENDING', 'TERMINATED', false],
+    ['CREATING', 'RUNNING', true],
+    ['RUNNING', 'RUNNING', true],
+    ['RUNNING', 'STOPPED', true],
+    ['RUNNING', null, true],
+    ['RUNNING', 'TERMINATED', false],
+    ['STOPPING', 'STOPPED', true],
+    ['STOPPING', 'TERMINATED', false],
+    ['STOPPED', 'STOPPED', true],
+    ['STOPPED', 'TERMINATED', false],
+    ['TERMINATING', 'RUNNING', false],
+    ['TERMINATING', 'TERMINATED', false],
+    ['TERMINATED', 'TERMINATED', false],
+    ['TERMINATED', 'RUNNING', false],
+    ['CANCELLED', 'TERMINATED', false],
+    ['CANCELLED', 'RUNNING', false],
+  ])('reads %s with desired %s as %s', (state, desiredState, terminable) => {
+    expect(isSessionTerminable(state, desiredState)).toBe(terminable);
   });
 });
 

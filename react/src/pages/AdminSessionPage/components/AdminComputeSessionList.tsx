@@ -19,6 +19,7 @@ import SessionNodes, {
   availableSessionSorterValues,
 } from '../../../components/SessionNodes';
 import { handleRowSelectionChange } from '../../../helper';
+import { isSessionTerminable } from '../../../helper/sessionStatus';
 import { SESSION_V2_STATUS_BUCKETS } from '../../../helper/sessionStatusBuckets';
 import { useCurrentDomain } from '../../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
@@ -144,10 +145,6 @@ const AdminComputeSessionList = () => {
       tablePaginationOption,
     };
   }, [queryParams, order, filter, tablePaginationOption]);
-
-  const isNotRunningCategory = (status?: string | null) => {
-    return status === 'TERMINATED' || status === 'CANCELLED';
-  };
 
   const unfinishedFilter: AdminSessionFilter = {
     state: {
@@ -486,7 +483,10 @@ const AdminComputeSessionList = () => {
                 preserveSelectedRowKeys: true,
                 getCheckboxProps(record) {
                   return {
-                    disabled: isNotRunningCategory(record.state),
+                    disabled: !isSessionTerminable(
+                      record.state,
+                      record.desiredState,
+                    ),
                   };
                 },
                 onChange: (selectedRowKeys) => {

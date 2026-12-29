@@ -10,7 +10,10 @@ import { SessionActionButtonsStartMutation } from '../../__generated__/SessionAc
 import { SessionActionButtonsStopMutation } from '../../__generated__/SessionActionButtonsStopMutation.graphql';
 import { App } from '../../app-shim';
 import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
-import { isTerminationPending } from '../../helper/sessionStatus';
+import {
+  isSessionTerminable,
+  isTerminationPending,
+} from '../../helper/sessionStatus';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
 import ContainerLogModal from './ContainerLogModalLazy';
@@ -75,8 +78,7 @@ const isActive = (session: SessionActionButtonsFragment$data) => {
   if (session.sessionType === 'SYSTEM') {
     return session.state === 'RUNNING';
   }
-  if (isTerminationPending(session.state, session.desiredState)) return false;
-  return !['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(session.state);
+  return isSessionTerminable(session.state, session.desiredState);
 };
 
 /**

@@ -7,6 +7,7 @@ import {
   SessionNodesFragment$key,
 } from '../__generated__/SessionNodesFragment.graphql';
 import { getRowOpenProps } from '../helper/rowOpenProps';
+import { isSessionTerminable } from '../helper/sessionStatus';
 import { useWebUINavigate } from '../hooks';
 import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -117,6 +118,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         entityId @required(action: NONE)
         name
         state
+        desiredState
         result
         resourceAllocation {
           used {
@@ -198,9 +200,6 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         title: t('session.SessionName'),
         dataIndex: 'name',
         render: (name: string, session) => {
-          const isActive = !['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(
-            session.state,
-          );
           return (
             <BAINameActionCell
               title={name}
@@ -221,7 +220,10 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
                   title: t('session.TerminateSession'),
                   icon: <PowerOffIcon />,
                   type: 'danger' as const,
-                  disabled: !isActive,
+                  disabled: !isSessionTerminable(
+                    session.state,
+                    session.desiredState,
+                  ),
                   onClick: () => setTerminateTarget(session),
                 },
               ])}

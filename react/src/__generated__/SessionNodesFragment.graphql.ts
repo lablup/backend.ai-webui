@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e2ae9bc0c07e2b4e13fe8401c4c29cbc>>
+ * @generated SignedSource<<4fb8f7cfdf836c1d6d2dd5cc45d4a041>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
 export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
 export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -19,6 +20,7 @@ export type SessionNodesFragment$data = ReadonlyArray<{
     readonly id: string;
     readonly name: string;
   }>;
+  readonly desiredState: SessionDesiredState;
   readonly domain: {
     readonly id: string;
     readonly name: string;
@@ -131,6 +133,13 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
       "storageKey": null
     },
     {
@@ -332,6 +341,6 @@ return {
 };
 })();
 
-(node as any).hash = "fcb5a89b4663624d60d6d7a84b939874";
+(node as any).hash = "baefa05dbcce23d813abdfed4f209f30";
 
 export default node;
