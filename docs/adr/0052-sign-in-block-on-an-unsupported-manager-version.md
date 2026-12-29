@@ -1,5 +1,7 @@
 # 0052 — Sign-in block on an unsupported manager version
 
+> [ADR 0073](0073-folder-dependency-direction.md) section 7 replaces one part of the **Callers** item of Decision section 5: the `onManagerSupported` callback that `LoginView` receives decides whether it preloads, not its `waitForMainLayout` prop. The **Login routes without the shell** item of ADR 0048, which the **Replaced triggers** item keeps in force, has the same replacement. The rest of this ADR stays in force.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
