@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "refactor/gh-11969-model-revision-source",
+  "baseSha": "3fc91e27e20fc1a9ff3b0a31300487e02fd499f7",
+  "headSha": "55f280eed622cce2647cffb10d8383af417950d1",
+  "adrs": [
+    {
+      "id": "0065",
+      "status": "modified",
+      "title": "Deployments listed by kind, each kind through its own API",
+      "files": {
+        "en": {
+          "path": "adr/0065-deployments-listed-by-kind.md",
+          "status": "unchanged"
+        },
+        "ko": {
+          "path": "adr/0065-deployments-listed-by-kind.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
