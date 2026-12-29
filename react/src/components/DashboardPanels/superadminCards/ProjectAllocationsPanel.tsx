@@ -7,16 +7,13 @@ import type {
   ProjectAllocationsPanelQuery,
   ProjectAllocationsPanelQuery$data,
 } from '../../../__generated__/ProjectAllocationsPanelQuery.graphql';
+import { isPermissionDenied } from '../../../helper/permissionDenied';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import ScopedCard from '../cards/ScopedCard';
 import { useFormatSlotAmount } from '../memberCards/ResourceUsageBars';
 import { toLimitUsageRows } from '../memberCards/memberCardData';
-import {
-  isPermissionDenied,
-  readPrimary,
-  type CaughtValue,
-} from '../panelPermission';
+import { readPrimary, type CaughtValue } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { useResetPageOn } from '../useResetPageOn';
 import { ProgressBar } from '@lablup/ui-common/ProgressBar';

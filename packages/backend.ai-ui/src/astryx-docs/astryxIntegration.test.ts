@@ -106,7 +106,16 @@ describe.each(componentDocs.map((file) => [stemOf(file), file]))(
       // `tsc` cover the shape — but it catches renamed and deleted props,
       // which is how these files go stale.
       const { docs } = await import(/* @vite-ignore */ file);
-      let source = readFileSync(resolve(dirname(file), `${stem}.tsx`), 'utf-8');
+      let sourceFile = resolve(dirname(file), `${stem}.tsx`);
+      let source = readFileSync(sourceFile, 'utf-8');
+      // A file that only re-exports its default is read at its target.
+      let reExport: RegExpMatchArray | null;
+      while (
+        (reExport = source.match(/^export \{ default \} from '(\.[^']+)';/m))
+      ) {
+        sourceFile = resolveModule(reExport[1], dirname(sourceFile))!;
+        source = readFileSync(sourceFile, 'utf-8');
+      }
       // An adapter over a component moved to ui-common (ADR 0009) names only
       // the props it maps; the rest are declared in ui-common's typings, one
       // file per component in the subpath's directory, plus the sibling

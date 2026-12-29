@@ -9,9 +9,9 @@
 import { BAIProjectSelectPaginatedQuery } from '../../__generated__/BAIProjectSelectPaginatedQuery.graphql';
 import { BAIProjectSelectValueQuery } from '../../__generated__/BAIProjectSelectValueQuery.graphql';
 import { combineFilters } from '../../helper';
-import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import useDebouncedDeferredValue from '../../hooks/useDebouncedDeferredValue';
 import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,

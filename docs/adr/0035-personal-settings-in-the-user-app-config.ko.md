@@ -84,7 +84,7 @@ flowchart LR
 
 ### 5. Writes are debounced and sent one at a time
 
-- **Queue**: `queueUserSettingWrite(name, value)`는 account setting 변경을 500ms debounce(`USER_SETTINGS_WRITE_DELAY_MS`)의 `createWriteQueue`(`react/src/components/DashboardPanels/writeQueue.ts`)에 넣는다. debounce 안의 변경은 batch 하나로 합치고, batch는 앞 batch가 끝난 뒤에야 시작한다.
+- **Queue**: `queueUserSettingWrite(name, value)`는 account setting 변경을 500ms debounce(`USER_SETTINGS_WRITE_DELAY_MS`)의 `createWriteQueue`(`react/src/helper/writeQueue.ts`)에 넣는다. debounce 안의 변경은 batch 하나로 합치고, batch는 앞 batch가 끝난 뒤에야 시작한다.
 - **Callers**: `SettingAtomFamily` setter의 account 분기가 `queueUserSettingWrite`를 부른다. `backendaiwebui.settings:set`과 `backendaiwebui.settings:delete` listener는 이 setter를 거쳐 도달한다.
 - **Write**: `startUserSettingsSync`가 설치한 writer는 `sendMyUserConfig`(ADR 0033)를 부른다. 이 함수는 settings 변경을 포함한 atom의 `userConfig` 전체를, 이 탭의 다른 `userConfig` 쓰기(대시보드, 테마 family) 뒤에 줄 세워 보낸다. setter가 `undefined`를 받으면 atom에서 키를 지우므로, 쓰는 `settings`에도 그 키가 없다.
 - **One read**: 로그인이 페이지 로드마다 `userConfig`를 한 번 읽는다. `startAccountUserSettingsSync`는 `myAppConfigState`에서 읽고 query를 보내지 않는다.

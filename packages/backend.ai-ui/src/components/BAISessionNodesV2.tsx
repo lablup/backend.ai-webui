@@ -2,35 +2,32 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  BAIColumnType,
-  BAIEntityLabelCell,
-  BAIFlex,
-  BAIId,
-  BAIIntervalView,
-  BAISessionClusterMode,
-  BAISessionTypeToken,
-  BAIText,
-  BAITable,
-  BAITableProps,
-  badgeVariantForStatus,
-  filterOutEmpty,
-  filterOutNullAndUndefined,
-  useIsLabelableEntityType,
-  type BAIEntityLabel,
-} from '..';
 import type {
   BAISessionNodesV2Fragment$data,
   BAISessionNodesV2Fragment$key,
   SessionState,
 } from '../__generated__/BAISessionNodesV2Fragment.graphql';
 import {
+  badgeVariantForStatus,
+  filterOutEmpty,
+  filterOutNullAndUndefined,
   convertToBinaryUnit,
   formatNumber,
   formatResourceSlotAmount,
   isBytesResourceSlot,
 } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import { useIsLabelableEntityType } from '../hooks/useLabelableEntityTypes';
+import BAIFlex from './BAIFlex';
+import BAIId from './BAIId';
+import BAIIntervalView from './BAIIntervalView';
+import BAIText from './BAIText';
+import BAITable, { type BAITableProps } from './Table/BAITable';
+import type { BAIColumnType } from './Table/tableTypes';
+import BAIEntityLabelCell from './fragments/BAIEntityLabelCell';
+import type { BAIEntityLabel } from './fragments/BAIEntityLabelTokens';
+import BAISessionClusterMode from './fragments/BAISessionClusterMode';
+import BAISessionTypeToken from './fragments/BAISessionTypeToken';
 import { useBAIResourceSlots } from './provider';
 import { Badge } from '@lablup/ui-common/Badge';
 import dayjs from 'dayjs';

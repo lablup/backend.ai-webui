@@ -33,12 +33,12 @@
  - `.destroy()` closes without firing onOk/onCancel.
  - `.update()` throws — 0 real usages repo-wide (answers/07 §1.1), kept loud.
 */
-import BAIAlertDialog from '../components/BAIAlertDialog';
 import {
   toModalPurpose,
   useBlockModalEscape,
 } from '../hooks/internal/useModalDismissal';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import BAIAlertDialog from './BAIAlertDialog';
 import { Button } from '@lablup/ui-common/Button';
 import { Layout, LayoutContent, LayoutFooter } from '@lablup/ui-common/Layout';
 import { Modal, ModalHeader } from '@lablup/ui-common/Modal';

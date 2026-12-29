@@ -3,9 +3,9 @@ import type {
   BAIScopedVFolderSelectQuery$data,
 } from '../../__generated__/BAIScopedVFolderSelectQuery.graphql';
 import type { BAIScopedVFolderSelectValueQuery } from '../../__generated__/BAIScopedVFolderSelectValueQuery.graphql';
-import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import useDebouncedDeferredValue from '../../hooks/useDebouncedDeferredValue';
 import type {
   VFolderFilter,
   VFolderScope,

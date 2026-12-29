@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { createWriteQueue, type WriteBatch } from '../../helper/writeQueue';
 import type { DashboardPageConfig, PanelPage } from './types';
-import { createWriteQueue, type WriteBatch } from './writeQueue';
 import * as _ from 'lodash-es';
 
 export const DASHBOARD_WRITE_DELAY_MS = 800;

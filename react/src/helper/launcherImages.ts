@@ -6,7 +6,7 @@ import type { launcherImagesImageFragment$key } from '../__generated__/launcherI
 import type { launcherImagesNamespacesQuery } from '../__generated__/launcherImagesNamespacesQuery.graphql';
 import type { launcherImagesPublicQuery } from '../__generated__/launcherImagesPublicQuery.graphql';
 import type { launcherImagesScopedQuery } from '../__generated__/launcherImagesScopedQuery.graphql';
-import { thrownPermissionDeniedCode } from '../components/DashboardPanels/panelPermission';
+import { thrownPermissionDeniedCode } from './permissionDenied';
 import { parseImageTag } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql, readInlineData } from 'react-relay';

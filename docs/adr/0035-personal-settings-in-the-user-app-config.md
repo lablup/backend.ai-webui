@@ -84,7 +84,7 @@ flowchart LR
 
 ### 5. Writes are debounced and sent one at a time
 
-- **Queue**: `queueUserSettingWrite(name, value)` puts a change of an account setting into a `createWriteQueue` (`react/src/components/DashboardPanels/writeQueue.ts`) with a 500ms debounce (`USER_SETTINGS_WRITE_DELAY_MS`). Changes within the debounce are joined into one batch, and a batch starts only after the previous one finished.
+- **Queue**: `queueUserSettingWrite(name, value)` puts a change of an account setting into a `createWriteQueue` (`react/src/helper/writeQueue.ts`) with a 500ms debounce (`USER_SETTINGS_WRITE_DELAY_MS`). Changes within the debounce are joined into one batch, and a batch starts only after the previous one finished.
 - **Callers**: The account branch of the `SettingAtomFamily` setter calls `queueUserSettingWrite`. The `backendaiwebui.settings:set` and `backendaiwebui.settings:delete` listeners reach it through that setter.
 - **Write**: `startUserSettingsSync` installs a writer that calls `sendMyUserConfig` (ADR 0033), which sends the atom's whole `userConfig`, the settings changes included, behind this tab's other `userConfig` writes (the dashboard, the theme family). A setter given `undefined` removes the key from the atom, so the written `settings` no longer has it.
 - **One read**: sign-in reads `userConfig` once per page load. `startAccountUserSettingsSync` reads it from `myAppConfigState` and sends no query.

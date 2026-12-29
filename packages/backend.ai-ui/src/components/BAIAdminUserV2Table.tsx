@@ -1,23 +1,19 @@
-import {
-  type BAIEntityLabel,
-  BAIColumnType,
-  BAIEntityLabelTargetCell,
-  BAIFlex,
-  BAIQuestionIconWithTooltip,
-  BAITable,
-  BAITableProps,
-  BAITokenList,
-  BAIText,
-  BAIBooleanToken,
-  filterOutEmpty,
-  filterOutNullAndUndefined,
-  useIsLabelableEntityType,
-} from '..';
 import type {
   BAIAdminUserV2TableFragment$data,
   BAIAdminUserV2TableFragment$key,
 } from '../__generated__/BAIAdminUserV2TableFragment.graphql';
+import { filterOutEmpty, filterOutNullAndUndefined } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import { useIsLabelableEntityType } from '../hooks/useLabelableEntityTypes';
+import BAIBooleanToken from './BAIBooleanToken';
+import BAIFlex from './BAIFlex';
+import BAIQuestionIconWithTooltip from './BAIQuestionIconWithTooltip';
+import BAIText from './BAIText';
+import BAITokenList from './BAITokenList';
+import BAITable, { type BAITableProps } from './Table/BAITable';
+import type { BAIColumnType } from './Table/tableTypes';
+import BAIEntityLabelTargetCell from './fragments/BAIEntityLabelTargetCell';
+import type { BAIEntityLabel } from './fragments/BAIEntityLabelTokens';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React from 'react';

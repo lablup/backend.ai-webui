@@ -2,9 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { PermissionDeniedError } from '../../helper/permissionDenied';
 import DashboardPanelContent from './DashboardPanelContent';
 import { DashboardResourceGroupsContext } from './DashboardResourceGroups';
-import { DeniedPanelsContext, PermissionDeniedError } from './panelPermission';
+import { DeniedPanelsContext } from './panelPermission';
 import { effectivePanelSettings } from './panelSettingOverrides';
 import type { PanelDefinition, PersistedPanelV2 } from './types';
 import { render, screen } from '@testing-library/react';

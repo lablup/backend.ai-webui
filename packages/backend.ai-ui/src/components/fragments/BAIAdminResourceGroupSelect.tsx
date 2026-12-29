@@ -12,9 +12,9 @@ import {
 } from '../../__generated__/BAIAdminResourceGroupSelectPaginatedQuery.graphql';
 import { BAIAdminResourceGroupSelectValueQuery } from '../../__generated__/BAIAdminResourceGroupSelectValueQuery.graphql';
 import { combineFilters } from '../../helper';
-import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import useDebouncedDeferredValue from '../../hooks/useDebouncedDeferredValue';
 import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,

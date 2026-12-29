@@ -1,17 +1,15 @@
-import {
-  BAIColumnsType,
-  BAIColumnType,
-  BAITable,
-  BAITableProps,
-  convertToDecimalUnit,
-  filterOutEmpty,
-  filterOutNullAndUndefined,
-} from '..';
 import type {
   BAIStoragePolicyV2TableFragment$data,
   BAIStoragePolicyV2TableFragment$key,
 } from '../__generated__/BAIStoragePolicyV2TableFragment.graphql';
+import {
+  convertToDecimalUnit,
+  filterOutEmpty,
+  filterOutNullAndUndefined,
+} from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import BAITable, { type BAITableProps } from './Table/BAITable';
+import type { BAIColumnsType, BAIColumnType } from './Table/tableTypes';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';

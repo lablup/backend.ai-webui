@@ -1,17 +1,13 @@
-import {
-  BAIBooleanToken,
-  BAIColumnsType,
-  BAIColumnType,
-  BAITable,
-  BAITableProps,
-  BAIText,
-  filterOutNullAndUndefined,
-} from '..';
 import type {
   BAIAdminRetentionPolicyTableFragment$data,
   BAIAdminRetentionPolicyTableFragment$key,
 } from '../__generated__/BAIAdminRetentionPolicyTableFragment.graphql';
+import { filterOutNullAndUndefined } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import BAIBooleanToken from './BAIBooleanToken';
+import BAIText from './BAIText';
+import BAITable, { type BAITableProps } from './Table/BAITable';
+import type { BAIColumnsType, BAIColumnType } from './Table/tableTypes';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';

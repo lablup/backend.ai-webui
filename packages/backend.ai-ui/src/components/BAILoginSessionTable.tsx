@@ -1,16 +1,11 @@
-import {
-  BAIColumnsType,
-  BAIColumnType,
-  BAITable,
-  BAITableProps,
-  filterOutEmpty,
-  filterOutNullAndUndefined,
-} from '..';
 import type {
   BAILoginSessionTableFragment$data,
   BAILoginSessionTableFragment$key,
 } from '../__generated__/BAILoginSessionTableFragment.graphql';
+import { filterOutEmpty, filterOutNullAndUndefined } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import BAITable, { type BAITableProps } from './Table/BAITable';
+import type { BAIColumnsType, BAIColumnType } from './Table/tableTypes';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';

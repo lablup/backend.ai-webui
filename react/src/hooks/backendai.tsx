@@ -5,8 +5,8 @@
 import { useSuspendedBackendaiClient } from '.';
 import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
 import type { backendaiResourceSlotTypesQuery } from '../__generated__/backendaiResourceSlotTypesQuery.graphql';
-import { thrownPermissionDeniedCode } from '../components/DashboardPanels/panelPermission';
 import { maskUserIdentity } from '../helper';
+import { thrownPermissionDeniedCode } from '../helper/permissionDenied';
 import { roleFromV2, type UserRole } from '../helper/userRole';
 import { useSuspenseTanQuery, useTanQuery } from './reactQueryAlias';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';

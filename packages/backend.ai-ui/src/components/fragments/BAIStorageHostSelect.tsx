@@ -10,9 +10,9 @@
 import { BAIStorageHostSelectPaginatedQuery } from '../../__generated__/BAIStorageHostSelectPaginatedQuery.graphql';
 import { BAIStorageHostSelectValueQuery } from '../../__generated__/BAIStorageHostSelectValueQuery.graphql';
 import { combineFilters } from '../../helper';
-import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import useDebouncedDeferredValue from '../../hooks/useDebouncedDeferredValue';
 import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
