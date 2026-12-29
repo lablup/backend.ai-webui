@@ -7,6 +7,7 @@ import type {
   ModelConfigFormValue,
   ModelDefinitionFormValue,
 } from '../../../components/AdminDeploymentPresetFormTypes';
+import { deploymentKindOf } from '../../../helper/deploymentKind';
 import {
   jsonToEntries,
   parseModelDefinition,
@@ -40,6 +41,7 @@ export interface RevisionPresetSource {
   readonly environ?: unknown;
   readonly deployment?: Maybe<{
     readonly name?: Maybe<string>;
+    readonly managedBy?: Maybe<string>;
     readonly openToPublic?: Maybe<boolean>;
     readonly replicaCount?: Maybe<number>;
   }>;
@@ -178,6 +180,11 @@ export const revisionToPresetFormValues = (
     revision.revisionNumber != null ? `-rev${revision.revisionNumber}` : '';
   const clusterMode = revision.clusterMode;
   const replicaCount = revision.deployment?.replicaCount;
+  // A model deployment's revision also holds the variables the server adds.
+  const environ =
+    deploymentKindOf(revision.deployment?.managedBy) === 'model'
+      ? modelRevision?.environ
+      : revision.environ;
   return {
     // Preset names reject whitespace.
     name: deploymentName
@@ -191,8 +198,7 @@ export const revisionToPresetFormValues = (
         : undefined,
     clusterSize: revision.clusterSize ?? undefined,
     ...resourceSlotsToFormValue(revision.resourceSlots),
-    // A model revision's leaves out what the server adds to its revision.
-    environ: jsonToEntries((modelRevision ?? revision).environ).map((e) => ({
+    environ: jsonToEntries(environ).map((e) => ({
       variable: e.name,
       value: e.value,
     })),

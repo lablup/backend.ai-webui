@@ -29,7 +29,12 @@ const revision: RevisionPresetSource = {
   ],
   // What the server added for the source deployment.
   environ: { HF_TOKEN: 'secret', BACKEND_MODEL_PATH: '/models' },
-  deployment: { name: 'my llm', openToPublic: true, replicaCount: 2 },
+  deployment: {
+    name: 'my llm',
+    managedBy: 'MODEL_DEPLOYMENT',
+    openToPublic: true,
+    replicaCount: 2,
+  },
 };
 
 const modelRevision: ModelRevisionPresetSource = {
@@ -147,10 +152,8 @@ describe('revisionToPresetFormValues', () => {
 
     expect(withoutModel.runtimeVariantId).toBeUndefined();
     expect(withoutModel.modelDefinition?.enabled).toBe(false);
-    expect(withoutModel.environ).toContainEqual({
-      variable: 'BACKEND_MODEL_PATH',
-      value: '/models',
-    });
+    // The deployment revision's also holds what the server added.
+    expect(withoutModel.environ).toEqual([]);
   });
 
   it('does not seed a replica count below the field minimum', () => {
@@ -165,6 +168,18 @@ describe('revisionToPresetFormValues', () => {
     expect(revisionToPresetFormValues({ revisionNumber: 1 }).name).toBe(
       undefined,
     );
+  });
+});
+
+describe('revisionToPresetFormValues of a general deployment', () => {
+  it('takes the environ of the revision', () => {
+    const { environ } = revisionToPresetFormValues({
+      environ: { BACKEND_MODEL_PATH: '/models' },
+      deployment: { managedBy: null },
+    });
+    expect(environ).toEqual([
+      { variable: 'BACKEND_MODEL_PATH', value: '/models' },
+    ]);
   });
 });
 

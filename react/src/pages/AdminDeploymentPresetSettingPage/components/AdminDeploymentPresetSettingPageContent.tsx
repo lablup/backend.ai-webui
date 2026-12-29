@@ -310,6 +310,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         environ
         deployment {
           name
+          managedBy
           openToPublic
           replicaCount
         }

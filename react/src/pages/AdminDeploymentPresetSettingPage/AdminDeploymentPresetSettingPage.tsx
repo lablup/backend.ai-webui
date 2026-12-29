@@ -13,6 +13,7 @@ import type { AdminDeploymentPresetSettingPageSourceRevisionQuery } from '../../
 import type { AdminDeploymentPresetSettingPageUpdateMutation } from '../../__generated__/AdminDeploymentPresetSettingPageUpdateMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
+import { deploymentKindOf } from '../../helper/deploymentKind';
 import {
   buildModelDefinitionJson,
   entriesToJson,
@@ -219,6 +220,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             revisionNumber
             deployment {
               name
+              managedBy
             }
             ...AdminDeploymentPresetSettingPageContent_sourceRevision
           }
@@ -273,6 +275,9 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   const sourceModelRevision = sourceModelDeployment?.revisions.items.find(
     (item) => item.deploymentRevisionId === sourceRevisionUUID,
   );
+  const lacksModelValues =
+    deploymentKindOf(sourceRevision?.deployment?.managedBy) === 'model' &&
+    !sourceModelRevision;
 
   // Create mode only: the runtime variant to select (the variant detail page
   // links here). An id of no variant is ignored.
@@ -639,6 +644,13 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             title={t('adminDeploymentPreset.SourceRevisionNotFound')}
           />
         )
+      ) : null}
+      {lacksModelValues ? (
+        <BAIAlert
+          type="warning"
+          showIcon
+          title={t('adminDeploymentPreset.SourceModelValuesNotFilled')}
+        />
       ) : null}
 
       <AdminDeploymentPresetSettingPageContent

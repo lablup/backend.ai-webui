@@ -367,8 +367,11 @@ describe('DeploymentRevisionHistoryTab copy of a revision', () => {
 
     expect(
       await screen.findByRole('menuitem', {
-        name: 'deployment.AddNewRevisionFromThis',
+        name: /deployment.AddNewRevisionFromThis/,
       }),
     ).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByText('deployment.CopyDisabledRecentOnly'),
+    ).toBeInTheDocument();
   });
 });

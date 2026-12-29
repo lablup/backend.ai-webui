@@ -293,24 +293,39 @@ const TestRenderer: React.FC<{ fromCurrentRevision?: boolean }> = ({
 const queueQueryResolvers = (
   environment: RelayMockEnvironment,
   resolvers: object,
+  { failsCurrentRevision = false } = {},
 ) => {
   [0, 1].forEach(() =>
     environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, resolvers),
+      failsCurrentRevision &&
+      operation.request.node.operation.name ===
+        'DeploymentAddRevisionModalCurrentRevisionQuery'
+        ? {
+            data: { modelDeployment: null },
+            errors: [{ message: 'Deployment not found' }],
+          }
+        : MockPayloadGenerator.generate(operation, resolvers),
     ),
   );
 };
 
-const renderModal = (deployment: DeploymentMock) => {
+const renderModal = (
+  deployment: DeploymentMock,
+  options?: { failsCurrentRevision: boolean },
+) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const queryClient = new QueryClient();
-  queueQueryResolvers(environment, {
-    // Keep the "Load current revision" path quiet: no current revision.
-    JSON: () => ({}),
-    Deployment: () => deployment,
-    ModelDeployment: () => ({ currentRevision: null }),
-    DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
-  });
+  queueQueryResolvers(
+    environment,
+    {
+      // Keep the "Load current revision" path quiet: no current revision.
+      JSON: () => ({}),
+      Deployment: () => deployment,
+      ModelDeployment: () => ({ currentRevision: null }),
+      DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
+    },
+    options,
+  );
   render(
     <QueryClientProvider client={queryClient}>
       <RelayEnvironmentProvider environment={environment}>
@@ -375,6 +390,22 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
       'data-show-project-select',
       'false',
     );
+  });
+
+  it('tells a current revision that could not be read apart from none', async () => {
+    renderModal(DEPLOYMENT_METADATA);
+    await screen.findByTestId('mock-vfolder-select');
+    expect(
+      screen.queryByText('deployment.FailedToLoadCurrentRevision'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says so when the current revision cannot be read', async () => {
+    renderModal(DEPLOYMENT_METADATA, { failsCurrentRevision: true });
+
+    expect(
+      await screen.findByText('deployment.FailedToLoadCurrentRevision'),
+    ).toBeInTheDocument();
   });
 
   it('locks the in-modal folder creation to the deployment project with a reason in the admin console', async () => {

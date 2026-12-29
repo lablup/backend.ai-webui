@@ -42,7 +42,10 @@ vi.mock('./components/AdminDeploymentPresetSettingPageContent', () => ({
   ),
 }));
 
-const renderPage = (searchParams: string) => {
+const renderPage = (
+  searchParams: string,
+  managedBy: string | null = 'MODEL_DEPLOYMENT',
+) => {
   const environment = createMockEnvironment();
   const requestedIds: Array<string> = [];
   for (let i = 0; i < 10; i++) {
@@ -50,6 +53,7 @@ const renderPage = (searchParams: string) => {
       const id = operation.request.variables.filter?.entityId?.equals;
       if (id) requestedIds.push(id);
       return MockPayloadGenerator.generate(operation, {
+        Deployment: () => ({ managedBy }),
         Query: () => ({
           adminRuntimeVariants: {
             items: id === VARIANT_ID ? [{ entityId: VARIANT_ID }] : [],
@@ -106,6 +110,9 @@ describe('AdminDeploymentPresetSettingPage ?sourceRevisionId=', () => {
     );
 
     expect(await screen.findByText('model revision: yes')).toBeInTheDocument();
+    expect(
+      screen.queryByText('adminDeploymentPreset.SourceModelValuesNotFilled'),
+    ).not.toBeInTheDocument();
   });
 
   it.each([
@@ -122,5 +129,17 @@ describe('AdminDeploymentPresetSettingPage ?sourceRevisionId=', () => {
     renderPage(search);
 
     expect(await screen.findByText('model revision: no')).toBeInTheDocument();
+    expect(
+      screen.getByText('adminDeploymentPreset.SourceModelValuesNotFilled'),
+    ).toBeInTheDocument();
+  });
+
+  it('does not warn about a revision of a general deployment', async () => {
+    renderPage(`?sourceRevisionId=${REVISION_ID}`, null);
+
+    expect(await screen.findByText('model revision: no')).toBeInTheDocument();
+    expect(
+      screen.queryByText('adminDeploymentPreset.SourceModelValuesNotFilled'),
+    ).not.toBeInTheDocument();
   });
 });

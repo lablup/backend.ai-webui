@@ -122,6 +122,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAITextInput,
+  BAIAlert,
   BAIAvailablePresetSelect,
   BAIComplexSelect,
   BAIFlex,
@@ -2125,6 +2126,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           status="warning"
           style={{ marginBottom: token('--spacing-5') }}
           title={t('deployment.CannotResolveDeploymentProject')}
+        />
+      ) : null}
+      {/* A deployment whose lookup answered has `modelDeployment`. */}
+      {deployment && !modelDeployment ? (
+        <BAIAlert
+          type="warning"
+          showIcon
+          title={t('deployment.FailedToLoadCurrentRevision')}
         />
       ) : null}
       {currentRevision && !sourceRevisionFrgmt && !hasLoadedCurrent ? (

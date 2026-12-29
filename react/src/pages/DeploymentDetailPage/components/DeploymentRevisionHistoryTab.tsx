@@ -546,8 +546,12 @@ const DeploymentRevisionHistoryTab: React.FC<
   };
 
   // A model deployment copies the model revision, read for the newest 100 only.
-  const canCopy = (fieldId: string) =>
-    !isDeploymentStopped && (!isModelDeployment || !!modelRevisionOf(fieldId));
+  const copyDisabledReason = (fieldId: string) =>
+    isDeploymentStopped
+      ? t('deployment.CopyDisabledDeploymentStopped')
+      : isModelDeployment && !modelRevisionOf(fieldId)
+        ? t('deployment.CopyDisabledRecentOnly')
+        : undefined;
 
   // Every branch that blocks Apply names itself, so none of them can go silent.
   const applyDisabledReasonOf = (fieldId: string, recordId: string) =>
@@ -722,7 +726,9 @@ const DeploymentRevisionHistoryTab: React.FC<
                 title: t('deployment.AddNewRevisionFromThis'),
                 icon: <CopyPlusIcon size={token('--font-size-base')} />,
                 showInMenu: 'always',
-                disabled: !canCopy(record.fieldId),
+                disabled: copyDisabledReason(record.fieldId)
+                  ? { reason: copyDisabledReason(record.fieldId)! }
+                  : false,
                 onClick: () => {
                   setSourceRevision(record);
                 },
@@ -979,7 +985,12 @@ const DeploymentRevisionHistoryTab: React.FC<
                     {
                       label: t('deployment.AddNewRevisionFromThis'),
                       icon: <CopyPlusIcon size={token('--font-size-base')} />,
-                      isDisabled: !canCopy(drawerRevision.frgmt.fieldId),
+                      isDisabled: !!copyDisabledReason(
+                        drawerRevision.frgmt.fieldId,
+                      ),
+                      description: copyDisabledReason(
+                        drawerRevision.frgmt.fieldId,
+                      ),
                       onClick: () => {
                         // Capture the fragment ref before closing the
                         // drawer so the source survives the drawer unmount.

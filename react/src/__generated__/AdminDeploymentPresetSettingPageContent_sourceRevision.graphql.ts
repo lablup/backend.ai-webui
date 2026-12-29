@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3b81836c55588f196c1ec6ed39a18727>>
+ * @generated SignedSource<<802f46fba3e42a8355da354ddec617a0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,11 +10,13 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
   readonly clusterMode: ClusterMode;
   readonly clusterSize: number;
   readonly deployment: {
+    readonly managedBy: DeploymentManager | null | undefined;
     readonly name: string;
     readonly openToPublic: boolean;
     readonly replicaCount: number;
@@ -126,6 +128,13 @@ const node: ReaderFragment = {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
+          "name": "managedBy",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
           "name": "openToPublic",
           "storageKey": null
         },
@@ -144,6 +153,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "576b5ed8b29a84fbe129d3b646abed01";
+(node as any).hash = "2dfa3371dbbb4e3d3bea66dc2fff77c6";
 
 export default node;
