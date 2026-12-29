@@ -5,7 +5,6 @@ import type {
 import { filterOutEmpty, filterOutNullAndUndefined } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import { useIsLabelableEntityType } from '../hooks/useLabelableEntityTypes';
-import useReloadEntityLabels from '../hooks/useReloadEntityLabels';
 import BAIBooleanToken from './BAIBooleanToken';
 import BAIFlex from './BAIFlex';
 import BAIQuestionIconWithTooltip from './BAIQuestionIconWithTooltip';
@@ -16,6 +15,7 @@ import type { BAIColumnType } from './Table/tableTypes';
 import BAIEntityLabelCell from './fragments/BAIEntityLabelCell';
 import BAIEntityLabelSettingModal from './fragments/BAIEntityLabelSettingModal';
 import type { BAIEntityLabel } from './fragments/BAIEntityLabelTokens';
+import useReloadEntityLabels from './fragments/useReloadEntityLabels';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';

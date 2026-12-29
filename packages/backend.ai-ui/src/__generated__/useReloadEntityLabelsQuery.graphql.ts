@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bd7b0986106ecdb122dc862693ca8ace>>
+ * @generated SignedSource<<a198b28c05347607f47a6f7f2b3d9c34>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,16 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs } from "relay-runtime";
+import { FragmentRefs, Result } from "relay-runtime";
 export type useReloadEntityLabelsQuery$variables = {
   id: string;
 };
 export type useReloadEntityLabelsQuery$data = {
-  readonly node: {
+  readonly node: Result<{
     readonly entityLabels?: {
       readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
     };
-  } | null | undefined;
+  } | null | undefined, unknown>;
 };
 export type useReloadEntityLabelsQuery = {
   response: useReloadEntityLabelsQuery$data;
@@ -140,39 +140,43 @@ return {
     "name": "useReloadEntityLabelsQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": null,
-        "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
-        "selections": [
-          {
-            "kind": "InlineFragment",
-            "selections": (v3/*: any*/),
-            "type": "User",
-            "abstractKey": null
-          },
-          {
-            "kind": "InlineFragment",
-            "selections": (v3/*: any*/),
-            "type": "Role",
-            "abstractKey": null
-          },
-          {
-            "kind": "InlineFragment",
-            "selections": (v3/*: any*/),
-            "type": "RolePreset",
-            "abstractKey": null
-          },
-          {
-            "kind": "InlineFragment",
-            "selections": (v3/*: any*/),
-            "type": "DeploymentRevisionPreset",
-            "abstractKey": null
-          }
-        ],
-        "storageKey": null
+        "kind": "CatchField",
+        "field": {
+          "alias": null,
+          "args": (v1/*: any*/),
+          "concreteType": null,
+          "kind": "LinkedField",
+          "name": "node",
+          "plural": false,
+          "selections": [
+            {
+              "kind": "InlineFragment",
+              "selections": (v3/*: any*/),
+              "type": "User",
+              "abstractKey": null
+            },
+            {
+              "kind": "InlineFragment",
+              "selections": (v3/*: any*/),
+              "type": "Role",
+              "abstractKey": null
+            },
+            {
+              "kind": "InlineFragment",
+              "selections": (v3/*: any*/),
+              "type": "RolePreset",
+              "abstractKey": null
+            },
+            {
+              "kind": "InlineFragment",
+              "selections": (v3/*: any*/),
+              "type": "DeploymentRevisionPreset",
+              "abstractKey": null
+            }
+          ],
+          "storageKey": null
+        },
+        "to": "RESULT"
       }
     ],
     "type": "Query",
@@ -240,6 +244,6 @@ return {
 };
 })();
 
-(node as any).hash = "3dee30ee4421eafb27fe08c3eba70fc1";
+(node as any).hash = "6509505ef18fc7a8f6405fad3e937765";
 
 export default node;

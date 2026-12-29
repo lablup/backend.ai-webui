@@ -99,6 +99,10 @@ export { default as BAIEntityLabelCell } from './BAIEntityLabelCell';
 export type { BAIEntityLabelCellProps } from './BAIEntityLabelCell';
 export { default as BAIEntityLabelTargetCell } from './BAIEntityLabelTargetCell';
 export type { BAIEntityLabelTargetCellProps } from './BAIEntityLabelTargetCell';
+export {
+  default as useReloadEntityLabels,
+  useReloadEntityLabelsOnClose,
+} from './useReloadEntityLabels';
 export { default as BAIActivateArtifactsModal } from './BAIActivateArtifactsModal';
 export type {
   BAIActivateArtifactsModalProps,
