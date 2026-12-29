@@ -1,46 +1,29 @@
 // E2E tests for FR-2173: Password change modal blocked by login modal on password expiry.
 //
-// When a user's password has expired, the backend responds to POST /server/login with:
-//   { authenticated: false, data: { details: "Password expired on ..." } }
+// When a user must change the password, the backend answers
+// POST /api/v2/auth/login with:
+//   { status: 'password_change_required', challenge: '...' }
 //
 // The app must display the ResetPasswordRequiredInline modal without it being
 // blocked by the login modal's mask or wrapper.
 //
 // Mock strategy:
-//   - POST /server/login → password-expired response (mocked in beforeEach)
-//   - POST /server/update-password-no-auth → success response (mocked per-test when needed)
-//   - GET /func/ → mocked version
-//   - All other requests (the bootstrap POST /func/admin/gql) hit the real cluster.
-import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
-import { createAdminApiContext, purgeUserViaApi } from '../../utils/admin-api';
+//   - POST /api/v2/auth/login → password-change step (mocked in beforeEach)
+//   - All other requests hit the real cluster.
+//   - The real account test unroutes the mock and drives the real server.
+import { createAccount } from '../../utils/scenario-account';
+import { apiGql, test } from '../../utils/scenario-api';
 import {
   fillLoginEndpoint,
-  loginAsAdmin,
-  logout,
   modifyConfigToml,
   webServerEndpoint,
   webuiEndpoint,
 } from '../../utils/test-util';
-import { createDisposableUser } from '../../utils/user-profile-util';
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-const EXPIRED_PASSWORD_RESPONSE = {
-  authenticated: false,
-  data: {
-    type: 'https://api.backend.ai/probs/password-expired',
-    title: 'Password has expired.',
-    details: 'Password expired on 2026-01-30 04:46:00.309306+00:00.',
-  },
-};
-
-// The sign-in stops on a manager below the supported line (ADR 0052).
-const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
-
-/** Answer for the mocked version read. */
-const MOCK_SERVER_VERSION_RESPONSE = {
-  manager: SUPPORTED_MANAGER_VERSION,
-  version: 'v6.20220615',
-  'backend.ai': SUPPORTED_MANAGER_VERSION,
+const PASSWORD_CHANGE_REQUIRED_RESPONSE = {
+  status: 'password_change_required',
+  challenge: 'e2e-mocked-challenge',
 };
 
 /** Credentials used in tests. The password drives the "same as current" validation check. */
@@ -51,10 +34,14 @@ const TEST_PASSWORD = 'oldPassword1!';
  * Fill the SESSION login form fields and expand the endpoint section.
  * Mirrors the pattern used in e2e/common/auth/login.spec.ts.
  */
-async function fillLoginForm(page: Page): Promise<void> {
+async function fillLoginForm(
+  page: Page,
+  email = TEST_EMAIL,
+  password = TEST_PASSWORD,
+): Promise<void> {
   await fillLoginEndpoint(page, webServerEndpoint);
-  await page.getByLabel('Email or Username').fill(TEST_EMAIL);
-  await page.getByLabel('Password', { exact: true }).fill(TEST_PASSWORD);
+  await page.getByLabel('Email or Username').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
 }
 
 /**
@@ -78,27 +65,14 @@ test.beforeEach(async ({ page, request }) => {
     },
   });
 
-  // Mock the manager version read (GET /func/).
-  await page.route(/\/func\/$/, async (route) => {
-    if (route.request().method() === 'GET') {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(MOCK_SERVER_VERSION_RESPONSE),
-      });
-    } else {
-      await route.continue();
-    }
-  });
-
-  // Mock the login endpoint to return a password-expired response.
+  // Mock the login endpoint to ask for a new password.
   // Must be registered before page.goto so the route is in place when the
-  // app probes the session with the bootstrap GraphQL query on load.
-  await page.route('**/server/login', async (route) => {
+  // app loads.
+  await page.route('**/api/v2/auth/login', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(EXPIRED_PASSWORD_RESPONSE),
+      body: JSON.stringify(PASSWORD_CHANGE_REQUIRED_RESPONSE),
     });
   });
 
@@ -193,67 +167,23 @@ test(
 );
 
 test.describe('real account password change flow', () => {
-  const RUN_ID = Date.now().toString(36);
-  const USER_EMAIL = `e2e-pw-expiry-${RUN_ID}@lablup.com`;
-  const USER_NAME = `e2e-pw-expiry-${RUN_ID}`;
-  const ORIGINAL_PASSWORD = 'Testing@123';
   const NEW_PASSWORD = 'Changed@456';
-  let userCreated = false;
-
-  test.afterEach(async () => {
-    if (!userCreated) return;
-    try {
-      const api = await createAdminApiContext();
-      try {
-        await purgeUserViaApi(api, USER_EMAIL);
-      } finally {
-        await api.dispose();
-      }
-    } catch (error) {
-      // Best-effort: the global sweep reclaims leaked e2e-* users.
-      console.warn(`Cleanup of ${USER_EMAIL} failed: ${String(error)}`);
-    }
-  });
 
   test(
     'user can complete the password change flow with a real account and re-login is attempted',
     { tag: ['@regression', '@auth', '@functional'], timeout: 90_000 },
-    async ({ page, request }) => {
+    async ({ page, cleanup }) => {
       // ── Setup: remove the beforeEach mock and create a real test user ──
-      await page.unroute('**/server/login');
-      await loginAsAdmin(page, request, { fresh: true });
-      userCreated = true;
-      await createDisposableUser(
-        page,
-        USER_EMAIL,
-        USER_NAME,
-        ORIGINAL_PASSWORD,
+      await page.unroute('**/api/v2/auth/login');
+      const { email, password, userId } = await createAccount(cleanup);
+      await apiGql(
+        `mutation($id: UUID!, $input: UpdateUserInput!) {
+           updateUser(id: $id, input: $input) { entityId }
+         }`,
+        { id: userId, input: { needPasswordChange: true } },
       );
-      await logout(page);
 
-      // ── Navigate and fill the login form BEFORE registering the mock ──
-      await page.goto(webuiEndpoint);
-      await fillLoginEndpoint(page, webServerEndpoint);
-      await page.getByLabel('Email or Username').fill(USER_EMAIL);
-      await page
-        .getByLabel('Password', { exact: true })
-        .fill(ORIGINAL_PASSWORD);
-
-      // ── Now register the mock: first user-initiated call → expired, rest → real backend ──
-      let loginCallCount = 0;
-      await page.route('**/server/login', async (route) => {
-        loginCallCount++;
-        if (loginCallCount === 1) {
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(EXPIRED_PASSWORD_RESPONSE),
-          });
-        } else {
-          await route.continue();
-        }
-      });
-
+      await fillLoginForm(page, email, password);
       await page.getByRole('button', { name: 'Login', exact: true }).click();
 
       // ── Password change modal appears ──
@@ -261,34 +191,17 @@ test.describe('real account password change flow', () => {
         timeout: 10_000,
       });
 
-      // ── Fill new password; submit will go through mocked /server/update-password-no-auth ──
+      // ── The new password continues the real login ──
       await page.getByLabel('New Password', { exact: true }).fill(NEW_PASSWORD);
       await page.getByLabel('New password (again)').fill(NEW_PASSWORD);
-
-      // Mock the password update endpoint — the real backend returns "Malformed body"
-      // for anonymous signed requests, so the following submit uses this mocked success.
-      await page.route('**/server/update-password-no-auth', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ result: 'ok' }),
-        });
-      });
-
       await page.getByRole('button', { name: 'Update' }).click();
 
-      // After mocked update succeeds, the modal's onOk sets needToResetPassword=false
-      // (closing the password change modal) and triggers re-login.
-      // The re-login goes to the real backend with NEW_PASSWORD but the backend
-      // still has ORIGINAL_PASSWORD, so it will fail. We verify the modal closed
-      // successfully, which confirms the password update flow completed.
+      // The modal closes and the continued login signs the user in.
       await expect(page.getByText('Please change your password.')).toBeHidden({
         timeout: 10_000,
       });
-
-      // Login form should be visible again (re-login failed, user is back at login)
-      await expect(page.getByLabel('Email or Username')).toBeVisible({
-        timeout: 10_000,
+      await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
+        timeout: 20_000,
       });
     },
   );
