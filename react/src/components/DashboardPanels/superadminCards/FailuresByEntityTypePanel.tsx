@@ -67,6 +67,9 @@ export const FailedEntries: React.FC<{
     <ScopedAuditLogList scope={scope} variables={deferred} fetchKey={fetchKey}>
       {(data) => (
         <AuditLogRows
+          // The superadmin page searches every user, with no scope.
+          targetScope={{}}
+          fetchKey={fetchKey}
           data={data}
           hideTriggeredBy={false}
           copyableDescription

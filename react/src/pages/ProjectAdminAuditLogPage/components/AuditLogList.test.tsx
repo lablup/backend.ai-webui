@@ -5,6 +5,7 @@
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import AuditLogList from './AuditLogList';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -43,7 +44,11 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   useCurrentUserInfo: () => [{ uuid: 'me', email: 'me@example.com' }],
 }));
 vi.mock('../../../components/AutoUpdateFetchKeyButton', () => ({
-  default: () => null,
+  default: ({ onChange }: { onChange: (key: string) => void }) => (
+    <button type="button" onClick={() => onChange('next')}>
+      refresh
+    </button>
+  ),
 }));
 
 const LOG = {
@@ -64,14 +69,29 @@ const renderList = (
     isAdmin = false,
     totalCount = 1,
     items = [LOG],
-  }: { isAdmin?: boolean; totalCount?: number; items?: Array<typeof LOG> } = {},
+    isFirstSearchRejected = false,
+  }: {
+    isAdmin?: boolean;
+    totalCount?: number;
+    items?: Array<typeof LOG>;
+    isFirstSearchRejected?: boolean;
+  } = {},
 ) => {
   mockRole = isAdmin ? 'superadmin' : 'user';
   const onUrlUpdate = vi.fn();
   const environment = createMockEnvironment();
   const requests: Record<string, any> = {};
+  let searchCount = 0;
   const resolve = (operation: any) => {
     requests[operation.request.node.params.name] = operation.request.variables;
+    if (
+      operation.request.node.params.name ===
+        'useScopedAuditLogUserEmailsQuery' &&
+      ++searchCount === 1 &&
+      isFirstSearchRejected
+    ) {
+      return { data: null, errors: [{ message: 'Forbidden' }], extensions: {} };
+    }
     return MockPayloadGenerator.generate(operation, {
       AuditLogPage: () => ({ totalCount, items }),
       Session: () => ({ entityId: SESSION_ID, name: 'my-session' }),
@@ -86,21 +106,23 @@ const renderList = (
     environment.mock.queueOperationResolver((operation) => resolve(operation)),
   );
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter>
-        <NuqsTestingAdapter
-          searchParams={searchParams}
-          onUrlUpdate={onUrlUpdate}
-          hasMemory
-        >
-          <Suspense fallback="loading">
-            <AuditLogList
-              project={isAdmin ? null : { id: PROJECT_ID, name: 'default' }}
-            />
-          </Suspense>
-        </NuqsTestingAdapter>
-      </MemoryRouter>
-    </RelayEnvironmentProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
+        <MemoryRouter>
+          <NuqsTestingAdapter
+            searchParams={searchParams}
+            onUrlUpdate={onUrlUpdate}
+            hasMemory
+          >
+            <Suspense fallback="loading">
+              <AuditLogList
+                project={isAdmin ? null : { id: PROJECT_ID, name: 'default' }}
+              />
+            </Suspense>
+          </NuqsTestingAdapter>
+        </MemoryRouter>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
   );
   const lastUrl = (): URLSearchParams =>
     onUrlUpdate.mock.lastCall?.[0].searchParams;
@@ -108,6 +130,15 @@ const renderList = (
 };
 
 describe('AuditLogList', () => {
+  it('asks a refused actor search again on refresh', async () => {
+    renderList('', { isFirstSearchRejected: true });
+    expect(await screen.findByText(ACTOR_ID)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+
+    expect(await screen.findByText('actor@example.com')).toBeInTheDocument();
+  });
+
   it('asks the project for the last 24 hours by default', async () => {
     const { requests } = renderList('');
     await screen.findByText('actor@example.com');
