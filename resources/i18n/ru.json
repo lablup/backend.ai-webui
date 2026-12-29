@@ -1456,6 +1456,7 @@
     "CompareChanged": "Изменено",
     "CompareChangedCount": "Изменённые параметры: {{count}}",
     "CompareField": "Параметр",
+    "CompareModelNotCompared": "Не удалось прочитать значения модели одной из ревизий, поэтому они не сравнивались.",
     "CompareMounts": "Монтирования",
     "CompareNoDifferences": "Различий нет. Включите «Показать без изменений», чтобы увидеть все параметры.",
     "CompareRemoved": "Удалено",

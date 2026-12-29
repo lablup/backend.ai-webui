@@ -1453,6 +1453,7 @@
     "CompareChanged": "เปลี่ยนแล้ว",
     "CompareChangedCount": "การตั้งค่าที่เปลี่ยน: {{count}}",
     "CompareField": "การตั้งค่า",
+    "CompareModelNotCompared": "ไม่สามารถอ่านค่าโมเดลของการแก้ไขรายการหนึ่งได้ จึงไม่ได้เปรียบเทียบ",
     "CompareMounts": "การเมานต์",
     "CompareNoDifferences": "ไม่มีความแตกต่าง เปิด แสดงรายการที่ไม่เปลี่ยน เพื่อดูการตั้งค่าทั้งหมด",
     "CompareRemoved": "ลบแล้ว",

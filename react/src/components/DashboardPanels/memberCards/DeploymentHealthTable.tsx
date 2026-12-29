@@ -82,7 +82,7 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
   'use memo';
   const { t } = useTranslation();
   const buildProjectPath = useProjectPath();
-  const modelDeployments = useModelDeploymentsOfRows({
+  const { modelDeployments, failedIds } = useModelDeploymentsOfRows({
     scope,
     rows: nodes,
     // The model column starts hidden on this card.
@@ -102,6 +102,7 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
     <BAIModelDeploymentNodes
       deploymentsFrgmt={nodes}
       modelDeploymentsFrgmt={modelDeployments}
+      failedModelEntityIds={failedIds}
       loading={loading}
       order={order}
       onChangeOrder={onChangeOrder}

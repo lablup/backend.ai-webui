@@ -1522,6 +1522,7 @@
     "DomainName": "Domain",
     "EndpointURL": "URL Titik Akhir",
     "FailedToDeleteDeployment": "Gagal menghapus penerapan.",
+    "FailedToLoadModel": "Gagal memuat model.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Image",
     "Lifecycle": "Siklus Hidup",

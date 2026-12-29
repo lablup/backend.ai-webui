@@ -6,6 +6,7 @@ import type { BAIModelDeploymentNodes_modelDeployments$key } from '../../__gener
 import { filterOutEmpty, filterOutNullAndUndefined } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import { useIsLabelableEntityType } from '../../hooks/useLabelableEntityTypes';
+import BAIAlertIconWithTooltip from '../BAIAlertIconWithTooltip';
 import BAIBooleanToken from '../BAIBooleanToken';
 import BAIDeploymentStatusBadge, {
   BAIDeploymentStatus,
@@ -70,6 +71,8 @@ export interface BAIModelDeploymentNodesProps extends Omit<
    * column (`-` without it) and adds the runtime variant column.
    */
   modelDeploymentsFrgmt?: BAIModelDeploymentNodes_modelDeployments$key;
+  /** Rows whose model deployment could not be read; their model cell says so. */
+  failedModelEntityIds?: ReadonlySet<string>;
   /** Adds the image and port columns; spread the fragment with `withImage: true`. */
   showImageColumns?: boolean;
   customizeColumns?: (
@@ -89,6 +92,7 @@ export interface BAIModelDeploymentNodesProps extends Omit<
 const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
   deploymentsFrgmt,
   modelDeploymentsFrgmt,
+  failedModelEntityIds,
   showImageColumns = false,
   customizeColumns,
   disableSorter,
@@ -306,6 +310,14 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'model',
         title: t('comp:BAIModelDeploymentNodes.Model'),
         render: (__, record) => {
+          if (failedModelEntityIds?.has(record.entityId)) {
+            return (
+              <BAIAlertIconWithTooltip
+                type="warning"
+                title={t('comp:BAIModelDeploymentNodes.FailedToLoadModel')}
+              />
+            );
+          }
           const modelName = modelRevisions.get(record.entityId)
             ?.modelMountConfig.vfolder?.name;
           if (!modelName) {
@@ -325,8 +337,15 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'runtimeVariant',
         title: t('comp:BAIModelDeploymentNodes.RuntimeVariant'),
         render: (__, record) =>
-          modelRevisions.get(record.entityId)?.runtimeVariant?.name ?? (
-            <Text color="secondary">-</Text>
+          failedModelEntityIds?.has(record.entityId) ? (
+            <BAIAlertIconWithTooltip
+              type="warning"
+              title={t('comp:BAIModelDeploymentNodes.FailedToLoadModel')}
+            />
+          ) : (
+            (modelRevisions.get(record.entityId)?.runtimeVariant?.name ?? (
+              <Text color="secondary">-</Text>
+            ))
           ),
       },
       showImageColumns && {

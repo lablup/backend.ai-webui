@@ -1456,6 +1456,7 @@
     "CompareChanged": "Diubah",
     "CompareChangedCount": "Pengaturan yang diubah: {{count}}",
     "CompareField": "Pengaturan",
+    "CompareModelNotCompared": "Nilai model dari salah satu revisi tidak dapat dibaca, sehingga tidak dibandingkan.",
     "CompareMounts": "Mount",
     "CompareNoDifferences": "Tidak ada perbedaan. Aktifkan Tampilkan yang tidak berubah untuk melihat semua pengaturan.",
     "CompareRemoved": "Dihapus",

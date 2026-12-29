@@ -125,13 +125,19 @@ describe('DeploymentRevisionCompareDrawer', () => {
       expect(await screen.findByText(value)).toBeInTheDocument();
     }
     expect(screen.queryByText('/models')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.CompareModelNotCompared'),
+    ).not.toBeInTheDocument();
   });
 
-  it('leaves the model values uncompared when one side has none', async () => {
+  it('says the model values were not compared when one side has none', async () => {
     renderDrawer(true);
 
     expect(
-      await screen.findByText('deployment.CompareNoDifferences'),
+      await screen.findByText('deployment.CompareModelNotCompared'),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.CompareNoDifferences'),
+    ).not.toBeInTheDocument();
   });
 });

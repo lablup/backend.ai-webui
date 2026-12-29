@@ -63,7 +63,7 @@ flowchart LR
 
 ## Consequences
 
-- **No `managedBy`**: 서버가 기존 모델 배포를 모두 이관했으므로 `managedBy` 가 없는 배포는 일반 배포이고, 그 화면은 배포의 모델 칸을 읽지 않는다.
+- **No `managedBy`**: 서버가 기존 모델 배포를 모두 이관했으므로 `managedBy` 가 없는 배포는 기본 배포이고, 그 화면은 배포의 모델 칸을 읽지 않는다.
 - **Detail opened without a list**: 주소나 대시보드 패널로 연 상세에서 목록으로 돌아가면 `managedBy` 로 읽은 그 배포 종류의 탭이다.
 
 ## 출처

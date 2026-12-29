@@ -85,7 +85,7 @@ export const DeploymentNodesPanelContent: React.FC<{
   );
   const connection = readPrimary(data.scopedDeployments);
   const deployments = connection?.items ?? [];
-  const modelDeployments = useModelDeploymentsOfRows({
+  const { modelDeployments, failedIds } = useModelDeploymentsOfRows({
     scope: deferredVariables.scope,
     rows: deployments,
     enabled: !columnOverrides?.model?.hidden,
@@ -96,6 +96,7 @@ export const DeploymentNodesPanelContent: React.FC<{
     <BAIModelDeploymentNodes
       deploymentsFrgmt={deployments}
       modelDeploymentsFrgmt={modelDeployments}
+      failedModelEntityIds={failedIds}
       order={descriptor.order ?? undefined}
       disableSorter={!onChangeOrder}
       onChangeOrder={

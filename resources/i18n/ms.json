@@ -1456,6 +1456,7 @@
     "CompareChanged": "Diubah",
     "CompareChangedCount": "Tetapan yang diubah: {{count}}",
     "CompareField": "Tetapan",
+    "CompareModelNotCompared": "Nilai model bagi satu semakan tidak dapat dibaca, jadi ia tidak dibandingkan.",
     "CompareMounts": "Lekapan",
     "CompareNoDifferences": "Tiada perbezaan. Hidupkan Tunjukkan yang tidak berubah untuk melihat semua tetapan.",
     "CompareRemoved": "Dibuang",

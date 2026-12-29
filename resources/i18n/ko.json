@@ -1456,6 +1456,7 @@
     "CompareChanged": "변경됨",
     "CompareChangedCount": "변경된 설정: {{count}}개",
     "CompareField": "설정",
+    "CompareModelNotCompared": "한 리비전의 모델 값을 읽지 못해 모델 값은 비교하지 않았습니다.",
     "CompareMounts": "마운트",
     "CompareNoDifferences": "차이가 없습니다. 모든 설정을 보려면 변경 없는 항목 표시를 켜세요.",
     "CompareRemoved": "삭제됨",

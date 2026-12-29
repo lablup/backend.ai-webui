@@ -1522,6 +1522,7 @@
     "DomainName": "โดเมน",
     "EndpointURL": "URL ปลายทาง",
     "FailedToDeleteDeployment": "ไม่สามารถลบการปรับใช้ได้",
+    "FailedToLoadModel": "ไม่สามารถโหลดโมเดลได้",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "อิมเมจ",
     "Lifecycle": "วงจรชีวิต",

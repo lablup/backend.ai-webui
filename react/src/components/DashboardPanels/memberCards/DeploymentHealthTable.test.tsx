@@ -130,6 +130,21 @@ describe('DeploymentHealthTable model column', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('says so when the model of a model deployment cannot be read', async () => {
+    const environment = await renderTable('MODEL_DEPLOYMENT', MODEL_SHOWN);
+    await act(async () => {
+      environment.mock.reject(
+        modelLookups(environment)[0],
+        new Error('refused'),
+      );
+    });
+
+    expect(
+      screen.getByLabelText('comp:BAIModelDeploymentNodes.FailedToLoadModel'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('my-deployment')).toBeInTheDocument();
+  });
+
   it.each([
     ['the column is off', 'MODEL_DEPLOYMENT', undefined],
     ['there is no model deployment', null, MODEL_SHOWN],

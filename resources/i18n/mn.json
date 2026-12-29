@@ -1456,6 +1456,7 @@
     "CompareChanged": "Өөрчлөгдсөн",
     "CompareChangedCount": "Өөрчлөгдсөн тохиргоо: {{count}}",
     "CompareField": "Тохиргоо",
+    "CompareModelNotCompared": "Нэг хувилбарын загварын утгыг уншиж чадаагүй тул харьцуулаагүй.",
     "CompareMounts": "Холболтууд",
     "CompareNoDifferences": "Ялгаа байхгүй. Бүх тохиргоог харахын тулд Өөрчлөгдөөгүйг харуулахыг асаана уу.",
     "CompareRemoved": "Устгагдсан",

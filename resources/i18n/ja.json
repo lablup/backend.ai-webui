@@ -1456,6 +1456,7 @@
     "CompareChanged": "変更",
     "CompareChangedCount": "変更された設定: {{count}}件",
     "CompareField": "設定",
+    "CompareModelNotCompared": "リビジョンのモデル値を読み込めなかったため、比較していません。",
     "CompareMounts": "マウント",
     "CompareNoDifferences": "差分はありません。すべての設定を表示するには「変更なしを表示」をオンにしてください。",
     "CompareRemoved": "削除",

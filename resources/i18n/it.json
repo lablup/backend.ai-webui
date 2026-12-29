@@ -1456,6 +1456,7 @@
     "CompareChanged": "Modificato",
     "CompareChangedCount": "Impostazioni modificate: {{count}}",
     "CompareField": "Impostazione",
+    "CompareModelNotCompared": "Impossibile leggere i valori del modello di una revisione, quindi non sono stati confrontati.",
     "CompareMounts": "Mount",
     "CompareNoDifferences": "Nessuna differenza. Attiva Mostra invariati per vedere tutte le impostazioni.",
     "CompareRemoved": "Rimosso",

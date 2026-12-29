@@ -1522,6 +1522,7 @@
     "DomainName": "Tên miền",
     "EndpointURL": "URL điểm cuối",
     "FailedToDeleteDeployment": "Không thể xóa triển khai.",
+    "FailedToLoadModel": "Không thể tải mô hình.",
     "HealthySummary": "{{healthy}} / {{total}}",
     "Image": "Image",
     "Lifecycle": "Vòng đời",

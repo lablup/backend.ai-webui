@@ -1456,6 +1456,7 @@
     "CompareChanged": "Değiştirildi",
     "CompareChangedCount": "Değişen ayarlar: {{count}}",
     "CompareField": "Ayar",
+    "CompareModelNotCompared": "Bir revizyonun model değerleri okunamadığı için karşılaştırılmadı.",
     "CompareMounts": "Bağlamalar",
     "CompareNoDifferences": "Fark yok. Tüm ayarları görmek için Değişmeyenleri göster seçeneğini açın.",
     "CompareRemoved": "Kaldırıldı",
