@@ -29,8 +29,8 @@ const BAIMultiStepNotificationItem = React.lazy(
  * Ticket 29 replaced the imperative `app.notification.open()/destroy()` effect
  * with this component: the jotai list IS the rendered state, so there is no
  * second source of truth to keep in sync (the class of bug that produced the
- * "zombie re-open" and the `setHoverKeys` render loop this file used to guard
- * against). `NotificationHost` mounts it once, app-wide.
+ * "zombie re-open" and the `setHoverKeys` render loop `useBAINotification.tsx`
+ * used to guard against). `NotificationHost` mounts it once, app-wide.
  *
  * The presentation lives in `BAINotificationStack`; the mapping in
  * `BAINotificationStackAdapter`. Everything routed, translated or Relay-bound

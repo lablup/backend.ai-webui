@@ -47,7 +47,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 let respondToCallback: () => Promise<Response>;
 
 // `fetch` is shared: i18next's HTTP backend (reached through `MainLayout` ->
-// `useBAISetting` -> `DefaultProviders`) loads `/resources/i18n/en.json` at an
+// `WebUIAssistant` -> `DefaultProviders`) loads `/resources/i18n/en.json` at an
 // unpredictable moment, so the hand-off is matched by URL, never by "was used".
 const CALLBACK_URL = /^http:\/\/127\.0\.0\.1:\d+\/callback$/;
 const callbackCalls = () =>
