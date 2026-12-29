@@ -28,8 +28,8 @@ import {
 } from '../../helper/vfolderStatus';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import { useVFolderStatePolling } from '../../hooks/useVFolderStatePolling';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
+import { useVFolderStatePolling } from '../VFolderNodeListPage/hooks/useVFolderStatePolling';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';

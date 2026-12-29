@@ -52,7 +52,7 @@ vi.mock('../../hooks/backendai', async (importOriginal) => ({
 vi.mock('../../hooks/useVFolderInvitations', () => ({
   useVFolderInvitations: () => [[], {}],
 }));
-vi.mock('../../hooks/useVFolderStatePolling', () => ({
+vi.mock('./hooks/useVFolderStatePolling', () => ({
   useVFolderStatePolling: () => {},
 }));
 vi.mock('../../hooks/useWebUIConfig', () => ({

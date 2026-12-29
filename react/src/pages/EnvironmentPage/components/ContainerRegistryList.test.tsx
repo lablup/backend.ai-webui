@@ -32,7 +32,7 @@ vi.mock('../../../hooks/useScanImage', () => ({
   useScanContainerRegistryNamespace: () => vi.fn(),
   useDescribeScanImageError: () => vi.fn(),
 }));
-vi.mock('../../../components/ContainerRegistryCredentialModal', () => ({
+vi.mock('./ContainerRegistryCredentialModal', () => ({
   default: () => null,
 }));
 const mockNamespaceModalProps = vi.hoisted(() => vi.fn());

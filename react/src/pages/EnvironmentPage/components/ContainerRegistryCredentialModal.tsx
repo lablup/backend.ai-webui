@@ -2,14 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ContainerRegistryCredentialModalCreateMutation } from '../__generated__/ContainerRegistryCredentialModalCreateMutation.graphql';
-import { ContainerRegistryCredentialModalFragment$key } from '../__generated__/ContainerRegistryCredentialModalFragment.graphql';
-import { ContainerRegistryCredentialModalLinkMutation } from '../__generated__/ContainerRegistryCredentialModalLinkMutation.graphql';
-import { ContainerRegistryCredentialModalQuery } from '../__generated__/ContainerRegistryCredentialModalQuery.graphql';
-import { ContainerRegistryCredentialModalUpdateMutation } from '../__generated__/ContainerRegistryCredentialModalUpdateMutation.graphql';
-import { App } from '../app-shim';
-import { Form, type FormInstance } from '../form-engine';
-import BAIFormItem from './BAIFormItem';
+import { ContainerRegistryCredentialModalCreateMutation } from '../../../__generated__/ContainerRegistryCredentialModalCreateMutation.graphql';
+import { ContainerRegistryCredentialModalFragment$key } from '../../../__generated__/ContainerRegistryCredentialModalFragment.graphql';
+import { ContainerRegistryCredentialModalLinkMutation } from '../../../__generated__/ContainerRegistryCredentialModalLinkMutation.graphql';
+import { ContainerRegistryCredentialModalQuery } from '../../../__generated__/ContainerRegistryCredentialModalQuery.graphql';
+import { ContainerRegistryCredentialModalUpdateMutation } from '../../../__generated__/ContainerRegistryCredentialModalUpdateMutation.graphql';
+import { App } from '../../../app-shim';
+import BAIFormItem from '../../../components/BAIFormItem';
+import { Form, type FormInstance } from '../../../form-engine';
 import {
   BAIModal,
   BAIModalProps,
