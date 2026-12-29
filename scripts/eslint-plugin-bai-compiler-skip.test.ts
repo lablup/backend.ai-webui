@@ -65,6 +65,29 @@ ruleTester.run(
 };`,
       },
       {
+        name: "an opted-out component inside a factory named like a hook",
+        filename,
+        code: `const useMake = () => {
+  const Save = () => {
+    "use no memo";${saveWithFinally}
+  };
+  return Save;
+};`,
+      },
+      {
+        name: "a block disable comment in a file whose components all opted out",
+        filename,
+        code: `const Save = ({ x }) => {
+  "use no memo";
+  /* eslint-disable react-hooks/exhaustive-deps */
+  return <b onClick={() => x}>{x}</b>;
+};
+const Other = ({ x }) => {
+  "use no memo";
+  return <b onClick={() => x}>{x}</b>;
+};`,
+      },
+      {
         name: "an opted-out file",
         filename,
         code: `"use no memo";
@@ -119,6 +142,17 @@ const useRun = (fn, deps) => {
 };
 const Other = ({ x }) => <b onClick={() => x}>{x}</b>;`,
         errors: [{ message: wholeFile, line: 4 }],
+      },
+      {
+        name: "a block disable comment in an opted-out component, which stops another",
+        filename,
+        code: `const Save = ({ x }) => {
+  "use no memo";
+  /* eslint-disable react-hooks/exhaustive-deps */
+  return <b onClick={() => x}>{x}</b>;
+};
+const Other = ({ x }) => <b onClick={() => x}>{x}</b>;`,
+        errors: [{ message: wholeFile, line: 3 }],
       },
       {
         name: "a next-line disable comment, which stops only its own function",

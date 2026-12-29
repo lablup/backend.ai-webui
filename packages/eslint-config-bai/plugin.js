@@ -628,7 +628,12 @@ const noReactCompilerSkip = {
   },
   create(context) {
     const { sourceCode } = context;
+    const isCompiled = (fn) => compiledName.test(boundName(fn));
+    let optOuts = 0;
     return {
+      ":function"(node) {
+        if (isCompiled(node) && hasNoMemoDirective(node)) optOuts += 1;
+      },
       "Program:exit"() {
         const { text } = sourceCode;
         const { errors } = transformSync(context.physicalFilename, text, {
@@ -657,18 +662,20 @@ const noReactCompilerSkip = {
             if (isFunction(node)) functions.unshift(node);
           }
           // A factory is not compiled itself, the component inside it is.
-          const fn =
-            functions.find((node) => compiledName.test(boundName(node))) ??
-            functions[0];
+          const compiled = functions.filter(isCompiled);
+          const fn = compiled[0] ?? functions[0];
+          const isOptedOut = compiled.some(hasNoMemoDirective);
           const start = sourceCode.getLocFromIndex(index);
           const reason = message.replace(/^\(BuildHIR::[^)]*\) /, "");
           if (hasNoMemoDirective(sourceCode.ast)) continue;
-          // A disable comment repeats once per function it stops, so a repeated
-          // one stops the whole file.
+          // A disable comment repeats once per function it stops, opted out or
+          // not, so one that stops more than its own function stops the file.
+          const own = fn && !isOptedOut ? 1 : 0;
           const stopsFile =
             comments.has(index) &&
-            diagnostics.filter((other) => other.index === index).length > 1;
-          if (!fn || stopsFile) {
+            diagnostics.filter((other) => other.index === index).length >
+              optOuts + own;
+          if (stopsFile) {
             if (reported.has(index)) continue;
             reported.add(index);
             context.report({
@@ -678,7 +685,7 @@ const noReactCompilerSkip = {
             });
             continue;
           }
-          if (reported.has(fn) || hasNoMemoDirective(fn)) continue;
+          if (!fn || isOptedOut || reported.has(fn)) continue;
           reported.add(fn);
           let nameNode = fn;
           while (
