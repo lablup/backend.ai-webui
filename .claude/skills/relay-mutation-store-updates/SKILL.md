@@ -38,7 +38,7 @@ Ask **what changed**, not **did it succeed**.
 | Same, but a changed field is in the list's **filter/orderBy**        | **Still no refetch — patch the row.** The row may stop matching the active filter, and that is accepted: the user should see the values they just edited on the row they touched, and every list carries a manual refresh (`BAIFetchKeyButton`) for re-evaluating the predicate. |
 | Same, but the payload returns only `ok`/`msg` (legacy)               | Keep the refetch and comment why (§4). Nothing to merge.                                                                                                                                                                                                                         |
 | **Only the entity's state** — activate / deactivate                  | An update: select the state field. **No refetch.** The row stays in its list with the new state until the next refresh, even when the list shows only the other state (ADR 0074 §2).                                                                                             |
-| **List membership** — a row added or removed (create/delete)         | Refetch the list (§6). Don't patch the connection.                                                                                                                                                                                                                               |
+| **List membership** — a row added or removed (create/delete/restore) | Refetch the list (§6). Don't patch the connection.                                                                                                                                                                                                                               |
 | Server-derived fields you did not send (computed status, timestamps) | Select those too; refetch only if the server cannot return them (§7).                                                                                                                                                                                                            |
 
 ## 2. Update: fill the selection set
@@ -158,19 +158,21 @@ The caller passes that prop, so it can branch on it with no signature change:
 `if (success && entityFrgmt === null) refetch()`. Create adds a row the
 connection doesn't know about; update has already been patched into the store.
 
-One instance serving both paths:
+One instance serving both paths, when the update payload returns the entity
+(an `ok`/`msg` update such as `ResourcePresetSettingModal`'s
+`modify_resource_preset` refetches on every success, §4):
 
 ```tsx
-<ResourcePresetSettingModal
-  resourcePresetFrgmt={editingResourcePreset}
-  open={!!editingResourcePreset || isCreating}
+<EntitySettingModal
+  entityFrgmt={editingEntity}
+  open={!!editingEntity || isCreating}
   onRequestClose={(success) => {
     // read the fragment BEFORE the resets below; the handler closes over the
     // render-time value, so check first and reset after.
-    if (success && !editingResourcePreset) {
-      startRefetchTransition(() => updateResourcePresetsFetchKey());
+    if (success && !editingEntity) {
+      startRefetchTransition(() => updateFetchKey());
     }
-    setEditingResourcePreset(null);
+    setEditingEntity(null);
     setIsCreating(false);
   }}
 />
@@ -191,7 +193,8 @@ success — `ContainerRegistryEditorModal` already passes
 
 **Refetch the list. Don't patch the connection.**
 
-Connection directives (`@appendEdge`, `@deleteRecord`) look like the tidy
+Connection directives (`@appendEdge`, `@prependEdge`, `@deleteEdge`,
+`@deleteRecord`) look like the tidy
 answer, but they break under pagination: appending to a page-sized connection
 pushes rows past the cursor boundary, so the client's idea of the list drifts
 from the server's. Add sorting and filtering — where the new row's position is
@@ -234,7 +237,7 @@ matchable the same way.
 - [ ] Schema checked (`data/schema.graphql`) before concluding a refetch is required
 - [ ] Legacy `ok`/`msg`-only mutation → refetch kept, with a comment saying why
 - [ ] `success` is passed truthfully; the refetch decision lives at the call site
-- [ ] Create/delete refetch the list — no `@appendEdge`/`@deleteRecord` added
+- [ ] Create, delete, move to trash, restore and purge refetch the list — no `@appendEdge`/`@prependEdge`/`@deleteEdge`/`@deleteRecord` added
 - [ ] A refetch after an **update** has a comment naming why the store can't be patched
 
 ## Related
