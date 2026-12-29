@@ -1,18 +1,17 @@
 // spec: e2e/.agent-output/test-plan-user-profile-allowed-client-ip.md
 import {
-  createAdminApiContext,
-  gqlAdmin,
-  purgeUserViaApi,
-  sweepProfileTestUsersViaApi,
-} from '../../utils/admin-api';
-import { loginAsAdmin, loginAsCreatedAccount } from '../../utils/test-util';
+  createAccount,
+  type Cleanup,
+  type ScenarioAccount,
+} from '../../utils/scenario-account';
+import { apiGql } from '../../utils/scenario-api';
+import { loginAsCreatedAccount } from '../../utils/test-util';
 import {
   openProfileModal,
   getCurrentClientIp,
   getAllowedClientIpFormItem,
   addIpTags,
   removeAllIpTags,
-  createDisposableUser,
   profileModal,
 } from '../../utils/user-profile-util';
 import test, { expect, type Page } from '@playwright/test';
@@ -23,19 +22,27 @@ function toastRegion(page: Page) {
   return page.getByRole('region', { name: 'Notifications' });
 }
 
+// A success toast stays up past the next save; dismiss it so the next check
+// sees that save's own toast.
+async function dismissToast(page: Page) {
+  const region = toastRegion(page);
+  await region.getByRole('button', { name: 'Dismiss notification' }).click();
+  await expect(
+    region.getByRole('button', { name: 'Dismiss notification' }),
+  ).toHaveCount(0);
+}
+
 // These tests edit the logged-in account's own profile — full name, password,
 // and the **Allowed Client IP** allowlist. Running them as the shared
 // `admin@lablup.com` account is dangerous: an interrupted run can leave admin
 // IP-restricted and lock everyone out of the shared backend (FR-3138).
 //
-// Instead we create a single disposable user for the whole file, run every
-// profile test as that user, and purge it in an `afterAll` that runs even when
-// a test fails — so no shared account is ever mutated and nothing is left
-// behind.
-const TEST_RUN_ID = Date.now().toString(36);
-const EMAIL = `e2e-profile-${TEST_RUN_ID}@lablup.com`;
-const USERNAME = `e2e-profile-${TEST_RUN_ID}`;
-const PASSWORD = 'testing@123';
+// Instead we create a single disposable user for the whole file through the v2
+// API, run every profile test as that user, and purge it in an `afterAll` that
+// runs even when a test fails — so no shared account is ever mutated.
+let account: ScenarioAccount;
+const removals: (() => Promise<unknown>)[] = [];
+const cleanup: Cleanup = (remove) => removals.push(remove);
 
 test.describe(
   'User Profile Setting Modal',
@@ -43,58 +50,20 @@ test.describe(
   () => {
     test.describe.configure({ mode: 'serial' });
 
-    test.beforeAll(async ({ browser }) => {
-      // The UI account-creation flow drives several full page navigations
-      // against a possibly-remote backend, which can outlast the default
-      // per-test timeout. Give the hook its own generous budget.
-      test.setTimeout(300_000);
-
-      // Catch-all: purge any disposable user leaked by a previously
-      // hard-killed run (where afterAll could not fire) before creating ours.
-      // Done over the admin GraphQL API — the credential UI is paginated
-      // (100 rows/page) and silently misses off-page leftovers, which is the
-      // bug that motivated FR-3138. The API user list is pagination-immune.
-      const api = await createAdminApiContext();
-      try {
-        await sweepProfileTestUsersViaApi(api);
-      } finally {
-        await api.dispose();
-      }
-
-      const adminContext = await browser.newContext();
-      const adminPage = await adminContext.newPage();
-      try {
-        await loginAsAdmin(adminPage, adminContext.request);
-        await createDisposableUser(adminPage, EMAIL, USERNAME, PASSWORD);
-      } finally {
-        await adminContext.close();
-      }
+    test.beforeAll(async () => {
+      account = await createAccount(cleanup);
     });
 
+    // Also runs when a test or a `beforeAll` failed; one failed removal does
+    // not stop the others.
     test.afterAll(async () => {
-      // Guaranteed teardown: purge the disposable user over the admin GraphQL
-      // API, then sweep anything else matching the pattern. The API path is
-      // fast, deterministic, and pagination-immune, so the created account is
-      // always removed regardless of how the tests above ended (FR-3138).
-      //
-      // Teardown must never mask the real test result: a transient
-      // GraphQL/network error here (or in the admin login) is logged and
-      // swallowed instead of being allowed to fail an otherwise-green spec.
-      // The next run's beforeAll sweep is the safety net for anything left.
-      try {
-        const api = await createAdminApiContext();
-        try {
-          await purgeUserViaApi(api, EMAIL);
-          await sweepProfileTestUsersViaApi(api);
-        } finally {
-          await api.dispose();
+      const results = await Promise.allSettled(
+        removals.splice(0).map((remove) => remove()),
+      );
+      for (const result of results) {
+        if (result.status === 'rejected') {
+          console.warn(`Profile-test teardown failed: ${result.reason}`);
         }
-      } catch (e) {
-        console.warn(
-          `Profile-test teardown failed (non-fatal; next run's sweep will reclaim): ${
-            e instanceof Error ? e.message : String(e)
-          }`,
-        );
       }
     });
 
@@ -106,7 +75,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -134,7 +108,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const formItem = getAllowedClientIpFormItem(profileModal(page));
@@ -158,7 +137,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const formItem = getAllowedClientIpFormItem(profileModal(page));
@@ -185,7 +169,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const formItem = getAllowedClientIpFormItem(profileModal(page));
@@ -207,7 +196,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const formItem = getAllowedClientIpFormItem(profileModal(page));
@@ -234,7 +228,12 @@ test.describe(
       });
 
       test('User can remove an IP tag', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const formItem = getAllowedClientIpFormItem(profileModal(page));
@@ -261,7 +260,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -283,7 +287,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -296,6 +305,7 @@ test.describe(
         await expect(
           toastRegion(page).getByText('Profile has been successfully updated.'),
         ).toBeVisible({ timeout: 10000 });
+        await dismissToast(page);
 
         // Cleanup: clear allowed IPs
         await openProfileModal(page);
@@ -312,7 +322,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -328,6 +343,7 @@ test.describe(
         await expect(
           toastRegion(page).getByText('Profile has been successfully updated.'),
         ).toBeVisible({ timeout: 10000 });
+        await dismissToast(page);
 
         // Cleanup: clear allowed IPs
         await openProfileModal(page);
@@ -344,7 +360,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -356,6 +377,7 @@ test.describe(
         await expect(
           toastRegion(page).getByText('Profile has been successfully updated.'),
         ).toBeVisible({ timeout: 10000 });
+        await dismissToast(page);
 
         // Reopen and remove all IPs
         await openProfileModal(page);
@@ -388,7 +410,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -405,6 +432,7 @@ test.describe(
         await expect(
           toastRegion(page).getByText('Profile has been successfully updated.'),
         ).toBeVisible({ timeout: 10000 });
+        await dismissToast(page);
 
         // Reopen and verify the name was saved
         await openProfileModal(page);
@@ -432,7 +460,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -452,6 +485,7 @@ test.describe(
         await expect(
           toastRegion(page).getByText('Profile has been successfully updated.'),
         ).toBeVisible({ timeout: 10000 });
+        await dismissToast(page);
 
         // Reopen and verify both changes were saved
         await openProfileModal(page);
@@ -490,7 +524,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -511,7 +550,12 @@ test.describe(
       });
 
       test('Weak password is rejected', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -528,7 +572,12 @@ test.describe(
       });
 
       test('Mismatch passwords are rejected', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -553,7 +602,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -580,7 +634,12 @@ test.describe(
         page,
         request,
       }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -593,7 +652,12 @@ test.describe(
       });
 
       test('Modal cancel does not save changes', async ({ page, request }) => {
-        await loginAsCreatedAccount(page, request, EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          account.email,
+          account.password,
+        );
         await openProfileModal(page);
 
         const modal = profileModal(page);
@@ -631,68 +695,18 @@ test.describe(
     // =========================================================================
     test.describe('Password change request', () => {
       // Its own user: this test changes the password, which the shared
-      // EMAIL account must keep for the other tests.
-      const PW_EMAIL = `e2e-profile-pw${TEST_RUN_ID}@lablup.com`;
-      const PW_USERNAME = `e2e-profile-pw${TEST_RUN_ID}`;
+      // account must keep for the other tests.
       const NEW_PASSWORD = 'changed@456';
+      let pwAccount: ScenarioAccount;
 
-      test.beforeAll(async ({ browser }) => {
-        test.setTimeout(300_000);
-        const adminContext = await browser.newContext();
-        const adminPage = await adminContext.newPage();
-        try {
-          await loginAsAdmin(adminPage, adminContext.request);
-          await createDisposableUser(
-            adminPage,
-            PW_EMAIL,
-            PW_USERNAME,
-            PASSWORD,
-          );
-        } finally {
-          await adminContext.close();
-        }
-        const api = await createAdminApiContext();
-        try {
-          const found = await gqlAdmin<{
-            adminUsers: { items: Array<{ entityId: string }> };
-          }>(
-            api,
-            `query($email: String!) {
-              adminUsers(filter: { email: { equals: $email } }, limit: 1) {
-                items { entityId }
-              }
-            }`,
-            { email: PW_EMAIL },
-          );
-          const id = found.adminUsers.items[0]?.entityId;
-          expect(id, `user ${PW_EMAIL}`).toBeTruthy();
-          await gqlAdmin(
-            api,
-            `mutation($id: UUID!, $input: UpdateUserInput!) {
-              updateUser(id: $id, input: $input) { entityId }
-            }`,
-            { id, input: { needPasswordChange: true } },
-          );
-        } finally {
-          await api.dispose();
-        }
-      });
-
-      test.afterAll(async () => {
-        try {
-          const api = await createAdminApiContext();
-          try {
-            await purgeUserViaApi(api, PW_EMAIL);
-          } finally {
-            await api.dispose();
-          }
-        } catch (e) {
-          console.warn(
-            `Password-change teardown failed (non-fatal; next run's sweep will reclaim): ${
-              e instanceof Error ? e.message : String(e)
-            }`,
-          );
-        }
+      test.beforeAll(async () => {
+        pwAccount = await createAccount(cleanup);
+        await apiGql(
+          `mutation($id: UUID!, $input: UpdateUserInput!) {
+             updateUser(id: $id, input: $input) { entityId }
+           }`,
+          { id: pwAccount.userId, input: { needPasswordChange: true } },
+        );
       });
 
       test('Changing own password clears the password-change banner', async ({
@@ -704,7 +718,12 @@ test.describe(
         // Remove this line once the fixed manager is deployed.
         test.fail();
 
-        await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
+        await loginAsCreatedAccount(
+          page,
+          request,
+          pwAccount.email,
+          pwAccount.password,
+        );
         const banner = page.getByText('Please change your password.');
         await expect(banner).toBeVisible({ timeout: 20000 });
 

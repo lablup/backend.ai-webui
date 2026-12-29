@@ -248,29 +248,6 @@ export async function purgeUserViaApi(
 }
 
 /**
- * Sweep-purges every disposable profile-test user whose email matches
- * `pattern`. Used both as a `beforeAll` catch-all (so a previous hard-killed
- * run cannot leak its `e2e-profile-<id>@lablup.com` account) and as an
- * `afterAll` belt-and-suspenders. Returns the number of accounts purged.
- */
-export async function sweepProfileTestUsersViaApi(
-  api: APIRequestContext,
-  pattern: RegExp = /^e2e-profile-[a-z0-9]+@lablup\.com$/i,
-): Promise<number> {
-  const matches = await listUsersByPattern(api, pattern);
-  let purged = 0;
-  for (const { email } of matches) {
-    if (await purgeUserViaApi(api, email)) purged++;
-  }
-  if (purged > 0) {
-    console.log(
-      `Swept ${purged} stale profile-test user(s) matching ${pattern}`,
-    );
-  }
-  return purged;
-}
-
-/**
  * Creates a resource policy capped at `totalResourceSlots` (e.g.
  * `{ cpu: '0', mem: '0' }`) and returns its id. Pair it with
  * `deleteKeypairResourcePolicyViaApi`.
@@ -754,8 +731,7 @@ export const E2E_DEPLOYMENT_PATTERN = /^e2e-(plan|token|fr\d+|gh\d+)-/i;
  * fail when a test already failed mid-modal — leaking a PENDING deployment.
  * A terminated general deployment is skipped, while a terminated model
  * deployment is purged. Runs in a test body, whose timeout it extends.
- * API-based and pagination-immune for the same reason
- * `sweepProfileTestUsersViaApi` is.
+ * API-based, so no list page hides a leftover.
  */
 export async function sweepLeftoverDeploymentsViaApi(
   api: APIRequestContext,
