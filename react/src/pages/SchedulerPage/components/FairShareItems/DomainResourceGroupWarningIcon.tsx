@@ -8,8 +8,7 @@ import { graphql, useFragment } from 'react-relay';
 
 interface DomainResourceGroupWarningIconProps {
   domainFairShareFrgmt: DomainResourceGroupWarningIconFragment$key;
-  /** Domains allowed in the resource group; null when they could not be read. */
-  allowedDomainNames: ReadonlyArray<string> | null | undefined;
+  allowedDomainNames: ReadonlyArray<string>;
 }
 
 const DomainResourceGroupWarningIcon: React.FC<
@@ -28,11 +27,7 @@ const DomainResourceGroupWarningIcon: React.FC<
     domainFairShareFrgmt,
   );
 
-  if (
-    !resourceGroupName ||
-    !allowedDomainNames ||
-    _.includes(allowedDomainNames, domainName)
-  ) {
+  if (!resourceGroupName || _.includes(allowedDomainNames, domainName)) {
     return null;
   }
 

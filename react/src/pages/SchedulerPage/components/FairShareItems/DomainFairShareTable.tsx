@@ -56,7 +56,7 @@ const isEnableSorter = (key: string) => {
 
 interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
   domainFairShareNodeFrgmt: DomainFairShareTableFragment$key | null;
-  allowedDomainNames: ReadonlyArray<string> | null | undefined;
+  allowedDomainNames: ReadonlyArray<string>;
   selectedRows: Array<DomainFairShare>;
   onRowSelect: (
     selectedRowKeys: React.Key[],

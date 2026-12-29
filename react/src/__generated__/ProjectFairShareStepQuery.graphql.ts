@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2b505b8079382d8e22b91bf31ea8aeee>>
+ * @generated SignedSource<<7e9c1b855715bd9c7f336952978975c8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -76,10 +76,10 @@ export type ProjectFairShareStepQuery$variables = {
 export type ProjectFairShareStepQuery$data = {
   readonly allowedDomains: {
     readonly items: ReadonlyArray<string>;
-  } | null | undefined;
+  };
   readonly allowedProjects: {
     readonly items: ReadonlyArray<string>;
-  } | null | undefined;
+  };
   readonly projectFairShares: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
@@ -308,8 +308,16 @@ return {
         ],
         "storageKey": null
       },
-      (v10/*: any*/),
-      (v11/*: any*/),
+      {
+        "kind": "RequiredField",
+        "field": (v10/*: any*/),
+        "action": "THROW"
+      },
+      {
+        "kind": "RequiredField",
+        "field": (v11/*: any*/),
+        "action": "THROW"
+      },
       {
         "kind": "RequiredField",
         "field": {
@@ -662,6 +670,6 @@ return {
 };
 })();
 
-(node as any).hash = "5d3536d29a3b6f325545a966a4c9579f";
+(node as any).hash = "ec3b761734309009b70d58f8f8b229fc";
 
 export default node;

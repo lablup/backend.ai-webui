@@ -10,10 +10,11 @@ import '@testing-library/jest-dom';
 import { act, render, screen, within } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { type ReactElement, Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -109,6 +110,10 @@ const hasWarning = (name: string) => {
 };
 
 describe('resource group access warning of the fair share tables', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('marks the domains that are not allowed, with one request', async () => {
     const { show, requested } = setup();
     await show(domainStep, { domains: { items: ['alpha'] } });
@@ -138,14 +143,31 @@ describe('resource group access warning of the fair share tables', () => {
     expect(hasWarning('beta')).toBe(false);
   });
 
-  it('marks nothing when the allowed lists could not be read', async () => {
-    const { show } = setup();
-    const view = await show(domainStep, { domains: null });
-    expect(hasWarning('alpha')).toBe(false);
-    view.unmount();
-    await show(projectStep, { domains: null, projects: null });
-    expect(hasWarning('alpha')).toBe(false);
-  });
+  it.each([
+    ['domains of the domain step', domainStep, { domains: null }],
+    [
+      'domains of the project step',
+      projectStep,
+      { domains: null, projects: { items: [] } },
+    ],
+    [
+      'projects of the project step',
+      projectStep,
+      { domains: { items: [] }, projects: null },
+    ],
+  ])(
+    'shows the error of the boundary when the allowed %s could not be read',
+    async (_name, step, access) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { show } = setup();
+      await show(
+        <ErrorBoundary fallback="load failed">{step}</ErrorBoundary>,
+        access,
+      );
+      expect(screen.getByText('load failed')).toBeInTheDocument();
+      expect(screen.queryByText('alpha')).not.toBeInTheDocument();
+    },
+  );
 
   it('follows a changed access when the table is opened again', async () => {
     const { show } = setup();

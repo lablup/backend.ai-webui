@@ -106,7 +106,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
           }
           allowedDomains: adminAllowedDomainsForResourceGroupV2(
             resourceGroupName: $resourceGroupName
-          ) {
+          ) @required(action: THROW) {
             items
           }
           domainFairShares: rgDomainFairShares(
@@ -177,7 +177,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
         domainFairShareNodeFrgmt={
           domainFairShares?.edges?.map((edge) => edge?.node) || null
         }
-        allowedDomainNames={allowedDomains?.items}
+        allowedDomainNames={allowedDomains.items}
         loading={
           loading ||
           queryVariables !== deferredQueryVariables ||

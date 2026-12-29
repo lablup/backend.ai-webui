@@ -8,9 +8,8 @@ import { graphql, useFragment } from 'react-relay';
 
 interface ProjectResourceGroupWarningIconProps {
   projectFairShareFrgmt: ProjectResourceGroupWarningIconFragment$key;
-  /** Projects and domains allowed in the resource group; null when they could not be read. */
-  allowedProjectIds: ReadonlyArray<string> | null | undefined;
-  allowedDomainNames: ReadonlyArray<string> | null | undefined;
+  allowedProjectIds: ReadonlyArray<string>;
+  allowedDomainNames: ReadonlyArray<string>;
 }
 
 const ProjectResourceGroupWarningIcon: React.FC<
@@ -32,8 +31,6 @@ const ProjectResourceGroupWarningIcon: React.FC<
 
   if (
     !resourceGroupName ||
-    !allowedProjectIds ||
-    !allowedDomainNames ||
     _.includes(allowedProjectIds, projectId) ||
     _.includes(allowedDomainNames, domainName)
   ) {

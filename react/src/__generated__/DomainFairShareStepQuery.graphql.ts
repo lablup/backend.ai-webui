@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9a9d19c9142d99ccc97672dfce4e7127>>
+ * @generated SignedSource<<3a5b37c96255e5700a57048b8a15cdf7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -59,7 +59,7 @@ export type DomainFairShareStepQuery$variables = {
 export type DomainFairShareStepQuery$data = {
   readonly allowedDomains: {
     readonly items: ReadonlyArray<string>;
-  } | null | undefined;
+  };
   readonly domainFairShares: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
@@ -260,7 +260,11 @@ return {
         ],
         "storageKey": null
       },
-      (v7/*: any*/),
+      {
+        "kind": "RequiredField",
+        "field": (v7/*: any*/),
+        "action": "THROW"
+      },
       {
         "kind": "RequiredField",
         "field": {
@@ -591,6 +595,6 @@ return {
 };
 })();
 
-(node as any).hash = "40d6e66edc219f0a647e9e3b34fdc959";
+(node as any).hash = "165ba29c4ddbe9d2516111147358ad2f";
 
 export default node;
