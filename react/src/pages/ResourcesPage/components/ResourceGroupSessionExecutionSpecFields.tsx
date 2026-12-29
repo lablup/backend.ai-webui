@@ -5,7 +5,12 @@
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
 import { formatDuration } from '../../../helper';
-import { toExactSizeInput } from '../../../helper/toExactSizeInput';
+import {
+  toResourceSlotFormValue,
+  toResourceSlotQuantityInput,
+  toSharedMemoryBytes,
+  toSharedMemoryFormValue,
+} from '../../../helper/resourceSlotFormValues';
 import { useCurrentDomain } from '../../../hooks';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import FormListColumnHeader from './FormListColumnHeader';
@@ -22,7 +27,6 @@ import {
   BAISelect,
   BAITextArea,
   BAITextInput,
-  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -86,31 +90,30 @@ interface KernelExecutionSpecInfo {
 
 export const toSessionExecutionSpecFormValue = (
   info: KernelExecutionSpecInfo | null | undefined,
+  slots: Parameters<typeof toResourceSlotFormValue>[1],
 ): SessionExecutionSpecFormValue => {
-  const quantityOf = (slot: string) => {
+  const formValueOf = (slot: string) => {
     const entry = _.find(info?.resources, { slotName: slot });
-    return _.isNil(entry) ? undefined : Number(entry.quantity);
+    return entry ? toResourceSlotFormValue(entry, slots) : null;
   };
-  const mem = quantityOf('mem');
   const timeout = _.isNil(info?.batchTimeoutSeconds)
     ? { batchTimeout: null, batchTimeoutUnit: 's' as const }
     : secondsToBatchTimeout(info.batchTimeoutSeconds);
   return {
     imageId: info?.imageId ?? null,
-    cpu: quantityOf('cpu') ?? null,
-    mem: _.isNil(mem) || _.isNaN(mem) ? null : toExactSizeInput(String(mem)),
+    cpu: formValueOf('cpu') as number | null,
+    mem: formValueOf('mem') as string | null,
     resources: _.map(
       _.reject(info?.resources, (entry) =>
         _.includes(['cpu', 'mem'], entry.slotName),
       ),
       (entry) => ({
         resourceType: entry.slotName,
-        quantity: String(entry.quantity),
+        // The quantity field is a text input.
+        quantity: String(toResourceSlotFormValue(entry, slots) ?? ''),
       }),
     ),
-    shmem: _.isNil(info?.sharedMemory)
-      ? null
-      : toExactSizeInput(String(info.sharedMemory)),
+    shmem: toSharedMemoryFormValue(info?.sharedMemory),
     isBatchSession: !(
       _.isNil(info?.batchTimeoutSeconds) && _.isEmpty(info?.startupCommand)
     ),
@@ -123,28 +126,28 @@ export const toSessionExecutionSpecFormValue = (
 
 // Every key is sent, so a cleared field clears the stored value (`null`).
 export const toKernelExecutionSpecInput = (
-  value?: SessionExecutionSpecFormValue,
+  value: SessionExecutionSpecFormValue | undefined,
+  slots: Parameters<typeof toResourceSlotFormValue>[1],
 ) => {
   const blankToNull = (text?: string | null) =>
     _.isEmpty(_.trim(text ?? '')) ? null : text!;
-  const toBytes = (size?: string | null) =>
-    blankToNull(size)
-      ? (convertToBinaryUnit(size!, '', 0)?.number ?? null)
-      : null;
-  const memBytes = toBytes(value?.mem);
   const resources = [
-    ...(_.isNil(value?.cpu)
-      ? []
-      : [{ slotName: 'cpu', quantity: String(value.cpu) }]),
-    ...(_.isNil(memBytes)
-      ? []
-      : [{ slotName: 'mem', quantity: String(memBytes) }]),
+    ..._.compact([
+      toResourceSlotQuantityInput('cpu', value?.cpu, slots),
+      toResourceSlotQuantityInput('mem', value?.mem, slots),
+    ]),
     ..._.map(
       _.filter(value?.resources, (entry) => !_.isEmpty(entry?.resourceType)),
-      (entry) => ({
-        slotName: entry.resourceType,
-        quantity: _.trim(entry.quantity),
-      }),
+      (entry) =>
+        // Text that is not a number goes as typed, for the server to reject.
+        toResourceSlotQuantityInput(
+          entry.resourceType,
+          entry.quantity,
+          slots,
+        ) ?? {
+          slotName: entry.resourceType,
+          quantity: _.trim(entry.quantity),
+        },
     ),
   ];
   const isBatch = !!value?.isBatchSession;
@@ -156,7 +159,7 @@ export const toKernelExecutionSpecInput = (
       : null;
   return {
     imageId: blankToNull(value?.imageId),
-    sharedMemory: toBytes(value?.shmem),
+    sharedMemory: toSharedMemoryBytes(value?.shmem),
     resources,
     startupCommand: isBatch ? blankToNull(value?.startupCommand) : null,
     bootstrapScript: blankToNull(value?.bootstrapScript),

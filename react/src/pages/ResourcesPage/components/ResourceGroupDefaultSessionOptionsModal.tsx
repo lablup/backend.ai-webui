@@ -7,6 +7,7 @@ import { ResourceGroupDefaultSessionOptionsModalSessionMutation } from '../../..
 import { ResourceGroupDefaultSessionOptionsModalSharingQuery } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSharingQuery.graphql';
 import { App } from '../../../app-shim';
 import { Form, FormInstance } from '../../../form-engine';
+import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import {
   SessionExecutionSpecFormFields,
   SessionExecutionSpecFormValue,
@@ -21,7 +22,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense, useRef } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -109,6 +110,14 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
     resourceGroupFrgmt,
   );
   const sessionProfile = resourceGroup.sessionProfile;
+  const { mergedResourceSlots, isLoading } = useResourceSlotsDetails(
+    resourceGroup.name,
+  );
+  // Kept once the request settles, failed or not: the form reads and writes in
+  // the same units, and a retry by its fields does not unmount it.
+  const [formSlots, setFormSlots] = useState<typeof mergedResourceSlots>();
+  if (!formSlots && !isLoading) setFormSlots(mergedResourceSlots);
+  const isLoadingSlots = !!sessionProfile && !formSlots;
 
   const [commitSession, isSaving] =
     useMutation<ResourceGroupDefaultSessionOptionsModalSessionMutation>(graphql`
@@ -144,6 +153,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
         : 'SINGLE_NODE',
     sessionExecutionSpec: toSessionExecutionSpecFormValue(
       sessionProfile?.kernel,
+      formSlots,
     ),
   };
 
@@ -157,8 +167,11 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
         const isSessionChanged =
           merged.clusterMode !== initialValues.clusterMode ||
           !_.isEqual(
-            toKernelExecutionSpecInput(merged.sessionExecutionSpec),
-            toKernelExecutionSpecInput(initialValues.sessionExecutionSpec),
+            toKernelExecutionSpecInput(merged.sessionExecutionSpec, formSlots),
+            toKernelExecutionSpecInput(
+              initialValues.sessionExecutionSpec,
+              formSlots,
+            ),
           );
         if (!sessionProfile || !isSessionChanged) {
           message.success(t('resourceGroup.DefaultOptionsSaved'));
@@ -170,7 +183,10 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
             id: sessionProfile.entityId,
             input: {
               clusterMode: values.clusterMode,
-              kernel: toKernelExecutionSpecInput(values.sessionExecutionSpec),
+              kernel: toKernelExecutionSpecInput(
+                values.sessionExecutionSpec,
+                formSlots,
+              ),
             },
           },
           onCompleted: (_res, errors) => {
@@ -194,7 +210,8 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
       okText={t('button.Save')}
       onOk={handleOk}
       onCancel={() => onRequestClose(false)}
-      okButtonProps={{ loading: isSaving }}
+      loading={isLoadingSlots}
+      okButtonProps={{ loading: isSaving, disabled: isLoadingSlots }}
       width={720}
       {...modalProps}
     >
