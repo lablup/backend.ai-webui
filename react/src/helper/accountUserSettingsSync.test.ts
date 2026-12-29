@@ -2,15 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  clearMyAppConfigs,
-  myAppConfigState,
-  setMyAppConfigs,
-} from '../hooks/useAppConfig';
 // Registers the `backendaiwebui.settings:set` listener these tests dispatch to.
 import '../hooks/useBAISetting';
 import { jotaiStore } from '../jotaiStore';
 import { startAccountUserSettingsSync } from './accountUserSettingsSync';
+import {
+  clearMyAppConfigs,
+  myAppConfigState,
+  setMyAppConfigs,
+} from './appConfig';
 import {
   queueUserSettingWrite,
   USER_SETTING_STORAGE_PREFIX,

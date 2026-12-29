@@ -27,7 +27,7 @@
 ```mermaid
 flowchart LR
   toml["config.toml<br/>[general] enableWebMCP"]
-  init["initializeConfigOnce<br/>useWebUIConfig.ts"]
+  init["initializeConfigOnce<br/>webuiConfig.ts"]
   atom["loginConfigState<br/>jotai atom"]
   root["DefaultProvidersForReactRoot"]
   provider["BAIWebMCPProvider"]

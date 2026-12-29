@@ -8,7 +8,7 @@ const resolverState = vi.hoisted(() => ({
   apiEndpoint: '' as string,
 }));
 
-vi.mock('../hooks/useWebUIConfig', () => ({
+vi.mock('./webuiConfig', () => ({
   fetchAppConfigOnce: vi.fn(async () => ({
     config: {
       general: {

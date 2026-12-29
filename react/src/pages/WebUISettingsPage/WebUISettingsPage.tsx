@@ -3,9 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
+import { PUBLIC_SCOPE } from '../../helper/appConfig';
 import { WEBUI_SETTINGS_CONFIG_KEY } from '../../helper/webuiSettings';
 import { useCurrentDomain, useTabQuerySnapshot } from '../../hooks';
-import { PUBLIC_SCOPE, useScopedAppConfig } from '../../hooks/useAppConfig';
+import { useScopedAppConfig } from '../../hooks/useAppConfig';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import ConfigurationsSettingList from './components/ConfigurationsSettingList';
 import WebUISettingList from './components/WebUISettingList';

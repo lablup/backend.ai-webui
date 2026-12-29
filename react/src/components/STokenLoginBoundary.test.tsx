@@ -31,8 +31,8 @@ import {
   createBackendAIClient,
   tokenLogin,
 } from '../helper/loginSessionAuth';
+import { initializeConfigOnce } from '../helper/webuiConfig';
 import * as endpointModule from '../hooks/useResolvedApiEndpoint';
-import { initializeConfigOnce } from '../hooks/useWebUIConfig';
 import {
   STokenLoginBoundary,
   type STokenLoginError,
@@ -53,7 +53,7 @@ vi.mock('../jotaiStore', () => ({
   jotaiStore: { get: () => null, set: () => {} },
 }));
 
-vi.mock('../hooks/useWebUIConfig', async () => {
+vi.mock('../helper/webuiConfig', async () => {
   // A real (empty) atom: the component reads it through the provider store
   // (`store.get(loginConfigState)`), so the mock must be a genuine Jotai atom.
   const { atom } = await vi.importActual<typeof import('jotai')>('jotai');

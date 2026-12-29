@@ -66,7 +66,7 @@ flowchart LR
 
 ### 1. `myAppConfigState` and `loadMyAppConfig`
 
-- **Atom**: `myAppConfigState` in `react/src/hooks/useAppConfig.ts` holds `{ status, configs }`. `configs` maps each of `publicConfigByDomain`, `domainConfig` and `userConfig` to its merged document; `status` is `idle`, `loaded` or `failed`. `useMyAppConfig` returns `status` as its fourth item.
+- **Atom**: `myAppConfigState` in `react/src/helper/appConfig.ts` holds `{ status, configs }`. `configs` maps each of `publicConfigByDomain`, `domainConfig` and `userConfig` to its merged document; `status` is `idle`, `loaded` or `failed`. `useMyAppConfig` returns `status` as its fourth item.
 - **Sign-in read**: `loginSessionAuthMyUserQuery` selects `myAppConfigs` for the three names with `@catch(to: NULL)`, and `connectViaGQL` passes the answer to `setMyAppConfigs` before `applyConfigToClient` marks the client ready. No screen behind `useSuspendedBackendaiClient` renders before the atom holds the answer.
 - **Reload**: `loadMyAppConfig(store, environment?)` is a plain function. It reads the same three names with `fetchQuery` and `network-only` and stores the answer through `setMyAppConfigs`. Calls made while a read runs share one read that starts after it, so a burst of writes costs at most two reads. A `userConfig` change made in the atom and not sent yet is applied again on the answer, so a reload does not undo it.
 - **Failed read**: when the first read fails, `setMyAppConfigs` sets `status: 'failed'`. A failed later read keeps the earlier answer and its `loaded` status, because that answer is still a base the next write can build on.
@@ -92,7 +92,7 @@ flowchart LR
 ### 3. `useScopedAppConfig`
 
 - **Signature**: `useScopedAppConfig(scope, configNames)` takes an `AppConfigScope`, `{ type: 'public' }` (`PUBLIC_SCOPE`) or `{ type: 'domain' | 'user'; id }`, and the names to read. It returns `{ scopedAppConfig, upsertScopedAppConfig }`.
-- **Read**: `useAppConfigScopedQuery` selects one `scopedAppConfigFragmentsByNames` field with `@catch(to: NULL)` and runs with `network-only`. Screens that hold the same scope and names at the same time share one read. The hook suspends.
+- **Read**: `appConfigScopedQuery` selects one `scopedAppConfigFragmentsByNames` field with `@catch(to: NULL)` and runs with `network-only`. Screens that hold the same scope and names at the same time share one read. The hook suspends.
 - **Return shape**: `scopedAppConfig` maps each requested name to its raw document, `undefined` for a name the scope holds no fragment for. The manager answers one entry per requested name, in the requested order, and the hook pairs them by index. The whole value is `undefined` when the scope was not readable.
 - **Refused change**: `upsertScopedAppConfig(changes)` takes one `{ configName, subKey, value }` or an array, and throws before sending anything for a name the hook did not request.
 - **Write base**: the upsert waits for a read of the hook's query still in flight, then builds the touched documents on the Relay store's copy. When Relay has already collected that copy, it reads the documents from the network instead. It throws when the scope came back unreadable, because the base would be empty.

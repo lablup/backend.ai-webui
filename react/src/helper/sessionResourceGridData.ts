@@ -7,8 +7,8 @@
  Colors are passed in as resolved fill strings so this module stays
  theme-agnostic and unit-testable.
  */
-import { toCpuUtilizationPercent } from '../hooks/useSessionUtilization';
 import { SessionLiveStats } from './mergeKernelLiveStats';
+import { toCpuUtilizationPercent } from './sessionUtilization';
 import { utilizationBinIndex } from './utilizationThresholds';
 import * as _ from 'lodash-es';
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a5d38885f8064904ca3b878033fd00a9>>
+ * @generated SignedSource<<1c1b91b855662221b56e0ce27b3d7aa5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,11 +13,11 @@ export type AppConfigFragmentScope = {
   domainId?: string | null | undefined;
   userId?: string | null | undefined;
 };
-export type useAppConfigScopedQuery$variables = {
+export type appConfigScopedQuery$variables = {
   limit: number;
   scope: AppConfigFragmentScope;
 };
-export type useAppConfigScopedQuery$data = {
+export type appConfigScopedQuery$data = {
   readonly fragments: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
@@ -27,9 +27,9 @@ export type useAppConfigScopedQuery$data = {
     }>;
   } | null | undefined;
 };
-export type useAppConfigScopedQuery = {
-  response: useAppConfigScopedQuery$data;
-  variables: useAppConfigScopedQuery$variables;
+export type appConfigScopedQuery = {
+  response: appConfigScopedQuery$data;
+  variables: appConfigScopedQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -112,7 +112,7 @@ return {
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "useAppConfigScopedQuery",
+    "name": "appConfigScopedQuery",
     "selections": [
       {
         "kind": "CatchField",
@@ -130,22 +130,22 @@ return {
       (v0/*: any*/)
     ],
     "kind": "Operation",
-    "name": "useAppConfigScopedQuery",
+    "name": "appConfigScopedQuery",
     "selections": [
       (v2/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "3f5b74485913ac6464dd1d629ebd611a",
+    "cacheID": "44d2dc7b2fa2a2e7d7fc0cc6e6f575dc",
     "id": null,
     "metadata": {},
-    "name": "useAppConfigScopedQuery",
+    "name": "appConfigScopedQuery",
     "operationKind": "query",
-    "text": "query useAppConfigScopedQuery(\n  $scope: AppConfigFragmentScope!\n  $limit: Int!\n) {\n  fragments: scopedAppConfigFragments(scope: $scope, limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      settings\n    }\n  }\n}\n"
+    "text": "query appConfigScopedQuery(\n  $scope: AppConfigFragmentScope!\n  $limit: Int!\n) {\n  fragments: scopedAppConfigFragments(scope: $scope, limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      settings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "446e1f6e683929f3bbd42e213275c622";
+(node as any).hash = "53bae5287606e89a0ee25b962452c778";
 
 export default node;

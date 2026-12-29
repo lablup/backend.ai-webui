@@ -76,16 +76,6 @@ type SeriesList = ReadonlyArray<{
 const CPU_METRIC_NAME = 'cpu_util';
 
 /**
- * The CPU percent of a session out of its slots. `cpu_util` counts one core as
- * 100, so a session of 4 cores that are all busy reads 400: divide the sum of
- * the kernels by the CPU slots of the session and cap at 100.
- */
-export const toCpuUtilizationPercent = (
-  coreSum: number,
-  cpuSlots: number,
-): number => (cpuSlots > 0 ? Math.min(coreSum / cpuSlots, 100) : 0);
-
-/**
  * Latest value of every series per session: the mean over the kernels, except
  * `cpu_util` (see `toCpuUtilizationPercent`), whose value is the sum over the
  * kernels in units of one core.

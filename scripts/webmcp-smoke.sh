@@ -207,7 +207,7 @@ fi
 
 # --- 3. Is the WebUI configured to register tools? ---------------------------
 # The app's relative fetch resolves against <base href>, not the page URL
-# (react/src/hooks/useWebUIConfig.ts). Only an explicit false stops here: login
+# (react/src/helper/webuiConfig.ts). Only an explicit false stops here: login
 # can merge the webserver's config, so the registered tools have the last word.
 WEBMCP_DISABLED_HINT="webmcp_disabled — the deployment turned the tools off with enableWebMCP = false under [general] in /config.toml. Remove the key or set it to true."
 config_state="$(page_js 'fetch(new URL("../../config.toml", document.baseURI), { cache: "no-store" })

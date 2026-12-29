@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<943acddad3770138585915b79d91a93a>>
+ * @generated SignedSource<<ef5485a48a0e550f68886e672180978b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,10 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type useAppConfigPublicQuery$variables = {
+export type appConfigPublicQuery$variables = {
   limit: number;
 };
-export type useAppConfigPublicQuery$data = {
+export type appConfigPublicQuery$data = {
   readonly fragments: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
@@ -22,9 +22,9 @@ export type useAppConfigPublicQuery$data = {
     }>;
   } | null | undefined;
 };
-export type useAppConfigPublicQuery = {
-  response: useAppConfigPublicQuery$data;
-  variables: useAppConfigPublicQuery$variables;
+export type appConfigPublicQuery = {
+  response: appConfigPublicQuery$data;
+  variables: appConfigPublicQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -105,7 +105,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "useAppConfigPublicQuery",
+    "name": "appConfigPublicQuery",
     "selections": [
       {
         "kind": "CatchField",
@@ -120,22 +120,22 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "useAppConfigPublicQuery",
+    "name": "appConfigPublicQuery",
     "selections": [
       (v1/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "805b36947b504ebecf1cbca6cdd9446d",
+    "cacheID": "dc4f80f226939b86fa0b1cba1fcd8d40",
     "id": null,
     "metadata": {},
-    "name": "useAppConfigPublicQuery",
+    "name": "appConfigPublicQuery",
     "operationKind": "query",
-    "text": "query useAppConfigPublicQuery(\n  $limit: Int!\n) {\n  fragments: adminAppConfigFragments(filter: {scopeType: {equals: PUBLIC}}, limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      settings\n    }\n  }\n}\n"
+    "text": "query appConfigPublicQuery(\n  $limit: Int!\n) {\n  fragments: adminAppConfigFragments(filter: {scopeType: {equals: PUBLIC}}, limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      settings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f635a4ca15066147e372ca16ad5a1a90";
+(node as any).hash = "24e64c8a6fa55fc5c8f079955d2f5273";
 
 export default node;

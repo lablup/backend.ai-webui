@@ -4,12 +4,13 @@
  */
 import { App } from '../../../app-shim';
 import SettingList, { SettingGroup } from '../../../components/SettingList';
+import { PUBLIC_SCOPE } from '../../../helper/appConfig';
 import {
   APPEARANCE_SCHEMA_VERSION,
   DOMAIN_APPEARANCE_CONFIG_KEY,
 } from '../../../helper/customThemeConfig';
 import { useCurrentDomainValue } from '../../../hooks';
-import { PUBLIC_SCOPE, useScopedAppConfig } from '../../../hooks/useAppConfig';
+import { useScopedAppConfig } from '../../../hooks/useAppConfig';
 import { usePreviewThemeConfig } from '../../../hooks/usePreviewThemeConfig';
 import FontFamilySettingItem from './BrandingSettingItems/FontFamilySettingItem';
 import LogoPreviewer, {

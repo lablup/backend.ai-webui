@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bd5fe533a3fa345c05b7658f9ee35956>>
+ * @generated SignedSource<<a775b99d245040b40e1d50afb7b14db1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,16 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type useAppConfigMyUserQuery$variables = Record<PropertyKey, never>;
-export type useAppConfigMyUserQuery$data = {
+export type appConfigMyUserQuery$variables = Record<PropertyKey, never>;
+export type appConfigMyUserQuery$data = {
   readonly myUser: {
     readonly entityId: string;
     readonly id: string;
   };
 };
-export type useAppConfigMyUserQuery = {
-  response: useAppConfigMyUserQuery$data;
-  variables: useAppConfigMyUserQuery$variables;
+export type appConfigMyUserQuery = {
+  response: appConfigMyUserQuery$data;
+  variables: appConfigMyUserQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -54,7 +54,7 @@ return {
     "argumentDefinitions": [],
     "kind": "Fragment",
     "metadata": null,
-    "name": "useAppConfigMyUserQuery",
+    "name": "appConfigMyUserQuery",
     "selections": (v0/*: any*/),
     "type": "Query",
     "abstractKey": null
@@ -63,20 +63,20 @@ return {
   "operation": {
     "argumentDefinitions": [],
     "kind": "Operation",
-    "name": "useAppConfigMyUserQuery",
+    "name": "appConfigMyUserQuery",
     "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "af5bb162188e4078a9986db2b54a4bfd",
+    "cacheID": "a373ebc48fbe0f531287e7a6546a03b5",
     "id": null,
     "metadata": {},
-    "name": "useAppConfigMyUserQuery",
+    "name": "appConfigMyUserQuery",
     "operationKind": "query",
-    "text": "query useAppConfigMyUserQuery {\n  myUser {\n    id\n    entityId\n  }\n}\n"
+    "text": "query appConfigMyUserQuery {\n  myUser {\n    id\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "223cd6495031b510be5c1f2f8f0248e5";
+(node as any).hash = "a6f58aa6b23be40219651ce04da56c87";
 
 export default node;

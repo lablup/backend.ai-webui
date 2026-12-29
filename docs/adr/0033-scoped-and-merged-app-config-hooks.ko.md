@@ -66,7 +66,7 @@ flowchart LR
 
 ### 1. `myAppConfigState`와 `loadMyAppConfig`
 
-- **Atom**: `react/src/hooks/useAppConfig.ts`의 `myAppConfigState`는 `{ status, configs }`를 담는다. `configs`는 `publicConfigByDomain`, `domainConfig`, `userConfig` 각각을 merge된 문서에 대응시키고, `status`는 `idle`, `loaded`, `failed` 중 하나다. `useMyAppConfig`가 네 번째 값으로 `status`를 돌려준다.
+- **Atom**: `react/src/helper/appConfig.ts`의 `myAppConfigState`는 `{ status, configs }`를 담는다. `configs`는 `publicConfigByDomain`, `domainConfig`, `userConfig` 각각을 merge된 문서에 대응시키고, `status`는 `idle`, `loaded`, `failed` 중 하나다. `useMyAppConfig`가 네 번째 값으로 `status`를 돌려준다.
 - **Sign-in read**: `loginSessionAuthMyUserQuery`가 세 이름의 `myAppConfigs`를 `@catch(to: NULL)`로 선택하고, `connectViaGQL`이 `applyConfigToClient`가 client를 ready로 만들기 전에 응답을 `setMyAppConfigs`에 넘긴다. `useSuspendedBackendaiClient` 뒤의 화면은 atom이 응답을 담기 전에 렌더하지 않는다.
 - **Reload**: `loadMyAppConfig(store, environment?)`는 일반 함수다. 같은 세 이름을 `fetchQuery`와 `network-only`로 읽고 `setMyAppConfigs`로 응답을 저장한다. 읽기가 진행 중일 때 들어온 호출은 그 뒤에 시작하는 읽기 하나를 함께 쓰므로, 쓰기가 몰려도 읽기는 많아야 두 번이다. atom에서 바꿨지만 아직 보내지 않은 `userConfig` 변경은 응답 위에 다시 적용하므로, 다시 읽어도 사라지지 않는다.
 - **Failed read**: 첫 읽기가 실패하면 `setMyAppConfigs`가 `status: 'failed'`로 둔다. 이후 읽기가 실패하면 이전 응답과 `loaded` 상태를 유지한다. 그 응답이 여전히 다음 쓰기의 기준이 될 수 있기 때문이다.
@@ -92,7 +92,7 @@ flowchart LR
 ### 3. `useScopedAppConfig`
 
 - **Signature**: `useScopedAppConfig(scope, configNames)`는 `AppConfigScope`인 `{ type: 'public' }`(`PUBLIC_SCOPE`) 또는 `{ type: 'domain' | 'user'; id }`와 읽을 이름 목록을 받는다. `{ scopedAppConfig, upsertScopedAppConfig }`를 돌려준다.
-- **Read**: `useAppConfigScopedQuery`는 `scopedAppConfigFragmentsByNames` field 하나를 `@catch(to: NULL)`로 선택하고 `network-only`로 실행한다. 같은 scope와 이름을 동시에 들고 있는 화면들은 읽기 하나를 함께 쓴다. 이 hook은 suspend한다.
+- **Read**: `appConfigScopedQuery`는 `scopedAppConfigFragmentsByNames` field 하나를 `@catch(to: NULL)`로 선택하고 `network-only`로 실행한다. 같은 scope와 이름을 동시에 들고 있는 화면들은 읽기 하나를 함께 쓴다. 이 hook은 suspend한다.
 - **Return shape**: `scopedAppConfig`는 요청한 이름마다 raw document를 담고, scope에 fragment가 없는 이름은 `undefined`다. manager는 요청한 이름마다 항목 하나를 요청 순서대로 응답하며, hook은 index로 둘을 짝짓는다. scope를 읽을 수 없으면 값 전체가 `undefined`다.
 - **Refused change**: `upsertScopedAppConfig(changes)`는 `{ configName, subKey, value }` 하나나 배열을 받고, hook이 요청하지 않은 이름이면 아무것도 보내기 전에 throw한다.
 - **Write base**: upsert는 hook의 query가 아직 읽는 중이면 그 읽기를 기다린 뒤 Relay store의 사본을 기준으로 바뀐 문서를 만든다. Relay가 그 사본을 이미 정리했으면 network에서 문서를 읽는다. scope를 읽을 수 없었으면 기준이 빈 문서가 되므로 throw한다.

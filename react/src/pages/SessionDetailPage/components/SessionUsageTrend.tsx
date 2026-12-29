@@ -9,11 +9,11 @@ import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfS
 import { getErrorCode } from '../../../helper/forbiddenError';
 import { isMetricStoreError } from '../../../helper/metricQuery';
 import { selectAllocatedResource } from '../../../helper/sessionAllocatedResource';
+import { toCpuUtilizationPercent } from '../../../helper/sessionUtilization';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import {
   getUtilizationMetricName,
-  toCpuUtilizationPercent,
   toSessionUtilizationQuery,
 } from '../../../hooks/useSessionUtilization';
 import './SessionUsageTrend.css';

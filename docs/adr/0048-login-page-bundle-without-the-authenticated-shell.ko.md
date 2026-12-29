@@ -88,7 +88,7 @@ sequenceDiagram
 | --------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
 | `react-relay`               | Vite와 두 Vitest 설정에서 `react-relay/hooks`로 resolve                        | `react/vite.config.ts`                        |
 | graphql-sse client          | 첫 subscription에서 생성                                                       | `react/src/RelayEnvironment.ts`               |
-| `smol-toml`                 | config fetch와 함께 import                                                     | `react/src/hooks/useWebUIConfig.ts`           |
+| `smol-toml`                 | config fetch와 함께 import                                                     | `react/src/helper/webuiConfig.ts`             |
 | `i18next-http-backend`      | `react/package.json`에서 제거; 같은 retry 규칙을 가진 `fetch` backend가 대신함 | `react/src/helper/i18nFetchBackend.ts`        |
 | BUI English catalog         | BUI의 lazy backend로 load                                                      | `packages/backend.ai-ui/src/locale/index.ts`  |
 | `LoginModeSegmentedControl` | lazy; `change_signin_support`가 켜져 있을 때만 render                          | `react/src/components/LoginFormPanel.tsx`     |

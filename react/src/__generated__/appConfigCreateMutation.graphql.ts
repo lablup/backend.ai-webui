@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c1bc8e69c11c56ff081a4ad056bb2b0c>>
+ * @generated SignedSource<<9fbbe296477c3a4aaad55294ab0ce4ee>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,10 +19,10 @@ export type AppConfigFragmentScope = {
   domainId?: string | null | undefined;
   userId?: string | null | undefined;
 };
-export type useAppConfigCreateMutation$variables = {
+export type appConfigCreateMutation$variables = {
   input: CreateAppConfigFragmentInput;
 };
-export type useAppConfigCreateMutation$data = {
+export type appConfigCreateMutation$data = {
   readonly createAppConfigFragment: {
     readonly entityId: string;
     readonly id: string;
@@ -30,9 +30,9 @@ export type useAppConfigCreateMutation$data = {
     readonly settings: unknown;
   };
 };
-export type useAppConfigCreateMutation = {
-  response: useAppConfigCreateMutation$data;
-  variables: useAppConfigCreateMutation$variables;
+export type appConfigCreateMutation = {
+  response: appConfigCreateMutation$data;
+  variables: appConfigCreateMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -95,7 +95,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "useAppConfigCreateMutation",
+    "name": "appConfigCreateMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -104,20 +104,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "useAppConfigCreateMutation",
+    "name": "appConfigCreateMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "131437db722af8d03027a70530a0ce64",
+    "cacheID": "592a6ab2074b8be05875e20efcdcbc8f",
     "id": null,
     "metadata": {},
-    "name": "useAppConfigCreateMutation",
+    "name": "appConfigCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation useAppConfigCreateMutation(\n  $input: CreateAppConfigFragmentInput!\n) {\n  createAppConfigFragment(input: $input) {\n    id\n    entityId\n    name\n    settings\n  }\n}\n"
+    "text": "mutation appConfigCreateMutation(\n  $input: CreateAppConfigFragmentInput!\n) {\n  createAppConfigFragment(input: $input) {\n    id\n    entityId\n    name\n    settings\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ca85f5c3fca7f4944576386e8eab5c98";
+(node as any).hash = "9b97077e7f83b8aa118e336b17b7ba4e";
 
 export default node;

@@ -2,11 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  fetchAndParseConfig,
-  fetchAppConfigOnce,
-} from '../hooks/useWebUIConfig';
 import { loadConfigFromWebServer } from './loginSessionAuth';
+import { fetchAndParseConfig, fetchAppConfigOnce } from './webuiConfig';
 import { getMaxDecimalPlaces, setMaxDecimalPlaces } from 'backend.ai-ui';
 import {
   afterEach,
@@ -20,7 +17,7 @@ import {
 
 const store = new Map<unknown, unknown>();
 
-vi.mock('../hooks/useWebUIConfig', () => ({
+vi.mock('./webuiConfig', () => ({
   fetchAndParseConfig: vi.fn(),
   fetchAppConfigOnce: vi.fn(),
   rawConfigState: Symbol('rawConfigState'),
@@ -66,7 +63,7 @@ describe('loadConfigFromWebServer', () => {
 
   beforeEach(async () => {
     store.clear();
-    const { rawConfigState } = await import('../hooks/useWebUIConfig');
+    const { rawConfigState } = await import('./webuiConfig');
     vi.mocked(fetchAppConfigOnce).mockResolvedValue({
       config: { general: { apiEndpoint: '' }, plugin: { login: 'bundled' } },
     } as any);
@@ -79,7 +76,7 @@ describe('loadConfigFromWebServer', () => {
   });
 
   it("does not carry one endpoint's server config into the next", async () => {
-    const { rawConfigState } = await import('../hooks/useWebUIConfig');
+    const { rawConfigState } = await import('./webuiConfig');
     await loadConfigFromWebServer('https://a.example');
     expect(store.get(rawConfigState)).toMatchObject({
       general: { signupSupport: true },
@@ -92,7 +89,7 @@ describe('loadConfigFromWebServer', () => {
   });
 
   it('keeps the bundled login plugin', async () => {
-    const { loginPluginState } = await import('../hooks/useWebUIConfig');
+    const { loginPluginState } = await import('./webuiConfig');
     await loadConfigFromWebServer('https://a.example');
     expect(store.has(loginPluginState)).toBe(false);
   });
@@ -122,7 +119,7 @@ describe('loadConfigFromWebServer', () => {
   });
 
   it("drops the previous server's config when the same origin is confirmed", async () => {
-    const { rawConfigState } = await import('../hooks/useWebUIConfig');
+    const { rawConfigState } = await import('./webuiConfig');
     await loadConfigFromWebServer('https://a.example');
     await loadConfigFromWebServer(window.location.origin);
     const merged = store.get(rawConfigState) as Record<string, any>;

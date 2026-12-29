@@ -24,17 +24,17 @@
  */
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
-import TabCount from '../lib/TabCounter';
-import {
-  INTENTIONAL_LOGOUT_FLAG,
-  SERVER_LOGOUT_FAILED_FLAG,
-} from './useLogout';
 import {
   autoLogoutState,
   configLoadedState,
   fetchAppConfigOnce,
   type RawTomlConfig,
-} from './useWebUIConfig';
+} from '../helper/webuiConfig';
+import TabCount from '../lib/TabCounter';
+import {
+  INTENTIONAL_LOGOUT_FLAG,
+  SERVER_LOGOUT_FAILED_FLAG,
+} from './useLogout';
 import { useAtomValue } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';

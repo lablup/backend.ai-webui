@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 /**
- * Tests for useWebUIConfig module.
+ * Tests for webuiConfig module.
  *
  * Tests cover:
  * - fetchAndParseConfig: TOML fetching and parsing
@@ -12,7 +12,7 @@
  * - Atom initial values
  */
 import '../../__test__/matchMedia.mock.js';
-import { getDefaultLoginConfig } from '../helper/loginConfig';
+import { getDefaultLoginConfig } from './loginConfig';
 import {
   fetchAndParseConfig,
   rawConfigState,
@@ -25,7 +25,7 @@ import {
   proxyUrlState,
   loginPluginState,
   type RawTomlConfig,
-} from './useWebUIConfig';
+} from './webuiConfig';
 import { createStore } from 'jotai';
 
 // ---------------------------------------------------------------------------
@@ -361,7 +361,7 @@ describe('fetchAppConfigOnce', () => {
 
   it('fetches config.toml once and shares the result between callers', async () => {
     mockFetch(200, '[general]\napiEndpoint = "https://api.example.com"');
-    const mod = await import('./useWebUIConfig');
+    const mod = await import('./webuiConfig');
 
     const [first, second] = await Promise.all([
       mod.fetchAppConfigOnce(),
@@ -375,7 +375,7 @@ describe('fetchAppConfigOnce', () => {
 
   it('does not cache a missing config.toml, so a later caller retries', async () => {
     mockFetch(404, '');
-    const mod = await import('./useWebUIConfig');
+    const mod = await import('./webuiConfig');
 
     expect((await mod.fetchAppConfigOnce()).config).toBeNull();
 
