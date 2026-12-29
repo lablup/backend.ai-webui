@@ -2256,7 +2256,8 @@
     "StepFailed": "Passaggio fallito",
     "StepProgress": "Passaggio {{current}}/{{total}}: {{label}}",
     "StepWarning": "Azione richiesta",
-    "SuccessfullyUpdated": "Aggiornato con successo"
+    "SuccessfullyUpdated": "Aggiornato con successo",
+    "TaskConnectionLost": "Connessione persa durante il monitoraggio di questa attività. Potrebbe essere ancora in esecuzione."
   },
   "project": {
     "Activate": "Attiva",
