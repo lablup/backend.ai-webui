@@ -50,12 +50,14 @@ export type ContainerRegistryNamespaceModalResult = {
 
 interface ContainerRegistryNamespaceModalProps extends Omit<
   BAIModalProps,
-  'onOk'
+  'onOk' | 'onCancel'
 > {
   onOk: (
     type: 'create' | 'modify',
     namespace?: ContainerRegistryNamespaceModalResult,
   ) => void;
+  /** `saved` is given when a save stored the namespace but did not finish. */
+  onCancel: (saved?: ContainerRegistryNamespaceModalResult) => void;
   /** The namespace to edit. Left out, the modal creates one. */
   namespaceFrgmt?: ContainerRegistryNamespaceModalFragment$key | null;
   /** Create mode only; ignored when `namespaceFrgmt` is given. */
@@ -73,7 +75,13 @@ const toSettingsText = (settings: unknown) =>
  */
 const ContainerRegistryNamespaceModal: React.FC<
   ContainerRegistryNamespaceModalProps
-> = ({ namespaceFrgmt = null, onOk, initialValues, ...modalProps }) => {
+> = ({
+  namespaceFrgmt = null,
+  onOk,
+  onCancel,
+  initialValues,
+  ...modalProps
+}) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
@@ -83,6 +91,12 @@ const ContainerRegistryNamespaceModal: React.FC<
   const loginConfig = useEffectiveLoginConfig();
   const formRef = useRef<FormInstance<NamespaceFormInput>>(null);
   const [isSaving, setIsSaving] = useState(false);
+  // What the server holds after an unfinished save; a retry sends only the rest.
+  const [saved, setSaved] = useState<{
+    namespace: ContainerRegistryNamespaceModalResult;
+    settings: unknown;
+    projectIds: string[];
+  } | null>(null);
 
   const namespace = useFragment(
     graphql`
@@ -220,41 +234,6 @@ const ContainerRegistryNamespaceModal: React.FC<
       `,
     );
 
-  /** Relates and unrelates the allowed projects; a project that failed is reported. */
-  const syncAllowedProjects = async (
-    namespaceId: string,
-    projectIds: string[],
-  ) => {
-    const toLink = _.difference(projectIds, originalProjectIds);
-    const toUnlink = _.difference(originalProjectIds, projectIds);
-    const failedMessages: string[] = [];
-    if (!_.isEmpty(toLink)) {
-      const { partialBulkLinkProjectContainerRegistry } =
-        await commitLinkProjects({
-          input: {
-            items: _.map(toLink, (projectId) => ({ projectId, namespaceId })),
-          },
-        });
-      failedMessages.push(
-        ..._.map(partialBulkLinkProjectContainerRegistry.failed, 'message'),
-      );
-    }
-    if (!_.isEmpty(toUnlink)) {
-      const { partialBulkUnlinkProjectContainerRegistry } =
-        await commitUnlinkProjects({
-          input: {
-            items: _.map(toUnlink, (projectId) => ({ projectId, namespaceId })),
-          },
-        });
-      failedMessages.push(
-        ..._.map(partialBulkUnlinkProjectContainerRegistry.failed, 'message'),
-      );
-    }
-    _.forEach(_.uniq(failedMessages), (failedMessage) =>
-      message.error(failedMessage),
-    );
-  };
-
   const handleSave = async () => {
     const values = await formRef.current?.validateFields().catch(() => null);
     if (!values) return;
@@ -262,22 +241,33 @@ const ContainerRegistryNamespaceModal: React.FC<
       ? {}
       : JSON.parse(values.settings ?? '{}');
     const projectIds = values.allowedProjectIds ?? [];
+    const stored =
+      saved ??
+      (namespace
+        ? {
+            namespace,
+            settings: namespace.settings,
+            projectIds: originalProjectIds,
+          }
+        : null);
     setIsSaving(true);
     try {
-      if (namespace) {
+      let target: ContainerRegistryNamespaceModalResult;
+      if (stored) {
         const input = buildUpdateInput(
-          { namespace: namespace.namespace, settings: namespace.settings },
+          {
+            namespace: stored.namespace.namespace,
+            settings: stored.settings,
+          },
           { namespace: values.namespace, settings },
         );
-        const updated = _.isEmpty(input)
-          ? undefined
-          : (await commitUpdate({ id: namespace.entityId, input }))
+        target = _.isEmpty(input)
+          ? stored.namespace
+          : (await commitUpdate({ id: stored.namespace.entityId, input }))
               .updateContainerRegistryNamespace;
-        await syncAllowedProjects(namespace.entityId, projectIds);
-        onOk('modify', updated ?? namespace);
       } else {
         // Only allowed projects may use a namespace, so it is not public.
-        const created = (
+        target = (
           await commitCreate({
             input: {
               registryId: values.registryId,
@@ -287,8 +277,63 @@ const ContainerRegistryNamespaceModal: React.FC<
             },
           })
         ).adminCreateContainerRegistryNamespace;
-        await syncAllowedProjects(created.entityId, projectIds);
-        onOk('create', created);
+      }
+      // Recorded after each request, so a later refusal keeps what was done.
+      const currentIds = stored?.projectIds ?? [];
+      setSaved({ namespace: target, settings, projectIds: currentIds });
+      const namespaceId = target.entityId;
+      const toLink = _.difference(projectIds, currentIds);
+      const toUnlink = _.difference(currentIds, projectIds);
+      const failedMessages: string[] = [];
+      if (!_.isEmpty(toLink)) {
+        const { partialBulkLinkProjectContainerRegistry } =
+          await commitLinkProjects({
+            input: {
+              items: _.map(toLink, (projectId) => ({ projectId, namespaceId })),
+            },
+          });
+        const { successes, failed } = partialBulkLinkProjectContainerRegistry;
+        setSaved(
+          (prev) =>
+            prev && {
+              ...prev,
+              projectIds: _.union(
+                prev.projectIds,
+                _.map(successes, 'projectId'),
+              ),
+            },
+        );
+        failedMessages.push(..._.map(failed, 'message'));
+      }
+      if (!_.isEmpty(toUnlink)) {
+        const { partialBulkUnlinkProjectContainerRegistry } =
+          await commitUnlinkProjects({
+            input: {
+              items: _.map(toUnlink, (projectId) => ({
+                projectId,
+                namespaceId,
+              })),
+            },
+          });
+        const { successes, failed } = partialBulkUnlinkProjectContainerRegistry;
+        setSaved(
+          (prev) =>
+            prev && {
+              ...prev,
+              projectIds: _.without(
+                prev.projectIds,
+                ..._.map(successes, 'projectId'),
+              ),
+            },
+        );
+        failedMessages.push(..._.map(failed, 'message'));
+      }
+      if (_.isEmpty(failedMessages)) {
+        onOk(namespace ? 'modify' : 'create', target);
+      } else {
+        _.forEach(_.uniq(failedMessages), (failedMessage) =>
+          message.error(failedMessage),
+        );
       }
     } catch (error) {
       message.error(getErrorMessage(error, t('dialog.ErrorOccurred')));
@@ -306,6 +351,7 @@ const ContainerRegistryNamespaceModal: React.FC<
       confirmLoading={isSaving}
       onOk={handleSave}
       {...modalProps}
+      onCancel={() => onCancel(saved?.namespace)}
     >
       <Form
         ref={formRef}
@@ -335,7 +381,7 @@ const ContainerRegistryNamespaceModal: React.FC<
         >
           <BAISelect
             // The server of a namespace cannot change once it is created.
-            disabled={!!namespace}
+            disabled={!!namespace || !!saved}
             aria-label={t('registry.Server')}
             options={_.map(adminContainerRegistries.items, (server) => ({
               value: server.entityId,

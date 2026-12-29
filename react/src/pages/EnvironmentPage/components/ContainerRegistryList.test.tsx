@@ -35,8 +35,12 @@ vi.mock('../../../hooks/useScanImage', () => ({
 vi.mock('../../../components/ContainerRegistryCredentialModal', () => ({
   default: () => null,
 }));
+const mockNamespaceModalProps = vi.hoisted(() => vi.fn());
 vi.mock('../../../components/ContainerRegistryNamespaceModal', () => ({
-  default: () => null,
+  default: (props: unknown) => {
+    mockNamespaceModalProps(props);
+    return null;
+  },
 }));
 vi.mock('../../../components/ContainerRegistryServerModal', () => ({
   default: () => null,
@@ -151,6 +155,27 @@ describe('ContainerRegistryList purge', () => {
     await waitFor(() => expect(listReads()).toBeGreaterThan(before), {
       timeout: 4000,
     });
+  });
+
+  it('reads the list again when the namespace modal closes after storing one', async () => {
+    const { operations } = await renderList(null);
+    const listReads = () =>
+      operations.filter(({ name }) => name === 'ContainerRegistryListQuery')
+        .length;
+    const before = listReads();
+    act(() => {
+      screen.getByRole('button', { name: 'registry.AddNamespace' }).click();
+    });
+    const { onCancel } = await waitFor(() => {
+      expect(mockNamespaceModalProps).toHaveBeenCalled();
+      return mockNamespaceModalProps.mock.lastCall?.[0];
+    });
+
+    act(() => onCancel());
+    expect(listReads()).toBe(before);
+    act(() => onCancel({ entityId: 'n2' }));
+
+    await waitFor(() => expect(listReads()).toBeGreaterThan(before));
   });
 
   it('goes back to the last page from a page past the end', async () => {
