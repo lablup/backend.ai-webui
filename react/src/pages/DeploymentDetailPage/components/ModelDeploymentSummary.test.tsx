@@ -9,7 +9,7 @@ import ModelDeploymentSummary from './ModelDeploymentSummary';
 import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
 import { INITIAL_FETCH_KEY } from 'backend.ai-ui';
-import { Suspense } from 'react';
+import { startTransition, Suspense, useState } from 'react';
 import {
   graphql,
   RelayEnvironmentProvider,
@@ -21,7 +21,9 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock('./DeploymentEndpointCard', () => ({ default: () => null }));
+vi.mock('./DeploymentEndpointCard', () => ({
+  default: ({ title }: { title: string }) => <div>{title}</div>,
+}));
 vi.mock('../../../components/FolderLink', () => ({
   default: ({ folderName }: { folderName: string }) => (
     <span>{folderName}</span>
@@ -29,6 +31,7 @@ vi.mock('../../../components/FolderLink', () => ({
 }));
 
 const Harness = () => {
+  const [fetchKey, setFetchKey] = useState<string>(INITIAL_FETCH_KEY);
   const data = useLazyLoadQuery<ModelDeploymentSummaryTestQuery>(
     graphql`
       query ModelDeploymentSummaryTestQuery @relay_test_operation {
@@ -40,10 +43,18 @@ const Harness = () => {
     {},
   );
   return data.deployment ? (
-    <ModelDeploymentSummary
-      deploymentFrgmt={data.deployment}
-      fetchKey={INITIAL_FETCH_KEY}
-    />
+    <>
+      <button
+        onClick={() => startTransition(() => setFetchKey('next'))}
+        type="button"
+      >
+        refetch
+      </button>
+      <ModelDeploymentSummary
+        deploymentFrgmt={data.deployment}
+        fetchKey={fetchKey}
+      />
+    </>
   ) : null;
 };
 
@@ -82,6 +93,7 @@ const renderWith = async (modelDeployment: object) => {
     });
   await resolveNext();
   await resolveNext();
+  return environment;
 };
 
 describe('ModelDeploymentSummary', () => {
@@ -107,5 +119,39 @@ describe('ModelDeploymentSummary', () => {
     expect(await screen.findByText('target-folder')).toBeInTheDocument();
     expect(screen.getByText('target-variant')).toBeInTheDocument();
     expect(screen.queryByText('newer-folder')).not.toBeInTheDocument();
+  });
+
+  it('shows both cards while the model is being read', async () => {
+    const environment = createMockEnvironment();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <Harness />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    await act(async () => {
+      environment.mock.resolveMostRecentOperation((operation) =>
+        MockPayloadGenerator.generate(operation),
+      );
+    });
+
+    expect(screen.getByText('deployment.Model')).toBeInTheDocument();
+    expect(screen.getByText('deployment.Endpoint')).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.ModelFolder'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the model on screen while it is read again', async () => {
+    const environment = await renderWith({
+      currentRevision: revisionOf('current', 'current'),
+    });
+    await act(async () => {
+      screen.getByRole('button', { name: 'refetch' }).click();
+    });
+
+    expect(environment.mock.getAllOperations()).toHaveLength(1);
+    expect(screen.getByText('current-folder')).toBeInTheDocument();
   });
 });

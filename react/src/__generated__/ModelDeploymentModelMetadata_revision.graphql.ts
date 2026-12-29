@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<12ee9e13792df7b241004830fd9b2a36>>
+ * @generated SignedSource<<8e22b33a6ed9d80122322ecd6f979bf7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,7 @@
 
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type ModelDeploymentSummary_revision$data = {
+export type ModelDeploymentModelMetadata_revision$data = {
   readonly id: string;
   readonly modelMountConfig: {
     readonly vfolder: {
@@ -28,11 +28,11 @@ export type ModelDeploymentSummary_revision$data = {
     readonly id: string;
     readonly name: string;
   } | null | undefined;
-  readonly " $fragmentType": "ModelDeploymentSummary_revision";
+  readonly " $fragmentType": "ModelDeploymentModelMetadata_revision";
 };
-export type ModelDeploymentSummary_revision$key = {
-  readonly " $data"?: ModelDeploymentSummary_revision$data;
-  readonly " $fragmentSpreads": FragmentRefs<"ModelDeploymentSummary_revision">;
+export type ModelDeploymentModelMetadata_revision$key = {
+  readonly " $data"?: ModelDeploymentModelMetadata_revision$data;
+  readonly " $fragmentSpreads": FragmentRefs<"ModelDeploymentModelMetadata_revision">;
 };
 
 const node: ReaderFragment = (function(){
@@ -58,7 +58,7 @@ return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
-  "name": "ModelDeploymentSummary_revision",
+  "name": "ModelDeploymentModelMetadata_revision",
   "selections": [
     (v0/*: any*/),
     {
@@ -125,6 +125,6 @@ return {
 };
 })();
 
-(node as any).hash = "a684f1ce5edb0d75418d776f55058b80";
+(node as any).hash = "ecf06d6b73fa9c55fa6e29538ad66a9a";
 
 export default node;

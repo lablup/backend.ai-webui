@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cb96f5ba64efda02643fe06b93afb59d>>
+ * @generated SignedSource<<c16537ffebfcb006a394a918e45690ef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,10 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ModelDeploymentSummaryQuery$variables = {
+export type ModelDeploymentModelMetadataQuery$variables = {
   id: string;
 };
-export type ModelDeploymentSummaryQuery$data = {
+export type ModelDeploymentModelMetadataQuery$data = {
   readonly modelDeployment: {
     readonly currentRevision: {
       readonly id: string;
@@ -57,9 +57,9 @@ export type ModelDeploymentSummaryQuery$data = {
     };
   };
 };
-export type ModelDeploymentSummaryQuery = {
-  response: ModelDeploymentSummaryQuery$data;
-  variables: ModelDeploymentSummaryQuery$variables;
+export type ModelDeploymentModelMetadataQuery = {
+  response: ModelDeploymentModelMetadataQuery$data;
+  variables: ModelDeploymentModelMetadataQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -212,7 +212,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "ModelDeploymentSummaryQuery",
+    "name": "ModelDeploymentModelMetadataQuery",
     "selections": [
       {
         "kind": "RequiredField",
@@ -239,7 +239,7 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "ModelDeploymentSummaryQuery",
+    "name": "ModelDeploymentModelMetadataQuery",
     "selections": [
       {
         "alias": null,
@@ -258,16 +258,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3f4c2a63046f73d6d236b81ea18d6ee1",
+    "cacheID": "c072dbb86e3986ec84bf593af096758e",
     "id": null,
     "metadata": {},
-    "name": "ModelDeploymentSummaryQuery",
+    "name": "ModelDeploymentModelMetadataQuery",
     "operationKind": "query",
-    "text": "query ModelDeploymentSummaryQuery(\n  $id: UUID!\n) {\n  modelDeployment(id: $id) {\n    currentRevision {\n      id\n      modelMountConfig {\n        vfolderId\n        vfolder {\n          id\n          entityId\n          name\n        }\n      }\n      runtimeVariant {\n        id\n        name\n      }\n      revisionPreset {\n        id\n        name\n      }\n    }\n    revisions(limit: 10) {\n      items {\n        deploymentRevisionId\n        id\n        modelMountConfig {\n          vfolderId\n          vfolder {\n            id\n            entityId\n            name\n          }\n        }\n        runtimeVariant {\n          id\n          name\n        }\n        revisionPreset {\n          id\n          name\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query ModelDeploymentModelMetadataQuery(\n  $id: UUID!\n) {\n  modelDeployment(id: $id) {\n    currentRevision {\n      id\n      modelMountConfig {\n        vfolderId\n        vfolder {\n          id\n          entityId\n          name\n        }\n      }\n      runtimeVariant {\n        id\n        name\n      }\n      revisionPreset {\n        id\n        name\n      }\n    }\n    revisions(limit: 10) {\n      items {\n        deploymentRevisionId\n        id\n        modelMountConfig {\n          vfolderId\n          vfolder {\n            id\n            entityId\n            name\n          }\n        }\n        runtimeVariant {\n          id\n          name\n        }\n        revisionPreset {\n          id\n          name\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "977eb8f0c13c195ecfad9782cb4b2238";
+(node as any).hash = "2a4423d9abc3e8032135ff94bcc556d8";
 
 export default node;
