@@ -8,11 +8,11 @@ import { ResourcePresetSettingModalModifyMutation } from '../../../__generated__
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
-import { reasonMessage } from '../../../helper/mutationError';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
 } from '../../../hooks/backendai';
+import { reasonMessage } from '../../RBACManagementPage/helper/mutationError';
 import {
   BAIDynamicUnitInputNumber,
   BAIModal,

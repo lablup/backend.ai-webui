@@ -4,7 +4,7 @@
  */
 import { RoleDetailDrawerContentV2Fragment$key } from '../../../__generated__/RoleDetailDrawerContentV2Fragment.graphql';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
-import { resolveRBACScopeName } from '../../../helper/rbacScopeName';
+import { resolveRBACScopeName } from '../helper/rbacScopeName';
 import RoleAssignmentTab from './RoleAssignmentTab';
 import RolePermissionSummaryTable from './RolePermissionSummaryTable';
 import { Tab } from '@lablup/ui-common/TabList';
