@@ -4,11 +4,9 @@
  */
 import type { DeploymentRevisionCard_deployment$key } from '../../../__generated__/DeploymentRevisionCard_deployment.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
-import { deploymentKindOf } from '../../../helper/deploymentKind';
 import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
 import DeploymentRevisionHistoryTab from './DeploymentRevisionHistoryTab';
-import ModelDeploymentAuditLog from './ModelDeploymentAuditLog';
 import { BAISkeleton, BAICard } from 'backend.ai-ui';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import React, { Suspense } from 'react';
@@ -45,7 +43,6 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
         entityId
         projectId
         domainId
-        managedBy
         ...DeploymentCurrentRevisionTab_deployment
         ...DeploymentRevisionHistoryTab_deployment
       }
@@ -115,31 +112,15 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
           </Suspense>
         </BAIErrorBoundary>
       )}
-      {activeRevisionTab === 'auditLog' &&
-        deployment &&
-        (deploymentKindOf(deployment.managedBy) === 'model' ? (
-          <BAIErrorBoundary resetKeys={[deployment.entityId]}>
-            <Suspense fallback={<BAISkeleton rows={4} />}>
-              <ModelDeploymentAuditLog
-                key={deployment.entityId}
-                deploymentId={deployment.entityId}
-                targetScope={{
-                  projectId: deployment.projectId,
-                  domainId: deployment.domainId,
-                }}
-                tableSettings={{}}
-              />
-            </Suspense>
-          </BAIErrorBoundary>
-        ) : (
-          <DeploymentAuditLogTab
-            deploymentId={deployment.entityId}
-            targetScope={{
-              projectId: deployment.projectId,
-              domainId: deployment.domainId,
-            }}
-          />
-        ))}
+      {activeRevisionTab === 'auditLog' && deployment && (
+        <DeploymentAuditLogTab
+          deploymentId={deployment.entityId}
+          targetScope={{
+            projectId: deployment.projectId,
+            domainId: deployment.domainId,
+          }}
+        />
+      )}
     </BAICard>
   );
 };

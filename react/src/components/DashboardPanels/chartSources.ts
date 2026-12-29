@@ -348,7 +348,7 @@ export const auditEntityTypeGroups = (
   ];
 };
 
-/** Each type's label, with the type name added where two types share one (`deployment`, `model_deployment`). */
+/** Each type's label, with the type name added where two types share one. */
 export const auditEntityTypeLabels = (
   t: TFunction,
   types: ReadonlyArray<string>,

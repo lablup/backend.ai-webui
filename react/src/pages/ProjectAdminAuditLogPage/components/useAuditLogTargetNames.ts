@@ -18,9 +18,6 @@ export const auditLogTargetKind = (
     case 'vfolder':
     case 'deployment':
       return entityType;
-    // A model deployment has the id of the deployment it owns.
-    case 'model_deployment':
-      return 'deployment';
     default:
       return null;
   }

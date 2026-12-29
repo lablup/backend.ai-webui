@@ -299,14 +299,14 @@ describe('audit log entity type groups from the data', () => {
     const t = ((key: string) =>
       ({
         'rbac.types.DEPLOYMENT': 'Deployment',
-        'rbac.types.MODEL_DEPLOYMENT': 'Deployment',
+        'rbac.types.DEPLOYMENT_PRESET': 'Deployment',
         'rbac.types.SESSION': 'Session',
       })[key] ?? key) as unknown as Parameters<typeof auditEntityTypeLabels>[0];
     expect(
-      auditEntityTypeLabels(t, ['deployment', 'model_deployment', 'session']),
+      auditEntityTypeLabels(t, ['deployment', 'deployment_preset', 'session']),
     ).toEqual({
       deployment: 'Deployment (deployment)',
-      model_deployment: 'Deployment (model_deployment)',
+      deployment_preset: 'Deployment (deployment_preset)',
       session: 'Session',
     });
   });

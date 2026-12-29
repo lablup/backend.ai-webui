@@ -64,8 +64,6 @@ const parseAsUUID = createParser({
   serialize: String,
 });
 
-const ENTITY_TYPES = [...AUDIT_ENTITY_TYPES, 'model_deployment'];
-
 /** Longest custom period the picker takes, in days. */
 const MAX_PERIOD_DAYS = 366;
 
@@ -237,7 +235,7 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
   const typeLabels = auditEntityTypeLabels(
     t,
     _.uniq([
-      ...ENTITY_TYPES,
+      ...AUDIT_ENTITY_TYPES,
       ..._.compact(items.map((item) => item.entityType)),
     ]),
   );
@@ -318,7 +316,7 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
           aria-label={t('auditLog.TargetType')}
           placeholder={t('auditLog.TargetType')}
           style={{ width: FILTER_WIDTH }}
-          options={ENTITY_TYPES.map((value) => ({
+          options={AUDIT_ENTITY_TYPES.map((value) => ({
             value,
             label: typeLabels[value],
           }))}
