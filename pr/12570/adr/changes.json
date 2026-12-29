@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-12566-preload-preset-count",
   "baseSha": "d793b2907a803c405d13724b902916f18902f279",
-  "headSha": "674311146c7ca3f6a034aeb28d6d42d131d20795",
+  "headSha": "c3f033271dc9b5c3a11f6646988e2cf4a4c32de5",
   "adrs": [
     {
       "id": "0053",
