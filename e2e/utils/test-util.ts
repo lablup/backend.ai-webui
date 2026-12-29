@@ -894,7 +894,8 @@ export function getTableRefreshButton(page: Page) {
 /**
  * A sortable header is named by its label alone, while its text also holds the
  * hidden sort hint ("Sort ascending"), so match the name and not the text.
- * Exact, so a short label does not match a longer header sharing a prefix.
+ * Exact, so a short label does not match a longer header sharing a prefix; a
+ * title that also holds a help icon needs its own locator.
  */
 export function getSortableColumnHeader(scope: Page | Locator, label: string) {
   return scope.getByRole('columnheader', { name: label, exact: true });
