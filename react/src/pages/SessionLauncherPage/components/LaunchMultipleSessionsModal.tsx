@@ -154,14 +154,13 @@ const LaunchMultipleSessionsModal: React.FC<
                 warningOnly: true,
                 validator: async (_rule, value: number) => {
                   if (typeof value !== 'number') return Promise.resolve();
-                  const totalContainers = value * safeClusterSize;
                   if (
                     typeof remainingSessionQuota === 'number' &&
-                    totalContainers > remainingSessionQuota
+                    value > remainingSessionQuota
                   ) {
                     return Promise.reject(
                       t('session.launcher.LaunchMultipleSessionsQuotaWarning', {
-                        requested: totalContainers,
+                        requested: value,
                         remaining: remainingSessionQuota,
                       }),
                     );
