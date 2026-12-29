@@ -7,6 +7,7 @@ import { ResourceGroupDefaultSessionOptionsModalSessionMutation } from '../../..
 import { ResourceGroupDefaultSessionOptionsModalSharingQuery } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSharingQuery.graphql';
 import { App } from '../../../app-shim';
 import { Form, FormInstance } from '../../../form-engine';
+import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import {
   SessionExecutionSpecFormFields,
   SessionExecutionSpecFormValue,
@@ -109,6 +110,9 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
     resourceGroupFrgmt,
   );
   const sessionProfile = resourceGroup.sessionProfile;
+  const { resourceSlotsInRG } = useResourceSlotsDetails(resourceGroup.name);
+  // The form takes its initial values once, so it mounts after the slot units.
+  const isLoadingSlots = !!sessionProfile && !resourceSlotsInRG;
 
   const [commitSession, isSaving] =
     useMutation<ResourceGroupDefaultSessionOptionsModalSessionMutation>(graphql`
@@ -144,6 +148,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
         : 'SINGLE_NODE',
     sessionExecutionSpec: toSessionExecutionSpecFormValue(
       sessionProfile?.kernel,
+      resourceSlotsInRG,
     ),
   };
 
@@ -157,8 +162,14 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
         const isSessionChanged =
           merged.clusterMode !== initialValues.clusterMode ||
           !_.isEqual(
-            toKernelExecutionSpecInput(merged.sessionExecutionSpec),
-            toKernelExecutionSpecInput(initialValues.sessionExecutionSpec),
+            toKernelExecutionSpecInput(
+              merged.sessionExecutionSpec,
+              resourceSlotsInRG,
+            ),
+            toKernelExecutionSpecInput(
+              initialValues.sessionExecutionSpec,
+              resourceSlotsInRG,
+            ),
           );
         if (!sessionProfile || !isSessionChanged) {
           message.success(t('resourceGroup.DefaultOptionsSaved'));
@@ -170,7 +181,10 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
             id: sessionProfile.entityId,
             input: {
               clusterMode: values.clusterMode,
-              kernel: toKernelExecutionSpecInput(values.sessionExecutionSpec),
+              kernel: toKernelExecutionSpecInput(
+                values.sessionExecutionSpec,
+                resourceSlotsInRG,
+              ),
             },
           },
           onCompleted: (_res, errors) => {
@@ -194,7 +208,8 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
       okText={t('button.Save')}
       onOk={handleOk}
       onCancel={() => onRequestClose(false)}
-      okButtonProps={{ loading: isSaving }}
+      loading={isLoadingSlots}
+      okButtonProps={{ loading: isSaving, disabled: isLoadingSlots }}
       width={720}
       {...modalProps}
     >

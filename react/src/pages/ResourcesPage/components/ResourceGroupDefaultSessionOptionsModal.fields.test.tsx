@@ -41,12 +41,23 @@ vi.mock('../../../hooks', async (importOriginal) => {
   };
 });
 
+const slotsState = vi.hoisted(() => ({ isLoaded: true }));
+
 vi.mock('../../../hooks/backendai', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../../../hooks/backendai')>();
   return {
     ...originalModule,
-    useResourceSlotsDetails: () => ({ resourceSlotsInRG: {} }),
+    useResourceSlotsDetails: () => ({
+      resourceSlotsInRG: slotsState.isLoaded
+        ? {
+            'cuda.mem': {
+              display_unit: 'GiB',
+              number_format: { binary: true },
+            },
+          }
+        : undefined,
+    }),
   };
 });
 
@@ -178,5 +189,38 @@ describe('ResourceGroupDefaultSessionOptionsModal with the real session fields',
       slotName: 'mem',
       quantity: '2147483648',
     });
+  });
+
+  it('shows the GPU memory in GiB and sends the typed GiB in bytes', async () => {
+    const user = userEvent.setup();
+    const { seen } = renderModal({
+      resources: [{ slotName: 'cuda.mem', quantity: '17179869184' }],
+    });
+
+    const quantity = await screen.findByRole('textbox', {
+      name: 'resourceGroup.Quantity',
+    });
+    expect(quantity).toHaveValue('16');
+    await user.clear(quantity);
+    await user.type(quantity, '8');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    const kernel = await sentKernel(seen);
+    expect(kernel.resources).toEqual([
+      { slotName: 'cuda.mem', quantity: '8589934592' },
+    ]);
+  });
+
+  it('shows no field and cannot save before the slot units arrive', async () => {
+    slotsState.isLoaded = false;
+    onTestFinished(() => {
+      slotsState.isLoaded = true;
+    });
+    renderModal();
+
+    expect(
+      await screen.findByRole('button', { name: /button.Save/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('spinbutton')).toBeNull();
   });
 });
