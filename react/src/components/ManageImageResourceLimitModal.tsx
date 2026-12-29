@@ -9,9 +9,11 @@ import { Form, type FormInstance } from '../form-engine';
 import {
   applyLabelOverrides,
   mergeImageResourceLimits,
-  toInputValue,
-  toLimitValue,
 } from '../helper/imageResourceLimits';
+import {
+  toResourceSlotFormValue,
+  toResourceSlotQuantityInput,
+} from '../helper/resourceSlotFormValues';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import BAIFormItem from './BAIFormItem';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -25,6 +27,7 @@ import {
   BAINumberInput,
   useErrorMessageResolver,
   compareNumberWithUnits,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef, Fragment } from 'react';
@@ -48,7 +51,8 @@ const ManageImageResourceLimitModal: React.FC<
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance>(null);
-  const { mergedResourceSlots } = useResourceSlotsDetails();
+  const { mergedResourceSlots, isLoading: isLoadingResourceSlots } =
+    useResourceSlotsDetails();
 
   const image = useFragment(
     graphql`
@@ -109,14 +113,23 @@ const ManageImageResourceLimitModal: React.FC<
     }
     const fieldsValue = await formRef.current?.getFieldsValue();
     // The list replaces the old one, so every slot keeps its maximum; a slot
-    // with an empty minimum is left out. `mem` goes as decimal bytes.
-    const resourceLimits = Object.entries(fieldsValue)
-      .map(([slotName, value]: [string, any]) => ({
-        slotName,
-        min: toLimitValue(slotName, _.toString(value)),
-        max: limits.find((item) => item.slotName === slotName)?.max ?? null,
-      }))
-      .filter((item) => !_.isEmpty(item.min));
+    // with an empty minimum is left out.
+    const resourceLimits = _.compact(
+      Object.entries(fieldsValue).map(([slotName, value]) => {
+        const input = toResourceSlotQuantityInput(
+          slotName,
+          value,
+          mergedResourceSlots,
+        );
+        return (
+          input && {
+            slotName,
+            min: input.quantity,
+            max: limits.find((item) => item.slotName === slotName)?.max ?? null,
+          }
+        );
+      }),
+    );
 
     // Image resource limits are pure DB metadata read by the scheduler at
     // session-enqueue time, so a modification applies to newly created
@@ -147,6 +160,8 @@ const ManageImageResourceLimitModal: React.FC<
       onOk={handleOnClick}
       onCancel={() => onRequestClose(false)}
       confirmLoading={isInFlightModifyImageInput}
+      // The form takes its initial values once, in the units of the slots.
+      loading={isLoadingResourceSlots}
       centered
       // 520px default overflows the 2-column NumberInput grid (min-content
       // ~513px) and forces a horizontal scrollbar (FR-3887).
@@ -184,7 +199,10 @@ const ManageImageResourceLimitModal: React.FC<
             initialValues={_.fromPairs(
               _.map(limits, (item) => [
                 item.slotName,
-                toInputValue(item.slotName, item.min),
+                toResourceSlotFormValue(
+                  { slotName: item.slotName, quantity: item.min },
+                  mergedResourceSlots,
+                ),
               ]),
             )}
           >
@@ -260,9 +278,7 @@ const ManageImageResourceLimitModal: React.FC<
                                 : DEFAULT_MIN_OTHER
                             }
                             step={_.includes(key, '.shares') ? 0.1 : 1}
-                            units={
-                              mergedResourceSlots?.[key]?.display_unit || ''
-                            }
+                            units={resourceSlotUnit(key, mergedResourceSlots)}
                           />
                         )}
                       </BAIFormItem>
