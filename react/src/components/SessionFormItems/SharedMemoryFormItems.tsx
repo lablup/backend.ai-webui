@@ -114,7 +114,7 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
               <div
                 role="img"
                 aria-label={t('session.launcher.SharedMemory', {
-                  value: shmemUnitResult?.value,
+                  value: shmemUnitResult?.displayValue,
                 })}
                 style={{
                   flex: 1,
@@ -156,7 +156,7 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                   }}
                 ></div>
                 {t('session.launcher.ApplicationMemory', {
-                  value: appMemUnitResult?.value,
+                  value: appMemUnitResult?.displayValue,
                 })}
               </BAIFlex>
               <BAIFlex
@@ -174,7 +174,7 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                 {!sm && !getFieldValue('enabledAutomaticShmem') && 'SHM'}
                 {getFieldValue('enabledAutomaticShmem') &&
                   t('session.launcher.SharedMemory', {
-                    value: shmemUnitResult?.value,
+                    value: shmemUnitResult?.displayValue,
                   })}
                 <div
                   style={

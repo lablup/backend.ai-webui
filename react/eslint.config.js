@@ -2,6 +2,7 @@ import {
   base,
   iconGlyphRestrictions,
   noFuncPath,
+  noRoundedSizeValue,
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
@@ -176,6 +177,7 @@ export default [
   ...base,
   ...react,
   noFuncPath,
+  noRoundedSizeValue,
 
   {
     languageOptions: {

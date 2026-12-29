@@ -1,3 +1,5 @@
+import { baiPlugin } from "./plugin.js";
+
 // The manager serves REST below /api/v2 only (ADR 0055).
 const FUNC_SEGMENT = /\/func(?=[/?#]|$)/;
 
@@ -31,6 +33,8 @@ export const noFuncPathRule = {
   },
 };
 
+baiPlugin.rules["no-func-path"] = noFuncPathRule;
+
 export const noFuncPath = {
   files: ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
   ignores: [
@@ -40,6 +44,6 @@ export const noFuncPath = {
     "**/__tests__/**",
     "**/*.stories.*",
   ],
-  plugins: { bai: { rules: { "no-func-path": noFuncPathRule } } },
+  plugins: { bai: baiPlugin },
   rules: { "bai/no-func-path": "error" },
 };
