@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
-import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
+import BAIErrorBoundary, {
+  ErrorWithGraphQL,
+} from '../../components/BAIErrorBoundary';
 import DeploymentAddRevisionModal, {
   type DeploymentAddRevisionModalCreatedRevision,
 } from '../../components/DeploymentAddRevisionModal';
@@ -49,6 +51,7 @@ import {
   BAIDeploymentStatus,
   BAIDeploymentStatusBadge,
   BAIFlex,
+  BAISkeleton,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
   isDeploymentInStoppedCategory,
@@ -265,20 +268,6 @@ const DeploymentDetailPage: React.FC = () => {
             managedBy
             project {
               name
-            }
-            currentRevision {
-              runtimeVariantId
-              modelDefinition
-              modelMountConfig {
-                vfolderId
-              }
-            }
-            targetRevision {
-              runtimeVariantId
-              modelDefinition
-              modelMountConfig {
-                vfolderId
-              }
             }
             runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
               totalCount
@@ -614,7 +603,14 @@ const DeploymentDetailPage: React.FC = () => {
         </BAIFlex>
       </BAIFlex>
       {isModelDeployment ? (
-        <ModelDeploymentSummary deploymentFrgmt={deployment} />
+        <BAIErrorBoundary resetKeys={[fetchKey]}>
+          <Suspense fallback={<BAISkeleton rows={4} />}>
+            <ModelDeploymentSummary
+              deploymentFrgmt={deployment}
+              fetchKey={fetchKey}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
       ) : (
         <GeneralDeploymentSummary
           deploymentFrgmt={deployment}

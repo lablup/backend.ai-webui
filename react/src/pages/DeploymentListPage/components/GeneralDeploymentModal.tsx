@@ -48,7 +48,6 @@ import { useProjectPath } from '../../../hooks/useRouteScope';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContext } from '../../../types/projectContext';
-import { hasModelSettings } from '../../DeploymentDetailPage/helper/revisionWindow';
 import { Banner } from '@lablup/ui-common/Banner';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -325,11 +324,6 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         bootstrapScript
         callbackUrl
         terminationGracePeriod
-        runtimeVariantId
-        modelDefinition
-        modelMountConfig {
-          vfolderId
-        }
       }
     `,
     sourceRevisionFrgmt ??
@@ -1083,13 +1077,6 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         <Banner
           status="error"
           title={t('deployment.ResourceGroupUnreadable')}
-          style={{ marginBottom: token('--spacing-5') }}
-        />
-      ) : null}
-      {hasModelSettings(source) ? (
-        <Banner
-          status="warning"
-          title={t('deployment.ModelSettingsDropped')}
           style={{ marginBottom: token('--spacing-5') }}
         />
       ) : null}

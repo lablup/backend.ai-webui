@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fa82ac0345ae563a3d5ce315095fb783>>
+ * @generated SignedSource<<683f937bf6f5da8da6e484ff28bd5c4a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -288,7 +288,7 @@ export type DeploymentListPageQuery$data = {
         readonly targetRevisionId: string | null | undefined;
         readonly " $fragmentSpreads": FragmentRefs<"BAIModelDeploymentNodesFragment" | "DeploymentSettingModal_deployment" | "WebMCPDeploymentTools_deployments">;
       } | null | undefined;
-      readonly " $fragmentSpreads": FragmentRefs<"BAIModelDeploymentNodes_modelDeployments">;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIModelDeploymentNodes_modelDeployments" | "WebMCPDeploymentTools_modelDeployments">;
     }>;
     readonly totalCount: number;
   };
@@ -599,47 +599,47 @@ v38 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "vfolderId",
-  "storageKey": null
-},
-v39 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "mountDestination",
-  "storageKey": null
-},
-v40 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "subpath",
-  "storageKey": null
-},
-v41 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "fieldId",
   "storageKey": null
 },
-v42 = {
+v39 = {
   "kind": "Literal",
   "name": "limit",
   "value": 100
 },
-v43 = {
+v40 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "key",
   "storageKey": null
 },
-v44 = {
+v41 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
+  "storageKey": null
+},
+v42 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "vfolderId",
+  "storageKey": null
+},
+v43 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "mountDestination",
+  "storageKey": null
+},
+v44 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "subpath",
   "storageKey": null
 },
 v45 = {
@@ -664,8 +664,8 @@ v47 = {
   "name": "labels",
   "plural": true,
   "selections": [
-    (v43/*: any*/),
-    (v44/*: any*/)
+    (v40/*: any*/),
+    (v41/*: any*/)
   ],
   "storageKey": null
 },
@@ -679,42 +679,7 @@ v48 = {
   "selections": [
     (v13/*: any*/),
     (v21/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ModelMountConfig",
-      "kind": "LinkedField",
-      "name": "modelMountConfig",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "VFolder",
-          "kind": "LinkedField",
-          "name": "vfolder",
-          "plural": false,
-          "selections": [
-            (v13/*: any*/),
-            (v15/*: any*/),
-            (v14/*: any*/)
-          ],
-          "storageKey": null
-        },
-        (v38/*: any*/),
-        (v39/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "definitionPath",
-          "storageKey": null
-        },
-        (v40/*: any*/)
-      ],
-      "storageKey": null
-    },
-    (v41/*: any*/),
+    (v38/*: any*/),
     (v28/*: any*/),
     {
       "alias": null,
@@ -781,7 +746,7 @@ v48 = {
         {
           "alias": null,
           "args": [
-            (v42/*: any*/)
+            (v39/*: any*/)
           ],
           "concreteType": "RuntimeVariantPresetPage",
           "kind": "LinkedField",
@@ -805,7 +770,7 @@ v48 = {
                   "name": "displayName",
                   "storageKey": null
                 },
-                (v43/*: any*/),
+                (v40/*: any*/),
                 (v13/*: any*/)
               ],
               "storageKey": null
@@ -839,8 +804,43 @@ v48 = {
           "name": "runtimeVariantPresetId",
           "storageKey": null
         },
+        (v40/*: any*/),
+        (v41/*: any*/)
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ModelMountConfig",
+      "kind": "LinkedField",
+      "name": "modelMountConfig",
+      "plural": false,
+      "selections": [
+        (v42/*: any*/),
         (v43/*: any*/),
-        (v44/*: any*/)
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "definitionPath",
+          "storageKey": null
+        },
+        (v44/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "VFolder",
+          "kind": "LinkedField",
+          "name": "vfolder",
+          "plural": false,
+          "selections": [
+            (v14/*: any*/),
+            (v15/*: any*/),
+            (v13/*: any*/)
+          ],
+          "storageKey": null
+        }
       ],
       "storageKey": null
     },
@@ -852,8 +852,8 @@ v48 = {
       "name": "mounts",
       "plural": true,
       "selections": [
-        (v38/*: any*/),
-        (v39/*: any*/),
+        (v42/*: any*/),
+        (v43/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -861,7 +861,7 @@ v48 = {
           "name": "mountPermission",
           "storageKey": null
         },
-        (v40/*: any*/)
+        (v44/*: any*/)
       ],
       "storageKey": null
     },
@@ -895,7 +895,7 @@ v48 = {
 v49 = {
   "alias": null,
   "args": [
-    (v42/*: any*/),
+    (v39/*: any*/),
     {
       "kind": "Literal",
       "name": "orderBy",
@@ -919,10 +919,10 @@ v49 = {
       "name": "items",
       "plural": true,
       "selections": [
-        (v43/*: any*/),
-        (v44/*: any*/),
+        (v40/*: any*/),
+        (v41/*: any*/),
         (v13/*: any*/),
-        (v41/*: any*/)
+        (v38/*: any*/)
       ],
       "storageKey": null
     }
@@ -1019,6 +1019,11 @@ return {
                     "args": null,
                     "kind": "FragmentSpread",
                     "name": "BAIModelDeploymentNodes_modelDeployments"
+                  },
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "WebMCPDeploymentTools_modelDeployments"
                   },
                   {
                     "alias": null,
@@ -1336,16 +1341,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "813f24edaf052a9878e267fda7e5ba72",
+    "cacheID": "13d245375a965a49d7a2292078096bb2",
     "id": null,
     "metadata": {},
     "name": "DeploymentListPageQuery",
     "operationKind": "query",
-    "text": "query DeploymentListPageQuery(\n  $isModel: Boolean!\n  $scope: DeploymentScope!\n  $modelScope: ModelDeploymentScope!\n  $filter: ScopedDeploymentFilter\n  $modelFilter: ScopedModelDeploymentFilter\n  $orderBy: [DeploymentOrderBy!]\n  $modelOrderBy: [ModelDeploymentOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedModelDeployments(scope: $modelScope, filter: $modelFilter, orderBy: $modelOrderBy, limit: $limit, offset: $offset) @include(if: $isModel) {\n    totalCount\n    items {\n      ...BAIModelDeploymentNodes_modelDeployments\n      deployment {\n        id\n        entityId\n        name\n        state\n        desiredState\n        targetRevisionId\n        ...BAIModelDeploymentNodesFragment\n        ...DeploymentSettingModal_deployment\n        ...WebMCPDeploymentTools_deployments\n        currentRevision {\n          id\n          revisionNumber\n          ...DeploymentRevisionDetail_revision\n        }\n      }\n      id\n    }\n  }\n  scopedDeployments(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) @skip(if: $isModel) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      targetRevisionId\n      ...BAIModelDeploymentNodesFragment_1TekVt\n      ...DeploymentSettingModal_deployment\n      ...WebMCPDeploymentTools_deployments\n      currentRevision {\n        id\n        revisionNumber\n        ...DeploymentRevisionDetail_revision\n      }\n    }\n  }\n}\n\nfragment BAIDeploymentOwnerInfo_deployment on Deployment {\n  id\n  creator {\n    id\n    email\n    username\n    fullName\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAIModelDeploymentNodesFragment on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  currentRevisionId\n  replicaCount\n  desiredReplicaCount\n  createdAt\n  updatedAt\n  resourceGroup {\n    id\n    name\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  projectId\n  project {\n    id\n    name\n  }\n  domain {\n    id\n    name\n  }\n  url\n  openToPublic\n  strategy\n  currentRevision {\n    id\n    revisionNumber\n    modelMountConfig {\n      vfolder {\n        id\n        name\n      }\n    }\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAIDeploymentOwnerInfo_deployment\n}\n\nfragment BAIModelDeploymentNodesFragment_1TekVt on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  currentRevisionId\n  replicaCount\n  desiredReplicaCount\n  createdAt\n  updatedAt\n  resourceGroup {\n    id\n    name\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  projectId\n  project {\n    id\n    name\n  }\n  domain {\n    id\n    name\n  }\n  url\n  openToPublic\n  strategy\n  servingRevision: currentRevision {\n    id\n    image {\n      id\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n    ports {\n      port\n    }\n  }\n  currentRevision {\n    id\n    revisionNumber\n    modelMountConfig {\n      vfolder {\n        id\n        name\n      }\n    }\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAIDeploymentOwnerInfo_deployment\n}\n\nfragment BAIModelDeploymentNodes_modelDeployments on ModelDeployment {\n  entityId\n  currentRevision {\n    id\n    modelMountConfig {\n      vfolder {\n        id\n        name\n      }\n    }\n    runtimeVariant {\n      id\n      name\n    }\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on DeploymentRevision {\n  id\n  fieldId\n  revisionNumber\n  createdAt\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  runtimeVariantId\n  runtimeVariant {\n    name\n    presets(limit: 100) {\n      items {\n        entityId\n        name\n        displayName\n        key\n        id\n      }\n    }\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    key\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      entityId\n      name\n      id\n    }\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  image {\n    id\n    entityId\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  managedBy\n  resourceGroup {\n    id\n    name\n  }\n}\n\nfragment WebMCPDeploymentTools_deployments on Deployment {\n  entityId\n  name\n  state\n  createdAt\n  updatedAt\n  url\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  resourceGroup {\n    name\n    id\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  currentRevision {\n    revisionNumber\n    modelMountConfig {\n      vfolder {\n        name\n        id\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentListPageQuery(\n  $isModel: Boolean!\n  $scope: DeploymentScope!\n  $modelScope: ModelDeploymentScope!\n  $filter: ScopedDeploymentFilter\n  $modelFilter: ScopedModelDeploymentFilter\n  $orderBy: [DeploymentOrderBy!]\n  $modelOrderBy: [ModelDeploymentOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedModelDeployments(scope: $modelScope, filter: $modelFilter, orderBy: $modelOrderBy, limit: $limit, offset: $offset) @include(if: $isModel) {\n    totalCount\n    items {\n      ...BAIModelDeploymentNodes_modelDeployments\n      ...WebMCPDeploymentTools_modelDeployments\n      deployment {\n        id\n        entityId\n        name\n        state\n        desiredState\n        targetRevisionId\n        ...BAIModelDeploymentNodesFragment\n        ...DeploymentSettingModal_deployment\n        ...WebMCPDeploymentTools_deployments\n        currentRevision {\n          id\n          revisionNumber\n          ...DeploymentRevisionDetail_revision\n        }\n      }\n      id\n    }\n  }\n  scopedDeployments(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) @skip(if: $isModel) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      targetRevisionId\n      ...BAIModelDeploymentNodesFragment_1TekVt\n      ...DeploymentSettingModal_deployment\n      ...WebMCPDeploymentTools_deployments\n      currentRevision {\n        id\n        revisionNumber\n        ...DeploymentRevisionDetail_revision\n      }\n    }\n  }\n}\n\nfragment BAIDeploymentOwnerInfo_deployment on Deployment {\n  id\n  creator {\n    id\n    email\n    username\n    fullName\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAIModelDeploymentNodesFragment on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  currentRevisionId\n  replicaCount\n  desiredReplicaCount\n  createdAt\n  updatedAt\n  resourceGroup {\n    id\n    name\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  projectId\n  project {\n    id\n    name\n  }\n  domain {\n    id\n    name\n  }\n  url\n  openToPublic\n  strategy\n  currentRevision {\n    id\n    revisionNumber\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAIDeploymentOwnerInfo_deployment\n}\n\nfragment BAIModelDeploymentNodesFragment_1TekVt on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  currentRevisionId\n  replicaCount\n  desiredReplicaCount\n  createdAt\n  updatedAt\n  resourceGroup {\n    id\n    name\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  projectId\n  project {\n    id\n    name\n  }\n  domain {\n    id\n    name\n  }\n  url\n  openToPublic\n  strategy\n  servingRevision: currentRevision {\n    id\n    image {\n      id\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n    ports {\n      port\n    }\n  }\n  currentRevision {\n    id\n    revisionNumber\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAIDeploymentOwnerInfo_deployment\n}\n\nfragment BAIModelDeploymentNodes_modelDeployments on ModelDeployment {\n  entityId\n  currentRevision {\n    id\n    modelMountConfig {\n      vfolder {\n        id\n        name\n      }\n    }\n    runtimeVariant {\n      id\n      name\n    }\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on DeploymentRevision {\n  id\n  fieldId\n  revisionNumber\n  createdAt\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  runtimeVariantId\n  runtimeVariant {\n    name\n    presets(limit: 100) {\n      items {\n        entityId\n        name\n        displayName\n        key\n        id\n      }\n    }\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    key\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      entityId\n      name\n      id\n    }\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  image {\n    id\n    entityId\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  managedBy\n  resourceGroup {\n    id\n    name\n  }\n}\n\nfragment WebMCPDeploymentTools_deployments on Deployment {\n  entityId\n  name\n  state\n  createdAt\n  updatedAt\n  url\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  resourceGroup {\n    name\n    id\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  currentRevision {\n    revisionNumber\n    id\n  }\n}\n\nfragment WebMCPDeploymentTools_modelDeployments on ModelDeployment {\n  entityId\n  currentRevision {\n    modelMountConfig {\n      vfolder {\n        name\n        id\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5a58547cacfcc24579621fc1a93609be";
+(node as any).hash = "4de085af47a61cdcb2361a8c5ab25638";
 
 export default node;

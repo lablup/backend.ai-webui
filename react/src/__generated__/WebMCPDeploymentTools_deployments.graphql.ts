@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ae79570bdfcfd56a4e17da8814ca9f75>>
+ * @generated SignedSource<<f081688b1113cc3ab6a6732e43c470fe>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,11 +14,6 @@ import { FragmentRefs } from "relay-runtime";
 export type WebMCPDeploymentTools_deployments$data = ReadonlyArray<{
   readonly createdAt: string;
   readonly currentRevision: {
-    readonly modelMountConfig: {
-      readonly vfolder: {
-        readonly name: string;
-      } | null | undefined;
-    } | null | undefined;
     readonly revisionNumber: number;
   } | null | undefined;
   readonly desiredReplicaCount: number | null | undefined;
@@ -49,10 +44,7 @@ var v0 = {
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
-},
-v1 = [
-  (v0/*: any*/)
-];
+};
 return {
   "argumentDefinitions": [],
   "kind": "Fragment",
@@ -125,7 +117,9 @@ return {
       "kind": "LinkedField",
       "name": "resourceGroup",
       "plural": false,
-      "selections": (v1/*: any*/),
+      "selections": [
+        (v0/*: any*/)
+      ],
       "storageKey": null
     },
     {
@@ -170,27 +164,6 @@ return {
           "kind": "ScalarField",
           "name": "revisionNumber",
           "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ModelMountConfig",
-          "kind": "LinkedField",
-          "name": "modelMountConfig",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "VFolder",
-              "kind": "LinkedField",
-              "name": "vfolder",
-              "plural": false,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
         }
       ],
       "storageKey": null
@@ -201,6 +174,6 @@ return {
 };
 })();
 
-(node as any).hash = "373e4a34ec0a2b4319eeceee975339c1";
+(node as any).hash = "f2ace3404bb07f95f43f28087855e2ad";
 
 export default node;

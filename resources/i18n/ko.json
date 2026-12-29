@@ -1535,7 +1535,6 @@
     "ModelDeployments": "모델 배포",
     "ModelFolder": "모델 폴더",
     "ModelFolderTooltip": "각 복제본에 마운트되는 모델 폴더입니다. 모델 용도로 지정되었고 준비(READY) 상태인 폴더만 표시됩니다.",
-    "ModelSettingsDropped": "이전 리비전의 모델 설정은 빠집니다.",
     "ModelSource": "모델 소스",
     "ModelSourceMissingModelFolder": "선택한 모델 소스에 마운트할 모델 폴더가 없습니다. 다른 모델 카드나 모델 폴더를 선택하세요.",
     "ModelSourceTooltip": "이 리비전의 모델을 모델 폴더에서 가져올지 모델 카드에서 가져올지 선택합니다.",

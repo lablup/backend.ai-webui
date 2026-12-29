@@ -57,7 +57,7 @@ export const docs = {
       name: 'modelDeploymentsFrgmt',
       type: 'BAIModelDeploymentNodes_modelDeployments$key',
       description:
-        'Plural fragment reference on `ModelDeployment`, matched to the rows by `entityId`. Adds the runtime variant column and reads the model column from the current model revision.',
+        'Plural fragment reference on `ModelDeployment`, matched to the rows by `entityId`. Adds the runtime variant column and reads the model column from the current model revision; without it that column shows `-`.',
     },
     {
       name: 'showImageColumns',

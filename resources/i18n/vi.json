@@ -1535,7 +1535,6 @@
     "ModelDeployments": "Triển khai mô hình",
     "ModelFolder": "Thư mục mô hình",
     "ModelFolderTooltip": "Thư mục mô hình được gắn kết vào mỗi bản sao. Chỉ các thư mục ở chế độ sử dụng MODEL với trạng thái READY mới được liệt kê.",
-    "ModelSettingsDropped": "Các thiết lập mô hình của bản sửa đổi trước bị bỏ qua.",
     "ModelSource": "Nguồn mô hình",
     "ModelSourceMissingModelFolder": "Nguồn mô hình đã chọn không có thư mục mô hình để gắn kết. Hãy chọn thẻ mô hình hoặc thư mục mô hình khác.",
     "ModelSourceTooltip": "Chọn xem mô hình của bản sửa đổi này đến từ thư mục mô hình hay thẻ mô hình.",

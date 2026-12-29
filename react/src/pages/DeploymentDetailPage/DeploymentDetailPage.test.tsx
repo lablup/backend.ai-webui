@@ -408,17 +408,6 @@ describe('DeploymentDetailPage by deployment kind (ADR 0065)', () => {
 });
 
 describe('DeploymentDetailPage Add revision window', () => {
-  const WITH_MODEL = {
-    runtimeVariantId: 'variant-id',
-    modelDefinition: null,
-    modelMountConfig: { vfolderId: 'folder-id' },
-  };
-  const WITHOUT_MODEL = {
-    runtimeVariantId: null,
-    modelDefinition: null,
-    modelMountConfig: null,
-  };
-
   beforeAll(() => {
     // The general window's image list reads this file.
     vi.stubGlobal('fetch', () =>
@@ -438,17 +427,8 @@ describe('DeploymentDetailPage Add revision window', () => {
     await userEvent.setup().click(addRevisionButton());
   };
 
-  it.each([
-    [
-      'a model deployment',
-      { managedBy: 'MODEL_DEPLOYMENT', currentRevision: WITH_MODEL },
-    ],
-    [
-      'a model deployment not yet moved',
-      { managedBy: null, currentRevision: WITH_MODEL },
-    ],
-  ])('opens the model window for %s', async (_label, overrides) => {
-    await clickAddRevision(overrides);
+  it('opens the model window for a model deployment', async () => {
+    await clickAddRevision({ managedBy: 'MODEL_DEPLOYMENT' });
 
     expect(
       await screen.findByTestId('mock-add-revision-modal'),
@@ -456,7 +436,7 @@ describe('DeploymentDetailPage Add revision window', () => {
   });
 
   it.each([
-    ['a general deployment', { currentRevision: WITHOUT_MODEL }],
+    ['a general deployment', {}],
     [
       'a deployment with no revision',
       { currentRevision: null, targetRevision: null },

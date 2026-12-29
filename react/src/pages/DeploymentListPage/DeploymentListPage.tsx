@@ -198,6 +198,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
           totalCount
           items {
             ...BAIModelDeploymentNodes_modelDeployments
+            ...WebMCPDeploymentTools_modelDeployments
             deployment {
               id
               entityId
@@ -357,6 +358,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
         </BAIFlex>
         <WebMCPDeploymentListTools
           deploymentsFrgmt={deploymentNodes}
+          modelDeploymentsFrgmt={isModel ? modelDeployments : undefined}
           columnOverrides={columnOverrides}
           page={tablePaginationOption.current}
           pageSize={tablePaginationOption.pageSize}

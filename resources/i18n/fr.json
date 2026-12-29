@@ -1535,7 +1535,6 @@
     "ModelDeployments": "Déploiements de modèles",
     "ModelFolder": "Dossier du modèle",
     "ModelFolderTooltip": "Le dossier de modèle monté dans chaque réplique. Seuls les dossiers en mode d'utilisation MODÈLE avec le statut PRÊT sont listés.",
-    "ModelSettingsDropped": "Les paramètres de modèle de la révision précédente sont omis.",
     "ModelSource": "Source du modèle",
     "ModelSourceMissingModelFolder": "La source de modèle sélectionnée n'a aucun dossier de modèle à monter. Choisissez une autre carte de modèle ou un autre dossier de modèle.",
     "ModelSourceTooltip": "Choisissez si le modèle de cette révision provient d'un dossier de modèle ou d'une fiche modèle.",

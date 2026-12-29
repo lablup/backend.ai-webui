@@ -1535,7 +1535,6 @@
     "ModelDeployments": "Mallien käyttöönotot",
     "ModelFolder": "Mallikansio",
     "ModelFolderTooltip": "Mallikansio, joka liitetään jokaiseen replikaan. Luettelossa näkyvät vain MALLI-käyttötilassa olevat kansiot, joiden tila on VALMIS.",
-    "ModelSettingsDropped": "Edellisen version malliasetukset jätetään pois.",
     "ModelSource": "Mallin lähde",
     "ModelSourceMissingModelFolder": "Valitulla mallilähteellä ei ole liitettävää mallikansiota. Valitse toinen mallikortti tai mallikansio.",
     "ModelSourceTooltip": "Valitse, tuleeko tämän version malli mallikansiosta vai mallikortista.",
