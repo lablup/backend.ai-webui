@@ -2,11 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { PUBLIC_APP_CONFIG_PATH } from 'backend.ai-client';
 import * as _ from 'lodash-es';
 
 /**
  * The anonymous `publicConfigByDomain` read (FR-1964): REST (`POST
- * /func/v2/app-config/public/get`) rather than Relay, because it runs at
+ * /api/v2/app-configs/public/get`) rather than Relay, because it runs at
  * bootstrap, before login and outside `RelayEnvironmentProvider`. One request
  * per page load serves every consumer of the domain's slice (`appearance`,
  * `settings`, …). A failed fetch is logged once and yields `undefined`; the
@@ -58,19 +59,19 @@ const fetchSlice = async ({
   domainName,
   restBase,
 }: PublicConfigTarget): Promise<PublicDomainConfigSlice | undefined> => {
-  const response = await fetch(`${restBase}/func/v2/app-config/public/get`, {
+  const response = await fetch(`${restBase}/api/v2${PUBLIC_APP_CONFIG_PATH}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ config_names: ['publicConfigByDomain'] }),
+    body: JSON.stringify({ names: ['publicConfigByDomain'] }),
     signal: AbortSignal.timeout(PUBLIC_CONFIG_FETCH_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error(`Failed to load the public app config: ${response.status}`);
   }
   const payload = await response.json();
-  const doc = payload?.app_configs?.find(
-    (c: { config_name: string }) => c.config_name === 'publicConfigByDomain',
-  )?.config;
+  const doc = payload?.items?.find(
+    (c: { name: string }) => c.name === 'publicConfigByDomain',
+  )?.settings;
   const slice = _.get(doc, [domainName]);
   return _.isPlainObject(slice)
     ? (slice as PublicDomainConfigSlice)

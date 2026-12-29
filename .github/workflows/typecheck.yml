@@ -35,7 +35,7 @@ on:
       - "playwright.config.ts"
       - ".github/workflows/typecheck.yml"
   push:
-    branches: [main]
+    branches: [main, v2]
     paths:
       - "react/**"
       - "packages/backend.ai-ui/**"

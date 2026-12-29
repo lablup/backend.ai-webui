@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eaaf6857cb1df271223b0e4444136715>>
+ * @generated SignedSource<<e3a575ade694b79f1a913e633b3fee97>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,12 +16,6 @@ export type BAIModelDeploymentNodesFragment$data = ReadonlyArray<{
   readonly createdAt: string;
   readonly currentRevision?: {
     readonly id: string;
-    readonly modelMountConfig: {
-      readonly vfolder: {
-        readonly id: string;
-        readonly name: string;
-      } | null | undefined;
-    } | null | undefined;
     readonly revisionNumber: number;
   } | null | undefined;
   readonly currentRevisionId: string | null | undefined;
@@ -277,27 +271,6 @@ return {
               "kind": "ScalarField",
               "name": "revisionNumber",
               "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ModelMountConfig",
-              "kind": "LinkedField",
-              "name": "modelMountConfig",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "VFolder",
-                  "kind": "LinkedField",
-                  "name": "vfolder",
-                  "plural": false,
-                  "selections": (v2/*: any*/),
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
             }
           ],
           "storageKey": null
@@ -416,6 +389,6 @@ return {
 };
 })();
 
-(node as any).hash = "818f6160729cd86be08764e7086676b2";
+(node as any).hash = "f4e684fc9cb7319a665cd0df0b8fe1b2";
 
 export default node;

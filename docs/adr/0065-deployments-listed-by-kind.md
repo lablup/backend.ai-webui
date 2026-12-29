@@ -63,7 +63,7 @@ A deployment group tab, when the public API has one, is a third value of the sam
 
 ## Consequences
 
-- **Not yet migrated**: A deployment with a model that the server has not migrated to a model deployment has no `managedBy` and shows on the general tab until the server migrates it.
+- **No `managedBy`**: The server has migrated every existing model deployment, so a deployment with no `managedBy` is a general deployment, and its screens read no model field from it.
 - **Detail opened without a list**: A detail page opened by its address or from a dashboard panel links back to the tab of the deployment's kind, read from `managedBy`.
 
 ## Sources

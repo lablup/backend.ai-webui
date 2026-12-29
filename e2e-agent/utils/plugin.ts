@@ -146,10 +146,10 @@ export async function servePluginPages(
             headers: response.headers,
           });
         }
-        if (!url.pathname.endsWith("/func/v2/app-config/public/get")) {
+        if (!url.pathname.endsWith("/api/v2/app-configs/public/get")) {
           return originalFetch(input, init);
         }
-        let payload: any = { app_configs: [] };
+        let payload: any = { items: [] };
         let headers: HeadersInit = { "Content-Type": "application/json" };
         try {
           const response = await originalFetch(input, init);
@@ -160,25 +160,23 @@ export async function servePluginPages(
         } catch {
           // Unreachable: serve the injected slice alone.
         }
-        const configs: any[] = Array.isArray(payload?.app_configs)
-          ? payload.app_configs
+        const configs: any[] = Array.isArray(payload?.items)
+          ? payload.items
           : [];
-        let entry = configs.find(
-          (c) => c?.config_name === "publicConfigByDomain",
-        );
+        let entry = configs.find((c) => c?.name === "publicConfigByDomain");
         if (!entry) {
-          entry = { config_name: "publicConfigByDomain", config: {} };
+          entry = { name: "publicConfigByDomain", settings: {} };
           configs.push(entry);
         }
-        entry.config ??= {};
+        entry.settings ??= {};
         const domains = [
           domain,
           w.__e2eAgentPluginDomain,
-          ...Object.keys(entry.config),
+          ...Object.keys(entry.settings),
         ].filter(Boolean);
         for (const name of new Set(domains)) {
-          const slice = entry.config[name] ?? {};
-          entry.config[name] = {
+          const slice = entry.settings[name] ?? {};
+          entry.settings[name] = {
             ...slice,
             settings: {
               ...slice.settings,
@@ -186,10 +184,10 @@ export async function servePluginPages(
             },
           };
         }
-        return new Response(
-          JSON.stringify({ ...payload, app_configs: configs }),
-          { status: 200, headers },
-        );
+        return new Response(JSON.stringify({ ...payload, items: configs }), {
+          status: 200,
+          headers,
+        });
       };
     },
     {

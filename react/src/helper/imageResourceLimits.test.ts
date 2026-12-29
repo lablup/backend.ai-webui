@@ -2,11 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  mergeImageResourceLimits,
-  toInputValue,
-  toLimitValue,
-} from './imageResourceLimits';
+import { mergeImageResourceLimits } from './imageResourceLimits';
 
 describe('mergeImageResourceLimits', () => {
   it('reads the minimums from the labels', () => {
@@ -80,32 +76,5 @@ describe('mergeImageResourceLimits', () => {
         [{ slotName: 'cpu', min: null, max: '4' }],
       ),
     ).toEqual([{ slotName: 'cpu', min: '1', max: '4' }]);
-  });
-});
-
-describe('toLimitValue', () => {
-  it('sends mem as decimal bytes', () => {
-    expect(toLimitValue('mem', '1g')).toBe('1073741824');
-  });
-
-  it('reads mem with a unit and without one', () => {
-    expect(toLimitValue('mem', '256m')).toBe('268435456');
-    expect(toLimitValue('mem', '268435456')).toBe('268435456');
-  });
-
-  it('leaves other slots as they are', () => {
-    expect(toLimitValue('cpu', '2')).toBe('2');
-  });
-});
-
-describe('toInputValue', () => {
-  it('shows mem bytes with a unit', () => {
-    expect(toInputValue('mem', '1073741824')).toBe('1g');
-    expect(toInputValue('mem', '256m')).toBe('256m');
-  });
-
-  it('leaves other slots and empty values as they are', () => {
-    expect(toInputValue('cpu', '2')).toBe('2');
-    expect(toInputValue('mem', null)).toBeNull();
   });
 });

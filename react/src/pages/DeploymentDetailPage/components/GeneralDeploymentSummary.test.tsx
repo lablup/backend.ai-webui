@@ -20,11 +20,8 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock('./DeploymentEndpointCard', () => ({ default: () => null }));
-vi.mock('../../../components/FolderLink', () => ({
-  default: ({ folderName }: { folderName: string }) => (
-    <span>{folderName}</span>
-  ),
+vi.mock('./DeploymentEndpointCard', () => ({
+  default: ({ children }: { children: React.ReactNode }) => <dl>{children}</dl>,
 }));
 
 const Harness = () => {
@@ -43,36 +40,30 @@ const Harness = () => {
   ) : null;
 };
 
-const renderWithModelFolder = (vfolder: object | null) => {
-  const environment = createMockEnvironment();
-  environment.mock.queueOperationResolver((operation) =>
-    MockPayloadGenerator.generate(operation, {
-      DeploymentRevision: () => ({
-        image: null,
-        mounts: [],
-        modelMountConfig: { vfolderId: 'folder-id', vfolder },
+describe('GeneralDeploymentSummary', () => {
+  it('shows what the revision itself holds', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        DeploymentRevision: () => ({
+          image: null,
+          mounts: [],
+          startupCommand: 'python serve.py',
+          ports: [{ port: 8080, protocol: 'HTTP' }],
+          healthCheck: { path: '/health' },
+        }),
       }),
-    }),
-  );
-  render(
-    <RelayEnvironmentProvider environment={environment}>
-      <Suspense fallback={null}>
-        <Harness />
-      </Suspense>
-    </RelayEnvironmentProvider>,
-  );
-};
+    );
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <Harness />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
 
-describe('GeneralDeploymentSummary model folder mount', () => {
-  it('shows the name of the folder', async () => {
-    renderWithModelFolder({ entityId: 'folder-id', name: 'my-model' });
-
-    expect(await screen.findByText('my-model')).toBeInTheDocument();
-  });
-
-  it('shows the id of a folder the user cannot read', async () => {
-    renderWithModelFolder(null);
-
-    expect(await screen.findByText('folder-id')).toBeInTheDocument();
+    expect(await screen.findByText('python serve.py')).toBeInTheDocument();
+    expect(screen.getByText('8080 HTTP')).toBeInTheDocument();
+    expect(screen.getByText('/health')).toBeInTheDocument();
   });
 });

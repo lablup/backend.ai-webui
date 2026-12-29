@@ -972,14 +972,10 @@ describe('general deployment window', () => {
     const environment = await renderAddRevision({
       currentRevision: {
         ...REVISION,
-        runtimeVariantId: 'variant-id',
         mounts: [{ ...REVISION.mounts[0], vfolderId: null }],
       },
     });
     await imageVersionSelected();
-    expect(
-      screen.getByText('deployment.ModelSettingsDropped'),
-    ).toBeInTheDocument();
     expect(
       screen.getByText('deployment.PurgedFolderMountDropped'),
     ).toBeInTheDocument();

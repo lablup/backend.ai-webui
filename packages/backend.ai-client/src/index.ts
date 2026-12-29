@@ -2,7 +2,7 @@
 import { Client } from './client';
 import { ClientConfig } from './client-config';
 
-export { Client } from './client';
+export { Client, PUBLIC_APP_CONFIG_PATH } from './client';
 export { ClientConfig } from './client-config';
 export type {
   LoginContinueInput,

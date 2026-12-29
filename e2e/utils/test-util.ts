@@ -1718,7 +1718,7 @@ const appConfigRoutes = new WeakMap<
   Page,
   { publicHandler?: RouteHandler; gqlHandler?: RouteHandler }
 >();
-const PUBLIC_APP_CONFIG_URL = '**/func/v2/app-config/public/get';
+const PUBLIC_APP_CONFIG_URL = '**/api/v2/app-configs/public/get';
 const GQL_URL = '**/admin/gql';
 // The public slice is looked up under this domain when the file names none.
 const FALLBACK_PUBLIC_DOMAIN = 'default';
@@ -1740,31 +1740,29 @@ async function routeAppConfigSettings(
 
   if (touchesScope(settings, 'public')) {
     next.publicHandler = async (route) => {
-      let payload: any = { app_configs: [] };
+      let payload: any = { items: [] };
       try {
         payload = await (await route.fetch()).json();
       } catch {
         // Unreachable or not JSON: serve the injected slice alone.
       }
-      const configs: Array<any> = Array.isArray(payload?.app_configs)
-        ? payload.app_configs
+      const configs: Array<any> = Array.isArray(payload?.items)
+        ? payload.items
         : [];
-      let entry = configs.find(
-        (c) => c?.config_name === 'publicConfigByDomain',
-      );
+      let entry = configs.find((c) => c?.name === 'publicConfigByDomain');
       if (!entry) {
-        entry = { config_name: 'publicConfigByDomain', config: {} };
+        entry = { name: 'publicConfigByDomain', settings: {} };
         configs.push(entry);
       }
-      const slice = (entry.config ??= {})[domainName] ?? {};
-      entry.config[domainName] = {
+      const slice = (entry.settings ??= {})[domainName] ?? {};
+      entry.settings[domainName] = {
         ...slice,
         settings: overrideSettings(slice.settings, settings, 'public'),
       };
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ ...payload, app_configs: configs }),
+        body: JSON.stringify({ ...payload, items: configs }),
       });
     };
     await page.route(PUBLIC_APP_CONFIG_URL, next.publicHandler);

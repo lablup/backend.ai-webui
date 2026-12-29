@@ -1536,7 +1536,6 @@
     "ModelDeployments": "Despliegues de modelos",
     "ModelFolder": "Carpeta del modelo",
     "ModelFolderTooltip": "La carpeta del modelo montada en cada réplica. Solo se listan las carpetas en modo de uso MODELO con estado LISTO.",
-    "ModelSettingsDropped": "La configuración del modelo de la revisión anterior se omite.",
     "ModelSource": "Origen del modelo",
     "ModelSourceMissingModelFolder": "El origen de modelo seleccionado no tiene una carpeta de modelo para montar. Elija otra tarjeta de modelo o carpeta de modelo.",
     "ModelSourceTooltip": "Elija si el modelo de esta revisión proviene de una carpeta de modelo o de una tarjeta de modelo.",

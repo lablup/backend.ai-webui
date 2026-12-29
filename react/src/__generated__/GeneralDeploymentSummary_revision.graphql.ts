@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cf79ad64e9e5a957d2ade4e462ee87bc>>
+ * @generated SignedSource<<75813cff3f6dd1e6df3913b25f456456>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,15 +20,6 @@ export type GeneralDeploymentSummary_revision$data = {
     readonly id: string;
     readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
   } | null | undefined;
-  readonly modelDefinition: unknown | null | undefined;
-  readonly modelMountConfig: {
-    readonly mountDestination: string;
-    readonly vfolder: {
-      readonly entityId: string;
-      readonly name: string;
-    } | null | undefined;
-    readonly vfolderId: string | null | undefined;
-  } | null | undefined;
   readonly mounts: ReadonlyArray<{
     readonly mountDestination: string | null | undefined;
     readonly vfolderId: string | null | undefined;
@@ -45,22 +36,7 @@ export type GeneralDeploymentSummary_revision$key = {
   readonly " $fragmentSpreads": FragmentRefs<"GeneralDeploymentSummary_revision">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "vfolderId",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "mountDestination",
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -111,54 +87,21 @@ return {
       "name": "mounts",
       "plural": true,
       "selections": [
-        (v0/*: any*/),
-        (v1/*: any*/)
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ModelMountConfig",
-      "kind": "LinkedField",
-      "name": "modelMountConfig",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/),
-        (v1/*: any*/),
         {
           "alias": null,
           "args": null,
-          "concreteType": "VFolder",
-          "kind": "LinkedField",
-          "name": "vfolder",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "entityId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "name",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "vfolderId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "mountDestination",
           "storageKey": null
         }
       ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "modelDefinition",
       "storageKey": null
     },
     {
@@ -208,8 +151,7 @@ return {
   "type": "DeploymentRevision",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "2a2ebdaf85bf4e58925ae141e64db9b8";
+(node as any).hash = "5803519e08ee77629f84d9a575edbd8b";
 
 export default node;

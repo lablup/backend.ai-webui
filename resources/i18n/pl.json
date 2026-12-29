@@ -1536,7 +1536,6 @@
     "ModelDeployments": "Wdrożenia modeli",
     "ModelFolder": "Folder modelu",
     "ModelFolderTooltip": "Folder modelu montowany w każdej replice. Wyświetlane są tylko foldery w trybie użycia MODEL ze statusem GOTOWY.",
-    "ModelSettingsDropped": "Ustawienia modelu z poprzedniej rewizji zostają pominięte.",
     "ModelSource": "Źródło modelu",
     "ModelSourceMissingModelFolder": "Wybrane źródło modelu nie ma folderu modelu do zamontowania. Wybierz inną kartę modelu lub folder modelu.",
     "ModelSourceTooltip": "Wybierz, czy model tej rewizji pochodzi z folderu modelu, czy z karty modelu.",

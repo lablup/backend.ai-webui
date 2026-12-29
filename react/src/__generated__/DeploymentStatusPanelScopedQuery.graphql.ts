@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<66719171492a76eb954631682358b2ea>>
+ * @generated SignedSource<<fffe76346ea86c6b2ab8202e4662fa90>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -209,10 +209,12 @@ export type DeploymentStatusPanelScopedQuery$data = {
   readonly deployments: Result<{
     readonly items: ReadonlyArray<{
       readonly desiredReplicaCount: number | null | undefined;
+      readonly entityId: string;
       readonly healthyReplicas: {
         readonly totalCount: number;
       };
       readonly id: string;
+      readonly managedBy: DeploymentManager | null | undefined;
       readonly " $fragmentSpreads": FragmentRefs<"BAIModelDeploymentNodesFragment">;
     }>;
     readonly totalCount: number;
@@ -299,13 +301,27 @@ v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "managedBy",
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "desiredReplicaCount",
   "storageKey": null
 },
-v10 = [
+v12 = [
   (v7/*: any*/)
 ],
-v11 = {
+v13 = {
   "alias": "healthyReplicas",
   "args": [
     {
@@ -322,19 +338,19 @@ v11 = {
   "kind": "LinkedField",
   "name": "replicas",
   "plural": false,
-  "selections": (v10/*: any*/),
+  "selections": (v12/*: any*/),
   "storageKey": "replicas(filter:{\"healthState\":{\"iEquals\":\"healthy\"}})"
 },
-v12 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v13 = [
+v15 = [
   (v8/*: any*/),
-  (v12/*: any*/)
+  (v14/*: any*/)
 ];
 return {
   "fragment": {
@@ -371,7 +387,9 @@ return {
               "selections": [
                 (v8/*: any*/),
                 (v9/*: any*/),
+                (v10/*: any*/),
                 (v11/*: any*/),
+                (v13/*: any*/),
                 {
                   "args": [
                     {
@@ -427,15 +445,10 @@ return {
             "selections": [
               (v8/*: any*/),
               (v9/*: any*/),
+              (v10/*: any*/),
               (v11/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              (v12/*: any*/),
+              (v13/*: any*/),
+              (v14/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -485,7 +498,7 @@ return {
                 "kind": "LinkedField",
                 "name": "resourceGroup",
                 "plural": false,
-                "selections": (v13/*: any*/),
+                "selections": (v15/*: any*/),
                 "storageKey": null
               },
               {
@@ -505,7 +518,7 @@ return {
                 "kind": "LinkedField",
                 "name": "replicas",
                 "plural": false,
-                "selections": (v10/*: any*/),
+                "selections": (v12/*: any*/),
                 "storageKey": "replicas(filter:{\"state\":{\"equals\":\"RUNNING\"}})"
               },
               {
@@ -527,7 +540,7 @@ return {
                     "kind": "LinkedField",
                     "name": "project",
                     "plural": false,
-                    "selections": (v13/*: any*/),
+                    "selections": (v15/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -537,7 +550,7 @@ return {
                     "kind": "LinkedField",
                     "name": "domain",
                     "plural": false,
-                    "selections": (v13/*: any*/),
+                    "selections": (v15/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -575,27 +588,6 @@ return {
                         "args": null,
                         "kind": "ScalarField",
                         "name": "revisionNumber",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ModelMountConfig",
-                        "kind": "LinkedField",
-                        "name": "modelMountConfig",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "VFolder",
-                            "kind": "LinkedField",
-                            "name": "vfolder",
-                            "plural": false,
-                            "selections": (v13/*: any*/),
-                            "storageKey": null
-                          }
-                        ],
                         "storageKey": null
                       }
                     ],
@@ -704,16 +696,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f8c009172741d450e8754ae14473378e",
+    "cacheID": "0408fa4a674891b4f6b6f70c237e1f4a",
     "id": null,
     "metadata": {},
     "name": "DeploymentStatusPanelScopedQuery",
     "operationKind": "query",
-    "text": "query DeploymentStatusPanelScopedQuery(\n  $scope: DeploymentScope!\n  $filter: ScopedDeploymentFilter!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [DeploymentOrderBy!]\n  $withDetails: Boolean!\n) {\n  deployments: scopedDeployments(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      desiredReplicaCount\n      healthyReplicas: replicas(filter: {healthState: {iEquals: \"healthy\"}}) {\n        totalCount\n      }\n      ...BAIModelDeploymentNodesFragment_3NDDqj\n    }\n  }\n}\n\nfragment BAIDeploymentOwnerInfo_deployment on Deployment {\n  id\n  creator {\n    id\n    email\n    username\n    fullName\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAIModelDeploymentNodesFragment_3NDDqj on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  currentRevisionId\n  replicaCount\n  desiredReplicaCount\n  createdAt\n  updatedAt\n  resourceGroup {\n    id\n    name\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  projectId @include(if: $withDetails)\n  project @include(if: $withDetails) {\n    id\n    name\n  }\n  domain @include(if: $withDetails) {\n    id\n    name\n  }\n  url @include(if: $withDetails)\n  openToPublic @include(if: $withDetails)\n  strategy @include(if: $withDetails)\n  currentRevision @include(if: $withDetails) {\n    id\n    revisionNumber\n    modelMountConfig {\n      vfolder {\n        id\n        name\n      }\n    }\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) @include(if: $withDetails) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAIDeploymentOwnerInfo_deployment @include(if: $withDetails)\n}\n"
+    "text": "query DeploymentStatusPanelScopedQuery(\n  $scope: DeploymentScope!\n  $filter: ScopedDeploymentFilter!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [DeploymentOrderBy!]\n  $withDetails: Boolean!\n) {\n  deployments: scopedDeployments(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      managedBy\n      desiredReplicaCount\n      healthyReplicas: replicas(filter: {healthState: {iEquals: \"healthy\"}}) {\n        totalCount\n      }\n      ...BAIModelDeploymentNodesFragment_3NDDqj\n    }\n  }\n}\n\nfragment BAIDeploymentOwnerInfo_deployment on Deployment {\n  id\n  creator {\n    id\n    email\n    username\n    fullName\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAIModelDeploymentNodesFragment_3NDDqj on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  currentRevisionId\n  replicaCount\n  desiredReplicaCount\n  createdAt\n  updatedAt\n  resourceGroup {\n    id\n    name\n  }\n  runningReplicas: replicas(filter: {state: {equals: RUNNING}}) {\n    totalCount\n  }\n  projectId @include(if: $withDetails)\n  project @include(if: $withDetails) {\n    id\n    name\n  }\n  domain @include(if: $withDetails) {\n    id\n    name\n  }\n  url @include(if: $withDetails)\n  openToPublic @include(if: $withDetails)\n  strategy @include(if: $withDetails)\n  currentRevision @include(if: $withDetails) {\n    id\n    revisionNumber\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) @include(if: $withDetails) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAIDeploymentOwnerInfo_deployment @include(if: $withDetails)\n}\n"
   }
 };
 })();
 
-(node as any).hash = "81a6a7baee786780db514cafed2daf59";
+(node as any).hash = "f61283e8fc6e831a6d4311c66955c838";
 
 export default node;

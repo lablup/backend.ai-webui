@@ -1536,7 +1536,6 @@
     "ModelDeployments": "Modellbereitstellungen",
     "ModelFolder": "Modellordner",
     "ModelFolderTooltip": "Der in jedes Replikat eingehängte Modellordner. Es werden nur Ordner im Nutzungsmodus MODELL mit Status BEREIT aufgelistet.",
-    "ModelSettingsDropped": "Die Modelleinstellungen der vorherigen Revision entfallen.",
     "ModelSource": "Modellquelle",
     "ModelSourceMissingModelFolder": "Die ausgewählte Modellquelle hat keinen Modellordner zum Einhängen. Wählen Sie eine andere Modellkarte oder einen anderen Modellordner.",
     "ModelSourceTooltip": "Wählen Sie, ob das Modell dieser Revision aus einem Modellordner oder einer Modellkarte stammt.",

@@ -33,6 +33,14 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+vi.mock('../../../hooks/backendai', () => ({
+  useResourceSlotsDetails: () => ({
+    resourceSlotsInRG: {},
+    mergedResourceSlots: {},
+    isLoading: false,
+  }),
+}));
+
 // The real fields read the slot list over REST and the image list; a button
 // sets the one session profile value these tests change.
 vi.mock('./ResourceGroupSessionExecutionSpecFields', async (importOriginal) => {

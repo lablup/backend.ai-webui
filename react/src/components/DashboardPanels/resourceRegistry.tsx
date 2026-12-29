@@ -191,6 +191,7 @@ const deploymentConfig: ResourceConfig<
         totalCount
         items {
           entityId
+          managedBy
           ...BAIModelDeploymentNodesFragment
         }
       }

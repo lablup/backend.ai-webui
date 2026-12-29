@@ -1536,7 +1536,6 @@
     "ModelDeployments": "Model Dağıtımları",
     "ModelFolder": "Model Klasörü",
     "ModelFolderTooltip": "Her kopyaya bağlanan model klasörü. Yalnızca MODEL kullanım modundaki ve HAZIR durumundaki klasörler listelenir.",
-    "ModelSettingsDropped": "Önceki revizyonun model ayarları çıkarılıyor.",
     "ModelSource": "Model Kaynağı",
     "ModelSourceMissingModelFolder": "Seçilen model kaynağında bağlanacak bir model klasörü yok. Farklı bir model kartı veya model klasörü seçin.",
     "ModelSourceTooltip": "Bu revizyonun modelinin bir model klasöründen mi yoksa bir model kartından mı geldiğini seçin.",

@@ -1536,7 +1536,6 @@
     "ModelDeployments": "模型部署",
     "ModelFolder": "模型文件夹",
     "ModelFolderTooltip": "挂载到每个副本的模型文件夹。仅列出处于 MODEL 使用模式且状态为 READY 的文件夹。",
-    "ModelSettingsDropped": "上一修订版本的模型设置将被省略。",
     "ModelSource": "模型来源",
     "ModelSourceMissingModelFolder": "所选模型来源没有可挂载的模型文件夹。请选择其他模型卡片或模型文件夹。",
     "ModelSourceTooltip": "选择此修订版本的模型来自模型文件夹还是模型卡。",
