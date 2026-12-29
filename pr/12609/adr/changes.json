@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "refactor/gh-11969-dashboard-only-components",
   "baseSha": "7bacd8ae41fe18bc52d6d957ba6683d1ead3f7fb",
-  "headSha": "7d0d5ab66310c296c1cf51932e184f867f7040ef",
+  "headSha": "5e7e68b832bbca1005c0e787e3bfc62681630060",
   "adrs": [
     {
       "id": "0041",
