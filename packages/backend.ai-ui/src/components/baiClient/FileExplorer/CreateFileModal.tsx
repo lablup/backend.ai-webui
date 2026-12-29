@@ -1,10 +1,10 @@
 import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
 import BAIModal, { type BAIModalProps } from '../../BAIModal';
 import BAITextInput from '../../BAITextInput';
-import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
-import { FolderInfoContext } from './BAIFileExplorer';
+import { FolderInfoContext } from './FolderInfoContext';
 import { useMutation } from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 import React, { use, useRef, useState } from 'react';

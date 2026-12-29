@@ -8,7 +8,7 @@ import {
   resourceSlotUnit,
   formatNumber,
 } from '../../helper';
-import { useBAILogger } from '../../hooks';
+import { useBAILogger, useConnectedBAIClient } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIAlertIconWithTooltip from '../BAIAlertIconWithTooltip';
 import BAIDoubleBadge from '../BAIDoubleBadge';
@@ -24,11 +24,7 @@ import {
   BAITable,
   BAITableProps,
 } from '../Table';
-import {
-  ResourceSlotName,
-  useBAIResourceSlots,
-  useConnectedBAIClient,
-} from '../provider';
+import { ResourceSlotName, useBAIResourceSlots } from '../provider';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';

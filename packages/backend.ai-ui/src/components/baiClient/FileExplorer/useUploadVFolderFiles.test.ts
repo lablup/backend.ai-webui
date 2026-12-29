@@ -1,4 +1,4 @@
-import type { VFolderFile } from '../../provider/BAIClientProvider/types';
+import type { VFolderFile } from '../../../hooks/baiClientTypes';
 import type { RcFile } from './hooks';
 import { useUploadVFolderFiles } from './hooks';
 import { act, renderHook } from '@testing-library/react';
@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const listFiles = vi.fn();
 
-vi.mock('../../provider/BAIClientProvider/hooks/useConnectedBAIClient', () => ({
+vi.mock('../../../hooks/useConnectedBAIClient', () => ({
   default: () => ({ vfolder: { list_files: listFiles } }),
 }));
 

@@ -1,7 +1,7 @@
 import { DownloadFailedError } from '../../../helper';
+import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
-import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
-import { VFolderFile } from '../../provider/BAIClientProvider/types';
+import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
 import { useQuery } from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';

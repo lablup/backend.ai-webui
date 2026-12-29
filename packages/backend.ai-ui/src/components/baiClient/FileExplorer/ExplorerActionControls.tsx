@@ -2,19 +2,19 @@ import { App } from '../../../app-shim';
 import { initiateDownload } from '../../../helper';
 import { useTanMutation } from '../../../helper/reactQueryAlias';
 import { useToggle } from '../../../hooks';
+import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIBreakpoint } from '../../../hooks/useBAIBreakpoint';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
 import BAIButton from '../../BAIButton';
 import BAIFlex from '../../BAIFlex';
 import BAISelectionLabel from '../../BAISelectionLabel';
-import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
-import { VFolderFile } from '../../provider/BAIClientProvider/types';
-import { FolderInfoContext } from './BAIFileExplorer';
 import CreateDirectoryModal from './CreateDirectoryModal';
 import CreateFileModal from './CreateFileModal';
 import DeleteSelectedItemsModal, {
   DeleteSelectedItemsModalProps,
 } from './DeleteSelectedItemsModal';
+import { FolderInfoContext } from './FolderInfoContext';
 import { useDownloadErrorMessage, type RcFile } from './hooks';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
 import { Tooltip } from '@lablup/ui-common/Tooltip';

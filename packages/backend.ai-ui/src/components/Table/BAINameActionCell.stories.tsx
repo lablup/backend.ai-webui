@@ -1,6 +1,6 @@
+import { BAIClient } from '../../hooks/baiClientTypes';
 import { BAILocale } from '../../locale';
 import { BAIConfigProvider } from '../provider';
-import { BAIClient } from '../provider/BAIClientProvider';
 import BAINameActionCell from './BAINameActionCell';
 import type { BAINameActionCellAction } from './BAINameActionCell';
 import type { Meta, StoryObj } from '@storybook/react-vite';

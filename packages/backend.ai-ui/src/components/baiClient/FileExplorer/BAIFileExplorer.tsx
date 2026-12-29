@@ -3,17 +3,18 @@ import {
   filterOutEmpty,
   localeCompare,
 } from '../../../helper';
+import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import BAIAlert from '../../BAIAlert';
 import BAIFetchKeyButton from '../../BAIFetchKeyButton';
 import BAIFlex from '../../BAIFlex';
 import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable, BAITableProps } from '../../Table';
-import { VFolderFile } from '../../provider/BAIClientProvider/types';
 import DeleteSelectedItemsModal from './DeleteSelectedItemsModal';
 import DragAndDrop from './DragAndDrop';
 import ExplorerActionControls from './ExplorerActionControls';
 import FileNameCell from './FileNameCell';
+import { FolderInfoContext } from './FolderInfoContext';
 import OverwriteConfirmModal from './OverwriteConfirmModal';
 import {
   useDragOverlay,
@@ -31,23 +32,12 @@ import * as _ from 'lodash-es';
 import { File, Folder, HouseIcon } from 'lucide-react';
 import {
   Suspense,
-  createContext,
   useEffect,
   useEffectEvent,
   useImperativeHandle,
   useMemo,
   useState,
 } from 'react';
-
-export const FolderInfoContext = createContext<{
-  targetVFolderId: string;
-  targetVFolderName: string;
-  currentPath: string;
-}>({
-  targetVFolderId: '',
-  targetVFolderName: '',
-  currentPath: '.',
-});
 
 export interface BAIFileExplorerRef {
   refetch: () => void;

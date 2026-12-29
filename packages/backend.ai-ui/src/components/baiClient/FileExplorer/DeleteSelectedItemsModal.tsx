@@ -5,12 +5,12 @@
  prop surface is identical.
 */
 import { App } from '../../../app-shim';
+import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
 import BAIDeleteConfirmModal from '../../BAIDeleteConfirmModal';
 import { type BAIModalProps } from '../../BAIModal';
-import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
-import { VFolderFile } from '../../provider/BAIClientProvider/types';
-import { FolderInfoContext } from './BAIFileExplorer';
+import { FolderInfoContext } from './FolderInfoContext';
 import { useMutation } from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 import { use } from 'react';

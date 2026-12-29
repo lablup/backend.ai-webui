@@ -1,5 +1,5 @@
-import { BAIClientContext } from '../context';
-import { BAIClient } from '../types';
+import { BAIClientContext } from './baiClientContext';
+import { BAIClient } from './baiClientTypes';
 import { use } from 'react';
 
 const useConnectedBAIClient = (): BAIClient => {

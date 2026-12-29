@@ -1,7 +1,4 @@
-import type {
-  BAIClient,
-  VFolderFile,
-} from '../components/provider/BAIClientProvider/types';
+import type { BAIClient, VFolderFile } from '../hooks/baiClientTypes';
 
 /**
  * Directory trees keyed by vfolder UUID, then by the same path notation

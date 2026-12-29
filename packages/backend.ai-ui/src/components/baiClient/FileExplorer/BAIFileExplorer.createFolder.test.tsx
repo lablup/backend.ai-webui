@@ -20,7 +20,7 @@ const createTrees = (): MockVFolderFileTrees => ({
 
 let mockClient = createMockVFolderFileClient(createTrees());
 
-vi.mock('../../provider/BAIClientProvider/hooks/useConnectedBAIClient', () => ({
+vi.mock('../../../hooks/useConnectedBAIClient', () => ({
   default: () => mockClient,
 }));
 

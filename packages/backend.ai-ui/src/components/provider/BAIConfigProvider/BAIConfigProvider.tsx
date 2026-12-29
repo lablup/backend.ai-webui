@@ -1,5 +1,6 @@
+import type { BAIClient } from '../../../hooks/baiClientTypes';
 import { BAILocale, i18n, loadBAILanguage } from '../../../locale';
-import { type BAIClient, BAIClientProvider } from '../BAIClientProvider';
+import { BAIClientProvider } from '../BAIClientProvider';
 import {
   InternationalizationProvider,
   getLocaleDirection,
