@@ -10,6 +10,7 @@ import {
   restoreBlankedEnvironValues,
   restoreBlankedPreStartArgs,
   revisionToPresetFormValues,
+  type ModelRevisionPresetSource,
   type RevisionPresetSource,
 } from './presetFormValues';
 
@@ -26,9 +27,15 @@ const revision: RevisionPresetSource = {
     { slotName: 'mem', quantity: String(16 * 1073741824) },
     { slotName: 'cuda.shares', quantity: '0.500000' },
   ],
+  // What the server added for the source deployment.
+  environ: { HF_TOKEN: 'secret', BACKEND_MODEL_PATH: '/models' },
+  deployment: { name: 'my llm', openToPublic: true, replicaCount: 2 },
+};
+
+const modelRevision: ModelRevisionPresetSource = {
   runtimeVariantId: 'variant-uuid',
   environ: { HF_TOKEN: 'secret' },
-  modelDefinition: {
+  modelDefinitionOverride: {
     models: [
       {
         name: 'llama',
@@ -51,7 +58,6 @@ const revision: RevisionPresetSource = {
       },
     ],
   },
-  deployment: { name: 'my llm', openToPublic: true, replicaCount: 2 },
 };
 
 describe('resourceSlotsToFormValue', () => {
@@ -97,7 +103,7 @@ describe('modelDefinitionToFormValue', () => {
 });
 
 describe('revisionToPresetFormValues', () => {
-  const values = revisionToPresetFormValues(revision);
+  const values = revisionToPresetFormValues(revision, modelRevision);
 
   it('suggests a whitespace-free name from the deployment and revision', () => {
     expect(values.name).toBe('my-llm-rev3');
@@ -133,6 +139,17 @@ describe('revisionToPresetFormValues', () => {
         healthCheck: { path: '/health', initialDelay: 60 },
         preStartActions: [{ action: 'run', args: '{"a":1}' }],
       },
+    });
+  });
+
+  it('fills no model value without a model revision', () => {
+    const withoutModel = revisionToPresetFormValues(revision);
+
+    expect(withoutModel.runtimeVariantId).toBeUndefined();
+    expect(withoutModel.modelDefinition?.enabled).toBe(false);
+    expect(withoutModel.environ).toContainEqual({
+      variable: 'BACKEND_MODEL_PATH',
+      value: '/models',
     });
   });
 

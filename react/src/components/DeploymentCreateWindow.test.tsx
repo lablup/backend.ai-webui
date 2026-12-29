@@ -645,6 +645,8 @@ const SourceRevisionModal: React.FC = () => {
       query DeploymentCreateWindowTestQuery @relay_test_operation {
         deployment(id: "00000000-0000-0000-0000-000000000001") {
           ...DeploymentAddRevisionModal_deployment
+        }
+        modelDeployment(id: "00000000-0000-0000-0000-000000000001") {
           currentRevision {
             ...DeploymentAddRevisionModal_revisionSource
           }
@@ -657,30 +659,26 @@ const SourceRevisionModal: React.FC = () => {
     <DeploymentAddRevisionModal
       open
       deploymentFrgmt={data.deployment}
-      sourceRevisionFrgmt={data.deployment?.currentRevision}
+      sourceRevisionFrgmt={data.modelDeployment?.currentRevision}
       onRequestClose={vi.fn()}
     />
   );
 };
 
 describe('adding a revision', () => {
-  it.each([
-    ['MODEL_DEPLOYMENT', 'DeploymentAddRevisionModalAddModelRevisionMutation'],
-    [null, 'DeploymentAddRevisionModalAddMutation'],
-  ])(
-    'of a deployment managed by %s goes through %s',
-    async (managedBy, mutation) => {
-      const user = userEvent.setup();
-      const environment = createMockEnvironment();
+  it('copies a model revision and adds it through addModelRevision', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    // The test's query and the modal's own query of the current revision.
+    [0, 1].forEach(() =>
       environment.mock.queueOperationResolver((operation) =>
         MockPayloadGenerator.generate(operation, {
           Deployment: () => ({
             entityId: 'deployment-id',
-            managedBy,
             projectId: 'project-id',
             project: { name: 'project', type: 'GENERAL' },
           }),
-          DeploymentRevision: () => ({
+          ModelRevision: () => ({
             revisionPresetId: 'preset-id',
             runtimeVariantId: 'custom-id',
             modelMountConfig: {
@@ -690,51 +688,51 @@ describe('adding a revision', () => {
           }),
           JSON: () => ({}),
         }),
-      );
-      answerQueries(environment);
-      renderWith(environment, <SourceRevisionModal />);
+      ),
+    );
+    answerQueries(environment);
+    renderWith(environment, <SourceRevisionModal />);
 
-      await screen.findByRole('button', { name: 'pick-folder: folder-id' });
-      await act(async () => {});
-      await user.click(
-        screen.getByRole('button', { name: /deployment.PresetValues/ }),
-      );
-      await user.click(
-        await screen.findByRole('button', {
-          name: 'modelService.StartCommand: general.Change',
-        }),
-      );
-      const command = screen.getByRole('textbox', {
-        name: 'modelService.StartCommand',
-      });
-      await user.clear(command);
-      await user.type(command, 'serve --seed 1');
-      await user.click(
-        screen.getByRole('button', { name: 'deployment.AddRevision' }),
-      );
+    await screen.findByRole('button', { name: 'pick-folder: folder-id' });
+    await act(async () => {});
+    await user.click(
+      screen.getByRole('button', { name: /deployment.PresetValues/ }),
+    );
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'modelService.StartCommand: general.Change',
+      }),
+    );
+    const command = screen.getByRole('textbox', {
+      name: 'modelService.StartCommand',
+    });
+    await user.clear(command);
+    await user.type(command, 'serve --seed 1');
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
 
-      const add = await waitFor(() => {
-        const operation = operationNamed(environment, mutation);
-        expect(operation).toBeDefined();
-        return operation!;
-      });
-      // A custom deployment keeps its runtime.
-      expect(add.request.variables.input).toEqual({
-        runtimeVariantId: 'custom-id',
-        revisionPresetId: 'preset-id',
-        modelMountConfig: {
-          vfolderId: 'folder-id',
-          mountDestination: '/models',
-        },
-        modelDefinition: {
-          models: [{ service: { start_command: 'serve --seed 1' } }],
-        },
-        activate: true,
-      });
-      expect(
-        add.request.variables.modelDeploymentId ??
-          add.request.variables.deploymentId,
-      ).toBe('deployment-id');
-    },
-  );
+    const add = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'DeploymentAddRevisionModalAddModelRevisionMutation',
+      );
+      expect(operation).toBeDefined();
+      return operation!;
+    });
+    // A custom deployment keeps its runtime.
+    expect(add.request.variables.input).toEqual({
+      runtimeVariantId: 'custom-id',
+      revisionPresetId: 'preset-id',
+      modelMountConfig: {
+        vfolderId: 'folder-id',
+        mountDestination: '/models',
+      },
+      modelDefinition: {
+        models: [{ service: { start_command: 'serve --seed 1' } }],
+      },
+      activate: true,
+    });
+    expect(add.request.variables.modelDeploymentId).toBe('deployment-id');
+  });
 });

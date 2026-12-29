@@ -6,10 +6,7 @@ import type {
   DeploymentAddRevisionModalAddModelRevisionMutation,
   DeploymentAddRevisionModalAddModelRevisionMutation$data,
 } from '../__generated__/DeploymentAddRevisionModalAddModelRevisionMutation.graphql';
-import type {
-  DeploymentAddRevisionModalAddMutation,
-  DeploymentAddRevisionModalAddMutation$data,
-} from '../__generated__/DeploymentAddRevisionModalAddMutation.graphql';
+import type { DeploymentAddRevisionModalCurrentRevisionQuery } from '../__generated__/DeploymentAddRevisionModalCurrentRevisionQuery.graphql';
 import type { DeploymentAddRevisionModalManualImageQuery } from '../__generated__/DeploymentAddRevisionModalManualImageQuery.graphql';
 import type { DeploymentAddRevisionModalMountFoldersQuery } from '../__generated__/DeploymentAddRevisionModalMountFoldersQuery.graphql';
 import type { DeploymentAddRevisionModalPresetCountQuery } from '../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
@@ -232,14 +229,13 @@ export type PresetFormValues = {
   modelCardId?: string;
 };
 
-// Fragment ref of the revision returned by `addDeploymentRevision`. Derived from
-// the mutation response — which already spreads `DeploymentRevisionDetail_revision`
-// — instead of importing the fragment's generated `$key` directly. The ref type
-// travels with the mutation, so consumers don't need to reach into the
-// fragment's generated file (which also keeps this working when the fragment
-// component lives in `backend.ai-ui`, where the `$key` isn't re-exported).
-export type DeploymentAddRevisionModalCreatedRevision = NonNullable<
-  DeploymentAddRevisionModalAddMutation$data['addDeploymentRevision']
+// Fragment ref of the deployment revision a model revision made, taken from
+// the mutation response so consumers need no generated `$key`.
+export type DeploymentAddRevisionModalCreatedRevision = Pick<
+  NonNullable<
+    DeploymentAddRevisionModalAddModelRevisionMutation$data['addModelRevision']['deploymentRevision']
+  >,
+  'id' | ' $fragmentSpreads'
 >;
 
 // The model revision `addModelRevision` returns, for the same drawer.
@@ -248,7 +244,7 @@ export type DeploymentAddRevisionModalCreatedModelRevision =
 
 interface DeploymentAddRevisionModalProps extends BAIModalProps {
   // `createdRevision` is the fragment ref of the revision just added (taken
-  // straight from the `addDeploymentRevision` mutation response). The caller uses
+  // straight from the `addModelRevision` mutation response). The caller uses
   // it to open the revision detail drawer right after a successful create
   // (FR-3005). It is undefined on cancel/close and on the create failure path.
   onRequestClose: (
@@ -286,17 +282,6 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
 }
 
 type RevisionPrefillData = DeploymentAddRevisionModal_revisionSource$data;
-
-// One spelling per folder path: `null`, `''`, `.`, `a/`, `./a`, `a//b`.
-const normalizeSubpath = (subpath?: string | null): string =>
-  (subpath ?? '')
-    .split('/')
-    .reduce<string[]>((segments, segment) => {
-      if (segment === '..') segments.pop();
-      else if (segment && segment !== '.') segments.push(segment);
-      return segments;
-    }, [])
-    .join('/');
 
 // Full image name (`registry/namespace:tag@architecture`); the architecture
 // suffix is required so `ImageEnvironmentSelectFormItems` exact-matches the
@@ -492,17 +477,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     useEffectiveLoginConfig();
   const hideModelDefinitionPath = !allowCustomModelDefinitionPath;
 
-  // Deployment-scoped data (resourceGroupName for resource defaults,
-  // currentRevision for the optional "Load current" affordance). Fragment-
-  // based instead of an in-modal lazy query so callers can drive what they
-  // pass in and the modal does not pay a separate network round-trip.
+  // Deployment-scoped data, such as the resource group for resource defaults.
   const deployment = useFragment(
     graphql`
       fragment DeploymentAddRevisionModal_deployment on Deployment {
         id
         entityId
         projectId
-        managedBy
         project {
           name
           type
@@ -514,23 +495,39 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         resourceGroup {
           name
         }
-        currentRevision {
-          modelMountConfig {
-            vfolderId
-          }
-          ...DeploymentAddRevisionModal_revisionSource
-        }
       }
     `,
     deploymentFrgmt ?? null,
   );
 
+  // The caller places the Suspense boundary. A create has no deployment yet.
+  const { modelDeployment } =
+    useLazyLoadQuery<DeploymentAddRevisionModalCurrentRevisionQuery>(
+      graphql`
+        query DeploymentAddRevisionModalCurrentRevisionQuery(
+          $id: UUID!
+          $skip: Boolean!
+        ) {
+          modelDeployment(id: $id) @skip(if: $skip) {
+            currentRevision {
+              modelMountConfig {
+                vfolderId
+              }
+              ...DeploymentAddRevisionModal_revisionSource
+            }
+          }
+        }
+      `,
+      { id: deployment?.entityId ?? '', skip: !deployment },
+      { fetchPolicy: deployment ? 'store-and-network' : 'store-only' },
+    );
+
   // Shared shape for the form-prefill source — used both for "Load current
-  // revision" (current revision off the deployment fragment) and for the
+  // revision" (the model deployment's current revision) and for the
   // "Add new revision from this" entry where an arbitrary source revision
   // is passed in via `sourceRevisionFrgmt`.
   const revisionPrefillFragment = graphql`
-    fragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {
+    fragment DeploymentAddRevisionModal_revisionSource on ModelRevision {
       revisionPresetId
       clusterMode
       clusterSize
@@ -565,7 +562,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         definitionPath
         subpath
       }
-      modelDefinition
+      modelDefinitionOverride
       image {
         id
         name
@@ -577,7 +574,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const currentRevision =
     useFragment<DeploymentAddRevisionModal_revisionSource$key>(
       revisionPrefillFragment,
-      deployment?.currentRevision ?? null,
+      modelDeployment?.currentRevision ?? null,
     );
   const sourceRevision =
     useFragment<DeploymentAddRevisionModal_revisionSource$key>(
@@ -609,7 +606,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       : null;
   const resourceGroupName =
     firstRevision?.resourceGroupName ?? deployment?.resourceGroup?.name;
-  const isModelDeployment = deployment?.managedBy === 'MODEL_DEPLOYMENT';
   // A new model deployment does not offer the runtimes of a general one. An
   // existing deployment keeps every runtime, including the one it runs.
   const isCreate = !!firstRevision;
@@ -643,12 +639,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   });
   // FR-2862 feedback: hoist `autoActivate` from the Custom body into the
   // modal so it can be rendered in the modal footer. Both modes forward
-  // the value via `activate` on `addDeploymentRevision`.
+  // the value via `activate` on `addModelRevision`.
   const [autoActivate, setAutoActivate] = useState(true);
 
   // Resolving a manually entered image name to its registered image id
   // (Custom mode) is an async pre-step before the mutation; surface it in the
-  // submit button loading state alongside `isAddInFlight`.
+  // submit button loading state alongside `isAddModelInFlight`.
   const [isResolvingImage, setIsResolvingImage] = useState(false);
   const [isReadingOverrides, setIsReadingOverrides] = useState(false);
   const isOpenRef = useIsOpenRef(!!open);
@@ -828,12 +824,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
   // The parent deployment's vfolder is the default Model Folder. Users can
   // override it in this mode (in contrast to the VFolder/ModelStore entry
-  // point where the folder is locked in by context). Read off the deployment
-  // fragment's current revision (rather than the prefill source) so the
+  // point where the folder is locked in by context). Read off the model
+  // deployment's current revision (rather than the prefill source) so the
   // Preset form's initial folder reflects the deployment, not whichever
   // source revision was passed in.
   const defaultModelFolderId =
-    deployment?.currentRevision?.modelMountConfig?.vfolderId ?? undefined;
+    modelDeployment?.currentRevision?.modelMountConfig?.vfolderId ?? undefined;
 
   // The `BAIAvailablePresetSelect` paginates independently of this modal's
   // main query (it can scroll past the first page on demand), so the user
@@ -894,33 +890,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // The `deployment` selection lets the mutation update the parent deployment
   // record in the Relay store, so the revision history rows and the current /
   // target revision panels stay consistent without a manual refresh.
-  const [commitAdd, isAddInFlight] =
-    useMutation<DeploymentAddRevisionModalAddMutation>(graphql`
-      mutation DeploymentAddRevisionModalAddMutation(
-        $deploymentId: UUID!
-        $input: AddDeploymentRevisionInput!
-      ) {
-        addDeploymentRevision(deploymentId: $deploymentId, input: $input) {
-          id
-          ...DeploymentRevisionDetail_revision
-          deployment {
-            id
-            currentRevisionId
-            targetRevisionId
-            desiredState
-            currentRevision {
-              id
-              ...DeploymentRevisionDetail_revision
-            }
-            targetRevision {
-              id
-              ...DeploymentRevisionDetail_revision
-            }
-          }
-        }
-      }
-    `);
-
   const [commitAddModelRevision, isAddModelInFlight] =
     useMutation<DeploymentAddRevisionModalAddModelRevisionMutation>(graphql`
       mutation DeploymentAddRevisionModalAddModelRevisionMutation(
@@ -1124,7 +1093,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         [variantId]: { name: variantName, readsVfolderConfigFiles },
       }));
     }
-    const service = parseModelDefinition(rev.modelDefinition)[0]?.service;
+    const service = parseModelDefinition(rev.modelDefinitionOverride)[0]
+      ?.service;
     // A disabled source revision carries `enable: false`; treat that as
     // "no health check" for prefill so form fields stay empty.
     const healthCheck =
@@ -1179,16 +1149,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     );
     setRuntimeParamsHydrationKey((key) => key + 1);
 
-    // A model revision lists the model folder in `mounts` as well, and the
-    // form sends it through `modelMountConfig`. The same folder at another
-    // subpath is a mount of its own.
-    const modelMount = rev.modelMountConfig;
-    const extraMounts = rev.mounts.filter(
-      (m) =>
-        m.vfolderId !== modelMount?.vfolderId ||
-        normalizeSubpath(m.subpath) !== normalizeSubpath(modelMount?.subpath),
-    );
-
     customForm.setFieldsValue({
       cluster_mode:
         rev.clusterMode === 'SINGLE_NODE' ? 'single-node' : 'multi-node',
@@ -1211,7 +1171,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           : {}),
       },
       enabledAutomaticShmem: !shmemEntry,
-      extraVFolderMounts: extraMounts.flatMap((m) => {
+      extraVFolderMounts: rev.mounts.flatMap((m) => {
         const vfolderId = m.vfolderId;
         // A purged folder has no id to mount again.
         if (!vfolderId) return [];
@@ -1287,7 +1247,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }
         : {}),
     });
-    void fillMountFolderNames(extraMounts);
+    void fillMountFolderNames(rev.mounts);
   };
 
   // `DeploymentRevisionMount` carries the folder id only. Read the names of
@@ -1870,8 +1830,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     addRevision(input, customForm);
   };
 
-  // Hands the confirmed revision to the create window, or adds it through the
-  // API of the deployment's kind.
+  // Hands the confirmed revision to the create window, or adds it to the
+  // model deployment.
   const addRevision = (
     revisionInput: DeploymentInitialRevisionInput,
     submittedForm: { resetFields: () => void },
@@ -1882,57 +1842,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     }
     setRefusedAdd(null);
     const input = { ...revisionInput, activate: autoActivate };
-    const deploymentId = deployment?.entityId ?? '';
-    if (isModelDeployment) {
-      commitAddModelRevision({
-        variables: { modelDeploymentId: deploymentId, input },
-        onCompleted: (response, errors) => {
-          if (errors && errors.length > 0) {
-            if (parseForbiddenCode(getErrorCode(errors[0]))) {
-              setRefusedAdd(errors[0]);
-              return;
-            }
-            logger.error(
-              '[DeploymentAddRevisionModal] failed to add the revision',
-              errors[0],
-            );
-            message.error(
-              errors[0].message?.includes(
-                'Another deployment is already in progress',
-              )
-                ? t('deployment.AnotherDeploymentInProgress')
-                : (errors[0].message ?? t('general.ErrorOccurred')),
-            );
-            return;
-          }
-          submittedForm.resetFields();
-          message.success(t('deployment.RevisionAdded'));
-          onRequestClose(
-            true,
-            response.addModelRevision.deploymentRevision,
-            response.addModelRevision,
-          );
-        },
-        onError: (error) => {
-          if (parseForbiddenCode(getErrorCode(error))) {
-            setRefusedAdd(error);
-            return;
-          }
-          logger.error(
-            '[DeploymentAddRevisionModal] failed to add the revision',
-            error,
-          );
-          message.error(
-            error.message?.includes('Another deployment is already in progress')
-              ? t('deployment.AnotherDeploymentInProgress')
-              : (error.message ?? t('general.ErrorOccurred')),
-          );
-        },
-      });
-      return;
-    }
-    commitAdd({
-      variables: { deploymentId, input },
+    commitAddModelRevision({
+      variables: { modelDeploymentId: deployment?.entityId ?? '', input },
       onCompleted: (response, errors) => {
         if (errors && errors.length > 0) {
           if (parseForbiddenCode(getErrorCode(errors[0]))) {
@@ -1954,7 +1865,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         }
         submittedForm.resetFields();
         message.success(t('deployment.RevisionAdded'));
-        onRequestClose(true, response.addDeploymentRevision);
+        onRequestClose(
+          true,
+          response.addModelRevision.deploymentRevision,
+          response.addModelRevision,
+        );
       },
       onError: (error) => {
         if (parseForbiddenCode(getErrorCode(error))) {
@@ -2086,7 +2001,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     // Explicitly `validateFields()` before triggering the mutation. The
     // subsequent `form.submit()` will also validate, but routing through
     // `onFinishFailed` only — without an awaitable pre-check here — would
-    // silently kick off `commitAdd` paths that depend on the user having
+    // silently kick off mutation paths that depend on the user having
     // first dismissed validation errors (project rule: always validate
     // before deploy/commit mutations).
     const activeForm = effectiveMode === 'preset' ? presetForm : customForm;
@@ -2181,7 +2096,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         onRequestClose();
       }}
       confirmLoading={
-        isAddInFlight ||
         isAddModelInFlight ||
         isResolvingImage ||
         isReadingOverrides ||

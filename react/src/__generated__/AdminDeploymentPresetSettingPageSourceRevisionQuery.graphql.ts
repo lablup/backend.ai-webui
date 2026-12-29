@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f00bca8c99d0b0c14eff922ed6a7a1e9>>
+ * @generated SignedSource<<50cea59cb319da583ce3b0bba834930a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -223,46 +223,7 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "runtimeVariantId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
                 "name": "environ",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "DeploymentRevisionPresetValue",
-                "kind": "LinkedField",
-                "name": "presetValues",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "runtimeVariantPresetId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "value",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "modelDefinition",
                 "storageKey": null
               }
             ],
@@ -273,12 +234,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "20f244a286bff8a3e61e74422d5c8321",
+    "cacheID": "4e679667e7bbcd494a0abdac77c10d27",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageSourceRevisionQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  deploymentRevision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      name\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {\n  revisionNumber\n  imageId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  runtimeVariantId\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelDefinition\n  deployment {\n    name\n    openToPublic\n    replicaCount\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  deploymentRevision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      name\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {\n  revisionNumber\n  imageId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  environ\n  deployment {\n    name\n    openToPublic\n    replicaCount\n    id\n  }\n}\n"
   }
 };
 })();

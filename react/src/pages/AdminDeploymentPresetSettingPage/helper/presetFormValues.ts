@@ -36,16 +36,22 @@ export interface RevisionPresetSource {
   /** JSON object of option names and values. */
   readonly resourceOpts?: unknown;
   readonly resourceSlots?: Maybe<ReadonlyArray<ResourceSlotSource>>;
-  readonly runtimeVariantId?: Maybe<string>;
   /** JSON object of variable names and values. */
   readonly environ?: unknown;
-  /** JSON, `models` with snake_case keys. */
-  readonly modelDefinition?: unknown;
   readonly deployment?: Maybe<{
     readonly name?: Maybe<string>;
     readonly openToPublic?: Maybe<boolean>;
     readonly replicaCount?: Maybe<number>;
   }>;
+}
+
+/** The model values of the model revision a revision was made from. */
+export interface ModelRevisionPresetSource {
+  readonly runtimeVariantId?: Maybe<string>;
+  /** Without the values of the runtime variant presets. */
+  readonly environ?: unknown;
+  /** JSON, `models` with snake_case keys. */
+  readonly modelDefinitionOverride?: unknown;
 }
 
 // Seeded so a model entry is ready when the model definition switch is turned
@@ -165,6 +171,7 @@ export const modelDefinitionToFormValue = (
  */
 export const revisionToPresetFormValues = (
   revision: RevisionPresetSource,
+  modelRevision?: Maybe<ModelRevisionPresetSource>,
 ): Partial<AdminDeploymentPresetFormValue> => {
   const deploymentName = revision.deployment?.name;
   const suffix =
@@ -176,7 +183,7 @@ export const revisionToPresetFormValues = (
     name: deploymentName
       ? `${deploymentName.trim().replace(/\s+/g, '-')}${suffix}`
       : undefined,
-    runtimeVariantId: revision.runtimeVariantId ?? undefined,
+    runtimeVariantId: modelRevision?.runtimeVariantId ?? undefined,
     imageId: revision.imageId ?? undefined,
     clusterMode:
       clusterMode === 'SINGLE_NODE' || clusterMode === 'MULTI_NODE'
@@ -184,7 +191,8 @@ export const revisionToPresetFormValues = (
         : undefined,
     clusterSize: revision.clusterSize ?? undefined,
     ...resourceSlotsToFormValue(revision.resourceSlots),
-    environ: jsonToEntries(revision.environ).map((e) => ({
+    // A model revision's leaves out what the server adds to its revision.
+    environ: jsonToEntries((modelRevision ?? revision).environ).map((e) => ({
       variable: e.name,
       value: e.value,
     })),
@@ -194,7 +202,7 @@ export const revisionToPresetFormValues = (
     replicaCount:
       replicaCount != null && replicaCount >= 1 ? replicaCount : undefined,
     modelDefinition: modelDefinitionToFormValue(
-      parseModelDefinition(revision.modelDefinition),
+      parseModelDefinition(modelRevision?.modelDefinitionOverride),
     ),
   };
 };

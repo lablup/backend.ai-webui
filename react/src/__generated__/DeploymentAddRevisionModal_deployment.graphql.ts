@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dc42b20e03ca2f85134bfcd3401f9e9b>>
+ * @generated SignedSource<<f9bd2809e33001d7068f16f51c5af4ce>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,6 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentAddRevisionModal_deployment$data = {
@@ -17,15 +16,8 @@ export type DeploymentAddRevisionModal_deployment$data = {
     readonly email: string;
     readonly entityId: string;
   } | null | undefined;
-  readonly currentRevision: {
-    readonly modelMountConfig: {
-      readonly vfolderId: string | null | undefined;
-    } | null | undefined;
-    readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_revisionSource">;
-  } | null | undefined;
   readonly entityId: string;
   readonly id: string;
-  readonly managedBy: DeploymentManager | null | undefined;
   readonly project: {
     readonly name: string;
     readonly type: ProjectType;
@@ -80,13 +72,6 @@ return {
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "managedBy",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
       "concreteType": "Project",
       "kind": "LinkedField",
       "name": "project",
@@ -133,40 +118,6 @@ return {
         (v1/*: any*/)
       ],
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "DeploymentRevision",
-      "kind": "LinkedField",
-      "name": "currentRevision",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ModelMountConfig",
-          "kind": "LinkedField",
-          "name": "modelMountConfig",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "vfolderId",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
-        {
-          "args": null,
-          "kind": "FragmentSpread",
-          "name": "DeploymentAddRevisionModal_revisionSource"
-        }
-      ],
-      "storageKey": null
     }
   ],
   "type": "Deployment",
@@ -174,6 +125,6 @@ return {
 };
 })();
 
-(node as any).hash = "2ebd82ffd9a92abd6384df51a5d20a2d";
+(node as any).hash = "ccf557ac07b49a5511ac15a96c96f84f";
 
 export default node;

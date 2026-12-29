@@ -13,6 +13,8 @@ import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 const VARIANT_ID = '9f6ef04f-2f8a-4ca8-a1b3-95911f407f92';
 const UNKNOWN_ID = '00000000-0000-0000-0000-000000000000';
+const REVISION_ID = '11111111-2222-4333-8444-555555555555';
+const DEPLOYMENT_ID = '66666666-7777-4888-9999-aaaaaaaaaaaa';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -28,9 +30,16 @@ vi.mock('../../hooks', async (importOriginal) => ({
 vi.mock('./components/AdminDeploymentPresetSettingPageContent', () => ({
   default: ({
     defaultRuntimeVariantId,
+    sourceModelRevisionFrgmt,
   }: {
     defaultRuntimeVariantId?: string;
-  }) => <div>selected: {defaultRuntimeVariantId ?? 'none'}</div>,
+    sourceModelRevisionFrgmt?: object;
+  }) => (
+    <>
+      <div>selected: {defaultRuntimeVariantId ?? 'none'}</div>
+      <div>model revision: {sourceModelRevisionFrgmt ? 'yes' : 'no'}</div>
+    </>
+  ),
 }));
 
 const renderPage = (searchParams: string) => {
@@ -45,6 +54,9 @@ const renderPage = (searchParams: string) => {
           adminRuntimeVariants: {
             items: id === VARIANT_ID ? [{ entityId: VARIANT_ID }] : [],
           },
+        }),
+        ModelRevisionPage: () => ({
+          items: [{ deploymentRevisionId: REVISION_ID }],
         }),
       });
     });
@@ -84,5 +96,31 @@ describe('AdminDeploymentPresetSettingPage ?runtimeVariantId=', () => {
 
     expect(await screen.findByText('selected: none')).toBeInTheDocument();
     expect(requestedIds).toEqual([]);
+  });
+});
+
+describe('AdminDeploymentPresetSettingPage ?sourceRevisionId=', () => {
+  it('reads the model revision made into the revision', async () => {
+    renderPage(
+      `?sourceRevisionId=${REVISION_ID}&sourceModelDeploymentId=${DEPLOYMENT_ID}`,
+    );
+
+    expect(await screen.findByText('model revision: yes')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['no model deployment', `?sourceRevisionId=${REVISION_ID}`],
+    [
+      'a model deployment that is not an id',
+      `?sourceRevisionId=${REVISION_ID}&sourceModelDeploymentId=llm`,
+    ],
+    [
+      'a revision that model deployment does not have',
+      `?sourceRevisionId=${UNKNOWN_ID}&sourceModelDeploymentId=${DEPLOYMENT_ID}`,
+    ],
+  ])('fills no model value with %s', async (_case, search) => {
+    renderPage(search);
+
+    expect(await screen.findByText('model revision: no')).toBeInTheDocument();
   });
 });

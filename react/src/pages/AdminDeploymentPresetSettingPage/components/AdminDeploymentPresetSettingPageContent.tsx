@@ -4,6 +4,7 @@
  */
 import type { AdminDeploymentPresetSettingPageContentSourceImageQuery } from '../../../__generated__/AdminDeploymentPresetSettingPageContentSourceImageQuery.graphql';
 import type { AdminDeploymentPresetSettingPageContent_preset$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_preset.graphql';
+import type { AdminDeploymentPresetSettingPageContent_sourceModelRevision$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_sourceModelRevision.graphql';
 import type { AdminDeploymentPresetSettingPageContent_sourceRevision$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_sourceRevision.graphql';
 import {
   STEP_KEYS,
@@ -110,6 +111,8 @@ export interface AdminDeploymentPresetSettingPageContentProps {
   presetFrgmt?: AdminDeploymentPresetSettingPageContent_preset$key | null;
   /** Create mode only: a revision whose configuration seeds the form. */
   sourceRevisionFrgmt?: AdminDeploymentPresetSettingPageContent_sourceRevision$key | null;
+  /** Create mode: the model revision the source revision was made from. */
+  sourceModelRevisionFrgmt?: AdminDeploymentPresetSettingPageContent_sourceModelRevision$key | null;
   /** Create mode: the runtime variant selected at first. */
   defaultRuntimeVariantId?: string;
   /** Runtime variants fetched by the parent page layout. */
@@ -241,6 +244,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   form,
   presetFrgmt,
   sourceRevisionFrgmt,
+  sourceModelRevisionFrgmt,
   defaultRuntimeVariantId,
   runtimeVariants = [],
   resourceSlotTypes = [],
@@ -303,13 +307,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           slotName
           quantity
         }
-        runtimeVariantId
         environ
-        presetValues {
-          runtimeVariantPresetId
-          value
-        }
-        modelDefinition
         deployment {
           name
           openToPublic
@@ -318,6 +316,20 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       }
     `,
     sourceRevisionFrgmt ?? null,
+  );
+  const sourceModelRevision = useFragment(
+    graphql`
+      fragment AdminDeploymentPresetSettingPageContent_sourceModelRevision on ModelRevision {
+        runtimeVariantId
+        environ
+        presetValues {
+          runtimeVariantPresetId
+          value
+        }
+        modelDefinitionOverride
+      }
+    `,
+    sourceModelRevisionFrgmt ?? null,
   );
   // The revision's image may be a private one (it was picked under the
   // deployment's project); such an image is not seeded, so the required field
@@ -393,7 +405,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         })) ?? undefined)
       : initialRuntimeParamsFromURL.length > 0
         ? initialRuntimeParamsFromURL
-        : (sourceRevision?.presetValues.flatMap((pv) =>
+        : (sourceModelRevision?.presetValues.flatMap((pv) =>
             pv.runtimeVariantPresetId
               ? [{ presetId: pv.runtimeVariantPresetId, value: pv.value }]
               : [],
@@ -518,7 +530,10 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       ...(sourceRevision
         ? _.omitBy(
             {
-              ...revisionToPresetFormValues(sourceRevision),
+              ...revisionToPresetFormValues(
+                sourceRevision,
+                sourceModelRevision,
+              ),
               ...(isSourceImageSelectable ? {} : { imageId: undefined }),
             },
             _.isUndefined,
@@ -529,6 +544,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     mode,
     preset,
     sourceRevision,
+    sourceModelRevision,
     isSourceImageSelectable,
     defaultRuntimeVariantId,
   ]);

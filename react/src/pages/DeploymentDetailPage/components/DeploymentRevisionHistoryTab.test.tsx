@@ -27,6 +27,9 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+const mockNavigate = vi.fn();
+let mockUserRole = 'user';
+
 vi.mock('../../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks')>()),
   useSuspendedBackendaiClient: () => ({
@@ -35,12 +38,12 @@ vi.mock('../../../hooks', async (importOriginal) => ({
     isManagerVersionCompatibleWith: () => true,
   }),
   useCurrentDomain: () => ({ id: 'domain-id', name: 'default' }),
-  useWebUINavigate: () => vi.fn(),
+  useWebUINavigate: () => mockNavigate,
 }));
 
 vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks/backendai')>()),
-  useCurrentUserRole: () => 'user',
+  useCurrentUserRole: () => mockUserRole,
 }));
 
 vi.mock('../../../hooks/useBAISetting', async (importOriginal) => ({
@@ -323,5 +326,49 @@ describe('DeploymentRevisionHistoryTab new revision window', () => {
     expect(
       screen.queryByRole('textbox', { name: 'deployment.StartCommand' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentRevisionHistoryTab preset from a revision', () => {
+  afterEach(() => {
+    mockUserRole = 'user';
+  });
+
+  it.each([
+    [
+      'MODEL_DEPLOYMENT',
+      'sourceRevisionId=revision-id&sourceModelDeploymentId=deployment-id',
+    ],
+    [null, 'sourceRevisionId=revision-id'],
+  ])('links the preset page (%s)', async (managedBy, search) => {
+    mockUserRole = 'superadmin';
+    const { user } = await renderTab(managedBy);
+
+    await user.click(screen.getByRole('button', { name: /more/i }));
+    await user.click(
+      await screen.findByRole('menuitem', {
+        name: 'deployment.CreatePresetFromThis',
+      }),
+    );
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      expect.objectContaining({ search }),
+    );
+  });
+});
+
+describe('DeploymentRevisionHistoryTab copy of a revision', () => {
+  it('is blocked without a model revision to copy', async () => {
+    const { user } = await renderTab('MODEL_DEPLOYMENT', {
+      modelRevisions: [],
+    });
+
+    await user.click(screen.getByRole('button', { name: /more/i }));
+
+    expect(
+      await screen.findByRole('menuitem', {
+        name: 'deployment.AddNewRevisionFromThis',
+      }),
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 });

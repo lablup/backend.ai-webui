@@ -657,11 +657,7 @@ const DeploymentDetailPage: React.FC = () => {
           scrollSectionIntoView(accessTokensSectionRef.current);
         }}
       />
-      {/* No page-level Suspense boundary needed: the modal renders its chrome
-          from a non-suspending `useFragment` and each lazy `*Select` (model
-          folder / preset / runtime variant) catches its own suspense at the
-          `Form.Item` level with a skeleton, so opening the modal never blanks
-          this region. */}
+      {/* Each modal suspends on its own queries; `null` keeps the page. */}
       {usesGeneralRevisionModal(deployment) ? (
         <Suspense fallback={null}>
           <BAIUnmountAfterClose>
@@ -673,13 +669,15 @@ const DeploymentDetailPage: React.FC = () => {
           </BAIUnmountAfterClose>
         </Suspense>
       ) : (
-        <BAIUnmountAfterClose>
-          <DeploymentAddRevisionModal
-            open={addRevisionOpen}
-            onRequestClose={handleAddRevisionRequestClose}
-            deploymentFrgmt={deployment}
-          />
-        </BAIUnmountAfterClose>
+        <Suspense fallback={null}>
+          <BAIUnmountAfterClose>
+            <DeploymentAddRevisionModal
+              open={addRevisionOpen}
+              onRequestClose={handleAddRevisionRequestClose}
+              deploymentFrgmt={deployment}
+            />
+          </BAIUnmountAfterClose>
+        </Suspense>
       )}
       {/* Detail drawer auto-opened right after a revision is created. It
           renders from the mutation response fragment held in

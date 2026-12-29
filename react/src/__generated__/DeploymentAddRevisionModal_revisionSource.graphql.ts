@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<59257ffa20691cf821c82e7e2c25c5f1>>
+ * @generated SignedSource<<16bad4fd8afe6dd60e97e827f35985dc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,7 +21,7 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
     readonly id: string;
     readonly name: string;
   } | null | undefined;
-  readonly modelDefinition: unknown | null | undefined;
+  readonly modelDefinitionOverride: unknown | null | undefined;
   readonly modelMountConfig: {
     readonly definitionPath: string | null | undefined;
     readonly mountDestination: string;
@@ -31,7 +31,7 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
       readonly name: string;
     } | null | undefined;
     readonly vfolderId: string | null | undefined;
-  } | null | undefined;
+  };
   readonly mounts: ReadonlyArray<{
     readonly mountDestination: string | null | undefined;
     readonly mountPermission: VFolderMountPermission;
@@ -271,7 +271,7 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "modelDefinition",
+      "name": "modelDefinitionOverride",
       "storageKey": null
     },
     {
@@ -301,11 +301,11 @@ return {
       "storageKey": null
     }
   ],
-  "type": "DeploymentRevision",
+  "type": "ModelRevision",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "661a5cd2e70ef51f744b959028b1863a";
+(node as any).hash = "ee03234ebdf86c82208f924074e73deb";
 
 export default node;
