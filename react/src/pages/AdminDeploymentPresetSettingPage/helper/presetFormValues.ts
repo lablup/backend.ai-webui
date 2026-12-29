@@ -18,6 +18,10 @@ import {
   deriveCommandModeState,
 } from '../../../helper/modelServiceCommand';
 import { toResourceSlotFormValue } from '../../../helper/resourceSlotFormValues';
+import type {
+  RuntimeParameterGroup,
+  RuntimeVariantPresetValueEntry,
+} from '../../../hooks/useRuntimeParameterSchema';
 import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;
@@ -207,6 +211,32 @@ export const revisionToPresetFormValues = (
       parseModelDefinition(modelRevision?.modelDefinitionOverride),
     ),
   };
+};
+
+/**
+ * The preset values an edit saves: a value equal to the default stays only when
+ * it was stored, and a stored value without a read definition stays as it is.
+ */
+export const toEditedPresetValues = (
+  groups: ReadonlyArray<RuntimeParameterGroup>,
+  values: Record<string, string>,
+  touchedKeys: ReadonlySet<string>,
+  storedValues: ReadonlyArray<RuntimeVariantPresetValueEntry>,
+): RuntimeVariantPresetValueEntry[] => {
+  const params = groups.flatMap((group) => group.params);
+  const storedIds = new Set(storedValues.map((entry) => entry.presetId));
+  const definedIds = new Set(params.map((param) => param.entityId));
+  const edited = params.flatMap((param) => {
+    const value = touchedKeys.has(param.key) ? values[param.key] : undefined;
+    if (!value) return [];
+    return value !== param.defaultValue || storedIds.has(param.entityId)
+      ? [{ presetId: param.entityId, value }]
+      : [];
+  });
+  return [
+    ...edited,
+    ...storedValues.filter((entry) => !definedIds.has(entry.presetId)),
+  ];
 };
 
 /**

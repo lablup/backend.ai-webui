@@ -43,6 +43,7 @@ import {
   restoreBlankedEnvironValues,
   restoreBlankedPreStartArgs,
   revisionToPresetFormValues,
+  toEditedPresetValues,
 } from '../helper/presetFormValues';
 import ModelConfigItem from './AdminDeploymentPresetModelConfigItem';
 import {
@@ -444,11 +445,16 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     RuntimeVariantPresetValueEntry[] | null => {
     const groups = runtimeParamGroupsRef.current;
     if (!groups) return null;
-    return buildRuntimeVariantPresetValues(
-      groups,
-      readRuntimeParamStringValues(),
-      runtimeParamTouchedKeysRef.current,
-    );
+    const values = readRuntimeParamStringValues();
+    const touchedKeys = runtimeParamTouchedKeysRef.current;
+    return mode === 'edit'
+      ? toEditedPresetValues(
+          groups,
+          values,
+          touchedKeys,
+          initialRuntimePresetValues ?? [],
+        )
+      : buildRuntimeVariantPresetValues(groups, values, touchedKeys);
   };
   // Expose the collector to the parent page via ref (assigned in an effect — a
   // ref must not be mutated during render). The collector reads refs lazily at
