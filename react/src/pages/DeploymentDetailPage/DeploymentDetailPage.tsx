@@ -432,7 +432,7 @@ const DeploymentDetailPage: React.FC = () => {
 
   // Call inside a transition (a button's `action`, a modal's `onOk`): the modal
   // suspends on the count, which would blank the page outside one.
-  const openAddRevision = () => {
+  const openAddRevision = async () => {
     loadPresetCount({}, { fetchPolicy: 'network-only' });
     showAddRevision();
   };
@@ -557,9 +557,7 @@ const DeploymentDetailPage: React.FC = () => {
             <BAIButton
               type="primary"
               icon={<PlusIcon />}
-              action={async () => {
-                openAddRevision();
-              }}
+              action={openAddRevision}
             >
               {t('deployment.AddRevision')}
             </BAIButton>
@@ -649,7 +647,7 @@ const DeploymentDetailPage: React.FC = () => {
           cancelText={t('button.Later')}
           onOk={() => {
             setFirstRevisionPromptFor(null);
-            openAddRevision();
+            return openAddRevision();
           }}
           onCancel={() => setFirstRevisionPromptFor(null)}
         >
