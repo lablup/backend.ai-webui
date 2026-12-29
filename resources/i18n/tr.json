@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Sonlandırılmamış ancak istenen replika sayısı 0 olduğu için istekleri işlemeyen dağıtımlar. Yaşam Döngüsü sütunu, değeri sizin mi 0 yaptığınızı yoksa bir otomatik ölçekleme kuralının mı düşürdüğünü gösterir. İstenen replika sayısı 1 veya daha fazla olduğunda yeniden hizmete döner.",
     "Phase": "Aşama",
     "PresetMode": "Ön Ayar Modu",
+    "PresetsLoadFailed": "Dağıtım ön ayarları yüklenemedi.",
     "Private": "Özel",
     "PrivateDeploymentAlertTitle": "Özel dağıtım - uç noktasına erişmek için bir erişim belirteci kullanın.",
     "Project": "Proje",

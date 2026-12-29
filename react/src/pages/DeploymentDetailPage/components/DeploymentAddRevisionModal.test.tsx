@@ -3,8 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import '../../../../__test__/matchMedia.mock.js';
+import type { DeploymentAddRevisionModalPresetCountQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import type { DeploymentAddRevisionModalTestQuery } from '../../../__generated__/DeploymentAddRevisionModalTestQuery.graphql';
 import DeploymentAddRevisionModal, {
+  DeploymentAddRevisionQuery,
   definitionPathToSubmit,
   prefillDefinitionPath,
   toImageFullName,
@@ -16,6 +18,8 @@ import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
   graphql,
+  loadQuery,
+  type PreloadedQuery,
   RelayEnvironmentProvider,
   useLazyLoadQuery,
 } from 'react-relay';
@@ -221,9 +225,9 @@ type DeploymentMetadataMock = {
   projectV2: { basicInfo: { name: string } } | null;
 };
 
-const TestRenderer: React.FC<{ hasNoPresets: boolean }> = ({
-  hasNoPresets,
-}) => {
+const TestRenderer: React.FC<{
+  queryRef: PreloadedQuery<DeploymentAddRevisionModalPresetCountQuery>;
+}> = ({ queryRef }) => {
   const data = useLazyLoadQuery<DeploymentAddRevisionModalTestQuery>(
     graphql`
       query DeploymentAddRevisionModalTestQuery($id: ID!)
@@ -240,7 +244,7 @@ const TestRenderer: React.FC<{ hasNoPresets: boolean }> = ({
     <DeploymentAddRevisionModal
       open
       deploymentFrgmt={data.deployment}
-      hasNoPresets={hasNoPresets}
+      queryRef={queryRef}
       onRequestClose={vi.fn()}
     />
   );
@@ -248,10 +252,21 @@ const TestRenderer: React.FC<{ hasNoPresets: boolean }> = ({
 
 const renderModal = (
   metadata: DeploymentMetadataMock,
-  { hasNoPresets = false }: { hasNoPresets?: boolean } = {},
+  { presetCount = 3 }: { presetCount?: number | null } = {},
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const queryClient = new QueryClient();
+  const queryRef = loadQuery<DeploymentAddRevisionModalPresetCountQuery>(
+    environment,
+    DeploymentAddRevisionQuery,
+    {},
+  );
+  environment.mock.resolveMostRecentOperation({
+    data: {
+      deploymentRevisionPresets:
+        presetCount === null ? null : { count: presetCount },
+    },
+  });
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       ModelDeploymentMetadata: () => metadata,
@@ -264,7 +279,7 @@ const renderModal = (
       <RelayEnvironmentProvider environment={environment}>
         <>
           <Suspense fallback={null}>
-            <TestRenderer hasNoPresets={hasNoPresets} />
+            <TestRenderer queryRef={queryRef} />
           </Suspense>
         </>
       </RelayEnvironmentProvider>
@@ -445,7 +460,7 @@ describe('model definition path with allowCustomModelDefinitionPath', () => {
 
 describe('DeploymentAddRevisionModal without presets (#12566)', () => {
   it('shows the alert instead of the preset form and blocks submission', async () => {
-    renderModal(DEPLOYMENT_METADATA, { hasNoPresets: true });
+    renderModal(DEPLOYMENT_METADATA, { presetCount: 0 });
 
     expect(
       await screen.findByText('deployment.NoPresetsAvailable'),
@@ -454,6 +469,17 @@ describe('DeploymentAddRevisionModal without presets (#12566)', () => {
     expect(
       screen.getByRole('button', { name: 'deployment.AddRevision' }),
     ).toHaveAttribute('aria-disabled', 'true');
+  });
+});
+
+describe('DeploymentAddRevisionModal with an unreadable preset count (#12566)', () => {
+  it('says the presets failed to load and keeps the preset form', async () => {
+    renderModal(DEPLOYMENT_METADATA, { presetCount: null });
+
+    expect(
+      await screen.findByText('deployment.PresetsLoadFailed'),
+    ).toBeInTheDocument();
+    expect(await screen.findByTestId('mock-preset-select')).toBeInTheDocument();
   });
 });
 

@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Implementaciones no finalizadas con 0 réplicas deseadas, por lo que no atienden solicitudes. La columna «Ciclo de vida» indica si usted lo estableció en 0 o si una regla de escalado automático lo redujo. Vuelven a En servicio cuando las réplicas deseadas son 1 o más.",
     "Phase": "Fase",
     "PresetMode": "Modo Preset",
+    "PresetsLoadFailed": "No se pudieron cargar los presets de despliegue.",
     "Private": "Privado",
     "PrivateDeploymentAlertTitle": "Despliegue privado - use un token de acceso para acceder al endpoint.",
     "Project": "Proyecto",

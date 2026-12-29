@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddRevisionModalPresetCountQuery } from '../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
-import type { PreloadedAddRevisionModalPresetCountQuery } from '../../__generated__/PreloadedAddRevisionModalPresetCountQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import type { DeploymentCreatedLocationState } from '../../components/DeploymentSettingModal';
@@ -25,14 +25,14 @@ import { toProjectContext } from '../../types/projectContext';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
 import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
-import type { DeploymentAddRevisionModalCreatedRevision } from './components/DeploymentAddRevisionModal';
+import DeploymentAddRevisionModal, {
+  DeploymentAddRevisionQuery,
+  type DeploymentAddRevisionModalCreatedRevision,
+} from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
-import PreloadedAddRevisionModal, {
-  AddRevisionPresetCountQuery,
-} from './components/PreloadedAddRevisionModal';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -188,8 +188,8 @@ const DeploymentDetailPage: React.FC = () => {
     { setLeft: closeAddRevision, setRight: showAddRevision },
   ] = useToggle(false);
   const [presetCountQueryRef, loadPresetCount, disposePresetCount] =
-    useQueryLoader<PreloadedAddRevisionModalPresetCountQuery>(
-      AddRevisionPresetCountQuery,
+    useQueryLoader<DeploymentAddRevisionModalPresetCountQuery>(
+      DeploymentAddRevisionQuery,
     );
   // Lifted here so the "Private deployment" alert can open the same
   // create-access-token modal that DeploymentAccessTokensCard owns — the alert
@@ -670,9 +670,9 @@ const DeploymentDetailPage: React.FC = () => {
       {/* No Suspense boundary here: every opener runs in a transition, and
           each lazy `*Select` inside the modal has its own boundary. */}
       {presetCountQueryRef != null && (
-        <PreloadedAddRevisionModal
+        <DeploymentAddRevisionModal
           open={addRevisionOpen}
-          presetCountQueryRef={presetCountQueryRef}
+          queryRef={presetCountQueryRef}
           onRequestClose={handleAddRevisionRequestClose}
           deploymentFrgmt={deployment}
         />

@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddRevisionModalPresetCountQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import { DeploymentRevisionHistoryTabActivateMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateMutation.graphql';
 import { DeploymentRevisionHistoryTabComparePairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabComparePairQuery.graphql';
 import {
@@ -9,7 +10,6 @@ import {
   ModelRevisionOrderBy,
 } from '../../../__generated__/DeploymentRevisionHistoryTabListQuery.graphql';
 import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__generated__/DeploymentRevisionHistoryTab_deployment.graphql';
-import type { PreloadedAddRevisionModalPresetCountQuery } from '../../../__generated__/PreloadedAddRevisionModalPresetCountQuery.graphql';
 import { App } from '../../../app-shim';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import FolderLink from '../../../components/FolderLink';
@@ -23,10 +23,10 @@ import {
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import DeploymentAddRevisionModal, {
+  DeploymentAddRevisionQuery,
+} from './DeploymentAddRevisionModal';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
-import PreloadedAddRevisionModal, {
-  AddRevisionPresetCountQuery,
-} from './PreloadedAddRevisionModal';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
@@ -226,8 +226,8 @@ const DeploymentRevisionHistoryTab: React.FC<
   const [sourceRevisionFrgmt, setSourceRevisionFrgmt] =
     useState<RevisionNode | null>(null);
   const [presetCountQueryRef, loadPresetCount, disposePresetCount] =
-    useQueryLoader<PreloadedAddRevisionModalPresetCountQuery>(
-      AddRevisionPresetCountQuery,
+    useQueryLoader<DeploymentAddRevisionModalPresetCountQuery>(
+      DeploymentAddRevisionQuery,
     );
   const [isOpeningFromDrawer, startOpeningFromDrawer] = useTransition();
   // Call inside a transition, so the opener stays loading until the count
@@ -1077,9 +1077,9 @@ const DeploymentRevisionHistoryTab: React.FC<
           Mirrors `DeploymentDetailPage` / `VFolderNodesV2`. */}
       <Suspense fallback={null}>
         {presetCountQueryRef != null && (
-          <PreloadedAddRevisionModal
+          <DeploymentAddRevisionModal
             open={!!sourceRevisionFrgmt}
-            presetCountQueryRef={presetCountQueryRef}
+            queryRef={presetCountQueryRef}
             deploymentFrgmt={deployment}
             sourceRevisionFrgmt={sourceRevisionFrgmt}
             onRequestClose={(success) => {

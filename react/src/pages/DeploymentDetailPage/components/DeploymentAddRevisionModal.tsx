@@ -8,6 +8,7 @@ import type {
 } from '../../../__generated__/DeploymentAddRevisionModalAddMutation.graphql';
 import type { DeploymentAddRevisionModalCardDetailQuery } from '../../../__generated__/DeploymentAddRevisionModalCardDetailQuery.graphql';
 import type { DeploymentAddRevisionModalManualImageQuery } from '../../../__generated__/DeploymentAddRevisionModalManualImageQuery.graphql';
+import type { DeploymentAddRevisionModalPresetCountQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import type { DeploymentAddRevisionModalPresetDetailQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetDetailQuery.graphql';
 import type {
   DeploymentAddRevisionModalSelectedPresetQuery,
@@ -233,8 +234,7 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
   // persisted mode. When omitted, the modal behaves as a plain "Add revision"
   // entry — Custom mode shows the alert with a button that loads on demand.
   sourceRevisionFrgmt?: DeploymentAddRevisionModal_revisionSource$key | null;
-  // Shows the "no presets" alert in place of the Preset form.
-  hasNoPresets: boolean;
+  queryRef: PreloadedQuery<DeploymentAddRevisionModalPresetCountQuery>;
   open?: boolean;
 }
 
@@ -342,6 +342,17 @@ const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
   // dropped per defaults-first.
   return <Divider label={children} />;
 };
+
+export const DeploymentAddRevisionQuery = graphql`
+  query DeploymentAddRevisionModalPresetCountQuery {
+    deploymentRevisionPresets(
+      orderBy: [{ field: RANK, direction: "ASC" }]
+      first: 1
+    ) {
+      count
+    }
+  }
+`;
 
 const PresetDetailQuery = graphql`
   query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
@@ -472,11 +483,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   onRequestClose,
   deploymentFrgmt,
   sourceRevisionFrgmt,
-  hasNoPresets,
+  queryRef,
   open,
   ...restModalProps
 }) => {
   const { t } = useTranslation();
+  const { deploymentRevisionPresets } = usePreloadedQuery(
+    DeploymentAddRevisionQuery,
+    queryRef,
+  );
+  const hasNoPresets = deploymentRevisionPresets?.count === 0;
   const { token } = useTheme();
   const { message } = App.useApp();
   const relayEnvironment = useRelayEnvironment();
@@ -2035,6 +2051,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               size="sm"
               label={t('deployment.LoadCurrentRevision')}
               onClick={handleLoadCurrent}
+            />
+          }
+        />
+      ) : null}
+      {effectiveMode === 'preset' && !deploymentRevisionPresets ? (
+        <Banner
+          role="alert"
+          status="warning"
+          style={{ marginBottom: token('--spacing-5') }}
+          title={t('deployment.PresetsLoadFailed')}
+          endContent={
+            <Button
+              size="sm"
+              label={t('deployment.SwitchToCustomMode')}
+              onClick={() => void handleModeChange('custom')}
             />
           }
         />
