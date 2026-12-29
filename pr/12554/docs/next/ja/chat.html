@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="チャット" />
   <meta name="twitter:description" content="チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。","dateModified":"2026-12-29T02:21:50.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。","dateModified":"2026-12-29T07:22:29.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -242,7 +242,7 @@
 <p data-bai-block="13">管理者コンソールのメニューにも<strong>チャット</strong>があります。ページの使い方は同じですが、表示されるデプロイメントの範囲が広く、プロジェクト管理者はそのプロジェクトでトラフィックを処理しているすべてのデプロイメント、スーパー管理者はドメインでトラフィックを処理しているすべてのデプロイメントを選択できます。</p>
 <p><a id="connect-custom-endpoint"></a></p>
 <h3 data-bai-block="14" id="chat-カスタムデプロイの接続">カスタムデプロイの接続<a class="hash-link" href="#chat-カスタムデプロイの接続" aria-label="Direct link to カスタムデプロイの接続">#</a></h3>
-<p data-bai-block="15">Backend.AI にデプロイされていない OpenAI 互換サービスとチャットすることもできます。<strong>デプロイメント</strong>ドロップダウンで<strong>カスタムデプロイに接続…</strong> を選択し、そのサービスの <strong>Base URL</strong> と、サービスが必要とする場合は <strong>APIキー</strong> を入力して、<strong>接続</strong>をクリックします。するとチャットカードにそのサービスが提供するモデルが一覧表示され、<strong>カスタムデプロイを編集</strong>をクリックするとフォームが再び開き、アドレスやキーを変更できます。APIキーは保存されないため、ページを再読み込みした後は再度入力してください。<strong>Base URL</strong> を別のサーバーに変更すると <strong>APIキー</strong> の入力欄は空になりますが、<code>/v1</code> の追加など、同じサーバーでパスだけを変更した場合、キーは保持されます。</p>
+<p data-bai-block="15">Backend.AI にデプロイされていない OpenAI 互換サービスとチャットすることもできます。<strong>デプロイメント</strong>ドロップダウンで<strong>カスタムデプロイに接続…</strong> を選択し、そのサービスの <strong>Base URL</strong> と、サービスが必要とする場合は <strong>APIキー</strong> を入力して、<strong>接続</strong>をクリックします。するとチャットカードにそのサービスが提供するモデルが一覧表示され、<strong>カスタムデプロイを編集</strong>をクリックするとフォームが再び開き、アドレスやキーを変更できます。APIキーは保存されないため、ページを再読み込みした後は再度入力してください。</p>
 <p><figure data-bai-block="16" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2248" height="742" /><figcaption>図 12.3</figcaption></figure>
 </p>
 <p><a id="model-connection-settings"></a></p>
@@ -271,61 +271,52 @@
 <li data-bai-block="30"><strong>トークン</strong>（任意）：モデルサービスにアクセスするための認証キーです。<strong>トークンを選択</strong>ドロップダウンで、デプロイメントのアクセストークンを選択します。<ul>
 <li data-bai-block="31">各項目には、トークンの末尾 6 文字と有効期限の日付が表示されます。有効期限のないトークンには、日付の代わりに <strong>有効期限なし</strong> と表示されます。</li>
 <li data-bai-block="32">項目にポインタを合わせると、発行日時と有効期限の全体を確認できます。</li>
-<li data-bai-block="33">期限切れのトークンは一覧に表示されません。選択したトークンは、ページを再読み込みすると保持されません。トークンを選択していない場合や、選択したトークンが期限切れになったか削除された場合は、最後に作成された有効なトークンが自動的に使用されるため、事前に <strong>モデル情報の更新</strong> ボタンをクリックする必要はありません。別のデプロイメントを選択すると、選択していたトークンは解除されます。</li>
+<li data-bai-block="33">期限切れのトークンは一覧に表示されません。トークンを選択していない場合や、選択したトークンが期限切れになったか削除された場合は、最後に作成された有効なトークンが自動的に使用されるため、事前に <strong>モデル情報の更新</strong> ボタンをクリックする必要はありません。別のデプロイメントを選択すると、選択していたトークンは解除されます。</li>
 <li data-bai-block="34">入力欄の横の歯車アイコン（<strong>アクセストークンの設定</strong>）をクリックすると、デプロイ詳細ページのアクセストークンセクションが開き、新しいトークンを発行できます。戻ると一覧が読み直されるため、作成したばかりのトークンをすぐに選択できます。手順については<a href="./deployment.html#generating-tokens">トークンの生成</a>セクションを参照してください。</li>
-<li data-bai-block="35">AIエージェント独自のキーを使用するチャットには、<strong>トークン</strong>の項目がありません。キーが拒否されるとメッセージが表示されます。その場合は、<strong>AIエージェント</strong>ページ（実験的機能）のエージェント設定でキーを確認してください。</li>
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="36" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:372px" loading="lazy" decoding="async" width="744" height="302" /><figcaption>図 12.6</figcaption></figure>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:372px" loading="lazy" decoding="async" width="744" height="302" /><figcaption>図 12.6</figcaption></figure>
 </p>
 <p><a id="add-or-remove-comparison-chat-cards"></a></p>
-<h2 data-bai-block="37" id="chat-比較チャットカードの追加と削除">比較チャットカードの追加と削除<a class="hash-link" href="#chat-比較チャットカードの追加と削除" aria-label="Direct link to 比較チャットカードの追加と削除">#</a></h2>
-<p data-bai-block="38">新しい比較チャットカードを追加するには、右上にある比較アイコンボタンをクリックします。</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.7</figcaption></figure>
+<h2 data-bai-block="36" id="chat-比較チャットカードの追加と削除">比較チャットカードの追加と削除<a class="hash-link" href="#chat-比較チャットカードの追加と削除" aria-label="Direct link to 比較チャットカードの追加と削除">#</a></h2>
+<p data-bai-block="37">新しい比較チャットカードを追加するには、右上にある比較アイコンボタンをクリックします。</p>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.7</figcaption></figure>
 </p>
-<p data-bai-block="40">チャットセッションを削除するには、チャットカードの右上にある<code>more</code>ボタンをクリックしてください。
+<p data-bai-block="39">チャットセッションを削除するには、チャットカードの右上にある<code>more</code>ボタンをクリックしてください。
 ドロップダウンメニューが表示されるので、<code>Delete Chat</code>を選択するとチャットセッションを削除できます。
 入力した内容がすべて削除されるため、ご注意ください。</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.8</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.8</figcaption></figure>
 </p>
 <p><a id="clear-chat-history"></a></p>
-<h2 data-bai-block="42" id="chat-チャット履歴のクリア">チャット履歴のクリア<a class="hash-link" href="#chat-チャット履歴のクリア" aria-label="Direct link to チャット履歴のクリア">#</a></h2>
-<p data-bai-block="43"><code>more</code>ボタンをクリックすると、<code>クリア・チャット</code>オプションが表示されます。
+<h2 data-bai-block="41" id="chat-チャット履歴のクリア">チャット履歴のクリア<a class="hash-link" href="#chat-チャット履歴のクリア" aria-label="Direct link to チャット履歴のクリア">#</a></h2>
+<p data-bai-block="42"><code>more</code>ボタンをクリックすると、<code>クリア・チャット</code>オプションが表示されます。
 このオプションを選択すると、カードに紐づくすべてのチャット履歴を削除できます。
 ただし、カードのセッション自体は引き続き有効なまま維持されます。</p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.9</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.9</figcaption></figure>
 </p>
 <p><a id="synchronize-input"></a></p>
-<h2 data-bai-block="45" id="chat-入力を同期する">入力を同期する<a class="hash-link" href="#chat-入力を同期する" aria-label="Direct link to 入力を同期する">#</a></h2>
-<p data-bai-block="46">右上にある<code>チャット入力同期</code>ボタンを使用すると、オプションが有効になっているチャットカード間で入力を同期できます。
+<h2 data-bai-block="44" id="chat-入力を同期する">入力を同期する<a class="hash-link" href="#chat-入力を同期する" aria-label="Direct link to 入力を同期する">#</a></h2>
+<p data-bai-block="45">右上にある<code>チャット入力同期</code>ボタンを使用すると、オプションが有効になっているチャットカード間で入力を同期できます。
 <code>チャット入力同期</code>が有効な状態では、いずれかのカードで<code>Enter</code>を押すか<code>Send</code>ボタンをクリックすると、
 現在操作中のカードの入力が一括して送信されます。
 この機能は、同じ入力データを使用してさまざまなモデルの出力を比較する際に便利です。</p>
-<p><figure data-bai-block="47" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>図 12.10</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>図 12.10</figcaption></figure>
 </p>
 <p><a id="parameter-adjustment"></a></p>
-<h2 data-bai-block="48" id="chat-パラメータ調整">パラメータ調整<a class="hash-link" href="#chat-パラメータ調整" aria-label="Direct link to パラメータ調整">#</a></h2>
-<p data-bai-block="49">右上のパラメータボタンをクリックすると、各モデルのパラメータを調整できます。Max Tokens、Temperature、Top P、Top Kなどのさまざまな値を設定できます。
+<h2 data-bai-block="47" id="chat-パラメータ調整">パラメータ調整<a class="hash-link" href="#chat-パラメータ調整" aria-label="Direct link to パラメータ調整">#</a></h2>
+<p data-bai-block="48">右上のパラメータボタンをクリックすると、各モデルのパラメータを調整できます。Max Tokens、Temperature、Top P、Top Kなどのさまざまな値を設定できます。
 同期機能を使用すると、同じモデルに対して異なるパラメータを適用し、その結果を比較できます。</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>図 12.11</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>図 12.11</figcaption></figure>
 </p>
 <p><a id="chat-history"></a></p>
-<h2 data-bai-block="51" id="chat-チャット履歴">チャット履歴<a class="hash-link" href="#chat-チャット履歴" aria-label="Direct link to チャット履歴">#</a></h2>
-<p data-bai-block="52">新しいチャットを開始するには、右上にある<code>+</code>ボタンをクリックします。</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/new_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.12</figcaption></figure>
+<h2 data-bai-block="50" id="chat-チャット履歴">チャット履歴<a class="hash-link" href="#chat-チャット履歴" aria-label="Direct link to チャット履歴">#</a></h2>
+<p data-bai-block="51">新しいチャットを開始するには、右上にある<code>+</code>ボタンをクリックします。</p>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/new_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.12</figcaption></figure>
 </p>
-<p data-bai-block="54">右上の履歴ボタンをクリックすると、以前のチャットを開けます。チャット履歴は、このブラウザのローカルストレージにサーバーとアカウントごとに分けて保存されます。同じアカウントで再度ログインすると履歴はそのまま残っており、他のアカウントの WebUI には表示されません。<a href="./admin_menu.html#use-as-this-user">このユーザーとして利用</a>で開いたタブの履歴は別に保存されます。トークンと APIキーは履歴に保存されません。</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/history_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1800" /><figcaption>図 12.13</figcaption></figure>
+<p data-bai-block="53">すべてのチャット履歴はローカルストレージに保存され、右上の履歴ボタンをクリックすると以前のチャットにアクセスできます。</p>
+<p><figure data-bai-block="54" class="doc-figure"><img src="./images/history_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1800" /><figcaption>図 12.13</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="56" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="57">ブラウザの保存容量がいっぱいになると、WebUI は最後に使用した時期が古いアカウントから順に、他のアカウントのチャット履歴を削除して空きを確保します。それでも容量が足りない場合は、「このブラウザにはチャット履歴を保存できません。このチャットの最近の変更は再読み込み後に失われます。」という通知が一度表示されますが、チャットは続けられます。</p>
-<p data-bai-block="58">以前のバージョンの WebUI で保存されたチャット履歴は引き継がれず、ログイン時に削除されます。</p>
-</div></div>
-
 
 </section>
     <div class="page-footer">

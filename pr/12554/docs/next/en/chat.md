@@ -47,7 +47,7 @@ Administrators also have **Chat** in the admin console menu, where the page work
 
 ### Connecting a custom deployment
 
-You can also chat with an OpenAI-compatible service that is not deployed on Backend.AI. Select **Connect a custom deployment…** in the **Deployment** dropdown, enter the service's **Base URL** and, if the service requires one, an **API key**, then click **Connect**. The chat card then lists the models that service offers, and **Edit custom deployment** reopens the form so you can change the address or the key. The API key is never saved, so enter it again after reloading the page. Changing the **Base URL** to another server clears the **API key** field, while changing only the path on the same server, such as adding `/v1`, keeps it.
+You can also chat with an OpenAI-compatible service that is not deployed on Backend.AI. Select **Connect a custom deployment…** in the **Deployment** dropdown, enter the service's **Base URL** and, if the service requires one, an **API key**, then click **Connect**. The chat card then lists the models that service offers, and **Edit custom deployment** reopens the form so you can change the address or the key. The API key is never saved, so enter it again after reloading the page.
 
 ![](images/chat_custom_endpoint_form.webp)
 
@@ -81,9 +81,8 @@ Refer to the description below for the necessary inputs to configure custom mode
 - **Token** (optional): The authentication key used to access the model service. Choose one of the deployment's access tokens from the **Select Token** dropdown.
    * Each option is labeled with the last six characters of the token and its expiry date. A token that never expires is labeled **No Expiration** instead of a date.
    * Point at an option to see its full issue and expiry timestamps.
-   * Expired tokens are not listed. The token you choose is not kept after a page reload. Until you choose one, or if the one you chose has expired or been deleted, the most recently created valid token is used automatically, so you do not need to click **Refresh Model Information** first. Selecting another deployment clears the token you chose.
+   * Expired tokens are not listed. If you have not chosen a token, or the one you chose has expired or been deleted, the most recently created valid token is used automatically, so you do not need to click **Refresh Model Information** first. Selecting another deployment clears the token you chose.
    * The gear icon beside the field (**Access Token Settings**) opens the Access Tokens section of the deployment's detail page, where you can issue a new token. The list is read again when you return, so a token you just created is immediately selectable. For instructions, refer to the [Generating Tokens](deployment.md#generating-tokens) section.
-   * A chat that uses an AI agent's own key has no **Token** field. If the key is rejected, a message appears; check the key in the agent's settings on the **AI Agents** page (experimental).
 
 ![=379px](images/chat_token_select.webp)
 
@@ -139,12 +138,6 @@ To start new chat, click the `+` button located in the top right corner.
 
 ![](images/new_chat.webp)
 
-To open a previous chat, click the history button in the top-right corner. Chat history is kept in this browser's local storage, separately for each account on each server. It is still there when you log back in with the same account, and other accounts do not see it in the WebUI. A [Use as this user](admin_menu.md#use-as-this-user) tab has its own history. Tokens and API keys are not stored with the history.
+All chat history is stored in local storage, and users can access previous chats by clicking the history button in the top-right corner.
 
 ![](images/history_button.webp)
-
-:::note
-When the browser's storage is full, the WebUI makes room by deleting other accounts' chat history, starting with the least recently used. If there is still not enough room, the notice "This browser cannot store the chat history. Recent changes to this chat will be gone after a reload." appears once, and you can continue the chat.
-
-Chat history saved by an earlier version of the WebUI is not carried over and is deleted when you log in.
-:::
