@@ -359,8 +359,8 @@ Log entries show the request URL, field names, and other values. Values such as
 passwords, tokens, environment variables, and script contents are masked as
 `********`, including in entries already in the log. Review a log before you
 send it to an administrator. If a masked value is needed to investigate a
-problem, tell them separately, but never share passwords, tokens, or secret
-keys.
+problem, tell them separately, but never share passwords, tokens, API keys, or
+other credentials, including those kept in environment variables.
 :::
 
 If you want to hide or show certain columns, click the gear icon at the bottom
