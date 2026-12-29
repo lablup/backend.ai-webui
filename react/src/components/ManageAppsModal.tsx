@@ -242,8 +242,8 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
                                   : _.toNumber(rawValue);
                               if (
                                 _.isNaN(value) ||
-                                value < 0 ||
-                                value >= 65535
+                                value < 1025 ||
+                                value > 65534
                               ) {
                                 return Promise.reject(
                                   t('environment.PortMustBeInRange'),

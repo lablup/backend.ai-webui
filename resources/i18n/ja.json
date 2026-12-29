@@ -2004,7 +2004,7 @@
     "NoImagesAreSelected": "画像が選択されていない",
     "PasswordsDoNotMatch": "パスワードと確認が一致しません。",
     "Port": "ポート",
-    "PortMustBeInRange": "ポートは0から65534の間でなければなりません",
+    "PortMustBeInRange": "ポートは1025から65534の間でなければなりません",
     "PortMustBeUnique": "ポートはアプリごとに一意である必要があります",
     "PortReservedForInternalUse": "ポート2000〜2003、2200、および7681は内部使用のために予約されています",
     "Private": "非公開",
