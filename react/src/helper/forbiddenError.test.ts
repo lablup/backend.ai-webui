@@ -28,9 +28,9 @@ describe('parseForbiddenCode', () => {
       target: 'image',
       action: 'create',
     });
-    expect(parseForbiddenCode('model-deployment_create_forbidden')).toEqual({
-      target: 'model-deployment',
-      action: 'create',
+    expect(parseForbiddenCode('resource-group_update_forbidden')).toEqual({
+      target: 'resource-group',
+      action: 'update',
     });
   });
 
