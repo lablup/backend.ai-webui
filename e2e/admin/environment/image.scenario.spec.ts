@@ -166,8 +166,8 @@ test.describe('Image scenarios', { tag: ['@image'] }, () => {
         name: 'Edit Minimum Image Resource Limit',
       });
       await modal.getByRole('spinbutton', { name: 'CPU' }).fill('2');
-      // The unit stays MiB.
-      await sizeInput(modal, 'Memory').fill('2048');
+      // The label's `256m` shows as 0.25 GiB.
+      await sizeInput(modal, 'Memory').fill('2');
       await modal.getByRole('button', { name: 'Save' }).click();
       await expect(modal).toBeHidden();
 

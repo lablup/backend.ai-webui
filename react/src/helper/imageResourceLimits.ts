@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { compareNumberWithUnits, convertToBinaryUnit } from 'backend.ai-ui';
+import { compareNumberWithUnits } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 const MIN_LABEL_PREFIX = 'ai.backend.resource.min.';
@@ -75,17 +75,6 @@ export const mergeImageResourceLimits = (
   return Array.from(merged.values());
 };
 
-/** The decimal bytes string the v2 API takes for `mem`; other slots are sent as they are. */
-export const toLimitValue = (slotName: string, value: string): string => {
-  if (slotName !== 'mem') return value;
-  try {
-    const bytes = convertToBinaryUnit(value, '', 0)?.numberFixed;
-    return bytes ?? value;
-  } catch {
-    return value;
-  }
-};
-
 /** The labels of an image with the administrator's overrides applied; an override of `null` removes the label. */
 export const applyLabelOverrides = (
   labels: ReadonlyArray<{ key: string; value: string }>,
@@ -98,20 +87,4 @@ export const applyLabelOverrides = (
     else merged.set(key, value);
   }
   return Array.from(merged, ([key, value]) => ({ key, value }));
-};
-
-/**
- * A value for the form: `mem` arrives as decimal bytes (`"1073741824"`) from the
- * API and is shown with a unit (`"1g"`); other slots are shown as they are.
- */
-export const toInputValue = (
-  slotName: string,
-  value: string | null | undefined,
-): string | null | undefined => {
-  if (slotName !== 'mem' || !value) return value;
-  try {
-    return convertToBinaryUnit(value, 'auto')?.value ?? value;
-  } catch {
-    return value;
-  }
 };
