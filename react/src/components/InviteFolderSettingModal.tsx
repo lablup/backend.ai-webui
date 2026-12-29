@@ -18,7 +18,6 @@ import { InviteFolderSettingModalRevokeShareMutation } from '../__generated__/In
 import { InviteFolderSettingModalSetMountPolicyMutation } from '../__generated__/InviteFolderSettingModalSetMountPolicyMutation.graphql';
 import { InviteFolderSettingModalUnsetMountPolicyMutation } from '../__generated__/InviteFolderSettingModalUnsetMountPolicyMutation.graphql';
 import { App } from '../app-shim';
-import { useEventWhileMounted } from '../hooks';
 import { useCurrentUserInfo } from '../hooks/backendai';
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
@@ -559,9 +558,6 @@ const InviteFolderSettingModalBody: React.FC<{
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const refreshList = useEventWhileMounted(() =>
-    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
-  );
   const { getErrorMessage } = useErrorMessageResolver();
   const relayEnvironment = useRelayEnvironment();
   const [currentUser] = useCurrentUserInfo();
@@ -722,13 +718,13 @@ const InviteFolderSettingModalBody: React.FC<{
             }),
           );
           setRecipient(null);
-          refreshList();
+          onReload(queryRef.variables, { fetchPolicy: 'network-only' });
           return;
         }
       }
       message.success(t('data.invitation.Invited'));
       setRecipient(null);
-      refreshList();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(getErrorMessage(error));
     }
@@ -1047,9 +1043,6 @@ const SharedUserTable: React.FC<{
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const refreshList = useEventWhileMounted(() =>
-    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
-  );
   const { getErrorMessage } = useErrorMessageResolver();
   const { options: mountLevelOptions, labelOf: mountLevelLabel } =
     useMountLevelLabels();
@@ -1144,7 +1137,7 @@ const SharedUserTable: React.FC<{
         },
       });
       message.success(t('data.permission.PermissionModified'));
-      refreshList();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(getErrorMessage(error));
     }
@@ -1158,7 +1151,7 @@ const SharedUserTable: React.FC<{
         input: { userId: row.userId, permission: toMountPermission(level) },
       });
       message.success(t('data.permission.PermissionModified'));
-      refreshList();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(resolveErrorMessage(error, t('general.ErrorOccurred')));
     }
@@ -1172,7 +1165,7 @@ const SharedUserTable: React.FC<{
         await unsetMountPolicy({ vfolderId, input: { userId: row.userId } });
       }
       message.success(t('data.invitation.SharingStopped'));
-      refreshList();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(resolveErrorMessage(error, t('general.ErrorOccurred')));
     }
@@ -1187,7 +1180,7 @@ const SharedUserTable: React.FC<{
         await unsetMountPolicy({ vfolderId, input: { userId: row.userId } });
       }
       message.success(t('data.invitation.InvitationCanceled'));
-      refreshList();
+      onReload(queryRef.variables, { fetchPolicy: 'network-only' });
     } catch (error) {
       message.error(resolveErrorMessage(error, t('general.ErrorOccurred')));
     }
