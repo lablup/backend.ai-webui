@@ -1,1 +1,27 @@
-{}
+{
+  "src/components/fragments/BAIDeleteArtifactRevisionsModal.tsx": {
+    "bai/no-raw-on-error-message": {
+      "count": 1
+    }
+  },
+  "src/components/fragments/BAIHuggingFaceRegistrySettingModal.tsx": {
+    "bai/no-raw-on-error-message": {
+      "count": 1
+    }
+  },
+  "src/components/fragments/BAIImportArtifactModal.tsx": {
+    "bai/no-raw-on-error-message": {
+      "count": 1
+    }
+  },
+  "src/components/fragments/BAIPullingArtifactRevisionAlert.tsx": {
+    "bai/no-raw-on-error-message": {
+      "count": 1
+    }
+  },
+  "src/components/fragments/BAIRuntimeVariantPresetSettingModal.tsx": {
+    "bai/no-raw-on-error-message": {
+      "count": 1
+    }
+  }
+}
