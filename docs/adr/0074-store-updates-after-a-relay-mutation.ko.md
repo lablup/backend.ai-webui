@@ -6,7 +6,7 @@
 
 - Relay store에 이미 있는 entity의 field를 바꾸는 mutation은 그 field를 response에서 선택한다. Relay가 response를 `id`로 [normalized record](#용어)에 합치고, 그 record를 읽는 모든 component가 새 값을 그리며, 호출자는 refetch를 보내지 않는다.
 - 활성화나 비활성화처럼 entity의 상태만 바꾸는 mutation도 그런 update다. 목록의 filter가 더 이상 맞지 않더라도, 사용자가 목록을 새로고침할 때까지 행은 새 상태로 그 목록에 남는다.
-- 행을 추가하거나 영구히 제거하는 mutation은 목록을 refetch한다.
+- 목록에 행을 추가하거나 목록에서 행을 빼는 mutation, 곧 create와 delete는 목록을 refetch한다.
 - update는 [payload](#용어)가 바뀐 것을 돌려줄 수 없을 때만 refetch를 유지한다.
 - 이 결정은 `react/src`와 `packages/backend.ai-ui/src`에 적용된다. 리뷰가 이를 확인하고, lint rule은 확인하지 않는다.
 
@@ -22,7 +22,7 @@
 ```mermaid
 flowchart TD
   done["Mutation"] -- "성공" --> what{"mutation이 무엇을 바꿨는가?"}
-  what -- "행이 추가되었거나 영구히 제거되었다" --> refetch["호출자가 fetch key를 갱신하고 list query가 다시 실행된다"]
+  what -- "행이 추가되었거나 제거되었다" --> refetch["호출자가 fetch key를 갱신하고 list query가 다시 실행된다"]
   what -- "store에 있는 entity의 field나 상태" --> carry{"payload가 목록이 읽는 바뀐 field를 모두 돌려줄 수 있는가?"}
   carry -- "예" --> select["mutation이 그 field를 선택한다"]
   select -- "response field" --> merge["Relay가 id로 record에 합친다"]
@@ -42,15 +42,15 @@ flowchart TD
 
 ### 2. patch된 행은 목록에 남는다
 
-- **State change**: entity를 그대로 두고 상태만 새로 바꾸는 mutation은 제거가 아니라 update다. user, keypair, image의 활성화와 비활성화가 여기에 해당한다. mutation은 state field를 선택하고, 행은 보이던 목록에 새 상태로 남는다. 그 목록이 반대 상태만 보여 주더라도 그렇다.
+- **State change**: entity를 그대로 두고 상태만 새로 바꾸는 mutation은 delete가 아니라 update다. user, keypair, image의 활성화와 비활성화가 여기에 해당한다. mutation은 state field를 선택하고, 행은 보이던 목록에 새 상태로 남는다. 그 목록이 반대 상태만 보여 주더라도 그렇다.
 - **Filter and sort**: 바뀐 field가 목록의 `filter`나 `orderBy`에 들어 있어도 call site는 refetch를 보내지 않는다. 행은 제자리에 남아 사용자가 방금 저장한 값을 보여 준다.
 - **List count**: 목록의 total과 tab label의 count도 같은 규칙을 따른다. list query가 다시 실행될 때까지 값을 유지한다.
 - **Other list**: inactive tab처럼 자기 query를 가진 다른 목록은 그 query가 다음에 실행될 때 행을 얻는다.
 - **Next refresh**: 사용자가 새로고침 버튼(`BAIFetchKeyButton`)을 누르거나, filter·sort·page를 바꾸거나, 페이지를 다시 열면 list query가 filter와 sort를 다시 평가한다. 그때 행이 옮겨지거나 빠진다.
 
-### 3. create와 영구 delete는 목록을 refetch한다
+### 3. create와 delete는 목록을 refetch한다
 
-- **Row added or removed**: entity를 만드는 mutation, 또는 purge처럼 그 뒤로 어떤 query도 그 entity를 돌려주지 않게 되는 mutation 뒤에는 호출자가 목록의 fetch key를 갱신한다.
+- **Row added or removed**: entity를 만들거나 삭제하는 mutation 뒤에는 호출자가 목록의 fetch key를 갱신한다. 삭제가 영구적이든 entity를 trash로 옮기든 같다.
 - **List-editing directives**: 새 코드는 Relay의 `@appendEdge`, `@prependEdge`, `@deleteEdge`, `@deleteRecord`를 쓰지 않는다. 행의 위치는 server가 sort, filter, page로 정하고 client는 이를 계산할 수 없다. `BAIImportArtifactModal.tsx`는 이 결정 이전부터 `@appendEdge`를 쓰고 있다.
 
 ### 4. refetch를 유지하는 update

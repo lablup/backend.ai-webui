@@ -32,14 +32,14 @@ to do in each.
 
 Ask **what changed**, not **did it succeed**.
 
-| What the mutation changed                                             | What to do                                                                                                                                                                                                                                                                       |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fields of an entity already in the store** (update)                 | Select the changed fields on the returned node. Relay merges by `id`. **No refetch.**                                                                                                                                                                                            |
-| Same, but a changed field is in the list's **filter/orderBy**         | **Still no refetch — patch the row.** The row may stop matching the active filter, and that is accepted: the user should see the values they just edited on the row they touched, and every list carries a manual refresh (`BAIFetchKeyButton`) for re-evaluating the predicate. |
-| Same, but the payload returns only `ok`/`msg` (legacy)                | Keep the refetch and comment why (§4). Nothing to merge.                                                                                                                                                                                                                         |
-| **Only the entity's state** — activate / deactivate                   | An update: select the state field. **No refetch.** The row stays in its list with the new state until the next refresh, even when the list shows only the other state (ADR 0074 §2).                                                                                             |
-| **List membership** — a row added, or removed for good (create/purge) | Refetch the list (§6). Don't patch the connection.                                                                                                                                                                                                                               |
-| Server-derived fields you did not send (computed status, timestamps)  | Select those too; refetch only if the server cannot return them (§7).                                                                                                                                                                                                            |
+| What the mutation changed                                            | What to do                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fields of an entity already in the store** (update)                | Select the changed fields on the returned node. Relay merges by `id`. **No refetch.**                                                                                                                                                                                            |
+| Same, but a changed field is in the list's **filter/orderBy**        | **Still no refetch — patch the row.** The row may stop matching the active filter, and that is accepted: the user should see the values they just edited on the row they touched, and every list carries a manual refresh (`BAIFetchKeyButton`) for re-evaluating the predicate. |
+| Same, but the payload returns only `ok`/`msg` (legacy)               | Keep the refetch and comment why (§4). Nothing to merge.                                                                                                                                                                                                                         |
+| **Only the entity's state** — activate / deactivate                  | An update: select the state field. **No refetch.** The row stays in its list with the new state until the next refresh, even when the list shows only the other state (ADR 0074 §2).                                                                                             |
+| **List membership** — a row added or removed (create/delete)         | Refetch the list (§6). Don't patch the connection.                                                                                                                                                                                                                               |
+| Server-derived fields you did not send (computed status, timestamps) | Select those too; refetch only if the server cannot return them (§7).                                                                                                                                                                                                            |
 
 ## 2. Update: fill the selection set
 
@@ -187,7 +187,7 @@ If a caller genuinely cannot know, enrich the result rather than lying about
 success — `ContainerRegistryEditorModal` already passes
 `onOk('create' | 'modify')`.
 
-## 6. Create and permanent delete: refetch
+## 6. Create and delete: refetch
 
 **Refetch the list. Don't patch the connection.**
 
