@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "refactor/gh-11969-permission-denied",
   "baseSha": "414c4a0b7360ed8d10bb12910e4f887ff0b81d9d",
-  "headSha": "0243324250c7753fcb0001c58ca0e9476b440196",
+  "headSha": "2932e85ab5632b14f7a0b6fce6140b0d9d63c62a",
   "adrs": [
     {
       "id": "0027",
