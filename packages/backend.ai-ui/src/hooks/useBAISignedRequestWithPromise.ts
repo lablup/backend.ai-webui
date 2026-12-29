@@ -1,4 +1,4 @@
-import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
+import useConnectedBAIClient from './useConnectedBAIClient';
 
 export const baiSignedRequestWithPromise = ({
   method,

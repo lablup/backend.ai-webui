@@ -1,15 +1,15 @@
 import { App } from '../../../app-shim';
 import { convertToBinaryUnit, initiateDownload } from '../../../helper';
 import { useTanMutation } from '../../../helper/reactQueryAlias';
+import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
 import BAIFlex from '../../BAIFlex';
 import BAINameActionCell, {
   type BAINameActionCellAction,
 } from '../../Table/BAINameActionCell';
-import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
-import { VFolderFile } from '../../provider/BAIClientProvider/types';
-import { FolderInfoContext } from './BAIFileExplorer';
 import EditableFileName from './EditableFileName';
+import { FolderInfoContext } from './FolderInfoContext';
 import { useDownloadErrorMessage } from './hooks';
 import { Trash2, DownloadIcon, EditIcon } from 'lucide-react';
 import { use } from 'react';

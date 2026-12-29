@@ -1,5 +1,8 @@
-import { BAIClientContext, BAIAnonymousClientContext } from './context';
-import type { BAIClient } from './types';
+import {
+  BAIClientContext,
+  BAIAnonymousClientContext,
+} from '../../../hooks/baiClientContext';
+import type { BAIClient } from '../../../hooks/baiClientTypes';
 import type { ReactNode } from 'react';
 
 export interface BAIClientProviderProps {

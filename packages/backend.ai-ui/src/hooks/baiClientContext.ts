@@ -1,4 +1,4 @@
-import type { BAIClient } from './types';
+import type { BAIClient } from './baiClientTypes';
 import * as React from 'react';
 
 export const BAIClientContext = React.createContext<

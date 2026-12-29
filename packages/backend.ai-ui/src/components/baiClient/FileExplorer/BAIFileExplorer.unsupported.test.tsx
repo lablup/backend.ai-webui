@@ -12,7 +12,7 @@ const UNSUPPORTED = {
 
 let mockListFiles = vi.fn();
 
-vi.mock('../../provider/BAIClientProvider/hooks/useConnectedBAIClient', () => ({
+vi.mock('../../../hooks/useConnectedBAIClient', () => ({
   default: () => ({ vfolder: { list_files: mockListFiles } }),
 }));
 

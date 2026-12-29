@@ -1,5 +1,5 @@
-import { BAIClient } from '../components/provider/BAIClientProvider';
 import type { DeviceMetaData } from '../components/provider/BAIMetaDataProvider';
+import { BAIClient } from '../hooks/baiClientTypes';
 import { BAILocale } from '../locale';
 
 // =============================================================================

@@ -1,6 +1,6 @@
-import useBAILogger from '../../../../hooks/useBAILogger';
-import { BAIAnonymousClientContext } from '../context';
-import { BAIClient } from '../types';
+import { BAIAnonymousClientContext } from './baiClientContext';
+import { BAIClient } from './baiClientTypes';
+import useBAILogger from './useBAILogger';
 import { use } from 'react';
 
 const useBAIAnonymousClient = (apiEndpoint: string): BAIClient => {

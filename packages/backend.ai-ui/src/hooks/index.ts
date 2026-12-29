@@ -1,5 +1,5 @@
-import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
+import useConnectedBAIClient from './useConnectedBAIClient';
 import * as _ from 'lodash-es';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
@@ -221,3 +221,10 @@ export type {
 } from './useMountableVFolders';
 
 export * from './useBAIBreakpoint';
+export {
+  BAIClientContext,
+  BAIAnonymousClientContext,
+} from './baiClientContext';
+export type { BAIClient, VFolderFile } from './baiClientTypes';
+export { default as useConnectedBAIClient } from './useConnectedBAIClient';
+export { default as useAnonymousBAIClient } from './useAnonymousBAIClient';

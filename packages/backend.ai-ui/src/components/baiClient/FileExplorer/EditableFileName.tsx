@@ -36,15 +36,15 @@
 */
 import { App } from '../../../app-shim';
 import { Form } from '../../../form-engine';
+import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
 import BAIFlex from '../../BAIFlex';
 import BAILink from '../../BAILink';
 import BAIText from '../../BAIText';
 import BAITextInput from '../../BAITextInput';
-import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
-import { VFolderFile } from '../../provider/BAIClientProvider/types';
-import { FolderInfoContext } from './BAIFileExplorer';
 import './EditableFileName.css';
+import { FolderInfoContext } from './FolderInfoContext';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { useTheme } from '@lablup/ui-common/theme';
 import { useMutation } from '@tanstack/react-query';

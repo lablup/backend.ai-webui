@@ -1,6 +1,6 @@
+import { BAIClient } from '../hooks/baiClientTypes';
 import BAIAllowedHostNamesSelect from './BAIAllowedHostNamesSelect';
 import { BAIConfigProvider } from './provider';
-import { BAIClient } from './provider/BAIClientProvider';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Suspense, type ReactNode, useMemo, useState } from 'react';
