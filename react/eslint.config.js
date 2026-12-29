@@ -334,16 +334,18 @@ export default [
   // FR-3414 / FR-3415 (ADR 0001): the project-agnostic surface — the whole
   // `/admin/*` subtree — operates above project scope, so its sources must never read
   // the ambient current project. Converted components receive the decision
-  // via their required `project` prop instead. This list must stay in sync
-  // with `PROJECT_AGNOSTIC_MENU_KEYS`
+  // via their required `project` prop instead; `useCurrentScope` reads it too.
+  // This list must stay in sync with `PROJECT_AGNOSTIC_MENU_KEYS`
   // (react/src/helper/projectAgnosticRoutes.ts); the mapping from menu key to
   // page component is:
   //   admin-session      -> AdminSessionPage
-  //   admin-deployments  -> AdminDeployment*Page / AdminModelCardListPage
+  //   admin-deployments  -> AdminDeployment*Page / AdminModelCardListPage /
+  //                         AdminRuntimeVariantDetailPage
   //   admin-data         -> AdminVFolderNodeListPage
   //   credential         -> AdminUsersPage
   //   resource-policy    -> ResourcePolicyPage
-  //   scheduler          -> SchedulerPage
+  //   scheduler          -> SchedulerPage / SchedulingProfileDetailPage
+  //   admin-audit-log    -> AdminAuditLogPage
   //   agent              -> ResourcesPage
   //   project            -> ProjectPage
   //   settings           -> redirects to system-settings (Configurations tab)
@@ -364,11 +366,12 @@ export default [
   // global options above for these files, so the global paths/patterns are
   // repeated here (patterns must be all-strings or all-objects, hence the
   // object form).
-  // DeploymentDetailPage is excluded because it serves three URL spaces and is
-  // the sanctioned page-level ambient reader (see the ADR).
+  // DeploymentDetailPage and SessionDetailPage are excluded: they serve three URL
+  // spaces and are sanctioned page-level ambient readers (see the ADR).
+  // src/helper/adminRouteLint.test.ts checks the `/admin` routes against this list.
   {
     files: [
-      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminRuntimeVariantDetailPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
+      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminRuntimeVariantDetailPage,AdminAuditLogPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,SchedulingProfileDetailPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
       'src/components/DashboardPanels/**',
       'src/components/Chat/**',
     ],
@@ -382,10 +385,11 @@ export default [
             { group: ['@lobehub/fluent-emoji'] },
             {
               group: ['**/useCurrentProject'],
-              importNames: ['useCurrentProjectValue'],
+              importNames: ['useCurrentProjectValue', 'useCurrentScope'],
               message:
                 'Project-agnostic surfaces have no ambient project context (ADR-0001, docs/adr/0001-explicit-project-prop-contract.md). ' +
-                'Pass an explicit `project` prop (or `null` + in-modal selection) instead of reading the ambient current project.',
+                'Pass an explicit `project` prop (or `null` + in-modal selection) instead of reading the ambient current project; ' +
+                'take the domain and user ids from `useCurrentUserInfo`.',
             },
           ],
           paths: [

@@ -22,8 +22,8 @@ vi.mock('react-i18next', async (importOriginal) => ({
 vi.mock('../../../hooks/useBAINotification', () => ({
   useSetBAINotification: () => ({ upsertNotification: vi.fn() }),
 }));
-vi.mock('../../../hooks/useCurrentProject', () => ({
-  useCurrentScope: () => ({ domainId: 'domain-id' }),
+vi.mock('../../../hooks/backendai', () => ({
+  useCurrentUserInfo: () => [{ domainId: 'domain-id' }],
 }));
 vi.mock('../../../hooks/useHiddenColumnKeysSetting', () => ({
   useHiddenColumnKeysSetting: () => [[], vi.fn()],

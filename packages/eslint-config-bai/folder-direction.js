@@ -83,19 +83,35 @@ export const folderDirectionRule = {
     // The longest listed path wins, so a single file can leave its folder's layer.
     const table = layers
       .flatMap((layer, rank) =>
-        layer.paths.map((path) => ({
-          path: stripExtension(path.replace(/\/$/, "")),
-          rank,
-          name: layer.name,
-        })),
+        layer.paths.map((entry) => {
+          const listed = entry.replace(/\/$/, "");
+          return {
+            listed,
+            isFile: SCRIPT_EXTENSION.test(listed),
+            path: stripExtension(listed),
+            rank,
+            name: layer.name,
+          };
+        }),
       )
       .sort((a, b) => b.path.length - a.path.length);
-    const layerOf = (path) => {
-      // Relay writes `./__generated__` next to the importer in some specifiers.
+    // Relay writes `./__generated__` next to the importer in some specifiers.
+    const fromGenerated = (path) => {
       const generated = path.indexOf("__generated__/");
-      const subject = stripExtension(
-        generated < 0 ? path : path.slice(generated),
+      return generated < 0 ? path : path.slice(generated);
+    };
+    // A linted file has its extension: a file entry matches only that name.
+    const layerOfFile = (path) => {
+      const subject = fromGenerated(path);
+      return table.find((entry) =>
+        entry.isFile
+          ? subject === entry.listed
+          : subject.startsWith(`${entry.path}/`),
       );
+    };
+    // An import target may omit the extension.
+    const layerOfTarget = (path) => {
+      const subject = stripExtension(fromGenerated(path));
       return table.find(
         (entry) =>
           subject === entry.path || subject.startsWith(`${entry.path}/`),
@@ -114,7 +130,11 @@ export const folderDirectionRule = {
           (key) => spec === key || spec.startsWith(`${key}/`),
         );
         if (prefix === undefined) return null;
-        target = posix.join(srcRoot, aliases[prefix], spec.slice(prefix.length));
+        target = posix.join(
+          srcRoot,
+          aliases[prefix],
+          spec.slice(prefix.length),
+        );
       }
       target = target.replace(/\/$/, "");
       if (target === srcRoot) return "index";
@@ -132,7 +152,7 @@ export const folderDirectionRule = {
       return rank < 0 ? null : { scope: match[0], folder, rank };
     };
 
-    const fromLayer = layerOf(from);
+    const fromLayer = layerOfFile(from);
     const entry = packageEntry && stripExtension(packageEntry);
 
     const check = (node, specifier) => {
@@ -145,7 +165,7 @@ export const folderDirectionRule = {
         }
         return;
       }
-      const toLayer = layerOf(to);
+      const toLayer = layerOfTarget(to);
       if (!toLayer) {
         context.report({ node, messageId: "unknownPath", data: { path: to } });
         return;
@@ -173,7 +193,11 @@ export const folderDirectionRule = {
 
       const source = folderOf(from);
       const target = folderOf(to);
-      if (source && target?.scope === source.scope && target.rank < source.rank) {
+      if (
+        source &&
+        target?.scope === source.scope &&
+        target.rank < source.rank
+      ) {
         context.report({
           node,
           messageId: "folderOrder",
@@ -215,9 +239,7 @@ export const folderDirectionRule = {
       ExportAllDeclaration: (node) => checkSource(node.source),
       ImportExpression: (node) => checkSource(node.source),
       TSImportType: (node) =>
-        checkSource(
-          node.source ?? node.argument?.literal ?? node.argument,
-        ),
+        checkSource(node.source ?? node.argument?.literal ?? node.argument),
       TSExternalModuleReference: (node) => checkSource(node.expression),
       "CallExpression[callee.name='require']": (node) =>
         checkSource(node.arguments[0]),

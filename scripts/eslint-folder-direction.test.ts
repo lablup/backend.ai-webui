@@ -122,6 +122,10 @@ ruleTester.run("folder-direction in react", folderDirectionRule, {
     // Paths the table does not list.
     react.fails("helper/a.ts", "import x from '../newfolder/a'", "unknownPath"),
     react.fails("newfile.ts", "export const a = 1", "unknownPath"),
+    // The same name as a listed folder or file, apart from the extension.
+    react.fails("types.ts", "export const a = 1", "unknownPath"),
+    react.fails("helper.ts", "export const a = 1", "unknownPath"),
+    react.fails("preload/a.ts", "export const a = 1", "unknownPath"),
   ],
 });
 
