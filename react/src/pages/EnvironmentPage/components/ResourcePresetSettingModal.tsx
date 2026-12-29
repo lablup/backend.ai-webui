@@ -37,6 +37,7 @@ import {
   convertToBinaryUnit,
   isBytesResourceSlot,
   resourceSlotUnit,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Fragment, Suspense, useRef } from 'react';
@@ -77,6 +78,7 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);
 
@@ -210,7 +212,7 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
             }
           };
         const handleError = (err: Error) => {
-          message.error(err?.message);
+          message.error(getErrorMessage(err));
         };
 
         if (resourcePreset?.entityId) {

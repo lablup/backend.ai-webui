@@ -23,6 +23,7 @@ import {
   type BAIModalProps,
   BAIText,
   BAICheckboxInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
@@ -80,6 +81,7 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const userRole = useCurrentUserRole();
   const [isForce, setIsForce] = useState(false);
@@ -242,7 +244,7 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
                 );
                 sendChunk(index + 1);
               },
-              onError: (error) => failChunk(error.message),
+              onError: (error) => failChunk(getErrorMessage(error)),
             });
           };
           sendChunk(0);

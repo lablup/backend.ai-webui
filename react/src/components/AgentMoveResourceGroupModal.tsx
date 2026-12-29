@@ -14,6 +14,7 @@ import {
   BAIModal,
   BAIModalProps,
   BAISkeleton,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
@@ -103,6 +104,7 @@ const AgentMoveResourceGroupModal: React.FC<
 > = ({ agentFrgmt = null, onRequestClose, ...modalProps }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const [targetResourceGroupId, setTargetResourceGroupId] = useState<
     string | undefined
@@ -180,7 +182,7 @@ const AgentMoveResourceGroupModal: React.FC<
         if (!force && isConflictError(error)) {
           setIsConflicting(true);
         } else {
-          message.error(error.message);
+          message.error(getErrorMessage(error));
         }
       },
     });

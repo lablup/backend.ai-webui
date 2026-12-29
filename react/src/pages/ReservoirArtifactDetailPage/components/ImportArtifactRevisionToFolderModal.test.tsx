@@ -6,7 +6,8 @@ import '../../../../__test__/matchMedia.mock.js';
 import type { ImportArtifactRevisionToFolderModalTestQuery } from '../../../__generated__/ImportArtifactRevisionToFolderModalTestQuery.graphql';
 import ImportArtifactRevisionToFolderModal from './ImportArtifactRevisionToFolderModal';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -79,12 +80,45 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   return {
     ...originalModule,
     BAIScopedVFolderSelect: (props: any) =>
-      React.createElement('div', {
+      React.createElement('button', {
+        type: 'button',
         'data-testid': 'mock-vfolder-select',
         'data-scope': JSON.stringify(props.scope ?? {}),
+        onClick: () => props.onChange?.('vfolder-id'),
       }),
   };
 });
+
+const messageError = vi.fn();
+
+vi.mock('../../../app-shim', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<typeof import('../../../app-shim')>();
+  return {
+    ...originalModule,
+    App: {
+      useApp: () => ({
+        message: { error: messageError, success: vi.fn() },
+        modal: {},
+      }),
+    },
+  };
+});
+
+const FAILURES = [
+  {
+    name: 'the reason the server gave',
+    error: Object.assign(new Error('No data returned for operation `x`.'), {
+      source: { errors: [{ message: 'refused by the server' }] },
+    }),
+    shown: 'refused by the server',
+  },
+  {
+    name: 'a network error',
+    error: new Error('Failed to fetch'),
+    shown: 'Failed to fetch',
+  },
+];
 
 type ProjectMock = { id: string; entityId: string; name: string };
 
@@ -225,5 +259,26 @@ describe('ImportArtifactRevisionToFolderModal destination project (ADR-0001, FR-
     expect(
       screen.getByTestId('mock-vfolder-select').getAttribute('data-scope'),
     ).not.toContain('ambient-project-id');
+  });
+
+  it.each(FAILURES)('shows $name on a failed import', async (failure) => {
+    const user = userEvent.setup();
+    const { environment } = renderModal([MODEL_STORE_PROJECT]);
+
+    await user.click(await screen.findByTestId('mock-vfolder-select'));
+    await user.click(
+      screen.getByRole('button', {
+        name: 'importArtifactRevisionToFolderModal.Import',
+      }),
+    );
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    act(() => {
+      environment.mock.rejectMostRecentOperation(failure.error);
+    });
+
+    expect(messageError).toHaveBeenCalledWith(failure.shown);
+    messageError.mockClear();
   });
 });

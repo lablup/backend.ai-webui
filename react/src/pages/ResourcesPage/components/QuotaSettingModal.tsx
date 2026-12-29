@@ -15,6 +15,7 @@ import {
   BAIText,
   useBAILogger,
   formatNumber,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
@@ -86,6 +87,7 @@ const QuotaSettingModal: React.FC<Props> = ({
   'use memo';
   const { logger } = useBAILogger();
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [pickedPolicyId, setPickedPolicyId] = useState<string | undefined>(
     currentPolicyId,
   );
@@ -128,7 +130,7 @@ const QuotaSettingModal: React.FC<Props> = ({
       },
       onError: (error: Error) => {
         logger.error(error);
-        message.error(error?.message);
+        message.error(getErrorMessage(error));
       },
     };
     const variables = { id: scopeEntityId, policyId: pickedPolicyId };

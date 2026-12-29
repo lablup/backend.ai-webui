@@ -8,7 +8,7 @@ import type { ResourcePresetSettingModalSharedTestQuery } from '../../../__gener
 import type { ResourcePresetSettingModalTestQuery } from '../../../__generated__/ResourcePresetSettingModalTestQuery.graphql';
 import ResourcePresetSettingModal from './ResourcePresetSettingModal';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
 import { Suspense } from 'react';
@@ -95,6 +95,37 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
       }),
   };
 });
+
+const messageError = vi.fn();
+
+vi.mock('../../../app-shim', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<typeof import('../../../app-shim')>();
+  return {
+    ...originalModule,
+    App: {
+      useApp: () => ({
+        message: { error: messageError, success: vi.fn() },
+        modal: {},
+      }),
+    },
+  };
+});
+
+const FAILURES = [
+  {
+    name: 'the reason the server gave',
+    error: Object.assign(new Error('No data returned for operation `x`.'), {
+      source: { errors: [{ message: 'refused by the server' }] },
+    }),
+    shown: 'refused by the server',
+  },
+  {
+    name: 'a network error',
+    error: new Error('Failed to fetch'),
+    shown: 'Failed to fetch',
+  },
+];
 
 const renderModal = () => {
   const environment: RelayMockEnvironment = createMockEnvironment();
@@ -606,5 +637,40 @@ describe('ResourcePresetSettingModal as ResourcePresetList renders it', () => {
     expect(presetName).toHaveValue('');
     expect(presetName).not.toHaveAttribute('readonly');
     expect(screen.getByLabelText('cpu')).toHaveValue('');
+  });
+});
+
+describe('ResourcePresetSettingModal failed save', () => {
+  it.each(FAILURES)('shows $name', async ({ error, shown }) => {
+    const user = userEvent.setup();
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      operation.request.node.params.name ===
+      'ResourcePresetSettingModalAdminCreateMutation'
+        ? error
+        : MockPayloadGenerator.generate(operation),
+    );
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <ResourcePresetSettingModal open onRequestClose={vi.fn()} />
+      </RelayEnvironmentProvider>,
+    );
+
+    await user.type(
+      await screen.findByLabelText('resourcePreset.PresetName'),
+      'preset',
+    );
+    await user.type(screen.getByLabelText('cpu'), '1');
+    const memInput = screen
+      .getByText('mem')
+      .closest('.uic-form-item')!
+      .querySelector('input[role="spinbutton"]')!;
+    await user.type(memInput, '1');
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /button.Create/ }));
+    });
+
+    await waitFor(() => expect(messageError).toHaveBeenCalledWith(shown));
+    messageError.mockClear();
   });
 });

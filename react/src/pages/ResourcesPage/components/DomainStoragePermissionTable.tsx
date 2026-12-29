@@ -18,6 +18,7 @@ import {
   BAITable,
   BAIUnmountAfterClose,
   type BAITableProps,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
@@ -58,6 +59,7 @@ const DomainStoragePermissionTable: React.FC<
 > = ({ storageVolumeFrgmt, domainFrgmt, onSaved, ...tableProps }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
@@ -154,7 +156,10 @@ const DomainStoragePermissionTable: React.FC<
         { fetchPolicy: 'network-only' },
       ).toPromise();
     } catch (err) {
-      return { ok: false, msg: (err as Error)?.message };
+      return {
+        ok: false,
+        msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
+      };
     }
     // Without the latest assignments the replace would drop the other
     // storage groups of the domain.
@@ -191,7 +196,11 @@ const DomainStoragePermissionTable: React.FC<
             resolve({ ok: true });
           }
         },
-        onError: (err) => resolve({ ok: false, msg: err?.message }),
+        onError: (err) =>
+          resolve({
+            ok: false,
+            msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
+          }),
       });
     });
   };

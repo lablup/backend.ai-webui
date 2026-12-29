@@ -7,7 +7,12 @@ import { AgentSettingModalMutation } from '../__generated__/AgentSettingModalMut
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import BAIFormItem from './BAIFormItem';
-import { BAIModal, BAIModalProps, BAISwitch } from 'backend.ai-ui';
+import {
+  BAIModal,
+  BAIModalProps,
+  BAISwitch,
+  useErrorMessageResolver,
+} from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -28,6 +33,7 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
 
   const formRef = useRef<FormInstance<AgentSettingFormValues> | null>(null);
@@ -84,7 +90,7 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
                 onRequestClose(true);
               },
               onError(err) {
-                message.error(err?.message);
+                message.error(getErrorMessage(err));
               },
             });
           })

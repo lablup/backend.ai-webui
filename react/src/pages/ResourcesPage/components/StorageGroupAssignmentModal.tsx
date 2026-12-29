@@ -11,6 +11,7 @@ import {
   BAISelect,
   BAISkeleton,
   type BAIModalProps,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
@@ -117,6 +118,7 @@ const StorageGroupAssignmentModal: React.FC<Props> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message, modal } = App.useApp();
 
   const initial = () => ({
@@ -156,7 +158,7 @@ const StorageGroupAssignmentModal: React.FC<Props> = ({
     try {
       const result = await onSave(policyId, profileId).catch((err: Error) => ({
         ok: false,
-        msg: err?.message,
+        msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
       }));
       if (result.ok) {
         message.success(result.msg || t('storageHost.permission.SaveSuccess'));

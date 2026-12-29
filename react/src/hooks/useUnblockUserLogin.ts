@@ -4,7 +4,7 @@
  */
 import { useUnblockUserLoginMutation } from '../__generated__/useUnblockUserLoginMutation.graphql';
 import { App } from '../app-shim';
-import { useBAILogger } from 'backend.ai-ui';
+import { useBAILogger, useErrorMessageResolver } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 
@@ -14,6 +14,7 @@ import { graphql, useMutation } from 'react-relay';
 export const useUnblockUserLogin = () => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
 
@@ -39,7 +40,7 @@ export const useUnblockUserLogin = () => {
           resolve();
         },
         onError: (error) => {
-          message.error(error?.message || t('error.UnknownError'));
+          message.error(getErrorMessage(error, t('error.UnknownError')));
           logger.error(error);
           resolve();
         },

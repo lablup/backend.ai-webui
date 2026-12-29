@@ -32,6 +32,7 @@ import {
   combineFilters,
   useFetchKey,
   type BAITableProps,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
@@ -63,6 +64,7 @@ const ProjectStoragePermissionTable: React.FC<
 > = ({ storageVolumeFrgmt, domainId, loading, ...tableProps }) => {
   'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
 
   const storageVolume = useFragment(
@@ -249,7 +251,11 @@ const ProjectStoragePermissionTable: React.FC<
         variables: { projectId: row.entityId, input: { items } },
         onCompleted: (_res, errors) =>
           resolve({ ok: !errors?.length, msg: errors?.[0]?.message }),
-        onError: (err) => resolve({ ok: false, msg: err?.message }),
+        onError: (err) =>
+          resolve({
+            ok: false,
+            msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
+          }),
       });
     });
   };
@@ -268,7 +274,10 @@ const ProjectStoragePermissionTable: React.FC<
         editingRows.map((row) => row.entityId),
       );
     } catch (err) {
-      return { ok: false, msg: (err as Error)?.message };
+      return {
+        ok: false,
+        msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
+      };
     }
 
     // Apply the chosen policy and profile to every editing row (single or bulk
