@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "refactor/gh-11969-dashboard-only-components",
+  "baseSha": "b044d49d2f6497c669ad61a74e304a027cf1d3a8",
+  "headSha": "8c7df2d06148c1762bf89c903dc3fb93aec5a038",
+  "adrs": [
+    {
+      "id": "0041",
+      "status": "modified",
+      "title": "WebUI Assistant tool calls through the page's WebMCP tools",
+      "files": {
+        "en": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
