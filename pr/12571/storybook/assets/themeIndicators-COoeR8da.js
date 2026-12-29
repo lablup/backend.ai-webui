@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{g as t,h as n}from"./touchPresentation-UAZRau2i.js";function r(e){return e==null?null:(typeof e==`string`?n(e):e)?.indicators??null}function i(){return(i=e((()=>{t()})))()}export{i as n,r as t};
