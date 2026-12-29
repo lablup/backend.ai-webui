@@ -188,15 +188,6 @@ You can log out by selecting the `Log Out` menu item.
 ![=175px](../images/signout_button.webp)
 
 :::note
-If the server cannot confirm your logout, the WebUI shows the warning "Signed out
-on this device, but the server could not confirm it. Your server session may still
-be active." The login dialog then appears each time you open the WebUI, until you
-log in again or the server confirms the logout. Logging in from the login dialog
-first ends the session that is still active in the same browser, including in its
-other tabs. That session stays ended even if you enter a wrong password.
-:::
-
-:::note
 If your system has a login session timer enabled, you will be automatically
 logged out when the timer expires. For details, see the
 [Login Session Timer](#login-session-timer) section in Top Bar Features.
