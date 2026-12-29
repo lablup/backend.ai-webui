@@ -10,9 +10,11 @@ import ScopedAuditLog, {
   ScopedAuditLogProps,
   ScopedAuditLogQuery,
 } from './ScopedAuditLog';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { loadQuery, RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
@@ -52,6 +54,7 @@ const renderAuditLog = (
   {
     requesterIds = [REQUESTER_ID],
     isSearchRejected = false,
+    isSessionExpired = false,
   }: { requesterIds?: string[]; isSearchRejected?: boolean } = {},
 ) => {
   const environment = createMockEnvironment();
@@ -61,9 +64,15 @@ const renderAuditLog = (
       operation.request.node.params.name === 'useScopedAuditLogUserEmailsQuery'
     ) {
       userQueries.push(operation.request.variables);
+      // What the network layer throws for a 401.
+      if (isSessionExpired) {
+        return Object.assign(new Error('expired'), {
+          name: 'AuthorizationError',
+        });
+      }
       if (isSearchRejected) {
         return {
-          data: { scopedUsers: null },
+          data: null,
           errors: [{ message: 'Forbidden', path: ['scopedUsers'] }],
         };
       }
@@ -97,15 +106,25 @@ const renderAuditLog = (
   environment.mock.resolveMostRecentOperation(resolve);
   environment.mock.queueOperationResolver(resolve);
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <Suspense fallback={null}>
-        <ScopedAuditLog
-          queryRef={queryRef}
-          onReload={vi.fn()}
-          targetScope={targetScope}
-        />
-      </Suspense>
-    </RelayEnvironmentProvider>,
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <RelayEnvironmentProvider environment={environment}>
+        <ErrorBoundary
+          fallbackRender={({ error }) => <span>{(error as Error).name}</span>}
+        >
+          <Suspense fallback={null}>
+            <ScopedAuditLog
+              queryRef={queryRef}
+              onReload={vi.fn()}
+              targetScope={targetScope}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
   );
   return userQueries;
 };
@@ -156,6 +175,13 @@ describe('ScopedAuditLog requester search', () => {
       ]);
     },
   );
+
+  it('leaves an expired session to the error boundary', async () => {
+    mockRole = 'user';
+    renderAuditLog(TARGET, { isSessionExpired: true });
+
+    expect(await screen.findByText('AuthorizationError')).toBeInTheDocument();
+  });
 
   it.each([
     ['the target has no scope', {}, false, 0],

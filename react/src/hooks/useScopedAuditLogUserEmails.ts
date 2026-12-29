@@ -4,10 +4,12 @@
  */
 import type { useScopedAuditLogUserEmailsQuery } from '../__generated__/useScopedAuditLogUserEmailsQuery.graphql';
 import { useCurrentUserInfo } from './backendai';
+import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useEffectiveUserRole } from './useIsDomainAdmin';
+import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useDeferredValue } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 /** Where the requesters of an audit log are searched. */
 export interface AuditLogUserScope {
@@ -53,6 +55,8 @@ export const useScopedAuditLogUserEmails = (
   { projectId, domainId }: AuditLogUserScope,
 ) => {
   'use memo';
+  const environment = useRelayEnvironment();
+  const { logger } = useBAILogger();
   const [currentUser] = useCurrentUserInfo();
   const userRole = useEffectiveUserRole();
   const isAdmin = userRole === 'superadmin' || userRole === 'monitor';
@@ -66,21 +70,42 @@ export const useScopedAuditLogUserEmails = (
   const deferredIds = useDeferredValue(ids);
   const readAdminUsers = !_.isEmpty(deferredIds) && isAdmin;
   const readScopedUsers = !_.isEmpty(deferredIds) && !isAdmin && !!userScope;
-  const data = useLazyLoadQuery<useScopedAuditLogUserEmailsQuery>(
-    userEmailsQuery,
-    {
-      ids: deferredIds,
-      userScope: userScope ?? { projectIds: [] },
-      readAdminUsers,
-      readScopedUsers,
+  const variables = {
+    ids: deferredIds,
+    userScope: userScope ?? { projectIds: [] },
+    readAdminUsers,
+    readScopedUsers,
+  };
+  // Not `useLazyLoadQuery`: a refused search answers `data: null`, which Relay
+  // throws past `@catch`, and the audit log rows must stay.
+  const { data } = useSuspenseTanQuery<
+    useScopedAuditLogUserEmailsQuery['response'] | 'failed' | null
+  >({
+    queryKey: ['auditLogUserEmails', currentUser.uuid, variables],
+    queryFn: async () => {
+      // Nothing to read: the table shows the UUIDs.
+      if (!readAdminUsers && !readScopedUsers) return null;
+      try {
+        return (
+          (await fetchQuery<useScopedAuditLogUserEmailsQuery>(
+            environment,
+            userEmailsQuery,
+            variables,
+            { fetchPolicy: 'network-only' },
+          ).toPromise()) ?? null
+        );
+      } catch (error) {
+        // An expired session is for the error boundaries.
+        if ((error as Error).name === 'AuthorizationError') throw error;
+        logger.warn('Failed to read the audit log requester emails', error);
+        return 'failed';
+      }
     },
-    // No request when there is nothing to read: the table shows the UUIDs.
-    {
-      fetchPolicy:
-        readAdminUsers || readScopedUsers ? 'store-or-network' : 'store-only',
-    },
-  );
-  const users = isAdmin ? data.adminUsers : data.scopedUsers;
+    // A failure is asked again on the next mount.
+    staleTime: (query) => (query.state.data === 'failed' ? 0 : Infinity),
+  });
+  const answer = data === 'failed' ? null : data;
+  const users = isAdmin ? answer?.adminUsers : answer?.scopedUsers;
   return {
     [currentUser.uuid]: currentUser.email,
     ..._.fromPairs(_.map(users?.items, (user) => [user.entityId, user.email])),

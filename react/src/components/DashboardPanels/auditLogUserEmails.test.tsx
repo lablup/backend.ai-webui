@@ -10,6 +10,7 @@ import AuditLogPanel from './cards/AuditLogPanel';
 import { resolveDashboardScope } from './dashboardScope';
 import type { PanelPage } from './types';
 import { DashboardFilterContext } from './useDashboardFilters';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import * as _ from 'lodash-es';
@@ -61,6 +62,7 @@ const renderPanel = (
   kind: 'card' | 'custom panel',
   page: PanelPage,
   requesterId: string,
+  { isSearchRejected = false } = {},
 ) => {
   const environment = createMockEnvironment();
   const userQueries: Array<Record<string, unknown>> = [];
@@ -68,6 +70,10 @@ const renderPanel = (
     environment.mock.queueOperationResolver((operation) => {
       if (operation.request.node.params.name.includes('UserEmails')) {
         userQueries.push(operation.request.variables);
+        // The server's answer to a refused search: the root field is non-null.
+        if (isSearchRejected) {
+          return { data: null, errors: [{ message: 'Forbidden' }] } as any;
+        }
       }
       return MockPayloadGenerator.generate(operation, {
         AuditLogPage: () => ({
@@ -87,37 +93,39 @@ const renderPanel = (
     currentDomain: DOMAIN,
   });
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <DashboardFilterContext
-        value={{
-          scope,
-          project: { id: PROJECT_ID, name: 'default' },
-          currentProjectId: PROJECT_ID,
-        }}
-      >
-        <Suspense fallback={null}>
-          {kind === 'card' ? (
-            <AuditLogPanel
-              {...({
-                panel: {},
-                scope,
-                vars: { range: 'now-24h', refreshedAt: Date.now() },
-                fetchKey: 'key',
-                manualFetchKey: 'key',
-              } as unknown as React.ComponentProps<typeof AuditLogPanel>)}
-            />
-          ) : (
-            <AuditLogNodesPanelContent
-              descriptor={
-                {} as React.ComponentProps<
-                  typeof AuditLogNodesPanelContent
-                >['descriptor']
-              }
-            />
-          )}
-        </Suspense>
-      </DashboardFilterContext>
-    </RelayEnvironmentProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
+        <DashboardFilterContext
+          value={{
+            scope,
+            project: { id: PROJECT_ID, name: 'default' },
+            currentProjectId: PROJECT_ID,
+          }}
+        >
+          <Suspense fallback={null}>
+            {kind === 'card' ? (
+              <AuditLogPanel
+                {...({
+                  panel: {},
+                  scope,
+                  vars: { range: 'now-24h', refreshedAt: Date.now() },
+                  fetchKey: 'key',
+                  manualFetchKey: 'key',
+                } as unknown as React.ComponentProps<typeof AuditLogPanel>)}
+              />
+            ) : (
+              <AuditLogNodesPanelContent
+                descriptor={
+                  {} as React.ComponentProps<
+                    typeof AuditLogNodesPanelContent
+                  >['descriptor']
+                }
+              />
+            )}
+          </Suspense>
+        </DashboardFilterContext>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
   );
   return userQueries;
 };
@@ -165,6 +173,16 @@ describe.each(['card', 'custom panel'] as const)(
       },
       30_000,
     );
+
+    it('keeps the rows and the UUIDs when the search is refused', async () => {
+      accountRole = effectiveRole = 'user';
+      const userQueries = renderPanel(kind, 'projectAdmin', REQUESTER_ID, {
+        isSearchRejected: true,
+      });
+
+      expect(await screen.findByText(REQUESTER_ID)).toBeInTheDocument();
+      expect(userQueries).toHaveLength(1);
+    }, 30_000);
 
     it('shows a user the own email and searches no one', async () => {
       accountRole = effectiveRole = 'user';

@@ -5,6 +5,7 @@
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import AuditLogList from './AuditLogList';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -86,21 +87,23 @@ const renderList = (
     environment.mock.queueOperationResolver((operation) => resolve(operation)),
   );
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter>
-        <NuqsTestingAdapter
-          searchParams={searchParams}
-          onUrlUpdate={onUrlUpdate}
-          hasMemory
-        >
-          <Suspense fallback="loading">
-            <AuditLogList
-              project={isAdmin ? null : { id: PROJECT_ID, name: 'default' }}
-            />
-          </Suspense>
-        </NuqsTestingAdapter>
-      </MemoryRouter>
-    </RelayEnvironmentProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
+        <MemoryRouter>
+          <NuqsTestingAdapter
+            searchParams={searchParams}
+            onUrlUpdate={onUrlUpdate}
+            hasMemory
+          >
+            <Suspense fallback="loading">
+              <AuditLogList
+                project={isAdmin ? null : { id: PROJECT_ID, name: 'default' }}
+              />
+            </Suspense>
+          </NuqsTestingAdapter>
+        </MemoryRouter>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
   );
   const lastUrl = (): URLSearchParams =>
     onUrlUpdate.mock.lastCall?.[0].searchParams;
