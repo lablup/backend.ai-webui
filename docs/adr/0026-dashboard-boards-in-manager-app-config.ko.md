@@ -17,7 +17,7 @@
 
 - **Panel catalog**: #10580이 대시보드의 고정 카드와 사용자 정의 패널을 `PANEL_CATALOG`(`react/src/components/DashboardPanels/panelCatalog.tsx`) 하나로 합쳤다. 순수 함수 `boardModel.ts`가 보드를 만들고(`seedBoard`), 카드를 더하고 빼고, 배치를 반영하고, 저장값을 검사한다(`sanitizeBoard`).
 - **localStorage boards**: #10580까지 보드는 `useBAISettingUserState`로 localStorage의 `dashboard_board.<page>`에 있었고, 그 전에는 `dashboard_board_items`, `admin_dashboard_board_items`, `custom_dashboard_panels`에 있었다. 브라우저를 바꾸면 보드가 사라지고, 한 브라우저 안에서는 모든 프로젝트가 한 보드를 나눠 쓴다.
-- **App config documents**: `react/src/hooks/useAppConfig.ts`가 매니저 app config 문서 세 개를 읽고 쓴다(FR-1964). `useMyAppConfig`는 서버가 PUBLIC, DOMAIN, USER fragment를 deep-merge한 `userConfig` view를 읽고, `useUpdateMyUserAppConfig`는 USER fragment 원본을 다시 읽어 key 하나만 바꾼 문서 전체를 upsert한다.
+- **App config documents**: `react/src/helper/appConfig.ts`가 매니저 app config 문서 세 개를 읽고 쓴다(FR-1964). `useMyAppConfig`는 서버가 PUBLIC, DOMAIN, USER fragment를 deep-merge한 `userConfig` view를 읽고, `useUpdateMyUserAppConfig`는 USER fragment 원본을 다시 읽어 key 하나만 바꾼 문서 전체를 upsert한다.
 - **Deep merge of arrays**: 서버의 deep-merge는 배열을 scope 사이에서 섞는다. 도메인 관리자가 DOMAIN scope의 `userConfig`에 보드 목록을 두면 사용자의 보드 목록과 섞여, 사용자가 지운 보드가 다시 나타나거나 id가 겹친다.
 - **Whole-document upsert**: 한 upsert가 USER fragment 문서 전체를 바꾸므로, 두 upsert가 동시에 원본을 읽으면 나중 것이 먼저 것의 변경을 지운다.
 - **Layout events**: 보드를 끌거나 크기를 바꾸면 `BAIBoard`가 이벤트마다 `onItemsChange`를 낸다.

@@ -11,7 +11,7 @@ import {
   clearMyAppConfigs,
   myAppConfigState,
   setMyAppConfigs,
-} from '../hooks/useAppConfig';
+} from '../helper/appConfig';
 import { jotaiStore } from '../jotaiStore';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import '@testing-library/jest-dom';

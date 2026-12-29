@@ -5,9 +5,9 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import type { SessionSlotCellTestQuery } from '../../__generated__/SessionSlotCellTestQuery.graphql';
+import { toCpuUtilizationPercent } from '../../helper/sessionUtilization';
 import {
   getUtilizationMetricName,
-  toCpuUtilizationPercent,
   toSessionPercents,
 } from '../../hooks/useSessionUtilization';
 import SessionSlotCell from './SessionSlotCell';

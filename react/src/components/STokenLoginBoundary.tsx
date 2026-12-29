@@ -23,11 +23,8 @@ import {
   createBackendAIClient,
   tokenLogin,
 } from '../helper/loginSessionAuth';
+import { initializeConfigOnce, loginConfigState } from '../helper/webuiConfig';
 import { useResolvedApiEndpoint } from '../hooks/useResolvedApiEndpoint';
-import {
-  initializeConfigOnce,
-  loginConfigState,
-} from '../hooks/useWebUIConfig';
 import BAIFormItem from './BAIFormItem';
 import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';

@@ -7,8 +7,8 @@ export const WIDGET_TIMEOUT = 30_000;
 // The operations that store an app config document: the update of an existing
 // fragment and the create of a first one.
 export const APP_CONFIG_WRITE_OPERATIONS = [
-  'useAppConfigUpdateMutation',
-  'useAppConfigCreateMutation',
+  'appConfigUpdateMutation',
+  'appConfigCreateMutation',
 ];
 
 // Resolves with the first successful GraphQL response of `operation` (or any

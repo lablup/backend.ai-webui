@@ -69,14 +69,16 @@ import {
 } from '../helper/loginStepChallenge';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
+import {
+  loginPluginState,
+  loginConfigState,
+  type RawTomlConfig,
+} from '../helper/webuiConfig';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
-  loginPluginState,
-  loginConfigState,
-  type RawTomlConfig,
 } from '../hooks/useWebUIConfig';
 import { pluginApiEndpointState } from '../hooks/useWebUIPluginState';
 import { jotaiStore } from '../jotaiStore';

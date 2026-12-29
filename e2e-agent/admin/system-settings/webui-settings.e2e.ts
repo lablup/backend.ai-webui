@@ -481,8 +481,8 @@ test(
     await browser.route("**/admin/gql**", async (route) => {
       const body = route.request.postData ?? "";
       if (
-        body.includes("useAppConfigUpdateMutation") ||
-        body.includes("useAppConfigCreateMutation")
+        body.includes("appConfigUpdateMutation") ||
+        body.includes("appConfigCreateMutation")
       ) {
         await route.fulfill({
           status: 200,

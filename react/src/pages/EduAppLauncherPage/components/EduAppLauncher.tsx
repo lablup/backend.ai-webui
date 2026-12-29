@@ -10,9 +10,9 @@
  */
 import { EduAppLauncherSessionQuery } from '../../../__generated__/EduAppLauncherSessionQuery.graphql';
 import { useBackendAIAppLauncherFragment$key } from '../../../__generated__/useBackendAIAppLauncherFragment.graphql';
+import { fetchAndParseConfig } from '../../../helper/webuiConfig';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useBackendAIAppLauncher } from '../../../hooks/useBackendAIAppLauncher';
-import { fetchAndParseConfig } from '../../../hooks/useWebUIConfig';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';

@@ -255,7 +255,7 @@ test.describe(
       // so none can land after the restore.
       await page
         .route('**/admin/gql', (route) =>
-          /useAppConfig(Update|Create)Mutation/.test(
+          /appConfig(Update|Create)Mutation/.test(
             route.request().postData() ?? '',
           )
             ? route.abort()

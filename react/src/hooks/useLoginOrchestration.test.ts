@@ -24,17 +24,17 @@
  */
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
+import {
+  configLoadedState,
+  autoLogoutState,
+  fetchAppConfigOnce,
+} from '../helper/webuiConfig';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
 import {
   INTENTIONAL_LOGOUT_FLAG,
   SERVER_LOGOUT_FAILED_FLAG,
 } from './useLogout';
-import {
-  configLoadedState,
-  autoLogoutState,
-  fetchAppConfigOnce,
-} from './useWebUIConfig';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import React from 'react';
@@ -70,8 +70,8 @@ vi.mock('../helper/loginSessionAuth', () => ({
   loadConfigFromWebServer: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('./useWebUIConfig', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./useWebUIConfig')>()),
+vi.mock('../helper/webuiConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../helper/webuiConfig')>()),
   fetchAppConfigOnce: vi.fn(),
 }));
 

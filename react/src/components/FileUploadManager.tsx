@@ -4,13 +4,11 @@
  */
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import { resolveUploadChunkSize } from '../helper/uploadChunkSize';
+import { loginConfigState } from '../helper/webuiConfig';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
-import {
-  loginConfigState,
-  useEffectiveLoginConfig,
-} from '../hooks/useWebUIConfig';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import { VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';

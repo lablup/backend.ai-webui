@@ -10,10 +10,6 @@
  */
 import { RelayEnvironment } from '../RelayEnvironment';
 import { loginSessionAuthMyUserQuery } from '../__generated__/loginSessionAuthMyUserQuery.graphql';
-import {
-  fetchAndParseConfig,
-  fetchAppConfigOnce,
-} from '../hooks/useWebUIConfig';
 import { getActAsTarget } from './actAs';
 import { toHttpUrl } from './httpUrl';
 import {
@@ -28,6 +24,7 @@ import {
   PUBLIC_CONFIG_FETCH_TIMEOUT_MS,
   resolvePublicConfigTarget,
 } from './publicAppConfig';
+import { fetchAndParseConfig, fetchAppConfigOnce } from './webuiConfig';
 import {
   readWebUISettingsRow,
   WEBUI_SETTINGS_CONFIG_KEY,
@@ -435,7 +432,7 @@ export async function connectViaGQL(
     loginConfigState,
     publicWebUISettingsState,
     setEffectiveWebUISettings,
-  } = await import('../hooks/useWebUIConfig');
+  } = await import('./webuiConfig');
   // `cfg` is the effective config callers read from the store; it seeds the base only before config.toml loaded.
   if (!jotaiStore.get(baseLoginConfigState)) {
     jotaiStore.set(baseLoginConfigState, cfg);
@@ -448,7 +445,7 @@ export async function connectViaGQL(
     globalSettings,
   );
   // Before `applyConfigToClient` marks the client ready, so no screen renders without it.
-  const { setMyAppConfigs } = await import('../hooks/useAppConfig');
+  const { setMyAppConfigs } = await import('./appConfig');
   setMyAppConfigs(jotaiStore, response?.myAppConfigs);
   const { startAccountUserSettingsSync } =
     await import('./accountUserSettingsSync');
@@ -671,7 +668,7 @@ export async function loadConfigFromWebServer(
   // Merge onto the bundled config.toml, not the current state: that may
   // already carry another endpoint's server config.
   const { jotaiStore } = await import('../jotaiStore');
-  const { rawConfigState } = await import('../hooks/useWebUIConfig');
+  const { rawConfigState } = await import('./webuiConfig');
   const { config: bundledConfig } = await fetchAppConfigOnce();
   const currentConfig = structuredClone(bundledConfig ?? {});
   const mergedConfig = backendaiutils.mergeNestedObjects(
@@ -691,7 +688,7 @@ export async function loadConfigFromWebServer(
     globalWebUISettingsState,
     loginConfigState,
     publicWebUISettingsState,
-  } = await import('../hooks/useWebUIConfig');
+  } = await import('./webuiConfig');
   // `mergedConfig` keeps this page's own endpoint (the webserver's was
   // stripped above); the public slice belongs to the server being joined.
   const publicTarget = resolvePublicConfigTarget({
@@ -713,7 +710,7 @@ export async function loadConfigFromWebServer(
   const { stopAccountUserSettingsSync } =
     await import('./accountUserSettingsSync');
   stopAccountUserSettingsSync();
-  const { clearMyAppConfigs } = await import('../hooks/useAppConfig');
+  const { clearMyAppConfigs } = await import('./appConfig');
   clearMyAppConfigs(jotaiStore);
   const effectiveLoginConfig = jotaiStore.get(loginConfigState)!;
   jotaiStore.set(autoLogoutState, effectiveLoginConfig.autoLogout);

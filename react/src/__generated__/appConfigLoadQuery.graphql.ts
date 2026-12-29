@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3664455122a56f695fd11fd59324a737>>
+ * @generated SignedSource<<a3a7c5a8efba58f0c98dc928c18290f8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,10 +12,10 @@ import { ConcreteRequest } from 'relay-runtime';
 export type GetAppConfigsInput = {
   names: ReadonlyArray<string>;
 };
-export type useAppConfigLoadQuery$variables = {
+export type appConfigLoadQuery$variables = {
   input: GetAppConfigsInput;
 };
-export type useAppConfigLoadQuery$data = {
+export type appConfigLoadQuery$data = {
   readonly myAppConfigs: {
     readonly items: ReadonlyArray<{
       readonly name: string;
@@ -23,9 +23,9 @@ export type useAppConfigLoadQuery$data = {
     }>;
   };
 };
-export type useAppConfigLoadQuery = {
-  response: useAppConfigLoadQuery$data;
-  variables: useAppConfigLoadQuery$variables;
+export type appConfigLoadQuery = {
+  response: appConfigLoadQuery$data;
+  variables: appConfigLoadQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -85,7 +85,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "useAppConfigLoadQuery",
+    "name": "appConfigLoadQuery",
     "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
@@ -94,20 +94,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "useAppConfigLoadQuery",
+    "name": "appConfigLoadQuery",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "16000cfa5133ae7511e8e10b49bd9f4d",
+    "cacheID": "0510f9f93bed972d55eb4d7bc66a2bc9",
     "id": null,
     "metadata": {},
-    "name": "useAppConfigLoadQuery",
+    "name": "appConfigLoadQuery",
     "operationKind": "query",
-    "text": "query useAppConfigLoadQuery(\n  $input: GetAppConfigsInput!\n) {\n  myAppConfigs(input: $input) {\n    items {\n      name\n      settings\n    }\n  }\n}\n"
+    "text": "query appConfigLoadQuery(\n  $input: GetAppConfigsInput!\n) {\n  myAppConfigs(input: $input) {\n    items {\n      name\n      settings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d78fb9368398f9ccd29d174fc3fe47cf";
+(node as any).hash = "1f142e518ade94b2a63a278b9aee481b";
 
 export default node;

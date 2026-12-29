@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AppConfigUpdate } from '../../../helper/appConfig';
 import { getDefaultLoginConfig } from '../../../helper/loginConfig';
-import type { AppConfigUpdate } from '../../../hooks/useAppConfig';
 import {
   baseLoginConfigState,
   loginConfigState,
-} from '../../../hooks/useWebUIConfig';
+} from '../../../helper/webuiConfig';
 import WebUISettingList from './WebUISettingList';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { Provider as JotaiProvider, createStore } from 'jotai';

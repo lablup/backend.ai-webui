@@ -5,6 +5,7 @@
 import type { ChatParameters } from '../components/Chat/ChatModel';
 import type { RecentSearchHit } from '../components/GlobalSearchPalette/types';
 import { backendaiOptions } from '../global-stores';
+import { applyMyUserConfig, myAppConfigState } from '../helper/appConfig';
 import { BAIAppearanceConfig } from '../helper/customThemeConfig';
 import {
   isAccountUserSetting,
@@ -16,7 +17,6 @@ import {
 } from '../helper/userSettingsAppConfig';
 import { jotaiStore } from '../jotaiStore';
 import type { AgentEndpointBindings, AgentProfile } from './useAIAgent';
-import { applyMyUserConfig, myAppConfigState } from './useAppConfig';
 import { type BAIBoardItem, BAITableColumnOverrideRecord } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue } from 'jotai';
 import { atomFamily } from 'jotai-family';

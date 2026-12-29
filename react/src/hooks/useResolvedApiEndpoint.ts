@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { fetchAppConfigOnce } from './useWebUIConfig';
+import { fetchAppConfigOnce } from '../helper/webuiConfig';
 
 /**
  * Resolve the Backend.AI API endpoint from `config.toml` and fallbacks.

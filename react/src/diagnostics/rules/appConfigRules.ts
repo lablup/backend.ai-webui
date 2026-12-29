@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AppConfigName } from '../../hooks/useAppConfig';
+import type { AppConfigName } from '../../helper/appConfig';
 import type { DiagnosticResult } from '../../types/diagnostics';
 import * as _ from 'lodash-es';
 

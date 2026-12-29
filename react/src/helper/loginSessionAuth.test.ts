@@ -22,8 +22,8 @@ import {
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
+vi.mock('./webuiConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./webuiConfig')>()),
   fetchAndParseConfig: vi.fn(),
 }));
 vi.mock('./loginBootstrap', async (importOriginal) => ({
@@ -48,7 +48,7 @@ beforeEach(async () => {
     domainWebUISettingsState,
     globalWebUISettingsState,
     publicWebUISettingsState,
-  } = await import('../hooks/useWebUIConfig');
+  } = await import('./webuiConfig');
   jotaiStore.set(globalWebUISettingsState, undefined);
   jotaiStore.set(baseLoginConfigState, null);
   jotaiStore.set(publicWebUISettingsState, undefined);
@@ -163,7 +163,7 @@ describe('connectViaGQL', () => {
 
   test("layers the domain's settings document from the same read onto the config", async () => {
     const { jotaiStore } = await import('../jotaiStore');
-    const { loginConfigState } = await import('../hooks/useWebUIConfig');
+    const { loginConfigState } = await import('./webuiConfig');
     queueResponses([
       meWith(
         { default: [[PROJECT_A, 'alpha']] },

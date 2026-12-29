@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<74a553d4d628db280ec6aa16418b26a0>>
+ * @generated SignedSource<<edcf392b9a2248b03b9b97ca78493b3e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,29 +9,35 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type AdminCreateAppConfigFragmentInput = {
-  definitionId?: string | null | undefined;
-  name?: string | null | undefined;
-  settings: unknown;
+export type UpdateAppConfigFragmentInput = {
+  set?: unknown | null | undefined;
+  settings?: unknown | null | undefined;
+  unset?: ReadonlyArray<string> | null | undefined;
 };
-export type useAppConfigPublicCreateMutation$variables = {
-  input: AdminCreateAppConfigFragmentInput;
+export type appConfigUpdateMutation$variables = {
+  id: string;
+  input: UpdateAppConfigFragmentInput;
 };
-export type useAppConfigPublicCreateMutation$data = {
-  readonly adminCreateAppConfigFragment: {
+export type appConfigUpdateMutation$data = {
+  readonly updateAppConfigFragment: {
     readonly entityId: string;
     readonly id: string;
     readonly name: string;
     readonly settings: unknown;
   };
 };
-export type useAppConfigPublicCreateMutation = {
-  response: useAppConfigPublicCreateMutation$data;
-  variables: useAppConfigPublicCreateMutation$variables;
+export type appConfigUpdateMutation = {
+  response: appConfigUpdateMutation$data;
+  variables: appConfigUpdateMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
 var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "id"
+  },
   {
     "defaultValue": null,
     "kind": "LocalArgument",
@@ -44,13 +50,18 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
+        "name": "id",
+        "variableName": "id"
+      },
+      {
+        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
     "concreteType": "AppConfigFragment",
     "kind": "LinkedField",
-    "name": "adminCreateAppConfigFragment",
+    "name": "updateAppConfigFragment",
     "plural": false,
     "selections": [
       {
@@ -90,7 +101,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "useAppConfigPublicCreateMutation",
+    "name": "appConfigUpdateMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -99,20 +110,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "useAppConfigPublicCreateMutation",
+    "name": "appConfigUpdateMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f83224293176d6bfcb4f5da56a5a130a",
+    "cacheID": "49db8d375a1b325849d0c68a6b5d2734",
     "id": null,
     "metadata": {},
-    "name": "useAppConfigPublicCreateMutation",
+    "name": "appConfigUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation useAppConfigPublicCreateMutation(\n  $input: AdminCreateAppConfigFragmentInput!\n) {\n  adminCreateAppConfigFragment(input: $input) {\n    id\n    entityId\n    name\n    settings\n  }\n}\n"
+    "text": "mutation appConfigUpdateMutation(\n  $id: UUID!\n  $input: UpdateAppConfigFragmentInput!\n) {\n  updateAppConfigFragment(id: $id, input: $input) {\n    id\n    entityId\n    name\n    settings\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e095b6046887b2e860b8a7859aee4122";
+(node as any).hash = "6593182534606ec65888e10c7f2b2bd2";
 
 export default node;

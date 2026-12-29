@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import scopedQueryNode from '../__generated__/useAppConfigScopedQuery.graphql';
-import type { AppConfigScope } from './useAppConfig';
+import scopedQueryNode from '../__generated__/appConfigScopedQuery.graphql';
+import type { AppConfigScope } from '../helper/appConfig';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { ReactNode, Suspense } from 'react';
@@ -52,11 +52,11 @@ const installUserLookup = (
       const { scope } = operation.request.variables as {
         scope?: { userId?: string };
       };
-      if (name === 'useAppConfigMyUserQuery') {
+      if (name === 'appConfigMyUserQuery') {
         environment.mock.queueOperationResolver(makeResolver());
         return { data: { myUser: { id: 'user-node', entityId: 'user-1' } } };
       }
-      if (name === 'useAppConfigScopedQuery' && scope?.userId === 'user-1') {
+      if (name === 'appConfigScopedQuery' && scope?.userId === 'user-1') {
         userFragmentReads += 1;
         environment.mock.queueOperationResolver(makeResolver());
         return {
@@ -78,7 +78,10 @@ const installUserLookup = (
 // A fresh module per test: the write queue and the atom are module state.
 const loadHooks = async () => {
   vi.resetModules();
-  return import('./useAppConfig');
+  return {
+    ...(await import('../helper/appConfig')),
+    ...(await import('./useAppConfig')),
+  };
 };
 
 const operationsNamed = (environment: MockEnvironment, name: string) =>
@@ -118,9 +121,7 @@ const setup = async (userFragment: 'exists' | 'none' = 'exists') => {
 type Setup = Awaited<ReturnType<typeof setup>>;
 
 const readOperationName = (scope: AppConfigScope) =>
-  scope.type === 'public'
-    ? 'useAppConfigPublicQuery'
-    : 'useAppConfigScopedQuery';
+  scope.type === 'public' ? 'appConfigPublicQuery' : 'appConfigScopedQuery';
 
 const fragmentsPayload = (answer: Record<string, Doc | null>) => ({
   fragments: {
@@ -162,15 +163,15 @@ const mountScoped = async (
 
 const WRITES = {
   update: {
-    operation: 'useAppConfigUpdateMutation',
+    operation: 'appConfigUpdateMutation',
     field: 'updateAppConfigFragment',
   },
   create: {
-    operation: 'useAppConfigCreateMutation',
+    operation: 'appConfigCreateMutation',
     field: 'createAppConfigFragment',
   },
   publicCreate: {
-    operation: 'useAppConfigPublicCreateMutation',
+    operation: 'appConfigPublicCreateMutation',
     field: 'adminCreateAppConfigFragment',
   },
 } as const;
@@ -243,10 +244,10 @@ describe('useScopedAppConfig', () => {
       }),
     ).rejects.toThrow('domain could not be read');
     expect(
-      operationsNamed(ctx.environment, 'useAppConfigUpdateMutation'),
+      operationsNamed(ctx.environment, 'appConfigUpdateMutation'),
     ).toHaveLength(0);
     expect(
-      operationsNamed(ctx.environment, 'useAppConfigCreateMutation'),
+      operationsNamed(ctx.environment, 'appConfigCreateMutation'),
     ).toHaveLength(0);
   });
 
@@ -301,7 +302,7 @@ describe('useScopedAppConfig', () => {
       await first;
       await waitFor(() =>
         expect(
-          operationsNamed(ctx.environment, 'useAppConfigUpdateMutation'),
+          operationsNamed(ctx.environment, 'appConfigUpdateMutation'),
         ).toHaveLength(1),
       );
       const sent = await answerWrite(ctx.environment, 'update');
@@ -331,7 +332,7 @@ describe('useScopedAppConfig', () => {
       });
       const again = await waitForOperation(
         ctx.environment,
-        'useAppConfigScopedQuery',
+        'appConfigScopedQuery',
       );
       ctx.environment.mock.resolve(again, {
         data: fragmentsPayload({ domainConfig: { a: 1 } }),
@@ -361,7 +362,7 @@ describe('useScopedAppConfig', () => {
       });
       const again = await waitForOperation(
         ctx.environment,
-        'useAppConfigPublicQuery',
+        'appConfigPublicQuery',
       );
       ctx.environment.mock.resolve(again, {
         data: fragmentsPayload({
@@ -383,7 +384,7 @@ describe('useScopedAppConfig', () => {
         subKey: 'a',
         value: 1,
       });
-      await waitForOperation(ctx.environment, 'useAppConfigUpdateMutation');
+      await waitForOperation(ctx.environment, 'appConfigUpdateMutation');
       // Another reader fetches the same documents while the mutation is in flight.
       fetchQuery(ctx.environment, scopedQueryNode, {
         scope: { domainId: 'domain-2' },
@@ -391,7 +392,7 @@ describe('useScopedAppConfig', () => {
       }).subscribe({});
       const lateRead = await waitForOperation(
         ctx.environment,
-        'useAppConfigScopedQuery',
+        'appConfigScopedQuery',
       );
       await answerWrite(ctx.environment, 'update');
       ctx.environment.mock.resolve(lateRead, {
@@ -399,7 +400,7 @@ describe('useScopedAppConfig', () => {
       });
       const again = await waitForOperation(
         ctx.environment,
-        'useAppConfigScopedQuery',
+        'appConfigScopedQuery',
       );
       ctx.environment.mock.resolve(again, {
         data: fragmentsPayload({ domainConfig: { a: 1 } }),
@@ -442,7 +443,7 @@ describe('useScopedAppConfig', () => {
         await pending;
       });
       expect(
-        operationsNamed(ctx.environment, 'useAppConfigLoadQuery'),
+        operationsNamed(ctx.environment, 'appConfigLoadQuery'),
       ).toHaveLength(reloads);
     },
   );
@@ -547,7 +548,7 @@ describe('myAppConfigState', () => {
     await act(async () => {
       const write = await waitForOperation(
         environment,
-        'useAppConfigUpdateMutation',
+        'appConfigUpdateMutation',
       );
       environment.mock.reject(write, new Error('boom'));
       await expect(pending).rejects.toThrow('boom');
@@ -565,7 +566,7 @@ describe('myAppConfigState', () => {
       const first = hooks.sendMyUserConfig(store, environment);
       const write = await waitForOperation(
         environment,
-        'useAppConfigUpdateMutation',
+        'appConfigUpdateMutation',
       );
       // Made while the first write is in flight: y is new, x is changed again.
       hooks.applyMyUserConfig(store, 'y', 7);
@@ -617,7 +618,7 @@ describe('myAppConfigState', () => {
       const first = hooks.sendMyUserConfig(store, environment);
       const write = await waitForOperation(
         environment,
-        'useAppConfigUpdateMutation',
+        'appConfigUpdateMutation',
       );
       environment.mock.reject(write, new Error('boom'));
       await expect(first).rejects.toThrow('boom');
@@ -638,7 +639,7 @@ describe('myAppConfigState', () => {
       const first = hooks.sendMyUserConfig(store, environment);
       const write = await waitForOperation(
         environment,
-        'useAppConfigUpdateMutation',
+        'appConfigUpdateMutation',
       );
       hooks.applyMyUserConfig(store, 'x', 6);
       const second = hooks.sendMyUserConfig(store, environment);
@@ -655,7 +656,7 @@ describe('myAppConfigState', () => {
     hooks.setMyAppConfigs(store, answer({ x: 1 }));
     hooks.applyMyUserConfig(store, 'x', 2);
     const pending = hooks.loadMyAppConfig(store, environment);
-    const read = await waitForOperation(environment, 'useAppConfigLoadQuery');
+    const read = await waitForOperation(environment, 'appConfigLoadQuery');
     environment.mock.resolve(read, {
       data: { myAppConfigs: answer({ x: 1, z: 3 }) },
     });
@@ -696,7 +697,7 @@ describe('myAppConfigState', () => {
   it('marks a failed first load', async () => {
     const { hooks, environment, store } = await setup();
     const pending = hooks.loadMyAppConfig(store, environment);
-    const read = await waitForOperation(environment, 'useAppConfigLoadQuery');
+    const read = await waitForOperation(environment, 'appConfigLoadQuery');
     expect(read.request.variables).toEqual({
       input: {
         names: [
@@ -718,17 +719,17 @@ describe('myAppConfigState', () => {
     const second = hooks.loadMyAppConfig(store, environment);
     const third = hooks.loadMyAppConfig(store, environment);
     expect(second).toBe(third);
-    const read = await waitForOperation(environment, 'useAppConfigLoadQuery');
+    const read = await waitForOperation(environment, 'appConfigLoadQuery');
     environment.mock.resolve(read, {
       data: { myAppConfigs: answer({ x: 1 }) },
     });
     await first;
     await waitFor(() =>
-      expect(
-        operationsNamed(environment, 'useAppConfigLoadQuery'),
-      ).toHaveLength(1),
+      expect(operationsNamed(environment, 'appConfigLoadQuery')).toHaveLength(
+        1,
+      ),
     );
-    const again = operationsNamed(environment, 'useAppConfigLoadQuery')[0];
+    const again = operationsNamed(environment, 'appConfigLoadQuery')[0];
     environment.mock.resolve(again, {
       data: { myAppConfigs: answer({ x: 2 }) },
     });
@@ -751,10 +752,7 @@ describe('myAppConfigState', () => {
       const pending = result.current[2]();
       const sent = await answerWrite(environment, 'update');
       expect(sent.input).toEqual({ unset: ['x'] });
-      const reload = await waitForOperation(
-        environment,
-        'useAppConfigLoadQuery',
-      );
+      const reload = await waitForOperation(environment, 'appConfigLoadQuery');
       environment.mock.resolve(reload, {
         data: { myAppConfigs: answer({ x: 3, y: 1 }) },
       });
@@ -787,7 +785,7 @@ describe('myAppConfigState', () => {
       await Promise.all([set, write]);
       const reload = await waitForOperation(
         ctx.environment,
-        'useAppConfigLoadQuery',
+        'appConfigLoadQuery',
       );
       ctx.environment.mock.resolve(reload, {
         data: { myAppConfigs: answer({ x: 2 }) },
@@ -812,12 +810,9 @@ describe('myAppConfigState', () => {
       const resetWrite = await answerWrite(environment, 'update');
       // The reset's write already carries y: the atom held it when the write was sent.
       expect(resetWrite.input).toEqual({ set: { y: 5 }, unset: ['x'] });
-      const reload = await waitForOperation(
-        environment,
-        'useAppConfigLoadQuery',
-      );
+      const reload = await waitForOperation(environment, 'appConfigLoadQuery');
       expect(
-        operationsNamed(environment, 'useAppConfigUpdateMutation'),
+        operationsNamed(environment, 'appConfigUpdateMutation'),
       ).toHaveLength(0);
       environment.mock.resolve(reload, {
         data: { myAppConfigs: answer({ x: 3, y: 5 }) },
@@ -827,7 +822,7 @@ describe('myAppConfigState', () => {
     });
     // y was confirmed by the reset's write, so nothing is sent again.
     expect(
-      operationsNamed(environment, 'useAppConfigUpdateMutation'),
+      operationsNamed(environment, 'appConfigUpdateMutation'),
     ).toHaveLength(0);
     expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
       x: 3,

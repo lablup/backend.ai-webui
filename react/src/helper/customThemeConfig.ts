@@ -2,13 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { fetchAppConfigOnce } from '../hooks/useWebUIConfig';
 import {
   fetchPublicDomainConfigOnce,
   resolvePublicConfigTarget,
   type PublicConfigTarget,
   type PublicDomainConfigSlice,
 } from './publicAppConfig';
+import { fetchAppConfigOnce } from './webuiConfig';
 import * as _ from 'lodash-es';
 
 /**

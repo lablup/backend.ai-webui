@@ -88,7 +88,7 @@ sequenceDiagram
 | --------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
 | `react-relay`               | resolves to `react-relay/hooks`, in Vite and in both Vitest configs                       | `react/vite.config.ts`                        |
 | graphql-sse client          | created on the first subscription                                                         | `react/src/RelayEnvironment.ts`               |
-| `smol-toml`                 | imported with the config fetch                                                            | `react/src/hooks/useWebUIConfig.ts`           |
+| `smol-toml`                 | imported with the config fetch                                                            | `react/src/helper/webuiConfig.ts`             |
 | `i18next-http-backend`      | removed from `react/package.json`; a `fetch` backend with the same retry rule replaces it | `react/src/helper/i18nFetchBackend.ts`        |
 | BUI English catalog         | loaded through BUI's lazy backend                                                         | `packages/backend.ai-ui/src/locale/index.ts`  |
 | `LoginModeSegmentedControl` | lazy; it renders only when `change_signin_support` is on                                  | `react/src/components/LoginFormPanel.tsx`     |

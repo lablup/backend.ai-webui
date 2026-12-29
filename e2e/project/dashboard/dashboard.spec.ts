@@ -87,7 +87,7 @@ async function deletePanelIfPresent(page: Page, panelTitle: string) {
     (response) => {
       const body = response.request().postData() ?? '';
       return (
-        /useAppConfig(Update|Create)Mutation/.test(body) &&
+        /appConfig(Update|Create)Mutation/.test(body) &&
         !body.includes(panelTitle) &&
         response.ok()
       );

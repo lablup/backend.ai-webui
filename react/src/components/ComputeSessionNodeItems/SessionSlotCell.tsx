@@ -4,6 +4,7 @@
  */
 import { SessionSlotCellFragment$key } from '../../__generated__/SessionSlotCellFragment.graphql';
 import { isTransitionalSessionStatus } from '../../helper/sessionStatus';
+import { toCpuUtilizationPercent } from '../../helper/sessionUtilization';
 import { getUnifiedSlotNameFromTag } from '../../helper/unifiedAcceleratorSlot';
 import {
   UTILIZATION_ERROR_PERCENT,
@@ -16,7 +17,6 @@ import {
 import {
   getUtilizationMetricName,
   SessionUtilizationContext,
-  toCpuUtilizationPercent,
 } from '../../hooks/useSessionUtilization';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';

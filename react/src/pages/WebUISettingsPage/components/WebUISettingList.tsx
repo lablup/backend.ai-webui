@@ -8,7 +8,9 @@ import type { SettingItemProps } from '../../../components/SettingItem';
 import SettingList, {
   type SettingGroup,
 } from '../../../components/SettingList';
+import type { AppConfigUpdate } from '../../../helper/appConfig';
 import { getDefaultLoginConfig } from '../../../helper/loginConfig';
+import { setEffectiveWebUISettings } from '../../../helper/webuiConfig';
 import {
   buildWebUISettingsDocument,
   isValidWebUISetting,
@@ -23,9 +25,7 @@ import {
   withForeignWebUISettings,
 } from '../../../helper/webuiSettings';
 import { useCurrentDomainValue } from '../../../hooks';
-import type { AppConfigUpdate } from '../../../hooks/useAppConfig';
 import { HOSTED_MANUAL_ROOT } from '../../../hooks/useHelpURL';
-import { setEffectiveWebUISettings } from '../../../hooks/useWebUIConfig';
 import MenuKeySelector from './MenuKeySelector';
 import PluginPathInput from './PluginPathInput';
 import SettingsJsonModal from './SettingsJsonModal';

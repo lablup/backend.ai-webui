@@ -14,8 +14,8 @@
  * 6. Manages plugin active/inactive state based on the current route
  */
 import { pluginPathName, resolvePluginScriptUrl } from '../helper/pluginPath';
+import { configLoadedState, loginConfigState } from '../helper/webuiConfig';
 import { useCurrentMenuKey } from '../hooks/useRouteScope';
-import { configLoadedState, loginConfigState } from '../hooks/useWebUIConfig';
 import {
   type PluginPage,
   type WebUIPluginType,

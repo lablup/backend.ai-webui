@@ -4,6 +4,7 @@
  */
 import type { SessionCurrentUsageFragment$key } from '../../__generated__/SessionCurrentUsageFragment.graphql';
 import { selectAllocatedResource } from '../../helper/sessionAllocatedResource';
+import { toCpuUtilizationPercent } from '../../helper/sessionUtilization';
 import {
   UTILIZATION_ERROR_PERCENT,
   UTILIZATION_WARNING_PERCENT,
@@ -11,7 +12,6 @@ import {
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import {
   getUtilizationMetricName,
-  toCpuUtilizationPercent,
   useSessionUtilization,
 } from '../../hooks/useSessionUtilization';
 import { ResourceNumbersOfSession } from '../ResourceNumbersOfSession';
