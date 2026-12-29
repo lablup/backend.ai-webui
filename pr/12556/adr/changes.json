@@ -2,7 +2,7 @@
   "base": "main",
   "head": "refactor/gh-12474-fair-share-access-query",
   "baseSha": "5591bff9f3fed598075c639785ac10784ab4c56d",
-  "headSha": "3cc6bfc19abb10fbf1f8d42193fb1f44a4847dee",
+  "headSha": "a67c67d63c04994b37f0d94916f780a8bfb1b4f3",
   "adrs": [
     {
       "id": "0063",
