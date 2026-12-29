@@ -39,12 +39,16 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+const slotMock = vi.hoisted(() => ({
+  types: {} as Record<string, string>,
+}));
+
 vi.mock('../../../hooks/backendai', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../../../hooks/backendai')>();
   return {
     ...originalModule,
-    useResourceSlots: () => [{ cpu: 'count', mem: 'bytes' }],
+    useResourceSlots: () => [slotMock.types],
     useResourceSlotsDetails: () => ({ mergedResourceSlots: {} }),
   };
 });
@@ -91,7 +95,7 @@ const Host = () => {
   );
 };
 
-const renderEditModal = () => {
+const renderEditModal = (policy: object = EXISTING_POLICY) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const seenOperations: Array<{
     name: string;
@@ -104,7 +108,7 @@ const renderEditModal = () => {
     });
     environment.mock.queueOperationResolver((next) => resolve(next));
     return MockPayloadGenerator.generate(operation, {
-      ResourcePolicy: () => EXISTING_POLICY,
+      ResourcePolicy: () => policy,
     });
   };
   environment.mock.queueOperationResolver(resolve);
@@ -118,7 +122,75 @@ const renderEditModal = () => {
   return { seenOperations };
 };
 
+// 1540 GiB and a `cuda.mem` size that two decimals of GiB cannot hold.
+const MEMORY_POLICY = {
+  ...EXISTING_POLICY,
+  totalResourceSlots: [
+    { slotName: 'cpu', quantity: '4' },
+    { slotName: 'mem', quantity: '1653562408960' },
+    { slotName: 'cuda.mem', quantity: '100000000' },
+    { slotName: 'tpu.device', quantity: null },
+  ],
+};
+
+const savedSlots = async (
+  seenOperations: ReturnType<typeof renderEditModal>['seenOperations'],
+) =>
+  waitFor(() => {
+    const modify = seenOperations.find(
+      (operation) =>
+        operation.name === 'ResourcePolicyV2SettingModalModifyMutation',
+    );
+    expect(modify).toBeDefined();
+    return modify?.variables.input.totalResourceSlots;
+  });
+
 describe('ResourcePolicyV2SettingModal update input', () => {
+  beforeEach(() => {
+    slotMock.types = { cpu: 'count', mem: 'bytes' };
+  });
+
+  it('keeps the exact memory limits when only the CPU limit changes', async () => {
+    slotMock.types = {
+      cpu: 'count',
+      mem: 'bytes',
+      'cuda.mem': 'bytes',
+      'tpu.device': 'count',
+    };
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal(MEMORY_POLICY);
+
+    const cpu = await screen.findByRole('spinbutton', { name: 'cpu' });
+    await user.clear(cpu);
+    await user.type(cpu, '8');
+    await user.click(screen.getByRole('spinbutton', { name: 'cuda.mem' }));
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    expect(await savedSlots(seenOperations)).toEqual([
+      { slotName: 'cpu', quantity: '8' },
+      { slotName: 'mem', quantity: '1653562408960' },
+      { slotName: 'cuda.mem', quantity: '100000000' },
+      { slotName: 'tpu.device', quantity: null },
+    ]);
+  });
+
+  it('sends a memory limit of 2 TiB in bytes', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal(MEMORY_POLICY);
+
+    const mem = await screen.findByDisplayValue(/1,?540/);
+    await user.clear(mem);
+    await user.type(mem, '2t');
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    expect(await savedSlots(seenOperations)).toContainEqual({
+      slotName: 'mem',
+      quantity: '2199023255552',
+    });
+  });
+
   it('sends the slot list with a changed default so an unlisted slot stays unlimited', async () => {
     const user = userEvent.setup();
     const { seenOperations } = renderEditModal();

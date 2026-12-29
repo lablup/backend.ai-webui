@@ -16,6 +16,10 @@ import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
 import { MAX_CPU_QUOTA } from '../../../helper/const-vars';
 import {
+  toResourceSlotFormValue,
+  toResourceSlotQuantityInput,
+} from '../../../helper/resourceSlotFormValues';
+import {
   useResourceSlots,
   useResourceSlotsDetails,
 } from '../../../hooks/backendai';
@@ -35,6 +39,8 @@ import {
   buildUpdateInput,
   SIGNED_32BIT_MAX_INT,
   convertToBinaryUnit,
+  isBytesResourceSlot,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -88,7 +94,9 @@ const ResourcePolicyV2SettingModal: React.FC<
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);
   const [resourceSlots] = useResourceSlots();
-  const { mergedResourceSlots } = useResourceSlotsDetails();
+  // The slot formats decide which values are bytes, so the form waits for them.
+  const { mergedResourceSlots, isLoading: isLoadingSlotFormats } =
+    useResourceSlotsDetails();
 
   const resourcePolicy = useFragment(
     graphql`
@@ -176,33 +184,18 @@ const ResourcePolicyV2SettingModal: React.FC<
       entry.quantity,
     ]),
   );
-  const initialTotalResourceSlots: Record<string, string> = {};
+  const initialTotalResourceSlots: Record<string, string | number> = {};
   _.forEach(_.keys(resourceSlots), (slotName) => {
     const quantity = _.has(listedQuantities, slotName)
       ? listedQuantities[slotName]
       : isLimitedByDefault
         ? '0'
         : null;
-    if (_.isNil(quantity)) return;
-    if (_.includes(slotName, 'mem')) {
-      let autoUnitResult = convertToBinaryUnit(
-        _.toString(quantity),
-        'auto',
-        2,
-        true,
-      );
-      if (autoUnitResult?.unit === '' || autoUnitResult?.unit === 'k') {
-        autoUnitResult = convertToBinaryUnit(
-          _.toString(quantity),
-          'm',
-          3,
-          true,
-        );
-      }
-      initialTotalResourceSlots[slotName] = autoUnitResult?.value || '0g';
-    } else {
-      initialTotalResourceSlots[slotName] = _.toString(quantity);
-    }
+    const formValue = toResourceSlotFormValue(
+      { slotName, quantity },
+      mergedResourceSlots,
+    );
+    if (formValue !== null) initialTotalResourceSlots[slotName] = formValue;
   });
 
   // `null` is no limit for every number below.
@@ -229,21 +222,16 @@ const ResourcePolicyV2SettingModal: React.FC<
 
   // A slot the form does not show keeps the limit the policy has.
   const toSlotsInput = (formSlots: Record<string, unknown> | undefined) => {
-    const edited = _.map(_.keys(resourceSlots), (slotName) => {
-      const value = formSlots?.[slotName];
-      return {
-        slotName,
-        // An emptied field is unlimited: `null` is no limit.
-        quantity:
-          _.isNil(value) || value === ''
-            ? null
-            : _.includes(slotName, 'mem')
-              ? _.toString(
-                  convertToBinaryUnit(value as string, '', 0)?.numberFixed,
-                )
-              : _.toString(value),
-      };
-    });
+    // An emptied field is unlimited: `null` is no limit.
+    const edited = _.map(
+      _.keys(resourceSlots),
+      (slotName) =>
+        toResourceSlotQuantityInput(
+          slotName,
+          formSlots?.[slotName],
+          mergedResourceSlots,
+        ) ?? { slotName, quantity: null },
+    );
     const kept = _.filter(
       resourcePolicy?.totalResourceSlots,
       (entry) => !_.has(resourceSlots, entry.slotName),
@@ -401,6 +389,7 @@ const ResourcePolicyV2SettingModal: React.FC<
         isInFlightCommitCreateResourcePolicy ||
         isInFlightCommitModifyResourcePolicy
       }
+      loading={isLoadingSlotFormats}
       {...baiModalProps}
     >
       <Form
@@ -473,13 +462,27 @@ const ResourcePolicyV2SettingModal: React.FC<
                   rules={[
                     {
                       validator(__, value) {
+                        if (_.isNil(value) || value === '') {
+                          return Promise.resolve();
+                        }
+                        const input = toResourceSlotQuantityInput(
+                          resourceSlotKey,
+                          value,
+                          mergedResourceSlots,
+                        );
+                        // Without a number it would be saved as unlimited.
+                        if (!input) {
+                          return Promise.reject(
+                            new Error(t('error.AllowsPositiveNumberOnly')),
+                          );
+                        }
                         if (
-                          _.includes(resourceSlotKey, 'mem') &&
-                          value &&
-                          // @ts-ignore
-                          convertToBinaryUnit(value, 'p').number >
-                            // @ts-ignore
-                            convertToBinaryUnit('300p', 'p').number
+                          isBytesResourceSlot(
+                            resourceSlotKey,
+                            mergedResourceSlots,
+                          ) &&
+                          Number(input.quantity) >
+                            convertToBinaryUnit('300p', '')!.number
                         ) {
                           return Promise.reject(
                             new Error(
@@ -492,7 +495,7 @@ const ResourcePolicyV2SettingModal: React.FC<
                     },
                   ]}
                 >
-                  {_.includes(resourceSlotKey, 'mem') ? (
+                  {resourceSlotKey === 'mem' ? (
                     <BAIDynamicUnitInputNumber
                       defaultUnit="g"
                       style={{ width: '100%' }}
@@ -508,8 +511,10 @@ const ResourcePolicyV2SettingModal: React.FC<
                       max={MAX_CPU_QUOTA}
                       step={_.includes(resourceSlotKey, '.shares') ? 0.1 : 1}
                       units={
-                        _.get(mergedResourceSlots, resourceSlotKey)
-                          ?.display_unit
+                        resourceSlotUnit(
+                          resourceSlotKey,
+                          mergedResourceSlots,
+                        ) || undefined
                       }
                     />
                   )}
