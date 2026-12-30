@@ -224,6 +224,56 @@ describe('AdminIngressGatewayGroupDetailPage ingress gateways', () => {
     expect(within(open).getByRole('cell', { name: '-' })).toBeInTheDocument();
   });
 
+  it('cannot register while the cluster list is read', async () => {
+    const page = await renderPage();
+    await page.resolve('IngressGatewayGroupIngressGatewayListQuery');
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: /ingressGatewayGroup.RegisterIngressGateway/,
+      }),
+    );
+    const register = within(await screen.findByRole('dialog')).getByRole(
+      'button',
+      { name: 'ingressGatewayGroup.Register' },
+    );
+    expect(register).toHaveAttribute('aria-disabled', 'true');
+
+    await resolveClusters(page);
+    await waitFor(() =>
+      expect(register).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+  });
+
+  it.each([
+    [
+      'ingress gateway',
+      '?current=2',
+      'IngressGatewayGroupIngressGatewayListQuery',
+      'IngressGatewayPage',
+    ],
+    [
+      'address',
+      '?tab=addresses&current=2',
+      'IngressGatewayGroupAddressListQuery',
+      'IngressFrontendPage',
+    ],
+  ])(
+    'goes to the last page when the %s rows of its page are gone',
+    async (_table, search, query, type) => {
+      const page = await renderPage({ search });
+      const past = await page.resolve(query, {
+        [type]: () => ({ totalCount: 10, items: [] }),
+      });
+      expect(past.request.variables.offset).toBe(10);
+
+      const last = await page.resolve(query);
+      expect(last.request.variables.offset).toBe(0);
+      await waitFor(() =>
+        expect(window.location.search).not.toContain('current=2'),
+      );
+    },
+  );
+
   it('registers an ingress gateway, then reads the table and the count again', async () => {
     const user = userEvent.setup();
     const page = await renderPage();
@@ -659,6 +709,13 @@ describe('AdminIngressGatewayGroupDetailPage ingress gateways', () => {
     const page = await renderPage({ search: '?current=2' });
     const first = await page.resolve(
       'IngressGatewayGroupIngressGatewayListQuery',
+      // A second page must exist, or the table goes back to the first.
+      {
+        IngressGatewayPage: () => ({
+          totalCount: 11,
+          items: [ingressGateway(11, 'jeju-k8s', 'APPLIED')],
+        }),
+      },
     );
     expect(first.request.variables.offset).toBe(10);
 

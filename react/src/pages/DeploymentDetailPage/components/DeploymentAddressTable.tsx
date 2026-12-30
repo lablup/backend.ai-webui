@@ -7,6 +7,7 @@ import type {
   IngressFrontendOrderBy,
 } from '../../../__generated__/DeploymentAddressTableQuery.graphql';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { FRONTEND_STATE_COLORS } from '../../AdminIngressGatewayGroupDetailPage/helper/frontendStateColors';
 import { Token } from '@lablup/ui-common/Token';
@@ -86,6 +87,13 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
     variables,
     { fetchPolicy: 'store-and-network' },
   );
+  useLastPageFallback({
+    current: page.tablePaginationOption.current,
+    pageSize: page.tablePaginationOption.pageSize,
+    totalCount: deployment?.ingressFrontends.totalCount ?? 0,
+    isStale: !deployment || isLoading,
+    onChangePage: (current) => page.setTablePaginationOption({ current }),
+  });
 
   useInterval(
     onReread,

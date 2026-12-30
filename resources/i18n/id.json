@@ -2499,7 +2499,7 @@
     "TcpPorts": "Port TCP",
     "Unlink": "Cabut",
     "UnlinkDescription": "Alamat dan token akses yang ada tetap dipertahankan, dan alamat baru tidak dapat dibuat.",
-    "UnlinkDomainDescription": "Proyek pada domain ini juga tidak dapat lagi memakai grup ini.",
+    "UnlinkDomainDescription": "Alamat dan token akses yang ada tetap dipertahankan, dan alamat baru tidak dapat dibuat. Proyek pada domain ini juga tidak dapat lagi memakai grup ini.",
     "UnlinkTitle": "Cabut akses {{name}}?",
     "Unlinked": "Akses dicabut.",
     "Unusable": "Tidak bisa",

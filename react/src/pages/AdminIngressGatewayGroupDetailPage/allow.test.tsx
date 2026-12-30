@@ -348,10 +348,7 @@ describe('AdminIngressGatewayGroupDetailPage access', () => {
           name: 'ingressGatewayGroup.Unlink',
         }),
       );
-      expect(await screen.findByText(new RegExp(warning))).toBeInTheDocument();
-      expect(
-        screen.getByText(/ingressGatewayGroup.UnlinkDescription/),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(warning)).toBeInTheDocument();
       await user.click(
         screen
           .getAllByRole('button', { name: 'ingressGatewayGroup.Unlink' })

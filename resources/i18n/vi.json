@@ -2498,7 +2498,7 @@
     "TcpPorts": "Cổng TCP",
     "Unlink": "Gỡ",
     "UnlinkDescription": "Các địa chỉ và mã truy cập hiện có được giữ lại, không thể tạo địa chỉ mới.",
-    "UnlinkDomainDescription": "Các dự án của miền này cũng không còn dùng được nhóm này.",
+    "UnlinkDomainDescription": "Các địa chỉ và mã truy cập hiện có được giữ lại, không thể tạo địa chỉ mới. Các dự án của miền này cũng không còn dùng được nhóm này.",
     "UnlinkTitle": "Gỡ quyền của {{name}}?",
     "Unlinked": "Đã gỡ quyền.",
     "Unusable": "Không được",

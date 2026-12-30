@@ -2496,7 +2496,7 @@
     "TcpPorts": "Port TCP",
     "Unlink": "Buang",
     "UnlinkDescription": "Alamat dan token akses sedia ada dikekalkan, dan alamat baharu tidak boleh dibuat.",
-    "UnlinkDomainDescription": "Projek dalam domain ini juga tidak lagi boleh menggunakan kumpulan ini.",
+    "UnlinkDomainDescription": "Alamat dan token akses sedia ada dikekalkan, dan alamat baharu tidak boleh dibuat. Projek dalam domain ini juga tidak lagi boleh menggunakan kumpulan ini.",
     "UnlinkTitle": "Buang akses {{name}}?",
     "Unlinked": "Akses dibuang.",
     "Unusable": "Tidak boleh",

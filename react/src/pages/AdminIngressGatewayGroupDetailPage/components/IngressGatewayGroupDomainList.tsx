@@ -164,7 +164,7 @@ const IngressGatewayGroupDomainList: React.FC<
                 title={t('ingressGatewayGroup.UnlinkTitle', {
                   name: nameOf(record.domainId),
                 })}
-                description={`${t('ingressGatewayGroup.UnlinkDescription')} ${t('ingressGatewayGroup.UnlinkDomainDescription')}`}
+                description={t('ingressGatewayGroup.UnlinkDomainDescription')}
                 okText={t('ingressGatewayGroup.Unlink')}
                 cancelText={t('button.Cancel')}
                 isDanger

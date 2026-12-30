@@ -2499,7 +2499,7 @@
     "TcpPorts": "TCP 連接埠",
     "Unlink": "解除",
     "UnlinkDescription": "現有位址和存取權杖會保留，但無法建立新位址。",
-    "UnlinkDomainDescription": "此網域的專案也將無法使用此群組。",
+    "UnlinkDomainDescription": "現有位址和存取權杖會保留，但無法建立新位址。此網域的專案也將無法使用此群組。",
     "UnlinkTitle": "要解除 {{name}} 的許可嗎？",
     "Unlinked": "已解除許可。",
     "Unusable": "不可用",

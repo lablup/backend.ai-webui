@@ -2483,7 +2483,7 @@
     "TcpPorts": "TCP ports",
     "Unlink": "Remove",
     "UnlinkDescription": "Existing addresses and access tokens are kept, and no new address can be made.",
-    "UnlinkDomainDescription": "The projects of this domain can no longer use this group.",
+    "UnlinkDomainDescription": "Existing addresses and access tokens are kept, and no new address can be made. The projects of this domain can no longer use this group.",
     "UnlinkTitle": "Remove access of {{name}}?",
     "Unlinked": "Access removed.",
     "Unusable": "Unavailable",

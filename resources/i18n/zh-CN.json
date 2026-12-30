@@ -2498,7 +2498,7 @@
     "TcpPorts": "TCP 端口",
     "Unlink": "解除",
     "UnlinkDescription": "现有地址和访问令牌会保留，但无法创建新地址。",
-    "UnlinkDomainDescription": "此域的项目也将无法使用此组。",
+    "UnlinkDomainDescription": "现有地址和访问令牌会保留，但无法创建新地址。此域的项目也将无法使用此组。",
     "UnlinkTitle": "要解除 {{name}} 的许可吗？",
     "Unlinked": "已解除许可。",
     "Unusable": "不可用",

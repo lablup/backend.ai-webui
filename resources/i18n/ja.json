@@ -2498,7 +2498,7 @@
     "TcpPorts": "TCP ポート",
     "Unlink": "解除",
     "UnlinkDescription": "既存のアドレスとアクセストークンは維持され、新しいアドレスは作成できません。",
-    "UnlinkDomainDescription": "このドメインのプロジェクトもこのグループを使えなくなります。",
+    "UnlinkDomainDescription": "既存のアドレスとアクセストークンは維持され、新しいアドレスは作成できません。このドメインのプロジェクトもこのグループを使えなくなります。",
     "UnlinkTitle": "{{name}} の許可を解除しますか？",
     "Unlinked": "許可を解除しました。",
     "Unusable": "不可",

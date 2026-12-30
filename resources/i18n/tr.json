@@ -2496,7 +2496,7 @@
     "TcpPorts": "TCP portları",
     "Unlink": "Kaldır",
     "UnlinkDescription": "Mevcut adresler ve erişim belirteçleri korunur, yeni adres oluşturulamaz.",
-    "UnlinkDomainDescription": "Bu etki alanının projeleri de bu grubu artık kullanamaz.",
+    "UnlinkDomainDescription": "Mevcut adresler ve erişim belirteçleri korunur, yeni adres oluşturulamaz. Bu etki alanının projeleri de bu grubu artık kullanamaz.",
     "UnlinkTitle": "{{name}} erişimi kaldırılsın mı?",
     "Unlinked": "Erişim kaldırıldı.",
     "Unusable": "Kullanılamaz",

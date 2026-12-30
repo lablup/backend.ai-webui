@@ -2498,7 +2498,7 @@
     "TcpPorts": "Portas TCP",
     "Unlink": "Remover",
     "UnlinkDescription": "Os endereços e tokens de acesso existentes mantêm-se e não é possível criar novos endereços.",
-    "UnlinkDomainDescription": "Os projetos deste domínio deixam de poder usar este grupo.",
+    "UnlinkDomainDescription": "Os endereços e tokens de acesso existentes mantêm-se e não é possível criar novos endereços. Os projetos deste domínio deixam de poder usar este grupo.",
     "UnlinkTitle": "Remover o acesso de {{name}}?",
     "Unlinked": "Acesso removido.",
     "Unusable": "Indisponível",

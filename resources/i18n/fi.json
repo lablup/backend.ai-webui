@@ -2496,7 +2496,7 @@
     "TcpPorts": "TCP-portit",
     "Unlink": "Poista",
     "UnlinkDescription": "Nykyiset osoitteet ja käyttötunnukset säilyvät, eikä uusia osoitteita voi luoda.",
-    "UnlinkDomainDescription": "Myöskään tämän toimialueen projektit eivät voi enää käyttää ryhmää.",
+    "UnlinkDomainDescription": "Nykyiset osoitteet ja käyttötunnukset säilyvät, eikä uusia osoitteita voi luoda. Myöskään tämän toimialueen projektit eivät voi enää käyttää ryhmää.",
     "UnlinkTitle": "Poistetaanko kohteen {{name}} käyttöoikeus?",
     "Unlinked": "Käyttöoikeus poistettu.",
     "Unusable": "Ei mahdollinen",

@@ -21,7 +21,7 @@ import {
   BAITextInput,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { Suspense, useRef } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
@@ -64,6 +64,7 @@ const IngressGatewaySettingModal: React.FC<IngressGatewaySettingModalProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const relayEnvironment = useRelayEnvironment();
   const formRef = useRef<FormInstance<FormValues>>(null);
+  const [isClusterListRead, setIsClusterListRead] = useState(false);
 
   const ingressGateway = useFragment(
     graphql`
@@ -198,8 +199,6 @@ const IngressGatewaySettingModal: React.FC<IngressGatewaySettingModalProps> = ({
     const gateway = { namespace, name: gatewayName };
 
     if (!ingressGateway) {
-      // The cluster field is not there while its choices are loading.
-      if (!values.cluster) return;
       const input: CreateIngressGatewayInput = {
         ingressGatewayGroupId,
         executionEnvironmentId: values.cluster,
@@ -276,6 +275,7 @@ const IngressGatewaySettingModal: React.FC<IngressGatewaySettingModalProps> = ({
       onOk={save}
       onCancel={() => onRequestClose(false)}
       confirmLoading={isCreating || isUpdating}
+      okButtonProps={{ disabled: !ingressGateway && !isClusterListRead }}
       {...modalProps}
     >
       <Form
@@ -317,6 +317,7 @@ const IngressGatewaySettingModal: React.FC<IngressGatewaySettingModalProps> = ({
                 onSelectNamespace={(namespace) =>
                   formRef.current?.setFieldsValue({ namespace })
                 }
+                onReadyChange={setIsClusterListRead}
               />
             </BAIFormItem>
           </Suspense>
