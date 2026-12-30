@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<05ded14d91b41df8e5332de0e43b897f>>
+ * @generated SignedSource<<f590340fea3e3c9a78940251937ad872>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,37 +10,22 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
-export type DeploymentPortProtocol = "HTTP" | "PREOPEN" | "RDP" | "TCP" | "VNC" | "%future added value";
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
-export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type DeploymentAddressAddButtonQuery$variables = {
   deploymentId: string;
 };
 export type DeploymentAddressAddButtonQuery$data = {
   readonly deployment: {
-    readonly currentRevision: {
-      readonly id: string;
-      readonly ports: ReadonlyArray<{
-        readonly port: number;
-        readonly protocol: DeploymentPortProtocol;
-      }>;
-    } | null | undefined;
     readonly desiredState: DeploymentDesiredState;
+    readonly ingressFrontends: {
+      readonly items: ReadonlyArray<{
+        readonly ingressId: string;
+        readonly targetPort: number | null | undefined;
+      }>;
+    };
     readonly projectId: string;
     readonly state: DeploymentState;
-    readonly targetRevision: {
-      readonly id: string;
-      readonly ports: ReadonlyArray<{
-        readonly port: number;
-        readonly protocol: DeploymentPortProtocol;
-      }>;
-    } | null | undefined;
   } | null | undefined;
-  readonly myHeldPermissions: {
-    readonly items: ReadonlyArray<{
-      readonly permissions: ReadonlyArray<PermissionBit>;
-    }>;
-  };
 };
 export type DeploymentAddressAddButtonQuery = {
   response: DeploymentAddressAddButtonQuery$data;
@@ -85,105 +70,22 @@ v4 = {
 },
 v5 = {
   "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v6 = [
-  (v5/*: any*/),
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "DeploymentRevisionPort",
-    "kind": "LinkedField",
-    "name": "ports",
-    "plural": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "port",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "protocol",
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
-  }
-],
-v7 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "DeploymentRevision",
-  "kind": "LinkedField",
-  "name": "currentRevision",
-  "plural": false,
-  "selections": (v6/*: any*/),
-  "storageKey": null
-},
-v8 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "DeploymentRevision",
-  "kind": "LinkedField",
-  "name": "targetRevision",
-  "plural": false,
-  "selections": (v6/*: any*/),
-  "storageKey": null
-},
-v9 = {
-  "alias": null,
   "args": [
     {
-      "fields": [
-        {
-          "items": [
-            {
-              "fields": [
-                {
-                  "kind": "Literal",
-                  "name": "entityType",
-                  "value": "deployment"
-                },
-                {
-                  "kind": "Variable",
-                  "name": "scopeId",
-                  "variableName": "deploymentId"
-                },
-                {
-                  "kind": "Literal",
-                  "name": "scopeType",
-                  "value": "deployment"
-                }
-              ],
-              "kind": "ObjectValue",
-              "name": "items.0"
-            }
-          ],
-          "kind": "ListValue",
-          "name": "items"
-        }
-      ],
-      "kind": "ObjectValue",
-      "name": "input"
+      "kind": "Literal",
+      "name": "limit",
+      "value": 100
     }
   ],
-  "concreteType": "MyHeldPermissionsPayload",
+  "concreteType": "IngressFrontendPage",
   "kind": "LinkedField",
-  "name": "myHeldPermissions",
+  "name": "ingressFrontends",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "concreteType": "HeldPermission",
+      "concreteType": "IngressFrontend",
       "kind": "LinkedField",
       "name": "items",
       "plural": true,
@@ -192,14 +94,21 @@ v9 = {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "permissions",
+          "name": "ingressId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "targetPort",
           "storageKey": null
         }
       ],
       "storageKey": null
     }
   ],
-  "storageKey": null
+  "storageKey": "ingressFrontends(limit:100)"
 };
 return {
   "fragment": {
@@ -219,12 +128,10 @@ return {
           (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
-          (v7/*: any*/),
-          (v8/*: any*/)
+          (v5/*: any*/)
         ],
         "storageKey": null
-      },
-      (v9/*: any*/)
+      }
     ],
     "type": "Query",
     "abstractKey": null
@@ -246,26 +153,30 @@ return {
           (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
-          (v7/*: any*/),
-          (v8/*: any*/),
-          (v5/*: any*/)
+          (v5/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
         ],
         "storageKey": null
-      },
-      (v9/*: any*/)
+      }
     ]
   },
   "params": {
-    "cacheID": "82449e9a914a6399ec966e3612a45021",
+    "cacheID": "664e8c64db4068448e33ec03fd8b42e3",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddressAddButtonQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddressAddButtonQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    projectId\n    state\n    desiredState\n    currentRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    targetRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"deployment\", scopeId: $deploymentId, entityType: \"deployment\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
+    "text": "query DeploymentAddressAddButtonQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    projectId\n    state\n    desiredState\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        targetPort\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "453c355e03c6b1c5c84db770cfcf3534";
+(node as any).hash = "edd27a9e891754ff218436a1d24cab00";
 
 export default node;

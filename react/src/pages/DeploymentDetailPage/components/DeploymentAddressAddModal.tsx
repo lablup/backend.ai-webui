@@ -29,8 +29,14 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 
+export interface DeploymentApp {
+  ingressId: string;
+  /** `null` is the first port of the revision. */
+  targetPort?: number | null;
+}
+
 interface FormValues {
-  targetPort: number;
+  ingressId: string;
   ingressGatewayGroup: IngressGatewayGroupOption;
   subdomain?: string;
   port?: number | null;
@@ -40,18 +46,16 @@ interface DeploymentAddressAddModalProps extends Omit<
   BAIModalProps,
   'title' | 'children' | 'onOk' | 'onCancel' | 'okText' | 'confirmLoading'
 > {
-  deploymentId: string;
   /** The project of the deployment. */
   projectId: string;
-  /** The ports of the active revision the server takes. */
-  ports: ReadonlyArray<{ port: number; protocol: string }>;
+  /** The apps of the deployment the caller may add an address to. */
+  apps: ReadonlyArray<DeploymentApp>;
   onRequestClose: (success: boolean) => void;
 }
 
 const DeploymentAddressAddModal: React.FC<DeploymentAddressAddModalProps> = ({
-  deploymentId,
   projectId,
-  ports,
+  apps,
   onRequestClose,
   ...modalProps
 }) => {
@@ -64,10 +68,10 @@ const DeploymentAddressAddModal: React.FC<DeploymentAddressAddModalProps> = ({
   const [commitCreate, isCreating] =
     useMutation<DeploymentAddressAddModalMutation>(graphql`
       mutation DeploymentAddressAddModalMutation(
-        $deploymentId: UUID!
+        $ingressId: UUID!
         $input: CreateIngressFrontendInput!
       ) {
-        createIngressFrontend(deploymentId: $deploymentId, input: $input) {
+        createIngressFrontend(ingressId: $ingressId, input: $input) {
           fieldId
           state
         }
@@ -76,16 +80,22 @@ const DeploymentAddressAddModal: React.FC<DeploymentAddressAddModalProps> = ({
 
   // A value another address holds goes to its field.
   const showErrors = (errors: unknown, text: string) => {
-    const inUse: Partial<Record<string, string>> = {
-      targetPort: t('appAddress.GroupInUse'),
-      subdomain: t('appAddress.NameInUse'),
-      port: t('appAddress.PortInUse'),
+    // Keyed by the server's field names.
+    const inUse: Partial<
+      Record<string, { name: keyof FormValues; error: string }>
+    > = {
+      ingressGatewayGroupId: {
+        name: 'ingressGatewayGroup',
+        error: t('appAddress.GroupInUse'),
+      },
+      subdomain: { name: 'subdomain', error: t('appAddress.NameInUse') },
+      port: { name: 'port', error: t('appAddress.PortInUse') },
     };
     const fields = getInputValidationErrors(errors).flatMap(
-      ({ field, rule }) =>
-        rule === 'in_use' && inUse[field]
-          ? [{ name: field as keyof FormValues, errors: [inUse[field]] }]
-          : [],
+      ({ field, rule }) => {
+        const taken = rule === 'in_use' ? inUse[field] : undefined;
+        return taken ? [{ name: taken.name, errors: [taken.error] }] : [];
+      },
     );
     if (fields.length) {
       formRef.current?.setFields(fields);
@@ -97,13 +107,13 @@ const DeploymentAddressAddModal: React.FC<DeploymentAddressAddModalProps> = ({
   const add = async () => {
     const values = await formRef.current?.validateFields().catch(() => null);
     if (!values) return;
-    const { targetPort, ingressGatewayGroup, subdomain, port } = values;
+    const { ingressGatewayGroup, subdomain, port } = values;
     commitCreate({
       variables: {
-        deploymentId,
+        // The field shows only with several apps.
+        ingressId: apps.length === 1 ? apps[0].ingressId : values.ingressId,
         // Left out, the server assigns the name and takes port 443.
         input: {
-          targetPort,
           ingressGatewayGroupId: ingressGatewayGroup.entityId,
           ...(subdomain ? { subdomain } : {}),
           ...(port ? { port } : {}),
@@ -130,31 +140,27 @@ const DeploymentAddressAddModal: React.FC<DeploymentAddressAddModalProps> = ({
       onCancel={() => onRequestClose(false)}
       confirmLoading={isCreating}
     >
-      <Form
-        ref={formRef}
-        layout="vertical"
-        initialValues={{
-          targetPort: ports.length === 1 ? ports[0].port : undefined,
-        }}
-        preserve={false}
-      >
-        <BAIFormItem
-          name="targetPort"
-          label={t('appAddress.TargetPort')}
-          extra={t('appAddress.TargetPortHelp')}
-          required
-          rules={[
-            { required: true, message: t('data.explorer.ValueRequired') },
-          ]}
-        >
-          <BAISelect
-            aria-label={t('appAddress.TargetPort')}
-            options={ports.map(({ port, protocol }) => ({
-              value: port,
-              label: `${port}, ${protocol}`,
-            }))}
-          />
-        </BAIFormItem>
+      <Form ref={formRef} layout="vertical" preserve={false}>
+        {apps.length > 1 ? (
+          <BAIFormItem
+            name="ingressId"
+            label={t('appAddress.App')}
+            required
+            rules={[
+              { required: true, message: t('data.explorer.ValueRequired') },
+            ]}
+          >
+            <BAISelect
+              aria-label={t('appAddress.App')}
+              options={apps.map(({ ingressId, targetPort }) => ({
+                value: ingressId,
+                label: targetPort
+                  ? t('ingressGatewayGroup.PortNumber', { port: targetPort })
+                  : t('appAddress.FirstPortOfRevision'),
+              }))}
+            />
+          </BAIFormItem>
+        ) : null}
         <BAIFormItem
           name="ingressGatewayGroup"
           label={t('ingressGatewayGroup.IngressGatewayGroup')}

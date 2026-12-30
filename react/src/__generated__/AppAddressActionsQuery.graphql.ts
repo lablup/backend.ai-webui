@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<85315fe5bf4e28f2f5b8e02a91d9f0d9>>
+ * @generated SignedSource<<e125d87fafaa160e0f21f516ccd654eb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,6 +16,7 @@ export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | 
 export type AppAddressActionsQuery$variables = {
   entityId: string;
   groupId: string;
+  ingressId: string;
 };
 export type AppAddressActionsQuery$data = {
   readonly deployment: {
@@ -37,47 +38,50 @@ export type AppAddressActionsQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "entityId"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "groupId"
-  }
-],
-v1 = [
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "entityId"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "groupId"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "ingressId"
+},
+v3 = [
   {
     "kind": "Variable",
     "name": "id",
     "variableName": "groupId"
   }
 ],
-v2 = [
+v4 = [
   {
     "kind": "Variable",
     "name": "id",
     "variableName": "entityId"
   }
 ],
-v3 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "state",
   "storageKey": null
 },
-v4 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "desiredState",
   "storageKey": null
 },
-v5 = {
+v7 = {
   "alias": null,
   "args": [
     {
@@ -89,17 +93,17 @@ v5 = {
                 {
                   "kind": "Literal",
                   "name": "entityType",
-                  "value": "deployment"
+                  "value": "ingress"
                 },
                 {
                   "kind": "Variable",
                   "name": "scopeId",
-                  "variableName": "entityId"
+                  "variableName": "ingressId"
                 },
                 {
                   "kind": "Literal",
                   "name": "scopeType",
-                  "value": "deployment"
+                  "value": "ingress"
                 }
               ],
               "kind": "ObjectValue",
@@ -140,7 +144,7 @@ v5 = {
   ],
   "storageKey": null
 },
-v6 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -149,7 +153,11 @@ v6 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "AppAddressActionsQuery",
@@ -158,7 +166,7 @@ return {
         "kind": "CatchField",
         "field": {
           "alias": null,
-          "args": (v1/*: any*/),
+          "args": (v3/*: any*/),
           "concreteType": "IngressGatewayGroup",
           "kind": "LinkedField",
           "name": "ingressGatewayGroup",
@@ -178,33 +186,37 @@ return {
         "kind": "CatchField",
         "field": {
           "alias": null,
-          "args": (v2/*: any*/),
+          "args": (v4/*: any*/),
           "concreteType": "Deployment",
           "kind": "LinkedField",
           "name": "deployment",
           "plural": false,
           "selections": [
-            (v3/*: any*/),
-            (v4/*: any*/)
+            (v5/*: any*/),
+            (v6/*: any*/)
           ],
           "storageKey": null
         },
         "to": "NULL"
       },
-      (v5/*: any*/)
+      (v7/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v2/*: any*/),
+      (v1/*: any*/)
+    ],
     "kind": "Operation",
     "name": "AppAddressActionsQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": (v3/*: any*/),
         "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
         "name": "ingressGatewayGroup",
@@ -224,38 +236,38 @@ return {
             "name": "httpsPorts",
             "storageKey": null
           },
-          (v6/*: any*/)
+          (v8/*: any*/)
         ],
         "storageKey": null
       },
       {
         "alias": null,
-        "args": (v2/*: any*/),
+        "args": (v4/*: any*/),
         "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
         "selections": [
-          (v3/*: any*/),
-          (v4/*: any*/),
-          (v6/*: any*/)
+          (v5/*: any*/),
+          (v6/*: any*/),
+          (v8/*: any*/)
         ],
         "storageKey": null
       },
-      (v5/*: any*/)
+      (v7/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "2203afbb340344f40fdfb20edd9c5f87",
+    "cacheID": "1b6f3acefa20243d992568adba47cd54",
     "id": null,
     "metadata": {},
     "name": "AppAddressActionsQuery",
     "operationKind": "query",
-    "text": "query AppAddressActionsQuery(\n  $entityId: UUID!\n  $groupId: UUID!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressSettingModal_group\n    id\n  }\n  deployment(id: $entityId) {\n    state\n    desiredState\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"deployment\", scopeId: $entityId, entityType: \"deployment\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n\nfragment AppAddressSettingModal_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n}\n"
+    "text": "query AppAddressActionsQuery(\n  $entityId: UUID!\n  $ingressId: UUID!\n  $groupId: UUID!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressSettingModal_group\n    id\n  }\n  deployment(id: $entityId) {\n    state\n    desiredState\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n\nfragment AppAddressSettingModal_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f501e8ac2c9d29c26f784b13acf61b0b";
+(node as any).hash = "6bc665b76cc99aedc2ce665af4578661";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0fa6673649f1e9e55582d8efe5b97854>>
+ * @generated SignedSource<<b3a096fcfdf695f9d5ec606b3e3584ac>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,7 @@ import { FragmentRefs } from "relay-runtime";
 export type AppAddressActions_frontend$data = {
   readonly entityId: string;
   readonly ingressGatewayGroupId: string;
+  readonly ingressId: string;
   readonly state: IngressFrontendState;
   readonly " $fragmentSpreads": FragmentRefs<"AppAddressReleaseModal_frontend" | "AppAddressSettingModal_frontend">;
   readonly " $fragmentType": "AppAddressActions_frontend";
@@ -34,6 +35,13 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ingressId",
       "storageKey": null
     },
     {
@@ -65,6 +73,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "296b614d779ed6f343f367ae9f351c1f";
+(node as any).hash = "070bb87ef459de3dc36c8f253ad06683";
 
 export default node;

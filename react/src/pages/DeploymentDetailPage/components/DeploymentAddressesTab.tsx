@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddressAddButtonQuery } from '../../../__generated__/DeploymentAddressAddButtonQuery.graphql';
 import type {
   DeploymentAddressTableQuery,
   IngressFrontendOrderBy,
@@ -9,7 +10,9 @@ import type {
 import type { DeploymentAddressesTab_deployment$key } from '../../../__generated__/DeploymentAddressesTab_deployment.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
-import DeploymentAddressAddButton from './DeploymentAddressAddButton';
+import DeploymentAddressAddButton, {
+  deploymentAddressAddButtonQuery,
+} from './DeploymentAddressAddButton';
 import {
   deploymentAddressTableQuery,
   default as DeploymentAddressTable,
@@ -38,6 +41,7 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
   const environment = useRelayEnvironment();
   // Set when a read fails, so that the change it would show is read again.
   const [needsRead, setNeedsRead] = useState(false);
+  const [needsAppsRead, setNeedsAppsRead] = useState(false);
 
   const { project } = useFragment(
     graphql`
@@ -77,6 +81,16 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
       complete: () => setNeedsRead(false),
       error: () => setNeedsRead(true),
     });
+    // The apps the Add button offers come from the addresses.
+    fetchQuery<DeploymentAddressAddButtonQuery>(
+      environment,
+      deploymentAddressAddButtonQuery,
+      { deploymentId },
+      { fetchPolicy: 'network-only' },
+    ).subscribe({
+      complete: () => setNeedsAppsRead(false),
+      error: () => setNeedsAppsRead(true),
+    });
   };
 
   return (
@@ -107,7 +121,7 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
               projectName={project?.name}
               page={page}
               isLoading={deferredVariables !== variables}
-              needsRead={needsRead}
+              needsRead={needsRead || needsAppsRead}
               onReread={reread}
             />
           </Suspense>
