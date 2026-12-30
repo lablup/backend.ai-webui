@@ -403,10 +403,9 @@ check_astryx_integration() {
 }
 
 check_ui_common_agents() {
-  # Both UI-COMMON blocks are `ui-common agents` output (ADR 0009), so a
-  # ui-common bump fails here until they are regenerated.
-  bin react ui-common agents --check --write AGENTS.md || return 1
-  bin react ui-common agents --check --write ../AGENTS.md
+  # The UI-COMMON block in react/AGENTS.md is `ui-common agents` output
+  # (ADR 0009), so a ui-common bump fails here until it is regenerated.
+  bin react ui-common agents --check --write AGENTS.md
 }
 
 dist_hash() {
@@ -505,8 +504,8 @@ start_lane gate "Astryx integration (backend.ai-ui)" stamped astryx-integration 
   packages/backend.ai-ui react/astryx.config.ts react/package.json -- \
   check_astryx_integration
 # The block comes from the installed packages and the integrations react lists.
-start_lane gate "ui-common agent blocks" stamped ui-common-agents \
-  AGENTS.md react/AGENTS.md react/package.json react/astryx.config.ts react/.claude \
+start_lane gate "ui-common agent block" stamped ui-common-agents \
+  react/AGENTS.md react/package.json react/astryx.config.ts react/.claude \
   packages/backend.ai-ui/package.json packages/backend.ai-ui/astryx.integration.ts \
   ':(glob)packages/backend.ai-ui/src/**/*.doc.ts' -- check_ui_common_agents
 # ADR 0009's import ban in ESLint covers JS/TS only; this also sees CSS @import.

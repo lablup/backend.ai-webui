@@ -361,7 +361,7 @@ export const loadCustomThemeConfig = () => {
 };
 
 /**
- * Re-applies the appearance for a server joined after start-up (the Electron
+ * Re-applies the appearance for a server joined after start-up (the login
  * endpoint step, #10872): its saved `appearance`, else theme.json — never the
  * previous server's. Waits for the bootstrap so it cannot be overwritten by it.
  */

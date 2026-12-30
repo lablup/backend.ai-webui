@@ -18,6 +18,10 @@ refreshing the browser.
   (such as Shift-Ctrl-R, but the keys may differ in each browser).
 - WebUI App: Press Ctrl-R shortcut to refresh the app.
 
+If a notice at the top of the page says that some of the content couldn't be
+refreshed, see
+[A notice says that some of the content couldn't be refreshed](#refresh-failure-notice).
+
 ### Suddenly, I cannot login with my account
 
 If there are problems in recognizing authentication cookies, users may not be able to login temporarily. Try
@@ -36,6 +40,37 @@ means the Backend.AI server could not be reached. Check your network
 connection, and confirm with your administrator that the Backend.AI server is
 running. The WebUI keeps re-checking while the banner is shown, so the banner
 disappears on its own within a few seconds once the server is reachable again.
+
+<a id="refresh-failure-notice"></a>
+
+### A notice says that some of the content couldn't be refreshed
+
+When you return to a page you opened earlier, the WebUI shows its previous
+content first and refreshes it in the background. If that refresh fails, the
+notice **Couldn't refresh some of the content. The previous content is shown.**
+appears at the top of the page. You can keep using the page, but what it shows
+may be out of date.
+
+![](../images/refresh_failure_notice.webp)
+
+Click **Try again** to request only the content that failed. The notice
+disappears once the refresh succeeds. If the notice stays after you click it,
+check your network connection. If the problem continues, contact your
+administrator.
+
+Some pages, such as **Data**, may show **An error has occurred.** instead of the
+previous content. In that case, click **Reload the page**.
+
+Some items are hidden or disabled instead of using out-of-date information:
+
+- **Resource amounts**: Some cards, such as **My Resources in Resource Group**
+  on the Dashboard, show **Couldn't refresh this content.** with their own
+  **Try again** button instead of the old amounts.
+- **Folder actions that need a permission check**: In an open folder, actions
+  such as uploading or deleting files, **Execute filebrowser**, **Run SFTP
+  server**, and the auto-mount settings are disabled, with the reason
+  **Couldn't check your permission. Try again later.** Close the folder and open
+  it again to repeat the check.
 
 <a id="route-error-pages"></a>
 
