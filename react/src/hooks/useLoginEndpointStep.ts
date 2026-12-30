@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { checkEndpoint, type EndpointCheck } from '../helper/electronEndpoint';
+import { checkEndpoint, type EndpointCheck } from '../helper/loginEndpoint';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 type EndpointError = Extract<EndpointCheck, { ok: false }>['error'];
 
-interface ElectronEndpointStep {
+interface LoginEndpointStepState {
   /** The endpoint step replaces the login form. */
   isStepOpen: boolean;
   /** A stored endpoint is being confirmed; show a loader, not the step. */
@@ -17,7 +17,8 @@ interface ElectronEndpointStep {
   /** The confirmed server named no domain, so its PUBLIC settings were not read. */
   hasNoDomain: boolean;
   continueWith: (raw: string) => Promise<void>;
-  changeEndpoint: () => void;
+  /** Asks for the endpoint again, with why the current one failed if known. */
+  changeEndpoint: (reason?: EndpointError) => void;
 }
 
 /**
@@ -26,7 +27,7 @@ interface ElectronEndpointStep {
  * settings are read before the login form (#10872). A stored endpoint is
  * confirmed on its own each time the panel opens; "Change endpoint" asks again.
  */
-export function useElectronEndpointStep({
+export function useLoginEndpointStep({
   isEnabled,
   isPanelOpen,
   storedEndpoint,
@@ -36,7 +37,7 @@ export function useElectronEndpointStep({
   isPanelOpen: boolean;
   storedEndpoint: string;
   onConfirmed: (endpoint: string) => void;
-}): ElectronEndpointStep {
+}): LoginEndpointStepState {
   const [confirmed, setConfirmed] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<EndpointError | null>(null);
@@ -78,11 +79,11 @@ export function useElectronEndpointStep({
     error,
     hasNoDomain,
     continueWith,
-    changeEndpoint: () => {
+    changeEndpoint: (reason) => {
       autoTriedRef.current = true;
       setIsAutoPending(false);
       setConfirmed(null);
-      setError(null);
+      setError(reason ?? null);
       setHasNoDomain(false);
     },
   };

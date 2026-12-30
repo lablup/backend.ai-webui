@@ -167,7 +167,8 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
     `null` record as "create".
   - A modal that reloads takes `onReload` (the opener's `loadQuery`) and calls it from an
     event handler with `{ ...queryRef.variables, …changes }` and a fetch policy:
-    `{ fetchPolicy: 'network-only' }` for a refresh and after a mutation. It reads
+    `{ fetchPolicy: 'network-only' }` for a refresh and after a mutation that
+    reloads (ADR 0074 says which do). It reads
     `usePreloadedQuery(Query, useDeferredValue(queryRef))` and shows
     `deferredQueryRef !== queryRef` as its loading state. A failed reload throws to the same
     boundary and unmounts everything under it, the open modal included: keep one-time or
@@ -176,8 +177,8 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
     the `queryRef != null` condition unmounts the modal and each open starts with no form,
     filter, sort or page state from the last one. Do not wrap it in `BAIUnmountAfterClose`.
     `afterClose` does not fire for it: do that work in the close handler.
-  - An action folded into the More menu of `BAINameActionCell` runs the same code with no
-    loading state and no guard against a second click.
+  - An action folded into the More menu of `BAINameActionCell` runs the same code; the
+    More button shows its loading state until the modal can render.
   - Out of scope, each keeping its own loading: a drawer, a modal opened by a row click, a
     title click, a link, a search param or an event, a query whose variables are decided
     inside the modal, and a query owned by a shared component or hook (a form select such

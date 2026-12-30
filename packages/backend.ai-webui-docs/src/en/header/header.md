@@ -79,7 +79,7 @@ Click the bell or press `]` to see what the WebUI is doing for you, for example 
 
 ## Login session timer
 
-If your administrator has turned the timer on, the top bar shows how long you stay logged in. At zero you are logged out, but your compute sessions keep running. To restart the timer, click **Extend login session** next to it.
+If your administrator has turned the timer on, the top bar shows how long you stay logged in. At zero you are logged out, but your compute sessions keep running. To restart the timer, click **Extend login session** next to it. Reloading the page or opening a new tab does not restart it.
 
 Without the timer, the server can still log you out after a while.
 
