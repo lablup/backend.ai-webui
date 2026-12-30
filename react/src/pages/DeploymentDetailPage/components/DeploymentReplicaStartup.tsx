@@ -196,6 +196,9 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
     inProgress: t('general.InProgress'),
     waiting: t('deployment.startupDiagnosis.StateWaiting'),
   };
+  const stoppedStage = STARTUP_STAGES.find(
+    (stage) => stages?.[stage] === 'failed' || stages?.[stage] === 'inProgress',
+  );
   const hintTexts: Record<
     StartupHintId,
     { label: string; description: string }
@@ -305,7 +308,13 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
           showIcon
           // The card refreshes on a timer; the page banner already alerts.
           role="none"
-          title={detail.message || detail.result}
+          // A record without a message is named by the stage it stopped at.
+          title={
+            detail.message ||
+            (stoppedStage && stages
+              ? `${stageLabels[stoppedStage]}: ${stateLabels[stages[stoppedStage]]}`
+              : undefined)
+          }
           description={
             <BAIFlex gap="xs" align="center" wrap="wrap">
               {detail.errorCode && <Code>{detail.errorCode}</Code>}
