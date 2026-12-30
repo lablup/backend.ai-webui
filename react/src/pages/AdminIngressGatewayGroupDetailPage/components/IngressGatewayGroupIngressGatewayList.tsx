@@ -7,6 +7,7 @@ import type {
   IngressGatewayOrderBy,
 } from '../../../__generated__/IngressGatewayGroupIngressGatewayListQuery.graphql';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import IngressGatewayDeleteModal from './IngressGatewayDeleteModal';
 import IngressGatewaySettingModal from './IngressGatewaySettingModal';
 import {
@@ -95,6 +96,16 @@ const IngressGatewayGroupIngressGatewayList: React.FC<
         ? { fetchKey, fetchPolicy: 'network-only' }
         : { fetchPolicy: 'store-and-network' },
     );
+  useLastPageFallback({
+    current: page.tablePaginationOption.current,
+    pageSize: page.tablePaginationOption.pageSize,
+    totalCount: ingressGatewayGroup?.ingressGateways.totalCount ?? 0,
+    isStale:
+      !ingressGatewayGroup ||
+      deferredVariables.offset !== page.variables.offset ||
+      deferredVariables.limit !== page.variables.limit,
+    onChangePage: (current) => page.setTablePaginationOption({ current }),
+  });
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">

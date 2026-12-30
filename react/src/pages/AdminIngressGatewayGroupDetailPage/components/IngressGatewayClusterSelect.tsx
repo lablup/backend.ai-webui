@@ -9,7 +9,7 @@ import {
   useDebouncedDeferredValue,
   useLazyOffsetPageQuery,
 } from 'backend.ai-ui';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
 
@@ -25,6 +25,8 @@ interface IngressGatewayClusterSelectProps {
   value?: string;
   onChange?: (value: string | undefined) => void;
   onSelectNamespace: (namespace: string) => void;
+  /** `true` once the cluster list is read and the field is on screen. */
+  onReadyChange: (ready: boolean) => void;
 }
 
 const IngressGatewayClusterSelect: React.FC<
@@ -34,6 +36,7 @@ const IngressGatewayClusterSelect: React.FC<
   value,
   onChange,
   onSelectNamespace,
+  onReadyChange,
   ...selectProps
 }) => {
   'use memo';
@@ -95,6 +98,12 @@ const IngressGatewayClusterSelect: React.FC<
       (ingressGateway) => ingressGateway.executionEnvironmentId,
     ),
   );
+  const reportReady = useEffectEvent(onReadyChange);
+  useEffect(() => {
+    reportReady(true);
+    return () => reportReady(false);
+  }, []);
+
   const options = (paginationData ?? []).map((cluster) => {
     const reason = taken.has(cluster.entityId)
       ? t('ingressGatewayGroup.ClusterHasIngressGateway')

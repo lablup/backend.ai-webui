@@ -212,6 +212,22 @@ describe('DeploymentDetailPage addresses tab', () => {
       ).toHaveAttribute('href', '/project/vision/app-addresses/address-2');
     },
   );
+
+  it('goes to the last page when the rows of its page are gone', async () => {
+    const { pending, answer } = renderPage(`${PATH}?tab=addresses&current=2`);
+    const past = tabData([]);
+    past.data.deployment.ingressFrontends.totalCount = 10;
+    await answer('DeploymentAddressTableQuery', past);
+
+    await waitFor(() =>
+      expect(
+        pending('DeploymentAddressTableQuery')[0]?.request.variables.offset,
+      ).toBe(0),
+    );
+    await waitFor(() =>
+      expect(window.location.search).not.toContain('current=2'),
+    );
+  });
 });
 
 describe('DeploymentDetailPage addresses polling', () => {

@@ -8,6 +8,7 @@ import type {
   IngressGatewayGroupAddressListQuery,
 } from '../../../__generated__/IngressGatewayGroupAddressListQuery.graphql';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { FRONTEND_STATE_COLORS } from '../helper/frontendStateColors';
 import {
   BAIBadge,
@@ -17,6 +18,7 @@ import {
   BAITable,
   BAIText,
 } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -75,6 +77,15 @@ const IngressGatewayGroupAddressList: React.FC<
         ? { fetchKey, fetchPolicy: 'network-only' }
         : { fetchPolicy: 'store-and-network' },
     );
+  useLastPageFallback({
+    current: page.tablePaginationOption.current,
+    pageSize: page.tablePaginationOption.pageSize,
+    totalCount: ingressGatewayGroup?.ingressFrontends.totalCount ?? 0,
+    // The filter too: each filter has its own count.
+    isStale:
+      !ingressGatewayGroup || !_.isEqual(deferredVariables, page.variables),
+    onChangePage: (current) => page.setTablePaginationOption({ current }),
+  });
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">

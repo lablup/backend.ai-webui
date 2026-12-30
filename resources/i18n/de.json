@@ -2487,7 +2487,7 @@
     "TcpPorts": "TCP-Ports",
     "Unlink": "Entfernen",
     "UnlinkDescription": "Vorhandene Adressen und Zugriffstoken bleiben erhalten, neue Adressen können nicht erstellt werden.",
-    "UnlinkDomainDescription": "Auch die Projekte dieser Domäne können diese Gruppe nicht mehr nutzen.",
+    "UnlinkDomainDescription": "Vorhandene Adressen und Zugriffstoken bleiben erhalten, neue Adressen können nicht erstellt werden. Auch die Projekte dieser Domäne können diese Gruppe nicht mehr nutzen.",
     "UnlinkTitle": "Freigabe für {{name}} entfernen?",
     "Unlinked": "Freigabe entfernt.",
     "Unusable": "Nicht möglich",

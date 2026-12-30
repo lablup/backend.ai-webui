@@ -2486,7 +2486,7 @@
     "TcpPorts": "Ports TCP",
     "Unlink": "Retirer",
     "UnlinkDescription": "Les adresses et jetons d’accès existants sont conservés, et aucune nouvelle adresse ne peut être créée.",
-    "UnlinkDomainDescription": "Les projets de ce domaine ne pourront plus utiliser ce groupe.",
+    "UnlinkDomainDescription": "Les adresses et jetons d’accès existants sont conservés, et aucune nouvelle adresse ne peut être créée. Les projets de ce domaine ne pourront plus utiliser ce groupe.",
     "UnlinkTitle": "Retirer l’accès de {{name}} ?",
     "Unlinked": "Accès retiré.",
     "Unusable": "Impossible",

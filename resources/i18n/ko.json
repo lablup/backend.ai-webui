@@ -2487,7 +2487,7 @@
     "TcpPorts": "TCP 포트",
     "Unlink": "해제",
     "UnlinkDescription": "이미 있는 주소와 접근 토큰은 유지되고 새 주소는 만들 수 없습니다.",
-    "UnlinkDomainDescription": "이 도메인의 프로젝트도 이 group 을 쓸 수 없게 됩니다.",
+    "UnlinkDomainDescription": "이미 있는 주소와 접근 토큰은 유지되고 새 주소는 만들 수 없습니다. 이 도메인의 프로젝트도 이 group 을 쓸 수 없게 됩니다.",
     "UnlinkTitle": "{{name}} 의 허용을 해제하시겠습니까?",
     "Unlinked": "허용을 해제했습니다.",
     "Unusable": "불가",
