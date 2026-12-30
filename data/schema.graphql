@@ -14397,7 +14397,7 @@ type Mutation {
   createIngressFrontend(ingressId: UUID!, input: CreateIngressFrontendInput!): IngressFrontend!
 
   """
-  Added in 27.01.0. Update the name and port of an ingress frontend of a deployment, which keeps its id and tokens and waits to be applied. The caller needs the update permission of the deployment. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field, and a releasing ingress frontend answers a conflict. An ingress gateway group that is no longer allowed and an ingress frontend of a session answer a bad request.
+  Added in 27.01.0. Update the name and port of an ingress frontend of a deployment, which keeps its id and tokens and waits to be applied. The caller needs the update permission of the ingress. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field, and a releasing ingress frontend answers a conflict. An ingress gateway group that is no longer allowed and an ingress frontend of a session answer a bad request.
   """
   updateIngressFrontend(id: UUID!, input: UpdateIngressFrontendInput!): IngressFrontend!
 
@@ -14407,7 +14407,7 @@ type Mutation {
   purgeIngressAccessToken(id: UUID!): IngressAccessToken!
 
   """
-  Added in 27.01.0. Release an ingress frontend of a deployment: it becomes `RELEASING` and is removed once its address is closed. The caller needs the update permission of the deployment. A releasing ingress frontend answers a conflict.
+  Added in 27.01.0. Release an ingress frontend of a deployment: it becomes `RELEASING` and is removed once its address is closed. The caller needs the update permission of the ingress. A releasing ingress frontend answers a conflict.
   """
   purgeIngressFrontend(id: UUID!): IngressFrontend!
 

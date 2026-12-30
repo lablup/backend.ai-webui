@@ -559,6 +559,36 @@ describe('AppAddressDetailPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('goes to the address list after a release without the deployment', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage({ isDeploymentReadable: false });
+    const dialog = await openDialog(user, /appAddress.Release/);
+    await user.type(dialog.getByRole('textbox'), 'qwen3-chat');
+    await user.click(
+      dialog.getByRole('button', { name: 'appAddress.Release' }),
+    );
+    const mutation = await findMutation(
+      page.environment,
+      'AppAddressReleaseModalMutation',
+    );
+    page.state.isMissing = true;
+    await act(async () => {
+      page.environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    await resolvePending(
+      page.environment,
+      'AppAddressDetailPageQuery',
+      page.resolvePage,
+    );
+
+    await waitFor(() =>
+      expect(page.location()?.pathname).toBe('/project/default/app-addresses'),
+    );
+  }, 15000);
+
   it('edits and releases by the permission on the ingress alone', async () => {
     const { environment } = await renderPage(
       { isDeploymentReadable: false },

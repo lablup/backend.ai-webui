@@ -41,6 +41,7 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
   const environment = useRelayEnvironment();
   // Set when a read fails, so that the change it would show is read again.
   const [needsRead, setNeedsRead] = useState(false);
+  const [needsAppsRead, setNeedsAppsRead] = useState(false);
 
   const { project } = useFragment(
     graphql`
@@ -86,7 +87,10 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
       deploymentAddressAddButtonQuery,
       { deploymentId },
       { fetchPolicy: 'network-only' },
-    ).subscribe({ error: () => setNeedsRead(true) });
+    ).subscribe({
+      complete: () => setNeedsAppsRead(false),
+      error: () => setNeedsAppsRead(true),
+    });
   };
 
   return (
@@ -117,7 +121,7 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
               projectName={project?.name}
               page={page}
               isLoading={deferredVariables !== variables}
-              needsRead={needsRead}
+              needsRead={needsRead || needsAppsRead}
               onReread={reread}
             />
           </Suspense>

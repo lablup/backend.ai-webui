@@ -2991,7 +2991,7 @@
     "FilterByPermissionType": "権限タイプで絞り込む",
     "GrantedAt": "付与日時",
     "Inactive": "非アクティブ",
-    "IngressPermissionDescription": "読み取り: アプリとアクセストークンの表示。更新: アプリを開くこと、アクセストークンの管理、アドレスの追加、編集、解放。",
+    "IngressPermissionDescription": "読み取り: アプリとアクセストークンの表示。更新: アプリを開くこと、アクセストークンの管理、アドレスの追加、編集、解除。",
     "NoPermissionsToDisplay": "表示する権限がありません",
     "NoRolesToDisplay": "表示するロールがありません",
     "NoUsersAssigned": "割り当てられたユーザーがいません",

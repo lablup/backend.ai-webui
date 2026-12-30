@@ -2993,7 +2993,7 @@
     "FilterByPermissionType": "依權限類型篩選",
     "GrantedAt": "授予時間",
     "Inactive": "非活躍",
-    "IngressPermissionDescription": "讀取：檢視應用程式和存取權杖。修改：開啟應用程式、管理存取權杖，以及新增、編輯和釋放位址。",
+    "IngressPermissionDescription": "讀取：檢視應用程式和存取權杖。修改：開啟應用程式、管理存取權杖，以及新增、編輯和解除位址。",
     "NoPermissionsToDisplay": "沒有可顯示的權限",
     "NoRolesToDisplay": "沒有可顯示的角色",
     "NoUsersAssigned": "沒有已分配的使用者",

@@ -6,12 +6,13 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import { BAIApp } from '../../app-shim';
 import DeploymentDetailPage from './DeploymentDetailPage';
+import { deploymentAddressAddButtonQuery } from './components/DeploymentAddressAddButton';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
-import { RelayEnvironmentProvider } from 'react-relay';
+import { fetchQuery, RelayEnvironmentProvider } from 'react-relay';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -302,6 +303,25 @@ describe('DeploymentDetailPage addresses polling', () => {
     expect(pending(NAME)).toHaveLength(0);
   });
 
+  it('reads again after the read of the apps alone fails', async () => {
+    const page = renderPage();
+    const { pending, answer } = page;
+    await answer(NAME, PENDING);
+    await answerButton(page);
+
+    await advance(5_000);
+    await answer(BUTTON, new Error('offline'));
+    await answer(NAME, tabData([ADDRESSES[0]]));
+
+    await advance(5_000);
+    expect(pending(NAME)).toHaveLength(1);
+    await answer(BUTTON, buttonData({}));
+    await answer(NAME, tabData([ADDRESSES[0]]));
+
+    await advance(10_000);
+    expect(pending(NAME)).toHaveLength(0);
+  });
+
   it('keeps the table after a failed read and reads again', async () => {
     const { pending, answer } = renderPage();
     await answer(NAME, PENDING);
@@ -532,6 +552,49 @@ describe('DeploymentDetailPage adding an address', () => {
 
     const mutation = await submit();
     expect(mutation.request.variables.ingressId).toBe('ingress-2');
+  });
+
+  it.each([
+    ['one of them is released', [TWO_APPS[1]]],
+    ['all are released', []],
+    [
+      'another app appears',
+      [...TWO_APPS, { ingressId: 'ingress-3', targetPort: 7000 }],
+    ],
+  ])('keeps the typed name and the picked app when %s', async (_name, next) => {
+    const page = await openForm('qwen3-chat', { apps: TWO_APPS });
+    const { user, dialog, pending, submit } = page;
+    await user.click(dialog.getByRole('button', { name: /appAddress\.App/ }));
+    await user.click((await screen.findAllByRole('option'))[0]);
+
+    // The read of a poll; the permissions of the new apps are still read.
+    await act(async () => {
+      fetchQuery(
+        page.environment,
+        deploymentAddressAddButtonQuery,
+        { deploymentId: 'deployment-0000' },
+        { fetchPolicy: 'network-only' },
+      ).subscribe({});
+    });
+    await page.answer(BUTTON, buttonData({ apps: next }));
+    await waitFor(() => expect(pending(PERMISSION)).toHaveLength(1));
+    const name = () =>
+      dialog.getByRole('textbox', { name: 'appAddress.AddressName' });
+    expect(name()).toHaveValue('qwen3-chat');
+
+    // The answer takes the update permission away.
+    await page.answer(PERMISSION, {
+      data: next.length
+        ? {
+            myHeldPermissions: {
+              items: next.map(() => ({ permissions: ['READ'] })),
+            },
+          }
+        : {},
+    });
+    expect(name()).toHaveValue('qwen3-chat');
+    const mutation = await submit();
+    expect(mutation.request.variables.ingressId).toBe('ingress-1');
   });
 
   it('requires the group while the list is still read', async () => {

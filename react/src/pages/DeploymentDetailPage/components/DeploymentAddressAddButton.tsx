@@ -5,7 +5,9 @@
 import type { DeploymentAddressAddButtonPermissionQuery } from '../../../__generated__/DeploymentAddressAddButtonPermissionQuery.graphql';
 import type { DeploymentAddressAddButtonQuery } from '../../../__generated__/DeploymentAddressAddButtonQuery.graphql';
 import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
-import DeploymentAddressAddModal from './DeploymentAddressAddModal';
+import DeploymentAddressAddModal, {
+  type DeploymentApp,
+} from './DeploymentAddressAddModal';
 import {
   BAIButton,
   BAIUnmountAfterClose,
@@ -14,6 +16,7 @@ import {
 } from 'backend.ai-ui';
 import { sortBy, uniqBy } from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -46,12 +49,20 @@ const DeploymentAddressAddButton: React.FC<DeploymentAddressAddButtonProps> = ({
   'use memo';
   const { t } = useTranslation();
   const [isAdding, { toggle: toggleAdd }] = useToggle(false);
+  // What the dialog opened with; a later read does not change it.
+  const [opened, setOpened] = useState<{
+    projectId: string;
+    apps: ReadonlyArray<DeploymentApp>;
+  } | null>(null);
 
-  const { deployment } = useLazyLoadQuery<DeploymentAddressAddButtonQuery>(
-    deploymentAddressAddButtonQuery,
-    { deploymentId },
-    { fetchPolicy: 'store-and-network' },
-  );
+  const { deployment: latestDeployment } =
+    useLazyLoadQuery<DeploymentAddressAddButtonQuery>(
+      deploymentAddressAddButtonQuery,
+      { deploymentId },
+      { fetchPolicy: 'store-and-network' },
+    );
+  // Deferred, so that reading the permissions of new apps hides nothing.
+  const deployment = useDeferredValue(latestDeployment);
   // Sorted, so that a new address does not change the permission query.
   const apps = sortBy(
     uniqBy(deployment?.ingressFrontends.items ?? [], 'ingressId'),
@@ -87,10 +98,12 @@ const DeploymentAddressAddButton: React.FC<DeploymentAddressAddButtonProps> = ({
   const allowedApps = apps.filter((_app, index) =>
     myHeldPermissions?.items[index]?.permissions.includes('UPDATE'),
   );
-  if (!deployment || (apps.length && !allowedApps.length)) return null;
+  const isHidden = !deployment || (apps.length > 0 && allowedApps.length === 0);
+  // An open dialog stays, with what is typed in it.
+  if (isHidden && !isAdding) return null;
 
   const disabledReason =
-    isDeploymentInStoppedCategory(deployment.state) ||
+    isDeploymentInStoppedCategory(deployment?.state) ||
     isDeploymentTerminationRequested(deployment)
       ? t('deployment.DeploymentStopped')
       : !apps.length
@@ -99,26 +112,36 @@ const DeploymentAddressAddButton: React.FC<DeploymentAddressAddButtonProps> = ({
 
   return (
     <>
-      <BAIButton
-        type="primary"
-        icon={<PlusIcon />}
-        disabled={!!disabledReason}
-        title={disabledReason}
-        onClick={toggleAdd}
-      >
-        {t('appAddress.AddAddress')}
-      </BAIButton>
-      <BAIUnmountAfterClose>
-        <DeploymentAddressAddModal
-          open={isAdding}
-          projectId={deployment.projectId}
-          apps={allowedApps}
-          onRequestClose={(success) => {
+      {isHidden ? null : (
+        <BAIButton
+          type="primary"
+          icon={<PlusIcon />}
+          disabled={!!disabledReason}
+          title={disabledReason}
+          onClick={() => {
+            setOpened({
+              projectId: deployment.projectId,
+              apps: allowedApps,
+            });
             toggleAdd();
-            if (success) onAdded();
           }}
-        />
-      </BAIUnmountAfterClose>
+        >
+          {t('appAddress.AddAddress')}
+        </BAIButton>
+      )}
+      {opened ? (
+        <BAIUnmountAfterClose>
+          <DeploymentAddressAddModal
+            open={isAdding}
+            projectId={opened.projectId}
+            apps={opened.apps}
+            onRequestClose={(success) => {
+              toggleAdd();
+              if (success) onAdded();
+            }}
+          />
+        </BAIUnmountAfterClose>
+      ) : null}
     </>
   );
 };

@@ -13,4 +13,4 @@
 - Only the personal list has a user column: the email for the viewer, else the ID, with no per-row user query.
 - A token text is answered once. It is blanked in the Relay store, and its dialog is the page's own, so a new or failed read of the address does not close it.
 - A refused read of the ingress is shown inside the token tab; other errors reach the tab's error boundary.
-- After a release from this page, the page goes to the deployment once the address is gone. A failed read after a change is retried.
+- After a release from this page, the page goes to the deployment, or to the project's `app-addresses` list when the deployment cannot be read, once the address is gone. A failed read after a change is retried.

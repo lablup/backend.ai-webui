@@ -2991,7 +2991,7 @@
     "FilterByPermissionType": "按权限类型筛选",
     "GrantedAt": "授予时间",
     "Inactive": "非活跃",
-    "IngressPermissionDescription": "读取：查看应用和访问令牌。修改：打开应用、管理访问令牌，以及添加、编辑和释放地址。",
+    "IngressPermissionDescription": "读取：查看应用和访问令牌。修改：打开应用、管理访问令牌，以及添加、编辑和解除地址。",
     "NoPermissionsToDisplay": "没有可显示的权限",
     "NoRolesToDisplay": "没有可显示的角色",
     "NoUsersAssigned": "没有已分配的用户",

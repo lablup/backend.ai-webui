@@ -23,7 +23,7 @@ interface AppAddressActionsProps {
   /** A deployment's address; a session's one does not change here. */
   frontendFrgmt: AppAddressActions_frontend$key;
   onUpdated: () => void;
-  /** `returnPath` is the target's page, where to go once the address is gone. */
+  /** `returnPath` is where to go once the address is gone. */
   onReleased: (returnPath: string) => void;
 }
 
@@ -139,7 +139,14 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
           onRequestClose={toggleRelease}
           onReleased={() => {
             toggleRelease();
-            onReleased(buildProjectPath(`deployments/${frontend.entityId}`));
+            // A caller who cannot read the deployment goes to the list.
+            onReleased(
+              buildProjectPath(
+                deployment
+                  ? `deployments/${frontend.entityId}`
+                  : 'app-addresses',
+              ),
+            );
           }}
         />
       </BAIUnmountAfterClose>
