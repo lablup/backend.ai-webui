@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { checkEndpoint, normalizeEndpoint } from './electronEndpoint';
+import { checkEndpoint, normalizeEndpoint } from './loginEndpoint';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./loginSessionAuth', () => ({ loadConfigFromWebServer: vi.fn() }));
