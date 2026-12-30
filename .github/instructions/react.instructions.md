@@ -167,7 +167,8 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
     `null` record as "create".
   - A modal that reloads takes `onReload` (the opener's `loadQuery`) and calls it from an
     event handler with `{ ...queryRef.variables, …changes }` and a fetch policy:
-    `{ fetchPolicy: 'network-only' }` for a refresh and after a mutation. It reads
+    `{ fetchPolicy: 'network-only' }` for a refresh and after a mutation that
+    reloads (ADR 0074 says which do). It reads
     `usePreloadedQuery(Query, useDeferredValue(queryRef))` and shows
     `deferredQueryRef !== queryRef` as its loading state. A failed reload throws to the same
     boundary and unmounts everything under it, the open modal included: keep one-time or

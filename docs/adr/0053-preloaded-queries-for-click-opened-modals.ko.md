@@ -97,7 +97,7 @@ sequenceDiagram
 ### 4. modal 안의 reload는 `onReload`를 거친다
 
 - **`onReload` prop**: query를 reload하는 modal(filter, order, page, refresh, mutation 이후)은 `onReload: (variables: Query['variables'], options?: UseQueryLoaderLoadQueryOptions) => void`를 받는다. opener가 자신의 `loadQuery`를 넘긴다.
-- **Reload call**: modal의 event handler가 `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })`를 호출하고, fetch policy를 항상 넘긴다. 기본값 `'store-or-network'`는 이미 store에 있는 variables에 대해 request를 보내지 않기 때문이다. refresh와 mutation 이후의 reload는 `'network-only'`를 넘긴다. filter, order, page 변경은 `'network-only'`나 `'store-and-network'`를 넘긴다. modal은 render나 effect에서 reload를 시작하지 않는다.
+- **Reload call**: modal의 event handler가 `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })`를 호출하고, fetch policy를 항상 넘긴다. 기본값 `'store-or-network'`는 이미 store에 있는 variables에 대해 request를 보내지 않기 때문이다. refresh와 mutation 이후의 reload는 `'network-only'`를 넘긴다. 어떤 mutation이 reload하는지는 [ADR 0074](0074-store-updates-after-a-relay-mutation.ko.md)가 정한다. filter, order, page 변경은 `'network-only'`나 `'store-and-network'`를 넘긴다. modal은 render나 effect에서 reload를 시작하지 않는다.
 - **Previous result**: modal은 `usePreloadedQuery(Query, useDeferredValue(queryRef))`로 읽으므로, 다음 결과를 load하는 동안 이전 결과가 화면에 남는다. `deferredQueryRef !== queryRef`가 modal의 loading 상태다. `RouteSchedulingHistoryModal`이 이렇게 reload한다.
 
 ### 5. #11905가 전환하는 modal
