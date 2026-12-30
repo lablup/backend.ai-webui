@@ -2360,6 +2360,7 @@
     "UsesSSL": "使用 SSL"
   },
   "ingressGroup": {
+    "Address": "地址",
     "Addresses": "地址",
     "AllowedClientIps": "允许的 IP",
     "AllowedClientIpsHelp": "留空表示不限制。仅适用于端口模式的地址。",
@@ -2377,6 +2378,7 @@
     "DeleteHasIngress": "该组仍有已注册的 ingress。请先删除。",
     "DeleteIngressGroup": "删除 ingress 组",
     "Deleted": "已删除 ingress 组。",
+    "Deployment": "部署",
     "DetailTitle": "ingress 组详情",
     "Domain": "域名",
     "DomainChangeDescription": "原地址将无法访问。访问令牌保持不变。",
@@ -2396,6 +2398,7 @@
     "NameTaken": "该名称已被使用。",
     "NameTooLong": "名称最多 {{max}} 个字符。",
     "Network": "网络",
+    "NoAddress": "无地址",
     "NoRestriction": "不限制",
     "NotFound": "找不到该 ingress 组。",
     "NotSet": "未设置",
@@ -2404,6 +2407,7 @@
     "PortError_limit": "端口过多：包括 443 在内最多 64 个。",
     "PortError_range": "端口必须在 1 到 65535 之间。",
     "PortError_tcp443": "443 不能作为 TCP 端口。",
+    "PortNumber": "端口 {{port}}",
     "PortsHelp": "端口用逗号分隔，范围写作 10000-10010。包括 443 在内最多 64 个，443 不能作为 TCP 端口。",
     "Public": "公开",
     "Purpose": "用途",
@@ -2411,9 +2415,17 @@
     "PurposeHelp": "创建后无法更改。任何人都可以访问公开组。",
     "RegistrationRequired": "需要注册",
     "SearchByName": "按名称搜索",
+    "Session": "会话",
     "SetAsDefault": "设为“{{purpose}}”的默认组",
+    "State_APPLIED": "已生效",
+    "State_FAILED": "失败",
+    "State_PENDING": "等待中",
+    "State_RELEASING": "释放中",
+    "Status": "状态",
+    "Target": "目标",
     "TcpPorts": "TCP 端口",
-    "Updated": "已更新 ingress 组。"
+    "Updated": "已更新 ingress 组。",
+    "ViewAddresses": "查看地址"
   },
   "inputLimit": {
     "4to32chars": "(4~32个字符)",

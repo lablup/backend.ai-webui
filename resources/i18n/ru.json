@@ -2358,6 +2358,7 @@
     "UsesSSL": "Использует SSL"
   },
   "ingressGroup": {
+    "Address": "Адрес",
     "Addresses": "Адреса",
     "AllowedClientIps": "Разрешённые IP клиентов",
     "AllowedClientIpsHelp": "Пусто означает отсутствие ограничений. Действует только для адресов в режиме портов.",
@@ -2375,6 +2376,7 @@
     "DeleteHasIngress": "В этой группе ещё зарегистрирован ingress. Сначала удалите его.",
     "DeleteIngressGroup": "Удалить группу ingress",
     "Deleted": "Группа ingress удалена.",
+    "Deployment": "Развёртывание",
     "DetailTitle": "Сведения о группе ingress",
     "Domain": "Домен",
     "DomainChangeDescription": "Прежние адреса станут недоступны. Токены доступа сохраняются.",
@@ -2394,6 +2396,7 @@
     "NameTaken": "Это имя уже используется.",
     "NameTooLong": "Имя может содержать до {{max}} символов.",
     "Network": "Сеть",
+    "NoAddress": "Нет адреса",
     "NoRestriction": "Без ограничений",
     "NotFound": "Группа ingress не найдена.",
     "NotSet": "Не задан",
@@ -2402,6 +2405,7 @@
     "PortError_limit": "Слишком много портов: до 64, включая 443.",
     "PortError_range": "Порт должен быть от 1 до 65535.",
     "PortError_tcp443": "Порт 443 не может быть TCP-портом.",
+    "PortNumber": "порт {{port}}",
     "PortsHelp": "Разделяйте порты запятыми; диапазон записывается как 10000-10010. До 64 портов, включая 443. Порт 443 не может быть TCP-портом.",
     "Public": "Публичная",
     "Purpose": "Назначение",
@@ -2409,9 +2413,17 @@
     "PurposeHelp": "Нельзя изменить после создания. К публичной группе может обратиться любой.",
     "RegistrationRequired": "Требуется регистрация",
     "SearchByName": "Поиск по имени",
+    "Session": "Сессия",
     "SetAsDefault": "Сделать группой по умолчанию для «{{purpose}}»",
+    "State_APPLIED": "Применён",
+    "State_FAILED": "Ошибка",
+    "State_PENDING": "Ожидает",
+    "State_RELEASING": "Освобождается",
+    "Status": "Состояние",
+    "Target": "Цель",
     "TcpPorts": "Порты TCP",
-    "Updated": "Группа ingress обновлена."
+    "Updated": "Группа ingress обновлена.",
+    "ViewAddresses": "Показать адреса"
   },
   "inputLimit": {
     "4to32chars": "(4~32 символа)",

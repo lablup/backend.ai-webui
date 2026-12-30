@@ -2360,6 +2360,7 @@
     "UsesSSL": "Sử dụng SSL"
   },
   "ingressGroup": {
+    "Address": "Địa chỉ",
     "Addresses": "Địa chỉ",
     "AllowedClientIps": "IP máy khách được phép",
     "AllowedClientIpsHelp": "Để trống nghĩa là không hạn chế. Chỉ áp dụng cho địa chỉ ở chế độ cổng.",
@@ -2377,6 +2378,7 @@
     "DeleteHasIngress": "Nhóm này vẫn còn ingress đã đăng ký. Hãy xóa trước.",
     "DeleteIngressGroup": "Xóa nhóm ingress",
     "Deleted": "Đã xóa nhóm ingress.",
+    "Deployment": "Triển khai",
     "DetailTitle": "Chi tiết nhóm ingress",
     "Domain": "Tên miền",
     "DomainChangeDescription": "Không thể truy cập bằng địa chỉ cũ nữa. Token truy cập được giữ nguyên.",
@@ -2396,6 +2398,7 @@
     "NameTaken": "Tên này đã được sử dụng.",
     "NameTooLong": "Tên tối đa {{max}} ký tự.",
     "Network": "Mạng",
+    "NoAddress": "Không có địa chỉ",
     "NoRestriction": "Không hạn chế",
     "NotFound": "Không tìm thấy nhóm ingress.",
     "NotSet": "Chưa thiết lập",
@@ -2404,6 +2407,7 @@
     "PortError_limit": "Quá nhiều cổng: tối đa 64 kể cả 443.",
     "PortError_range": "Cổng phải từ 1 đến 65535.",
     "PortError_tcp443": "443 không thể là cổng TCP.",
+    "PortNumber": "cổng {{port}}",
     "PortsHelp": "Phân tách các cổng bằng dấu phẩy; dải viết là 10000-10010. Tối đa 64 cổng kể cả 443. 443 không thể là cổng TCP.",
     "Public": "Công khai",
     "Purpose": "Mục đích",
@@ -2411,9 +2415,17 @@
     "PurposeHelp": "Không thể thay đổi sau khi tạo. Ai cũng có thể truy cập nhóm công khai.",
     "RegistrationRequired": "Cần đăng ký",
     "SearchByName": "Tìm theo tên",
+    "Session": "Phiên",
     "SetAsDefault": "Đặt làm mặc định cho \"{{purpose}}\"",
+    "State_APPLIED": "Đã áp dụng",
+    "State_FAILED": "Thất bại",
+    "State_PENDING": "Đang chờ",
+    "State_RELEASING": "Đang giải phóng",
+    "Status": "Trạng thái",
+    "Target": "Đích",
     "TcpPorts": "Cổng TCP",
-    "Updated": "Đã cập nhật nhóm ingress."
+    "Updated": "Đã cập nhật nhóm ingress.",
+    "ViewAddresses": "Xem địa chỉ"
   },
   "inputLimit": {
     "4to32chars": "(4~32 ký tự)",

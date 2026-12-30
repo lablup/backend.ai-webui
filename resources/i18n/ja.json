@@ -2360,6 +2360,7 @@
     "UsesSSL": "SSLを使用"
   },
   "ingressGroup": {
+    "Address": "アドレス",
     "Addresses": "アドレス",
     "AllowedClientIps": "許可された IP",
     "AllowedClientIpsHelp": "空欄の場合は制限しません。ポートモードのアドレスにのみ適用されます。",
@@ -2377,6 +2378,7 @@
     "DeleteHasIngress": "このグループには ingress が登録されています。先に削除してください。",
     "DeleteIngressGroup": "ingress グループを削除",
     "Deleted": "ingress グループを削除しました。",
+    "Deployment": "デプロイメント",
     "DetailTitle": "ingress グループの詳細",
     "Domain": "ドメイン",
     "DomainChangeDescription": "以前のアドレスではアクセスできなくなります。アクセストークンは維持されます。",
@@ -2396,6 +2398,7 @@
     "NameTaken": "この名前はすでに使用されています。",
     "NameTooLong": "名前は {{max}} 文字以内で入力してください。",
     "Network": "ネットワーク",
+    "NoAddress": "アドレスなし",
     "NoRestriction": "制限なし",
     "NotFound": "ingress グループが見つかりません。",
     "NotSet": "未設定",
@@ -2404,6 +2407,7 @@
     "PortError_limit": "ポートが多すぎます。443 を含めて 64 個までです。",
     "PortError_range": "ポートは 1 から 65535 までです。",
     "PortError_tcp443": "443 は TCP ポートにできません。",
+    "PortNumber": "ポート {{port}}",
     "PortsHelp": "ポートはカンマで区切り、範囲は 10000-10010 のように入力します。443 を含めて 64 個までで、443 は TCP ポートにできません。",
     "Public": "公開",
     "Purpose": "用途",
@@ -2411,9 +2415,17 @@
     "PurposeHelp": "作成後は変更できません。公開グループには誰でもアクセスできます。",
     "RegistrationRequired": "登録が必要",
     "SearchByName": "名前で検索",
+    "Session": "セッション",
     "SetAsDefault": "「{{purpose}}」のデフォルトに設定",
+    "State_APPLIED": "反映済み",
+    "State_FAILED": "失敗",
+    "State_PENDING": "保留中",
+    "State_RELEASING": "解除中",
+    "Status": "状態",
+    "Target": "対象",
     "TcpPorts": "TCP ポート",
-    "Updated": "ingress グループを更新しました。"
+    "Updated": "ingress グループを更新しました。",
+    "ViewAddresses": "アドレスを表示"
   },
   "inputLimit": {
     "4to32chars": "(4~32文字)",

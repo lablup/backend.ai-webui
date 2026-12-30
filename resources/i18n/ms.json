@@ -2358,6 +2358,7 @@
     "UsesSSL": "Menggunakan SSL"
   },
   "ingressGroup": {
+    "Address": "Alamat",
     "Addresses": "Alamat",
     "AllowedClientIps": "IP klien yang dibenarkan",
     "AllowedClientIpsHelp": "Kosong bermaksud tiada sekatan. Hanya terpakai pada alamat dalam mod port.",
@@ -2375,6 +2376,7 @@
     "DeleteHasIngress": "Kumpulan ini masih mempunyai ingress berdaftar. Buang dahulu.",
     "DeleteIngressGroup": "Padam kumpulan ingress",
     "Deleted": "Kumpulan ingress dipadam.",
+    "Deployment": "Deployment",
     "DetailTitle": "Butiran kumpulan ingress",
     "Domain": "Domain",
     "DomainChangeDescription": "Alamat lama tidak lagi boleh digunakan. Token akses dikekalkan.",
@@ -2394,6 +2396,7 @@
     "NameTaken": "Nama ini sudah digunakan.",
     "NameTooLong": "Nama boleh mengandungi sehingga {{max}} aksara.",
     "Network": "Rangkaian",
+    "NoAddress": "Tiada alamat",
     "NoRestriction": "Tiada sekatan",
     "NotFound": "Kumpulan ingress tidak ditemui.",
     "NotSet": "Tidak ditetapkan",
@@ -2402,6 +2405,7 @@
     "PortError_limit": "Terlalu banyak port: sehingga 64 termasuk 443.",
     "PortError_range": "Port mestilah antara 1 hingga 65535.",
     "PortError_tcp443": "443 tidak boleh menjadi port TCP.",
+    "PortNumber": "port {{port}}",
     "PortsHelp": "Asingkan port dengan koma; julat ditulis sebagai 10000-10010. Sehingga 64 port termasuk 443. 443 tidak boleh menjadi port TCP.",
     "Public": "Awam",
     "Purpose": "Tujuan",
@@ -2409,9 +2413,17 @@
     "PurposeHelp": "Tidak boleh diubah selepas dicipta. Sesiapa sahaja boleh mengakses kumpulan awam.",
     "RegistrationRequired": "Pendaftaran diperlukan",
     "SearchByName": "Cari mengikut nama",
+    "Session": "Sesi",
     "SetAsDefault": "Tetapkan sebagai lalai untuk \"{{purpose}}\"",
+    "State_APPLIED": "Digunakan",
+    "State_FAILED": "Gagal",
+    "State_PENDING": "Menunggu",
+    "State_RELEASING": "Sedang dilepaskan",
+    "Status": "Status",
+    "Target": "Sasaran",
     "TcpPorts": "Port TCP",
-    "Updated": "Kumpulan ingress dikemas kini."
+    "Updated": "Kumpulan ingress dikemas kini.",
+    "ViewAddresses": "Lihat alamat"
   },
   "inputLimit": {
     "4to32chars": "(4~32 aksara)",

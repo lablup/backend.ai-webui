@@ -79,7 +79,24 @@ const renderPage = async ({
         isDefault: state.isDefault,
       }),
       IngressPage: () => ({ totalCount: state.ingresses }),
-      IngressFrontendPage: () => ({ totalCount: state.addresses }),
+      // The counts are aliases of `ingressFrontends`; the list is not.
+      IngressFrontendPage: ({ alias }) =>
+        alias
+          ? { totalCount: state.addresses }
+          : {
+              totalCount: 1,
+              items: [
+                {
+                  fieldId: 'f1',
+                  entityType: 'deployment',
+                  appName: null,
+                  targetPort: 9000,
+                  url: null,
+                  state: 'FAILED',
+                  failureReason: 'no ingress on the cluster',
+                },
+              ],
+            },
     });
   render(
     <RelayEnvironmentProvider environment={environment}>
@@ -102,6 +119,11 @@ const renderPage = async ({
   await resolvePending(
     environment,
     'AdminIngressGroupDetailPageQuery',
+    resolveQuery,
+  );
+  await resolvePending(
+    environment,
+    'IngressGroupAddressListQuery',
     resolveQuery,
   );
   return { environment, state, resolveQuery };
@@ -137,12 +159,32 @@ const openDelete = async (
 };
 
 describe('AdminIngressGroupDetailPage', () => {
-  it('shows the settings', async () => {
+  it('shows the settings and the addresses', async () => {
     await renderPage();
 
     expect(await screen.findByText('*.apps.example.com')).toBeInTheDocument();
     expect(screen.getByText('10000-10001')).toBeInTheDocument();
     expect(screen.getByText('10.0.0.0/8')).toBeInTheDocument();
+    expect(await screen.findByText('ingressGroup.NoAddress')).toBeVisible();
+    expect(screen.getByText('no ingress on the cluster')).toBeInTheDocument();
+    expect(
+      screen.getByText('ingressGroup.Deployment, ingressGroup.PortNumber'),
+    ).toBeInTheDocument();
+  });
+
+  it('reads only the failed addresses from the server', async () => {
+    const user = userEvent.setup();
+    const { environment } = await renderPage();
+    await user.click(
+      await screen.findByRole('radio', { name: 'ingressGroup.State_FAILED' }),
+    );
+
+    await waitFor(() =>
+      expect(
+        findMutation(environment, 'IngressGroupAddressListQuery')?.request
+          .variables.filter,
+      ).toEqual({ state: { equals: 'FAILED' } }),
+    );
   });
 
   it('counts the addresses a changed domain moves, and sends only the domain', async () => {
@@ -235,6 +277,15 @@ describe('AdminIngressGroupDetailPage', () => {
     expect(
       findMutation(environment, 'IngressGroupDeleteModalMutation'),
     ).toBeUndefined();
+
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    await user.click(
+      dialog.getByRole('button', { name: 'ingressGroup.ViewAddresses' }),
+    );
+    expect(scrollIntoView.mock.contexts[0]).toHaveTextContent(
+      'ingressGroup.NoAddress',
+    );
   });
 
   it.each([
