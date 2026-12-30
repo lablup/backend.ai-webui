@@ -102,7 +102,7 @@ Choose a preset in **Preset Mode**, then switch to **Advanced Mode**. The form t
 
 The start command, the health check, the runtime parameters and the pre-start actions of the preset are not taken over. If you leave them empty, the values of the [configuration files](deployment_files.md#custom-runtime-config-files) or the runtime's own defaults are used. To run the model exactly as the preset does, enter them yourself. The health check is shown by the ⓘ button, which is only in **Preset Mode**, so note it before you switch. For the others, ask the administrator who made the preset.
 
-The model of a model card is usually not in the **Model Folder** list, which has only your own folders and those of the project. In that case, go back to **Preset Mode** and choose another preset, or ask your administrator for a preset with the values you need.
+If the model you want is not in the **Model Folder** list, go back to **Preset Mode** and choose another preset, or ask your administrator for a preset with the values you need. The list has only your own folders and those of the project.
 
 When you switch back to **Preset Mode**, your changes are lost.
 

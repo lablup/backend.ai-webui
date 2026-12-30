@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…","dateModified":"2026-12-30T07:12:35.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4c2d3e8)">v26.11.0-alpha.0 (4c2d3e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3758d2a)">v26.11.0-alpha.0 (3758d2a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -267,7 +267,7 @@
 <h3 data-bai-block="49" id="deployment-ปรบคาของพรเซต">ปรับค่าของพรีเซ็ต<a class="hash-link" href="#deployment-ปรบคาของพรเซต" aria-label="Direct link to ปรับค่าของพรีเซ็ต">#</a></h3>
 <p data-bai-block="50">เลือกพรีเซ็ตใน <strong>โหมดพรีเซต</strong> แล้วเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong> แบบฟอร์มจะรับอิมเมจ รันไทม์ ทรัพยากร และตัวแปรสภาพแวดล้อมของพรีเซ็ตมาให้แก้ไขได้ โดยตัวพรีเซ็ตเองไม่เปลี่ยน</p>
 <p data-bai-block="51">แบบฟอร์มไม่รับคำสั่งเริ่มต้น การตรวจสอบสุขภาพ พารามิเตอร์รันไทม์ และการกระทำก่อนเริ่มของพรีเซ็ตมาด้วย หากเว้นว่างไว้ ระบบจะใช้ค่าจาก<a href="./deployment_files.html#custom-runtime-config-files">ไฟล์การกำหนดค่า</a>หรือค่าเริ่มต้นของรันไทม์ หากต้องการให้โมเดลทำงานเหมือนกับพรีเซ็ตทุกอย่าง ให้ป้อนค่าเหล่านี้เอง ดูการตรวจสอบสุขภาพได้จากปุ่ม ⓘ ซึ่งมีเฉพาะใน <strong>โหมดพรีเซต</strong> จึงควรจดไว้ก่อนเปลี่ยนโหมด ส่วนค่าอื่น ให้สอบถามผู้ดูแลระบบที่สร้างพรีเซ็ต</p>
-<p data-bai-block="52">รายการ <strong>โฟลเดอร์โมเดล</strong> มักไม่มีโมเดลของการ์ดโมเดล เพราะมีเฉพาะโฟลเดอร์ของคุณและของโปรเจกต์ ในกรณีนี้ ให้กลับไปที่ <strong>โหมดพรีเซต</strong> แล้วเลือกพรีเซ็ตอื่น หรือขอพรีเซ็ตที่มีค่าที่ต้องการจากผู้ดูแลระบบ</p>
+<p data-bai-block="52">หากไม่พบโมเดลที่ต้องการในรายการ <strong>โฟลเดอร์โมเดล</strong> ให้กลับไปที่ <strong>โหมดพรีเซต</strong> แล้วเลือกพรีเซ็ตอื่น หรือขอพรีเซ็ตที่มีค่าที่ต้องการจากผู้ดูแลระบบ รายการนี้มีเฉพาะโฟลเดอร์ของคุณและของโปรเจกต์</p>
 <p data-bai-block="53">เมื่อเปลี่ยนกลับเป็น <strong>โหมดพรีเซต</strong> สิ่งที่แก้ไขไว้จะหายไป</p>
 <p><a id="deployments-page"></a></p>
 <h2 data-bai-block="54" id="deployment-คนหาการปรบใชของคณ">ค้นหาการปรับใช้ของคุณ<a class="hash-link" href="#deployment-คนหาการปรบใชของคณ" aria-label="Direct link to ค้นหาการปรับใช้ของคุณ">#</a></h2>
@@ -300,7 +300,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/deployment/deployment.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
-  <span class="last-updated">อัปเดตล่าสุด 28 ธ.ค. 2569</span>
+  <span class="last-updated">อัปเดตล่าสุด 30 ธ.ค. 2569</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./model_store.html">

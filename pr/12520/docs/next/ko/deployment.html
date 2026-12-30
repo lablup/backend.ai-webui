@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="배포는 모델을 서비스로 실행합니다. 앱은 배포마다 하나씩 생기는 주소인 엔드포인트 URL로 요청을 보냅니다. 모델의 사본인 복제본이 새로 시작되거나 멈춰도 이 주소는 바뀌지 않습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"배포는 모델을 서비스로 실행합니다. 앱은 배포마다 하나씩 생기는 주소인 엔드포인트 URL로 요청을 보냅니다. 모델의 사본인 복제본이 새로 시작되거나 멈춰도 이 주소는 바뀌지 않습니다.","dateModified":"2026-12-28T20:59:10.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"배포는 모델을 서비스로 실행합니다. 앱은 배포마다 하나씩 생기는 주소인 엔드포인트 URL로 요청을 보냅니다. 모델의 사본인 복제본이 새로 시작되거나 멈춰도 이 주소는 바뀌지 않습니다.","dateModified":"2026-12-30T07:12:35.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (4c2d3e8)">v26.11.0-alpha.0 (4c2d3e8)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3758d2a)">v26.11.0-alpha.0 (3758d2a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -267,7 +267,7 @@
 <h3 data-bai-block="49" id="deployment-프리셋-값-바꾸기">프리셋 값 바꾸기<a class="hash-link" href="#deployment-프리셋-값-바꾸기" aria-label="Direct link to 프리셋 값 바꾸기">#</a></h3>
 <p data-bai-block="50"><strong>프리셋 모드</strong>에서 프리셋을 고른 다음 <strong>고급 모드</strong>로 바꿉니다. 프리셋의 이미지, 런타임, 자원, 환경 변수가 채워지며, 필요한 값을 고치면 됩니다. 프리셋 자체는 바뀌지 않습니다.</p>
 <p data-bai-block="51">프리셋의 시작 명령어, 헬스 체크, 런타임 파라미터, 시작 전 작업은 채워지지 않습니다. 비워 두면 <a href="./deployment_files.html#custom-runtime-config-files">설정 파일</a>의 값이나 런타임의 기본값이 쓰입니다. 프리셋과 똑같이 실행하려면 직접 입력합니다. 헬스 체크는 ⓘ 버튼으로 볼 수 있습니다. 이 버튼은 <strong>프리셋 모드</strong>에만 있으므로 모드를 바꾸기 전에 적어 두세요. 나머지는 프리셋을 만든 관리자에게 물어봅니다.</p>
-<p data-bai-block="52"><strong>모델 폴더</strong> 목록에는 내 폴더와 프로젝트의 폴더만 나오므로, 모델 카드의 모델은 대개 없습니다. 이때는 <strong>프리셋 모드</strong>로 돌아가 다른 프리셋을 고르거나, 필요한 값이 든 프리셋을 관리자에게 요청하세요.</p>
+<p data-bai-block="52">찾는 모델이 <strong>모델 폴더</strong> 목록에 없으면 <strong>프리셋 모드</strong>로 돌아가 다른 프리셋을 고르거나, 필요한 값이 든 프리셋을 관리자에게 요청하세요. 이 목록에는 내 폴더와 프로젝트의 폴더만 나옵니다.</p>
 <p data-bai-block="53"><strong>프리셋 모드</strong>로 돌아가면 고친 내용이 사라집니다.</p>
 <p><a id="deployments-page"></a></p>
 <h2 data-bai-block="54" id="deployment-내-배포-찾기">내 배포 찾기<a class="hash-link" href="#deployment-내-배포-찾기" aria-label="Direct link to 내 배포 찾기">#</a></h2>
@@ -300,7 +300,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/deployment/deployment.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 30일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./model_store.html">
