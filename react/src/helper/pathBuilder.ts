@@ -129,6 +129,7 @@ export const MENU_KEY_TO_SCOPE_FEATURE: Record<string, ScopeFeature> = {
   reservoir: { scope: 'admin', featureKey: 'reservoir' },
   scheduler: { scope: 'admin', featureKey: 'scheduler' },
   agent: { scope: 'admin', featureKey: 'agent' },
+  'ingress-group': { scope: 'admin', featureKey: 'ingress-groups' },
   project: { scope: 'admin', featureKey: 'project' },
   settings: { scope: 'admin', featureKey: 'settings' },
   maintenance: { scope: 'admin', featureKey: 'maintenance' },

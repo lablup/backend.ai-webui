@@ -96,6 +96,7 @@ export const VALID_MENU_KEYS = [
   'project-admin-session',
   'project-admin-audit-log',
   'agent',
+  'ingress-group',
   'project',
   'settings',
   'maintenance',
@@ -128,6 +129,7 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
   'project-admin-session',
   'project-admin-audit-log',
   'agent',
+  'ingress-group',
   'project',
   'settings',
   'maintenance',
@@ -390,6 +392,8 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     isSuperAdmin && createAdminMenuItem('admin-audit-log', 'admin-operations'),
     // --- Infrastructure group (superadmin only) ---
     isSuperAdmin && createAdminMenuItem('agent', 'admin-infrastructure'),
+    isSuperAdmin &&
+      createAdminMenuItem('ingress-group', 'admin-infrastructure'),
     isSuperAdmin && createAdminMenuItem('maintenance', 'admin-infrastructure'),
     isSuperAdmin &&
       createAdminMenuItem(

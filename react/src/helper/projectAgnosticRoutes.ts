@@ -54,6 +54,7 @@ export const PROJECT_AGNOSTIC_MENU_KEYS = [
   'admin-audit-log',
   'scheduler',
   'agent',
+  'ingress-group',
   'project',
   'settings',
   'maintenance',
@@ -156,6 +157,10 @@ export const PROJECT_AGNOSTIC_ROUTE_PATHS: Record<
   agent: {
     canonicalPath: '/admin/agent',
     legacyPaths: ['/agent'],
+  },
+  'ingress-group': {
+    canonicalPath: '/admin/ingress-groups',
+    legacyPaths: [],
   },
   project: {
     canonicalPath: '/admin/project',

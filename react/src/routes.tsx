@@ -206,6 +206,13 @@ const RBACManagementPage = React.lazy(
 const AdminSessionPage = React.lazy(
   () => import('./pages/AdminSessionPage/AdminSessionPage'),
 );
+const AdminIngressGroupListPage = React.lazy(
+  () => import('./pages/AdminIngressGroupListPage/AdminIngressGroupListPage'),
+);
+const AdminIngressGroupDetailPage = React.lazy(
+  () =>
+    import('./pages/AdminIngressGroupDetailPage/AdminIngressGroupDetailPage'),
+);
 const AdminRuntimeVariantDetailPage = React.lazy(
   () =>
     import('./pages/AdminRuntimeVariantDetailPage/AdminRuntimeVariantDetailPage'),
@@ -1073,6 +1080,44 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           access: 'superadmin',
           labelKey: 'webui.menu.Resources',
         },
+      },
+      {
+        path: 'ingress-groups',
+        handle: {
+          scope: 'admin',
+          menuKey: 'ingress-group',
+          access: 'superadmin',
+          labelKey: 'webui.menu.IngressGroups',
+        },
+        children: [
+          {
+            index: true,
+            element: (
+              <BAIErrorBoundary>
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <AdminIngressGroupListPage />
+                </Suspense>
+              </BAIErrorBoundary>
+            ),
+            handle: { scope: 'admin', menuKey: 'ingress-group' },
+          },
+          {
+            path: ':ingressGroupId',
+            element: (
+              <BAIErrorBoundary>
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <AdminIngressGroupDetailPage />
+                </Suspense>
+              </BAIErrorBoundary>
+            ),
+            handle: {
+              scope: 'admin',
+              menuKey: 'ingress-group',
+              access: 'superadmin',
+              labelKey: 'ingressGroup.DetailTitle',
+            },
+          },
+        ],
       },
       {
         path: 'project',

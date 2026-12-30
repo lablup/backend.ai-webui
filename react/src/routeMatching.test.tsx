@@ -107,6 +107,11 @@ describe('route-handle access declarations (FR-3383)', () => {
     ['/admin/reservoir', 'superadmin'],
     ['/admin/reservoir/artifact-1', 'superadmin'],
     ['/admin/agent', 'superadmin'],
+    ['/admin/ingress-groups', 'superadmin'],
+    [
+      '/admin/ingress-groups/9f6ef04f-2f8a-4ca8-a1b3-95911f407f92',
+      'superadmin',
+    ],
     // Project-admin subtree.
     ['/project/foo/admin/users', 'projectAdmin'],
     ['/project/foo/admin/audit-log', 'projectAdmin'],
