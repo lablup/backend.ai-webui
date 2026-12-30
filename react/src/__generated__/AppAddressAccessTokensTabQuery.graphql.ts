@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ca4f7336faa2db7c4b21477dddff8cbb>>
+ * @generated SignedSource<<5434fa6bb5ea6a00ff75c1676f8f8e24>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -34,6 +34,7 @@ export type AppAddressAccessTokensTabQuery$data = {
         readonly createdAt: string;
         readonly expiresAt: string | null | undefined;
         readonly fieldId: string;
+        readonly userId: string | null | undefined;
       }>;
       readonly totalCount: number;
     };
@@ -134,6 +135,13 @@ v7 = {
           "args": null,
           "kind": "ScalarField",
           "name": "fieldId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "userId",
           "storageKey": null
         },
         {
@@ -388,16 +396,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "061e6b16e03403512fc17cfab40e954c",
+    "cacheID": "3a626e77f3f1f4c8ee6c16a3baf4fc42",
     "id": null,
     "metadata": {},
     "name": "AppAddressAccessTokensTabQuery",
     "operationKind": "query",
-    "text": "query AppAddressAccessTokensTabQuery(\n  $ingressId: UUID!\n  $entityId: UUID!\n  $isDeployment: Boolean!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressAccessTokenOrderBy!]\n) {\n  ingress(id: $ingressId) {\n    accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        expiresAt\n        createdAt\n      }\n    }\n    id\n  }\n  deployment(id: $entityId) @include(if: $isDeployment) {\n    name\n    id\n  }\n  session(id: $entityId) @skip(if: $isDeployment) {\n    name\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
+    "text": "query AppAddressAccessTokensTabQuery(\n  $ingressId: UUID!\n  $entityId: UUID!\n  $isDeployment: Boolean!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressAccessTokenOrderBy!]\n) {\n  ingress(id: $ingressId) {\n    accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        userId\n        expiresAt\n        createdAt\n      }\n    }\n    id\n  }\n  deployment(id: $entityId) @include(if: $isDeployment) {\n    name\n    id\n  }\n  session(id: $entityId) @skip(if: $isDeployment) {\n    name\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1a84aca4f24e4ca42b12ccf7703b9240";
+(node as any).hash = "85a63e8c4717869a67e4527a6746e57c";
 
 export default node;

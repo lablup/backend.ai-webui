@@ -11095,7 +11095,7 @@ type Ingress implements Node {
 }
 
 """
-Added in 27.01.0. A token a program uses to reach the addresses of an ingress. It holds neither the token text nor its hash: the text is in the answer of `createIngressAccessToken` only.
+Added in 27.01.0. A token a program uses to reach the addresses of an ingress. It holds neither the token text nor its hash: the text is in the answer of its create only.
 """
 type IngressAccessToken {
   """
@@ -11106,6 +11106,10 @@ type IngressAccessToken {
   UUID of the ingress. The token is valid on each of its addresses.
   """
   ingressId: UUID!
+  """
+  UUID of the user of a personal token, who created it with `createMyIngressAccessToken`. `null` for another token.
+  """
+  userId: UUID
   """
   Time the token expires. An expired token is still answered. `null` is no expiry, which only a token a deployment group issued has.
   """
@@ -14380,6 +14384,11 @@ type Mutation {
   Added in 27.01.0. Create an access token of an ingress, valid on each address of the ingress. The caller needs the update permission on the ingress. The token text is in the answer once. A time that is not after now or is more than 365 days from now answers a bad request. An ingress being deleted and one whose session or deployment is terminated or being terminated answer a conflict.
   """
   createIngressAccessToken(ingressId: UUID!, input: CreateIngressAccessTokenInput!): CreateIngressAccessTokenPayload!
+
+  """
+  Added in 27.01.0. Create a personal access token of an ingress, which records the caller as its user. The caller needs the update permission on the ingress. The expiry, the token text and the conflicts are those of `createIngressAccessToken`. A request that runs as another user is forbidden.
+  """
+  createMyIngressAccessToken(ingressId: UUID!, input: CreateIngressAccessTokenInput!): CreateIngressAccessTokenPayload!
 
   """
   Added in 27.01.0. Create an ingress frontend of a deployment, waiting to be applied. The caller needs the update permission of the deployment. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field. A port the active revision does not have, a port outside the pool of the ingress gateway group and an ingress gateway group that is not allowed answer a bad request.
