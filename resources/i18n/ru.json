@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Переопределения разрешений инструментов",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Доступ",
+    "AccessGuide": "Браузеры входят по учётной записи, программы используют токен доступа.",
+    "AppAddresses": "Адреса приложений",
+    "FirstPortOfRevision": "Первый порт ревизии",
+    "GroupManagedNote": "Администратор регистрирует группы ingress gateway и разрешает проектам их использовать.",
+    "NotFound": "Адрес приложения не найден.",
+    "Port": "Порт",
+    "PortRange": "Диапазон портов",
+    "PreviousAddressNotice": "Прежний адрес доступен, пока не будет применён новый.",
+    "TargetPort": "Целевой порт"
+  },
   "auditLog": {
     "Action": "Действие",
     "ActorSearchPlaceholder": "Исполнитель (эл. почта)",

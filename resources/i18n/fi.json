@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Työkalun oikeusohitukset",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Käyttö",
+    "AccessGuide": "Selaimet kirjautuvat sisään; ohjelmat käyttävät käyttötunnusta.",
+    "AppAddresses": "Sovellusosoitteet",
+    "FirstPortOfRevision": "Revision ensimmäinen portti",
+    "GroupManagedNote": "Ylläpitäjä rekisteröi ingress gateway -ryhmät ja sallii projektien käyttää niitä.",
+    "NotFound": "Sovellusosoitetta ei löytynyt.",
+    "Port": "Portti",
+    "PortRange": "Porttialue",
+    "PreviousAddressNotice": "Edellinen osoite on käytettävissä, kunnes uusi on otettu käyttöön.",
+    "TargetPort": "Kohdeportti"
+  },
   "auditLog": {
     "Action": "Toiminnon nimi",
     "ActorSearchPlaceholder": "Tekijä (sähköposti)",

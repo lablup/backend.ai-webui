@@ -346,6 +346,18 @@
     "ToolConfig": "Tool Configuration",
     "ToolPermissionOverrides": "Tool Permission Overrides"
   },
+  "appAddress": {
+    "Access": "Access",
+    "AccessGuide": "Browsers sign in; programs use an access token.",
+    "AppAddresses": "App addresses",
+    "FirstPortOfRevision": "First port of the revision",
+    "GroupManagedNote": "An administrator registers ingress gateway groups and allows projects to use them.",
+    "NotFound": "The app address was not found.",
+    "Port": "Port",
+    "PortRange": "Port range",
+    "PreviousAddressNotice": "The previous address stays reachable until the new one is applied.",
+    "TargetPort": "Target port"
+  },
   "auditLog": {
     "Action": "Action",
     "ActorSearchPlaceholder": "Actor (email)",

@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Substitutions de permissions des outils",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Accès",
+    "AccessGuide": "Les navigateurs se connectent ; les programmes utilisent un jeton d’accès.",
+    "AppAddresses": "Adresses d’applications",
+    "FirstPortOfRevision": "Premier port de la révision",
+    "GroupManagedNote": "Un administrateur enregistre les groupes d’ingress gateway et autorise les projets à les utiliser.",
+    "NotFound": "L’adresse de l’application est introuvable.",
+    "Port": "Port",
+    "PortRange": "Plage de ports",
+    "PreviousAddressNotice": "L’adresse précédente reste accessible jusqu’à ce que la nouvelle soit appliquée.",
+    "TargetPort": "Port cible"
+  },
   "auditLog": {
     "Action": "Action",
     "ActorSearchPlaceholder": "Acteur (e-mail)",

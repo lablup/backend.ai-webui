@@ -143,6 +143,9 @@ const DeploymentListPage = React.lazy(
 const DeploymentDetailPage = React.lazy(
   () => import('./pages/DeploymentDetailPage/DeploymentDetailPage'),
 );
+const AppAddressDetailPage = React.lazy(
+  () => import('./pages/AppAddressDetailPage/AppAddressDetailPage'),
+);
 const AdminDeploymentPage = React.lazy(
   () => import('./pages/AdminDeploymentPage/AdminDeploymentPage'),
 );
@@ -442,6 +445,17 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             },
           },
         ],
+      },
+      {
+        path: 'app-addresses/:addressId',
+        element: (
+          <BAIErrorBoundary>
+            <Suspense fallback={<BAISkeleton rows={4} />}>
+              <AppAddressDetailPage />
+            </Suspense>
+          </BAIErrorBoundary>
+        ),
+        handle: { scope: 'project', hideBreadcrumb: true },
       },
       {
         path: 'model-store',

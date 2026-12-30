@@ -11043,6 +11043,9 @@ type IngressFrontend {
   """Type of the target the requests go to: `session` or `deployment`."""
   entityType: String!
 
+  """UUID of the session or the deployment."""
+  entityId: UUID!
+
   """The app of a session. null for a deployment."""
   appName: String
 
@@ -11050,6 +11053,26 @@ type IngressFrontend {
   The port of a deployment that takes the requests. null is the first port of the revision, and it is null for a session.
   """
   targetPort: Int
+
+  """UUID of the ingress gateway group."""
+  ingressGatewayGroupId: UUID!
+
+  """Name of the ingress gateway group."""
+  ingressGatewayGroupName: String!
+
+  """How the requests of the apps of the ingress gateway group are admitted."""
+  ingressGatewayGroupPurpose: IngressGatewayGroupPurpose!
+
+  """
+  The network the addresses of the ingress gateway group are reached from.
+  """
+  ingressGatewayGroupNetwork: IngressGatewayGroupNetwork!
+
+  """Name of the address under the domain of the ingress gateway group."""
+  subdomain: String!
+
+  """Port of the address."""
+  port: Int!
 
   """The address the worker wrote. null when it wrote none."""
   url: String
@@ -21017,6 +21040,11 @@ type Query {
   Added in 27.01.0. Get an ingress gateway group by its UUID. The caller needs the read permission on the ingress gateway group.
   """
   ingressGatewayGroup(id: UUID!): IngressGatewayGroup
+
+  """
+  Added in 27.01.0. Get an ingress frontend by its UUID. The caller needs the read permission of its session or deployment.
+  """
+  ingressFrontend(id: UUID!): IngressFrontend
 
   """
   Added in 27.01.0. Search all ingress gateways (a superadmin, a monitor, or a role with the global read of ingress gateways). With no `limit` the page has 10 ingress gateways. `orderBy` lists the order keys; leaving it out is `createdAt` descending.

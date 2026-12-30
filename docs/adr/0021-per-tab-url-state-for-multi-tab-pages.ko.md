@@ -91,18 +91,19 @@ flowchart TD
 - **Children**: 각 child tab은 자기 URL key를 선언하고, host는 child를 바꾸지 않는다. host는 child의 key를 자기 state로 끌어올리지 않고 prop으로 내려 주지도 않는다.
 - **Callers**:
 
-| Page                           | Tabs                                         |
-| ------------------------------ | -------------------------------------------- |
-| `AdminSessionPage`             | `compute-sessions`, `pending-sessions`       |
-| `EnvironmentPage`              | `image`, `preset`, `registry`                |
-| `ResourcesPage`                | `agents`, `storages`, `resourceGroup`        |
-| `SchedulerPage`                | `profiles`, `fair-share`                     |
-| `StatisticsPage`               | `allocation-history`, `user-session-history` |
-| `DeploymentListPage`           | `model`, `general`                           |
-| `ProjectAdminDeploymentsPage`  | `model`, `general`                           |
-| `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
-| `DeploymentDetailPage`         | `overview`, `revisions`, `replicas`, `auto-scaling` |
-| `AdminIngressGatewayGroupDetailPage`  | `ingressGateways`, `allow`, `addresses`            |
+| Page                                 | Tabs                                                |
+| ------------------------------------ | --------------------------------------------------- |
+| `AdminSessionPage`                   | `compute-sessions`, `pending-sessions`              |
+| `EnvironmentPage`                    | `image`, `preset`, `registry`                       |
+| `ResourcesPage`                      | `agents`, `storages`, `resourceGroup`               |
+| `SchedulerPage`                      | `profiles`, `fair-share`                            |
+| `StatisticsPage`                     | `allocation-history`, `user-session-history`        |
+| `DeploymentListPage`                 | `model`, `general`                                  |
+| `ProjectAdminDeploymentsPage`        | `model`, `general`                                  |
+| `AdminDeploymentPage` (`kind`)       | `model`, `general`                                  |
+| `DeploymentDetailPage`               | `overview`, `revisions`, `replicas`, `auto-scaling` |
+| `AdminIngressGatewayGroupDetailPage` | `ingressGateways`, `allow`, `addresses`             |
+| `AppAddressDetailPage`               | `overview`, `ingress-gateway`                       |
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
 

@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Substituições de permissões de ferramentas",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Acesso",
+    "AccessGuide": "Os navegadores iniciam sessão; os programas usam um token de acesso.",
+    "AppAddresses": "Endereços de aplicações",
+    "FirstPortOfRevision": "Primeira porta da revisão",
+    "GroupManagedNote": "Um administrador regista os grupos de ingress gateway e permite que os projetos os utilizem.",
+    "NotFound": "O endereço da aplicação não foi encontrado.",
+    "Port": "Porta",
+    "PortRange": "Intervalo de portas",
+    "PreviousAddressNotice": "O endereço anterior continua acessível até o novo ser aplicado.",
+    "TargetPort": "Porta de destino"
+  },
   "auditLog": {
     "Action": "Ação",
     "ActorSearchPlaceholder": "Autor (e-mail)",
