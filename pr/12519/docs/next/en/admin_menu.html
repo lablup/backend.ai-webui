@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -185,17 +184,17 @@
 <p><a id="admin-menus"></a></p>
 <h1 data-bai-block="0" id="admin_menu-admin-features">Admin Features<a class="hash-link" href="#admin_menu-admin-features" aria-label="Direct link to Admin Features">#</a></h1>
 <p data-bai-block="1">Superadmins land on the administration pages right after logging in, and move between them and the user pages with <strong>Switch to Admin Console</strong> and <strong>Switch to User Console</strong> in the user menu. While you are on these pages, the sidebar lists only the administration menus. User information registered in Backend.AI is listed under the <strong>Users</strong> menu. A super-admin can see all users&#39; information, and create or deactivate users.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 34.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 33.1</figcaption></figure>
 </p>
 <p><a id="admin-dashboard"></a></p>
 <h2 data-bai-block="3" id="admin_menu-dashboard">Dashboard<a class="hash-link" href="#admin_menu-dashboard" aria-label="Direct link to Dashboard">#</a></h2>
 <p data-bai-block="4">Superadmins can view the system-wide status at a glance from <strong>Dashboard</strong> in the administration sidebar and freely configure which cards to display in the edit sidebar.</p>
 <p data-bai-block="5">Boards, card settings, and the refresh control work the same way as on the user <a href="#admin_menu-dashboard">Dashboard</a>.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 34.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 33.2</figcaption></figure>
 </p>
 <h3 data-bai-block="7" id="admin_menu-admin-only-dashboard-card">Admin-only dashboard card<a class="hash-link" href="#admin_menu-admin-only-dashboard-card" aria-label="Direct link to Admin-only dashboard card">#</a></h3>
 <p data-bai-block="8">The <strong>GPU Utilization by Node</strong> card displays one line per node showing the actual GPU utilization (%) over the time range set on the card. The card gets its data from a <a href="./admin_prometheus_presets.html#prometheus-query-presets">Prometheus query preset</a> that queries GPU utilization. If there is no such preset, click <strong>Create Preset</strong> on the card to open the preset creation dialog with a working query filled in. Only CUDA GPUs are currently supported.</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>Figure 34.3</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>Figure 33.3</figcaption></figure>
 </p>
 <h2 data-bai-block="10" id="admin_menu-rbac-management">RBAC management<a class="hash-link" href="#admin_menu-rbac-management" aria-label="Direct link to RBAC management">#</a></h2>
 <p data-bai-block="11">RBAC (Role-Based Access Control) Management allows superadmins to define roles with fine-grained permissions and assign them to users. You can control which actions specific users are allowed to perform on various resources throughout the Backend.AI system.</p>

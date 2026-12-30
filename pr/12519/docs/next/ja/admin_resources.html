@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">環境設定</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">リソースポリシー</a></li>
     </ul>
@@ -188,12 +187,12 @@
 <p data-bai-block="2">スーパー管理者は、リソース管理ページにアクセスして、現在Backend.AIに接続されているエージェントノードのリストを表示できます。エージェントノードのIP、接続時間、現在実際に使用中のリソースなどを確認できます。エージェントの詳細ドロワーからは、スケジュール可能ステータスの変更やエージェントサービス自体の制御も行えます。</p>
 <p><a id="query-agent-nodes"></a></p>
 <h3 data-bai-block="3" id="admin_resources-エージェントノードの照会">エージェントノードの照会<a class="hash-link" href="#admin_resources-エージェントノードの照会" aria-label="Direct link to エージェントノードの照会">#</a></h3>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 48.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 46.1</figcaption></figure>
 </p>
 <p data-bai-block="5"><strong>接続済み</strong> / <strong>非アクティブ</strong> のセレクターで、現在接続されているエージェントと接続されていない
 エージェントを切り替えて表示できます。非アクティブの一覧には、終了したエージェント、切断されたエージェント、
 再起動中のエージェントがそれぞれのステータスとともに表示されます。</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 48.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 46.2</figcaption></figure>
 </p>
 <p data-bai-block="7">プロパティフィルターでは <strong>ID</strong>、<strong>エンドポイント</strong>、<strong>スケジュール可能</strong> の条件で一覧を絞り込めます。</p>
 <p data-bai-block="8">エージェントのIDをクリックすると、そのノードの正確なリソース使用状況を表示する <strong>エージェント情報</strong> ドロワーが
@@ -202,7 +201,7 @@
 停止または再起動する前にノードで何が実行されているかを確認できます。<strong>セッション</strong> タブでは、
 <strong>実行中</strong> / <strong>終了セッション</strong> のセレクターで、まだノードのリソースを占有しているセッションと、すでに終了した
 セッションを切り替えて表示でき、セッション名をクリックするとそのセッションの詳細が表示されます。</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 48.3</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 46.3</figcaption></figure>
 </p>
 <p data-bai-block="10">ユーザー設定で実験的機能の <strong>セッションリソースグリッド表示</strong> を有効にすると（<a href="./user_settings.html#experimental-features">実験的特徴</a>
 セクションを参照）、<strong>セッション</strong> タブの更新ボタンの横に、<strong>テーブル</strong> と <strong>グリッド</strong> を切り替える <strong>表示モード</strong>
@@ -210,7 +209,7 @@
 表示し、各セルはそのセッションのリアルタイムなリソース使用率に応じて色分けされ、現在の
 <strong>実行中</strong> / <strong>終了セッション</strong> の選択に従います。グリッド自体のコントロールについては、
 <a href="./session_page.html#session-list-view-and-refresh">セッションリストの表示</a> セクションを参照してください。</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 48.4</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 46.4</figcaption></figure>
 </p>
 <p><a id="control-agent-service"></a></p>
 <h3 data-bai-block="12" id="admin_resources-エージェントの起動停止再起動">エージェントの起動・停止・再起動<a class="hash-link" href="#admin_resources-エージェントの起動停止再起動" aria-label="Direct link to エージェントの起動・停止・再起動">#</a></h3>
@@ -220,7 +219,7 @@
 <li data-bai-block="15"><strong>エージェントを停止</strong>: エージェントサービスを停止します。エージェントが <code>ALIVE</code> のときのみ利用できます。</li>
 <li data-bai-block="16"><strong>エージェントを再起動</strong>: エージェントサービスを再起動します。</li>
 </ul>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>図 48.5</figcaption></figure>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>図 46.5</figcaption></figure>
 </p>
 <p data-bai-block="18">いずれの操作でも、対象のエージェントを明示し、このエージェントで実行中のセッションに影響する場合がある旨を警告する
 確認ダイアログが開きます。確認すると要求が送信され、起動・停止・再起動が要求された旨のメッセージが表示された後、
@@ -243,13 +242,13 @@
 <h3 data-bai-block="22" id="admin_resources-エージェントノードのスケジュール可能ステータスの設定">エージェントノードのスケジュール可能ステータスの設定<a class="hash-link" href="#admin_resources-エージェントノードのスケジュール可能ステータスの設定" aria-label="Direct link to エージェントノードのスケジュール可能ステータスの設定">#</a></h3>
 <p data-bai-block="23">エージェントサービスを停止せずに新しいコンピュートセッションがスケジュールされることを防止したい場合があります。その場合、エージェント情報ドロワーの <strong>設定</strong> ボタンからエージェントのスケジュール可能ステータスを無効にできます。これにより、エージェント上の既存のセッションを保持しながら、新しいセッションの作成をブロックできます。</p>
 <p data-bai-block="24"><strong>設定</strong> ボタンをクリックすると <strong>エージェント設定</strong> ダイアログが開きます。同じダイアログで <strong>リソースグループ</strong> フィールドを変更すると、エージェントを別のリソースグループに移動することもできます。</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>図 48.6</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>図 46.6</figcaption></figure>
 </p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="26" id="admin_resources-リソースグループの管理">リソースグループの管理<a class="hash-link" href="#admin_resources-リソースグループの管理" aria-label="Direct link to リソースグループの管理">#</a></h2>
 <p data-bai-block="27">エージェントはリソースグループと呼ばれる単位にグループ化できます。例えば、V100 GPUを搭載したエージェント3台とP100 GPUを搭載したエージェント2台がある場合、2種類のGPUをユーザーに別々に公開するには、V100エージェント3台を1つのリソースグループに、残りのP100エージェント2台を別のリソースグループにグループ化できます。</p>
 <p data-bai-block="28">エージェントのリソースグループを変更する方法については、<a href="#set-schedulable-status-of-agent-nodes">エージェントノードのスケジュール可能ステータスの設定</a>を参照してください。リソースグループ自体は、リソース管理ページのリソースグループタブで管理できます。</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 48.7</figcaption></figure>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 46.7</figcaption></figure>
 </p>
 <p data-bai-block="30">一覧の上にある <strong>アクティブ</strong>、<strong>非アクティブ</strong> ボタンで表示するリソースグループを切り替えられます。その隣の
 プロパティフィルターでは、<strong>名前</strong>、<strong>説明</strong>、<strong>公開</strong>、<strong>デフォルト</strong> で一覧を絞り込めます。</p>
@@ -259,7 +258,7 @@
 複数のリソースグループを選択して <strong>ラベルを追加</strong> をクリックすると、まとめてラベルを付けられます。</p>
 <p><a id="scheduling-methods"></a></p>
 <p data-bai-block="33">リソースグループ名をクリックして<a href="#resource-group-detail-drawer">詳細ドロワー</a>を開き、そこにある <strong>リソースグループの変更</strong> アクションで編集ダイアログを開きます。<strong>スケジューラー</strong> フィールドで、コンピュートセッション作成のスケジューリング方法を選択できます。現在、<code>FIFO</code>、<code>LIFO</code>、<code>DRF</code>、<code>Fair Share</code>の4種類があります。<code>FIFO</code>と<code>LIFO</code>はジョブキューで最初または最後にキューイングされたコンピュートセッションを作成するスケジューリング方法です。<code>DRF</code>はDominant Resource Fairnessの略で、各ユーザーにできるだけ公平にリソースを提供することを目指します。<code>Fair Share</code>は過去の使用パターンに基づいてコンピュートリソースを割り当てます。詳細については、<a href="./admin_scheduler.html#fair-share-scheduler">フェアシェアスケジューラ</a>セクションを参照してください。<strong>アクティブ</strong> をオフにすることでリソースグループを無効化できます。<strong>保存</strong> をクリックすると変更が適用されます。</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 48.8</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 46.8</figcaption></figure>
 </p>
 <p data-bai-block="35">リソースグループ編集ダイアログには以下の追加フィールドが含まれています：</p>
 <ul>
@@ -279,7 +278,7 @@
 <li data-bai-block="42"><strong>保留中のセッションをスキップするために再試行します</strong>: スケジューラがPENDINGセッションをスキップする前に試行する回数です。1つのPENDINGセッションが後続のセッションのスケジューリングを無期限に妨げる状況（Head-of-line blocking、HOL）を防ぐために設定できます。値を指定しない場合は、Etcdのグローバル値（<code>num retries to skip</code>、デフォルトは3回）が使用されます。</li>
 </ul>
 <p data-bai-block="43"><strong>リソースグループの作成</strong> ボタンをクリックして新しいリソースグループを作成できます。他の作成オプションと同様に、既に存在する名前ではリソースグループを作成できません。名前はキー値です。</p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 48.9</figcaption></figure>
+<p><figure data-bai-block="44" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 46.9</figcaption></figure>
 </p>
 <p><a id="delete-resource-group"></a></p>
 <h3 data-bai-block="45" id="admin_resources-リソースグループの削除">リソースグループの削除<a class="hash-link" href="#admin_resources-リソースグループの削除" aria-label="Direct link to リソースグループの削除">#</a></h3>
@@ -301,7 +300,7 @@
 <p><a id="resource-group-detail-drawer"></a></p>
 <h3 data-bai-block="53" id="admin_resources-リソースグループ詳細ドロワー">リソースグループ詳細ドロワー<a class="hash-link" href="#admin_resources-リソースグループ詳細ドロワー" aria-label="Direct link to リソースグループ詳細ドロワー">#</a></h3>
 <p data-bai-block="54">詳細ドロワーでは、リソースグループの設定を一覧で確認し、編集できます。</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>図 48.10</figcaption></figure>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>図 46.10</figcaption></figure>
 </p>
 <p data-bai-block="56"><strong>デフォルトセッションオプション</strong> と <strong>デフォルトデプロイメントオプション</strong> タブには、このリソースグループで
 作成されるセッションやデプロイメントが値を指定しない場合に適用される既定値があります。各セクションには
@@ -321,7 +320,7 @@
 <li data-bai-block="64">ツールバーに選択件数が表示されます。その横の <strong>一括編集</strong>（鉛筆）ボタンをクリックします。</li>
 <li data-bai-block="65"><strong>リソースグループを更新</strong> ダイアログが開きます。</li>
 </ol>
-<p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>図 48.11</figcaption></figure>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>図 46.11</figcaption></figure>
 </p>
 <p data-bai-block="67">ダイアログ上部のアラートには、変更対象となるすべてのリソースグループが並びます。その下には
 <strong>SFTPストレージプロキシ</strong> フィールドがあり、選択したリソースグループのいずれかが既に利用しているプロキシが

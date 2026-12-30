@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -188,7 +187,7 @@
 <p data-bai-block="2">On the Storages tab, you can see what kind of mount volumes (usually NFS) exist.
 Backend.AI provides per-user/per-project quota setting on storage that supports quota management.
 By using this feature, admin can easily manage and monitor the exact amount of storage usage for each user and project based folder.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 49.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 47.1</figcaption></figure>
 </p>
 <p data-bai-block="4">To manage a storage host, click the storage host name in the Storages list. This opens the <strong>Storage Host
 Detail Drawer</strong>, where capacity (quota) and folder permissions are configured.</p>
@@ -198,7 +197,7 @@ Detail Drawer</strong>, where capacity (quota) and folder permissions are config
 storage host. You can open it by clicking the host name in the Storages list. The
 top displays basic information about the host, while the bottom provides tabs for
 configuring folder permissions and capacity (quota).</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>Figure 49.2</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>Figure 47.2</figcaption></figure>
 </p>
 <p data-bai-block="8">The drawer contains the following tabs:</p>
 <ul>
@@ -213,7 +212,7 @@ support quotas, this tab only shows a message that says so.</li>
 <p><a id="project-folder-permission"></a></p>
 <h3 data-bai-block="12" id="admin_storage-project-folder-permissions">Project folder permissions<a class="hash-link" href="#admin_storage-project-folder-permissions" aria-label="Direct link to Project folder permissions">#</a></h3>
 <p data-bai-block="13">The <strong>Project Folder Permissions</strong> tab of the <a href="#storage-host-detail-drawer">Storage Host Detail Drawer</a> lets administrators view and manage the permissions of the project folders created on the selected storage host.</p>
-<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>Figure 49.3</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>Figure 47.3</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
@@ -230,7 +229,7 @@ address. Only the keypair resource policies assigned to that user&#39;s keypairs
 resulting filter tag displays the user&#39;s email address. The <strong>Assigned Keypairs</strong> column then lists the
 user&#39;s keypairs that use each policy, with the main access key marked at the top. Picking another user replaces the existing
 condition instead of adding a second one.</p>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>Figure 49.4</figcaption></figure>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>Figure 47.4</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
@@ -246,12 +245,12 @@ we would like to show how to check current quota setting per-user and how to con
 First, on the Capacity tab, make sure the active sub-tab of the Quota Settings panel is <code>For User</code>. Then, select user you desire to
 check and edit the quota. You can see the quota id that corresponds to user&#39;s id and the configuration already set
 in the table, if you already set the quota.</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="546" /><figcaption>Figure 49.5</figcaption></figure>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="546" /><figcaption>Figure 47.5</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 <p data-bai-block="27">Click the Edit button in the Quota Scope ID column to open the modal for configuring the quota.</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>Figure 49.6</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>Figure 47.6</figcaption></figure>
 </p>
 <!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
@@ -260,7 +259,7 @@ in the table, if you already set the quota.</p>
 <p data-bai-block="30">Setting a quota on project-folder is similar to setting a user quota. The only difference is that you
 set the active sub-tab of the Quota Settings panel to <code>For Project</code> and then select the project, as in
 the picture below. The rest are the same.</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="558" /><figcaption>Figure 49.7</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="558" /><figcaption>Figure 47.7</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
@@ -270,7 +269,7 @@ the picture below. The rest are the same.</p>
 setting is deleted, and the user or project uses the default quota again. The default quota is the
 <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#user-resource-policy">user resource policy</a> or the
 <a href="./admin_resource_policies.html#project-resource-policy">project resource policy</a>.</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="428" /><figcaption>Figure 49.8</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="428" /><figcaption>Figure 47.8</figcaption></figure>
 </p>
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 

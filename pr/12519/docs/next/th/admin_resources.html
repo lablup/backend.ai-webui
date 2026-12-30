@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
     </ul>
@@ -188,17 +187,17 @@
 <p data-bai-block="2">Superadmin สามารถดูรายการโหนดเอเจนต์ที่เชื่อมต่อกับ Backend.AI อยู่ในปัจจุบันได้โดยไปที่หน้าทรัพยากร คุณสามารถตรวจสอบ IP ของโหนดเอเจนต์ เวลาที่เชื่อมต่อ ทรัพยากรที่ใช้งานจริงอยู่ในปัจจุบัน เป็นต้น จากแผงรายละเอียดของเอเจนต์ คุณยังสามารถเปลี่ยนสถานะ schedulable และควบคุมบริการเอเจนต์เองได้</p>
 <p><a id="query-agent-nodes"></a></p>
 <h3 data-bai-block="3" id="admin_resources-สอบถามโหนดเอเจนต">สอบถามโหนดเอเจนต์<a class="hash-link" href="#admin_resources-สอบถามโหนดเอเจนต" aria-label="Direct link to สอบถามโหนดเอเจนต์">#</a></h3>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 48.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 46.1</figcaption></figure>
 </p>
 <p data-bai-block="5">ใช้ตัวเลือก <strong>เชื่อมต่อแล้ว</strong> / <strong>ไม่ทำงาน</strong> เพื่อสลับระหว่างเอเจนต์ที่เชื่อมต่ออยู่ในปัจจุบันกับเอเจนต์ที่ไม่ได้เชื่อมต่อ รายการไม่ทำงานจะครอบคลุมเอเจนต์ที่ยุติแล้ว ที่ขาดการติดต่อ และที่กำลังรีสตาร์ท โดยแสดงสถานะของแต่ละรายการกำกับไว้</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 48.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 46.2</figcaption></figure>
 </p>
 <p data-bai-block="7">คุณสามารถจำกัดรายการด้วยตัวกรองคุณสมบัติ ซึ่งรองรับ <strong>ID</strong>, <strong>จุดสิ้นสุด</strong> และ <strong>จัดตารางได้</strong></p>
 <p data-bai-block="8">คลิก ID ของเอเจนต์เพื่อเปิดแผง <strong>ข้อมูลเอเจนต์</strong> ซึ่งแสดงการใช้ทรัพยากรที่แน่นอนของโหนดนั้น แผงนี้มีสองแท็บ ได้แก่ แท็บ <strong>ทรัพยากร</strong> ที่แสดงการใช้งานแยกตามสล็อตทรัพยากร และแท็บ <strong>เซสชัน</strong> ที่แสดงรายการเซสชันการคำนวณซึ่งถูกกำหนดให้กับเอเจนต์นี้ ทำให้คุณเห็นว่ามีอะไรกำลังทำงานอยู่บนโหนดก่อนที่จะหยุดหรือรีสตาร์ทเอเจนต์ ในแท็บ <strong>เซสชัน</strong> ให้ใช้ตัวเลือก <strong>กำลังทำงาน</strong> / <strong>เสร็จสิ้น</strong> เพื่อสลับระหว่างเซสชันที่ยังใช้ทรัพยากรของโหนดอยู่กับเซสชันที่เสร็จสิ้นแล้ว และคลิกชื่อเซสชันเพื่อแสดงรายละเอียดของเซสชันนั้น</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 48.3</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 46.3</figcaption></figure>
 </p>
 <p data-bai-block="10">เมื่อเปิดใช้งานฟีเจอร์ทดลอง <strong>มุมมองกริดทรัพยากรเซสชัน</strong> ในการตั้งค่าผู้ใช้ (ดูที่หัวข้อ <a href="./user_settings.html#experimental-features">คุณสมบัติการทดลอง</a>) แท็บ <strong>เซสชัน</strong> จะแสดงตัวควบคุม <strong>โหมดมุมมอง</strong> ถัดจากปุ่มรีเฟรชด้วย สำหรับสลับระหว่าง <strong>ตาราง</strong> และ <strong>กริด</strong> มุมมองกริดจะแทนที่ตารางเซสชันด้วยหนึ่งเซลล์ต่อหนึ่งเซสชันบนเอเจนต์นี้ โดยแต่ละเซลล์มีสีตามการใช้ทรัพยากรแบบเรียลไทม์ของเซสชันนั้น และเป็นไปตามตัวเลือก <strong>กำลังทำงาน</strong> / <strong>เสร็จสิ้น</strong> ที่เลือกอยู่ สำหรับรายละเอียดของตัวควบคุมภายในมุมมองกริด ให้ดูที่หัวข้อ <a href="./session_page.html#session-list-view-and-refresh">การแสดงผลรายการเซสชัน</a></p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 48.4</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 46.4</figcaption></figure>
 </p>
 <p><a id="control-agent-service"></a></p>
 <h3 data-bai-block="12" id="admin_resources-เรม-หยด-หรอรสตารทเอเจนต">เริ่ม หยุด หรือรีสตาร์ทเอเจนต์<a class="hash-link" href="#admin_resources-เรม-หยด-หรอรสตารทเอเจนต" aria-label="Direct link to เริ่ม หยุด หรือรีสตาร์ทเอเจนต์">#</a></h3>
@@ -208,7 +207,7 @@
 <li data-bai-block="15"><strong>หยุดตัวแทน</strong>: ปิดบริการเอเจนต์ ใช้ได้เฉพาะเมื่อเอเจนต์อยู่ในสถานะ <code>ALIVE</code></li>
 <li data-bai-block="16"><strong>รีสตาร์ทตัวแทน</strong>: รีสตาร์ทบริการเอเจนต์</li>
 </ul>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>รูปที่ 48.5</figcaption></figure>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>รูปที่ 46.5</figcaption></figure>
 </p>
 <p data-bai-block="18">การกระทำแต่ละอย่างจะเปิดไดอะล็อกยืนยันที่ระบุชื่อเอเจนต์ที่ได้รับผลกระทบ และเตือนว่าเซสชันที่กำลังทำงานบนเอเจนต์นี้อาจได้รับผลกระทบ ยืนยันเพื่อส่งคำขอ ระบบจะแสดงข้อความว่าได้ส่งคำขอเริ่ม หยุด หรือรีสตาร์ทแล้ว จากนั้นจะอ่านสถานะของเอเจนต์ใหม่อีกครั้ง</p>
 <div class="admonition admonition-warning">
@@ -226,20 +225,20 @@
 <h3 data-bai-block="22" id="admin_resources-ตงคาสถานะจดตารางไดของโหนดเอเจนต">ตั้งค่าสถานะจัดตารางได้ของโหนดเอเจนต์<a class="hash-link" href="#admin_resources-ตงคาสถานะจดตารางไดของโหนดเอเจนต" aria-label="Direct link to ตั้งค่าสถานะจัดตารางได้ของโหนดเอเจนต์">#</a></h3>
 <p data-bai-block="23">คุณอาจต้องการป้องกันไม่ให้เซสชันการคำนวณใหม่ถูกจัดตารางไปยังบริการ Agent โดยไม่ต้องหยุดบริการ ในกรณีนี้ คุณสามารถปิดใช้งานสถานะ <strong>จัดตารางได้</strong> ของ Agent ได้จากปุ่ม <strong>การตั้งค่า</strong> ในแผงข้อมูลเอเจนต์ จากนั้นคุณสามารถบล็อกการสร้างเซสชันใหม่ในขณะที่รักษาเซสชันที่มีอยู่บน Agent</p>
 <p data-bai-block="24">ปุ่ม <strong>การตั้งค่า</strong> จะเปิดไดอะล็อก <strong>การตั้งค่าตัวแทน</strong> ในไดอะล็อกเดียวกันนี้ คุณยังสามารถย้ายเอเจนต์ไปยังกลุ่มทรัพยากรอื่นได้โดยเปลี่ยนฟิลด์ <strong>กลุ่มทรัพยากร</strong></p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>รูปที่ 48.6</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>รูปที่ 46.6</figcaption></figure>
 </p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="26" id="admin_resources-การจดการกลมทรพยากร">การจัดการกลุ่มทรัพยากร<a class="hash-link" href="#admin_resources-การจดการกลมทรพยากร" aria-label="Direct link to การจัดการกลุ่มทรัพยากร">#</a></h2>
 <p data-bai-block="27">เอเจนต์สามารถจัดกลุ่มเป็นหน่วยที่เรียกว่ากลุ่มทรัพยากร ตัวอย่างเช่น สมมติว่ามีเอเจนต์ 3 ตัวที่มี GPU V100 และเอเจนต์ 2 ตัวที่มี GPU P100 หากคุณต้องการแยก GPU สองประเภทให้ผู้ใช้เห็นแยกกัน คุณสามารถจัดกลุ่มเอเจนต์ V100 สามตัวเป็นกลุ่มทรัพยากรหนึ่ง และเอเจนต์ P100 สองตัวที่เหลือเป็นอีกกลุ่มทรัพยากรหนึ่ง</p>
 <p data-bai-block="28">หากต้องการเปลี่ยนกลุ่มทรัพยากรของเอเจนต์ โปรดดูที่ส่วน<a href="#set-schedulable-status-of-agent-nodes">ตั้งค่าสถานะจัดตารางได้ของโหนดเอเจนต์</a> ส่วนการจัดการกลุ่มทรัพยากรเองทำได้ในแท็บกลุ่มทรัพยากรของหน้าทรัพยากร</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 48.7</figcaption></figure>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 46.7</figcaption></figure>
 </p>
 <p data-bai-block="30">ปุ่ม <strong>คล่องแคล่ว</strong> และ <strong>ไม่ทำงาน</strong> เหนือรายการใช้เลือกว่าจะแสดงกลุ่มทรัพยากรชุดใด และตัวกรองคุณสมบัติที่อยู่ถัดไปช่วยจำกัดรายการด้วย <strong>ชื่อ</strong>, <strong>คำอธิบาย</strong>, <strong>สาธารณะ</strong> หรือ <strong>ค่าเริ่มต้น</strong></p>
 <p data-bai-block="31">คอลัมน์ <strong>ค่าเริ่มต้น</strong> ระบุกลุ่มทรัพยากรเริ่มต้น ซึ่งมีได้เพียงกลุ่มเดียวในแต่ละครั้ง และเอเจนต์ที่ลงทะเบียนโดยไม่มีชื่อกลุ่มทรัพยากรที่ระบุได้จะถูกจัดเข้ากลุ่มนี้</p>
 <p data-bai-block="32">ป้ายกำกับแบบคีย์-ค่าของแต่ละกลุ่มทรัพยากรจะแสดงในคอลัมน์ <strong>ป้ายกำกับ</strong> ใช้การกระทำ <strong>แก้ไขป้ายกำกับ</strong> ในแถวเพื่อเปลี่ยนป้ายกำกับ หรือเลือกกลุ่มทรัพยากรหลายกลุ่มแล้วคลิก <strong>เพิ่มป้ายกำกับ</strong> เพื่อเพิ่มป้ายกำกับพร้อมกัน</p>
 <p><a id="scheduling-methods"></a></p>
 <p data-bai-block="33">คลิกชื่อกลุ่มทรัพยากรเพื่อเปิด<a href="#resource-group-detail-drawer">แผงรายละเอียด</a> แล้วใช้การกระทำ <strong>แก้ไขกลุ่มทรัพยากร</strong> ที่นั่นเพื่อเปิดไดอะล็อกแก้ไข ในฟิลด์ <strong>ตัวจัดกำหนดการ</strong> คุณสามารถเลือกวิธีการจัดตารางสำหรับการสร้างเซสชันการคำนวณ ปัจจุบันมีสี่ประเภท: <code>FIFO</code>, <code>LIFO</code>, <code>DRF</code> และ <code>Fair Share</code> โดย <code>FIFO</code> และ <code>LIFO</code> เป็นวิธีการจัดตารางที่สร้างเซสชันที่เข้าคิวเป็นลำดับแรกหรือลำดับสุดท้ายในคิวงาน <code>DRF</code> ย่อมาจาก Dominant Resource Fairness มีเป้าหมายเพื่อจัดสรรทรัพยากรอย่างเท่าเทียมที่สุดสำหรับแต่ละผู้ใช้ <code>Fair Share</code> จัดสรรทรัพยากรตามรูปแบบการใช้งานในอดีต สำหรับรายละเอียดเพิ่มเติม โปรดดูที่ส่วน <a href="./admin_scheduler.html#fair-share-scheduler">Fair Share Scheduler</a> คุณสามารถปิดใช้งานกลุ่มทรัพยากรได้โดยปิด <strong>ใช้งาน</strong> คลิก <strong>บันทึก</strong> เพื่อใช้การเปลี่ยนแปลง</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>รูปที่ 48.8</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>รูปที่ 46.8</figcaption></figure>
 </p>
 <p data-bai-block="35">กลุ่มทรัพยากรมีตัวเลือกเพิ่มเติมดังนี้:</p>
 <ul>
@@ -254,7 +253,7 @@
 <li data-bai-block="42"><strong>ลองข้ามเซสชันที่รอดำเนินการ</strong>: จำนวนครั้งที่ scheduler พยายามก่อนข้ามเซสชัน PENDING สามารถกำหนดค่านี้เพื่อป้องกันไม่ให้เซสชัน PENDING หนึ่งเซสชันขัดขวางการจัดตารางของเซสชันถัดไปอย่างไม่มีกำหนด (Head-of-line blocking, HOL) หากไม่ได้ระบุค่า ระบบจะใช้ค่าส่วนกลางใน Etcd (<code>num retries to skip</code> ค่าเริ่มต้นคือสามครั้ง)</li>
 </ul>
 <p data-bai-block="43">คุณสามารถสร้างกลุ่มทรัพยากรใหม่ได้โดยคลิกปุ่ม <strong>สร้างกลุ่มทรัพยากร</strong> เช่นเดียวกับตัวเลือกการสร้างอื่นๆ คุณไม่สามารถสร้างกลุ่มทรัพยากรที่มีชื่อเดียวกันกับที่มีอยู่แล้วได้ เนื่องจากชื่อเป็นค่าคีย์</p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>รูปที่ 48.9</figcaption></figure>
+<p><figure data-bai-block="44" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>รูปที่ 46.9</figcaption></figure>
 </p>
 <p><a id="delete-resource-group"></a></p>
 <h3 data-bai-block="45" id="admin_resources-ลบกลมทรพยากร">ลบกลุ่มทรัพยากร<a class="hash-link" href="#admin_resources-ลบกลมทรพยากร" aria-label="Direct link to ลบกลุ่มทรัพยากร">#</a></h3>
@@ -277,7 +276,7 @@
 <p><a id="resource-group-detail-drawer"></a></p>
 <h3 data-bai-block="53" id="admin_resources-แผงรายละเอยดกลมทรพยากร">แผงรายละเอียดกลุ่มทรัพยากร<a class="hash-link" href="#admin_resources-แผงรายละเอยดกลมทรพยากร" aria-label="Direct link to แผงรายละเอียดกลุ่มทรัพยากร">#</a></h3>
 <p data-bai-block="54">แผงรายละเอียดแสดงการตั้งค่าของกลุ่มทรัพยากรในที่เดียวและใช้แก้ไขการตั้งค่าเหล่านั้นได้</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>รูปที่ 48.10</figcaption></figure>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>รูปที่ 46.10</figcaption></figure>
 </p>
 <p data-bai-block="56">แท็บ <strong>ตัวเลือกเซสชันเริ่มต้น</strong> และ <strong>ตัวเลือกการปรับใช้เริ่มต้น</strong> เก็บค่าเริ่มต้นที่ใช้กับเซสชันและการปรับใช้ที่สร้างในกลุ่มทรัพยากรนี้เมื่อเซสชันหรือการปรับใช้ไม่ได้กำหนดค่าเอง แต่ละส่วนมีการกระทำแก้ไขของตัวเอง</p>
 <ul>
@@ -294,7 +293,7 @@
 <li data-bai-block="64">จำนวนที่เลือกจะปรากฏบนแถบเครื่องมือ คลิกปุ่ม <strong>แก้ไขเป็นชุด</strong> (ดินสอ) ที่อยู่ถัดไป</li>
 <li data-bai-block="65">ไดอะล็อก <strong>อัปเดตกลุ่มทรัพยากร</strong> จะเปิดขึ้น</li>
 </ol>
-<p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>รูปที่ 48.11</figcaption></figure>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>รูปที่ 46.11</figcaption></figure>
 </p>
 <p data-bai-block="67">การแจ้งเตือนที่ด้านบนของไดอะล็อกจะแสดงรายชื่อกลุ่มทรัพยากรทุกกลุ่มที่จะถูกเปลี่ยนแปลง ด้านล่างเป็นฟิลด์ <strong>พร็อกซีที่เก็บข้อมูล SFTP</strong> ซึ่งถูกเติมไว้ล่วงหน้าด้วยพร็อกซีทั้งหมดที่ให้บริการกลุ่มใดกลุ่มหนึ่งที่เลือกไว้อยู่แล้ว</p>
 <ul>

@@ -44,7 +44,6 @@
 - [デプロイの管理](deployment_manage.md)
 - [デプロイの呼び出し](deployment_access.md)
 - [チャット](chat.md)
-- [AIエージェント](ai_agents.md)
 
 ## 管理
 
@@ -63,7 +62,6 @@
 - [ランタイムパラメータ](admin_runtime_parameters.md)
 - [Prometheusプリセット](admin_prometheus_presets.md)
 - [環境設定](admin_environments.md)
-- [Reservoir](admin_reservoir.md)
 - [スケジューラ](admin_scheduler.md)
 - [リソースポリシー](admin_resource_policies.md)
 

@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html" aria-current="page">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -202,7 +201,7 @@ under development.</p>
 </div></div>
 
 
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 44.1</figcaption></figure>
+<p><figure data-bai-block="5" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 43.1</figcaption></figure>
 </p>
 <p data-bai-block="6">The image list displays additional columns for more detailed image information:</p>
 <ul>
@@ -230,14 +229,14 @@ accessible from the selected project are listed.</li>
 <p data-bai-block="21">Both fields are required, and the dialog&#39;s own button — which reads <strong>Install</strong> — stays disabled until
 you have chosen a project and a resource group. Images in your selection that are already installed
 are excluded from the request.</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>Figure 44.2</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>Figure 43.2</figcaption></figure>
 </p>
 <p data-bai-block="23">Superadmins can register specific images without rescanning a whole registry. Click <strong>Import Image</strong>
 to open the <strong>Import Image from Registry</strong> dialog, enter one full image reference per line — tag
 included — under <strong>Image references</strong>, choose the <strong>Architecture</strong> to look up, review the
 <strong>Images to import</strong> list, and click <strong>Import Image</strong>. An NVIDIA NGC catalog container URL can be
 pasted in place of a reference.</p>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>Figure 44.3</figcaption></figure>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>Figure 43.3</figcaption></figure>
 </p>
 <p data-bai-block="25">Superadmins can also refresh a single image&#39;s metadata from its registry with the <strong>Rescan</strong> action
 in the image&#39;s row.</p>
@@ -250,7 +249,7 @@ amount is provided as embedded in the image&#39;s metadata. If an attempt is mad
 create a compute session with a resource that is less than the amount of
 resources specified in each image, the request is automatically adjusted to the
 minimum resource requirements for the image and then generated, not cancelled.</p>
-<p><figure data-bai-block="27" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>Figure 44.4</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>Figure 43.4</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="28" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -265,7 +264,7 @@ A changed limit applies to newly created sessions only.</p>
 
 <p data-bai-block="30">Additionally, you can add or modify the supported apps for each image by clicking the <code>Apps</code> icon located in the <strong>Control</strong> column.
 Once you click the icon, the name of the app and its corresponding port number will be displayed accordingly.</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>Figure 44.5</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>Figure 43.5</figcaption></figure>
 </p>
 <p data-bai-block="32">In this interface, you can add supported custom applications by clicking the <strong>Add app</strong> button. To delete an application, click the <strong>Remove</strong> button on the row.</p>
 <div class="admonition admonition-note">
@@ -294,7 +293,7 @@ confirmation text to delete it.</p>
 <p data-bai-block="39">Click the <strong>Rescan Images</strong> action in the <strong>Registry Name</strong> column to update image metadata for Backend.AI from
 the connected registry. Image information which does not have labels for
 Backend.AI among the images stored in the registry is not updated.</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 44.6</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 43.6</figcaption></figure>
 </p>
 <p data-bai-block="41">You can add your own private docker registry by clicking the <strong>Add Registry</strong>
 button. The registry creation dialog contains the following fields:</p>
@@ -309,7 +308,7 @@ button. The registry creation dialog contains the following fields:</p>
 <li data-bai-block="49"><strong>SSL Verification</strong>: Toggles whether Backend.AI verifies the registry&#39;s SSL certificate when connecting. <strong>Enabled by default</strong>, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.</li>
 <li data-bai-block="50"><strong>Allowed Projects</strong>: Select the projects allowed to use the registry.</li>
 </ul>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>Figure 44.7</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>Figure 43.7</figcaption></figure>
 </p>
 <h3 data-bai-block="52" id="admin_environments-gitlab-container-registry-configuration">GitLab container registry configuration<a class="hash-link" href="#admin_environments-gitlab-container-registry-configuration" aria-label="Direct link to GitLab container registry configuration">#</a></h3>
 <p data-bai-block="53">When adding a GitLab container registry, you must specify the <code>api_endpoint</code>
@@ -356,11 +355,11 @@ the registry.</p>
 <p data-bai-block="68">The following predefined resource presets are displayed in the Resource
 allocation panel when creating a compute session. Superadmin can manage these
 resource presets.</p>
-<p><figure data-bai-block="69" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>Figure 44.8</figcaption></figure>
+<p><figure data-bai-block="69" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>Figure 43.8</figcaption></figure>
 </p>
 <p data-bai-block="70">Go to the Resource Presets tab on the Environments page. You can check the list
 of currently defined resource presets.</p>
-<p><figure data-bai-block="71" class="doc-figure"><img src="./images/resource_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 44.9</figcaption></figure>
+<p><figure data-bai-block="71" class="doc-figure"><img src="./images/resource_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 43.9</figcaption></figure>
 </p>
 <p data-bai-block="72">You can set resources such as CPU, RAM, fGPU, etc. to be provided by the
 resource preset by clicking the <strong>Edit</strong> (pencil) action in the Name column.
@@ -377,13 +376,13 @@ would not be shown.</p>
 <li data-bai-block="76"><strong>Resource Preset</strong>: Dynamic fields for each available resource type (CPU, Memory, GPU, etc.). Memory fields support dynamic unit input (<code>MiB</code>, <code>GiB</code>, <code>TiB</code>, <code>PiB</code>).</li>
 <li data-bai-block="77"><strong>Shared Memory</strong>: The amount of shared memory allocated for the preset. This value must be less than the <strong>Memory</strong> value.</li>
 </ul>
-<p><figure data-bai-block="78" class="doc-figure"><img src="./images/modify_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 44.10</figcaption></figure>
+<p><figure data-bai-block="78" class="doc-figure"><img src="./images/modify_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 43.10</figcaption></figure>
 </p>
 <p data-bai-block="79">You can also create a resource preset by clicking the <strong>Create Preset</strong> button in the
 right top of the Resource Presets tab. Resource preset names must still be
 unique. If you enter a name that already exists, the server rejects the request
 when you click <strong>Create</strong> and an error message is displayed.</p>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 44.11</figcaption></figure>
+<p><figure data-bai-block="80" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 43.11</figcaption></figure>
 </p>
 <p data-bai-block="81">To delete a resource preset, click the <strong>Delete</strong> (trash can) action in the Name column and type the
 preset name to confirm.</p>
@@ -399,9 +398,9 @@ preset name to confirm.</p>
         <div class="pagination-nav__sublabel">Previous</div>
         <div class="pagination-nav__label">&laquo; Prometheus Preset</div>
       </a>
-  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_reservoir.html">
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_scheduler.html">
         <div class="pagination-nav__sublabel">Next</div>
-        <div class="pagination-nav__label">Reservoir &raquo;</div>
+        <div class="pagination-nav__label">Scheduler &raquo;</div>
       </a>
 </nav>
     </div>

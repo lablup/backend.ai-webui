@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
     </ul>
@@ -185,7 +184,7 @@
 <p><a id="rbac-management"></a></p>
 <h1 data-bai-block="0" id="rbac_management-การจดการ-rbac">การจัดการ RBAC<a class="hash-link" href="#rbac_management-การจดการ-rbac" aria-label="Direct link to การจัดการ RBAC">#</a></h1>
 <p data-bai-block="1">ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก <strong>การจัดการ RBAC</strong> ในแถบด้านข้าง</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/rbac_role_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/rbac_role_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.1</figcaption></figure>
 </p>
 <p data-bai-block="3">บทบาทประกอบด้วยสามส่วน</p>
 <ul>
@@ -242,7 +241,7 @@
 <li data-bai-block="22">ใน <strong>เป้าหมาย</strong> เลือกโปรเจกต์หรือผู้ใช้ หากเลือกโดเมน จะไม่มีช่องนี้ และบทบาทจะเป็นของโดเมนปัจจุบัน ซึ่งคือโดเมนของบัญชีคุณ</li>
 <li data-bai-block="23">คลิก <strong>OK</strong></li>
 </ol>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/rbac_create_role_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.2</figcaption></figure>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/rbac_create_role_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.2</figcaption></figure>
 </p>
 <p data-bai-block="25">จากนั้น<a href="#manage-permissions">กำหนดสิทธิ์</a>และ<a href="#add-users-to-a-role">เพิ่มผู้ใช้</a></p>
 <p><a id="manage-permissions"></a>
@@ -253,7 +252,7 @@
 <li data-bai-block="28">ในแท็บ <strong>สิทธิ์</strong> เลือกสิ่งที่บทบาทนี้อนุญาต แต่ละแถวคือสิ่งที่จัดการได้หนึ่งประเภท ช่องใต้ <strong>อ่าน</strong> ให้ผู้ใช้ดูได้ ส่วนช่องใต้ <strong>เขียน</strong> ให้ผู้ใช้สร้าง เปลี่ยน หรือลบได้ แต่ละช่องไม่รวมสิทธิ์ของช่องอื่น หากผู้ใช้ต้องเห็นสิ่งที่ตนเปลี่ยน ให้เลือก <strong>อ่าน</strong> ด้วย</li>
 <li data-bai-block="29">คลิก <strong>บันทึก</strong></li>
 </ol>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/rbac_permissions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.3</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/rbac_permissions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.3</figcaption></figure>
 </p>
 <p data-bai-block="31">สิทธิ์มีผลเฉพาะในขอบเขตของบทบาท ช่องที่เลือกไม่ได้คือสิทธิ์ที่ไม่มีสำหรับประเภทนั้น</p>
 <p data-bai-block="32">สำหรับบทบาทของระบบ แท็บนี้อ่านได้อย่างเดียว คลิก <strong>ดูพรีเซ็ต</strong> เพื่อไปยังพรีเซ็ตที่ใช้สร้างบทบาท</p>
@@ -299,7 +298,7 @@
 <li data-bai-block="44">ค้นหาและเลือกผู้ใช้</li>
 <li data-bai-block="45">คลิก <strong>มอบหมาย</strong></li>
 </ol>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.4</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.4</figcaption></figure>
 </p>
 <p data-bai-block="47">ระบบจะข้ามผู้ใช้ที่มีบทบาทนี้อยู่แล้ว หากเพิ่มผู้ใช้บางคนไม่ได้ ระบบจะแสดงรายชื่อพร้อมเหตุผล ผู้ใช้เหล่านั้นยังเลือกอยู่ จึงคลิก <strong>มอบหมาย</strong> อีกครั้งได้</p>
 <p data-bai-block="48">บทบาทมีผลทันที หากผู้ใช้ยังไม่เห็นเมนูหรือปุ่ม ให้ผู้ใช้โหลดหน้าเว็บใหม่ หากเป็นบทบาทของโปรเจกต์ ผู้ใช้จะเป็นสมาชิกของโปรเจกต์ด้วย จึงเพิ่มได้เฉพาะผู้ใช้ในโดเมนของโปรเจกต์</p>
@@ -309,14 +308,14 @@
 <li data-bai-block="50">ในแท็บ <strong>การมอบหมายบทบาท</strong> คลิกไอคอนถังขยะข้างผู้ใช้ หากมีหลายคน ให้เลือกผู้ใช้แล้วคลิกไอคอนถังขยะเหนือตาราง</li>
 <li data-bai-block="51">ตรวจดูรายชื่อ แล้วคลิก <strong>นำผู้ใช้ออกจากบทบาท</strong></li>
 </ol>
-<p><figure data-bai-block="52" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>รูปที่ 52.5</figcaption></figure>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>รูปที่ 50.5</figcaption></figure>
 </p>
 <p data-bai-block="53">ผู้ใช้จะเสียสิทธิ์ของบทบาทนี้ทันที ตัวบทบาทและผู้ใช้คนอื่นของบทบาทจะไม่เปลี่ยนแปลง หากต้องการนำผู้ใช้ออกจากโปรเจกต์ด้วย ให้เปลี่ยน <strong>โปรเจกต์</strong> ของ<a href="./admin_users.html#create-and-update-users">ผู้ใช้</a></p>
 <p><a id="system-roles-and-assignment-restrictions"></a>
 <a id="grant-project-admin"></a></p>
 <h3 data-bai-block="54" id="rbac_management-บทบาทผดแลของโปรเจกต">บทบาทผู้ดูแลของโปรเจกต์<a class="hash-link" href="#rbac_management-บทบาทผดแลของโปรเจกต" aria-label="Direct link to บทบาทผู้ดูแลของโปรเจกต์">#</a></h3>
 <p data-bai-block="55">บทบาทผู้ดูแลของโปรเจกต์เป็นบทบาทของระบบ ในหน้านี้ดูได้ว่าใครมีบทบาทนี้ แต่เพิ่มหรือนำผู้ใช้ออกไม่ได้ หากต้องการเปลี่ยน ให้ใช้<a href="./project_admin.html#set-project-admin">ตั้งค่าผู้ดูแลโปรเจกต์</a>ในหน้า <strong>โครงการ</strong></p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 52.6</figcaption></figure>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 50.6</figcaption></figure>
 </p>
 <p><a id="edit-a-role"></a></p>
 <h2 data-bai-block="57" id="rbac_management-แกไขบทบาท">แก้ไขบทบาท<a class="hash-link" href="#rbac_management-แกไขบทบาท" aria-label="Direct link to แก้ไขบทบาท">#</a></h2>
@@ -359,7 +358,7 @@
 <li data-bai-block="75">เลือกหรือยกเลิกการเลือกช่อง</li>
 <li data-bai-block="76">คลิก <strong>บันทึก</strong></li>
 </ol>
-<p><figure data-bai-block="77" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.7</figcaption></figure>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.7</figcaption></figure>
 </p>
 <p><a id="role-list"></a>
 <a id="view-role-details"></a></p>

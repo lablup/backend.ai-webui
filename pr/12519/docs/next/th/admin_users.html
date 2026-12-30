@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
     </ul>
@@ -187,7 +186,7 @@
 <h2 data-bai-block="1" id="admin_users-การดและจดการรายชอผใช">การดูและจัดการรายชื่อผู้ใช้<a class="hash-link" href="#admin_users-การดและจดการรายชอผใช" aria-label="Direct link to การดูและจัดการรายชื่อผู้ใช้">#</a></h2>
 <p data-bai-block="2">สามารถสร้างผู้ใช้ได้โดยคลิกปุ่ม &#39;+ สร้างผู้ใช้&#39; โปรดทราบว่ารหัสผ่านต้องมีความยาว 8 ตัวอักษรขึ้นไป และต้องมีตัวอักษร ตัวอักขระพิเศษ และตัวเลขอย่างน้อยอย่างละ 1 ตัว ความยาวสูงสุดที่อนุญาตสำหรับชื่อผู้ใช้และชื่อเต็มคือ 64 ตัวอักษร</p>
 <p data-bai-block="3">หากผู้ใช้ที่มีอีเมลหรือชื่อผู้ใช้งานเดียวกันมีอยู่แล้ว จะไม่สามารถสร้างบัญชีผู้ใช้ได้ กรุณาลองใช้อีเมลและชื่อผู้ใช้งานอื่น</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>รูปที่ 35.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>รูปที่ 34.1</figcaption></figure>
 </p>
 <p data-bai-block="5">หลังจากสร้างผู้ใช้แล้ว กล่องโต้ตอบ <strong>คีย์คู่สำหรับผู้ใช้ใหม่</strong> จะแสดงคีย์การเข้าถึงและคีย์ลับของผู้ใช้ คลิก <strong>ดาวน์โหลด</strong> เพื่อบันทึก แล้วส่งมอบให้ผู้ใช้</p>
 <div class="admonition admonition-warning">
@@ -199,15 +198,15 @@
 
 
 <p data-bai-block="8">ตรวจสอบว่าผู้ใช้ถูกสร้างแล้ว</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/check_if_user_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>รูปที่ 35.2</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/check_if_user_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>รูปที่ 34.2</figcaption></figure>
 </p>
 <!-- TODO: Re-capture check_if_user_created.webp framed to the card (currently has no padding). -->
 
 <p data-bai-block="10">คลิกไอคอนข้อมูลในแถวคอลัมน์ <strong>อีเมล</strong> ของผู้ใช้นั้น เพื่อดูข้อมูลผู้ใช้โดยละเอียด คุณยังสามารถตรวจสอบข้อมูลโดเมนและโปรเจกต์ที่ผู้ใช้สังกัดอยู่ได้</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>รูปที่ 35.3</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>รูปที่ 34.3</figcaption></figure>
 </p>
 <p data-bai-block="12">คลิกไอคอน <strong>แก้ไข</strong> (ดินสอ) ในแถวคอลัมน์ <strong>อีเมล</strong> ของผู้ใช้นั้น เพื่อเปลี่ยนการตั้งค่าของผู้ใช้ที่มีอยู่แล้ว สามารถเปลี่ยนชื่อผู้ใช้ รหัสผ่าน สถานะการเปิดใช้งาน เป็นต้น User ID (อีเมล) ไม่สามารถเปลี่ยนแปลงได้ คลิก <strong>บันทึก</strong> เพื่อใช้การเปลี่ยนแปลง</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>รูปที่ 35.4</figcaption></figure>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>รูปที่ 34.4</figcaption></figure>
 </p>
 <p data-bai-block="14">กล่องโต้ตอบสร้าง/แก้ไขผู้ใช้ประกอบด้วยฟิลด์ต่อไปนี้:</p>
 <ul>
@@ -224,7 +223,7 @@
 <li data-bai-block="20"><p><strong>คำอธิบาย</strong>: คำอธิบายเพิ่มเติมสำหรับผู้ใช้ (สูงสุด 500 ตัวอักษร)</p>
 </li>
 <li data-bai-block="21"><p><strong>สถานะผู้ใช้</strong>: สถานะของผู้ใช้ ได้แก่ <strong>คล่องแคล่ว</strong>, <strong>ไม่ทำงาน</strong>, <strong>ไม่ใช้งาน (รวมคีย์แพร์)</strong> หรือ <strong>ก่อนการตรวจสอบ</strong> ผู้ใช้ไม่ทำงานไม่สามารถเข้าสู่ระบบได้ ก่อนการตรวจสอบเป็นสถานะที่บ่งบอกว่าผู้ใช้ต้องดำเนินการเพิ่มเติมเพื่อเปิดใช้งานบัญชี เช่น การยืนยันอีเมลหรือการอนุมัติจากผู้ดูแลระบบ ผู้ใช้ไม่ทำงานจะแสดงแยกในแท็บไม่ทำงาน</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/active_user_selection.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>รูปที่ 35.5</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/active_user_selection.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>รูปที่ 34.5</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="23"><p><strong>บทบาท</strong>: บทบาทของผู้ใช้ ได้แก่ <code>user</code> หรือ <code>superadmin</code> ตัวเลือกที่มีจะขึ้นอยู่กับสิทธิ์ของผู้ใช้ปัจจุบัน</p>
@@ -252,7 +251,7 @@
 <p><a id="use-as-this-user"></a></p>
 <h3 data-bai-block="34" id="admin_users-ใชงานในฐานะผใชน">ใช้งานในฐานะผู้ใช้นี้<a class="hash-link" href="#admin_users-ใชงานในฐานะผใชน" aria-label="Direct link to ใช้งานในฐานะผู้ใช้นี้">#</a></h3>
 <p data-bai-block="35">superadmin สามารถใช้งาน WebUI ด้วยสิทธิ์ของผู้ใช้รายอื่นได้ เปิดเมนูการดำเนินการเพิ่มเติมในแถวของผู้ใช้รายนั้น เลือก <strong>ใช้งานในฐานะผู้ใช้นี้</strong> แล้วยืนยันด้วย <strong>เปิดในแท็บใหม่</strong> เลือก <strong>โหมดดีบัก</strong> ในกล่องยืนยันเพื่อแสดงข้อมูลสำหรับการดีบัก เช่น รายละเอียดข้อผิดพลาดดิบ ในแท็บนั้น</p>
-<p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>รูปที่ 35.6</figcaption></figure>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>รูปที่ 34.6</figcaption></figure>
 </p>
 <p data-bai-block="37">แท็บใหม่จะทำงานในฐานะผู้ใช้รายนั้น คลิก <strong>ออก</strong> ในแบนเนอร์เพื่อให้แท็บกลับมาเป็นบัญชีของคุณ แท็บอื่นยังคงอยู่ในมุมมองผู้ดูแลระบบ และบันทึกการตรวจสอบจะบันทึกว่าบัญชีผู้ดูแลระบบของคุณเป็นผู้ดำเนินการ</p>
 <p><a id="bulk-create-users"></a></p>
@@ -261,7 +260,7 @@
 แบบกลุ่มได้ ปุ่มดรอปดาวน์จุดไข่ปลา (<code>...</code>) จะปรากฏ
 ข้างปุ่ม <strong>สร้างผู้ใช้</strong> ในหน้าผู้ใช้ คลิกปุ่มดรอปดาวน์นี้แล้วเลือก
 <strong>สร้างผู้ใช้แบบกลุ่ม</strong> เพื่อเปิดไดอะล็อกการสร้างแบบกลุ่ม</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="242" height="140" /><figcaption>รูปที่ 35.7</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="242" height="140" /><figcaption>รูปที่ 34.7</figcaption></figure>
 </p>
 <p data-bai-block="41">ไดอะล็อกการสร้างแบบกลุ่มประกอบด้วยฟิลด์ต่อไปนี้ แบนเนอร์แจ้งเตือนที่ด้านบนของ
 ไดอะล็อกจะอธิบายว่าอีเมลและชื่อผู้ใช้จะถูกสร้างโดยอัตโนมัติโดยเติมเลขลำดับแบบ
@@ -282,7 +281,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 เมื่อเปิดใช้งาน ผู้ใช้แต่ละคนจะได้รับแจ้งให้เปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก</li>
 <li data-bai-block="47">ฟิลด์ที่เหลือ (<strong>สถานะ</strong>, <strong>บทบาท</strong>, <strong>เปิดใช้งานเซสชัน sudo</strong>, <strong>นโยบายทรัพยากร</strong>, <strong>โปรเจกต์</strong>, <strong>IP ไคลเอนต์ที่อนุญาต</strong> ฯลฯ) จะเหมือนกับการสร้างผู้ใช้แบบเดี่ยว ดูที่ส่วน <a href="#create-and-update-users">การดูและจัดการรายชื่อผู้ใช้</a></li>
 </ul>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1444" /><figcaption>รูปที่ 35.8</figcaption></figure>
+<p><figure data-bai-block="48" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1444" /><figcaption>รูปที่ 34.8</figcaption></figure>
 </p>
 <p data-bai-block="49">ชื่อผู้ใช้และที่อยู่อีเมลจะถูกสร้างโดยอัตโนมัติตามส่วนนำหน้าและส่วนต่อท้ายที่คุณระบุ
 เช่น หากคุณตั้งส่วนนำหน้าอีเมลเป็น <code>student</code> ส่วนต่อท้ายอีเมลเป็น <code>example.com</code>
@@ -334,7 +333,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h3 data-bai-block="59" id="admin_users-สรางผใชจำนวนมากจาก-csv">สร้างผู้ใช้จำนวนมากจาก CSV<a class="hash-link" href="#admin_users-สรางผใชจำนวนมากจาก-csv" aria-label="Direct link to สร้างผู้ใช้จำนวนมากจาก CSV">#</a></h3>
 <p data-bai-block="60">นอกจากการสร้างผู้ใช้แบบกลุ่มโดยตรงแล้ว คุณยังสามารถสร้างผู้ใช้ได้โดยการอัปโหลดไฟล์ CSV คลิกปุ่มดรอปดาวน์จุดไข่ปลา (<code>...</code>) ถัดจากปุ่ม <strong>สร้างผู้ใช้</strong> และเลือก <strong>สร้างผู้ใช้จำนวนมากจาก CSV</strong> เพื่อเปิดไดอะล็อกอัปโหลด CSV</p>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="242" height="140" /><figcaption>รูปที่ 35.9</figcaption></figure>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="242" height="140" /><figcaption>รูปที่ 34.9</figcaption></figure>
 </p>
 <h4 data-bai-block="62" id="admin_users-การเตรยมไฟล-csv">การเตรียมไฟล์ CSV<a class="hash-link" href="#admin_users-การเตรยมไฟล-csv" aria-label="Direct link to การเตรียมไฟล์ CSV">#</a></h4>
 <p data-bai-block="63">ไฟล์ CSV ต้องใช้การเข้ารหัส UTF-8 แถวแรกต้องเป็นแถวหัวตาราง ชื่อหัวตารางจะถูกจับคู่โดยไม่คำนึงถึงตัวพิมพ์เล็กหรือใหญ่ คุณสามารถดาวน์โหลดเทมเพลตพร้อมใช้งานได้โดยคลิก <strong>ดาวน์โหลดเทมเพลต CSV</strong> ภายในไดอะล็อก</p>
@@ -363,7 +362,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 <li data-bai-block="81">แถวที่มีข้อผิดพลาดด้านรูปแบบหรือการตรวจสอบความถูกต้องจะถูกไฮไลต์พร้อมข้อความข้อผิดพลาดในตำแหน่งของฟิลด์ เพื่อให้คุณสามารถแก้ไขไฟล์ต้นฉบับก่อนลองใหม่</li>
 <li data-bai-block="82">สรุปที่ด้านบนของตัวอย่างจะแสดงจำนวนแถวที่ถูกต้องและไม่ถูกต้องทั้งหมด</li>
 </ul>
-<p><figure data-bai-block="83" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>รูปที่ 35.10</figcaption></figure>
+<p><figure data-bai-block="83" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>รูปที่ 34.10</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="84" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
@@ -376,7 +375,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 <h4 data-bai-block="86" id="admin_users-การสรางผใช">การสร้างผู้ใช้<a class="hash-link" href="#admin_users-การสรางผใช" aria-label="Direct link to การสร้างผู้ใช้">#</a></h4>
 <p data-bai-block="87">เมื่อตรวจสอบตัวอย่างแล้วและยืนยันว่าทุกแถวถูกต้อง ให้คลิก <strong>สร้างผู้ใช้ N คน</strong> เพื่อส่ง หากบางแถวล้มเหลวฝั่งเซิร์ฟเวอร์ (เช่น เนื่องจากอีเมลหรือชื่อผู้ใช้มีอยู่แล้ว) ไดอะล็อกจะยังคงเปิดอยู่และแสดงรายการข้อผิดพลาดแต่ละแถวเพื่อให้คุณระบุและแก้ไขข้อขัดแย้งได้</p>
 <p data-bai-block="88">หากมีเพียงบางแถวที่สำเร็จ ระบบจะแสดงข้อความ <code>N ผู้ใช้ถูกสร้างสำเร็จ. M ผู้ใช้สร้างไม่สำเร็จ.</code> และเปิดรายการที่ล้มเหลวขึ้นเหนือไดอะล็อก โดยแสดงอีเมล ชื่อผู้ใช้ และข้อผิดพลาดที่ได้รับของผู้ใช้ทุกรายที่ไม่สามารถสร้างได้ หากมีบัญชีบางส่วนที่ถูกสร้างขึ้น รายการคีย์แพร์ที่สร้างขึ้นจะแสดงก่อน แล้วรายการที่ล้มเหลวจะแสดงต่อเมื่อคุณปิดรายการดังกล่าว บัญชีที่สร้างสำเร็จแล้วจะยังคงอยู่ ดังนั้นคุณเพียงแก้ไขแถวที่ถูกรายงานเท่านั้น</p>
-<p><figure data-bai-block="89" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>รูปที่ 35.11</figcaption></figure>
+<p><figure data-bai-block="89" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>รูปที่ 34.11</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="90" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
@@ -394,7 +393,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 <li data-bai-block="95">จำนวนที่เลือกจะปรากฏบนแถบเครื่องมือ คลิกปุ่มแก้ไข (ดินสอ) ที่อยู่ถัดไป</li>
 <li data-bai-block="96">ไดอะล็อก <strong>แก้ไขผู้ใช้เป็นชุด</strong> จะเปิดขึ้น</li>
 </ol>
-<p><figure data-bai-block="97" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>รูปที่ 35.12</figcaption></figure>
+<p><figure data-bai-block="97" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>รูปที่ 34.12</figcaption></figure>
 </p>
 <p data-bai-block="98">การแจ้งเตือนที่ด้านบนของไดอะล็อกจะแสดงรายชื่ออีเมลของผู้ใช้ทุกคนที่การเปลี่ยนแปลงจะมีผล เพื่อให้คุณยืนยันรายการที่เลือกก่อนดำเนินการ นอกจากนี้ยังเตือนว่าการตั้งค่า UID หรือ GID อาจทำให้ไม่สามารถใช้งานการเมานท์โฟลเดอร์ที่สร้างไว้ก่อนหน้านี้ได้</p>
 <p data-bai-block="99">ไดอะล็อกมีฟิลด์ต่อไปนี้ ฟิลด์ที่คุณไม่ได้แก้ไขจะไม่ถูกเปลี่ยนแปลงในผู้ใช้ที่เลือกไว้:</p>
@@ -412,14 +411,14 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 การปิดใช้งานจะเก็บรักษาเรกคอร์ดของผู้ใช้ไว้ครบถ้วนในขณะที่บล็อกการลงชื่อเข้าใช้
 หากต้องการปิดใช้งานผู้ใช้ ให้คลิกไอคอนปิดใช้งานในแถวของผู้ใช้ในคอลัมน์ <strong>อีเมล</strong>
 ป๊อปโอเวอร์สำหรับยืนยันจะปรากฏขึ้น คลิกปุ่ม <strong>ปิดใช้งาน</strong> เพื่อปิดใช้งานผู้ใช้</p>
-<p><figure data-bai-block="107" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>รูปที่ 35.13</figcaption></figure>
+<p><figure data-bai-block="107" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>รูปที่ 34.13</figcaption></figure>
 </p>
 <!-- TODO: Re-capture user_deactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
 
 <p data-bai-block="108">หากต้องการเปิดใช้งานผู้ใช้อีกครั้ง ให้ไปที่แท็บ <strong>ไม่ทำงาน</strong> ในหน้าผู้ใช้ และคลิก
 ไอคอนเปิดใช้งาน (กู้คืน) ในแถวของผู้ใช้ในคอลัมน์ <strong>อีเมล</strong> ป๊อปโอเวอร์สำหรับยืนยัน
 จะปรากฏขึ้น คลิกปุ่ม <strong>เปิดใช้งาน</strong> เพื่อเปิดใช้งานผู้ใช้อีกครั้ง</p>
-<p><figure data-bai-block="109" class="doc-figure"><img src="./images/user_inactivate_confirmation.webp" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>รูปที่ 35.14</figcaption></figure>
+<p><figure data-bai-block="109" class="doc-figure"><img src="./images/user_inactivate_confirmation.webp" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>รูปที่ 34.14</figcaption></figure>
 </p>
 <!-- TODO: Re-capture user_inactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
 
@@ -452,7 +451,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 <li data-bai-block="118"><strong>ลบถาวรแบบกลุ่ม</strong>: เลือกผู้ใช้ที่ไม่ใช้งานหนึ่งรายหรือมากกว่าด้วยช่องทำเครื่องหมายของแถว
 จากนั้นคลิกปุ่ม <strong>ลบผู้ใช้อย่างถาวร</strong> (ปุ่มถังขยะที่ปรากฏถัดจากจำนวนที่เลือก)</li>
 </ul>
-<p><figure data-bai-block="119" class="doc-figure"><img src="./images/user_purge_inactive_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>รูปที่ 35.15</figcaption></figure>
+<p><figure data-bai-block="119" class="doc-figure"><img src="./images/user_purge_inactive_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>รูปที่ 34.15</figcaption></figure>
 </p>
 <p data-bai-block="120">ทั้งสองการกระทำจะเปิดโมดัลยืนยัน <strong>ลบผู้ใช้อย่างถาวร</strong> เนื่องจากการดำเนินการนี้
 ไม่สามารถยกเลิกได้ คุณต้องพิมพ์วลียืนยันที่แสดงในโมดัลก่อนที่ปุ่มลบจะเปิดใช้งาน
@@ -464,7 +463,7 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 ที่ถูกลบถาวรสร้างไว้จะถูกลบด้วย เมื่อไม่เลือก deployment เหล่านั้นจะไม่ถูกลบ
 แต่จะมอบหมายความเป็นเจ้าของแทน</li>
 </ul>
-<p><figure data-bai-block="123" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>รูปที่ 35.16</figcaption></figure>
+<p><figure data-bai-block="123" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>รูปที่ 34.16</figcaption></figure>
 </p>
 <p data-bai-block="124">หากผู้ใช้บางรายที่เลือกไว้ไม่สามารถลบถาวรได้ จะมีไดอะล็อกแจ้งความล้มเหลวที่แสดงอีเมลของผู้ใช้แต่ละราย พร้อมข้อความแสดงข้อผิดพลาด ส่วนผู้ใช้ที่เหลือจะถูกลบถาวรตามปกติ</p>
 <div class="admonition admonition-danger">

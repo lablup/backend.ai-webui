@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -190,7 +189,7 @@ must be longer or equal to 8 characters and at least 1 alphabet/special
 character/number should be included. The maximum length allowed for User Name and Full Name is 64 characters.</p>
 <p data-bai-block="3">If a user with the same email or username already exists, it is not possible to
 create a user account. Please try other email and username.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>Figure 35.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>Figure 34.1</figcaption></figure>
 </p>
 <p data-bai-block="5">After the user is created, the <strong>Keypair for new users</strong> dialog shows the user&#39;s access key and secret key.
 Click <strong>Download</strong> to save them, and hand them over to the user.</p>
@@ -203,19 +202,19 @@ Click <strong>Download</strong> to save them, and hand them over to the user.</p
 
 
 <p data-bai-block="8">Check if the user is created.</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/check_if_user_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>Figure 35.2</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/check_if_user_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>Figure 34.2</figcaption></figure>
 </p>
 <!-- TODO: Re-capture check_if_user_created.webp framed to the card (currently has no padding). -->
 
 <p data-bai-block="10">Click the info icon in the user&#39;s <strong>Email</strong> column row for more detailed user
 information. You can also check the domain and project information where the
 user belongs.</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>Figure 35.3</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>Figure 34.3</figcaption></figure>
 </p>
 <p data-bai-block="12">Click the <strong>Edit</strong> (pencil) icon in the user&#39;s <strong>Email</strong> column row to change the settings of a user who
 already exists. User&#39;s name, password, activation state, etc. can be changed. User ID (email) cannot be changed.
 Click <strong>Save</strong> to apply your changes.</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>Figure 35.4</figcaption></figure>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>Figure 34.4</figcaption></figure>
 </p>
 <p data-bai-block="14">The user create/edit dialog contains the following fields:</p>
 <ul>
@@ -238,7 +237,7 @@ or <strong>Before Verification</strong>. Inactive users cannot log
 in. Before Verification is a status that indicates a user needs an additional
 step to activate the account such as email verification or an approval from an
 admin. Note that the inactive users are listed in the Inactive tab separately.</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/active_user_selection.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>Figure 35.5</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/active_user_selection.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>Figure 34.5</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="23"><p><strong>Role</strong>: The user&#39;s role, <code>user</code> or <code>superadmin</code>. Available options depend on the current user&#39;s permissions.</p>
@@ -279,7 +278,7 @@ complete list without widening the column.</p>
 menu in that user&#39;s row, select <strong>Use as this user</strong>, and confirm with <strong>Open in new tab</strong>. Check
 <strong>Debug mode</strong> in the confirmation dialog to show debugging information, such as raw error details,
 in that tab.</p>
-<p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 35.6</figcaption></figure>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 34.6</figcaption></figure>
 </p>
 <p data-bai-block="37">The new tab runs as that user; click <strong>Exit</strong> in its banner to return the tab to your own
 account. Your other tabs keep your admin view, and the audit log records that your admin
@@ -290,7 +289,7 @@ account performed the actions.</p>
 Users feature. An ellipsis (<code>...</code>) dropdown button appears
 next to the <strong>Create User</strong> button on the Users page. Click this dropdown button and
 select <strong>Bulk Create Users</strong> to open the bulk creation dialog.</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 35.7</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 34.7</figcaption></figure>
 </p>
 <p data-bai-block="41">The bulk creation dialog contains the following fields. An info banner at the top of the
 dialog explains that emails and usernames will be auto-generated by appending zero-padded
@@ -311,7 +310,7 @@ special character, and number).</li>
 each user will be prompted to change their password on first login.</li>
 <li data-bai-block="47">All other fields (<strong>Status</strong>, <strong>Role</strong>, <strong>Enable sudo session</strong>, <strong>Resource Policy</strong>, <strong>Projects</strong>, <strong>Allowed Client IPs</strong>, etc.) work the same as in single user creation. See the <a href="#create-and-update-users">Browse and manage users</a> section.</li>
 </ul>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>Figure 35.8</figcaption></figure>
+<p><figure data-bai-block="48" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>Figure 34.8</figcaption></figure>
 </p>
 <p data-bai-block="49">Usernames and email addresses are auto-generated based on the prefix and suffix you
 provide. For example, if you set the email prefix to <code>student</code> and the email suffix to
@@ -364,7 +363,7 @@ reason.</p>
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h3 data-bai-block="59" id="admin_users-bulk-create-users-from-csv">Bulk create users from CSV<a class="hash-link" href="#admin_users-bulk-create-users-from-csv" aria-label="Direct link to Bulk create users from CSV">#</a></h3>
 <p data-bai-block="60">Instead of bulk-creating users directly, you can also create users by uploading a CSV file. Click the ellipsis (<code>...</code>) dropdown next to the <strong>Create User</strong> button and select <strong>Bulk Create Users from CSV</strong> to open the CSV upload dialog.</p>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 35.9</figcaption></figure>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 34.9</figcaption></figure>
 </p>
 <h4 data-bai-block="62" id="admin_users-preparing-the-csv-file">Preparing the CSV file<a class="hash-link" href="#admin_users-preparing-the-csv-file" aria-label="Direct link to Preparing the CSV file">#</a></h4>
 <p data-bai-block="63">The CSV file must use UTF-8 encoding. The first row must be a header row. Header names are matched case-insensitively. You can download a ready-to-use template by clicking <strong>Download CSV Template</strong> inside the dialog.</p>
@@ -396,7 +395,7 @@ covers <strong>Project</strong>, <strong>Resource Policy</strong>, <strong>Passw
 <li data-bai-block="81">Rows with formatting or validation errors are highlighted with inline error messages so you can correct the source file before retrying.</li>
 <li data-bai-block="82">A summary at the top of the preview shows the total number of valid and invalid rows.</li>
 </ul>
-<p><figure data-bai-block="83" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 35.10</figcaption></figure>
+<p><figure data-bai-block="83" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 34.10</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="84" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -412,7 +411,7 @@ live: the errors clear and the button enables, with no need to re-upload the fil
 <h4 data-bai-block="86" id="admin_users-creating-the-users">Creating the users<a class="hash-link" href="#admin_users-creating-the-users" aria-label="Direct link to Creating the users">#</a></h4>
 <p data-bai-block="87">Once you have reviewed the preview and confirmed that all rows are valid, click <strong>Create N user(s)</strong> to submit. If some rows fail on the server side (for example, because an email or username already exists), the dialog remains open and lists the per-row errors so you can identify and resolve the conflicts.</p>
 <p data-bai-block="88">When only some of the rows succeed, a message reports <code>N user(s) created. M user(s) failed.</code>, and a failure list opens on top of the dialog showing every user that could not be created — the email, the username, and the error returned for each. If some accounts were created, the generated keypair list appears first and the failure list follows once you close it. The accounts that were created are kept, so you only need to correct the rows that were reported.</p>
-<p><figure data-bai-block="89" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 35.11</figcaption></figure>
+<p><figure data-bai-block="89" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 34.11</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="90" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
@@ -432,7 +431,7 @@ user in turn.</p>
 <li data-bai-block="95">A selection count appears in the toolbar. Click the edit (pencil) button next to it.</li>
 <li data-bai-block="96">The <strong>Bulk Edit Users</strong> dialog opens.</li>
 </ol>
-<p><figure data-bai-block="97" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>Figure 35.12</figcaption></figure>
+<p><figure data-bai-block="97" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>Figure 34.12</figcaption></figure>
 </p>
 <p data-bai-block="98">An alert at the top of the dialog lists every user the change will be applied to, by email address, so
 you can confirm the selection before committing. The alert also warns that setting a UID or GID may
@@ -453,12 +452,12 @@ that could not be changed is reported separately with its own error.</p>
 account loss, the recommended way to stop a user from logging in is to
 <strong>deactivate</strong> the account rather than delete it. Deactivation keeps the user&#39;s
 records intact while blocking sign-in. To deactivate a user, click the deactivate icon in the user&#39;s <strong>Email</strong> column row. A confirmation popover appears; click the <strong>Deactivate</strong> button to deactivate the user.</p>
-<p><figure data-bai-block="107" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>Figure 35.13</figcaption></figure>
+<p><figure data-bai-block="107" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>Figure 34.13</figcaption></figure>
 </p>
 <!-- TODO: Re-capture user_deactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
 
 <p data-bai-block="108">To reactivate a user, go to the <strong>Inactive</strong> tab on the Users page and click the reactivate (restore) icon in the user&#39;s <strong>Email</strong> column row. A confirmation popover appears; click the <strong>Activate</strong> button to reactivate the user.</p>
-<p><figure data-bai-block="109" class="doc-figure"><img src="./images/user_inactivate_confirmation.webp" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>Figure 35.14</figcaption></figure>
+<p><figure data-bai-block="109" class="doc-figure"><img src="./images/user_inactivate_confirmation.webp" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>Figure 34.14</figcaption></figure>
 </p>
 <!-- TODO: Re-capture user_inactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
 
@@ -491,7 +490,7 @@ irreversible and also removes the user&#39;s associated data.</p>
 click the <strong>Permanently Delete Users</strong> button (the trash-bin button that
 appears next to the selection count).</li>
 </ul>
-<p><figure data-bai-block="119" class="doc-figure"><img src="./images/user_purge_inactive_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 35.15</figcaption></figure>
+<p><figure data-bai-block="119" class="doc-figure"><img src="./images/user_purge_inactive_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 34.15</figcaption></figure>
 </p>
 <p data-bai-block="120">Either action opens the <strong>Permanently Delete Users</strong> confirmation modal. Because
 this operation cannot be undone, you must type the confirmation phrase shown in
@@ -505,7 +504,7 @@ left in place.</li>
 the purged users are deleted as well. When unchecked, ownership of those
 deployments is delegated instead of deleting them.</li>
 </ul>
-<p><figure data-bai-block="123" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 35.16</figcaption></figure>
+<p><figure data-bai-block="123" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 34.16</figcaption></figure>
 </p>
 <p data-bai-block="124">If some of the selected users cannot be permanently deleted, a failure dialog lists each affected
 user&#39;s email together with the error message, while the remaining users are purged normally.</p>

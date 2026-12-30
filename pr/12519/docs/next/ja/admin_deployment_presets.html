@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">環境設定</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">リソースポリシー</a></li>
     </ul>
@@ -186,7 +185,7 @@
 <p><a id="deployment-presets"></a></p>
 <h1 data-bai-block="0" id="admin_deployment_presets-デプロイメントプリセット">デプロイメントプリセット<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセット" aria-label="Direct link to デプロイメントプリセット">#</a></h1>
 <p data-bai-block="1"><strong>デプロイメントプリセット（Deployment Preset）</strong> は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。エンドユーザーはストレージフォルダからモデルをデプロイする際にこのプリセットを適用でき、管理者は <em>vLLM-GPU-Large</em> や <em>SGLang-CPU-Small</em> のように組織が検証済みのデプロイ構成を提供できます。ユーザーは高度なオプションをすべて手動で入力することなく、モデルを素早くデプロイできます。</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 41.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 40.1</figcaption></figure>
 </p>
 <h2 data-bai-block="3" id="admin_deployment_presets-デプロイメントプリセットとは">デプロイメントプリセットとは<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットとは" aria-label="Direct link to デプロイメントプリセットとは">#</a></h2>
 <p data-bai-block="4">デプロイメントプリセットはモデルデプロイの既定値を保存することで、次のような利点をもたらします。</p>
@@ -213,7 +212,7 @@
 <p><a id="managing-deployment-presets"></a></p>
 <h2 data-bai-block="21" id="admin_deployment_presets-デプロイメントプリセットの管理">デプロイメントプリセットの管理<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットの管理" aria-label="Direct link to デプロイメントプリセットの管理">#</a></h2>
 <p data-bai-block="22">デプロイメントプリセットを作成・編集・削除できるのは管理者だけです。管理者は、管理者デプロイページ（<code>/admin/deployments</code>）の <strong>デプロイメントプリセット</strong> タブからプリセットを管理します。</p>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>図 41.2</figcaption></figure>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>図 40.2</figcaption></figure>
 </p>
 <p data-bai-block="24">リストには各プリセットの主要な項目が表示されます。管理者はこの画面で次の操作を行えます。</p>
 <ul>
@@ -254,9 +253,9 @@
 <li data-bai-block="47"><strong>モデル &amp; 実行</strong>：<strong>スタートアップコマンド</strong>、ブートストラップスクリプト、環境変数。スタートアップコマンドのフィールドにはシェル構文のヒント（<code>シェル構文: /bin/bash -c &quot;cmd1; cmd2&quot;</code>）が表示されます。コマンドは <code>/bin/bash -c &lt;コマンド&gt;</code> として実行されるため、<code>;</code>、<code>|</code>、<code>&amp;&amp;</code> などのシェル演算子をそのまま使用できます。</li>
 <li data-bai-block="48"><strong>モデル定義</strong>（任意）：カードヘッダーのスイッチでモデル定義を有効にします。有効にした場合は <strong>モデル名</strong> と <strong>モデルパス</strong>（どちらも必須）を入力し、必要に応じて <strong>メタデータ</strong> セクションを展開して、サービングするモデルのタイトル、作成者、バージョン、ライセンス、説明、タスク、カテゴリ、アーキテクチャ、フレームワーク、ラベルを入力します。</li>
 </ul>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>図 41.3</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>図 40.3</figcaption></figure>
 </p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/deployment_preset_service_configuration.webp" alt="" class="doc-image" style="width:768px" loading="lazy" decoding="async" width="1536" height="770" /><figcaption>図 41.4</figcaption></figure>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/deployment_preset_service_configuration.webp" alt="" class="doc-image" style="width:768px" loading="lazy" decoding="async" width="1536" height="770" /><figcaption>図 40.4</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="51"><p><strong>レビュー</strong> ステップで内容を確認し、<strong>作成</strong> をクリックして保存します。成功通知が表示されます。</p>
@@ -281,7 +280,7 @@
 <p><a id="preset-review-step"></a></p>
 <h3 data-bai-block="56" id="admin_deployment_presets-レビューステップ">レビューステップ<a class="hash-link" href="#admin_deployment_presets-レビューステップ" aria-label="Direct link to レビューステップ">#</a></h3>
 <p data-bai-block="57">最後のステップでは、入力した内容がこれまでのステップと同じカード単位で要約表示されるので、保存する前に確認できます。未入力または不正な値がある場合は該当するカードにエラーが表示され、そのカードの <strong>編集</strong> をクリックすると該当の入力に戻って入力し直せます。</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/deployment_preset_review_step.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="384" /><figcaption>図 41.5</figcaption></figure>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/deployment_preset_review_step.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="384" /><figcaption>図 40.5</figcaption></figure>
 </p>
 <h3 data-bai-block="59" id="admin_deployment_presets-デプロイメントプリセットを編集する">デプロイメントプリセットを編集する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを編集する" aria-label="Direct link to デプロイメントプリセットを編集する">#</a></h3>
 <ol>
@@ -289,7 +288,7 @@
 <li data-bai-block="61"><code>/admin/deployments/deployment-presets/{presetId}/edit</code> のプリセット入力画面が、現在の値で事前に入力された状態で開きます。ステップとカードの構成は作成フローと同じです。</li>
 <li data-bai-block="62">必要な値を変更します。<strong>レビュー</strong> ステップで要約（<strong>ランタイム</strong> の行を含む）を確認してから <strong>保存</strong> をクリックして変更を保存します。</li>
 </ol>
-<p><figure data-bai-block="63" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>図 41.6</figcaption></figure>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>図 40.6</figcaption></figure>
 </p>
 <p data-bai-block="64">プリセットを編集すると、<strong>今後</strong> 作成されるデプロイの既定値のみが変更されます。すでにこのプリセットから作成された既存のデプロイには影響しません。</p>
 <h3 data-bai-block="65" id="admin_deployment_presets-デプロイメントプリセットを削除する">デプロイメントプリセットを削除する<a class="hash-link" href="#admin_deployment_presets-デプロイメントプリセットを削除する" aria-label="Direct link to デプロイメントプリセットを削除する">#</a></h3>

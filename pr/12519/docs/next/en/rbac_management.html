@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -185,7 +184,7 @@
 <p><a id="rbac-management"></a></p>
 <h1 data-bai-block="0" id="rbac_management-rbac-management">RBAC Management<a class="hash-link" href="#rbac_management-rbac-management" aria-label="Direct link to RBAC Management">#</a></h1>
 <p data-bai-block="1">Allow selected users to do more than ordinary users can, without making them superadmins. You do this with roles (role-based access control). Only superadmins can open this page. In the admin console, click <strong>RBAC Management</strong> in the sidebar.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/rbac_role_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 52.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/rbac_role_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 50.1</figcaption></figure>
 </p>
 <p data-bai-block="3">A role consists of three things:</p>
 <ul>
@@ -242,7 +241,7 @@
 <li data-bai-block="22">In <strong>Target</strong>, select the project or the user. For a domain, this field is missing, and the role belongs to the current domain, which is the domain of your account.</li>
 <li data-bai-block="23">Click <strong>OK</strong>.</li>
 </ol>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/rbac_create_role_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 52.2</figcaption></figure>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/rbac_create_role_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 50.2</figcaption></figure>
 </p>
 <p data-bai-block="25">Next, <a href="#manage-permissions">set the permissions</a> and <a href="#add-users-to-a-role">add users</a>.</p>
 <p><a id="manage-permissions"></a>
@@ -253,7 +252,7 @@
 <li data-bai-block="28">On the <strong>Permissions</strong> tab, select what the role allows. Each row is a type of object. The box under <strong>Read</strong> lets users see it; the boxes under <strong>Write</strong> let them create, change or delete it. No box includes another, so select <strong>Read</strong> too if users must see what they change.</li>
 <li data-bai-block="29">Click <strong>Save</strong>.</li>
 </ol>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/rbac_permissions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 52.3</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/rbac_permissions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 50.3</figcaption></figure>
 </p>
 <p data-bai-block="31">The permissions are valid only in the scope of the role. A box you cannot select is not available for that type.</p>
 <p data-bai-block="32">For a system role, the tab is read-only. Click <strong>View Presets</strong> to go to the preset it was made from.</p>
@@ -299,7 +298,7 @@
 <li data-bai-block="44">Search for the users and select them.</li>
 <li data-bai-block="45">Click <strong>Add</strong>.</li>
 </ol>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 52.4</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 50.4</figcaption></figure>
 </p>
 <p data-bai-block="47">Users who already have the role are skipped. If some users could not be added, a list shows them with the reason. They stay selected, so you can click <strong>Add</strong> again.</p>
 <p data-bai-block="48">The role takes effect at once. If a menu or button is still missing for the user, they reload the page. With a role of a project, users also become members of the project, so only users of the project&#39;s domain can be added.</p>
@@ -309,14 +308,14 @@
 <li data-bai-block="50">On the <strong>Role Assignments</strong> tab, click the trash icon next to the user. For several users, select them and click the trash icon above the table.</li>
 <li data-bai-block="51">Check the names and click <strong>Revoke User</strong>.</li>
 </ol>
-<p><figure data-bai-block="52" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>Figure 52.5</figcaption></figure>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>Figure 50.5</figcaption></figure>
 </p>
 <p data-bai-block="53">The user loses the permissions of this role at once. The role itself and its other users stay as they are. To take the user out of a project as well, change <strong>Projects</strong> of the <a href="./admin_users.html#create-and-update-users">user</a>.</p>
 <p><a id="system-roles-and-assignment-restrictions"></a>
 <a id="grant-project-admin"></a></p>
 <h3 data-bai-block="54" id="rbac_management-admin-roles-of-projects">Admin roles of projects<a class="hash-link" href="#rbac_management-admin-roles-of-projects" aria-label="Direct link to Admin roles of projects">#</a></h3>
 <p data-bai-block="55">The admin role of a project is a system role. Here you can see who has it, but you cannot add or revoke users. Do that on the <strong>Projects</strong> page with <a href="./project_admin.html#set-project-admin">Set Project Admin</a>.</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 52.6</figcaption></figure>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 50.6</figcaption></figure>
 </p>
 <p><a id="edit-a-role"></a></p>
 <h2 data-bai-block="57" id="rbac_management-edit-a-role">Edit a role<a class="hash-link" href="#rbac_management-edit-a-role" aria-label="Direct link to Edit a role">#</a></h2>
@@ -359,7 +358,7 @@
 <li data-bai-block="75">Select or clear the boxes.</li>
 <li data-bai-block="76">Click <strong>Save</strong>.</li>
 </ol>
-<p><figure data-bai-block="77" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 52.7</figcaption></figure>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 50.7</figcaption></figure>
 </p>
 <p><a id="role-list"></a>
 <a id="view-role-details"></a></p>

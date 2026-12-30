@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
     </ul>
@@ -186,7 +185,7 @@
 <h1 data-bai-block="0" id="admin_projects-การจดการโปรเจกต">การจัดการโปรเจกต์<a class="hash-link" href="#admin_projects-การจดการโปรเจกต" aria-label="Direct link to การจัดการโปรเจกต์">#</a></h1>
 <p data-bai-block="1">Superadmin สามารถดูโปรเจกต์ทั้งหมดในคลัสเตอร์ได้จากหน้าโปรเจกต์ และสร้าง แก้ไข ปิดการใช้งาน เปิดใช้งาน และลบโปรเจกต์เหล่านั้นอย่างถาวรได้ แต่ละแถวยังมีทางลัดสำหรับการให้สิทธิ์ผู้ดูแลโปรเจกต์ด้วย</p>
 <p data-bai-block="2">รายการจะไม่แสดงโปรเจกต์ส่วนตัวตามค่าเริ่มต้น หากต้องการแสดงให้ลบตัวกรอง <strong>ประเภท</strong> ที่ถูกใช้ไว้ล่วงหน้าออก</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 37.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 36.1</figcaption></figure>
 </p>
 <p data-bai-block="4">ปุ่ม <strong>คล่องแคล่ว</strong> และ <strong>ไม่ทำงาน</strong> เหนือรายการใช้เลือกว่าจะแสดงโปรเจกต์ชุดใด และตัวกรองคุณสมบัติที่อยู่ถัดไปช่วยจำกัดรายการด้วย <strong>ชื่อ</strong>, <strong>นโยบายทรัพยากร</strong>, <strong>รหัสโครงการ</strong>, <strong>วันที่สร้าง</strong> หรือ <strong>วันที่แก้ไข</strong> โดย <strong>รหัสโครงการ</strong> ต้องเป็น UUID แบบเต็ม ส่วน <strong>วันที่สร้าง</strong> และ <strong>วันที่แก้ไข</strong> รับค่าเป็นวันที่และเวลา</p>
 <p data-bai-block="5">คอลัมน์ <strong>แก้ไขเมื่อ</strong> และ <strong>สถานะ</strong> ถูกซ่อนไว้โดยค่าเริ่มต้น และแสดงได้ด้วยปุ่มตั้งค่าคอลัมน์ (⚙) ที่อยู่ใต้ตาราง ถัดจากตัวควบคุมการแบ่งหน้า คอลัมน์ <strong>สถานะ</strong> แสดงว่าโปรเจกต์ <strong>คล่องแคล่ว</strong> หรือ <strong>ไม่ทำงาน</strong> ตัวเลือกคอลัมน์ของคุณจะถูกบันทึกไว้ต่อเบราว์เซอร์และคงอยู่ข้ามเซสชัน</p>
@@ -226,7 +225,7 @@
 <li data-bai-block="25">คลิกการกระทำ <strong>ตั้งค่าผู้ดูแลโปรเจกต์</strong> (โล่) ในแถวนั้น การกระทำนี้ใช้ไม่ได้กับโปรเจกต์ประเภทคลังโมเดล</li>
 <li data-bai-block="26">ไดอะล็อก <strong>ตั้งค่าผู้ดูแลโปรเจกต์</strong> จะเปิดขึ้น</li>
 </ol>
-<p><figure data-bai-block="27" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="832" /><figcaption>รูปที่ 37.2</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="832" /><figcaption>รูปที่ 36.2</figcaption></figure>
 </p>
 <p data-bai-block="28">ไดอะล็อกประกอบด้วย:</p>
 <ul>

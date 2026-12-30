@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">리저버</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">스케줄러</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html" aria-current="page">자원 정책</a></li>
     </ul>
@@ -188,10 +187,10 @@
 <h2 data-bai-block="1" id="admin_resource_policies-키페어-자원-정책">키페어 자원 정책<a class="hash-link" href="#admin_resource_policies-키페어-자원-정책" aria-label="Direct link to 키페어 자원 정책">#</a></h2>
 <p data-bai-block="2">Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 가능한 총 자원에 대한 제한을 설정할 수 있습니다. 자원 정책을 통해 허용되는 최대 자원과 기타 연산 세션 관련 설정을 정의할 수 있습니다. 또한 사용자 또는 연구 요구 사항과 같은 다양한 필요에 맞는 여러 자원 정책을 생성하고 개별적으로 적용할 수 있습니다.</p>
 <p data-bai-block="3">자원 정책 페이지에서 관리자는 등록된 모든 자원 정책의 목록을 볼 수 있습니다. 관리자는 이 페이지에서 키페어, 사용자, 프로젝트에 대해 설정된 자원 정책을 직접 검토할 수 있습니다. 키페어에 대한 자원 정책을 먼저 살펴보겠습니다. 무한대 기호(∞)는 해당 자원에 자원 제한이 적용되지 않았음을 나타냅니다.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 47.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 45.1</figcaption></figure>
 </p>
 <p data-bai-block="5">이 가이드에서 사용되는 사용자 계정은 현재 default 자원 정책에 할당되어 있습니다. 이는 사용자 페이지의 자격증명 탭에서 확인할 수 있습니다. 자원 정책 패널에서 모든 자원 정책이 default로 설정되어 있음을 확인할 수도 있습니다.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>그림 47.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>그림 45.2</figcaption></figure>
 </p>
 <p data-bai-block="7">키페어 자원 정책 테이블에는 다음 컬럼이 표시됩니다. 이 중 두 컬럼은 제한 값이 아니라 정책이 적용되는 방식을
 설명합니다.</p>
@@ -214,7 +213,7 @@
 정렬 순서대로 처음 1,000행까지 포함됩니다. 일치하는 정책이 더 많으면 몇 개의 행을 내보내는지 알려 주는 안내가 표시됩니다.</p>
 <p data-bai-block="16">자원 정책을 변경하려면 해당 정책의 이름 열에 있는 <strong>수정</strong>(연필) 액션을 클릭합니다.
 <strong>키페어 자원 정책 수정</strong> 대화 상자에서 목록의 자원 정책을 구분하는 기본 키 역할을 하는 자원 정책 이름을 제외한 모든 옵션을 편집할 수 있습니다. CPU, RAM, fGPU 하단의 무제한 체크박스를 해제하고 자원 제한을 원하는 값으로 설정합니다. 할당된 자원이 전체 하드웨어 용량보다 적은지 확인하세요. 이 경우 CPU, RAM, fGPU를 각각 2, 4, 1로 설정합니다. <strong>저장</strong>을 클릭하여 변경된 자원 정책을 적용합니다.</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>그림 47.3</figcaption></figure>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>그림 45.3</figcaption></figure>
 </p>
 <p data-bai-block="18">자원 정책 대화 상자의 각 옵션에 대한 세부 정보는 아래 설명을 참조하세요.</p>
 <ul>
@@ -246,12 +245,12 @@
 </li>
 </ul>
 <p data-bai-block="34">키페어 자원 정책 목록에서 default 정책의 <strong>자원 정책</strong> 값이 업데이트되었는지 확인합니다.</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:425px" loading="lazy" decoding="async" width="850" height="124" /><figcaption>그림 47.4</figcaption></figure>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:425px" loading="lazy" decoding="async" width="850" height="124" /><figcaption>그림 45.4</figcaption></figure>
 </p>
 <p data-bai-block="36">테이블 오른쪽 상단의 <strong>생성</strong> 버튼을 클릭하여 새 자원 정책을 생성할 수 있습니다. 각 설정 값은 위에서 설명한 것과 동일합니다.</p>
 <p data-bai-block="37">자원 정책을 생성하고 키페어와 연결하려면 사용자 페이지의 자격증명 탭으로 이동하여 원하는 키페어의 <strong>사용자 ID</strong> 열에 있는 <strong>수정</strong>(연필) 액션을 클릭하고 <strong>자원 정책</strong> 필드에서 정책을 선택합니다.</p>
 <p data-bai-block="38">이름 열의 휴지통 아이콘을 클릭하여 자원 정책을 삭제할 수도 있습니다. 아이콘을 클릭하면 확인 대화 상자가 나타납니다. 확인 입력란에 정책 이름을 입력한 다음 <code>삭제</code> 버튼을 클릭하여 삭제합니다.</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>그림 47.5</figcaption></figure>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>그림 45.5</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
@@ -262,19 +261,19 @@
 
 
 <p data-bai-block="42">특정 열을 숨기거나 표시하려면 테이블 오른쪽 하단의 <code>설정 (톱니바퀴)</code>를 클릭합니다. 표시하려는 열을 선택할 수 있는 대화 상자가 나타납니다.</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>그림 47.6</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>그림 45.6</figcaption></figure>
 </p>
 <p><a id="user-resource-policy"></a></p>
 <h2 data-bai-block="44" id="admin_resource_policies-사용자-자원-정책">사용자 자원 정책<a class="hash-link" href="#admin_resource_policies-사용자-자원-정책" aria-label="Direct link to 사용자 자원 정책">#</a></h2>
 <p data-bai-block="45">Backend.AI는 사용자 자원 정책 관리를 지원합니다. 각 사용자는 여러 키페어를 가질 수 있지만, 사용자는 하나의 사용자 자원 정책만 가질 수 있습니다. 사용자 자원 정책 페이지에서는 Max Folder Count 및 Max Folder Size와 같은 폴더 관련 다양한 설정에 대한 제한뿐만 아니라 Max Session Count Per Model Session 및 Max Customized Image Count와 같은 개별 자원 제한도 설정할 수 있습니다.</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 47.7</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 45.7</figcaption></figure>
 </p>
 <p data-bai-block="47">테이블에는 각 정책의 제한 값이 표시되며, 각 제한은 아래에서 설명합니다. <strong>이름</strong> 컬럼에는 인라인 <strong>수정</strong> 및 <strong>삭제</strong> 액션이 있습니다.
 컬럼 설정 컨트롤로 필요 없는 컬럼을 숨길 수 있으며, 선택한 설정은 브라우저별로 유지됩니다.</p>
 <p data-bai-block="48">정렬과 페이지 이동은 모두 서버에서 처리되므로 정책이 많은 클러스터에서도 탭이 빠르게 동작합니다.
 컬럼 헤더를 클릭해 정렬 순서를 바꾸고, 테이블 아래의 페이지 이동 컨트롤로 결과를 넘겨볼 수 있습니다.</p>
 <p data-bai-block="49">새 사용자 자원 정책을 생성하려면 <strong>생성</strong> 버튼을 클릭합니다.</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>그림 47.8</figcaption></figure>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>그림 45.8</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="51">이름: 사용자 자원 정책의 이름입니다.</li>
@@ -298,12 +297,12 @@
 <h2 data-bai-block="61" id="admin_resource_policies-프로젝트-자원-정책">프로젝트 자원 정책<a class="hash-link" href="#admin_resource_policies-프로젝트-자원-정책" aria-label="Direct link to 프로젝트 자원 정책">#</a></h2>
 <p data-bai-block="62">Backend.AI는 프로젝트 자원 정책 관리를 지원합니다. 프로젝트 자원 정책은 프로젝트의 스토리지 공간(가용량) 및 폴더 관련 제한을 관리합니다.</p>
 <p data-bai-block="63"><code>자원 정책</code> 페이지의 <strong>프로젝트 자원 정책</strong> 탭을 클릭하면 프로젝트 자원 정책 목록을 볼 수 있습니다.</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 47.9</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 45.9</figcaption></figure>
 </p>
 <p data-bai-block="65">프로젝트 자원 정책 테이블에서 정책 목록을 확인하고 각 항목의 인라인 <strong>수정</strong> 및 <strong>삭제</strong> 액션을 사용할 수 있습니다.
 테이블의 속성 필터, 정렬, 페이지 이동 컨트롤을 사용해 필요한 정책을 빠르게 찾을 수 있습니다.</p>
 <p data-bai-block="66">새 프로젝트 자원 정책을 생성하려면 테이블 오른쪽 상단의 <strong>생성</strong> 버튼을 클릭합니다.</p>
-<p><figure data-bai-block="67" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>그림 47.10</figcaption></figure>
+<p><figure data-bai-block="67" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>그림 45.10</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="68"><strong>이름</strong>: 프로젝트 자원 정책의 이름입니다.</li>

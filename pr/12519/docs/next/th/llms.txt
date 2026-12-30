@@ -44,7 +44,6 @@
 - [จัดการการปรับใช้](deployment_manage.md)
 - [เรียกใช้เอนด์พอยต์ของการปรับใช้](deployment_access.md)
 - [แชท](chat.md)
-- [เอเจนต์ AI](ai_agents.md)
 
 ## การดูแลระบบ
 
@@ -63,7 +62,6 @@
 - [พารามิเตอร์ Runtime](admin_runtime_parameters.md)
 - [พรีเซต Prometheus](admin_prometheus_presets.md)
 - [สภาพแวดล้อม](admin_environments.md)
-- [Reservoir](admin_reservoir.md)
 - [ตัวจัดกำหนดการ](admin_scheduler.md)
 - [นโยบายทรัพยากร](admin_resource_policies.md)
 

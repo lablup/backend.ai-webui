@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">리저버</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">스케줄러</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">자원 정책</a></li>
     </ul>
@@ -185,17 +184,17 @@
 <p><a id="admin-menus"></a></p>
 <h1 data-bai-block="0" id="admin_menu-관리자-기능">관리자 기능<a class="hash-link" href="#admin_menu-관리자-기능" aria-label="Direct link to 관리자 기능">#</a></h1>
 <p data-bai-block="1">슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 <strong>관리자 콘솔로 전환</strong>과 <strong>사용자 콘솔로 전환</strong>으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다. Backend.AI에 등록된 사용자 정보는 <strong>사용자</strong> 메뉴에서 볼 수 있습니다. 슈퍼 관리자는 모든 사용자의 정보를 확인하고, 사용자를 생성하거나 비활성화할 수 있습니다.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 34.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.1</figcaption></figure>
 </p>
 <p><a id="admin-dashboard"></a></p>
 <h2 data-bai-block="3" id="admin_menu-대시보드">대시보드<a class="hash-link" href="#admin_menu-대시보드" aria-label="Direct link to 대시보드">#</a></h2>
 <p data-bai-block="4">슈퍼 관리자는 관리자 사이드바의 <strong>대시보드</strong> 메뉴에서 시스템 전체 현황을 한눈에 확인할 수 있으며, 표시할 카드는 편집 사이드바에서 자유롭게 구성할 수 있습니다.</p>
 <p data-bai-block="5">보드, 카드 설정, 새로고침 컨트롤은 사용자 <a href="./dashboard.html#dashboard">대시보드</a>와 동일하게 동작합니다.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 34.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.2</figcaption></figure>
 </p>
 <h3 data-bai-block="7" id="admin_menu-관리자-전용-대시보드-카드">관리자 전용 대시보드 카드<a class="hash-link" href="#admin_menu-관리자-전용-대시보드-카드" aria-label="Direct link to 관리자 전용 대시보드 카드">#</a></h3>
 <p data-bai-block="8"><strong>노드별 GPU 사용률</strong> 카드는 카드에 설정한 기간 동안 각 노드의 GPU가 실제로 얼마나 사용되었는지(%)를 노드마다 하나의 선으로 보여 줍니다. 카드의 데이터는 GPU 사용률을 조회하는 <a href="./admin_prometheus_presets.html#prometheus-query-presets">프로메테우스 쿼리 프리셋</a>에서 가져옵니다. 이러한 프리셋이 없으면 카드의 <strong>프리셋 생성</strong>을 클릭하여 바로 사용할 수 있는 쿼리가 입력된 프리셋 생성 대화 상자를 엽니다. 현재는 CUDA GPU만 지원합니다.</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>그림 34.3</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>그림 33.3</figcaption></figure>
 </p>
 <h2 data-bai-block="10" id="admin_menu-rbac-관리">RBAC 관리<a class="hash-link" href="#admin_menu-rbac-관리" aria-label="Direct link to RBAC 관리">#</a></h2>
 <p data-bai-block="11">RBAC(역할 기반 접근 제어) 관리를 통해 슈퍼 관리자는 세분화된 권한이 포함된 역할을 정의하고 사용자에게 할당할 수 있습니다. Backend.AI 시스템 전반에서 특정 사용자가 다양한 리소스에 대해 수행할 수 있는 작업을 제어할 수 있습니다.</p>

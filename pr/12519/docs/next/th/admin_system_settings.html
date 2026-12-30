@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="การตั้งค่าระบบ" />
   <meta name="twitter:description" content="ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การตั้งค่าระบบ","inLanguage":"th","description":"ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด…","dateModified":"2026-12-30T07:28:27.000Z","url":"https://webui.docs.backend.ai/next/th/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
     </ul>
@@ -186,7 +185,7 @@
 <h1 data-bai-block="0" id="admin_system_settings-การตงคาระบบ">การตั้งค่าระบบ<a class="hash-link" href="#admin_system_settings-การตงคาระบบ" aria-label="Direct link to การตั้งค่าระบบ">#</a></h1>
 <p data-bai-block="1">ใช้หน้านี้กำหนดว่า WebUI จะให้ผู้ใช้ในโดเมนใช้อะไรได้บ้าง เช่น วิธีเข้าสู่ระบบ ขีดจำกัดของเซสชันใหม่ เมนู และการดาวน์โหลด เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก <strong>การตั้งค่าระบบ</strong> ในแถบด้านข้าง</p>
 <p data-bai-block="2">หน้านี้มีสองแท็บ แท็บ <strong>การตั้งค่าระบบ</strong> มีตัวเลือกของ WebUI และบันทึกค่าแยกตามโดเมน ค่าที่เปลี่ยนจะเป็นของโดเมนปัจจุบัน ซึ่งคือโดเมนของบัญชีคุณ หากต้องการเปลี่ยนโดเมนอื่น ให้เปิดที่อยู่ WebUI ของโดเมนนั้น แล้วเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบสูงสุดของโดเมนนั้น เว็บเซิร์ฟเวอร์แต่ละเครื่องรับเฉพาะบัญชีของโดเมนเดียว ส่วนแท็บ <strong>การกำหนดค่า</strong> มี<a href="#server-configuration">การตั้งค่าของเซิร์ฟเวอร์ Backend.AI</a></p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 54.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 52.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
 <h2 data-bai-block="4" id="admin_system_settings-เปลยนการตงคา">เปลี่ยนการตั้งค่า<a class="hash-link" href="#admin_system_settings-เปลยนการตงคา" aria-label="Direct link to เปลี่ยนการตั้งค่า">#</a></h2>
@@ -528,7 +527,7 @@
 </tr>
 <tr data-bai-block="77">
 <td><strong>เปิดใช้งาน Reservoir</strong></td>
-<td>แสดงเมนู <a href="./admin_reservoir.html#reservoir"><strong>Reservoir</strong></a> แก่ผู้ดูแลระบบสูงสุด</td>
+<td>แสดงเมนู <strong>Reservoir</strong> แก่ผู้ดูแลระบบสูงสุด</td>
 <td>เปิด, ปิด</td>
 <td>ปิด</td>
 </tr>
@@ -689,7 +688,7 @@
 <li data-bai-block="112">หากต้องการเขียนเพิ่มเติม ให้เขียนใน <strong>ข้อความ</strong> ด้วย Markdown ผู้อ่านจะเห็นเมื่อขยายแบนเนอร์ <strong>ตัวอย่าง</strong> จะแสดงผลลัพธ์ขณะพิมพ์</li>
 <li data-bai-block="113">คลิก <strong>เผยแพร่</strong> ผู้ใช้คนอื่นจะเห็นแบนเนอร์หลังจากโหลดหน้าเว็บใหม่</li>
 </ol>
-<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>รูปที่ 54.2</figcaption></figure>
+<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>รูปที่ 52.2</figcaption></figure>
 </p>
 <p data-bai-block="115">หากต้องการเตรียมข้อความไว้โดยยังไม่แสดง ให้เปิดเมนูข้าง <strong>เผยแพร่</strong> แล้วคลิก <strong>บันทึกเป็นฉบับร่าง</strong> หากเผยแพร่ประกาศไปแล้ว แบนเนอร์จะหยุดแสดง</p>
 <p data-bai-block="116">หากต้องการนำประกาศออก ให้คลิก <strong>ลบ</strong> แล้วยืนยัน ผู้อ่านที่ปิดแบนเนอร์จะไม่เห็นแบนเนอร์อีกจนกว่าจะเปิดแท็บใหม่ของเบราว์เซอร์หรือคุณเปลี่ยนประกาศ</p>
@@ -719,7 +718,7 @@
 <td>ไม่ดาวน์โหลดเลย หากไม่มีอิมเมจ เซสชันจะไม่เริ่ม</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>รูปที่ 54.3</figcaption></figure>
+<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>รูปที่ 52.3</figcaption></figure>
 </p>
 <p><a id="overlay-network-mtu"></a></p>
 <h3 data-bai-block="126" id="admin_system_settings-กำหนด-mtu-ของเครอขายโอเวอรเลย">กำหนด MTU ของเครือข่ายโอเวอร์เลย์<a class="hash-link" href="#admin_system_settings-กำหนด-mtu-ของเครอขายโอเวอรเลย" aria-label="Direct link to กำหนด MTU ของเครือข่ายโอเวอร์เลย์">#</a></h3>
@@ -729,7 +728,7 @@
 <li data-bai-block="129">ป้อน <strong>MTU</strong> ไม่เกิน 15000 หรือเลือก <strong>ทำให้ไม่ได้</strong> เพื่อให้เซิร์ฟเวอร์กำหนดเอง</li>
 <li data-bai-block="130">คลิก <strong>บันทึก</strong></li>
 </ol>
-<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="776" height="488" /><figcaption>รูปที่ 54.4</figcaption></figure>
+<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="776" height="488" /><figcaption>รูปที่ 52.4</figcaption></figure>
 </p>
 <p><a id="scheduler-default-options"></a></p>
 <h3 data-bai-block="132" id="admin_system_settings-จำนวนครงทลองสรางเซสชนใหม">จำนวนครั้งที่ลองสร้างเซสชันใหม่<a class="hash-link" href="#admin_system_settings-จำนวนครงทลองสรางเซสชนใหม" aria-label="Direct link to จำนวนครั้งที่ลองสร้างเซสชันใหม่">#</a></h3>
@@ -740,7 +739,7 @@
 <li data-bai-block="136">ใน <strong>จำนวนครั้งที่ลองสร้างเซสชันใหม่</strong> ป้อนตัวเลข หรือเลือก <strong>ทำให้ไม่ได้</strong> เพื่อลบค่าออก สำหรับตัวจัดกำหนดการอื่นนอกจาก <strong>FIFO</strong> บันทึกได้เฉพาะ <strong>ทำให้ไม่ได้</strong></li>
 <li data-bai-block="137">คลิก <strong>บันทึก</strong></li>
 </ol>
-<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="776" height="752" /><figcaption>รูปที่ 54.5</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="776" height="752" /><figcaption>รูปที่ 52.5</figcaption></figure>
 </p>
 <p><a id="set-up-openid-connect"></a></p>
 <h3 data-bai-block="139" id="admin_system_settings-ตงคาการเขาสระบบดวย-openid-connect">ตั้งค่าการเข้าสู่ระบบด้วย OpenID Connect<a class="hash-link" href="#admin_system_settings-ตงคาการเขาสระบบดวย-openid-connect" aria-label="Direct link to ตั้งค่าการเข้าสู่ระบบด้วย OpenID Connect">#</a></h3>
@@ -758,12 +757,12 @@
 <li data-bai-block="150">รีสตาร์ท manager ขั้นตอนนี้จำเป็นหลังตั้งค่าครั้งแรกและหลังเปลี่ยนเอนด์พอยต์ของผู้ให้บริการ</li>
 <li data-bai-block="151">ในแท็บ <strong>การตั้งค่าระบบ</strong> เลือก <strong>OpenID</strong> ใน <strong>อนุญาตการลงชื่อเข้าใช้ด้วย SSO</strong> ปุ่มจะแสดงในหน้าเข้าสู่ระบบ</li>
 </ol>
-<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>รูปที่ 54.6</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>รูปที่ 52.6</figcaption></figure>
 </p>
 <p><a id="installed-accelerator-plugins"></a></p>
 <h3 data-bai-block="153" id="admin_system_settings-ตรวจดวารองรบตวเรงใดบาง">ตรวจดูว่ารองรับตัวเร่งใดบ้าง<a class="hash-link" href="#admin_system_settings-ตรวจดวารองรบตวเรงใดบาง" aria-label="Direct link to ตรวจดูว่ารองรับตัวเร่งใดบ้าง">#</a></h3>
 <p data-bai-block="154"><strong>ปลั๊กอิน</strong> และ <strong>คุณสมบัติสำหรับองค์กร</strong> แสดงชนิดของตัวเร่งที่ WebUI รู้จัก แถวจะมีเครื่องหมายถูกเมื่อ manager รายงานตัวเร่งนั้น ซึ่งหมายความว่าติดตั้งปลั๊กอินของตัวเร่งไว้แล้ว แถวเหล่านี้เปลี่ยนจากที่นี่ไม่ได้</p>
-<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>รูปที่ 54.7</figcaption></figure>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>รูปที่ 52.7</figcaption></figure>
 </p>
 <p data-bai-block="156">Backend.AI รองรับตัวเร่งจากผู้ผลิตต่อไปนี้</p>
 <ul>
@@ -836,7 +835,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_system_settings/admin_system_settings.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
-  <span class="last-updated">อัปเดตล่าสุด 28 ธ.ค. 2569</span>
+  <span class="last-updated">อัปเดตล่าสุด 30 ธ.ค. 2569</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_branding.html">

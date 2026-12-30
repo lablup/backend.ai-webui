@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="프로젝트 관리자 기능" />
   <meta name="twitter:description" content="프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트 관리자 기능","inLanguage":"ko","description":"프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다.","dateModified":"2026-12-28T03:14:57.000Z","url":"https://webui.docs.backend.ai/next/ko/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트 관리자 기능","inLanguage":"ko","description":"프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다.","dateModified":"2026-12-28T02:42:33.000Z","url":"https://webui.docs.backend.ai/next/ko/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">리저버</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">스케줄러</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">자원 정책</a></li>
     </ul>
@@ -187,7 +186,7 @@
 <p><a id="identifying-project-admin-projects"></a></p>
 <h2 data-bai-block="2" id="project_admin-프로젝트-관리자-권한-프로젝트-식별">프로젝트 관리자 권한 프로젝트 식별<a class="hash-link" href="#project_admin-프로젝트-관리자-권한-프로젝트-식별" aria-label="Direct link to 프로젝트 관리자 권한 프로젝트 식별">#</a></h2>
 <p data-bai-block="3">헤더의 프로젝트 드롭다운을 열면 프로젝트 관리자 권한을 가진 프로젝트에는 이름 옆에 방패 모양의 배지가 표시됩니다. 배지 위에 마우스를 올리면 <strong>프로젝트 관리자</strong> 툴팁이 나타나며, 해당 프로젝트를 선택하면 아래에 설명된 프로젝트 관리자용 사이드바 항목들이 표시됩니다.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/header_project_selector_with_admin_badge.webp" alt="" class="doc-image" style="width:262px" loading="lazy" decoding="async" width="524" height="574" /><figcaption>그림 33.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/header_project_selector_with_admin_badge.webp" alt="" class="doc-image" style="width:262px" loading="lazy" decoding="async" width="524" height="574" /><figcaption>그림 32.1</figcaption></figure>
 </p>
 <p data-bai-block="5">헤더의 프로젝트 선택기에서 다른 프로젝트로 전환하면 사용자의 역할이 다시 평가됩니다. 동일한 사용자가 한 로그인 세션 내에서 어떤 프로젝트에서는 프로젝트 관리자로, 다른 프로젝트에서는 일반 사용자로 동작할 수 있습니다. 프로젝트 관리자 역할을 부여하고 회수하는 방법은 RBAC 관리 장의 <a href="./rbac_management.html#grant-project-admin">프로젝트 관리자 권한 부여</a> 섹션을 참고하세요.</p>
 <div class="admonition admonition-note">
@@ -198,14 +197,14 @@
 </div></div>
 
 
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/forbidden_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.2</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/forbidden_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 32.2</figcaption></figure>
 </p>
 <p><a id="set-project-admin"></a></p>
 <p><a id="project-admin-set-project-admin"></a></p>
 <h2 data-bai-block="9" id="project_admin-프로젝트-관리자-권한-설정">프로젝트 관리자 권한 설정<a class="hash-link" href="#project_admin-프로젝트-관리자-권한-설정" aria-label="Direct link to 프로젝트 관리자 권한 설정">#</a></h2>
 <p data-bai-block="10">슈퍼 관리자는 <strong>프로젝트</strong> 페이지의 <strong>프로젝트 관리자 권한 설정</strong> 모달에서 한 명 이상의 사용자에게 프로젝트 관리자 권한을 부여하고 회수할 수 있습니다. 이 페이지를 열려면 사용자 메뉴에서 <strong>관리자 콘솔로 전환</strong>을 선택한 후 사이드바에서 <strong>프로젝트</strong>를 클릭합니다.</p>
 <p data-bai-block="11">각 프로젝트 행에서 <strong>프로젝트 관리자 권한 설정</strong> 버튼을 클릭하여 모달을 엽니다.</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/project_admin_set_admin_action.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1212" height="399" /><figcaption>그림 33.3</figcaption></figure>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/project_admin_set_admin_action.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1212" height="399" /><figcaption>그림 32.3</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="13" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
@@ -220,7 +219,7 @@
 <li data-bai-block="16"><strong>사용자 선택 및 추가</strong>: 한 명 이상의 사용자를 선택하는 다중 선택기와, 현재 프로젝트에 대한 프로젝트 관리자 권한을 부여하는 <strong>추가</strong> 버튼입니다.</li>
 <li data-bai-block="17"><strong>현재 관리자 테이블</strong>: 프로젝트의 현재 관리자 목록으로, 각 항목에는 해당 사용자의 프로젝트 관리자 권한을 제거하는 <strong>관리자 권한 해제</strong>(X) 동작이 있습니다.</li>
 </ul>
-<p><figure data-bai-block="18" class="doc-figure"><img src="./images/project_admin_set_admin_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="600" height="392" /><figcaption>그림 33.4</figcaption></figure>
+<p><figure data-bai-block="18" class="doc-figure"><img src="./images/project_admin_set_admin_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="600" height="392" /><figcaption>그림 32.4</figcaption></figure>
 </p>
 <p data-bai-block="19">이 모달에는 할당하거나 회수하기 전에 읽어야 하는 두 개의 알림이 표시됩니다:</p>
 <ul>
@@ -239,21 +238,21 @@
 <li data-bai-block="29"><strong>배포</strong> — 현재 프로젝트가 소유한 모델 배포</li>
 <li data-bai-block="30"><strong>채팅</strong> — <a href="./chat.html#chat-page">채팅 페이지</a>. 현재 프로젝트에서 서비스 중인 배포를 모두 선택할 수 있습니다</li>
 </ul>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="940" /><figcaption>그림 33.5</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="940" /><figcaption>그림 32.5</figcaption></figure>
 </p>
 <p data-bai-block="32">프로젝트 관리자 페이지에서는 상단의 프로젝트 선택기로 선택한 프로젝트 하위의 항목들만 표기됩니다. 이 내용은 페이지 상단의 배너를 통해 확인할 수 있습니다.</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/project_admin_scope_alert.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="92" /><figcaption>그림 33.6</figcaption></figure>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/project_admin_scope_alert.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="92" /><figcaption>그림 32.6</figcaption></figure>
 </p>
 <p><a id="project-admin-dashboard"></a></p>
 <h2 data-bai-block="34" id="project_admin-대시보드">대시보드<a class="hash-link" href="#project_admin-대시보드" aria-label="Direct link to 대시보드">#</a></h2>
 <p data-bai-block="35">프로젝트 관리자는 관리자 사이드바의 대시보드 메뉴에서 해당 프로젝트의 전체 현황을 한눈에 확인할 수 있으며, 표시할 카드는 편집 사이드바에서 자유롭게 구성할 수 있습니다.</p>
-<p><figure data-bai-block="36" class="doc-figure"><img src="./images/project_admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.7</figcaption></figure>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/project_admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 32.7</figcaption></figure>
 </p>
 <p data-bai-block="37">보드, 카드 설정, 새로고침 컨트롤은 사용자 <a href="./dashboard.html#dashboard">대시보드</a>와 동일하게 동작합니다.</p>
 <p><a id="users"></a></p>
 <h2 data-bai-block="38" id="project_admin-사용자">사용자<a class="hash-link" href="#project_admin-사용자" aria-label="Direct link to 사용자">#</a></h2>
 <p data-bai-block="39"><strong>사용자</strong> 페이지에는 현재 선택된 프로젝트에 속한 모든 사용자가 표시됩니다. 이 페이지를 사용하면 프로젝트의 멤버를 한눈에 검토할 수 있습니다. 예를 들어 프로젝트 리소스에 접근 가능한 사용자를 확인하거나 비활성 계정을 식별할 수 있습니다.</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/project_admin_users_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.8</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/project_admin_users_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 32.8</figcaption></figure>
 </p>
 <p data-bai-block="41">페이지는 다음 컨트롤을 제공합니다:</p>
 <ul>
@@ -267,7 +266,7 @@
 <p><a id="sessions"></a></p>
 <h2 data-bai-block="47" id="project_admin-세션">세션<a class="hash-link" href="#project_admin-세션" aria-label="Direct link to 세션">#</a></h2>
 <p data-bai-block="48"><strong>세션</strong> 페이지에는 현재 선택된 프로젝트의 사용자들이 소유한 연산 세션이 표시됩니다. 이 페이지에서 활성 워크로드를 모니터링하거나, 장시간 실행 중인 세션을 식별하거나, 더 이상 필요하지 않은 세션을 종료할 수 있습니다.</p>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.9</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 32.9</figcaption></figure>
 </p>
 <p data-bai-block="50">페이지는 다음 컨트롤을 제공합니다:</p>
 <ul>
@@ -284,7 +283,7 @@
 <li data-bai-block="59">필요한 경우 <strong>강제 종료</strong> 체크박스를 선택하여 현재 상태와 상관없이 세션을 종료하거나 취소합니다. 이 옵션을 활성화하면 경고가 표시되고 확인 버튼 레이블이 <strong>종료</strong>에서 <strong>강제 종료</strong>로 변경됩니다.</li>
 <li data-bai-block="60">확인 버튼을 클릭하여 세션을 종료합니다.</li>
 </ol>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="460" /><figcaption>그림 33.10</figcaption></figure>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="460" /><figcaption>그림 32.10</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="62" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
@@ -305,7 +304,7 @@
 <p><a id="deployments"></a></p>
 <h2 data-bai-block="66" id="project_admin-배포">배포<a class="hash-link" href="#project_admin-배포" aria-label="Direct link to 배포">#</a></h2>
 <p data-bai-block="67"><strong>배포</strong> 페이지에는 현재 선택된 프로젝트가 소유한 모델 배포가 표시됩니다. 이 페이지에서 추론 엔드포인트를 관리하거나, 배포 설정을 편집하거나, 더 이상 사용하지 않는 배포를 제거할 수 있습니다.</p>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/project_admin_deployments_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3760" height="1800" /><figcaption>그림 33.11</figcaption></figure>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/project_admin_deployments_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3760" height="1800" /><figcaption>그림 32.11</figcaption></figure>
 </p>
 <p data-bai-block="69">페이지는 다음 컨트롤을 제공합니다:</p>
 <ul>
@@ -323,7 +322,7 @@
 <li data-bai-block="79">배포 라벨을 지원하는 서버에서는 <strong>라벨 편집</strong> 작업으로 배포의 키-값 라벨을 추가, 변경, 삭제할 수 있습니다.</li>
 <li data-bai-block="80"><strong>휴지통 아이콘</strong>을 클릭하면 배포를 삭제할 수 있습니다. 삭제를 수행하려면 확인 모달에서 배포 이름을 직접 입력해야 합니다.</li>
 </ul>
-<p><figure data-bai-block="81" class="doc-figure"><img src="./images/project_admin_deployment_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 33.12</figcaption></figure>
+<p><figure data-bai-block="81" class="doc-figure"><img src="./images/project_admin_deployment_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 32.12</figcaption></figure>
 </p>
 <p data-bai-block="82">배포 리비전, 복제본, 트래픽 라우팅에 대한 자세한 내용은 <a href="./deployment.html#model-serving">배포</a> 장을 참고하세요.</p>
 
@@ -334,9 +333,9 @@
   <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
-  <a class="pagination-nav__link pagination-nav__link--prev" href="./ai_agents.html">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./chat.html">
         <div class="pagination-nav__sublabel">이전 &middot; 모델</div>
-        <div class="pagination-nav__label">&laquo; AI 에이전트</div>
+        <div class="pagination-nav__label">&laquo; 채팅</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./admin_menu.html">
         <div class="pagination-nav__sublabel">다음</div>

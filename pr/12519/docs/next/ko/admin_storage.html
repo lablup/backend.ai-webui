@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">리저버</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">스케줄러</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">자원 정책</a></li>
     </ul>
@@ -186,13 +185,13 @@
 <p><a id="storages"></a></p>
 <h2 data-bai-block="1" id="admin_storage-스토리지">스토리지<a class="hash-link" href="#admin_storage-스토리지" aria-label="Direct link to 스토리지">#</a></h2>
 <p data-bai-block="2">스토리지 탭에서는 어떤 종류의 마운트 볼륨(일반적으로 NFS)이 존재하는지 확인할 수 있습니다. Backend.AI는 가용량 관리를 지원하는 스토리지에서 사용자별/프로젝트별 가용량 설정을 제공합니다. 이 기능을 사용하면 관리자가 사용자 및 프로젝트 기반 폴더별 정확한 스토리지 사용량을 쉽게 관리하고 모니터링할 수 있습니다.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 49.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 47.1</figcaption></figure>
 </p>
 <p data-bai-block="4">스토리지 호스트를 관리하려면 스토리지 목록에서 스토리지 호스트 이름을 클릭합니다. 그러면 가용량과 폴더 권한을 구성하는 <strong>스토리지 호스트 상세 패널</strong>이 열립니다.</p>
 <p><a id="storage-host-detail-drawer"></a></p>
 <h3 data-bai-block="5" id="admin_storage-스토리지-호스트-상세-패널">스토리지 호스트 상세 패널<a class="hash-link" href="#admin_storage-스토리지-호스트-상세-패널" aria-label="Direct link to 스토리지 호스트 상세 패널">#</a></h3>
 <p data-bai-block="6">스토리지 호스트 상세 패널은 스토리지 호스트를 확인하고 관리하는 단일 공간입니다. 스토리지 목록에서 이름을 클릭하여 열 수 있으며, 상단에는 호스트에 대한 기본 정보가 표시되고 하단에는 폴더 권한과 가용량을 설정할 수 있는 탭이 제공됩니다.</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>그림 49.2</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>그림 47.2</figcaption></figure>
 </p>
 <p data-bai-block="8">패널에는 다음과 같은 탭이 있습니다.</p>
 <ul>
@@ -203,7 +202,7 @@
 <p><a id="project-folder-permission"></a></p>
 <h3 data-bai-block="12" id="admin_storage-프로젝트-폴더-권한">프로젝트 폴더 권한<a class="hash-link" href="#admin_storage-프로젝트-폴더-권한" aria-label="Direct link to 프로젝트 폴더 권한">#</a></h3>
 <p data-bai-block="13"><a href="#storage-host-detail-drawer">스토리지 호스트 상세 패널</a>의 <strong>프로젝트 폴더 권한</strong> 탭에서 관리자는 선택한 스토리지 호스트에 생성된 프로젝트 폴더가 어떤 권한을 가지는지 확인하고 관리할 수 있습니다.</p>
-<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>그림 49.3</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>그림 47.3</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
@@ -214,7 +213,7 @@
 <p><a id="user-folder-permission"></a></p>
 <h3 data-bai-block="19" id="admin_storage-사용자-폴더-권한">사용자 폴더 권한<a class="hash-link" href="#admin_storage-사용자-폴더-권한" aria-label="Direct link to 사용자 폴더 권한">#</a></h3>
 <p data-bai-block="20">사용자 폴더 권한은 키페어 자원 정책에 설정되는 권한입니다. 특정 사용자로 목록을 좁히려면 테이블 위의 필터 바에서 <strong>사용자</strong> 조건을 추가합니다. 값 입력란은 자유 입력 상자가 아니라 사용자 계정을 검색할 수 있는 드롭다운이므로, 주소를 직접 입력하는 대신 계정을 선택하면 됩니다. 그러면 해당 사용자의 키페어에 할당된 키페어 자원 정책만 표시되고, 생성된 필터 태그에는 사용자의 이메일 주소가 나타납니다. 이때 <strong>할당 키페어</strong> 열에는 해당 사용자의 키페어 중 각 정책을 사용하는 키페어가 나열되며, 기본 액세스 키는 맨 위에 구분되어 표시됩니다. 다른 사용자를 다시 선택하면 조건이 추가되지 않고 기존 조건이 교체됩니다.</p>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>그림 49.4</figcaption></figure>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>그림 47.4</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
@@ -224,26 +223,26 @@
 <p><a id="set-user-quota"></a></p>
 <h3 data-bai-block="24" id="admin_storage-사용자-가용량-설정">사용자 가용량 설정<a class="hash-link" href="#admin_storage-사용자-가용량-설정" aria-label="Direct link to 사용자 가용량 설정">#</a></h3>
 <p data-bai-block="25">Backend.AI에는 사용자와 관리자(프로젝트)가 생성한 두 가지 유형의 vfolder가 있습니다. 이 섹션에서는 사용자별 현재 가용량 설정을 확인하고 구성하는 방법을 보여드리고자 합니다. 먼저 가용량 탭에서 가용량 설정 패널의 활성 하위 탭이 <code>사용자</code>인지 확인합니다. 그런 다음 가용량을 확인하고 편집하려는 사용자를 선택합니다. 이미 가용량을 설정한 경우 사용자 ID에 해당하는 가용량 범위 ID와 이미 설정된 구성을 테이블에서 볼 수 있습니다.</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1794" height="560" /><figcaption>그림 49.5</figcaption></figure>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1794" height="560" /><figcaption>그림 47.5</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 <p data-bai-block="27">가용량 범위 ID 열의 수정 버튼을 클릭하면 가용량 설정을 할 수 있는 모달이 표시됩니다.</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>그림 49.6</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>그림 47.6</figcaption></figure>
 </p>
 <!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
 <p><a id="set-project-quota"></a></p>
 <h3 data-bai-block="29" id="admin_storage-프로젝트-가용량-설정">프로젝트 가용량 설정<a class="hash-link" href="#admin_storage-프로젝트-가용량-설정" aria-label="Direct link to 프로젝트 가용량 설정">#</a></h3>
 <p data-bai-block="30">프로젝트 폴더에 가용량을 설정하는 것은 사용자 가용량을 설정하는 것과 유사합니다. 유일한 차이점은 가용량 설정 패널의 활성 하위 탭을 <code>프로젝트</code>로 설정한 다음, 아래 그림과 같이 프로젝트를 선택한다는 것입니다. 나머지는 동일합니다.</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="548" /><figcaption>그림 49.7</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="548" /><figcaption>그림 47.7</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
 <p><a id="unset-quota"></a></p>
 <h3 data-bai-block="32" id="admin_storage-가용량-해제">가용량 해제<a class="hash-link" href="#admin_storage-가용량-해제" aria-label="Direct link to 가용량 해제">#</a></h3>
 <p data-bai-block="33">가용량을 해제할 수도 있습니다. 가용량 범위 ID 열의 <code>초기화</code> 버튼을 클릭하고 확인합니다. 그러면 가용량 설정이 삭제되고, 사용자 또는 프로젝트는 다시 기본 가용량을 사용합니다. 기본 가용량은 <a href="./admin_resource_policies.html#user-resource-policy">사용자 자원 정책</a> 또는 <a href="./admin_resource_policies.html#project-resource-policy">프로젝트 자원 정책</a>의 <strong>최대 폴더 크기</strong>입니다.</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1742" height="436" /><figcaption>그림 49.8</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1742" height="436" /><figcaption>그림 47.8</figcaption></figure>
 </p>
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 

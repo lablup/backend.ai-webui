@@ -44,7 +44,6 @@
 - [Manage a Deployment](deployment_manage.md)
 - [Call a Deployment](deployment_access.md)
 - [Chat](chat.md)
-- [AI Agents](ai_agents.md)
 
 ## Administration
 
@@ -63,7 +62,6 @@
 - [Runtime Parameters](admin_runtime_parameters.md)
 - [Prometheus Preset](admin_prometheus_presets.md)
 - [Environments](admin_environments.md)
-- [Reservoir](admin_reservoir.md)
 - [Scheduler](admin_scheduler.md)
 - [Resource Policies](admin_resource_policies.md)
 

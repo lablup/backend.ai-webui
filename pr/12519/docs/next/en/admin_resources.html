@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -191,12 +190,12 @@ connecting time, actual resources currently in use, etc. From the agent&#39;s de
 drawer you can also change its schedulable status and control the agent service itself.</p>
 <p><a id="query-agent-nodes"></a></p>
 <h3 data-bai-block="3" id="admin_resources-query-agent-nodes">Query agent nodes<a class="hash-link" href="#admin_resources-query-agent-nodes" aria-label="Direct link to Query agent nodes">#</a></h3>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 48.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 46.1</figcaption></figure>
 </p>
 <p data-bai-block="5">Use the <strong>Connected</strong> / <strong>Inactive</strong> selector to switch between agents that are currently connected and
 agents that are not. The Inactive list covers terminated, lost, and restarting agents, each marked with
 its status.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 48.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 46.2</figcaption></figure>
 </p>
 <p data-bai-block="7">You can narrow the list with the property filter, which supports <strong>ID</strong>, <strong>Endpoint</strong>, and
 <strong>Schedulable</strong>.</p>
@@ -206,7 +205,7 @@ node. The drawer has two tabs: <strong>Resources</strong>, which breaks the usag
 the node before stopping or restarting it. On the <strong>Sessions</strong> tab, use the <strong>Running</strong> / <strong>Finished</strong>
 selector to switch between sessions that still occupy the node&#39;s resources and sessions that have
 already finished, and click a session name to show that session&#39;s details.</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 48.3</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 46.3</figcaption></figure>
 </p>
 <p data-bai-block="10">When the experimental <strong>Session resource grid view</strong> feature is enabled in User Settings (refer to the
 <a href="./user_settings.html#experimental-features">Experimental features</a> section), the <strong>Sessions</strong> tab also shows a <strong>View
@@ -214,7 +213,7 @@ mode</strong> control next to the refresh button that switches between <strong>T
 replaces the session table with one cell per session on this agent, colored by that session&#39;s live
 resource utilization, and follows the current <strong>Running</strong> / <strong>Finished</strong> selection. For a description
 of the grid&#39;s own controls, refer to the <a href="./session_page.html#session-list-view-and-refresh">Session List View</a> section.</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 48.4</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 46.4</figcaption></figure>
 </p>
 <p><a id="control-agent-service"></a></p>
 <h3 data-bai-block="12" id="admin_resources-start-stop-or-restart-an-agent">Start, stop, or restart an agent<a class="hash-link" href="#admin_resources-start-stop-or-restart-an-agent" aria-label="Direct link to Start, stop, or restart an agent">#</a></h3>
@@ -224,7 +223,7 @@ of the grid&#39;s own controls, refer to the <a href="./session_page.html#sessio
 <li data-bai-block="15"><strong>Stop Agent</strong>: Shuts the agent service down. Available only while the agent is <code>ALIVE</code>.</li>
 <li data-bai-block="16"><strong>Restart Agent</strong>: Restarts the agent service.</li>
 </ul>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>Figure 48.5</figcaption></figure>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>Figure 46.5</figcaption></figure>
 </p>
 <p data-bai-block="18">Each action opens a confirmation dialog that names the affected agent and warns that running sessions on
 this agent may be affected. Confirm to send the request; a message reports that the start, stop, or
@@ -252,7 +251,7 @@ status of the Agent from the <strong>Settings</strong> button in the Agent Info 
 creation of a new session while preserving the existing sessions on the Agent.</p>
 <p data-bai-block="24">The <strong>Settings</strong> button opens the <strong>Agent Settings</strong> dialog. In the same dialog, you can also move the agent
 to another resource group by changing the <strong>Resource Group</strong> field.</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>Figure 48.6</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>Figure 46.6</figcaption></figure>
 </p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="26" id="admin_resources-manage-resource-group">Manage resource group<a class="hash-link" href="#admin_resources-manage-resource-group" aria-label="Direct link to Manage resource group">#</a></h2>
@@ -264,7 +263,7 @@ another resource group.</p>
 <p data-bai-block="28">To change the resource group of an agent, see
 <a href="#set-schedulable-status-of-agent-nodes">Set schedulable status of agent nodes</a>. You can manage the
 resource groups themselves in the Resource Group tab of the Resource page.</p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 48.7</figcaption></figure>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 46.7</figcaption></figure>
 </p>
 <p data-bai-block="30">The <strong>Active</strong> and <strong>Inactive</strong> buttons above the list choose which resource groups are listed, and the
 property filter next to them narrows the list by <strong>Name</strong>, <strong>Description</strong>, <strong>Public</strong>, or <strong>Default</strong>.</p>
@@ -282,7 +281,7 @@ Fairness, and it aims to provide resources as fair as possible for each user.
 <code>Fair Share</code> allocates compute resources based on historical usage patterns. For
 more details, refer to the <a href="./admin_scheduler.html#fair-share-scheduler">Fair Share Scheduler</a> section.
 You can deactivate a resource group by turning off <strong>Active</strong>. Click <strong>Save</strong> to apply your changes.</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 48.8</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 46.8</figcaption></figure>
 </p>
 <p data-bai-block="35">The resource group edit dialog contains the following additional fields:</p>
 <ul>
@@ -314,7 +313,7 @@ HOL). If no value is specified, the global value in Etcd will be used (<code>num
 <p data-bai-block="43">You can create a new resource group by clicking the <strong>Create Resource Group</strong> button.
 Likewise other creating options, you cannot create a resource group with the name
 that already exists, since name is the key value.</p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 48.9</figcaption></figure>
+<p><figure data-bai-block="44" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 46.9</figcaption></figure>
 </p>
 <p><a id="delete-resource-group"></a></p>
 <h3 data-bai-block="45" id="admin_resources-delete-a-resource-group">Delete a resource group<a class="hash-link" href="#admin_resources-delete-a-resource-group" aria-label="Direct link to Delete a resource group">#</a></h3>
@@ -337,7 +336,7 @@ that already exists, since name is the key value.</p>
 <p><a id="resource-group-detail-drawer"></a></p>
 <h3 data-bai-block="53" id="admin_resources-resource-group-detail-drawer">Resource group detail drawer<a class="hash-link" href="#admin_resources-resource-group-detail-drawer" aria-label="Direct link to Resource group detail drawer">#</a></h3>
 <p data-bai-block="54">The detail drawer shows a resource group&#39;s settings at a glance and is where you edit them.</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>Figure 48.10</figcaption></figure>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>Figure 46.10</figcaption></figure>
 </p>
 <p data-bai-block="56">The <strong>Default Session Options</strong> and <strong>Default Deployment Options</strong> tabs hold the defaults applied to sessions
 and deployments created in this resource group when the session or deployment does not set the value itself.
@@ -357,7 +356,7 @@ including the bootstrap script.</li>
 <li data-bai-block="64">A selection count appears in the toolbar. Click the <strong>Bulk Edit</strong> (pencil) button next to it.</li>
 <li data-bai-block="65">The <strong>Bulk Edit Resource Groups</strong> dialog opens.</li>
 </ol>
-<p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>Figure 48.11</figcaption></figure>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>Figure 46.11</figcaption></figure>
 </p>
 <p data-bai-block="67">An alert at the top of the dialog lists every resource group that will be changed. Below it sits the
 <strong>SFTP Storage Proxies</strong> field, pre-filled with the union of the proxies that already serve any of the

@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">環境設定</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html" aria-current="page">リソースポリシー</a></li>
     </ul>
@@ -195,12 +194,12 @@
 ポリシーをこのページで直接確認できます。まずキーペアのリソースポリシーを見ていきます。
 無限大の記号
 （∞）は、該当するリソースに対して制限が適用されていないことを示します。</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 47.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 45.1</figcaption></figure>
 </p>
 <p data-bai-block="5">本ガイドで使用しているユーザーアカウントは、現在defaultリソースポリシーに割り当てられて
 います。これはユーザー管理ページの資格情報タブで確認できます。また、リソースポリシー
 パネルですべてのリソースポリシーがdefaultに設定されていることも確認できます。</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>図 47.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>図 45.2</figcaption></figure>
 </p>
 <p data-bai-block="7">キーペアリソースポリシーのテーブルには次の列が表示されます。そのうち2つは、制限値ではなくポリシーの適用方法を
 示します。</p>
@@ -228,7 +227,7 @@
 リソース制限を希望する値に設定します。割り当てるリソースが総ハードウェア容量を
 超えないようにしてください。ここでは、CPU、RAM、fGPUをそれぞれ2、4、1に設定します。
 <strong>保存</strong>をクリックして、変更したリソースポリシーを適用します。</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>図 47.3</figcaption></figure>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>図 45.3</figcaption></figure>
 </p>
 <p data-bai-block="18">リソースポリシーダイアログの各オプションの詳細については、以下の説明を参照してください。</p>
 <ul>
@@ -278,7 +277,7 @@
 </ul>
 <p data-bai-block="34">キーペアリソースポリシーリストで、defaultポリシーの <strong>リソースポリシー</strong> の値が更新されたことを
 確認します。</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:496px" loading="lazy" decoding="async" width="992" height="124" /><figcaption>図 47.4</figcaption></figure>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:496px" loading="lazy" decoding="async" width="992" height="124" /><figcaption>図 45.4</figcaption></figure>
 </p>
 <p data-bai-block="36">テーブルの右上にある <strong>作成</strong> ボタンをクリックして新しいリソースポリシーを作成できます。各設定値は上記の
 説明と同じです。</p>
@@ -288,7 +287,7 @@
 <p data-bai-block="38">名前列のゴミ箱アイコンをクリックして、リソースポリシーを削除することも
 できます。アイコンをクリックすると、確認ダイアログが表示されます。確認用の入力欄にポリシー名を
 入力してから「削除」ボタンをクリックすると削除されます。</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>図 47.5</figcaption></figure>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>図 45.5</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -302,7 +301,7 @@
 
 <p data-bai-block="42">特定のカラムを表示または非表示にしたい場合は、テーブルの右下にある「設定（歯車）」を
 クリックします。表示したいカラムを選択するダイアログが表示されます。</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>図 47.6</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>図 45.6</figcaption></figure>
 </p>
 <p><a id="user-resource-policy"></a></p>
 <h2 data-bai-block="44" id="admin_resource_policies-ユーザーリソースポリシー">ユーザーリソースポリシー<a class="hash-link" href="#admin_resource_policies-ユーザーリソースポリシー" aria-label="Direct link to ユーザーリソースポリシー">#</a></h2>
@@ -311,14 +310,14 @@
 持つことができません。ユーザーリソースポリシーページでは、「最大フォルダ数」や
 「最大フォルダサイズ」などフォルダ関連のさまざまな設定、および「モデルセッションごとの
 最大セッション数」や「カスタマイズされた画像の最大数」などの個別のリソース制限を設定できます。</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 47.7</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 45.7</figcaption></figure>
 </p>
 <p data-bai-block="47">テーブルには、以下で説明する各ポリシーの制限値が表示されます。<strong>名前</strong> 列にはインラインの <strong>編集</strong> と <strong>削除</strong> アクションがあります。
 列設定コントロールで不要な列を非表示にでき、選択した設定はブラウザごとに保持されます。</p>
 <p data-bai-block="48">並べ替えとページ送りはすべてサーバー側で処理されるため、ポリシー数の多いクラスターでもタブは
 軽快に動作します。列見出しをクリックして並び順を変更し、テーブル下部のページャで結果を移動できます。</p>
 <p data-bai-block="49">新しいユーザーリソースポリシーを作成するには、<strong>作成</strong> ボタンをクリックします。</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>図 47.8</figcaption></figure>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>図 45.8</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="51">名前: ユーザーリソースポリシーの名前です。</li>
@@ -357,13 +356,13 @@
 <h2 data-bai-block="61" id="admin_resource_policies-プロジェクトリソースポリシー">プロジェクトリソースポリシー<a class="hash-link" href="#admin_resource_policies-プロジェクトリソースポリシー" aria-label="Direct link to プロジェクトリソースポリシー">#</a></h2>
 <p data-bai-block="62">Backend.AIはプロジェクトリソースポリシーの管理をサポートしています。プロジェクトリソースポリシーは、プロジェクトのストレージ容量（クォータ）やフォルダ関連の制限を管理します。</p>
 <p data-bai-block="63">「リソースポリシー」ページの <strong>プロジェクトリソースポリシー</strong> タブをクリックすると、プロジェクトリソースポリシーのリストが表示されます。</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 47.9</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 45.9</figcaption></figure>
 </p>
 <p data-bai-block="65">プロジェクトリソースポリシーのテーブルでは、ポリシー一覧を確認しながら、各項目のインライン <strong>編集</strong> と
 <strong>削除</strong> アクションを利用できます。さらに、テーブルのプロパティフィルター、並べ替え、ページャで必要な
 ポリシーをすばやく探せます。</p>
 <p data-bai-block="66">新しいプロジェクトリソースポリシーを作成するには、テーブルの右上にある <strong>作成</strong> ボタンをクリックします。</p>
-<p><figure data-bai-block="67" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 47.10</figcaption></figure>
+<p><figure data-bai-block="67" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 45.10</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="68"><strong>名前</strong>: プロジェクトリソースポリシーの名前。</li>

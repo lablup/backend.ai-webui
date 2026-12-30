@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html" aria-current="page">Resource Policies</a></li>
     </ul>
@@ -194,12 +193,12 @@ such as user or research requirements, and apply them on an individual basis.</p
 Administrators can review the resource policies established for keypairs, users, and projects directly on this page.
 Let&#39;s begin by examining the resource policies for keypairs. The infinity symbol (∞)
 indicates that no resource restrictions have been applied to those resources.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 47.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 45.1</figcaption></figure>
 </p>
 <p data-bai-block="5">The user account being used in this guide is currently assigned to the default
 resource policy. This can be verified in the Credentials tab on the Users page.
 You can also confirm that all resource policies are set to default in the Resource Policies panel.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>Figure 47.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>Figure 45.2</figcaption></figure>
 </p>
 <p data-bai-block="7">The keypair resource policy table lists the following columns. Two of them describe how the policy is
 applied rather than what it limits:</p>
@@ -228,7 +227,7 @@ at the bottom of CPU, RAM, and fGPU, and set the resource limits to the desired
 values. Ensure that the allocated resources are less than the total hardware
 capacity. In this case, set CPU, RAM, and fGPU to 2, 4, and 1 respectively.
 Click <strong>Save</strong> to apply the changed resource policy.</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>Figure 47.3</figcaption></figure>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>Figure 45.3</figcaption></figure>
 </p>
 <p data-bai-block="18">About details of each option in resource policy dialog, see the description below.</p>
 <ul>
@@ -280,7 +279,7 @@ Backend.AI, users cannot access it unless it is allowed by resource policy.</li>
 </ul>
 <p data-bai-block="34">In the keypair resource policy list, check that the <strong>Resource Policy</strong> value of the default
 policy has been updated.</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:527px" loading="lazy" decoding="async" width="1054" height="124" /><figcaption>Figure 47.4</figcaption></figure>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:527px" loading="lazy" decoding="async" width="1054" height="124" /><figcaption>Figure 45.4</figcaption></figure>
 </p>
 <p data-bai-block="36">You can create a new resource policy by clicking the <strong>Create</strong> button at the top right of the table.
 Each setting value is the same as described above.</p>
@@ -291,7 +290,7 @@ Credentials tab of the Users page, click the <strong>Edit</strong> (pencil) acti
 <p data-bai-block="38">You can also delete a resource policy by clicking the trash can icon
 in the Name column. When you click the icon, a confirmation dialog appears. Type the
 policy name in the confirmation field, then click the <code>Delete</code> button to erase.</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 47.5</figcaption></figure>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 45.5</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -305,7 +304,7 @@ no users remain under the resource policy.</p>
 
 <p data-bai-block="42">If you want to hide or show specific columns, click the <code>Setting (Gear)</code> at the bottom right of the
 table. This will bring up a dialog where you can select the columns you want to display.</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>Figure 47.6</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>Figure 45.6</figcaption></figure>
 </p>
 <p><a id="user-resource-policy"></a></p>
 <h2 data-bai-block="44" id="admin_resource_policies-user-resource-policy">User resource policy<a class="hash-link" href="#admin_resource_policies-user-resource-policy" aria-label="Direct link to User resource policy">#</a></h2>
@@ -314,7 +313,7 @@ user can have multiple keypairs, a user can only have one user resource policy. 
 resource policy page, users can set restrictions on various settings related to folders such as
 Max Folder Count and Max Folder Size, as well as individual resource limits like Max Session
 Count Per Model Session and Max Customized Image Count.</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 47.7</figcaption></figure>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 45.7</figcaption></figure>
 </p>
 <p data-bai-block="47">The table shows the limits of each policy, which are described below. The <strong>Name</strong> column has the inline
 <strong>Edit</strong> and <strong>Delete</strong> actions. Use the column-settings control
@@ -323,7 +322,7 @@ to hide the columns you do not need; your choice is kept per browser.</p>
 clusters with many policies. Click a column header to change the sort order, and
 use the pager below the table to move through the results.</p>
 <p data-bai-block="49">To create a new user resource policy, click the <strong>Create</strong> button.</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>Figure 47.8</figcaption></figure>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>Figure 45.8</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="51">Name: The name of the user resource policy.</li>
@@ -364,13 +363,13 @@ clicking the <code>Setting (Gear)</code> button at the bottom right of the table
 resource policies manage storage space (quota) and folder-related limitations for projects.</p>
 <p data-bai-block="63">When clicking the <strong>Project Resource Policy</strong> tab of the <code>Resource Policies</code> page, you can see the list of project
 resource policy.</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 47.9</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 45.9</figcaption></figure>
 </p>
 <p data-bai-block="65">In the project resource policy table, you can review the policy list and use the inline <strong>Edit</strong> and
 <strong>Delete</strong> actions for each item. You can also use the table&#39;s property filter, sorting, and pagination
 controls to find policies quickly.</p>
 <p data-bai-block="66">To create a new project resource policy, click the <strong>Create</strong> button at the top right of the table.</p>
-<p><figure data-bai-block="67" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>Figure 47.10</figcaption></figure>
+<p><figure data-bai-block="67" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>Figure 45.10</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="68"><strong>Name</strong>: The name of the project resource policy.</li>

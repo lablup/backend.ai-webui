@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">環境設定</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">リソースポリシー</a></li>
     </ul>
@@ -190,7 +189,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 プロジェクトごとのクォータ設定を提供しています。この機能を使用すると、管理者は
 ユーザーおよびプロジェクト単位のフォルダのストレージ使用量を簡単に管理およびモニター
 できます。</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 49.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 47.1</figcaption></figure>
 </p>
 <p data-bai-block="4">ストレージホストを管理するには、ストレージ一覧でストレージホスト名をクリックします。
 すると、容量（クォータ）とフォルダ権限を構成する<strong>ストレージホスト詳細ドロワー</strong>が
@@ -200,7 +199,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p data-bai-block="6">ストレージホスト詳細ドロワーは、ストレージホストを確認し管理するための単一の場所です。
 ストレージ一覧でホスト名をクリックすると開きます。上部にはホストの基本情報が表示され、
 下部にはフォルダ権限と容量（クォータ）を構成するためのタブが用意されています。</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>図 49.2</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>図 47.2</figcaption></figure>
 </p>
 <p data-bai-block="8">ドロワーには次のタブがあります。</p>
 <ul>
@@ -216,7 +215,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p><a id="project-folder-permission"></a></p>
 <h3 data-bai-block="12" id="admin_storage-プロジェクトフォルダーの権限">プロジェクトフォルダーの権限<a class="hash-link" href="#admin_storage-プロジェクトフォルダーの権限" aria-label="Direct link to プロジェクトフォルダーの権限">#</a></h3>
 <p data-bai-block="13"><a href="#storage-host-detail-drawer">ストレージホスト詳細ドロワー</a>の <strong>プロジェクトフォルダーの権限</strong> タブで、管理者は選択したストレージホスト上に作成されたプロジェクトフォルダーの権限を確認・管理できます。</p>
-<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>図 49.3</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>図 47.3</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
@@ -227,7 +226,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p><a id="user-folder-permission"></a></p>
 <h3 data-bai-block="19" id="admin_storage-ユーザーフォルダーの権限">ユーザーフォルダーの権限<a class="hash-link" href="#admin_storage-ユーザーフォルダーの権限" aria-label="Direct link to ユーザーフォルダーの権限">#</a></h3>
 <p data-bai-block="20">ユーザーフォルダーの権限は、キーペアリソースポリシーに設定される権限です。特定のユーザーに絞り込むには、テーブル上部のフィルターバーに <strong>ユーザー</strong> 条件を追加します。値の入力欄は自由入力ではなくユーザーアカウントを検索できるドロップダウンなので、アドレスを入力する代わりにアカウントを選択します。すると、そのユーザーのキーペアに割り当てられたキーペアリソースポリシーのみが表示され、作成されたフィルタータグにはユーザーのメールアドレスが表示されます。このとき <strong>割り当てられたキーペア</strong> 列には、各ポリシーを使用しているそのユーザーのキーペアが一覧表示され、メインアクセスキーは先頭に印付きで表示されます。別のユーザーを選び直すと、条件は追加されずに置き換えられます。</p>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 49.4</figcaption></figure>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 47.4</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
@@ -244,12 +243,12 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <code>ユーザー</code>であることを確認してください。次に、クォータを確認および編集したいユーザーを選択します。すでに
 クォータを設定している場合は、ユーザーIDに対応するクォータIDと、すでに設定されている
 構成をテーブルで確認できます。</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 49.5</figcaption></figure>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 47.5</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 <p data-bai-block="27">可用量範囲ID列の<strong>編集</strong>ボタンをクリックすると、クォータ設定を構成できるモーダルが表示されます。</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>図 49.6</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>図 47.6</figcaption></figure>
 </p>
 <!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
@@ -258,7 +257,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p data-bai-block="30">プロジェクトフォルダにクォータを設定する方法は、ユーザークォータの設定と似ています。
 唯一の違いは、使用可能量の設定パネルのアクティブなサブタブを <code>プロジェクト</code> にしてから、
 下の画像のようにプロジェクトを選択することです。その他は同じです。</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="534" /><figcaption>図 49.7</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="534" /><figcaption>図 47.7</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
@@ -268,7 +267,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 削除され、ユーザーまたはプロジェクトには再びデフォルトクォータが適用されます。デフォルトクォータは、
 <a href="./admin_resource_policies.html#user-resource-policy">ユーザーリソースポリシー</a>または<a href="./admin_resource_policies.html#project-resource-policy">プロジェクトリソースポリシー</a>の
 <strong>最大フォルダサイズ</strong> です。</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="434" /><figcaption>図 49.8</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="434" /><figcaption>図 47.8</figcaption></figure>
 </p>
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 

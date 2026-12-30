@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="시스템 설정" />
   <meta name="twitter:description" content="로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"시스템 설정","inLanguage":"ko","description":"로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 시스템 설정을 클릭합니다.","dateModified":"2026-12-30T07:28:27.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">리저버</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">스케줄러</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">자원 정책</a></li>
     </ul>
@@ -186,7 +185,7 @@
 <h1 data-bai-block="0" id="admin_system_settings-시스템-설정">시스템 설정<a class="hash-link" href="#admin_system_settings-시스템-설정" aria-label="Direct link to 시스템 설정">#</a></h1>
 <p data-bai-block="1">로그인 방식, 새 세션의 한도, 메뉴, 다운로드처럼 WebUI가 도메인 사용자에게 보여 주는 것을 정합니다. 슈퍼 관리자만 이 페이지를 열 수 있습니다. 관리자 콘솔의 사이드바에서 <strong>시스템 설정</strong>을 클릭합니다.</p>
 <p data-bai-block="2"><strong>시스템 설정</strong> 탭에는 WebUI의 옵션이 있으며, 값은 도메인마다 따로 저장됩니다. 여기서는 현재 도메인(로그인한 계정이 속한 도메인)의 값만 바꿀 수 있습니다. 다른 도메인의 값을 바꾸려면 그 도메인의 WebUI 주소를 열고 그 도메인의 슈퍼 관리자 계정으로 로그인합니다. 웹 서버 하나에는 한 도메인의 계정으로만 로그인할 수 있습니다. <strong>환경 설정</strong> 탭에는 <a href="#server-configuration">Backend.AI 서버의 설정</a>이 있습니다.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 54.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 52.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
 <h2 data-bai-block="4" id="admin_system_settings-설정-바꾸기">설정 바꾸기<a class="hash-link" href="#admin_system_settings-설정-바꾸기" aria-label="Direct link to 설정 바꾸기">#</a></h2>
@@ -528,7 +527,7 @@
 </tr>
 <tr data-bai-block="77">
 <td><strong>Reservoir 사용</strong></td>
-<td>슈퍼 관리자에게 <a href="./admin_reservoir.html#reservoir"><strong>리저버</strong></a> 메뉴를 보여 줍니다.</td>
+<td>슈퍼 관리자에게 <strong>리저버</strong> 메뉴를 보여 줍니다.</td>
 <td>켬, 끔</td>
 <td>끔</td>
 </tr>
@@ -689,7 +688,7 @@
 <li data-bai-block="112">더 알릴 것이 있으면 <strong>내용</strong>에 마크다운으로 씁니다. 배너를 펼친 사람에게 보입니다. 입력하는 동안 <strong>미리 보기</strong>에 결과가 나타납니다.</li>
 <li data-bai-block="113"><strong>발행하기</strong>를 클릭합니다. 다른 사용자는 페이지를 새로고침한 뒤에 배너를 봅니다.</li>
 </ol>
-<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>그림 54.2</figcaption></figure>
+<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>그림 52.2</figcaption></figure>
 </p>
 <p data-bai-block="115">글을 보여 주지 않고 준비만 해 두려면 <strong>발행하기</strong> 옆의 메뉴를 열고 <strong>초안으로 저장</strong>을 클릭합니다. 이미 발행한 공지사항이면 배너가 내려갑니다.</p>
 <p data-bai-block="116">공지사항을 없애려면 <strong>삭제</strong>를 클릭하고 확인합니다. 배너를 닫은 사람에게는 브라우저 탭을 새로 열거나 공지사항이 바뀔 때까지 배너가 다시 나타나지 않습니다.</p>
@@ -719,7 +718,7 @@
 <td>내려받지 않습니다. 이미지가 없으면 세션이 시작되지 않습니다.</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>그림 54.3</figcaption></figure>
+<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>그림 52.3</figcaption></figure>
 </p>
 <p><a id="overlay-network-mtu"></a></p>
 <h3 data-bai-block="126" id="admin_system_settings-오버레이-네트워크의-mtu-정하기">오버레이 네트워크의 MTU 정하기<a class="hash-link" href="#admin_system_settings-오버레이-네트워크의-mtu-정하기" aria-label="Direct link to 오버레이 네트워크의 MTU 정하기">#</a></h3>
@@ -729,7 +728,7 @@
 <li data-bai-block="129"><strong>MTU</strong>를 15000 이하로 입력합니다. 서버에 맡기려면 <strong>지정 안함</strong>을 선택합니다.</li>
 <li data-bai-block="130"><strong>저장</strong>을 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="488" /><figcaption>그림 54.4</figcaption></figure>
+<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="488" /><figcaption>그림 52.4</figcaption></figure>
 </p>
 <p><a id="scheduler-default-options"></a></p>
 <h3 data-bai-block="132" id="admin_system_settings-세션-재시도-횟수">세션 재시도 횟수<a class="hash-link" href="#admin_system_settings-세션-재시도-횟수" aria-label="Direct link to 세션 재시도 횟수">#</a></h3>
@@ -740,7 +739,7 @@
 <li data-bai-block="136"><strong>세션 재시도 횟수</strong>에 숫자를 입력합니다. 값을 없애려면 <strong>지정 안함</strong>을 선택합니다. <strong>FIFO</strong>가 아닌 스케줄러에는 <strong>지정 안함</strong>만 저장할 수 있습니다.</li>
 <li data-bai-block="137"><strong>저장</strong>을 클릭합니다.</li>
 </ol>
-<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="752" /><figcaption>그림 54.5</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="748" height="752" /><figcaption>그림 52.5</figcaption></figure>
 </p>
 <p><a id="set-up-openid-connect"></a></p>
 <h3 data-bai-block="139" id="admin_system_settings-openid-connect-로그인-설정하기">OpenID Connect 로그인 설정하기<a class="hash-link" href="#admin_system_settings-openid-connect-로그인-설정하기" aria-label="Direct link to OpenID Connect 로그인 설정하기">#</a></h3>
@@ -758,12 +757,12 @@
 <li data-bai-block="150">매니저를 다시 시작합니다. 처음 설정했을 때와 공급자의 엔드포인트를 바꿨을 때 필요합니다.</li>
 <li data-bai-block="151"><strong>시스템 설정</strong> 탭의 <strong>SSO 로그인</strong>에서 <strong>OpenID</strong>를 선택합니다. 그러면 로그인 페이지에 버튼이 나타납니다.</li>
 </ol>
-<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>그림 54.6</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>그림 52.6</figcaption></figure>
 </p>
 <p><a id="installed-accelerator-plugins"></a></p>
 <h3 data-bai-block="153" id="admin_system_settings-지원하는-가속기-확인하기">지원하는 가속기 확인하기<a class="hash-link" href="#admin_system_settings-지원하는-가속기-확인하기" aria-label="Direct link to 지원하는 가속기 확인하기">#</a></h3>
 <p data-bai-block="154"><strong>플러그인</strong>과 <strong>엔터프라이즈 기능</strong>에는 WebUI가 아는 가속기 종류가 나옵니다. 매니저가 보고한 가속기에 체크 표시가 붙습니다. 그 가속기의 플러그인이 설치되어 있다는 뜻입니다. 여기에서 바꿀 수는 없습니다.</p>
-<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>그림 54.7</figcaption></figure>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>그림 52.7</figcaption></figure>
 </p>
 <p data-bai-block="156">Backend.AI는 다음 제조사의 가속기를 지원합니다.</p>
 <ul>
@@ -836,7 +835,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/admin_system_settings/admin_system_settings.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 30일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_branding.html">

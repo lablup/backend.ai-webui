@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-28T21:23:14.013Z",
+  "generatedAt": "2026-12-30T08:03:10.436Z",
   "languages": [
     "en",
     "ja",
@@ -12,13 +12,13 @@
   "langs": {
     "en": {
       "totals": {
-        "pages": 8,
+        "pages": 6,
         "changes": 535,
         "added": 313,
         "modified": 17,
         "removed": 205,
         "images": 20,
-        "newPages": 2,
+        "newPages": 0,
         "deletedPages": 0
       },
       "pages": [
@@ -244,21 +244,6 @@
           ]
         },
         {
-          "slug": "admin_reservoir",
-          "title": "Reservoir",
-          "status": "new",
-          "url": "next/en/admin_reservoir.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_reservoir/admin_reservoir.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
-        },
-        {
           "slug": "admin_system_settings",
           "title": "System Settings",
           "status": "modified",
@@ -354,7 +339,7 @@
             "17e6e5005bac",
             "58015753e0e8",
             "cea255f48599",
-            "ecb9789d2fb8",
+            "2f5aa5e492d6",
             "d5f7d27a4225",
             "2bbbaf579a5c",
             "46b631e2113c",
@@ -450,21 +435,6 @@
             "e97f3a03e575-4",
             "7b7cd335f73a"
           ]
-        },
-        {
-          "slug": "ai_agents",
-          "title": "AI Agents",
-          "status": "new",
-          "url": "next/en/ai_agents.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/en/ai_agents/ai_agents.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
         },
         {
           "slug": "header",
@@ -687,13 +657,13 @@
     },
     "ja": {
       "totals": {
-        "pages": 8,
+        "pages": 6,
         "changes": 525,
         "added": 302,
         "modified": 29,
         "removed": 194,
         "images": 21,
-        "newPages": 2,
+        "newPages": 0,
         "deletedPages": 0
       },
       "pages": [
@@ -915,21 +885,6 @@
           ]
         },
         {
-          "slug": "admin_reservoir",
-          "title": "Reservoir",
-          "status": "new",
-          "url": "next/ja/admin_reservoir.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_reservoir/admin_reservoir.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
-        },
-        {
           "slug": "admin_system_settings",
           "title": "システム設定",
           "status": "modified",
@@ -1024,7 +979,7 @@
             "07f7e3e05ba1",
             "bb01500eceb2",
             "62116f6a7e6c",
-            "8b62297aab5d",
+            "eee468239902",
             "fd5e95b674ff",
             "1b0b67925dcd",
             "20a6303c81fd",
@@ -1121,21 +1076,6 @@
             "69b459ec1c36-4",
             "72e49a9abb6f"
           ]
-        },
-        {
-          "slug": "ai_agents",
-          "title": "AIエージェント",
-          "status": "new",
-          "url": "next/ja/ai_agents.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/ja/ai_agents/ai_agents.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
         },
         {
           "slug": "header",
@@ -1352,13 +1292,13 @@
     },
     "ko": {
       "totals": {
-        "pages": 8,
+        "pages": 6,
         "changes": 534,
         "added": 311,
         "modified": 20,
         "removed": 203,
         "images": 20,
-        "newPages": 2,
+        "newPages": 0,
         "deletedPages": 0
       },
       "pages": [
@@ -1581,21 +1521,6 @@
           ]
         },
         {
-          "slug": "admin_reservoir",
-          "title": "리저버",
-          "status": "new",
-          "url": "next/ko/admin_reservoir.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_reservoir/admin_reservoir.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
-        },
-        {
           "slug": "admin_system_settings",
           "title": "시스템 설정",
           "status": "modified",
@@ -1690,7 +1615,7 @@
             "dac8a8eb9d90",
             "10694dfc1dd5",
             "60eb79505fd8",
-            "41d838973a09",
+            "a6d962fd0031",
             "30cccc5e8f38",
             "b9ab8e24920a",
             "454853090e99",
@@ -1787,21 +1712,6 @@
             "023768f2ae05-4",
             "f3bd2ba40be0"
           ]
-        },
-        {
-          "slug": "ai_agents",
-          "title": "AI 에이전트",
-          "status": "new",
-          "url": "next/ko/ai_agents.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/ko/ai_agents/ai_agents.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
         },
         {
           "slug": "header",
@@ -2026,13 +1936,13 @@
     },
     "th": {
       "totals": {
-        "pages": 8,
+        "pages": 6,
         "changes": 530,
         "added": 308,
         "modified": 22,
         "removed": 200,
         "images": 20,
-        "newPages": 2,
+        "newPages": 0,
         "deletedPages": 0
       },
       "pages": [
@@ -2253,21 +2163,6 @@
           ]
         },
         {
-          "slug": "admin_reservoir",
-          "title": "Reservoir",
-          "status": "new",
-          "url": "next/th/admin_reservoir.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_reservoir/admin_reservoir.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
-        },
-        {
           "slug": "admin_system_settings",
           "title": "การตั้งค่าระบบ",
           "status": "modified",
@@ -2362,7 +2257,7 @@
             "37f06b18c8d8",
             "aa13865137ec",
             "b061223f3475",
-            "23b512a4307e",
+            "281eb8a03442",
             "31396cf513bf",
             "fb8bf3df13e9",
             "875f2922ec22",
@@ -2459,21 +2354,6 @@
             "35fddd9ac610-4",
             "030465921530"
           ]
-        },
-        {
-          "slug": "ai_agents",
-          "title": "เอเจนต์ AI",
-          "status": "new",
-          "url": "next/th/ai_agents.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/th/ai_agents/ai_agents.md",
-          "counts": {
-            "added": 0,
-            "modified": 0,
-            "removed": 0,
-            "images": 0,
-            "total": 0
-          },
-          "fingerprints": []
         },
         {
           "slug": "header",

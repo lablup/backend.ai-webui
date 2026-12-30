@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html" aria-current="page">環境設定</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">リソースポリシー</a></li>
     </ul>
@@ -194,7 +193,7 @@
 </div></div>
 
 
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 44.1</figcaption></figure>
+<p><figure data-bai-block="5" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 43.1</figcaption></figure>
 </p>
 <p data-bai-block="6">イメージリストには、より詳細なイメージ情報のための追加カラムが表示されます：</p>
 <ul>
@@ -221,10 +220,10 @@
 </ul>
 <p data-bai-block="21">どちらの項目も必須で、プロジェクトとリソースグループを選択するまでダイアログの <strong>インストール</strong> ボタンは無効のままです。
 選択したイメージのうち、すでにインストール済みのイメージはリクエストから除外されます。</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>図 44.2</figcaption></figure>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>図 43.2</figcaption></figure>
 </p>
 <p data-bai-block="23">スーパー管理者は、レジストリ全体を再スキャンせずに特定のイメージだけを登録できます。<strong>イメージをインポート</strong> ボタンをクリックすると <strong>レジストリからイメージをインポート</strong> ダイアログが開きます。<strong>イメージ参照</strong> にタグを含む完全なイメージ参照を 1 行に 1 つずつ入力し、照会する <strong>アーキテクチャ</strong> を選択して、<strong>インポートするイメージ</strong> の一覧を確認してから <strong>イメージをインポート</strong> ボタンをクリックします。イメージ参照の代わりに NVIDIA NGC カタログのコンテナーページの URL を貼り付けることもできます。</p>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>図 44.3</figcaption></figure>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>図 43.3</figcaption></figure>
 </p>
 <p data-bai-block="25">スーパー管理者は、イメージの行にある <strong>再スキャン</strong> アクションをクリックして、そのイメージのメタデータをレジストリから読み直すこともできます。</p>
 <p data-bai-block="26"><strong>操作</strong> 列の <strong>編集</strong>（鉛筆）アクションをクリックすると <strong>最小画像リソース制限を変更します</strong> ダイアログが開き、各イメージの最小リソース要件を
@@ -234,7 +233,7 @@
 各イメージで指定されたリソース量より少ないリソースでコンピュートセッションを作成しようと
 した場合、リクエストはキャンセルされず、イメージの最小リソース要件に自動的に調整されて
 作成されます。</p>
-<p><figure data-bai-block="27" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>図 44.4</figcaption></figure>
+<p><figure data-bai-block="27" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>図 43.4</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="28" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -248,7 +247,7 @@
 <p data-bai-block="30">さらに、<strong>操作</strong> 列にある「Apps」アイコンをクリックすると、各イメージの
 サポートアプリを追加または変更できます。アイコンをクリックすると、アプリ名とその
 ポート番号が表示されます。</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>図 44.5</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>図 43.5</figcaption></figure>
 </p>
 <p data-bai-block="32">このインターフェースでは、<strong>アプリを追加</strong> ボタンをクリックして、サポートされるカスタム
 アプリケーションを追加できます。アプリケーションを削除するには、その行の <strong>取り除く</strong> ボタンを
@@ -278,7 +277,7 @@ Harborが提供するレジストリです。</p>
 <p data-bai-block="39"><strong>レジストリ名</strong> 列の <strong>画像を再スキャンする</strong> アクションをクリックすると、接続されたレジストリからBackend.AI用の
 イメージメタデータを更新できます。レジストリに保存されたイメージのうち、Backend.AI用の
 ラベルを持たないイメージ情報は更新されません。</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 44.6</figcaption></figure>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 43.6</figcaption></figure>
 </p>
 <p data-bai-block="41"><strong>レジストリを追加する</strong> ボタンをクリックして、独自のプライベートDockerレジストリを追加できます。レジストリ作成ダイアログには以下のフィールドが含まれています：</p>
 <ul>
@@ -292,7 +291,7 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="49"><strong>SSL検証（SSL Verification）</strong>: Backend.AI がレジストリに接続する際に SSL 証明書を検証するかどうかを切り替えます。<strong>デフォルトでは有効</strong> で、公開インターネット経由でアクセス可能なレジストリでは有効のままにすることを推奨します。自己署名（self-signed）証明書で配信されるレジストリで、かつネットワーク経路を既に検証済みの信頼できる内部環境でのみ無効化してください。検証を無効にすると中間者（MITM）攻撃に対して脆弱になるため注意が必要です。</li>
 <li data-bai-block="50"><strong>許可されたプロジェクト（Allowed Projects）</strong>: 当該レジストリを使用できるプロジェクトを選択します。</li>
 </ul>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>図 44.7</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2232" /><figcaption>図 43.7</figcaption></figure>
 </p>
 <p><a id="gitlab-container-registry-configuration"></a></p>
 <h3 data-bai-block="52" id="admin_environments-gitlab-container-registry設定">GitLab Container Registry設定<a class="hash-link" href="#admin_environments-gitlab-container-registry設定" aria-label="Direct link to GitLab Container Registry設定">#</a></h3>
@@ -327,10 +326,10 @@ Harborが提供するレジストリです。</p>
 <p><a id="manage-resource-preset"></a></p>
 <h2 data-bai-block="67" id="admin_environments-リソースプリセットの管理">リソースプリセットの管理<a class="hash-link" href="#admin_environments-リソースプリセットの管理" aria-label="Direct link to リソースプリセットの管理">#</a></h2>
 <p data-bai-block="68">以下の事前定義されたリソースプリセットは、コンピュートセッション作成時のリソース割り当てパネルに表示されます。スーパー管理者はこれらのリソースプリセットを管理できます。</p>
-<p><figure data-bai-block="69" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>図 44.8</figcaption></figure>
+<p><figure data-bai-block="69" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>図 43.8</figcaption></figure>
 </p>
 <p data-bai-block="70">環境設定ページのリソースプリセットタブに移動します。現在定義されているリソースプリセットのリストを確認できます。</p>
-<p><figure data-bai-block="71" class="doc-figure"><img src="./images/resource_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 44.9</figcaption></figure>
+<p><figure data-bai-block="71" class="doc-figure"><img src="./images/resource_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 43.9</figcaption></figure>
 </p>
 <p data-bai-block="72">名前列にある <strong>編集</strong>（鉛筆）アクションをクリックして、リソースプリセットが提供するCPU、RAM、fGPUなどのリソースを設定できます。<strong>リソースプリセットの作成</strong> / <strong>リソースプリセットの変更</strong> モーダルには、現在利用可能なリソースのフィールドが表示されます。サーバーの設定によっては、特定のリソースが表示されない場合があります。希望の値でリソースを設定した後、<strong>保存</strong> をクリックして、コンピュートセッション作成時に対応するプリセットが表示されるか確認してください。利用可能なリソースがプリセットで定義されたリソース量より少ない場合、対応するプリセットは表示されません。</p>
 <p data-bai-block="73">リソースプリセットダイアログには以下の項目が含まれます：</p>
@@ -340,10 +339,10 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="76"><strong>リソースプリセット</strong>: 利用可能な各リソースタイプ（CPU、メモリ、GPUなど）を入力する動的フィールドのまとまりです。メモリフィールドは動的な単位入力（MiB、GiB、TiB、PiB）をサポートしています。</li>
 <li data-bai-block="77"><strong>共有メモリ</strong>: プリセットに割り当てられた共有メモリの量です。この値は<strong>メモリ</strong>の値より少なくなければなりません。</li>
 </ul>
-<p><figure data-bai-block="78" class="doc-figure"><img src="./images/modify_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 44.10</figcaption></figure>
+<p><figure data-bai-block="78" class="doc-figure"><img src="./images/modify_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 43.10</figcaption></figure>
 </p>
 <p data-bai-block="79">「リソースプリセット」タブの右上にある <strong>プリセットの作成</strong> ボタンをクリックしてリソースプリセットを作成することもできます。リソースプリセット名は引き続き一意である必要があります。既に存在する名前を入力すると、<strong>作成</strong> をクリックした際にサーバーがリクエストを拒否し、エラーメッセージが表示されます。</p>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 44.11</figcaption></figure>
+<p><figure data-bai-block="80" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 43.11</figcaption></figure>
 </p>
 <p data-bai-block="81">リソースプリセットを削除するには、名前列の <strong>削除</strong>（ゴミ箱）アクションをクリックし、プリセット名を入力して確認します。</p>
 
@@ -358,9 +357,9 @@ Harborが提供するレジストリです。</p>
         <div class="pagination-nav__sublabel">前へ</div>
         <div class="pagination-nav__label">&laquo; Prometheusプリセット</div>
       </a>
-  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_reservoir.html">
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_scheduler.html">
         <div class="pagination-nav__sublabel">次へ</div>
-        <div class="pagination-nav__label">Reservoir &raquo;</div>
+        <div class="pagination-nav__label">スケジューラ &raquo;</div>
       </a>
 </nav>
     </div>

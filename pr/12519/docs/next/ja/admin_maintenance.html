@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">環境設定</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">リソースポリシー</a></li>
     </ul>
@@ -184,7 +183,7 @@
     <section class="chapter" id="chapter-admin_maintenance">
 <h1 data-bai-block="0" id="admin_maintenance-補修メンテナンス">補修(メンテナンス)<a class="hash-link" href="#admin_maintenance-補修メンテナンス" aria-label="Direct link to 補修(メンテナンス)">#</a></h1>
 <p data-bai-block="1">使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで<strong>補修(メンテナンス)</strong> をクリックします。このページの操作は、すべてサーバー全体に適用されます。</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 50.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 48.1</figcaption></figure>
 </p>
 <p><a id="server-management"></a></p>
 <h2 data-bai-block="3" id="admin_maintenance-メンテナンスの作業を実行する">メンテナンスの作業を実行する<a class="hash-link" href="#admin_maintenance-メンテナンスの作業を実行する" aria-label="Direct link to メンテナンスの作業を実行する">#</a></h2>
@@ -227,7 +226,7 @@
 <li data-bai-block="16"><strong>有効</strong>をオンにします。オフの間は、何も削除されません。</li>
 <li data-bai-block="17"><strong>保存</strong>をクリックします。</li>
 </ol>
-<p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 50.2</figcaption></figure>
+<p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 48.2</figcaption></figure>
 </p>
 <p data-bai-block="19">ポリシーを削除するには、その行の<strong>削除</strong>をクリックし、対象の名前を入力します。もう一度作成するには、<strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>で種類を選択します。このとき<strong>有効</strong>は最初からオンになっているため、まだ何も削除したくない場合はオフにします。<strong>PROJECTS</strong>はここでは選択できないため、このポリシーは削除せずにオフにしてください。</p>
 <p><a id="retention-targets"></a></p>
@@ -322,7 +321,7 @@
 <li data-bai-block="42"><p><strong>作成</strong>をクリックします。</p>
 </li>
 </ol>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 50.3</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 48.3</figcaption></figure>
 </p>
 <p data-bai-block="44">ポリシーを変更するには、その行の<strong>編集</strong>をクリックします。対象は変更できません。削除するには、<strong>削除</strong>をクリックし、対象の名前を入力します。その後、その対象には<strong>デフォルト</strong>のポリシーが適用されます。<strong>デフォルト</strong>のポリシーを削除すると、専用のポリシーがない対象では、アドレス全体が保存されます。</p>
 

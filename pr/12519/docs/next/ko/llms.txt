@@ -44,7 +44,6 @@
 - [배포 관리](deployment_manage.md)
 - [배포한 모델 호출](deployment_access.md)
 - [채팅](chat.md)
-- [AI 에이전트](ai_agents.md)
 
 ## 관리자
 
@@ -63,7 +62,6 @@
 - [런타임 파라미터](admin_runtime_parameters.md)
 - [프로메테우스 프리셋](admin_prometheus_presets.md)
 - [실행 환경](admin_environments.md)
-- [리저버](admin_reservoir.md)
 - [스케줄러](admin_scheduler.md)
 - [자원 정책](admin_resource_policies.md)
 

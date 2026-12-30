@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="System Settings" />
   <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-28T21:20:44.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-30T07:28:27.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -186,7 +185,7 @@
 <h1 data-bai-block="0" id="admin_system_settings-system-settings">System Settings<a class="hash-link" href="#admin_system_settings-system-settings" aria-label="Direct link to System Settings">#</a></h1>
 <p data-bai-block="1">Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click <strong>System Settings</strong> in the sidebar.</p>
 <p data-bai-block="2">The page has two tabs. <strong>System Settings</strong> holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, open the WebUI address of that domain and log in with a superadmin account of that domain. Each web server accepts only the accounts of one domain. <strong>Configurations</strong> holds <a href="#server-configuration">settings of the Backend.AI server</a>.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 54.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 52.1</figcaption></figure>
 </p>
 <p><a id="change-a-system-setting"></a></p>
 <h2 data-bai-block="4" id="admin_system_settings-change-a-setting">Change a setting<a class="hash-link" href="#admin_system_settings-change-a-setting" aria-label="Direct link to Change a setting">#</a></h2>
@@ -528,7 +527,7 @@
 </tr>
 <tr data-bai-block="77">
 <td><strong>Enable Reservoir</strong></td>
-<td>Shows the <a href="./admin_reservoir.html#reservoir"><strong>Reservoir</strong></a> menu to superadmins.</td>
+<td>Shows the <strong>Reservoir</strong> menu to superadmins.</td>
 <td>On, off</td>
 <td>Off</td>
 </tr>
@@ -689,7 +688,7 @@
 <li data-bai-block="112">If you need more text, write it in <strong>Message</strong> in Markdown. Readers see it when they expand the banner. <strong>Preview</strong> shows the result as you type.</li>
 <li data-bai-block="113">Click <strong>Publish</strong>. Other users see the banner after they reload the page.</li>
 </ol>
-<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>Figure 54.2</figcaption></figure>
+<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>Figure 52.2</figcaption></figure>
 </p>
 <p data-bai-block="115">To prepare a text without showing it, open the menu next to <strong>Publish</strong> and click <strong>Save as Draft</strong>. If the announcement was already published, this takes the banner down.</p>
 <p data-bai-block="116">To remove the announcement, click <strong>Delete</strong> and confirm. A reader who closes the banner does not see it again until they open a new browser tab or you change the announcement.</p>
@@ -719,7 +718,7 @@
 <td>Never. If the image is missing, the session does not start.</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>Figure 54.3</figcaption></figure>
+<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>Figure 52.3</figcaption></figure>
 </p>
 <p><a id="overlay-network-mtu"></a></p>
 <h3 data-bai-block="126" id="admin_system_settings-set-the-mtu-of-the-overlay-network">Set the MTU of the overlay network<a class="hash-link" href="#admin_system_settings-set-the-mtu-of-the-overlay-network" aria-label="Direct link to Set the MTU of the overlay network">#</a></h3>
@@ -729,7 +728,7 @@
 <li data-bai-block="129">Enter the <strong>MTU</strong>, up to 15000, or select <strong>Unset</strong> to leave it to the server.</li>
 <li data-bai-block="130">Click <strong>Save</strong>.</li>
 </ol>
-<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 54.4</figcaption></figure>
+<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 52.4</figcaption></figure>
 </p>
 <p><a id="scheduler-default-options"></a></p>
 <h3 data-bai-block="132" id="admin_system_settings-session-creation-retries">Session creation retries<a class="hash-link" href="#admin_system_settings-session-creation-retries" aria-label="Direct link to Session creation retries">#</a></h3>
@@ -740,7 +739,7 @@
 <li data-bai-block="136">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only <strong>Unset</strong> can be saved.</li>
 <li data-bai-block="137">Click <strong>Save</strong>.</li>
 </ol>
-<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 54.5</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 52.5</figcaption></figure>
 </p>
 <p><a id="set-up-openid-connect"></a></p>
 <h3 data-bai-block="139" id="admin_system_settings-set-up-login-with-openid-connect">Set up login with OpenID Connect<a class="hash-link" href="#admin_system_settings-set-up-login-with-openid-connect" aria-label="Direct link to Set up login with OpenID Connect">#</a></h3>
@@ -758,12 +757,12 @@
 <li data-bai-block="150">Restart the manager. This is needed after the first setup and after a change of the provider&#39;s endpoints.</li>
 <li data-bai-block="151">On the <strong>System Settings</strong> tab, select <strong>OpenID</strong> in <strong>SSO sign-in</strong>. This shows the button on the login page.</li>
 </ol>
-<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 54.6</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 52.6</figcaption></figure>
 </p>
 <p><a id="installed-accelerator-plugins"></a></p>
 <h3 data-bai-block="153" id="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported<a class="hash-link" href="#admin_system_settings-check-which-accelerators-are-supported" aria-label="Direct link to Check which accelerators are supported">#</a></h3>
 <p data-bai-block="154"><strong>Plugins</strong> and <strong>Enterprise Features</strong> list the kinds of accelerators the WebUI knows. A row is checked when the manager reports that accelerator, which means its plugin is installed. You cannot change these rows here.</p>
-<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 54.7</figcaption></figure>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 52.7</figcaption></figure>
 </p>
 <p data-bai-block="156">Backend.AI supports accelerators from these vendors:</p>
 <ul>
@@ -836,7 +835,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_system_settings/admin_system_settings.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Dec 28, 2026</span>
+  <span class="last-updated">Last updated on Dec 30, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_branding.html">

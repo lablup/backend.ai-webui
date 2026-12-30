@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
     </ul>
@@ -186,7 +185,7 @@
 <p><a id="deployment-presets"></a></p>
 <h1 data-bai-block="0" id="admin_deployment_presets-deployment-presets">Deployment presets<a class="hash-link" href="#admin_deployment_presets-deployment-presets" aria-label="Direct link to Deployment presets">#</a></h1>
 <p data-bai-block="1">A <strong>Deployment Preset</strong> is a reusable, administrator-curated bundle of deployment settings — image, runtime, resource slots, cluster mode, environment variables, startup command, replica count, visibility, and other defaults — that end users can apply when they create a model deployment from a storage folder. Presets let administrators publish a small set of vetted, known-good deployment shapes (for example, <em>vLLM-GPU-Large</em> or <em>SGLang-CPU-Small</em>) so that end users can deploy a model without having to choose every advanced field from scratch.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 41.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 40.1</figcaption></figure>
 </p>
 <h2 data-bai-block="3" id="admin_deployment_presets-what-is-a-deployment-preset">What is a deployment preset?<a class="hash-link" href="#admin_deployment_presets-what-is-a-deployment-preset" aria-label="Direct link to What is a deployment preset?">#</a></h2>
 <p data-bai-block="4">A Deployment Preset captures the defaults of a model deployment so that:</p>
@@ -213,7 +212,7 @@
 <p><a id="managing-deployment-presets"></a></p>
 <h2 data-bai-block="21" id="admin_deployment_presets-managing-deployment-presets">Managing deployment presets<a class="hash-link" href="#admin_deployment_presets-managing-deployment-presets" aria-label="Direct link to Managing deployment presets">#</a></h2>
 <p data-bai-block="22">Only administrators can create, edit, or delete deployment presets. Administrators manage them from the <strong>Deployment Presets</strong> tab on the Admin Deployments page (<code>/admin/deployments</code>).</p>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>Figure 41.2</figcaption></figure>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>Figure 40.2</figcaption></figure>
 </p>
 <p data-bai-block="24">The list view shows each preset with its key fields. From this list, administrators can:</p>
 <ul>
@@ -254,9 +253,9 @@
 <li data-bai-block="47"><strong>Model &amp; Execution</strong>: <strong>Startup Command</strong>, bootstrap script, and environment variables. The Startup Command field shows a shell-syntax hint (<code>Shell syntax: /bin/bash -c &quot;cmd1; cmd2&quot;</code>) because the command is executed as <code>/bin/bash -c &lt;command&gt;</code>. This means you can use shell operators such as <code>;</code>, <code>|</code>, and <code>&amp;&amp;</code> directly in the field.</li>
 <li data-bai-block="48"><strong>Model Definition</strong> (optional): A switch in the card header turns the model definition on. When it is on, fill in <strong>Model Name</strong> and <strong>Model Path</strong> — both required — and, optionally, expand the <strong>Metadata</strong> section for the served model&#39;s title, author, version, license, description, task, category, architecture, framework, and labels.</li>
 </ul>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>Figure 41.3</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>Figure 40.3</figcaption></figure>
 </p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/deployment_preset_service_configuration.webp" alt="" class="doc-image" style="width:768px" loading="lazy" decoding="async" width="1536" height="770" /><figcaption>Figure 41.4</figcaption></figure>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/deployment_preset_service_configuration.webp" alt="" class="doc-image" style="width:768px" loading="lazy" decoding="async" width="1536" height="770" /><figcaption>Figure 40.4</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="51"><p>On the <strong>Review</strong> step, check the summary and click <strong>Create</strong> to save. A success notification confirms the preset has been created.</p>
@@ -281,7 +280,7 @@
 <p><a id="preset-review-step"></a></p>
 <h3 data-bai-block="56" id="admin_deployment_presets-the-review-step">The Review step<a class="hash-link" href="#admin_deployment_presets-the-review-step" aria-label="Direct link to The Review step">#</a></h3>
 <p data-bai-block="57">The last step shows a summary of what you entered, grouped into the same cards as the earlier steps, so you can check it before saving. If a value is missing or invalid, the card that contains it is marked with an error; click <strong>Edit</strong> on that card to go back and enter it again.</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/deployment_preset_review_step.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="384" /><figcaption>Figure 41.5</figcaption></figure>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/deployment_preset_review_step.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="384" /><figcaption>Figure 40.5</figcaption></figure>
 </p>
 <h3 data-bai-block="59" id="admin_deployment_presets-edit-a-deployment-preset">Edit a deployment preset<a class="hash-link" href="#admin_deployment_presets-edit-a-deployment-preset" aria-label="Direct link to Edit a deployment preset">#</a></h3>
 <ol>
@@ -289,7 +288,7 @@
 <li data-bai-block="61">The preset form opens at <code>/admin/deployments/deployment-presets/{presetId}/edit</code> with the preset&#39;s current values pre-filled. The steps and cards are identical to the create flow.</li>
 <li data-bai-block="62">Adjust the fields as needed. On the <strong>Review</strong> step, confirm the summary — including the <strong>Runtime</strong> row — and click <strong>Save</strong> to store your changes.</li>
 </ol>
-<p><figure data-bai-block="63" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>Figure 41.6</figcaption></figure>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>Figure 40.6</figcaption></figure>
 </p>
 <p data-bai-block="64">Editing a preset only changes the defaults for <strong>future</strong> deployments. Existing deployments that were already created from this preset are not modified.</p>
 <h3 data-bai-block="65" id="admin_deployment_presets-delete-a-deployment-preset">Delete a deployment preset<a class="hash-link" href="#admin_deployment_presets-delete-a-deployment-preset" aria-label="Direct link to Delete a deployment preset">#</a></h3>

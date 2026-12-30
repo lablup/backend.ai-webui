@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9549ecd)">v26.11.0-alpha.0 (9549ecd)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -148,7 +148,6 @@
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
-      <li><a class="doc-tree__link" href="./admin_reservoir.html">Reservoir</a></li>
       <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
       <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
     </ul>
@@ -188,7 +187,7 @@
 <p data-bai-block="2">ในแท็บ<strong>ที่เก็บข้อมูล</strong> คุณสามารถเห็นประเภทของ mount volume (โดยปกติคือ NFS) ที่มีอยู่
 Backend.AI ให้บริการการตั้งค่าโควตาต่อผู้ใช้/ต่อโปรเจกต์บนพื้นที่จัดเก็บที่รองรับการจัดการโควตา
 โดยใช้ฟีเจอร์นี้ ผู้ดูแลระบบสามารถจัดการและตรวจสอบปริมาณการใช้พื้นที่จัดเก็บที่แน่นอนสำหรับแต่ละผู้ใช้และโฟลเดอร์ที่อิงกับโปรเจกต์ได้อย่างง่ายดาย</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 49.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 47.1</figcaption></figure>
 </p>
 <p data-bai-block="4">ในการจัดการ storage host ให้คลิกชื่อ storage host
 ในรายการที่เก็บข้อมูล การกระทำนี้จะเปิด <strong>Storage Host Detail Drawer</strong>
@@ -199,7 +198,7 @@ Backend.AI ให้บริการการตั้งค่าโควต
 คุณสามารถเปิดได้โดยคลิกชื่อโฮสต์ในรายการที่เก็บข้อมูล ส่วนบนจะแสดงข้อมูลพื้นฐาน
 เกี่ยวกับโฮสต์ ในขณะที่ส่วนล่างจะมีแท็บสำหรับกำหนดค่าสิทธิ์ของโฟลเดอร์และ
 ความจุ (โควตา)</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>รูปที่ 49.2</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>รูปที่ 47.2</figcaption></figure>
 </p>
 <p data-bai-block="8">Drawer มีแท็บต่อไปนี้:</p>
 <ul>
@@ -215,7 +214,7 @@ Backend.AI ให้บริการการตั้งค่าโควต
 <p><a id="project-folder-permission"></a></p>
 <h3 data-bai-block="12" id="admin_storage-สทธโฟลเดอรโครงการ">สิทธิ์โฟลเดอร์โครงการ<a class="hash-link" href="#admin_storage-สทธโฟลเดอรโครงการ" aria-label="Direct link to สิทธิ์โฟลเดอร์โครงการ">#</a></h3>
 <p data-bai-block="13">แท็บ <strong>สิทธิ์โฟลเดอร์โครงการ</strong> ของ <a href="#storage-host-detail-drawer">Storage Host Detail Drawer</a> ช่วยให้ผู้ดูแลระบบดูและจัดการสิทธิ์ของโฟลเดอร์โปรเจกต์ที่สร้างบน storage host ที่เลือก</p>
-<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>รูปที่ 49.3</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>รูปที่ 47.3</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
@@ -226,7 +225,7 @@ Backend.AI ให้บริการการตั้งค่าโควต
 <p><a id="user-folder-permission"></a></p>
 <h3 data-bai-block="19" id="admin_storage-สทธโฟลเดอรผใช">สิทธิ์โฟลเดอร์ผู้ใช้<a class="hash-link" href="#admin_storage-สทธโฟลเดอรผใช" aria-label="Direct link to สิทธิ์โฟลเดอร์ผู้ใช้">#</a></h3>
 <p data-bai-block="20">สิทธิ์โฟลเดอร์ผู้ใช้คือสิทธิ์ที่กำหนดไว้ในนโยบายทรัพยากรคีย์แพร์ หากต้องการจำกัดรายการให้เหลือผู้ใช้คนเดียว ให้เพิ่มเงื่อนไข <strong>ผู้ใช้</strong> ในแถบตัวกรองเหนือตาราง ช่องค่าเป็นดรอปดาวน์ที่ค้นหาบัญชีผู้ใช้ได้ ไม่ใช่ช่องพิมพ์อิสระ คุณจึงเลือกบัญชีแทนการพิมพ์ที่อยู่ จากนั้นระบบจะแสดงเฉพาะนโยบายทรัพยากรคีย์แพร์ที่กำหนดให้กับคีย์แพร์ของผู้ใช้นั้น และแท็กตัวกรองที่ได้จะแสดงอีเมลของผู้ใช้ ส่วนคอลัมน์ <strong>Keypair ที่กำหนด</strong> จะแสดงคีย์แพร์ของผู้ใช้ที่ใช้แต่ละนโยบาย โดยมีคีย์การเข้าถึงหลักกำกับไว้ที่ด้านบนสุด การเลือกผู้ใช้คนอื่นจะแทนที่เงื่อนไขเดิมแทนที่จะเพิ่มเงื่อนไขใหม่</p>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>รูปที่ 49.4</figcaption></figure>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>รูปที่ 47.4</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
@@ -242,12 +241,12 @@ Backend.AI ให้บริการการตั้งค่าโควต
 ก่อนอื่น ในแท็บความจุ ให้ตรวจสอบให้แน่ใจว่าแท็บย่อยที่ใช้งานของแผงการตั้งค่าโควตาคือ <code>สำหรับผู้ใช้</code> จากนั้น ให้เลือกผู้ใช้ที่คุณต้องการ
 ตรวจสอบและแก้ไขโควตา คุณจะเห็น quota id ที่สอดคล้องกับ id ของผู้ใช้และการกำหนดค่าที่ตั้งไว้แล้ว
 ในตาราง หากคุณได้ตั้งค่าโควตาไว้แล้ว</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1792" height="538" /><figcaption>รูปที่ 49.5</figcaption></figure>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1792" height="538" /><figcaption>รูปที่ 47.5</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 <p data-bai-block="27">คลิกปุ่ม <code>แก้ไข</code> ในคอลัมน์รหัสขอบเขตโควตา เพื่อเปิดโมดอลสำหรับกำหนดค่าโควตา</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>รูปที่ 49.6</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>รูปที่ 47.6</figcaption></figure>
 </p>
 <!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
@@ -256,7 +255,7 @@ Backend.AI ให้บริการการตั้งค่าโควต
 <p data-bai-block="30">การตั้งค่าโควตาบนโฟลเดอร์โปรเจกต์นั้นคล้ายกับการตั้งค่าโควตาผู้ใช้ ความแตกต่างเพียงอย่างเดียวคือ
 ให้ตั้งแท็บย่อยที่ใช้งานของแผงการตั้งค่าโควตาเป็น <code>สำหรับโครงการ</code> แล้วเลือกโปรเจกต์
 ดังภาพด้านล่าง ส่วนที่เหลือเหมือนกัน</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1796" height="548" /><figcaption>รูปที่ 49.7</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1796" height="548" /><figcaption>รูปที่ 47.7</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
@@ -265,7 +264,7 @@ Backend.AI ให้บริการการตั้งค่าโควต
 <p data-bai-block="33">คุณยังสามารถยกเลิกการตั้งค่าโควตาได้ด้วย คลิกปุ่ม <code>ยกเลิกการตั้งค่า</code> ในคอลัมน์รหัสขอบเขตโควตาแล้วยืนยัน การตั้งค่าโควตาจะถูกลบ
 และผู้ใช้หรือโปรเจกต์จะกลับไปใช้โควตาเริ่มต้น โควตาเริ่มต้นคือค่า <strong>ขนาดโฟลเดอร์สูงสุด</strong> ของ
 <a href="./admin_resource_policies.html#user-resource-policy">นโยบายทรัพยากรผู้ใช้</a> หรือ<a href="./admin_resource_policies.html#project-resource-policy">นโยบายทรัพยากรโปรเจกต์</a></p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1746" height="434" /><figcaption>รูปที่ 49.8</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1746" height="434" /><figcaption>รูปที่ 47.8</figcaption></figure>
 </p>
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
