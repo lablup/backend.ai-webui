@@ -211,3 +211,30 @@ describe('useWebUIMenuItems console of a turned-off page', () => {
     },
   );
 });
+
+describe('useWebUIMenuItems ingress group entry', () => {
+  it('lists it after Resources for a superadmin', () => {
+    const { adminMenu } = renderMenu('superadmin', 'superadmin');
+    const keys = adminMenu.map((item) => item.key);
+    expect(keys[keys.indexOf('agent') + 1]).toBe('ingress-group');
+    expect(adminMenu.find((item) => item.key === 'ingress-group')?.to).toBe(
+      '/admin/ingress-groups',
+    );
+  });
+
+  it.each([
+    ['user', 'none', false],
+    ['user', 'currentProjectAdmin', false],
+    ['user', 'none', true],
+  ] as const)(
+    'is absent for a %s (%s, domain admin %s)',
+    (role, adminRole, isDomainAdmin) => {
+      const { adminMenu, generalMenu } = renderMenu(role, adminRole, {
+        isDomainAdmin,
+      });
+      expect(
+        [...adminMenu, ...generalMenu].map((item) => item.key),
+      ).not.toContain('ingress-group');
+    },
+  );
+});

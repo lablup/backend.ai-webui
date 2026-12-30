@@ -24,6 +24,7 @@ import {
   Gauge,
   HardDrive,
   Info,
+  Link2,
   MessageSquare,
   PackagePlus,
   Palette,
@@ -241,6 +242,12 @@ export const useWebUIMenuCatalog = (): ReadonlyArray<WebUIMenuCatalogEntry> => {
       'agent',
       t('webui.menu.Resources'),
       <HardDrive style={admin} size="1em" />,
+      'admin',
+    ),
+    entry(
+      'ingress-group',
+      t('webui.menu.IngressGroups'),
+      <Link2 style={admin} size="1em" />,
       'admin',
     ),
     entry(
