@@ -9,6 +9,7 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
 import { formatPorts } from '../../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
+import { addressUrl, SUBDOMAIN_PATTERN } from '../helper/address';
 import { HTTPS_DEFAULT_PORT } from '../helper/ports';
 import {
   BAIAlert,
@@ -25,9 +26,6 @@ import { uniq } from 'lodash-es';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
-
-// The server's rule of a name (`ingressfrontend/rules.go`).
-const SUBDOMAIN_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 
 interface FormValues {
   subdomain: string;
@@ -94,6 +92,7 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
       }
     `);
 
+  const wildcardDomain = group?.wildcardDomain;
   const initialValues: FormValues = {
     subdomain: frontend.subdomain,
     port: frontend.port,
@@ -210,7 +209,7 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
             isIntegerOnly
           />
         </BAIFormItem>
-        {group?.wildcardDomain ? (
+        {wildcardDomain ? (
           <Form.Item noStyle dependencies={['subdomain', 'port']}>
             {({ getFieldValue }) => {
               const subdomain = getFieldValue('subdomain');
@@ -218,9 +217,7 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
               if (!SUBDOMAIN_PATTERN.test(subdomain ?? '')) return null;
               return (
                 <BAIText type="secondary">
-                  {`https://${subdomain}.${group.wildcardDomain}${
-                    port && port !== HTTPS_DEFAULT_PORT ? `:${port}` : ''
-                  }`}
+                  {addressUrl(subdomain, wildcardDomain, port)}
                 </BAIText>
               );
             }}

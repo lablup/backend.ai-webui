@@ -742,4 +742,13 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
     },
     async () => {},
   );
+
+  test.fixme(
+    'A user can add an address to a deployment',
+    {
+      tag: ['@scenario', '@sc:deployment.add-address'],
+      annotation: [DETAIL_ROUTE, ADDRESS_PENDING],
+    },
+    async () => {},
+  );
 });

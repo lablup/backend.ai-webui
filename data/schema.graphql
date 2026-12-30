@@ -6368,6 +6368,23 @@ input CreateIdleCheckerInput {
 }
 
 """
+Added in 27.01.0. Input for creating an ingress frontend of a deployment.
+"""
+input CreateIngressFrontendInput {
+  """UUID of the ingress gateway group. The domain and the project of the deployment both allow it."""
+  ingressGatewayGroupId: UUID!
+
+  """The port of the deployment that takes the requests: an HTTP port of its active revision."""
+  targetPort: Int!
+
+  """Name of the address: 1 to 63 lower case letters, digits and `-`, starting and ending with a letter or a digit. Leave it out to assign one."""
+  subdomain: String = null
+
+  """Port of the address: 443 or an HTTPS port of the pool of the ingress gateway group. Leave it out for 443."""
+  port: Int = null
+}
+
+"""
 Added in 27.01.0. Input for creating an ingress gateway group. `httpsPorts` and `tcpPorts` are the port pool: a port is 1 to 65535 and named once, 443 is not a TCP port, and the two hold at most 64 ports, 63 when 443 is not one of them.
 """
 input CreateIngressGatewayGroupInput {
@@ -11277,6 +11294,16 @@ type IngressGatewayGroup implements Node {
 }
 
 """
+Added in 27.01.0. Filter on the fields of an ingress gateway group. The conditions that are set apply together.
+"""
+input IngressGatewayGroupFilter {
+  name: StringFilter = null
+  purpose: IngressGatewayGroupPurposeEnumFilter = null
+  isDefault: Boolean = null
+  createdAt: DateTimeFilter = null
+}
+
+"""
 Added in 27.01.0. The network the addresses of an ingress gateway group are reached from.
 """
 enum IngressGatewayGroupNetwork {
@@ -14248,6 +14275,11 @@ type Mutation {
   Added in 27.01.0. Delete an ingress gateway group for good, with its relations to domains and projects. The row is removed inside the request and the answer is its value just before. The caller needs the hard delete permission on the ingress gateway group. A default group, and a group with an ingress frontend or an ingress gateway, answer a conflict.
   """
   purgeIngressGatewayGroup(id: UUID!): IngressGatewayGroup!
+
+  """
+  Added in 27.01.0. Create an ingress frontend of a deployment, waiting to be applied. The caller needs the update permission of the deployment. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field. A port the active revision does not have, a port outside the pool of the ingress gateway group and an ingress gateway group that is not allowed answer a bad request.
+  """
+  createIngressFrontend(deploymentId: UUID!, input: CreateIngressFrontendInput!): IngressFrontend!
 
   """
   Added in 27.01.0. Update the name and port of an ingress frontend of a deployment, which keeps its id and tokens and waits to be applied. The caller needs the update permission of the deployment. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field, and a releasing ingress frontend answers a conflict. An ingress gateway group that is no longer allowed and an ingress frontend of a session answer a bad request.
@@ -19613,6 +19645,11 @@ type Project implements Node {
   Added in 27.01.0. The labels of the project. `filter` selects labels; with no `limit` the page has 10 labels.
   """
   entityLabels(filter: EntityLabelFilter = null, orderBy: [EntityLabelOrderBy!] = null, limit: Int = null, offset: Int = null): EntityLabelPage!
+
+  """
+  Added in 27.01.0. The ingress gateway groups the project may use: those allowed to both the project and its domain, unlike `allowedIngressGatewayGroups`, which lists those linked to the project itself. A get by UUID also reads a group allowed to only one of them. The caller needs the read permission of the project. `filter` selects ingress gateway groups; with no `limit` the page has 10 ingress gateway groups. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
+  """
+  usableIngressGatewayGroups(filter: IngressGatewayGroupFilter = null, orderBy: [IngressGatewayGroupOrderBy!] = null, limit: Int = null, offset: Int = null): IngressGatewayGroupPage!
 }
 
 """Added in 27.01.0. The answer of the project aggregate."""

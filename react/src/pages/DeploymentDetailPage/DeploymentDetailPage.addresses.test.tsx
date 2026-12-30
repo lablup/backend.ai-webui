@@ -8,6 +8,7 @@ import { BAIApp } from '../../app-shim';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -146,10 +147,7 @@ const renderPage = (url = `${PATH}?tab=addresses`) => {
     environment.mock
       .getAllOperations()
       .filter((operation) => operation.request.node.params.name === name);
-  const answer = async (
-    name: string,
-    payload: ReturnType<typeof tabData> | Error,
-  ) => {
+  const answer = async (name: string, payload: object | Error) => {
     let operation: OperationDescriptor | undefined;
     await waitFor(() => {
       operation = pending(name)[0];
@@ -159,7 +157,7 @@ const renderPage = (url = `${PATH}?tab=addresses`) => {
       if (payload instanceof Error) {
         environment.mock.reject(operation!, payload);
       } else {
-        environment.mock.resolve(operation!, payload);
+        environment.mock.resolve(operation!, payload as never);
       }
     });
   };
@@ -257,4 +255,222 @@ describe('DeploymentDetailPage addresses polling', () => {
     await advance(5_000);
     expect(pending(NAME)).toHaveLength(1);
   });
+});
+
+const PORTS = [
+  { port: 8000, protocol: 'HTTP' },
+  { port: 9000, protocol: 'TCP' },
+];
+
+const buttonData = ({
+  permissions = ['READ', 'UPDATE'],
+  ports = PORTS,
+  state = 'READY',
+} = {}) => ({
+  data: {
+    deployment: {
+      id: 'deployment-node-id',
+      projectId: 'project-id',
+      state,
+      desiredState: 'ACTIVE',
+      currentRevision: { id: 'revision-node-id', ports },
+      targetRevision: null,
+    },
+    myHeldPermissions: { items: [{ permissions }] },
+  },
+});
+
+const groupsData = {
+  data: {
+    project: {
+      id: 'project-node-id',
+      usableIngressGatewayGroups: {
+        totalCount: 1,
+        items: [
+          {
+            id: 'group-node-id',
+            entityId: 'group-id',
+            name: 'lab-public',
+            purpose: 'PUBLIC',
+            network: 'INTERNAL',
+            wildcardDomain: 'lab.example.com',
+            httpsPorts: [10000],
+          },
+        ],
+      },
+    },
+  },
+};
+
+const BUTTON = 'DeploymentAddressAddButtonQuery';
+const GROUPS = 'IngressGatewayGroupSelectQuery';
+const MUTATION = 'DeploymentAddressAddModalMutation';
+const TABLE = 'DeploymentAddressTableQuery';
+const addButton = () =>
+  screen.queryByRole('button', { name: /appAddress\.AddAddress/ });
+
+const openDialog = async () => {
+  const user = userEvent.setup();
+  const page = renderPage();
+  await page.answer(TABLE, tabData([ADDRESSES[0]]));
+  await page.answer(BUTTON, buttonData());
+  await user.click(addButton()!);
+  const dialog = within(await screen.findByRole('dialog'));
+  return { ...page, user, dialog };
+};
+
+const openForm = async (name?: string) => {
+  const page = await openDialog();
+  const { user, dialog } = page;
+  await page.answer(GROUPS, groupsData);
+  await user.click(
+    await dialog.findByRole('combobox', {
+      name: /ingressGatewayGroup\.IngressGatewayGroup/,
+    }),
+  );
+  await user.click(await screen.findByRole('option', { name: /lab-public/ }));
+  if (name) {
+    await user.type(
+      dialog.getByRole('textbox', { name: 'appAddress.AddressName' }),
+      name,
+    );
+  }
+  const submit = async () => {
+    await user.click(dialog.getByRole('button', { name: 'button.Add' }));
+    let operation: OperationDescriptor | undefined;
+    await waitFor(() => {
+      operation = page.pending(MUTATION)[0];
+      expect(operation).toBeDefined();
+    });
+    return operation!;
+  };
+  return { ...page, submit };
+};
+
+describe('DeploymentDetailPage adding an address', () => {
+  beforeEach(() => {
+    // jsdom has no scrollIntoView; the group select scrolls its highlighted row.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  it('shows the table alone without the update permission', async () => {
+    const { answer } = renderPage();
+    await answer(TABLE, tabData(ADDRESSES));
+    await answer(BUTTON, buttonData({ permissions: ['READ'] }));
+
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(addButton()).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['without an HTTP port', { ports: [PORTS[1]] }, 'appAddress.NoHttpPort'],
+    [
+      'while the deployment stops',
+      { state: 'TERMINATING' },
+      'deployment.DeploymentStopped',
+    ],
+  ])('cannot add %s', async (_name, options, reason) => {
+    const { answer } = renderPage();
+    await answer(TABLE, tabData(ADDRESSES));
+    await answer(BUTTON, buttonData(options));
+
+    // A button with a reason stays focusable, so it is `aria-disabled`.
+    expect(addButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(addButton()).toHaveAccessibleDescription(reason);
+  });
+
+  it('adds with the only HTTP port and lets the server pick the rest', async () => {
+    const { environment, answer, dialog, submit } = await openForm();
+    expect(dialog.getByText('appAddress.PublicNotice')).toBeInTheDocument();
+
+    const mutation = await submit();
+    expect(mutation.request.variables.input).toEqual({
+      targetPort: 8000,
+      ingressGatewayGroupId: 'group-id',
+    });
+    await act(async () => {
+      environment.mock.resolve(mutation, {
+        data: {
+          createIngressFrontend: { fieldId: 'address-3', state: 'PENDING' },
+        },
+      });
+    });
+
+    await answer(
+      TABLE,
+      tabData([ADDRESSES[0], { ...ADDRESSES[1], state: 'PENDING' }]),
+    );
+    expect(
+      screen.getByText('ingressGatewayGroup.State_PENDING'),
+    ).toBeInTheDocument();
+  });
+
+  it('requires the group while the list is still read', async () => {
+    const { pending, user, dialog } = await openDialog();
+    await waitFor(() => expect(pending(GROUPS)).toHaveLength(1));
+
+    await user.click(dialog.getByRole('button', { name: 'button.Add' }));
+
+    expect(
+      await dialog.findByText('data.explorer.ValueRequired'),
+    ).toBeInTheDocument();
+    expect(pending(MUTATION)).toHaveLength(0);
+  });
+
+  it('tells a list it cannot read from an empty one', async () => {
+    const { answer, user, dialog } = await openDialog();
+    const name = () =>
+      dialog.getByRole('textbox', { name: 'appAddress.AddressName' });
+    await user.type(name(), 'qwen3-chat');
+
+    await answer(GROUPS, {
+      data: { project: null },
+      errors: [{ message: 'denied', path: ['project'] }],
+    });
+
+    expect(
+      await dialog.findByText('appAddress.GroupsUnreadable'),
+    ).toBeInTheDocument();
+    expect(
+      dialog.queryByText('appAddress.NoUsableGroup'),
+    ).not.toBeInTheDocument();
+    expect(name()).toHaveValue('qwen3-chat');
+  });
+
+  it('previews the address of the name', async () => {
+    const { dialog } = await openForm('qwen3-chat');
+
+    expect(
+      dialog.getByText('https://qwen3-chat.lab.example.com'),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['subdomain', 'appAddress.NameInUse'],
+    ['port', 'appAddress.PortInUse'],
+    ['targetPort', 'appAddress.GroupInUse'],
+  ])(
+    'shows a taken %s at its field and keeps the dialog',
+    async (field, text) => {
+      const { environment, dialog, submit } = await openForm('qwen3-chat');
+
+      const mutation = await submit();
+      await act(async () => {
+        environment.mock.resolve(mutation, {
+          data: null,
+          errors: [
+            {
+              message: 'conflict',
+              extensions: { errors: [{ field, rule: 'in_use' }] },
+            },
+          ],
+        } as never);
+      });
+
+      expect(await dialog.findByText(text)).toBeInTheDocument();
+      expect(
+        dialog.getByRole('textbox', { name: 'appAddress.AddressName' }),
+      ).toHaveValue('qwen3-chat');
+    },
+  );
 });
