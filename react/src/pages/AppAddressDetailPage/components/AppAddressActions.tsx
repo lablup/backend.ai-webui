@@ -23,7 +23,7 @@ interface AppAddressActionsProps {
   /** A deployment's address; a session's one does not change here. */
   frontendFrgmt: AppAddressActions_frontend$key;
   onUpdated: () => void;
-  /** `returnPath` is the target's page, where to go once the address is gone. */
+  /** `returnPath` is where to go once the address is gone. */
   onReleased: (returnPath: string) => void;
 }
 
@@ -42,6 +42,7 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
     graphql`
       fragment AppAddressActions_frontend on IngressFrontend {
         entityId
+        ingressId
         ingressGatewayGroupId
         state
         ...AppAddressSettingModal_frontend
@@ -54,7 +55,11 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
   const { ingressGatewayGroup, deployment, myHeldPermissions } =
     useLazyLoadQuery<AppAddressActionsQuery>(
       graphql`
-        query AppAddressActionsQuery($entityId: UUID!, $groupId: UUID!) {
+        query AppAddressActionsQuery(
+          $entityId: UUID!
+          $ingressId: UUID!
+          $groupId: UUID!
+        ) {
           ingressGatewayGroup(id: $groupId) @catch(to: NULL) {
             ...AppAddressSettingModal_group
           }
@@ -67,9 +72,9 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
             input: {
               items: [
                 {
-                  scopeType: "deployment"
-                  scopeId: $entityId
-                  entityType: "deployment"
+                  scopeType: "ingress"
+                  scopeId: $ingressId
+                  entityType: "ingress"
                 }
               ]
             }
@@ -82,6 +87,7 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
       `,
       {
         entityId: frontend.entityId,
+        ingressId: frontend.ingressId,
         groupId: frontend.ingressGatewayGroupId,
       },
       { fetchPolicy: 'store-and-network' },
@@ -133,7 +139,14 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
           onRequestClose={toggleRelease}
           onReleased={() => {
             toggleRelease();
-            onReleased(buildProjectPath(`deployments/${frontend.entityId}`));
+            // A caller who cannot read the deployment goes to the list.
+            onReleased(
+              buildProjectPath(
+                deployment
+                  ? `deployments/${frontend.entityId}`
+                  : 'app-addresses',
+              ),
+            );
           }}
         />
       </BAIUnmountAfterClose>

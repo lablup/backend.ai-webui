@@ -4,8 +4,8 @@
  */
 import type { AppAddressDetail_frontend$key } from '../../../__generated__/AppAddressDetail_frontend.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
+import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import { useTabQuerySnapshot } from '../../../hooks';
-import { FRONTEND_STATE_COLORS } from '../../AdminIngressGatewayGroupDetailPage/helper/frontendStateColors';
 import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
 import AppAddressAccessTokensTab from './AppAddressAccessTokensTab';
 import AppAddressActions from './AppAddressActions';

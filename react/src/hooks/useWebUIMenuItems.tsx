@@ -71,6 +71,7 @@ export const VALID_MENU_KEYS = [
   'session',
   'job', // alias to session for backward compatibility
   'deployments',
+  'app-addresses',
   'model-store',
   'ai-agent',
   'chat',
@@ -334,6 +335,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     createMenuItem('dashboard', 'none'),
     createMenuItem('session', 'workload'),
     createMenuItem('deployments', 'service'),
+    createMenuItem('app-addresses', 'service'),
     createMenuItem('model-store', 'service'),
     experimentalAIAgents && createMenuItem('ai-agent', 'playground'),
     createMenuItem('chat', 'playground'),

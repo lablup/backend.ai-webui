@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<17ff166da9891aa458bca8594201b40c>>
+ * @generated SignedSource<<2855c9b172502a057ebf5e4dfac64c32>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,10 +14,9 @@ export type CreateIngressFrontendInput = {
   ingressGatewayGroupId: string;
   port?: number | null | undefined;
   subdomain?: string | null | undefined;
-  targetPort: number;
 };
 export type DeploymentAddressAddModalMutation$variables = {
-  deploymentId: string;
+  ingressId: string;
   input: CreateIngressFrontendInput;
 };
 export type DeploymentAddressAddModalMutation$data = {
@@ -36,7 +35,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "deploymentId"
+    "name": "ingressId"
   },
   {
     "defaultValue": null,
@@ -50,8 +49,8 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "deploymentId",
-        "variableName": "deploymentId"
+        "name": "ingressId",
+        "variableName": "ingressId"
       },
       {
         "kind": "Variable",
@@ -100,16 +99,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "463d828f4bc21e35beb74f99a04b3efa",
+    "cacheID": "405e85c6e2b369f5a1ee984b0ffa1d2f",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddressAddModalMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentAddressAddModalMutation(\n  $deploymentId: UUID!\n  $input: CreateIngressFrontendInput!\n) {\n  createIngressFrontend(deploymentId: $deploymentId, input: $input) {\n    fieldId\n    state\n  }\n}\n"
+    "text": "mutation DeploymentAddressAddModalMutation(\n  $ingressId: UUID!\n  $input: CreateIngressFrontendInput!\n) {\n  createIngressFrontend(ingressId: $ingressId, input: $input) {\n    fieldId\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "13dd122ddc6ec7c9967cd81d78cd5454";
+(node as any).hash = "74058d3012a86037efc2fb32aa9b2193";
 
 export default node;
