@@ -2,9 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ResourceSlotTypeInfo } from '../../../components/AdminDeploymentPresetFormTypes';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
+import type { ResourceSlotTypeInfo } from './AdminDeploymentPresetFormTypes';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIDynamicUnitInputNumber,

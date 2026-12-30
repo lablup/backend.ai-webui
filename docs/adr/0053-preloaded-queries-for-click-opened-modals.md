@@ -97,7 +97,7 @@ sequenceDiagram
 ### 4. A reload inside the modal goes through `onReload`
 
 - **`onReload` prop**: A modal that reloads its query (filter, order, page, refresh, after a mutation) takes `onReload: (variables: Query['variables'], options?: UseQueryLoaderLoadQueryOptions) => void`. The opener passes its `loadQuery`.
-- **Reload call**: An event handler in the modal calls `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })` and always passes a fetch policy, because the default `'store-or-network'` sends no request for variables already in the store. A refresh and a reload after a mutation pass `'network-only'`. A filter, order or page change passes `'network-only'` or `'store-and-network'`. The modal starts no reload from render or from an effect.
+- **Reload call**: An event handler in the modal calls `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })` and always passes a fetch policy, because the default `'store-or-network'` sends no request for variables already in the store. A refresh and a reload after a mutation pass `'network-only'`. [ADR 0074](0074-store-updates-after-a-relay-mutation.md) decides which mutations reload. A filter, order or page change passes `'network-only'` or `'store-and-network'`. The modal starts no reload from render or from an effect.
 - **Previous result**: The modal reads `usePreloadedQuery(Query, useDeferredValue(queryRef))`, so the previous result stays on screen while the next one loads. `deferredQueryRef !== queryRef` is the modal's loading state. `RouteSchedulingHistoryModal` reloads this way.
 
 ### 5. Modals that #11905 converts

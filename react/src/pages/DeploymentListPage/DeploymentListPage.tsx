@@ -13,10 +13,6 @@ import { App } from '../../app-shim';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import DeploymentSettingModal from '../../components/DeploymentSettingModal';
-import DeploymentStatusCategoryControl, {
-  DEPLOYMENT_STATUS_CATEGORIES,
-  deploymentStatusCategoryFilter,
-} from '../../components/DeploymentStatusCategoryControl';
 import { convertToOrderBy } from '../../helper';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
@@ -29,6 +25,10 @@ import {
 } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { toProjectContext } from '../../types/projectContext';
+import DeploymentStatusCategoryControl, {
+  DEPLOYMENT_STATUS_CATEGORIES,
+  deploymentStatusCategoryFilter,
+} from './components/DeploymentStatusCategoryControl';
 import WebMCPDeploymentListTools from './components/WebMCPDeploymentTools';
 import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';
