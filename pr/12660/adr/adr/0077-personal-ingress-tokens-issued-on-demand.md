@@ -28,16 +28,16 @@ flowchart LR
 
 ### 1. One fetch adds the token
 
-| Item     | Value                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------ |
-| Access   | `ingressAccessOf(deployment.url, deployment.ingressFrontends.items)`: the frontend whose `url` is `deployment.url` |
-| Token    | only when that frontend's `ingressGatewayGroupPurpose` is `AUTHENTICATED`                                          |
-| Request  | only when its origin is the origin of that `url`                                                                   |
-| Lifetime | 24 hours, replaced 5 minutes before the end by the browser's own clock                                             |
-| 401      | one new token and one resend of the same request; a second 401 is returned                                         |
-| Issue    | one per ingress at a time, shared by the chat panels and the Assistant                                             |
-| Purge    | the replaced token, and every issued token at logout without waiting for the answer                                |
-| Failure  | `IngressTokenError`: the permission reason for a `_forbidden` code, the server's message otherwise                 |
+| Item     | Value                                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------- |
+| Access   | `ingressAccessOf(deployment.url, deployment.ingressFrontends.items)`: the frontend whose `url` is `deployment.url`  |
+| Token    | only when that frontend's `ingressGatewayGroupPurpose` is `AUTHENTICATED`                                           |
+| Request  | only when its origin is the origin of that `url`                                                                    |
+| Lifetime | 24 hours, replaced 5 minutes before the end by the browser's own clock                                              |
+| 401      | one new token and one resend of the same request; a second 401 is returned                                          |
+| Issue    | one per ingress at a time, shared by the chat panels and the Assistant                                              |
+| Purge    | the replaced token; at logout every issued one, and one still being issued when it arrives, without waiting         |
+| Failure  | `IngressTokenError`: for a `_forbidden` code the permission reason, or the act-as reason; else the server's message |
 
 A `url` that matches no frontend (the address is moving) gets no token.
 
@@ -57,6 +57,7 @@ A saved Assistant connection to a deployment holds its base URL and deployment I
 
 - A new caller of a deployment's address sends the request through `createIngressFetch`.
 - A token that a reload or a closed tab leaves behind stays until it expires.
+- A purge at logout is best effort: one sent as the session ends, or for a token that arrives after it, may be refused, and the token stays until it expires.
 - A redirect to another origin relies on the browser dropping `Authorization`, as the Fetch standard requires.
 
 ## Sources

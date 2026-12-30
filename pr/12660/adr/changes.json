@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "feat/gh-11969-chat-access-token",
   "baseSha": "cceced6d6f9218e3b303c574c38c480257169f99",
-  "headSha": "db78bc90c1d332133e28fc27fd1fbc22a3403d8f",
+  "headSha": "00108593ae799e2b2f33db3402b5539ad5d4581c",
   "adrs": [
     {
       "id": "0041",
