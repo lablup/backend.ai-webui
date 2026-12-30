@@ -348,6 +348,38 @@ describe('DeploymentAccessTokensCard — expiry filter (#12641)', () => {
     expect(validRow).not.toHaveTextContent('deployment.accessToken.Expired');
   });
 
+  it('reads the list with one time when it is refreshed with a status chosen', async () => {
+    renderCard({ search: '?atStatus=expired' });
+    await flushPendingOperations();
+
+    // Let the clock move past the first read.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await userEvent.click(screen.getByRole('button', { name: /Refresh/ }));
+
+    const listReads: Array<unknown> = [];
+    const drain = () =>
+      waitFor(() => {
+        lastEnvironment.mock.getAllOperations().forEach((operation) => {
+          if (
+            operation.request.node.params.name ===
+            'DeploymentAccessTokensCardListQuery'
+          ) {
+            listReads.push(operation.request.variables.filter);
+          }
+          lastEnvironment.mock.resolve(operation, resolvePayload(operation));
+        });
+        expect(listReads.length).toBeGreaterThan(0);
+        expect(lastEnvironment.mock.getAllOperations()).toHaveLength(0);
+      });
+    await drain();
+    // A read stamped with a stale time would be followed by a second one.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await drain();
+    expect(
+      new Set(listReads.map((filter) => JSON.stringify(filter))).size,
+    ).toBe(1);
+  });
+
   it('says that no token matches the chosen status', async () => {
     renderCard({ search: '?atStatus=expired' });
     await flushPendingOperations();

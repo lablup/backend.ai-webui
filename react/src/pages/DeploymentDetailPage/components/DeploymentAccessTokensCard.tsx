@@ -112,13 +112,21 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
     expiresAt: string | null;
   } | null>(null);
 
-  // useDeferredValue schedules Relay re-renders at low priority so the card
-  // header stays interactive while the list suspends.
-  const deferredFetchKey = useDeferredValue(
-    refreshKey && refreshKey !== INITIAL_FETCH_KEY
-      ? `${fetchKey}:${refreshKey}`
-      : fetchKey,
-  );
+  // Deferred keys keep the header interactive while the list suspends. A fetch
+  // key is the time of its refresh, so the newest one is when the list was read.
+  const [mountedAt] = useState(currentTime);
+  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredRefreshKey = useDeferredValue(refreshKey);
+  const hasRefreshKey =
+    !!deferredRefreshKey && deferredRefreshKey !== INITIAL_FETCH_KEY;
+  const listFetchKey = hasRefreshKey
+    ? `${deferredFetchKey}:${deferredRefreshKey}`
+    : deferredFetchKey;
+  const listReadAt = _.max([
+    mountedAt,
+    deferredFetchKey === INITIAL_FETCH_KEY ? undefined : deferredFetchKey,
+    hasRefreshKey ? deferredRefreshKey : undefined,
+  ]) as string;
 
   const deployment = useFragment(
     graphql`
@@ -208,7 +216,8 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentAccessTokensTable
             deploymentId={deploymentId}
-            fetchKey={deferredFetchKey}
+            fetchKey={listFetchKey}
+            readAt={listReadAt}
             isPendingRefetch={isPendingRefetch}
             deleteDisabled={mutationDisabled}
             onAfterDelete={() => {
@@ -335,12 +344,15 @@ const toAccessTokenFilter = (
   status === 'expired'
     ? { expiresAt: { before: now } }
     : status === 'valid'
-      ? { expiresAt: { after: now } }
+      ? // TODO(needs-backend): no filter matches a NULL expiresAt, so a token that never expires is left out (#12644)
+        { expiresAt: { after: now } }
       : null;
 
 interface DeploymentAccessTokensTableProps {
   deploymentId: string;
   fetchKey: string;
+  /** When the list was last read, the time "expired" is measured from. */
+  readAt: string;
   isPendingRefetch: boolean;
   /** `{ reason }` disables deleting and says why; `false` enables it. */
   deleteDisabled?: BAINameActionCellAction['disabled'];
@@ -352,12 +364,11 @@ const DeploymentAccessTokensTable: React.FC<
 > = ({
   deploymentId,
   fetchKey,
+  readAt,
   isPendingRefetch,
   deleteDisabled,
   onAfterDelete,
 }) => {
-  // Reads the clock in render when the fetch key changes; compiled, that read could freeze.
-  'use no memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -393,17 +404,12 @@ const DeploymentAccessTokensTable: React.FC<
       },
     },
   );
-  // "Expired" is measured from the last read: a refresh or another choice moves it.
-  const [expiryBase, setExpiryBase] = useState(() => ({
-    fetchKey,
-    now: currentTime(),
-  }));
-  if (expiryBase.fetchKey !== fetchKey) {
-    setExpiryBase({ fetchKey, now: currentTime() });
-  }
+  // Another choice reads the list again, so it moves the time as a refresh does.
+  const [choiceAt, setChoiceAt] = useState<string | null>(null);
+  const expiryNow = choiceAt && choiceAt > readAt ? choiceAt : readAt;
   const queryVariables = {
     deploymentId,
-    filter: toAccessTokenFilter(status, expiryBase.now),
+    filter: toAccessTokenFilter(status, expiryNow),
     limit: pageSize,
     offset: current > 1 ? (current - 1) * pageSize : 0,
     orderBy:
@@ -477,7 +483,7 @@ const DeploymentAccessTokensTable: React.FC<
           aria-label={t('deployment.accessToken.ExpirationStatus')}
           value={status}
           onChange={(value) => {
-            setExpiryBase({ fetchKey, now: currentTime() });
+            setChoiceAt(currentTime());
             setQueryParams({
               status: value as AccessTokenStatus,
               current: 1,
@@ -590,7 +596,7 @@ const DeploymentAccessTokensTable: React.FC<
               row?.expiresAt ? (
                 <BAIFlex gap="xs" align="center">
                   {dayjs(row.expiresAt).format('ll LT')}
-                  {dayjs(row.expiresAt).isBefore(expiryBase.now) && (
+                  {dayjs(row.expiresAt).isBefore(expiryNow) && (
                     <Badge
                       variant="neutral"
                       label={t('deployment.accessToken.Expired')}
