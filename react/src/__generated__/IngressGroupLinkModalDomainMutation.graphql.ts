@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a4e48377d1d628c949395ff8c70b928b>>
+ * @generated SignedSource<<385e0a27fbf2df35e51fc609831759a0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type DomainIngressGroupPairInput = {
+export type DomainIngressGatewayGroupPairInput = {
   domainId: string;
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
 };
 export type IngressGroupLinkModalDomainMutation$variables = {
-  input: DomainIngressGroupPairInput;
+  input: DomainIngressGatewayGroupPairInput;
 };
 export type IngressGroupLinkModalDomainMutation$data = {
-  readonly linkDomainIngressGroup: {
+  readonly linkDomainIngressGatewayGroup: {
     readonly domainId: string;
-    readonly ingressGroupId: string;
+    readonly ingressGatewayGroupId: string;
   };
 };
 export type IngressGroupLinkModalDomainMutation = {
@@ -45,9 +45,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "DomainIngressGroup",
+    "concreteType": "DomainIngressGatewayGroup",
     "kind": "LinkedField",
-    "name": "linkDomainIngressGroup",
+    "name": "linkDomainIngressGatewayGroup",
     "plural": false,
     "selections": [
       {
@@ -61,7 +61,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ingressGroupId",
+        "name": "ingressGatewayGroupId",
         "storageKey": null
       }
     ],
@@ -86,16 +86,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "4a6a9856281042ff455ae47ffdbd8c30",
+    "cacheID": "4b08db1aea9f781b01af0bdf35c44126",
     "id": null,
     "metadata": {},
     "name": "IngressGroupLinkModalDomainMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressGroupLinkModalDomainMutation(\n  $input: DomainIngressGroupPairInput!\n) {\n  linkDomainIngressGroup(input: $input) {\n    domainId\n    ingressGroupId\n  }\n}\n"
+    "text": "mutation IngressGroupLinkModalDomainMutation(\n  $input: DomainIngressGatewayGroupPairInput!\n) {\n  linkDomainIngressGatewayGroup(input: $input) {\n    domainId\n    ingressGatewayGroupId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "61b05e71d84b261a16e3fb3bb51e0897";
+(node as any).hash = "02aa6dcabc7a552b6487cdb01040d8d6";
 
 export default node;

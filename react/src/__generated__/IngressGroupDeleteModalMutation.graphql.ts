@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<20d8244edd36453c6d40ca4fc5365c28>>
+ * @generated SignedSource<<c1d39aecc15ca3559d25136df398da57>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,7 @@ export type IngressGroupDeleteModalMutation$variables = {
   id: string;
 };
 export type IngressGroupDeleteModalMutation$data = {
-  readonly purgeIngressGroup: {
+  readonly purgeIngressGatewayGroup: {
     readonly id: string;
   };
 };
@@ -40,9 +40,9 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "IngressGroup",
+    "concreteType": "IngressGatewayGroup",
     "kind": "LinkedField",
-    "name": "purgeIngressGroup",
+    "name": "purgeIngressGatewayGroup",
     "plural": false,
     "selections": [
       {
@@ -74,16 +74,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "e11373ec11a6b23f2b38c52f44b8dc5b",
+    "cacheID": "16641642b10c793c1e9241c6be5a0a6c",
     "id": null,
     "metadata": {},
     "name": "IngressGroupDeleteModalMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressGroupDeleteModalMutation(\n  $id: UUID!\n) {\n  purgeIngressGroup(id: $id) {\n    id\n  }\n}\n"
+    "text": "mutation IngressGroupDeleteModalMutation(\n  $id: UUID!\n) {\n  purgeIngressGatewayGroup(id: $id) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a952c789ab4be7e0db556a81d3f2dbe6";
+(node as any).hash = "2ff846359a955fee313969cef880383a";
 
 export default node;

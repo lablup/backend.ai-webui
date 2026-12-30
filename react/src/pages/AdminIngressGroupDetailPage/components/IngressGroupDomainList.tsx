@@ -24,7 +24,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const MAX_IDS = 100;
 
 interface IngressGroupDomainListProps {
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** Changes when the page is read again. */
   fetchKey: string;
   /** A link was removed, so the counts changed. */
@@ -32,7 +32,7 @@ interface IngressGroupDomainListProps {
 }
 
 const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
-  ingressGroupId,
+  ingressGatewayGroupId,
   fetchKey,
   onChangeCount,
 }) => {
@@ -49,14 +49,14 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
     ? { fetchKey, fetchPolicy: 'network-only' as const }
     : { fetchPolicy: 'store-and-network' as const };
 
-  const { ingressGroup } = useLazyLoadQuery<IngressGroupDomainListQuery>(
+  const { ingressGatewayGroup } = useLazyLoadQuery<IngressGroupDomainListQuery>(
     graphql`
       query IngressGroupDomainListQuery(
         $id: UUID!
         $limit: Int!
         $offset: Int!
       ) {
-        ingressGroup(id: $id) {
+        ingressGatewayGroup(id: $id) {
           domains(limit: $limit, offset: $offset) {
             totalCount
             items {
@@ -67,7 +67,7 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
       }
     `,
     {
-      id: ingressGroupId,
+      id: ingressGatewayGroupId,
       limit: deferredVariables.limit,
       offset: deferredVariables.offset,
     },
@@ -76,16 +76,16 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
   useLastPageFallback({
     current: page.tablePaginationOption.current,
     pageSize: page.tablePaginationOption.pageSize,
-    totalCount: ingressGroup?.domains.totalCount ?? 0,
+    totalCount: ingressGatewayGroup?.domains.totalCount ?? 0,
     isStale:
-      !ingressGroup ||
+      !ingressGatewayGroup ||
       deferredVariables.offset !== page.variables.offset ||
       deferredVariables.limit !== page.variables.limit,
     onChangePage: (current) => page.setTablePaginationOption({ current }),
   });
   // Deferred, so the table stays while a changed page's ids are looked up.
   const domainIds = useDeferredValue(
-    ingressGroup?.domains.items.map((item) => item.domainId) ?? [],
+    ingressGatewayGroup?.domains.items.map((item) => item.domainId) ?? [],
   );
 
   // The relation holds only ids.
@@ -124,18 +124,18 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
   const unlinkDomain =
     useMutationWithPromise<IngressGroupDomainListUnlinkMutation>(graphql`
       mutation IngressGroupDomainListUnlinkMutation(
-        $input: DomainIngressGroupPairInput!
+        $input: DomainIngressGatewayGroupPairInput!
       ) {
-        unlinkDomainIngressGroup(input: $input) {
+        unlinkDomainIngressGatewayGroup(input: $input) {
           domainId
-          ingressGroupId
+          ingressGatewayGroupId
         }
       }
     `);
 
   const unlink = async (domainId: string) => {
     try {
-      await unlinkDomain({ input: { domainId, ingressGroupId } });
+      await unlinkDomain({ input: { domainId, ingressGatewayGroupId } });
       message.success(t('ingressGroup.Unlinked'));
     } catch (error) {
       message.error(getErrorMessage(error));
@@ -148,7 +148,7 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
     <BAITable
       rowKey="domainId"
       scroll={{ x: 'max-content' }}
-      dataSource={[...(ingressGroup?.domains.items ?? [])]}
+      dataSource={[...(ingressGatewayGroup?.domains.items ?? [])]}
       columns={[
         {
           key: 'domain',
@@ -178,7 +178,7 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
       ]}
       pagination={{
         ...page.tablePaginationOption,
-        total: ingressGroup?.domains.totalCount ?? 0,
+        total: ingressGatewayGroup?.domains.totalCount ?? 0,
         onChange: (current, pageSize) =>
           page.setTablePaginationOption({ current, pageSize }),
       }}

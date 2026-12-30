@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8cc761234149fdd75dcbe8e9dbfd7c48>>
+ * @generated SignedSource<<3552bfcdadfbdc197ea68bb60415f05f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,7 +15,7 @@ export type IngressGroupProjectListQuery$variables = {
   offset: number;
 };
 export type IngressGroupProjectListQuery$data = {
-  readonly ingressGroup: {
+  readonly ingressGatewayGroup: {
     readonly projects: {
       readonly items: ReadonlyArray<{
         readonly projectId: string;
@@ -68,7 +68,7 @@ v2 = {
       "variableName": "offset"
     }
   ],
-  "concreteType": "ProjectIngressGroupPage",
+  "concreteType": "ProjectIngressGatewayGroupPage",
   "kind": "LinkedField",
   "name": "projects",
   "plural": false,
@@ -83,7 +83,7 @@ v2 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ProjectIngressGroup",
+      "concreteType": "ProjectIngressGatewayGroup",
       "kind": "LinkedField",
       "name": "items",
       "plural": true,
@@ -111,9 +111,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           (v2/*: any*/)
@@ -133,9 +133,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           (v2/*: any*/),
@@ -152,16 +152,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b5099f83a922e1a054768b7516ae3e86",
+    "cacheID": "b13945945de24f4ba40e40bf108b68c3",
     "id": null,
     "metadata": {},
     "name": "IngressGroupProjectListQuery",
     "operationKind": "query",
-    "text": "query IngressGroupProjectListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n) {\n  ingressGroup(id: $id) {\n    projects(limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        projectId\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query IngressGroupProjectListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n) {\n  ingressGatewayGroup(id: $id) {\n    projects(limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        projectId\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1739f8002217b2374a022a63f1765bcf";
+(node as any).hash = "aa9f1e1ccd3cd05f494eab6b1fda13b1";
 
 export default node;

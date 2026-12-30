@@ -28,20 +28,21 @@ vi.mock('react-i18next', async (importOriginal) => ({
 
 const Harness = ({ afterClose }: { afterClose: () => void }) => {
   const [open, setOpen] = useState(true);
-  const { ingressGroup } = useLazyLoadQuery<IngressGroupDeleteModalTestQuery>(
-    graphql`
-      query IngressGroupDeleteModalTestQuery @relay_test_operation {
-        ingressGroup(id: "g1") {
-          ...IngressGroupDeleteModalFragment
+  const { ingressGatewayGroup } =
+    useLazyLoadQuery<IngressGroupDeleteModalTestQuery>(
+      graphql`
+        query IngressGroupDeleteModalTestQuery @relay_test_operation {
+          ingressGatewayGroup(id: "g1") {
+            ...IngressGroupDeleteModalFragment
+          }
         }
-      }
-    `,
-    {},
-  );
+      `,
+      {},
+    );
   return (
     <IngressGroupDeleteModal
       open={open}
-      ingressGroupFrgmt={ingressGroup!}
+      ingressGatewayGroupFrgmt={ingressGatewayGroup!}
       onRequestClose={() => setOpen(false)}
       onDeleted={() => {}}
       onViewAddresses={() => {}}
@@ -59,8 +60,8 @@ it.each([
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      IngressGroup: () => ({ name: 'partner-auth', isDefault }),
-      IngressPage: () => ({ totalCount: 0 }),
+      IngressGatewayGroup: () => ({ name: 'partner-auth', isDefault }),
+      IngressGatewayPage: () => ({ totalCount: 0 }),
       IngressFrontendPage: () => ({ totalCount: 0 }),
     }),
   );

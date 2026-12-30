@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<de15b7731cd14b385fc9406c7877a698>>
+ * @generated SignedSource<<dcdf6cebfef01cc54410ce4d3f36a528>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,23 +10,23 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type IngressAuthState = "APPLIED" | "FAILED" | "PENDING" | "%future added value";
+export type IngressGatewayAuthState = "APPLIED" | "FAILED" | "PENDING" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type IngressOrderBy = {
+export type IngressGatewayOrderBy = {
   createdAt?: OrderDirection | null | undefined;
 };
 export type IngressGroupIngressListQuery$variables = {
   id: string;
   limit: number;
   offset: number;
-  orderBy?: ReadonlyArray<IngressOrderBy> | null | undefined;
+  orderBy?: ReadonlyArray<IngressGatewayOrderBy> | null | undefined;
 };
 export type IngressGroupIngressListQuery$data = {
-  readonly ingressGroup: {
-    readonly ingresses: {
+  readonly ingressGatewayGroup: {
+    readonly ingressGateways: {
       readonly items: ReadonlyArray<{
         readonly authFailureReason: string | null | undefined;
-        readonly authState: IngressAuthState | null | undefined;
+        readonly authState: IngressGatewayAuthState | null | undefined;
         readonly executionEnvironment: {
           readonly name: string;
         } | null | undefined;
@@ -140,7 +140,7 @@ v8 = {
 v9 = {
   "alias": null,
   "args": null,
-  "concreteType": "IngressGateway",
+  "concreteType": "KubernetesGateway",
   "kind": "LinkedField",
   "name": "gateway",
   "plural": false,
@@ -174,24 +174,24 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": (v2/*: any*/),
-            "concreteType": "IngressPage",
+            "concreteType": "IngressGatewayPage",
             "kind": "LinkedField",
-            "name": "ingresses",
+            "name": "ingressGateways",
             "plural": false,
             "selections": [
               (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Ingress",
+                "concreteType": "IngressGateway",
                 "kind": "LinkedField",
                 "name": "items",
                 "plural": true,
@@ -246,24 +246,24 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": (v2/*: any*/),
-            "concreteType": "IngressPage",
+            "concreteType": "IngressGatewayPage",
             "kind": "LinkedField",
-            "name": "ingresses",
+            "name": "ingressGateways",
             "plural": false,
             "selections": [
               (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Ingress",
+                "concreteType": "IngressGateway",
                 "kind": "LinkedField",
                 "name": "items",
                 "plural": true,
@@ -308,16 +308,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "647bec9dd80cacfcb0e70a1112986e51",
+    "cacheID": "b37572494e58248eb49cb238a86954b5",
     "id": null,
     "metadata": {},
     "name": "IngressGroupIngressListQuery",
     "operationKind": "query",
-    "text": "query IngressGroupIngressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressOrderBy!]\n) {\n  ingressGroup(id: $id) {\n    ingresses(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        id\n        executionEnvironmentId\n        kind\n        gateway {\n          namespace\n          name\n        }\n        authState\n        authFailureReason\n        executionEnvironment {\n          name\n          id\n        }\n        ...IngressSettingModalFragment\n        ...IngressDeleteModalFragment\n      }\n    }\n    id\n  }\n}\n\nfragment IngressDeleteModalFragment on Ingress {\n  entityId\n  gateway {\n    name\n  }\n}\n\nfragment IngressSettingModalFragment on Ingress {\n  entityId\n  executionEnvironmentId\n  gateway {\n    namespace\n    name\n  }\n  executionEnvironment {\n    name\n    namespace\n    id\n  }\n}\n"
+    "text": "query IngressGroupIngressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressGatewayOrderBy!]\n) {\n  ingressGatewayGroup(id: $id) {\n    ingressGateways(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        id\n        executionEnvironmentId\n        kind\n        gateway {\n          namespace\n          name\n        }\n        authState\n        authFailureReason\n        executionEnvironment {\n          name\n          id\n        }\n        ...IngressSettingModalFragment\n        ...IngressDeleteModalFragment\n      }\n    }\n    id\n  }\n}\n\nfragment IngressDeleteModalFragment on IngressGateway {\n  entityId\n  gateway {\n    name\n  }\n}\n\nfragment IngressSettingModalFragment on IngressGateway {\n  entityId\n  executionEnvironmentId\n  gateway {\n    namespace\n    name\n  }\n  executionEnvironment {\n    name\n    namespace\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "76bfd791fae6adc1caa6709b6559f3ff";
+(node as any).hash = "92299a9eb19dcbf645135acbfe051dab";
 
 export default node;

@@ -19,9 +19,15 @@ import { graphql, useFragment, useMutation } from 'react-relay';
 
 // The server's refusals (`rules.go`), each with the reason shown for it.
 const REFUSALS = [
-  [/default ingress group cannot be deleted/, 'ingressGroup.DeleteDefault'],
+  [
+    /default ingress gateway group cannot be deleted/,
+    'ingressGroup.DeleteDefault',
+  ],
   [/frontend still has an address/, 'ingressGroup.DeleteHasAddressesLater'],
-  [/an ingress of the ingress group remains/, 'ingressGroup.DeleteHasIngress'],
+  [
+    /an ingress gateway of the ingress gateway group remains/,
+    'ingressGroup.DeleteHasIngress',
+  ],
 ] as const;
 
 interface IngressGroupDeleteModalProps extends Omit<
@@ -35,14 +41,14 @@ interface IngressGroupDeleteModalProps extends Omit<
   | 'cancelText'
   | 'confirmLoading'
 > {
-  ingressGroupFrgmt: IngressGroupDeleteModalFragment$key;
+  ingressGatewayGroupFrgmt: IngressGroupDeleteModalFragment$key;
   onRequestClose: () => void;
   onViewAddresses: () => void;
   onDeleted: () => void;
 }
 
 const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
-  ingressGroupFrgmt,
+  ingressGatewayGroupFrgmt,
   onRequestClose,
   onViewAddresses,
   onDeleted,
@@ -55,25 +61,25 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
 
   const group = useFragment(
     graphql`
-      fragment IngressGroupDeleteModalFragment on IngressGroup {
+      fragment IngressGroupDeleteModalFragment on IngressGatewayGroup {
         entityId
         name
         isDefault
         addresses: ingressFrontends {
           totalCount
         }
-        ingresses {
+        ingressGateways {
           totalCount
         }
       }
     `,
-    ingressGroupFrgmt,
+    ingressGatewayGroupFrgmt,
   );
 
   const [commitPurge, isPurging] = useMutation<IngressGroupDeleteModalMutation>(
     graphql`
       mutation IngressGroupDeleteModalMutation($id: UUID!) {
-        purgeIngressGroup(id: $id) {
+        purgeIngressGatewayGroup(id: $id) {
           id
         }
       }
@@ -85,7 +91,7 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
     group.isDefault && t('ingressGroup.DeleteDefault'),
     addressCount > 0 &&
       t('ingressGroup.DeleteHasAddresses', { count: addressCount }),
-    group.ingresses.totalCount > 0 && t('ingressGroup.DeleteHasIngress'),
+    group.ingressGateways.totalCount > 0 && t('ingressGroup.DeleteHasIngress'),
   ].filter(Boolean) as string[];
 
   const showRefusal = (text: string) => {

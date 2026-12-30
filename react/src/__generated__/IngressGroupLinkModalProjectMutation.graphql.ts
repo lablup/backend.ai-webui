@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5bba3488e4f63f342f0ce4951c181b1f>>
+ * @generated SignedSource<<b346570abb2df5baa9ffa8d1d46e6962>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,16 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ProjectIngressGroupPairInput = {
-  ingressGroupId: string;
+export type ProjectIngressGatewayGroupPairInput = {
+  ingressGatewayGroupId: string;
   projectId: string;
 };
 export type IngressGroupLinkModalProjectMutation$variables = {
-  input: ProjectIngressGroupPairInput;
+  input: ProjectIngressGatewayGroupPairInput;
 };
 export type IngressGroupLinkModalProjectMutation$data = {
-  readonly linkProjectIngressGroup: {
-    readonly ingressGroupId: string;
+  readonly linkProjectIngressGatewayGroup: {
+    readonly ingressGatewayGroupId: string;
     readonly projectId: string;
   };
 };
@@ -45,9 +45,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "ProjectIngressGroup",
+    "concreteType": "ProjectIngressGatewayGroup",
     "kind": "LinkedField",
-    "name": "linkProjectIngressGroup",
+    "name": "linkProjectIngressGatewayGroup",
     "plural": false,
     "selections": [
       {
@@ -61,7 +61,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ingressGroupId",
+        "name": "ingressGatewayGroupId",
         "storageKey": null
       }
     ],
@@ -86,16 +86,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "8207901be88d382f798526a8704a2f90",
+    "cacheID": "ba51b757183902a17634fbae39bb4edc",
     "id": null,
     "metadata": {},
     "name": "IngressGroupLinkModalProjectMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressGroupLinkModalProjectMutation(\n  $input: ProjectIngressGroupPairInput!\n) {\n  linkProjectIngressGroup(input: $input) {\n    projectId\n    ingressGroupId\n  }\n}\n"
+    "text": "mutation IngressGroupLinkModalProjectMutation(\n  $input: ProjectIngressGatewayGroupPairInput!\n) {\n  linkProjectIngressGatewayGroup(input: $input) {\n    projectId\n    ingressGatewayGroupId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ea9265ab02808be92d792125845a6f9a";
+(node as any).hash = "d9d73e543de5226c714c320ea5e80a1e";
 
 export default node;

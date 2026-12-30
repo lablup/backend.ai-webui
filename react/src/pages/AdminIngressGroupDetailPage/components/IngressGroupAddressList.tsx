@@ -29,13 +29,13 @@ const STATE_COLORS: Record<string, SemanticColor> = {
 };
 
 interface IngressGroupAddressListProps {
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** Changes when the group was edited, so the states are read again. */
   fetchKey: string;
 }
 
 const IngressGroupAddressList: React.FC<IngressGroupAddressListProps> = ({
-  ingressGroupId,
+  ingressGatewayGroupId,
   fetchKey,
 }) => {
   'use memo';
@@ -47,41 +47,42 @@ const IngressGroupAddressList: React.FC<IngressGroupAddressListProps> = ({
   const deferredVariables = useDeferredValue(page.variables);
   const isFailedOnly = page.filter?.state?.equals === 'FAILED';
 
-  const { ingressGroup } = useLazyLoadQuery<IngressGroupAddressListQuery>(
-    graphql`
-      query IngressGroupAddressListQuery(
-        $id: UUID!
-        $limit: Int!
-        $offset: Int!
-        $filter: IngressFrontendFilter
-        $orderBy: [IngressFrontendOrderBy!]
-      ) {
-        ingressGroup(id: $id) {
-          ingressFrontends(
-            limit: $limit
-            offset: $offset
-            filter: $filter
-            orderBy: $orderBy
-          ) {
-            totalCount
-            items {
-              fieldId
-              entityType
-              appName
-              targetPort
-              url
-              state
-              failureReason
+  const { ingressGatewayGroup } =
+    useLazyLoadQuery<IngressGroupAddressListQuery>(
+      graphql`
+        query IngressGroupAddressListQuery(
+          $id: UUID!
+          $limit: Int!
+          $offset: Int!
+          $filter: IngressFrontendFilter
+          $orderBy: [IngressFrontendOrderBy!]
+        ) {
+          ingressGatewayGroup(id: $id) {
+            ingressFrontends(
+              limit: $limit
+              offset: $offset
+              filter: $filter
+              orderBy: $orderBy
+            ) {
+              totalCount
+              items {
+                fieldId
+                entityType
+                appName
+                targetPort
+                url
+                state
+                failureReason
+              }
             }
           }
         }
-      }
-    `,
-    { id: ingressGroupId, ...deferredVariables },
-    fetchKey
-      ? { fetchKey, fetchPolicy: 'network-only' }
-      : { fetchPolicy: 'store-and-network' },
-  );
+      `,
+      { id: ingressGatewayGroupId, ...deferredVariables },
+      fetchKey
+        ? { fetchKey, fetchPolicy: 'network-only' }
+        : { fetchPolicy: 'store-and-network' },
+    );
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -105,7 +106,7 @@ const IngressGroupAddressList: React.FC<IngressGroupAddressListProps> = ({
       <BAITable
         rowKey="fieldId"
         scroll={{ x: 'max-content' }}
-        dataSource={[...(ingressGroup?.ingressFrontends.items ?? [])]}
+        dataSource={[...(ingressGatewayGroup?.ingressFrontends.items ?? [])]}
         columns={[
           {
             key: 'address',
@@ -147,7 +148,7 @@ const IngressGroupAddressList: React.FC<IngressGroupAddressListProps> = ({
         ]}
         pagination={{
           ...page.tablePaginationOption,
-          total: ingressGroup?.ingressFrontends.totalCount ?? 0,
+          total: ingressGatewayGroup?.ingressFrontends.totalCount ?? 0,
           onChange: (current, pageSize) =>
             page.setTablePaginationOption({ current, pageSize }),
         }}

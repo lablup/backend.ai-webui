@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 
-// The server's rules of a Gateway name (`internal/domain/ingress/kubernetes.go`).
+// The server's rules of a Gateway name (`internal/domain/ingressgateway/kubernetes.go`).
 const DNS_LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const MAX_GATEWAY_NAME_LENGTH = 253;
 

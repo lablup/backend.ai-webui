@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7045dcae0dd85ba60e8f11c6725eea44>>
+ * @generated SignedSource<<de6857ac92f2a70accd4878e3c97f74e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,7 @@ export type IngressDeleteModalMutation$variables = {
   id: string;
 };
 export type IngressDeleteModalMutation$data = {
-  readonly purgeIngress: {
+  readonly purgeIngressGateway: {
     readonly id: string;
   };
 };
@@ -40,9 +40,9 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "Ingress",
+    "concreteType": "IngressGateway",
     "kind": "LinkedField",
-    "name": "purgeIngress",
+    "name": "purgeIngressGateway",
     "plural": false,
     "selections": [
       {
@@ -74,16 +74,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "b131a825e7ecc22a415c8b657dd9218c",
+    "cacheID": "3c76a9c6160ff724364230cbaa76e1c3",
     "id": null,
     "metadata": {},
     "name": "IngressDeleteModalMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressDeleteModalMutation(\n  $id: UUID!\n) {\n  purgeIngress(id: $id) {\n    id\n  }\n}\n"
+    "text": "mutation IngressDeleteModalMutation(\n  $id: UUID!\n) {\n  purgeIngressGateway(id: $id) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a4695c12bae7b0c9a5ce2b20392d3659";
+(node as any).hash = "d56e89cd24d6c57546c29242a2d9b2d5";
 
 export default node;

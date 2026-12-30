@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ab896aede6acc5796c6829f7f44bb1fa>>
+ * @generated SignedSource<<575e51a86f861fff8c1594b19dba5711>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,7 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type IngressGroupDeleteModalTestQuery$variables = Record<PropertyKey, never>;
 export type IngressGroupDeleteModalTestQuery$data = {
-  readonly ingressGroup: {
+  readonly ingressGatewayGroup: {
     readonly " $fragmentSpreads": FragmentRefs<"IngressGroupDeleteModalFragment">;
   } | null | undefined;
 };
@@ -54,9 +54,9 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
@@ -65,7 +65,7 @@ return {
             "name": "IngressGroupDeleteModalFragment"
           }
         ],
-        "storageKey": "ingressGroup(id:\"g1\")"
+        "storageKey": "ingressGatewayGroup(id:\"g1\")"
       }
     ],
     "type": "Query",
@@ -80,9 +80,9 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
@@ -119,9 +119,9 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "IngressPage",
+            "concreteType": "IngressGatewayPage",
             "kind": "LinkedField",
-            "name": "ingresses",
+            "name": "ingressGateways",
             "plural": false,
             "selections": (v1/*: any*/),
             "storageKey": null
@@ -134,54 +134,54 @@ return {
             "storageKey": null
           }
         ],
-        "storageKey": "ingressGroup(id:\"g1\")"
+        "storageKey": "ingressGatewayGroup(id:\"g1\")"
       }
     ]
   },
   "params": {
-    "cacheID": "4fa5730fe930f37a8a559b10d3403891",
+    "cacheID": "bc53d1a8083521cd1a34eccb8e5b0be5",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "ingressGroup": {
+        "ingressGatewayGroup": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "IngressGroup"
+          "type": "IngressGatewayGroup"
         },
-        "ingressGroup.addresses": {
+        "ingressGatewayGroup.addresses": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "IngressFrontendPage"
         },
-        "ingressGroup.addresses.totalCount": (v2/*: any*/),
-        "ingressGroup.entityId": {
+        "ingressGatewayGroup.addresses.totalCount": (v2/*: any*/),
+        "ingressGatewayGroup.entityId": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "UUID"
         },
-        "ingressGroup.id": {
+        "ingressGatewayGroup.id": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ID"
         },
-        "ingressGroup.ingresses": {
+        "ingressGatewayGroup.ingressGateways": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
-          "type": "IngressPage"
+          "type": "IngressGatewayPage"
         },
-        "ingressGroup.ingresses.totalCount": (v2/*: any*/),
-        "ingressGroup.isDefault": {
+        "ingressGatewayGroup.ingressGateways.totalCount": (v2/*: any*/),
+        "ingressGatewayGroup.isDefault": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "Boolean"
         },
-        "ingressGroup.name": {
+        "ingressGatewayGroup.name": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
@@ -191,11 +191,11 @@ return {
     },
     "name": "IngressGroupDeleteModalTestQuery",
     "operationKind": "query",
-    "text": "query IngressGroupDeleteModalTestQuery {\n  ingressGroup(id: \"g1\") {\n    ...IngressGroupDeleteModalFragment\n    id\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingresses {\n    totalCount\n  }\n}\n"
+    "text": "query IngressGroupDeleteModalTestQuery {\n  ingressGatewayGroup(id: \"g1\") {\n    ...IngressGroupDeleteModalFragment\n    id\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGatewayGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingressGateways {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "98ba280ddc4a08e45ea349e9e1405be1";
+(node as any).hash = "94b5724163357cbf7de54776f29b2bd7";
 
 export default node;

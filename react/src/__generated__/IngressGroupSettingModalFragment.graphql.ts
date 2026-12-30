@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8df88b5ff665468f0fff8cd063683888>>
+ * @generated SignedSource<<9d32a9822816336d6479b79bbb71a8ed>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,8 +9,8 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type IngressGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
-export type IngressGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
+export type IngressGatewayGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type IngressGroupSettingModalFragment$data = {
   readonly allowedClientIps: ReadonlyArray<string>;
@@ -21,8 +21,8 @@ export type IngressGroupSettingModalFragment$data = {
   readonly httpsPorts: ReadonlyArray<number>;
   readonly isDefault: boolean;
   readonly name: string;
-  readonly network: IngressGroupNetwork;
-  readonly purpose: IngressGroupPurpose;
+  readonly network: IngressGatewayGroupNetwork;
+  readonly purpose: IngressGatewayGroupPurpose;
   readonly tcpPorts: ReadonlyArray<number>;
   readonly wildcardDomain: string | null | undefined;
   readonly " $fragmentType": "IngressGroupSettingModalFragment";
@@ -130,10 +130,10 @@ const node: ReaderFragment = {
       "storageKey": "ingressFrontends(filter:{\"state\":{\"notEquals\":\"RELEASING\"}})"
     }
   ],
-  "type": "IngressGroup",
+  "type": "IngressGatewayGroup",
   "abstractKey": null
 };
 
-(node as any).hash = "ca9b9e62f9a48358edfb8bb821fc96cf";
+(node as any).hash = "8a15dd1373de8ef90144d5081cb59c1e";
 
 export default node;

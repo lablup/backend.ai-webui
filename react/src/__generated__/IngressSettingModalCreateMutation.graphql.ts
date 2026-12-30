@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<923c4659708089a4a35754816ba8722f>>
+ * @generated SignedSource<<9a6d490d4679934f3830aec70fc3d99a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,21 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type CreateIngressInput = {
+export type CreateIngressGatewayInput = {
   executionEnvironmentId: string;
-  gateway?: IngressGatewayInput | null | undefined;
-  ingressGroupId: string;
+  gateway?: KubernetesGatewayInput | null | undefined;
+  ingressGatewayGroupId: string;
   kind: string;
 };
-export type IngressGatewayInput = {
+export type KubernetesGatewayInput = {
   name: string;
   namespace: string;
 };
 export type IngressSettingModalCreateMutation$variables = {
-  input: CreateIngressInput;
+  input: CreateIngressGatewayInput;
 };
 export type IngressSettingModalCreateMutation$data = {
-  readonly adminCreateIngress: {
+  readonly adminCreateIngressGateway: {
     readonly id: string;
   };
 };
@@ -50,9 +50,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "Ingress",
+    "concreteType": "IngressGateway",
     "kind": "LinkedField",
-    "name": "adminCreateIngress",
+    "name": "adminCreateIngressGateway",
     "plural": false,
     "selections": [
       {
@@ -84,16 +84,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "de71a15b5bc61b8345da41b15545dd8b",
+    "cacheID": "c17d7438ec2f0077a16a71a365efcde4",
     "id": null,
     "metadata": {},
     "name": "IngressSettingModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressSettingModalCreateMutation(\n  $input: CreateIngressInput!\n) {\n  adminCreateIngress(input: $input) {\n    id\n  }\n}\n"
+    "text": "mutation IngressSettingModalCreateMutation(\n  $input: CreateIngressGatewayInput!\n) {\n  adminCreateIngressGateway(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "13db37127230947ebd57faab8f729fbf";
+(node as any).hash = "2d1469016ec20d3ed2a002eea04a7d2d";
 
 export default node;

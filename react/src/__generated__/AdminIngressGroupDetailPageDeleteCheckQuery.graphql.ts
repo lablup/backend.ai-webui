@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<22840f3d4dcda55f0be4c5907e234f24>>
+ * @generated SignedSource<<0b037c6ec5fae8c1fc5c080cd697e8ec>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type AdminIngressGroupDetailPageDeleteCheckQuery$variables = {
   id: string;
 };
 export type AdminIngressGroupDetailPageDeleteCheckQuery$data = {
-  readonly ingressGroup: {
+  readonly ingressGatewayGroup: {
     readonly " $fragmentSpreads": FragmentRefs<"IngressGroupDeleteModalFragment">;
   } | null | undefined;
 };
@@ -57,9 +57,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
@@ -83,9 +83,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
@@ -122,9 +122,9 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "IngressPage",
+            "concreteType": "IngressGatewayPage",
             "kind": "LinkedField",
-            "name": "ingresses",
+            "name": "ingressGateways",
             "plural": false,
             "selections": (v2/*: any*/),
             "storageKey": null
@@ -142,16 +142,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "5d89238f0ee45717923773966a178871",
+    "cacheID": "9e8aee1f03173a8da17a5a766338a956",
     "id": null,
     "metadata": {},
     "name": "AdminIngressGroupDetailPageDeleteCheckQuery",
     "operationKind": "query",
-    "text": "query AdminIngressGroupDetailPageDeleteCheckQuery(\n  $id: UUID!\n) {\n  ingressGroup(id: $id) {\n    ...IngressGroupDeleteModalFragment\n    id\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingresses {\n    totalCount\n  }\n}\n"
+    "text": "query AdminIngressGroupDetailPageDeleteCheckQuery(\n  $id: UUID!\n) {\n  ingressGatewayGroup(id: $id) {\n    ...IngressGroupDeleteModalFragment\n    id\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGatewayGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingressGateways {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "74be044aeb5884880b802bb8b9a25030";
+(node as any).hash = "881b317c6aa5db956e256a6f3790f67b";
 
 export default node;

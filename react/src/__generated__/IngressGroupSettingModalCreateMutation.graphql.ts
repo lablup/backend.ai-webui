@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<28072ee85748ed487a5809cdd889a92f>>
+ * @generated SignedSource<<c7736784c009d8f5ee271591074885c4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,23 +9,23 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type IngressGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
-export type IngressGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
-export type CreateIngressGroupInput = {
+export type IngressGatewayGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
+export type CreateIngressGatewayGroupInput = {
   allowedClientIps?: ReadonlyArray<string> | null | undefined;
   httpsPorts?: ReadonlyArray<number> | null | undefined;
   isDefault?: boolean;
   name: string;
-  network: IngressGroupNetwork;
-  purpose: IngressGroupPurpose;
+  network: IngressGatewayGroupNetwork;
+  purpose: IngressGatewayGroupPurpose;
   tcpPorts?: ReadonlyArray<number> | null | undefined;
   wildcardDomain?: string | null | undefined;
 };
 export type IngressGroupSettingModalCreateMutation$variables = {
-  input: CreateIngressGroupInput;
+  input: CreateIngressGatewayGroupInput;
 };
 export type IngressGroupSettingModalCreateMutation$data = {
-  readonly adminCreateIngressGroup: {
+  readonly adminCreateIngressGatewayGroup: {
     readonly id: string;
   };
 };
@@ -52,9 +52,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "IngressGroup",
+    "concreteType": "IngressGatewayGroup",
     "kind": "LinkedField",
-    "name": "adminCreateIngressGroup",
+    "name": "adminCreateIngressGatewayGroup",
     "plural": false,
     "selections": [
       {
@@ -86,16 +86,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "12f835a4f38f3923bc4490a30f5763d6",
+    "cacheID": "05ce3f32fd8e66b4f783527c21ac4d7d",
     "id": null,
     "metadata": {},
     "name": "IngressGroupSettingModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressGroupSettingModalCreateMutation(\n  $input: CreateIngressGroupInput!\n) {\n  adminCreateIngressGroup(input: $input) {\n    id\n  }\n}\n"
+    "text": "mutation IngressGroupSettingModalCreateMutation(\n  $input: CreateIngressGatewayGroupInput!\n) {\n  adminCreateIngressGatewayGroup(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8e8b88f2b13ba5507f0eb41934514af6";
+(node as any).hash = "37e717655c6cd9ce2c83a8dc2e03a232";
 
 export default node;

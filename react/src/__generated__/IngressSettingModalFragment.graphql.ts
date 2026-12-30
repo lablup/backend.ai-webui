@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d26c982d27433b19a6d314e353bb4de8>>
+ * @generated SignedSource<<95776024e0d88c9b7bc0a58721db80c3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -66,7 +66,7 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "IngressGateway",
+      "concreteType": "KubernetesGateway",
       "kind": "LinkedField",
       "name": "gateway",
       "plural": false,
@@ -90,11 +90,11 @@ return {
       "storageKey": null
     }
   ],
-  "type": "Ingress",
+  "type": "IngressGateway",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "fef3e0c8750f8e012b838bf6f766cb2a";
+(node as any).hash = "79ba3d6b726e80f036fdce6ccac2b5db";
 
 export default node;

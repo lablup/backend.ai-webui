@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a77e13700539644bcdeb5f77107da5f6>>
+ * @generated SignedSource<<719d4b45b67b9c86dd26e05ead51f31e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,7 +15,7 @@ export type IngressGroupDomainListQuery$variables = {
   offset: number;
 };
 export type IngressGroupDomainListQuery$data = {
-  readonly ingressGroup: {
+  readonly ingressGatewayGroup: {
     readonly domains: {
       readonly items: ReadonlyArray<{
         readonly domainId: string;
@@ -68,7 +68,7 @@ v2 = {
       "variableName": "offset"
     }
   ],
-  "concreteType": "DomainIngressGroupPage",
+  "concreteType": "DomainIngressGatewayGroupPage",
   "kind": "LinkedField",
   "name": "domains",
   "plural": false,
@@ -83,7 +83,7 @@ v2 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "DomainIngressGroup",
+      "concreteType": "DomainIngressGatewayGroup",
       "kind": "LinkedField",
       "name": "items",
       "plural": true,
@@ -111,9 +111,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           (v2/*: any*/)
@@ -133,9 +133,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           (v2/*: any*/),
@@ -152,16 +152,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f6e12ceeafa4ca2943a827c020e25ba4",
+    "cacheID": "0fc357c4ca45da6b5bc6c62ed717baa5",
     "id": null,
     "metadata": {},
     "name": "IngressGroupDomainListQuery",
     "operationKind": "query",
-    "text": "query IngressGroupDomainListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n) {\n  ingressGroup(id: $id) {\n    domains(limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        domainId\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query IngressGroupDomainListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n) {\n  ingressGatewayGroup(id: $id) {\n    domains(limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        domainId\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8a746a3f64f1365b9974efbcee09b651";
+(node as any).hash = "1f54e50d0b22b3d1fa490563ae3d98c4";
 
 export default node;

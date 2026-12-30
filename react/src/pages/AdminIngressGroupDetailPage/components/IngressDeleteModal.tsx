@@ -17,12 +17,12 @@ interface IngressDeleteModalProps extends Omit<
   BAIModalProps,
   'title' | 'children' | 'onOk' | 'onCancel' | 'confirmLoading'
 > {
-  ingressFrgmt?: IngressDeleteModalFragment$key | null;
+  ingressGatewayFrgmt?: IngressDeleteModalFragment$key | null;
   onRequestClose: (success: boolean) => void;
 }
 
 const IngressDeleteModal: React.FC<IngressDeleteModalProps> = ({
-  ingressFrgmt = null,
+  ingressGatewayFrgmt = null,
   onRequestClose,
   ...modalProps
 }) => {
@@ -31,30 +31,30 @@ const IngressDeleteModal: React.FC<IngressDeleteModalProps> = ({
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
 
-  const ingress = useFragment(
+  const ingressGateway = useFragment(
     graphql`
-      fragment IngressDeleteModalFragment on Ingress {
+      fragment IngressDeleteModalFragment on IngressGateway {
         entityId
         gateway {
           name
         }
       }
     `,
-    ingressFrgmt,
+    ingressGatewayFrgmt,
   );
 
   // No `@deleteRecord`: the caller reads the list again.
   const [commitPurge, isPurging] = useMutation<IngressDeleteModalMutation>(
     graphql`
       mutation IngressDeleteModalMutation($id: UUID!) {
-        purgeIngress(id: $id) {
+        purgeIngressGateway(id: $id) {
           id
         }
       }
     `,
   );
 
-  const name = ingress?.gateway?.name ?? ingress?.entityId ?? '';
+  const name = ingressGateway?.gateway?.name ?? ingressGateway?.entityId ?? '';
 
   const showRefusal = (text: string) => {
     message.error(
@@ -69,14 +69,14 @@ const IngressDeleteModal: React.FC<IngressDeleteModalProps> = ({
       {...modalProps}
       title={t('ingressGroup.DeleteIngress')}
       target={t('ingressGroup.Ingresses')}
-      items={[{ key: ingress?.entityId ?? '', label: name }]}
+      items={[{ key: ingressGateway?.entityId ?? '', label: name }]}
       confirmText={name}
       requireConfirmInput
       confirmLoading={isPurging}
       onOk={() => {
-        if (!ingress) return;
+        if (!ingressGateway) return;
         commitPurge({
-          variables: { id: ingress.entityId },
+          variables: { id: ingressGateway.entityId },
           onCompleted: (_res, errors) => {
             if (errors?.length) {
               showRefusal(errors[0].message);

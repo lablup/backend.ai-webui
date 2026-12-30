@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ab14654fbc512f8bbaf5064fa8de4297>>
+ * @generated SignedSource<<73b02578b8c1f0938761eba270e079d9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,10 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type AdminIngressFilter = {
+export type AdminIngressGatewayFilter = {
   executionEnvironmentId?: UUIDFilter | null | undefined;
   gatewayName?: StringFilter | null | undefined;
-  ingressGroupId?: UUIDFilter | null | undefined;
+  ingressGatewayGroupId?: UUIDFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -44,8 +44,8 @@ export type StringFilter = {
 };
 export type IngressSettingModalConflictQuery$variables = {
   isCreate: boolean;
-  sameCluster: AdminIngressFilter;
-  sameGateway: AdminIngressFilter;
+  sameCluster: AdminIngressGatewayFilter;
+  sameGateway: AdminIngressGatewayFilter;
 };
 export type IngressSettingModalConflictQuery$data = {
   readonly sameCluster?: {
@@ -53,7 +53,7 @@ export type IngressSettingModalConflictQuery$data = {
   };
   readonly sameGateway: {
     readonly items: ReadonlyArray<{
-      readonly ingressGroup: {
+      readonly ingressGatewayGroup: {
         readonly name: string;
       } | null | undefined;
     }>;
@@ -115,9 +115,9 @@ v6 = {
         },
         (v3/*: any*/)
       ],
-      "concreteType": "IngressPage",
+      "concreteType": "IngressGatewayPage",
       "kind": "LinkedField",
-      "name": "adminIngresses",
+      "name": "adminIngressGateways",
       "plural": false,
       "selections": [
         {
@@ -153,15 +153,15 @@ return {
       {
         "alias": "sameGateway",
         "args": (v4/*: any*/),
-        "concreteType": "IngressPage",
+        "concreteType": "IngressGatewayPage",
         "kind": "LinkedField",
-        "name": "adminIngresses",
+        "name": "adminIngressGateways",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "Ingress",
+            "concreteType": "IngressGateway",
             "kind": "LinkedField",
             "name": "items",
             "plural": true,
@@ -169,9 +169,9 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "IngressGroup",
+                "concreteType": "IngressGatewayGroup",
                 "kind": "LinkedField",
-                "name": "ingressGroup",
+                "name": "ingressGatewayGroup",
                 "plural": false,
                 "selections": [
                   (v5/*: any*/)
@@ -202,15 +202,15 @@ return {
       {
         "alias": "sameGateway",
         "args": (v4/*: any*/),
-        "concreteType": "IngressPage",
+        "concreteType": "IngressGatewayPage",
         "kind": "LinkedField",
-        "name": "adminIngresses",
+        "name": "adminIngressGateways",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "Ingress",
+            "concreteType": "IngressGateway",
             "kind": "LinkedField",
             "name": "items",
             "plural": true,
@@ -218,9 +218,9 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "IngressGroup",
+                "concreteType": "IngressGatewayGroup",
                 "kind": "LinkedField",
-                "name": "ingressGroup",
+                "name": "ingressGatewayGroup",
                 "plural": false,
                 "selections": [
                   (v5/*: any*/),
@@ -239,16 +239,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d5017f253c1837ababead78520d1fb1a",
+    "cacheID": "a0864a3458d40ca938922ebbf385fc09",
     "id": null,
     "metadata": {},
     "name": "IngressSettingModalConflictQuery",
     "operationKind": "query",
-    "text": "query IngressSettingModalConflictQuery(\n  $sameGateway: AdminIngressFilter!\n  $sameCluster: AdminIngressFilter!\n  $isCreate: Boolean!\n) {\n  sameGateway: adminIngresses(filter: $sameGateway, limit: 1) {\n    items {\n      ingressGroup {\n        name\n        id\n      }\n      id\n    }\n  }\n  sameCluster: adminIngresses(filter: $sameCluster, limit: 1) @include(if: $isCreate) {\n    totalCount\n  }\n}\n"
+    "text": "query IngressSettingModalConflictQuery(\n  $sameGateway: AdminIngressGatewayFilter!\n  $sameCluster: AdminIngressGatewayFilter!\n  $isCreate: Boolean!\n) {\n  sameGateway: adminIngressGateways(filter: $sameGateway, limit: 1) {\n    items {\n      ingressGatewayGroup {\n        name\n        id\n      }\n      id\n    }\n  }\n  sameCluster: adminIngressGateways(filter: $sameCluster, limit: 1) @include(if: $isCreate) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ece2bba85c4a4e1089977487eddab3ec";
+(node as any).hash = "9c254752affe27b48d2770c1506a10e6";
 
 export default node;

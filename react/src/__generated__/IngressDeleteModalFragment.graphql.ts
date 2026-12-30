@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5dc7302caafb7e1220d576643db231c3>>
+ * @generated SignedSource<<40f363f2de0653ead98fcb4170e21394>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -38,7 +38,7 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "IngressGateway",
+      "concreteType": "KubernetesGateway",
       "kind": "LinkedField",
       "name": "gateway",
       "plural": false,
@@ -54,10 +54,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "Ingress",
+  "type": "IngressGateway",
   "abstractKey": null
 };
 
-(node as any).hash = "e71cd80e82e8d2f0feea5f2e98be9a81";
+(node as any).hash = "2dc288ddd78f61710cff1fdb51d0b9d9";
 
 export default node;

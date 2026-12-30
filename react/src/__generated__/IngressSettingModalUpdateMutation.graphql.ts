@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<51cbae9d827a5347c71b4ca20ed64d6c>>
+ * @generated SignedSource<<27e387558b9c4665cee213ec63a0ea26>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type IngressAuthState = "APPLIED" | "FAILED" | "PENDING" | "%future added value";
-export type UpdateIngressInput = {
-  gateway?: IngressGatewayInput | null | undefined;
+export type IngressGatewayAuthState = "APPLIED" | "FAILED" | "PENDING" | "%future added value";
+export type UpdateIngressGatewayInput = {
+  gateway?: KubernetesGatewayInput | null | undefined;
 };
-export type IngressGatewayInput = {
+export type KubernetesGatewayInput = {
   name: string;
   namespace: string;
 };
 export type IngressSettingModalUpdateMutation$variables = {
   id: string;
-  input: UpdateIngressInput;
+  input: UpdateIngressGatewayInput;
 };
 export type IngressSettingModalUpdateMutation$data = {
-  readonly updateIngress: {
+  readonly updateIngressGateway: {
     readonly authFailureReason: string | null | undefined;
-    readonly authState: IngressAuthState | null | undefined;
+    readonly authState: IngressGatewayAuthState | null | undefined;
     readonly gateway: {
       readonly name: string;
       readonly namespace: string;
@@ -65,9 +65,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "Ingress",
+    "concreteType": "IngressGateway",
     "kind": "LinkedField",
-    "name": "updateIngress",
+    "name": "updateIngressGateway",
     "plural": false,
     "selections": [
       {
@@ -80,7 +80,7 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "IngressGateway",
+        "concreteType": "KubernetesGateway",
         "kind": "LinkedField",
         "name": "gateway",
         "plural": false,
@@ -138,16 +138,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "3a0fb6e8fb5a4c021df6eb7494f8a1f5",
+    "cacheID": "1b5ca597bf7d1faf37b6614dbba07ae7",
     "id": null,
     "metadata": {},
     "name": "IngressSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateIngressInput!\n) {\n  updateIngress(id: $id, input: $input) {\n    id\n    gateway {\n      namespace\n      name\n    }\n    authState\n    authFailureReason\n  }\n}\n"
+    "text": "mutation IngressSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateIngressGatewayInput!\n) {\n  updateIngressGateway(id: $id, input: $input) {\n    id\n    gateway {\n      namespace\n      name\n    }\n    authState\n    authFailureReason\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "930123fda407a8bfb5a94b22b4f037f2";
+(node as any).hash = "1685545507988e94567263684e761506";
 
 export default node;
