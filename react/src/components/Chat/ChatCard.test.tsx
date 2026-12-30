@@ -45,7 +45,12 @@ vi.mock('../../hooks/useAIAgent', () => ({
 
 const models = vi.hoisted(() => ({
   result: undefined as
-    { data: []; error?: number; tokenError?: string } | undefined,
+    | {
+        data: Array<{ id: string }>;
+        error?: number;
+        tokenError?: string;
+      }
+    | undefined,
 }));
 
 vi.mock('../../hooks/reactQueryAlias', () => ({
@@ -84,7 +89,7 @@ const renderCard = (
       }),
     }),
   );
-  render(
+  const tree = () => (
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
         <ChatCard
@@ -99,12 +104,16 @@ const renderCard = (
           }}
         />
       </Suspense>
-    </RelayEnvironmentProvider>,
+    </RelayEnvironmentProvider>
   );
-  return environment;
+  const view = render(tree());
+  return Object.assign(environment, {
+    rerenderCard: () => view.rerender(tree()),
+  });
 };
 
 beforeEach(() => {
+  appMessage.error.mockClear();
   aiAgent.binding = undefined;
   models.result = undefined;
 });
@@ -208,7 +217,58 @@ describe('ChatCard of a deployment that lists no model', () => {
       environment.mock.rejectMostRecentOperation(new Error('Failed to fetch')),
     );
 
-    expect(appMessage.error).toHaveBeenCalledWith('Failed to fetch');
+    // A query that kept the failure would throw on this render.
+    environment.rerenderCard();
+    expect(screen.getByLabelText('draft')).toHaveValue('half written');
+    await waitFor(() =>
+      expect(appMessage.error).toHaveBeenCalledWith('Failed to fetch'),
+    );
+  });
+
+  it('keeps the draft and recovers when the reread answers a field error', async () => {
+    models.result = { data: [] };
+    const environment = renderCard(DEPLOYMENT, { url });
+    fireEvent.change(await screen.findByLabelText('draft'), {
+      target: { value: 'half written' },
+    });
+    const refresh = () =>
+      fireEvent.click(
+        screen.getByRole('button', { name: 'button.RefreshModelInformation' }),
+      );
+
+    refresh();
+    act(() =>
+      environment.mock.resolveMostRecentOperation({
+        data: { deployment: null },
+        errors: [
+          {
+            message: 'masked',
+            path: ['deployment'],
+            extensions: { rawErrorMessage: 'The server is down.' },
+          },
+        ],
+      } as never),
+    );
+
+    expect(await screen.findByText('The server is down.')).toBeInTheDocument();
+    expect(appMessage.error).toHaveBeenCalledWith('The server is down.');
+    expect(screen.queryByText('error.InvalidBaseURL')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('draft')).toHaveValue('half written');
+
+    models.result = { data: [{ id: 'model-1' }] };
+    refresh();
+    act(() =>
+      environment.mock.resolveMostRecentOperation((operation) =>
+        MockPayloadGenerator.generate(operation, {
+          Deployment: () => ({ url, ingressFrontends: { items: [] } }),
+        }),
+      ),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'send' })).toBeEnabled(),
+    );
+    expect(screen.queryByText('The server is down.')).not.toBeInTheDocument();
     expect(screen.getByLabelText('draft')).toHaveValue('half written');
   });
 
