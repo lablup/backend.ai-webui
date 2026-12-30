@@ -1324,9 +1324,14 @@
       "Deleted": "ลบโทเค็นการเข้าถึงเรียบร้อยแล้ว",
       "EndpointNotIssuedYet": "ยังไม่ได้ออก endpoint ของเครือข่าย",
       "Expiration": "วันหมดอายุ",
+      "ExpirationStatus": "สถานะการหมดอายุ",
+      "Expired": "หมดอายุแล้ว",
       "NoExpiration": "ไม่มีวันหมดอายุ",
+      "NoExpiredTokens": "ไม่มีโทเค็นการเข้าถึงที่หมดอายุ",
+      "NoValidTokens": "ไม่มีโทเค็นการเข้าถึงที่ใช้งานได้",
       "OnlyOwnerCanManage": "เฉพาะเจ้าของการปรับใช้เท่านั้นที่สามารถจัดการโทเค็นการเข้าถึงได้",
-      "Token": "โทเค็น"
+      "Token": "โทเค็น",
+      "Valid": "ใช้งานได้"
     },
     "editSettings": {
       "ApplyAsNewRevision": "ใช้เป็นรีวิชันใหม่",

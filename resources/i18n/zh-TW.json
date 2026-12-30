@@ -1327,9 +1327,14 @@
       "Deleted": "存取令牌已刪除。",
       "EndpointNotIssuedYet": "網路端點尚未發行。",
       "Expiration": "到期時間",
+      "ExpirationStatus": "到期狀態",
+      "Expired": "已過期",
       "NoExpiration": "永不到期",
+      "NoExpiredTokens": "沒有已過期的存取權杖。",
+      "NoValidTokens": "沒有有效的存取權杖。",
       "OnlyOwnerCanManage": "只有部署的擁有者才能管理存取令牌。",
-      "Token": "令牌"
+      "Token": "令牌",
+      "Valid": "有效"
     },
     "editSettings": {
       "ApplyAsNewRevision": "作為新修訂版套用",

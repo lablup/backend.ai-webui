@@ -1327,9 +1327,14 @@
       "Deleted": "Token dostępu został usunięty.",
       "EndpointNotIssuedYet": "Punkt końcowy sieci nie został jeszcze wydany.",
       "Expiration": "Wygaśnięcie",
+      "ExpirationStatus": "Stan ważności",
+      "Expired": "Wygasł",
       "NoExpiration": "Bez wygaśnięcia",
+      "NoExpiredTokens": "Brak wygasłych tokenów dostępu.",
+      "NoValidTokens": "Brak ważnych tokenów dostępu.",
       "OnlyOwnerCanManage": "Tylko właściciel wdrożenia może zarządzać tokenami dostępu.",
-      "Token": "Token"
+      "Token": "Token",
+      "Valid": "Ważne"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Zastosuj jako nową rewizję",

@@ -5,6 +5,7 @@
 import { DeploymentAccessTokensCardCreateMutation } from '../../../__generated__/DeploymentAccessTokensCardCreateMutation.graphql';
 import { DeploymentAccessTokensCardDeleteMutation } from '../../../__generated__/DeploymentAccessTokensCardDeleteMutation.graphql';
 import {
+  AccessTokenFilter,
   AccessTokenOrderBy,
   DeploymentAccessTokensCardListQuery,
 } from '../../../__generated__/DeploymentAccessTokensCardListQuery.graphql';
@@ -13,6 +14,7 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
 import { convertToOrderBy } from '../../../helper';
+import { Badge } from '@lablup/ui-common/Badge';
 import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';
@@ -29,6 +31,8 @@ import {
   type BAINameActionCellAction,
   disabledReason,
   BAIQuestionIconWithTooltip,
+  BAISegmentedControl,
+  BAISegmentedControlItem,
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
@@ -321,6 +325,18 @@ const isEnableSorter = (key: string) =>
 const DEFAULT_ACCESS_TOKEN_ORDER_BY: ReadonlyArray<AccessTokenOrderBy> = [
   { field: 'CREATED_AT', direction: 'DESC' },
 ];
+const accessTokenStatusValues = ['all', 'valid', 'expired'] as const;
+type AccessTokenStatus = (typeof accessTokenStatusValues)[number];
+const currentMinute = () => dayjs().startOf('minute').toISOString();
+const toAccessTokenFilter = (
+  status: AccessTokenStatus,
+  now: string,
+): AccessTokenFilter | null =>
+  status === 'expired'
+    ? { expiresAt: { before: now } }
+    : status === 'valid'
+      ? { expiresAt: { after: now } }
+      : null;
 
 interface DeploymentAccessTokensTableProps {
   deploymentId: string;
@@ -358,11 +374,12 @@ const DeploymentAccessTokensTable: React.FC<
   // `at*` keys: the page's tab snapshot (ADR 0021) restores them when the user
   // comes back to this tab. The query falls back to the default order; the
   // table shows only a chosen one, so its sort cycle can reach ascending.
-  const [{ current, pageSize, order }, setQueryParams] = useQueryStates(
+  const [{ current, pageSize, order, status }, setQueryParams] = useQueryStates(
     {
       current: parseAsInteger.withDefault(1),
       pageSize: parseAsInteger.withDefault(10),
       order: parseAsStringLiteral(availableAccessTokenSorterValues),
+      status: parseAsStringLiteral(accessTokenStatusValues).withDefault('all'),
     },
     {
       history: 'replace',
@@ -370,11 +387,21 @@ const DeploymentAccessTokensTable: React.FC<
         current: 'atCurrent',
         pageSize: 'atPageSize',
         order: 'atOrder',
+        status: 'atStatus',
       },
     },
   );
+  // "Expired" is measured from the last read: a refresh or another choice moves it.
+  const [expiryBase, setExpiryBase] = useState(() => ({
+    fetchKey,
+    now: currentMinute(),
+  }));
+  if (expiryBase.fetchKey !== fetchKey) {
+    setExpiryBase({ fetchKey, now: currentMinute() });
+  }
   const queryVariables = {
     deploymentId,
+    filter: toAccessTokenFilter(status, expiryBase.now),
     limit: pageSize,
     offset: current > 1 ? (current - 1) * pageSize : 0,
     orderBy:
@@ -391,9 +418,15 @@ const DeploymentAccessTokensTable: React.FC<
           $limit: Int!
           $offset: Int!
           $orderBy: [AccessTokenOrderBy!]
+          $filter: AccessTokenFilter
         ) {
           deployment(id: $deploymentId) {
-            accessTokens(orderBy: $orderBy, limit: $limit, offset: $offset) {
+            accessTokens(
+              filter: $filter
+              orderBy: $orderBy
+              limit: $limit
+              offset: $offset
+            ) {
               count
               edges {
                 node {
@@ -436,9 +469,42 @@ const DeploymentAccessTokensTable: React.FC<
     `);
 
   return (
-    <>
+    <BAIFlex direction="column" align="stretch" gap="sm">
+      <BAIFlex>
+        <BAISegmentedControl
+          aria-label={t('deployment.accessToken.ExpirationStatus')}
+          value={status}
+          onChange={(value) => {
+            setExpiryBase({ fetchKey, now: currentMinute() });
+            setQueryParams({
+              status: value as AccessTokenStatus,
+              current: 1,
+            });
+          }}
+        >
+          <BAISegmentedControlItem value="all" label={t('general.All')} />
+          <BAISegmentedControlItem
+            value="valid"
+            label={t('deployment.accessToken.Valid')}
+          />
+          <BAISegmentedControlItem
+            value="expired"
+            label={t('deployment.accessToken.Expired')}
+          />
+        </BAISegmentedControl>
+      </BAIFlex>
       <BAITable<AccessTokenNode>
         scroll={{ x: 'max-content' }}
+        locale={
+          status === 'all'
+            ? undefined
+            : {
+                emptyText:
+                  status === 'expired'
+                    ? t('deployment.accessToken.NoExpiredTokens')
+                    : t('deployment.accessToken.NoValidTokens'),
+              }
+        }
         rowKey="id"
         loading={
           isPendingRefetch ||
@@ -519,9 +585,19 @@ const DeploymentAccessTokensTable: React.FC<
             title: t('deployment.accessToken.Expiration'),
             dataIndex: 'expiresAt',
             render: (_text, row) =>
-              row?.expiresAt
-                ? dayjs(row.expiresAt).format('ll LT')
-                : t('deployment.accessToken.NoExpiration'),
+              row?.expiresAt ? (
+                <BAIFlex gap="xs" align="center">
+                  {dayjs(row.expiresAt).format('ll LT')}
+                  {dayjs(row.expiresAt).isBefore(dayjs()) && (
+                    <Badge
+                      variant="neutral"
+                      label={t('deployment.accessToken.Expired')}
+                    />
+                  )}
+                </BAIFlex>
+              ) : (
+                t('deployment.accessToken.NoExpiration')
+              ),
           },
         ]}
       />
@@ -561,7 +637,7 @@ const DeploymentAccessTokensTable: React.FC<
         }}
         onCancel={() => setDeletingToken(null)}
       />
-    </>
+    </BAIFlex>
   );
 };
 

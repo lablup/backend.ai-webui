@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<08f0f19682a4e75dbbe2eeb1aff2fd70>>
+ * @generated SignedSource<<f03418276e00c2e1224a92d63050e43e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,8 +15,29 @@ export type AccessTokenOrderBy = {
   direction?: OrderDirection;
   field: AccessTokenOrderField;
 };
+export type AccessTokenFilter = {
+  AND?: ReadonlyArray<AccessTokenFilter> | null | undefined;
+  NOT?: ReadonlyArray<AccessTokenFilter> | null | undefined;
+  OR?: ReadonlyArray<AccessTokenFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  expiresAt?: DateTimeFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
 export type DeploymentAccessTokensCardListQuery$variables = {
   deploymentId: string;
+  filter?: AccessTokenFilter | null | undefined;
   limit: number;
   offset: number;
   orderBy?: ReadonlyArray<AccessTokenOrderBy> | null | undefined;
@@ -43,45 +64,53 @@ export type DeploymentAccessTokensCardListQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "deploymentId"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "limit"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "offset"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "orderBy"
-  }
-],
-v1 = [
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "deploymentId"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "filter"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "limit"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "offset"
+},
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "orderBy"
+},
+v5 = [
   {
     "kind": "Variable",
     "name": "id",
     "variableName": "deploymentId"
   }
 ],
-v2 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v3 = {
+v7 = {
   "alias": null,
   "args": [
+    {
+      "kind": "Variable",
+      "name": "filter",
+      "variableName": "filter"
+    },
     {
       "kind": "Variable",
       "name": "limit",
@@ -126,7 +155,7 @@ v3 = {
           "name": "node",
           "plural": false,
           "selections": [
-            (v2/*: any*/),
+            (v6/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -166,20 +195,26 @@ v3 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v4/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "DeploymentAccessTokensCardListQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": (v5/*: any*/),
         "concreteType": "ModelDeployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
         "selections": [
-          (v3/*: any*/)
+          (v7/*: any*/)
         ],
         "storageKey": null
       }
@@ -189,36 +224,42 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v4/*: any*/),
+      (v1/*: any*/)
+    ],
     "kind": "Operation",
     "name": "DeploymentAccessTokensCardListQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": (v5/*: any*/),
         "concreteType": "ModelDeployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
         "selections": [
-          (v3/*: any*/),
-          (v2/*: any*/)
+          (v7/*: any*/),
+          (v6/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "8723756e1b855c36c96dc66cc1aeb61d",
+    "cacheID": "0bed1113e486659a20af4c367c278baa",
     "id": null,
     "metadata": {},
     "name": "DeploymentAccessTokensCardListQuery",
     "operationKind": "query",
-    "text": "query DeploymentAccessTokensCardListQuery(\n  $deploymentId: ID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [AccessTokenOrderBy!]\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(orderBy: $orderBy, limit: $limit, offset: $offset) {\n      count\n      edges {\n        node {\n          id\n          fieldId\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentAccessTokensCardListQuery(\n  $deploymentId: ID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [AccessTokenOrderBy!]\n  $filter: AccessTokenFilter\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      count\n      edges {\n        node {\n          id\n          fieldId\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e5b02d62e34cea1e103a1dead799f1b8";
+(node as any).hash = "a5594b09f581814c701a7d09eb3c776b";
 
 export default node;

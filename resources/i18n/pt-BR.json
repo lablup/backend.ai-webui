@@ -1327,9 +1327,14 @@
       "Deleted": "O token de acesso foi excluído.",
       "EndpointNotIssuedYet": "O endpoint de rede ainda não foi emitido.",
       "Expiration": "Expiração",
+      "ExpirationStatus": "Status de expiração",
+      "Expired": "Expirado",
       "NoExpiration": "Sem expiração",
+      "NoExpiredTokens": "Não há tokens de acesso expirados.",
+      "NoValidTokens": "Não há tokens de acesso válidos.",
       "OnlyOwnerCanManage": "Apenas o proprietário da implantação pode gerenciar tokens de acesso.",
-      "Token": "Token"
+      "Token": "Token",
+      "Valid": "Válidos"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Aplicar como nova revisão",

@@ -1327,9 +1327,14 @@
       "Deleted": "访问令牌已删除。",
       "EndpointNotIssuedYet": "网络端点尚未发布。",
       "Expiration": "到期时间",
+      "ExpirationStatus": "过期状态",
+      "Expired": "已过期",
       "NoExpiration": "永不到期",
+      "NoExpiredTokens": "没有已过期的访问令牌。",
+      "NoValidTokens": "没有有效的访问令牌。",
       "OnlyOwnerCanManage": "只有部署的所有者才能管理访问令牌。",
-      "Token": "令牌"
+      "Token": "令牌",
+      "Valid": "有效"
     },
     "editSettings": {
       "ApplyAsNewRevision": "作为新修订版应用",

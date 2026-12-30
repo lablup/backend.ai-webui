@@ -1327,9 +1327,14 @@
       "Deleted": "Token akses telah dihapus.",
       "EndpointNotIssuedYet": "Endpoint jaringan belum diterbitkan.",
       "Expiration": "Kedaluwarsa",
+      "ExpirationStatus": "Status kedaluwarsa",
+      "Expired": "Kedaluwarsa",
       "NoExpiration": "Tanpa Kedaluwarsa",
+      "NoExpiredTokens": "Tidak ada token akses yang kedaluwarsa.",
+      "NoValidTokens": "Tidak ada token akses yang valid.",
       "OnlyOwnerCanManage": "Hanya pemilik penerapan yang dapat mengelola token akses.",
-      "Token": "Token"
+      "Token": "Token",
+      "Valid": "Valid"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Terapkan sebagai Revisi Baru",
