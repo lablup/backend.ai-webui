@@ -70,3 +70,21 @@ test.fixme(
   },
   async () => {},
 );
+
+test.fixme(
+  'Superadmin can allow a domain or a project to use an ingress group',
+  {
+    tag: ['@scenario', '@sc:ingress-group.allow'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
+  'Superadmin can stop a domain or a project from using an ingress group',
+  {
+    tag: ['@scenario', '@sc:ingress-group.disallow'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);

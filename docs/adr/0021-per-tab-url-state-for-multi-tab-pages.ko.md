@@ -102,7 +102,7 @@ flowchart TD
 | `ProjectAdminDeploymentsPage`  | `model`, `general`                           |
 | `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
 | `DeploymentDetailPage`         | `overview`, `revisions`, `replicas`, `auto-scaling` |
-| `AdminIngressGroupDetailPage`  | `ingresses`, `addresses`                     |
+| `AdminIngressGroupDetailPage`  | `ingresses`, `allow`, `addresses`            |
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
 

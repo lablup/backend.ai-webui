@@ -9271,6 +9271,48 @@ input DomainIdleCheckerPairInput {
 }
 
 """
+Added in 27.01.0. A domain that may use an ingress group.
+"""
+type DomainIngressGroup {
+  """UUID of the domain."""
+  domainId: UUID!
+
+  """UUID of the ingress group."""
+  ingressGroupId: UUID!
+}
+
+"""
+Added in 27.01.0. Filter on the fields of a relation between a domain and an ingress group. The conditions that are set apply together.
+"""
+input DomainIngressGroupFilter {
+  domainId: UUIDFilter = null
+}
+
+"""
+Added in 27.01.0. One page of relations between domains and ingress groups.
+"""
+type DomainIngressGroupPage {
+  """The relations between domains and ingress groups of the page."""
+  items: [DomainIngressGroup!]!
+
+  """
+  Number of relations between domains and ingress groups that match the filter, not only those of the page.
+  """
+  totalCount: Int!
+}
+
+"""
+Added in 27.01.0. One domain and one ingress group, the two ends of a relation.
+"""
+input DomainIngressGroupPairInput {
+  """UUID of the domain."""
+  domainId: UUID!
+
+  """UUID of the ingress group."""
+  ingressGroupId: UUID!
+}
+
+"""
 Added in 27.01.0. Order of the domain search. Set exactly one field. In a list of these, the list order is the priority.
 """
 input DomainOrderBy @oneOf {
@@ -11218,6 +11260,16 @@ type IngressGroup implements Node {
   Added in 27.01.0. The ingresses of the ingress group. A caller without the global read of ingresses gets an empty page with a `totalCount` of 0. With no `limit` the page has 10 ingresses. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
   """
   ingresses(filter: IngressFilter = null, orderBy: [IngressOrderBy!] = null, limit: Int = null, offset: Int = null): IngressPage!
+
+  """
+  Added in 27.01.0. The domains that may use the ingress group, in the order of their ids. Without the read permission on domains in the global scope the page is empty. `filter` selects rows; with no `limit` the page has 10 rows.
+  """
+  domains(filter: DomainIngressGroupFilter = null, limit: Int = null, offset: Int = null): DomainIngressGroupPage!
+
+  """
+  Added in 27.01.0. The projects that may use the ingress group, in the order of their ids. Without the read permission on projects in the global scope the page is empty. `filter` selects rows; with no `limit` the page has 10 rows.
+  """
+  projects(limit: Int = null, offset: Int = null): ProjectIngressGroupPage!
 }
 
 """
@@ -14164,6 +14216,26 @@ type Mutation {
   Added in 27.01.0. Delete an ingress group for good, with its relations to domains and projects. The row is removed inside the request and the answer is its value just before. The caller needs the hard delete permission on the ingress group. A default group, and a group with an ingress frontend or an ingress, answer a conflict.
   """
   purgeIngressGroup(id: UUID!): IngressGroup!
+
+  """
+  Added in 27.01.0. Allow a domain to use an ingress group (a superadmin, or a role with the global create permission on ingress groups). A pair that is linked already succeeds and changes nothing. A missing domain or ingress group answers not found, and a domain whose purge is requested answers a conflict.
+  """
+  linkDomainIngressGroup(input: DomainIngressGroupPairInput!): DomainIngressGroup!
+
+  """
+  Added in 27.01.0. Stop a domain from using an ingress group (a superadmin, or a role with the global soft delete permission on ingress groups). The ingress frontends and access tokens that exist stay, and no ingress frontend is created in the group or moved to it for the domain any more. A pair that is not linked answers not found, and a domain whose purge is requested answers a conflict.
+  """
+  unlinkDomainIngressGroup(input: DomainIngressGroupPairInput!): DomainIngressGroup!
+
+  """
+  Added in 27.01.0. Allow a project to use an ingress group (a superadmin, or a role with the global create permission on ingress groups). A pair that is linked already succeeds and changes nothing. A missing project or ingress group answers not found, and a project whose purge is requested answers a conflict.
+  """
+  linkProjectIngressGroup(input: ProjectIngressGroupPairInput!): ProjectIngressGroup!
+
+  """
+  Added in 27.01.0. Stop a project from using an ingress group (a superadmin, or a role with the global soft delete permission on ingress groups). The ingress frontends and access tokens that exist stay, and no ingress frontend is created in the group or moved to it for the project any more. A pair that is not linked answers not found, and a project whose purge is requested answers a conflict.
+  """
+  unlinkProjectIngressGroup(input: ProjectIngressGroupPairInput!): ProjectIngressGroup!
 
   """
   Added in 27.01.0. Create an ingress (a superadmin, or a role with the global create permission).
@@ -19845,6 +19917,41 @@ input ProjectIdleCheckerPairInput {
 
   """UUID of the idle checker."""
   idleCheckerId: UUID!
+}
+
+"""
+Added in 27.01.0. A project that may use an ingress group.
+"""
+type ProjectIngressGroup {
+  """UUID of the project."""
+  projectId: UUID!
+
+  """UUID of the ingress group."""
+  ingressGroupId: UUID!
+}
+
+"""
+Added in 27.01.0. One page of relations between projects and ingress groups.
+"""
+type ProjectIngressGroupPage {
+  """The relations between projects and ingress groups of the page."""
+  items: [ProjectIngressGroup!]!
+
+  """
+  Number of relations between projects and ingress groups that match the filter, not only those of the page.
+  """
+  totalCount: Int!
+}
+
+"""
+Added in 27.01.0. One project and one ingress group, the two ends of a relation.
+"""
+input ProjectIngressGroupPairInput {
+  """UUID of the project."""
+  projectId: UUID!
+
+  """UUID of the ingress group."""
+  ingressGroupId: UUID!
 }
 
 """
