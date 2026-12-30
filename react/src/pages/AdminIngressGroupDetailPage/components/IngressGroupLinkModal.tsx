@@ -93,15 +93,25 @@ const IngressGroupLinkModal: React.FC<IngressGroupLinkModalProps> = ({
           $limit: Int!
           $isDomain: Boolean!
         ) {
-          adminDomains(filter: { entityId: { in: $ids } }, limit: $limit)
-            @include(if: $isDomain) {
+          adminDomains(
+            filter: {
+              entityId: { in: $ids }
+              state: { in: [READY, DELETED, PURGING] }
+            }
+            limit: $limit
+          ) @include(if: $isDomain) {
             items {
               entityId
               name
             }
           }
-          adminProjects(filter: { entityId: { in: $ids } }, limit: $limit)
-            @skip(if: $isDomain) {
+          adminProjects(
+            filter: {
+              entityId: { in: $ids }
+              state: { in: [READY, DELETED, PURGING] }
+            }
+            limit: $limit
+          ) @skip(if: $isDomain) {
             items {
               entityId
               name

@@ -36,6 +36,9 @@ interface Server {
   allowedProjects: string[];
   /** Ids whose link is refused. */
   refused?: string[];
+  /** Ids that are not `READY`. */
+  states?: Record<string, 'DELETED' | 'PURGING'>;
+  names?: Record<string, string>;
 }
 
 type Variables = {
@@ -55,15 +58,19 @@ const page = <T,>(rows: T[], { limit = 10, offset = 0 }: Variables) => {
 const renderPage = async (server: Server, search = '?tab=allow') => {
   const environment = createMockEnvironment();
   const sent: { name: string; variables: Variables }[] = [];
-  const domain = (name: string) => ({
-    id: `domain:${name}`,
-    entityId: name,
-    name,
+  const stateOf = (id: string) => server.states?.[id] ?? 'READY';
+  const nameOf = (id: string) => server.names?.[id] ?? id;
+  const domain = (id: string) => ({
+    id: `domain:${id}`,
+    entityId: id,
+    name: nameOf(id),
+    state: stateOf(id),
   });
   const project = (id: string) => ({
     id: `project:${id}`,
     entityId: id,
-    name: id,
+    name: nameOf(id),
+    state: stateOf(id),
     domainId: server.projects.find((p) => p.id === id)!.domain,
     domain: domain(server.projects.find((p) => p.id === id)!.domain),
   });
@@ -73,6 +80,12 @@ const renderPage = async (server: Server, search = '?tab=allow') => {
     const variables = operation.request.variables as Variables;
     sent.push({ name, variables });
     const { ids, domainIds, input } = variables;
+    // The server gives only `READY` rows unless the filter names a state.
+    const named = operation.request.node.params.text?.match(
+      /state: \{in: \[([^\]]*)\]/,
+    )?.[1];
+    const isListed = (id: string) =>
+      (named?.split(', ') ?? ['READY']).includes(stateOf(id));
     const resolvers: Parameters<typeof MockPayloadGenerator.generate>[1] = {
       IngressGroup: () => ({
         id: 'g1',
@@ -102,13 +115,15 @@ const renderPage = async (server: Server, search = '?tab=allow') => {
         ),
       DomainPage: () =>
         page(
-          server.domains.filter((id) => !ids || ids.includes(id)).map(domain),
+          server.domains
+            .filter((id) => (!ids || ids.includes(id)) && isListed(id))
+            .map(domain),
           ids ? variables : { limit: 100 },
         ),
       ProjectPage: () =>
         page(
           server.projects
-            .filter((p) => !ids || ids.includes(p.id))
+            .filter((p) => (!ids || ids.includes(p.id)) && isListed(p.id))
             .map((p) => project(p.id)),
           variables,
         ),
@@ -141,14 +156,16 @@ const renderPage = async (server: Server, search = '?tab=allow') => {
     );
   };
 
-  /** Answers every request until none is left. */
-  const settle = async (until?: string) => {
+  /** Answers every request, but leaves the ones named `held` unanswered. */
+  const settle = async (held?: string) => {
     await waitFor(() =>
       expect(environment.mock.getAllOperations().length).toBeGreaterThan(0),
     );
     for (;;) {
-      const [operation] = environment.mock.getAllOperations();
-      if (!operation || operation.request.node.params.name === until) return;
+      const operation = environment.mock
+        .getAllOperations()
+        .find((op) => op.request.node.params.name !== held);
+      if (!operation) return;
       await act(async () => respond(operation));
     }
   };
@@ -373,6 +390,152 @@ describe('AdminIngressGroupDetailPage access', () => {
     expect(await screen.findByText('research is refused')).toBeInTheDocument();
     expect(button('Allowed')).toHaveTextContent('1');
     expect(screen.getByRole('cell', { name: 'default' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['domain', 'allowedDomains'],
+    ['project', 'allowedProjects'],
+  ] as const)(
+    'goes back a page when the last %s of the last page is removed',
+    async (target, list) => {
+      const user = userEvent.setup();
+      const ids = Array.from({ length: 11 }, (_, n) => `item-${n}`);
+      const page = await renderPage(
+        {
+          domains: ids,
+          projects: ids.map((id) => ({ id, domain: 'item-0' })),
+          allowedDomains: [],
+          allowedProjects: [],
+          [list]: ids,
+        },
+        `?tab=allow&target=${target}&current=2`,
+      );
+      await page.settle();
+
+      await user.click(
+        within(await row('item-10')).getByRole('button', {
+          name: 'ingressGroup.Unlink',
+        }),
+      );
+      await user.click(
+        screen.getAllByRole('button', { name: 'ingressGroup.Unlink' }).at(-1)!,
+      );
+      await page.settle();
+
+      expect(
+        await screen.findByRole('cell', { name: 'item-9' }),
+      ).toBeInTheDocument();
+      expect(window.location.search).not.toContain('current=2');
+    },
+  );
+
+  it('names a deleted domain', async () => {
+    const page = await renderPage({
+      ...lab(),
+      states: { default: 'DELETED' },
+      names: { default: 'Retired domain' },
+    });
+    await page.settle();
+
+    expect(await row('Retired domain')).toBeInTheDocument();
+  });
+
+  it.each(['DELETED', 'PURGING'] as const)(
+    'names a %s project and does not show it as usable',
+    async (state) => {
+      const page = await renderPage(
+        {
+          ...lab(),
+          allowedProjects: ['core-team', 'vision-lab'],
+          states: { 'core-team': state, 'vision-lab': state },
+          names: { 'core-team': 'Old core', 'vision-lab': 'Old vision' },
+        },
+        '?tab=allow&target=project',
+      );
+      await page.settle();
+
+      const core = await row('Old core');
+      expect(core).not.toHaveTextContent('ingressGroup.Usable');
+      expect(within(core).getByRole('cell', { name: '-' })).toBeInTheDocument();
+      // Not allowed stays true of a deleted project.
+      expect(await row('Old vision')).toHaveTextContent(
+        'ingressGroup.Unusable',
+      );
+    },
+  );
+
+  it('names a refused domain that was deleted meanwhile', async () => {
+    const user = userEvent.setup();
+    const server: Server = {
+      ...lab(),
+      allowedDomains: [],
+      refused: ['research'],
+      names: { research: 'Research lab' },
+    };
+    const page = await renderPage(server);
+    await page.settle();
+    await user.click(button('AddDomain'));
+    const dialog = within(await screen.findByRole('dialog'));
+    await page.settle();
+    await user.click(dialog.getByRole('button', { name: /credential.Domain/ }));
+    await user.click(
+      await screen.findByRole('option', { name: 'Research lab' }),
+    );
+    await user.keyboard('{Escape}');
+    server.states = { research: 'DELETED' };
+    await user.click(dialog.getByRole('button', { name: 'button.Add' }));
+    await page.settle();
+
+    expect(
+      await screen.findByRole('cell', { name: 'Research lab' }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['Domain', 'domain', 'default', 'research'],
+    ['Project', 'project', 'core-team', 'vision-lab'],
+  ] as const)(
+    'keeps the %s table while the names of a changed page are read',
+    async (kind, target, shown, added) => {
+      const user = userEvent.setup();
+      const page = await renderPage(
+        { ...lab(), allowedProjects: ['core-team'] },
+        `?tab=allow&target=${target}`,
+      );
+      await page.settle();
+      const held = `IngressGroup${kind}ListNameQuery`;
+
+      await choose(user, page.settle, kind, [added]);
+      await page.settle(held);
+
+      expect(screen.getByRole('cell', { name: shown })).toBeInTheDocument();
+      expect(
+        screen.queryByText('ingressGroup.Unusable'),
+      ).not.toBeInTheDocument();
+      await page.settle();
+      expect(await row(added)).toBeInTheDocument();
+    },
+  );
+
+  it('keeps the table while the domains of a changed page are read', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage(
+      { ...lab(), allowedProjects: ['core-team'] },
+      '?tab=allow&target=project',
+    );
+    await page.settle();
+
+    await choose(user, page.settle, 'Project', ['vision-lab']);
+    await page.settle('IngressGroupProjectListAllowedDomainQuery');
+
+    expect(screen.getByRole('cell', { name: 'core-team' })).toBeInTheDocument();
+    expect(screen.queryByText('ingressGroup.Unusable')).not.toBeInTheDocument();
+    await page.settle();
+    await waitFor(async () =>
+      expect(await row('vision-lab')).toHaveTextContent(
+        'ingressGroup.Unusable',
+      ),
+    );
   });
 
   it('keeps the tab, the switch and each page in the URL', async () => {

@@ -7,6 +7,7 @@ import type { IngressGroupDomainListQuery } from '../../../__generated__/Ingress
 import type { IngressGroupDomainListUnlinkMutation } from '../../../__generated__/IngressGroupDomainListUnlinkMutation.graphql';
 import { App } from '../../../app-shim';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import {
   BAIButton,
   BAIFlex,
@@ -18,6 +19,9 @@ import {
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+// The largest page the server gives; a table page has no more ids.
+const MAX_IDS = 100;
 
 interface IngressGroupDomainListProps {
   ingressGroupId: string;
@@ -69,8 +73,20 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
     },
     queryOptions,
   );
-  const domainIds =
-    ingressGroup?.domains.items.map((item) => item.domainId) ?? [];
+  useLastPageFallback({
+    current: page.tablePaginationOption.current,
+    pageSize: page.tablePaginationOption.pageSize,
+    totalCount: ingressGroup?.domains.totalCount ?? 0,
+    isStale:
+      !ingressGroup ||
+      deferredVariables.offset !== page.variables.offset ||
+      deferredVariables.limit !== page.variables.limit,
+    onChangePage: (current) => page.setTablePaginationOption({ current }),
+  });
+  // Deferred, so the table stays while a changed page's ids are looked up.
+  const domainIds = useDeferredValue(
+    ingressGroup?.domains.items.map((item) => item.domainId) ?? [],
+  );
 
   // The relation holds only ids.
   const { adminDomains } = useLazyLoadQuery<IngressGroupDomainListNameQuery>(
@@ -80,8 +96,13 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
         $limit: Int!
         $skip: Boolean!
       ) {
-        adminDomains(filter: { entityId: { in: $ids } }, limit: $limit)
-          @skip(if: $skip) {
+        adminDomains(
+          filter: {
+            entityId: { in: $ids }
+            state: { in: [READY, DELETED, PURGING] }
+          }
+          limit: $limit
+        ) @skip(if: $skip) {
           items {
             entityId
             name
@@ -91,7 +112,7 @@ const IngressGroupDomainList: React.FC<IngressGroupDomainListProps> = ({
     `,
     {
       ids: domainIds,
-      limit: deferredVariables.limit,
+      limit: MAX_IDS,
       skip: domainIds.length === 0,
     },
     queryOptions,

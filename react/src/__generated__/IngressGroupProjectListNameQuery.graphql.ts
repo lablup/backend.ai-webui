@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<196a7b9c75d7d7eede6469a5b5a00cb0>>
+ * @generated SignedSource<<c33c939aadb86d3a5c5f65d781512613>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ProjectState = "DELETED" | "PURGING" | "READY" | "%future added value";
 export type IngressGroupProjectListNameQuery$variables = {
   ids: ReadonlyArray<string>;
   limit: number;
@@ -23,6 +24,7 @@ export type IngressGroupProjectListNameQuery$data = {
       readonly domainId: string;
       readonly entityId: string;
       readonly name: string;
+      readonly state: ProjectState;
     }>;
   };
 };
@@ -62,6 +64,17 @@ v1 = [
         ],
         "kind": "ObjectValue",
         "name": "entityId"
+      },
+      {
+        "kind": "Literal",
+        "name": "state",
+        "value": {
+          "in": [
+            "READY",
+            "DELETED",
+            "PURGING"
+          ]
+        }
       }
     ],
     "kind": "ObjectValue",
@@ -91,10 +104,17 @@ v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "domainId",
+  "name": "state",
   "storageKey": null
 },
 v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "domainId",
+  "storageKey": null
+},
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -132,6 +152,7 @@ return {
                   (v2/*: any*/),
                   (v3/*: any*/),
                   (v4/*: any*/),
+                  (v5/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -186,6 +207,7 @@ return {
                   (v2/*: any*/),
                   (v3/*: any*/),
                   (v4/*: any*/),
+                  (v5/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -195,11 +217,11 @@ return {
                     "plural": false,
                     "selections": [
                       (v3/*: any*/),
-                      (v5/*: any*/)
+                      (v6/*: any*/)
                     ],
                     "storageKey": null
                   },
-                  (v5/*: any*/)
+                  (v6/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -211,16 +233,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "cfcdd14d92b2d05c8347dc92e388fabf",
+    "cacheID": "7a382706f740dc5490d73b9b2a2d8f7e",
     "id": null,
     "metadata": {},
     "name": "IngressGroupProjectListNameQuery",
     "operationKind": "query",
-    "text": "query IngressGroupProjectListNameQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  adminProjects(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skip) {\n    items {\n      entityId\n      name\n      domainId\n      domain {\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query IngressGroupProjectListNameQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  adminProjects(filter: {entityId: {in: $ids}, state: {in: [READY, DELETED, PURGING]}}, limit: $limit) @skip(if: $skip) {\n    items {\n      entityId\n      name\n      state\n      domainId\n      domain {\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "686876c90cbbe2a07028deb8b240a0a7";
+(node as any).hash = "5519c2d4b2cc1a4344780f81b2f56fe4";
 
 export default node;

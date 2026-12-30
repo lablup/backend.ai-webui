@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f9d15753b688a58001db4c2091755c61>>
+ * @generated SignedSource<<e69a40cc0225e3cd9ece3d690a407155>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -58,6 +58,17 @@ v1 = [
         ],
         "kind": "ObjectValue",
         "name": "entityId"
+      },
+      {
+        "kind": "Literal",
+        "name": "state",
+        "value": {
+          "in": [
+            "READY",
+            "DELETED",
+            "PURGING"
+          ]
+        }
       }
     ],
     "kind": "ObjectValue",
@@ -172,16 +183,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "e0e8b599704f393be1193fdace337906",
+    "cacheID": "7e23f54fce24e2281d4f76eeaccdca55",
     "id": null,
     "metadata": {},
     "name": "IngressGroupDomainListNameQuery",
     "operationKind": "query",
-    "text": "query IngressGroupDomainListNameQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  adminDomains(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skip) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
+    "text": "query IngressGroupDomainListNameQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  adminDomains(filter: {entityId: {in: $ids}, state: {in: [READY, DELETED, PURGING]}}, limit: $limit) @skip(if: $skip) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5cc289d2f76f4f61dbc35e128f5e6250";
+(node as any).hash = "ac7c0900caa06d9cd2abd922dab1990f";
 
 export default node;

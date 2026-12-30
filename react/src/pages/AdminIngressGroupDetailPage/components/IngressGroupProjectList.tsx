@@ -8,6 +8,7 @@ import type { IngressGroupProjectListQuery } from '../../../__generated__/Ingres
 import type { IngressGroupProjectListUnlinkMutation } from '../../../__generated__/IngressGroupProjectListUnlinkMutation.graphql';
 import { App } from '../../../app-shim';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { Token } from '@lablup/ui-common/Token';
 import {
   BAIButton,
@@ -23,8 +24,8 @@ import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-// The largest page the server gives; a table page has no more domains.
-const MAX_DOMAINS = 100;
+// The largest page the server gives; a table page has no more ids.
+const MAX_IDS = 100;
 
 interface IngressGroupProjectListProps {
   ingressGroupId: string;
@@ -76,8 +77,20 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
     },
     queryOptions,
   );
-  const projectIds =
-    ingressGroup?.projects.items.map((item) => item.projectId) ?? [];
+  useLastPageFallback({
+    current: page.tablePaginationOption.current,
+    pageSize: page.tablePaginationOption.pageSize,
+    totalCount: ingressGroup?.projects.totalCount ?? 0,
+    isStale:
+      !ingressGroup ||
+      deferredVariables.offset !== page.variables.offset ||
+      deferredVariables.limit !== page.variables.limit,
+    onChangePage: (current) => page.setTablePaginationOption({ current }),
+  });
+  // Deferred, so the table stays while a changed page's ids are looked up.
+  const projectIds = useDeferredValue(
+    ingressGroup?.projects.items.map((item) => item.projectId) ?? [],
+  );
 
   // The relation holds only ids.
   const { adminProjects } = useLazyLoadQuery<IngressGroupProjectListNameQuery>(
@@ -87,11 +100,17 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
         $limit: Int!
         $skip: Boolean!
       ) {
-        adminProjects(filter: { entityId: { in: $ids } }, limit: $limit)
-          @skip(if: $skip) {
+        adminProjects(
+          filter: {
+            entityId: { in: $ids }
+            state: { in: [READY, DELETED, PURGING] }
+          }
+          limit: $limit
+        ) @skip(if: $skip) {
           items {
             entityId
             name
+            state
             domainId
             domain {
               name
@@ -102,15 +121,15 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
     `,
     {
       ids: projectIds,
-      limit: deferredVariables.limit,
+      limit: MAX_IDS,
       skip: projectIds.length === 0,
     },
     queryOptions,
   );
   const projectOf = (projectId: string) =>
     adminProjects?.items.find((project) => project.entityId === projectId);
-  const domainIds = _.uniq(
-    adminProjects?.items.map((project) => project.domainId) ?? [],
+  const domainIds = useDeferredValue(
+    _.uniq(adminProjects?.items.map((project) => project.domainId) ?? []),
   );
 
   // Asked for these domains only: the allowed ones can be more than a page.
@@ -134,7 +153,7 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
     {
       id: ingressGroupId,
       domainIds,
-      limit: MAX_DOMAINS,
+      limit: MAX_IDS,
       skip: domainIds.length === 0,
     },
     queryOptions,
@@ -192,10 +211,18 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
           title: t('ingressGroup.Usage'),
           render: (__, record) => {
             const project = projectOf(record.projectId);
-            if (!project || !allowedDomainIds) return '-';
-            return allowedDomainIds.includes(project.domainId) ? (
-              <Token color="teal" label={t('ingressGroup.Usable')} />
-            ) : (
+            // A domain not asked about yet is not a refused one.
+            if (!project || !domainIds.includes(project.domainId)) return '-';
+            if (!allowedDomainIds) return '-';
+            if (allowedDomainIds.includes(project.domainId)) {
+              // The server refuses new sessions and deployments of the others.
+              return project.state === 'READY' ? (
+                <Token color="teal" label={t('ingressGroup.Usable')} />
+              ) : (
+                '-'
+              );
+            }
+            return (
               <BAIFlex direction="column" align="start">
                 <Token color="orange" label={t('ingressGroup.Unusable')} />
                 <BAIText type="secondary">

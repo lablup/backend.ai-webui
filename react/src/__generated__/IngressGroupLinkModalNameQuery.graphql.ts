@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e38f7a0445828086d9283d1321c60834>>
+ * @generated SignedSource<<be5fc47fe2acf1af88016a66579a4669>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -62,6 +62,17 @@ v3 = [
         ],
         "kind": "ObjectValue",
         "name": "entityId"
+      },
+      {
+        "kind": "Literal",
+        "name": "state",
+        "value": {
+          "in": [
+            "READY",
+            "DELETED",
+            "PURGING"
+          ]
+        }
       }
     ],
     "kind": "ObjectValue",
@@ -242,16 +253,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ae22dca999e053d688bb3731b79fc0e2",
+    "cacheID": "685bed7c406448d0652af0d5abcefc03",
     "id": null,
     "metadata": {},
     "name": "IngressGroupLinkModalNameQuery",
     "operationKind": "query",
-    "text": "query IngressGroupLinkModalNameQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $isDomain: Boolean!\n) {\n  adminDomains(filter: {entityId: {in: $ids}}, limit: $limit) @include(if: $isDomain) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  adminProjects(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $isDomain) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
+    "text": "query IngressGroupLinkModalNameQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $isDomain: Boolean!\n) {\n  adminDomains(filter: {entityId: {in: $ids}, state: {in: [READY, DELETED, PURGING]}}, limit: $limit) @include(if: $isDomain) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  adminProjects(filter: {entityId: {in: $ids}, state: {in: [READY, DELETED, PURGING]}}, limit: $limit) @skip(if: $isDomain) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b32f7b784258e9d56a71ca57cc3eab63";
+(node as any).hash = "ae44ea876cfe797e6864dd53394eddf0";
 
 export default node;
