@@ -21,7 +21,7 @@ Members of the project that owns a folder need no invitation. The **Project** co
    - For a project, select it in **Project**. The list shows the other projects you belong to.
 4. In **Permission**, select what the recipient can do with the folder and its files.
 5. For a person selected from the list, select in **Mount Permission** how the folder is mounted in their sessions: **Read only** or **Read & Write**. You cannot set it for a project or for someone invited by email. They get the folder's **Default mount permission**.
-6. Click **Invite**. The invitation waits in **Shared Users** as **Pending** until it is accepted. Tell the recipient [how to accept it](#accept-a-folder-invitation).
+6. Click **Invite**. The invitation waits in **Shared Users** as **Pending** until it is accepted.
 
 ![=720px](images/send_vfolder_invitation.webp)
 
