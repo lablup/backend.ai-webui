@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Хэрэгслийн зөвшөөрлийн дарааллууд",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Хандалт",
+    "AccessGuide": "Хөтөч нэвтэрч, программ хандалтын токен ашиглана.",
+    "AppAddresses": "Аппын хаягууд",
+    "FirstPortOfRevision": "Хувилбарын эхний порт",
+    "GroupManagedNote": "Админ ingress gateway бүлгийг бүртгэж, төслүүдэд ашиглахыг зөвшөөрнө.",
+    "NotFound": "Аппын хаяг олдсонгүй.",
+    "Port": "Порт",
+    "PortRange": "Портын муж",
+    "PreviousAddressNotice": "Шинэ хаяг хэрэгжих хүртэл өмнөх хаягаар хандах боломжтой.",
+    "TargetPort": "Очих порт"
+  },
   "auditLog": {
     "Action": "Үйл",
     "ActorSearchPlaceholder": "Гүйцэтгэгч (имэйл)",

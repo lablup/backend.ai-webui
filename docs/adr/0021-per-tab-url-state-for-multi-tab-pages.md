@@ -91,18 +91,19 @@ flowchart TD
 - **Children**: Each child tab declares its own URL keys and is not changed by the host. The host does not hoist a child's keys into its own state and does not pass them down as props.
 - **Callers**:
 
-| Page                           | Tabs                                         |
-| ------------------------------ | -------------------------------------------- |
-| `AdminSessionPage`             | `compute-sessions`, `pending-sessions`       |
-| `EnvironmentPage`              | `image`, `preset`, `registry`                |
-| `ResourcesPage`                | `agents`, `storages`, `resourceGroup`        |
-| `SchedulerPage`                | `profiles`, `fair-share`                     |
-| `StatisticsPage`               | `allocation-history`, `user-session-history` |
-| `DeploymentListPage`           | `model`, `general`                           |
-| `ProjectAdminDeploymentsPage`  | `model`, `general`                           |
-| `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
-| `DeploymentDetailPage`         | `overview`, `revisions`, `replicas`, `auto-scaling` |
-| `AdminIngressGatewayGroupDetailPage`  | `ingressGateways`, `allow`, `addresses`            |
+| Page                                 | Tabs                                                |
+| ------------------------------------ | --------------------------------------------------- |
+| `AdminSessionPage`                   | `compute-sessions`, `pending-sessions`              |
+| `EnvironmentPage`                    | `image`, `preset`, `registry`                       |
+| `ResourcesPage`                      | `agents`, `storages`, `resourceGroup`               |
+| `SchedulerPage`                      | `profiles`, `fair-share`                            |
+| `StatisticsPage`                     | `allocation-history`, `user-session-history`        |
+| `DeploymentListPage`                 | `model`, `general`                                  |
+| `ProjectAdminDeploymentsPage`        | `model`, `general`                                  |
+| `AdminDeploymentPage` (`kind`)       | `model`, `general`                                  |
+| `DeploymentDetailPage`               | `overview`, `revisions`, `replicas`, `auto-scaling` |
+| `AdminIngressGatewayGroupDetailPage` | `ingressGateways`, `allow`, `addresses`             |
+| `AppAddressDetailPage`               | `overview`, `ingress-gateway`                       |
 
 ### 4. A page that owns its tabs' queries uses `useKeyedSnapshot`
 

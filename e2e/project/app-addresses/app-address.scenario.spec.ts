@@ -1,0 +1,17 @@
+// Scenario tests of the App Addresses feature (rules: e2e/README.md).
+import { test } from '../../utils/scenario-api';
+
+const DETAIL = {
+  type: 'route',
+  description: '/project/:projectName/app-addresses/:addressId',
+};
+const PENDING = { type: 'fixme', description: 'Not written yet.' };
+
+test.fixme(
+  'User can view an app address',
+  {
+    tag: ['@scenario', '@sc:app-address.view'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);

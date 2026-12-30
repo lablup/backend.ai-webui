@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "도구 권한 재정의",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "접근",
+    "AccessGuide": "브라우저에서는 로그인으로, 프로그램에서는 접근 토큰으로 접근합니다.",
+    "AppAddresses": "앱 주소",
+    "FirstPortOfRevision": "리비전의 첫 포트",
+    "GroupManagedNote": "ingress gateway group 은 관리자가 등록하고 프로젝트에 허용합니다.",
+    "NotFound": "앱 주소를 찾을 수 없습니다.",
+    "Port": "접속 포트",
+    "PortRange": "접속 포트 범위",
+    "PreviousAddressNotice": "새 주소가 반영될 때까지 이전 주소로 접근할 수 있습니다.",
+    "TargetPort": "대상 포트"
+  },
   "auditLog": {
     "Action": "액션",
     "ActorSearchPlaceholder": "실행자(이메일)",

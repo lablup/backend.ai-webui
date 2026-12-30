@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Tool-Berechtigungsüberschreibungen",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Zugriff",
+    "AccessGuide": "Browser melden sich an; Programme verwenden ein Zugriffstoken.",
+    "AppAddresses": "App-Adressen",
+    "FirstPortOfRevision": "Erster Port der Revision",
+    "GroupManagedNote": "Ein Administrator registriert Ingress-Gateway-Gruppen und erlaubt Projekten deren Nutzung.",
+    "NotFound": "Die App-Adresse wurde nicht gefunden.",
+    "Port": "Port",
+    "PortRange": "Portbereich",
+    "PreviousAddressNotice": "Die bisherige Adresse bleibt erreichbar, bis die neue angewendet ist.",
+    "TargetPort": "Zielport"
+  },
   "auditLog": {
     "Action": "Aktion",
     "ActorSearchPlaceholder": "Akteur (E-Mail)",

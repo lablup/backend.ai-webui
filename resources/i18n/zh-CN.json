@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "工具权限覆盖",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "访问",
+    "AccessGuide": "浏览器通过登录访问，程序使用访问令牌访问。",
+    "AppAddresses": "应用地址",
+    "FirstPortOfRevision": "修订版的第一个端口",
+    "GroupManagedNote": "ingress gateway group 由管理员注册，并授权项目使用。",
+    "NotFound": "找不到应用地址。",
+    "Port": "访问端口",
+    "PortRange": "访问端口范围",
+    "PreviousAddressNotice": "新地址生效之前，仍可通过原地址访问。",
+    "TargetPort": "目标端口"
+  },
   "auditLog": {
     "Action": "操作名称",
     "ActorSearchPlaceholder": "执行者（邮箱）",

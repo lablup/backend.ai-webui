@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Penggantian kebenaran alat",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Akses",
+    "AccessGuide": "Pelayar web log masuk; program menggunakan token akses.",
+    "AppAddresses": "Alamat aplikasi",
+    "FirstPortOfRevision": "Port pertama semakan",
+    "GroupManagedNote": "Pentadbir mendaftarkan kumpulan ingress gateway dan membenarkan projek menggunakannya.",
+    "NotFound": "Alamat aplikasi tidak ditemui.",
+    "Port": "Port",
+    "PortRange": "Julat port",
+    "PreviousAddressNotice": "Alamat sebelumnya kekal boleh diakses sehingga alamat baharu digunakan.",
+    "TargetPort": "Port sasaran"
+  },
   "auditLog": {
     "Action": "Tindakan",
     "ActorSearchPlaceholder": "Pelaku (e-mel)",
