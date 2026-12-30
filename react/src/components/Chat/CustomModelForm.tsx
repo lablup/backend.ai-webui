@@ -5,7 +5,6 @@
 // `Form`/`FormInstance` state engine stays (SHIM); visuals are BAIFormItem.
 import { Form, type FormInstance } from '../../form-engine';
 import BAIFormItem from '../BAIFormItem';
-import DeploymentTokenInput from './DeploymentTokenInput';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -25,7 +24,10 @@ type CustomModelFormProps = {
   deploymentUrl?: string;
   basePath?: string;
   token?: string;
-  deploymentId?: string | null;
+  /** For an AI agent's own address; a deployment's token is issued. */
+  hasTokenInput?: boolean;
+  /** Why the deployment refused; replaces the missing-model warning. */
+  failureReason?: string;
   loading: boolean;
   hasNoDesiredReplicas?: boolean;
   onSubmit?: (formData: CustomModelFormValues) => void;
@@ -35,7 +37,8 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   deploymentUrl,
   basePath,
   token,
-  deploymentId,
+  hasTokenInput,
+  failureReason,
   loading,
   hasNoDesiredReplicas,
   onSubmit,
@@ -84,8 +87,8 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
         ) : null}
         <Banner
           role="alert"
-          status="warning"
-          title={t('chatui.CannotFindModel')}
+          status={failureReason ? 'error' : 'warning'}
+          title={failureReason ?? t('chatui.CannotFindModel')}
           style={{ marginBottom: themeToken('--spacing-4') }}
         />
         <BAIFormItem label={t('modelService.BasePath')} name="basePath">
@@ -95,20 +98,17 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             disabled={loading}
           />
         </BAIFormItem>
-        <BAIFormItem label={t('modelService.Token')} name="token">
-          <DeploymentTokenInput
-            loading={loading}
-            disabled={loading}
-            deploymentId={deploymentId}
-            style={{ width: shrinkControlSize ? '100%' : '320px' }}
-            onTokenCreated={(createdToken) => {
-              onSubmit?.({
-                basePath: formRef.current?.getFieldValue('basePath') ?? '',
-                token: createdToken,
-              });
-            }}
-          />
-        </BAIFormItem>
+        {hasTokenInput ? (
+          <BAIFormItem label={t('modelService.Token')} name="token">
+            <BAITextInput
+              type="password"
+              aria-label={t('modelService.Token')}
+              autoComplete="off"
+              controlStyle={{ width: shrinkControlSize ? '100%' : '320px' }}
+              disabled={loading}
+            />
+          </BAIFormItem>
+        ) : null}
         <Button
           icon={<RotateCw size="1em" />}
           isLoading={loading}

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<25d61ac4d193f83a694f9e47acb35d4f>>
+ * @generated SignedSource<<09315ef22271d9e2d7a9273c559123b3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,11 +10,19 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 export type WebUIAssistantConnectModalDeploymentQuery$variables = {
   id: string;
 };
 export type WebUIAssistantConnectModalDeploymentQuery$data = {
   readonly deployment: Result<{
+    readonly ingressFrontends: {
+      readonly items: ReadonlyArray<{
+        readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        readonly ingressId: string;
+        readonly url: string | null | undefined;
+      }>;
+    };
     readonly url: string | null | undefined;
   } | null | undefined, unknown>;
 };
@@ -44,6 +52,49 @@ v2 = {
   "kind": "ScalarField",
   "name": "url",
   "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": [
+    {
+      "kind": "Literal",
+      "name": "limit",
+      "value": 100
+    }
+  ],
+  "concreteType": "IngressFrontendPage",
+  "kind": "LinkedField",
+  "name": "ingressFrontends",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "IngressFrontend",
+      "kind": "LinkedField",
+      "name": "items",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "ingressId",
+          "storageKey": null
+        },
+        (v2/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "ingressGatewayGroupPurpose",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
+  ],
+  "storageKey": "ingressFrontends(limit:100)"
 };
 return {
   "fragment": {
@@ -62,7 +113,8 @@ return {
           "name": "deployment",
           "plural": false,
           "selections": [
-            (v2/*: any*/)
+            (v2/*: any*/),
+            (v3/*: any*/)
           ],
           "storageKey": null
         },
@@ -87,6 +139,7 @@ return {
         "plural": false,
         "selections": [
           (v2/*: any*/),
+          (v3/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -100,16 +153,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ec35e9f2b2a7015cf37df91d8396ad1f",
+    "cacheID": "e7dd812e45a957d907865e9333883e08",
     "id": null,
     "metadata": {},
     "name": "WebUIAssistantConnectModalDeploymentQuery",
     "operationKind": "query",
-    "text": "query WebUIAssistantConnectModalDeploymentQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    url\n    id\n  }\n}\n"
+    "text": "query WebUIAssistantConnectModalDeploymentQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    url\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        url\n        ingressGatewayGroupPurpose\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "852c4a3edafb65b9f56be4ca3395c38f";
+(node as any).hash = "49d362a6a6c67deb74e2c91b1e59f75c";
 
 export default node;

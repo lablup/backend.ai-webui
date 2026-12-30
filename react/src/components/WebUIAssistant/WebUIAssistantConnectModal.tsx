@@ -5,10 +5,14 @@
 import { WebUIAssistantConnectModalDeploymentQuery } from '../../__generated__/WebUIAssistantConnectModalDeploymentQuery.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
+import {
+  createIngressFetch,
+  ingressAccessOf,
+  type IngressAccess,
+} from '../../helper/ingressTokenFetch';
 import { useWebUINavigate } from '../../hooks';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useProjectPath } from '../../hooks/useRouteScope';
-import DeploymentTokenInput from '../Chat/DeploymentTokenInput';
 import MyDeploymentSelect from '../Chat/MyDeploymentSelect';
 import {
   setCustomEndpointApiKey,
@@ -22,6 +26,7 @@ import { setCustomConnectionThisLoad } from './customConnectionThisLoad';
 import {
   WEBUI_ASSISTANT_CONFIG_KEY,
   WEBUI_ASSISTANT_KEY_ID,
+  deploymentBaseURL,
   isAuthRejected,
   type WebUIAssistantConnection,
 } from './webUIAssistantPrompt';
@@ -47,7 +52,7 @@ import {
   useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 
 export interface WebUIAssistantConnectModalProps extends Omit<
   BAIModalProps,
@@ -56,19 +61,9 @@ export interface WebUIAssistantConnectModalProps extends Omit<
   onRequestClose: () => void;
 }
 
-/** OpenAI base URL of a deployment, as the chat page builds it (`<endpoint>/v1`). */
-const deploymentBaseURL = (endpointURL: string) => {
-  try {
-    return new URL('v1', endpointURL).toString();
-  } catch {
-    return undefined;
-  }
-};
-
 /**
- * Connects the assistant to an OpenAI-compatible endpoint: a deployment and
- * one of its tokens, as on the chat page, or a URL and key typed in. The
- * choice is saved in the user's own `userConfig`.
+ * Connects the assistant to an OpenAI-compatible endpoint: a deployment, or a
+ * URL and key typed in. The choice is saved in the user's own `userConfig`.
  */
 const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   onRequestClose,
@@ -91,15 +86,9 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     !!saved?.baseURL && !saved.deploymentId,
   );
   const [deploymentId, setDeploymentId] = useState(saved?.deploymentId);
-  const [token, setToken] = useState(
-    saved?.deploymentId ? savedApiKey : undefined,
-  );
-  const [endpointURL, setEndpointURL] = useState<string | null>();
-  // As on the chat page, a deployment is tried without a token first; the token field shows only when it is rejected.
-  const [probed, setProbed] = useState<{
-    url: string;
-    result: 'open' | 'needsToken' | 'failed';
-  }>();
+  // `undefined` until the selected deployment is read.
+  const [endpoint, setEndpoint] = useState<DeploymentAddress>();
+  const relayEnvironment = useRelayEnvironment();
   const [failure, setFailure] = useState<string>();
   const [isConnecting, setIsConnecting] = useState(false);
   const [isDeploymentPending, startDeploymentTransition] = useTransition();
@@ -124,38 +113,9 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   };
 
   const deploymentURL =
-    !isCustom && endpointURL ? deploymentBaseURL(endpointURL) : undefined;
-  useEffect(() => {
-    if (!deploymentURL) return;
-    let isStale = false;
-    fetchOpenAIModels(deploymentURL).then((probe) => {
-      if (isStale) return;
-      setProbed({
-        url: deploymentURL,
-        result: isAuthRejected(probe.error)
-          ? 'needsToken'
-          : probe.error || probe.data.length === 0
-            ? 'failed'
-            : 'open',
-      });
-    });
-    return () => {
-      isStale = true;
-    };
-  }, [deploymentURL]);
-  const tokenProbe = !deploymentURL
-    ? undefined
-    : probed?.url === deploymentURL
-      ? probed.result
-      : 'probing';
-  const needsToken = tokenProbe === 'needsToken';
-  // Resolving the endpoint and trying it without a token both show on the select, not as a placeholder below it.
+    !isCustom && endpoint?.url ? deploymentBaseURL(endpoint.url) : undefined;
   const isDeploymentLoading =
-    !isCustom &&
-    !!deploymentId &&
-    (isDeploymentPending ||
-      endpointURL === undefined ||
-      tokenProbe === 'probing');
+    !isCustom && !!deploymentId && (isDeploymentPending || !endpoint);
 
   const endpointFormRef = useRef<WebUIAssistantEndpointFormHandle>(null);
   const connectCustom = async () => {
@@ -173,23 +133,31 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   const connectDeployment = async () => {
     const baseURL = deploymentURL;
     if (!deploymentId || !baseURL || isConnecting) return;
-    const apiKey = needsToken ? token : undefined;
     setFailure(undefined);
     setIsConnecting(true);
     try {
-      const probe = await fetchOpenAIModels(baseURL, apiKey);
+      const probe = await fetchOpenAIModels(
+        baseURL,
+        undefined,
+        createIngressFetch(
+          relayEnvironment,
+          endpoint?.access,
+          t('chatui.NoAppPermission'),
+        ),
+      );
       if (isClosedRef.current) return;
       if (probe.error || probe.data.length === 0) {
         setFailure(
           isAuthRejected(probe.error)
-            ? t('webuiAssistant.ConnectionRejected')
+            ? t('chatui.UnauthorizedByApp')
             : t('webuiAssistant.EndpointUnreachable', { url: baseURL }),
         );
         return;
       }
-      await save({ baseURL, apiKey, deploymentId });
+      await save({ baseURL, deploymentId });
     } catch (error) {
-      message.error(getErrorMessage(error));
+      // A token that was not issued says why in its message.
+      setFailure(getErrorMessage(error));
     } finally {
       setIsConnecting(false);
     }
@@ -202,11 +170,7 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
       okText={t('webuiAssistant.Connect')}
       okButtonProps={{
         disabled:
-          !isCustom &&
-          (!deploymentId ||
-            !endpointURL ||
-            isDeploymentLoading ||
-            (needsToken && !token)),
+          !isCustom && (!deploymentId || !endpoint?.url || isDeploymentLoading),
         loading: isConnecting,
       }}
       onOk={() => {
@@ -250,8 +214,7 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
                       // A transition keeps the modal on screen while the select's value query loads.
                       startDeploymentTransition(() => {
                         setDeploymentId(id);
-                        setToken(undefined);
-                        setEndpointURL(undefined);
+                        setEndpoint(undefined);
                         setFailure(undefined);
                       });
                     }}
@@ -277,34 +240,14 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
               <Suspense fallback={null}>
                 <DeploymentEndpoint
                   deploymentId={deploymentId}
-                  onResolved={setEndpointURL}
+                  onResolved={setEndpoint}
                 />
               </Suspense>
             )}
-            {deploymentId && needsToken && (
-              <Form.Item
-                label={t('webuiAssistant.Token')}
-                extra={t('webuiAssistant.TokenHint')}
-              >
-                <DeploymentTokenInput
-                  deploymentId={deploymentId}
-                  value={token}
-                  onChange={setToken}
-                  style={{ width: '100%' }}
-                />
-              </Form.Item>
-            )}
           </Form>
         )}
-        {!isCustom && (failure || tokenProbe === 'failed') && (
-          <Banner
-            status="error"
-            role="alert"
-            title={
-              failure ??
-              t('webuiAssistant.EndpointUnreachable', { url: deploymentURL })
-            }
-          />
+        {!isCustom && failure && (
+          <Banner status="error" role="alert" title={failure} />
         )}
         {isCustom && (
           <WebUIAssistantEndpointForm
@@ -327,10 +270,15 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   );
 };
 
-/** Reads the deployment's endpoint URL; a deployment without one cannot be connected yet. */
+interface DeploymentAddress {
+  url: string | null;
+  access?: IngressAccess;
+}
+
+/** Reads the deployment's address; a deployment without one cannot be connected yet. */
 const DeploymentEndpoint: React.FC<{
   deploymentId: string;
-  onResolved: (endpointURL: string | null) => void;
+  onResolved: (address: DeploymentAddress) => void;
 }> = ({ deploymentId, onResolved }) => {
   'use memo';
 
@@ -341,18 +289,27 @@ const DeploymentEndpoint: React.FC<{
         query WebUIAssistantConnectModalDeploymentQuery($id: UUID!) {
           deployment(id: $id) @catch {
             url
+            ingressFrontends(limit: 100) {
+              items {
+                ingressId
+                url
+                ingressGatewayGroupPurpose
+              }
+            }
           }
         }
       `,
       { id: deploymentId },
       { fetchPolicy: 'network-only' },
     );
-  const endpointURL = deployment.ok ? (deployment.value?.url ?? null) : null;
-  const report = useEffectEvent(() => onResolved(endpointURL));
+  const value = deployment.ok ? deployment.value : null;
+  const url = value?.url ?? null;
+  const access = ingressAccessOf(url, value?.ingressFrontends.items);
+  const report = useEffectEvent(() => onResolved({ url, access }));
   useEffect(() => {
     report();
-  }, [endpointURL]);
-  return endpointURL ? null : (
+  }, [url, access?.ingressId]);
+  return url ? null : (
     <Banner status="warning" title={t('webuiAssistant.NoEndpointURL')} />
   );
 };

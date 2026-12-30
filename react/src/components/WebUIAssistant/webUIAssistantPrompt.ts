@@ -16,9 +16,18 @@ export interface WebUIAssistantConnection {
   baseURL: string;
   /** Set when the endpoint is a Backend.AI deployment. */
   deploymentId?: string;
-  /** The endpoint needs a key, so after a reload the user connects again. */
+  /** A custom endpoint needs a key; ignored for a deployment (ADR 0077). */
   hasApiKey?: boolean;
 }
+
+/** OpenAI base URL of a deployment, as the chat page builds it (`<endpoint>/v1`). */
+export const deploymentBaseURL = (endpointURL: string) => {
+  try {
+    return new URL('v1', endpointURL).toString();
+  } catch {
+    return undefined;
+  }
+};
 
 /** The endpoint refused the key, as opposed to not being reachable or ready yet. */
 export const isAuthRejected = (error?: ModelsFetchError) =>

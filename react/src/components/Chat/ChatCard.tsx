@@ -4,6 +4,11 @@
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
+import {
+  IngressTokenError,
+  createIngressFetch,
+  ingressAccessOf,
+} from '../../helper/ingressTokenFetch';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
 import type { ProjectContextOrNull } from '../../types/projectContext';
@@ -49,7 +54,7 @@ import {
 import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 
 // Astryx `Card` has no `title`/`styles` slots, so the header/body split below
 // is hand-composed; callers pass only `style`.
@@ -100,6 +105,8 @@ function useModels(
   fetchKey: string,
   baseURL?: string,
   effectiveApiKey?: string,
+  ingressFetch?: typeof fetch,
+  ingressId?: string,
 ) {
   'use memo';
   const { t } = useTranslation();
@@ -121,8 +128,15 @@ function useModels(
   const { data: modelsResult, isLoading: isLoadingModels } = useTanQuery<{
     data: Array<ChatModel>;
     error?: number;
+    tokenError?: string;
   }>({
-    queryKey: ['models', fetchKey, baseURL, effectiveApiKey ?? provider.apiKey],
+    queryKey: [
+      'models',
+      fetchKey,
+      baseURL,
+      effectiveApiKey ?? provider.apiKey,
+      ingressId,
+    ],
     queryFn: async () => {
       if (!baseURL) {
         return { data: [] };
@@ -131,6 +145,7 @@ function useModels(
         const result = await fetchOpenAIModels(
           baseURL,
           effectiveApiKey ?? provider.apiKey,
+          ingressFetch,
         );
         return {
           data: result.data,
@@ -140,8 +155,13 @@ function useModels(
               : -1
             : undefined,
         };
-      } catch {
-        return { data: [], error: -1 };
+      } catch (error) {
+        return {
+          data: [],
+          error: -1,
+          tokenError:
+            error instanceof IngressTokenError ? error.message : undefined,
+        };
       }
     },
   });
@@ -166,6 +186,7 @@ function useModels(
     modelId,
     modelsError,
     modelsErrorStatus,
+    tokenError: modelsResult?.tokenError,
     isLoadingModels,
   } as const;
 }
@@ -216,6 +237,13 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           url
           replicaCount
           desiredReplicaCount
+          ingressFrontends(limit: 100) {
+            items {
+              ingressId
+              url
+              ingressGatewayGroupPurpose
+            }
+          }
           ...ChatHeader_Deployment
         }
       }
@@ -255,19 +283,32 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const agentEndpoint = agent ? getEndpointBinding(agent.id) : undefined;
   const agentEndpointUrl = agentEndpoint?.endpoint_url;
 
-  // The key of a custom endpoint or a deployment is per chat panel and
-  // memory-only; the persisted provider record carries the URL alone.
+  // The key of a custom endpoint or of an agent's own address is per chat
+  // panel and memory-only; a deployment takes a token issued on demand.
   const isCustomEndpoint =
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
+  const isDeploymentChat = !agentEndpointUrl && !isCustomEndpoint;
   const customApiKey = useCustomEndpointApiKey(chat.id);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
-  // The token text of a deployment is shown once, when it is created, so the
-  // user pastes or creates it (CustomModelForm). '' (not undefined) when there
-  // is none: useModels falls back on `?? provider.apiKey` and would send a
-  // stale key.
+  // '' (not undefined) when there is none: useModels falls back on
+  // `?? provider.apiKey` and would send a stale key.
   const effectiveApiKey =
     agentEndpoint?.endpoint_token ||
-    (isCustomEndpoint ? customApiKey : (customApiKey ?? ''));
+    (isCustomEndpoint
+      ? customApiKey
+      : agentEndpointUrl
+        ? (customApiKey ?? '')
+        : '');
+  const relayEnvironment = useRelayEnvironment();
+  const ingressAccess =
+    isDeploymentChat && !agentEndpoint?.endpoint_token
+      ? ingressAccessOf(deployment?.url, deployment?.ingressFrontends.items)
+      : undefined;
+  const ingressFetch = createIngressFetch(
+    relayEnvironment,
+    ingressAccess,
+    t('chatui.NoAppPermission'),
+  );
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -276,8 +317,27 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         chat.provider.basePath,
         agentEndpointUrl || deployment?.url,
       );
-  const { models, modelId, modelsError, modelsErrorStatus, isLoadingModels } =
-    useModels(chat.provider, fetchKey, baseURL, effectiveApiKey);
+  const {
+    models,
+    modelId,
+    modelsError: endpointError,
+    modelsErrorStatus,
+    tokenError,
+    isLoadingModels,
+  } = useModels(
+    chat.provider,
+    fetchKey,
+    baseURL,
+    effectiveApiKey,
+    ingressFetch,
+    ingressAccess?.ingressId,
+  );
+  // Why a deployment refused, told apart from a model list that is just empty.
+  const deploymentFailure = !isDeploymentChat
+    ? undefined
+    : (tokenError ??
+      (modelsErrorStatus === 401 ? t('chatui.UnauthorizedByApp') : undefined));
+  const modelsError = deploymentFailure ?? endpointError;
   const showCustomEndpointForm =
     isCustomFormOpen ||
     (isCustomEndpoint && !isLoadingModels && _.isEmpty(models));
@@ -337,6 +397,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             name: 'backend-ai',
             baseURL: baseURL ?? '',
             apiKey: effectiveApiKey || 'dummy',
+            fetch: ingressFetch,
           });
 
           try {
@@ -394,12 +455,12 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           } catch (error) {
             logger.error('Client-side streaming error:', error);
             // Fallback to regular fetch
-            return fetch(input, init);
+            return ingressFetch(input, init);
           }
         }
 
         // Default fetch for server endpoints
-        return fetch(input, init);
+        return ingressFetch(input, init);
       }),
     }),
   });
@@ -651,7 +712,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             deploymentUrl={agentEndpointUrl || deployment?.url || ''}
             basePath={chat.provider.basePath}
             token={effectiveApiKey}
-            deploymentId={deploymentId}
+            hasTokenInput={!!agentEndpointUrl}
+            failureReason={deploymentFailure}
             loading={isPendingUpdate || isLoadingModels}
             hasNoDesiredReplicas={hasNoDesiredReplicas}
             onSubmit={(data) => {
@@ -689,7 +751,9 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             title={t(
               hasNoDeploymentSelected
                 ? 'chatui.SelectDeploymentToStart'
-                : 'error.InvalidBaseURL',
+                : isDeploymentChat && deployment && !deployment.url
+                  ? 'chatui.NoDeploymentAddress'
+                  : 'error.InvalidBaseURL',
             )}
             status={hasNoDeploymentSelected ? 'info' : 'error'}
             style={{

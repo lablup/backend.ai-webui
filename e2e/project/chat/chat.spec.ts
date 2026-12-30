@@ -692,12 +692,12 @@ test.describe(
       // Navigate to the chat page
       await navigateTo(page, 'chat');
 
-      // ChatCard renders `t('error.InvalidBaseURL')` as an Astryx error
+      // ChatCard renders `t('chatui.NoDeploymentAddress')` as an Astryx error
       // Banner (role="alert") when the deployment has no endpoint URL.
       await expect(
         page
           .getByRole('alert')
-          .filter({ hasText: 'Endpoint URL is not valid.' }),
+          .filter({ hasText: 'This deployment has no address yet.' }),
       ).toBeVisible({ timeout: 15000 });
 
       // The text input should be disabled

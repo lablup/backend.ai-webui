@@ -6,6 +6,7 @@ import { useWebUINavigate } from '.';
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import { exitActAs, getActAsTarget } from '../helper/actAs';
 import { toHttpUrl } from '../helper/httpUrl';
+import { purgeIngressTokens } from '../helper/ingressTokenFetch';
 import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
 import { useBAILogger } from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent } from 'react';
@@ -110,6 +111,9 @@ async function performLogoutCleanup(
       }),
     );
 
+    // Sent while the session still lives; not awaited.
+    purgeIngressTokens();
+
     // A 401 during the logout is not an expired session (ADR 0075).
     globalThis.backendaiclient.ready = false;
 
@@ -151,6 +155,7 @@ async function performAppCloseCleanup(
       }),
     );
 
+    purgeIngressTokens();
     clearLoginStorage();
     await flushUserSettingsSyncWithin();
     const { ok: serverLoggedOut } = await logoutBackendAIClient();

@@ -59,6 +59,9 @@ import { useLocation } from 'react-router-dom';
 const loadChat = () => import('./WebUIAssistantChat');
 const loadConnectModal = () => import('./WebUIAssistantConnectModal');
 const WebUIAssistantChat = lazy(loadChat);
+const WebUIAssistantDeploymentChat = lazy(
+  () => import('./WebUIAssistantDeploymentChat'),
+);
 const WebUIAssistantConnectModal = lazy(loadConnectModal);
 // `--webui-assistant-drawer-width` in WebUIAssistant.css mirrors it.
 const ASSISTANT_DRAWER_WIDTH = 400;
@@ -115,12 +118,10 @@ const WebUIAssistantDrawer: React.FC = () => {
 
   const apiKey = useCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID);
   const customBaseURLThisLoad = useCustomConnectionThisLoad();
-  // A deployment without a token reconnects after a reload; one with a token (shown once when created) and a custom endpoint ask for it again.
+  // A deployment reconnects after a reload; a custom endpoint asks for its key again.
   const isConnected =
     !!connection?.baseURL &&
-    (connection.deploymentId
-      ? !connection.hasApiKey || !!apiKey
-      : customBaseURLThisLoad === connection.baseURL);
+    (!!connection.deploymentId || customBaseURLThisLoad === connection.baseURL);
   const isPanelShown = isOpen && isConnected;
   const title =
     WEBUI_ASSISTANT_PROFILE.translations[lang] || WEBUI_ASSISTANT_PROFILE.name;
@@ -275,6 +276,15 @@ const WebUIAssistantDrawer: React.FC = () => {
       />
     </DropdownMenu>
   );
+  const chatProps = {
+    isVisible: isPanelShown,
+    onChangeConnection: openConnectModal,
+    onWorkingChange: setIsWorking,
+    preferredModelId,
+    onModelsChange: setModelIds,
+    parameters: usingParameters ? parameters : undefined,
+    composerActions,
+  };
   const chatContent = (
     <Suspense
       fallback={
@@ -290,20 +300,21 @@ const WebUIAssistantDrawer: React.FC = () => {
           </BAIFlex>
         ) : (
           <BAIErrorBoundary
-            key={`${conversationKey}-${connection.baseURL}-${apiKey ?? ''}`}
+            key={`${conversationKey}-${connection.deploymentId ?? connection.baseURL}-${apiKey ?? ''}`}
             style={{ flex: '1 1 0%' }}
           >
-            <WebUIAssistantChat
-              baseURL={connection.baseURL}
-              apiKey={apiKey}
-              isVisible={isPanelShown}
-              onChangeConnection={openConnectModal}
-              onWorkingChange={setIsWorking}
-              preferredModelId={preferredModelId}
-              onModelsChange={setModelIds}
-              parameters={usingParameters ? parameters : undefined}
-              composerActions={composerActions}
-            />
+            {connection.deploymentId ? (
+              <WebUIAssistantDeploymentChat
+                deploymentId={connection.deploymentId}
+                {...chatProps}
+              />
+            ) : (
+              <WebUIAssistantChat
+                baseURL={connection.baseURL}
+                apiKey={apiKey}
+                {...chatProps}
+              />
+            )}
           </BAIErrorBoundary>
         ))}
     </Suspense>

@@ -20,12 +20,24 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
+const aiAgent = vi.hoisted(() => ({
+  binding: undefined as { endpoint_url?: string } | undefined,
+}));
+
 vi.mock('../../hooks/useAIAgent', () => ({
-  useAIAgent: () => ({ agents: [], getEndpointBinding: () => undefined }),
+  useAIAgent: () => ({
+    agents: [{ id: 'agent-1' }],
+    getEndpointBinding: () => aiAgent.binding,
+  }),
+}));
+
+const models = vi.hoisted(() => ({
+  result: undefined as
+    { data: []; error?: number; tokenError?: string } | undefined,
 }));
 
 vi.mock('../../hooks/reactQueryAlias', () => ({
-  useTanQuery: () => ({ data: undefined, isLoading: false }),
+  useTanQuery: () => ({ data: models.result, isLoading: false }),
 }));
 
 vi.mock('./ChatHeader', () => ({ default: () => null }));
@@ -36,11 +48,14 @@ vi.mock('./ChatInput', () => ({
   ),
 }));
 
-const renderCard = (deploymentId?: string) => {
+const renderCard = (
+  deploymentId?: string,
+  { url = null, agentId }: { url?: string | null; agentId?: string } = {},
+) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      ModelDeployment: () => ({ url: null }),
+      Deployment: () => ({ url, ingressFrontends: { items: [] } }),
     }),
   );
   render(
@@ -54,13 +69,18 @@ const renderCard = (deploymentId?: string) => {
             usingParameters: false,
             parameters: {} as ChatData['parameters'],
             messages: [],
-            provider: { deploymentId },
+            provider: { deploymentId, agentId },
           }}
         />
       </Suspense>
     </RelayEnvironmentProvider>,
   );
 };
+
+beforeEach(() => {
+  aiAgent.binding = undefined;
+  models.result = undefined;
+});
 
 describe('ChatCard without a base URL', () => {
   it('asks to select a deployment before one is selected', async () => {
@@ -73,9 +93,57 @@ describe('ChatCard without a base URL', () => {
     expect(screen.getByRole('button', { name: 'send' })).toBeDisabled();
   });
 
-  it('keeps the invalid URL error for a selected deployment with no URL', async () => {
+  it('says that a selected deployment has no address', async () => {
     renderCard('00000000-0000-4000-8000-000000000001');
 
-    expect(await screen.findByText('error.InvalidBaseURL')).toBeInTheDocument();
+    expect(
+      await screen.findByText('chatui.NoDeploymentAddress'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('ChatCard of a deployment that lists no model', () => {
+  const DEPLOYMENT = '00000000-0000-4000-8000-000000000001';
+  const url = 'https://app.example.com/';
+
+  it('shows why no token was issued instead of the missing model', async () => {
+    models.result = {
+      data: [],
+      error: -1,
+      tokenError: 'chatui.NoAppPermission',
+    };
+
+    renderCard(DEPLOYMENT, { url });
+
+    expect(
+      await screen.findByText('chatui.NoAppPermission'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('chatui.CannotFindModel'),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('modelService.Token')).toBeNull();
+    expect(screen.getByRole('button', { name: 'send' })).toBeDisabled();
+  });
+
+  it('tells a 401 of the app apart', async () => {
+    models.result = { data: [], error: 401 };
+
+    renderCard(DEPLOYMENT, { url });
+
+    expect(
+      await screen.findByText('chatui.UnauthorizedByApp'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the key field for an AI agent with its own address', async () => {
+    aiAgent.binding = { endpoint_url: url };
+    models.result = { data: [], error: 401 };
+
+    renderCard(undefined, { agentId: 'agent-1' });
+
+    expect(
+      await screen.findByLabelText('modelService.Token'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('chatui.CannotFindModel')).toBeInTheDocument();
   });
 });

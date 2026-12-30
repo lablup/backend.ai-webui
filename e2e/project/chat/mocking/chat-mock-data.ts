@@ -106,6 +106,7 @@ export function chatCardQueryMockResponse(deploymentId: string) {
       url: isB ? MOCK_ENDPOINT_URL_B : MOCK_ENDPOINT_URL,
       replicaCount: 1,
       desiredReplicaCount: 1,
+      ingressFrontends: { items: [] },
     },
   };
 }
@@ -122,6 +123,7 @@ export function chatCardQueryNullUrlMockResponse(_deploymentId: string) {
       url: null,
       replicaCount: 1,
       desiredReplicaCount: 1,
+      ingressFrontends: { items: [] },
     },
   };
 }

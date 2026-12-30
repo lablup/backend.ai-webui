@@ -197,6 +197,7 @@ export const toolSetOf = (
 export interface StreamToolChatOptions {
   baseURL: string;
   apiKey?: string;
+  fetch?: typeof globalThis.fetch;
   modelId: string;
   system: string;
   messages: Array<ModelMessage>;
@@ -226,6 +227,7 @@ export interface StreamToolChatOptions {
 export const streamToolChat = ({
   baseURL,
   apiKey,
+  fetch,
   modelId,
   system,
   messages,
@@ -241,6 +243,7 @@ export const streamToolChat = ({
     name: 'backend-ai',
     baseURL,
     apiKey: apiKey || 'dummy',
+    fetch,
   });
   const model = wrapLanguageModel({
     model: provider.chatModel(modelId),
@@ -348,13 +351,15 @@ export const streamToolChat = ({
 export const probeToolCalling = async ({
   baseURL,
   apiKey,
+  fetch: fetchImpl = fetch,
   modelId,
 }: {
   baseURL: string;
   apiKey?: string;
+  fetch?: typeof globalThis.fetch;
   modelId: string;
 }): Promise<boolean> => {
-  const response = await fetch(
+  const response = await fetchImpl(
     `${baseURL.replace(/\/+$/, '')}/chat/completions`,
     {
       method: 'POST',
