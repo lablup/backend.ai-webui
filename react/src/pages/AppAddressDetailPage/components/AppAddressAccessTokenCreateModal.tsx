@@ -4,7 +4,6 @@
  */
 import type { AppAddressAccessTokenCreateModalMutation } from '../../../__generated__/AppAddressAccessTokenCreateModalMutation.graphql';
 import type { AppAddressAccessTokenCreateModalMyMutation } from '../../../__generated__/AppAddressAccessTokenCreateModalMyMutation.graphql';
-import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
 import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
@@ -198,29 +197,27 @@ const AppAddressAccessTokenCreateModal: React.FC<
         }}
         preserve={false}
       >
-        <BAIErrorBoundary>
-          {/* The apps are read on the first draw; nothing is sent meanwhile. */}
-          <Suspense fallback={<BAISkeleton />}>
-            <BAIFormItem
-              name={appField ? 'ingressId' : undefined}
-              label={t('appAddress.App')}
-              extra={t('appAddress.TokenAppScope')}
-              required={!!appField}
-              rules={
-                appField
-                  ? [
-                      {
-                        required: true,
-                        message: t('appAddress.SelectAppRequired'),
-                      },
-                    ]
-                  : undefined
-              }
-            >
-              {appField ?? <BAIText>{appLabel}</BAIText>}
-            </BAIFormItem>
-          </Suspense>
-        </BAIErrorBoundary>
+        {/* The apps are read on the first draw; nothing is sent meanwhile. */}
+        <Suspense fallback={<BAISkeleton />}>
+          <BAIFormItem
+            name={appField ? 'ingressId' : undefined}
+            label={t('appAddress.App')}
+            extra={t('appAddress.TokenAppScope')}
+            required={!!appField}
+            rules={
+              appField
+                ? [
+                    {
+                      required: true,
+                      message: t('appAddress.SelectAppRequired'),
+                    },
+                  ]
+                : undefined
+            }
+          >
+            {appField ?? <BAIText>{appLabel}</BAIText>}
+          </BAIFormItem>
+        </Suspense>
         <Form.Item noStyle dependencies={['usage']}>
           {({ getFieldValue }) => (
             <BAIFormItem
