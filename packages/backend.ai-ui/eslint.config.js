@@ -89,6 +89,18 @@ export default [
     },
   },
 
+  // Tests and stories are not in the production bundle (ADR 0075).
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/**/*.{test,stories,doc}.{ts,tsx}",
+      "src/**/{__test__,__tests__,__generated__}/**",
+    ],
+    rules: {
+      "bai/no-react-compiler-skip": "error",
+    },
+  },
+
   ...storybookPlugin.configs["flat/recommended"],
 
   {

@@ -12,6 +12,7 @@ import { useRef, useState } from 'react';
  * its ref in a layout effect. Prefer `useEventNotStable` in application code;
  * this util exists so the ported hooks keep ahooks' exact timing.
  */
+// eslint-disable-next-line bai/no-react-compiler-skip -- writes the ref during render on purpose, see the doc comment
 export function useLatest<T>(value: T) {
   const ref = useRef(value);
   // eslint-disable-next-line react-hooks/refs -- see the doc comment: ahooks' `useLatest` contract is a render-time refresh. Nothing reads this during render; it exists so callbacks invoked later see the newest value.

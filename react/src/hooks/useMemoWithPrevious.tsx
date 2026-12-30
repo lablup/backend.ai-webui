@@ -4,6 +4,7 @@
  */
 import { DependencyList, useEffect, useMemo, useRef, useState } from 'react';
 
+// eslint-disable-next-line bai/no-react-compiler-skip -- forwards the caller's dependency list
 export const useMemoWithPrevious = <T,>(
   factory: () => T,
   deps: DependencyList,

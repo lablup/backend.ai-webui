@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { transformSync } from "oxc-transform-react";
 
 // Project rules with ids of their own, so a rule can carry a suppressions baseline (ADR 0054).
 const memoHooks = new Set(["useMemo", "useCallback"]);
@@ -598,12 +599,129 @@ const noNestedComponent = {
   },
 };
 
+const hasNoMemoDirective = (node) => {
+  const body = node.type === "Program" ? node.body : node.body.body;
+  return (
+    Array.isArray(body) &&
+    body.some((statement) => statement.directive === "use no memo")
+  );
+};
+
+// The name the compiler selects a component or hook by (ADR 0061, Decision 2).
+const compiledName = /^(?:[A-Z]|use[A-Z0-9])/;
+
+// Runs the compiler of the build with its options (ADR 0061), so the two agree (ADR 0075).
+const noReactCompilerSkip = {
+  meta: {
+    type: "problem",
+    docs: {
+      description:
+        "Disallow components and hooks that the React Compiler leaves uncompiled.",
+    },
+    schema: [],
+    messages: {
+      skipped:
+        "The React Compiler leaves `{{name}}` uncompiled, so nothing in it is memoized. Line {{line}}: {{reason}} (.claude/rules/react-compiler-memoization.md, rule 8).",
+      skippedFile:
+        "The React Compiler leaves every component and hook in this file uncompiled because of this comment: {{reason}} (.claude/rules/react-compiler-memoization.md, rule 8).",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    const isCompiled = (fn) => compiledName.test(boundName(fn));
+    let optOuts = 0;
+    return {
+      ":function"(node) {
+        if (isCompiled(node) && hasNoMemoDirective(node)) optOuts += 1;
+      },
+      "Program:exit"() {
+        const { text } = sourceCode;
+        const { errors } = transformSync(context.physicalFilename, text, {
+          reactCompiler: { reportDiagnostics: true },
+        });
+        if (errors.length === 0) return;
+        const bytes = Buffer.from(text);
+        const comments = new Set(
+          sourceCode.getAllComments().map((comment) => comment.range[0]),
+        );
+        // The compiler counts UTF-8 bytes, ESLint counts UTF-16 units.
+        const diagnostics = errors
+          .filter(({ labels }) => labels?.length)
+          .map(({ message, labels }) => ({
+            message,
+            index: bytes.subarray(0, labels[0].start).toString().length,
+          }));
+        const reported = new Set();
+        for (const { message, index } of diagnostics) {
+          const functions = [];
+          for (
+            let node = sourceCode.getNodeByRangeIndex(index);
+            node;
+            node = node.parent
+          ) {
+            if (isFunction(node)) functions.unshift(node);
+          }
+          // A factory is not compiled itself, the component inside it is.
+          const compiled = functions.filter(isCompiled);
+          const fn = compiled[0] ?? functions[0];
+          const isOptedOut = compiled.some(hasNoMemoDirective);
+          const start = sourceCode.getLocFromIndex(index);
+          const reason = message.replace(/^\(BuildHIR::[^)]*\) /, "");
+          if (hasNoMemoDirective(sourceCode.ast)) continue;
+          // A disable comment repeats once per function it stops, opted out or
+          // not, so one that stops more than its own function stops the file.
+          const own = fn && !isOptedOut ? 1 : 0;
+          const stopsFile =
+            comments.has(index) &&
+            diagnostics.filter((other) => other.index === index).length >
+              optOuts + own;
+          if (stopsFile) {
+            if (reported.has(index)) continue;
+            reported.add(index);
+            context.report({
+              loc: { start, end: start },
+              messageId: "skippedFile",
+              data: { reason },
+            });
+            continue;
+          }
+          if (!fn || isOptedOut || reported.has(fn)) continue;
+          reported.add(fn);
+          let nameNode = fn;
+          while (
+            nameNode !== null &&
+            nameNode.type !== "VariableDeclarator" &&
+            !nameNode.id
+          ) {
+            nameNode = nameNode.parent;
+          }
+          const name = boundName(fn);
+          context.report({
+            loc: (name && nameNode?.id.loc) || {
+              start: fn.loc.start,
+              end: fn.loc.start,
+            },
+            messageId: "skipped",
+            data: { name: name ?? "this function", line: start.line, reason },
+          });
+        }
+      },
+    };
+  },
+};
+
 export const baiPlugin = {
   meta: {
     name: "eslint-plugin-bai",
-    // ESLint's cache keys a plugin by name@version, so the version follows this file's content.
+    // ESLint's cache keys a plugin by name@version, so the version follows this
+    // file's content and the compiler that no-react-compiler-skip runs.
     version: createHash("sha256")
       .update(readFileSync(new URL(import.meta.url)))
+      .update(
+        readFileSync(
+          new URL(import.meta.resolve("oxc-transform-react/package.json")),
+        ),
+      )
       .digest("hex")
       .slice(0, 12),
   },
@@ -612,6 +730,7 @@ export const baiPlugin = {
     "lodash-namespace-import": lodashNamespaceImport,
     "no-manual-memoization": noManualMemoization,
     "no-nested-component": noNestedComponent,
+    "no-react-compiler-skip": noReactCompilerSkip,
   },
 };
 

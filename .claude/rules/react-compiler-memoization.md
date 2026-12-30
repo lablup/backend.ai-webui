@@ -29,6 +29,19 @@ This project runs **React 19** (the exact version is the `react` pin in `pnpm-wo
 
    Put a one-line reason above the directive, which must be the body's first statement. Prefer `Form.useWatch` or a `Form.Item` with `shouldUpdate` (`form-store-ownership.md`) when you are rewriting the component anyway.
 
+8. **Keep the body compilable.** One construct the compiler does not support leaves the whole component or hook uncompiled, even when it sits in an event handler. The lint rule `bai/no-react-compiler-skip` (ADR 0075) runs the compiler on each file and reports the function with the compiler's reason:
+
+   | Reason                                                    | Write instead                                                                 |
+   | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
+   | `finally`, or `throw` inside `try`                        | `.then().catch().finally()` on the promise; keep the error handling as it was |
+   | `import()`, or `++` on a module variable                  | a module-level function                                                       |
+   | JSX, or a member of another parameter (`b = a.x`), as a default parameter value | `??` where the value is used: `icon={icon ?? <LogIn size="1em" />}` |
+   | `??=`, `++` on a variable a callback captures             | an `if` with an assignment, a value computed from the index                   |
+   | An `eslint-disable` for `react-hooks/exhaustive-deps` or `react-hooks/rules-of-hooks` | fix what it reports, or move that code into a hook of its own |
+   | A ref read or written during render                       | an effect or a handler                                                        |
+
+   When the body is compiled for the first time, check rule 7: a form value or the time read during render stops updating, and an unnamed `Form.Item` with only `dependencies` misses `setFieldsValue` (`form-store-ownership.md`). A hook whose job needs the construct, such as a ref that is its state, keeps it behind `// eslint-disable-next-line bai/no-react-compiler-skip -- <reason>`.
+
 ## Pattern
 
 ### ✅ Correct — plain functions, no directive
@@ -112,7 +125,7 @@ When editing a file that contains `useMemo` or `useCallback`:
 1. Unwrap each `useMemo(() => expr, deps)` into `const value = expr;`.
 2. Unwrap each `useCallback(fn, deps)` into the original function body, as a plain `const fn = (...)` or inline in JSX.
 3. Drop the `useMemo` / `useCallback` import if it becomes unused.
-4. Keep a usage that carries a `bai/no-manual-memoization` disable comment unless its reason no longer holds. The compiler skips a body with a `react-hooks/*` disable comment or a dynamic `import()`, so unwrapping there removes the memoization.
+4. Keep a usage that carries a `bai/no-manual-memoization` disable comment unless its reason no longer holds. The compiler skips a body with a disable comment for `react-hooks/exhaustive-deps` or `react-hooks/rules-of-hooks`, or a dynamic `import()`, so unwrapping there removes the memoization.
 5. Run `bash scripts/verify.sh` — the React Compiler is part of the build pipeline; if the compiler cannot safely memoize something (e.g., mutation in a closure), the lint rule `react-hooks/*` or the build itself will surface the problem.
 
 ## Verification
@@ -121,13 +134,14 @@ After editing a memoization-relevant file, confirm:
 
 - No `'use memo'` directive was added; a `'use no memo'` carries its one-line reason (rule 7).
 - No new `useMemo` or `useCallback` imports or calls were introduced; `bai/no-manual-memoization` reports any that were.
-- `bash scripts/verify.sh` passes — the compiler is exercised during `pnpm run lint` and the TypeScript build.
+- `bash scripts/verify.sh` passes — `bai/no-react-compiler-skip` runs the compiler in the `Lint` lane.
 - For hooks: existing call sites still behave correctly. The compiler's output is observably equivalent to the hand-rolled version in almost every case; if not, the compiler surfaces a diagnostic.
 
 ## Related
 
 - `use-effect-event.md` — companion rule for the `useEffectEvent` primitive used inside effects.
 - ADR 0061 — `docs/adr/0061-react-compiler-in-infer-mode.md`, the compiler mode and the `'use no memo'` opt-out.
+- ADR 0075 — `docs/adr/0075-lint-rule-for-functions-react-compiler-skips.md`, the lint rule behind rule 8.
 - ADR 0060 — `docs/adr/0060-lint-rule-for-manual-memoization-hooks.md`, the lint rule and the forms it reports.
 - `eslint-bulk-suppressions.md` — how the baseline shrinks (ADR 0054).
 - `CLAUDE.md` → "React Essentials" — project-wide React conventions.

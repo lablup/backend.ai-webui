@@ -306,6 +306,9 @@ catalogs:
     marked:
       specifier: ^16.4.2
       version: 16.4.2
+    oxc-transform-react:
+      specifier: ^0.152.0
+      version: 0.152.0
     prettier:
       specifier: ^3.9.6
       version: 3.9.6
@@ -934,7 +937,7 @@ importers:
         specifier: ^1.33.0
         version: 1.33.0
       oxc-transform-react:
-        specifier: ^0.152.0
+        specifier: 'catalog:'
         version: 0.152.0
       playwright:
         specifier: 1.58.2
@@ -999,6 +1002,9 @@ importers:
       eslint-plugin-react-hooks:
         specifier: 'catalog:'
         version: 7.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
+      oxc-transform-react:
+        specifier: 'catalog:'
+        version: 0.152.0
       typescript-eslint:
         specifier: 'catalog:'
         version: 8.66.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1307,7 +1313,7 @@ importers:
         specifier: ^1.33.0
         version: 1.33.0
       oxc-transform-react:
-        specifier: ^0.152.0
+        specifier: 'catalog:'
         version: 0.152.0
       oxc-transform-relay:
         specifier: ^0.154.0

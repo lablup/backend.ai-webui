@@ -12,6 +12,7 @@ export type ShouldUpdateFunc<T> = (prev?: T, next?: T) => boolean;
 
 const defaultShouldUpdate = <T>(a?: T, b?: T) => !Object.is(a, b);
 
+// eslint-disable-next-line bai/no-react-compiler-skip -- the refs are read and written during render on purpose, see the doc comment
 function usePrevious<T>(
   state: T,
   shouldUpdate: ShouldUpdateFunc<T> = defaultShouldUpdate,

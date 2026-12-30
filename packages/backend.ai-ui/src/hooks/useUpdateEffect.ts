@@ -12,6 +12,7 @@ import {
  * The extra mount-scoped effect resets the flag so react-refresh (and
  * StrictMode's double-invoke) re-arms the "first run is the mount" rule.
  */
+// eslint-disable-next-line bai/no-react-compiler-skip -- forwards the caller's dependency list
 function useUpdateEffect(effect: EffectCallback, deps?: DependencyList): void {
   const isMountedRef = useRef(false);
 

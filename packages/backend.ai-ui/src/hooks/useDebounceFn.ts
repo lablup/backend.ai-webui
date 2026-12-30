@@ -25,6 +25,7 @@ export interface DebounceOptions {
 
 type AnyFn = (...args: any[]) => any;
 
+// eslint-disable-next-line bai/no-react-compiler-skip -- hands a ref to the debounced function it creates during render
 function useDebounceFn<T extends AnyFn>(
   fn: T,
   options?: DebounceOptions,

@@ -21,6 +21,7 @@ type AnyFn = (...args: any[]) => any;
 
 // Annotated: the inferred `DebouncedFuncLeading` lives in `@types/lodash`, which this
 // package cannot name in its declarations (TS2883 in `vite:dts`).
+// eslint-disable-next-line bai/no-react-compiler-skip -- hands a ref to the throttled function it creates during render
 function useThrottleFn<T extends AnyFn>(
   fn: T,
   options?: ThrottleOptions,

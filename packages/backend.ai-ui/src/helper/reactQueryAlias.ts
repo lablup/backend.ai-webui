@@ -24,6 +24,7 @@ export const useTanMutation = useMutation;
  *
  * @returns {QueryResult<TQueryFnData, TError, TData>} The query result.
  */
+// eslint-disable-next-line bai/no-react-compiler-skip -- keeps the refetch promise in a ref it reads during render to suspend
 export const useSuspenseTanQuery = <
   TQueryFnData = unknown,
   TError = unknown,

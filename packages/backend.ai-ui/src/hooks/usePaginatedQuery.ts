@@ -9,6 +9,7 @@ type extraOptions<Result, ItemType> = {
   getTotal: (result: Result) => number | undefined;
   getId: (item: ItemType) => string | undefined | null;
 };
+// eslint-disable-next-line bai/no-react-compiler-skip -- reads the previous pages from a ref during render
 export function useLazyPaginatedQuery<
   T extends OperationType & {
     variables: { limit: number; offset: number };
