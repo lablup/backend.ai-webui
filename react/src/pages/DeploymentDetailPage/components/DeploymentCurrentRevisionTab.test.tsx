@@ -333,6 +333,26 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
     ]);
   });
 
+  it('finds a row by a label it shows next to its value', async () => {
+    renderTab({
+      ...REVISION,
+      clusterConfig: { mode: 'MULTI_NODE', size: 2 },
+      modelMountConfig: { ...REVISION.modelMountConfig, subpath: 'weights' },
+    });
+    await screen.findByText('deployment.step.ModelAndRuntime');
+    const search = screen.getByRole('textbox', {
+      name: 'deployment.revisionSettings.SearchSettings',
+    });
+
+    fireEvent.change(search, { target: { value: 'modelService.Subpath' } });
+    expect(Object.values(groupLabels()).flat()).toEqual([
+      'deployment.ModelFolder',
+    ]);
+
+    fireEvent.change(search, { target: { value: 'ContainersPerReplica' } });
+    expect(Object.values(groupLabels()).flat()).toEqual([TOTAL_LABEL]);
+  });
+
   it('narrows the groups to the settings whose label or value matches the search, and says when none does', async () => {
     renderTab();
     await screen.findByText('deployment.step.ModelAndRuntime');

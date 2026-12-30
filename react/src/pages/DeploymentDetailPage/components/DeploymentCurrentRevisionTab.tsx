@@ -172,6 +172,11 @@ const DeploymentCurrentRevisionTab: React.FC<
               ].join(' '),
             ),
             totalShmemText,
+            containersPerReplica > 1
+              ? t('deployment.revisionSettings.ContainersPerReplica', {
+                  containerCount: containersPerReplica,
+                })
+              : undefined,
           ].join(' '),
           children: (
             <BAIFlex direction="column" align="start" gap="xxs">

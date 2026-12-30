@@ -397,7 +397,8 @@ const DeploymentRevisionDetail: React.FC<{
       searchText: [
         mountConfig?.vfolder?.name ?? mountConfig?.vfolderId,
         mountConfig?.mountDestination,
-        mountConfig?.subpath,
+        mountConfig?.subpath &&
+          `${t('modelService.Subpath')}: ${mountConfig.subpath}`,
       ].join(' '),
       children: mountConfig?.vfolder ? (
         <BAIFlex direction="column" align="start">
