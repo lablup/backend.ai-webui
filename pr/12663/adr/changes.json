@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-project-access-tokens",
+  "baseSha": "36b18417f504132a23f4f1bea1ba9df735ca0f8a",
+  "headSha": "9065c7794ed46e07e1b683597676f81afa3453c7",
+  "adrs": [
+    {
+      "id": "0021",
+      "status": "modified",
+      "title": "Per-tab URL state for multi-tab pages",
+      "files": {
+        "en": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
