@@ -900,6 +900,51 @@ describe('AppAddressDetailPage', () => {
     }
   });
 
+  const refuseTime = async () => {
+    const opened = await openIssueDialog();
+    await chooseExpiry(opened, 4);
+    const timeInput = opened.dialog.getByRole('textbox', {
+      name: /TokenExpiryTime/,
+    });
+    await opened.user.clear(timeInput);
+    await opened.user.type(timeInput, '99:99');
+    return opened;
+  };
+
+  it('keeps refusing the time text when the custom expiry is chosen again', async () => {
+    const opened = await refuseTime();
+    await chooseExpiry(opened, 4);
+    await opened.user.click(
+      opened.dialog.getByRole('button', { name: 'button.Create' }),
+    );
+
+    expect(
+      await opened.dialog.findByText('appAddress.TokenExpiryOutOfRange'),
+    ).toBeInTheDocument();
+    expect(
+      opened.page.environment.mock
+        .getAllOperations()
+        .map((op) => op.request.node.params.name),
+    ).not.toContain('AppAddressAccessTokenCreateModalMutation');
+  });
+
+  it('issues for a preset after refused time text is left', async () => {
+    const opened = await refuseTime();
+    await chooseExpiry(opened, 2);
+    await opened.user.click(
+      opened.dialog.getByRole('button', { name: 'button.Create' }),
+    );
+    const mutation = await findMutation(
+      opened.page.environment,
+      'AppAddressAccessTokenCreateModalMutation',
+    );
+
+    expect(daysFromNow(mutation.request.variables.input.expiresAt)).toBeCloseTo(
+      90,
+      1,
+    );
+  });
+
   it('sends no more than 365 * 24 hours across a daylight saving change', async () => {
     vi.stubEnv('TZ', 'America/New_York');
     vi.useFakeTimers({ toFake: ['Date'] });

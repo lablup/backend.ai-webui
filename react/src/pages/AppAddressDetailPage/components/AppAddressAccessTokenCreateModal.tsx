@@ -152,11 +152,6 @@ const AppAddressAccessTokenCreateModal: React.FC<
           <BAISelect
             showSearch={false}
             aria-label={t('deployment.accessToken.Expiration')}
-            // The fields mount anew, with no refused text.
-            onChange={() => {
-              isDateRejected.current = false;
-              isTimeRejected.current = false;
-            }}
             options={[
               ...[7, 30, 90, MAX_DAYS].map((num) => ({
                 value: String(num),
