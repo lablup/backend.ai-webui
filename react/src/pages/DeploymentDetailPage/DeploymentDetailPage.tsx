@@ -580,12 +580,9 @@ const DeploymentDetailPage: React.FC = () => {
   const openAddRevisionFrom = (
     source: DeploymentAddRevisionModal_revisionSource$key,
   ) => {
-    // Its callers are plain clicks, and the modal suspends on the preset
-    // count: open it in a transition.
-    startTransition(() => {
-      setAddRevisionSourceFrgmt(source);
-      openAddRevision();
-    });
+    // Called from a button's action, so in a transition (ADR 0053).
+    setAddRevisionSourceFrgmt(source);
+    void openAddRevision();
   };
 
   const cannotUseModelServiceAlert = () => {

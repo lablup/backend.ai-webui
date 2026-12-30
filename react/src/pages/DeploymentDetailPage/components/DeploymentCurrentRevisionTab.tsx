@@ -246,7 +246,7 @@ const DeploymentCurrentRevisionTab: React.FC<
                 label={t('deployment.revisionSettings.EditAll')}
                 isDisabled={!!editDisabledReason}
                 tooltip={editDisabledReason}
-                onClick={() => onEditRevision(currentRevision)}
+                clickAction={async () => onEditRevision(currentRevision)}
               />
             </BAIFlex>
           </BAIFlex>

@@ -99,7 +99,8 @@ const DeploymentRevisionSettingGroups: React.FC<
               })}
               isDisabled={!!editDisabledReason}
               tooltip={editDisabledReason}
-              onClick={onEdit}
+              // The modal suspends on its preloaded preset count (ADR 0053).
+              clickAction={async () => onEdit()}
             >
               {t('button.Edit')}
             </Button>
