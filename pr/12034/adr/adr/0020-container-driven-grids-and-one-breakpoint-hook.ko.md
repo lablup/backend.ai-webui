@@ -5,7 +5,7 @@
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
 - 쓸 수 있는 폭에 따라 column 수가 바뀌는 layout은 `columns={{ minWidth, max }}`를 준 [container-driven](#용어) Astryx `Grid`다. 이 grid는 viewport가 아니라 자기 container의 폭에 맞춰 다시 배치되고, resize 때 JavaScript를 실행하지 않는다.
-- 폭이 바뀌어도 나뉨이 바뀌지 않는 layout은 `Grid columns={n}`, 또는 `GridSpan`을 둔 `Grid columns={24}`다. control 한 줄은 `HStack`이나 `BAIFlex`다.
+- 폭이 바뀌어도 나뉨이 바뀌지 않는 layout은 `Grid columns={n}`, 또는 `GridSpan`을 둔 `Grid columns={24}`다. control 한 줄은 `HStack`이나 `BAIFlex`다. 좁은 container에서 쌓이는 불균등 나뉨은 `HStack wrap="wrap"`에 나뉨 비율을 `flex`로 준 것이다(2절).
 - viewport에 따라 갈리는 [behaviour branch](#용어)는 `backend.ai-ui`의 `useBAIBreakpoint()`나 `useBAIActiveBreakpoint()`를 읽는다. 어떤 코드도 이 용도로 Astryx `useMediaQuery`를 부르지 않고, 두 branch를 모두 그린 뒤 CSS로 하나를 숨기지도 않는다.
 - breakpoint 숫자를 고정 폭으로 쓰는 코드는 `BAI_BREAKPOINTS.<step>`을 읽는다. `BAI_BREAKPOINTS.xs`는 `0`이므로 폭으로 쓰지 않는다.
 - 설정 화면 모양의 왼쪽 rail은 가로 `TabList`가 아니라 `Layout` + `LayoutPanel` + `List` 조합이고, `md` 미만에서는 drill-down이 된다(6절).
@@ -25,6 +25,7 @@ flowchart TD
   q1{"폭에 따라 무엇이 바뀌는가"}
   r1["R1: minWidth와 max를 준 Grid columns"]
   r2["R2: 숫자 Grid columns, GridSpan, 또는 HStack"]
+  r2w["R2: 비율을 flex로 준 HStack wrap"]
   r3["R3: useBAIBreakpoint 또는 useBAIActiveBreakpoint"]
   r4["R4: BAI_BREAKPOINTS step 값"]
   css["브라우저 CSS grid"]
@@ -32,10 +33,12 @@ flowchart TD
   need -- "묻는다" --> q1
   q1 -- "균일한 grid의 track 수" --> r1
   q1 -- "아무것도, 나뉨이 고정" --> r2
+  q1 -- "불균등 나뉨이 좁을 때 쌓임" --> r2w
   q1 -- "mount할 component, mode, 글자 format" --> r3
   q1 -- "breakpoint에서 빌린 고정 폭" --> r4
   r1 -- "최소 minWidth인 auto-fill track" --> css
   r2 -- "정확히 n개 track" --> css
+  r2w -- "basis보다 좁으면 줄바꿈하는 flex item" --> css
   r3 -- "step마다 media query, render 중에 읽음" --> mm
 ```
 
@@ -66,7 +69,7 @@ flowchart TD
 
 - **Equal columns**: 폭이 바뀌어도 바뀌지 않는 나뉨은 `Grid columns={n}`이다. 숫자 `columns`는 모든 폭에서 정확히 n개 track을 만들고 다시 배치되지 않는다.
 - **Unequal columns**: 폭이 섞인 나뉨은 `Grid columns={24}`에 항목마다 `GridSpan columns={k}`를 하나씩 둔 것이다.
-- **Unequal columns that stack**: 좁은 container에서 한 column으로 쌓이는 불균등 나뉨은 `HStack wrap="wrap"`에 column마다 `StackItem`을 하나씩 두고, 각 `flex`의 grow 값과 basis를 나뉨 비율대로 준 것이다. `DeploymentDetailPage.tsx`의 Events 탭이 `2 1 640px`와 `1 1 320px`로 이렇게 한다. 두 비율이 같으므로 한 줄에서는 나뉨이 정확히 유지되고, container가 basis와 gap을 더한 폭보다 좁아지면 첫 항목을 위로 해서 쌓인다.
+- **Unequal columns that stack**: R2에서 폭에 따라 바뀌는 경우는 이것 하나다. 균일한 grid가 아니어서 R1에 해당하지 않는다. 좁은 container에서 한 column으로 쌓이는 불균등 나뉨은 `HStack wrap="wrap"`에 column마다 `StackItem`을 하나씩 두고, 각 `flex`의 grow 값과 basis를 나뉨 비율대로 준 것이다. `DeploymentDetailPage.tsx`의 Events 탭이 `2 1 640px`와 `1 1 320px`로 이렇게 한다. 두 비율이 같으므로 한 줄에서는 나뉨이 정확히 유지되고, container가 basis와 gap을 더한 폭보다 좁아지면 첫 항목을 위로 해서 쌓인다.
 - **One row**: control 한 줄은 grid가 아니라 `gap`을 준 `HStack`이나 기존 `BAIFlex`다.
 
 ### 3. R3 — behaviour branch는 BUI breakpoint hook을 읽는다

@@ -137,7 +137,7 @@ flowchart TD
 ### 8. widget tab은 tab key만 URL에 둔다
 
 - **Tab key**: detail page 안의 tab 달린 card는 `tab`이 아니라 card 이름을 딴 key 아래에 `history: 'replace'`로 tab을 저장한다. `DeploymentRevisionCard`는 `revisionTab`을 쓴다.
-- **Table state**: 새 widget tab은 filter, order, pagination을 React state에 두고, pagination에는 `useBAIPaginationOptionState`를 쓴다. `DeploymentAuditLogTab`과 `DeploymentAutoScalingCard`가 이렇게 한다.
+- **Table state**: 새 widget tab은 filter, order, pagination을 React state에 두고, pagination에는 `useBAIPaginationOptionState`를 쓴다. `DeploymentAuditLogTab`이 이렇게 한다.
 - **Existing URL keys**: `DeploymentRevisionHistoryTab`(`rv*` key)과 `DeploymentReplicasCard`(`r*` key)는 아직 table 상태를 deployment detail URL에 쓴다. 두 component의 prefix가 서로를 갈라 놓으며, 2절이 이것을 요구한다.
 
 ### 9. 설정 rail과 drawer tab은 search param을 쓰지 않는다
