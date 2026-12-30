@@ -6,7 +6,7 @@ import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import type { ResourceGroupSettingModalTestQuery } from '../../../__generated__/ResourceGroupSettingModalTestQuery.graphql';
 import { BAIApp } from '../../../app-shim';
-import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
+import type { SFTPProxyMapState } from '../hooks/useSFTPResourceGroups';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
@@ -74,11 +74,9 @@ vi.mock('../../../hooks', async (importOriginal) => {
   };
 });
 
-vi.mock('../../../hooks/useSFTPResourceGroups', async (importOriginal) => {
+vi.mock('../hooks/useSFTPResourceGroups', async (importOriginal) => {
   const originalModule =
-    await importOriginal<
-      typeof import('../../../hooks/useSFTPResourceGroups')
-    >();
+    await importOriginal<typeof import('../hooks/useSFTPResourceGroups')>();
   return {
     ...originalModule,
     useSFTPResourceGroups: () => ({ applyGroupProxyDelta }),

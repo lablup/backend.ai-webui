@@ -15,10 +15,8 @@ prefixed class, and the Astryx table has no measure row.
 
 - A `.ant-*` locator matches **zero** elements. It does not fail loudly: it burns its whole
   timeout and then reports a generic "element not found".
-- **Never add one.** A few remain in shared helpers and old specs
-  (`git grep -n '\.ant-' -- e2e`; #12109 removes them). When you touch a spec or POM class
-  that contains one, fix it in the same change. The replacements are in
-  [What replaced what](#what-replaced-what).
+- **Never add one.** None is left in `e2e/` (#12109); `git grep -n '\.ant-' -- e2e` prints
+  only comments. The replacements are in [What replaced what](#what-replaced-what).
 
 ---
 
@@ -491,17 +489,11 @@ resource groups, deployments, folders, Prometheus presets and roles.
 
 `e2e/utils/test-util-antd.ts` — the filename is historical; treat it as "shared DOM helpers".
 
-| Helper                                                                    | State                                                                           |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `getFormItemControlByLabel(page, label)`                                  | current — `.uic-form-item` based                                                |
-| `getNotificationMessageBox(page)` / `getNotificationDescriptionBox(page)` | current — testid based                                                          |
-| `getMenuItem(page, name)`                                                 | current — `getByRole('link', { exact: true })`                                  |
-| `checkActiveTab(tabs, name)`                                              | **stale** (`.ant-tabs-tab-active`) — use `getByRole('tab', { selected: true })` |
-| `getTableHeaders(locator)` / `findColumnIndex(table, title)`              | **stale** (`.ant-table-thead th`) — use `getByRole('columnheader')`             |
-| `getCardItemByCardTitle(page, title)`                                     | **stale** (`.ant-card`) — scope by heading or testid                            |
-
-Fix a stale helper (and its call sites) when your change depends on it; do not build new tests
-on one.
+| Helper                                                                    | State                                          |
+| ------------------------------------------------------------------------- | ---------------------------------------------- |
+| `getFormItemControlByLabel(page, label)`                                  | current — `.uic-form-item` based               |
+| `getNotificationMessageBox(page)` / `getNotificationDescriptionBox(page)` | current — testid based                         |
+| `getMenuItem(page, name)`                                                 | current — `getByRole('link', { exact: true })` |
 
 ---
 

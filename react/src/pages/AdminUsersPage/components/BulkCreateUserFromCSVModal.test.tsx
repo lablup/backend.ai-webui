@@ -55,11 +55,11 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 
 // The global-default selectors run their own queries, outside this test.
 vi.mock('../../../components/ProjectSelect', () => ({ default: () => null }));
-vi.mock('../../../components/UserResourcePolicySelect', () => ({
+vi.mock('./UserResourcePolicySelect', () => ({
   default: () => null,
 }));
 
-vi.mock('../../../components/BAIPanelItem', async () => {
+vi.mock('./BAIPanelItem', async () => {
   const React = await import('react');
   return {
     default: ({ title, value }: { title: string; value: number }) =>

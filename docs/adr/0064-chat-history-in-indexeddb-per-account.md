@@ -107,7 +107,7 @@ flowchart LR
 
 - #12271 — the issue of this decision.
 - #7959 — the issue about chats that no longer fit the localStorage limit.
-- `react/src/components/Chat/chatHistoryDB.ts`, `react/src/components/Chat/chatHistoryStore.ts` — the code of this decision.
+- `react/src/pages/ChatPage/components/Chat/chatHistoryDB.ts`, `react/src/pages/ChatPage/components/Chat/chatHistoryStore.ts` — the code of this decision.
 - [Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) — the browser limits.
 - Decided 2026-12-24.
 
