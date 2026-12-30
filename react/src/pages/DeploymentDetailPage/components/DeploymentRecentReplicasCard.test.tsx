@@ -24,20 +24,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 
-// `t` returns the key, plus the interpolated revision number when one is passed.
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { revisionNumber?: number }) =>
-      options?.revisionNumber === undefined
-        ? key
-        : `${key}:${options.revisionNumber}`,
+    t: (key: string) => key,
     i18n: { language: 'en', changeLanguage: () => new Promise(() => {}) },
   }),
-}));
-
-vi.mock('../../../hooks/useBAISetting', () => ({
-  useBAISettingUserState: () => [undefined, vi.fn()],
-  useHasStoredUserSetting: () => false,
 }));
 
 vi.mock('../../../components/AutoUpdateFetchKeyButton', async () => {

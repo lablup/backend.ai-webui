@@ -62,6 +62,8 @@ const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
       <BAIErrorBoundary resetKeys={[deferredFetchKey]}>
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentEventList
+            // The search box keeps its own text: start it again for another deployment.
+            key={deploymentId}
             deploymentId={deploymentId}
             fetchKey={deferredFetchKey}
           />
