@@ -51,3 +51,12 @@ test.fixme(
   },
   async () => {},
 );
+
+test.fixme(
+  'User can issue an access token of an app',
+  {
+    tag: ['@scenario', '@sc:app-address.issue-token'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);

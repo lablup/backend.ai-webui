@@ -6,6 +6,7 @@ import type { AppAddressDetail_frontend$key } from '../../../__generated__/AppAd
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { useTabQuerySnapshot } from '../../../hooks';
 import { FRONTEND_STATE_COLORS } from '../../AdminIngressGatewayGroupDetailPage/helper/frontendStateColors';
+import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
 import AppAddressAccessTokensTab from './AppAddressAccessTokensTab';
 import AppAddressActions from './AppAddressActions';
 import AppAddressIngressGatewayTab from './AppAddressIngressGatewayTab';
@@ -28,12 +29,14 @@ interface AppAddressDetailProps {
   onUpdated: () => void;
   /** `returnPath` is the target's page, where to go once the address is gone. */
   onReleased: (returnPath: string) => void;
+  onTokenIssued: (issued: IssuedAccessToken) => void;
 }
 
 const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
   frontendFrgmt,
   onUpdated,
   onReleased,
+  onTokenIssued,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -93,7 +96,10 @@ const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
             {currentTab === 'overview' ? (
               <AppAddressOverview frontendFrgmt={frontend} />
             ) : currentTab === 'access-tokens' ? (
-              <AppAddressAccessTokensTab frontendFrgmt={frontend} />
+              <AppAddressAccessTokensTab
+                frontendFrgmt={frontend}
+                onTokenIssued={onTokenIssued}
+              />
             ) : (
               <AppAddressIngressGatewayTab frontendFrgmt={frontend} />
             )}

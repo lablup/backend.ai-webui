@@ -8,6 +8,7 @@
 - The title, state and tabs draw from the frontend alone. Each tab and `AppAddressActions` reads the rest itself, so only the tab body shows a skeleton and no button shows before the permission is known.
 - The page reads the frontend again while its state is `PENDING` or `RELEASING`, with `fetchQuery` so a failed read keeps the screen. It is not a `Node`, so `useStatusPolling` (ADR 0055) does not apply.
 - Edit (name and port, only changed values) and release show only for a deployment's address, to a caller holding `UPDATE` on that deployment (`myHeldPermissions`); both are off while releasing or while the deployment stops.
-- The token tab reads `ingress(id: ingressId)`, so a deployment's and a session's address behave alike; delete shows only with `UPDATE` on the ingress, and a token with no expiry cannot be deleted.
+- The token tab reads `ingress(id: ingressId)`, so a deployment's and a session's address behave alike; issue and delete show only with `UPDATE` on the ingress, and a token with no expiry cannot be deleted.
+- A token text is answered once. It is blanked in the Relay store, and its dialog is the page's own, so a new or failed read of the address does not close it.
 - A refused read of the ingress is shown inside the token tab; other errors reach the tab's error boundary.
 - After a release from this page, the page goes to the deployment once the address is gone. A failed read after a change is retried.

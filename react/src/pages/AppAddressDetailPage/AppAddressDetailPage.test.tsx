@@ -664,9 +664,10 @@ describe('AppAddressDetailPage', () => {
       name: 'appAddress.DeleteToken',
     });
     expect(button).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.hover(button);
     expect(
-      screen.getByText('appAddress.TokenNotDeletable'),
-    ).toBeInTheDocument();
+      (await screen.findAllByText('appAddress.TokenNotDeletable')).length,
+    ).toBeGreaterThan(0);
   });
 
   it('deletes a token after the text is typed, then reads again', async () => {
@@ -719,4 +720,181 @@ describe('AppAddressDetailPage', () => {
     );
     expect(operation.request.variables).toMatchObject({ offset: 10 });
   });
+
+  const openIssueDialog = async (state: PageState = {}) => {
+    const user = userEvent.setup();
+    const page = await renderPage(state, { tab: 'access-tokens' });
+    const dialog = await openDialog(user, /appAddress.CreateToken/);
+    return { user, page, dialog };
+  };
+
+  const issue = async (state: PageState = {}) => {
+    const opened = await openIssueDialog(state);
+    await opened.user.click(
+      opened.dialog.getByRole('button', { name: 'button.Create' }),
+    );
+    const mutation = await findMutation(
+      opened.page.environment,
+      'AppAddressAccessTokenCreateModalMutation',
+    );
+    return { ...opened, mutation };
+  };
+
+  const answerToken = async (
+    environment: RelayMockEnvironment,
+    mutation: OperationDescriptor,
+  ) => {
+    await act(async () => {
+      environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation, {
+          CreateIngressAccessTokenPayload: () => ({ token: 'secret-token' }),
+        }),
+      );
+    });
+  };
+
+  const daysFromNow = (iso: string) =>
+    (new Date(iso).getTime() - Date.now()) / 86_400_000;
+
+  it('issues for 90 days by default, shows the token once and reads again', async () => {
+    const { user, page, dialog, mutation } = await issue();
+    expect(
+      dialog.getByText('qwen3, appAddress.FirstPortOfRevision'),
+    ).toBeInTheDocument();
+    expect(mutation.request.variables.ingressId).toBe(INGRESS_ID);
+    expect(daysFromNow(mutation.request.variables.input.expiresAt)).toBeCloseTo(
+      90,
+      1,
+    );
+
+    page.state.tokens = [
+      { ...TOKENS[0], fieldId: '00000000-0000-0000-0000-00000000000c' },
+    ];
+    await answerToken(page.environment, mutation);
+    expect(await screen.findByText('secret-token')).toBeInTheDocument();
+    expect(
+      JSON.stringify(page.environment.getStore().getSource().toJSON()),
+    ).not.toContain('secret-token');
+    await resolvePending(
+      page.environment,
+      'AppAddressAccessTokensTabQuery',
+      page.resolveDetail,
+    );
+    expect(
+      await screen.findByText('00000000-0000-0000-0000-00000000000c'),
+    ).toBeInTheDocument();
+
+    const tokenDialog = screen
+      .getByText('secret-token')
+      .closest<HTMLElement>('dialog, [role="dialog"]')!;
+    await user.click(
+      within(tokenDialog).getByRole('button', { name: /close/i }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText('secret-token')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('keeps the dialog with the reason when issuing is refused', async () => {
+    const { page, dialog, mutation } = await issue();
+
+    await act(async () => {
+      page.environment.mock.reject(
+        mutation,
+        new Error('the deployment is being terminated'),
+      );
+    });
+
+    expect(
+      await dialog.findByText(/the deployment is being terminated/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it.each(['2000-01-01', '2999-01-01'])(
+    'does not issue with the custom expiry %s',
+    async (date) => {
+      const { user, page, dialog } = await openIssueDialog();
+      await user.click(
+        dialog.getByRole('combobox', {
+          name: 'deployment.accessToken.Expiration',
+        }),
+      );
+      await user.click(
+        await screen.findByRole('option', {
+          name: 'deployment.accessToken.CustomExpiration',
+        }),
+      );
+      const [dateInput] = dialog.getAllByRole('combobox', {
+        name: /CustomExpiration/,
+      });
+      await user.clear(dateInput);
+      await user.type(dateInput, `${date}{Enter}`);
+      await user.click(dialog.getByRole('button', { name: 'button.Create' }));
+
+      expect(
+        await dialog.findByText('appAddress.TokenExpiryOutOfRange'),
+      ).toBeInTheDocument();
+      expect(
+        page.environment.mock
+          .getAllOperations()
+          .map((op) => op.request.node.params.name),
+      ).not.toContain('AppAddressAccessTokenCreateModalMutation');
+    },
+  );
+
+  it('sends a year a little short of the limit', async () => {
+    const { user, page, dialog } = await openIssueDialog();
+    await user.click(
+      dialog.getByRole('combobox', {
+        name: 'deployment.accessToken.Expiration',
+      }),
+    );
+    // 7, 30, 90 and 365 days, then the custom one.
+    await user.click((await screen.findAllByRole('option'))[3]);
+    await user.click(dialog.getByRole('button', { name: 'button.Create' }));
+    const mutation = await findMutation(
+      page.environment,
+      'AppAddressAccessTokenCreateModalMutation',
+    );
+
+    const days = daysFromNow(mutation.request.variables.input.expiresAt);
+    expect(days).toBeLessThan(365);
+    expect(days).toBeGreaterThan(364.9);
+  });
+
+  it.each(['missing', 'failed'])(
+    'keeps the new token open when the address read is %s',
+    async (outcome) => {
+      const { page, mutation } = await issue({ state: 'PENDING' });
+      await answerToken(page.environment, mutation);
+      expect(await screen.findByText('secret-token')).toBeInTheDocument();
+
+      let read: OperationDescriptor | undefined;
+      await waitFor(
+        () => {
+          read = page.environment.mock
+            .getAllOperations()
+            .find(
+              (op) =>
+                op.request.node.params.name === 'AppAddressDetailPageQuery',
+            );
+          expect(read).toBeDefined();
+        },
+        { timeout: 7000 },
+      );
+      await act(async () => {
+        if (outcome === 'missing') {
+          page.state.isMissing = true;
+          page.environment.mock.resolve(read!, page.resolvePage(read!));
+        } else {
+          page.environment.mock.reject(read!, new Error('network'));
+        }
+      });
+
+      expect(screen.getByText('secret-token')).toBeInTheDocument();
+    },
+    15000,
+  );
 });

@@ -6368,6 +6368,30 @@ input CreateIdleCheckerInput {
 }
 
 """
+Added in 27.01.0. Input for creating an access token of an ingress.
+"""
+input CreateIngressAccessTokenInput {
+  """
+  Time the token expires: after now and at most 365 days from now. Leave it out for 90 days from now.
+  """
+  expiresAt: DateTime = null
+}
+
+"""
+Added in 27.01.0. The new access token and its token text.
+"""
+type CreateIngressAccessTokenPayload {
+  """
+  The access token.
+  """
+  accessToken: IngressAccessToken!
+  """
+  The token text. It is shown once.
+  """
+  token: String!
+}
+
+"""
 Added in 27.01.0. Input for creating an ingress frontend of a deployment.
 """
 input CreateIngressFrontendInput {
@@ -14351,6 +14375,11 @@ type Mutation {
   Added in 27.01.0. Delete an ingress gateway group for good, with its relations to domains and projects. The row is removed inside the request and the answer is its value just before. The caller needs the hard delete permission on the ingress gateway group. A default group, and a group with an ingress frontend or an ingress gateway, answer a conflict.
   """
   purgeIngressGatewayGroup(id: UUID!): IngressGatewayGroup!
+
+  """
+  Added in 27.01.0. Create an access token of an ingress, valid on each address of the ingress. The caller needs the update permission on the ingress. The token text is in the answer once. A time that is not after now or is more than 365 days from now answers a bad request. An ingress being deleted and one whose session or deployment is terminated or being terminated answer a conflict.
+  """
+  createIngressAccessToken(ingressId: UUID!, input: CreateIngressAccessTokenInput!): CreateIngressAccessTokenPayload!
 
   """
   Added in 27.01.0. Create an ingress frontend of a deployment, waiting to be applied. The caller needs the update permission of the deployment. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field. A port the active revision does not have, a port outside the pool of the ingress gateway group and an ingress gateway group that is not allowed answer a bad request.

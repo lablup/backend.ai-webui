@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7dc5039dd8581fcf365957b495a6c85b>>
+ * @generated SignedSource<<ca4f7336faa2db7c4b21477dddff8cbb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,12 +17,17 @@ export type IngressAccessTokenOrderBy = {
   expiresAt?: OrderDirection | null | undefined;
 };
 export type AppAddressAccessTokensTabQuery$variables = {
+  entityId: string;
   ingressId: string;
+  isDeployment: boolean;
   limit: number;
   offset: number;
   orderBy?: ReadonlyArray<IngressAccessTokenOrderBy> | null | undefined;
 };
 export type AppAddressAccessTokensTabQuery$data = {
+  readonly deployment?: {
+    readonly name: string;
+  } | null | undefined;
   readonly ingress: Result<{
     readonly accessTokens: {
       readonly items: ReadonlyArray<{
@@ -38,6 +43,9 @@ export type AppAddressAccessTokensTabQuery$data = {
       readonly permissions: ReadonlyArray<PermissionBit>;
     }>;
   };
+  readonly session?: {
+    readonly name: string;
+  } | null | undefined;
 };
 export type AppAddressAccessTokensTabQuery = {
   response: AppAddressAccessTokensTabQuery$data;
@@ -45,36 +53,44 @@ export type AppAddressAccessTokensTabQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "ingressId"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "limit"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "offset"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "orderBy"
-  }
-],
-v1 = [
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "entityId"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "ingressId"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "isDeployment"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "limit"
+},
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "offset"
+},
+v5 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "orderBy"
+},
+v6 = [
   {
     "kind": "Variable",
     "name": "id",
     "variableName": "ingressId"
   }
 ],
-v2 = {
+v7 = {
   "alias": null,
   "args": [
     {
@@ -140,7 +156,24 @@ v2 = {
   ],
   "storageKey": null
 },
-v3 = {
+v8 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "entityId"
+  }
+],
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v10 = [
+  (v9/*: any*/)
+],
+v11 = {
   "alias": null,
   "args": [
     {
@@ -202,10 +235,28 @@ v3 = {
     }
   ],
   "storageKey": null
-};
+},
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v13 = [
+  (v9/*: any*/),
+  (v12/*: any*/)
+];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v4/*: any*/),
+      (v5/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "AppAddressAccessTokensTabQuery",
@@ -214,62 +265,139 @@ return {
         "kind": "CatchField",
         "field": {
           "alias": null,
-          "args": (v1/*: any*/),
+          "args": (v6/*: any*/),
           "concreteType": "Ingress",
           "kind": "LinkedField",
           "name": "ingress",
           "plural": false,
           "selections": [
-            (v2/*: any*/)
+            (v7/*: any*/)
           ],
           "storageKey": null
         },
         "to": "RESULT"
       },
-      (v3/*: any*/)
+      {
+        "condition": "isDeployment",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v8/*: any*/),
+              "concreteType": "Deployment",
+              "kind": "LinkedField",
+              "name": "deployment",
+              "plural": false,
+              "selections": (v10/*: any*/),
+              "storageKey": null
+            },
+            "to": "NULL"
+          }
+        ]
+      },
+      {
+        "condition": "isDeployment",
+        "kind": "Condition",
+        "passingValue": false,
+        "selections": [
+          {
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v8/*: any*/),
+              "concreteType": "Session",
+              "kind": "LinkedField",
+              "name": "session",
+              "plural": false,
+              "selections": (v10/*: any*/),
+              "storageKey": null
+            },
+            "to": "NULL"
+          }
+        ]
+      },
+      (v11/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v0/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v4/*: any*/),
+      (v5/*: any*/)
+    ],
     "kind": "Operation",
     "name": "AppAddressAccessTokensTabQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": (v6/*: any*/),
         "concreteType": "Ingress",
         "kind": "LinkedField",
         "name": "ingress",
         "plural": false,
         "selections": [
-          (v2/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
+          (v7/*: any*/),
+          (v12/*: any*/)
         ],
         "storageKey": null
       },
-      (v3/*: any*/)
+      {
+        "condition": "isDeployment",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v8/*: any*/),
+            "concreteType": "Deployment",
+            "kind": "LinkedField",
+            "name": "deployment",
+            "plural": false,
+            "selections": (v13/*: any*/),
+            "storageKey": null
+          }
+        ]
+      },
+      {
+        "condition": "isDeployment",
+        "kind": "Condition",
+        "passingValue": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v8/*: any*/),
+            "concreteType": "Session",
+            "kind": "LinkedField",
+            "name": "session",
+            "plural": false,
+            "selections": (v13/*: any*/),
+            "storageKey": null
+          }
+        ]
+      },
+      (v11/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "b636034afbd784d9699ede2ab80d2bb7",
+    "cacheID": "061e6b16e03403512fc17cfab40e954c",
     "id": null,
     "metadata": {},
     "name": "AppAddressAccessTokensTabQuery",
     "operationKind": "query",
-    "text": "query AppAddressAccessTokensTabQuery(\n  $ingressId: UUID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressAccessTokenOrderBy!]\n) {\n  ingress(id: $ingressId) {\n    accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        expiresAt\n        createdAt\n      }\n    }\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
+    "text": "query AppAddressAccessTokensTabQuery(\n  $ingressId: UUID!\n  $entityId: UUID!\n  $isDeployment: Boolean!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressAccessTokenOrderBy!]\n) {\n  ingress(id: $ingressId) {\n    accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        expiresAt\n        createdAt\n      }\n    }\n    id\n  }\n  deployment(id: $entityId) @include(if: $isDeployment) {\n    name\n    id\n  }\n  session(id: $entityId) @skip(if: $isDeployment) {\n    name\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "caa62ddd325a1e2b0737f71460ac0ad7";
+(node as any).hash = "1a84aca4f24e4ca42b12ccf7703b9240";
 
 export default node;

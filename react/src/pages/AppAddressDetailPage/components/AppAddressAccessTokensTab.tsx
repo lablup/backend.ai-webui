@@ -12,20 +12,24 @@ import { App } from '../../../app-shim';
 import { getErrorCode } from '../../../helper/forbiddenError';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
+import AppAddressAccessTokenCreateModal from './AppAddressAccessTokenCreateModal';
+import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
 import {
   BAIAlert,
   BAIBadge,
+  BAIButton,
   BAIDeleteConfirmModal,
   BAIFlex,
   BAINameActionCell,
   BAITable,
   BAIText,
+  BAIUnmountAfterClose,
   isPermissionDeniedCode,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { Trash2 } from 'lucide-react';
+import { PlusIcon, Trash2 } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -37,21 +41,28 @@ import {
 
 interface AppAddressAccessTokensTabProps {
   frontendFrgmt: AppAddressAccessTokensTab_frontend$key;
+  onTokenIssued: (issued: IssuedAccessToken) => void;
 }
 
 const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
   frontendFrgmt,
+  onTokenIssued,
 }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [isIssuing, setIsIssuing] = useState(false);
 
   const frontend = useFragment(
     graphql`
       fragment AppAddressAccessTokensTab_frontend on IngressFrontend {
         ingressId
+        entityType
+        entityId
+        appName
+        targetPort
         ingressGatewayGroupPurpose
       }
     `,
@@ -65,54 +76,70 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
     order: '-createdAt',
     orderFields: ['createdAt', 'expiresAt'],
   });
+  const isDeployment = frontend.entityType === 'deployment';
   const variables = {
     ingressId: frontend.ingressId,
+    entityId: frontend.entityId,
+    isDeployment,
     limit: page.variables.limit,
     offset: page.variables.offset,
     orderBy: page.variables.orderBy,
   };
   const deferredVariables = useDeferredValue(variables);
 
-  const { ingress: result, myHeldPermissions } =
-    useLazyLoadQuery<AppAddressAccessTokensTabQuery>(
-      graphql`
-        query AppAddressAccessTokensTabQuery(
-          $ingressId: UUID!
-          $limit: Int!
-          $offset: Int!
-          $orderBy: [IngressAccessTokenOrderBy!]
-        ) {
-          ingress(id: $ingressId) @catch {
-            accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {
-              totalCount
-              items {
-                fieldId
-                expiresAt
-                createdAt
-              }
-            }
-          }
-          # The server's own decision for issuing and deleting a token.
-          myHeldPermissions(
-            input: {
-              items: [
-                {
-                  scopeType: "ingress"
-                  scopeId: $ingressId
-                  entityType: "ingress"
-                }
-              ]
-            }
-          ) {
+  const {
+    ingress: result,
+    myHeldPermissions,
+    deployment,
+    session,
+  } = useLazyLoadQuery<AppAddressAccessTokensTabQuery>(
+    graphql`
+      query AppAddressAccessTokensTabQuery(
+        $ingressId: UUID!
+        $entityId: UUID!
+        $isDeployment: Boolean!
+        $limit: Int!
+        $offset: Int!
+        $orderBy: [IngressAccessTokenOrderBy!]
+      ) {
+        ingress(id: $ingressId) @catch {
+          accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {
+            totalCount
             items {
-              permissions
+              fieldId
+              expiresAt
+              createdAt
             }
           }
         }
-      `,
-      deferredVariables,
-      page.queryOptions,
-    );
+        # The names the issue dialog shows.
+        deployment(id: $entityId) @include(if: $isDeployment) @catch(to: NULL) {
+          name
+        }
+        session(id: $entityId) @skip(if: $isDeployment) @catch(to: NULL) {
+          name
+        }
+        # The server's own decision for issuing and deleting a token.
+        myHeldPermissions(
+          input: {
+            items: [
+              {
+                scopeType: "ingress"
+                scopeId: $ingressId
+                entityType: "ingress"
+              }
+            ]
+          }
+        ) {
+          items {
+            permissions
+          }
+        }
+      }
+    `,
+    deferredVariables,
+    page.queryOptions,
+  );
 
   const [commitDelete, isDeleting] =
     useMutation<AppAddressAccessTokensTabDeleteMutation>(graphql`
@@ -159,8 +186,31 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
     );
   }
 
+  // The target's name, and the port or the app of the address.
+  const appLabel = [
+    (isDeployment ? deployment : session)?.name ?? frontend.entityId,
+    !isDeployment
+      ? frontend.appName
+      : frontend.targetPort
+        ? t('ingressGatewayGroup.PortNumber', { port: frontend.targetPort })
+        : t('appAddress.FirstPortOfRevision'),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
+      {canManage ? (
+        <BAIFlex justify="end">
+          <BAIButton
+            type="primary"
+            icon={<PlusIcon />}
+            onClick={() => setIsIssuing(true)}
+          >
+            {t('appAddress.CreateToken')}
+          </BAIButton>
+        </BAIFlex>
+      ) : null}
       <BAIText type="secondary">{t('appAddress.TokenNotice')}</BAIText>
       {frontend.ingressGatewayGroupPurpose === 'PUBLIC' ? (
         <BAIAlert
@@ -267,6 +317,18 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
         }}
         onCancel={() => setDeletingId(null)}
       />
+      <BAIUnmountAfterClose>
+        <AppAddressAccessTokenCreateModal
+          open={isIssuing}
+          ingressId={frontend.ingressId}
+          appLabel={appLabel}
+          onRequestClose={() => setIsIssuing(false)}
+          onIssued={(issued) => {
+            onTokenIssued(issued);
+            page.updateFetchKey();
+          }}
+        />
+      </BAIUnmountAfterClose>
     </BAIFlex>
   );
 };
