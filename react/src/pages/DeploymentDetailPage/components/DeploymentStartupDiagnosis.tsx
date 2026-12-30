@@ -65,6 +65,11 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
           entityId
           currentRevisionId
           deployingRevisionId
+          currentRevision {
+            id
+            fieldId
+            revisionNumber
+          }
           # The revision being started and the one before it.
           revisionHistory(
             filter: { revisionNumber: { lessThanOrEqual: $revisionNumber } }
@@ -126,9 +131,15 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
   const startingRevision = revisions.find(
     (node) => node.revisionNumber === revision.revisionNumber,
   );
-  const previousRevision = revisions.find(
-    (node) => node.revisionNumber < revision.revisionNumber,
-  );
+  // The revision to fall back to is one that became current: the current one
+  // while another is starting, or the one before a current revision that
+  // fails. A revision that never became current may be an earlier failed try.
+  const currentRevision = deployment?.currentRevision;
+  const previousRevision = !currentRevision
+    ? undefined
+    : currentRevision.fieldId === revision.fieldId
+      ? revisions.find((node) => node.revisionNumber < revision.revisionNumber)
+      : currentRevision;
   const isPreviousRevisionApplied =
     !!previousRevision &&
     (previousRevision.fieldId === deployment?.currentRevisionId ||

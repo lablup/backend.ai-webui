@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<498a666e1f9c1462cde7fae20918bf8f>>
+ * @generated SignedSource<<bcd5f3a7f330c18a369a66b40f8c2091>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,6 +19,11 @@ export type DeploymentStartupDiagnosisQuery$variables = {
 };
 export type DeploymentStartupDiagnosisQuery$data = {
   readonly deployment: {
+    readonly currentRevision: {
+      readonly fieldId: string;
+      readonly id: string;
+      readonly revisionNumber: number;
+    } | null | undefined;
     readonly currentRevisionId: string | null | undefined;
     readonly deployingRevisionId: string | null | undefined;
     readonly entityId: string;
@@ -105,11 +110,46 @@ v4 = {
   "storageKey": null
 },
 v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "fieldId",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "revisionNumber",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "ModelRevision",
+  "kind": "LinkedField",
+  "name": "currentRevision",
+  "plural": false,
+  "selections": [
+    (v5/*: any*/),
+    (v6/*: any*/),
+    (v7/*: any*/)
+  ],
+  "storageKey": null
+},
+v9 = {
   "kind": "Literal",
   "name": "offset",
   "value": 0
 },
-v6 = [
+v10 = [
   {
     "fields": [
       {
@@ -132,7 +172,7 @@ v6 = [
     "name": "limit",
     "value": 2
   },
-  (v5/*: any*/),
+  (v9/*: any*/),
   {
     "kind": "Literal",
     "name": "orderBy",
@@ -144,35 +184,14 @@ v6 = [
     ]
   }
 ],
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v8 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "fieldId",
-  "storageKey": null
-},
-v9 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "revisionNumber",
-  "storageKey": null
-},
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "status",
   "storageKey": null
 },
-v11 = {
+v12 = {
   "alias": null,
   "args": [
     {
@@ -197,7 +216,7 @@ v11 = {
       "name": "limit",
       "value": 1
     },
-    (v5/*: any*/),
+    (v9/*: any*/),
     {
       "kind": "Literal",
       "name": "orderBy",
@@ -230,9 +249,9 @@ v11 = {
           "name": "node",
           "plural": false,
           "selections": [
-            (v7/*: any*/),
-            (v8/*: any*/),
-            (v10/*: any*/),
+            (v5/*: any*/),
+            (v6/*: any*/),
+            (v11/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -241,7 +260,7 @@ v11 = {
               "name": "sessionV2",
               "plural": false,
               "selections": [
-                (v7/*: any*/),
+                (v5/*: any*/),
                 (v2/*: any*/),
                 {
                   "alias": null,
@@ -269,7 +288,7 @@ v11 = {
                   "name": "lifecycle",
                   "plural": false,
                   "selections": [
-                    (v10/*: any*/)
+                    (v11/*: any*/)
                   ],
                   "storageKey": null
                 }
@@ -285,39 +304,39 @@ v11 = {
   ],
   "storageKey": null
 },
-v12 = {
+v13 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v13 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v14 = [
-  (v12/*: any*/),
-  (v13/*: any*/)
+v15 = [
+  (v13/*: any*/),
+  (v14/*: any*/)
 ],
-v15 = {
+v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "vfolderId",
   "storageKey": null
 },
-v16 = {
+v17 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountDestination",
   "storageKey": null
 },
-v17 = {
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -342,9 +361,10 @@ return {
           (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
+          (v8/*: any*/),
           {
             "alias": null,
-            "args": (v6/*: any*/),
+            "args": (v10/*: any*/),
             "concreteType": "ModelRevisionConnection",
             "kind": "LinkedField",
             "name": "revisionHistory",
@@ -366,9 +386,9 @@ return {
                     "name": "node",
                     "plural": false,
                     "selections": [
+                      (v5/*: any*/),
+                      (v6/*: any*/),
                       (v7/*: any*/),
-                      (v8/*: any*/),
-                      (v9/*: any*/),
                       {
                         "args": null,
                         "kind": "FragmentSpread",
@@ -383,7 +403,7 @@ return {
             ],
             "storageKey": null
           },
-          (v11/*: any*/)
+          (v12/*: any*/)
         ],
         "storageKey": null
       }
@@ -408,9 +428,10 @@ return {
           (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
+          (v8/*: any*/),
           {
             "alias": null,
-            "args": (v6/*: any*/),
+            "args": (v10/*: any*/),
             "concreteType": "ModelRevisionConnection",
             "kind": "LinkedField",
             "name": "revisionHistory",
@@ -432,9 +453,9 @@ return {
                     "name": "node",
                     "plural": false,
                     "selections": [
+                      (v5/*: any*/),
+                      (v6/*: any*/),
                       (v7/*: any*/),
-                      (v8/*: any*/),
-                      (v9/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -490,7 +511,7 @@ return {
                                 "kind": "LinkedField",
                                 "name": "entries",
                                 "plural": true,
-                                "selections": (v14/*: any*/),
+                                "selections": (v15/*: any*/),
                                 "storageKey": null
                               }
                             ],
@@ -532,7 +553,7 @@ return {
                         "name": "extraMounts",
                         "plural": true,
                         "selections": [
-                          (v15/*: any*/),
+                          (v16/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -541,13 +562,13 @@ return {
                             "name": "vfolder",
                             "plural": false,
                             "selections": [
-                              (v12/*: any*/),
-                              (v7/*: any*/)
+                              (v13/*: any*/),
+                              (v5/*: any*/)
                             ],
                             "storageKey": null
                           },
-                          (v16/*: any*/),
-                          (v17/*: any*/)
+                          (v17/*: any*/),
+                          (v18/*: any*/)
                         ],
                         "storageKey": null
                       },
@@ -574,7 +595,7 @@ return {
                             "name": "runtimeVariant",
                             "plural": false,
                             "selections": [
-                              (v12/*: any*/),
+                              (v13/*: any*/),
                               {
                                 "alias": null,
                                 "args": null,
@@ -582,7 +603,7 @@ return {
                                 "name": "readsVfolderConfigFiles",
                                 "storageKey": null
                               },
-                              (v7/*: any*/)
+                              (v5/*: any*/)
                             ],
                             "storageKey": null
                           },
@@ -601,7 +622,7 @@ return {
                                 "kind": "LinkedField",
                                 "name": "entries",
                                 "plural": true,
-                                "selections": (v14/*: any*/),
+                                "selections": (v15/*: any*/),
                                 "storageKey": null
                               }
                             ],
@@ -622,7 +643,7 @@ return {
                                 "name": "presetId",
                                 "storageKey": null
                               },
-                              (v13/*: any*/)
+                              (v14/*: any*/)
                             ],
                             "storageKey": null
                           }
@@ -637,7 +658,7 @@ return {
                         "name": "modelMountConfig",
                         "plural": false,
                         "selections": [
-                          (v15/*: any*/),
+                          (v16/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -646,12 +667,12 @@ return {
                             "name": "vfolder",
                             "plural": false,
                             "selections": [
-                              (v7/*: any*/),
-                              (v12/*: any*/)
+                              (v5/*: any*/),
+                              (v13/*: any*/)
                             ],
                             "storageKey": null
                           },
-                          (v16/*: any*/),
+                          (v17/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -659,7 +680,7 @@ return {
                             "name": "definitionPath",
                             "storageKey": null
                           },
-                          (v17/*: any*/)
+                          (v18/*: any*/)
                         ],
                         "storageKey": null
                       },
@@ -679,7 +700,7 @@ return {
                             "name": "models",
                             "plural": true,
                             "selections": [
-                              (v12/*: any*/),
+                              (v13/*: any*/),
                               {
                                 "alias": null,
                                 "args": null,
@@ -825,7 +846,7 @@ return {
                         "name": "imageV2",
                         "plural": false,
                         "selections": [
-                          (v7/*: any*/),
+                          (v5/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -863,24 +884,24 @@ return {
             ],
             "storageKey": null
           },
-          (v11/*: any*/),
-          (v7/*: any*/)
+          (v12/*: any*/),
+          (v5/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "244229ba105dc6e3e3157b3f6a2abf99",
+    "cacheID": "3d19990febba9ad5287a69b2ef581a43",
     "id": null,
     "metadata": {},
     "name": "DeploymentStartupDiagnosisQuery",
     "operationKind": "query",
-    "text": "query DeploymentStartupDiagnosisQuery(\n  $deploymentId: ID!\n  $revisionId: UUID!\n  $revisionNumber: Int!\n) {\n  deployment(id: $deploymentId) {\n    entityId\n    currentRevisionId\n    deployingRevisionId\n    revisionHistory(filter: {revisionNumber: {lessThanOrEqual: $revisionNumber}}, orderBy: [{field: REVISION_NUMBER, direction: DESC}], limit: 2, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          revisionNumber\n          ...DeploymentAddRevisionModal_revisionSource\n        }\n      }\n    }\n    replicas(filter: {revisionId: {equals: $revisionId}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: 1, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          sessionV2 {\n            id\n            entityId\n            metadata {\n              accessKey\n            }\n            lifecycle {\n              status\n            }\n          }\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n"
+    "text": "query DeploymentStartupDiagnosisQuery(\n  $deploymentId: ID!\n  $revisionId: UUID!\n  $revisionNumber: Int!\n) {\n  deployment(id: $deploymentId) {\n    entityId\n    currentRevisionId\n    deployingRevisionId\n    currentRevision {\n      id\n      fieldId\n      revisionNumber\n    }\n    revisionHistory(filter: {revisionNumber: {lessThanOrEqual: $revisionNumber}}, orderBy: [{field: REVISION_NUMBER, direction: DESC}], limit: 2, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          revisionNumber\n          ...DeploymentAddRevisionModal_revisionSource\n        }\n      }\n    }\n    replicas(filter: {revisionId: {equals: $revisionId}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: 1, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          sessionV2 {\n            id\n            entityId\n            metadata {\n              accessKey\n            }\n            lifecycle {\n              status\n            }\n          }\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4be528008b9985770e67d65b498ec8c5";
+(node as any).hash = "0bcb4c0bc798fb6ad8037d470283ad5d";
 
 export default node;

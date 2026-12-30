@@ -233,6 +233,9 @@ const renderCard = (
         entityId: 'deployment-0000',
         currentRevisionId: scenario.currentRevisionId ?? null,
         deployingRevisionId: scenario.deployingRevisionId ?? null,
+        currentRevision: scenario.currentRevisionId
+          ? revisionEdge(Number(scenario.currentRevisionId.split('-')[1])).node
+          : null,
       }),
       ModelRevisionConnection: () => ({ edges: scenario.revisions }),
       ModelReplicaConnection: () => ({
@@ -585,8 +588,28 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('applies the previous revision after confirmation', async () => {
-    const { onRevisionApplied } = renderCard(FAILED_CONTAINER);
+  it('does not offer a failed attempt that never became current', async () => {
+    // #5 is current; #6 failed and #7, made from it, is failing too.
+    renderCard(FAILED_CONTAINER);
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'deployment.startupDiagnosis.OpenRevisionHistory',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: 'deployment.startupDiagnosis.ApplyRevisionNumber:6',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('applies the revision before a failing current one after confirmation', async () => {
+    const { onRevisionApplied } = renderCard({
+      ...FAILED_CONTAINER,
+      currentRevisionId: 'revision-7',
+      deployingRevisionId: undefined,
+    });
 
     await userEvent.click(
       await screen.findByRole('button', {
