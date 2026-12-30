@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c5f38bb13669853b211da951dc06fcb1>>
+ * @generated SignedSource<<20d8244edd36453c6d40ca4fc5365c28>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -32,38 +32,37 @@ var v0 = [
 ],
 v1 = [
   {
-    "kind": "Variable",
-    "name": "id",
-    "variableName": "id"
+    "alias": null,
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "id",
+        "variableName": "id"
+      }
+    ],
+    "concreteType": "IngressGroup",
+    "kind": "LinkedField",
+    "name": "purgeIngressGroup",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
   }
-],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-};
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "IngressGroupDeleteModalMutation",
-    "selections": [
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
-        "kind": "LinkedField",
-        "name": "purgeIngressGroup",
-        "plural": false,
-        "selections": [
-          (v2/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
+    "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -72,29 +71,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "IngressGroupDeleteModalMutation",
-    "selections": [
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
-        "kind": "LinkedField",
-        "name": "purgeIngressGroup",
-        "plural": false,
-        "selections": [
-          (v2/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "filters": null,
-            "handle": "deleteRecord",
-            "key": "",
-            "kind": "ScalarHandle",
-            "name": "id"
-          }
-        ],
-        "storageKey": null
-      }
-    ]
+    "selections": (v1/*: any*/)
   },
   "params": {
     "cacheID": "e11373ec11a6b23f2b38c52f44b8dc5b",
@@ -107,6 +84,6 @@ return {
 };
 })();
 
-(node as any).hash = "9bb1045fd31745c626df43060d87dd39";
+(node as any).hash = "a952c789ab4be7e0db556a81d3f2dbe6";
 
 export default node;

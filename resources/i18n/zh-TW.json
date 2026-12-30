@@ -2361,7 +2361,6 @@
     "UsesSSL": "使用 SSL"
   },
   "ingressGroup": {
-    "Address": "位址",
     "Addresses": "位址",
     "AllowedClientIps": "允許的 IP",
     "AllowedClientIpsHelp": "留空表示不限制。僅適用於連接埠模式的位址。",
@@ -2379,7 +2378,6 @@
     "DeleteHasIngress": "此群組仍有已註冊的 ingress。請先刪除。",
     "DeleteIngressGroup": "刪除 ingress 群組",
     "Deleted": "已刪除 ingress 群組。",
-    "Deployment": "部署",
     "DetailTitle": "ingress 群組詳情",
     "Domain": "網域",
     "DomainChangeDescription": "原位址將無法存取。存取權杖保持不變。",
@@ -2399,7 +2397,6 @@
     "NameTaken": "此名稱已被使用。",
     "NameTooLong": "名稱最多 {{max}} 個字元。",
     "Network": "網路",
-    "NoAddress": "無位址",
     "NoRestriction": "不限制",
     "NotFound": "找不到該 ingress 群組。",
     "NotSet": "未設定",
@@ -2408,7 +2405,6 @@
     "PortError_limit": "連接埠過多：包含 443 最多 64 個。",
     "PortError_range": "連接埠必須介於 1 到 65535 之間。",
     "PortError_tcp443": "443 不能作為 TCP 連接埠。",
-    "PortNumber": "連接埠 {{port}}",
     "PortsHelp": "連接埠以逗號分隔，範圍寫作 10000-10010。包含 443 最多 64 個，443 不能作為 TCP 連接埠。",
     "Public": "公開",
     "Purpose": "用途",
@@ -2416,17 +2412,9 @@
     "PurposeHelp": "建立後無法變更。任何人都可以存取公開群組。",
     "RegistrationRequired": "需要註冊",
     "SearchByName": "依名稱搜尋",
-    "Session": "工作階段",
     "SetAsDefault": "設為「{{purpose}}」的預設群組",
-    "State_APPLIED": "已套用",
-    "State_FAILED": "失敗",
-    "State_PENDING": "等待中",
-    "State_RELEASING": "解除中",
-    "Status": "狀態",
-    "Target": "目標",
     "TcpPorts": "TCP 連接埠",
-    "Updated": "已更新 ingress 群組。",
-    "ViewAddresses": "檢視位址"
+    "Updated": "已更新 ingress 群組。"
   },
   "inputLimit": {
     "4to32chars": "(4~32個字元)",

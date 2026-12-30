@@ -2358,7 +2358,6 @@
     "UsesSSL": "Usa SSL"
   },
   "ingressGroup": {
-    "Address": "Endereço",
     "Addresses": "Endereços",
     "AllowedClientIps": "IPs de clientes permitidos",
     "AllowedClientIpsHelp": "Vazio significa sem restrição. Aplica-se apenas a endereços no modo porta.",
@@ -2376,7 +2375,6 @@
     "DeleteHasIngress": "Este grupo ainda tem um ingress registrado. Remova-o primeiro.",
     "DeleteIngressGroup": "Excluir grupo de ingress",
     "Deleted": "Grupo de ingress excluído.",
-    "Deployment": "Implantação",
     "DetailTitle": "Detalhes do grupo de ingress",
     "Domain": "Domínio",
     "DomainChangeDescription": "Os endereços anteriores deixarão de funcionar. Os tokens de acesso são mantidos.",
@@ -2396,7 +2394,6 @@
     "NameTaken": "Este nome já está em uso.",
     "NameTooLong": "O nome pode ter até {{max}} caracteres.",
     "Network": "Rede",
-    "NoAddress": "Sem endereço",
     "NoRestriction": "Sem restrição",
     "NotFound": "Grupo de ingress não encontrado.",
     "NotSet": "Não definido",
@@ -2405,7 +2402,6 @@
     "PortError_limit": "Portas demais: até 64 incluindo a 443.",
     "PortError_range": "A porta deve estar entre 1 e 65535.",
     "PortError_tcp443": "A 443 não pode ser uma porta TCP.",
-    "PortNumber": "porta {{port}}",
     "PortsHelp": "Separe as portas com vírgulas; um intervalo é escrito como 10000-10010. Até 64 portas incluindo a 443. A 443 não pode ser uma porta TCP.",
     "Public": "Público",
     "Purpose": "Finalidade",
@@ -2413,17 +2409,9 @@
     "PurposeHelp": "Não pode ser alterado após a criação. Qualquer pessoa pode acessar um grupo público.",
     "RegistrationRequired": "Registro necessário",
     "SearchByName": "Pesquisar por nome",
-    "Session": "Sessão",
     "SetAsDefault": "Definir como padrão para \"{{purpose}}\"",
-    "State_APPLIED": "Aplicado",
-    "State_FAILED": "Falhou",
-    "State_PENDING": "Pendente",
-    "State_RELEASING": "Liberando",
-    "Status": "Status",
-    "Target": "Destino",
     "TcpPorts": "Portas TCP",
-    "Updated": "Grupo de ingress atualizado.",
-    "ViewAddresses": "Ver endereços"
+    "Updated": "Grupo de ingress atualizado."
   },
   "inputLimit": {
     "4to32chars": "(4~32 caracteres)",

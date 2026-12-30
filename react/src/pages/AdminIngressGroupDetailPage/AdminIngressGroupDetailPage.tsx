@@ -2,7 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AdminIngressGroupDetailPageDeleteCheckQuery } from '../../__generated__/AdminIngressGroupDetailPageDeleteCheckQuery.graphql';
 import type { AdminIngressGroupDetailPageQuery } from '../../__generated__/AdminIngressGroupDetailPageQuery.graphql';
+import { App } from '../../app-shim';
 import { buildPath } from '../../helper/pathBuilder';
 import { useWebUINavigate } from '../../hooks';
 import IngressGroupSettingModal from '../AdminIngressGroupListPage/components/IngressGroupSettingModal';
@@ -15,10 +17,12 @@ import {
   BAIAlert,
   BAIButton,
   BAICard,
+  BAIFetchKeyButton,
   BAIFlex,
   BAIMetadataList,
   BAIUnmountAfterClose,
   isValidUUID,
+  useErrorMessageResolver,
   useFetchKey,
   useToggle,
   INITIAL_FETCH_KEY,
@@ -26,13 +30,21 @@ import {
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 const AdminIngressGroupDetailPage: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
+  const relayEnvironment = useRelayEnvironment();
+  const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { ingressGroupId = '' } = useParams<{ ingressGroupId: string }>();
   const groupId = isValidUUID(ingressGroupId.toLowerCase())
     ? ingressGroupId.toLowerCase()
@@ -41,6 +53,28 @@ const AdminIngressGroupDetailPage: React.FC = () => {
   const deferredFetchKey = useDeferredValue(fetchKey);
   const [isEditing, { toggle: toggleEdit }] = useToggle(false);
   const [isDeleting, { toggle: toggleDelete }] = useToggle(false);
+
+  const openDeleteModal = async () => {
+    // What blocks a delete may have changed since the page was read.
+    try {
+      await fetchQuery<AdminIngressGroupDetailPageDeleteCheckQuery>(
+        relayEnvironment,
+        graphql`
+          query AdminIngressGroupDetailPageDeleteCheckQuery($id: UUID!) {
+            ingressGroup(id: $id) {
+              ...IngressGroupDeleteModalFragment
+            }
+          }
+        `,
+        { id: groupId ?? '' },
+        { fetchPolicy: 'network-only' },
+      ).toPromise();
+    } catch (error) {
+      message.error(getErrorMessage(error));
+      return;
+    }
+    toggleDelete();
+  };
 
   const { ingressGroup } = useLazyLoadQuery<AdminIngressGroupDetailPageQuery>(
     graphql`
@@ -56,9 +90,6 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           tcpPorts
           allowedClientIps
           isDefault
-          addressCount: ingressFrontends {
-            totalCount
-          }
           ...IngressGroupSettingModalFragment
           ...IngressGroupDeleteModalFragment
         }
@@ -94,7 +125,12 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           <BAIButton icon={<PencilIcon />} onClick={toggleEdit}>
             {t('button.Edit')}
           </BAIButton>
-          <BAIButton danger icon={<Trash2 />} onClick={toggleDelete}>
+          <BAIFetchKeyButton
+            value={fetchKey}
+            loading={deferredFetchKey !== fetchKey}
+            onChange={updateFetchKey}
+          />
+          <BAIButton danger icon={<Trash2 />} action={openDeleteModal}>
             {t('button.Delete')}
           </BAIButton>
         </BAIFlex>
@@ -143,7 +179,6 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           open={isDeleting}
           ingressGroupFrgmt={ingressGroup}
           onRequestClose={toggleDelete}
-          onViewAddresses={toggleDelete}
           onDeleted={() => webuiNavigate(buildPath('admin', 'ingress-groups'))}
         />
       </BAIUnmountAfterClose>

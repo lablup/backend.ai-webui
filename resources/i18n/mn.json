@@ -2359,7 +2359,6 @@
     "UsesSSL": "SSL ашигладаг"
   },
   "ingressGroup": {
-    "Address": "Хаяг",
     "Addresses": "Хаягууд",
     "AllowedClientIps": "Зөвшөөрөгдсөн клиент IP",
     "AllowedClientIpsHelp": "Хоосон бол хязгаарлахгүй. Зөвхөн порт горимын хаягт хэрэглэнэ.",
@@ -2377,7 +2376,6 @@
     "DeleteHasIngress": "Энэ бүлэгт бүртгэлтэй ingress байна. Эхлээд устгана уу.",
     "DeleteIngressGroup": "Ingress бүлэг устгах",
     "Deleted": "Ingress бүлгийг устгалаа.",
-    "Deployment": "Deployment",
     "DetailTitle": "Ingress бүлгийн дэлгэрэнгүй",
     "Domain": "Домэйн",
     "DomainChangeDescription": "Өмнөх хаягаар хандах боломжгүй болно. Хандалтын токен хэвээр үлдэнэ.",
@@ -2397,7 +2395,6 @@
     "NameTaken": "Энэ нэрийг аль хэдийн ашиглаж байна.",
     "NameTooLong": "Нэр {{max}} тэмдэгтээс хэтрэхгүй.",
     "Network": "Сүлжээ",
-    "NoAddress": "Хаяггүй",
     "NoRestriction": "Хязгааргүй",
     "NotFound": "Ingress бүлэг олдсонгүй.",
     "NotSet": "Тохируулаагүй",
@@ -2406,7 +2403,6 @@
     "PortError_limit": "Порт хэт олон байна: 443-ыг оролцуулаад 64 хүртэл.",
     "PortError_range": "Порт 1-ээс 65535 хооронд байна.",
     "PortError_tcp443": "443 нь TCP порт байж болохгүй.",
-    "PortNumber": "{{port}} порт",
     "PortsHelp": "Портуудыг таслалаар тусгаарлана; мужийг 10000-10010 гэж бичнэ. 443-ыг оролцуулаад 64 хүртэл порт. 443 нь TCP порт байж болохгүй.",
     "Public": "Нийтийн",
     "Purpose": "Зориулалт",
@@ -2414,17 +2410,9 @@
     "PurposeHelp": "Үүсгэсний дараа өөрчлөх боломжгүй. Нийтийн бүлэгт хэн ч хандаж болно.",
     "RegistrationRequired": "Бүртгэл шаардлагатай",
     "SearchByName": "Нэрээр хайх",
-    "Session": "Сесс",
     "SetAsDefault": "\"{{purpose}}\" зориулалтын үндсэн болгох",
-    "State_APPLIED": "Хэрэгжсэн",
-    "State_FAILED": "Амжилтгүй",
-    "State_PENDING": "Хүлээгдэж байна",
-    "State_RELEASING": "Чөлөөлж байна",
-    "Status": "Төлөв",
-    "Target": "Зорилт",
     "TcpPorts": "TCP портууд",
-    "Updated": "Ingress бүлгийг шинэчиллээ.",
-    "ViewAddresses": "Хаягуудыг харах"
+    "Updated": "Ingress бүлгийг шинэчиллээ."
   },
   "inputLimit": {
     "4to32chars": "(4~32 тэмдэгт)",

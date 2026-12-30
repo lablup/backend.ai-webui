@@ -297,7 +297,7 @@ const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
           <BAITextInput aria-label={t('ingressGroup.Name')} />
         </BAIFormItem>
         {group ? (
-          <BAIFormItem label={t('ingressGroup.Purpose')}>
+          <BAIFormItem label={t('ingressGroup.Purpose')} required>
             <BAITextInput
               aria-label={t('ingressGroup.Purpose')}
               value={

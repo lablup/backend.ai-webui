@@ -2358,7 +2358,6 @@
     "UsesSSL": "Utilizza SSL"
   },
   "ingressGroup": {
-    "Address": "Indirizzo",
     "Addresses": "Indirizzi",
     "AllowedClientIps": "IP client consentiti",
     "AllowedClientIpsHelp": "Vuoto significa nessuna restrizione. Si applica solo agli indirizzi in modalità porta.",
@@ -2376,7 +2375,6 @@
     "DeleteHasIngress": "Il gruppo ha ancora un ingress registrato. Rimuovilo prima.",
     "DeleteIngressGroup": "Elimina gruppo ingress",
     "Deleted": "Gruppo ingress eliminato.",
-    "Deployment": "Deployment",
     "DetailTitle": "Dettagli del gruppo ingress",
     "Domain": "Dominio",
     "DomainChangeDescription": "Gli indirizzi precedenti non saranno più raggiungibili. I token di accesso vengono mantenuti.",
@@ -2396,7 +2394,6 @@
     "NameTaken": "Questo nome è già in uso.",
     "NameTooLong": "Il nome può avere al massimo {{max}} caratteri.",
     "Network": "Rete",
-    "NoAddress": "Nessun indirizzo",
     "NoRestriction": "Nessuna restrizione",
     "NotFound": "Gruppo ingress non trovato.",
     "NotSet": "Non impostato",
@@ -2405,7 +2402,6 @@
     "PortError_limit": "Troppe porte: fino a 64 inclusa la 443.",
     "PortError_range": "Una porta deve essere tra 1 e 65535.",
     "PortError_tcp443": "La 443 non può essere una porta TCP.",
-    "PortNumber": "porta {{port}}",
     "PortsHelp": "Separa le porte con virgole; un intervallo si scrive 10000-10010. Fino a 64 porte inclusa la 443. La 443 non può essere una porta TCP.",
     "Public": "Pubblico",
     "Purpose": "Scopo",
@@ -2413,17 +2409,9 @@
     "PurposeHelp": "Non modificabile dopo la creazione. Chiunque può accedere a un gruppo pubblico.",
     "RegistrationRequired": "Registrazione richiesta",
     "SearchByName": "Cerca per nome",
-    "Session": "Sessione",
     "SetAsDefault": "Imposta come predefinito per \"{{purpose}}\"",
-    "State_APPLIED": "Applicato",
-    "State_FAILED": "Non riuscito",
-    "State_PENDING": "In attesa",
-    "State_RELEASING": "Rilascio in corso",
-    "Status": "Stato",
-    "Target": "Destinazione",
     "TcpPorts": "Porte TCP",
-    "Updated": "Gruppo ingress aggiornato.",
-    "ViewAddresses": "Visualizza indirizzi"
+    "Updated": "Gruppo ingress aggiornato."
   },
   "inputLimit": {
     "4to32chars": "(4~32 caratteri)",

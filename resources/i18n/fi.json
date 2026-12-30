@@ -2358,7 +2358,6 @@
     "UsesSSL": "Käyttää SSL:ää"
   },
   "ingressGroup": {
-    "Address": "Osoite",
     "Addresses": "Osoitteet",
     "AllowedClientIps": "Sallitut asiakas-IP:t",
     "AllowedClientIpsHelp": "Tyhjä tarkoittaa, ettei rajoituksia ole. Koskee vain porttitilan osoitteita.",
@@ -2376,7 +2375,6 @@
     "DeleteHasIngress": "Ryhmään on yhä rekisteröity ingress. Poista se ensin.",
     "DeleteIngressGroup": "Poista ingress-ryhmä",
     "Deleted": "Ingress-ryhmä poistettu.",
-    "Deployment": "Käyttöönotto",
     "DetailTitle": "Ingress-ryhmän tiedot",
     "Domain": "Verkkotunnus",
     "DomainChangeDescription": "Aiemmat osoitteet lakkaavat toimimasta. Käyttötunnukset säilyvät.",
@@ -2396,7 +2394,6 @@
     "NameTaken": "Tämä nimi on jo käytössä.",
     "NameTooLong": "Nimi voi olla enintään {{max}} merkkiä.",
     "Network": "Verkko",
-    "NoAddress": "Ei osoitetta",
     "NoRestriction": "Ei rajoituksia",
     "NotFound": "Ingress-ryhmää ei löytynyt.",
     "NotSet": "Ei asetettu",
@@ -2405,7 +2402,6 @@
     "PortError_limit": "Liikaa portteja: enintään 64 portti 443 mukaan lukien.",
     "PortError_range": "Portin on oltava välillä 1–65535.",
     "PortError_tcp443": "443 ei voi olla TCP-portti.",
-    "PortNumber": "portti {{port}}",
     "PortsHelp": "Erota portit pilkuilla; väli kirjoitetaan 10000-10010. Enintään 64 porttia portti 443 mukaan lukien. 443 ei voi olla TCP-portti.",
     "Public": "Julkinen",
     "Purpose": "Käyttötarkoitus",
@@ -2413,17 +2409,9 @@
     "PurposeHelp": "Ei voi muuttaa luomisen jälkeen. Julkiseen ryhmään pääsee kuka tahansa.",
     "RegistrationRequired": "Rekisteröinti vaaditaan",
     "SearchByName": "Hae nimellä",
-    "Session": "Istunto",
     "SetAsDefault": "Aseta oletukseksi: {{purpose}}",
-    "State_APPLIED": "Käytössä",
-    "State_FAILED": "Epäonnistui",
-    "State_PENDING": "Odottaa",
-    "State_RELEASING": "Vapautetaan",
-    "Status": "Tila",
-    "Target": "Kohde",
     "TcpPorts": "TCP-portit",
-    "Updated": "Ingress-ryhmä päivitetty.",
-    "ViewAddresses": "Näytä osoitteet"
+    "Updated": "Ingress-ryhmä päivitetty."
   },
   "inputLimit": {
     "4to32chars": "(4-32 merkkiä)",

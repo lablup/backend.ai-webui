@@ -27,7 +27,6 @@ interface IngressGroupDeleteModalProps {
   ingressGroupFrgmt: IngressGroupDeleteModalFragment$key;
   open: boolean;
   onRequestClose: () => void;
-  onViewAddresses: () => void;
   onDeleted: () => void;
 }
 
@@ -35,7 +34,6 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
   ingressGroupFrgmt,
   open,
   onRequestClose,
-  onViewAddresses,
   onDeleted,
 }) => {
   'use memo';
@@ -64,7 +62,7 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
     graphql`
       mutation IngressGroupDeleteModalMutation($id: UUID!) {
         purgeIngressGroup(id: $id) {
-          id @deleteRecord
+          id
         }
       }
     `,
@@ -88,15 +86,11 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
       <BAIModal
         open={open}
         title={t('ingressGroup.CannotDelete', { name: group.name })}
-        cancelText={t('button.Close')}
-        okText={t('ingressGroup.ViewAddresses')}
-        // Only addresses have somewhere to go from here.
         footer={
-          addressCount > 0 ? undefined : (
+          <BAIFlex justify="end">
             <BAIButton onClick={onRequestClose}>{t('button.Close')}</BAIButton>
-          )
+          </BAIFlex>
         }
-        onOk={onViewAddresses}
         onCancel={onRequestClose}
       >
         <BAIFlex direction="column" align="start" gap="xs">

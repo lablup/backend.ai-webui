@@ -2351,7 +2351,6 @@
     "UsesSSL": "ใช้ SSL"
   },
   "ingressGroup": {
-    "Address": "ที่อยู่",
     "Addresses": "ที่อยู่",
     "AllowedClientIps": "IP ไคลเอนต์ที่อนุญาต",
     "AllowedClientIpsHelp": "เว้นว่างหมายถึงไม่จำกัด ใช้กับที่อยู่ในโหมดพอร์ตเท่านั้น",
@@ -2369,7 +2368,6 @@
     "DeleteHasIngress": "กลุ่มนี้ยังมี ingress ที่ลงทะเบียนอยู่ ให้ลบก่อน",
     "DeleteIngressGroup": "ลบกลุ่ม ingress",
     "Deleted": "ลบกลุ่ม ingress แล้ว",
-    "Deployment": "การปรับใช้",
     "DetailTitle": "รายละเอียดกลุ่ม ingress",
     "Domain": "โดเมน",
     "DomainChangeDescription": "ที่อยู่เดิมจะใช้ไม่ได้อีก โทเค็นการเข้าถึงยังคงอยู่",
@@ -2389,7 +2387,6 @@
     "NameTaken": "ชื่อนี้ถูกใช้แล้ว",
     "NameTooLong": "ชื่อยาวได้ไม่เกิน {{max}} อักขระ",
     "Network": "เครือข่าย",
-    "NoAddress": "ไม่มีที่อยู่",
     "NoRestriction": "ไม่จำกัด",
     "NotFound": "ไม่พบกลุ่ม ingress",
     "NotSet": "ยังไม่ได้ตั้งค่า",
@@ -2398,7 +2395,6 @@
     "PortError_limit": "พอร์ตมากเกินไป: สูงสุด 64 รวม 443",
     "PortError_range": "พอร์ตต้องอยู่ระหว่าง 1 ถึง 65535",
     "PortError_tcp443": "443 เป็นพอร์ต TCP ไม่ได้",
-    "PortNumber": "พอร์ต {{port}}",
     "PortsHelp": "คั่นพอร์ตด้วยจุลภาค ช่วงเขียนเป็น 10000-10010 ได้สูงสุด 64 พอร์ตรวม 443 และ 443 เป็นพอร์ต TCP ไม่ได้",
     "Public": "สาธารณะ",
     "Purpose": "วัตถุประสงค์",
@@ -2406,17 +2402,9 @@
     "PurposeHelp": "เปลี่ยนไม่ได้หลังสร้างแล้ว ทุกคนเข้าถึงกลุ่มสาธารณะได้",
     "RegistrationRequired": "ต้องลงทะเบียน",
     "SearchByName": "ค้นหาตามชื่อ",
-    "Session": "เซสชัน",
     "SetAsDefault": "ตั้งเป็นค่าเริ่มต้นของ \"{{purpose}}\"",
-    "State_APPLIED": "ใช้งานแล้ว",
-    "State_FAILED": "ล้มเหลว",
-    "State_PENDING": "รอดำเนินการ",
-    "State_RELEASING": "กำลังปล่อย",
-    "Status": "สถานะ",
-    "Target": "เป้าหมาย",
     "TcpPorts": "พอร์ต TCP",
-    "Updated": "อัปเดตกลุ่ม ingress แล้ว",
-    "ViewAddresses": "ดูที่อยู่"
+    "Updated": "อัปเดตกลุ่ม ingress แล้ว"
   },
   "inputLimit": {
     "4to32chars": "(4~32 ตัวอักษร)",

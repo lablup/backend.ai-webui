@@ -2345,7 +2345,6 @@
     "UsesSSL": "Uses SSL"
   },
   "ingressGroup": {
-    "Address": "Address",
     "Addresses": "Addresses",
     "AllowedClientIps": "Allowed client IPs",
     "AllowedClientIpsHelp": "Empty means no restriction. Applies only to addresses in port mode.",
@@ -2363,7 +2362,6 @@
     "DeleteHasIngress": "This group still has a registered ingress. Remove it first.",
     "DeleteIngressGroup": "Delete Ingress Group",
     "Deleted": "Ingress group deleted.",
-    "Deployment": "Deployment",
     "DetailTitle": "Ingress Group Details",
     "Domain": "Domain",
     "DomainChangeDescription": "The previous addresses can no longer be used. Access tokens are kept.",
@@ -2383,7 +2381,6 @@
     "NameTaken": "This name is already in use.",
     "NameTooLong": "The name can be up to {{max}} characters.",
     "Network": "Network",
-    "NoAddress": "No address",
     "NoRestriction": "No restriction",
     "NotFound": "The ingress group was not found.",
     "NotSet": "Not set",
@@ -2392,7 +2389,6 @@
     "PortError_limit": "Too many ports: up to 64 including 443.",
     "PortError_range": "A port must be between 1 and 65535.",
     "PortError_tcp443": "443 cannot be a TCP port.",
-    "PortNumber": "port {{port}}",
     "PortsHelp": "Separate ports with commas; a range is written as 10000-10010. Up to 64 ports including 443. 443 cannot be a TCP port.",
     "Public": "Public",
     "Purpose": "Purpose",
@@ -2400,17 +2396,9 @@
     "PurposeHelp": "Cannot be changed after creation. Anyone can access a public group.",
     "RegistrationRequired": "Registration required",
     "SearchByName": "Search by name",
-    "Session": "Session",
     "SetAsDefault": "Set as the default for \"{{purpose}}\"",
-    "State_APPLIED": "Applied",
-    "State_FAILED": "Failed",
-    "State_PENDING": "Pending",
-    "State_RELEASING": "Releasing",
-    "Status": "Status",
-    "Target": "Target",
     "TcpPorts": "TCP ports",
-    "Updated": "Ingress group updated.",
-    "ViewAddresses": "View addresses"
+    "Updated": "Ingress group updated."
   },
   "inputLimit": {
     "4to32chars": "(4~32 chars)",

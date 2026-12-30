@@ -2360,7 +2360,6 @@
     "UsesSSL": "Verwendet SSL"
   },
   "ingressGroup": {
-    "Address": "Adresse",
     "Addresses": "Adressen",
     "AllowedClientIps": "Zulässige Client-IPs",
     "AllowedClientIpsHelp": "Leer bedeutet keine Einschränkung. Gilt nur für Adressen im Portmodus.",
@@ -2378,7 +2377,6 @@
     "DeleteHasIngress": "Für diese Gruppe ist noch ein Ingress registriert. Entfernen Sie ihn zuerst.",
     "DeleteIngressGroup": "Ingress-Gruppe löschen",
     "Deleted": "Ingress-Gruppe gelöscht.",
-    "Deployment": "Deployment",
     "DetailTitle": "Details der Ingress-Gruppe",
     "Domain": "Domain",
     "DomainChangeDescription": "Die bisherigen Adressen sind nicht mehr erreichbar. Zugriffstoken bleiben erhalten.",
@@ -2398,7 +2396,6 @@
     "NameTaken": "Dieser Name wird bereits verwendet.",
     "NameTooLong": "Der Name darf höchstens {{max}} Zeichen lang sein.",
     "Network": "Netzwerk",
-    "NoAddress": "Keine Adresse",
     "NoRestriction": "Keine Einschränkung",
     "NotFound": "Die Ingress-Gruppe wurde nicht gefunden.",
     "NotSet": "Nicht festgelegt",
@@ -2407,7 +2404,6 @@
     "PortError_limit": "Zu viele Ports: höchstens 64 einschließlich 443.",
     "PortError_range": "Ein Port muss zwischen 1 und 65535 liegen.",
     "PortError_tcp443": "443 kann kein TCP-Port sein.",
-    "PortNumber": "Port {{port}}",
     "PortsHelp": "Ports durch Kommas trennen; ein Bereich wird als 10000-10010 geschrieben. Höchstens 64 Ports einschließlich 443. 443 kann kein TCP-Port sein.",
     "Public": "Öffentlich",
     "Purpose": "Zweck",
@@ -2415,17 +2411,9 @@
     "PurposeHelp": "Kann nach dem Erstellen nicht geändert werden. Auf eine öffentliche Gruppe kann jeder zugreifen.",
     "RegistrationRequired": "Registrierung erforderlich",
     "SearchByName": "Nach Name suchen",
-    "Session": "Sitzung",
     "SetAsDefault": "Als Standard für „{{purpose}}“ festlegen",
-    "State_APPLIED": "Angewendet",
-    "State_FAILED": "Fehlgeschlagen",
-    "State_PENDING": "Ausstehend",
-    "State_RELEASING": "Wird freigegeben",
-    "Status": "Status",
-    "Target": "Ziel",
     "TcpPorts": "TCP-Ports",
-    "Updated": "Ingress-Gruppe aktualisiert.",
-    "ViewAddresses": "Adressen anzeigen"
+    "Updated": "Ingress-Gruppe aktualisiert."
   },
   "inputLimit": {
     "4to32chars": "(4~32 Zeichen)",

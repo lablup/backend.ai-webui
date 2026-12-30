@@ -63,6 +63,7 @@ const renderPage = async ({
   ingresses = 0,
 }: GroupState = {}) => {
   const environment = createMockEnvironment();
+  const state = { isDefault, addresses, ingresses };
   const resolveQuery = (operation: OperationDescriptor) =>
     MockPayloadGenerator.generate(operation, {
       IngressGroup: () => ({
@@ -75,10 +76,10 @@ const renderPage = async ({
         httpsPorts: [443],
         tcpPorts: [10000, 10001],
         allowedClientIps: ['10.0.0.0/8'],
-        isDefault,
+        isDefault: state.isDefault,
       }),
-      IngressPage: () => ({ totalCount: ingresses }),
-      IngressFrontendPage: () => ({ totalCount: addresses }),
+      IngressPage: () => ({ totalCount: state.ingresses }),
+      IngressFrontendPage: () => ({ totalCount: state.addresses }),
     });
   render(
     <RelayEnvironmentProvider environment={environment}>
@@ -103,7 +104,7 @@ const renderPage = async ({
     'AdminIngressGroupDetailPageQuery',
     resolveQuery,
   );
-  return environment;
+  return { environment, state, resolveQuery };
 };
 
 const findMutation = (environment: RelayMockEnvironment, name: string) =>
@@ -119,6 +120,22 @@ const openDialog = async (
   return within(await screen.findByRole('dialog'));
 };
 
+// Delete reads the group again before its dialog opens.
+const openDelete = async (
+  user: ReturnType<typeof userEvent.setup>,
+  { environment, resolveQuery }: Awaited<ReturnType<typeof renderPage>>,
+) => {
+  await user.click(
+    await screen.findByRole('button', { name: /button.Delete/ }),
+  );
+  await resolvePending(
+    environment,
+    'AdminIngressGroupDetailPageDeleteCheckQuery',
+    resolveQuery,
+  );
+  return within(await screen.findByRole('dialog'));
+};
+
 describe('AdminIngressGroupDetailPage', () => {
   it('shows the settings', async () => {
     await renderPage();
@@ -130,7 +147,7 @@ describe('AdminIngressGroupDetailPage', () => {
 
   it('counts the addresses a changed domain moves, and sends only the domain', async () => {
     const user = userEvent.setup();
-    const environment = await renderPage();
+    const { environment } = await renderPage();
     const dialog = await openDialog(user, /button.Edit/);
 
     expect(
@@ -158,7 +175,7 @@ describe('AdminIngressGroupDetailPage', () => {
 
   it('sends null for a cleared domain', async () => {
     const user = userEvent.setup();
-    const environment = await renderPage();
+    const { environment } = await renderPage();
     const dialog = await openDialog(user, /button.Edit/);
     await user.clear(
       dialog.getByRole('textbox', { name: 'ingressGroup.Domain' }),
@@ -178,7 +195,7 @@ describe('AdminIngressGroupDetailPage', () => {
 
   it('saves nothing when no field changed', async () => {
     const user = userEvent.setup();
-    const environment = await renderPage();
+    const { environment } = await renderPage();
     const dialog = await openDialog(user, /button.Edit/);
     await user.click(dialog.getByRole('button', { name: 'button.Save' }));
 
@@ -203,14 +220,14 @@ describe('AdminIngressGroupDetailPage', () => {
 
   it('does not delete a group with addresses, and says why', async () => {
     const user = userEvent.setup();
-    const environment = await renderPage({ addresses: 3 });
-    const dialog = await openDialog(user, /button.Delete/);
+    // The page was read without addresses; one was made since.
+    const page = await renderPage({ addresses: 0 });
+    const { environment } = page;
+    page.state.addresses = 3;
+    const dialog = await openDelete(user, page);
 
     expect(
       dialog.getByText('ingressGroup.DeleteHasAddresses:3'),
-    ).toBeInTheDocument();
-    expect(
-      dialog.getByRole('button', { name: 'ingressGroup.ViewAddresses' }),
     ).toBeInTheDocument();
     expect(
       dialog.queryByRole('button', { name: /button.Delete/ }),
@@ -225,8 +242,8 @@ describe('AdminIngressGroupDetailPage', () => {
     [{ ingresses: 1 }, 'ingressGroup.DeleteHasIngress'],
   ])('tells the reason of %o', async (state, reason) => {
     const user = userEvent.setup();
-    await renderPage({ addresses: 0, ...state });
-    const dialog = await openDialog(user, /button.Delete/);
+    const page = await renderPage({ addresses: 0, ...state });
+    const dialog = await openDelete(user, page);
 
     expect(dialog.getByText(reason)).toBeInTheDocument();
     expect(
@@ -236,8 +253,9 @@ describe('AdminIngressGroupDetailPage', () => {
 
   it('shows the reason the server refuses after the addresses were counted', async () => {
     const user = userEvent.setup();
-    const environment = await renderPage({ addresses: 0 });
-    const dialog = await openDialog(user, /button.Delete/);
+    const page = await renderPage({ addresses: 0 });
+    const { environment } = page;
+    const dialog = await openDelete(user, page);
     await user.type(dialog.getByRole('textbox'), 'partner-auth');
     await user.click(dialog.getByRole('button', { name: /delete/i }));
 
@@ -264,5 +282,21 @@ describe('AdminIngressGroupDetailPage', () => {
     expect(
       await screen.findByText('ingressGroup.DeleteHasAddressesLater'),
     ).toBeInTheDocument();
+  });
+
+  it('reads the group again with the refresh button', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    page.state.isDefault = true;
+    await user.click(
+      screen.getByRole('button', { name: /BAIFetchKeyButton.Refresh/ }),
+    );
+    await resolvePending(
+      page.environment,
+      'AdminIngressGroupDetailPageQuery',
+      page.resolveQuery,
+    );
+
+    expect(await screen.findByText('button.Yes')).toBeInTheDocument();
   });
 });
