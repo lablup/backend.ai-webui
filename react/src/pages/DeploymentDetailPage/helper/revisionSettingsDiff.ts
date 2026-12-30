@@ -2,7 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { RevisionDetailGroup } from '../../../components/DeploymentRevisionDetail';
+import {
+  REVISION_DETAIL_GROUPS,
+  type RevisionDetailGroup,
+} from '../../../components/DeploymentRevisionDetail';
 import { isSensitiveEnv } from '../../../helper/sensitiveEnv';
 import {
   DEFAULT_MODEL_SERVICE_PORT,
@@ -17,13 +20,10 @@ import {
 } from 'backend.ai-ui';
 
 /** The three groups the Revision tab and the settings editor lay settings out in. */
-export type RevisionSettingGroup = Exclude<RevisionDetailGroup, 'revision'>;
+export type RevisionSettingGroup = RevisionDetailGroup;
 
-export const REVISION_SETTING_GROUPS: ReadonlyArray<RevisionSettingGroup> = [
-  'modelAndRuntime',
-  'environmentAndResources',
-  'healthCheckAndAdvanced',
-];
+export const REVISION_SETTING_GROUPS: ReadonlyArray<RevisionSettingGroup> =
+  REVISION_DETAIL_GROUPS;
 
 const FIELD_GROUP = {
   modelFolder: 'modelAndRuntime',

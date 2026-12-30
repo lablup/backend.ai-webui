@@ -9,10 +9,10 @@ import DeploymentRevisionDetail, {
   type RevisionDetailItem,
 } from '../../../components/DeploymentRevisionDetail';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
+import DeploymentRevisionSettingsSource from '../../../components/DeploymentRevisionSettingsSource';
 import { useFormatSlotAmount } from '../../../hooks/useFormatSlotAmount';
 import type { RevisionSettingGroup } from '../helper/revisionSettingsDiff';
 import DeploymentRevisionSettingGroups from './DeploymentRevisionSettingGroups';
-import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<115b4226e3a4bab68f87345c3e132a29>>
+ * @generated SignedSource<<14fb687e444cb927d6acb5b97cf2c87f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -109,6 +109,8 @@ export type DeploymentRevisionDetail_revision$data = {
     readonly slotName: string;
   }> | null | undefined;
   readonly revisionNumber: number;
+  readonly revisionPresetId: string | null | undefined;
+  readonly " $fragmentSpreads": FragmentRefs<"DeploymentRevisionSettingsSource_revision">;
   readonly " $fragmentType": "DeploymentRevisionDetail_revision";
 };
 export type DeploymentRevisionDetail_revision$key = {
@@ -201,6 +203,18 @@ return {
       "kind": "ScalarField",
       "name": "createdAt",
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "revisionPresetId",
+      "storageKey": null
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "DeploymentRevisionSettingsSource_revision"
     },
     {
       "alias": null,
@@ -635,6 +649,6 @@ return {
 };
 })();
 
-(node as any).hash = "a2f4a6eeca902e1d2c9198f6c749f551";
+(node as any).hash = "3332d2d20d2a7980a6ff61918eb77d75";
 
 export default node;
