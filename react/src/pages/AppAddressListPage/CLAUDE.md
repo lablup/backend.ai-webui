@@ -1,11 +1,23 @@
 # AppAddressListPage
 
-- Route: `/project/:projectName/app-addresses` (menu "App addresses", key `app-addresses`), any project member; a row opens `AppAddressDetailPage`.
+- Route: `/project/:projectName/app-addresses` (menu "App addresses", key `app-addresses`), any project member; an address opens `AppAddressDetailPage`.
+- Two tabs (`?tab=`, ADR 0021): addresses (default) and access tokens. Only the active one is mounted.
+- A project switch takes both tabs, the hidden one too, back to their first page (`pageScope` of `useTabQuerySnapshot`).
+
+## Addresses tab
+
 - Lists the addresses (`Project.ingressFrontends`) of the sessions and deployments of the project that the viewer may read.
-- The kind (`entityType`) and the name search (`subdomain`, not the URL) are the URL `filter`; only those two conditions are read from it. The project is the URL's (`useUrlProjectValidity`); a switch draws no row of the project left and goes to the first page.
+- The kind (`entityType`) and the name search (`subdomain`, not the URL) are the URL `filter`; only those two conditions are read from it. The project is the URL's (`useUrlProjectValidity`); a switch draws no row of the project left.
 - The list sorts by the address or the state, newest first by default.
 - An address carries only the ID of its target. The names of a page's targets are read without suspending the table; a target that cannot be read shows its ID.
 - Both kinds are searched among the viewer's own and in the project. A refused search answers `data: null` (ADR 0033), so the own searches and each project search are requests of their own.
 - Names already read stay while another read runs or fails, within one project.
 - A failed first read of the list shows an error; a failed read again keeps the addresses and reads again.
 - While any address of the project is `PENDING` or `RELEASING`, the page reads again.
+
+## Access tokens tab
+
+- Lists `Project.ingressAccessTokens`, one kind at a time (`?tokenUse=`, default `shared`, filter `hasUser`), sorted by expiry or creation, newest first by default.
+- The app and its addresses are the token's `ingress`; the first address not `RELEASING` is linked, the rest counted. Target names are read by `hooks/useAppTargetNames`, as on the addresses tab.
+- Delete shows only for apps the caller holds `UPDATE` on (`myHeldPermissions`, one item per app of the page); a token with no expiry cannot be deleted.
+- A failed first read of the tokens or the permissions shows an error; a failed read again keeps the table and reads again.

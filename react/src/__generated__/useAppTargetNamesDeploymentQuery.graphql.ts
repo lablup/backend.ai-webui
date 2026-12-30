@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<48866deae9784fe0cee809147dcfc7b0>>
+ * @generated SignedSource<<ee9f2043be18e292058c0d283850b83f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type AppAddressTableSessionNamesQuery$variables = {
+export type useAppTargetNamesDeploymentQuery$variables = {
   ids: ReadonlyArray<string>;
   limit: number;
   projectId: string;
 };
-export type AppAddressTableSessionNamesQuery$data = {
-  readonly scopedSessions: {
+export type useAppTargetNamesDeploymentQuery$data = {
+  readonly scopedDeployments: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly name: string;
     }>;
   };
 };
-export type AppAddressTableSessionNamesQuery = {
-  response: AppAddressTableSessionNamesQuery$data;
-  variables: AppAddressTableSessionNamesQuery$variables;
+export type useAppTargetNamesDeploymentQuery = {
+  response: useAppTargetNamesDeploymentQuery$data;
+  variables: useAppTargetNamesDeploymentQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -107,20 +107,20 @@ return {
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "AppAddressTableSessionNamesQuery",
+    "name": "useAppTargetNamesDeploymentQuery",
     "selections": [
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "SessionPage",
+        "concreteType": "DeploymentPage",
         "kind": "LinkedField",
-        "name": "scopedSessions",
+        "name": "scopedDeployments",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "Session",
+            "concreteType": "Deployment",
             "kind": "LinkedField",
             "name": "items",
             "plural": true,
@@ -145,20 +145,20 @@ return {
       (v1/*: any*/)
     ],
     "kind": "Operation",
-    "name": "AppAddressTableSessionNamesQuery",
+    "name": "useAppTargetNamesDeploymentQuery",
     "selections": [
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "SessionPage",
+        "concreteType": "DeploymentPage",
         "kind": "LinkedField",
-        "name": "scopedSessions",
+        "name": "scopedDeployments",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "Session",
+            "concreteType": "Deployment",
             "kind": "LinkedField",
             "name": "items",
             "plural": true,
@@ -181,16 +181,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "8c3c52baf9d7b300a2cdeb83c262e94f",
+    "cacheID": "a7c64100b5a63e110c77164db406fadc",
     "id": null,
     "metadata": {},
-    "name": "AppAddressTableSessionNamesQuery",
+    "name": "useAppTargetNamesDeploymentQuery",
     "operationKind": "query",
-    "text": "query AppAddressTableSessionNamesQuery(\n  $projectId: UUID!\n  $ids: [UUID!]!\n  $limit: Int!\n) {\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: {entityId: {in: $ids}}, limit: $limit) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
+    "text": "query useAppTargetNamesDeploymentQuery(\n  $projectId: UUID!\n  $ids: [UUID!]!\n  $limit: Int!\n) {\n  scopedDeployments(scope: {projectIds: [$projectId]}, filter: {entityId: {in: $ids}}, limit: $limit) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "215d78c2829acde0699fe54a89510729";
+(node as any).hash = "bdb1dd28a3db7009b2d2a20ade5b2907";
 
 export default node;

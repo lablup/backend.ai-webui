@@ -86,8 +86,9 @@ flowchart TD
 
 ### 3. 자기 상태를 가진 tab을 둔 host는 `useTabQuerySnapshot`을 부른다
 
-- **Signature**: `react/src/hooks/index.tsx`의 `useTabQuerySnapshot(tabParser, { key, isActive, keepState })`(중첩 탭 묶음이 아니면 `key`는 `tab`, `isActive`는 `true`, ADR 0065. `keepState`는 `false`)는 `{ currentTab, onTabChange }`를 돌려준다. host는 `currentTab`을 `BAICard`의 `activeTabKey`에, `onTabChange`를 `BAICard`의 `onTabChange`에 넘긴다.
+- **Signature**: `react/src/hooks/index.tsx`의 `useTabQuerySnapshot(tabParser, { key, isActive, keepState, pageScope })`(중첩 탭 묶음이 아니면 `key`는 `tab`, `isActive`는 `true`, ADR 0065. `keepState`는 `false`)는 `{ currentTab, onTabChange }`를 돌려준다. host는 `currentTab`을 `BAICard`의 `activeTabKey`에, `onTabChange`를 `BAICard`의 `onTabChange`에 넘긴다.
 - **What the hook stores**: hook은 방문한 각 tab의 `location.search` 원문을 `queryMapRef`에 둔다. `onTabChange(key)`는 `search`만 넘겨 `useWebUINavigate()`를 부르고, `search`는 저장된 문자열이나 `?<key option>=<tab>`(기본 `?tab=<tab>`)이다. 그래서 pathname은 그대로다. `keepState`를 주면 지금의 location state도 함께 넘기고, 아니면 state는 버려진다. 이 navigation은 history entry를 하나 쌓는다.
+- **Page scope**: `pageScope`(기본 `''`)가 바뀌면 hook이 저장한 모든 탭의 query string과 지금 URL에서 `current`를 지우고, URL은 `history: 'replace'`로 바꾼다. filter와 order, `pageSize`는 남는다. `AppAddressListPage`가 URL의 프로젝트 이름을 넘긴다.
 - **Children**: 각 child tab은 자기 URL key를 선언하고, host는 child를 바꾸지 않는다. host는 child의 key를 자기 state로 끌어올리지 않고 prop으로 내려 주지도 않는다.
 - **Callers**:
 
@@ -103,6 +104,7 @@ flowchart TD
 | `AdminDeploymentPage` (`kind`)       | `model`, `general`                                  |
 | `DeploymentDetailPage`               | `overview`, `revisions`, `replicas`, `auto-scaling`, `addresses` |
 | `AdminIngressGatewayGroupDetailPage` | `ingressGateways`, `allow`, `addresses`             |
+| `AppAddressListPage`                 | `addresses`, `access-tokens`                        |
 | `AppAddressDetailPage`               | `overview`, `access-tokens`, `ingress-gateway`      |
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
