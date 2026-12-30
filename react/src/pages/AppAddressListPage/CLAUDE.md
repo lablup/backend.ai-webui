@@ -17,6 +17,9 @@
 
 ## Access tokens tab
 
+- "Create access token" (card header, this tab only) opens the detail page's issue dialog with an app field. The apps are `Project.ingresses` page by page (also those with no address), with no search as the server cannot search them by name; one without `UPDATE` is disabled with the reason.
+- A project switch closes the issue dialog. The token text dialog is the page's own and stays until the reader closes it.
+- After an issue the list reads the first page of the kind issued.
 - Lists `Project.ingressAccessTokens`, one kind at a time (`?tokenUse=`, default `shared`, filter `hasUser`), sorted by expiry or creation, newest first by default.
 - The app and its addresses are the token's `ingress`; the first address not `RELEASING` is linked, the rest counted. Target names are read by `hooks/useAppTargetNames`, as on the addresses tab.
 - Delete shows only for apps the caller holds `UPDATE` on (`myHeldPermissions`, one item per app of the page); a token with no expiry cannot be deleted.

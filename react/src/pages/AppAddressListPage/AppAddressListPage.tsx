@@ -3,10 +3,15 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useTabQuerySnapshot } from '../../hooks';
+import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
+import AppAddressAccessTokenModal, {
+  type IssuedAccessToken,
+} from '../AppAddressDetailPage/components/AppAddressAccessTokenModal';
 import AppAddressTab from './components/AppAddressTab';
 import AppAddressTokenTab from './components/AppAddressTokenTab';
-import { BAICard } from 'backend.ai-ui';
+import { BAIButton, BAICard, BAIUnmountAfterClose } from 'backend.ai-ui';
 import { parseAsStringLiteral } from 'nuqs';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 
@@ -24,6 +29,15 @@ const AppAddressListPage: React.FC = () => {
     pageScope: projectName,
   });
 
+  const projectId = useUrlProjectValidity().resolvedId ?? '';
+  // The project the issue dialog was opened in: a switch closes it.
+  const [issuingIn, setIssuingIn] = useState<string | null>(null);
+  if (issuingIn !== null && issuingIn !== projectId) setIssuingIn(null);
+  // Held here: nothing but the reader closes the only view of a token.
+  const [issuedToken, setIssuedToken] = useState<IssuedAccessToken | null>(
+    null,
+  );
+
   return (
     <BAICard
       title={t('appAddress.AppAddresses')}
@@ -33,8 +47,30 @@ const AppAddressListPage: React.FC = () => {
         { key: 'addresses', label: t('ingressGatewayGroup.Addresses') },
         { key: 'access-tokens', label: t('appAddress.AccessTokens') },
       ]}
+      extra={
+        currentTab === 'access-tokens' ? (
+          <BAIButton type="primary" onClick={() => setIssuingIn(projectId)}>
+            {t('appAddress.CreateToken')}
+          </BAIButton>
+        ) : null
+      }
     >
-      {currentTab === 'addresses' ? <AppAddressTab /> : <AppAddressTokenTab />}
+      {currentTab === 'addresses' ? (
+        <AppAddressTab />
+      ) : (
+        <AppAddressTokenTab
+          isIssuing={issuingIn !== null}
+          onIssueClose={() => setIssuingIn(null)}
+          onTokenIssued={setIssuedToken}
+        />
+      )}
+      <BAIUnmountAfterClose>
+        <AppAddressAccessTokenModal
+          open={!!issuedToken}
+          issued={issuedToken}
+          onRequestClose={() => setIssuedToken(null)}
+        />
+      </BAIUnmountAfterClose>
     </BAICard>
   );
 };
