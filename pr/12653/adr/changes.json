@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-app-address-tokens",
+  "baseSha": "372081c339e55c0f7c553e722a2db35353639e7c",
+  "headSha": "ba2fd5f9dc43954fb1df335d0c50eb78aa4b015a",
+  "adrs": [
+    {
+      "id": "0021",
+      "status": "modified",
+      "title": "Per-tab URL state for multi-tab pages",
+      "files": {
+        "en": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
