@@ -348,6 +348,11 @@ const openForm = async (name?: string) => {
 };
 
 describe('DeploymentDetailPage adding an address', () => {
+  beforeEach(() => {
+    // jsdom has no scrollIntoView; the group select scrolls its highlighted row.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
   it('shows the table alone without the update permission', async () => {
     const { answer } = renderPage();
     await answer(TABLE, tabData(ADDRESSES));
@@ -358,14 +363,20 @@ describe('DeploymentDetailPage adding an address', () => {
   });
 
   it.each([
-    ['without an HTTP port', { ports: [PORTS[1]] }],
-    ['while the deployment stops', { state: 'TERMINATING' }],
-  ])('cannot add %s', async (_name, options) => {
+    ['without an HTTP port', { ports: [PORTS[1]] }, 'appAddress.NoHttpPort'],
+    [
+      'while the deployment stops',
+      { state: 'TERMINATING' },
+      'deployment.DeploymentStopped',
+    ],
+  ])('cannot add %s', async (_name, options, reason) => {
     const { answer } = renderPage();
     await answer(TABLE, tabData(ADDRESSES));
     await answer(BUTTON, buttonData(options));
 
-    expect(addButton()).toBeDisabled();
+    // A button with a reason stays focusable, so it is `aria-disabled`.
+    expect(addButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(addButton()).toHaveAccessibleDescription(reason);
   });
 
   it('adds with the only HTTP port and lets the server pick the rest', async () => {
