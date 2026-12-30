@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AppAddressDetailPageQuery } from '../../__generated__/AppAddressDetailPageQuery.graphql';
+import WebUINavigate from '../../components/WebUINavigate';
 import { getErrorCode } from '../../helper/forbiddenError';
 import AppAddressDetail from './components/AppAddressDetail';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
@@ -13,6 +14,7 @@ import {
   isValidUUID,
   useInterval,
 } from 'backend.ai-ui';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
@@ -53,6 +55,10 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
     id: isValidId ? addressId : '00000000-0000-0000-0000-000000000000',
     skip: !isValidId,
   };
+  // Set once this page released the address.
+  const [returnPath, setReturnPath] = useState<string | null>(null);
+  // Set when a read fails, so that the change it would show is read again.
+  const [needsRead, setNeedsRead] = useState(false);
 
   const { ingressFrontend: result } =
     useLazyLoadQuery<AppAddressDetailPageQuery>(query, variables, {
@@ -63,7 +69,10 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
   const reread = () => {
     fetchQuery<AppAddressDetailPageQuery>(environment, query, variables, {
       fetchPolicy: 'network-only',
-    }).subscribe({ error: () => {} });
+    }).subscribe({
+      complete: () => setNeedsRead(false),
+      error: () => setNeedsRead(true),
+    });
   };
 
   // A refused or missing address is expected (bad-request for both, unless a
@@ -89,10 +98,15 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
 
   useInterval(
     reread,
-    frontend?.state === 'PENDING' || frontend?.state === 'RELEASING'
+    needsRead ||
+      frontend?.state === 'PENDING' ||
+      frontend?.state === 'RELEASING'
       ? SETTLING_POLL_INTERVAL
       : null,
   );
+
+  // A released address leaves once the worker has closed it.
+  if (!frontend && returnPath) return <WebUINavigate to={returnPath} replace />;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
@@ -106,7 +120,14 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
         </BreadcrumbItem>
       </Breadcrumbs>
       {frontend ? (
-        <AppAddressDetail frontendFrgmt={frontend} />
+        <AppAddressDetail
+          frontendFrgmt={frontend}
+          onUpdated={reread}
+          onReleased={(path) => {
+            setReturnPath(path);
+            reread();
+          }}
+        />
       ) : (
         <BAIAlert type="warning" showIcon title={t('appAddress.NotFound')} />
       )}

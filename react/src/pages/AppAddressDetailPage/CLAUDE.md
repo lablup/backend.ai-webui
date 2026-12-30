@@ -4,4 +4,7 @@
 - Shows one address (ingress frontend): an overview and, in the `?tab=ingress-gateway` tab (ADR 0021), its ingress gateway group.
 - The server reads the frontend with the READ of its target. A missing or refused one shows "not found" (`ingress-frontend_read_bad-request` unless a superadmin asks); other errors propagate.
 - A group that cannot be read leaves the name, purpose and network the frontend carries.
+- The title, state and tabs draw from the frontend alone. Each tab and `AppAddressActions` reads the rest itself, so only the tab body shows a skeleton and no button shows before the permission is known.
 - The page reads the frontend again while its state is `PENDING` or `RELEASING`, with `fetchQuery` so a failed read keeps the screen. It is not a `Node`, so `useStatusPolling` (ADR 0055) does not apply.
+- Edit (name and port, only changed values) and release show only for a deployment's address, to a caller holding `UPDATE` on that deployment (`myHeldPermissions`); both are off while releasing or while the deployment stops.
+- After a release from this page, the page goes to the deployment once the address is gone. A failed read after a change is retried.

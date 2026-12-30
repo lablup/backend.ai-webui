@@ -1,0 +1,144 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { AppAddressActionsQuery } from '../../../__generated__/AppAddressActionsQuery.graphql';
+import type { AppAddressActions_frontend$key } from '../../../__generated__/AppAddressActions_frontend.graphql';
+import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
+import { useProjectPath } from '../../../hooks/useRouteScope';
+import AppAddressReleaseModal from './AppAddressReleaseModal';
+import AppAddressSettingModal from './AppAddressSettingModal';
+import {
+  BAIButton,
+  BAIFlex,
+  BAIUnmountAfterClose,
+  isDeploymentInStoppedCategory,
+  useToggle,
+} from 'backend.ai-ui';
+import { PencilIcon, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+
+interface AppAddressActionsProps {
+  /** A deployment's address; a session's one does not change here. */
+  frontendFrgmt: AppAddressActions_frontend$key;
+  onUpdated: () => void;
+  /** `returnPath` is the target's page, where to go once the address is gone. */
+  onReleased: (returnPath: string) => void;
+}
+
+const AppAddressActions: React.FC<AppAddressActionsProps> = ({
+  frontendFrgmt,
+  onUpdated,
+  onReleased,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const buildProjectPath = useProjectPath();
+  const [isEditing, { toggle: toggleEdit }] = useToggle(false);
+  const [isReleasing, { toggle: toggleRelease }] = useToggle(false);
+
+  const frontend = useFragment(
+    graphql`
+      fragment AppAddressActions_frontend on IngressFrontend {
+        entityId
+        ingressGatewayGroupId
+        state
+        ...AppAddressSettingModal_frontend
+        ...AppAddressReleaseModal_frontend
+      }
+    `,
+    frontendFrgmt,
+  );
+
+  const { ingressGatewayGroup, deployment, myHeldPermissions } =
+    useLazyLoadQuery<AppAddressActionsQuery>(
+      graphql`
+        query AppAddressActionsQuery($entityId: UUID!, $groupId: UUID!) {
+          ingressGatewayGroup(id: $groupId) @catch(to: NULL) {
+            ...AppAddressSettingModal_group
+          }
+          deployment(id: $entityId) @catch(to: NULL) {
+            state
+            desiredState
+          }
+          # The server's own decision for a change of the frontend.
+          myHeldPermissions(
+            input: {
+              items: [
+                {
+                  scopeType: "deployment"
+                  scopeId: $entityId
+                  entityType: "deployment"
+                }
+              ]
+            }
+          ) {
+            items {
+              permissions
+            }
+          }
+        }
+      `,
+      {
+        entityId: frontend.entityId,
+        groupId: frontend.ingressGatewayGroupId,
+      },
+      { fetchPolicy: 'store-and-network' },
+    );
+
+  const canManage =
+    !!myHeldPermissions?.items[0]?.permissions.includes('UPDATE');
+  const isLocked =
+    frontend.state === 'RELEASING' ||
+    isDeploymentInStoppedCategory(deployment?.state) ||
+    isDeploymentTerminationRequested(deployment);
+
+  if (!canManage) return null;
+
+  return (
+    <>
+      <BAIFlex gap="xs">
+        <BAIButton
+          icon={<PencilIcon />}
+          disabled={isLocked}
+          onClick={toggleEdit}
+        >
+          {t('button.Edit')}
+        </BAIButton>
+        <BAIButton
+          danger
+          icon={<Trash2 />}
+          disabled={isLocked}
+          onClick={toggleRelease}
+        >
+          {t('appAddress.Release')}
+        </BAIButton>
+      </BAIFlex>
+      <BAIUnmountAfterClose>
+        <AppAddressSettingModal
+          open={isEditing}
+          frontendFrgmt={frontend}
+          ingressGatewayGroupFrgmt={ingressGatewayGroup}
+          onRequestClose={(success) => {
+            toggleEdit();
+            if (success) onUpdated();
+          }}
+        />
+      </BAIUnmountAfterClose>
+      <BAIUnmountAfterClose>
+        <AppAddressReleaseModal
+          open={isReleasing}
+          frontendFrgmt={frontend}
+          onRequestClose={toggleRelease}
+          onReleased={() => {
+            toggleRelease();
+            onReleased(buildProjectPath(`deployments/${frontend.entityId}`));
+          }}
+        />
+      </BAIUnmountAfterClose>
+    </>
+  );
+};
+
+export default AppAddressActions;

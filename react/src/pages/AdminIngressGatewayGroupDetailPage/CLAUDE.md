@@ -5,4 +5,5 @@
 - Edits and deletes the group; registers, edits and deletes its ingress gateways; allows and disallows domains and projects.
 - A project can use the group only while its domain is allowed too.
 - The server refuses to delete a default group and a group with an address or an ingress gateway; `components/IngressGatewayGroupDeleteModal` says which holds, from counts read again when Delete is pressed.
+- `AppAddressDetailPage` also uses `helper/frontendStateColors`.
 - Project-agnostic admin page (ADR 0001): `react/eslint.config.js` bans reading the ambient current project anywhere in this folder.

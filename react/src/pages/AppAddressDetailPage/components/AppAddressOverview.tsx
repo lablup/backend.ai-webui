@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AppAddressOverviewQuery } from '../../../__generated__/AppAddressOverviewQuery.graphql';
 import type { AppAddressOverview_frontend$key } from '../../../__generated__/AppAddressOverview_frontend.graphql';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { Link } from '@lablup/ui-common/Link';
@@ -15,17 +16,14 @@ import {
   BAIText,
 } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 interface AppAddressOverviewProps {
   frontendFrgmt: AppAddressOverview_frontend$key;
-  /** `undefined` when the target cannot be read. */
-  targetName?: string | null;
 }
 
 const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
   frontendFrgmt,
-  targetName,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -48,6 +46,23 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
     frontendFrgmt,
   );
   const isDeployment = frontend.entityType === 'deployment';
+
+  const { deployment, session } = useLazyLoadQuery<AppAddressOverviewQuery>(
+    graphql`
+      query AppAddressOverviewQuery($entityId: UUID!, $isDeployment: Boolean!) {
+        deployment(id: $entityId) @include(if: $isDeployment) @catch(to: NULL) {
+          name
+        }
+        session(id: $entityId) @skip(if: $isDeployment) @catch(to: NULL) {
+          name
+        }
+      }
+    `,
+    { entityId: frontend.entityId, isDeployment },
+    { fetchPolicy: 'store-and-network' },
+  );
+  // `undefined` when the target cannot be read.
+  const targetName = (isDeployment ? deployment : session)?.name;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -82,7 +97,12 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
             ? t('ingressGatewayGroup.Deployment')
             : t('ingressGatewayGroup.Session')}
         </MetadataListItem>
-        <MetadataListItem label={t('appAddress.TargetPort')}>
+        {/* A session's address is for one of its apps, not a port number. */}
+        <MetadataListItem
+          label={
+            isDeployment ? t('appAddress.TargetPort') : t('appAddress.App')
+          }
+        >
           {isDeployment
             ? (frontend.targetPort ?? t('appAddress.FirstPortOfRevision'))
             : (frontend.appName ?? '-')}

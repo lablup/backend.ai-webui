@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1ea9f6952381c9ef88fb17ecd532daf4>>
+ * @generated SignedSource<<136f3f25745ef4df2805e32673794622>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,12 +12,10 @@ import { ReaderFragment } from 'relay-runtime';
 export type IngressFrontendState = "APPLIED" | "FAILED" | "PENDING" | "RELEASING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AppAddressDetail_frontend$data = {
-  readonly entityId: string;
   readonly entityType: string;
-  readonly ingressGatewayGroupId: string;
   readonly state: IngressFrontendState;
   readonly subdomain: string;
-  readonly " $fragmentSpreads": FragmentRefs<"AppAddressIngressGatewayTab_frontend" | "AppAddressOverview_frontend">;
+  readonly " $fragmentSpreads": FragmentRefs<"AppAddressActions_frontend" | "AppAddressIngressGatewayTab_frontend" | "AppAddressOverview_frontend">;
   readonly " $fragmentType": "AppAddressDetail_frontend";
 };
 export type AppAddressDetail_frontend$key = {
@@ -36,20 +34,6 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "entityType",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "ingressGatewayGroupId",
       "storageKey": null
     },
     {
@@ -75,12 +59,17 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "FragmentSpread",
       "name": "AppAddressIngressGatewayTab_frontend"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "AppAddressActions_frontend"
     }
   ],
   "type": "IngressFrontend",
   "abstractKey": null
 };
 
-(node as any).hash = "03974728c7127db9889a93a3e3bc6552";
+(node as any).hash = "df0e37e1b14f69897b8be2f7700aae00";
 
 export default node;

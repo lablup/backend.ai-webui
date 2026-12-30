@@ -14245,6 +14245,16 @@ type Mutation {
   purgeIngressGatewayGroup(id: UUID!): IngressGatewayGroup!
 
   """
+  Added in 27.01.0. Update the name and port of an ingress frontend of a deployment, which keeps its id and tokens and waits to be applied. The caller needs the update permission of the deployment. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field, and a releasing ingress frontend answers a conflict. An ingress gateway group that is no longer allowed and an ingress frontend of a session answer a bad request.
+  """
+  updateIngressFrontend(id: UUID!, input: UpdateIngressFrontendInput!): IngressFrontend!
+
+  """
+  Added in 27.01.0. Release an ingress frontend of a deployment: it becomes `RELEASING` and is removed once its address is closed. The caller needs the update permission of the deployment. A releasing ingress frontend answers a conflict.
+  """
+  purgeIngressFrontend(id: UUID!): IngressFrontend!
+
+  """
   Added in 27.01.0. Allow a domain to use an ingress gateway group (a superadmin, or a role with the global create permission on ingress gateway groups). A pair that is linked already succeeds and changes nothing. A missing domain or ingress gateway group answers not found, and a domain whose purge is requested answers a conflict.
   """
   linkDomainIngressGatewayGroup(input: DomainIngressGatewayGroupPairInput!): DomainIngressGatewayGroup!
@@ -29495,6 +29505,21 @@ input UpdateImageInput {
   The resource limits of the image. The list replaces the old one. At most 32.
   """
   resourceLimits: [ImageResourceLimitInput!] = null
+}
+
+"""
+Added in 27.01.0. Input for updating an ingress frontend of a deployment. A field left out keeps its value.
+"""
+input UpdateIngressFrontendInput {
+  """
+  Name of the address: 1 to 63 lower case letters, digits and `-`, starting and ending with a letter or a digit.
+  """
+  subdomain: String = null
+
+  """
+  Port of the address: 443 or an HTTPS port of the pool of the ingress gateway group.
+  """
+  port: Int = null
 }
 
 """

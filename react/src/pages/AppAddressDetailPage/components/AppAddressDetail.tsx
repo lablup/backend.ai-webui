@@ -2,18 +2,19 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AppAddressDetailQuery } from '../../../__generated__/AppAddressDetailQuery.graphql';
 import type { AppAddressDetail_frontend$key } from '../../../__generated__/AppAddressDetail_frontend.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { useTabQuerySnapshot } from '../../../hooks';
 import { FRONTEND_STATE_COLORS } from '../../AdminIngressGatewayGroupDetailPage/helper/frontendStateColors';
+import AppAddressActions from './AppAddressActions';
 import AppAddressIngressGatewayTab from './AppAddressIngressGatewayTab';
 import AppAddressOverview from './AppAddressOverview';
 import { Heading } from '@lablup/ui-common/Heading';
-import { BAIBadge, BAICard, BAIFlex } from 'backend.ai-ui';
+import { BAIBadge, BAICard, BAIFlex, BAISkeleton } from 'backend.ai-ui';
 import { parseAsStringLiteral } from 'nuqs';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 
 const tabParser = parseAsStringLiteral([
   'overview',
@@ -22,10 +23,15 @@ const tabParser = parseAsStringLiteral([
 
 interface AppAddressDetailProps {
   frontendFrgmt: AppAddressDetail_frontend$key;
+  onUpdated: () => void;
+  /** `returnPath` is the target's page, where to go once the address is gone. */
+  onReleased: (returnPath: string) => void;
 }
 
 const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
   frontendFrgmt,
+  onUpdated,
+  onReleased,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -35,55 +41,37 @@ const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
     graphql`
       fragment AppAddressDetail_frontend on IngressFrontend {
         entityType
-        entityId
-        ingressGatewayGroupId
         subdomain
         state
         ...AppAddressOverview_frontend
         ...AppAddressIngressGatewayTab_frontend
+        ...AppAddressActions_frontend
       }
     `,
     frontendFrgmt,
   );
   const isDeployment = frontend.entityType === 'deployment';
 
-  const { ingressGatewayGroup, deployment, session } =
-    useLazyLoadQuery<AppAddressDetailQuery>(
-      graphql`
-        query AppAddressDetailQuery(
-          $entityId: UUID!
-          $groupId: UUID!
-          $isDeployment: Boolean!
-        ) {
-          ingressGatewayGroup(id: $groupId) @catch(to: NULL) {
-            ...AppAddressIngressGatewayTab_group
-          }
-          deployment(id: $entityId)
-            @include(if: $isDeployment)
-            @catch(to: NULL) {
-            name
-          }
-          session(id: $entityId) @skip(if: $isDeployment) @catch(to: NULL) {
-            name
-          }
-        }
-      `,
-      {
-        entityId: frontend.entityId,
-        groupId: frontend.ingressGatewayGroupId,
-        isDeployment,
-      },
-      { fetchPolicy: 'store-and-network' },
-    );
-
   return (
     <>
-      <BAIFlex gap="sm" wrap="wrap">
-        <Heading level={3}>{frontend.subdomain}</Heading>
-        <BAIBadge
-          color={FRONTEND_STATE_COLORS[frontend.state]}
-          text={t(`ingressGatewayGroup.State_${frontend.state}`)}
-        />
+      <BAIFlex justify="between" wrap="wrap" gap="sm">
+        <BAIFlex gap="sm">
+          <Heading level={3}>{frontend.subdomain}</Heading>
+          <BAIBadge
+            color={FRONTEND_STATE_COLORS[frontend.state]}
+            text={t(`ingressGatewayGroup.State_${frontend.state}`)}
+          />
+        </BAIFlex>
+        {/* No button shows until the permission is known. */}
+        {isDeployment ? (
+          <Suspense fallback={null}>
+            <AppAddressActions
+              frontendFrgmt={frontend}
+              onUpdated={onUpdated}
+              onReleased={onReleased}
+            />
+          </Suspense>
+        ) : null}
       </BAIFlex>
       <BAICard
         activeTabKey={currentTab}
@@ -97,17 +85,13 @@ const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
         ]}
       >
         <BAIErrorBoundary key={currentTab}>
-          {currentTab === 'overview' ? (
-            <AppAddressOverview
-              frontendFrgmt={frontend}
-              targetName={(isDeployment ? deployment : session)?.name}
-            />
-          ) : (
-            <AppAddressIngressGatewayTab
-              frontendFrgmt={frontend}
-              ingressGatewayGroupFrgmt={ingressGatewayGroup}
-            />
-          )}
+          <Suspense fallback={<BAISkeleton />}>
+            {currentTab === 'overview' ? (
+              <AppAddressOverview frontendFrgmt={frontend} />
+            ) : (
+              <AppAddressIngressGatewayTab frontendFrgmt={frontend} />
+            )}
+          </Suspense>
         </BAIErrorBoundary>
       </BAICard>
     </>
