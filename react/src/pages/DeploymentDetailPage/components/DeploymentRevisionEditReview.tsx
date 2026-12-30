@@ -230,9 +230,7 @@ const DeploymentRevisionEditReview: React.FC<
                 </Text>
               ) : null}
             </Text>
-            <Text type="supporting" color="secondary">
-              {groupLabels[change.group]}
-            </Text>
+            <Text color="secondary">{groupLabels[change.group]}</Text>
           </BAIFlex>
         </BAIFlex>
       ),

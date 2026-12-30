@@ -119,7 +119,7 @@ const DeploymentRecentReplicaList: React.FC<
                     <BAIFlex gap="xs" align="center" wrap="wrap">
                       <BAIId uuid={replica.fieldId} />
                       {revision && (
-                        <BAIText type="secondary" size="sm">
+                        <BAIText type="secondary">
                           <Link
                             size="sm"
                             onClick={() => setDrawerRevisionFrgmt(revision)}
@@ -130,7 +130,7 @@ const DeploymentRecentReplicaList: React.FC<
                           <BAIId uuid={revision.fieldId} type="secondary" />)
                         </BAIText>
                       )}
-                      <BAIText type="secondary" size="sm">
+                      <BAIText type="secondary">
                         <BAIIntervalView
                           callback={() =>
                             t('deployment.events.ReplicaCreated', {

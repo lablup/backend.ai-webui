@@ -166,7 +166,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
         <ListItem
           label={t('deployment.startupDiagnosis.CheckRuntimeParameters')}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t(
                 'deployment.startupDiagnosis.CheckRuntimeParametersDescription',
                 { revisionNumber: revision.revisionNumber },
@@ -192,7 +192,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
         <ListItem
           label={t('deployment.startupDiagnosis.CheckResources')}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t('deployment.startupDiagnosis.CheckResourcesDescription', {
                 revisionNumber: revision.revisionNumber,
               })}
@@ -219,7 +219,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
             revisionNumber: previousRevision.revisionNumber,
           })}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t('deployment.startupDiagnosis.GoBackToRevisionDescription', {
                 failedRevisionNumber: revision.revisionNumber,
               })}
@@ -261,7 +261,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
         <ListItem
           label={t('deployment.startupDiagnosis.ApplyAnotherRevision')}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t(
                 'deployment.startupDiagnosis.ApplyAnotherRevisionDescription',
                 { revisionNumber: previousRevision.revisionNumber },

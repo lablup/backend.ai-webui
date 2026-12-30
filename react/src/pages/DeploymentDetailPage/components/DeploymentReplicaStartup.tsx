@@ -329,13 +329,13 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
             <BAIFlex gap="xs" align="center" wrap="wrap">
               {detail.errorCode && <Code>{detail.errorCode}</Code>}
               {detail.attempts > 1 && (
-                <Text type="supporting">
+                <Text color="secondary">
                   {t('deployment.startupDiagnosis.Attempts', {
                     attempts: detail.attempts,
                   })}
                 </Text>
               )}
-              <Text type="supporting">
+              <Text color="secondary">
                 <BAIIntervalView
                   callback={() =>
                     t('deployment.startupDiagnosis.LastRecorded', {
@@ -385,7 +385,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
               label={t('deployment.startupDiagnosis.LoadLastLogLines')}
               onClick={() => setTailSessionId(session.entityId)}
             />
-            <Text type="supporting">
+            <Text color="secondary">
               {t('deployment.startupDiagnosis.LoadLastLogLinesNote')}
             </Text>
           </BAIFlex>
@@ -402,7 +402,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
                 key={hint}
                 label={hintTexts[hint].label}
                 description={
-                  <Text type="supporting">{hintTexts[hint].description}</Text>
+                  <Text color="secondary">{hintTexts[hint].description}</Text>
                 }
                 endContent={
                   onEditSettings && (

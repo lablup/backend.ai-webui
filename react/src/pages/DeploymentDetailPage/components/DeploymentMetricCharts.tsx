@@ -235,9 +235,7 @@ const DeploymentMetricChart: React.FC<{
         {/* One of two metrics has no preset: said under the chart, the failure or the empty state alike. */}
         {missing.length > 0 && missing.length < sources.length && (
           <HStack align="center" gap={2} wrap="wrap">
-            <Text type="supporting" color="secondary">
-              {missingText}
-            </Text>
+            <Text color="secondary">{missingText}</Text>
             {createPresetButton}
           </HStack>
         )}

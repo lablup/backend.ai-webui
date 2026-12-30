@@ -63,7 +63,6 @@ const DeploymentMetricsCard: React.FC<DeploymentMetricsCardProps> = ({
       extra={
         <BAIFlex gap="xs" align="center" wrap="wrap">
           <PanelRangeSelect
-            size="sm"
             isCompactLabel
             aria-label={t('dashboard.settings.TimeRange')}
             value={range}
