@@ -18,7 +18,7 @@ export const normalizeEndpoint = (raw: string): string =>
     .replace(/\/+$/, '');
 
 /**
- * Loads the server's config.toml and PUBLIC settings for the Electron endpoint
+ * Loads the server's config.toml and PUBLIC settings for the login endpoint
  * step (#10872); the login form is shown only once this succeeds.
  */
 export async function checkEndpoint(

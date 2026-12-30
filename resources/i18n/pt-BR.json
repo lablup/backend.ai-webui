@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Implantações não encerradas com 0 réplicas desejadas, portanto não atendem solicitações. A coluna Ciclo de vida mostra se você definiu 0 ou se uma regra de escalonamento automático reduziu o valor. Elas voltam a atender quando as réplicas desejadas são 1 ou mais.",
     "Phase": "Fase",
     "PresetMode": "Modo Preset",
+    "PresetsLoadFailed": "Não foi possível carregar os presets de implantação.",
     "Private": "Privado",
     "PrivateDeploymentAlertTitle": "Implantação privada - use um token de acesso para acessar o endpoint.",
     "Project": "Projeto",
@@ -2256,7 +2257,8 @@
     "StepFailed": "Etapa falhou",
     "StepProgress": "Etapa {{current}}/{{total}}: {{label}}",
     "StepWarning": "Ação necessária",
-    "SuccessfullyUpdated": "Atualizado com sucesso"
+    "SuccessfullyUpdated": "Atualizado com sucesso",
+    "TaskConnectionLost": "A conexão foi perdida durante o acompanhamento desta tarefa. Ela ainda pode estar em execução."
   },
   "project": {
     "Activate": "Ativar",

@@ -136,9 +136,9 @@ sequenceDiagram
 
 ## 용어
 
-| 용어          | 뜻                                                                                                                                                                                                   |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| act-as tab    | act-as tab은 super admin이 다른 사용자로 WebUI를 쓰는 브라우저 tab이다(`react/src/helper/actAs.ts`). 이 tab은 super admin 자신의 login cookie를 보내고, 그 사람의 다른 tab이 그 cookie를 함께 쓴다.  |
-| endpoint step | endpoint step은 login panel의 첫 단계이고, 사용자가 여기에 서버 주소를 입력한다. 앱 자신의 `config.toml`에 `api_endpoint`가 없을 때 `LoginView`가 이를 보여 준다(`useElectronEndpointStep`, #10872). |
-| login panel   | login panel은 `LoginView`가 credential form과 endpoint step을 위해 render하는 dialog다(`LoginFormPanel`).                                                                                            |
-| sToken        | sToken은 URL query에 있는 token이고, `STokenLoginBoundary`가 `client.token_login`으로 이를 session과 바꾼다([ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md)).                |
+| 용어          | 뜻                                                                                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| act-as tab    | act-as tab은 super admin이 다른 사용자로 WebUI를 쓰는 브라우저 tab이다(`react/src/helper/actAs.ts`). 이 tab은 super admin 자신의 login cookie를 보내고, 그 사람의 다른 tab이 그 cookie를 함께 쓴다. |
+| endpoint step | endpoint step은 login panel의 첫 단계이고, 사용자가 여기에 서버 주소를 입력한다. 앱 자신의 `config.toml`에 `api_endpoint`가 없을 때 `LoginView`가 이를 보여 준다(`useLoginEndpointStep`, #10872).   |
+| login panel   | login panel은 `LoginView`가 credential form과 endpoint step을 위해 render하는 dialog다(`LoginFormPanel`).                                                                                           |
+| sToken        | sToken은 URL query에 있는 token이고, `STokenLoginBoundary`가 `client.token_login`으로 이를 session과 바꾼다([ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md)).               |

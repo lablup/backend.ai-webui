@@ -143,9 +143,12 @@ matches. **Low**: every changed file matches. Everything else is **Medium**. The
 review: Low → `/code-review medium`, 0 suggested approvals; Medium → `high`, 1 approval; High →
 `xhigh` plus a security review, 2 approvals. Approvals are a suggestion; branch protection
 decides. Files that steer the reviewer, the agents or CI (`REVIEW.md`, `AGENTS.md`, `.claude/**`,
-`.github/**`, the verification harness and its lanes, lint/build/test configs, ADRs) are High
-even though some are Markdown: High wins over Low. These lists replace the gate's built-in
-ones, so a default worth keeping is listed here again.
+`.github/**`, the verification harness and its lanes, lint/build/test configs) are High even
+though some are Markdown: High wins over Low. The ADRs and `docs/ARCHITECTURE.md` are on
+neither list: an ADR lands in the same PR as its code (`.claude/rules/adr.md`) and takes that
+code's tier, and a PR that changes only ADRs is Medium. The ADR viewer, `docs/index.html`, is
+High: it renders Markdown as HTML on the published preview. These lists replace the gate's
+built-in ones, so a default worth keeping is listed here again.
 
 ### High
 
@@ -159,8 +162,7 @@ ones, so a default worth keeping is listed here again.
 scripts/**
 react/scripts/**
 .husky/**
-docs/adr/**
-docs/ARCHITECTURE.md
+docs/index.html
 **/*.config.{js,mjs,ts,cjs,mts}
 **/tsconfig*.json
 packages/eslint-config-bai/**
@@ -187,37 +189,45 @@ react/src/routes.tsx
 react/src/hooks/useRouteAccess*
 react/src/hooks/useSToken*
 react/src/**/*login*
+react/src/**/*logout*
+react/src/**/*signout*
+react/src/**/*password*
+react/src/**/*totp*
+react/src/**/*accesstoken*
+react/src/**/*proxytoken*
+react/src/**/*deploymenttoken*
 react/src/**/*keypair*
 react/src/**/*credential*
 react/src/**/*permission*
 react/src/**/*rbac*
 react/src/**/*role*
-react/src/**/*scope*
+react/src/**/*scope.{ts,tsx}
+react/src/**/*scopelayout*
 react/src/**/*delete*
 react/src/**/*purge*
 react/src/**/*terminate*
 packages/backend.ai-ui/src/**/*login*
+packages/backend.ai-ui/src/**/*password*
 packages/backend.ai-ui/src/**/*keypair*
 packages/backend.ai-ui/src/**/*credential*
 packages/backend.ai-ui/src/**/*permission*
 packages/backend.ai-ui/src/**/*rbac*
 packages/backend.ai-ui/src/**/*role*
-packages/backend.ai-ui/src/**/*scoped*
 packages/backend.ai-ui/src/**/*delete*
 packages/backend.ai-ui/src/**/*purge*
 packages/backend.ai-ui/src/**/*terminate*
 packages/backend.ai-ui/src/app-shim/**
-e2e/**/*login*
-e2e/**/auth*
-e2e-agent/**/*login*
-e2e-agent/**/auth*
+e2e/utils/*login*
+e2e/**/auth.setup*
+e2e-agent/utils/*login*
+e2e-agent/**/auth.setup*
 ```
 
 ### Low
 
 ```
-**/*.md
-docs/**
+*.md
+{changes,packages,react,resources}/**/*.md
 packages/backend.ai-webui-docs/**
 resources/i18n/**
 packages/backend.ai-ui/src/locale/**
@@ -233,5 +243,10 @@ react/src/generated/**
 
 The security stems are scoped to `react/src`, BUI `src` and the e2e login helpers rather than
 kept as the gate's repo-wide `**/auth*` / `**/*credential*` defaults, which match
-`AuthorIcon.tsx` and the manual's screenshots. The client package's docs and tests fall to Low
-on purpose; its `src/**` and `.prettierrc*` stay High.
+`AuthorIcon.tsx` and the manual's screenshots. The scope stem matches a module that works out a
+scope (`useRouteScope.ts`, `dashboardScope.ts`) and the scope layouts, not every `Scoped*`
+select. The token stems are `*accesstoken*`, `*proxytoken*` and `*deploymenttoken*`, because
+`*token*` alone matches every `BAI*Token` chip. The e2e globs match the sign-in helpers
+(`utils/*login*`, `auth.setup*`), not the login specs, which are Low like other tests. The
+client package's docs and tests fall to Low on purpose; its `src/**` and `.prettierrc*` stay
+High.
