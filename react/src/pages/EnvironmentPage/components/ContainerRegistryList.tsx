@@ -22,12 +22,12 @@ import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import {
   useDescribeScanImageError,
   useScanContainerRegistryNamespace,
   type FinishedScan,
 } from '../../../hooks/useScanImage';
-import { useLastPageFallback } from '../../ProjectPage/hooks/useLastPageFallback';
 import ContainerRegistryCredentialModal from './ContainerRegistryCredentialModal';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';

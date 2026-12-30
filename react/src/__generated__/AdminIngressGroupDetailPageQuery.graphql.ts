@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<11e03e521494e9ff97168d608cec8200>>
+ * @generated SignedSource<<a86f11234e91fb54d9aab8e714b54d9c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,6 +22,9 @@ export type AdminIngressGroupDetailPageQuery$data = {
       readonly totalCount: number;
     };
     readonly allowedClientIps: ReadonlyArray<string>;
+    readonly domainCount: {
+      readonly totalCount: number;
+    };
     readonly entityId: string;
     readonly httpsPorts: ReadonlyArray<number>;
     readonly id: string;
@@ -31,6 +34,9 @@ export type AdminIngressGroupDetailPageQuery$data = {
     readonly isDefault: boolean;
     readonly name: string;
     readonly network: IngressGroupNetwork;
+    readonly projectCount: {
+      readonly totalCount: number;
+    };
     readonly purpose: IngressGroupPurpose;
     readonly tcpPorts: ReadonlyArray<number>;
     readonly wildcardDomain: string | null | undefined;
@@ -160,6 +166,26 @@ v14 = {
   "plural": false,
   "selections": (v12/*: any*/),
   "storageKey": null
+},
+v15 = {
+  "alias": "domainCount",
+  "args": null,
+  "concreteType": "DomainIngressGroupPage",
+  "kind": "LinkedField",
+  "name": "domains",
+  "plural": false,
+  "selections": (v12/*: any*/),
+  "storageKey": null
+},
+v16 = {
+  "alias": "projectCount",
+  "args": null,
+  "concreteType": "ProjectIngressGroupPage",
+  "kind": "LinkedField",
+  "name": "projects",
+  "plural": false,
+  "selections": (v12/*: any*/),
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -193,6 +219,8 @@ return {
               (v11/*: any*/),
               (v13/*: any*/),
               (v14/*: any*/),
+              (v15/*: any*/),
+              (v16/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -243,6 +271,8 @@ return {
               (v11/*: any*/),
               (v13/*: any*/),
               (v14/*: any*/),
+              (v15/*: any*/),
+              (v16/*: any*/),
               {
                 "alias": "domainFrontends",
                 "args": [
@@ -291,16 +321,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b619c1874b3d72aa053a1ca9bc31ba96",
+    "cacheID": "67731afbea749b5e83e5205d0ed60b5c",
     "id": null,
     "metadata": {},
     "name": "AdminIngressGroupDetailPageQuery",
     "operationKind": "query",
-    "text": "query AdminIngressGroupDetailPageQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  ingressGroup(id: $id) @skip(if: $skip) {\n    id\n    entityId\n    name\n    purpose\n    network\n    wildcardDomain\n    httpsPorts\n    tcpPorts\n    allowedClientIps\n    isDefault\n    ingressCount: ingresses {\n      totalCount\n    }\n    addressCount: ingressFrontends {\n      totalCount\n    }\n    ...IngressGroupSettingModalFragment\n    ...IngressGroupDeleteModalFragment\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingresses {\n    totalCount\n  }\n}\n\nfragment IngressGroupSettingModalFragment on IngressGroup {\n  entityId\n  name\n  purpose\n  network\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n  isDefault\n  domainFrontends: ingressFrontends(filter: {state: {notEquals: RELEASING}}) {\n    totalCount\n  }\n}\n"
+    "text": "query AdminIngressGroupDetailPageQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  ingressGroup(id: $id) @skip(if: $skip) {\n    id\n    entityId\n    name\n    purpose\n    network\n    wildcardDomain\n    httpsPorts\n    tcpPorts\n    allowedClientIps\n    isDefault\n    ingressCount: ingresses {\n      totalCount\n    }\n    addressCount: ingressFrontends {\n      totalCount\n    }\n    domainCount: domains {\n      totalCount\n    }\n    projectCount: projects {\n      totalCount\n    }\n    ...IngressGroupSettingModalFragment\n    ...IngressGroupDeleteModalFragment\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingresses {\n    totalCount\n  }\n}\n\nfragment IngressGroupSettingModalFragment on IngressGroup {\n  entityId\n  name\n  purpose\n  network\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n  isDefault\n  domainFrontends: ingressFrontends(filter: {state: {notEquals: RELEASING}}) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0faaf694b6a81c14c9a6c8aad6edb1a9";
+(node as any).hash = "ee951f0b1f00253a7c5c9151796aff7e";
 
 export default node;

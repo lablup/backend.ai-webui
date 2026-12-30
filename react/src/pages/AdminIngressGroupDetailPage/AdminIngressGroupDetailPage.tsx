@@ -11,6 +11,7 @@ import { useTabQuerySnapshot, useWebUINavigate } from '../../hooks';
 import IngressGroupSettingModal from '../AdminIngressGroupListPage/components/IngressGroupSettingModal';
 import { formatPorts } from '../AdminIngressGroupListPage/helper/ingressGroupRules';
 import IngressGroupAddressList from './components/IngressGroupAddressList';
+import IngressGroupAllowList from './components/IngressGroupAllowList';
 import IngressGroupDeleteModal from './components/IngressGroupDeleteModal';
 import IngressGroupIngressList from './components/IngressGroupIngressList';
 import { Heading } from '@lablup/ui-common/Heading';
@@ -44,9 +45,11 @@ import {
 } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
-const tabParser = parseAsStringLiteral(['ingresses', 'addresses']).withDefault(
+const tabParser = parseAsStringLiteral([
   'ingresses',
-);
+  'allow',
+  'addresses',
+]).withDefault('ingresses');
 
 const AdminIngressGroupDetailPage: React.FC = () => {
   'use memo';
@@ -108,6 +111,12 @@ const AdminIngressGroupDetailPage: React.FC = () => {
             totalCount
           }
           addressCount: ingressFrontends {
+            totalCount
+          }
+          domainCount: domains {
+            totalCount
+          }
+          projectCount: projects {
             totalCount
           }
           ...IngressGroupSettingModalFragment
@@ -200,6 +209,19 @@ const AdminIngressGroupDetailPage: React.FC = () => {
             ),
           },
           {
+            key: 'allow',
+            label: t('ingressGroup.Allowed'),
+            endContent: (
+              <BAITabCountBadge
+                count={
+                  ingressGroup.domainCount.totalCount +
+                  ingressGroup.projectCount.totalCount
+                }
+                selected={currentTab === 'allow'}
+              />
+            ),
+          },
+          {
             key: 'addresses',
             label: t('ingressGroup.Addresses'),
             endContent: (
@@ -215,6 +237,14 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           <Suspense fallback={<BAISkeleton />}>
             {currentTab === 'ingresses' ? (
               <IngressGroupIngressList
+                ingressGroupId={ingressGroup.entityId}
+                fetchKey={
+                  deferredFetchKey === INITIAL_FETCH_KEY ? '' : deferredFetchKey
+                }
+                onChangeCount={updateFetchKey}
+              />
+            ) : currentTab === 'allow' ? (
+              <IngressGroupAllowList
                 ingressGroupId={ingressGroup.entityId}
                 fetchKey={
                   deferredFetchKey === INITIAL_FETCH_KEY ? '' : deferredFetchKey
