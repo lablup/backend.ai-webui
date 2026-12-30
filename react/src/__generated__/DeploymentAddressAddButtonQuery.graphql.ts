@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f590340fea3e3c9a78940251937ad872>>
+ * @generated SignedSource<<5e1e2fbf31ecf854ce701cc2d7737692>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,12 +10,20 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentPortProtocol = "HTTP" | "PREOPEN" | "RDP" | "TCP" | "VNC" | "%future added value";
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type DeploymentAddressAddButtonQuery$variables = {
   deploymentId: string;
 };
 export type DeploymentAddressAddButtonQuery$data = {
   readonly deployment: {
+    readonly currentRevision: {
+      readonly id: string;
+      readonly ports: ReadonlyArray<{
+        readonly port: number;
+        readonly protocol: DeploymentPortProtocol;
+      }>;
+    } | null | undefined;
     readonly desiredState: DeploymentDesiredState;
     readonly ingressFrontends: {
       readonly items: ReadonlyArray<{
@@ -25,6 +33,13 @@ export type DeploymentAddressAddButtonQuery$data = {
     };
     readonly projectId: string;
     readonly state: DeploymentState;
+    readonly targetRevision: {
+      readonly id: string;
+      readonly ports: ReadonlyArray<{
+        readonly port: number;
+        readonly protocol: DeploymentPortProtocol;
+      }>;
+    } | null | undefined;
   } | null | undefined;
 };
 export type DeploymentAddressAddButtonQuery = {
@@ -69,6 +84,61 @@ v4 = {
   "storageKey": null
 },
 v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v6 = [
+  (v5/*: any*/),
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "DeploymentRevisionPort",
+    "kind": "LinkedField",
+    "name": "ports",
+    "plural": true,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "port",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "protocol",
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+],
+v7 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "DeploymentRevision",
+  "kind": "LinkedField",
+  "name": "currentRevision",
+  "plural": false,
+  "selections": (v6/*: any*/),
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "DeploymentRevision",
+  "kind": "LinkedField",
+  "name": "targetRevision",
+  "plural": false,
+  "selections": (v6/*: any*/),
+  "storageKey": null
+},
+v9 = {
   "alias": null,
   "args": [
     {
@@ -128,7 +198,9 @@ return {
           (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
-          (v5/*: any*/)
+          (v7/*: any*/),
+          (v8/*: any*/),
+          (v9/*: any*/)
         ],
         "storageKey": null
       }
@@ -153,30 +225,26 @@ return {
           (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
-          (v5/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
+          (v7/*: any*/),
+          (v8/*: any*/),
+          (v9/*: any*/),
+          (v5/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "664e8c64db4068448e33ec03fd8b42e3",
+    "cacheID": "bebf7ed50d9bc7cc7bcfaeb8d33d46a0",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddressAddButtonQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddressAddButtonQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    projectId\n    state\n    desiredState\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        targetPort\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentAddressAddButtonQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    projectId\n    state\n    desiredState\n    currentRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    targetRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        targetPort\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "edd27a9e891754ff218436a1d24cab00";
+(node as any).hash = "39bf1ab0b6077739ab1e40115fd95079";
 
 export default node;
