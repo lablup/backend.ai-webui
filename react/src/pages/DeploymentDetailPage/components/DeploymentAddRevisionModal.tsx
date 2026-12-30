@@ -1593,8 +1593,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   };
 
   // Entering the review validates every group, so it can list what blocks Apply.
+  // Below `md` the section list and the pane are a drill-down (ADR 0020).
+  const [narrowEditorView, setNarrowEditorView] = useState<'nav' | 'pane'>(
+    'pane',
+  );
   const goToEditStep = (step: RevisionEditStep) => {
     setEditStep(step);
+    setNarrowEditorView('pane');
     if (step !== 'review') return;
     setReviewIssues(undefined);
     customForm.validateFields().then(
@@ -2266,18 +2271,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // ADR 0020 R3 and section 6: below `md` the rail becomes a drill-down.
   const { md } = useBAIBreakpoint();
   const isNarrowEditor = !md;
-  const [narrowEditorView, setNarrowEditorView] = useState<'nav' | 'pane'>(
-    'pane',
-  );
   const isEditNavView =
     isStepLayout && isNarrowEditor && narrowEditorView === 'nav';
   const editNav = (
     <DeploymentRevisionEditNav
       activeStep={editStep}
-      onSelect={(step) => {
-        setNarrowEditorView('pane');
-        goToEditStep(step);
-      }}
+      onSelect={goToEditStep}
       steps={EDIT_STEPS.map((step) => ({
         key: step,
         label: editStepLabel(step),

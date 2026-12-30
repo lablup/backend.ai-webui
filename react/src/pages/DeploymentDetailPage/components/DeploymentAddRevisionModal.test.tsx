@@ -960,8 +960,26 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
         screen.getByRole('button', { name: 'webui.menu.GoBack' }),
       );
 
-      await user.click(navItem('deployment.editSettings.ReviewAndApply'));
+      // A footer step button leaves the list for the step it goes to.
+      await user.click(
+        screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+      );
+      expect(
+        screen.queryByRole('navigation', {
+          name: 'deployment.editSettings.SettingSections',
+        }),
+      ).not.toBeInTheDocument();
       expect(await screen.findByText('/data')).toBeInTheDocument();
+
+      await user.click(
+        screen.getByRole('button', { name: 'webui.menu.GoBack' }),
+      );
+      await user.click(navItem('deployment.step.ModelAndRuntime'));
+      expect(
+        screen.getByRole('textbox', {
+          name: 'modelService.ModelMountDestination',
+        }),
+      ).toBeVisible();
     } finally {
       viewport.md = true;
     }

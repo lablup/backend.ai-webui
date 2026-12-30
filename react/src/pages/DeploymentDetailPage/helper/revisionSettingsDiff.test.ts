@@ -116,6 +116,23 @@ describe('revisionSettingsDiff', () => {
     ).toEqual([{ name: '--revision', before: '1.10', after: '1.1' }]);
   });
 
+  it('masks an environment variable only when its name looks like a credential', () => {
+    const settings = revisionSettingsOf(
+      {
+        ...values,
+        environ: [
+          { variable: 'TZ', value: 'Asia/Seoul' },
+          { variable: 'HF_TOKEN', value: 'hf_abc' },
+        ],
+      },
+      context,
+    );
+    const secretOf = (key: string) =>
+      settings.find((setting) => setting.key === key)?.isSecret;
+    expect(secretOf('environ:TZ')).toBe(false);
+    expect(secretOf('environ:HF_TOKEN')).toBe(true);
+  });
+
   it('places each change in the group the editor shows it in', () => {
     const changes = changedOnly(
       values,

@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { RevisionDetailGroup } from '../../../components/DeploymentRevisionDetail';
+import { isSensitiveEnv } from '../../../helper/sensitiveEnv';
 import {
   DEFAULT_MODEL_SERVICE_PORT,
   resolveCommandShell,
@@ -252,7 +253,7 @@ export const revisionSettingsOf = (
       field: 'environ',
       name: entry.variable,
       value: entry.value ?? '',
-      isSecret: true,
+      isSecret: isSensitiveEnv(entry.variable),
     });
   }
   const clusterSize = values.cluster_size ?? 1;
