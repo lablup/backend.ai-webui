@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<799a42f08c50fdb08277b0337b73157c>>
+ * @generated SignedSource<<87e0e7ccd40e65d88523035a9e04ca3b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,11 +14,17 @@ export type DeploymentSummaryCard_deployment$data = {
   readonly accessTokens: {
     readonly count: number;
   } | null | undefined;
-  readonly availableReplicas: {
-    readonly count: number;
-  } | null | undefined;
   readonly currentRevision: {
     readonly id: string;
+    readonly modelDefinition: {
+      readonly models: ReadonlyArray<{
+        readonly service: {
+          readonly healthCheck: {
+            readonly enable: boolean;
+          } | null | undefined;
+        } | null | undefined;
+      }>;
+    } | null | undefined;
     readonly modelRuntimeConfig: {
       readonly runtimeVariant: {
         readonly name: string;
@@ -43,6 +49,9 @@ export type DeploymentSummaryCard_deployment$data = {
       };
     }>;
   } | null | undefined;
+  readonly healthyReplicas: {
+    readonly count: number;
+  } | null | undefined;
   readonly networkAccess: {
     readonly endpointUrl: string | null | undefined;
     readonly openToPublic: boolean;
@@ -50,6 +59,9 @@ export type DeploymentSummaryCard_deployment$data = {
   readonly replicaState: {
     readonly desiredReplicaCount: number;
   };
+  readonly uncheckedReplicas: {
+    readonly count: number;
+  } | null | undefined;
   readonly " $fragmentType": "DeploymentSummaryCard_deployment";
 };
 export type DeploymentSummaryCard_deployment$key = {
@@ -58,7 +70,10 @@ export type DeploymentSummaryCard_deployment$key = {
 };
 
 const node: ReaderFragment = (function(){
-var v0 = [
+var v0 = {
+  "equals": "RUNNING"
+},
+v1 = [
   {
     "alias": null,
     "args": null,
@@ -67,21 +82,21 @@ var v0 = [
     "storageKey": null
   }
 ],
-v1 = {
+v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v2 = {
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "revisionNumber",
   "storageKey": null
 },
-v3 = {
+v4 = {
   "args": null,
   "kind": "FragmentSpread",
   "name": "DeploymentRevisionDetail_revision"
@@ -142,21 +157,16 @@ return {
       "storageKey": null
     },
     {
-      "alias": "availableReplicas",
+      "alias": "healthyReplicas",
       "args": [
         {
           "kind": "Literal",
           "name": "filter",
           "value": {
             "healthStatus": {
-              "in": [
-                "HEALTHY",
-                "NOT_CHECKED"
-              ]
+              "equals": "HEALTHY"
             },
-            "status": {
-              "equals": "RUNNING"
-            }
+            "status": (v0/*: any*/)
           }
         }
       ],
@@ -164,8 +174,29 @@ return {
       "kind": "LinkedField",
       "name": "replicas",
       "plural": false,
-      "selections": (v0/*: any*/),
-      "storageKey": "replicas(filter:{\"healthStatus\":{\"in\":[\"HEALTHY\",\"NOT_CHECKED\"]},\"status\":{\"equals\":\"RUNNING\"}})"
+      "selections": (v1/*: any*/),
+      "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"HEALTHY\"},\"status\":{\"equals\":\"RUNNING\"}})"
+    },
+    {
+      "alias": "uncheckedReplicas",
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "filter",
+          "value": {
+            "healthStatus": {
+              "equals": "NOT_CHECKED"
+            },
+            "status": (v0/*: any*/)
+          }
+        }
+      ],
+      "concreteType": "ModelReplicaConnection",
+      "kind": "LinkedField",
+      "name": "replicas",
+      "plural": false,
+      "selections": (v1/*: any*/),
+      "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"NOT_CHECKED\"},\"status\":{\"equals\":\"RUNNING\"}})"
     },
     {
       "alias": null,
@@ -175,8 +206,59 @@ return {
       "name": "currentRevision",
       "plural": false,
       "selections": [
-        (v1/*: any*/),
         (v2/*: any*/),
+        (v3/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ModelDefinition",
+          "kind": "LinkedField",
+          "name": "modelDefinition",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ModelConfig",
+              "kind": "LinkedField",
+              "name": "models",
+              "plural": true,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "ModelServiceConfig",
+                  "kind": "LinkedField",
+                  "name": "service",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "concreteType": "ModelHealthCheck",
+                      "kind": "LinkedField",
+                      "name": "healthCheck",
+                      "plural": false,
+                      "selections": [
+                        {
+                          "alias": null,
+                          "args": null,
+                          "kind": "ScalarField",
+                          "name": "enable",
+                          "storageKey": null
+                        }
+                      ],
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -206,7 +288,7 @@ return {
           ],
           "storageKey": null
         },
-        (v3/*: any*/)
+        (v4/*: any*/)
       ],
       "storageKey": null
     },
@@ -218,9 +300,9 @@ return {
       "name": "deployingRevision",
       "plural": false,
       "selections": [
-        (v1/*: any*/),
         (v2/*: any*/),
-        (v3/*: any*/)
+        (v3/*: any*/),
+        (v4/*: any*/)
       ],
       "storageKey": null
     },
@@ -231,7 +313,7 @@ return {
       "kind": "LinkedField",
       "name": "accessTokens",
       "plural": false,
-      "selections": (v0/*: any*/),
+      "selections": (v1/*: any*/),
       "storageKey": null
     },
     {
@@ -259,7 +341,7 @@ return {
       "kind": "LinkedField",
       "name": "accessTokens",
       "plural": false,
-      "selections": (v0/*: any*/),
+      "selections": (v1/*: any*/),
       "storageKey": null
     },
     {
@@ -319,7 +401,7 @@ return {
               "name": "node",
               "plural": false,
               "selections": [
-                (v1/*: any*/),
+                (v2/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -342,6 +424,6 @@ return {
 };
 })();
 
-(node as any).hash = "84cdf51e8ca4ef8c4d68ce1ec760bae7";
+(node as any).hash = "70236832df637231424f839c35940566";
 
 export default node;

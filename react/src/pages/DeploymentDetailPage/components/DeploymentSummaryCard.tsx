@@ -50,11 +50,19 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         replicaState {
           desiredReplicaCount
         }
-        # NOT_CHECKED: a running replica of a revision without a health check.
-        availableReplicas: replicas(
+        healthyReplicas: replicas(
           filter: {
             status: { equals: RUNNING }
-            healthStatus: { in: [HEALTHY, NOT_CHECKED] }
+            healthStatus: { equals: HEALTHY }
+          }
+        ) {
+          count
+        }
+        # A replica awaiting its first check, or one of a revision without a health check.
+        uncheckedReplicas: replicas(
+          filter: {
+            status: { equals: RUNNING }
+            healthStatus: { equals: NOT_CHECKED }
           }
         ) {
           count
@@ -62,6 +70,15 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         currentRevision {
           id
           revisionNumber
+          modelDefinition {
+            models {
+              service {
+                healthCheck {
+                  enable
+                }
+              }
+            }
+          }
           modelRuntimeConfig {
             runtimeVariant {
               name
@@ -103,8 +120,14 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
 
   const endpointUrl = deployment.networkAccess.endpointUrl;
   const desiredReplicas = deployment.replicaState?.desiredReplicaCount ?? 0;
-  const availableReplicas = deployment.availableReplicas?.count ?? 0;
   const currentRevision = deployment.currentRevision;
+  // With a health check, an unchecked replica is still loading and not serving yet.
+  const hasHealthCheck = !!currentRevision?.modelDefinition?.models?.some(
+    (model) => model?.service?.healthCheck?.enable,
+  );
+  const availableReplicas =
+    (deployment.healthyReplicas?.count ?? 0) +
+    (hasHealthCheck ? 0 : (deployment.uncheckedReplicas?.count ?? 0));
   const deployingRevision =
     deployment.deployingRevision &&
     deployment.deployingRevision.id !== currentRevision?.id

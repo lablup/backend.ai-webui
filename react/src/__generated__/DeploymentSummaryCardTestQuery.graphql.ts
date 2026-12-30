@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<41532b33418085bb908926be260171a7>>
+ * @generated SignedSource<<6ff650b54de8ecced4b48792cd992e0a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -44,7 +44,10 @@ v1 = [
     "variableName": "deploymentId"
   }
 ],
-v2 = [
+v2 = {
+  "equals": "RUNNING"
+},
+v3 = [
   {
     "alias": null,
     "args": null,
@@ -53,46 +56,148 @@ v2 = [
     "storageKey": null
   }
 ],
-v3 = {
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v4 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "revisionNumber",
   "storageKey": null
 },
-v5 = {
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "path",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "initialDelay",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "maxRetries",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "interval",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "maxWaitTime",
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "expectedStatusCode",
+  "storageKey": null
+},
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "command",
+  "storageKey": null
+},
+v13 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "startCommand",
+  "storageKey": null
+},
+v14 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "shell",
+  "storageKey": null
+},
+v15 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "port",
+  "storageKey": null
+},
+v16 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "PreStartAction",
+  "kind": "LinkedField",
+  "name": "preStartActions",
+  "plural": true,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "action",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "args",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v17 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v6 = {
+v18 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "modelPath",
+  "storageKey": null
+},
+v19 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v7 = [
-  (v5/*: any*/),
-  (v6/*: any*/)
+v20 = [
+  (v17/*: any*/),
+  (v19/*: any*/)
 ],
-v8 = {
+v21 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "key",
   "storageKey": null
 },
-v9 = {
+v22 = {
   "alias": null,
   "args": null,
   "concreteType": "ModelRuntimeConfig",
@@ -108,8 +213,8 @@ v9 = {
       "name": "runtimeVariant",
       "plural": false,
       "selections": [
-        (v5/*: any*/),
-        (v3/*: any*/)
+        (v17/*: any*/),
+        (v4/*: any*/)
       ],
       "storageKey": null
     },
@@ -135,7 +240,7 @@ v9 = {
           "kind": "LinkedField",
           "name": "entries",
           "plural": true,
-          "selections": (v7/*: any*/),
+          "selections": (v20/*: any*/),
           "storageKey": null
         }
       ],
@@ -156,7 +261,7 @@ v9 = {
           "name": "presetId",
           "storageKey": null
         },
-        (v6/*: any*/),
+        (v19/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -165,7 +270,7 @@ v9 = {
           "name": "preset",
           "plural": false,
           "selections": [
-            (v5/*: any*/),
+            (v17/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -181,11 +286,11 @@ v9 = {
               "name": "targetSpec",
               "plural": false,
               "selections": [
-                (v8/*: any*/)
+                (v21/*: any*/)
               ],
               "storageKey": null
             },
-            (v3/*: any*/)
+            (v4/*: any*/)
           ],
           "storageKey": null
         }
@@ -195,21 +300,21 @@ v9 = {
   ],
   "storageKey": null
 },
-v10 = {
+v23 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "fieldId",
   "storageKey": null
 },
-v11 = {
+v24 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "createdAt",
   "storageKey": null
 },
-v12 = {
+v25 = {
   "alias": null,
   "args": null,
   "concreteType": "ClusterConfig",
@@ -234,7 +339,7 @@ v12 = {
   ],
   "storageKey": null
 },
-v13 = {
+v26 = {
   "alias": null,
   "args": null,
   "concreteType": "AllocatedResourceSlot",
@@ -259,7 +364,7 @@ v13 = {
   ],
   "storageKey": null
 },
-v14 = {
+v27 = {
   "alias": null,
   "args": null,
   "concreteType": "ResourceConfig",
@@ -282,7 +387,7 @@ v14 = {
           "kind": "LinkedField",
           "name": "entries",
           "plural": true,
-          "selections": (v7/*: any*/),
+          "selections": (v20/*: any*/),
           "storageKey": null
         }
       ],
@@ -291,21 +396,21 @@ v14 = {
   ],
   "storageKey": null
 },
-v15 = {
+v28 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "vfolderId",
   "storageKey": null
 },
-v16 = {
+v29 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountDestination",
   "storageKey": null
 },
-v17 = {
+v30 = {
   "alias": null,
   "args": null,
   "concreteType": "VirtualFolderNode",
@@ -313,8 +418,8 @@ v17 = {
   "name": "vfolder",
   "plural": false,
   "selections": [
-    (v3/*: any*/),
-    (v5/*: any*/),
+    (v4/*: any*/),
+    (v17/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -325,7 +430,7 @@ v17 = {
   ],
   "storageKey": null
 },
-v18 = {
+v31 = {
   "alias": null,
   "args": null,
   "concreteType": "ModelMountConfig",
@@ -333,8 +438,8 @@ v18 = {
   "name": "modelMountConfig",
   "plural": false,
   "selections": [
-    (v15/*: any*/),
-    (v16/*: any*/),
+    (v28/*: any*/),
+    (v29/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -349,11 +454,11 @@ v18 = {
       "name": "subpath",
       "storageKey": null
     },
-    (v17/*: any*/)
+    (v30/*: any*/)
   ],
   "storageKey": null
 },
-v19 = {
+v32 = {
   "alias": null,
   "args": null,
   "concreteType": "ExtraVFolderMountInfo",
@@ -361,8 +466,8 @@ v19 = {
   "name": "extraMounts",
   "plural": true,
   "selections": [
-    (v15/*: any*/),
-    (v16/*: any*/),
+    (v28/*: any*/),
+    (v29/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -370,15 +475,15 @@ v19 = {
       "name": "mountPerm",
       "storageKey": null
     },
-    (v17/*: any*/)
+    (v30/*: any*/)
   ],
   "storageKey": null
 },
-v20 = [
-  (v8/*: any*/),
-  (v6/*: any*/)
+v33 = [
+  (v21/*: any*/),
+  (v19/*: any*/)
 ],
-v21 = {
+v34 = {
   "alias": null,
   "args": null,
   "concreteType": "ImageV2",
@@ -386,7 +491,7 @@ v21 = {
   "name": "imageV2",
   "plural": false,
   "selections": [
-    (v3/*: any*/),
+    (v4/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -427,7 +532,7 @@ v21 = {
           "kind": "LinkedField",
           "name": "tags",
           "plural": true,
-          "selections": (v20/*: any*/),
+          "selections": (v33/*: any*/),
           "storageKey": null
         },
         {
@@ -437,154 +542,7 @@ v21 = {
           "kind": "LinkedField",
           "name": "labels",
           "plural": true,
-          "selections": (v20/*: any*/),
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v22 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ModelDefinition",
-  "kind": "LinkedField",
-  "name": "modelDefinition",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ModelConfig",
-      "kind": "LinkedField",
-      "name": "models",
-      "plural": true,
-      "selections": [
-        (v5/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "modelPath",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ModelServiceConfig",
-          "kind": "LinkedField",
-          "name": "service",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "command",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "startCommand",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "shell",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "port",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "PreStartAction",
-              "kind": "LinkedField",
-              "name": "preStartActions",
-              "plural": true,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "action",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "args",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ModelHealthCheck",
-              "kind": "LinkedField",
-              "name": "healthCheck",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "path",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "initialDelay",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "maxRetries",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "interval",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "maxWaitTime",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "expectedStatusCode",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
+          "selections": (v33/*: any*/),
           "storageKey": null
         }
       ],
@@ -684,21 +642,16 @@ return {
             "storageKey": null
           },
           {
-            "alias": "availableReplicas",
+            "alias": "healthyReplicas",
             "args": [
               {
                 "kind": "Literal",
                 "name": "filter",
                 "value": {
                   "healthStatus": {
-                    "in": [
-                      "HEALTHY",
-                      "NOT_CHECKED"
-                    ]
+                    "equals": "HEALTHY"
                   },
-                  "status": {
-                    "equals": "RUNNING"
-                  }
+                  "status": (v2/*: any*/)
                 }
               }
             ],
@@ -706,8 +659,29 @@ return {
             "kind": "LinkedField",
             "name": "replicas",
             "plural": false,
-            "selections": (v2/*: any*/),
-            "storageKey": "replicas(filter:{\"healthStatus\":{\"in\":[\"HEALTHY\",\"NOT_CHECKED\"]},\"status\":{\"equals\":\"RUNNING\"}})"
+            "selections": (v3/*: any*/),
+            "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"HEALTHY\"},\"status\":{\"equals\":\"RUNNING\"}})"
+          },
+          {
+            "alias": "uncheckedReplicas",
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "filter",
+                "value": {
+                  "healthStatus": {
+                    "equals": "NOT_CHECKED"
+                  },
+                  "status": (v2/*: any*/)
+                }
+              }
+            ],
+            "concreteType": "ModelReplicaConnection",
+            "kind": "LinkedField",
+            "name": "replicas",
+            "plural": false,
+            "selections": (v3/*: any*/),
+            "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"NOT_CHECKED\"},\"status\":{\"equals\":\"RUNNING\"}})"
           },
           {
             "alias": null,
@@ -717,18 +691,81 @@ return {
             "name": "currentRevision",
             "plural": false,
             "selections": [
-              (v3/*: any*/),
               (v4/*: any*/),
-              (v9/*: any*/),
-              (v10/*: any*/),
-              (v11/*: any*/),
-              (v12/*: any*/),
-              (v13/*: any*/),
-              (v14/*: any*/),
-              (v18/*: any*/),
-              (v19/*: any*/),
-              (v21/*: any*/),
-              (v22/*: any*/)
+              (v5/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ModelDefinition",
+                "kind": "LinkedField",
+                "name": "modelDefinition",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ModelConfig",
+                    "kind": "LinkedField",
+                    "name": "models",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ModelServiceConfig",
+                        "kind": "LinkedField",
+                        "name": "service",
+                        "plural": false,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "ModelHealthCheck",
+                            "kind": "LinkedField",
+                            "name": "healthCheck",
+                            "plural": false,
+                            "selections": [
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "enable",
+                                "storageKey": null
+                              },
+                              (v6/*: any*/),
+                              (v7/*: any*/),
+                              (v8/*: any*/),
+                              (v9/*: any*/),
+                              (v10/*: any*/),
+                              (v11/*: any*/)
+                            ],
+                            "storageKey": null
+                          },
+                          (v12/*: any*/),
+                          (v13/*: any*/),
+                          (v14/*: any*/),
+                          (v15/*: any*/),
+                          (v16/*: any*/)
+                        ],
+                        "storageKey": null
+                      },
+                      (v17/*: any*/),
+                      (v18/*: any*/)
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              (v22/*: any*/),
+              (v23/*: any*/),
+              (v24/*: any*/),
+              (v25/*: any*/),
+              (v26/*: any*/),
+              (v27/*: any*/),
+              (v31/*: any*/),
+              (v32/*: any*/),
+              (v34/*: any*/)
             ],
             "storageKey": null
           },
@@ -740,18 +777,74 @@ return {
             "name": "deployingRevision",
             "plural": false,
             "selections": [
-              (v3/*: any*/),
               (v4/*: any*/),
-              (v10/*: any*/),
-              (v11/*: any*/),
-              (v12/*: any*/),
-              (v13/*: any*/),
-              (v14/*: any*/),
-              (v9/*: any*/),
-              (v18/*: any*/),
-              (v19/*: any*/),
-              (v21/*: any*/),
-              (v22/*: any*/)
+              (v5/*: any*/),
+              (v23/*: any*/),
+              (v24/*: any*/),
+              (v25/*: any*/),
+              (v26/*: any*/),
+              (v27/*: any*/),
+              (v22/*: any*/),
+              (v31/*: any*/),
+              (v32/*: any*/),
+              (v34/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ModelDefinition",
+                "kind": "LinkedField",
+                "name": "modelDefinition",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ModelConfig",
+                    "kind": "LinkedField",
+                    "name": "models",
+                    "plural": true,
+                    "selections": [
+                      (v17/*: any*/),
+                      (v18/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ModelServiceConfig",
+                        "kind": "LinkedField",
+                        "name": "service",
+                        "plural": false,
+                        "selections": [
+                          (v12/*: any*/),
+                          (v13/*: any*/),
+                          (v14/*: any*/),
+                          (v15/*: any*/),
+                          (v16/*: any*/),
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "ModelHealthCheck",
+                            "kind": "LinkedField",
+                            "name": "healthCheck",
+                            "plural": false,
+                            "selections": [
+                              (v6/*: any*/),
+                              (v7/*: any*/),
+                              (v8/*: any*/),
+                              (v9/*: any*/),
+                              (v10/*: any*/),
+                              (v11/*: any*/)
+                            ],
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
             ],
             "storageKey": null
           },
@@ -762,7 +855,7 @@ return {
             "kind": "LinkedField",
             "name": "accessTokens",
             "plural": false,
-            "selections": (v2/*: any*/),
+            "selections": (v3/*: any*/),
             "storageKey": null
           },
           {
@@ -790,7 +883,7 @@ return {
             "kind": "LinkedField",
             "name": "accessTokens",
             "plural": false,
-            "selections": (v2/*: any*/),
+            "selections": (v3/*: any*/),
             "storageKey": null
           },
           {
@@ -850,7 +943,7 @@ return {
                     "name": "node",
                     "plural": false,
                     "selections": [
-                      (v3/*: any*/),
+                      (v4/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -867,19 +960,19 @@ return {
             ],
             "storageKey": null
           },
-          (v3/*: any*/)
+          (v4/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "b7bf33fef93c24a6257c3d43dede057f",
+    "cacheID": "3474993a83de76f83b01dab38bf29cb8",
     "id": null,
     "metadata": {},
     "name": "DeploymentSummaryCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on ModelRevision {\n  id\n  fieldId\n  revisionNumber\n  createdAt\n  clusterConfig {\n    mode\n    size\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  modelRuntimeConfig {\n    runtimeVariant {\n      name\n      id\n    }\n    inferenceRuntimeConfig\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        name\n        displayName\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  extraMounts {\n    vfolderId\n    mountDestination\n    mountPerm\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        startCommand\n        shell\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          path\n          initialDelay\n          maxRetries\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  availableReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {in: [HEALTHY, NOT_CHECKED]}}) {\n    count\n  }\n  currentRevision {\n    id\n    revisionNumber\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n    ...DeploymentRevisionDetail_revision\n  }\n  deployingRevision {\n    id\n    revisionNumber\n    ...DeploymentRevisionDetail_revision\n  }\n  accessTokens {\n    count\n  }\n  expiredAccessTokens: accessTokens(filter: {expiresAt: {before: $now}}) {\n    count\n  }\n  expiringAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 1) {\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n\nfragment FolderLink_vfolderNode on VirtualFolderNode {\n  row_id\n  name\n  ...VFolderNodeIdenticonFragment\n}\n\nfragment VFolderNodeIdenticonFragment on VirtualFolderNode {\n  id\n}\n"
+    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on ModelRevision {\n  id\n  fieldId\n  revisionNumber\n  createdAt\n  clusterConfig {\n    mode\n    size\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  modelRuntimeConfig {\n    runtimeVariant {\n      name\n      id\n    }\n    inferenceRuntimeConfig\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        name\n        displayName\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  extraMounts {\n    vfolderId\n    mountDestination\n    mountPerm\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        startCommand\n        shell\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          path\n          initialDelay\n          maxRetries\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  healthyReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: HEALTHY}}) {\n    count\n  }\n  uncheckedReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: NOT_CHECKED}}) {\n    count\n  }\n  currentRevision {\n    id\n    revisionNumber\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n    ...DeploymentRevisionDetail_revision\n  }\n  deployingRevision {\n    id\n    revisionNumber\n    ...DeploymentRevisionDetail_revision\n  }\n  accessTokens {\n    count\n  }\n  expiredAccessTokens: accessTokens(filter: {expiresAt: {before: $now}}) {\n    count\n  }\n  expiringAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 1) {\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n\nfragment FolderLink_vfolderNode on VirtualFolderNode {\n  row_id\n  name\n  ...VFolderNodeIdenticonFragment\n}\n\nfragment VFolderNodeIdenticonFragment on VirtualFolderNode {\n  id\n}\n"
   }
 };
 })();

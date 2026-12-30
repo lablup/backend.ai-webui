@@ -126,7 +126,8 @@ async function applyTextFilter(
   ).toHaveCount(0, { timeout: 20000 });
 }
 
-// Sets Desired Replicas 1 -> 0 from the detail page's Edit modal, which pauses the deployment.
+// Sets Desired Replicas 1 -> 0 from the detail page's Edit modal, which pauses the
+// deployment. The page must be on its Basic Information tab.
 async function pauseDeploymentFromDetailPage(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit Deployment' });
@@ -161,8 +162,9 @@ test.describe(
         // Arrange: a Serving deployment, paused from its detail page.
         const deploymentName = uniqueDeploymentName(TABS_DEPLOYMENT_PREFIX);
         const deploymentId = await createDeployment(deploymentName, 1);
+        // Desired Replicas is read on the Basic Information tab.
         await loginAsAdmin(page, request, {
-          path: `admin/deployments/${deploymentId}`,
+          path: `admin/deployments/${deploymentId}?tab=basic-info`,
         });
         await pauseDeploymentFromDetailPage(page);
         await page.goto(ADMIN_DEPLOYMENTS_URL);
@@ -334,10 +336,10 @@ test.describe(
           timeout: 30000,
         });
 
-        // The detail page's Basic Information card shows the label too.
+        // The detail page's Basic Information tab shows the label too.
         await page.goto(
           new URL(
-            `admin/deployments/${deploymentId}`,
+            `admin/deployments/${deploymentId}?tab=basic-info`,
             webuiEndpoint,
           ).toString(),
         );

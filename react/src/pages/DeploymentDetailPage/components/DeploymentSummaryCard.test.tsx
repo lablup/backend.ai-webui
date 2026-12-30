@@ -67,11 +67,13 @@ const renderSummary = (deployment: Record<string, any>) => {
           openToPublic: false,
         },
         replicaState: { desiredReplicaCount: 3 },
-        availableReplicas: { count: 2 },
+        healthyReplicas: { count: 2 },
+        uncheckedReplicas: { count: 0 },
         currentRevision: {
           id: 'revision-7',
           revisionNumber: 7,
           modelRuntimeConfig: { runtimeVariant: { name: 'vllm' } },
+          modelDefinition: { models: [] },
         },
         deployingRevision: null,
         accessTokens: { count: 0 },
@@ -91,6 +93,31 @@ const renderSummary = (deployment: Record<string, any>) => {
 };
 
 describe('DeploymentSummaryCard (#12028)', () => {
+  const revision = (enable: boolean) => ({
+    id: 'revision-7',
+    revisionNumber: 7,
+    modelRuntimeConfig: { runtimeVariant: { name: 'vllm' } },
+    modelDefinition: { models: [{ service: { healthCheck: { enable } } }] },
+  });
+
+  it('does not count a running replica that awaits its first health check', async () => {
+    renderSummary({
+      healthyReplicas: { count: 1 },
+      uncheckedReplicas: { count: 1 },
+      currentRevision: revision(true),
+    });
+    expect(await screen.findByText('1 / 3')).toBeInTheDocument();
+  });
+
+  it('counts an unchecked running replica of a revision without a health check', async () => {
+    renderSummary({
+      healthyReplicas: { count: 0 },
+      uncheckedReplicas: { count: 2 },
+      currentRevision: revision(false),
+    });
+    expect(await screen.findByText('2 / 3')).toBeInTheDocument();
+  });
+
   it('shows the endpoint, healthy of desired replicas, the current revision and its runtime', async () => {
     renderSummary({});
 
