@@ -702,9 +702,9 @@ const DeploymentRevisionDetail: React.FC<{
                       model.service.healthCheck.expectedStatusCode ??
                       renderFallback(),
                   },
-                ] as RevisionDetailItem[])
+                ] satisfies RevisionDetailItem[])
               : []),
-          ] as RevisionDetailItem[])
+          ] satisfies RevisionDetailItem[])
         : []),
     ]);
     return items;
