@@ -8,8 +8,8 @@ import { useCurrentUserInfo } from '../../hooks/backendai';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
 import { CodeBlock } from '@lablup/ui-common/CodeBlock';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAI_Z_INDEX,
   BAIAlert,
   BAICard,
@@ -44,7 +44,6 @@ type Phase =
   { kind: 'consent' } | { kind: 'done' } | { kind: 'failed'; reason: string };
 
 const CliLoginPage = () => {
-  'use memo';
   return (
     <>
       <CSSTokenVariables />
@@ -56,7 +55,6 @@ const CliLoginPage = () => {
 };
 
 export const CliLoginConsent = () => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const [userInfo] = useCurrentUserInfo();
@@ -64,6 +62,7 @@ export const CliLoginConsent = () => {
   const [agreed, setAgreed] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [code, setCode] = useState<string>();
+  const [isCodeUnavailable, setIsCodeUnavailable] = useState(false);
 
   const port = Number(searchParams.get('port'));
   const state = searchParams.get('state') ?? '';
@@ -72,11 +71,16 @@ export const CliLoginConsent = () => {
   const sessionId: string = baiClient._loginSessionId ?? '';
   const endpoint: string = baiClient._config.endpoint;
 
-  const [phase, setPhase] = useState<Phase>(
+  const [handOffPhase, setPhase] = useState<Phase>(
     hasListener
       ? { kind: 'consent' }
       : { kind: 'failed', reason: t('cliLogin.NoListenerPort') },
   );
+  // No code to compare means no hand-off, only the paste fallback.
+  const phase: Phase =
+    handOffPhase.kind === 'consent' && isCodeUnavailable
+      ? { kind: 'failed', reason: t('cliLogin.VerificationCodeUnavailable') }
+      : handOffPhase;
 
   // This route has no MainLayout, so the card is the page: put the boot splash
   // into login-backdrop mode the way InteractiveLoginPage does.
@@ -93,7 +97,10 @@ export const CliLoginConsent = () => {
       .then((value) => {
         if (!cancelled) setCode(value);
       })
-      .catch(() => undefined);
+      // `crypto.subtle` exists only on HTTPS and localhost.
+      .catch(() => {
+        if (!cancelled) setIsCodeUnavailable(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -145,15 +152,17 @@ export const CliLoginConsent = () => {
       >
         <BAIFlex direction="column" gap="md" align="stretch">
           <BAIMetadataList columns="single">
-            <MetadataListItem label={t('cliLogin.Account')}>
+            <BAIMetadataListItem label={t('cliLogin.Account')}>
               {userInfo.email}
-            </MetadataListItem>
-            <MetadataListItem label={t('cliLogin.Endpoint')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('cliLogin.Endpoint')}>
               {endpoint}
-            </MetadataListItem>
-            <MetadataListItem label={t('cliLogin.VerificationCode')}>
-              <Code>{code ?? '…'}</Code>
-            </MetadataListItem>
+            </BAIMetadataListItem>
+            {isCodeUnavailable ? null : (
+              <BAIMetadataListItem label={t('cliLogin.VerificationCode')}>
+                <Code>{code ?? '…'}</Code>
+              </BAIMetadataListItem>
+            )}
           </BAIMetadataList>
 
           {phase.kind === 'consent' ? (
@@ -207,7 +216,7 @@ export const CliLoginConsent = () => {
                 description={phase.reason}
               />
               <BAIFlex direction="row" justify="end" gap="xs">
-                {hasListener ? (
+                {hasListener && !isCodeUnavailable ? (
                   <Button
                     size="lg"
                     label={t('cliLogin.Retry')}

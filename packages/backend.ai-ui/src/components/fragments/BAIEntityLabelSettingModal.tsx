@@ -107,11 +107,9 @@ const BAIEntityLabelSettingModalContent = ({
   onRequestClose,
   ...modalProps
 }: BAIEntityLabelSettingModalProps) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<LabelFormValues>>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [failures, setFailures] = useState<LabelFailure[]>([]);
 
   const isBulk = mode === 'add';
@@ -200,10 +198,8 @@ const BAIEntityLabelSettingModalContent = ({
       return;
     }
 
-    setIsSaving(true);
     // One request per label until the manager offers a bulk mutation.
     const results = await Promise.allSettled(tasks.map((task) => task.run()));
-    setIsSaving(false);
 
     const failed = results.flatMap((result, index) =>
       result.status === 'rejected'
@@ -242,13 +238,12 @@ const BAIEntityLabelSettingModalContent = ({
         {...modalProps}
         open={modalProps.open && failures.length === 0}
         okText={t('comp:BAIEntityLabelSettingModal.Save')}
-        confirmLoading={isSaving}
-        onOk={() => {
+        onOk={() =>
           formRef.current
             ?.validateFields()
             .then(save)
-            .catch(() => {});
-        }}
+            .catch(() => {})
+        }
         onCancel={() => onRequestClose(false)}
       >
         <BAIFlex direction="column" align="stretch" gap="sm">

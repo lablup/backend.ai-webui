@@ -10,41 +10,55 @@ import { toPresetRows, type PresetRow } from './memberCardData';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Table, type TableColumn } from '@lablup/ui-common/Table';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIFlex, BAIResourceNumberWithIcon } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAIResourceNumberWithIcon,
+  BAIRefreshFailureNotice,
+  useIsRefreshFailed,
+} from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface PresetTableRow extends PresetRow, Record<string, unknown> {}
 
+const resourcePresetsPanelQuery = graphql`
+  query ResourcePresetsPanelQuery($input: CheckPresetAvailabilityV2Input!) {
+    checkPresetAvailabilityV2(input: $input) @catch(to: RESULT) {
+      presets {
+        id
+        name
+        available
+        resourceSlots {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
+
 const PresetAvailabilityTable: React.FC<{
   projectId: string;
   resourceGroupName: string;
   fetchKey: string;
 }> = ({ projectId, resourceGroupName, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const variables = { input: { projectId, resourceGroupName } };
   const deferredVariables = useDeferredValue(variables);
   const data = useLazyLoadQuery<ResourcePresetsPanelQuery>(
-    graphql`
-      query ResourcePresetsPanelQuery($input: CheckPresetAvailabilityV2Input!) {
-        checkPresetAvailabilityV2(input: $input) @catch(to: RESULT) {
-          presets {
-            id
-            name
-            available
-            resourceSlots {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    resourcePresetsPanelQuery,
     deferredVariables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<ResourcePresetsPanelQuery>(
+      resourcePresetsPanelQuery,
+      deferredVariables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
 
   const columns: Array<TableColumn<PresetTableRow>> = [
     { key: 'name', header: t('resourcePreset.Name') },
@@ -99,7 +113,6 @@ const ResourcePresetsPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
   const resourceGroupName = vars.resourceGroup;

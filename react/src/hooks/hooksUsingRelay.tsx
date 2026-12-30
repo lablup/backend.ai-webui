@@ -3,19 +3,40 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient, useCurrentDomain } from '.';
-import { hooksUsingRelay_ImageCanonicalNameQuery } from '../__generated__/hooksUsingRelay_ImageCanonicalNameQuery.graphql';
 import { hooksUsingRelay_KeyPairQuery } from '../__generated__/hooksUsingRelay_KeyPairQuery.graphql';
 import { hooksUsingRelay_KeyPairResourcePolicyQuery } from '../__generated__/hooksUsingRelay_KeyPairResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
-import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
-import { useCallback } from 'react';
+import {
+  SIGNED_32BIT_MAX_INT,
+  useIsRefreshFailed,
+  useUpdatableState,
+} from 'backend.ai-ui';
 import { graphql, FetchPolicy, useLazyLoadQuery } from 'react-relay';
+
+const keyPairQuery = graphql`
+  query hooksUsingRelay_KeyPairQuery($accessKey: String!) {
+    keypair(access_key: $accessKey) {
+      id
+      resource_policy
+      concurrency_used
+    }
+  }
+`;
+
+const keyPairResourcePolicyQuery = graphql`
+  query hooksUsingRelay_KeyPairResourcePolicyQuery($name: String!) {
+    keypair_resource_policy(name: $name) {
+      max_containers_per_session
+      max_concurrent_sessions
+    }
+  }
+`;
 
 interface FetchOptions {
   fetchKey?: string | number;
   fetchPolicy?: FetchPolicy;
 }
-export const useKeyPairLazyLoadQuery = (
+const useKeyPairLazyLoadQuery = (
   accessKey: string,
   options: FetchOptions = {
     fetchPolicy: 'store-and-network',
@@ -24,15 +45,7 @@ export const useKeyPairLazyLoadQuery = (
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   // TODO(needs-backend): #11102 KeyPairV2 has no `concurrency_used`, so this stays on legacy `keypair`.
   const { keypair } = useLazyLoadQuery<hooksUsingRelay_KeyPairQuery>(
-    graphql`
-      query hooksUsingRelay_KeyPairQuery($accessKey: String!) {
-        keypair(access_key: $accessKey) {
-          id
-          resource_policy
-          concurrency_used
-        }
-      }
-    `,
+    keyPairQuery,
     {
       accessKey: accessKey,
     },
@@ -42,9 +55,9 @@ export const useKeyPairLazyLoadQuery = (
     },
   );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
 
   return [keypair, { refresh }] as const;
 };
@@ -60,14 +73,7 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
 
   const { keypair_resource_policy } =
     useLazyLoadQuery<hooksUsingRelay_KeyPairResourcePolicyQuery>(
-      graphql`
-        query hooksUsingRelay_KeyPairResourcePolicyQuery($name: String!) {
-          keypair_resource_policy(name: $name) {
-            max_containers_per_session
-            max_concurrent_sessions
-          }
-        }
-      `,
+      keyPairResourcePolicyQuery,
       {
         name: keypair?.resource_policy || '',
       },
@@ -77,9 +83,19 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
       },
     );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
+
+  const isKeyPairRefreshFailed =
+    useIsRefreshFailed<hooksUsingRelay_KeyPairQuery>(keyPairQuery, {
+      accessKey: baiClient?._config.accessKey,
+    });
+  const isPolicyRefreshFailed =
+    useIsRefreshFailed<hooksUsingRelay_KeyPairResourcePolicyQuery>(
+      keyPairResourcePolicyQuery,
+      { name: keypair?.resource_policy || '' },
+    );
 
   return [
     {
@@ -91,41 +107,16 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
         max:
           (keypair_resource_policy || {}).max_concurrent_sessions ||
           SIGNED_32BIT_MAX_INT,
+        // Unknown once a refresh failed: an old remainder must not be shown.
         remaining:
-          ((keypair_resource_policy || {}).max_concurrent_sessions ||
-            SIGNED_32BIT_MAX_INT) - ((keypair || {}).concurrency_used || 0),
+          isKeyPairRefreshFailed || isPolicyRefreshFailed
+            ? undefined
+            : ((keypair_resource_policy || {}).max_concurrent_sessions ||
+                SIGNED_32BIT_MAX_INT) - ((keypair || {}).concurrency_used || 0),
       },
     },
     { refresh },
   ] as const;
-};
-
-/**
- * Resolve an image id (raw UUID stored on `execution.imageId`) to its
- * canonical name via the user-scoped `imageV2` query. Returns `null` when no
- * `imageId` is passed; otherwise returns the canonical name or falls back to
- * the `imageId` itself when the image cannot be resolved.
- */
-export const useImageCanonicalName = (
-  imageId: string | null | undefined,
-  options: FetchOptions = { fetchPolicy: 'store-or-network' },
-): string | null => {
-  'use memo';
-  const data = useLazyLoadQuery<hooksUsingRelay_ImageCanonicalNameQuery>(
-    graphql`
-      query hooksUsingRelay_ImageCanonicalNameQuery($id: ID!) {
-        imageV2(id: $id) {
-          identity {
-            canonicalName
-          }
-        }
-      }
-    `,
-    { id: imageId ?? '' },
-    imageId ? options : { ...options, fetchPolicy: 'store-only' },
-  );
-  if (!imageId) return null;
-  return data.imageV2?.identity.canonicalName ?? imageId;
 };
 
 /**
@@ -138,7 +129,6 @@ export const useScopedImageReference = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
 ): string | null => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const data = useLazyLoadQuery<hooksUsingRelay_ScopedImageReferenceQuery>(

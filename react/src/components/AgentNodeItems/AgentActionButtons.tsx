@@ -3,10 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AgentActionButtonsFragment$key } from '../../__generated__/AgentActionButtonsFragment.graphql';
+import { AgentSettingModalQuery } from '../../__generated__/AgentSettingModalQuery.graphql';
 import AgentLifeCycleControlModal, {
   AgentLifeCycleType,
 } from '../AgentLifeCycleControlModal';
-import AgentSettingModal from '../AgentSettingModal';
+import AgentSettingModal, { AgentSettingQuery } from '../AgentSettingModal';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -14,7 +15,7 @@ import { BAITerminateIcon } from 'backend.ai-ui';
 import { CirclePlay, RefreshCw, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useQueryLoader } from 'react-relay';
 
 interface AgentActionButtonsProps {
   /** Astryx size scale (`sm|md|lg`); antd `size="large"` → `"lg"` at callers. */
@@ -26,11 +27,12 @@ const AgentActionButtons: React.FC<AgentActionButtonsProps> = ({
   size,
   agentNodeFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 
   const [openSettingModal, setOpenSettingModal] = useState(false);
+  const [settingQueryRef, loadSettingQuery, disposeSettingQuery] =
+    useQueryLoader<AgentSettingModalQuery>(AgentSettingQuery);
   const [lifeCycleType, setLifeCycleType] = useState<AgentLifeCycleType | null>(
     null,
   );
@@ -59,7 +61,10 @@ const AgentActionButtons: React.FC<AgentActionButtonsProps> = ({
           icon={<Settings size="1em" />}
           label={t('agent.Settings')}
           tooltip={t('agent.Settings')}
-          onClick={() => setOpenSettingModal(true)}
+          clickAction={async () => {
+            loadSettingQuery({}, { fetchPolicy: 'network-only' });
+            setOpenSettingModal(true);
+          }}
         />
         <IconButton
           icon={<RefreshCw />}
@@ -92,13 +97,17 @@ const AgentActionButtons: React.FC<AgentActionButtonsProps> = ({
         />
       </ButtonGroup>
 
-      <AgentSettingModal
-        agentNodeFrgmt={agent}
-        open={openSettingModal}
-        onRequestClose={() => {
-          setOpenSettingModal(false);
-        }}
-      />
+      {settingQueryRef != null && (
+        <AgentSettingModal
+          queryRef={settingQueryRef}
+          agentNodeFrgmt={agent}
+          open={openSettingModal}
+          onRequestClose={() => {
+            setOpenSettingModal(false);
+            disposeSettingQuery();
+          }}
+        />
+      )}
       <AgentLifeCycleControlModal
         open={!!lifeCycleType}
         lifeCycleType={lifeCycleType}

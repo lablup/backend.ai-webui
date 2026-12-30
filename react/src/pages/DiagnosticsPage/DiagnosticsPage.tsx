@@ -25,22 +25,19 @@ import {
 } from 'backend.ai-ui';
 import { Download, EllipsisVertical, RotateCw } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import { Suspense, useCallback, useRef, useState, useTransition } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 type SectionKey = 'csp' | 'storage' | 'endpoint' | 'config' | 'appConfig';
 
 const DiagnosticsPage = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const [curTabKey] = useQueryState(
     'tab',
     parseAsStringLiteral(['diagnostics']).withDefault('diagnostics'),
   );
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const [isPending, startTransition] = useTransition();
   const [showOnlyFailed, setShowOnlyFailed] = useState(false);
   const [sectionsWithIssues, setSectionsWithIssues] = useState<
     Record<SectionKey, boolean>
@@ -66,41 +63,36 @@ const DiagnosticsPage = () => {
     appConfig: [],
   });
 
-  const handleRefresh = () => {
-    startTransition(() => {
-      updateFetchKey();
-      sectionResultsRef.current = {
-        csp: [],
-        storage: [],
-        endpoint: [],
-        config: [],
-        appConfig: [],
-      };
+  const handleRefresh = async () => {
+    updateFetchKey();
+    sectionResultsRef.current = {
+      csp: [],
+      storage: [],
+      endpoint: [],
+      config: [],
+      appConfig: [],
+    };
+  };
+
+  const createHasIssuesCallback = (key: SectionKey) => (hasIssues: boolean) => {
+    setSectionsWithIssues((prev) => {
+      if (prev[key] === hasIssues) return prev;
+      return { ...prev, [key]: hasIssues };
     });
   };
 
-  const createHasIssuesCallback = useCallback(
-    (key: SectionKey) => (hasIssues: boolean) => {
-      setSectionsWithIssues((prev) => {
-        if (prev[key] === hasIssues) return prev;
-        return { ...prev, [key]: hasIssues };
-      });
-    },
-    [],
-  );
-
-  const onCspResultsChange = useCallback((results: DiagnosticResult[]) => {
+  const onCspResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.csp = results;
-  }, []);
-  const onStorageResultsChange = useCallback((results: DiagnosticResult[]) => {
+  };
+  const onStorageResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.storage = results;
-  }, []);
-  const onEndpointResultsChange = useCallback((results: DiagnosticResult[]) => {
+  };
+  const onEndpointResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.endpoint = results;
-  }, []);
-  const onConfigResultsChange = useCallback((results: DiagnosticResult[]) => {
+  };
+  const onConfigResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.config = results;
-  }, []);
+  };
   const onAppConfigResultsChange = (results: DiagnosticResult[]) => {
     sectionResultsRef.current.appConfig = results;
   };
@@ -272,16 +264,7 @@ const DiagnosticsPage = () => {
           >
             {t('diagnostics.ShowOnlyFailedItems')}
           </BAISwitch>
-          <BAIButton
-            icon={
-              <RotateCw
-                className={isPending ? 'bai-icon-spin' : undefined}
-                size="1em"
-              />
-            }
-            onClick={handleRefresh}
-            loading={isPending}
-          >
+          <BAIButton icon={<RotateCw size="1em" />} action={handleRefresh}>
             {t('diagnostics.Refresh')}
           </BAIButton>
           {/* antd `Dropdown menu={{items}}` wrapping an icon-only child button

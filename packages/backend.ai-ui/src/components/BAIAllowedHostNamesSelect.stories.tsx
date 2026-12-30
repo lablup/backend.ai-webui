@@ -39,6 +39,7 @@ const StoryProvider = ({
   children: ReactNode;
   allowed?: string[];
 }) => {
+  // eslint-disable-next-line bai/no-manual-memoization -- a new promise each render suspends again
   const clientPromise = useMemo(() => createMockClient(allowed), [allowed]);
   const [storyQueryClient] = useState(
     () =>

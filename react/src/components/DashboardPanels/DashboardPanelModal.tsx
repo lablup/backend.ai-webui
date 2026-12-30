@@ -68,7 +68,7 @@ import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface DashboardPanelModalProps {
+interface DashboardPanelModalProps {
   open: boolean;
   onRequestClose: () => void;
   /** When set, the modal edits this panel instead of creating a new one. */
@@ -119,7 +119,6 @@ const AuditLogConditionFilter: React.FC<ConditionFilterProps> = ({
   source,
   ...filterProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const data = useLazyLoadQuery<DashboardPanelModalEntityTypesQuery>(
     graphql`
@@ -151,7 +150,6 @@ const ConditionFilter: React.FC<ConditionFilterProps> = ({
   source,
   ...filterProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return source === 'auditLog' ? (
     // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
@@ -169,6 +167,46 @@ const ConditionFilter: React.FC<ConditionFilterProps> = ({
   );
 };
 
+/** The table the Table kind previews, and a chart lists under it with Show table on. */
+const TablePreview: React.FC<{
+  descriptor: PanelDescriptor;
+  onChangeOrder: (next: string | null | undefined) => void;
+}> = ({ descriptor, onChangeOrder }) => {
+  switch (resourceRegistry[descriptor.resourceType].kind) {
+    case 'deploymentNodes':
+      return (
+        <DeploymentNodesPanelContent
+          descriptor={descriptor}
+          onChangeOrder={onChangeOrder}
+          disableNavigation
+        />
+      );
+    case 'auditLogNodes':
+      return (
+        <AuditLogNodesPanelContent
+          descriptor={descriptor}
+          onChangeOrder={onChangeOrder}
+        />
+      );
+    case 'sessionNodes':
+      return (
+        <SessionNodesPanelContent
+          descriptor={descriptor}
+          onChangeOrder={onChangeOrder}
+          disableSessionDetail
+        />
+      );
+    default:
+      return (
+        <ResourceTableContent
+          descriptor={descriptor}
+          onChangeOrder={onChangeOrder}
+          disableNavigation
+        />
+      );
+  }
+};
+
 /**
  * Create/edit a table panel: pick a resource, build the condition with the same
  * property filter the queries use, optionally title it (the title is how the
@@ -184,7 +222,6 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
   onSubmit,
   afterClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [form] = Form.useForm<PanelFormValues>();
@@ -283,64 +320,6 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
     });
     onRequestClose();
   };
-
-  // The table the Table kind previews, and a chart lists under it with Show table on.
-  const renderTablePreview = (
-    previewFilter: PanelInput['filter'],
-    tableWindow: PanelDescriptor['tableWindow'] = null,
-  ) =>
-    config.kind === 'deploymentNodes' ? (
-      <DeploymentNodesPanelContent
-        key={`${resourceType}:${JSON.stringify(previewFilter ?? null)}`}
-        descriptor={{
-          resourceType,
-          filter: previewFilter ?? null,
-          order,
-          range,
-          tableWindow,
-        }}
-        onChangeOrder={(next) => setOrder(next ?? null)}
-        disableNavigation
-      />
-    ) : config.kind === 'auditLogNodes' ? (
-      <AuditLogNodesPanelContent
-        key={`${resourceType}:${JSON.stringify(previewFilter ?? null)}`}
-        descriptor={{
-          resourceType,
-          filter: previewFilter ?? null,
-          order,
-          range,
-          tableWindow,
-        }}
-        onChangeOrder={(next) => setOrder(next ?? null)}
-      />
-    ) : config.kind === 'sessionNodes' ? (
-      <SessionNodesPanelContent
-        key={`${resourceType}:${JSON.stringify(previewFilter ?? null)}`}
-        descriptor={{
-          resourceType,
-          filter: previewFilter ?? null,
-          order,
-          range,
-          tableWindow,
-        }}
-        onChangeOrder={(next) => setOrder(next ?? null)}
-        disableSessionDetail
-      />
-    ) : (
-      <ResourceTableContent
-        key={`${resourceType}:${JSON.stringify(previewFilter ?? null)}`}
-        descriptor={{
-          resourceType,
-          filter: previewFilter ?? null,
-          order,
-          range,
-          tableWindow,
-        }}
-        onChangeOrder={(next) => setOrder(next ?? null)}
-        disableNavigation
-      />
-    );
 
   return (
     <BAIModal
@@ -604,10 +583,21 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
                       {chart.showTable ? (
                         // Its own boundary, so a table load never hides the chart.
                         <Suspense fallback={<BAISkeleton />}>
-                          {renderTablePreview(
-                            filter,
-                            chartWindow(chart, range, previewNow),
-                          )}
+                          <TablePreview
+                            key={`${resourceType}:${JSON.stringify(filter ?? null)}`}
+                            descriptor={{
+                              resourceType,
+                              filter: filter ?? null,
+                              order,
+                              range,
+                              tableWindow: chartWindow(
+                                chart,
+                                range,
+                                previewNow,
+                              ),
+                            }}
+                            onChangeOrder={(next) => setOrder(next ?? null)}
+                          />
                         </Suspense>
                       ) : null}
                     </BAIFlex>
@@ -639,7 +629,17 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
                       disableSessionDetail
                     />
                   ) : (
-                    renderTablePreview(filter)
+                    <TablePreview
+                      key={`${resourceType}:${JSON.stringify(filter ?? null)}`}
+                      descriptor={{
+                        resourceType,
+                        filter: filter ?? null,
+                        order,
+                        range,
+                        tableWindow: null,
+                      }}
+                      onChangeOrder={(next) => setOrder(next ?? null)}
+                    />
                   )}
                 </Suspense>
               </PanelPermissionBoundary>

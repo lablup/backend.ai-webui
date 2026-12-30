@@ -17,7 +17,7 @@ import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
 import { graphql } from 'react-relay';
 
-export interface ScopedDeploymentSelectProps extends DeploymentListSelectProps {
+interface ScopedDeploymentSelectProps extends DeploymentListSelectProps {
   /** Lists every deployment chat can talk to in this scope (ADR 0012). */
   scope: DeploymentSearchScope;
 }
@@ -30,7 +30,6 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
   isLoading,
   ...props
 }) => {
-  'use memo';
   const [open, setOpen] = useState(false);
   const deferredOpen = useDeferredValue(open);
   const [searchStr, setSearchStr] = useState<string>('');

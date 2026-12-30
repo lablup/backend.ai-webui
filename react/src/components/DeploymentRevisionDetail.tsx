@@ -13,11 +13,11 @@ import './DeploymentRevisionDetail.css';
 import FolderLink from './FolderLink';
 import SourceCodeView from './SourceCodeView';
 import { Badge } from '@lablup/ui-common/Badge';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIFlex,
   BAIId,
@@ -65,7 +65,6 @@ const DeploymentRevisionDetail: React.FC<{
    */
   mergeRevisionInfo?: boolean;
 }> = ({ revisionFrgmt, status = 'none', mergeRevisionInfo = false }) => {
-  'use memo';
   const { t } = useTranslation();
   const { allowCustomModelDefinitionPath } = useEffectiveLoginConfig();
   const screens = useBAIBreakpoint();
@@ -343,7 +342,7 @@ const DeploymentRevisionDetail: React.FC<{
       label: t('deployment.ModelFolder'),
       children: mountConfig?.vfolder ? (
         <BAIFlex direction="column" align="start">
-          <FolderLink vfolderNodeFragment={mountConfig.vfolder} />
+          <FolderLink vfolderNodeFrgmt={mountConfig.vfolder} />
           {mountConfig.mountDestination && (
             <Text color="secondary">{mountConfig.mountDestination}</Text>
           )}
@@ -377,7 +376,7 @@ const DeploymentRevisionDetail: React.FC<{
                 align="start"
               >
                 {mount.vfolder ? (
-                  <FolderLink vfolderNodeFragment={mount.vfolder} />
+                  <FolderLink vfolderNodeFrgmt={mount.vfolder} />
                 ) : (
                   <Text color="secondary">{mount.vfolderId}</Text>
                 )}
@@ -591,9 +590,9 @@ const DeploymentRevisionDetail: React.FC<{
         label={{ position: 'start', width: screens.md ? 160 : 120 }}
       >
         {[...baseItems, ...modelItems].map((item) => (
-          <MetadataListItem key={item.key} label={item.label}>
+          <BAIMetadataListItem key={item.key} label={item.label}>
             {item.children}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         ))}
       </BAIMetadataList>
     </BAICard>

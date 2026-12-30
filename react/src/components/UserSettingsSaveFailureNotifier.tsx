@@ -16,7 +16,6 @@ const NOTIFICATION_KEY = 'userSettingsSaveFailed';
  * saved; a superadmin gets a link to the diagnostics page.
  */
 const UserSettingsSaveFailureNotifier: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const { upsertNotification, clearNotification } = useSetBAINotification();

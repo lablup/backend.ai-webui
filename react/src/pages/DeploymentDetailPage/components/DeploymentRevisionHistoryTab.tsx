@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddRevisionModalPresetCountQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import { DeploymentRevisionHistoryTabActivateMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateMutation.graphql';
 import { DeploymentRevisionHistoryTabComparePairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabComparePairQuery.graphql';
 import {
@@ -20,8 +21,11 @@ import {
   useWebUINavigate,
 } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import DeploymentAddRevisionModal from './DeploymentAddRevisionModal';
+import DeploymentAddRevisionModal, {
+  DeploymentAddRevisionQuery,
+} from './DeploymentAddRevisionModal';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
@@ -83,6 +87,7 @@ import {
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  useQueryLoader,
 } from 'react-relay';
 
 type RevisionNode = NonNullable<
@@ -108,7 +113,7 @@ const availableRevisionSorterValues = [
   ...availableRevisionSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 
-export interface DeploymentRevisionHistoryTabProps {
+interface DeploymentRevisionHistoryTabProps {
   deploymentFrgmt: DeploymentRevisionHistoryTab_deployment$key;
   deploymentId: string;
   fetchKey?: string;
@@ -135,7 +140,6 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
   onClose,
   ...drawerProps
 }) => {
-  'use memo';
   const { deployment } =
     useLazyLoadQuery<DeploymentRevisionHistoryTabComparePairQuery>(
       graphql`
@@ -202,9 +206,9 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
 const DeploymentRevisionHistoryTab: React.FC<
   DeploymentRevisionHistoryTabProps
 > = ({ deploymentFrgmt, deploymentId, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -218,15 +222,20 @@ const DeploymentRevisionHistoryTab: React.FC<
     frgmt: RevisionNode;
     status: 'current' | 'deploying' | 'none';
   } | null>(null);
-  // Source revision for the AddRevision modal — both entry points in this
-  // tab (row overflow menu / drawer Apply+More) hand a revision node
-  // straight to the modal. A non-null node opens the modal and drives the
-  // prefill; null closes it. No `fetchQuery` warm-up is needed: the source
-  // revision data already comes off this tab's list query, which spreads
-  // `DeploymentAddRevisionModal_revisionSource` on the node so it satisfies
-  // the modal's fragment ref.
+  // The revision the Add Revision modal copies from; non-null opens the modal.
   const [sourceRevisionFrgmt, setSourceRevisionFrgmt] =
     useState<RevisionNode | null>(null);
+  const [presetCountQueryRef, loadPresetCount, disposePresetCount] =
+    useQueryLoader<DeploymentAddRevisionModalPresetCountQuery>(
+      DeploymentAddRevisionQuery,
+    );
+  const [isOpeningFromDrawer, startOpeningFromDrawer] = useTransition();
+  // Call inside a transition, so the opener stays loading until the count
+  // arrives.
+  const openAddRevisionFrom = (source: RevisionNode) => {
+    loadPresetCount({}, { fetchPolicy: 'network-only' });
+    setSourceRevisionFrgmt(source);
+  };
   const [selectedRevisions, setSelectedRevisions] = useState<RevisionNode[]>(
     [],
   );
@@ -637,8 +646,8 @@ const DeploymentRevisionHistoryTab: React.FC<
                 icon: <CopyPlusIcon size={token('--font-size-base')} />,
                 showInMenu: 'always',
                 disabled: isDeploymentInStoppedCategory(deploymentStatus),
-                onClick: () => {
-                  setSourceRevisionFrgmt(record);
+                action: async () => {
+                  openAddRevisionFrom(record);
                 },
               },
               // Creating a preset is superadmin-only on the manager
@@ -737,7 +746,7 @@ const DeploymentRevisionHistoryTab: React.FC<
         const vfolderId = record.modelMountConfig?.vfolderId;
         if (!vfolder && !vfolderId) return '-';
         if (vfolder) {
-          return <FolderLink vfolderNodeFragment={vfolder} />;
+          return <FolderLink vfolderNodeFrgmt={vfolder} />;
         }
         return <Text color="secondary">{vfolderId}</Text>;
       },
@@ -821,6 +830,7 @@ const DeploymentRevisionHistoryTab: React.FC<
           // `modelVfolderId` is a `UUIDFilter`; the select's value is the folder UUID.
           label={t('deployment.ModelFolder')}
           isLabelHidden
+          personalProjectId={personalProject?.id}
           // Same scope as the revision creation picker.
           scope={mountableVFolderScope(
             baiClient.user_uuid,
@@ -899,6 +909,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                       ? 'secondary'
                       : 'primary',
                     isDisabled: isDeploymentInStoppedCategory(deploymentStatus),
+                    isLoading: isOpeningFromDrawer,
                   }}
                   hasChevron={false}
                   items={[
@@ -908,11 +919,10 @@ const DeploymentRevisionHistoryTab: React.FC<
                       isDisabled:
                         isDeploymentInStoppedCategory(deploymentStatus),
                       onClick: () => {
-                        // Capture the fragment ref before closing the
-                        // drawer so the source survives the drawer unmount.
-                        const source = drawerRevision.frgmt;
-                        setDrawerRevision(null);
-                        setSourceRevisionFrgmt(source);
+                        startOpeningFromDrawer(() => {
+                          openAddRevisionFrom(drawerRevision.frgmt);
+                          setDrawerRevision(null);
+                        });
                       },
                     },
                   ]}
@@ -1066,17 +1076,19 @@ const DeploymentRevisionHistoryTab: React.FC<
           instead of a loading-modal shell that then swaps for the real modal.
           Mirrors `DeploymentDetailPage` / `VFolderNodesV2`. */}
       <Suspense fallback={null}>
-        <BAIUnmountAfterClose>
+        {presetCountQueryRef != null && (
           <DeploymentAddRevisionModal
             open={!!sourceRevisionFrgmt}
+            queryRef={presetCountQueryRef}
             deploymentFrgmt={deployment}
             sourceRevisionFrgmt={sourceRevisionFrgmt}
             onRequestClose={(success) => {
               setSourceRevisionFrgmt(null);
+              disposePresetCount();
               if (success) handleRefresh();
             }}
           />
-        </BAIUnmountAfterClose>
+        )}
       </Suspense>
     </>
   );

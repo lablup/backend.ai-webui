@@ -4,7 +4,6 @@
  */
 import { useThemeMode } from './useThemeMode';
 import { useBAILogger } from 'backend.ai-ui';
-import { useMemo } from 'react';
 import { codeToHtml } from 'shiki';
 import useSWR from 'swr';
 import { Md5 } from 'ts-md5';
@@ -16,7 +15,7 @@ export const useHighlight = (text: string, lang: string) => {
   const { isDarkMode } = useThemeMode();
   const language = lang.toLowerCase();
   const matchedLanguage = languageMap[language] ? language : FALLBACK_LANG;
-  const key = useMemo(() => Md5.hashStr(text), [text]);
+  const key = Md5.hashStr(text);
 
   return useSWR(
     [matchedLanguage, isDarkMode ? 'd' : 'l', key].join('-'),

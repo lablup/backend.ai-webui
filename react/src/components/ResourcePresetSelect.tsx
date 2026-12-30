@@ -30,10 +30,15 @@ import {
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
 import { Info, SquarePen } from 'lucide-react';
-import React, { useEffect, useTransition, type CSSProperties } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useTransition,
+  type CSSProperties,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface SessionResourcePreset extends CheckedResourcePreset {
+interface SessionResourcePreset extends CheckedResourcePreset {
   /** `null` for a global preset. */
   resource_group_name: string | null;
 }
@@ -62,7 +67,7 @@ export const toSessionResourcePreset = (
  * directly, because the only consumer
  * (`SessionFormItems/ResourceAllocationFormItems`) reads nothing but the value.
  */
-export interface PresetOptionType extends SelectorOptionData {
+interface PresetOptionType extends SelectorOptionData {
   preset?: SessionResourcePreset;
 }
 
@@ -84,7 +89,7 @@ export const getUnavailableSlotNames = (
     ),
   );
 
-export type PresetUnavailableReason =
+type PresetUnavailableReason =
   | { kind: 'scoped'; resourceGroup: string }
   | { kind: 'missing-slots'; slots: string[] }
   | { kind: 'not-allocatable' };
@@ -153,7 +158,7 @@ export const presetUnavailableReasonText = (
   }
 };
 
-export interface ResourcePresetSelectProps {
+interface ResourcePresetSelectProps {
   /** Injected by `Form.Item`. */
   value?: string;
   onChange?: (value: string, options: PresetOptionType) => void;
@@ -234,14 +239,16 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
     .sort((a, b) => localeCompare(a.name, b.name))[0];
   const firstAvailablePresetId = firstAvailablePreset?.id;
 
-  useEffect(() => {
+  const autoSelectFirstPreset = useEffectEvent(() => {
     if (autoSelectDefault && !controllableValue && firstAvailablePresetId) {
       setControllableValue(firstAvailablePresetId, {
         value: firstAvailablePresetId,
         label: firstAvailablePreset?.name ?? '',
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    autoSelectFirstPreset();
   }, [autoSelectDefault, firstAvailablePresetId]);
 
   // `label` stays the plain string; the rich row is `optionRender`.
@@ -260,89 +267,6 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   )
     .sort((a, b) => (!!a.disabled === !!b.disabled ? 0 : a.disabled ? 1 : -1))
     .sort((a, b) => localeCompare(a.label, b.label));
-
-  const renderResourceRow = (option: BAISelectOption) => {
-    if (option.value === 'minimum-required') {
-      return (
-        <BAIFlex gap={'xs'}>
-          {t('session.launcher.MiniumAllocation')}
-          <BAIIconWithTooltip
-            content={t('session.launcher.MiniumAllocationTooltip')}
-            focusable={false}
-            icon={
-              <Info
-                style={{ color: token('--color-text-secondary') }}
-                size="1em"
-              />
-            }
-          />
-        </BAIFlex>
-      );
-    }
-    const presetOption = presetOptions.find((o) => o.value === option.value);
-    const preset = presetOption?.preset;
-    if (!preset) return option.label;
-    const disabledReason = disabledReasonOf(preset);
-    const slotsInfo = preset.resource_slots as {
-      [key in ResourceSlotName]: string;
-    };
-    return (
-      <BAIFlex direction="row" justify="between" gap={'xs'} style={{ flex: 1 }}>
-        <BAIFlex direction="row" gap={'xs'} align="center">
-          {preset.name}
-          {preset.resource_group_name ? (
-            // Global presets carry no mark; the token names the group this
-            // one belongs to, so same-named rows tell apart. A disabled row
-            // already explains itself, so the token stays quiet there.
-            disabledReason ? (
-              <Token label={preset.resource_group_name} size="sm" />
-            ) : (
-              <Tooltip content={onlyInGroupText(preset.resource_group_name)}>
-                <Token label={preset.resource_group_name} size="sm" />
-              </Tooltip>
-            )
-          ) : null}
-        </BAIFlex>
-        <BAIFlex direction="row" gap={'xxs'}>
-          {_.map(
-            _.omitBy(slotsInfo, (_slot, key) =>
-              _.isEmpty(resourceSlots[key as ResourceSlotName]),
-            ),
-            (slot, key) => {
-              return (
-                <BAIResourceNumberWithIcon
-                  key={key}
-                  // @ts-ignore
-                  type={key}
-                  value={slot}
-                  hideTooltip
-                  opts={
-                    key === 'mem' && preset.shared_memory
-                      ? { shmem: Number(preset.shared_memory) }
-                      : {}
-                  }
-                />
-              );
-            },
-          )}
-        </BAIFlex>
-      </BAIFlex>
-    );
-  };
-
-  // The closed trigger keeps the group token, so two same-named presets read apart.
-  const renderSelectedValue = (option: SelectorOptionData) => {
-    const groupName = presetOptions.find((o) => o.value === option.value)
-      ?.preset?.resource_group_name;
-    return groupName ? (
-      <BAIFlex direction="row" gap={'xs'} align="center">
-        {option.label}
-        <Token label={groupName} size="sm" />
-      </BAIFlex>
-    ) : (
-      option.label
-    );
-  };
 
   const options: BAISelectOption[] = [
     ...(showCustom
@@ -377,8 +301,93 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
       disabled={disabled}
       style={{ width: '100%', ...style }}
       options={options}
-      optionRender={({ data }) => renderResourceRow(data)}
-      labelRender={renderSelectedValue}
+      optionRender={({ data }) => {
+        if (data.value === 'minimum-required') {
+          return (
+            <BAIFlex gap={'xs'}>
+              {t('session.launcher.MiniumAllocation')}
+              <BAIIconWithTooltip
+                content={t('session.launcher.MiniumAllocationTooltip')}
+                focusable={false}
+                icon={
+                  <Info
+                    style={{ color: token('--color-text-secondary') }}
+                    size="1em"
+                  />
+                }
+              />
+            </BAIFlex>
+          );
+        }
+        const presetOption = presetOptions.find((o) => o.value === data.value);
+        const preset = presetOption?.preset;
+        if (!preset) return data.label;
+        const disabledReason = disabledReasonOf(preset);
+        const slotsInfo = preset.resource_slots as {
+          [key in ResourceSlotName]: string;
+        };
+        return (
+          <BAIFlex
+            direction="row"
+            justify="between"
+            gap={'xs'}
+            style={{ flex: 1 }}
+          >
+            <BAIFlex direction="row" gap={'xs'} align="center">
+              {preset.name}
+              {preset.resource_group_name ? (
+                // Global presets carry no mark; the token names the group this
+                // one belongs to, so same-named rows tell apart. A disabled row
+                // already explains itself, so the token stays quiet there.
+                disabledReason ? (
+                  <Token label={preset.resource_group_name} size="sm" />
+                ) : (
+                  <Tooltip
+                    content={onlyInGroupText(preset.resource_group_name)}
+                  >
+                    <Token label={preset.resource_group_name} size="sm" />
+                  </Tooltip>
+                )
+              ) : null}
+            </BAIFlex>
+            <BAIFlex direction="row" gap={'xxs'}>
+              {_.map(
+                _.omitBy(slotsInfo, (_slot, key) =>
+                  _.isEmpty(resourceSlots[key as ResourceSlotName]),
+                ),
+                (slot, key) => {
+                  return (
+                    <BAIResourceNumberWithIcon
+                      key={key}
+                      type={key}
+                      value={slot}
+                      hideTooltip
+                      opts={
+                        key === 'mem' && preset.shared_memory
+                          ? { shmem: Number(preset.shared_memory) }
+                          : {}
+                      }
+                    />
+                  );
+                },
+              )}
+            </BAIFlex>
+          </BAIFlex>
+        );
+      }}
+      // The closed trigger keeps the group token, so two same-named presets read apart.
+      labelRender={(option) => {
+        const groupName = presetOptions.find((o) => o.value === option.value)
+          ?.preset?.resource_group_name;
+        return groupName ? (
+          <BAIFlex direction="row" gap={'xs'} align="center">
+            {option.label}
+            <Token label={groupName} size="sm" />
+          </BAIFlex>
+        ) : (
+          option.label
+        );
+      }}
       value={controllableValue ?? ''}
       onChange={(next) =>
         setControllableValue(

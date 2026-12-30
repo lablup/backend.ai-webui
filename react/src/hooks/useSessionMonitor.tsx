@@ -57,7 +57,6 @@ export const sessionMonitorScopeAtom = atom<SessionMonitorScope | null>(null);
  * set. Cleared reads back as null from the store, so stored-ness tells it apart.
  */
 export const useSessionMonitorCondition = () => {
-  'use memo';
   const { isSuperAdmin } = useCurrentUserProjectRoles();
   const [currentUser] = useCurrentUserInfo();
   const [condition] = useBAISettingUserState('session_monitor_condition');
@@ -80,7 +79,6 @@ export const useSessionMonitorCondition = () => {
  * from the page or the current project.
  */
 export const useSessionMonitorScope = (): SessionMonitorScope => {
-  'use memo';
   const domainName = useCurrentDomainValue();
   const { condition, isDomainAdmin, userId } = useSessionMonitorCondition();
   return {
@@ -102,7 +100,7 @@ const parseIdleChecks = (raw: string | null | undefined): IdleChecks | null => {
   }
 };
 
-export type SessionMonitorNode = NonNullable<
+type SessionMonitorNode = NonNullable<
   NonNullable<
     NonNullable<
       useSessionMonitorQuery['response']['compute_session_nodes']
@@ -141,8 +139,6 @@ export const useSessionMonitorData = (
     withErrors = false,
   }: SessionMonitorDataOptions = {},
 ) => {
-  'use memo';
-
   const data = useLazyLoadQuery<useSessionMonitorQuery>(
     graphql`
       query useSessionMonitorQuery(

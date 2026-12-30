@@ -47,7 +47,6 @@ const AgentLifeCycleControlModal: React.FC<AgentLifeCycleControlModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

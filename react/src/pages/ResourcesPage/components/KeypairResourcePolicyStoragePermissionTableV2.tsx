@@ -26,6 +26,7 @@ import {
   BAIUnmountAfterClose,
   PRIMARY_TOKEN_COLOR,
   type BAITableProps,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, Info, SquarePenIcon } from 'lucide-react';
@@ -41,7 +42,7 @@ import {
 type KeypairResourcePolicyRow =
   KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt$data[number];
 
-export interface KeypairResourcePolicyStoragePermissionTableV2Props extends BAITableProps<KeypairResourcePolicyRow> {
+interface KeypairResourcePolicyStoragePermissionTableV2Props extends BAITableProps<KeypairResourcePolicyRow> {
   /** Fragment for the storage host — its `id` is read internally. */
   storageVolumeFrgmt: KeypairResourcePolicyStoragePermissionTableV2_storageVolumeFrgmt$key;
   /**
@@ -61,8 +62,8 @@ export interface KeypairResourcePolicyStoragePermissionTableV2Props extends BAIT
 const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
   KeypairResourcePolicyStoragePermissionTableV2Props
 > = ({ storageVolumeFrgmt, policiesFrgmt, selectedUserId, ...tableProps }) => {
-  'use memo';
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const storageVolume = useFragment(
     graphql`
@@ -195,7 +196,11 @@ const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
             resolve({ ok: true });
           }
         },
-        onError: (err) => resolve({ ok: false, msg: err?.message }),
+        onError: (err) =>
+          resolve({
+            ok: false,
+            msg: getErrorMessage(err, t('storageHost.permission.SaveFailed')),
+          }),
       });
     });
   };

@@ -17,7 +17,6 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message, modal } = App.useApp();
   const { targetVFolderId, currentPath } = use(FolderInfoContext);

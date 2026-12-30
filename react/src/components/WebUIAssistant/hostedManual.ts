@@ -17,7 +17,7 @@ export interface DocsSearchIndex {
 }
 
 /** Pages fetched per question; three keeps the download near two pages of HTML (ADR 0045). */
-export const MANUAL_PAGES_PER_QUERY = 3;
+const MANUAL_PAGES_PER_QUERY = 3;
 const INDEX_FILE = 'search-index.json';
 // A slug becomes part of a URL, so only the names the docs toolkit writes pass.
 const SLUG = /^[\w-]+$/;

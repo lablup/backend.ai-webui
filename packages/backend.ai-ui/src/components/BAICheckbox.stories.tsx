@@ -1,5 +1,3 @@
-'use memo';
-
 import { Form } from '../form-engine';
 import BAIButton from './BAIButton';
 import BAICheckbox from './BAICheckbox';

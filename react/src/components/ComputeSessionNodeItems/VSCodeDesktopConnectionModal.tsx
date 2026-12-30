@@ -6,9 +6,9 @@ import { useSuspendedBackendaiClient } from '../../hooks';
 import SourceCodeView from '../SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAISkeleton,
   BAIFlex,
   BAIMetadataList,
@@ -31,7 +31,6 @@ interface VSCodeDesktopConnectionModalProps extends BAIModalProps {
 const VSCodeDesktopConnectionModal: React.FC<
   VSCodeDesktopConnectionModalProps
 > = ({ sessionId, host = '127.0.0.1', port, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -84,11 +83,13 @@ const VSCodeDesktopConnectionModal: React.FC<
               columns="single"
               label={{ position: 'start', width: 210 }}
             >
-              <MetadataListItem label={t('session.VSCodeRemotePasswordTitle')}>
+              <BAIMetadataListItem
+                label={t('session.VSCodeRemotePasswordTitle')}
+              >
                 <BAIText code copyable>
                   {password ?? ''}
                 </BAIText>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           ) : status === 'pending' ? (
             <BAISkeleton variant="input" />

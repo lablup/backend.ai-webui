@@ -26,11 +26,9 @@ interface SchedulerSettingModalProps extends BAIModalProps {
 
 const SchedulerSettingModal = ({
   onRequestClose,
-  open,
+  ...modalProps
 }: SchedulerSettingModalProps) => {
   const { t } = useTranslation();
-  const [isFetchingSchedulerOptions, setIsFetchingSchedulerOptions] =
-    useState(false);
   const [isUpdatingSchedulerOptions, setIsUpdatingSchedulerOptions] =
     useState(false);
   const formRef = useRef<FormInstance>(null);
@@ -39,6 +37,7 @@ const SchedulerSettingModal = ({
 
   return (
     <BAIModal
+      {...modalProps}
       title={
         <BAIFlex align="center" gap="xxs">
           {t('settings.ConfigPerJobSchduler')}
@@ -47,21 +46,18 @@ const SchedulerSettingModal = ({
           />
         </BAIFlex>
       }
-      confirmLoading={isFetchingSchedulerOptions}
-      open={open}
       centered
       width={'auto'}
       onCancel={onRequestClose}
       onOk={() => {
         if (formRef.current) {
-          formRef.current
+          return formRef.current
             .validateFields()
             .then(async (values) => {
               const schedulerType = values.schedulerType as SchedulerType;
               const numRetriesToSkip = values.num_retries_to_skip;
               try {
                 if (values.num_retries_to_skip_checkbox) {
-                  setIsFetchingSchedulerOptions(true);
                   const { result } = await baiClient.setting.delete(
                     `plugins/scheduler/${schedulerType}/num_retries_to_skip`,
                     true,
@@ -76,7 +72,6 @@ const SchedulerSettingModal = ({
                   if (schedulerType !== 'fifo' && numRetriesToSkip !== '0') {
                     throw new Error(t('settings.FifoOnly'));
                   }
-                  setIsFetchingSchedulerOptions(true);
                   const { result } = await baiClient.setting.set(
                     `plugins/scheduler/${schedulerType}/num_retries_to_skip`,
                     numRetriesToSkip,
@@ -89,9 +84,7 @@ const SchedulerSettingModal = ({
                   }
                 }
               } catch (e: any) {
-                message.error(e?.message ?? t('settings.FailedToSaveSettings'));
-              } finally {
-                setIsFetchingSchedulerOptions(false);
+                message.error(e?.message || t('settings.FailedToSaveSettings'));
               }
             })
             .catch(() => {});

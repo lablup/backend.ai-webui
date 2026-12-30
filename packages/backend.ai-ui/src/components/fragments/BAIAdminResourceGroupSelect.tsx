@@ -62,7 +62,6 @@ export interface BAIAdminResourceGroupSelectProps extends Omit<
 const BAIAdminResourceGroupSelect: React.FC<
   BAIAdminResourceGroupSelectProps
 > = ({ queryRef, multiple = false, isLoading, ...selectProps }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
     string | Array<string> | null | undefined

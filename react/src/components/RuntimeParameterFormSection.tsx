@@ -94,7 +94,7 @@ const styles = stylex.create({
 });
 
 /** Native value type stored in form state for a runtime parameter. */
-export type RuntimeParameterFormValue = string | number | boolean | undefined;
+type RuntimeParameterFormValue = string | number | boolean | undefined;
 
 /**
  * Runtime parameter values keyed by the preset key (e.g. '--dtype', 'HF_TOKEN').
@@ -227,7 +227,6 @@ const toFormValue = (
 
 /** The message for an argument value the agent cannot read as meant. */
 const useArgSyntaxMessage = () => {
-  'use memo';
   const { t } = useTranslation();
   return (issue: ArgSyntaxIssue): string => {
     switch (issue) {
@@ -246,7 +245,6 @@ const useArgSyntaxMessage = () => {
  * submit, JSON without quotes is a warning.
  */
 const useArgSyntaxRules = () => {
-  'use memo';
   const syntaxMessage = useArgSyntaxMessage();
   const issueOf = (current: unknown) => checkArgSyntax(valueToText(current));
   return [
@@ -271,7 +269,6 @@ const useArgSyntaxRules = () => {
 };
 
 const useIssueMessage = () => {
-  'use memo';
   const { t } = useTranslation();
   return (issue: RuntimeParamValueIssue): string => {
     switch (issue.kind) {
@@ -327,7 +324,6 @@ const RuntimeParameterFormSection: React.FC<
   initialPresetValues,
   initialCustomArgs,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const form = Form.useFormInstance();
@@ -859,7 +855,6 @@ const ParameterRow: React.FC<ParameterRowProps> = ({
   isRequired,
   children,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { hideExternalLinks } = useEffectiveLoginConfig();
   return (
@@ -910,7 +905,6 @@ interface ResultingArgsProps {
 
 /** What the rows amount to, as typed: the arguments, and the environment variables. */
 const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const defined = Form.useWatch(RUNTIME_PARAMS_NAMESPACE) as
     RuntimeParameterValues | undefined;
@@ -999,7 +993,6 @@ const SliderWithValue: React.FC<SliderWithValueProps> = ({
   max,
   step,
 }) => {
-  'use memo';
   const decimals = (String(step).split('.')[1] ?? '').length;
   const valueChars = Math.max(
     min.toFixed(decimals).length,
@@ -1036,6 +1029,108 @@ const SliderWithValue: React.FC<SliderWithValueProps> = ({
   );
 };
 
+/** The form control a defined parameter is edited with. */
+const RuntimeParamControl: React.FC<{
+  param: RuntimeVariantPresetDef;
+  control: PresetUIType;
+  label: string;
+  rules: React.ComponentProps<typeof Form.Item>['rules'];
+}> = ({ param, control, label, rules }) => {
+  const { t } = useTranslation();
+  const defaultPlaceholder = param.defaultValue ?? undefined;
+  switch (control) {
+    case 'slider': {
+      const min = param.slider?.min ?? 0;
+      const max = param.slider?.max ?? 100;
+      return (
+        <Form.Item
+          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
+          noStyle
+          rules={rules}
+        >
+          {/* No number box beside it: the raw-value switch is the way to
+                type a value. */}
+          <SliderWithValue
+            label={label}
+            min={min}
+            max={max}
+            step={param.slider?.step ?? 1}
+          />
+        </Form.Item>
+      );
+    }
+    case 'number_input': {
+      const isInt = param.valueType === 'INT';
+      return (
+        <Form.Item
+          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
+          noStyle
+          rules={rules}
+        >
+          {/* `min`/`max` are not passed: `NumberInput` would clamp, and the
+                rule above warns instead. */}
+          <BAINumberInput
+            width="100%"
+            aria-label={label}
+            step={isInt ? 1 : 0.1}
+            isIntegerOnly={isInt}
+            placeholder={defaultPlaceholder}
+          />
+        </Form.Item>
+      );
+    }
+    case 'select':
+      return (
+        <Form.Item
+          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
+          noStyle
+          rules={rules}
+        >
+          <BAISelect
+            aria-label={label}
+            allowClear
+            placeholder={
+              param.choices?.items.find(
+                (opt) => opt.value === param.defaultValue,
+              )?.label ?? defaultPlaceholder
+            }
+            options={(param.choices?.items ?? []).map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+            }))}
+          />
+        </Form.Item>
+      );
+    case 'checkbox':
+      return (
+        <Form.Item
+          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
+          noStyle
+          valuePropName="checked"
+          rules={rules}
+        >
+          <BAICheckboxInput>{t('general.Enable')}</BAICheckboxInput>
+        </Form.Item>
+      );
+    case 'text_input':
+    default:
+      return (
+        <Form.Item
+          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
+          noStyle
+          rules={rules}
+        >
+          <BAITextInput
+            aria-label={label}
+            placeholder={
+              defaultPlaceholder ?? param.text?.placeholder ?? undefined
+            }
+          />
+        </Form.Item>
+      );
+  }
+};
+
 interface DefinedParameterRowProps {
   param: RuntimeVariantPresetDef;
   runtimeVariant: string;
@@ -1054,7 +1149,6 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   onToggleRaw,
   onRemove,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const issueMessage = useIssueMessage();
   const argSyntaxRules = useArgSyntaxRules();
@@ -1065,7 +1159,6 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   const uiType = getEffectiveUIType(param);
   const control = isRaw ? 'text_input' : uiType;
   const canUseControl = isRepresentable(param, uiType, valueToText(value));
-  const defaultPlaceholder = param.defaultValue ?? undefined;
 
   const rules = [
     ...(param.required
@@ -1123,84 +1216,6 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
         ]),
   ];
 
-  const renderControl = () => {
-    switch (control) {
-      case 'slider': {
-        const min = param.slider?.min ?? 0;
-        const max = param.slider?.max ?? 100;
-        return (
-          <Form.Item name={namePath} noStyle rules={rules}>
-            {/* No number box beside it: the raw-value switch is the way to
-                type a value. */}
-            <SliderWithValue
-              label={label}
-              min={min}
-              max={max}
-              step={param.slider?.step ?? 1}
-            />
-          </Form.Item>
-        );
-      }
-      case 'number_input': {
-        const isInt = param.valueType === 'INT';
-        return (
-          <Form.Item name={namePath} noStyle rules={rules}>
-            {/* `min`/`max` are not passed: `NumberInput` would clamp, and the
-                rule above warns instead. */}
-            <BAINumberInput
-              width="100%"
-              aria-label={label}
-              step={isInt ? 1 : 0.1}
-              isIntegerOnly={isInt}
-              placeholder={defaultPlaceholder}
-            />
-          </Form.Item>
-        );
-      }
-      case 'select':
-        return (
-          <Form.Item name={namePath} noStyle rules={rules}>
-            <BAISelect
-              aria-label={label}
-              allowClear
-              placeholder={
-                param.choices?.items.find(
-                  (opt) => opt.value === param.defaultValue,
-                )?.label ?? defaultPlaceholder
-              }
-              options={(param.choices?.items ?? []).map((opt) => ({
-                value: opt.value,
-                label: opt.label,
-              }))}
-            />
-          </Form.Item>
-        );
-      case 'checkbox':
-        return (
-          <Form.Item
-            name={namePath}
-            noStyle
-            valuePropName="checked"
-            rules={rules}
-          >
-            <BAICheckboxInput>{t('general.Enable')}</BAICheckboxInput>
-          </Form.Item>
-        );
-      case 'text_input':
-      default:
-        return (
-          <Form.Item name={namePath} noStyle rules={rules}>
-            <BAITextInput
-              aria-label={label}
-              placeholder={
-                defaultPlaceholder ?? param.text?.placeholder ?? undefined
-              }
-            />
-          </Form.Item>
-        );
-    }
-  };
-
   return (
     <ParameterRow
       name={param.key}
@@ -1213,7 +1228,14 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
       isRequired={param.required}
     >
       <BAIFlex gap="xs" align="center">
-        <div style={{ flex: 1, minWidth: 0 }}>{renderControl()}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <RuntimeParamControl
+            param={param}
+            control={control}
+            label={label}
+            rules={rules}
+          />
+        </div>
         {/* A typing control already takes any value; the switch is for the
             ones that cannot (slider, select), and for getting back from a
             value that put the row into raw mode. */}
@@ -1270,7 +1292,6 @@ const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
   runtimeVariant,
   onRemove,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const argSyntaxRules = useArgSyntaxRules();
   return (

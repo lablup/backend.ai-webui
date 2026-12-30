@@ -10,7 +10,7 @@ import {
   toGlobalId,
   toLocalId,
 } from 'backend.ai-ui';
-import React, { Suspense, useTransition } from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -30,25 +30,18 @@ const SwitchToProjectButtonView: React.FC<
     projectName?: string | null;
   }
 > = ({ projectId, projectName, ...buttonProps }) => {
-  'use memo';
   const { t } = useTranslation();
-  const [isPending, startTransition] = useTransition();
   const switchProject = useSwitchProject();
-
-  const handleClick = () => {
-    if (projectId && projectName) {
-      startTransition(() => {
-        switchProject({ projectId, projectName });
-      });
-    }
-  };
 
   return (
     <BAIButton
       type="link"
       size="small"
-      loading={isPending}
-      onClick={handleClick}
+      action={async () => {
+        if (projectId && projectName) {
+          switchProject({ projectId, projectName });
+        }
+      }}
       {...buttonProps}
     >
       {t('modelService.SwitchToProject', { projectName })}
@@ -60,7 +53,6 @@ const SwitchToProjectButtonView: React.FC<
 const SwitchToProjectButtonWithQuery: React.FC<
   Omit<SwitchToProjectButtonProps, 'projectName'>
 > = ({ projectId, ...buttonProps }) => {
-  'use memo';
   const { group_node } = useLazyLoadQuery<SwitchToProjectButtonQuery>(
     graphql`
       query SwitchToProjectButtonQuery($projectId: String!) {
@@ -86,7 +78,6 @@ const SwitchToProjectButton: React.FC<SwitchToProjectButtonProps> = ({
   projectName,
   ...props
 }) => {
-  'use memo';
   if (projectName) {
     return <SwitchToProjectButtonView projectName={projectName} {...props} />;
   }

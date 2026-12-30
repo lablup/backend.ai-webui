@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "레지스트리와 프로젝트 모두 입력해 주세요.",
     "Project": "프로젝트",
     "ProjectCreated": "프로젝트가 생성되었습니다.",
+    "ProjectCreatedWithoutResourceGroups": "프로젝트는 생성되었지만 자원 그룹은 저장되지 않았습니다.",
     "ProjectResourcePolicy": "자원 정책",
     "ProjectUpdated": "프로젝트가 업데이트 되었습니다.",
     "Registry": "레지스트리",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "{{version}} 버전 가져오기를 취소했습니다.",
     "WARNING": "경고",
     "YouAreAboutToCancelThisVersion": "다음의 버전을 취소하려고 합니다"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "이 내용을 새로 고치지 못했습니다.",
+    "ShowingPreviousContent": "일부 내용을 새로 고치지 못했습니다. 이전 내용이 표시됩니다.",
+    "TryAgain": "다시 시도"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "자원 그룹을 선택해주세요"
@@ -1468,6 +1474,8 @@
     "InviteByEmail": "이메일로 초대"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "초대됨",
+    "MyProject": "내 프로젝트",
     "NoMountPermission": "이 폴더를 마운트할 권한이 없습니다.",
     "SelectFolder": "폴더를 선택해주세요"
   },
@@ -1561,6 +1569,7 @@
     "ArchiveDownloadStarted": "{{count}}개 항목의 다운로드가 시작되었습니다.",
     "ChangeFileExtension": "파일 확장자 변경",
     "ChangeFileExtensionDesc": "파일 확장자를 변경하면 파일이 사용 불가능해지거나 올바르게 열리지 않을 수 있습니다. 계속하시겠습니까?",
+    "CouldNotCheckPermission": "권한을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "CreateANewFile": "새 파일 생성",
     "CreateANewFolder": "새 폴더 생성",
     "CreateFile": "파일 생성",

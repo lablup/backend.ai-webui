@@ -24,7 +24,7 @@ const startsFormula = (value: string) => {
 const CSV_LITERAL = Symbol('csvLiteral');
 
 /** A cell `escapeCsvValue` quotes but never neutralizes. Build one with `csvLiteral`. */
-export interface CsvLiteral {
+interface CsvLiteral {
   readonly [CSV_LITERAL]: true;
   readonly value: string;
 }

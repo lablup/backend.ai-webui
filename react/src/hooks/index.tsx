@@ -48,7 +48,6 @@ export const useWebUILocation = () => useLocation();
 export const useTabQuerySnapshot = <T extends string>(
   tabParser: ReturnType<SingleParserBuilder<T>['withDefault']>,
 ) => {
-  'use memo';
   const location = useWebUILocation();
   const navigate = useWebUINavigate();
 
@@ -99,7 +98,6 @@ export const useKeyedSnapshot = <K extends string, V>(
   sourceKey: K,
   value: V,
 ): [K, (nextKey: K) => void, (key: K) => V | undefined] => {
-  'use memo';
   const [currentKey, setCurrentKey] = useState(sourceKey);
   const [prevSourceKey, setPrevSourceKey] = useState(sourceKey);
   const snapshotMapRef = useRef<Partial<Record<K, V>>>({
@@ -147,7 +145,6 @@ const normalizeSearch = (search: string | URLSearchParams) => {
  * still describes the page the user just left.
  */
 export const useBrowserPopstateEffect = (onSettled: () => void) => {
-  'use memo';
   const handleSettled = useEffectEvent(onSettled);
   // nuqs' view of the URL; a fresh object per popstate re-runs the effect below.
   const nuqsSearchParams = useOptimisticSearchParams();
@@ -177,7 +174,6 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
 export const useEventWhileMounted = <Args extends unknown[]>(
   handler: (...args: Args) => void,
 ) => {
-  'use memo';
   const isMountedRef = useRef(false);
   useEffect(() => {
     isMountedRef.current = true;
@@ -191,7 +187,6 @@ export const useEventWhileMounted = <Args extends unknown[]>(
 };
 
 export const useLoadOnNavigation = (load: (search: string) => void) => {
-  'use memo';
   const handleLoad = useEffectEvent(load);
   const { key, search } = useWebUILocation();
   const navigationType = useNavigationType();
@@ -207,22 +202,6 @@ export const useLoadOnNavigation = (load: (search: string) => void) => {
     handledKeyRef.current = key;
     if (navigationType !== 'REPLACE') handleLoad(search);
   }, [key, navigationType, search]);
-};
-
-export const useBackendAIConnectedState = () => {
-  const [time, setTime] = useState<string>();
-
-  useEffect(() => {
-    const listener = () => {
-      setTime(new Date().toISOString());
-    };
-    document.addEventListener('backend-ai-connected', listener);
-    return () => {
-      document.removeEventListener('backend-ai-connected', listener);
-    };
-  }, []);
-
-  return time;
 };
 
 export const useCurrentDomainValue = () => {
@@ -242,6 +221,7 @@ export const useAnonymousBackendaiClient = ({
 }: {
   api_endpoint: string;
 }) => {
+  // eslint-disable-next-line bai/no-manual-memoization -- the client holds login state, so its identity must not change for one endpoint
   const client = useMemo(() => {
     //@ts-ignore
     const clientConfig = new globalThis.BackendAIClientConfig(
@@ -485,8 +465,6 @@ export const imageParser = {
   },
 };
 export const useBackendAIImageMetaData = () => {
-  'use memo';
-
   const { data: metadata } = useSuspenseTanQuery(imageMetadataQueryOptions());
 
   const getImageMeta = (imageName: string) => {
@@ -659,7 +637,6 @@ export const useAppDownloadMap = () => {
 };
 
 export const useCliDownloadMap = () => {
-  'use memo';
   const loginConfig = useEffectiveLoginConfig();
   const cliDownloadUrl = loginConfig.cliDownloadUrl || '';
 

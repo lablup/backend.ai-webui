@@ -229,7 +229,7 @@ function createLoginEnvironment(client: BackendAIClient) {
   return createRelayEnvironment(loginFetch, null);
 }
 
-export async function fetchLoginBootstrap(
+async function fetchLoginBootstrap(
   client: BackendAIClient,
 ): Promise<LoginBootstrap> {
   const data = await fetchQuery<loginBootstrapQuery>(
@@ -244,7 +244,7 @@ export async function fetchLoginBootstrap(
 }
 
 /** True when the request got no HTTP answer: a network failure or a timeout. */
-export function isNoAnswerError(err: unknown): boolean {
+function isNoAnswerError(err: unknown): boolean {
   if (err instanceof TypeError) return true;
   if (!err || typeof err !== 'object' || !('isError' in err)) return false;
   const { statusCode } = err as { statusCode?: unknown };

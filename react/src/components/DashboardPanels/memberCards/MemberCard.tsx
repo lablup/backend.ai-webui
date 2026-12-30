@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 export const mineProjectId = (scope: DashboardScope): string | null =>
   scope.kind === 'mine' ? scope.projectId : null;
 
-export interface MemberCardProps {
+interface MemberCardProps {
   title: string;
   tooltip?: React.ReactNode;
   extra?: React.ReactNode;
@@ -30,6 +30,14 @@ export interface MemberCardProps {
   children: (fetchKey: string) => React.ReactNode;
 }
 
+/** The title of a failed card; it keeps the header picks, so a pick that broke the card can be undone. */
+export const FailedCardTitle: React.FC<{ title: string }> = ({ title }) => (
+  <BAIFlex align="center" gap="xs" wrap="wrap">
+    <Heading level={5}>{title}</Heading>
+    {use(PanelHeaderSettingsContext) ? <PanelSettingsHeaderControls /> : null}
+  </BAIFlex>
+);
+
 /** A member card: the title stays up while the body loads or fails. */
 const MemberCard: React.FC<MemberCardProps> = ({
   title,
@@ -39,7 +47,6 @@ const MemberCard: React.FC<MemberCardProps> = ({
   resetKeys = [],
   children,
 }) => {
-  'use memo';
   const headerSettings = use(PanelHeaderSettingsContext);
   const retryKeys = [
     fetchKey,
@@ -48,17 +55,7 @@ const MemberCard: React.FC<MemberCardProps> = ({
   ];
   return (
     <BAIBoardItemErrorBoundary
-      // The failed state keeps the header picks, so a pick that broke the card can be undone.
-      title={
-        headerSettings ? (
-          <BAIFlex align="center" gap="xs" wrap="wrap">
-            <Heading level={5}>{title}</Heading>
-            <PanelSettingsHeaderControls />
-          </BAIFlex>
-        ) : (
-          title
-        )
-      }
+      title={<FailedCardTitle title={title} />}
       status="error"
       resetKeys={retryKeys}
     >
@@ -73,7 +70,6 @@ const MemberCard: React.FC<MemberCardProps> = ({
 
 /** Shown in a member card's body when the page has no project. */
 export const NoProjectText: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   return <Text type="supporting">{t('dashboard.card.NoProject')}</Text>;
 };

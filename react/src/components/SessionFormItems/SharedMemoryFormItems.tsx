@@ -31,7 +31,6 @@ const AutomaticShmemSwitch: React.FC<{
   /** Injected by `Form.Item`. */
   onChange?: (value: boolean) => void;
 }> = ({ autoLabel, manualLabel, onToggle, checked, onChange }) => {
-  'use memo';
   return (
     <BAISwitch
       size="sm"
@@ -65,18 +64,17 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
   onChangeResourceShmem,
   onChangeAutomaticShmem,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 
   return (
     <Form.Item<MergedResourceAllocationFormValue>
       noStyle
-      dependencies={[
-        ['resource', 'mem'],
-        ['resource', 'shmem'],
-        ['enabledAutomaticShmem'],
-      ]}
+      shouldUpdate={(prev, next) =>
+        prev.resource?.mem !== next.resource?.mem ||
+        prev.resource?.shmem !== next.resource?.shmem ||
+        prev.enabledAutomaticShmem !== next.enabledAutomaticShmem
+      }
     >
       {({ getFieldValue }) => {
         const mem = getFieldValue(['resource', 'mem']) || '0g';

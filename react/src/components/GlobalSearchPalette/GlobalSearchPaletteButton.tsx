@@ -32,8 +32,6 @@ type GlobalSearchPaletteButtonProps = Pick<
 const GlobalSearchPaletteButton: React.FC<GlobalSearchPaletteButtonProps> = ({
   ...props
 }) => {
-  'use memo';
-
   const { t, i18n } = useTranslation();
   const { isDarkMode } = useThemeMode();
   const [isOpen, setIsOpen] = useState(false);
@@ -56,7 +54,12 @@ const GlobalSearchPaletteButton: React.FC<GlobalSearchPaletteButtonProps> = ({
   // open nor the first keystroke pays for them.
   useEffect(() => {
     const warm = () => {
-      void importPalette().then((palette) => palette.warmGlobalSearch(i18n));
+      // Ignores only a failed download, e.g. when the page is left meanwhile;
+      // an error in `warmGlobalSearch` is still reported.
+      void importPalette().then(
+        (palette) => palette.warmGlobalSearch(i18n),
+        () => {},
+      );
     };
     if (typeof requestIdleCallback === 'function') {
       const handle = requestIdleCallback(warm);

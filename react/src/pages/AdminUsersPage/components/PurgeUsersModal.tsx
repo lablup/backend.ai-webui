@@ -33,7 +33,7 @@ interface PurgeFailure {
   message: string;
 }
 
-export interface PurgeUsersModalProps extends Pick<
+interface PurgeUsersModalProps extends Pick<
   BAIDeleteConfirmModalProps,
   'afterOpenChange' | 'afterClose'
 > {
@@ -51,8 +51,6 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   afterOpenChange,
   afterClose,
 }) => {
-  'use memo';
-
   const userList = filterOutNullAndUndefined(
     useFragment(
       graphql`
@@ -71,7 +69,6 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const [isPending, setIsPending] = useState(false);
   // The two purge options are independent booleans, not a validated form —
   // per BAIDeleteConfirmModal's own PILOT-DECISION 1, a form STATE
   // ENGINE is only warranted when there's something to validate. Plain state
@@ -101,7 +98,6 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
 
   const handleAction = () => {
     return new Promise<void>((resolve, reject) => {
-      setIsPending(true);
       // checked = delete endpoints (don't delegate), unchecked = delegate ownership
       const delegateEndpointOwnership = !deleteModelServices;
 
@@ -117,7 +113,6 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
           },
         },
         onCompleted: (res, errors) => {
-          setIsPending(false);
           if (errors && errors.length > 0) {
             message.error(errors.map((e) => e.message).join(', '));
             reject(new Error(errors.map((e) => e.message).join(', ')));
@@ -164,7 +159,6 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
           }
         },
         onError: (error) => {
-          setIsPending(false);
           message.error(error.message);
           logger.error(error);
           reject(error);
@@ -189,7 +183,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
         afterClose={afterClose}
         title={t('credential.PermanentlyDeleteUsers')}
         maskClosable={false}
-        confirmLoading={isPending || isInFlightBulkPurge}
+        confirmLoading={isInFlightBulkPurge}
         items={_.map(userList, (user) => ({
           key: user.id,
           label: user.basicInfo.email,

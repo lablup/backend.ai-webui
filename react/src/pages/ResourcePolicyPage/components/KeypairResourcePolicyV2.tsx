@@ -31,6 +31,7 @@ import {
   filterOutNullAndUndefined,
   useFetchKey,
   SIGNED_32BIT_MAX_INT,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -120,7 +121,7 @@ const formatResourceSlots = (
           `${entry.resourceType}: ${entry.unlimited ? '∞' : (entry.quantity ?? '-')}`,
       ).join(', ');
 
-export interface KeypairResourcePolicyV2Props extends Omit<
+interface KeypairResourcePolicyV2Props extends Omit<
   BAIKeypairResourcePolicyV2TableProps,
   | 'keypairResourcePoliciesFrgmt'
   | 'loading'
@@ -143,11 +144,11 @@ const KeypairResourcePolicyV2 = ({
   onReload,
   ...tableProps
 }: KeypairResourcePolicyV2Props) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const relayEnvironment = useRelayEnvironment();
   const exportPagedCSV = usePagedCSVExport();
@@ -334,7 +335,6 @@ const KeypairResourcePolicyV2 = ({
                           : option?.label,
                       )
                     }
-                    width={200}
                   />
                 </Suspense>
               ),
@@ -509,7 +509,7 @@ const KeypairResourcePolicyV2 = ({
                     resolve();
                   },
                   onError(err) {
-                    message.error(err?.message);
+                    message.error(getErrorMessage(err));
                     setDeletingPolicy(null);
                     resolve();
                   },

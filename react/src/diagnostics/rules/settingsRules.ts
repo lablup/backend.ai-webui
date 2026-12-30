@@ -130,10 +130,7 @@ export function checkSettingImageReferences(
 // Menu key lists (Hide menus / Disable menus)
 // ---------------------------------------------------------------------------
 
-export const SETTING_MENU_KEY_LISTS = [
-  'menuBlocklist',
-  'menuInactivelist',
-] as const;
+const SETTING_MENU_KEY_LISTS = ['menuBlocklist', 'menuInactivelist'] as const;
 
 /** One result per list: invalid entries, or a pass when the list is set. */
 export function checkSettingMenuKeys(
@@ -228,7 +225,7 @@ const RENAMED_CONFIG_TOML_KEYS: Readonly<Record<string, string>> = {
 
 const SETTING_KEYS = new Set(WEBUI_SETTING_DEFINITIONS.map((d) => d.key));
 
-export interface IgnoredConfigTomlKey {
+interface IgnoredConfigTomlKey {
   /** `section.key` as written in the file. */
   path: string;
   settingKey: string;

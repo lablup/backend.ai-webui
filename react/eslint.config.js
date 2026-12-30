@@ -1,10 +1,18 @@
 import * as importSurfaceParser from './scripts/eslint-import-surface-parser.mjs';
 import {
+  baiPlugin,
   base,
   iconGlyphRestrictions,
   react,
   reactRestrictedSyntax,
   suspenseRootRestriction,
+  suspenseWithPreloadedModalRestriction,
+} from 'eslint-config-bai';
+// Separate from the import above so the two lists of shared rules change independently.
+import {
+  buiWrapperImportBans,
+  lodashImportBans,
+  lodashNamespaceImport,
 } from 'eslint-config-bai';
 import { createNodeResolver } from 'eslint-plugin-import-x';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
@@ -52,6 +60,8 @@ const baseRestrictedImportPatterns = [
     message:
       'Page-local modules are private to their page folder; move the module to react/src (or BUI / ui-common) once shared code needs it (ADR 0024).',
   },
+  ...lodashImportBans,
+  ...buiWrapperImportBans,
 ];
 const restrictedImportPatterns = [
   ...baseRestrictedImportPatterns,
@@ -195,6 +205,16 @@ export default [
 
   {
     plugins: {
+      bai: baiPlugin,
+    },
+    rules: {
+      'bai/no-manual-button-loading': 'error',
+      'bai/no-manual-memoization': 'error',
+    },
+  },
+
+  {
+    plugins: {
       relay: relayPlugin,
     },
     rules: {
@@ -289,7 +309,9 @@ export default [
         ...restrictedSyntax,
         ...iconGlyphRestrictions,
         suspenseRootRestriction,
+        suspenseWithPreloadedModalRestriction,
       ],
+      'bai/no-nested-component': 'error',
     },
   },
 
@@ -377,8 +399,8 @@ export default [
 
   {
     // Allowlist for the raw `useSetCurrentProject` setter (FR-3428):
-    //  - useCurrentProject.tsx / useRouteScope.ts — the setter's home module
-    //    and the `useSwitchProject` implementation.
+    //  - useCurrentProject.tsx (and its test) / useRouteScope.ts — the
+    //    setter's home module and the `useSwitchProject` implementation.
     //  - ProjectScopeLayout.tsx — the URL→atom sync layer that converges the
     //    atom to the `:projectName` URL segment.
     //  - WebUIHeaderProjectSelect.tsx — the admin-mode-exit confirm flow, which
@@ -387,6 +409,7 @@ export default [
     //    skip mounting it entirely on project-agnostic routes.
     files: [
       'src/hooks/useCurrentProject.tsx',
+      'src/hooks/useCurrentProject.test.tsx',
       'src/hooks/useRouteScope.ts',
       'src/components/MainLayout/ProjectScopeLayout.tsx',
       'src/components/MainLayout/WebUIHeaderProjectSelect.tsx',
@@ -441,6 +464,11 @@ export default [
         ...globals.jest,
       },
     },
+  },
+
+  {
+    files: ['**/*.ts', '**/*.tsx', '**/*.{js,jsx,mjs,cjs}'],
+    ...lodashNamespaceImport,
   },
 
   {

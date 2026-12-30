@@ -36,7 +36,7 @@ export interface ChartCount {
   window?: DateTimeWindow;
 }
 
-export interface ChartGrouping {
+interface ChartGrouping {
   key: string;
   labelKey: string;
   groups: ReadonlyArray<ChartCount>;

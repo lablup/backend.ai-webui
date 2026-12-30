@@ -32,10 +32,9 @@ import { MenuIcon } from 'lucide-react';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface WebUIHeaderProps extends BAIFlexProps {}
+interface WebUIHeaderProps extends BAIFlexProps {}
 
 const WebUIHeader: React.FC<WebUIHeaderProps> = () => {
-  'use memo';
   const { token } = useTheme();
   // FR-3612: hamburger visibility and action come from AppShell's mobile
   // context, so the header and the shell share one breakpoint verdict (no

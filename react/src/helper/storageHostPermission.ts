@@ -118,7 +118,7 @@ export const hasMountWithoutFileOps = (
  * Domain still uses the V1 path because `DomainV2` does not expose
  * `allowedVfolderHosts` (only `ProjectV2` / `KeypairResourcePolicyV2` do).
  */
-export { v2PermissionToKey, type V2AllowedVfolderHostEntry };
+export { v2PermissionToKey };
 
 /**
  * Rebuild the V1 `allowed_vfolder_hosts` JSONString from V2 structured

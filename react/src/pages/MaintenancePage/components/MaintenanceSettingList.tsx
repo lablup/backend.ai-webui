@@ -11,7 +11,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const MaintenanceSettingList = () => {
-  'use memo';
   const [isRecalculating, setIsRecalculating] = useState(false);
   const [isRescanning, setIsRescanning] = useState(false);
 

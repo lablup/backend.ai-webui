@@ -20,6 +20,7 @@ import {
   BAIQuestionIconWithTooltip,
   BAISelect,
   useBAILogger,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef, useState } from 'react';
@@ -45,8 +46,8 @@ export const CLIENT_IP_MASKING_MODES: ReadonlyArray<ClientIPMaskingMode> = [
 ];
 
 // Upper bounds and built-in widths the manager applies to a TRUNCATE policy.
-export const MAX_IPV4_PREFIX = 32;
-export const MAX_IPV6_PREFIX = 128;
+const MAX_IPV4_PREFIX = 32;
+const MAX_IPV6_PREFIX = 128;
 export const DEFAULT_IPV4_PREFIX = 24;
 export const DEFAULT_IPV6_PREFIX = 48;
 
@@ -75,7 +76,6 @@ const labelWithTooltip = (label: string, tooltip: React.ReactNode) => (
 
 // Mounted inside the Form, so the watch is fresh on every open of the modal.
 const MaskingModeFormItems: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const form = Form.useFormInstance<ClientIpMaskingPolicyFormValues>();
   const watchedMode = Form.useWatch('mode', form);
@@ -181,9 +181,9 @@ const ClientIpMaskingPolicySettingModal: React.FC<
   onViewExistingPolicy,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const relayEnv = useRelayEnvironment();
   const formRef = useRef<FormInstance<ClientIpMaskingPolicyFormValues>>(null);
@@ -291,7 +291,7 @@ const ClientIpMaskingPolicySettingModal: React.FC<
             onRequestClose(true);
           },
           onError: (error) => {
-            message.error(error?.message || t('general.ErrorOccurred'));
+            message.error(getErrorMessage(error, t('general.ErrorOccurred')));
           },
         });
       })

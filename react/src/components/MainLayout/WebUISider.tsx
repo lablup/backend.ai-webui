@@ -25,7 +25,6 @@ interface WebUISiderProps {
  * `onBreakpoint` auto-collapse is gone with it.
  */
 const WebUISider: React.FC<WebUISiderProps> = (props) => {
-  'use memo';
   const siderRef = useRef<HTMLElement>(null);
   const isSiderHover = useHover(siderRef);
 
@@ -67,7 +66,6 @@ const WebUISider: React.FC<WebUISiderProps> = (props) => {
  * drawer so both navigation surfaces follow the operator's choice.
  */
 export const useSiderThemeReversed = (): boolean => {
-  'use memo';
   const { rawThemeConfig } = useCustomThemeConfig();
   const { mode } = useTheme();
   const isParentDark = mode === 'dark';
@@ -83,7 +81,6 @@ export const useSiderThemeReversed = (): boolean => {
  * inverted resolved mode (`WebUIThemeProvider mode="invert"`).
  */
 const WebUISiderWithCustomTheme: React.FC<WebUISiderProps> = (props) => {
-  'use memo';
   const shouldReverse = useSiderThemeReversed();
   const { brand } = useWebUIThemes();
 

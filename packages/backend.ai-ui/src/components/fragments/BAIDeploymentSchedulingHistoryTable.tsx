@@ -33,7 +33,6 @@ const BAIDeploymentSchedulingHistoryTable = ({
   onExpandModeChange,
   ...rest
 }: BAIDeploymentSchedulingHistoryTableProps) => {
-  'use memo';
   const histories = useFragment(
     graphql`
       fragment BAIDeploymentSchedulingHistoryTableFragment on DeploymentHistory

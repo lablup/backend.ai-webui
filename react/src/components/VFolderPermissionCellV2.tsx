@@ -7,7 +7,7 @@ import { HStack } from '@lablup/ui-common/Stack';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { BAIText } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -19,7 +19,6 @@ const VFolderPermissionCellV2: React.FC<VFolderPermissionCellV2Props> = ({
   vfolderFrgmt,
   ...props
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const vfolderData = useFragment(
@@ -33,29 +32,25 @@ const VFolderPermissionCellV2: React.FC<VFolderPermissionCellV2Props> = ({
     vfolderFrgmt ?? null,
   );
 
-  const { permissionInfo } = useMemo(() => {
-    const permissionMap: { [key: string]: { label: string; icon: string } } = {
-      ro: {
-        label: t('data.ReadOnly'),
-        icon: 'R',
-      },
-      rw: {
-        label: t('data.ReadWrite'),
-        icon: 'RW',
-      },
-    };
-    // RW_DELETE folds into RW; NONE (no mount permission) renders `-`.
-    const permission = vfolderData?.accessControl?.permission;
-    const perm =
-      permission === 'READ_ONLY'
-        ? 'ro'
-        : permission === 'READ_WRITE' || permission === 'RW_DELETE'
-          ? 'rw'
-          : undefined;
-    return {
-      permissionInfo: perm ? permissionMap[perm] : undefined,
-    };
-  }, [vfolderData, t]);
+  const permissionMap: { [key: string]: { label: string; icon: string } } = {
+    ro: {
+      label: t('data.ReadOnly'),
+      icon: 'R',
+    },
+    rw: {
+      label: t('data.ReadWrite'),
+      icon: 'RW',
+    },
+  };
+  // RW_DELETE folds into RW; NONE (no mount permission) renders `-`.
+  const permission = vfolderData?.accessControl?.permission;
+  const perm =
+    permission === 'READ_ONLY'
+      ? 'ro'
+      : permission === 'READ_WRITE' || permission === 'RW_DELETE'
+        ? 'rw'
+        : undefined;
+  const permissionInfo = perm ? permissionMap[perm] : undefined;
 
   if (!permissionInfo) {
     return (

@@ -36,7 +36,7 @@
 */
 import React from 'react';
 
-export interface BrandIconProps {
+interface BrandIconProps {
   /** Rendered `width`/`height`. `'1em'` tracks the surrounding font size. */
   size?: number | string;
   style?: React.CSSProperties;
@@ -70,7 +70,6 @@ export function createBrandIcon(spec: BrandIconSpec): BrandIconType {
     className,
     title,
   }) => {
-    'use memo';
     const accessibleName = title === undefined ? spec.title : title;
     return (
       <svg

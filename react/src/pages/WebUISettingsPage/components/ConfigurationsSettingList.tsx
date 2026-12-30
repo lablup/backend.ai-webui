@@ -35,11 +35,10 @@ const toImagePullingBehavior = (value: string | null): ImagePullingBehavior => {
 };
 
 const ConfigurationsSettingList = () => {
-  'use memo';
   const { t } = useTranslation();
   const [isOpenOverlayNetworkModal, { toggle: toggleOverlayNetworkModal }] =
     useToggle(false);
-  const [isOpenSchedulerModal, { toggle: toggleSchedulerModal }] =
+  const [isOpenSchedulerModal, { set: setIsOpenSchedulerModal }] =
     useToggle(false);
   const [isOpenOpenIDModal, { toggle: toggleOpenIDModal }] = useToggle(false);
 
@@ -128,7 +127,7 @@ const ConfigurationsSettingList = () => {
             <Button
               icon={<Settings size="1em" />}
               label={t('settings.Config')}
-              onClick={toggleSchedulerModal}
+              onClick={() => setIsOpenSchedulerModal(true)}
             />
           ),
           showResetButton: false,
@@ -457,10 +456,12 @@ const ConfigurationsSettingList = () => {
         onRequestClose={toggleOverlayNetworkModal}
         open={isOpenOverlayNetworkModal}
       />
-      <SchedulerSettingModal
-        onRequestClose={toggleSchedulerModal}
-        open={isOpenSchedulerModal}
-      />
+      <BAIUnmountAfterClose>
+        <SchedulerSettingModal
+          onRequestClose={() => setIsOpenSchedulerModal(false)}
+          open={isOpenSchedulerModal}
+        />
+      </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <OpenIDConnectSettingModal
           onRequestClose={toggleOpenIDModal}

@@ -7,7 +7,7 @@ import { Breadcrumbs, BreadcrumbItem } from '@lablup/ui-common/Breadcrumbs';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
-export type SessionLauncherPageLocationState = {
+type SessionLauncherPageLocationState = {
   alert?: {
     type: 'success' | 'info' | 'warning' | 'error';
     message: string;

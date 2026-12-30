@@ -16,7 +16,7 @@ import {
   type RuntimeVariantPresetUIType as UIType,
   type RuntimeVariantPresetValueType as ValueType,
 } from '../../helper';
-import { useBAILogger } from '../../hooks';
+import { useBAILogger, useErrorMessageResolver } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIAlert from '../BAIAlert';
 import BAICheckboxInput from '../BAICheckboxInput';
@@ -127,10 +127,9 @@ export interface BAIRuntimeVariantPresetSettingModalProps extends Omit<
 const BAIRuntimeVariantPresetSettingModal: React.FC<
   BAIRuntimeVariantPresetSettingModalProps
 > = ({ presetFrgmt, onRequestClose, categoryOptions, ...baiModalProps }) => {
-  'use memo';
-
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const [form] = Form.useForm<RuntimeVariantPresetFormValues>();
 
@@ -401,7 +400,7 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
     },
     onError: (error: Error) => {
       logger.error(error);
-      message.error(error?.message);
+      message.error(getErrorMessage(error));
     },
   });
 

@@ -15,7 +15,6 @@ import { ErrorBoundary } from 'react-error-boundary';
 
 /** The member dashboard: every card owns its query and follows the filter bar. */
 const DashboardPage: React.FC = () => {
-  'use memo';
   // The URL project, never the header's (ADR 0001): the header follows the URL only after an effect.
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
   const project: ProjectContextOrNull =
@@ -33,7 +32,7 @@ const DashboardPage: React.FC = () => {
       />
       {/* The session cards and the custom session panels open the drawer through `sessionDetail`. */}
       <SessionDetailAndContainerLogOpenerLegacy project={project} />
-      <StartFromURLDeepLinkOpener />
+      <StartFromURLDeepLinkOpener key={project?.id} />
       <ErrorBoundary
         // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
         fallback={null}

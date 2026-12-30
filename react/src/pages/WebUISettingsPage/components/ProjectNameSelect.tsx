@@ -16,7 +16,6 @@ const ProjectNameSelect: React.FC<ProjectNameSelectProps> = ({
   domain,
   ...selectProps
 }) => {
-  'use memo';
   const { groups } = useAccessibleProjects({
     domain,
     fetchPolicy: 'store-and-network',

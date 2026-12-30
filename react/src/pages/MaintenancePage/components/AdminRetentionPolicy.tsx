@@ -25,6 +25,7 @@ import {
   filterOutNullAndUndefined,
   type GraphQLFilter,
   BAIUnmountAfterClose,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
@@ -73,7 +74,7 @@ type RetentionPolicyNode = NonNullable<
   >['edges'][number]['node']
 >;
 
-export interface AdminRetentionPolicyProps {
+interface AdminRetentionPolicyProps {
   queryRef: PreloadedQuery<AdminRetentionPolicyQueryType>;
   onReload: (
     variables: AdminRetentionPolicyQueryType['variables'],
@@ -85,9 +86,9 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const variables = queryRef.variables;
   const orderValue = convertFirstOrderByToString(variables.orderBy);
@@ -309,7 +310,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
               onReload(variables, { fetchPolicy: 'network-only' });
             },
             onError: (error) => {
-              message.error(error.message);
+              message.error(getErrorMessage(error));
             },
           });
         }}

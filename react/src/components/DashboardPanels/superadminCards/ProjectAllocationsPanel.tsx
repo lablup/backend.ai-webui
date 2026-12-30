@@ -27,6 +27,7 @@ import {
   BAITable,
   filterOutNullAndUndefined,
   useBAIResourceSlots,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue } from 'react';
@@ -46,10 +47,27 @@ const SLOT_ORDER = ['cpu', 'mem'];
 
 /** A cell whose read failed; "-" stays for a read the viewer may not make. */
 const CellError: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   return <Text type="supporting">{t('dashboard.card.Error')}</Text>;
 };
+
+const allocationQuery = graphql`
+  query ProjectAllocationsPanelAllocationQuery($projectId: UUID!) {
+    projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
+      project {
+        limits {
+          resourceType
+          quantity
+          unlimited
+        }
+        used {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
 
 /** One slot of one project: used against the limit, and what is left. */
 const AllocationCell: React.FC<{
@@ -57,32 +75,21 @@ const AllocationCell: React.FC<{
   resourceType: string;
   fetchKey: string;
 }> = ({ projectId, resourceType, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const formatAmount = useFormatSlotAmount();
   // Every cell of a row shares this request: same query, variables and fetchKey.
   const data = useLazyLoadQuery<ProjectAllocationsPanelAllocationQuery>(
-    graphql`
-      query ProjectAllocationsPanelAllocationQuery($projectId: UUID!) {
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    allocationQuery,
     { projectId },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  const isRefreshFailed =
+    useIsRefreshFailed<ProjectAllocationsPanelAllocationQuery>(
+      allocationQuery,
+      { projectId },
+    );
+  if (isRefreshFailed) return <CellError />;
   const result = data.projectResourceAllocationV2;
   if (result && !result.ok) {
     return isPermissionDenied(result.errors) ? (
@@ -149,7 +156,6 @@ const ProjectList: React.FC<{ domainId: string; fetchKey: string }> = ({
   domainId,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const offeredSlots = useDashboardResourceGroups()?.offeredSlots;
@@ -254,7 +260,6 @@ const ProjectAllocationsPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.ResourceAllocationByProject'),

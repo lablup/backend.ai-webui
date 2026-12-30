@@ -36,7 +36,7 @@ export const panelTypeLabelKeys: Record<PanelType, string> = {
   resourceChart: 'dashboard.panelModal.Chart',
 };
 
-export interface PanelTypeAvailabilityOptions {
+interface PanelTypeAvailabilityOptions {
   /** `experimental_session_resource_grid` — gates the grid kind. */
   gridEnabled: boolean;
   /**

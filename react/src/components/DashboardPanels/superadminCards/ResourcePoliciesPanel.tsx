@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const PolicyCounts: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const buildPath = useProjectPath();
   const data = useLazyLoadQuery<ResourcePoliciesPanelQuery>(
@@ -73,7 +72,6 @@ const ResourcePoliciesPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const heading = {
     title: t('dashboard.card.ResourcePolicies'),

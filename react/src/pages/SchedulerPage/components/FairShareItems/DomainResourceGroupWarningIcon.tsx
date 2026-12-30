@@ -1,21 +1,19 @@
 import type { DomainResourceGroupWarningIconFragment$key } from '../../../../__generated__/DomainResourceGroupWarningIconFragment.graphql';
-import type { DomainResourceGroupWarningIconQuery } from '../../../../__generated__/DomainResourceGroupWarningIconQuery.graphql';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIIconWithTooltip } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 
 interface DomainResourceGroupWarningIconProps {
   domainFairShareFrgmt: DomainResourceGroupWarningIconFragment$key;
+  allowedDomainNames: ReadonlyArray<string>;
 }
 
 const DomainResourceGroupWarningIcon: React.FC<
   DomainResourceGroupWarningIconProps
-> = ({ domainFairShareFrgmt }) => {
-  'use memo';
-
+> = ({ domainFairShareFrgmt, allowedDomainNames }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -29,23 +27,7 @@ const DomainResourceGroupWarningIcon: React.FC<
     domainFairShareFrgmt,
   );
 
-  const { domain } = useLazyLoadQuery<DomainResourceGroupWarningIconQuery>(
-    graphql`
-      query DomainResourceGroupWarningIconQuery($domainName: String) {
-        domain(name: $domainName) {
-          scaling_groups
-        }
-      }
-    `,
-    { domainName },
-    {
-      fetchPolicy: 'store-and-network',
-    },
-  );
-
-  const scalingGroups = domain?.scaling_groups ?? [];
-
-  if (!resourceGroupName || _.includes(scalingGroups, resourceGroupName)) {
+  if (!resourceGroupName || _.includes(allowedDomainNames, domainName)) {
     return null;
   }
 

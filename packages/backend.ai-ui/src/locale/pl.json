@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Wprowadź zarówno rejestr, jak i projekt.",
     "Project": "Projekt",
     "ProjectCreated": "Projekt został utworzony.",
+    "ProjectCreatedWithoutResourceGroups": "Projekt został utworzony, ale jego grupy zasobów nie zostały zapisane.",
     "ProjectResourcePolicy": "Polityka zasobów",
     "ProjectUpdated": "Projekt został zaktualizowany.",
     "Registry": "Rejestr",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "Pobranie wersji {{version}} anulowano pomyślnie.",
     "WARNING": "OSTRZEŻENIE",
     "YouAreAboutToCancelThisVersion": "Masz zamiar anulować tę wersję"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Nie udało się odświeżyć tej treści.",
+    "ShowingPreviousContent": "Nie udało się odświeżyć części treści. Wyświetlana jest poprzednia treść.",
+    "TryAgain": "Spróbuj ponownie"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Wybierz grupę zasobów"
@@ -1468,6 +1474,8 @@
     "InviteByEmail": "Zaproś przez e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Zaproszony",
+    "MyProject": "Mój projekt",
     "NoMountPermission": "Nie masz uprawnień do zamontowania tego folderu.",
     "SelectFolder": "Wybierz folder"
   },
@@ -1561,6 +1569,7 @@
     "ArchiveDownloadStarted": "Rozpoczęto pobieranie {{count}} elementów.",
     "ChangeFileExtension": "Zmień rozszerzenie pliku",
     "ChangeFileExtensionDesc": "Zmiana rozszerzenia pliku może spowodować, że plik staje się bezużyteczny lub nieprawidłowo otwierać. \nChcesz kontynuować?",
+    "CouldNotCheckPermission": "Nie udało się sprawdzić uprawnień. Spróbuj ponownie później.",
     "CreateANewFile": "Utwórz nowy plik",
     "CreateANewFolder": "Utwórz nowy folder",
     "CreateFile": "Utwórz plik",

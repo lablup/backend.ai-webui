@@ -33,8 +33,9 @@ If a folder named `tests` already exists in User B's account, User A's
 `tests` folder cannot be shared with User B.
 :::
 
-Back to User A's account, click the share button next to the `tests` folder's
-name in the list.
+A folder can be shared by its owner, a superadmin, or an admin of the project
+the folder belongs to. Back to User A's account, click the share button next to
+the `tests` folder's name in the list.
 
 ![](../images/share_button_on_list.webp)
 
@@ -42,8 +43,17 @@ A Share Folder modal opens. In the **Invite User** section, select User B in
 the user selector, set **Permission** and **Mount Permission**, then click
 **Invite**. **Permission** is what the share lets the user do with the folder,
 and **Mount Permission** is how the folder is mounted into the user's sessions.
+
+- **Permission**: Select one of the following. It starts as **Read only** or **Read & write**, following the folder's **Default mount permission**.
+   * **Full access**: Create, read, update, delete, and permanently delete.
+   * **Read & write**: Create, read, update, and delete.
+   * **Read only**: Read only.
+   * **Custom**: Select the permissions one by one from **Create**, **Read**, **Update**, **Soft delete**, and **Hard delete**.
+- **Mount Permission**: **Read only** or **Read & Write**.
+
 An address that does not have an account yet is invited with
-**Invite by e-mail**.
+**Invite by e-mail**. An e-mail invitation gets the folder's
+**Default mount permission**, which you can change after the user accepts.
 
 A folder can also be shared with a whole project — choose **Share with
 project**, select the project, set **Permission**, and click **Invite**; the
@@ -62,14 +72,13 @@ invitations can be accepted or declined.
 
 ![=520px](../images/invitation_accept.webp)
 
-Go to the Data page and check that the `tests` folder is displayed in
-the list. If you don't see it on the list, try refreshing your browser page.
-Since you have accepted the invitation, you can now view the contents of User
-A's `tests` folder in User B account. Unlike folders created by User B,
-the shared folder shows User A's email address in the Owner column.
+Go to the Data page and check that `tests` appears in the list. The Data page
+list is divided into **All**, **Current Project**, and **My Project**.
+Project-shared folders appear under **Current Project**, and folders shared
+with an individual user appear under **My Project**. Since User B accepted the
+invitation, the shared `tests` folder appears on the Data page.
 
 ![](../images/test_vfolder_listed_in_B.webp)
-<!-- TODO(screenshot): User B's /data after accepting - the folder list as the invitee, with User A in the Owner column and no Mount Permission column. Not captured: the capture backend admits no second (non-admin) account, so this image still shows the retired Mount Permission column. -->
 
 Let's navigate inside the `tests` folder by clicking its name in the list. You
 can check the `hello.txt` and `myfolder` that you checked in the User A's
@@ -116,9 +125,9 @@ The **Folder Info** section of the modal shows the folder's
 **Default mount permission**. Click **Edit** to change it.
 
 :::note
-Renaming the folder itself is available only for the owner, even if the user has been
-granted Read & Write permission. Please note that Read & Write permission does not
-include renaming the folder.
+A user who received the folder through sharing cannot rename the folder itself,
+even if the user has been granted Read & Write permission. Please note that
+Read & Write permission does not include renaming the folder.
 :::
 
 <a id="stop-sharing-a-folder"></a>
@@ -137,7 +146,7 @@ still waiting for an answer is withdrawn with **Cancel invitation** instead.
 If access to a shared folder is no longer needed as an invitee, click the share
 button next to the folder in the folder list to open the Shared Folder
 Permission modal. In the permission table, click the leave icon in the
-**Control** column to leave the shared folder. A confirmation dialog will appear
-before the action is completed.
+**Controls** column to leave the shared folder. A confirmation dialog will
+appear before the action is completed.
 
 ![=650px](../images/leave_shared_folder.webp)

@@ -220,8 +220,6 @@ const ImageList: React.FC<ImageListProps> = ({
   onChangeProject,
   style,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -285,8 +283,6 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   projectSelect,
   style,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
   const [selectedRows, setSelectedRows] = useState<EnvironmentImage[]>([]);
@@ -852,14 +848,16 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           })}
         />
       </BAIFlex>
-      <ManageImageResourceLimitModal
-        open={!!managingResourceLimit}
-        onRequestClose={(success) => {
-          setManagingResourceLimit(null);
-          if (success) refreshList();
-        }}
-        imageFrgmt={managingResourceLimit}
-      />
+      <BAIUnmountAfterClose>
+        <ManageImageResourceLimitModal
+          open={!!managingResourceLimit}
+          onRequestClose={(success) => {
+            setManagingResourceLimit(null);
+            if (success) refreshList();
+          }}
+          imageFrgmt={managingResourceLimit}
+        />
+      </BAIUnmountAfterClose>
       <ManageAppsModal
         open={!!managingApp}
         onRequestClose={(success) => {

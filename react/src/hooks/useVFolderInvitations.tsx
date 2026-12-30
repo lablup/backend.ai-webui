@@ -309,7 +309,6 @@ const vFolderInvitationsAtomFamily = atomFamily((scope: InvitationScope) =>
 export const useVFolderInvitations = (
   project: Pick<ProjectContext, 'id'> | null,
 ) => {
-  'use memo';
   const isPersonalProject = useIsPersonalProject(project?.id);
   const isSuperAdmin = useCurrentUserRole() === 'superadmin';
   const scope: InvitationScope = !project

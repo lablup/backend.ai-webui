@@ -5,7 +5,7 @@
 
 export type WriteBatch<K extends string, V> = ReadonlyMap<K, V>;
 
-export interface WriteQueue<K extends string, V> {
+interface WriteQueue<K extends string, V> {
   /**
    * Queues `value` under `key`, combined with an unwritten value for the same key.
    * Resolves when a write carrying it (or a later value for the key) succeeds.

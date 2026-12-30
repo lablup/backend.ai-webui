@@ -106,7 +106,7 @@ const singleInstanceDefinitions = (
     (definition) => definition.order?.[page] ?? Number.POSITIVE_INFINITY,
   );
 
-export const isHiddenByDefault = (
+const isHiddenByDefault = (
   definition: Pick<PanelDefinition, 'defaultHidden'>,
   page: PanelPage,
 ): boolean =>
@@ -468,22 +468,3 @@ export const resolveBoard = (
     definitions,
     page,
   );
-
-/** The keys of the cards a board renders for this viewer: on the board, visible and not locked. */
-export const renderedPanelKeys = (
-  board: DashboardBoard,
-  definitions: ReadonlyArray<PanelDefinition>,
-  context: PanelCatalogContext,
-): Set<string> => {
-  const usable = new Set(
-    catalogFor(definitions, context)
-      .filter((entry) => !entry.locked)
-      .map((entry) => entry.definition.key),
-  );
-  return new Set(
-    board.panels
-      .filter((panel) => !panel.hidden)
-      .map((panel) => panel.key)
-      .filter((key) => usable.has(key)),
-  );
-};

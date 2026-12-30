@@ -29,7 +29,11 @@
     negated (and the native `Date` wrapped back into a `dayjs`).
 */
 import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
-import { BAIDateTimeInput, useControllableValue } from 'backend.ai-ui';
+import {
+  BAIDateTimeInput,
+  type BAIDateTimeInputProps,
+  useControllableValue,
+} from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
 import React from 'react';
@@ -48,6 +52,8 @@ export interface DatePickerISOProps {
   showTime?: boolean;
   /** antd's predicate: return `true` to DISABLE that date. */
   disabledDate?: (date: Dayjs) => boolean;
+  /** Typed text the field rejects stays on screen without an `onChange`; this reports it. */
+  onEntryErrorChange?: BAIDateTimeInputProps['onEntryErrorChange'];
   'data-testid'?: string;
 }
 
@@ -62,7 +68,6 @@ const DatePickerISO: React.FC<DatePickerISOProps> = ({
   disabledDate,
   ...rest
 }) => {
-  'use memo';
   const [, setControllableValue] = useControllableValue({
     value,
     onChange,

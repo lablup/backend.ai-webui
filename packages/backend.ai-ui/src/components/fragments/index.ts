@@ -119,7 +119,11 @@ export type {
 export { default as BAIDomainSelect } from './BAIDomainSelect';
 export { default as BAIDomainSelectV2 } from './BAIDomainSelectV2';
 export type { BAIDomainSelectV2Props } from './BAIDomainSelectV2';
-export { default as BAIProjectSettingModal } from './BAIProjectSettingModal';
+export {
+  default as BAIProjectSettingModal,
+  BAIProjectSettingQuery,
+} from './BAIProjectSettingModal';
+export type { BAIProjectSettingModalQuery } from '../../__generated__/BAIProjectSettingModalQuery.graphql';
 export type { BAIProjectSettingModalFragmentKey } from './BAIProjectSettingModal';
 export { default as BAIProjectResourcePolicySelect } from './BAIProjectResourcePolicySelect';
 export type { BAIProjectResourcePolicySelectProps } from './BAIProjectResourcePolicySelect';

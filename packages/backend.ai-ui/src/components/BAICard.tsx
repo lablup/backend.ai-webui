@@ -225,7 +225,6 @@ const BAICard: React.FC<BAICardProps> = ({
   children,
   ...cardProps
 }) => {
-  'use memo';
   const extraNode =
     extra ||
     (extraButtonTitle ? (
@@ -292,7 +291,11 @@ const BAICard: React.FC<BAICardProps> = ({
       width={width}
     >
       {/* A tabbed card keeps 16px under its tab rail at every size (BAICard.css). */}
-      <VStack gap={size === 'small' && !tabs.length ? 3 : 4} align="stretch">
+      <VStack
+        className="bai-card__stack"
+        gap={size === 'small' && !tabs.length ? 3 : 4}
+        align="stretch"
+      >
         {cover}
         {hasTitleRow ? (
           // `bai-card__head` / `bai-card__extra` are ANCHORS, not styling

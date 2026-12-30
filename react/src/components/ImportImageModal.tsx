@@ -79,6 +79,16 @@ type LineStatus = {
   isPulsing?: boolean;
 };
 
+const LineStatusMarker: React.FC<{ status: LineStatus }> = ({ status }) => (
+  <Center isInline xstyle={styles.marker}>
+    <StatusDot
+      variant={status.variant}
+      label={status.label}
+      isPulsing={status.isPulsing}
+    />
+  </Center>
+);
+
 const registriesQuery = graphql`
   query ImportImageModalRegistriesQuery(
     $first: Int
@@ -192,7 +202,7 @@ const fetchAllRegistries = async (
   return { nodes };
 };
 
-export interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
+interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
   onRequestClose: () => void;
   /** Canonicals the manager accepted, in submission order. */
   onAdded?: (added: Array<string>) => void;
@@ -252,7 +262,6 @@ const ImportImageModalContent: React.FC<{
   submitRef,
   onFooterStateChange,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -633,16 +642,6 @@ const ImportImageModalContent: React.FC<{
     ({ resolved }) => !resolved.submittable,
   ).length;
 
-  const renderMarker = (status: LineStatus) => (
-    <Center isInline xstyle={styles.marker}>
-      <StatusDot
-        variant={status.variant}
-        label={status.label}
-        isPulsing={status.isPulsing}
-      />
-    </Center>
-  );
-
   const importedStatus = describeStatus({ status: 'success' }, true);
 
   return (
@@ -714,7 +713,7 @@ const ImportImageModalContent: React.FC<{
                 key={`added-${canonical}`}
                 data-testid="import-image-added-row"
                 xstyle={styles.row}
-                startContent={renderMarker(importedStatus)}
+                startContent={<LineStatusMarker status={importedStatus} />}
                 label={
                   <Text type="code" hasStrikethrough xstyle={styles.canonical}>
                     {canonical}
@@ -779,7 +778,7 @@ const ImportImageModalContent: React.FC<{
                   key={key}
                   data-import-blocked={!resolved.submittable || undefined}
                   xstyle={styles.row}
-                  startContent={renderMarker(status)}
+                  startContent={<LineStatusMarker status={status} />}
                   label={
                     <Text
                       type="code"
@@ -890,7 +889,6 @@ const ImportImageModal: React.FC<ImportImageModalProps> = ({
   onAdded,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // Owned here, not in the content: a dismissal mid-run unmounts the content
   // through `BAIUnmountAfterClose` while its request loop is still going.

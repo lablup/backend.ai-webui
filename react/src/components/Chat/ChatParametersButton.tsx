@@ -9,7 +9,7 @@ import { Popover } from '@lablup/ui-common/Popover';
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export interface ChatParametersButtonProps {
+interface ChatParametersButtonProps {
   parameters: ChatParameters;
   usingParameters: boolean;
   onChangeParameter: (
@@ -28,7 +28,6 @@ const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
   size,
   isIconOnly,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   return (

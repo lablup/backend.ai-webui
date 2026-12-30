@@ -37,7 +37,7 @@ export const COMMAND_SHELL_OPTIONS: Array<{ value: string }> = [
 
 export type CommandExecutionMode = 'shell' | 'exec';
 
-export interface CommandModeState {
+interface CommandModeState {
   /** Raw command string shown in the command input. */
   command: string;
   /** Execution mode (Shell or Exec). */

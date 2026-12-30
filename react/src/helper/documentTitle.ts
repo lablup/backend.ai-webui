@@ -11,7 +11,7 @@ const baseTitle =
   (typeof document !== 'undefined' ? document.title : '') ||
   FALLBACK_BASE_TITLE;
 
-export interface DocumentTitleParts {
+interface DocumentTitleParts {
   pageLabel?: string;
   actAsName?: string;
   attentionCount?: number;
@@ -24,7 +24,7 @@ export const formatDocumentTitle = (
 ): string => (pageLabel ? `${pageLabel} · ${base}` : base);
 
 /** `(2) [Alice] [fr-4073] Sessions · Backend.AI`; every part is optional. */
-export const composeDocumentTitle = ({
+const composeDocumentTitle = ({
   pageLabel,
   actAsName,
   attentionCount = 0,

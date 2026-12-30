@@ -9,7 +9,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export interface AccessKeySelectProps extends BAISelectProps {
+interface AccessKeySelectProps extends BAISelectProps {
   userId: string;
   fetchKey?: string;
 }

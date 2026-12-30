@@ -23,7 +23,6 @@ interface ResourceGroupDefaultDeploymentOptionsPanelContentProps {
 const ResourceGroupDefaultDeploymentOptionsPanelContent: React.FC<
   ResourceGroupDefaultDeploymentOptionsPanelContentProps
 > = ({ queryRef, resourceGroupFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -82,7 +81,6 @@ const ResourceGroupDefaultDeploymentOptionsPanel: React.FC<{
   resourceGroupName: string;
   fetchKey: string;
 }> = ({ resourceGroupName, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   // Its own query and its own pagination args (so its own store record): a
   // manager error inside the options nulls this node, not the drawer's.

@@ -8,16 +8,19 @@ Project-specific deltas only. Generic React 19 / TypeScript practice is assumed 
 repeated here. For anything deeper, read the source: existing sibling components are the
 canonical reference, and each BAI wrapper's file header documents its deliberate quirks.
 
-## React Compiler — `'use memo'`
+## React Compiler — infer mode
 
-- The React Compiler (Oxc, through `@vitejs/plugin-react`) runs in **annotation mode**: memoization happens only in
-  function bodies that start with `'use memo'`.
-- Add `'use memo'` as the **first statement of every component body and every custom hook
-  body** (function bodies, not files). Never remove, rename, or backtick an existing one.
-- Placement is strict: before any other code (comments are fine), quoted (`'use memo'` /
-  `"use memo"`), never conditional. Only the first directive is processed.
-- TypeScript/ESLint may report `Unknown directive: 'use memo'`. That is expected — do not
-  "fix" it, and do not comment that it is invalid or deprecated.
+- The React Compiler (Oxc, through `@vitejs/plugin-react`) runs with its default options,
+  **infer mode** (ADR 0061): it compiles every top-level function named like a component
+  (PascalCase) or a hook (`use…`) that renders JSX or calls a hook. No directive is needed.
+- Do not add `'use memo'`. Write a new component or hook as a named top-level function, which
+  the compiler picks up; an anonymous inline component or a hook defined inside a factory is
+  not picked up, and does not get the directive either.
+- Start a body with `'use no memo'` only when compiling it changes what it does: it reads
+  form values or errors through a form instance (`getFieldValue`, `getFieldError`, …) or the
+  current time during render, or it is a component defined inside another function (a test
+  body) whose effect or callback touches a variable of that function. Put the one-line reason
+  above the directive (comments are fine before it; it must be the first statement).
 - **Do not add `useMemo` / `useCallback` in new code.** Plain values, plain inline handlers.
   Manual memoization is only for a profiled bottleneck, and reviewers will push back.
   Full rule: `.claude/rules/react-compiler-memoization.md`.
@@ -173,8 +176,8 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
     the `queryRef != null` condition unmounts the modal and each open starts with no form,
     filter, sort or page state from the last one. Do not wrap it in `BAIUnmountAfterClose`.
     `afterClose` does not fire for it: do that work in the close handler.
-  - An action folded into the More menu of `BAINameActionCell` runs the same code with no
-    loading state and no guard against a second click.
+  - An action folded into the More menu of `BAINameActionCell` runs the same code; the
+    More button shows its loading state until the modal can render.
   - Out of scope, each keeping its own loading: a drawer, a modal opened by a row click, a
     title click, a link, a search param or an event, a query whose variables are decided
     inside the modal, and a query owned by a shared component or hook (a form select such
@@ -277,6 +280,10 @@ interfaces, enum members.
 - Async work on a button goes through `BAIButton`'s **`action`** prop (React Transition +
   automatic loading state + double-click guard). Do not hand-roll `useState(isLoading)`, and
   do not pair `action` with `onClick` on the same button. `onClick` is for simple sync state.
+  A modal's `onOk` returns its promise instead of setting `confirmLoading` from a local state.
+  Lint reports both (`bai/no-manual-button-loading`, ADR 0068).
+  Keep the state when it does more than track that one handler: it locks the buttons of
+  other rows, or a timer or listener clears it.
 - `useFetchKey` drives manual refetch / cache invalidation; wire it into the query that must
   re-run after a mutation.
 - `BAIUnmountAfterClose` must wrap modal/drawer content that holds a form — otherwise form
@@ -312,7 +319,7 @@ interfaces, enum members.
 - Import order is enforced by `@trivago/prettier-plugin-sort-imports` with **no groups
   configured** — one block sorted by module specifier (ASCII). Do not insert blank lines or
   group comments between imports; `pnpm format-fix` strips them.
-- Use `lodash-es`, never `lodash`.
+- Use `lodash-es` as `import * as _ from 'lodash-es'` (`_.sumBy`), never `lodash` (ADR 0059).
 - Hook call order inside a body: i18n / theme / app → context hooks → router & URL state →
   Relay → `useState` → derived values → effects → handlers. Every hook above any early return.
 - Derive, don't mirror: no `useState` + `useEffect` for a value computable from props/state.
@@ -337,7 +344,7 @@ templates — copy the nearest one and adapt.
 
 ## Review checklist (project-specific)
 
-- [ ] `'use memo'` first line of every new component / hook body; no speculative
+- [ ] No `'use memo'` directive; `'use no memo'` only with its reason; no speculative
       `useMemo` / `useCallback`; no `exhaustive-deps` disables.
 - [ ] No `antd` import, no `antd-style`; BAI component used where one exists, Astryx
       otherwise; `App` / `Form` imported from `../app-shim` / `../form-engine`.

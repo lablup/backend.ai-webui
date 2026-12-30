@@ -2,22 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { setPreloadableRoutes } from './helper/routePreload';
 import { routes } from './routes';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
-import {
-  IndexRouteObject,
-  RouterProvider,
-  createBrowserRouter,
-} from 'react-router-dom';
+import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 
-interface CustomHandle {
-  title?: string;
-  labelKey?: string;
-}
-export interface WebUIRouteObject extends IndexRouteObject {
-  handle: CustomHandle;
-}
-
+setPreloadableRoutes(routes);
 const router = createBrowserRouter(routes);
 
 const App: React.FC = () => {

@@ -41,6 +41,7 @@ import {
   useMutationWithPromise,
   BAIDateTimeInput,
   BAISelect,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -83,9 +84,9 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
   cardRef,
   ...controlledModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
@@ -237,7 +238,9 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
                 .catch((error) => {
                   const errors = Array.isArray(error) ? error : [error];
                   for (const err of errors) {
-                    message.error(err?.message || t('dialog.ErrorOccurred'));
+                    message.error(
+                      getErrorMessage(err, t('dialog.ErrorOccurred')),
+                    );
                   }
                   logger.error(error);
                 });
@@ -318,9 +321,9 @@ const DeploymentAccessTokensTable: React.FC<
   deleteDisabled,
   onAfterDelete,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const [deletingToken, setDeletingToken] = useState<{
     id: string;
@@ -520,7 +523,7 @@ const DeploymentAccessTokensTable: React.FC<
             },
             onError: (err) => {
               logger.error(err);
-              message.error(err.message ?? t('dialog.ErrorOccurred'));
+              message.error(getErrorMessage(err, t('dialog.ErrorOccurred')));
             },
           });
         }}
@@ -560,7 +563,6 @@ const DayjsDateTimeInput: React.FC<{
   onChange?: (value: dayjs.Dayjs | undefined) => void;
   label: string;
 }> = ({ value, onChange, label }) => {
-  'use memo';
   return (
     <BAIDateTimeInput
       aria-label={label}
@@ -592,7 +594,6 @@ const CreateAccessTokenModal: React.FC<CreateAccessTokenModalProps> = ({
   afterOpenChange,
   afterClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [form] = Form.useForm<CreateAccessTokenFormValues>();
 

@@ -15,14 +15,14 @@
  * All parsing is client-side with no external API calls (closed-network compatible).
  */
 
-export type DetectedRuntime = 'vllm' | 'sglang' | 'tgi' | 'unknown';
+type DetectedRuntime = 'vllm' | 'sglang' | 'tgi' | 'unknown';
 
-export interface RuntimeDefaults {
+interface RuntimeDefaults {
   port: number;
   healthCheckPath: string;
 }
 
-export interface ParsedCliCommand {
+interface ParsedCliCommand {
   /** Detected runtime type (internal hint, not shown in UI) */
   runtime: DetectedRuntime;
   /** Port number: from --port flag, docker -p, or runtime default */

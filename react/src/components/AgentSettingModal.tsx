@@ -17,43 +17,47 @@ import {
   BAIModalProps,
   toLocalId,
   BAISwitch,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
-  useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
 
+export const AgentSettingQuery = graphql`
+  query AgentSettingModalQuery {
+    ...BAIAdminResourceGroupSelect_resourceGroupsFragment
+  }
+`;
+
 interface AgentSettingModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<AgentSettingModalQuery>;
   agentNodeFrgmt?: AgentSettingModalFragment$key | null;
   onRequestClose: (success?: boolean) => void;
 }
 
 const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
+  queryRef,
   agentNodeFrgmt = null,
   onRequestClose,
   ...modalProps
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const formRef = useRef<FormInstance<AgentSettingModalFragment$data> | null>(
     null,
   );
 
-  const queryRef = useLazyLoadQuery<AgentSettingModalQuery>(
-    graphql`
-      query AgentSettingModalQuery {
-        ...BAIAdminResourceGroupSelect_resourceGroupsFragment
-      }
-    `,
-    {},
-    {
-      fetchPolicy: 'network-only',
-    },
+  const resourceGroupsQuery = usePreloadedQuery<AgentSettingModalQuery>(
+    AgentSettingQuery,
+    queryRef,
   );
 
   const agent = useFragment(
@@ -83,6 +87,8 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
   return (
     <BAIModal
       {...modalProps}
+      // The component stays mounted to keep its resource group query; only the form resets.
+      unmountOnClose
       title={t('agent.AgentSetting')}
       onCancel={() => onRequestClose()}
       width={400}
@@ -99,7 +105,8 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
                   scaling_group: values.scaling_group,
                 },
               },
-              updater: (store) => {
+              updater: (store, data) => {
+                if (!data?.modify_agent?.ok) return;
                 const agentRecord = store.get(agent?.id || '');
                 if (agentRecord) {
                   agentRecord.setValue(values.schedulable, 'schedulable');
@@ -107,16 +114,19 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
                 }
               },
               onCompleted(res, errors) {
-                if (!res?.modify_agent?.ok || errors) {
-                  message.error(res?.modify_agent?.msg);
-                  onRequestClose();
-                } else {
-                  message.success(t('agent.AgentSettingUpdated'));
-                  onRequestClose(true);
+                if (!res?.modify_agent?.ok || errors?.length) {
+                  message.error(
+                    errors?.[0]?.message ||
+                      res?.modify_agent?.msg ||
+                      t('general.ErrorOccurred'),
+                  );
+                  return;
                 }
+                message.success(t('agent.AgentSettingUpdated'));
+                onRequestClose(true);
               },
               onError(err) {
-                message.error(err?.message);
+                message.error(getErrorMessage(err));
               },
             });
           })
@@ -137,7 +147,7 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
           <BAIAdminResourceGroupSelect
             label={t('agent.ResourceGroup')}
             isLabelHidden
-            queryRef={queryRef}
+            queryRef={resourceGroupsQuery}
           />
         </BAIFormItem>
         <BAIFormItem

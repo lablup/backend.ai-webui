@@ -34,9 +34,10 @@
    collapse context reaches them, and the group headers hide via
    `isHeaderHidden` instead of an emptied label.
 */
+import { preloadRoutesWhenIdle } from '../helper/routePreload';
 import AstryxRouterLink from './AstryxRouterLink';
 import { SideNavItem, SideNavSection } from '@lablup/ui-common/SideNav';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 /**
  * The neutral menu shape produced by `useWebUIMenuItems` — an item, or a
@@ -44,7 +45,7 @@ import React from 'react';
  * so both the general and the admin menu, which have different `group`
  * unions, satisfy it.
  */
-export interface BAIMenuItem {
+interface BAIMenuItem {
   key: string;
   labelText: string;
   icon?: React.ReactNode;
@@ -53,14 +54,14 @@ export interface BAIMenuItem {
   onClick?: () => void;
 }
 
-export interface BAIMenuGroup {
+interface BAIMenuGroup {
   type: 'group';
   name: string;
   labelText: string;
   children: Array<BAIMenuItem>;
 }
 
-export type BAIMenuEntry = BAIMenuItem | BAIMenuGroup;
+type BAIMenuEntry = BAIMenuItem | BAIMenuGroup;
 
 interface BAIMenuProps {
   items: Array<BAIMenuEntry | undefined | null | false>;
@@ -91,7 +92,15 @@ const BAIMenu: React.FC<BAIMenuProps> = ({
   selectedKeys = [],
   hideGroupName = false,
 }) => {
-  'use memo';
+  const paths = items
+    .flatMap((entry) =>
+      !entry ? [] : isGroup(entry) ? entry.children : [entry],
+    )
+    .map((item) => item.to)
+    .filter((to) => !!to)
+    .join('\n');
+  useEffect(() => preloadRoutesWhenIdle(paths.split('\n')), [paths]);
+
   return (
     <>
       {items.map((entry) => {

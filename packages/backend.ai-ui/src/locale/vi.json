@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Vui lòng nhập cả registry và dự án.",
     "Project": "Dự án",
     "ProjectCreated": "Dự án đã được tạo.",
+    "ProjectCreatedWithoutResourceGroups": "Dự án đã được tạo nhưng các nhóm tài nguyên của dự án chưa được lưu.",
     "ProjectResourcePolicy": "Chính sách tài nguyên",
     "ProjectUpdated": "Dự án đã được cập nhật.",
     "Registry": "Kho lưu trữ",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "Kéo phiên bản {{version}} bị hủy thành công.",
     "WARNING": "CẢNH BÁO",
     "YouAreAboutToCancelThisVersion": "Bạn sắp hủy phiên bản này"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Không thể làm mới nội dung này.",
+    "ShowingPreviousContent": "Không thể làm mới một phần nội dung. Nội dung trước đó đang được hiển thị.",
+    "TryAgain": "Thử lại"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Chọn nhóm tài nguyên"
@@ -1468,6 +1474,8 @@
     "InviteByEmail": "Mời qua e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Được mời",
+    "MyProject": "Dự án của tôi",
     "NoMountPermission": "Bạn không có quyền gắn thư mục này.",
     "SelectFolder": "Chọn thư mục"
   },
@@ -1561,6 +1569,7 @@
     "ArchiveDownloadStarted": "Đã bắt đầu tải xuống {{count}} mục.",
     "ChangeFileExtension": "Thay đổi phần mở rộng tệp",
     "ChangeFileExtensionDesc": "Thay đổi tiện ích mở rộng tệp có thể khiến tệp trở nên không thể sử dụng hoặc mở không chính xác. \nBạn có muốn tiếp tục không?",
+    "CouldNotCheckPermission": "Không thể kiểm tra quyền của bạn. Vui lòng thử lại sau.",
     "CreateANewFile": "Tạo tệp mới",
     "CreateANewFolder": "Tạo một thư mục mới",
     "CreateFile": "Tạo tệp",

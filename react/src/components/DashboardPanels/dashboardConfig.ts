@@ -16,7 +16,7 @@ import type {
 } from './types';
 import * as _ from 'lodash-es';
 
-export const PANEL_PAGES: ReadonlyArray<PanelPage> = [
+const PANEL_PAGES: ReadonlyArray<PanelPage> = [
   'project',
   'projectAdmin',
   'admin',
@@ -36,7 +36,7 @@ const nonEmptyString = (value: unknown, fallback: string) =>
   typeof value === 'string' && value ? value : fallback;
 
 /** Keeps only the values the dashboard still reads; older `project`, `rg` and `range` drop. */
-export const sanitizeBoardVars = (value: unknown): DashboardBoardVars => {
+const sanitizeBoardVars = (value: unknown): DashboardBoardVars => {
   const vars = isRecord(value) ? value : {};
   return {
     refresh: isRefreshOption(vars.refresh)
@@ -46,7 +46,7 @@ export const sanitizeBoardVars = (value: unknown): DashboardBoardVars => {
 };
 
 /** Validates one stored board; panels go through `sanitizeBoard`. Null when unusable. */
-export const sanitizeDashboardModel = (
+const sanitizeDashboardModel = (
   value: unknown,
   definitions: ReadonlyArray<PanelDefinition>,
   page: PanelPage,
@@ -66,7 +66,7 @@ export const sanitizeDashboardModel = (
 };
 
 /** Validates one page's `{ boards, active }`. Null when no board survives. */
-export const sanitizeDashboardPageConfig = (
+const sanitizeDashboardPageConfig = (
   value: unknown,
   definitions: ReadonlyArray<PanelDefinition>,
   page: PanelPage,
@@ -195,7 +195,7 @@ export const sanitizeDashboardConfig = (
 };
 
 /** The code default, used when neither template document has the page. */
-export const defaultBoardModel = (
+const defaultBoardModel = (
   definitions: ReadonlyArray<PanelDefinition>,
   page: PanelPage,
 ): DashboardModel => ({
@@ -205,7 +205,7 @@ export const defaultBoardModel = (
   ...seedBoard(definitions, page),
 });
 
-export interface DashboardTemplateSources {
+interface DashboardTemplateSources {
   /** `domainConfig.dashboardTemplates`. */
   domainTemplates?: unknown;
   /** `publicConfigByDomain[domain].dashboardTemplates`. */
@@ -243,7 +243,7 @@ export const resolveTemplate = (
   return defaultBoardModel(definitions, page);
 };
 
-export interface ResolvedBoards {
+interface ResolvedBoards {
   config: DashboardPageConfig;
   template: DashboardModel;
 }

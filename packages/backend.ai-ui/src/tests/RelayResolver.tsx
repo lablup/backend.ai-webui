@@ -15,6 +15,7 @@ const RelayResolver = ({
   children,
   mockResolvers = {},
 }: RelayResolverProps) => {
+  // eslint-disable-next-line bai/no-manual-memoization -- the mock environment holds the store and queued resolvers
   const environment = useMemo(() => {
     const env = createMockEnvironment();
 

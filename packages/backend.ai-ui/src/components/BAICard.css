@@ -154,3 +154,9 @@
 .bai-card__title--compact {
   font-size: var(--font-size-base);
 }
+
+/* A card the caller lays out as a flex column (a full-height panel) passes its height to the stack. */
+.bai-card__stack {
+  flex: 1 1 auto;
+  min-height: 0;
+}

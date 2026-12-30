@@ -8,7 +8,7 @@ import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
 import { convertToNumber, convertToBinaryUnit } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
-export type KeypairResourceUsageRow = {
+type KeypairResourceUsageRow = {
   key: string;
   name: string;
   /** Display values: memory in GiB, everything else as-is. */
@@ -33,7 +33,6 @@ const toDisplay = (key: string, raw: string | number | null | undefined) => {
  * project, so keep it off project-agnostic pages.
  */
 export const useKeypairResourceUsage = (fetchKey: string) => {
-  'use memo';
   const currentProject = useCurrentProjectValue();
   const { resourceSlotsInRG } = useResourceSlotsDetails();
   const [{ checkPresetInfo, resourceLimitsWithoutResourceGroup }] =

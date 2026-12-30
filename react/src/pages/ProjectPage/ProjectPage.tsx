@@ -30,10 +30,12 @@ import {
   BAINameActionCell,
   BAIProjectBulkEditModal,
   BAIProjectSettingModal,
+  BAIProjectSettingQuery,
   BAIProjectTable,
   BAIPropertyFilter,
   BAISelectionLabel,
   BAIUnmountAfterClose,
+  type BAIProjectSettingModalQuery,
   INITIAL_FETCH_KEY,
   availableProjectSorterValues,
   filterOutEmpty,
@@ -42,7 +44,6 @@ import {
   type ProjectInList,
   useBAILogger,
   useErrorMessageResolver,
-  useToggle,
   useUpdatableState,
   BAISegmentedControl,
   BAISegmentedControlItem,
@@ -80,16 +81,16 @@ const PROJECT_TYPES = ['GENERAL', 'MODEL_STORE', 'PERSONAL'] as const;
 const DEFAULT_PROJECT_FILTER = 'type != "PERSONAL"';
 
 const ProjectPage = () => {
-  'use memo';
-
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message } = App.useApp();
   const { token } = useTheme();
   const { getErrorMessage } = useErrorMessageResolver();
   const relayEnvironment = useRelayEnvironment();
-  const [openSettingModal, { toggle: toggleSettingModal }] = useToggle(false);
-  const [openBulkEditModal, { toggle: toggleBulkEditModal }] = useToggle(false);
+  const [openSettingModal, setOpenSettingModal] = useState(false);
+  const [settingQueryRef, loadSettingQuery, disposeSettingQuery] =
+    useQueryLoader<BAIProjectSettingModalQuery>(BAIProjectSettingQuery);
+  const [openBulkEditModal, setOpenBulkEditModal] = useState(false);
   const [selectedProjectList, setSelectedProjectList] = useState<ProjectNode[]>(
     [],
   );
@@ -260,6 +261,12 @@ const ProjectPage = () => {
     }
     loadProjectAdminQuery(variables, { fetchPolicy: 'store-or-network' });
     setProjectAdminModalProjectId(project.row_id);
+  };
+
+  const openProjectSettingModal = async (project: ProjectNode | null) => {
+    loadSettingQuery({}, { fetchPolicy: 'network-only' });
+    setSelectedProject(project);
+    setOpenSettingModal(true);
   };
 
   const removeFromSelection = (projectId: string) => {
@@ -485,7 +492,7 @@ const ProjectPage = () => {
                   icon={
                     <SquarePenIcon style={{ color: token('--color-info') }} />
                   }
-                  onClick={toggleBulkEditModal}
+                  onClick={() => setOpenBulkEditModal(true)}
                 />
               </>
             )}
@@ -500,14 +507,14 @@ const ProjectPage = () => {
             <BAIButton
               type="primary"
               icon={<PlusIcon />}
-              onClick={toggleSettingModal}
+              action={() => openProjectSettingModal(null)}
             >
               {t('project.CreateProject')}
             </BAIButton>
           </BAIFlex>
         </BAIFlex>
         <BAIProjectTable
-          projectFragment={filterOutEmpty(
+          projectFrgmt={filterOutEmpty(
             group_nodes?.edges.map((e) => e?.node) ?? [],
           )}
           loading={
@@ -558,13 +565,12 @@ const ProjectPage = () => {
                               title: t('project.EditProject'),
                               icon: <SquarePenIcon />,
                               disabled: isModelStore,
-                              onClick: () => {
+                              action: async () => {
                                 const node = group_nodes?.edges.find(
                                   (edge) => edge?.node?.id === record.id,
                                 )?.node;
                                 if (node) {
-                                  setSelectedProject(node);
-                                  toggleSettingModal();
+                                  await openProjectSettingModal(node);
                                 }
                               },
                             },
@@ -651,31 +657,42 @@ const ProjectPage = () => {
             }),
           }}
         />
-        <BAIProjectSettingModal
-          open={openSettingModal}
-          onOk={() => {
-            updateFetchKey();
-            toggleSettingModal();
-            setSelectedProject(null);
-          }}
-          onCancel={() => {
-            toggleSettingModal();
-            setSelectedProject(null);
-          }}
-          projectFragment={selectedProject}
-        />
-        <BAIProjectBulkEditModal
-          open={openBulkEditModal}
-          selectedProjectFragments={selectedProjectList}
-          onOk={() => {
-            updateFetchKey();
-            toggleBulkEditModal();
-            setSelectedProjectList([]);
-          }}
-          onCancel={() => {
-            toggleBulkEditModal();
-          }}
-        />
+        {settingQueryRef != null && (
+          <BAIProjectSettingModal
+            open={openSettingModal}
+            queryRef={settingQueryRef}
+            onOk={() => {
+              updateFetchKey();
+              setOpenSettingModal(false);
+              setSelectedProject(null);
+              disposeSettingQuery();
+            }}
+            onCancel={() => {
+              setOpenSettingModal(false);
+              setSelectedProject(null);
+              disposeSettingQuery();
+            }}
+            projectFrgmt={selectedProject}
+          />
+        )}
+        <BAIUnmountAfterClose>
+          <BAIProjectBulkEditModal
+            open={openBulkEditModal}
+            selectedProjectsFrgmt={selectedProjectList}
+            onOk={() => {
+              updateFetchKey();
+              setOpenBulkEditModal(false);
+              setSelectedProjectList([]);
+            }}
+            onCancelAfterPartialSave={(savedProjectIds) => {
+              updateFetchKey();
+              savedProjectIds.forEach(removeFromSelection);
+            }}
+            onCancel={() => {
+              setOpenBulkEditModal(false);
+            }}
+          />
+        </BAIUnmountAfterClose>
         {projectAdminQueryRef != null && (
           <BAIUnmountAfterClose>
             <ProjectAdminSettingModal

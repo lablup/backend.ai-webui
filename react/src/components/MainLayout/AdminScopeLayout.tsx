@@ -15,7 +15,6 @@ import { Outlet } from 'react-router-dom';
  * here without another route-tree change.
  */
 const AdminScopeLayout: React.FC = () => {
-  'use memo';
   return <Outlet />;
 };
 

@@ -26,6 +26,7 @@ import {
   useBAILogger,
   useMutationWithPromise,
   type BAIColumnsType,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ShieldCheckIcon, XIcon } from 'lucide-react';
@@ -116,7 +117,7 @@ export const selectProjectAdminRoles = (
     ['name', 'id'],
   );
 
-export interface ProjectAdminAssignment {
+interface ProjectAdminAssignment {
   userId: string;
   email: string | null | undefined;
   /** Every admin role of the project this user holds. */
@@ -147,19 +148,19 @@ export const groupProjectAdminAssignmentsByUser = (
   );
 
 /** One role grant of an Add: the users it was sent for and how it settled. */
-export interface ProjectAdminGrant {
+interface ProjectAdminGrant {
   userIds: Array<string>;
   result: PromiseSettledResult<
     ProjectAdminSettingModalAssignMutation['response']
   >;
 }
 
-export interface ProjectAdminGrantFailure {
+interface ProjectAdminGrantFailure {
   userId: string;
   message: string;
 }
 
-export interface ProjectAdminGrantOutcome {
+interface ProjectAdminGrantOutcome {
   /** At least one role was newly granted to at least one user. */
   hasAssigned: boolean;
   /** Users who already held every admin role of the project. */
@@ -176,6 +177,7 @@ export interface ProjectAdminGrantOutcome {
 export const classifyProjectAdminGrants = (
   grants: Array<ProjectAdminGrant>,
   userIds: Array<string>,
+  fallbackMessage: string,
 ): ProjectAdminGrantOutcome => {
   const messagesByUser = new Map<string, Array<string>>();
   const grantCountByUser = new Map<string, number>();
@@ -191,7 +193,7 @@ export const classifyProjectAdminGrants = (
       grantCountByUser.set(userId, (grantCountByUser.get(userId) ?? 0) + 1),
     );
     if (result.status === 'rejected') {
-      const message = reasonMessage(result.reason);
+      const message = reasonMessage(result.reason, fallbackMessage);
       requested.forEach((userId) => addFailure(userId, message));
       return;
     }
@@ -253,11 +255,11 @@ const ProjectAdminSettingModal = ({
   onCancel,
   ...modalProps
 }: ProjectAdminSettingModalProps) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const webuiNavigate = useWebUINavigate();
   const formRef = useRef<FormInstance<{ userIds: string[] }>>(null);
@@ -313,14 +315,6 @@ const ProjectAdminSettingModal = ({
       }
     `);
 
-  const resolveErrorMessage = (error: unknown) => {
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : _.get(_.castArray(error)[0], 'message');
-    return errorMessage || t('general.ErrorOccurred');
-  };
-
   const handleAssign = async () => {
     if (_.isEmpty(roles)) {
       return;
@@ -372,7 +366,11 @@ const ProjectAdminSettingModal = ({
           otherRoles.map((role) => grant(role.entityId, joinedUserIds, false)),
         );
     const { hasAssigned, skippedUserIds, failures } =
-      classifyProjectAdminGrants([first, ...others], values.userIds);
+      classifyProjectAdminGrants(
+        [first, ...others],
+        values.userIds,
+        t('general.ErrorOccurred'),
+      );
     if (!_.isEmpty(skippedUserIds)) {
       const labels = skippedUserIds.map(userLabelOf);
       const shown = labels.slice(0, MAX_SKIPPED_NAMES).join(', ');
@@ -436,7 +434,9 @@ const ProjectAdminSettingModal = ({
     const rejected = settled.filter((result) => result.status === 'rejected');
     if (rejected.length > 0) {
       _.forEach(rejected, (result) => logger.error(result.reason));
-      message.error(resolveErrorMessage(rejected[0].reason));
+      message.error(
+        getErrorMessage(rejected[0].reason, t('general.ErrorOccurred')),
+      );
     } else {
       message.success(t('rbac.UserRevoked'));
     }
@@ -491,7 +491,12 @@ const ProjectAdminSettingModal = ({
           <BAIFlex gap="xs" align="start">
             <Suspense
               fallback={
-                <BAISelect mode="multiple" loading style={{ flex: 1 }} />
+                <BAISelect
+                  mode="multiple"
+                  loading
+                  disabled
+                  style={{ flex: 1 }}
+                />
               }
             >
               <Form.Item

@@ -55,7 +55,7 @@ export const formatWindowLabel = (range: string): string | undefined => {
 };
 
 /** A range setting's label: the preset's name, the window's dates, else the default's name. */
-export const rangeLabel = (range: string | undefined, t: TFunction): string =>
+const rangeLabel = (range: string | undefined, t: TFunction): string =>
   isRangePreset(range)
     ? t(RANGE_LABEL_KEYS[range])
     : ((range && formatWindowLabel(range)) ??
@@ -162,7 +162,7 @@ export const sanitizePanelSettings = (
 };
 
 /** A card's non-default settings, one label each, for the edit sider caption. */
-export const panelSettingsParts = (
+const panelSettingsParts = (
   settings: PanelSettings | undefined,
   t: TFunction,
 ): string[] =>

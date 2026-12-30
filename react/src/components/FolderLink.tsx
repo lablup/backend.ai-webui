@@ -12,20 +12,20 @@ import { graphql, useFragment } from 'react-relay';
 interface FolderLinkBase extends BAILinkProps {
   /**
    * Legacy fallback icon for the id+name form (no fragment available).
-   * Has no effect when `vfolderNodeFragment` is provided — that form
+   * Has no effect when `vfolderNodeFrgmt` is provided — that form
    * always renders the VFolder identicon.
    */
   showIcon?: boolean;
 }
 
 interface FolderLinkWithFragment extends FolderLinkBase {
-  vfolderNodeFragment: FolderLink_vfolderNode$key;
+  vfolderNodeFrgmt: FolderLink_vfolderNode$key;
   folderId?: never;
   folderName?: never;
 }
 
 interface FolderLinkWithIdAndName extends FolderLinkBase {
-  vfolderNodeFragment?: never;
+  vfolderNodeFrgmt?: never;
   folderId: string;
   folderName: string;
 }
@@ -33,7 +33,7 @@ interface FolderLinkWithIdAndName extends FolderLinkBase {
 type FolderLinkProps = FolderLinkWithFragment | FolderLinkWithIdAndName;
 
 const FolderLink = ({
-  vfolderNodeFragment,
+  vfolderNodeFrgmt,
   folderId,
   folderName,
   showIcon,
@@ -48,7 +48,7 @@ const FolderLink = ({
         ...VFolderNodeIdenticonFragment
       }
     `,
-    vfolderNodeFragment,
+    vfolderNodeFrgmt,
   );
 
   return (

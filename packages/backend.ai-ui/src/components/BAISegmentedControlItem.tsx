@@ -29,7 +29,6 @@ const BAISegmentedControlItem: React.FC<BAISegmentedControlItemProps> = ({
   isLabelHidden,
   ...itemProps
 }) => {
-  'use memo';
   return (
     <SegmentedControlItem
       {...itemProps}

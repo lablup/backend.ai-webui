@@ -83,6 +83,30 @@ export interface BAIKeypairResourcePolicyV2TableProps extends Omit<
   ) => void;
 }
 
+const ResourceSlotLimits: React.FC<{
+  entries: ReadonlyArray<ResourceLimitEntry> | null | undefined;
+}> = ({ entries }) =>
+  _.isEmpty(entries) ? (
+    '-'
+  ) : (
+    <BAIFlex gap="xxs" wrap="wrap">
+      {_.map(entries, (entry) =>
+        entry.unlimited ? (
+          <BAIFlex key={entry.resourceType} gap="xxs" align="center">
+            <ResourceTypeIcon type={entry.resourceType} />
+            <BAIText>∞</BAIText>
+          </BAIFlex>
+        ) : (
+          <BAIResourceNumberWithIcon
+            key={entry.resourceType}
+            type={entry.resourceType}
+            value={_.toString(entry.quantity)}
+          />
+        ),
+      )}
+    </BAIFlex>
+  );
+
 const BAIKeypairResourcePolicyV2Table = ({
   keypairResourcePoliciesFrgmt,
   disableSorter,
@@ -90,7 +114,6 @@ const BAIKeypairResourcePolicyV2Table = ({
   onChangeOrder,
   ...tableProps
 }: BAIKeypairResourcePolicyV2TableProps) => {
-  'use memo';
   const { t } = useBAIi18n();
 
   const keypairResourcePolicies =
@@ -126,30 +149,6 @@ const BAIKeypairResourcePolicyV2Table = ({
         }
       `,
       keypairResourcePoliciesFrgmt,
-    );
-
-  const renderResourceSlots = (
-    entries: ReadonlyArray<ResourceLimitEntry> | null | undefined,
-  ) =>
-    _.isEmpty(entries) ? (
-      '-'
-    ) : (
-      <BAIFlex gap="xxs" wrap="wrap">
-        {_.map(entries, (entry) =>
-          entry.unlimited ? (
-            <BAIFlex key={entry.resourceType} gap="xxs" align="center">
-              <ResourceTypeIcon type={entry.resourceType} />
-              <BAIText>∞</BAIText>
-            </BAIFlex>
-          ) : (
-            <BAIResourceNumberWithIcon
-              key={entry.resourceType}
-              type={entry.resourceType}
-              value={_.toString(entry.quantity)}
-            />
-          ),
-        )}
-      </BAIFlex>
     );
 
   const baseColumns = _.map(
@@ -189,7 +188,9 @@ const BAIKeypairResourcePolicyV2Table = ({
         title: t('comp:BAIKeypairResourcePolicyV2Table.TotalResourceSlots'),
         dataIndex: 'totalResourceSlots',
         key: 'totalResourceSlots',
-        render: (__, row) => renderResourceSlots(row.totalResourceSlots),
+        render: (__, row) => (
+          <ResourceSlotLimits entries={row.totalResourceSlots} />
+        ),
       },
       {
         title: t('comp:BAIKeypairResourcePolicyV2Table.Concurrency'),
@@ -254,8 +255,9 @@ const BAIKeypairResourcePolicyV2Table = ({
         ),
         dataIndex: 'maxPendingSessionResourceSlots',
         key: 'maxPendingSessionResourceSlots',
-        render: (__, row) =>
-          renderResourceSlots(row.maxPendingSessionResourceSlots),
+        render: (__, row) => (
+          <ResourceSlotLimits entries={row.maxPendingSessionResourceSlots} />
+        ),
       },
       {
         title: t('comp:BAIKeypairResourcePolicyV2Table.CreatedAt'),

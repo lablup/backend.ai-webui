@@ -68,7 +68,6 @@ export const useManualBaseURL = (): {
   baseURL: string | null;
   docsLang: string;
 } => {
-  'use memo';
   const [lang] = useCurrentLanguage();
   const { manualUrl, isManualUrlFixed } = useEffectiveLoginConfig();
   const root = resolveManualRoot(manualUrl, isManualUrlFixed);
@@ -98,8 +97,6 @@ export const resolveHelpURL = (
 
 /** The user manual page for the current route (and `?tab=` when it has one). */
 export const useHelpURL = (): string | null => {
-  'use memo';
-
   const [lang] = useCurrentLanguage();
   const location = useWebUILocation();
   const { manualUrl, isManualUrlFixed } = useEffectiveLoginConfig();
@@ -138,8 +135,6 @@ export const useHelpURL = (): string | null => {
 
 /** Opens the current page's manual in a new tab; `null` when help is hidden. */
 export const useOpenHelp = (): (() => void) | null => {
-  'use memo';
-
   const url = useHelpURL();
   if (url === null) return null;
   return () => {

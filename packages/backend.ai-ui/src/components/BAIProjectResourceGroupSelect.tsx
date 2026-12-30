@@ -2,7 +2,12 @@ import { useControllableValue, useProjectResourceGroups } from '../hooks';
 import BAISelect, { BAISelectProps } from './BAISelect';
 import BAITextHighlighter from './BAITextHighlighter';
 import * as _ from 'lodash-es';
-import React, { useEffect, useState, useTransition } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useState,
+  useTransition,
+} from 'react';
 
 interface BAIProjectResourceGroupSelectProps extends BAISelectProps {
   projectName: string;
@@ -42,21 +47,25 @@ const BAIProjectResourceGroupSelect: React.FC<
   const [isPendingChangeTransition, startChangeTransition] = useTransition();
 
   const [optimisticValue, setOptimisticValue] = useState();
-  const setControllableValueWithTransition = React.useCallback(
-    (v: typeof controllableValue, ...args: any[]) => {
-      setOptimisticValue(v);
-      startChangeTransition(() => {
-        setControllableValueDoNotUseWithoutTransition(v, ...args);
-      });
-    },
-    [startChangeTransition, setControllableValueDoNotUseWithoutTransition],
-  );
+  const setControllableValueWithTransition = (
+    v: typeof controllableValue,
+    ...args: any[]
+  ) => {
+    setOptimisticValue(v);
+    startChangeTransition(() => {
+      setControllableValueDoNotUseWithoutTransition(v, ...args);
+    });
+  };
 
   const { resourceGroups } = useProjectResourceGroups(projectName, {
     projectId,
     filter,
     includeSFTPResourceGroups,
   });
+
+  const resetValue = useEffectEvent(() =>
+    setControllableValueWithTransition(undefined),
+  );
 
   // If the loaded resource group list does not contain the current value, reset to undefined.
   // Guard on resourceGroups.length > 0 so we don't wipe a pre-filled value while the list
@@ -68,9 +77,9 @@ const BAIProjectResourceGroupSelect: React.FC<
       !_.some(resourceGroups, (item) => item.name === controllableValue)
     ) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- transition-wrapped parent sync; can't run during render, no user event to move into
-      setControllableValueWithTransition(undefined);
+      resetValue();
     }
-  }, [resourceGroups, controllableValue, setControllableValueWithTransition]);
+  }, [resourceGroups, controllableValue]);
 
   // Auto select is only executed once
   const autoSelectedResourceGroup =
@@ -83,18 +92,19 @@ const BAIProjectResourceGroupSelect: React.FC<
       }
     : undefined;
 
-  useEffect(() => {
+  const autoSelectDefaultResourceGroup = useEffectEvent(() => {
     if (autoSelectDefault && autoSelectedOption && !controllableValue) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- transition-wrapped auto-select; can't run during render, no user event to move into
       setControllableValueWithTransition(
         autoSelectedOption.value,
         autoSelectedOption,
       );
     }
-    // controllableValue is intentionally excluded from deps — we only want
-    // to fire when the available options first appear (autoSelectedOption?.value
-    // transitions from undefined→name), not on every selection change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+
+  // Fires when the first option appears or changes, not on every selection change.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- transition-wrapped auto-select; can't run during render, no user event to move into
+    autoSelectDefaultResourceGroup();
   }, [autoSelectDefault, autoSelectedOption?.value]);
 
   return (

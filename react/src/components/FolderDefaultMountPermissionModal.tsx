@@ -23,7 +23,7 @@ import { graphql } from 'react-relay';
 
 export type FolderMountLevel = 'ro' | 'rw';
 
-export interface FolderDefaultMountPermissionModalProps extends Omit<
+interface FolderDefaultMountPermissionModalProps extends Omit<
   BAIModalProps,
   'isOpen' | 'onOpenChange' | 'onOk' | 'onCancel' | 'title' | 'children'
 > {
@@ -46,7 +46,6 @@ const FolderDefaultMountPermissionModal: React.FC<
   afterClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -73,7 +72,6 @@ const FolderDefaultMountPermissionModal: React.FC<
   const inputId = useId();
 
   const [picked, setPicked] = useState<FolderMountLevel | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const value = picked ?? mountLevel;
 
   const handleSave = async () => {
@@ -81,7 +79,6 @@ const FolderDefaultMountPermissionModal: React.FC<
       onRequestClose();
       return;
     }
-    setIsSaving(true);
     try {
       await updateFolder({
         vfolderId,
@@ -92,8 +89,6 @@ const FolderDefaultMountPermissionModal: React.FC<
       onRequestClose();
     } catch (error) {
       message.error(getErrorMessage(error));
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -119,7 +114,6 @@ const FolderDefaultMountPermissionModal: React.FC<
       okText={t('button.Save')}
       onOk={handleSave}
       onCancel={() => onRequestClose()}
-      confirmLoading={isSaving}
       okButtonProps={{ disabled: value === mountLevel }}
       width={480}
     >

@@ -20,7 +20,7 @@ export const OPENID_WEBAPP_ROOT = 'webapp/openid';
 export const OPENID_HOOK_ROOT = 'hook/openid';
 
 /** Leaves of `OpenIDProviderConfig`, nested under `webapp/openid/openid/`. */
-export const OPENID_PROVIDER_TEXT_KEYS = [
+const OPENID_PROVIDER_TEXT_KEYS = [
   'well_known',
   'issuer',
   'authorization_endpoint',
@@ -31,7 +31,7 @@ export const OPENID_PROVIDER_TEXT_KEYS = [
   'client_assertion_alg',
 ] as const;
 /** Leaves of `OIDCWebAppConfig` itself, directly under `webapp/openid/`. */
-export const OPENID_WEBAPP_TEXT_KEYS = [
+const OPENID_WEBAPP_TEXT_KEYS = [
   'login_uri',
   'allowed_redirect_hosts',
 ] as const;
@@ -45,9 +45,9 @@ export const OPENID_CLIENT_ASSERTION_ALGS = [
   'RS512',
 ] as const;
 
-export type OpenIDClientAuth = 'client_secret' | 'private_key_jwt';
+type OpenIDClientAuth = 'client_secret' | 'private_key_jwt';
 
-export interface OpenIDGroupMappingRow {
+interface OpenIDGroupMappingRow {
   group?: string;
   domain?: string;
   project?: string;
@@ -71,7 +71,7 @@ export type OpenIDFormValues = Partial<
 };
 
 /** What the editor knows about the stored config. Holds no secret value. */
-export interface OpenIDStoredConfig {
+interface OpenIDStoredConfig {
   values: OpenIDFormValues;
   secrets: {
     client_secret: boolean;
@@ -87,7 +87,7 @@ export interface OpenIDStoredConfig {
   groupOrder?: string;
 }
 
-export const OPENID_GROUP_MAPPING_FIELDS = [
+const OPENID_GROUP_MAPPING_FIELDS = [
   'domain',
   'project',
   'user_resource_policy',

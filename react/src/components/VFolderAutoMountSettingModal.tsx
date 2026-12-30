@@ -20,7 +20,7 @@ import {
   useMutationWithPromise,
 } from 'backend.ai-ui';
 import { FolderIcon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -33,7 +33,7 @@ interface FormValues {
   mountPermission: MountPermission;
 }
 
-export interface VFolderAutoMountSettingModalProps extends Omit<
+interface VFolderAutoMountSettingModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel' | 'title' | 'children'
 > {
@@ -59,12 +59,10 @@ const VFolderAutoMountSettingModal: React.FC<
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance<FormValues>>(null);
-  const [isSaving, setIsSaving] = useState(false);
 
   const autoMount = useFragment(
     graphql`
@@ -123,7 +121,6 @@ const VFolderAutoMountSettingModal: React.FC<
       return;
     }
     const subpath = values.subpath?.trim() || '.';
-    setIsSaving(true);
     try {
       if (autoMount) {
         await updateAutoMount({
@@ -150,8 +147,6 @@ const VFolderAutoMountSettingModal: React.FC<
       onRequestClose(true);
     } catch (error) {
       message.error(getErrorMessage(error));
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -164,7 +159,6 @@ const VFolderAutoMountSettingModal: React.FC<
       okText={isEditMode ? t('button.Save') : t('button.Add')}
       onOk={handleOk}
       onCancel={() => onRequestClose(false)}
-      confirmLoading={isSaving}
     >
       {otherUserEmail ? (
         <Banner

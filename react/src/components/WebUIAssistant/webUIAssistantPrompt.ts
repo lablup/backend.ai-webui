@@ -7,8 +7,8 @@ import { manualSectionURL, type ManualSection } from './manualSection';
 
 /** `userConfig` key holding each user's own connection. */
 export const WEBUI_ASSISTANT_CONFIG_KEY = 'webuiAssistant';
-/** `customEndpointKeyStore` id of the assistant's API key, which stays in memory. */
-export const WEBUI_ASSISTANT_KEY_ID = 'webui-assistant';
+/** `customEndpointKeyStore` id of the key for one address, which stays in memory. */
+export const getAssistantKeyId = (baseURL = '') => `webui-assistant:${baseURL}`;
 
 /** An OpenAI-compatible endpoint, picked from a deployment or typed in; the key is not saved. */
 export interface WebUIAssistantConnection {
@@ -28,7 +28,7 @@ export const WEBUI_ASSISTANT_EXCERPT_COUNT = 5;
 // ~1,800 chars ≈ 450–900 tokens per excerpt keeps five excerpts inside an 8k window.
 const MAX_EXCERPT_CHARS = 1800;
 
-export interface AssistantPageContext {
+interface AssistantPageContext {
   /** WebUI route path, e.g. `/project/default/session`. */
   path: string;
   /** Manual page the help button opens for this route; absent when help is hidden. */

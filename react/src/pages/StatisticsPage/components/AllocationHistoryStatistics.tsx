@@ -42,7 +42,7 @@ interface GraphCardProps {
   children: React.ReactNode;
 }
 // Inner card: `padding={4}` and a level-5 heading (16px) so it sits below the outer card titles.
-export const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
+const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
   <BAICard
     padding={4}
     width="100%"
@@ -78,7 +78,6 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
   unitType,
   height = 200,
 }) => {
-  'use memo';
   const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
 
@@ -176,7 +175,6 @@ interface AllocationHistoryStatisticsProps {
 const AllocationHistoryStatistics: React.FC<
   AllocationHistoryStatisticsProps
 > = ({ period, fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   const { data } = useUserUsageStats({
     fetchKey,

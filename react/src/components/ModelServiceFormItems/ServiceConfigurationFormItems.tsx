@@ -15,10 +15,11 @@ import {
   BAITextArea,
   BAITextInput,
 } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface ServiceConfigurationFormItemsProps {
+interface ServiceConfigurationFormItemsProps {
   namePrefix: Array<string | number>;
   /** Per-field placeholder text, grouped to match ModelServiceHealthCheckFormItems. */
   placeholders?: Partial<{
@@ -54,7 +55,6 @@ export interface ServiceConfigurationFormItemsProps {
 const ServiceConfigurationFormItems: React.FC<
   ServiceConfigurationFormItemsProps
 > = ({ namePrefix, placeholders, portTooltipExtra }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -107,7 +107,13 @@ const ServiceConfigurationFormItems: React.FC<
             />
           </BAIRadioList>
         </Form.Item>
-        <Form.Item dependencies={[[...namePrefix, 'execution']]} noStyle>
+        <Form.Item
+          shouldUpdate={(prev, next) =>
+            _.get(prev, [...namePrefix, 'execution']) !==
+            _.get(next, [...namePrefix, 'execution'])
+          }
+          noStyle
+        >
           {({ getFieldValue: getExec }: FormInstance) =>
             // Exec = no shell → hide the Shell field entirely
             // (submitted `shell` is null).
@@ -143,7 +149,13 @@ const ServiceConfigurationFormItems: React.FC<
           runs `shell -c command`, so operators work); single-line
           input in Exec mode (shell is null → command run directly as
           argv, so operators do NOT work). */}
-      <Form.Item dependencies={[[...namePrefix, 'execution']]} noStyle>
+      <Form.Item
+        shouldUpdate={(prev, next) =>
+          _.get(prev, [...namePrefix, 'execution']) !==
+          _.get(next, [...namePrefix, 'execution'])
+        }
+        noStyle
+      >
         {({ getFieldValue: getMode }: FormInstance) => {
           const isExec = getMode([...namePrefix, 'execution']) === 'exec';
           // Exec splits the input into an argv vector, so label it

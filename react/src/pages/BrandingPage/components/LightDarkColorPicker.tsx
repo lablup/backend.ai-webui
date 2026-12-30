@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
  */
 type SchemeColorPickerProps = Omit<BAIColorPickerProps, 'showText'>;
 
-export interface LightDarkColorPickerProps {
+interface LightDarkColorPickerProps {
   /** Props for the light-scheme picker (value, onChangeComplete, onClear, …). */
   light: SchemeColorPickerProps;
   /** Props for the dark-scheme picker (value, onChangeComplete, onClear, …). */
@@ -35,7 +35,6 @@ const LightDarkColorPicker: React.FC<LightDarkColorPickerProps> = ({
   light,
   dark,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

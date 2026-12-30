@@ -31,7 +31,6 @@ const UserProfileSettingModal: React.FC<Props> = ({
   currentClientIp,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   // The body owns the form, so it hands its submit and its in-flight state
   // back here.

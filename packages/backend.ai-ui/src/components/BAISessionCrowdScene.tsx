@@ -25,7 +25,7 @@ import {
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import classNames from 'classnames';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React from 'react';
 
 export {
@@ -120,7 +120,6 @@ const OfficeSlot: React.FC<{ figure: BAICrowdFigure; s: number }> = ({
   figure,
   s,
 }) => {
-  'use memo';
   const tier = resourceTierFor(figure.resourceShare);
   const sized: SizedTier = tier === 'unknown' ? 'small' : tier;
   const [fpW, fpH] = FOOTPRINT[sized];
@@ -222,7 +221,6 @@ const QueueSlot: React.FC<{
   position: number;
   s: number;
 }> = ({ figure, position, s }) => {
-  'use memo';
   const char: Point = {
     left: QUEUE_SLOT.w / 2 - CHAR_FOOT[0],
     top: QUEUE_SLOT.h - 4 - CHAR_FOOT[1],
@@ -259,6 +257,45 @@ const QueueSlot: React.FC<{
   );
 };
 
+/** The button a session is picked by, around the art of its desk, sofa or queue spot. */
+const FigureButton: React.FC<{
+  figure: BAICrowdFigure;
+  matches: ReturnType<typeof useSceneFinder>['matches'];
+  onFigureClick: BAISessionCrowdSceneProps['onFigureClick'];
+  children: React.ReactNode;
+}> = ({ figure, matches, onFigureClick, children }) => {
+  const labels = useSceneLabels();
+  const isFound = matches?.has(figure.key) ?? false;
+  return (
+    <Tooltip content={<SceneFigureCard figure={figure} />} placement="above">
+      <button
+        type="button"
+        className={classNames('px-slot', `mood-${figure.mood}`, {
+          'is-hero': figure.isHero,
+          'is-found': isFound,
+          'is-dimmed': matches && !isFound,
+        })}
+        style={
+          {
+            '--px-util': clamp01(figure.utilization),
+          } as React.CSSProperties
+        }
+        aria-label={[
+          figure.name,
+          figure.isHero ? labels.hero : undefined,
+          labels.mood(figure.mood),
+          labels.resourceShare(figure.resourceShare),
+        ]
+          .filter(Boolean)
+          .join(' — ')}
+        onClick={() => onFigureClick?.(figure)}
+      >
+        {children}
+      </button>
+    </Tooltip>
+  );
+};
+
 const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
   figures,
   zones,
@@ -272,7 +309,6 @@ const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
   style,
   ...divProps
 }) => {
-  'use memo';
   const labels = useSceneLabels();
   const s = pixelScale;
   const { finderKey, setFinderKey, matches } = useSceneFinder({
@@ -282,42 +318,6 @@ const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
     onActiveFinderChange,
   });
   const figuresByZone = _.groupBy(figures, (f) => f.zoneKey);
-
-  const renderSlot = (figure: BAICrowdFigure, art: React.ReactNode) => {
-    const isFound = matches?.has(figure.key) ?? false;
-    return (
-      <Tooltip
-        key={figure.key}
-        content={<SceneFigureCard figure={figure} />}
-        placement="above"
-      >
-        <button
-          type="button"
-          className={classNames('px-slot', `mood-${figure.mood}`, {
-            'is-hero': figure.isHero,
-            'is-found': isFound,
-            'is-dimmed': matches && !isFound,
-          })}
-          style={
-            {
-              '--px-util': clamp01(figure.utilization),
-            } as React.CSSProperties
-          }
-          aria-label={[
-            figure.name,
-            figure.isHero ? labels.hero : undefined,
-            labels.mood(figure.mood),
-            labels.resourceShare(figure.resourceShare),
-          ]
-            .filter(Boolean)
-            .join(' — ')}
-          onClick={() => onFigureClick?.(figure)}
-        >
-          {art}
-        </button>
-      </Tooltip>
-    );
-  };
 
   return (
     <div
@@ -386,16 +386,30 @@ const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
               <div className="px-floor">
                 {work.length > 0 && (
                   <div className="px-area px-area-work">
-                    {work.map((f) =>
-                      renderSlot(f, <OfficeSlot figure={f} s={s} />),
-                    )}
+                    {work.map((f) => (
+                      <FigureButton
+                        key={f.key}
+                        figure={f}
+                        matches={matches}
+                        onFigureClick={onFigureClick}
+                      >
+                        <OfficeSlot figure={f} s={s} />
+                      </FigureButton>
+                    ))}
                   </div>
                 )}
                 {lounge.length > 0 && (
                   <div className="px-area px-area-lounge">
-                    {lounge.map((f) =>
-                      renderSlot(f, <OfficeSlot figure={f} s={s} />),
-                    )}
+                    {lounge.map((f) => (
+                      <FigureButton
+                        key={f.key}
+                        figure={f}
+                        matches={matches}
+                        onFigureClick={onFigureClick}
+                      >
+                        <OfficeSlot figure={f} s={s} />
+                      </FigureButton>
+                    ))}
                   </div>
                 )}
               </div>
@@ -405,16 +419,20 @@ const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
                     className="px-sprite px-ui-pending px-queue-icon"
                     aria-hidden="true"
                   />
-                  {queue.map((f, i) =>
-                    renderSlot(
-                      f,
+                  {queue.map((f, i) => (
+                    <FigureButton
+                      key={f.key}
+                      figure={f}
+                      matches={matches}
+                      onFigureClick={onFigureClick}
+                    >
                       <QueueSlot
                         figure={f}
                         position={f.queuePosition ?? i + 1}
                         s={s}
-                      />,
-                    ),
-                  )}
+                      />
+                    </FigureButton>
+                  ))}
                 </div>
               )}
             </section>

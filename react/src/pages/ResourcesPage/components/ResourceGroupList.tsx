@@ -155,7 +155,6 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
   queryRef,
   onReload,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
@@ -264,13 +263,6 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
         }
       }
     `);
-
-  const renderBooleanCell = (value: boolean | null | undefined) =>
-    value ? (
-      <Check style={{ color: token('--color-success') }} size="1em" />
-    ) : (
-      <X style={{ color: token('--color-text-secondary') }} size="1em" />
-    );
 
   const closeCreateSettingModal = (success: boolean) => {
     hideCreateSettingModal();
@@ -387,13 +379,23 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
       key: 'is_public',
       title: t('resourceGroup.Public'),
       dataIndex: ['status', 'isPublic'],
-      render: renderBooleanCell,
+      render: (value: boolean | null | undefined) =>
+        value ? (
+          <Check style={{ color: token('--color-success') }} size="1em" />
+        ) : (
+          <X style={{ color: token('--color-text-secondary') }} size="1em" />
+        ),
     },
     {
       key: 'is_default',
       title: t('resourceGroup.Default'),
       dataIndex: ['status', 'isDefault'],
-      render: renderBooleanCell,
+      render: (value: boolean | null | undefined) =>
+        value ? (
+          <Check style={{ color: token('--color-success') }} size="1em" />
+        ) : (
+          <X style={{ color: token('--color-text-secondary') }} size="1em" />
+        ),
     },
     {
       key: 'sftp',
@@ -674,10 +676,12 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
           setDeletingResourceGroup(undefined);
         }}
       />
-      <ResourceGroupSettingModal
-        open={openCreateModal}
-        onRequestClose={closeCreateSettingModal}
-      />
+      <BAIUnmountAfterClose>
+        <ResourceGroupSettingModal
+          open={openCreateModal}
+          onRequestClose={closeCreateSettingModal}
+        />
+      </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <ResourceGroupDetailDrawer
           open={isDrawerOpen}

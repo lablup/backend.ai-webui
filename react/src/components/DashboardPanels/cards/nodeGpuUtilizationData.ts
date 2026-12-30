@@ -154,7 +154,7 @@ interface MetricResult {
 }
 
 /** One line of the GPU utilization card; timestamps in epoch ms. */
-export interface NodeGpuSeries {
+interface NodeGpuSeries {
   name: string;
   points: Array<{ timestamp: number; value: number }>;
 }

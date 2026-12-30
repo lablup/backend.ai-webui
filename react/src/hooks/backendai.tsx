@@ -25,21 +25,7 @@ export {
   baseResourceSlotNames,
   knownAcceleratorResourceSlotNames,
 } from 'backend.ai-ui';
-export type {
-  BaseResourceSlotName,
-  KnownAcceleratorResourceSlotName,
-  ResourceSlotName,
-} from 'backend.ai-ui';
-export interface QuotaScope {
-  id: string;
-  quota_scope_id: string;
-  storage_host_name: string;
-  details: {
-    hard_limit_bytes: number | null;
-    usage_bytes: number | null;
-    usage_count: number | null;
-  };
-}
+export type { ResourceSlotName } from 'backend.ai-ui';
 
 export const useResourceSlots = () => {
   const [key, checkUpdate] = useUpdatableState('first');
@@ -74,7 +60,6 @@ export const useDeviceMetaData = (key = 'first') => {
 };
 
 export const useImageMetaData = () => {
-  'use memo';
   return useTanQuery(imageMetadataQueryOptions());
 };
 
@@ -87,7 +72,6 @@ export const useImageMetaData = () => {
  * read the merged results from context (populated by BAIResourceSlotsProvider).
  */
 export const useResourceSlotsDetails = (resourceGroupName?: string) => {
-  'use memo';
   const [key, checkUpdate] = useUpdatableState('first');
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
   const { data: deviceMetaData } = useDeviceMetaData();
@@ -128,7 +112,6 @@ export type mutationOptions<T> = {
 };
 
 export const useCurrentUserInfo = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
 
@@ -263,7 +246,6 @@ export const useTOTPSupported = () => {
  * shell has usually already filled.
  */
 export const useSuspendedTOTPSupported = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const { data: isTOTPSupported } = useSuspenseTanQuery<boolean>({
     queryKey: ['isManagerSupportingTOTP'],
@@ -276,26 +258,11 @@ export const useSuspendedTOTPSupported = () => {
   return isTOTPSupported;
 };
 
-export interface InvitationItem {
-  id: string;
-  vfolder_id: string;
-  vfolder_name: string;
-  invitee_user_email: string;
-  inviter_user_email: string;
-  mount_permission: string;
-  created_at: string;
-  modified_at: string | null;
-  status: string;
-  perm: string;
-}
-
 /**
  * Hook to manage recent project group setting
  * Replaces the functionality of _writeRecentProjectGroup from backend-ai-common-utils
  */
 export const useRecentProjectGroup = () => {
-  'use memo';
-
   const baiClient = useSuspendedBackendaiClient();
 
   // Generate the endpointId from the current client configuration

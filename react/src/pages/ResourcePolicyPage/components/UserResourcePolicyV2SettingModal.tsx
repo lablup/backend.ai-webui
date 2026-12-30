@@ -26,6 +26,7 @@ import {
   SIGNED_32BIT_MAX_INT,
   GBToBytes,
   bytesToGB,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef } from 'react';
@@ -44,10 +45,10 @@ interface UserResourcePolicyV2SettingModalProps extends Omit<
 const UserResourcePolicyV2SettingModal: React.FC<
   UserResourcePolicyV2SettingModalProps
 > = ({ userResourcePolicyFrgmt = null, onOk, onCancel, ...baiModalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const formRef = useRef<FormInstance>(null);
 
@@ -162,8 +163,10 @@ const UserResourcePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message ||
+                getErrorMessage(
+                  error,
                   t('resourcePolicy.CannotCreateResourcePolicy'),
+                ),
               );
             },
           });
@@ -185,8 +188,10 @@ const UserResourcePolicyV2SettingModal: React.FC<
             },
             onError(error) {
               message.error(
-                error?.message ||
+                getErrorMessage(
+                  error,
                   t('resourcePolicy.CannotUpdateResourcePolicy'),
+                ),
               );
             },
           });

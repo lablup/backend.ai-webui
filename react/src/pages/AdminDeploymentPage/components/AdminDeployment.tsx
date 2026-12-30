@@ -92,7 +92,7 @@ export const AdminDeploymentQuery = graphql`
   }
 `;
 
-export interface AdminDeploymentProps {
+interface AdminDeploymentProps {
   queryRef: PreloadedQuery<AdminDeploymentQueryType>;
   onReload: (
     variables: AdminDeploymentQueryType['variables'],
@@ -119,7 +119,6 @@ const AdminDeployment = ({
   onReload,
   tableSettings,
 }: AdminDeploymentProps) => {
-  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const { t } = useTranslation();

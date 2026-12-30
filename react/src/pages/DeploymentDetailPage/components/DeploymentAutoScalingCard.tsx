@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AutoScalingRuleEditorModalPresetsQuery } from '../../../__generated__/AutoScalingRuleEditorModalPresetsQuery.graphql';
 import { DeploymentAutoScalingCardDeleteMutation } from '../../../__generated__/DeploymentAutoScalingCardDeleteMutation.graphql';
 import {
   AutoScalingRuleFilter,
@@ -16,7 +17,9 @@ import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import AutoScalingRuleEditorModal from './AutoScalingRuleEditorModal';
+import AutoScalingRuleEditorModal, {
+  AutoScalingRuleEditorPresetsQuery,
+} from './AutoScalingRuleEditorModal';
 import AutoScalingRuleListNodes from './AutoScalingRuleListNodes';
 import { Heading } from '@lablup/ui-common/Heading';
 import {
@@ -28,11 +31,12 @@ import {
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAIQuestionIconWithTooltip,
-  BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   isDeploymentInStoppedCategory,
   useFetchKey,
   useMutationWithPromise,
+  useErrorMessageResolver,
+  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -43,7 +47,12 @@ import React, {
   useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useQueryLoader,
+} from 'react-relay';
 
 interface DeploymentAutoScalingCardProps {
   deploymentFrgmt: DeploymentAutoScalingCard_deployment$key | null | undefined;
@@ -63,7 +72,6 @@ interface DeploymentAutoScalingCardProps {
 const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
   deploymentFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
 
@@ -139,14 +147,29 @@ const DeploymentAutoScalingCardContent: React.FC<
   isEndpointDestroying,
   isOwnedByCurrentUser,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
 
   const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
   const [isOpenEditorModal, setIsOpenEditorModal] = useState(false);
+  const [
+    editorPresetsQueryRef,
+    loadEditorPresetsQuery,
+    disposeEditorPresetsQuery,
+  ] = useQueryLoader<AutoScalingRuleEditorModalPresetsQuery>(
+    AutoScalingRuleEditorPresetsQuery,
+  );
+  const openEditorModal = async (ruleId: string | null) => {
+    loadEditorPresetsQuery(
+      { limit: CATALOG_FETCH_LIMIT },
+      { fetchPolicy: 'network-only' },
+    );
+    setEditingRuleId(ruleId);
+    setIsOpenEditorModal(true);
+  };
   const [deletingRule, setDeletingRule] = useState<{
     id: string;
     fieldId: string;
@@ -219,7 +242,7 @@ const DeploymentAutoScalingCardContent: React.FC<
   );
 
   const { prometheusQueryPresets } =
-    useLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
+    useRefreshedLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
       graphql`
         query DeploymentAutoScalingCardPresetsQuery($limit: Int!) {
           prometheusQueryPresets(limit: $limit) {
@@ -327,10 +350,7 @@ const DeploymentAutoScalingCardContent: React.FC<
               icon={<PlusIcon />}
               disabled={!!addRuleDisabledReason}
               title={addRuleDisabledReason}
-              onClick={() => {
-                setEditingRuleId(null);
-                setIsOpenEditorModal(true);
-              }}
+              action={() => openEditorModal(null)}
             >
               {t('modelService.AddRules')}
             </BAIButton>
@@ -364,15 +384,13 @@ const DeploymentAutoScalingCardContent: React.FC<
           }}
           isEndpointDestroying={isEndpointDestroying}
           isOwnedByCurrentUser={isOwnedByCurrentUser}
-          onEditRule={(id) => {
-            setEditingRuleId(id);
-            setIsOpenEditorModal(true);
-          }}
+          onEditRule={openEditorModal}
           onDeleteRule={handleDeleteRule}
         />
       </BAIFlex>
-      <BAIUnmountAfterClose>
+      {editorPresetsQueryRef != null && (
         <AutoScalingRuleEditorModal
+          queryRef={editorPresetsQueryRef}
           open={isOpenEditorModal}
           modelDeploymentId={deploymentEntityId}
           autoScalingRuleFrgmt={
@@ -386,12 +404,11 @@ const DeploymentAutoScalingCardContent: React.FC<
               handleRefetch();
             }
             setIsOpenEditorModal(false);
-          }}
-          afterClose={() => {
             setEditingRuleId(null);
+            disposeEditorPresetsQuery();
           }}
         />
-      </BAIUnmountAfterClose>
+      )}
       <BAIDeleteConfirmModal
         open={!!deletingRule}
         title={t('autoScalingRule.DeleteAutoScalingRule')}
@@ -416,7 +433,7 @@ const DeploymentAutoScalingCardContent: React.FC<
             .catch((error) => {
               const errors = Array.isArray(error) ? error : [error];
               for (const err of errors) {
-                message.error(err?.message || t('dialog.ErrorOccurred'));
+                message.error(getErrorMessage(err, t('dialog.ErrorOccurred')));
               }
             });
         }}

@@ -34,7 +34,6 @@ import {
   useEffect,
   useEffectEvent,
   useImperativeHandle,
-  useMemo,
   useState,
 } from 'react';
 
@@ -83,6 +82,8 @@ export interface BAIFileExplorerProps {
   // Gates upload entry points (upload dropdown + drag-drop).
   enableUpload?: boolean;
   enableEdit?: boolean;
+  /** Why the actions that are off are off, when it is not a missing permission. */
+  disabledReason?: string;
   onChangeFetchKey?: (fetchKey: string) => void;
   ref?: React.Ref<BAIFileExplorerRef>;
   onDeleteFilesInBackground?: (
@@ -114,6 +115,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   enableRename = enableWrite,
   enableUpload = false,
   enableEdit = false,
+  disabledReason,
   onDeleteFilesInBackground,
   deletingFilePaths,
   onClickEditFile,
@@ -121,8 +123,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   style,
   ref,
 }) => {
-  'use memo';
-
   const { t } = useBAIi18n();
   const { token } = useTheme();
 
@@ -192,59 +192,52 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   // by mouse only). The Astryx rows are real menu items: the label is the
   // folder name, the icon is the folder glyph, and `onClick` belongs to the
   // ITEM — so keyboard selection works, which it did not before.
-  const breadCrumbItems = useMemo(() => {
-    const pathParts = currentPath === '.' ? [] : currentPath.split('/');
+  const pathParts = currentPath === '.' ? [] : currentPath.split('/');
 
-    const items: Array<{
-      key: string;
-      label: React.ReactNode;
-      onClick: () => void;
-      menu?: Array<DropdownMenuOption>;
-    }> = [
-      {
-        key: '.',
-        label: <HouseIcon size="1em" />,
-        onClick: () => {
-          navigateToPath('.');
-          setSelectedItems([]);
-        },
+  const breadCrumbItems: Array<{
+    key: string;
+    label: React.ReactNode;
+    onClick: () => void;
+    menu?: Array<DropdownMenuOption>;
+  }> = [
+    {
+      key: '.',
+      label: <HouseIcon size="1em" />,
+      onClick: () => {
+        navigateToPath('.');
+        setSelectedItems([]);
       },
-    ];
+    },
+  ];
 
-    _.forEach(pathParts, (part, index) => {
-      const navigatePath = pathParts.slice(0, index + 1).join('/');
-      const parentPath =
-        index === 0 ? '.' : pathParts.slice(0, index).join('/');
-      const parentFolders =
-        directoryTree[parentPath]?.filter(
-          (item) => item.type === 'DIRECTORY',
-        ) || [];
+  _.forEach(pathParts, (part, index) => {
+    const navigatePath = pathParts.slice(0, index + 1).join('/');
+    const parentPath = index === 0 ? '.' : pathParts.slice(0, index).join('/');
+    const parentFolders =
+      directoryTree[parentPath]?.filter((item) => item.type === 'DIRECTORY') ||
+      [];
 
-      const menuItems: Array<DropdownMenuOption> = parentFolders.map((dir) => ({
-        label: dir.name,
-        icon: <Folder size="1em" />,
-        onClick: () => {
-          const newPath =
-            parentPath === '.' ? dir.name : `${parentPath}/${dir.name}`;
-          navigateToPath(newPath);
-          setSelectedItems([]);
-        },
-      }));
+    const menuItems: Array<DropdownMenuOption> = parentFolders.map((dir) => ({
+      label: dir.name,
+      icon: <Folder size="1em" />,
+      onClick: () => {
+        const newPath =
+          parentPath === '.' ? dir.name : `${parentPath}/${dir.name}`;
+        navigateToPath(newPath);
+        setSelectedItems([]);
+      },
+    }));
 
-      items.push({
-        key: navigatePath,
-        label: part,
-        onClick: () => {
-          navigateToPath(navigatePath);
-          setSelectedItems([]);
-        },
-        menu: menuItems.length > 1 ? menuItems : undefined,
-      });
+    breadCrumbItems.push({
+      key: navigatePath,
+      label: part,
+      onClick: () => {
+        navigateToPath(navigatePath);
+        setSelectedItems([]);
+      },
+      menu: menuItems.length > 1 ? menuItems : undefined,
     });
-
-    return items;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPath, directoryTree]);
+  });
 
   const tableColumns: BAIColumnsType<VFolderFile> = filterOutEmpty([
     {
@@ -310,6 +303,8 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               enableDownload={!isDirectoryPicker && enableDownload}
               enableDelete={enableDelete}
               enableEdit={!isDirectoryPicker && enableEdit}
+              disabledReason={disabledReason}
+              isDirectoryPicker={isDirectoryPicker}
               isPendingDelete={isPendingDelete}
             />
           </Suspense>
@@ -397,6 +392,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             enableDelete={enableDelete}
             enableCreate={enableCreate}
             enableUpload={enableUpload}
+            disabledReason={disabledReason}
             onUpload={requestUpload}
             onDeleteFilesInBackground={onDeleteFilesInBackground}
             onClearSelection={() => setSelectedItems([])}

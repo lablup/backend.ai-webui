@@ -14,7 +14,7 @@ import { BAIFlex, BAIScopedResourceGroupSelect } from 'backend.ai-ui';
 import React, { Suspense, createContext, use } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface PanelHeaderSettings {
+interface PanelHeaderSettings {
   definition: Pick<PanelDefinition, 'settings' | 'kind' | 'maxRangeDays'>;
   saved: PanelSettings | undefined;
   /** What the card reads now: the header's pick, else the saved setting. */
@@ -32,7 +32,6 @@ export const PanelHeaderSettingsContext =
  * temporary; the edit-mode card settings keep the saved default.
  */
 const PanelSettingsHeaderControls: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const settings = use(PanelHeaderSettingsContext);
   const filters = useDashboardFilterContext();

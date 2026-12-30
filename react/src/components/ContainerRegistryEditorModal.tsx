@@ -41,7 +41,7 @@ type RegistryFormInput = {
   allowed_group_ids?: string[];
 };
 
-export type ContainerRegistryEditorModalResult = {
+type ContainerRegistryEditorModalResult = {
   id: string;
   row_id?: string | null;
   registry_name: string;
@@ -93,7 +93,6 @@ interface ContainerRegistryEditorModalProps extends Omit<
 const ContainerRegistryEditorModal: React.FC<
   ContainerRegistryEditorModalProps
 > = ({ containerRegistryFrgmt = null, onOk, initialValues, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message, modal } = App.useApp();

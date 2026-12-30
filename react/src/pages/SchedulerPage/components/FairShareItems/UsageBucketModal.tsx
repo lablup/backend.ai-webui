@@ -8,8 +8,8 @@ import { UsageBucketModal_UserFragment$key } from '../../../../__generated__/Usa
 import UsageBucketChartContent from './UsageBucketChartContent';
 import type { ISODateString } from '@lablup/ui-common/Calendar';
 import type { DateRange } from '@lablup/ui-common/DateRangeInput';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAISkeleton,
   BAIFetchKeyButton,
   BAIFlex,
@@ -44,8 +44,6 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
 
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs]>([
@@ -228,49 +226,49 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
             `columns="single"`. */}
         <BAIMetadataList columns="single">
           {selectedResourceGroupName ? (
-            <MetadataListItem label={t('fairShare.ResourceGroup')}>
+            <BAIMetadataListItem label={t('fairShare.ResourceGroup')}>
               {selectedResourceGroupName}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           ) : null}
           {selectedDomainName ? (
-            <MetadataListItem label={t('fairShare.Domain')}>
+            <BAIMetadataListItem label={t('fairShare.Domain')}>
               {selectedDomainName}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           ) : null}
           {selectedProjectName ? (
-            <MetadataListItem label={t('fairShare.Project')}>
+            <BAIMetadataListItem label={t('fairShare.Project')}>
               {selectedProjectName}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           ) : null}
           {domainFairShares && domainFairShares.length > 0 ? (
-            <MetadataListItem label={t('fairShare.Domain')}>
+            <BAIMetadataListItem label={t('fairShare.Domain')}>
               <BAITokenList
                 items={_.map(
                   domainFairShares,
                   (d) => d.domain?.basicInfo?.name || '',
                 )}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           ) : null}
           {projectFairShares && projectFairShares.length > 0 ? (
-            <MetadataListItem label={t('fairShare.Project')}>
+            <BAIMetadataListItem label={t('fairShare.Project')}>
               <BAITokenList
                 items={_.map(
                   projectFairShares,
                   (p) => p?.project?.basicInfo?.name || '',
                 )}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           ) : null}
           {userFairShares && userFairShares.length > 0 ? (
-            <MetadataListItem label={t('fairShare.User')}>
+            <BAIMetadataListItem label={t('fairShare.User')}>
               <BAITokenList
                 items={_.map(
                   userFairShares,
                   (u) => u?.user?.basicInfo?.email || '',
                 )}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           ) : null}
         </BAIMetadataList>
 

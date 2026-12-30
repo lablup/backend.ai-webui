@@ -90,6 +90,12 @@ export const docs = {
         'Labels for selected ids the options and the lookup do not name — an id the scope no longer reaches. Without one such an id shows as itself.',
     },
     {
+      name: 'personalProjectId',
+      type: 'string',
+      description:
+        'The viewer\'s personal project. Given, each option names its owning project ("My Project" for this one) and marks a folder owned by a project outside `scope` and other than this one as Invited. Leave it out in admin pickers.',
+    },
+    {
       name: 'onResolve',
       type: '(resolution: { resolved: ScopedVFolderSummary[]; unresolved: string[] }) => void',
       description:

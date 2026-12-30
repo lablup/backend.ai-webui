@@ -89,7 +89,7 @@ const DASHBOARD_COLUMN_BREAKPOINTS: BAIBoardProps['columnBreakpoints'] = [
   { minWidth: 3600, columns: 12 },
 ];
 
-export interface DashboardPanelBoardProps {
+interface DashboardPanelBoardProps {
   page: PanelPage;
   /** The project in the URL path; `null` on the superadmin page (ADR 0001). */
   project: ProjectContextOrNull;
@@ -141,7 +141,6 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
   isRefetching,
   queryRefs,
 }) => {
-  'use memo';
   const [editMode, setEditMode] = useAtom(dashboardEditModeAtom);
   const setBoardSorts = useSetAtom(boardSortsAtom);
   const setSettingOverrides = useSetAtom(panelSettingOverridesAtom);

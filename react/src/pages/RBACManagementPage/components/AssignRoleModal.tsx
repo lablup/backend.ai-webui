@@ -17,7 +17,7 @@ import {
   useMutationWithPromise,
   type BAIColumnsType,
 } from 'backend.ai-ui';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
@@ -50,13 +50,11 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const formRef = useRef<FormInstance<{ userIds: string[] }>>(null);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
-  const [isAssigning, setIsAssigning] = useState(false);
   // One row per user the server rejected on the last save; the error modal
   // is open while non-empty.
   const [failedAssignments, setFailedAssignments] = useState<
@@ -117,7 +115,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   };
 
   const handleAssign = async () => {
-    setIsAssigning(true);
     try {
       const result = await bulkAssignRole({
         input: {
@@ -163,11 +160,9 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
         selectedUserIds.map((userId) => ({
           key: userId,
           userLabel: userLabelOf(userId),
-          message: reasonMessage(error),
+          message: reasonMessage(error, t('general.ErrorOccurred')),
         })),
       );
-    } finally {
-      setIsAssigning(false);
     }
   };
 
@@ -189,7 +184,6 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
       title={t('rbac.AssignUser')}
       okText={t('rbac.Assign')}
       maskClosable={false}
-      confirmLoading={isAssigning}
       onOk={() => {
         return formRef.current
           ?.validateFields()

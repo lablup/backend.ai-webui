@@ -7,6 +7,7 @@
  `BAINameActionCell`, `Badge` + the ticket-13 status lookup, `Text`,
  `BAIText copyable`, `BAIModal` (host-quota modal), `BAISkeleton`.
 */
+import type { InviteFolderSettingModalQuery } from '../__generated__/InviteFolderSettingModalQuery.graphql';
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
 import type { VFolderNodesV2AutoMountCellFragment$key } from '../__generated__/VFolderNodesV2AutoMountCellFragment.graphql';
 import { VFolderNodesV2DeleteMutation } from '../__generated__/VFolderNodesV2DeleteMutation.graphql';
@@ -25,12 +26,15 @@ import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContextOrNull } from '../types/projectContext';
 import DeleteForeverVFolderModalV2 from './DeleteForeverVFolderModalV2';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import InviteFolderSettingModal from './InviteFolderSettingModal';
+import InviteFolderSettingModal, {
+  InviteFolderSettingQuery,
+} from './InviteFolderSettingModal';
 import QuotaPerStorageVolumePanelCard, {
   type VolumeInfo,
 } from './QuotaPerStorageVolumePanelCard';
 import SharedFolderPermissionInfoModalV2 from './SharedFolderPermissionInfoModalV2';
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
+import VFolderHostQuotaTrigger from './VFolderHostQuotaTrigger';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
@@ -39,9 +43,9 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAIAlertIconWithTooltip,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
+  BAIFlex,
   BAIBooleanToken,
   BAIIconWithTooltip,
   BAIModal,
@@ -109,7 +113,7 @@ const isEnableSorter = (key: string) => {
 
 interface VFolderNameCellProps {
   vfolder: VFolderNodeInList;
-  onShare: () => void;
+  onShare: () => Promise<void>;
   onDelete: () => void;
   onRestore: () => void;
   onDeleteForever: () => void;
@@ -139,7 +143,6 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
   onStartServiceFallback,
   noDeployTooltip,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { generateFolderPath } = useFolderExplorerOpener();
@@ -178,7 +181,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           key: 'share',
           title: t('button.Share'),
           icon: <Share2Icon />,
-          onClick: onShare,
+          action: onShare,
         }
       : null,
     // Move to trash (active folders only)
@@ -265,7 +268,6 @@ interface VFolderHostCellProps {
 const VFolderAutoMountCell: React.FC<{
   vfolderFrgmt: VFolderNodesV2AutoMountCellFragment$key;
 }> = ({ vfolderFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { vfolderAutoMounts } = useFragment(
     graphql`
@@ -342,7 +344,6 @@ const VFolderAutoMountCell: React.FC<{
 // so rows would get stuck in the fallback branch and never pick up the badge
 // after the query resolved.
 const VFolderHostCell: React.FC<VFolderHostCellProps> = ({ host }) => {
-  'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
 
@@ -389,62 +390,7 @@ const VFolderHostCell: React.FC<VFolderHostCellProps> = ({ host }) => {
   );
 };
 
-// Column-header affordance that opens `QuotaPerStorageVolumePanelCard` in a
-// modal, pre-selected on a quota-supporting host so the empty "does not
-// support" state is not the first thing users see. Renders nothing when no
-// volume reports `quota` in its capabilities — removing the modal entry
-// point entirely rather than opening a dialog with no useful content.
-//
-// The trigger (icon) lives inside the column `title`, but the Modal is
-// hoisted to the table-level so React synthetic events from inside the
-// Modal do not bubble up through the React tree to the `<th>` and trigger
-// column sorting (Portal nodes still bubble through the React tree).
-interface HostQuotaTriggerProps {
-  onOpen: () => void;
-}
-
-const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
-  'use memo';
-  const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
-
-  const { data: vhostInfo } = useSuspenseTanQuery<{
-    volume_info?: Record<string, Omit<VolumeInfo, 'id'>>;
-  } | null>({
-    queryKey: ['vhostInfo'],
-    queryFn: () => baiClient.vfolder.list_hosts(),
-  });
-
-  const hasQuotaSupportedHost = _.some(
-    _.values(vhostInfo?.volume_info ?? {}),
-    (info) => _.includes(info?.capabilities, 'quota'),
-  );
-  if (!hasQuotaSupportedHost) return null;
-
-  return (
-    <BAIAlertIconWithTooltip
-      title={t('data.QuotaPerStorageVolume')}
-      iconProps={{
-        size: 14,
-        onClick: (e) => {
-          e.stopPropagation();
-          onOpen();
-        },
-        style: { cursor: 'pointer' },
-      }}
-    />
-  );
-};
-
-const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
-  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-  <Suspense fallback={null}>
-    <HostQuotaTriggerInner {...props} />
-  </Suspense>
-);
-
 const HostQuotaModalContent: React.FC = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   const { data: vhostInfo } = useSuspenseTanQuery<{
@@ -474,7 +420,6 @@ interface HostQuotaModalProps {
 }
 
 const HostQuotaModal: React.FC<HostQuotaModalProps> = ({ open, onCancel }) => {
-  'use memo';
   const { t } = useTranslation();
 
   // PILOT-DECISION: the antd modal put a help-tooltip icon INSIDE the title
@@ -529,6 +474,9 @@ interface VFolderNodesV2Props extends Omit<
    * service" row action renders disabled with this string as its tooltip.
    */
   noDeployTooltip?: string;
+  /** The viewer's personal project: labelled "My Project", and other projects' folders are marked invited. */
+  personalProjectId?: string;
+  shareRecipient?: 'project' | 'user' | 'either';
 }
 
 const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
@@ -539,9 +487,10 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   showLabelsByDefault = false,
   project,
   noDeployTooltip,
+  personalProjectId,
+  shareRecipient = 'project',
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [currentUser] = useCurrentUserInfo();
@@ -549,6 +498,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   const [inviteVFolder, setInviteVFolder] = useState<VFolderNodeInList | null>(
     null,
   );
+  const [inviteQueryRef, loadInviteQuery, disposeInviteQuery] =
+    useQueryLoader<InviteFolderSettingModalQuery>(InviteFolderSettingQuery);
   const { getErrorMessage } = useErrorMessageResolver();
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -672,7 +623,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
     upsertNotification({
       open: true,
       key: `vfolder-error-${vfolder?.id}`,
-      node: vfolder?.notificationFrgmt ?? null,
+      nodeFrgmt: vfolder?.notificationFrgmt ?? null,
       description: getErrorMessage(error).replace(/\(ids[\s\S]*$/, ''),
       extraDescription: !_.isEmpty(occupiedSession) ? (
         <VStack align="stretch">
@@ -719,7 +670,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                 <VFolderNameCell
                   vfolder={vfolder}
                   noDeployTooltip={noDeployTooltip}
-                  onShare={() => {
+                  onShare={async () => {
                     // Whoever may edit the folder's sharing (its owner, a
                     // superadmin, an admin of its project) gets the share
                     // modal; a recipient sees their own share.
@@ -729,9 +680,26 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                       isSuperAdmin ||
                       (!!ownership?.projectId &&
                         projectAdminIds.includes(ownership.projectId));
-                    canManageShares
-                      ? setInviteVFolder(vfolder)
-                      : setCurrentSharedVFolder(vfolder);
+                    if (!canManageShares) {
+                      setCurrentSharedVFolder(vfolder);
+                      return;
+                    }
+                    const variables: InviteFolderSettingModalQuery['variables'] =
+                      {
+                        vfolderId: vfolder.entityId,
+                        scope: {
+                          target: [
+                            {
+                              entityType: 'vfolder',
+                              entityId: vfolder.entityId,
+                            },
+                          ],
+                        },
+                      };
+                    loadInviteQuery(variables, {
+                      fetchPolicy: 'network-only',
+                    });
+                    setInviteVFolder(vfolder);
                   }}
                   onDelete={() => {
                     const folderId = vfolder?.id;
@@ -762,7 +730,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                     const handleError = (error: Error) => {
                       upsertNotification({
                         key: `vfolder-error-${folderId}`,
-                        node: vfolder?.notificationFrgmt ?? null,
+                        nodeFrgmt: vfolder?.notificationFrgmt ?? null,
                         description: getErrorMessage(error),
                         open: true,
                       });
@@ -819,9 +787,11 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             title: (
               <HStack gap={2} align="center">
                 {t('data.Host')}
-                <HostQuotaTrigger
-                  onOpen={() => setIsHostQuotaModalOpen(true)}
-                />
+                <Suspense fallback={null}>
+                  <VFolderHostQuotaTrigger
+                    onOpen={() => setIsHostQuotaModalOpen(true)}
+                  />
+                </Suspense>
               </HStack>
             ),
             dataIndex: 'host',
@@ -839,6 +809,28 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                 : vfolder?.ownership?.project?.basicInfo?.name,
           },
           {
+            key: 'project',
+            title: t('data.Project'),
+            render: (__, vfolder) => {
+              const projectId = vfolder.ownership?.projectId;
+              if (!projectId) return '-';
+              if (projectId === personalProjectId) {
+                return t('projectSelect.MyProject');
+              }
+              const projectName =
+                vfolder.ownership?.project?.basicInfo?.name ?? '-';
+              // Only the Data page names a personal project; the admin list has none.
+              return personalProjectId && projectId !== project?.id ? (
+                <BAIFlex gap="xs" align="center" wrap="wrap">
+                  {projectName}
+                  <Token label={t('data.InvitedFolder')} />
+                </BAIFlex>
+              ) : (
+                projectName
+              );
+            },
+          },
+          {
             key: 'auto_mount',
             title: t('autoMount.AutoMount'),
             render: (__, vfolder) => (
@@ -849,7 +841,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             key: 'usage_mode',
             title: t('data.UsageMode'),
             dataIndex: ['metadata', 'usageMode'],
-            defaultHidden: true,
             sorter: isEnableSorter('usage_mode'),
             render: (mode: string) => {
               switch (mode) {
@@ -950,7 +941,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         {...tableProps}
       />
       <DeleteForeverVFolderModalV2
-        vfolderFrgmts={purgingVFolders}
+        vfolderNodesFrgmt={purgingVFolders}
         open={purgingVFolders.length > 0}
         onRequestClose={(success) => {
           if (success) {
@@ -959,20 +950,24 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           setPurgingVFolders([]);
         }}
       />
-      <BAIUnmountAfterClose>
+      {inviteQueryRef != null && (
         <InviteFolderSettingModal
+          queryRef={inviteQueryRef}
+          onReload={loadInviteQuery}
           onRequestClose={(sharingStopped) => {
             // The folder may have left the list this page shows, and its selection with it.
             if (sharingStopped) onRemoveRow?.(inviteVFolder?.id);
             setInviteVFolder(null);
+            disposeInviteQuery();
           }}
           vfolderFrgmt={inviteVFolder}
           open={!!inviteVFolder}
         />
-      </BAIUnmountAfterClose>
+      )}
       <SharedFolderPermissionInfoModalV2
         vfolderFrgmt={currentSharedVFolder}
-        project={project}
+        project={shareRecipient === 'user' ? null : project}
+        fallsBackToOwnShare={shareRecipient === 'either'}
         open={!!currentSharedVFolder}
         onLeaveFolder={(id) => {
           onRemoveRow?.(id);
@@ -1010,6 +1005,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             </BAIUnmountAfterClose>
           )}
       </Suspense>
+      {/* Outside the column title: events from a portal still bubble through the React tree to the sorting header. */}
       <HostQuotaModal
         open={isHostQuotaModalOpen}
         onCancel={() => setIsHostQuotaModalOpen(false)}

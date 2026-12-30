@@ -87,7 +87,7 @@ export const pickChangedResourceValues = <T extends Record<string, unknown>>(
 // minimum-required and the cpu / mem / accelerator items are visible.
 export type AllocationMode = 'free' | 'preset-only';
 
-export type ResourceFields = Partial<ResourceAllocationFormValue['resource']>;
+type ResourceFields = Partial<ResourceAllocationFormValue['resource']>;
 
 // The form as a handler sees it: the form engine has already written the
 // edited field when it calls the control's `onChange`.
@@ -195,7 +195,7 @@ export const resolveAcceleratorType = (
 const PSEUDO_PRESET_IDS = ['custom', 'minimum-required', 'auto-select'];
 
 /** D2 protects a preset's values; `custom`, `minimum-required`, `auto-select` and no label are not a preset. */
-export const isPresetId = (label: string | null | undefined): label is string =>
+const isPresetId = (label: string | null | undefined): label is string =>
   !!label && !PSEUDO_PRESET_IDS.includes(label);
 
 /** Free values follow the image and the group; a preset's values are its validator's (#10628). */
@@ -259,20 +259,30 @@ export const acceleratorTypeErrorTarget = (
     : undefined;
 };
 
-/** What selecting `preset` writes: its slots the group has, in `g`, plus the shmem rule. */
-export const getPresetResourceFields = (
-  preset: ResourcePreset,
-  ctx: RuleContext,
-) => {
-  const slots = _.pick(preset.resource_slots, ctx.slotsInRG ?? []);
+/**
+ * What selecting `preset` writes: its slots the group has, in `g`, plus the
+ * shmem rule. Until the group's slots load, every slot the preset requests;
+ * writing none would leave 0/0, which reads `custom` once they do.
+ */
+const getPresetResourceFields = (preset: ResourcePreset, ctx: RuleContext) => {
+  const slots: Partial<ResourcePreset['resource_slots']> = ctx.slotsInRG
+    ? _.pick(preset.resource_slots, ctx.slotsInRG)
+    : preset.resource_slots;
   const acceleratorSlots: Record<string, string | undefined> = _.omit(
     slots,
     NON_ACCELERATOR_SLOTS,
   );
-  const acceleratorType = _.find(
-    ctx.acceleratorSlotsInRG,
-    (name) => acceleratorSlots[name] !== undefined,
-  );
+  const acceleratorType = ctx.slotsInRG
+    ? _.find(
+        ctx.acceleratorSlotsInRG,
+        (name) => acceleratorSlots[name] !== undefined,
+      )
+    : (_.findKey(acceleratorSlots, (value) => Number(value) > 0) ??
+      // A unified type tags the session even with no amount.
+      _.find(
+        _.keys(acceleratorSlots),
+        (name) => !isUnifiedAcceleratorSlot(name),
+      ));
   const mem = convertToBinaryUnit(slots.mem || 0, 'g', 2)?.value;
   const hasPresetShmem =
     !!preset.shared_memory && Number(preset.shared_memory) > 0;
@@ -295,7 +305,7 @@ export const getPresetResourceFields = (
 };
 
 /** What `minimum-required` writes: the image minimum per slot; accelerator 0 when the image needs none. */
-export const getMinimumRequiredResourceFields = (
+const getMinimumRequiredResourceFields = (
   values: ResourceValues,
   ctx: RuleContext,
 ): ResourceFields => {
@@ -495,18 +505,27 @@ const findPresetOn = (
  * values were edited reads `custom`, and a value edit that lands on an
  * allocatable preset reads that preset. A preset the group cannot serve, or
  * one the check-presets response lacks (scoped to another group), keeps its
- * label for the preset validator. Preset-only mode has no `custom`.
+ * label for the preset validator. With no label (a prefilled `resource`, as in
+ * Add Revision), a value edit counts as `custom` once cpu and mem are both
+ * above 0. Preset-only mode has no `custom`.
  */
-export const deriveAllocationPreset = (
+const deriveAllocationPreset = (
   values: ResourceValues,
   ctx: RuleContext,
   { valueEdited = false } = {},
 ): string | null | undefined => {
-  const label = values.allocationPreset;
-  if (ctx.mode !== 'free' || !label || _.isUndefined(ctx.slotsInRG)) {
-    return label;
-  }
+  const current = values.allocationPreset;
   const resource = values.resource ?? {};
+  // A number field also writes when it is only left, so one filled amount is not a choice.
+  const isHandEntered =
+    valueEdited &&
+    ctx.enableResourcePresets &&
+    Number(resource.cpu) > 0 &&
+    compareNumberWithUnits(resource.mem || '0g', '0g') > 0;
+  const label = !current && isHandEntered ? 'custom' : current;
+  if (ctx.mode !== 'free' || !label || _.isUndefined(ctx.slotsInRG)) {
+    return current;
+  }
   if (label === 'custom') {
     if (!valueEdited || !ctx.enableResourcePresets) return label;
     const landedOn = findPresetOn(resource, getAllocatablePresets(ctx), ctx);
@@ -522,7 +541,13 @@ export const deriveAllocationPreset = (
   }
   const preset = _.find(ctx.presets, (preset) => preset.id === label);
   if (!preset) return label;
-  return matchesPreset(resource, preset, ctx) === false ? 'custom' : label;
+  if (matchesPreset(resource, preset, ctx) !== false) return label;
+  // A pick made while the slots loaded may hold another of the preset's slots.
+  const earlyPick = getPresetResourceFields(preset, {
+    ...ctx,
+    slotsInRG: undefined,
+  }).resource;
+  return matchesFields(resource, _.omit(earlyPick, 'shmem')) ? label : 'custom';
 };
 
 const diff = (values: ResourceValues, draft: Draft): RulePatch => {

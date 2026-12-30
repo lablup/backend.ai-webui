@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 import type { PayloadError } from 'relay-runtime';
 
-export interface ScanImageVariables {
+interface ScanImageVariables {
   canonical: string;
   architecture: string;
 }
@@ -28,7 +28,6 @@ type ManagerPayloadError = PayloadError & {
  * transport error as the client raised it.
  */
 export const useScanImage = () => {
-  'use memo';
   const [commitScanImage] = useMutation<useScanImageMutation>(graphql`
     mutation useScanImageMutation($input: ScanImageInput!) {
       adminScanImage(input: $input) {
@@ -62,7 +61,7 @@ export const useScanImage = () => {
 };
 
 /** The copy only this caller can word: the same failure means different things. */
-export interface ScanImageErrorMessages {
+interface ScanImageErrorMessages {
   /** `image_read_not-found`: the registry has no such tag for the architecture. */
   notFound: string;
   /** 403 — naming the operation the caller was actually attempting. */
@@ -75,7 +74,6 @@ export interface ScanImageErrorMessages {
  * not-found and 403 copy.
  */
 export const useDescribeScanImageError = () => {
-  'use memo';
   const { t } = useTranslation();
   const painKiller = usePainKiller();
 

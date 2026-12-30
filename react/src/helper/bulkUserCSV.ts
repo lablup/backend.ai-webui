@@ -31,7 +31,7 @@ export type CanonicalUserColumn =
   | 'resource_policy'
   | 'project';
 
-export const CSV_COLUMNS: CanonicalUserColumn[] = [
+const CSV_COLUMNS: CanonicalUserColumn[] = [
   'email',
   'username',
   'password',
@@ -53,7 +53,7 @@ export const TEMPLATE_CSV = [
 // Static header aliases. Keys are already lower-cased; lookups must lower-case
 // the raw header first. Covers the common manual-authoring spellings plus the
 // export-report field keys that differ from our canonical names.
-export const COLUMN_ALIASES: Record<string, CanonicalUserColumn> = {
+const COLUMN_ALIASES: Record<string, CanonicalUserColumn> = {
   email: 'email',
   username: 'username',
   'user name': 'username',
@@ -77,7 +77,7 @@ export const COLUMN_ALIASES: Record<string, CanonicalUserColumn> = {
 // Maps export-report field keys to import canonical names when they differ.
 // Used to build dynamic aliases from the server's localized field names so an
 // exported CSV round-trips back into the importer regardless of UI locale.
-export const EXPORT_KEY_TO_IMPORT: Record<string, CanonicalUserColumn> = {
+const EXPORT_KEY_TO_IMPORT: Record<string, CanonicalUserColumn> = {
   status_info: 'status',
   project_name: 'project',
 };
@@ -101,7 +101,7 @@ export interface RawUserRow {
   project: string;
 }
 
-export interface UserCSVColumnMapping {
+interface UserCSVColumnMapping {
   /** canonical column name → the raw header text it was found under */
   headerMap: Partial<Record<CanonicalUserColumn, string>>;
   /** the set of canonical columns actually present in the file header */

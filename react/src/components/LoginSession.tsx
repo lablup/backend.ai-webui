@@ -55,7 +55,7 @@ export const LoginSessionQuery = graphql`
   }
 `;
 
-export interface LoginSessionProps extends Omit<
+interface LoginSessionProps extends Omit<
   BAILoginSessionTableProps,
   | 'loginSessionsFrgmt'
   | 'loading'
@@ -87,7 +87,6 @@ const LoginSession = ({
   onReload,
   ...tableProps
 }: LoginSessionProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
 

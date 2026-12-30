@@ -15,7 +15,6 @@ import {
   convertToDecimalUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 // PILOT-DECISION (ticket 17): the interface no longer extends antd
@@ -52,28 +51,24 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
   const resourceSlotNames = _.keysIn(occupiedSlots);
 
   // to display util first, mem second
-  const sortedLiveStat = useMemo(
-    () =>
-      Object.keys(liveStat)
-        .sort((a, b) => {
-          const aUtil = a.includes('_util');
-          const bUtil = b.includes('_util');
-          const aMem = a.includes('_mem');
-          const bMem = b.includes('_mem');
+  const sortedLiveStat = Object.keys(liveStat)
+    .sort((a, b) => {
+      const aUtil = a.includes('_util');
+      const bUtil = b.includes('_util');
+      const aMem = a.includes('_mem');
+      const bMem = b.includes('_mem');
 
-          if (aUtil && !bUtil) return -1;
-          if (!aUtil && bUtil) return 1;
-          if (aMem && !bMem) return -1;
-          if (!aMem && bMem) return 1;
+      if (aUtil && !bUtil) return -1;
+      if (!aUtil && bUtil) return 1;
+      if (aMem && !bMem) return -1;
+      if (!aMem && bMem) return 1;
 
-          return 0;
-        })
-        .reduce((acc: { [key: string]: any }, key) => {
-          acc[key] = liveStat[key];
-          return acc;
-        }, {}),
-    [liveStat],
-  );
+      return 0;
+    })
+    .reduce((acc: { [key: string]: any }, key) => {
+      acc[key] = liveStat[key];
+      return acc;
+    }, {});
 
   const displayTargetName =
     displayTarget === 'current'

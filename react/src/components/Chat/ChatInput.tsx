@@ -6,11 +6,11 @@ import ChatSender, { type ChatSenderProps } from './ChatSender';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
-import { isEmpty, isEqual, isUndefined } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, {
   CSSProperties,
-  useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -86,49 +86,49 @@ const ChatInput: React.FC<ChatInputProps> = ({
   }, [sync, setInput]);
 
   useEffect(() => {
-    if (sync && !isUndefined(synchronizedMessage)) {
+    if (sync && !_.isUndefined(synchronizedMessage)) {
       setInput(synchronizedMessage);
     }
   }, [synchronizedMessage, setInput, sync]);
 
-  const setFilesFromInputAttachment = (inputAttachment: File[] | undefined) => {
-    if (!isUndefined(inputAttachment) && !isEqual(files, inputAttachment)) {
-      setFiles(inputAttachment);
+  // The `files` state follows the attachments another synchronized input sets.
+  const syncFilesFromAttachment = useEffectEvent(() => {
+    if (
+      !_.isUndefined(synchronizedAttachment) &&
+      !_.isEqual(files, synchronizedAttachment)
+    ) {
+      setFiles(synchronizedAttachment);
       setIsOpenAttachments(true);
+    }
+  });
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- atom-driven files sync kept per review
+    syncFilesFromAttachment();
+  }, [synchronizedAttachment]);
+
+  const submitSynchronizedMessage = useEffectEvent(() => {
+    if (!_.isUndefined(submitKey) && (input || !_.isEmpty(files))) {
+      onSendMessage(input, _.isEmpty(files) ? undefined : files);
+    }
+  });
+  useEffect(() => {
+    submitSynchronizedMessage();
+  }, [submitKey]);
+
+  const handleInputChange = (value: string) => {
+    setInput(value);
+    if (sync) {
+      setSynchronizedMessage(value);
     }
   };
 
-  // If the `inputAttachment` prop exists, the `files` state has to follow it.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- atom-driven files sync kept per review
-    setFilesFromInputAttachment(synchronizedAttachment);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [synchronizedAttachment]);
-
-  useEffect(() => {
-    if (!isUndefined(submitKey) && (input || !isEmpty(files))) {
-      onSendMessage(input, isEmpty(files) ? undefined : files);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [submitKey]);
-
-  const handleInputChange = useCallback(
-    (value: string) => {
-      setInput(value);
-      if (sync) {
-        setSynchronizedMessage(value);
-      }
-    },
-    [sync, setInput, setSynchronizedMessage],
-  );
-
-  const handleInputCancel = useCallback(() => {
+  const handleInputCancel = () => {
     stop();
-  }, [stop]);
+  };
 
-  const handleInputSubmit = useCallback(() => {
-    if (input || !isEmpty(files)) {
-      onSendMessage(input, isEmpty(files) ? undefined : files);
+  const handleInputSubmit = () => {
+    if (input || !_.isEmpty(files)) {
+      onSendMessage(input, _.isEmpty(files) ? undefined : files);
 
       setTimeout(() => {
         setInput('');
@@ -145,35 +145,19 @@ const ChatInput: React.FC<ChatInputProps> = ({
         });
       }
     }
-  }, [
-    input,
-    files,
-    onSendMessage,
-    setSynchronizedMessage,
-    setSynchronizedAttachment,
-    sync,
-    setInput,
-    setChatSubmitKeyInfo,
-    submitId,
-  ]);
+  };
 
-  const handleFilesChange = useCallback(
-    (nextFiles: File[]) => {
-      setFiles(nextFiles);
+  const handleFilesChange = (nextFiles: File[]) => {
+    setFiles(nextFiles);
 
-      if (sync) {
-        setSynchronizedAttachment(nextFiles);
-      }
-    },
-    [sync, setFiles, setSynchronizedAttachment],
-  );
+    if (sync) {
+      setSynchronizedAttachment(nextFiles);
+    }
+  };
 
-  const handleAttachmentOpenChange = useCallback(
-    (open: boolean) => {
-      setIsOpenAttachments(open);
-    },
-    [setIsOpenAttachments],
-  );
+  const handleAttachmentOpenChange = (open: boolean) => {
+    setIsOpenAttachments(open);
+  };
 
   return (
     <>

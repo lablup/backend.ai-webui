@@ -8,7 +8,7 @@ import StatRow from './StatRow';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-export interface SuccessFailureStatsProps {
+interface SuccessFailureStatsProps {
   counts: SuccessFailureCounts;
   /** The bucket windows behind the trends, for the sparkline tooltips. */
   buckets?: ReadonlyArray<DateTimeWindow>;
@@ -19,7 +19,6 @@ const SuccessFailureStats: React.FC<SuccessFailureStatsProps> = ({
   counts,
   buckets,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <StatRow

@@ -44,7 +44,7 @@ const _activeNotificationKeys: Key[] = [];
  * repo). Only the fields call sites actually set are kept; anything else
  * antd's toast accepted was never reaching a renderer.
  */
-export interface BAINotificationArgs {
+interface BAINotificationArgs {
   /** Headline. */
   title?: ReactNode;
   /** @deprecated antd's pre-v6 name for `title`; most call sites still use it. */
@@ -63,7 +63,7 @@ export interface BAINotificationArgs {
 // Helper type to ensure promise and onChange.resolved have matching types
 type BackgroundTaskConfig<T> = {
   taskId?: string;
-  percent?: number;
+  percent?: number | null;
   status: 'pending' | 'rejected' | 'resolved';
   onChange?: {
     pending?:
@@ -100,7 +100,7 @@ export interface NotificationState<T = any> extends BAINotificationArgs {
   to?: To;
   open?: boolean;
   icon?: 'folder';
-  node?: BAINodeNotificationItemFragment$key;
+  nodeFrgmt?: BAINodeNotificationItemFragment$key;
   backgroundTask?: BackgroundTaskConfig<T>;
   extraDescription?: ReactNode | null;
   onCancel?: (() => void) | null;
@@ -114,7 +114,7 @@ export interface NotificationState<T = any> extends BAINotificationArgs {
       label: string;
       status:
         'idle' | 'pending' | 'resolved' | 'rejected' | 'warned' | 'cancelled';
-      progress?: number;
+      progress?: number | null;
     }>;
     overallStatus:
       'idle' | 'running' | 'completed' | 'failed' | 'warned' | 'cancelled';
@@ -125,16 +125,16 @@ interface NotificationOptions {
   skipOverrideByStatus?: boolean;
 }
 
-export type NotificationStateForOnChange = Partial<
+type NotificationStateForOnChange = Partial<
   Omit<NotificationState, 'key' | 'created'>
 >;
 
-export const notificationListState = atom<NotificationState[]>([]);
+const notificationListState = atom<NotificationState[]>([]);
 
 export const CLOSING_DURATION = 4; //second
 
 /** How many notices float at once (FR-3829). The rest wait in the drawer. */
-export const MAX_VISIBLE_NOTIFICATIONS = 3;
+const MAX_VISIBLE_NOTIFICATIONS = 3;
 
 /**
  * Custom hook that returns the BAI notification state.
@@ -196,7 +196,6 @@ function _upsertDesktopNotification(
  * is injected from here, which is why those two stay antd-free.
  */
 export const BAINotificationStackHost: React.FC = () => {
-  'use memo';
   const _notifications = useAtomValue(notificationListState);
   const { closeNotification } = useSetBAINotification();
   const webuiNavigate = useWebUINavigate();
@@ -216,13 +215,13 @@ export const BAINotificationStackHost: React.FC = () => {
         : t('notification.SeeDetail')),
     cancelText: t('button.Cancel'),
     retryText: t('button.Retry'),
-    // `node` and `multiStep` render a complete notice of their own (folder /
+    // `nodeFrgmt` and `multiStep` render a complete notice of their own (folder /
     // session link, status tag, step list), so they take the body outright.
     renderContent: (notification) =>
-      notification.node ? (
+      notification.nodeFrgmt ? (
         <BAINodeNotificationItem
           notification={notification}
-          nodeFrgmt={notification.node}
+          nodeFrgmt={notification.nodeFrgmt}
         />
       ) : notification.multiStep ? (
         <Suspense fallback={null}>
@@ -236,7 +235,7 @@ export const BAINotificationStackHost: React.FC = () => {
     // Only the general notice needs the disclosure wired here — the two
     // renderers above draw their own `extraDescription`.
     renderExtra: (notification) =>
-      notification.node || notification.multiStep
+      notification.nodeFrgmt || notification.multiStep
         ? null
         : notification.extraDescription,
   });
@@ -260,7 +259,6 @@ export const BAINotificationStackHost: React.FC = () => {
  * `Notification` API. Rendering is `BAINotificationStackHost`'s job.
  */
 export const useBAINotificationEffect = () => {
-  'use memo';
   const _notifications = useAtomValue(notificationListState);
 
   const [desktopNotification] = useBAISettingUserState('desktop_notification');
@@ -269,6 +267,27 @@ export const useBAINotificationEffect = () => {
   const listeningTaskIdsRef = useRef<(string | undefined)[]>([]);
   const listeningPromiseKeysRef = useRef<NotificationState['key'][]>([]);
   const { upsertNotification } = useSetBAINotification();
+
+  const notifyConnectionLost = useEffectEvent(
+    (notification: NotificationState) => {
+      // Runs the caller's `onChange.rejected`, which releases its pending UI.
+      upsertNotification({
+        key: notification.key,
+        backgroundTask: { status: 'rejected' },
+        duration: CLOSING_DURATION,
+        open: true,
+        skipDesktopNotification: notification.skipDesktopNotification,
+      });
+      // Its text says the task failed, which is not known here.
+      upsertNotification(
+        {
+          key: notification.key,
+          description: t('notification.TaskConnectionLost'),
+        },
+        { skipOverrideByStatus: true },
+      );
+    },
+  );
 
   // Desktop mirror. A side effect, so it stays out of the render path: it
   // fires once per key, the first time that key asks to be shown.
@@ -451,6 +470,13 @@ export const useBAINotificationEffect = () => {
               skipDesktopNotification: notification.skipDesktopNotification,
             });
           },
+          onConnectionLost: () => {
+            listeningTaskIdsRef.current = _.without(
+              listeningTaskIdsRef.current,
+              notification.backgroundTask?.taskId,
+            );
+            notifyConnectionLost(notification);
+          },
         };
 
         listenToBackgroundTask(
@@ -467,8 +493,6 @@ export const useBAINotificationEffect = () => {
  * @returns An object containing functions for manipulating notifications.
  */
 export const useSetBAINotification = () => {
-  'use memo';
-
   const setNotifications = useSetAtom(notificationListState);
 
   const closeAllNotifications = () => {

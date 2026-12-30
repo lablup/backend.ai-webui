@@ -11,7 +11,7 @@ import type { DiagnosticResult } from '../types/diagnostics';
 import type { TFunction } from 'i18next';
 
 /** A result's interpolation values, with `{{setting}}` / `{{group}}` as System Settings shows them. */
-export const diagnosticValues = (
+const diagnosticValues = (
   result: DiagnosticResult,
   t: TFunction,
 ): Record<string, string> => {

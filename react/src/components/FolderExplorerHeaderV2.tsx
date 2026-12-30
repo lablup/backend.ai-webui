@@ -24,14 +24,15 @@ interface FolderExplorerHeaderV2Props {
   vfolderNodeFrgmt?: FolderExplorerHeaderV2Fragment$key | null;
   titleStyle?: React.CSSProperties;
   /**
-   * Explicit project prop contract (ADR-0001, FR-3412/FR-3413): pass-through
-   * for the FileBrowser/SFTP session-launch buttons (`null` renders them
-   * disabled with `noProjectTooltip` as the reason) and for the rename
-   * gating of `EditableVFolderNameV2` (`null` drops the project-membership
-   * branch — owner/super-admin keep their power).
+   * Explicit project prop contract (ADR 0001): pass-through for the
+   * FileBrowser/SFTP session-launch buttons (`null` renders them disabled
+   * with `noProjectTooltip` as the reason).
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  /** When set, the matching button is disabled and shows this as its reason. */
+  fileBrowserDisabledReason?: string;
+  sftpDisabledReason?: string;
 }
 
 const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
@@ -39,9 +40,9 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
   titleStyle,
   project,
   noProjectTooltip,
+  fileBrowserDisabledReason,
+  sftpDisabledReason,
 }) => {
-  'use memo';
-
   const { lg } = useBAIBreakpoint();
 
   const vfolderNode = useFragment(
@@ -103,7 +104,6 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
         {vfolderNode && (
           <EditableVFolderNameV2
             vfolderNodeFrgmt={vfolderNode}
-            project={project}
             enableLink={false}
             variant="title"
             style={{
@@ -135,6 +135,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
+                disabledReason={fileBrowserDisabledReason}
               />
             </ErrorBoundary>
             <ErrorBoundary
@@ -146,6 +147,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
+                disabledReason={sftpDisabledReason}
               />
             </ErrorBoundary>
           </Suspense>

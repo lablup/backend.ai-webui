@@ -79,6 +79,11 @@ type ConnectionMode = 'SESSION' | 'API';
 
 export type { EndpointHistoryEntry } from './EndpointHistoryField';
 
+interface ExpiredCredentials {
+  username: string;
+  password: string;
+}
+
 interface LoginFormPanelProps {
   isOpen: boolean;
   isLoading: boolean;
@@ -96,7 +101,8 @@ interface LoginFormPanelProps {
   needsOtpRegistration: boolean;
   totpRegistrationToken: string;
   needToResetPassword: boolean;
-  expiredCredentials: { username: string; password: string } | null;
+  /** Read only in event handlers, so the plaintext stays out of props and state. */
+  expiredCredentialsRef: React.RefObject<ExpiredCredentials | null>;
   showSignupModal: boolean;
   signupPreloadedToken?: string;
   showEndpointInput: boolean;
@@ -140,7 +146,7 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   needsOtpRegistration,
   totpRegistrationToken,
   needToResetPassword,
-  expiredCredentials,
+  expiredCredentialsRef,
   showSignupModal,
   signupPreloadedToken,
   showEndpointInput,
@@ -166,8 +172,6 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   serverEndpoint,
   endpointNotice,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
@@ -696,8 +700,7 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
       {/* Child modals rendered outside login panel */}
       <ResetPasswordRequiredInline
         open={needToResetPassword}
-        username={expiredCredentials?.username || ''}
-        currentPassword={expiredCredentials?.password || ''}
+        expiredCredentialsRef={expiredCredentialsRef}
         apiEndpoint={apiEndpoint}
         onCancel={() => onSetNeedToResetPassword(false)}
         onOk={(newPassword) => {
@@ -753,13 +756,11 @@ export const passwordPattern = /^(?=.*\d)(?=.*[a-zA-Z])(?=.*[_\W]).{8,}$/;
 
 const ResetPasswordRequiredInline: React.FC<{
   open: boolean;
-  username: string;
-  currentPassword: string;
+  expiredCredentialsRef: React.RefObject<ExpiredCredentials | null>;
   apiEndpoint: string;
   onCancel: () => void;
   onOk: (newPassword: string) => void;
-}> = ({ open, username, currentPassword, apiEndpoint, onCancel, onOk }) => {
-  'use memo';
+}> = ({ open, expiredCredentialsRef, apiEndpoint, onCancel, onOk }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
   const { logger } = useBAILogger();
@@ -795,8 +796,8 @@ const ResetPasswordRequiredInline: React.FC<{
       .then((values) => {
         mutation.mutate(
           {
-            username,
-            current_password: currentPassword,
+            username: expiredCredentialsRef.current?.username || '',
+            current_password: expiredCredentialsRef.current?.password || '',
             new_password: values.newPassword,
           },
           {
@@ -860,7 +861,9 @@ const ResetPasswordRequiredInline: React.FC<{
               },
               () => ({
                 validator(_, value) {
-                  if (currentPassword === value) {
+                  if (
+                    (expiredCredentialsRef.current?.password || '') === value
+                  ) {
                     return Promise.reject(
                       new Error(
                         t('webui.menu.NewPasswordCannotBeSame').toString(),
@@ -927,7 +930,6 @@ const TOTPActivateInline: React.FC<{
   onCancel: () => void;
   onOk: () => void;
 }> = ({ open, totpRegistrationToken, apiEndpoint, onCancel, onOk }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<TOTPActivateFormData>>(null);
@@ -1051,7 +1053,6 @@ const ChangePasswordEmailModal: React.FC<
     onClose: () => void;
   }
 > = ({ open, apiEndpoint, onClose, afterOpenChange, afterClose }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();

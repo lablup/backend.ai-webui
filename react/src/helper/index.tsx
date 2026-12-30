@@ -6,7 +6,10 @@ import { CommittedImage } from '../components/CustomizedImageList';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { EnvironmentImage } from '../components/ImageList';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { fetchEventSource } from '@microsoft/fetch-event-source';
+import {
+  EventStreamContentType,
+  fetchEventSource,
+} from '@microsoft/fetch-event-source';
 import { compareNumberWithUnits, localeCompare } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { Duration } from 'dayjs/plugin/duration';
@@ -64,17 +67,7 @@ export const addQuotaScopeTypePrefix = (type: QuotaScopeType, str: string) => {
   return `${type}:${str}`;
 };
 
-export const usageIndicatorColor = (percentage: number | undefined) => {
-  return percentage === undefined
-    ? undefined
-    : percentage < 70
-      ? 'rgba(58, 178, 97, 1)'
-      : percentage < 90
-        ? 'rgb(223, 179, 23)'
-        : '#ef5350';
-};
-
-export const maskString = (
+const maskString = (
   value = '',
   maskChar = '*',
   startFrom = 0,
@@ -104,10 +97,6 @@ export const maskUserIdentity = (value: string): string => {
     : value.length;
   if (visibleLength <= maskStartIdx) return value;
   return maskString(value, '*', maskStartIdx, visibleLength - maskStartIdx);
-};
-
-export const offset_to_cursor = (offset: number): string => {
-  return window.btoa(`arrayconnection:${offset}`);
 };
 
 export const isOutsideRange = (
@@ -673,7 +662,7 @@ export function isValidIPOrCidr(value: string): boolean {
  * - If entry is a plain IP, checks exact match.
  * - If entry is a CIDR range, checks if the IP falls within the range.
  */
-export function isIpInRange(ip: string, entry: string): boolean {
+function isIpInRange(ip: string, entry: string): boolean {
   if (!isValidIPv4(ip)) return false;
 
   // Exact IP match
@@ -717,12 +706,24 @@ export type SSEEventHandlerTypes<
     data: K extends keyof Overrides ? Overrides[K] : BaseType,
     controller?: AbortController,
   ) => void;
+} & {
+  /** The task is no longer followed; it may still be running on the server. */
+  onConnectionLost: () => void;
 };
+
+/** Waits (ms) before each reconnect; about a minute in total. */
+const SSE_RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 16000, 30000];
+
+/** How long (ms) the manager keeps a task's last event: `_DEFAULT_CACHE_EXPIRATION`. */
+const BGTASK_EVENT_CACHE_DURATION = 300_000;
+
 /**
  * Listens to background task events using Server-Sent Events (SSE).
- * @param taskID
- * @param handlers
- * @returns
+ *
+ * A dropped stream is connected again: the manager first replays the task's last
+ * event while it still has it, so a result missed in between arrives. When every
+ * attempt fails, or the result may be gone, `onConnectionLost` is called.
+ * @returns a function that stops listening
  */
 export function listenToBackgroundTask<
   BaseType = unknown,
@@ -733,11 +734,13 @@ export function listenToBackgroundTask<
 ): () => void {
   const controller = new AbortController();
   const signal = controller.signal;
+  let failedAttempts = 0;
+  let lastMessageAt = Date.now();
+  let mayHaveMissedResult = false;
 
   const searchParams = new URLSearchParams({ task_id: taskID });
   const reqUrl = `/events/background-task?${searchParams.toString()}`;
 
-  // @ts-ignore
   const req = globalThis.backendaiclient?.newSignedRequest('GET', reqUrl, null);
 
   if (!req) {
@@ -755,34 +758,67 @@ export function listenToBackgroundTask<
         localStorage.getItem('backendaiwebui.sessionid') || '',
       ...(actAsUserId ? { 'x-backendai-act-as': actAsUserId } : {}),
     },
+    onopen: async (response) => {
+      // Replaces the library's own check.
+      const contentType = response.headers.get('content-type');
+      if (!contentType?.startsWith(EventStreamContentType)) {
+        throw new Error(`Not an event stream: ${contentType}`);
+      }
+      if (Date.now() - lastMessageAt > BGTASK_EVENT_CACHE_DURATION) {
+        mayHaveMissedResult = true;
+      }
+    },
     onmessage: (event) => {
+      // The rest of a chunk still arrives after an abort.
+      if (signal.aborted) return;
+      lastMessageAt = Date.now();
+      // A keep-alive comment (every 15 s) arrives as a message without data.
+      if (!event.data) {
+        failedAttempts = 0;
+        // A replayed event would have come before it.
+        if (mayHaveMissedResult) {
+          controller.abort();
+          handlers.onConnectionLost?.();
+        }
+        return;
+      }
       const data = JSON.parse(event.data);
 
       switch (event.event) {
         case 'bgtask_updated':
           handlers.onUpdated?.(data, controller);
+          failedAttempts = 0;
+          mayHaveMissedResult = false;
           break;
         case 'bgtask_done':
-          handlers.onDone?.(data, controller);
           controller.abort();
+          handlers.onDone?.(data, controller);
           break;
         case 'bgtask_failed':
-          handlers.onTaskFailed?.(data, controller);
           controller.abort();
+          handlers.onTaskFailed?.(data, controller);
           break;
         case 'task_failed':
-          handlers.onFailed?.(data, controller);
           controller.abort();
+          handlers.onFailed?.(data, controller);
           break;
         case 'bgtask_cancelled':
-          handlers.onTaskCancelled?.(data, controller);
           controller.abort();
+          handlers.onTaskCancelled?.(data, controller);
           break;
       }
     },
-    onerror: (_error) => {
+    onclose: () => {
+      // The task's last event aborts the stream, so this one ended too early.
+      if (!signal.aborted) throw new Error('Background task stream closed');
+    },
+    onerror: (error) => {
+      const delay = SSE_RECONNECT_DELAYS[failedAttempts++];
+      if (delay !== undefined) return delay;
       controller.abort();
-      // Don't throw error here. If you throw error, it will not retry automatically.
+      handlers.onConnectionLost?.();
+      // Only a throw ends the retries: they go on after an abort in here.
+      throw error;
     },
   });
 

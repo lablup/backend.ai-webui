@@ -91,8 +91,6 @@ const BAIResourceNumberWithIcon = ({
   hideTooltip = false,
   comparedValue,
 }: BAIResourceNumberWithIconProps) => {
-  'use memo';
-
   const { t } = useBAIi18n();
   const { mergedResourceSlots } = useBAIResourceSlots();
 
@@ -233,8 +231,6 @@ export const ResourceTypeIcon = ({
   size = 16,
   tooltipProps,
 }: ResourceTypeIconProps) => {
-  'use memo';
-
   const { mergedResourceSlots } = useBAIResourceSlots();
   const resolveIconPath = useBAIIconPath();
   const displayIcon = resolveDisplayIcon(

@@ -60,7 +60,7 @@ export const docs = {
       name: 'items',
       type: 'BAIDeleteConfirmModalItem[]',
       description:
-        'The rows being deleted, each with a `key` and a `label`. An empty array leaves the danger button disabled, and more than one item arms the typed-confirmation gate on its own.',
+        'The rows being deleted, each with a `key` and a `label`. An empty array leaves the danger button disabled unless `requireConfirmInput` is set, when only the typed text decides, and more than one item arms the typed-confirmation gate on its own.',
       required: true,
     },
     {

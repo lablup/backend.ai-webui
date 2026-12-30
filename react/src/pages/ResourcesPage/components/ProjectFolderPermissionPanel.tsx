@@ -39,7 +39,6 @@ interface ProjectFolderPermissionPanelProps {
 const ProjectFolderPermissionPanel: React.FC<
   ProjectFolderPermissionPanelProps
 > = ({ storageVolumeFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

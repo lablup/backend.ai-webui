@@ -43,7 +43,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ArrowUpDown } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -88,6 +88,30 @@ export type ImageEnvironmentFormInput = {
   };
 };
 
+const AcceleratorTokens: React.FC<{
+  accelerators: string[];
+  highlightKeyword?: string;
+}> = ({ accelerators, highlightKeyword }) => (
+  <>
+    {_.map(accelerators, (accelerator) => (
+      <Token
+        key={`accelerator-${accelerator}`}
+        label={accelerator}
+        isLabelHidden
+        endContent={
+          highlightKeyword === undefined ? (
+            accelerator
+          ) : (
+            <BAITextHighlighter keyword={highlightKeyword}>
+              {accelerator}
+            </BAITextHighlighter>
+          )
+        }
+      />
+    ))}
+  </>
+);
+
 interface ImageEnvironmentSelectFormItemsProps {
   filter?: (image: Image) => boolean;
   showPrivate?: boolean;
@@ -96,7 +120,6 @@ interface ImageEnvironmentSelectFormItemsProps {
 const ImageEnvironmentSelectFormItems: React.FC<
   ImageEnvironmentSelectFormItemsProps
 > = ({ filter, showPrivate }) => {
-  'use memo';
   const form = Form.useFormInstance<ImageEnvironmentFormInput>();
   const environments = Form.useWatch('environments', { form, preserve: true });
   const loginConfig = useEffectiveLoginConfig();
@@ -231,7 +254,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
 
   // If not initial value, select first value
   // auto select when relative field is changed
-  useEffect(() => {
+  const autoSelectImage = useEffectEvent(() => {
     if (!_.isEmpty(environments?.manual)) {
       // set undefined fields related to environments when manual is set
       if (environments.environment || environments.version) {
@@ -369,126 +392,34 @@ const ImageEnvironmentSelectFormItems: React.FC<
       // if no image is available, only set manual if it's allowed
       form.setFieldValue(['environments', 'manual'], version);
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [environments?.version, environments?.manual]); // environments?.environment,
-
-  const renderAcceleratorTokens = (
-    accelerators: string[],
-    highlightKeyword?: string,
-  ) =>
-    _.map(accelerators, (accelerator) => (
-      <Token
-        key={`accelerator-${accelerator}`}
-        label={accelerator}
-        isLabelHidden
-        endContent={
-          highlightKeyword === undefined ? (
-            accelerator
-          ) : (
-            <BAITextHighlighter keyword={highlightKeyword}>
-              {accelerator}
-            </BAITextHighlighter>
-          )
-        }
-      />
-    ));
+  });
+  useEffect(() => {
+    autoSelectImage();
+  }, [environments?.version, environments?.manual]);
 
   const dedicatedEnvironmentGroups = _.filter(
     _.flatMap(imageGroups, (group) => group.environmentGroups),
     (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
   );
 
-  const renderEnvironmentOption = (
-    environmentGroup: ImageGroup['environmentGroups'][0],
-    optionValue: string,
-  ) => {
-    const firstImage = environmentGroup.images[0];
-    const currentMetaImageInfo =
-      metadata?.imageInfo[environmentGroup.environmentName.split('/')?.[2]];
-
-    const extraFilterValues: string[] = [];
-    let environmentPrefixTag = null;
-    if (
-      environmentGroup.prefix &&
-      !['lablup', 'cloud', 'stable'].includes(environmentGroup.prefix)
-    ) {
-      extraFilterValues.push(environmentGroup.prefix);
-      environmentPrefixTag = (
-        <Token
-          color="purple"
-          label={environmentGroup.prefix}
-          isLabelHidden
-          endContent={environmentGroup.prefix}
-        />
-      );
-    }
-
-    const tagsFromMetaImageInfoLabel = _.map(
-      currentMetaImageInfo?.label,
-      (label) => {
-        if (_.isUndefined(label.category) && label.tag && label.color) {
-          extraFilterValues.push(label.tag);
-          // `label.color` is a runtime string from the image
-          // metadata JSON; unknown values fall back to default.
-          return (
-            <Token
-              key={label.tag}
-              color={tokenColorForTagColor(label.color)}
-              label={label.tag}
-              isLabelHidden
-              endContent={label.tag}
-            />
-          );
-        }
-        return null;
-      },
-    );
-    extraFilterValues.push(...environmentGroup.dedicatedAccelerators);
-    return (
-      <SelectOption
-        key={optionValue}
-        value={optionValue}
-        // The prefix/meta token texts live in Token props, so
-        // the accessible/search label restates them (FR-3544).
-        label={_.compact([
-          environmentGroup.displayName,
-          ...extraFilterValues,
-        ]).join(' | ')}
-        filterValue={
-          environmentGroup.displayName + '\t' + extraFilterValues.join('\t')
-        }
-      >
-        <BAIFlex direction="row" justify="between">
-          <BAIFlex direction="row" align="center" gap="xs">
-            <BAIImageMetaIcon
-              image={getImageFullName(firstImage) || ''}
-              style={{
-                width: 15,
-                height: 15,
-              }}
-            />
-            {environmentGroup.displayName}
-          </BAIFlex>
-          <BAIFlex
-            direction="row"
-            // set specific class name to handle flex wrap using css
-            className={isDarkMode ? 'tag-wrap-dark' : 'tag-wrap-light'}
-            // style={{ flex: 1 }}
-            style={{
-              marginLeft: token('--spacing-2'),
-              flexShrink: 1,
-            }}
-            gap="xs"
-          >
-            {environmentPrefixTag}
-            {tagsFromMetaImageInfoLabel}
-            {renderAcceleratorTokens(environmentGroup.dedicatedAccelerators)}
-          </BAIFlex>
-        </BAIFlex>
-      </SelectOption>
-    );
-  };
+  const environmentOptionGroups = [
+    ...(showDedicatedFirst && !_.isEmpty(dedicatedEnvironmentGroups)
+      ? [
+          {
+            key: DEDICATED_OPTION_VALUE_PREFIX,
+            label: t('session.launcher.AcceleratorDedicatedImages'),
+            optionValuePrefix: DEDICATED_OPTION_VALUE_PREFIX,
+            environmentGroups: dedicatedEnvironmentGroups,
+          },
+        ]
+      : []),
+    ..._.map(imageGroups, (group) => ({
+      key: group.groupName,
+      label: group.groupName,
+      optionValuePrefix: '',
+      environmentGroups: group.environmentGroups,
+    })),
+  ];
 
   return (
     <>
@@ -503,9 +434,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
             <BAIFlex direction="row" align="center" gap="xxs">
               <BAIText
                 copyable={{
-                  text: getImageFullName(
-                    form.getFieldValue(['environments', 'image']),
-                  ),
+                  text: getImageFullName(environments?.image),
                 }}
               >
                 {t('session.launcher.Environments')} /{' '}
@@ -583,32 +512,118 @@ const ImageEnvironmentSelectFormItems: React.FC<
               !_.isEmpty(environments?.manual)
             }
           >
-            {[
-              showDedicatedFirst && !_.isEmpty(dedicatedEnvironmentGroups) ? (
-                <SelectOptGroup
-                  key={DEDICATED_OPTION_VALUE_PREFIX}
-                  label={t('session.launcher.AcceleratorDedicatedImages')}
-                >
-                  {_.map(dedicatedEnvironmentGroups, (environmentGroup) =>
-                    renderEnvironmentOption(
-                      environmentGroup,
-                      DEDICATED_OPTION_VALUE_PREFIX +
-                        environmentGroup.environmentName,
-                    ),
-                  )}
-                </SelectOptGroup>
-              ) : null,
-              ..._.map(imageGroups, (group) => (
-                <SelectOptGroup key={group.groupName} label={group.groupName}>
-                  {_.map(group.environmentGroups, (environmentGroup) =>
-                    renderEnvironmentOption(
-                      environmentGroup,
-                      environmentGroup.environmentName,
-                    ),
-                  )}
-                </SelectOptGroup>
-              )),
-            ]}
+            {_.map(environmentOptionGroups, (optionGroup) => (
+              <SelectOptGroup key={optionGroup.key} label={optionGroup.label}>
+                {_.map(optionGroup.environmentGroups, (environmentGroup) => {
+                  const optionValue =
+                    optionGroup.optionValuePrefix +
+                    environmentGroup.environmentName;
+                  const firstImage = environmentGroup.images[0];
+                  const currentMetaImageInfo =
+                    metadata?.imageInfo[
+                      environmentGroup.environmentName.split('/')?.[2]
+                    ];
+
+                  const extraFilterValues: string[] = [];
+                  let environmentPrefixTag = null;
+                  if (
+                    environmentGroup.prefix &&
+                    !['lablup', 'cloud', 'stable'].includes(
+                      environmentGroup.prefix,
+                    )
+                  ) {
+                    extraFilterValues.push(environmentGroup.prefix);
+                    environmentPrefixTag = (
+                      <Token
+                        color="purple"
+                        label={environmentGroup.prefix}
+                        isLabelHidden
+                        endContent={environmentGroup.prefix}
+                      />
+                    );
+                  }
+
+                  const tagsFromMetaImageInfoLabel = _.map(
+                    currentMetaImageInfo?.label,
+                    (label) => {
+                      if (
+                        _.isUndefined(label.category) &&
+                        label.tag &&
+                        label.color
+                      ) {
+                        extraFilterValues.push(label.tag);
+                        // `label.color` is a runtime string from the image
+                        // metadata JSON; unknown values fall back to default.
+                        return (
+                          <Token
+                            key={label.tag}
+                            color={tokenColorForTagColor(label.color)}
+                            label={label.tag}
+                            isLabelHidden
+                            endContent={label.tag}
+                          />
+                        );
+                      }
+                      return null;
+                    },
+                  );
+                  extraFilterValues.push(
+                    ...environmentGroup.dedicatedAccelerators,
+                  );
+                  return (
+                    <SelectOption
+                      key={optionValue}
+                      value={optionValue}
+                      // The prefix/meta token texts live in Token props, so
+                      // the accessible/search label restates them (FR-3544).
+                      label={_.compact([
+                        environmentGroup.displayName,
+                        ...extraFilterValues,
+                      ]).join(' | ')}
+                      filterValue={
+                        environmentGroup.displayName +
+                        '\t' +
+                        extraFilterValues.join('\t')
+                      }
+                    >
+                      <BAIFlex direction="row" justify="between">
+                        <BAIFlex direction="row" align="center" gap="xs">
+                          <BAIImageMetaIcon
+                            image={getImageFullName(firstImage) || ''}
+                            style={{
+                              width: 15,
+                              height: 15,
+                            }}
+                          />
+                          {environmentGroup.displayName}
+                        </BAIFlex>
+                        <BAIFlex
+                          direction="row"
+                          // set specific class name to handle flex wrap using css
+                          className={
+                            isDarkMode ? 'tag-wrap-dark' : 'tag-wrap-light'
+                          }
+                          // style={{ flex: 1 }}
+                          style={{
+                            marginLeft: token('--spacing-2'),
+                            flexShrink: 1,
+                          }}
+                          gap="xs"
+                        >
+                          {environmentPrefixTag}
+                          {tagsFromMetaImageInfoLabel}
+                          <AcceleratorTokens
+                            accelerators={
+                              environmentGroup.dedicatedAccelerators
+                            }
+                          />
+                        </BAIFlex>
+                      </BAIFlex>
+                    </SelectOption>
+                  );
+                })}
+              </SelectOptGroup>
+            ))}
           </BAISelect>
         </Form.Item>
         <Form.Item
@@ -821,10 +836,10 @@ const ImageEnvironmentSelectFormItems: React.FC<
                               {!_.isEmpty(dedicatedAccelerators) ? (
                                 <>
                                   <ImageMetaDivider />
-                                  {renderAcceleratorTokens(
-                                    dedicatedAccelerators,
-                                    versionSearch,
-                                  )}
+                                  <AcceleratorTokens
+                                    accelerators={dedicatedAccelerators}
+                                    highlightKeyword={versionSearch}
+                                  />
                                 </>
                               ) : null}
                             </BAIFlex>

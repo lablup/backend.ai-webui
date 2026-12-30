@@ -22,7 +22,6 @@ import { Trans, useTranslation } from 'react-i18next';
 interface SchedulerPageProps {}
 
 const SchedulerPage: React.FC<SchedulerPageProps> = () => {
-  'use memo';
   const { t } = useTranslation();
   const [currentTab] = useQueryState(
     'tab',

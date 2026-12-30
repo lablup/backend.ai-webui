@@ -75,7 +75,10 @@ over time.
 9. **A stale count on `main` blocks every PR's `lint:ci`.** Run `lint:prune` on
    `main` and land the result.
 10. **Do not add an `eslint-disable` comment** to get past a rule that has a
-    baseline.
+    baseline. Fix the violation first. The one exception is a last resort that
+    the rule's own document allows (for example rule 6 of
+    `react-compiler-memoization.md`): one `eslint-disable-next-line` that names
+    the rule and gives the reason after `--`.
 11. **A rule in `packages/eslint-config-bai` reaches every package that extends
     it.** Only `react/` and `packages/backend.ai-ui/` have a baseline; fix the
     violations in the other packages in the same PR, or wire the rule only into

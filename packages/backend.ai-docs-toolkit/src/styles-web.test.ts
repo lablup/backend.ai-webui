@@ -16,20 +16,23 @@
  *   - The version row's separator: an inset ::after matching
  *     .doc-toc__divider, rather than a border spanning the sider edge to
  *     edge, plus the uniform 14px rhythm around it.
+ *   - The dark theme: both dark blocks declare the same tokens, text tokens
+ *     are readable on the dark page, and `branding.dark` reaches both.
  */
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { generateWebsiteStyles } from "./styles-web.js";
+import type { StyleBrandingTokens } from "./styles-web.js";
 
 /**
  * The stylesheet is heavily commented, and those comments name the very
  * tokens these tests assert on. Matching against raw CSS would let a
  * comment satisfy an assertion — so every test works on stripped output.
  */
-function styles(): string {
-  return generateWebsiteStyles().replace(/\/\*[\s\S]*?\*\//g, "");
+function styles(branding?: StyleBrandingTokens): string {
+  return generateWebsiteStyles(branding).replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
 /** Extract the body of the first rule whose selector matches exactly. */
@@ -80,6 +83,29 @@ test("generateWebsiteStyles — the TOC mirrors the rail's separator", () => {
   assert.match(toc, /border-left:\s*1px solid var\(--bai-border\);/);
 });
 
+test("generateWebsiteStyles — the active TOC bar stays on the list's line at every level", () => {
+  const css = styles();
+
+  // Indenting the <li> would move the link's left border, which is the
+  // active bar, off the line. The indent has to be inside the link.
+  assert.ok(
+    !/\n\.doc-toc__item--h[23] \{/.test(css),
+    "a level must not style its list item box",
+  );
+  const h3 = ruleBody(css, ".doc-toc__item--h3 > .doc-toc__link");
+  assert.match(h3, /padding-left:\s*26px;/);
+  assert.ok(!/margin|border/.test(h3), "a level must not move the bar");
+
+  // Equal specificity: hover and active win only by coming later.
+  const order = [
+    ".doc-toc__item--h2 > .doc-toc__link {",
+    ".doc-toc__link:hover {",
+    ".doc-toc__link.is-active {",
+  ].map((selector) => css.indexOf(`\n${selector}`));
+  assert.ok(!order.includes(-1));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});
+
 test("generateWebsiteStyles — the version row is separated by an inset rule", () => {
   const css = styles();
 
@@ -112,6 +138,24 @@ test("generateWebsiteStyles — the version row is separated by an inset rule", 
   const tocDivider = ruleBody(css, ".doc-toc__divider");
   assert.match(tocDivider, /height:\s*1px;/);
   assert.match(tocDivider, /background:\s*var\(--bai-border-soft\);/);
+});
+
+test("generateWebsiteStyles — images keep the light page color in the dark theme", () => {
+  const css = styles();
+
+  // One declaration in the whole sheet: neither dark block redefines it, and
+  // the light page color reads it, so the two cannot drift apart.
+  assert.equal(css.match(/--bai-bg-light:/g)?.length, 1);
+  assert.match(css, /--bai-bg:\s*var\(--bai-bg-light\);/);
+
+  assert.match(
+    css,
+    /\.doc-image,\s*\.chapter img \{\s*background:\s*var\(--bai-bg-light\);\s*\}/,
+  );
+  assert.ok(
+    !/background/.test(ruleBody(css, "figure .doc-image")),
+    "no later image rule may put the theme's page color back",
+  );
 });
 
 test("generateWebsiteStyles — defines the ultrawide shell cap token", () => {
@@ -213,5 +257,116 @@ test("generateWebsiteStyles — the rail's three vertical gaps are uniform", () 
     intro,
     /margin:\s*0 6px 4px;/,
     "the first item must not add its own top margin on top of the scrollport padding",
+  );
+});
+
+/** Custom properties declared in the first block that opens with `opener`. */
+function tokens(css: string, opener: string): Record<string, string> {
+  const idx = css.indexOf(`${opener} {`);
+  assert.notEqual(idx, -1, `expected a "${opener}" block in the stylesheet`);
+  const start = css.indexOf("{", idx) + 1;
+  const body = css.slice(start, css.indexOf("}", start));
+  return Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]),
+  );
+}
+
+const EXPLICIT_DARK = '\n[data-theme="dark"]';
+const SYSTEM_DARK = ":root:not([data-theme])";
+
+/** WCAG contrast ratio of two `#rrggbb` colors. */
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [a, b]
+    .map((hex) => {
+      const [r, g, bl] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    })
+    .sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test("generateWebsiteStyles — both dark theme blocks declare the same tokens", () => {
+  for (const css of [styles(), styles({ dark: { primaryColor: "#A8C7FA" } })]) {
+    assert.deepEqual(tokens(css, SYSTEM_DARK), tokens(css, EXPLICIT_DARK));
+  }
+});
+
+test("generateWebsiteStyles — blockquote and notice text is readable on the dark page", () => {
+  const dark = tokens(styles(), EXPLICIT_DARK);
+  for (const token of [
+    "--ifm-color-emphasis-800",
+    "--ifm-color-emphasis-1000",
+  ]) {
+    assert.ok(dark[token], `${token} has no dark value`);
+    const ratio = contrast(dark[token], dark["--bai-bg"]);
+    assert.ok(ratio >= 7, `${token} has contrast ${ratio.toFixed(2)}`);
+  }
+});
+
+test("generateWebsiteStyles — without dark brand colors the light ones stay", () => {
+  const dark = tokens(styles({ primaryColor: "#0B57D0" }), EXPLICIT_DARK);
+  for (const token of [
+    "--bai-primary",
+    "--bai-primary-hover",
+    "--bai-primary-active",
+  ]) {
+    assert.equal(dark[token], undefined, `${token} is overridden`);
+  }
+  assert.match(dark["--bai-primary-soft"], /^color-mix\(/);
+});
+
+test("generateWebsiteStyles — text on a primary fill follows the color of that fill", () => {
+  const light = tokens(styles(), ":root");
+  assert.equal(light["--bai-on-primary"], "#FFFFFF");
+  assert.equal(light["--bai-on-primary-hover"], "#FFFFFF");
+
+  // A fill that keeps its light theme color keeps its white text.
+  const dark = (colors: StyleBrandingTokens["dark"]) => {
+    const t = tokens(styles({ dark: colors }), EXPLICIT_DARK);
+    return [t["--bai-on-primary"], t["--bai-on-primary-hover"]];
+  };
+  const page = "var(--bai-bg)";
+  assert.deepEqual(dark(undefined), [undefined, undefined]);
+  assert.deepEqual(dark({ primaryColor: "#A8C7FA" }), [page, undefined]);
+  assert.deepEqual(dark({ primaryColorHover: "#C2D7FB" }), [undefined, page]);
+
+  // Every rule filled with a primary color uses the text token of that fill.
+  const css = styles();
+  const fills = [
+    ...css.matchAll(
+      /\n([^\n{}]+) \{([^}]*background: var\(--bai-primary(-hover)?\);[^}]*)\}/g,
+    ),
+  ].filter(([, , body]) => /[^-]color:/.test(body));
+  assert.ok(fills.length >= 3, `found ${fills.length} filled rules`);
+  for (const [, selector, body, hover = ""] of fills) {
+    assert.ok(
+      body.includes(`\n  color: var(--bai-on-primary${hover});`),
+      `${selector} does not use --bai-on-primary${hover}`,
+    );
+  }
+});
+
+test("generateWebsiteStyles — branding.dark applies to the dark theme only", () => {
+  const css = styles({
+    primaryColor: "#0B57D0",
+    dark: {
+      primaryColor: "#A8C7FA",
+      primaryColorHover: "#C2D7FB",
+      primaryColorActive: "#7CACF8",
+      primaryColorSoft: "#1B2A41",
+    },
+  });
+  assert.equal(tokens(css, ":root")["--bai-primary"], "#0B57D0");
+  const dark = tokens(css, EXPLICIT_DARK);
+  assert.equal(dark["--bai-primary"], "#A8C7FA");
+  assert.equal(dark["--bai-primary-hover"], "#C2D7FB");
+  assert.equal(dark["--bai-primary-active"], "#7CACF8");
+  assert.equal(dark["--bai-primary-soft"], "#1B2A41");
+  assert.throws(
+    () => styles({ dark: { primaryColor: "red;}" } }),
+    /branding\.dark\.primaryColor/,
   );
 });

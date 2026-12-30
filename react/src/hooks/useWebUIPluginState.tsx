@@ -21,12 +21,6 @@ export type WebUIPluginType = {
 };
 
 /**
- * Jotai atom holding the parsed plugin configuration string from config.toml.
- * Set directly by useInitializeConfig when config is loaded.
- */
-export const pluginConfigStringState = atom<string | undefined>(undefined);
-
-/**
  * Jotai atom holding the API endpoint for Electron plugin URL resolution.
  */
 export const pluginApiEndpointState = atom<string | undefined>(undefined);
@@ -50,10 +44,6 @@ export const useWebUIPluginValue = () => {
 
 export const useWebUIPluginLoadedValue = () => {
   return useAtomValue(pluginLoadedState);
-};
-
-export const usePluginConfigStringValue = () => {
-  return useAtomValue(pluginConfigStringState);
 };
 
 /**

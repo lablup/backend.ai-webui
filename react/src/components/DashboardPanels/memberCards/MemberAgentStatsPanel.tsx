@@ -52,7 +52,6 @@ export const agentSlotTotals = (
 };
 
 const MemberAgentStats: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
-  'use memo';
   const allowed = useDashboardResourceGroups();
   const sftpGroups = allowed?.filter?.name?.notIn ?? [];
   // TODO(needs-backend): #11077 agentsV2 is superadmin-only, and this card serves every role.
@@ -91,7 +90,6 @@ const MemberAgentStats: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
 
 /** Agent totals over the nodes a user may see, without the SFTP-only ones. */
 const MemberAgentStatsPanel: React.FC<PanelComponentProps> = ({ fetchKey }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAIBoardItemErrorBoundary

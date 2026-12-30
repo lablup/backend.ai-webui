@@ -9,12 +9,7 @@ import {
 import { useCurrentMenuKey, useRouteScope } from './useRouteScope';
 import { useLocation } from 'react-router-dom';
 
-export {
-  PROJECT_AGNOSTIC_MENU_KEYS,
-  PROJECT_AGNOSTIC_ROUTE_PATHS,
-  PROJECT_AGNOSTIC_PATHNAME_REGEX,
-} from '../helper/projectAgnosticRoutes';
-export type { ProjectAgnosticMenuKey } from '../helper/projectAgnosticRoutes';
+export { PROJECT_AGNOSTIC_MENU_KEYS } from '../helper/projectAgnosticRoutes';
 
 /**
  * Whether the current route is one of the project-agnostic pages
@@ -40,7 +35,6 @@ export type { ProjectAgnosticMenuKey } from '../helper/projectAgnosticRoutes';
  * must NOT -- they receive the decision via their required `project` prop.
  */
 export const useIsProjectAgnosticPage = (): boolean => {
-  'use memo';
   const menuKey = useCurrentMenuKey();
   const scope = useRouteScope();
   const { pathname } = useLocation();

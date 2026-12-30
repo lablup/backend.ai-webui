@@ -11,16 +11,16 @@ export type ModelsFetchError =
   | { kind: 'timeout' }
   | { kind: 'invalid-response' };
 
-export interface ModelsFetchResult {
+interface ModelsFetchResult {
   data: Array<ChatModel>;
   error?: ModelsFetchError;
 }
 
-export function createModelsURL(baseURL: string) {
+function createModelsURL(baseURL: string) {
   const { origin, pathname: path } = new URL(baseURL.trim());
   const normalizedPath = path === '/' ? '/models' : `${path}/models`;
 
-  return new URL(normalizedPath, origin).toString();
+  return `${origin}${normalizedPath}`;
 }
 
 // FR-3212: bound a TCP-connected-but-silent endpoint so the caller can recover.
@@ -33,9 +33,7 @@ export async function fetchOpenAIModels(
   let response: Response;
   try {
     response = await fetch(createModelsURL(baseURL), {
-      headers: {
-        Authorization: apiKey ? `Bearer ${apiKey}` : '',
-      },
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined,
       signal: AbortSignal.timeout(MODELS_FETCH_TIMEOUT_MS),
     });
   } catch (error) {

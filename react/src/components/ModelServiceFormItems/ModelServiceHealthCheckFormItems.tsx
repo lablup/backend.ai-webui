@@ -11,6 +11,7 @@ import {
   BAINumberInput,
   BAITextInput,
 } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -34,7 +35,7 @@ const HEALTH_CHECK_DEFAULTS: HealthCheckFieldValues = {
   initialDelay: 60,
 };
 
-export interface ModelServiceHealthCheckFormItemsProps {
+interface ModelServiceHealthCheckFormItemsProps {
   namePrefix: Array<string | number>;
   /** Per-field placeholders; a field left out shows the manager's default for it. */
   placeholders?: Partial<HealthCheckFieldValues>;
@@ -43,7 +44,6 @@ export interface ModelServiceHealthCheckFormItemsProps {
 const ModelServiceHealthCheckFormItems: React.FC<
   ModelServiceHealthCheckFormItemsProps
 > = ({ namePrefix, placeholders }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const placeholder = <K extends keyof HealthCheckFieldValues>(field: K) =>
@@ -60,7 +60,13 @@ const ModelServiceHealthCheckFormItems: React.FC<
           {t('modelService.EnableHealthCheck')}
         </BAICheckboxInput>
       </Form.Item>
-      <Form.Item dependencies={[[...namePrefix, 'enableHealthCheck']]} noStyle>
+      <Form.Item
+        shouldUpdate={(prev, next) =>
+          _.get(prev, [...namePrefix, 'enableHealthCheck']) !==
+          _.get(next, [...namePrefix, 'enableHealthCheck'])
+        }
+        noStyle
+      >
         {({ getFieldValue }: FormInstance) =>
           getFieldValue([...namePrefix, 'enableHealthCheck']) ? (
             <BAIFlex direction="column" align="stretch" gap="xs">

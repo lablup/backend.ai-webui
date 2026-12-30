@@ -26,11 +26,14 @@ import { formatToUUID } from '../helper';
 import { useCurrentDomainValue, useSuspendedBackendaiClient } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useResourceGroupStatusForCurrentProject,
+} from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import { toProjectContext } from '../types/projectContext';
+import { type ProjectContext, toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
 import { useFileUploadManager } from './FileUploadManager';
@@ -57,6 +60,7 @@ import {
   useInterval,
   VFolderFile,
   useBAIBreakpoint,
+  useIsRefreshFailed,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -130,7 +134,6 @@ interface FolderExplorerProps extends Omit<
 const OwnershipProjectBanner: React.FC<{
   vfolderNodeFrgmt: FolderExplorerModalV2OwnershipFragment$key;
 }> = ({ vfolderNodeFrgmt }) => {
-  'use memo';
   const { t } = useTranslation();
   // Read in a fragment of its own: a share recipient can read the folder but
   // not its owning project, and the query's `@catch(to: RESULT)` would turn
@@ -189,40 +192,47 @@ const OwnershipProjectBanner: React.FC<{
 const toVFolderUuid = (vfolderID: string) =>
   vfolderID.length === 32 ? formatToUUID(vfolderID) : vfolderID;
 
+const folderExplorerQuery = graphql`
+  query FolderExplorerModalV2Query($vfolderId: UUID!) {
+    vfolderNode: vfolderV2(vfolderId: $vfolderId) @catch(to: RESULT) {
+      unmanagedPath
+      host
+      id
+      entityId
+      metadata {
+        name
+      }
+      permissions
+      ownership {
+        projectId
+      }
+      ...FolderExplorerModalV2OwnershipFragment
+      ...FolderExplorerHeaderV2Fragment
+      ...VFolderAutoMountMetadataSectionFragment
+      ...VFolderNodeDescriptionV2Fragment
+    }
+  }
+`;
+
 // Called by both the header and the body, each under its own Suspense
 // boundary; Relay serves the two readers from one request. `@catch` tells a
 // field error that nulled the node (FR-3997) apart from a folder the caller
 // cannot see, which comes back as a plain `null`.
 const useFolderExplorerQuery = (vfolderID: string) => {
-  'use memo';
+  const variables = { vfolderId: toVFolderUuid(vfolderID) };
   const { vfolderNode } = useLazyLoadQuery<FolderExplorerModalV2Query>(
-    graphql`
-      query FolderExplorerModalV2Query($vfolderId: UUID!) {
-        vfolderNode: vfolderV2(vfolderId: $vfolderId) @catch(to: RESULT) {
-          unmanagedPath
-          host
-          id
-          entityId
-          metadata {
-            name
-          }
-          permissions
-          ownership {
-            projectId
-          }
-          ...FolderExplorerModalV2OwnershipFragment
-          ...FolderExplorerHeaderV2Fragment
-          ...VFolderAutoMountMetadataSectionFragment
-          ...VFolderNodeDescriptionV2Fragment
-        }
-      }
-    `,
-    { vfolderId: toVFolderUuid(vfolderID) },
+    folderExplorerQuery,
+    variables,
     { fetchPolicy: 'store-and-network' },
+  );
+  const isRefreshFailed = useIsRefreshFailed<FolderExplorerModalV2Query>(
+    folderExplorerQuery,
+    variables,
   );
   return {
     vfolderNode: vfolderNode.ok ? vfolderNode.value : null,
     hasDetailError: !vfolderNode.ok,
+    isRefreshFailed,
   };
 };
 
@@ -232,7 +242,6 @@ const useFolderExplorerQuery = (vfolderID: string) => {
 // context; elsewhere it narrows the ambient current project (interim state
 // until a page-owned opener exists).
 const usePageProject = () => {
-  'use memo';
   const isProjectAgnosticPage = useIsProjectAgnosticPage();
   const currentProject = useCurrentProjectValue();
   return {
@@ -243,29 +252,63 @@ const usePageProject = () => {
   };
 };
 
+// Separate component so a project-agnostic page never queries the ambient
+// project's resource groups.
+const ProjectFolderExplorerHeader: React.FC<{
+  vfolderNodeFrgmt: ComponentProps<
+    typeof FolderExplorerHeaderV2
+  >['vfolderNodeFrgmt'];
+  project: ProjectContext;
+}> = ({ vfolderNodeFrgmt, project }) => {
+  const { t } = useTranslation();
+  const { isMissing, isMissingIncludingSFTP } =
+    useResourceGroupStatusForCurrentProject();
+
+  return (
+    <FolderExplorerHeaderV2
+      vfolderNodeFrgmt={vfolderNodeFrgmt}
+      project={project}
+      fileBrowserDisabledReason={
+        isMissing
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+      // SFTP sessions run in SFTP resource groups, so those count here.
+      sftpDisabledReason={
+        isMissingIncludingSFTP
+          ? t('resourceGroup.CannotCreateSessionWithoutResourceGroup')
+          : undefined
+      }
+    />
+  );
+};
+
 const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   vfolderID,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { vfolderNode } = useFolderExplorerQuery(vfolderID);
   const { isProjectAgnosticPage, pageProject } = usePageProject();
 
-  return vfolderNode ? (
+  if (!vfolderNode) return <span />;
+
+  return pageProject ? (
+    <ProjectFolderExplorerHeader
+      vfolderNodeFrgmt={vfolderNode}
+      project={pageProject}
+    />
+  ) : (
     <FolderExplorerHeaderV2
       vfolderNodeFrgmt={vfolderNode}
       // ADR-0001: on super-admin routes `pageProject` is `null` — the
-      // FileBrowser/SFTP buttons render disabled with the tooltip
-      // below, and rename gating falls back to owner/super-admin.
-      project={pageProject}
+      // FileBrowser/SFTP buttons render disabled with the tooltip below.
+      project={null}
       noProjectTooltip={
         isProjectAgnosticPage
           ? t('data.CannotLaunchSessionInAdminMenu')
           : undefined
       }
     />
-  ) : (
-    <span />
   );
 };
 
@@ -274,8 +317,6 @@ const FolderExplorerBody: React.FC<{
   /** The modal body element, used as the file drag-and-drop container. */
   bodyRef: React.RefObject<HTMLDivElement | null>;
 }> = ({ vfolderID, bodyRef }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { xl } = useBAIBreakpoint();
 
@@ -323,7 +364,11 @@ const FolderExplorerBody: React.FC<{
   });
 
   const vfolderUuid = toVFolderUuid(vfolderID);
-  const { vfolderNode, hasDetailError } = useFolderExplorerQuery(vfolderID);
+  const {
+    vfolderNode,
+    hasDetailError,
+    isRefreshFailed: isFolderRefreshFailed,
+  } = useFolderExplorerQuery(vfolderID);
 
   const isFolderReadable = !!vfolderNode;
   const folderName = vfolderNode?.metadata?.name;
@@ -337,12 +382,14 @@ const FolderExplorerBody: React.FC<{
   // group-scope lookup entirely on super-admin routes (`null`).
   const permissionProjectId =
     vfolderNode?.ownership?.projectId ?? pageProject?.id ?? null;
-  const { unitedAllowedPermissionByVolume } =
-    useMergedAllowedStorageHostPermission(
-      currentDomain,
-      permissionProjectId,
-      currentUserAccessKey,
-    );
+  const {
+    unitedAllowedPermissionByVolume,
+    isRefreshFailed: isHostPermissionRefreshFailed,
+  } = useMergedAllowedStorageHostPermission(
+    currentDomain,
+    permissionProjectId,
+    currentUserAccessKey,
+  );
 
   // FIXME: This is a temporary workaround to notify file deletion to use WebUI Notification.
   const { upsertNotification, closeNotification } = useSetBAINotification();
@@ -417,11 +464,15 @@ const FolderExplorerBody: React.FC<{
   // for it (upload and mkdir are CREATE, rename is UPDATE, delete is
   // SOFT_DELETE) plus the storage host permission matching the operation
   // (FR-4140, #10647).
-  const hostPermissions = unitedAllowedPermissionByVolume[folderHost];
+  // An old permission must not keep an action enabled.
+  const hostPermissions = isHostPermissionRefreshFailed
+    ? undefined
+    : unitedAllowedPermissionByVolume[folderHost];
   const hasContentPermission = (
     permissionBit: 'CREATE' | 'UPDATE' | 'SOFT_DELETE',
     hostPermission: string,
   ) =>
+    !isFolderRefreshFailed &&
     _.includes(vfolderNode?.permissions, permissionBit) &&
     _.includes(hostPermissions, hostPermission);
   const hasDownloadContentPermission = _.includes(
@@ -513,6 +564,11 @@ const FolderExplorerBody: React.FC<{
       enableCreate={hasCreateContentPermission}
       enableRename={hasModifyContentPermission}
       enableUpload={hasUploadContentPermission}
+      disabledReason={
+        isFolderRefreshFailed || isHostPermissionRefreshFailed
+          ? t('data.explorer.CouldNotCheckPermission')
+          : undefined
+      }
       // The editor saves through the upload API.
       enableEdit={hasModifyContentPermission && hasUploadContentPermission}
       // NOTE: the legacy `tableProps.scroll` ({x:'max-content'} at `xl`,
@@ -745,7 +801,6 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const bodyRef = useRef<HTMLDivElement | null>(null);
 

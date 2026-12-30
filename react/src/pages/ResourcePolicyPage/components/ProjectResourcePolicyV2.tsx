@@ -28,6 +28,7 @@ import {
   filterOutNullAndUndefined,
   useFetchKey,
   convertToDecimalUnit,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -91,7 +92,7 @@ type ProjectResourcePolicyExportRow = Pick<
   (typeof availableProjectResourcePolicyExportFields)[number]
 >;
 
-export interface ProjectResourcePolicyV2Props extends Omit<
+interface ProjectResourcePolicyV2Props extends Omit<
   BAIProjectResourcePolicyV2TableProps,
   | 'projectResourcePoliciesFrgmt'
   | 'loading'
@@ -114,9 +115,9 @@ const ProjectResourcePolicyV2 = ({
   onReload,
   ...tableProps
 }: ProjectResourcePolicyV2Props) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const relayEnvironment = useRelayEnvironment();
   const exportPagedCSV = usePagedCSVExport();
@@ -419,7 +420,7 @@ const ProjectResourcePolicyV2 = ({
                     resolve();
                   },
                   onError(err) {
-                    message.error(err?.message);
+                    message.error(getErrorMessage(err));
                     setDeletingPolicy(null);
                     resolve();
                   },

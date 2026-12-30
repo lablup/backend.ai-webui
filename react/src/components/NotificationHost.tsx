@@ -27,8 +27,6 @@ import React, { useEffect, useEffectEvent } from 'react';
  * to this single host removes that bug class entirely.
  */
 const NotificationHost: React.FC = () => {
-  'use memo';
-
   const { upsertNotification, clearNotification } = useSetBAINotification();
   useBAINotificationEffect();
 

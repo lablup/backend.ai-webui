@@ -13,7 +13,6 @@ const EMPTY_RESOURCE_SLOTS: DeviceMetaData = Object.freeze({});
  * than throwing, matching `useBAIImageMetaData`.
  */
 const useBAIResourceSlots = () => {
-  'use memo';
   const deviceMetaData = use(BAIDeviceMetaDataContext);
   const resourceSlots = use(BAIResourceSlotsContext);
 

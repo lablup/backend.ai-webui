@@ -8,6 +8,7 @@ import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOpt
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { chartTableFilter } from './chartSources';
+import { useRangeQuery } from './lastRange';
 import { readPrimary } from './panelPermission';
 import { resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
@@ -18,7 +19,6 @@ import {
   filterOutNullAndUndefined,
 } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
-import { useLazyLoadQuery } from 'react-relay';
 
 /** Compact column set — the deployments page's default-visible keys. */
 const PANEL_COLUMN_KEYS = [
@@ -42,7 +42,6 @@ export const DeploymentNodesPanelContent: React.FC<{
   /** Modal preview: keep rows inert (no navigation). */
   disableNavigation?: boolean;
 }> = ({ descriptor, fetchKey, onChangeOrder, disableNavigation }) => {
-  'use memo';
   const queryScope = useDashboardQueryScope();
   const webUINavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -83,10 +82,10 @@ export const DeploymentNodesPanelContent: React.FC<{
   });
   const deferredVariables = useDeferredValue(variables);
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const data = useLazyLoadQuery<resourceRegistryDeploymentQuery>(
+  const data = useRangeQuery<resourceRegistryDeploymentQuery>(
     config.query,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey: deferredFetchKey },
+    { fetchKey: deferredFetchKey },
   );
   const connection = readPrimary(data.scopedDeployments);
   const deployments = filterOutNullAndUndefined(
@@ -133,5 +132,3 @@ export const DeploymentNodesPanelContent: React.FC<{
     />
   );
 };
-
-export default DeploymentNodesPanelContent;

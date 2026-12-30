@@ -5,7 +5,7 @@
 import { EnvVarConfig } from '../components/EnvVarFormList';
 import { useTranslation } from 'react-i18next';
 
-export interface RuntimeVariantConfig {
+interface RuntimeVariantConfig {
   requiredEnvVars?: EnvVarConfig[];
   optionalEnvVars?: EnvVarConfig[];
 }
@@ -13,7 +13,6 @@ export interface RuntimeVariantConfig {
 // Env vars that are useful regardless of the selected inference runtime
 // variant (e.g. credentials for pulling gated models, egress proxies).
 export const useCommonEnvVarConfigs = (): EnvVarConfig[] => {
-  'use memo';
   const { t } = useTranslation();
 
   return [
@@ -41,7 +40,6 @@ export const useRuntimeEnvVarConfigs = (): Record<
   string,
   RuntimeVariantConfig
 > => {
-  'use memo';
   const { t } = useTranslation();
 
   return {

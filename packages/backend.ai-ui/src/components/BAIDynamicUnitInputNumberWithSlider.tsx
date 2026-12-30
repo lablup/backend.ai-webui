@@ -23,7 +23,7 @@ import BAIDynamicUnitInputNumber, {
 import BAIFlex from './BAIFlex';
 import BAISlider from './BAISlider';
 import * as _ from 'lodash-es';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useEffectEvent } from 'react';
 
 /**
  * antd's `SliderMarks`, restated locally (the antd type import is what kept
@@ -81,22 +81,19 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
     },
   );
   const { t } = useBAIi18n();
-  const minGiB = useMemo(() => convertToBinaryUnit(min, 'g', 2), [min]);
-  const maxGiB = useMemo(() => convertToBinaryUnit(max, 'g', 2), [max]);
-  const valueGiB = useMemo(
-    () => convertToBinaryUnit(value || '0g', 'g', 2),
-    [value],
-  );
+  const minGiB = convertToBinaryUnit(min, 'g', 2);
+  const maxGiB = convertToBinaryUnit(max, 'g', 2);
+  const valueGiB = convertToBinaryUnit(value || '0g', 'g', 2);
 
   // FIXME: this is a workaround to fix the issue that the value is not updated when the value is controlled
   const [key, updateKey] = useUpdatableState('first');
-  useEffect(() => {
+  const syncControlledValue = useEffectEvent(() => {
     const timeoutId = setTimeout(() => {
       updateKey(value?.toString());
     }, 0);
     return () => clearTimeout(timeoutId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  useEffect(() => syncControlledValue(), []);
 
   const isMinOversMaxValue =
     _.isNumber(minGiB?.number) &&

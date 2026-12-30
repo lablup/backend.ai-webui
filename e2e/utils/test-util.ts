@@ -20,7 +20,7 @@ import {
   readLoginState,
   saveLoginState,
 } from './login-state';
-import { trackVFoldersCreatedIn } from './run-registry';
+import { trackCreatedIn } from './run-registry';
 import TOML from '@iarna/toml';
 import {
   APIRequestContext,
@@ -269,7 +269,7 @@ export async function login(
   endpoint: string,
   options: LoginOptions = {},
 ) {
-  trackVFoldersCreatedIn(page.context());
+  trackCreatedIn(page.context());
   if (options.defer) {
     pendingLogins.set(page, { request, username, password, endpoint, options });
     return;

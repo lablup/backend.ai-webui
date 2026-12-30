@@ -12,14 +12,14 @@ export type SearchHitKind = 'page' | 'tab' | 'settingItem' | 'action';
 /** Resolves an i18n key in one locale. Never stores strings in the index. */
 export type HitTranslator = (key: string) => string;
 
-export interface SearchHitTarget {
+interface SearchHitTarget {
   /** Router path with `:projectName` already filled in. */
   path: string;
   /** Query params the arrival contract needs (`tab`, `setting`, …). */
   search?: Record<string, string>;
 }
 
-export interface SearchHitAuxiliaryData {
+interface SearchHitAuxiliaryData {
   /** Astryx `CommandPalette` auto-groups rows by this string. */
   group: string;
 }
@@ -54,7 +54,7 @@ export interface SearchHit extends SearchableItem<SearchHitAuxiliaryData> {
   keywords: Array<string>;
   /** Page/item body keys — resolved only while ranking, never displayed. */
   bodyKeys: Array<string>;
-  /** The tab this hit addresses, for the `TAB_GATES` override map. */
+  /** The tab this hit addresses or sits in, for the `TAB_GATES` override map. */
   tab?: { param: string; key: string };
   /** Actions declare their own runtime gate. */
   gate?: (ctx: SearchContext) => boolean;
@@ -68,7 +68,7 @@ export interface SearchConfigFlags {
   isHelpHidden: boolean;
 }
 
-export type ThemeModeValue = 'system' | 'light' | 'dark';
+type ThemeModeValue = 'system' | 'light' | 'dark';
 
 /** The handles an action's `run` may use, assembled by the palette. */
 export interface PaletteActionContext {
@@ -88,7 +88,8 @@ export interface SearchContext {
   config: SearchConfigFlags;
   /** Menu keys `useWebUIMenuItems()` emitted. */
   visibleMenuKeys: ReadonlySet<string>;
-  /** Subset disabled by the `inactiveList` setting — hidden from search. */
+  /** Disabled by the `inactiveList` setting — hidden from search. Includes
+   * `settings`, which disables a tab rather than a menu entry. */
   disabledMenuKeys: ReadonlySet<string>;
   /** The `blockList` setting: removed from the menu outright, so a whitelisted
    * page has to be checked against it separately. */

@@ -24,7 +24,7 @@ import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 /** `BAIAdminUserV2Table` columns that render a reported field. */
-export const USER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
+const USER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'email', fields: ['email'], required: true },
   { key: 'username', fields: ['username'] },
   { key: 'full_name', fields: ['fullName'] },
@@ -38,7 +38,7 @@ export const USER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'modified_at', fields: ['modifiedAt'] },
 ];
 
-export interface WebMCPAdminUserToolsProps {
+interface WebMCPAdminUserToolsProps {
   usersFrgmt: WebMCPAdminUserToolsFragment$key;
   columnOverrides?: BAITableColumnOverrideRecord | null;
   page: number;
@@ -62,7 +62,6 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
   viewParams,
   openedUserId,
 }) => {
-  'use memo';
   const { pathname } = useLocation();
 
   const users = useFragment(
@@ -150,13 +149,12 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
 export const WebMCPAdminUserTools: React.FC<WebMCPAdminUserToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <AdminUserToolsRegistrar {...props} /> : null;
 };
 
 /** The `keypair_list` item fields the Credentials tab renders. */
-export interface KeypairToolSource {
+interface KeypairToolSource {
   readonly access_key?: string | null;
   readonly user_id?: string | null;
   readonly full_name?: string | null;
@@ -169,7 +167,7 @@ export interface KeypairToolSource {
   readonly concurrency_used?: number | null;
 }
 
-export interface WebMCPAdminKeypairToolsProps {
+interface WebMCPAdminKeypairToolsProps {
   keypairs: ReadonlyArray<KeypairToolSource | null | undefined>;
   page: number;
   pageSize: number;
@@ -191,7 +189,6 @@ const AdminKeypairToolsRegistrar: React.FC<WebMCPAdminKeypairToolsProps> = ({
   viewParams,
   openedAccessKey,
 }) => {
-  'use memo';
   const { pathname } = useLocation();
 
   // The Credentials table has no column settings: every column is shown.
@@ -240,7 +237,6 @@ const AdminKeypairToolsRegistrar: React.FC<WebMCPAdminKeypairToolsProps> = ({
 export const WebMCPAdminKeypairTools: React.FC<WebMCPAdminKeypairToolsProps> = (
   props,
 ) => {
-  'use memo';
   const isActive = useBAIWebMCPActive();
   return isActive ? <AdminKeypairToolsRegistrar {...props} /> : null;
 };

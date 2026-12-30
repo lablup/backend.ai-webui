@@ -31,7 +31,7 @@ import {
   BAIModalProps,
   generateRandomString,
 } from 'backend.ai-ui';
-import { isEmpty, map, split, trim } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -62,7 +62,6 @@ const AgentTagsInput: React.FC<{
   value?: string[];
   onChange?: (value: string[]) => void;
 }> = ({ value, onChange }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <BAITextInput
@@ -71,7 +70,9 @@ const AgentTagsInput: React.FC<{
       value={(value ?? []).join(', ')}
       onChange={(text) =>
         onChange?.(
-          map(split(text, /[,\s]+/), trim).filter((tag) => !isEmpty(tag)),
+          _.map(_.split(text, /[,\s]+/), _.trim).filter(
+            (tag) => !_.isEmpty(tag),
+          ),
         )
       }
     />
@@ -91,8 +92,6 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [form] = Form.useForm<AgentFormValues>();
@@ -490,7 +489,6 @@ const ReadOnlyField: React.FC<ReadOnlyFieldProps> = ({
   value,
   placeholder,
 }) => {
-  'use memo';
   const hasValue = value !== undefined && value !== null && value !== '';
   return (
     <BAIFormItem label={label}>
@@ -508,8 +506,6 @@ interface ToolPermissionsTableProps {
 const ToolPermissionsTable: React.FC<ToolPermissionsTableProps> = ({
   permissions,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const entries = Object.entries(permissions);
 

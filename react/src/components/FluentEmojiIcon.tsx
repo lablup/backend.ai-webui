@@ -10,7 +10,7 @@ import React from 'react';
  * package (it pulled `antd`, `antd-style` and `@lobehub/ui` in behind it for
  * the sake of one URL-template function).
  */
-export type EmojiType = 'anim' | 'flat' | 'modern' | 'mono' | '3d';
+type EmojiType = 'anim' | 'flat' | 'modern' | 'mono' | '3d';
 
 const CUSTOM_CDN_URL = '/resources/fluentemoji/{type}/assets/{emoji}.{ext}';
 
@@ -39,7 +39,7 @@ function emojiToUnicode(emoji: string): string {
  * `anim` and `3d` are raster (`.webp`); the rest are `.svg` — same rule as
  * upstream, and the same rule the files in `resources/fluentemoji/` follow.
  */
-export function getFluentEmojiURL(emoji: string, config: { type: EmojiType }) {
+function getFluentEmojiURL(emoji: string, config: { type: EmojiType }) {
   const ext = config.type === 'anim' || config.type === '3d' ? 'webp' : 'svg';
   return CUSTOM_CDN_URL.replace('{emoji}', emojiToUnicode(emoji))
     .replace('{ext}', ext)

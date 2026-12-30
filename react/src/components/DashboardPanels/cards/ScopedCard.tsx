@@ -12,7 +12,7 @@ import MemberCard, { NoProjectText } from '../memberCards/MemberCard';
 import type { DashboardScope } from '../types';
 import React from 'react';
 
-export interface ScopedCardProps {
+interface ScopedCardProps {
   scope: DashboardScope;
   /** The title and tooltip on each page the card is on. */
   heading: Partial<
@@ -31,7 +31,6 @@ const ScopedCard: React.FC<ScopedCardProps> = ({
   fetchKey,
   children,
 }) => {
-  'use memo';
   const cardScope = resolveCardScope(scope);
   const { title, tooltip } = heading[cardScopeKind(scope)] ?? heading.project;
   return (

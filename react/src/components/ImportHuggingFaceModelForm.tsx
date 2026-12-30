@@ -6,6 +6,7 @@ import { ImportHuggingFaceModelFormWritableFoldersQuery } from '../__generated__
 import { App } from '../app-shim';
 import { Form, FormInstance, FormProps } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
+import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import {
   StartSessionWithDefaultValue,
@@ -33,7 +34,7 @@ import {
   useErrorMessageResolver,
   BAITextInput,
 } from 'backend.ai-ui';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import {
   RotateCw,
   CloudDownload,
@@ -156,8 +157,8 @@ const WRITABLE_FOLDER_LIMIT = 100;
 const WritableModelFolderSelect: React.FC<
   Omit<BAIScopedVFolderSelectProps, 'scope' | 'filter'> & { projectId?: string }
 > = ({ projectId, ref, onOpenChange, ...selectProps }) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [isOpen, setIsOpen] = useState(false);
   // Read the writable set once the popup opens or a value needs its label;
@@ -217,6 +218,7 @@ const WritableModelFolderSelect: React.FC<
         onOpenChange?.(open);
       }}
       scope={mountableVFolderScope(baiClient.user_uuid, projectId)}
+      personalProjectId={personalProject?.id}
       filter={{
         AND: [
           notDeletedVFolderFilter,
@@ -232,7 +234,6 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
   onRequestClose,
   ...formProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const app = App.useApp();

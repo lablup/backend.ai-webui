@@ -112,7 +112,6 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
   setDomainSettings,
   setPublicSettings,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { modal, message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();

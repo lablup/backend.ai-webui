@@ -37,7 +37,7 @@ interface ScopeRouteHandle {
   menuKey?: string;
 }
 
-export interface RouteScopeInfo {
+interface RouteScopeInfo {
   scope: RouteScope;
   featureKey: FeatureKey;
   projectName?: string;
@@ -165,7 +165,6 @@ export const rewriteProjectNameInPath = (
  * correctly even when parent layout routes also carry handles.
  */
 const useDeepestScopeHandle = (): ScopeRouteHandle | undefined => {
-  'use memo';
   const matches = useMatches();
   for (let i = matches.length - 1; i >= 0; i--) {
     const handle = matches[i]?.handle as ScopeRouteHandle | undefined;
@@ -181,7 +180,6 @@ const useDeepestScopeHandle = (): ScopeRouteHandle | undefined => {
  * to parsing the pathname. Defaults to `project`.
  */
 export const useRouteScope = (): RouteScope => {
-  'use memo';
   const handle = useDeepestScopeHandle();
   const location = useLocation();
   if (handle?.scope) {
@@ -196,7 +194,6 @@ export const useRouteScope = (): RouteScope => {
  * key. May be `undefined` when nothing matches.
  */
 export const useCurrentMenuKey = (): string | undefined => {
-  'use memo';
   const handle = useDeepestScopeHandle();
   const location = useLocation();
   if (handle?.menuKey) {
@@ -207,8 +204,7 @@ export const useCurrentMenuKey = (): string | undefined => {
 };
 
 /** The `:projectName` URL param of the current route, or `undefined` off project-scoped URLs. */
-export const useUrlProjectName = (): string | undefined => {
-  'use memo';
+const useUrlProjectName = (): string | undefined => {
   const matches = useMatches();
   // Find the deepest match that carries a `projectName` param. Router params
   // are already percent-decoded — decoding again would corrupt project names
@@ -232,7 +228,6 @@ export const useUrlProjectName = (): string | undefined => {
  * effect converges the atom to the URL).
  */
 export const useActiveProjectName = (): string | undefined => {
-  'use memo';
   const urlProjectName = useUrlProjectName();
   const currentProject = useCurrentProjectValue();
   return urlProjectName ?? currentProject.name ?? undefined;
@@ -264,7 +259,6 @@ export const useProjectPath = (): ((
   key: FeatureKey,
   opts?: ProjectPathOptions,
 ) => string) => {
-  'use memo';
   const scope = useRouteScope();
   const activeProjectName = useActiveProjectName();
 
@@ -277,7 +271,7 @@ export const useProjectPath = (): ((
   };
 };
 
-export interface SwitchProjectInput {
+interface SwitchProjectInput {
   projectId: string;
   projectName: string;
 }
@@ -300,7 +294,6 @@ export interface SwitchProjectInput {
  * `no-restricted-imports` rule in `react/eslint.config.js`.
  */
 export const useSwitchProject = (): ((info: SwitchProjectInput) => void) => {
-  'use memo';
   const routeScope = useRouteScope();
   const currentMenuKey = useCurrentMenuKey();
   const location = useLocation();

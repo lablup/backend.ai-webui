@@ -49,13 +49,14 @@ import {
 // FRONTIER (ticket 17): the launcher's form-visual core. The Form ENGINE and
 // `Form.Item` are self-hosted since ticket 34 (live again since ticket 35),
 // and every control and every piece of chrome below is Astryx now.
-import { Card } from '@lablup/ui-common/Card';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { VStack } from '@lablup/ui-common/Stack';
+import { VisuallyHidden } from '@lablup/ui-common/VisuallyHidden';
 import { useTheme } from '@lablup/ui-common/theme';
 import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAICard,
   BAIDynamicUnitInputNumberWithSlider,
   BAIFlex,
   BAIQuestionIconWithTooltip,
@@ -74,7 +75,7 @@ import React, {
   useDeferredValue,
   useEffect,
   useEffectEvent,
-  useTransition,
+  useId,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -100,7 +101,7 @@ export const RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: DeepPartial<ResourceAlloca
     agent: ['auto'],
   };
 
-export const isMinOversMaxValue = (min: number, max: number) => {
+const isMinOversMaxValue = (min: number, max: number) => {
   return min >= max;
 };
 
@@ -193,7 +194,7 @@ const ClusterModeSegmented: React.FC<{
   /** Injected by `Form.Item`. */
   onChange?: (value: string) => void;
 }> = ({ label, onValueChange, items, value, onChange }) => {
-  'use memo';
+  const id = useId();
   return (
     <BAISegmentedControl
       aria-label={label}
@@ -210,13 +211,19 @@ const ClusterModeSegmented: React.FC<{
         <BAISegmentedControlItem
           key={item.value}
           value={item.value}
+          // The help sentence describes the segment instead of joining its name.
+          aria-labelledby={`${id}-${item.value}-label`}
+          aria-describedby={`${id}-${item.value}-help`}
           label={
             <span {...stylex.props(clusterModeSegmentedStyles.label)}>
-              {item.label}
+              <span id={`${id}-${item.value}-label`}>{item.label}</span>
               <BAIQuestionIconWithTooltip
                 title={item.tooltip}
                 focusable={false}
               />
+              <VisuallyHidden id={`${id}-${item.value}-help`}>
+                {item.tooltip}
+              </VisuallyHidden>
             </span>
           }
         />
@@ -250,7 +257,6 @@ const ResourceAllocationFormItems: React.FC<
     useCurrentKeyPairResourcePolicyLazyLoadQuery();
 
   const [agentFetchKey, updateAgentFetchKey] = useUpdatableState('first');
-  const [isPendingAgentList, startAgentListTransition] = useTransition();
 
   const currentResourceGroupInForm =
     Form.useWatch(['resourceGroup'], {
@@ -315,7 +321,7 @@ const ResourceAllocationFormItems: React.FC<
       currentProjectName: project.name,
       currentProjectId: project.id,
       currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
-      currentResourceGroupFrgmtForLimit: currentResourceGroupInfo,
+      currentResourceGroupFrgmt: currentResourceGroupInfo,
       currentImage: currentImage,
       accessibleResourceGroupNames,
     });
@@ -384,11 +390,8 @@ const ResourceAllocationFormItems: React.FC<
     getSupportedAcceleratorTypes(ruleContext);
 
   // Writes what a rule decides and says whether anything was written.
-  const runRule = (
-    event: RuleEvent,
-    values = form.getFieldsValue(true),
-  ): boolean => {
-    const patch = applyRule(values, event, ruleContext);
+  const runRule = (event: RuleEvent): boolean => {
+    const patch = applyRule(form.getFieldsValue(true), event, ruleContext);
     if (_.isEmpty(patch)) return false;
     // `allocationPreset: null` clears the select; the form type only knows `string | undefined`.
     form.setFieldsValue(patch as Store);
@@ -566,10 +569,7 @@ const ResourceAllocationFormItems: React.FC<
           />
         </Form.Item>
       ) : null}
-      {/* MAPPING §5.1: antd `Card` -> Astryx `Card`, a bare container. This
-          call site passes no `title`/`extra`/`tabList`, so nothing needs
-          composing around it — only the bottom margin, which stays. */}
-      <Card style={{ marginBottom: token('--spacing-4') }}>
+      <BAICard padding={3} style={{ marginBottom: token('--spacing-4') }}>
         <Form.Item
           shouldUpdate={(prev, cur) =>
             prev.allocationPreset !== cur.allocationPreset
@@ -579,7 +579,8 @@ const ResourceAllocationFormItems: React.FC<
           {() => {
             return (
               // getFieldValue('allocationPreset') === 'custom' && (
-              <>
+              // One column: BAICard gaps its children; these items keep their margin.
+              <BAIFlex direction="column" align="stretch">
                 {resourceSlotsInRG?.cpu && (
                   <Form.Item
                     name={['resource', 'cpu']}
@@ -1281,11 +1282,11 @@ const ResourceAllocationFormItems: React.FC<
                     );
                   }}
                 </Form.Item>
-              </>
+              </BAIFlex>
             );
           }}
         </Form.Item>
-      </Card>
+      </BAICard>
       {/* TODO: Support cluster mode */}
       {enableAgentSelect && (
         <Form.Item
@@ -1311,10 +1312,7 @@ const ResourceAllocationFormItems: React.FC<
               {/* MAPPING §3.3: icon-only, no children -> `IconButton`, whose
                   required `label` finally names this refresh control. */}
               <IconButton
-                isLoading={isPendingAgentList}
-                onClick={() => {
-                  startAgentListTransition(() => updateAgentFetchKey());
-                }}
+                clickAction={() => updateAgentFetchKey()}
                 icon={<RotateCw size="1em" />}
                 label={t('button.Refresh')}
                 tooltip={t('button.Refresh')}

@@ -15,11 +15,11 @@ export const SESSION_CAP = 100;
 export const MAX_UNITS_PER_SESSION = 256;
 
 export const sessionGridModeValues = ['resource', 'kernel'] as const;
-export type SessionGridMode = (typeof sessionGridModeValues)[number];
+type SessionGridMode = (typeof sessionGridModeValues)[number];
 export const sessionGridMemUnitValues = ['1', '2', '4', '8'] as const;
-export type SessionGridMemUnit = (typeof sessionGridMemUnitValues)[number];
+type SessionGridMemUnit = (typeof sessionGridMemUnitValues)[number];
 export const sessionGridLayoutValues = ['serpentine', 'wordwrap'] as const;
-export type SessionGridLayout = (typeof sessionGridLayoutValues)[number];
+type SessionGridLayout = (typeof sessionGridLayoutValues)[number];
 
 /**
  * The grid's five view settings as one value. `SessionResourceGrid` keeps them
@@ -44,11 +44,7 @@ export const DEFAULT_SESSION_GRID_VIEW: SessionGridViewParams = {
 };
 
 /** Statuses whose kernels report meaningful live_stat. */
-export const LIVE_SESSION_STATUSES = [
-  'RUNNING',
-  'RUNNING_DEGRADED',
-  'TERMINATING',
-];
+const LIVE_SESSION_STATUSES = ['RUNNING', 'RUNNING_DEGRADED', 'TERMINATING'];
 
 /**
  * Statuses before the session's allocation becomes real. Status-based on
@@ -56,7 +52,7 @@ export const LIVE_SESSION_STATUSES = [
  * while PENDING, and released (terminated) sessions empty occupied_slots
  * again — so the occupied map alone can neither confirm nor deny.
  */
-export const NOT_YET_ALLOCATED_SESSION_STATUSES = [
+const NOT_YET_ALLOCATED_SESSION_STATUSES = [
   'PENDING',
   'SCHEDULED',
   'PREPARING',
@@ -178,25 +174,25 @@ export const utilizationFill = (
     ? fills.noData
     : fills.bins[utilizationBinIndex(pct)];
 
-export interface SessionGridUnit {
+interface SessionGridUnit {
   color: string;
   /** 0..1 partial fill (fractional accelerator share). */
   fraction?: number;
 }
 
-export interface SessionGridKernelInput {
+interface SessionGridKernelInput {
   status: string;
   liveStat: SessionLiveStats;
 }
 
-export interface SessionGridUnitsInput {
+interface SessionGridUnitsInput {
   status: string;
   slots: SlotMap;
   liveStat: SessionLiveStats;
   kernels: ReadonlyArray<SessionGridKernelInput>;
 }
 
-export interface SessionGridUnitsOptions {
+interface SessionGridUnitsOptions {
   mode: SessionGridMode;
   /**
    * Resource mode: the selection to quantize and color by — a slot key

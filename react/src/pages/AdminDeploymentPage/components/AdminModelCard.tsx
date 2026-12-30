@@ -49,6 +49,7 @@ import {
   useBAILogger,
   type BAITableSettings,
   BAICheckboxInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -73,22 +74,6 @@ interface BulkDeleteFailure {
   name: string;
   message: string;
 }
-
-const availableModelCardSorterKeys = [
-  'name',
-  'created_at',
-  // Opened by 26.9.0 (backend #14811).
-  'title',
-  'category',
-  'task',
-  'access_level',
-  'project_id',
-] as const;
-
-export const availableModelCardSorterValues = [
-  ...availableModelCardSorterKeys,
-  ...availableModelCardSorterKeys.map((key) => `-${key}` as const),
-] as const;
 
 export const AdminModelCardQuery = graphql`
   query AdminModelCardQuery(
@@ -144,7 +129,7 @@ export const AdminModelCardQuery = graphql`
   }
 `;
 
-export interface AdminModelCardProps {
+interface AdminModelCardProps {
   queryRef: PreloadedQuery<AdminModelCardQueryType>;
   /** The user's conditions, without the page's domain scoping. */
   filter?: ModelCardV2Filter;
@@ -161,10 +146,9 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
   onReload,
   tableSettings,
 }) => {
-  'use memo';
-
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { token } = useTheme();
   const { logger } = useBAILogger();
   const { upsertNotification } = useSetBAINotification();
@@ -725,7 +709,9 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                 },
                 onError: (error) => {
                   logger.error(error);
-                  message.error(error?.message || t('general.ErrorOccurred'));
+                  message.error(
+                    getErrorMessage(error, t('general.ErrorOccurred')),
+                  );
                   reject();
                 },
               });
@@ -845,7 +831,9 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
               },
               onError: (error) => {
                 logger.error(error);
-                reportBulkDeleteRejected(error?.message);
+                reportBulkDeleteRejected(
+                  getErrorMessage(error, t('general.ErrorOccurred')),
+                );
                 closeBulkDelete();
                 resolve();
               },

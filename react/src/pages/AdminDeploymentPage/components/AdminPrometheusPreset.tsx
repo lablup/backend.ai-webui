@@ -23,6 +23,7 @@ import {
   BAIUnmountAfterClose,
   type BAITableSettings,
   isValidUUID,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -62,7 +63,7 @@ export const AdminPrometheusPresetQuery = graphql`
 
 type DeletingPresetTarget = { entityId: string; name: string };
 
-export interface AdminPrometheusPresetProps {
+interface AdminPrometheusPresetProps {
   queryRef: PreloadedQuery<AdminPrometheusPresetQueryType>;
   onReload: (
     variables: AdminPrometheusPresetQueryType['variables'],
@@ -76,9 +77,9 @@ const AdminPrometheusPreset = ({
   onReload,
   tableSettings,
 }: AdminPrometheusPresetProps) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const [isOpenEditorModal, setIsOpenEditorModal] = useState(false);
   const [editingPreset, setEditingPreset] =
@@ -156,6 +157,7 @@ const AdminPrometheusPreset = ({
                   fallback={
                     <BAISelect
                       loading
+                      disabled
                       label={t('prometheusQueryPreset.Category')}
                       isLabelHidden
                       style={{ width: '100%' }}
@@ -282,7 +284,7 @@ const AdminPrometheusPreset = ({
               onReload(queryRef.variables, { fetchPolicy: 'network-only' });
             },
             onError: (error) => {
-              message.error(error.message);
+              message.error(getErrorMessage(error));
             },
           });
         }}

@@ -4,7 +4,8 @@
  */
 import { useSuspendedBackendaiClient } from '.';
 import { useModelStoreProjectQuery } from '../__generated__/useModelStoreProjectQuery.graphql';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { useRefreshedLazyLoadQuery } from 'backend.ai-ui';
+import { graphql } from 'react-relay';
 
 /**
  * Returns the id and name of the caller's active MODEL_STORE project, or nulls
@@ -12,11 +13,10 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  * caller's project memberships.
  */
 export const useModelStoreProject = () => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const userId: string = baiClient.user_uuid;
 
-  const data = useLazyLoadQuery<useModelStoreProjectQuery>(
+  const data = useRefreshedLazyLoadQuery<useModelStoreProjectQuery>(
     graphql`
       query useModelStoreProjectQuery($userId: UUID!) {
         scopedProjectsV2(
@@ -36,9 +36,6 @@ export const useModelStoreProject = () => {
       }
     `,
     { userId },
-    {
-      fetchPolicy: 'store-or-network',
-    },
   );
 
   const modelStoreProject =

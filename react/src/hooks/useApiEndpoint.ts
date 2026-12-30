@@ -16,6 +16,7 @@ import { useMemo } from 'react';
 export const useApiEndpoint = (): string => {
   const loginConfig = useAtomValue(loginConfigState);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- reads localStorage; must be read again only when the login config changes
   return useMemo(() => {
     // First, try localStorage (most reliable source after login)
     const stored = localStorage.getItem('backendaiwebui.api_endpoint');

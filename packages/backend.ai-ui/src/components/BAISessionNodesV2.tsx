@@ -148,7 +148,6 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
   showLabelsByDefault = false,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const isLabelable = useIsLabelableEntityType('session');
 

@@ -21,7 +21,7 @@ export type ReplicaStatus =
   | 'TERMINATED'
   | 'FAILED_TO_START';
 
-export interface ReplicaStatusBadgeProps {
+interface ReplicaStatusBadgeProps {
   /**
    * Replica health/lifecycle state.
    * Health states: `HEALTHY`, `UNHEALTHY`, `DEGRADED`, `NOT_CHECKED`.
@@ -53,7 +53,6 @@ const ReplicaStatusBadge: React.FC<ReplicaStatusBadgeProps> = ({
   status,
   showTooltip = true,
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const i18nKey = replicaStatusI18nKey[status];

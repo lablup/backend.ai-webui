@@ -23,8 +23,6 @@ import { useEffect } from 'react';
  * (e.g. `storage_volume_list`) as soon as they run (FR-3892).
  */
 export function useAutoDiagnostics(): void {
-  'use memo';
-
   const setDiagnosticsBadgeSeverity = useSetAtom(diagnosticsBadgeSeverityAtom);
 
   // Reuse existing diagnostics hooks to avoid duplicating API requests

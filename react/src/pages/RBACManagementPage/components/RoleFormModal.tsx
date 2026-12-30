@@ -31,20 +31,31 @@ import {
   BAICheckboxInput,
   BAITextArea,
   BAITextInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
+
+export const RoleFormPermissionMatrixQuery = graphql`
+  query RoleFormModalPermissionMatrixQuery {
+    rbacPermissionMatrix {
+      scopeType
+    }
+  }
+`;
 
 // Scope types with a scope-id picker, in the uppercase spelling of the retired
 // `RBACElementType` enum; managers >= 26.9.0 report them lowercase.
-export const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
+const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
   // Scope ID select implemented
   'DOMAIN',
   'PROJECT',
@@ -99,7 +110,6 @@ type ScopeIdBranchProps = Omit<ScopeIdSelectProps, 'scopeType'> & {
 };
 
 const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
-  'use memo';
   const queryRef = useLazyLoadQuery<RoleFormModalResourceGroupQuery>(
     graphql`
       query RoleFormModalResourceGroupQuery {
@@ -113,14 +123,13 @@ const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
 };
 
 /** True for the DOMAIN scope, whose id is the signed-in domain and is never shown. */
-export const isDomainScopeType = (scopeType?: string) =>
+const isDomainScopeType = (scopeType?: string) =>
   scopeType?.toUpperCase() === 'DOMAIN';
 
-export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
+const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   scopeType: rawScopeType,
   ...selectProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const scopeType = rawScopeType?.toUpperCase();
   const { id: domainId } = useCurrentDomain();
@@ -255,34 +264,29 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
 };
 
 interface RoleFormModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<RoleFormModalPermissionMatrixQuery>;
   roleNodeFrgmt?: RoleFormModalFragment$key | null;
   onRequestClose: (success: boolean) => void;
 }
 
 const RoleFormModal: React.FC<RoleFormModalProps> = ({
+  queryRef,
   roleNodeFrgmt,
   onRequestClose,
   ...baiModalProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const [form] = Form.useForm();
   const scopeType = Form.useWatch('scopeType', form) as string | undefined;
   const currentDomain = useCurrentDomain();
 
   const { rbacPermissionMatrix } =
-    useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
-      graphql`
-        query RoleFormModalPermissionMatrixQuery {
-          rbacPermissionMatrix {
-            scopeType
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network' },
+    usePreloadedQuery<RoleFormModalPermissionMatrixQuery>(
+      RoleFormPermissionMatrixQuery,
+      queryRef,
     );
 
   // The scope types the manager reports, in its own spelling, that have a
@@ -406,14 +410,17 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
               onRequestClose(true);
             },
             onError: (error) => {
-              const errorMessage = error?.message || '';
+              const errorMessage = getErrorMessage(
+                error,
+                t('general.ErrorOccurred'),
+              );
               if (isDuplicateError(errorMessage)) {
                 form.setFields([
                   { name: 'name', errors: [t('rbac.DuplicateRoleName')] },
                 ]);
               } else {
                 logger.error(error);
-                message.error(errorMessage || t('general.ErrorOccurred'));
+                message.error(errorMessage);
               }
             },
           });
@@ -450,14 +457,17 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
               onRequestClose(true);
             },
             onError: (error) => {
-              const errorMessage = error?.message || '';
+              const errorMessage = getErrorMessage(
+                error,
+                t('general.ErrorOccurred'),
+              );
               if (isDuplicateError(errorMessage)) {
                 form.setFields([
                   { name: 'name', errors: [t('rbac.DuplicateRoleName')] },
                 ]);
               } else {
                 logger.error(error);
-                message.error(errorMessage || t('general.ErrorOccurred'));
+                message.error(errorMessage);
               }
             },
           });

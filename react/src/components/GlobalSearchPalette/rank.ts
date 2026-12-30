@@ -7,7 +7,7 @@ import Fuse from 'fuse.js';
 import * as _ from 'lodash-es';
 
 /** Field weights from the matching/ranking contract. */
-export const FIELD_WEIGHTS = {
+const FIELD_WEIGHTS = {
   page: 1,
   tab: 0.8,
   settingItem: 0.8,
@@ -212,7 +212,7 @@ const scoreFields = (
   );
 };
 
-export interface RankHitsOptions {
+interface RankHitsOptions {
   t: HitTranslator;
   tEn: HitTranslator;
   /** Hit ids selected recently; their rows get a small boost. */

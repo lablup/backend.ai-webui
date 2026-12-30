@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import type { Result } from 'relay-runtime';
 
 /** The error codes a field or request the viewer may not read comes back with. */
-export const PERMISSION_DENIED_CODES: ReadonlyArray<string> = [
+const PERMISSION_DENIED_CODES: ReadonlyArray<string> = [
   'permission_access_forbidden',
   'user_auth_forbidden',
 ];
@@ -89,7 +89,7 @@ export const readPrimary = <T,>(result: Caught<T>): T | null => {
 };
 
 /** A secondary field (an extra count, a previous range): `denied` makes the card show "-". */
-export interface SecondaryValue<T> {
+interface SecondaryValue<T> {
   value: T | null;
   denied: boolean;
 }
@@ -100,14 +100,8 @@ export const readSecondary = <T,>(result: Caught<T>): SecondaryValue<T> => {
   return { value: null, denied: isPermissionDenied(result.errors) };
 };
 
-/** A count, or "-" when any part it is made of is denied. */
-export const formatDeniable = (
-  value: number | string | null | undefined,
-  denied: boolean,
-): number | string => (denied ? '-' : (value ?? 0));
-
 /** Denied panel ids and their codes, for one page scope (`dashboardScopeKey`). */
-export interface DeniedPanelsState {
+interface DeniedPanelsState {
   scopeKey: string | null;
   panels: ReadonlyMap<string, string>;
 }
@@ -140,7 +134,6 @@ const DENIED_PANELS_SUBSCRIBER = 'denied-panels';
  * so a permission granted since shows again; each panel is logged once.
  */
 export const useDeniedPanels = () => {
-  'use memo';
   const { logger } = useBAILogger();
   const scheduler = useDashboardRefreshScheduler();
   const [state, setState] = useState<DeniedPanelsState>({
@@ -184,7 +177,7 @@ export const DeniedPanelsContext = createContext<
   ((panelId: string, code: string) => void) | null
 >(null);
 
-export interface PanelPermission {
+interface PanelPermission {
   panelId: string;
   /**
    * The notice a denied card shows in its body instead of being hidden: when a
@@ -215,7 +208,6 @@ export const deniedNoticeKeyOf = ({
 };
 
 const DeniedPanelBody: React.FC<{ code: string }> = ({ code }) => {
-  'use memo';
   const { t } = useTranslation();
   const permission = use(PanelPermissionContext);
   const report = use(DeniedPanelsContext);
@@ -231,7 +223,7 @@ const DeniedPanelBody: React.FC<{ code: string }> = ({ code }) => {
   );
 };
 
-export interface PanelPermissionBoundaryProps {
+interface PanelPermissionBoundaryProps {
   /** A change in any of these renders the card again, such as a new header pick. */
   resetKeys?: Array<unknown>;
   /** Wraps the notice when the boundary sits outside the card's own frame. */

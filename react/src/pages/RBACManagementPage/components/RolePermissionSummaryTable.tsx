@@ -33,7 +33,7 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
  */
 const PERMISSION_FETCH_LIMIT = 500;
 
-export interface RolePermissionSummaryTableProps {
+interface RolePermissionSummaryTableProps {
   roleNodeFrgmt: RolePermissionSummaryTableFragment$key;
   /** The role's scope, resolved by the drawer content (it selects `scope`
    *  once for both; a second selection would ride the role list query). */
@@ -50,7 +50,6 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
   scopeName,
   scopeId,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
 
@@ -182,7 +181,10 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
         failures.push({
           entityType,
           bit,
-          message: reasonMessage(grantResult.reason),
+          message: reasonMessage(
+            grantResult.reason,
+            t('general.ErrorOccurred'),
+          ),
         }),
       );
     }
@@ -205,7 +207,10 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
         failures.push({
           entityType,
           bit,
-          message: reasonMessage(revokeResult.reason),
+          message: reasonMessage(
+            revokeResult.reason,
+            t('general.ErrorOccurred'),
+          ),
         }),
       );
     }

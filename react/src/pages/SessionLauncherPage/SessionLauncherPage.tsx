@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../app-shim';
-import DatePickerISO from '../../components/DatePickerISO';
+import DatePickerISO, {
+  type DatePickerISOProps,
+} from '../../components/DatePickerISO';
 import EnvVarFormList, {
   sanitizeSensitiveEnv,
   EnvVarFormListValue,
@@ -34,6 +36,7 @@ import { useWebUILocation, useWebUINavigate } from '../../hooks';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroupState,
+  useResourceGroupStatusForCurrentProject,
 } from '../../hooks/useCurrentProject';
 import { useRecentSessionHistory } from '../../hooks/useRecentSessionHistory';
 import { useStartSession } from '../../hooks/useStartSession';
@@ -229,7 +232,6 @@ const StepCard: React.FC<{
   hidden?: boolean;
   children?: React.ReactNode;
 }> = ({ title, hidden, children }) => {
-  'use memo';
   return (
     <BAICard title={title} style={{ display: hidden ? 'none' : undefined }}>
       {children}
@@ -247,6 +249,8 @@ const SessionLauncherPageContent: React.FC<{
   prefillId: string | null;
   formHandleRef: React.RefObject<LauncherFormHandle | null>;
 }> = ({ prefillId, formHandleRef }) => {
+  // Reads form values and errors during render, which the compiler would cache.
+  'use no memo';
   const app = App.useApp();
   const { logger } = useBAILogger();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -261,6 +265,10 @@ const SessionLauncherPageContent: React.FC<{
   // not resolvable (general pages always have one once login completes).
   const currentProject = useCurrentProjectValue();
   const currentProjectContext = toProjectContext(currentProject);
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
+  const isResourceGroupMissing = resourceGroupStatus.isMissing;
+  const isLaunchBlocked =
+    resourceGroupStatus.isLoading || resourceGroupStatus.isMissing;
   if (!currentProjectContext) {
     throw new Error('Project ID is required for ResourceAllocationFormItems');
   }
@@ -347,6 +355,12 @@ const SessionLauncherPageContent: React.FC<{
   const screens = useBAIBreakpoint();
 
   const [form] = Form.useForm<SessionLauncherFormValue>();
+  // The typed date the schedule field rejected, so the form does not hold it.
+  const scheduleEntryErrorRef =
+    useRef<
+      Parameters<NonNullable<DatePickerISOProps['onEntryErrorChange']>>[0]
+    >(null);
+  const [scheduleFieldKey, setScheduleFieldKey] = useState(0);
 
   useEffect(() => {
     formHandleRef.current = { prefillId, form };
@@ -355,12 +369,13 @@ const SessionLauncherPageContent: React.FC<{
     };
   }, [form, prefillId, formHandleRef]);
 
-  useEffect(() => {
+  const validateQueryParams = useEffectEvent(() => {
     if (!_.isEmpty(formValuesFromQueryParams)) {
       form.validateFields().catch(() => {});
     }
-    // Run this memo only for the first time
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    validateQueryParams();
   }, []);
 
   const validateSilently = useEffectEvent(() => {
@@ -381,6 +396,7 @@ const SessionLauncherPageContent: React.FC<{
     };
   }, []);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- the compiler skips this component; the form would get a new initialValues object on every render
   const mergedInitialValues: SessionLauncherFormValue = useMemo(() => {
     return _.merge(
       {},
@@ -391,9 +407,11 @@ const SessionLauncherPageContent: React.FC<{
   }, [defaultFormValues, formValuesFromQueryParams]);
 
   // ScrollTo top when step is changed
-  useEffect(() => {
+  const scrollToContentTop = useEffectEvent(() => {
     mainContentDivRef.current?.scrollTo(0, 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    scrollToContentTop();
   }, [currentStep]);
 
   // before initialFormValues is set, use getFieldValue and useWatch will return undefined
@@ -689,7 +707,10 @@ const SessionLauncherPageContent: React.FC<{
                                 'batch',
                                 'scheduleDate',
                               ]);
-                              if (scheduleDate) {
+                              if (
+                                scheduleDate &&
+                                !scheduleEntryErrorRef.current
+                              ) {
                                 if (dayjs(scheduleDate).isBefore(dayjs())) {
                                   if (
                                     form.getFieldError([
@@ -780,11 +801,25 @@ const SessionLauncherPageContent: React.FC<{
                                                     _rule,
                                                     value,
                                                   ) => {
+                                                    const entryError =
+                                                      scheduleEntryErrorRef.current;
                                                     if (
-                                                      value &&
-                                                      dayjs(value).isBefore(
-                                                        dayjs(),
-                                                      )
+                                                      entryError &&
+                                                      entryError.kind !==
+                                                        'unavailable'
+                                                    ) {
+                                                      return Promise.reject(
+                                                        t(
+                                                          'credential.ErrorInvalidValue',
+                                                        ),
+                                                      );
+                                                    }
+                                                    if (
+                                                      entryError ||
+                                                      (value &&
+                                                        dayjs(value).isBefore(
+                                                          dayjs(),
+                                                        ))
                                                     ) {
                                                       return Promise.reject(
                                                         t(
@@ -798,6 +833,8 @@ const SessionLauncherPageContent: React.FC<{
                                               ]}
                                             >
                                               <DatePickerISO
+                                                // The field keeps rejected text when disabled or given a new time on the same day.
+                                                key={`${scheduleFieldKey}-${disabled}`}
                                                 disabled={disabled}
                                                 showTime
                                                 localFormat
@@ -805,6 +842,15 @@ const SessionLauncherPageContent: React.FC<{
                                                   return value.isBefore(
                                                     dayjs().startOf('day'),
                                                   );
+                                                }}
+                                                onEntryErrorChange={(error) => {
+                                                  scheduleEntryErrorRef.current =
+                                                    error;
+                                                  form
+                                                    .validateFields([
+                                                      ['batch', 'scheduleDate'],
+                                                    ])
+                                                    .catch(() => {});
                                                 }}
                                               />
                                             </Form.Item>
@@ -1333,11 +1379,13 @@ const SessionLauncherPageContent: React.FC<{
                     {currentStep === steps.length - 1 ? (
                       <Tooltip
                         content={
-                          hasError
-                            ? t('session.launcher.PleaseCompleteForm')
-                            : undefined
+                          isResourceGroupMissing
+                            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+                            : hasError
+                              ? t('session.launcher.PleaseCompleteForm')
+                              : undefined
                         }
-                        isEnabled={hasError}
+                        isEnabled={hasError || isResourceGroupMissing}
                       >
                         {/* antd `Space.Compact` + Dropdown split button ->
                             Astryx ButtonGroup + DropdownMenu (MAPPING.md
@@ -1346,7 +1394,7 @@ const SessionLauncherPageContent: React.FC<{
                           <Button
                             variant="primary"
                             icon={<CirclePlay size="1em" />}
-                            isDisabled={hasError}
+                            isDisabled={hasError || isLaunchBlocked}
                             label={t('session.launcher.Launch')}
                             clickAction={() => performLaunch(1)}
                           />
@@ -1356,7 +1404,7 @@ const SessionLauncherPageContent: React.FC<{
                               variant: 'primary',
                               icon: <Ellipsis size="1em" />,
                               isIconOnly: true,
-                              isDisabled: hasError,
+                              isDisabled: hasError || isLaunchBlocked,
                               label: t(
                                 'session.launcher.LaunchMultipleSessions',
                               ),
@@ -1484,6 +1532,8 @@ const SessionLauncherPageContent: React.FC<{
           if (formValue) {
             const fieldsValue = launcherValueFromHistory(formValue);
             form.setFieldsValue(fieldsValue as SessionLauncherFormData);
+            scheduleEntryErrorRef.current = null;
+            setScheduleFieldKey((prev) => prev + 1);
             setCurrentStep(steps.length - 1);
             form.validateFields().catch(() => {});
           }
@@ -1516,7 +1566,6 @@ export { ResourceNumbersOfSession };
  * fresh form, exactly as loading its URL would.
  */
 const SessionLauncherPage: React.FC = () => {
-  'use memo';
   const { pathname, search } = useWebUILocation();
   const webuiNavigate = useWebUINavigate();
   const isWebMCPActive = useBAIWebMCPActive();

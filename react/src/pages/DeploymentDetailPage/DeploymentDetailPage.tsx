@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddRevisionModalPresetCountQuery } from '../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
@@ -25,6 +26,7 @@ import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/We
 import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAddRevisionModal, {
+  DeploymentAddRevisionQuery,
   type DeploymentAddRevisionModalCreatedRevision,
 } from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
@@ -62,7 +64,7 @@ import React, {
   useTransition,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useQueryLoader } from 'react-relay';
 import { useLocation, useParams } from 'react-router-dom';
 
 // Poll interval (ms) for refreshing the page query while a revision rollout is
@@ -145,7 +147,6 @@ const scrollToSectionWhenSettled = (
 };
 
 const DeploymentDetailPage: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [currentUser] = useCurrentUserInfo();
@@ -184,8 +185,12 @@ const DeploymentDetailPage: React.FC = () => {
   const [replicaFetchKey, updateReplicaFetchKey] = useFetchKey();
   const [
     addRevisionOpen,
-    { setLeft: closeAddRevision, setRight: openAddRevision },
+    { setLeft: closeAddRevision, setRight: showAddRevision },
   ] = useToggle(false);
+  const [presetCountQueryRef, loadPresetCount, disposePresetCount] =
+    useQueryLoader<DeploymentAddRevisionModalPresetCountQuery>(
+      DeploymentAddRevisionQuery,
+    );
   // Lifted here so the "Private deployment" alert can open the same
   // create-access-token modal that DeploymentAccessTokensCard owns — the alert
   // CTA and the section's "+" button share one flow.
@@ -425,6 +430,13 @@ const DeploymentDetailPage: React.FC = () => {
         ? t('deployment.accessToken.EndpointNotIssuedYet')
         : undefined;
 
+  // Call inside a transition (a button's `action`, a modal's `onOk`): the modal
+  // suspends on the count, which would blank the page outside one.
+  const openAddRevision = async () => {
+    loadPresetCount({}, { fetchPolicy: 'network-only' });
+    showAddRevision();
+  };
+
   const handleRefetch = () => {
     startRefetchTransition(() => updateFetchKey());
   };
@@ -434,6 +446,7 @@ const DeploymentDetailPage: React.FC = () => {
     createdRevision?: DeploymentAddRevisionModalCreatedRevision | null,
   ) => {
     closeAddRevision();
+    disposePresetCount();
     if (success) {
       // Open the detail drawer for the revision that was just created so the
       // user immediately sees the persisted configuration (FR-3005). The
@@ -544,12 +557,7 @@ const DeploymentDetailPage: React.FC = () => {
             <BAIButton
               type="primary"
               icon={<PlusIcon />}
-              // `action` (not `onClick`) wraps the open state update in
-              // `startTransition` so the page stays interactive while
-              // the modal mounts.
-              action={async () => {
-                openAddRevision();
-              }}
+              action={openAddRevision}
             >
               {t('deployment.AddRevision')}
             </BAIButton>
@@ -639,7 +647,7 @@ const DeploymentDetailPage: React.FC = () => {
           cancelText={t('button.Later')}
           onOk={() => {
             setFirstRevisionPromptFor(null);
-            openAddRevision();
+            return openAddRevision();
           }}
           onCancel={() => setFirstRevisionPromptFor(null)}
         >
@@ -657,18 +665,16 @@ const DeploymentDetailPage: React.FC = () => {
           </BAIFlex>
         </BAIModal>
       </BAIUnmountAfterClose>
-      {/* No page-level Suspense boundary needed: the modal renders its chrome
-          from a non-suspending `useFragment` and each lazy `*Select` (model
-          folder / preset / runtime variant) catches its own suspense at the
-          `Form.Item` level with a skeleton, so opening the modal never blanks
-          this region. */}
-      <BAIUnmountAfterClose>
+      {/* No Suspense boundary here: every opener runs in a transition, and
+          each lazy `*Select` inside the modal has its own boundary. */}
+      {presetCountQueryRef != null && (
         <DeploymentAddRevisionModal
           open={addRevisionOpen}
+          queryRef={presetCountQueryRef}
           onRequestClose={handleAddRevisionRequestClose}
           deploymentFrgmt={deployment}
         />
-      </BAIUnmountAfterClose>
+      )}
       {/* Detail drawer auto-opened right after a revision is created. It
           renders from the mutation response fragment held in
           `createdRevisionFrgmt`, independent of the configuration section's
@@ -691,7 +697,6 @@ const DeploymentDetailPage: React.FC = () => {
  * the visual treatment is consistent across error states.
  */
 const DeploymentInaccessibleResult: React.FC = () => {
-  'use memo';
   const { t } = useTranslation();
   const webuiNavigate = useWebUINavigate();
   const { firstAvailableMenuItem } = useWebUIMenuItems();

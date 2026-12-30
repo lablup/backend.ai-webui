@@ -33,7 +33,7 @@ const availablePrometheusQueryPresetSorterKeys = [
   'updatedAt',
 ] as const;
 
-export const availablePrometheusQueryPresetSorterValues = [
+const availablePrometheusQueryPresetSorterValues = [
   ...availablePrometheusQueryPresetSorterKeys,
   ...availablePrometheusQueryPresetSorterKeys.map((key) => `-${key}` as const),
 ] as const;
@@ -65,7 +65,6 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
   onChangeOrder,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
 
   const presets = useFragment(

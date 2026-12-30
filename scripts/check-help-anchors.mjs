@@ -8,7 +8,8 @@
  * Nothing tied that table to the manual, so a renamed heading silently turned
  * the button into a no-op scroll. This checker resolves each entry against the
  * published manual sources in `packages/backend.ai-webui-docs/src/{en,ko,ja,th}`
- * and exits 1 on a dead page or anchor in any shipped language.
+ * and exits 1 on a dead page or anchor in any shipped language. It checks the
+ * links of the manual's first page (`src/<lang>/welcome.yaml`) the same way.
  *
  * Anchor ids are replicated from backend.ai-docs-toolkit, which is TypeScript
  * and ships no build output in this workspace, so it cannot be imported from a
@@ -272,6 +273,37 @@ export function buildManualIndex({
   return index;
 }
 
+// ── First page ────────────────────────────────────────────────────────
+
+/**
+ * Links of `src/<lang>/welcome.yaml` that resolve to no page or anchor. The
+ * site build leaves such an item out of the first page with a warning only.
+ */
+export function checkWelcomeLinks(yamlText, index) {
+  const pages = new Map([...index.values()].map((p) => [p.navPath, p]));
+  const problems = [];
+  for (const [, link] of yamlText.matchAll(/\blink:\s*["']?([^\s"',}]+)/g)) {
+    if (/^https:\/\//i.test(link)) continue;
+    // The home page is always there.
+    if (/^(\.\/)?index\.md$/i.test(link)) continue;
+    const [navPath, rawAnchor] = link.split("#");
+    let anchor = rawAnchor;
+    try {
+      anchor = rawAnchor && decodeURIComponent(rawAnchor);
+    } catch {
+      // Not percent-encoded: the anchor is the text as written.
+    }
+    const page = pages.get(navPath);
+    const found =
+      page &&
+      (!anchor ||
+        page.anchors.has(anchor) ||
+        page.anchors.has(`${slugFromNavPath(navPath)}-${anchor}`));
+    if (!found) problems.push(`welcome.yaml → ${link}: no such page or anchor`);
+  }
+  return problems;
+}
+
 // ── Resolution ────────────────────────────────────────────────────────
 
 /** Human-readable label for an entry, for the failure list. */
@@ -326,7 +358,19 @@ function main() {
   console.log(
     `Checked ${entries.length} help-anchor entries against published manual pages (${pageCounts}).`,
   );
-  if (problems.length === 0) return 0;
+  const welcomeProblems = DOCS_LANGUAGES.flatMap((lang) => {
+    const file = path.join(DOCS_ROOT, lang, "welcome.yaml");
+    if (!fs.existsSync(file)) return [];
+    return checkWelcomeLinks(
+      fs.readFileSync(file, "utf8"),
+      indexes.get(lang),
+    ).map((message) => `[${lang}] ${message}`);
+  });
+  if (welcomeProblems.length > 0) {
+    console.log(`\n${welcomeProblems.length} dead link(s) on the first page:`);
+    for (const message of welcomeProblems) console.log(`  ${message}`);
+  }
+  if (problems.length === 0) return welcomeProblems.length > 0 ? 1 : 0;
 
   console.log(`\n${problems.length} dead help target(s):`);
   for (const problem of problems) console.log(`  ${problem.message}`);

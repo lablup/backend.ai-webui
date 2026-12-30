@@ -21,11 +21,12 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   useIsLabelableEntityType,
+  BAISkeleton,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -35,7 +36,7 @@ export type DeploymentPresetNodeInList = NonNullable<
 
 const availablePresetSorterKeys = ['name', 'rank', 'createdAt'] as const;
 
-export const availablePresetSorterValues = [
+const availablePresetSorterValues = [
   ...availablePresetSorterKeys,
   ...availablePresetSorterKeys.map((key) => `-${key}` as const),
 ] as const;
@@ -72,7 +73,6 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
   onLabelClick,
   ...tableProps
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('deployment_preset');
 
@@ -276,12 +276,14 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         key: 'labels',
         title: t('entityLabel.Labels'),
         render: (_value: unknown, record: DeploymentPresetNodeInList) => (
-          <BAIEntityLabelTargetCell
-            entityType="deployment_preset"
-            entityId={record.entityId}
-            name={record.name}
-            onLabelClick={onLabelClick}
-          />
+          <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+            <BAIEntityLabelTargetCell
+              entityType="deployment_preset"
+              entityId={record.entityId}
+              name={record.name}
+              onLabelClick={onLabelClick}
+            />
+          </Suspense>
         ),
       },
     ]),

@@ -25,7 +25,7 @@ interface SettingsFormValues {
   range?: string;
 }
 
-export interface PanelSettingsModalProps {
+interface PanelSettingsModalProps {
   open: boolean;
   /** The card's title, shown in the modal title. */
   title: string;
@@ -47,7 +47,6 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
   onRequestClose,
   afterClose,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const [form] = Form.useForm<SettingsFormValues>();
   // The page's allowed groups, never the header's (ADR 0027).

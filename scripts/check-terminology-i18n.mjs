@@ -282,7 +282,8 @@ function maskRun(s) {
 }
 
 /**
- * List *.md files under `dir` recursively, sorted for deterministic output.
+ * List *.md files and the first page (welcome.yaml) under `dir` recursively,
+ * sorted for deterministic output.
  * Returns [] when the directory is absent — a missing docs package must degrade
  * to "nothing to scan", never crash the harness.
  * @param {string} dir
@@ -299,7 +300,7 @@ function listMarkdownFiles(dir, out = []) {
   for (const e of [...entries].sort((a, b) => a.name.localeCompare(b.name))) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) listMarkdownFiles(p, out);
-    else if (e.name.endsWith(".md")) out.push(p);
+    else if (e.name.endsWith(".md") || e.name === "welcome.yaml") out.push(p);
   }
   return out;
 }
@@ -1631,5 +1632,6 @@ const invokedPath = (() => {
   }
 })();
 if (invokedPath === __filename) {
-  process.exit(main());
+  // Not process.exit(): it drops output a pipe has not taken yet (#11784).
+  process.exitCode = main();
 }

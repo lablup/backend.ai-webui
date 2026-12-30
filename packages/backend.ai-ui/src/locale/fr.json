@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Veuillez saisir à la fois le registre et le projet.",
     "Project": "Projet",
     "ProjectCreated": "Le projet a été créé.",
+    "ProjectCreatedWithoutResourceGroups": "Le projet a été créé, mais ses groupes de ressources n'ont pas été enregistrés.",
     "ProjectResourcePolicy": "Politique des ressources",
     "ProjectUpdated": "Le projet a été mis à jour.",
     "Registry": "Registre",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "Pull of {{version}} version annulée avec succès.",
     "WARNING": "AVERTISSEMENT",
     "YouAreAboutToCancelThisVersion": "Vous êtes sur le point d'annuler cette version"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Ce contenu n'a pas pu être actualisé.",
+    "ShowingPreviousContent": "Une partie du contenu n'a pas pu être actualisée. Le contenu précédent est affiché.",
+    "TryAgain": "Réessayer"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Sélectionner un groupe de ressources"
@@ -1468,6 +1474,8 @@
     "InviteByEmail": "Inviter par e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Invité",
+    "MyProject": "Mon projet",
     "NoMountPermission": "Vous n'avez pas l'autorisation de monter ce dossier.",
     "SelectFolder": "Sélectionner un dossier"
   },
@@ -1561,6 +1569,7 @@
     "ArchiveDownloadStarted": "Le téléchargement de {{count}} élément(s) a commencé.",
     "ChangeFileExtension": "Modifier l'extension du fichier",
     "ChangeFileExtensionDesc": "La modification de l'extension du fichier peut faire en sorte que le fichier devienne inutilisable ou s'ouvre incorrectement. \nVoulez-vous continuer?",
+    "CouldNotCheckPermission": "Impossible de vérifier votre autorisation. Réessayez plus tard.",
     "CreateANewFile": "Créer un nouveau fichier",
     "CreateANewFolder": "Créer un nouveau dossier",
     "CreateFile": "Créer un fichier",

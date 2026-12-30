@@ -15,12 +15,12 @@ import type {
   BAIScopedResourceGroupSelectFilter,
   BAIScopedResourceGroupSelectProps,
 } from 'backend.ai-ui';
-import { useSuspenseTanQuery } from 'backend.ai-ui';
+import { useRefreshedLazyLoadQuery, useSuspenseTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { createContext, use } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
-export interface DashboardResourceGroups extends AllowedResourceGroups {
+interface DashboardResourceGroups extends AllowedResourceGroups {
   /** What a card without a saved resource group reads. */
   defaultResourceGroup: string | null;
   /** The pickers' scope: the page's project, else the current domain. */
@@ -58,7 +58,6 @@ export const DashboardResourceGroupsProvider: React.FC<{
   fetchKey?: string;
   children: React.ReactNode;
 }> = ({ scope, fetchKey, children }) => {
-  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const projectId = projectIdOf(scope);
   const hasScope = scope.kind !== 'mine' || !!scope.projectId;
@@ -85,7 +84,7 @@ export const DashboardResourceGroupsProvider: React.FC<{
     ? undefined
     : { name: { notIn: sftpResourceGroups } };
   const pickerScope = resourceGroupScopeOf(scope);
-  const data = useLazyLoadQuery<DashboardResourceGroupsQuery>(
+  const data = useRefreshedLazyLoadQuery<DashboardResourceGroupsQuery>(
     graphql`
       query DashboardResourceGroupsQuery(
         $scope: ResourceGroupScope!
@@ -122,7 +121,7 @@ export const DashboardResourceGroupsProvider: React.FC<{
       limit: PAGE_SIZE,
       hasScope,
     },
-    { fetchPolicy: 'store-or-network', fetchKey },
+    { fetchKey },
   );
   const connection = data.scopedResourceGroups?.ok
     ? data.scopedResourceGroups.value

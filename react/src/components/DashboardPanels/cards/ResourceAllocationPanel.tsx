@@ -15,13 +15,13 @@ import {
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
+import { BAIRefreshFailureNotice, useIsRefreshFailed } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /** The slots the scope's resource groups offer plus those in use, drawn like the resource group totals. */
 const ScopeUsage: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({ rows }) => {
-  'use memo';
   const slots = shownSlotsOf(
     useDashboardResourceGroups()?.offeredSlots,
     rows.map((row) => ({ resourceType: row.resourceType, quantity: row.used })),
@@ -33,33 +33,42 @@ const ScopeUsage: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({ rows }) => {
   );
 };
 
+const resourceAllocationPanelProjectQuery = graphql`
+  query ResourceAllocationPanelProjectQuery($projectId: UUID!) {
+    projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
+      project {
+        limits {
+          resourceType
+          quantity
+          unlimited
+        }
+        used {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
+
 const ProjectAllocation: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
 }) => {
-  'use memo';
   const variables = useDeferredValue({ projectId });
   const data = useLazyLoadQuery<ResourceAllocationPanelProjectQuery>(
-    graphql`
-      query ResourceAllocationPanelProjectQuery($projectId: UUID!) {
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    resourceAllocationPanelProjectQuery,
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<ResourceAllocationPanelProjectQuery>(
+      resourceAllocationPanelProjectQuery,
+      variables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
   return (
     <ScopeUsage
       rows={toLimitUsageRows(
@@ -69,34 +78,43 @@ const ProjectAllocation: React.FC<{ projectId: string; fetchKey: string }> = ({
   );
 };
 
+const resourceAllocationPanelDomainQuery = graphql`
+  query ResourceAllocationPanelDomainQuery($domainName: String!) {
+    adminDomainResourceAllocationV2(domainName: $domainName)
+      @catch(to: RESULT) {
+      domain {
+        limits {
+          resourceType
+          quantity
+          unlimited
+        }
+        used {
+          resourceType
+          quantity
+        }
+      }
+    }
+  }
+`;
+
 const DomainAllocation: React.FC<{ domainName: string; fetchKey: string }> = ({
   domainName,
   fetchKey,
 }) => {
-  'use memo';
   const variables = useDeferredValue({ domainName });
   const data = useLazyLoadQuery<ResourceAllocationPanelDomainQuery>(
-    graphql`
-      query ResourceAllocationPanelDomainQuery($domainName: String!) {
-        adminDomainResourceAllocationV2(domainName: $domainName)
-          @catch(to: RESULT) {
-          domain {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
+    resourceAllocationPanelDomainQuery,
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  if (
+    useIsRefreshFailed<ResourceAllocationPanelDomainQuery>(
+      resourceAllocationPanelDomainQuery,
+      variables,
+    )
+  ) {
+    return <BAIRefreshFailureNotice isContentHidden />;
+  }
   return (
     <ScopeUsage
       rows={toLimitUsageRows(
@@ -110,7 +128,6 @@ const Allocation: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return null;
@@ -130,7 +147,6 @@ const ResourceAllocationPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   return (
     <ScopedCard

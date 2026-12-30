@@ -16,7 +16,7 @@ import { filterOutNullAndUndefined } from 'backend.ai-ui';
 import React from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export type SessionRow = NonNullable<
+type SessionRow = NonNullable<
   NonNullable<
     NonNullable<
       CaughtValue<SessionListProjectQuery$data['sessions']>
@@ -24,7 +24,7 @@ export type SessionRow = NonNullable<
   >['node']
 >;
 
-export interface SessionPage {
+interface SessionPage {
   count: number;
   rows: ReadonlyArray<SessionRow>;
 }
@@ -37,7 +37,7 @@ interface SessionQueryArgs {
   fetchKey: string;
 }
 
-export interface SessionListProps extends SessionQueryArgs {
+interface SessionListProps extends SessionQueryArgs {
   scope: CardScope;
   children: (page: SessionPage) => React.ReactNode;
 }
@@ -60,7 +60,6 @@ const MineSessions: React.FC<
     children: (page: SessionPage) => React.ReactNode;
   }
 > = ({ projectId, filter, orderBy, limit, offset, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<SessionListMineQuery>(
     graphql`
       query SessionListMineQuery(
@@ -105,7 +104,6 @@ const ProjectSessions: React.FC<
     children: (page: SessionPage) => React.ReactNode;
   }
 > = ({ projectId, filter, orderBy, limit, offset, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<SessionListProjectQuery>(
     graphql`
       query SessionListProjectQuery(
@@ -147,7 +145,6 @@ const DomainSessions: React.FC<
     children: (page: SessionPage) => React.ReactNode;
   }
 > = ({ domainId, filter, orderBy, limit, offset, fetchKey, children }) => {
-  'use memo';
   const data = useLazyLoadQuery<SessionListDomainQuery>(
     graphql`
       query SessionListDomainQuery(
@@ -185,7 +182,6 @@ const DomainSessions: React.FC<
 
 /** One page of sessions in the card's scope, for the session list cards. */
 const SessionList: React.FC<SessionListProps> = ({ scope, ...props }) => {
-  'use memo';
   switch (scope.kind) {
     case 'mine':
       return <MineSessions projectId={scope.projectId} {...props} />;

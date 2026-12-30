@@ -15,7 +15,6 @@ import {
   useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 const maxPerContainerRegex = /^max([A-Za-z0-9]+)PerContainer$/;
@@ -79,13 +78,13 @@ type ScalingGroup = {
   remaining: ResourceRemaining;
 };
 
-export type ResourceSlots = {
+type ResourceSlots = {
   cpu: string;
   mem: string;
   [key: string]: string;
 };
 
-export type RemainingSlots = {
+type RemainingSlots = {
   cpu?: number;
   mem?: number;
   accelerators: {
@@ -101,7 +100,7 @@ export type ResourcePreset = {
   allocatable: boolean;
 };
 
-export type ResourceAllocation = {
+type ResourceAllocation = {
   keypair_limits: ResourceLimits;
   keypair_using: ResourceUsing;
   keypair_remaining: ResourceRemaining;
@@ -121,7 +120,7 @@ interface Props {
   currentProjectId?: string | null;
   currentImage?: Image;
   currentResourceGroup?: string;
-  currentResourceGroupFrgmtForLimit?: useResourceLimitAndRemainingFragment$key | null;
+  currentResourceGroupFrgmt?: useResourceLimitAndRemainingFragment$key | null;
   ignorePerContainerConfig?: boolean;
   fetchKey?: string;
   /**
@@ -140,7 +139,7 @@ interface Props {
 export const useResourceLimitAndRemaining = ({
   currentImage,
   currentResourceGroup = '',
-  currentResourceGroupFrgmtForLimit: currentResourceGroupFrgmt = null,
+  currentResourceGroupFrgmt = null,
   currentProjectName,
   currentProjectId,
   ignorePerContainerConfig = false,
@@ -163,12 +162,10 @@ export const useResourceLimitAndRemaining = ({
     currentResourceGroupFrgmt,
   );
 
-  const currentResourceGroupSlotLimits = useMemo(() => {
-    return JSON.parse(
-      currentResourceGroupForLimit?.resource_allocation_limit_for_sessions ||
-        '{}',
-    ) as ResourceSlots;
-  }, [currentResourceGroupForLimit]);
+  const currentResourceGroupSlotLimits = JSON.parse(
+    currentResourceGroupForLimit?.resource_allocation_limit_for_sessions ||
+      '{}',
+  ) as ResourceSlots;
 
   const {
     data: checkPresetInfo,

@@ -1262,6 +1262,7 @@
     "PleaseEnterBothRegistryAndProject": "Регистри болон төсөлийг хоёуланг нь оруулна уу.",
     "Project": "Төсөл",
     "ProjectCreated": "Төсөл амжилттай үүслээ.",
+    "ProjectCreatedWithoutResourceGroups": "Төсөл үүссэн боловч нөөцийн бүлгүүд нь хадгалагдсангүй.",
     "ProjectResourcePolicy": "Ресурсийн бодлого",
     "ProjectUpdated": "Төсөл шинэчлэгдлээ.",
     "Registry": "Регистри",
@@ -1315,6 +1316,11 @@
     "VersionPullCanceledSuccessfully": "Татах {{version}} хувилбар амжилттай цуцаллаа.",
     "WARNING": "Анхааруулга",
     "YouAreAboutToCancelThisVersion": "Та энэ хувилбарыг цуцлах гэж байна"
+  },
+  "comp:BAIRefreshFailureNotice": {
+    "CouldNotRefresh": "Энэ агуулгыг шинэчилж чадсангүй.",
+    "ShowingPreviousContent": "Зарим агуулгыг шинэчилж чадсангүй. Өмнөх агуулгыг харуулж байна.",
+    "TryAgain": "Дахин оролдох"
   },
   "comp:BAIResourceGroupSelect": {
     "SelectResourceGroup": "Ресурсын бүлэг сонгох"
@@ -1468,6 +1474,8 @@
     "InviteByEmail": "И-мэйлээр урих"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Урьсан",
+    "MyProject": "Миний төсөл",
     "NoMountPermission": "Танд энэ хавтсыг холбох эрх байхгүй байна.",
     "SelectFolder": "Хавтас сонгох"
   },
@@ -1561,6 +1569,7 @@
     "ArchiveDownloadStarted": "{{count}} зүйлийн таталт эхэллээ.",
     "ChangeFileExtension": "Файлын өргөтгөлийг өөрчлөх",
     "ChangeFileExtensionDesc": "Файлын өргөтгөлийг өөрчлөх нь файлыг ашиглах боломжгүй эсвэл буруу нээхэд хүргэж болзошгүй юм. \nТа үргэлжлүүлэхийг хүсч байна уу?",
+    "CouldNotCheckPermission": "Таны зөвшөөрлийг шалгаж чадсангүй. Дараа дахин оролдоно уу.",
     "CreateANewFile": "Шинэ файл үүсгэх",
     "CreateANewFolder": "Шинэ хавтас үүсгэх",
     "CreateFile": "Файл үүсгэх",

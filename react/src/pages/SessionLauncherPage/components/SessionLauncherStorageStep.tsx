@@ -25,7 +25,6 @@ const SessionLauncherStorageStep: React.FC<{
   form: FormInstance<SessionLauncherFormValue>;
   project: ProjectContext;
 }> = ({ form, project }) => {
-  'use memo';
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const mountConfigInputRef = useRef<BAIVFolderMountConfigInputRef>(null);
 
@@ -57,6 +56,7 @@ const SessionLauncherStorageStep: React.FC<{
             ref={mountConfigInputRef}
             isDirectorySizeVisible={isDirectorySizeVisible}
             scope={scope}
+            personalProjectId={personalProject?.id}
             mountableHosts={mountableHosts}
             folderExplorerPath={generateFolderPath}
             onClickCreateFolder={() => setIsCreateModalOpen(true)}

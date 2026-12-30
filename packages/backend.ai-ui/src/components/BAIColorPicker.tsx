@@ -35,7 +35,6 @@ const BAIColorPicker: React.FC<BAIColorPickerProps> = ({
   disabled,
   ...colorPickerProps
 }) => {
-  'use memo';
   return (
     <ColorPicker
       {...colorPickerProps}

@@ -19,6 +19,7 @@ import {
   filterOutNullAndUndefined,
   type BAIModalProps,
   BAICheckboxInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
@@ -34,7 +35,7 @@ interface TerminateFailure {
 // The antd `ModalProps` type import is replaced by BUI's own `BAIModalProps`
 // — the modal this component actually renders. A type-only antd import still
 // keeps the module in the antd import graph (P15/MAPPING §6).
-export interface TerminateSessionModalForProjectAdminProps extends Omit<
+interface TerminateSessionModalForProjectAdminProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel'
 > {
@@ -60,10 +61,10 @@ export interface TerminateSessionModalForProjectAdminProps extends Omit<
 const TerminateSessionModalForProjectAdmin: React.FC<
   TerminateSessionModalForProjectAdminProps
 > = ({ sessionsFrgmt, onRequestClose, ...modalProps }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const userRole = useCurrentUserRole();
   const [isForce, setIsForce] = useState(false);
   // Per-session failures of the last request; `terminatedCount` decides
@@ -220,7 +221,9 @@ const TerminateSessionModalForProjectAdmin: React.FC<
               );
             },
             onError: (error) => {
-              reportAllFailed(error.message);
+              reportAllFailed(
+                getErrorMessage(error, t('general.ErrorOccurred')),
+              );
             },
           });
         }}

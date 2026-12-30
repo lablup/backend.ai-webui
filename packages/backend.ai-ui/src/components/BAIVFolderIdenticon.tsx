@@ -32,7 +32,6 @@ const BAIVFolderIdenticon: React.FC<BAIVFolderIdenticonProps> = ({
   className,
   ...imgProps
 }) => {
-  'use memo';
   const resolvedSeed =
     seed ?? (vfolderId ? toGlobalId('VirtualFolderNode', vfolderId) : '');
   const src = createAvatar(shapes, {

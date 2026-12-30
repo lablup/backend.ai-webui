@@ -38,7 +38,6 @@ interface BAINodeNotificationItemProps {
 const BAIComputeSessionNodeNotificationItem: React.FC<
   BAINodeNotificationItemProps
 > = ({ sessionFrgmt, showDate, notification, primaryAppOption }) => {
-  'use memo';
   const { closeNotification } = useSetBAINotification();
   const { t } = useTranslation();
   const navigate = useWebUINavigate();
@@ -157,7 +156,6 @@ export default BAIComputeSessionNodeNotificationItem;
 const SessionStatusRefresherUsingSubscription: React.FC<{
   sessionRowId: string;
 }> = ({ sessionRowId }) => {
-  'use memo';
   useSubscription({
     subscription: graphql`
       subscription BAIComputeSessionNodeNotificationItemSubscription(

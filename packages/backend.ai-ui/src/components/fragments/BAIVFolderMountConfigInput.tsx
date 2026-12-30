@@ -99,6 +99,8 @@ export interface BAIVFolderMountConfigInputProps {
   onClickCreateFolder?: () => void;
   /** Shows each directory's size in the explorer; the host passes its setting. */
   isDirectorySizeVisible?: boolean;
+  /** The viewer's personal project; given, the folder options name their owning project. */
+  personalProjectId?: string;
   ref?: React.Ref<BAIVFolderMountConfigInputRef>;
 }
 
@@ -305,7 +307,6 @@ export const toMountCreationConfig = (
 export const useVFolderMountConfigFormRule = (
   options?: VFolderMountConfigStatusOptions,
 ): RuleObject => {
-  'use memo';
   const { t } = useBAIi18n();
 
   return {
@@ -348,10 +349,10 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
   folderExplorerPath,
   onClickCreateFolder,
   isDirectorySizeVisible = false,
+  personalProjectId,
   ref,
   ...props
 }) => {
-  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const { token } = useTheme();
@@ -456,6 +457,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
           isDisabled={disabled}
           placeholder={t('comp:BAIVFolderMountConfigInput.SelectFolder')}
           scope={scope}
+          personalProjectId={personalProjectId}
           filter={mountableVFolderFilter(mountableHosts)}
           // Folders the session mounts itself are never offered.
           optionFilter={{

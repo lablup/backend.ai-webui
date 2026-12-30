@@ -29,7 +29,6 @@ const BAIListAlert: React.FC<BAIListAlertProps> = ({
   maxHeight,
   ...alertProps
 }) => {
-  'use memo';
   const { description: _description, ...bannerProps } =
     toBannerProps(alertProps);
   return <ListBanner {...bannerProps} items={items} maxHeight={maxHeight} />;

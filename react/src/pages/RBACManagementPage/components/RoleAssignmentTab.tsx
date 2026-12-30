@@ -62,7 +62,6 @@ interface RoleAssignmentTabProps {
 const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
   roleNodeFrgmt,
 }) => {
-  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();
@@ -456,7 +455,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
                 targets.map(({ userId, label }) => ({
                   key: userId,
                   userLabel: label,
-                  message: reasonMessage(error),
+                  message: reasonMessage(error, t('general.ErrorOccurred')),
                 })),
               );
             });
