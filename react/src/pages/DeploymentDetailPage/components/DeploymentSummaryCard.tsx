@@ -89,6 +89,15 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         deployingRevision {
           id
           revisionNumber
+          modelDefinition {
+            models {
+              service {
+                healthCheck {
+                  enable
+                }
+              }
+            }
+          }
           ...DeploymentRevisionDetail_revision
         }
         # A NULL expiresAt never expires, and no DateTimeFilter matches NULL, so
@@ -104,7 +113,7 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         expiringAccessTokens: accessTokens(
           filter: { expiresAt: { after: $now } }
           orderBy: [{ field: EXPIRES_AT, direction: ASC }]
-          limit: 1
+          limit: 20
         ) {
           edges {
             node {
@@ -121,9 +130,13 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
   const endpointUrl = deployment.networkAccess.endpointUrl;
   const desiredReplicas = deployment.replicaState?.desiredReplicaCount ?? 0;
   const currentRevision = deployment.currentRevision;
-  // With a health check, an unchecked replica is still loading and not serving yet.
-  const hasHealthCheck = !!currentRevision?.modelDefinition?.models?.some(
-    (model) => model?.service?.healthCheck?.enable,
+  // With a health check, an unchecked replica is still loading and not serving
+  // yet. The revision being applied counts too: its replicas are the unchecked ones.
+  const hasHealthCheck = [currentRevision, deployment.deployingRevision].some(
+    (revision) =>
+      revision?.modelDefinition?.models?.some(
+        (model) => model?.service?.healthCheck?.enable,
+      ),
   );
   const availableReplicas =
     (deployment.healthyReplicas?.count ?? 0) +
@@ -133,17 +146,19 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
     deployment.deployingRevision.id !== currentRevision?.id
       ? deployment.deployingRevision
       : null;
-  const listedExpiry =
-    deployment.expiringAccessTokens?.edges[0]?.node.expiresAt;
-  // The query's `now` is the start of the minute, so it can still list a token
-  // that expired since then.
-  const isListedExpiryPast =
-    !!listedExpiry && !dayjs(listedExpiry).isAfter(dayjs());
-  const nearestExpiry = isListedExpiryPast ? undefined : listedExpiry;
+  // The query's `now` is the start of the minute, so the soonest expiries it
+  // lists can include tokens that expired since then.
+  const listedExpiries = (deployment.expiringAccessTokens?.edges ?? []).map(
+    (edge) => edge.node.expiresAt,
+  );
+  const expiredSinceQuery = listedExpiries.filter(
+    (expiresAt) => !!expiresAt && !dayjs(expiresAt).isAfter(dayjs()),
+  ).length;
+  const nearestExpiry = listedExpiries[expiredSinceQuery];
   const validTokenCount = Math.max(
     (deployment.accessTokens?.count ?? 0) -
       (deployment.expiredAccessTokens?.count ?? 0) -
-      (isListedExpiryPast ? 1 : 0),
+      expiredSinceQuery,
     0,
   );
   const isNearestExpirySoon =

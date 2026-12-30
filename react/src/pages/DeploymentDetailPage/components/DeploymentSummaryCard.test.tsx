@@ -109,6 +109,17 @@ describe('DeploymentSummaryCard (#12028)', () => {
     expect(await screen.findByText('1 / 3')).toBeInTheDocument();
   });
 
+  it('does not count an unchecked replica while a health-checked revision is being applied', async () => {
+    // The first revision is rolling out: there is no current revision yet.
+    renderSummary({
+      healthyReplicas: { count: 0 },
+      uncheckedReplicas: { count: 1 },
+      currentRevision: null,
+      deployingRevision: { ...revision(true), id: 'revision-8' },
+    });
+    expect(await screen.findByText('0 / 3')).toBeInTheDocument();
+  });
+
   it('counts an unchecked running replica of a revision without a health check', async () => {
     renderSummary({
       healthyReplicas: { count: 0 },
@@ -237,6 +248,34 @@ describe('DeploymentSummaryCard (#12028)', () => {
     expect(
       screen.queryByText(/deployment\.summary\.ValidTokensWithExpiry/),
     ).not.toBeInTheDocument();
+  });
+
+  it('leaves out every token that expired within the current minute', async () => {
+    const expiredAgo = (seconds: number, id: string) => ({
+      node: {
+        id,
+        expiresAt: dayjs().subtract(seconds, 'second').toISOString(),
+      },
+    });
+    renderSummary({
+      accessTokens: { count: 3 },
+      expiringAccessTokens: {
+        edges: [
+          expiredAgo(20, 'token-1'),
+          expiredAgo(5, 'token-2'),
+          {
+            node: {
+              id: 'token-3',
+              expiresAt: dayjs().add(3, 'day').toISOString(),
+            },
+          },
+        ],
+      },
+    });
+
+    expect(
+      await screen.findByText('deployment.summary.ValidTokensWithExpiry:1'),
+    ).toBeInTheDocument();
   });
 
   it('counts valid tokens without an expiry line when none expires soon', async () => {
