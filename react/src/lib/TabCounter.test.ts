@@ -147,6 +147,21 @@ describe('updateActive', () => {
     tc.pause();
   });
 
+  it('stores the address without its query and hash', () => {
+    const before = window.location.href;
+    window.history.replaceState(null, '', '/?redirect_to=secret#part');
+
+    const tc = new TabCount();
+    tc.pause();
+
+    const stored = localStorage.getItem('tabCountData') as string;
+    expect(JSON.parse(stored).list[tc.tabId].url).toBe(
+      `${window.location.origin}/`,
+    );
+    expect(stored).not.toContain('secret');
+    window.history.replaceState(null, '', before);
+  });
+
   it('sets the URL to the current location href', () => {
     const tc = new TabCount();
     const data = tc.getData();

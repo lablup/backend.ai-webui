@@ -378,3 +378,39 @@ describe('TOTP enrollment', () => {
     ]);
   });
 });
+
+describe('startRedirectLogin and the request log', () => {
+  const RETURN_TO = 'https://example.com/api/v2/auth/app-login?state=s3cr3t';
+
+  it('sends redirect_to and keeps it out of the stored log', async () => {
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem,
+      removeItem: vi.fn(),
+    });
+    const fetchMock = answer({ body: { redirect_url: 'https://idp/' } });
+
+    await makeClient().startRedirectLogin('sso', RETURN_TO);
+
+    expect(sent(fetchMock)[0].body).toEqual({ redirect_to: RETURN_TO });
+    const logs = setItem.mock.calls.filter(
+      ([key]) => key === 'backendaiwebui.logs',
+    );
+    expect(logs).toHaveLength(1);
+    expect(logs[0][1]).toContain('redirect_to');
+    expect(logs[0][1]).not.toContain('s3cr3t');
+  });
+
+  it('keeps redirect_to out of the error of a refused start', async () => {
+    const fetchMock = answer({ status: 400, body: { title: 'Bad request' } });
+
+    const error = await makeClient()
+      .startRedirectLogin('sso', RETURN_TO)
+      .catch((err: unknown) => err);
+
+    expect(sent(fetchMock)[0].body).toEqual({ redirect_to: RETURN_TO });
+    expect(error).toHaveProperty('requestParameters');
+    expect(JSON.stringify(error)).not.toContain('s3cr3t');
+  });
+});

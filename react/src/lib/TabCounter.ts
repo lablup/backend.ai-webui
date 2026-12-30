@@ -66,7 +66,8 @@ class TabCount {
         lastActive: now,
       };
     }
-    data.list[this.tabId].url = globalThis.location.href;
+    // A query can carry a login `state`; it is not stored.
+    data.list[this.tabId].url = globalThis.location.href.split(/[?#]/)[0];
     data.list[this.tabId].lastActive = now;
     if (undefined === data.lastCleaned || +data.lastCleaned + 20000 < now) {
       data = this.clearList(data);
