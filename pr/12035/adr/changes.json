@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-12030-deployment-startup-diagnosis",
-  "baseSha": "f9388c147484e4402309371b6dc08f84f07ff0cf",
-  "headSha": "1d7bc03eb8c40ea80629927f1b49c6ce5927f68f",
+  "baseSha": "590677f24a568b38e17812e1267d043305c926d9",
+  "headSha": "0938b91c270cdf4c06c20d3e79e2667ba5334443",
   "adrs": [
     {
       "id": "0020",
