@@ -6,7 +6,7 @@ import type { AppAddressAccessTokenCreateModalMutation } from '../../../__genera
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
 import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
-import type { ISODateString } from '@lablup/ui-common/DateInput';
+import type { ISODateString } from '@lablup/ui-common/Calendar';
 import type { ISOTimeString } from '@lablup/ui-common/TimeInput';
 import {
   BAIAlert,
