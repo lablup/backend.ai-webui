@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Deployments that are not terminated but have Desired Replicas at 0, so they do not handle requests. The Lifecycle column shows whether you set it to 0 or an auto-scaling rule scaled it down. They move back to Serving when Desired Replicas is 1 or more.",
     "Phase": "Phase",
     "PresetMode": "Preset Mode",
+    "PresetsLoadFailed": "Couldn't load the deployment presets.",
     "Private": "Private",
     "PrivateDeploymentAlertTitle": "Private deployment - use an access token to access the endpoint.",
     "Project": "Project",

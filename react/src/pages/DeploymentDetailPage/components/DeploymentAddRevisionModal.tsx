@@ -234,6 +234,7 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
   // persisted mode. When omitted, the modal behaves as a plain "Add revision"
   // entry — Custom mode shows the alert with a button that loads on demand.
   sourceRevisionFrgmt?: DeploymentAddRevisionModal_revisionSource$key | null;
+  queryRef: PreloadedQuery<DeploymentAddRevisionModalPresetCountQuery>;
   open?: boolean;
 }
 
@@ -341,6 +342,17 @@ const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
   // dropped per defaults-first.
   return <Divider label={children} />;
 };
+
+export const DeploymentAddRevisionQuery = graphql`
+  query DeploymentAddRevisionModalPresetCountQuery {
+    deploymentRevisionPresets(
+      orderBy: [{ field: RANK, direction: "ASC" }]
+      first: 1
+    ) {
+      count
+    }
+  }
+`;
 
 const PresetDetailQuery = graphql`
   query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
@@ -471,10 +483,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   onRequestClose,
   deploymentFrgmt,
   sourceRevisionFrgmt,
+  queryRef,
   open,
   ...restModalProps
 }) => {
   const { t } = useTranslation();
+  const { deploymentRevisionPresets } = usePreloadedQuery(
+    DeploymentAddRevisionQuery,
+    queryRef,
+  );
+  const hasNoPresets = deploymentRevisionPresets?.count === 0;
   const { token } = useTheme();
   const { message } = App.useApp();
   const relayEnvironment = useRelayEnvironment();
@@ -785,51 +803,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // Bumped on every prefill: the section hydrates on mount, and a prefill with
   // the same runtime already selected must hydrate again.
   const [runtimeParamsHydrationKey, setRuntimeParamsHydrationKey] = useState(0);
-
-  // The preset "empty state" probe runs as a side-effect fetchQuery rather
-  // than part of the main `useLazyLoadQuery`, because reading the count
-  // from the lazy query throws a Suspense up to the nearest parent
-  // boundary — which, with no inner boundary, lands in the deployment
-  // detail page and blanks the whole page while the modal opens.
-  // `undefined` means "still probing"; we render the form optimistically
-  // until the answer arrives.
-  const [hasNoPresets, setHasNoPresets] = useState<boolean | undefined>(
-    undefined,
-  );
-  useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    fetchQuery<DeploymentAddRevisionModalPresetCountQuery>(
-      relayEnvironment,
-      graphql`
-        query DeploymentAddRevisionModalPresetCountQuery {
-          deploymentRevisionPresets(
-            orderBy: [{ field: RANK, direction: "ASC" }]
-            first: 1
-          ) {
-            count
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'network-only' },
-    )
-      .toPromise()
-      .then((result) => {
-        if (cancelled) return;
-        setHasNoPresets((result?.deploymentRevisionPresets?.count ?? 0) === 0);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        // On error, assume presets exist — the BAIAvailablePresetSelect's
-        // own paginated query will surface a per-select empty state if it
-        // also fails.
-        setHasNoPresets(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, relayEnvironment]);
 
   // The parent deployment's vfolder is the default Model Folder. Users can
   // override it in this mode (in contrast to the VFolder/ModelStore entry
@@ -2078,6 +2051,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               size="sm"
               label={t('deployment.LoadCurrentRevision')}
               onClick={handleLoadCurrent}
+            />
+          }
+        />
+      ) : null}
+      {effectiveMode === 'preset' && !deploymentRevisionPresets ? (
+        <Banner
+          role="alert"
+          status="warning"
+          style={{ marginBottom: token('--spacing-5') }}
+          title={t('deployment.PresetsLoadFailed')}
+          endContent={
+            <Button
+              size="sm"
+              label={t('deployment.SwitchToCustomMode')}
+              onClick={() => void handleModeChange('custom')}
             />
           }
         />

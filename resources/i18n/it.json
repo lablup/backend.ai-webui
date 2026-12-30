@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Distribuzioni non terminate con 0 repliche desiderate, quindi non gestiscono richieste. La colonna «Ciclo di vita» indica se l'hai impostato a 0 tu o se una regola di scalabilità automatica lo ha ridotto. Tornano in servizio quando le repliche desiderate sono 1 o più.",
     "Phase": "Fase",
     "PresetMode": "Modalità Preset",
+    "PresetsLoadFailed": "Impossibile caricare i preset di distribuzione.",
     "Private": "Privato",
     "PrivateDeploymentAlertTitle": "Distribuzione privata - usa un token di accesso per accedere all'endpoint.",
     "Project": "Progetto",
