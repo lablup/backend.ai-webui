@@ -533,11 +533,6 @@ test(
       timeout: 20_000,
     });
     await expect(columnHeader(screen, "Metric Source")).toBeVisible();
-    await pageTab(screen, "Overview").tap();
-    await expect(
-      screen.getByRole("button", "Create Access Token"),
-    ).toBeDisabled({ timeout: 20_000 });
-    await expect(columnHeader(screen, "Expiration")).toBeVisible();
   },
 );
 

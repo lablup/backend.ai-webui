@@ -318,7 +318,7 @@ pnpm exec playwright test e2e/project/data/
 ```bash
 pnpm exec playwright test e2e/common/auth/login.spec.ts
 pnpm exec playwright test e2e/project/session/session-lifecycle.spec.ts
-pnpm exec playwright test e2e/project/deployments/deployment-access-token.spec.ts
+pnpm exec playwright test e2e/project/deployments/add-revision-manual-image.spec.ts
 ```
 
 ### Parallel execution

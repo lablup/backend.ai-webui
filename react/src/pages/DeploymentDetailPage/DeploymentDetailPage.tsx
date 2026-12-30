@@ -18,7 +18,6 @@ import {
   useWebUILocation,
   useWebUINavigate,
 } from '../../hooks';
-import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useDeploymentStatusPolling } from '../../hooks/useDeploymentStatusPolling';
 import { useIsProjectAgnosticPage } from '../../hooks/useIsProjectAgnosticPage';
@@ -36,8 +35,6 @@ import { toProjectContext } from '../../types/projectContext';
 import GeneralDeploymentModal from '../DeploymentListPage/components/GeneralDeploymentModal';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
 import './DeploymentDetailPage.css';
-import DeploymentAccessTokenCreation from './components/DeploymentAccessTokenCreation';
-import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAddressesTab from './components/DeploymentAddressesTab';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
@@ -103,11 +100,11 @@ type DeploymentDetailTab = typeof tabParser.defaultValue;
 // Deep links name a section; the page moves `?tab` to the section's tab.
 const TAB_BY_HASH: Record<string, DeploymentDetailTab> = {
   '#revisions': 'revisions',
-  '#access-tokens': 'overview',
+  '#access-tokens': 'addresses',
 };
 
 // Smooth-scroll a page section into view. Shared by the deep-link handler and
-// the revision/access-token "created" callbacks.
+// the revision "created" callback.
 const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -184,7 +181,7 @@ const DeploymentDetailPage: React.FC = () => {
   'use memo';
   const { deploymentId = '' } = useParams<{ deploymentId: string }>();
 
-  // Tab queries and the token window do not carry over to another deployment.
+  // Tab queries do not carry over to another deployment.
   return <DeploymentDetail key={deploymentId} deploymentId={deploymentId} />;
 };
 
@@ -194,7 +191,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
-  const [currentUser] = useCurrentUserInfo();
   const webuiNavigate = useWebUINavigate();
   const loginConfig = useEffectiveLoginConfig();
   const currentProject = useCurrentProjectValue();
@@ -222,22 +218,14 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [revisionFetchKey, updateRevisionFetchKey] = useFetchKey();
   const [replicaFetchKey, updateReplicaFetchKey] = useFetchKey();
-  const [accessTokenFetchKey, updateAccessTokenFetchKey] = useFetchKey();
   const [
     addRevisionOpen,
     { setLeft: closeAddRevision, setRight: openAddRevision },
   ] = useToggle(false);
-  // The "Private deployment" alert and the access tokens card open one flow.
-  const [
-    createAccessTokenOpen,
-    { setLeft: closeCreateAccessToken, setRight: openCreateAccessToken },
-  ] = useToggle(false);
 
   const revisionsSectionRef = useRef<HTMLDivElement>(null);
-  const accessTokensSectionRef = useRef<HTMLDivElement>(null);
 
-  // Deep links scroll a section into view via the URL hash (e.g. the Chat token
-  // selector's shortcut lands on `#access-tokens`).
+  // Deep links name a tab or a section via the URL hash.
   const { hash, search, state: locationState } = useWebUILocation();
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser, {
     // The breadcrumb's `listHref` is in the location state.
@@ -294,7 +282,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
     const sectionRefByHash: Record<string, { current: HTMLDivElement | null }> =
       {
         '#revisions': revisionsSectionRef,
-        '#access-tokens': accessTokensSectionRef,
       };
     return sectionRefByHash[hash]?.current ?? null;
   });
@@ -357,22 +344,15 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
             runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
               totalCount
             }
-            accessTokens {
-              totalCount
-            }
             # The count of the addresses tab; its tab reads the same record.
             ingressFrontends {
               totalCount
-            }
-            creator {
-              email
             }
             ...DeploymentAddRevisionModal_deployment
             ...GeneralDeploymentModal_deployment
             ...DeploymentBasicInfoCard_deployment
             ...DeploymentRevisionCard_deployment
             ...DeploymentReplicasCard_deployment
-            ...DeploymentAccessTokensCard_deployment
             ...DeploymentAutoScalingCard_deployment
             ...ModelDeploymentSummary_deployment
             ...GeneralDeploymentSummary_deployment
@@ -473,8 +453,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
   // warning would otherwise contradict that state.
   const hasNoRevision =
     !deployment.currentRevisionId && !deployment.targetRevisionId;
-  const hasEndpointUrl = !!deployment.url;
-  const hasAccessTokens = deployment.accessTokens.totalCount > 0;
   const isDeploymentDestroying =
     isDeploymentInStoppedCategory(deploymentStatus) ||
     isDeploymentTerminationRequested(deployment);
@@ -486,20 +464,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
   const hasNoRunningReplicas =
     !hasNoDesiredReplicas && deployment.runningReplicas.totalCount === 0;
   const hasNoActiveReplicas = hasNoDesiredReplicas || hasNoRunningReplicas;
-  // The private-deployment alert prompts the user to create a token so the
-  // endpoint is actually reachable. Suppress it when the endpoint has not
-  // been issued yet (creating a token would be premature) or when the user
-  // has already created at least one token.
-  const isPrivateDeployment =
-    !deployment.openToPublic &&
-    !isDeploymentDestroying &&
-    hasEndpointUrl &&
-    !hasAccessTokens;
-
-  const creatorEmail = deployment.creator?.email ?? null;
-  const isOwnedByCurrentUser =
-    !creatorEmail || creatorEmail === currentUser.email;
-
   // The reason IS the flag (FR-3679): `undefined` enables, a string disables
   // and names why, so "disabled with no reason" cannot be expressed.
   const addRevisionDisabledReason = isDeploymentDestroying
@@ -507,16 +471,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
     : isProjectMismatch
       ? t('deployment.AddRevisionDisabledProjectMismatch')
       : undefined;
-  // Kept identical to the Access Tokens card's Create guard
-  // (DeploymentAccessTokensCard) — both open CreateAccessTokenModal.
-  const createAccessTokenDisabledReason = isDeploymentDestroying
-    ? t('deployment.DeploymentStopped')
-    : !isOwnedByCurrentUser
-      ? t('deployment.accessToken.OnlyOwnerCanManage')
-      : !hasEndpointUrl
-        ? t('deployment.accessToken.EndpointNotIssuedYet')
-        : undefined;
-
   const handleAddRevisionRequestClose = (
     success?: boolean,
     createdRevision?: DeploymentAddRevisionModalCreatedRevision | null,
@@ -630,29 +584,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
           }
         />
       )}
-      {isPrivateDeployment && (
-        <Banner
-          role="status"
-          status="info"
-          title={t('deployment.PrivateDeploymentAlertTitle')}
-          endContent={
-            <BAIButton
-              type="primary"
-              icon={<PlusIcon />}
-              // `action` (not `onClick`) defers the mount in a transition
-              // so the page stays interactive.
-              action={async () => {
-                openCreateAccessToken();
-                showSection('overview', accessTokensSectionRef);
-              }}
-              disabled={!!createAccessTokenDisabledReason}
-              title={createAccessTokenDisabledReason}
-            >
-              {t('deployment.AddAccessToken')}
-            </BAIButton>
-          }
-        />
-      )}
       <BAIFlex
         direction="row"
         justify="between"
@@ -746,15 +677,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
                     : null
                 }
               />
-              <DeploymentAccessTokensCard
-                cardRef={accessTokensSectionRef}
-                deploymentFrgmt={deployment}
-                deploymentId={deploymentId}
-                isOwnedByCurrentUser={isOwnedByCurrentUser}
-                isDeploymentDestroying={isDeploymentDestroying}
-                fetchKey={accessTokenFetchKey}
-                onCreateClick={openCreateAccessToken}
-              />
             </>
           )}
           {shownTab === 'revisions' && (
@@ -783,20 +705,6 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
           )}
         </Suspense>
       </BAIErrorBoundary>
-      {/* Outside the tab panel: the token is shown once, on any tab. */}
-      <DeploymentAccessTokenCreation
-        deploymentId={deploymentId}
-        open={createAccessTokenOpen}
-        onRequestClose={closeCreateAccessToken}
-        onCreated={() => {
-          // The page query counts the tokens the private banner is gated on.
-          startRefetchTransition(() => {
-            updateFetchKey();
-            updateAccessTokenFetchKey();
-          });
-          scrollSectionIntoView(accessTokensSectionRef.current);
-        }}
-      />
       {/* Each modal suspends on its own queries; `null` keeps the page. */}
       {usesGeneralRevisionModal(deployment) ? (
         <Suspense fallback={null}>

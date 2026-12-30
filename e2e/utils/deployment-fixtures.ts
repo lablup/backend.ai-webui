@@ -1,35 +1,15 @@
 /**
- * Self-contained provisioning for the deployment e2e specs.
+ * Shared helpers of the deployment e2e specs.
  *
- * The Add Revision flow needs (1) a selectable deployment preset and (2) a
- * selectable model VFolder. Earlier revisions of the deployment specs assumed
- * a pre-seeded `mockvllm-preset` + `mockllm-svc` pair existed on the target
- * cluster, which silently fails on any cluster that has not been hand-seeded.
- * These helpers make each run self-sufficient instead:
- *
- *  - The preset is FOUND-OR-CREATED: if the cluster already has a preset
- *    compatible with the provisioned model folder (see
- *    {@link findCompatiblePreset} for the exact criteria), it is reused
- *    as-is and never modified or deleted; otherwise one is created as the
- *    admin over GraphQL (`adminCreateDeploymentRevisionPreset` — the admin
- *    preset-creation wizard is a heavy multi-step form that is not what
- *    these specs verify) and torn down at cleanup. The required
- *    `runtimeVariantId`/`imageId` are resolved dynamically by name — they
- *    are per-cluster UUIDs.
- *  - The model folder is created through the same UI helpers the vfolder
- *    specs use, then seeded with `e2e/fixtures/serving/` (a GPU-free mock
- *    OpenAI server, its model-definition.yaml, and a `start.sh` shim so the
- *    folder is startable under both this helper's own startup command and
- *    the common `bash /models/start.sh` convention of hand-made presets).
- *    Live probing confirmed the Add Revision submit succeeds even with an
- *    EMPTY folder, but uploading the fixtures keeps the revision genuinely
- *    startable — if cleanup is ever interrupted, a leaked deployment idles
- *    as a tiny mock server instead of crash-looping on a missing startup
- *    file on the shared cluster.
- *
- * Both specs verify "revision submit succeeds" only — replica scheduling and
- * health are cluster-timing-dependent (measured ~40s to 20min+ on the shared
- * QA cluster) and are deliberately out of scope for webui e2e.
+ * The Add Revision flow needs a selectable model VFolder. It is created through
+ * the same UI helpers the vfolder specs use, then seeded with
+ * `e2e/fixtures/serving/` (a GPU-free mock OpenAI server, its
+ * model-definition.yaml, and a `start.sh` shim for the common
+ * `bash /models/start.sh` convention of hand-made presets). Live probing
+ * confirmed the Add Revision submit succeeds even with an EMPTY folder, but
+ * uploading the fixtures keeps the revision genuinely startable — if cleanup is
+ * ever interrupted, a leaked deployment idles as a tiny mock server instead of
+ * crash-looping on a missing startup file on the shared cluster.
  */
 import { FolderExplorerModal } from './classes/vfolder/FolderExplorerModal';
 import {
@@ -45,27 +25,9 @@ import path from 'path';
 const FIXTURES_DIR = path.join(__dirname, '..', 'fixtures', 'serving');
 
 /**
- * The runtime variant / image / resources the provisioned preset uses. These
- * mirror the hand-seeded `mockvllm-preset` this replaces: the "custom" variant
- * (start command driven by the folder's model-definition.yaml / the preset's
- * startupCommand — no vLLM/SGLang runtime needed) and a deliberately GPU-free
- * resource footprint so the revision schedules on any agent.
- */
-const RUNTIME_VARIANT_NAME = 'custom';
-const PREFERRED_IMAGE_NAME = 'bai/ngc-pytorch';
-const PRESET_RESOURCE_SLOTS = [
-  { slotName: 'cpu', quantity: '2' },
-  { slotName: 'mem', quantity: '2147483648' }, // 2 GiB
-];
-
-/** How old an `e2e-dfx-*` preset must be before the stale sweep removes it. */
-const STALE_PRESET_AGE_MS = 2 * 60 * 60 * 1000; // 2 hours
-
-/**
- * Shared deployment-shell helpers, used verbatim by both deployment specs
- * (deployment-lifecycle / deployment-access-token). They live here — the
- * shared home for deployment e2e utilities — rather than being copy-pasted
- * into each spec, so the two specs can never drift apart.
+ * Shared deployment-shell helpers. They live here — the shared home for
+ * deployment e2e utilities — rather than being copy-pasted into each spec, so
+ * the specs can never drift apart.
  */
 export function escapeForRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -172,108 +134,8 @@ export async function cleanupDeploymentSafely(
 }
 
 export interface DeploymentFixtures {
-  /**
-   * Preset name selectable in the Add Revision modal — either a compatible
-   * pre-existing preset that was found on the cluster, or a fresh
-   * `e2e-dfx-*` one this run created.
-   */
-  presetName: string;
-  /**
-   * Raw preset UUID as required by `adminDeleteDeploymentRevisionPreset` —
-   * set ONLY when this run created the preset. Unset when a pre-existing
-   * compatible preset was reused, so cleanup never deletes something this
-   * run does not own.
-   */
-  presetId?: string;
   /** Unique model VFolder name, selectable in the Add Revision modal. */
   folderName: string;
-}
-
-/**
- * Runs a GraphQL operation through the logged-in page's `backendaiclient`.
- * The strawberry-graph fields used here (runtimeVariants, deployment presets)
- * are reachable through `client.query` with the session login the e2e helpers
- * already perform — confirmed by live probing. Throws on any GraphQL error.
- */
-async function gqlViaClient(
-  page: Page,
-  query: string,
-  variables: Record<string, unknown> = {},
-): Promise<any> {
-  const result = await page.evaluate(
-    async ({ query, variables }) => {
-      const client = (globalThis as any).backendaiclient;
-      if (!client) {
-        return {
-          ok: false as const,
-          error: 'backendaiclient is not initialized (is the page logged in?)',
-        };
-      }
-      try {
-        return {
-          ok: true as const,
-          data: await client.query(query, variables),
-        };
-      } catch (error: any) {
-        return {
-          ok: false as const,
-          error:
-            (error && (error.message || error.title)) ||
-            JSON.stringify(error)?.slice(0, 500),
-        };
-      }
-    },
-    { query, variables },
-  );
-  if (!result.ok) {
-    throw new Error(`GraphQL operation failed: ${result.error}`);
-  }
-  return result.data;
-}
-
-/**
- * Best-effort sweep of `e2e-dfx-*` presets leaked by previously interrupted
- * runs. Presets are the one provisioned resource no existing safety net
- * covers (the global teardown sweeps `e2e-*` folders/services/users, but not
- * deployment presets). Only presets older than {@link STALE_PRESET_AGE_MS}
- * are removed so concurrently-running specs can never sweep each other's
- * freshly provisioned preset. Never throws.
- */
-async function sweepStaleDeploymentPresets(page: Page): Promise<void> {
-  try {
-    const data = await gqlViaClient(
-      page,
-      `query {
-        adminDeploymentRevisionPresets(
-          filter: { name: { startsWith: "e2e-dfx-" } }
-          limit: 50
-        ) {
-          items { entityId name createdAt }
-        }
-      }`,
-    );
-    const nodes: Array<{ entityId: string; name: string; createdAt: string }> =
-      data.adminDeploymentRevisionPresets?.items ?? [];
-    for (const node of nodes) {
-      const ageMs = Date.now() - new Date(node.createdAt).getTime();
-      if (!(ageMs > STALE_PRESET_AGE_MS)) continue;
-      await gqlViaClient(
-        page,
-        `mutation($id: UUID!) {
-          purgeDeploymentRevisionPreset(id: $id) { entityId }
-        }`,
-        { id: node.entityId },
-      );
-      console.log(
-        `[deployment-fixtures] swept stale preset "${node.name}" (age ${Math.round(ageMs / 60000)}m)`,
-      );
-    }
-  } catch (error) {
-    console.warn(
-      '[deployment-fixtures] stale preset sweep failed (ignored):',
-      error,
-    );
-  }
 }
 
 /**
@@ -377,181 +239,9 @@ async function uploadDeploymentFixtureFiles(
 }
 
 /**
- * Finds a pre-existing preset compatible with the provisioned model folder,
- * or returns null when the cluster has none. Compatibility means the preset
- * could actually start the folder's mock server:
- *  - "custom" runtime variant (start command driven, no vLLM/SGLang engine);
- *  - GPU-free resource slots (only cpu/mem), so it schedules on any agent;
- *  - a container image is set (revision creation needs one).
- * Two ownership/uniqueness guards apply on top:
- *  - `e2e-dfx-*` presets are NEVER reuse candidates: one of those may be a
- *    concurrently-running test's still-in-flight preset, and its owning run
- *    deletes it at cleanup — reusing it would let that cleanup pull the
- *    preset out from under this run. Only genuinely pre-existing
- *    (hand-seeded) presets are safe to share, since nothing ever deletes
- *    them.
- *  - The preset's name must resolve to exactly one preset under the Add
- *    Revision modal's server-side "contains" search — i.e. no OTHER preset
- *    name contains it as a substring AND no other preset shares the exact
- *    same name. {@link selectRevisionModalOption} clicks the option row
- *    matched by name, so a name matching two or more presets (common:
- *    Backend.AI clusters carry same-named presets, one per runtime variant)
- *    could select the wrong row. Both conditions collapse to a single count
- *    check (see the filter below).
- *
- * The match is deterministic: candidates are ordered by rank then name, so
- * repeated runs against the same cluster always pick the same preset.
- */
-async function findCompatiblePreset(
-  page: Page,
-): Promise<{ name: string } | null> {
-  const data = await gqlViaClient(
-    page,
-    `query {
-      adminDeploymentRevisionPresets(
-        orderBy: [{ rank: ASC }]
-        limit: 100
-      ) {
-        items {
-          name rank
-          runtimeVariant { name }
-          image { entityId }
-          resourceSlots { slotName }
-        }
-      }
-    }`,
-  );
-  const presets: Array<{
-    name: string;
-    rank: number;
-    runtimeVariant: { name: string } | null;
-    image: { entityId: string } | null;
-    resourceSlots: Array<{ slotName: string }> | null;
-  }> = data.adminDeploymentRevisionPresets?.items ?? [];
-
-  const allNames = presets.map((p) => p.name);
-  const candidates = presets
-    .filter(
-      (p) =>
-        !p.name.startsWith('e2e-dfx-') &&
-        p.runtimeVariant?.name === RUNTIME_VARIANT_NAME &&
-        p.image != null &&
-        (p.resourceSlots ?? []).every((s) =>
-          ['cpu', 'mem'].includes(s.slotName),
-        ) &&
-        // The name must resolve to EXACTLY ONE preset under the modal's
-        // server-side "contains" search, or selectRevisionModalOption's
-        // click-by-name could land on the wrong row. Counting the names that
-        // contain p.name catches both failure modes at once: a longer name
-        // that has p.name as a substring, AND another preset sharing p.name
-        // verbatim (Backend.AI clusters routinely carry same-named presets —
-        // one per runtime variant, e.g. two "cpu-medium"s). An identity
-        // skip (`n === p.name`) cannot express the latter: the duplicate is
-        // an equal string, so it would be skipped as "self".
-        allNames.filter((n) => n.includes(p.name)).length === 1,
-    )
-    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
-
-  return candidates.length > 0 ? { name: candidates[0].name } : null;
-}
-
-/**
- * Ensures a preset usable by the Add Revision flow exists, reusing a
- * compatible pre-existing one when the cluster has it (never modified, never
- * deleted by us) and creating an `e2e-dfx-*` one as the admin otherwise.
- * Returns the preset's selectable name plus, ONLY when this call created it,
- * the raw UUID cleanup should delete.
- */
-export async function ensureDeploymentPreset(
-  page: Page,
-): Promise<{ presetName: string; presetId?: string }> {
-  await sweepStaleDeploymentPresets(page);
-
-  const existing = await findCompatiblePreset(page);
-  if (existing) {
-    console.log(
-      `[deployment-fixtures] reusing compatible pre-existing preset "${existing.name}"`,
-    );
-    return { presetName: existing.name };
-  }
-
-  const presetName = `e2e-dfx-preset-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-
-  // Resolve the "custom" runtime variant's raw UUID (per-cluster value).
-  const rvData = await gqlViaClient(
-    page,
-    `query { adminRuntimeVariants(limit: 100) { items { entityId name } } }`,
-  );
-  const variant = (rvData.adminRuntimeVariants?.items ?? []).find(
-    (n: any) => n.name === RUNTIME_VARIANT_NAME,
-  );
-  if (!variant) {
-    throw new Error(
-      `No "${RUNTIME_VARIANT_NAME}" runtime variant on this cluster — cannot provision a deployment preset`,
-    );
-  }
-
-  // Resolve a CPU-capable image's raw UUID. Prefer a widely-seeded image
-  // family; fall back to any python-ish image so the helper stays usable on
-  // clusters with a different registry layout.
-  const imgData = await gqlViaClient(
-    page,
-    `query { adminImages(filter: { state: { equals: READY }, OR: [{ image: { equals: "bai/ngc-pytorch" } }, { image: { iContains: "python" } }] }, limit: 100) { items { entityId image tag } } }`,
-  );
-  const images: Array<{ entityId: string; image: string; tag: string }> =
-    imgData.adminImages?.items ?? [];
-  const image =
-    images.find((i) => i.image === PREFERRED_IMAGE_NAME) ??
-    images.find((i) => /python/i.test(i.image));
-  if (!image) {
-    throw new Error(
-      `No "${PREFERRED_IMAGE_NAME}" (or python) image on this cluster — cannot provision a deployment preset`,
-    );
-  }
-
-  // Create the preset. `clusterMode`/`clusterSize`/`imageId` are required
-  // input fields (added in 26.4.4); values are a minimal GPU-free footprint
-  // (SINGLE_NODE × 1, rolling, open to public) matching the fixture folder.
-  const created = await gqlViaClient(
-    page,
-    `mutation($input: CreateDeploymentRevisionPresetInput!) {
-      adminCreateDeploymentRevisionPreset(input: $input) {
-        entityId name
-      }
-    }`,
-    {
-      input: {
-        name: presetName,
-        runtimeVariantId: variant.entityId,
-        imageId: image.entityId,
-        deploymentDefaults: {
-          replicaCount: 1,
-          openToPublic: true,
-          strategy: 'ROLLING',
-        },
-        clusterMode: 'SINGLE_NODE',
-        clusterSize: 1,
-        resourceSlots: PRESET_RESOURCE_SLOTS,
-        startupCommand: 'python3 /models/mock_openai_server.py',
-        description:
-          'Self-provisioned by the webui deployment e2e specs — safe to delete.',
-      },
-    },
-  );
-  console.log(
-    `[deployment-fixtures] no compatible preset on this cluster — created "${presetName}"`,
-  );
-  return {
-    presetName,
-    presetId: created.adminCreateDeploymentRevisionPreset.entityId,
-  };
-}
-
-/**
  * Provisions a uniquely-named `e2e-dfx-*` model folder seeded with the
- * GPU-free mock-server fixtures, and returns its name. Usable on its own by
- * flows that need a model folder but no preset (e.g. the Advanced Mode
- * manual-revision test). Callers must clean it up via
+ * GPU-free mock-server fixtures, and returns its name. Callers must clean it up
+ * via
  * {@link cleanupDeploymentFixtures} (as `{ folderName }`).
  */
 export async function provisionDeploymentModelFolder(
@@ -570,39 +260,8 @@ export async function provisionDeploymentModelFolder(
 }
 
 /**
- * Provisions the preset + model-folder pair the Add Revision flow needs —
- * the preset via find-or-create ({@link ensureDeploymentPreset}), the folder
- * always freshly created. Requires an already-logged-in admin `page` (the
- * preset mutation is admin-only). If any step fails, everything THIS run
- * created so far is torn back down before the error is rethrown, so callers
- * never have to clean up a partially-provisioned state they were never
- * handed.
- *
- * Callers own the returned fixtures and must pass them to
- * {@link cleanupDeploymentFixtures} when done (typically from `afterEach`).
- */
-export async function provisionDeploymentFixtures(
-  page: Page,
-): Promise<DeploymentFixtures> {
-  const preset = await ensureDeploymentPreset(page);
-  try {
-    const folderName = await provisionDeploymentModelFolder(page);
-    return { ...preset, folderName };
-  } catch (error) {
-    // The folder helper already unwound itself; unwind the preset only if
-    // this run created it.
-    await cleanupDeploymentFixtures(page, { presetId: preset.presetId });
-    throw error;
-  }
-}
-
-/**
  * Best-effort teardown of everything THIS RUN created. Never throws — a
- * cleanup hiccup must not mask the real test result. Accepts a partial
- * fixtures object so it can also unwind a partially-failed provisioning.
- * A reused pre-existing preset is naturally left untouched: its
- * `presetId` is never set on the fixtures object (see
- * {@link ensureDeploymentPreset}).
+ * cleanup hiccup must not mask the real test result.
  *
  * The caller must delete any deployment that references the fixtures BEFORE
  * calling this (the specs' existing deployment cleanup already does).
@@ -611,23 +270,6 @@ export async function cleanupDeploymentFixtures(
   page: Page,
   fixtures: Partial<DeploymentFixtures>,
 ): Promise<void> {
-  if (fixtures.presetId) {
-    try {
-      await gqlViaClient(
-        page,
-        `mutation($id: UUID!) {
-          purgeDeploymentRevisionPreset(id: $id) { entityId }
-        }`,
-        { id: fixtures.presetId },
-      );
-    } catch (error) {
-      console.warn(
-        `[deployment-fixtures] could not delete preset "${fixtures.presetName ?? fixtures.presetId}":`,
-        error,
-      );
-    }
-  }
-
   if (fixtures.folderName) {
     try {
       await moveToTrashAndVerify(page, fixtures.folderName, 'data', {

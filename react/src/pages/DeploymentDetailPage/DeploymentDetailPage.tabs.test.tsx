@@ -74,11 +74,6 @@ vi.mock('./components/DeploymentAutoScalingCard', () => ({
 vi.mock('./components/DeploymentAddressesTab', () => ({
   default: () => <div data-testid="addresses-tab" />,
 }));
-vi.mock('./components/DeploymentAccessTokensCard', () => ({
-  default: (props: { cardRef: React.Ref<HTMLDivElement> }) => (
-    <div data-testid="access-tokens-card" ref={props.cardRef} />
-  ),
-}));
 vi.mock('./components/ModelDeploymentSummary', () => ({
   default: () => <div data-testid="model-summary" />,
 }));
@@ -128,11 +123,9 @@ const renderPage = (
         replicaCount: 1,
         desiredReplicaCount: 1,
         runningReplicas: { totalCount: 1 },
-        accessTokens: { totalCount: 1 },
         ingressFrontends: { totalCount: 3 },
         currentRevisionId: 'revision-1',
         targetRevisionId: 'revision-1',
-        creator: { email: 'me@backend.ai' },
         ...deploymentOverrides,
       }),
     });
@@ -170,7 +163,6 @@ const CARDS = [
   'model-summary',
   'general-summary',
   'basic-info-card',
-  'access-tokens-card',
   'revision-card',
   'replicas-card',
   'auto-scaling-card',
@@ -199,11 +191,7 @@ describe('DeploymentDetailPage tabs', () => {
       const user = userEvent.setup();
       await screen.findByText('my-deployment');
 
-      expect(shownCards()).toEqual([
-        summary,
-        'basic-info-card',
-        'access-tokens-card',
-      ]);
+      expect(shownCards()).toEqual([summary, 'basic-info-card']);
       await user.click(tab('Revision'));
       expect(shownCards()).toEqual(['revision-card']);
       await user.click(tab('Replicas'));
@@ -282,27 +270,7 @@ describe('DeploymentDetailPage tabs', () => {
   });
 });
 
-describe('DeploymentDetailPage banner and new revision', () => {
-  it('opens the overview, the token window and its card from another tab', async () => {
-    renderPage(`${PATH}?tab=replicas`, {
-      openToPublic: false,
-      accessTokens: { totalCount: 0 },
-    });
-
-    await userEvent.setup().click(
-      await screen.findByRole('button', {
-        name: /deployment\.AddAccessToken/,
-      }),
-    );
-
-    expect(await screen.findByRole('dialog')).toHaveTextContent(
-      'deployment.accessToken.Expiration',
-    );
-    expect(screen.getByTestId('access-tokens-card')).toBeInTheDocument();
-    expect(tabParam()).toBe('overview');
-    await waitFor(() => expect(scrolled).toContain('access-tokens-card'));
-  });
-
+describe('DeploymentDetailPage new revision', () => {
   it('opens the revisions tab and scrolls to its card after a new revision', async () => {
     renderPage(PATH);
     const user = userEvent.setup();
@@ -323,15 +291,13 @@ describe('DeploymentDetailPage banner and new revision', () => {
 describe('DeploymentDetailPage hash links', () => {
   it.each([
     ['#revisions', 'revision-card', 'revisions'],
-    ['#access-tokens', 'access-tokens-card', 'overview'],
+    ['#access-tokens', 'addresses-tab', 'addresses'],
   ])(
-    'opens and marks the section of %s over ?tab, until a tab is picked',
+    'opens the tab of %s over ?tab, until a tab is picked',
     async (hash, card, hashTab) => {
       renderPage(`${PATH}?tab=auto-scaling${hash}`);
 
-      expect(await screen.findByTestId(card)).toHaveAttribute(
-        'data-deployment-arrival',
-      );
+      expect(await screen.findByTestId(card)).toBeInTheDocument();
       await waitFor(() => expect(tabParam()).toBe(hashTab));
       expect(window.location.hash).toBe(hash);
 
@@ -343,6 +309,14 @@ describe('DeploymentDetailPage hash links', () => {
       expect(tabParam()).toBe('replicas');
     },
   );
+
+  it('marks the section of #revisions', async () => {
+    renderPage(`${PATH}#revisions`);
+
+    expect(await screen.findByTestId('revision-card')).toHaveAttribute(
+      'data-deployment-arrival',
+    );
+  });
 });
 
 describe('DeploymentDetailPage refresh on the tabs', () => {

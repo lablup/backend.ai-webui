@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7c58b856764ba0ebd014de869963dc2c>>
+ * @generated SignedSource<<4430332dd66b1fb729be8521cdb3f497>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -101,24 +101,6 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "DeploymentAccessTokenPage",
-            "kind": "LinkedField",
-            "name": "accessTokens",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "totalCount",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
             "kind": "ScalarField",
             "name": "id",
             "storageKey": null
@@ -129,7 +111,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a1a7b14313e063d15a0341c90b28f46d",
+    "cacheID": "61cda95edc1de665765d7422afd27387",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -138,18 +120,6 @@ return {
           "nullable": true,
           "plural": false,
           "type": "Deployment"
-        },
-        "deployment.accessTokens": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "DeploymentAccessTokenPage"
-        },
-        "deployment.accessTokens.totalCount": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "Int"
         },
         "deployment.entityId": {
           "enumValues": null,
@@ -185,7 +155,7 @@ return {
     },
     "name": "ModelDeploymentSummaryTestQuery",
     "operationKind": "query",
-    "text": "query ModelDeploymentSummaryTestQuery {\n  deployment(id: \"deployment\") {\n    ...ModelDeploymentSummary_deployment\n    id\n  }\n}\n\nfragment DeploymentEndpointCard_deployment on Deployment {\n  url\n  openToPublic\n  accessTokens {\n    totalCount\n  }\n}\n\nfragment ModelDeploymentSummary_deployment on Deployment {\n  entityId\n  targetRevisionId\n  ...DeploymentEndpointCard_deployment\n}\n"
+    "text": "query ModelDeploymentSummaryTestQuery {\n  deployment(id: \"deployment\") {\n    ...ModelDeploymentSummary_deployment\n    id\n  }\n}\n\nfragment DeploymentEndpointCard_deployment on Deployment {\n  url\n  openToPublic\n}\n\nfragment ModelDeploymentSummary_deployment on Deployment {\n  entityId\n  targetRevisionId\n  ...DeploymentEndpointCard_deployment\n}\n"
   }
 };
 })();

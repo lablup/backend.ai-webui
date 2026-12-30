@@ -14,7 +14,7 @@ import {
   deploymentAddressTableQuery,
   default as DeploymentAddressTable,
 } from './DeploymentAddressTable';
-import { BAICard, BAISkeleton } from 'backend.ai-ui';
+import { BAICard, BAIFlex, BAISkeleton, BAIText } from 'backend.ai-ui';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -96,18 +96,23 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
         </Suspense>
       }
     >
-      <BAIErrorBoundary>
-        <Suspense fallback={<BAISkeleton />}>
-          <DeploymentAddressTable
-            variables={deferredVariables}
-            projectName={project?.name}
-            page={page}
-            isLoading={deferredVariables !== variables}
-            needsRead={needsRead}
-            onReread={reread}
-          />
-        </Suspense>
-      </BAIErrorBoundary>
+      <BAIFlex direction="column" align="stretch" gap="sm">
+        <BAIText type="secondary">
+          {t('appAddress.AccessTokensOnDetail')}
+        </BAIText>
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <DeploymentAddressTable
+              variables={deferredVariables}
+              projectName={project?.name}
+              page={page}
+              isLoading={deferredVariables !== variables}
+              needsRead={needsRead}
+              onReread={reread}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
+      </BAIFlex>
     </BAICard>
   );
 };

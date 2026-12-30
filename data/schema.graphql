@@ -13957,11 +13957,6 @@ type Mutation {
   createDeploymentAccessToken(deploymentId: UUID!, input: CreateDeploymentAccessTokenInput!): CreateDeploymentAccessTokenPayload!
 
   """
-  Added in 27.01.0. Delete an access token at once. The caller needs the permission to purge the deployment.
-  """
-  purgeDeploymentAccessToken(id: UUID!): DeploymentAccessToken!
-
-  """
   Added in 27.01.0. Delete several access tokens at once. Each item is answered for separately.
   """
   partialBulkPurgeDeploymentAccessToken(input: PartialBulkPurgeDeploymentAccessTokenInput!): PartialBulkDeploymentAccessTokenPayload!
