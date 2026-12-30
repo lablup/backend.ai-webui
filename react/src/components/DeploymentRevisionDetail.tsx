@@ -4,6 +4,7 @@
  */
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
 import { formatShellCommand } from '../helper/parseCliCommand';
+import { isSensitiveEnv } from '../helper/sensitiveEnv';
 import { useFormatSlotAmount } from '../hooks/useFormatSlotAmount';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 // Co-located CSS (P17): keeps long values (model paths, image refs, shell
@@ -11,7 +12,6 @@ import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 // the drawer, and provides the spinner animation for the "Applying" badge
 // (previously antd's `.anticon-spin`).
 import './DeploymentRevisionDetail.css';
-import { isSensitiveEnv } from './EnvVarFormList';
 import FolderLink from './FolderLink';
 import SourceCodeView from './SourceCodeView';
 import { Badge } from '@lablup/ui-common/Badge';

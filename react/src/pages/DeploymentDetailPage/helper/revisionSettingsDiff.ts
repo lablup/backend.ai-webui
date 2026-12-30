@@ -6,7 +6,7 @@ import type { RevisionDetailGroup } from '../../../components/DeploymentRevision
 import {
   DEFAULT_MODEL_SERVICE_PORT,
   resolveCommandShell,
-} from '../../../helper/modelServiceCommand';
+} from './modelServiceCommand';
 import { looksSecret } from './revisionDiff';
 import { convertToBinaryUnit } from 'backend.ai-ui';
 import {

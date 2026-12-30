@@ -1705,7 +1705,6 @@
         "explorer.UploadFailed",
         "explorer.UploadingFiles",
         "explorer.VFolder",
-        "general.Example",
         "general.General",
         "general.InProgress",
         "general.InvalidUUID",
@@ -1783,15 +1782,6 @@
         "resourceGroup.CannotCreateSessionWithoutResourceGroup",
         "resourcePreset.SharedMemory",
         "session.GoToUploadSessionList",
-        "session.launcher.AddEnvironmentVariable",
-        "session.launcher.EnterEnvironmentVariable",
-        "session.launcher.EnvironmentVariable",
-        "session.launcher.EnvironmentVariableDuplicateName",
-        "session.launcher.EnvironmentVariableNamePatternError",
-        "session.launcher.EnvironmentVariableValue",
-        "session.launcher.EnvironmentVariableValueQuoted",
-        "session.launcher.EnvironmentVariableValueRequired",
-        "session.launcher.MissingRequiredEnvironmentVariables",
         "storageHost.quotaSettings.SelectProject",
         "webui.menu.Data"
       ]
@@ -4540,7 +4530,6 @@
         "deployment.filter.Name",
         "deployment.filter.OpenToPublic",
         "deployment.status.Terminated",
-        "general.Example",
         "general.Status",
         "modelService.ExpectedStatusCode",
         "modelService.HealthCheck",
@@ -4560,16 +4549,7 @@
         "modelStore.ModelPath",
         "modelStore.ResourceGroup",
         "modelStore.ResourceGroupTooltip",
-        "resourcePreset.SharedMemory",
-        "session.launcher.AddEnvironmentVariable",
-        "session.launcher.EnterEnvironmentVariable",
-        "session.launcher.EnvironmentVariable",
-        "session.launcher.EnvironmentVariableDuplicateName",
-        "session.launcher.EnvironmentVariableNamePatternError",
-        "session.launcher.EnvironmentVariableValue",
-        "session.launcher.EnvironmentVariableValueQuoted",
-        "session.launcher.EnvironmentVariableValueRequired",
-        "session.launcher.MissingRequiredEnvironmentVariables"
+        "resourcePreset.SharedMemory"
       ]
     },
     {
@@ -5647,7 +5627,6 @@
         "deployment.filter.Name",
         "deployment.filter.OpenToPublic",
         "deployment.status.Terminated",
-        "general.Example",
         "general.Status",
         "modelService.ExpectedStatusCode",
         "modelService.HealthCheck",
@@ -5668,16 +5647,7 @@
         "modelStore.ResourceGroup",
         "modelStore.ResourceGroupTooltip",
         "resourceGroup.UnavailableWithoutResourceGroup",
-        "resourcePreset.SharedMemory",
-        "session.launcher.AddEnvironmentVariable",
-        "session.launcher.EnterEnvironmentVariable",
-        "session.launcher.EnvironmentVariable",
-        "session.launcher.EnvironmentVariableDuplicateName",
-        "session.launcher.EnvironmentVariableNamePatternError",
-        "session.launcher.EnvironmentVariableValue",
-        "session.launcher.EnvironmentVariableValueQuoted",
-        "session.launcher.EnvironmentVariableValueRequired",
-        "session.launcher.MissingRequiredEnvironmentVariables"
+        "resourcePreset.SharedMemory"
       ]
     },
     {

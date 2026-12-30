@@ -8,6 +8,7 @@ import {
   FormItemProps,
   FormListProps,
 } from '../../../form-engine';
+import { isSensitiveEnv } from '../../../helper/sensitiveEnv';
 import { isQuotedEnvValue } from '../../DeploymentDetailPage/helper/runtimeParameterArgs';
 import { usePopover } from '@lablup/ui-common/Popover';
 import {
@@ -618,33 +619,6 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
     </Form.List>
   );
 };
-
-const sensitivePatterns = [
-  /AUTH/i,
-  /ACCESS/i,
-  /SECRET/i,
-  /_KEY/i,
-  /PASSWORD/i,
-  /PASSWD/i,
-  /PWD/i,
-  /TOKEN/i,
-  /PRIVATE/i,
-  /CREDENTIAL/i,
-  /JWT/i,
-  /KEYPAIR/i,
-  /CERTIFICATE/i,
-  /SSH/i,
-  /ENCRYPT/i,
-  /SIGNATURE/i,
-  /SALT/i,
-  /PIN/i,
-  /PASSPHRASE/i,
-  /OAUTH/i,
-];
-
-export function isSensitiveEnv(key: string) {
-  return _.some(sensitivePatterns, (pattern) => pattern.test(key));
-}
 
 export function sanitizeSensitiveEnv(envs: EnvVarFormListValue[]) {
   return _.map(envs, (env) => {
