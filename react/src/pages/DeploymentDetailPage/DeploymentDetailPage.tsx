@@ -38,6 +38,7 @@ import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/We
 import './DeploymentDetailPage.css';
 import DeploymentAccessTokenCreation from './components/DeploymentAccessTokenCreation';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
+import DeploymentAddressesTab from './components/DeploymentAddressesTab';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentLogButton from './components/DeploymentLogButton';
@@ -60,6 +61,7 @@ import {
   BAIDeploymentStatusBadge,
   BAIFlex,
   BAISkeleton,
+  BAITabCountBadge,
   BAITabList,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
@@ -93,6 +95,7 @@ const tabParser = parseAsStringLiteral([
   'revisions',
   'replicas',
   'auto-scaling',
+  'addresses',
 ]).withDefault('overview');
 
 type DeploymentDetailTab = typeof tabParser.defaultValue;
@@ -357,6 +360,10 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
             accessTokens {
               totalCount
             }
+            # The count of the addresses tab; its tab reads the same record.
+            ingressFrontends {
+              totalCount
+            }
             creator {
               email
             }
@@ -370,6 +377,7 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
             ...ModelDeploymentSummary_deployment
             ...GeneralDeploymentSummary_deployment
             ...DeploymentLogButton_deployment
+            ...DeploymentAddressesTab_deployment
           }
         }
       `,
@@ -702,6 +710,16 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
         <Tab value="revisions" label={t('deployment.tab.Revision')} />
         <Tab value="replicas" label={t('deployment.tab.Replicas')} />
         <Tab value="auto-scaling" label={t('deployment.tab.AutoScaling')} />
+        <Tab
+          value="addresses"
+          label={t('ingressGatewayGroup.Addresses')}
+          endContent={
+            <BAITabCountBadge
+              count={deployment.ingressFrontends.totalCount}
+              selected={shownTab === 'addresses'}
+            />
+          }
+        />
       </BAITabList>
       <BAIErrorBoundary key={shownTab}>
         <Suspense fallback={<BAISkeleton />}>
@@ -756,6 +774,12 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
           )}
           {shownTab === 'auto-scaling' && (
             <DeploymentAutoScalingCard deploymentFrgmt={deployment} />
+          )}
+          {shownTab === 'addresses' && (
+            <DeploymentAddressesTab
+              deploymentId={deploymentId}
+              deploymentFrgmt={deployment}
+            />
           )}
         </Suspense>
       </BAIErrorBoundary>
