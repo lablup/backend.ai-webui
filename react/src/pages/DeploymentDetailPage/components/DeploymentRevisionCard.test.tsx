@@ -70,8 +70,12 @@ describe('DeploymentRevisionCard', () => {
     );
 
     expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
+    // The card's primary action stays: Edit Settings, since the mocked
+    // deployment has a current revision.
     expect(
-      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+      screen.getByRole('button', {
+        name: 'deployment.editSettings.EditSettings',
+      }),
     ).toBeInTheDocument();
     consoleError.mockRestore();
   });
