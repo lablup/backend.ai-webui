@@ -713,7 +713,10 @@ const DeploymentDetailPage: React.FC = () => {
           {currentTab === 'events' && (
             <HStack wrap="wrap" align="start" gap={5}>
               <StackItem xstyle={eventsTabStyles.events}>
-                <DeploymentEventsCard deploymentId={deploymentId} />
+                <DeploymentEventsCard
+                  deploymentId={deploymentId}
+                  refreshKey={tabRefreshKey}
+                />
               </StackItem>
               <StackItem xstyle={eventsTabStyles.replicas}>
                 <DeploymentRecentReplicasCard
@@ -721,6 +724,7 @@ const DeploymentDetailPage: React.FC = () => {
                   deploymentId={deploymentGlobalId}
                   project={pageProject}
                   onViewAll={() => onTabChange('monitoring')}
+                  refreshKey={tabRefreshKey}
                 />
               </StackItem>
             </HStack>

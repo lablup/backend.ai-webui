@@ -6,6 +6,7 @@ import type { DeploymentRecentReplicasCard_deployment$key } from '../../../__gen
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { ProjectContextOrNull } from '../../../types/projectContext';
+import { countAvailableReplicas } from '../helper/availableReplicas';
 import DeploymentRecentReplicaList from './DeploymentRecentReplicaList';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Link } from '@lablup/ui-common/Link';
@@ -15,6 +16,7 @@ import {
   BAIQuestionIconWithTooltip,
   BAISkeleton,
   BAIText,
+  INITIAL_FETCH_KEY,
   useFetchKey,
 } from 'backend.ai-ui';
 import React, { Suspense, useDeferredValue } from 'react';
@@ -28,11 +30,13 @@ interface DeploymentRecentReplicasCardProps {
   /** Passed to the session drawer (ADR 0001). */
   project: ProjectContextOrNull;
   onViewAll: () => void;
+  /** Changes when the page's refresh button is pressed; the list is read again. */
+  refreshKey?: string;
 }
 
 const DeploymentRecentReplicasCard: React.FC<
   DeploymentRecentReplicasCardProps
-> = ({ deploymentFrgmt, deploymentId, project, onViewAll }) => {
+> = ({ deploymentFrgmt, deploymentId, project, onViewAll, refreshKey }) => {
   const { t } = useTranslation();
   // The list query spreads this fragment too, so the card's own refresh keeps
   // the count in step with the rows.
@@ -42,8 +46,7 @@ const DeploymentRecentReplicasCard: React.FC<
         replicaState {
           desiredReplicaCount
         }
-        # The summary's Replicas count: an unchecked replica counts only when
-        # neither the current revision nor the one being applied has a health check.
+        # The summary's Replicas count (helper/availableReplicas).
         healthyReplicas: replicas(
           filter: {
             status: { equals: RUNNING }
@@ -69,6 +72,7 @@ const DeploymentRecentReplicasCard: React.FC<
         }
         currentRevision {
           id
+          fieldId
           modelDefinition {
             models {
               service {
@@ -81,6 +85,7 @@ const DeploymentRecentReplicasCard: React.FC<
         }
         deployingRevision {
           id
+          fieldId
           modelDefinition {
             models {
               service {
@@ -95,21 +100,36 @@ const DeploymentRecentReplicasCard: React.FC<
     `,
     deploymentFrgmt,
   );
-  const hasHealthCheck = [
-    deployment.currentRevision,
-    deployment.deployingRevision,
-  ].some((revision) =>
-    revision?.modelDefinition?.models?.some(
-      (model) => model?.service?.healthCheck?.enable,
+  const availableReplicas = countAvailableReplicas({
+    healthyCount: deployment.healthyReplicas?.count ?? 0,
+    uncheckedCount: deployment.uncheckedReplicas?.count ?? 0,
+    uncheckedRevisionIds: (deployment.uncheckedReplicas?.edges ?? []).map(
+      (edge) => edge.node.revisionId,
     ),
-  );
-  const availableReplicas =
-    (deployment.healthyReplicas?.count ?? 0) +
-    (hasHealthCheck ? 0 : (deployment.uncheckedReplicas?.count ?? 0));
+    revisions: [
+      deployment.currentRevision,
+      deployment.deployingRevision,
+    ].flatMap((revision) =>
+      revision
+        ? [
+            {
+              fieldId: revision.fieldId,
+              hasHealthCheck: !!revision.modelDefinition?.models?.some(
+                (model) => model?.service?.healthCheck?.enable,
+              ),
+            },
+          ]
+        : [],
+    ),
+  });
   const [fetchKey, updateFetchKey] = useFetchKey();
+  const listKey =
+    refreshKey && refreshKey !== INITIAL_FETCH_KEY
+      ? `${fetchKey}:${refreshKey}`
+      : fetchKey;
   // A refresh tick re-renders the list with its last rows until the new ones
   // arrive, instead of showing the skeleton.
-  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredFetchKey = useDeferredValue(listKey);
 
   return (
     <BAICard
@@ -133,7 +153,7 @@ const DeploymentRecentReplicasCard: React.FC<
             settingId="deployment-recent-replicas"
             defaultAutoUpdateDelay={10_000}
             size="small"
-            loading={deferredFetchKey !== fetchKey}
+            loading={deferredFetchKey !== listKey}
             value={fetchKey}
             onChange={(key) => updateFetchKey(key)}
           />

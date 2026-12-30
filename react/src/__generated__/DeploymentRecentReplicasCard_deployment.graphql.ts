@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<abe778e977c3c9e6397310dfb0b3650b>>
+ * @generated SignedSource<<1b2026775ebce80538f65074f94d89e7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentRecentReplicasCard_deployment$data = {
   readonly currentRevision: {
+    readonly fieldId: string;
     readonly id: string;
     readonly modelDefinition: {
       readonly models: ReadonlyArray<{
@@ -24,6 +25,7 @@ export type DeploymentRecentReplicasCard_deployment$data = {
     } | null | undefined;
   } | null | undefined;
   readonly deployingRevision: {
+    readonly fieldId: string;
     readonly id: string;
     readonly modelDefinition: {
       readonly models: ReadonlyArray<{
@@ -77,6 +79,13 @@ v2 = {
 },
 v3 = [
   (v2/*: any*/),
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "fieldId",
+    "storageKey": null
+  },
   {
     "alias": null,
     "args": null,
@@ -260,6 +269,6 @@ return {
 };
 })();
 
-(node as any).hash = "d04f71c3f55953a78c4a4bdee0530d9f";
+(node as any).hash = "43944bad1b59e01cd69b184c2ac91223";
 
 export default node;

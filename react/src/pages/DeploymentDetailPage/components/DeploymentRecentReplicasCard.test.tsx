@@ -13,7 +13,8 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { Suspense } from 'react';
+import userEvent from '@testing-library/user-event';
+import { Suspense, useState } from 'react';
 import {
   graphql,
   RelayEnvironmentProvider,
@@ -109,6 +110,8 @@ let environment: RelayMockEnvironment;
 
 // The page query's share of the card: the header's available / desired count.
 const Harness: React.FC<{ onViewAll: () => void }> = ({ onViewAll }) => {
+  // Stands in for the page's refresh button.
+  const [refreshKey, setRefreshKey] = useState<string>();
   const data = useLazyLoadQuery<any>(
     graphql`
       query DeploymentRecentReplicasCardTestQuery($deploymentId: ID!) {
@@ -120,12 +123,18 @@ const Harness: React.FC<{ onViewAll: () => void }> = ({ onViewAll }) => {
     { deploymentId: 'deployment-global-id' },
   );
   return (
-    <DeploymentRecentReplicasCard
-      deploymentFrgmt={data.deployment}
-      deploymentId="deployment-global-id"
-      project={{ id: 'project-id', name: 'project-name' }}
-      onViewAll={onViewAll}
-    />
+    <>
+      <DeploymentRecentReplicasCard
+        deploymentFrgmt={data.deployment}
+        deploymentId="deployment-global-id"
+        project={{ id: 'project-id', name: 'project-name' }}
+        onViewAll={onViewAll}
+        refreshKey={refreshKey}
+      />
+      <button type="button" onClick={() => setRefreshKey('pressed')}>
+        page refresh
+      </button>
+    </>
   );
 };
 
@@ -138,7 +147,7 @@ const countsResolver = (available: number, desired: number) => ({
     context.alias === 'healthyReplicas'
       ? { count: available }
       : context.alias === 'uncheckedReplicas'
-        ? { count: 0 }
+        ? { count: 0, edges: [] }
         : undefined,
 });
 
@@ -190,6 +199,25 @@ const resolveReplicaQuery = async (
 };
 
 describe('DeploymentRecentReplicasCard (#12029)', () => {
+  it('reads the list again when the page refresh is pressed', async () => {
+    const user = userEvent.setup();
+    renderCard();
+    await resolveReplicaQuery([{ node: REPLICA }]);
+    const listQueries = () =>
+      environment.mock
+        .getAllOperations()
+        .filter(
+          (operation) =>
+            operation.request.node.params.name ===
+            'DeploymentRecentReplicaListQuery',
+        ).length;
+    expect(listQueries()).toBe(0);
+
+    await user.click(screen.getByRole('button', { name: 'page refresh' }));
+
+    await waitFor(() => expect(listQueries()).toBe(1));
+  });
+
   it('lists the newest replicas with their health and revision', async () => {
     renderCard();
 
