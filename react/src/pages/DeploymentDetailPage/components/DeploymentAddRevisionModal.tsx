@@ -21,30 +21,13 @@ import type {
   DeploymentAddRevisionModal_revisionSource$key,
 } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import { App } from '../../../app-shim';
-import type {
-  ModelHealthCheckFormValue,
-  PreStartActionFormValue,
-} from '../../../components/AdminDeploymentPresetFormTypes';
 import BAIFormItem from '../../../components/BAIFormItem';
 import DeploymentPresetDetailModal from '../../../components/DeploymentPresetDetailModal';
-import EnvVarFormList, {
-  type EnvVarFormListValue,
-} from '../../../components/EnvVarFormList';
 import FolderCreateModal from '../../../components/FolderCreateModal';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import ImageEnvironmentSelectFormItems, {
   type ImageEnvironmentFormInput,
 } from '../../../components/ImageEnvironmentSelectFormItems';
-import ModelCardDrawer from '../../../components/ModelCardDrawer';
-import ModelServiceHealthCheckFormItems from '../../../components/ModelServiceFormItems/ModelServiceHealthCheckFormItems';
-import PreStartActionsFormList from '../../../components/ModelServiceFormItems/PreStartActionsFormList';
-import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
-import RuntimeParameterFormSection, {
-  RUNTIME_PARAMS_NAMESPACE,
-  type RuntimeCustomParamRow,
-  type RuntimeCustomParamValues,
-  type RuntimeParameterValues,
-} from '../../../components/RuntimeParameterFormSection';
 import ResourceAllocationFormItems, {
   AUTOMATIC_DEFAULT_SHMEM,
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
@@ -52,42 +35,59 @@ import ResourceAllocationFormItems, {
 } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance, type NamePath } from '../../../form-engine';
+import { queryWithinOpenModal } from '../../../helper/openModalRoot';
+import { useSuspendedBackendaiClient } from '../../../hooks';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
+import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import { useRouteScope } from '../../../hooks/useRouteScope';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
+import type { ProjectContextOrNull } from '../../../types/projectContext';
+import type {
+  ModelHealthCheckFormValue,
+  PreStartActionFormValue,
+} from '../../AdminDeploymentPresetSettingPage/components/AdminDeploymentPresetFormTypes';
+import ModelCardDrawer from '../../ModelStoreListPageV2/components/ModelCardDrawer';
+import EnvVarFormList, {
+  type EnvVarFormListValue,
+} from '../../SessionLauncherPage/components/EnvVarFormList';
+import { useMountableStorageHosts } from '../../SessionLauncherPage/hooks/useMountableStorageHosts';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
   resolveCommandShell,
   type CommandExecutionMode,
-} from '../../../helper/modelServiceCommand';
-import { queryWithinOpenModal } from '../../../helper/openModalRoot';
+} from '../helper/modelServiceCommand';
 import {
   modelDefinitionFromGraphQL,
   type ParsedModelDefinition,
-} from '../../../helper/parseModelDefinitionYaml';
+} from '../helper/parseModelDefinitionYaml';
 import {
   getExtraArgsEnvName,
   mergeExtraArgsEnv,
   splitExtraArgsEnv,
-} from '../../../helper/runtimeParameterArgs';
-import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
-import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
-import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
-import { useRouteScope } from '../../../hooks/useRouteScope';
-import {
-  buildRuntimeVariantPresetValues,
-  type RuntimeParameterGroup,
-  type RuntimeVariantPresetValueEntry,
-} from '../../../hooks/useRuntimeParameterSchema';
-import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
-import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
-import type { ProjectContextOrNull } from '../../../types/projectContext';
+} from '../helper/runtimeParameterArgs';
 import {
   effectiveTensorParallelValue,
   findTensorParallelParam,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
+import { useModelDefinitionPlaceholders } from '../hooks/useModelDefinitionDefaults';
+import {
+  buildRuntimeVariantPresetValues,
+  type RuntimeParameterGroup,
+  type RuntimeVariantPresetValueEntry,
+} from '../hooks/useRuntimeParameterSchema';
+import { useCommonEnvVarConfigs } from '../hooks/useVariantConfigs';
 import ModelCardSelect from './ModelCardSelect';
+import ModelServiceHealthCheckFormItems from './ModelServiceFormItems/ModelServiceHealthCheckFormItems';
+import PreStartActionsFormList from './ModelServiceFormItems/PreStartActionsFormList';
+import ServiceConfigurationFormItems from './ModelServiceFormItems/ServiceConfigurationFormItems';
+import RuntimeParameterFormSection, {
+  RUNTIME_PARAMS_NAMESPACE,
+  type RuntimeCustomParamRow,
+  type RuntimeCustomParamValues,
+  type RuntimeParameterValues,
+} from './RuntimeParameterFormSection';
 import PresetTensorParallelFgpuWarning from './TensorParallelFgpuWarning';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
