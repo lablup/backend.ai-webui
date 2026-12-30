@@ -75,6 +75,7 @@ interface PageState {
   state?: 'PENDING' | 'APPLIED' | 'FAILED' | 'RELEASING';
   url?: string | null;
   isGroupReadable?: boolean;
+  isDeploymentReadable?: boolean;
   isMissing?: boolean;
   httpsPorts?: number[];
   purpose?: 'PUBLIC' | 'AUTHENTICATED';
@@ -123,6 +124,7 @@ const renderPage = async (
     url: 'https://qwen3-chat.apps.example.com',
     subdomain: 'qwen3-chat',
     isGroupReadable: true,
+    isDeploymentReadable: true,
     isMissing: false,
     httpsPorts: [443, 10000, 10001],
     purpose: 'AUTHENTICATED',
@@ -192,6 +194,12 @@ const renderPage = async (
             extensions: { code: 'ingress_read_forbidden' },
           },
         ],
+      };
+    }
+    if (!state.isDeploymentReadable && 'deployment' in (payload.data ?? {})) {
+      return {
+        data: { ...payload.data, deployment: null },
+        errors: [{ message: 'denied', path: ['deployment'] }],
       };
     }
     return state.isGroupReadable ||
@@ -549,6 +557,30 @@ describe('AppAddressDetailPage', () => {
     expect(
       screen.queryByRole('button', { name: /appAddress.Release/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it('edits and releases by the permission on the ingress alone', async () => {
+    const { environment } = await renderPage(
+      { isDeploymentReadable: false },
+      { isDetailPending: true },
+    );
+    const actions = await findMutation(environment, 'AppAddressActionsQuery');
+
+    expect(actions.request.variables.ingressId).toBe(INGRESS_ID);
+    expect((actions.request.node.params as { text: string }).text).toContain(
+      'scopeType: "ingress", scopeId: $ingressId, entityType: "ingress"',
+    );
+  });
+
+  it('shows enabled actions to a caller who cannot read the deployment', async () => {
+    await renderPage({ isDeploymentReadable: false });
+
+    expect(
+      await screen.findByRole('button', { name: /button.Edit/ }),
+    ).not.toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByRole('button', { name: /appAddress.Release/ }),
+    ).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it.each([

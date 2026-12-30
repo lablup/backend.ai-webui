@@ -7,7 +7,7 @@
 - A group that cannot be read leaves the name, purpose and network the frontend carries.
 - The title, state and tabs draw from the frontend alone. Each tab and `AppAddressActions` reads the rest itself, so only the tab body shows a skeleton and no button shows before the permission is known.
 - The page reads the frontend again while its state is `PENDING` or `RELEASING`, with `fetchQuery` so a failed read keeps the screen. It is not a `Node`, so `useStatusPolling` (ADR 0055) does not apply.
-- Edit (name and port, only changed values) and release show only for a deployment's address, to a caller holding `UPDATE` on that deployment (`myHeldPermissions`); both are off while releasing or while the deployment stops.
+- Edit (name and port, only changed values) and release show only for a deployment's address, to a caller holding `UPDATE` on its ingress (`myHeldPermissions`), not on the deployment; both are off while releasing or while a readable deployment stops.
 - The token tab reads `ingress(id: ingressId)`, so a deployment's and a session's address behave alike; issue and delete show only with `UPDATE` on the ingress, and a token with no expiry cannot be deleted.
 - A token is shared (`createIngressAccessToken`) or personal (`createMyIngressAccessToken`, records the caller). The tab lists one kind (`?tokenUse=`, default `shared`, filter `hasUser`); the issue dialog starts at it and the list moves to the kind issued.
 - Only the personal list has a user column: the email for the viewer, else the ID, with no per-row user query.

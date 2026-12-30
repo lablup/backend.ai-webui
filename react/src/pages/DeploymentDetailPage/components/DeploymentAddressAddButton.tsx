@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddressAddButtonPermissionQuery } from '../../../__generated__/DeploymentAddressAddButtonPermissionQuery.graphql';
 import type { DeploymentAddressAddButtonQuery } from '../../../__generated__/DeploymentAddressAddButtonQuery.graphql';
 import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
 import DeploymentAddressAddModal from './DeploymentAddressAddModal';
@@ -11,10 +12,27 @@ import {
   isDeploymentInStoppedCategory,
   useToggle,
 } from 'backend.ai-ui';
-import { compact, uniqBy } from 'lodash-es';
+import { sortBy, uniqBy } from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+export const deploymentAddressAddButtonQuery = graphql`
+  query DeploymentAddressAddButtonQuery($deploymentId: UUID!) {
+    deployment(id: $deploymentId) {
+      projectId
+      state
+      desiredState
+      # The apps are known by their addresses; 100 is the largest page.
+      ingressFrontends(limit: 100) {
+        items {
+          ingressId
+          targetPort
+        }
+      }
+    }
+  }
+`;
 
 interface DeploymentAddressAddButtonProps {
   deploymentId: string;
@@ -29,82 +47,55 @@ const DeploymentAddressAddButton: React.FC<DeploymentAddressAddButtonProps> = ({
   const { t } = useTranslation();
   const [isAdding, { toggle: toggleAdd }] = useToggle(false);
 
-  const { deployment, myHeldPermissions } =
-    useLazyLoadQuery<DeploymentAddressAddButtonQuery>(
+  const { deployment } = useLazyLoadQuery<DeploymentAddressAddButtonQuery>(
+    deploymentAddressAddButtonQuery,
+    { deploymentId },
+    { fetchPolicy: 'store-and-network' },
+  );
+  // Sorted, so that a new address does not change the permission query.
+  const apps = sortBy(
+    uniqBy(deployment?.ingressFrontends.items ?? [], 'ingressId'),
+    ['targetPort', 'ingressId'],
+  );
+  const { myHeldPermissions } =
+    useLazyLoadQuery<DeploymentAddressAddButtonPermissionQuery>(
       graphql`
-        query DeploymentAddressAddButtonQuery($deploymentId: UUID!) {
-          deployment(id: $deploymentId) {
-            projectId
-            state
-            desiredState
-            currentRevision {
-              id
-              ports {
-                port
-                protocol
-              }
-            }
-            targetRevision {
-              id
-              ports {
-                port
-                protocol
-              }
-            }
-          }
-          # The server's own decision for a change of the deployment.
-          myHeldPermissions(
-            input: {
-              items: [
-                {
-                  scopeType: "deployment"
-                  scopeId: $deploymentId
-                  entityType: "deployment"
-                }
-              ]
-            }
-          ) {
+        query DeploymentAddressAddButtonPermissionQuery(
+          $items: [HeldPermissionQueryInput!]!
+          $hasApps: Boolean!
+        ) {
+          # The server's own decision for adding an address to each app.
+          myHeldPermissions(input: { items: $items }) @include(if: $hasApps) {
             items {
               permissions
             }
           }
         }
       `,
-      { deploymentId },
+      {
+        items: apps.map(({ ingressId }) => ({
+          scopeType: 'ingress',
+          scopeId: ingressId,
+          entityType: 'ingress',
+        })),
+        hasApps: apps.length > 0,
+      },
       { fetchPolicy: 'store-and-network' },
     );
 
-  if (
-    !deployment ||
-    !myHeldPermissions?.items[0]?.permissions.includes('UPDATE')
-  ) {
-    return null;
-  }
+  // The answers are in the order of the items asked.
+  const allowedApps = apps.filter((_app, index) =>
+    myHeldPermissions?.items[index]?.permissions.includes('UPDATE'),
+  );
+  if (!deployment || (apps.length && !allowedApps.length)) return null;
 
-  // The server takes an HTTP port that the current and the target revision both
-  // have (`CheckFrontendPort`); `PREOPEN` counts as HTTP.
-  const revisions = uniqBy(
-    compact([deployment.currentRevision, deployment.targetRevision]),
-    'id',
-  );
-  const ports = (revisions[0]?.ports ?? []).filter(({ port }) =>
-    revisions.every((revision) =>
-      revision.ports.some(
-        (other) =>
-          other.port === port &&
-          (other.protocol === 'HTTP' || other.protocol === 'PREOPEN'),
-      ),
-    ),
-  );
   const disabledReason =
     isDeploymentInStoppedCategory(deployment.state) ||
     isDeploymentTerminationRequested(deployment)
       ? t('deployment.DeploymentStopped')
-      : !revisions.length
-        ? t('appAddress.NoActiveRevision')
-        : !ports.length
-          ? t('appAddress.NoHttpPort')
-          : undefined;
+      : !apps.length
+        ? t('appAddress.NoAppToAddTo')
+        : undefined;
 
   return (
     <>
@@ -120,9 +111,8 @@ const DeploymentAddressAddButton: React.FC<DeploymentAddressAddButtonProps> = ({
       <BAIUnmountAfterClose>
         <DeploymentAddressAddModal
           open={isAdding}
-          deploymentId={deploymentId}
           projectId={deployment.projectId}
-          ports={ports}
+          apps={allowedApps}
           onRequestClose={(success) => {
             toggleAdd();
             if (success) onAdded();

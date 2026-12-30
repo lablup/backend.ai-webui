@@ -317,26 +317,27 @@ describe('DeploymentDetailPage addresses polling', () => {
   });
 });
 
-const PORTS = [
-  { port: 8000, protocol: 'HTTP' },
-  { port: 9000, protocol: 'TCP' },
-];
+// `null` is the app of the first port of the revision.
+const ONE_APP = [{ ingressId: 'ingress-1', targetPort: 8000 }];
+const TWO_APPS = [...ONE_APP, { ingressId: 'ingress-2', targetPort: 9000 }];
 
-const buttonData = ({
-  permissions = ['READ', 'UPDATE'],
-  ports = PORTS,
-  state = 'READY',
-} = {}) => ({
+interface ButtonState {
+  /** One item per address of the deployment. */
+  apps?: Array<{ ingressId: string; targetPort: number | null }>;
+  /** The permissions held on each app, by ingress. */
+  held?: Record<string, string[]>;
+  state?: string;
+}
+
+const buttonData = ({ apps = ONE_APP, state = 'READY' }: ButtonState) => ({
   data: {
     deployment: {
       id: 'deployment-node-id',
       projectId: 'project-id',
       state,
       desiredState: 'ACTIVE',
-      currentRevision: { id: 'revision-node-id', ports },
-      targetRevision: null,
+      ingressFrontends: { items: apps },
     },
-    myHeldPermissions: { items: [{ permissions }] },
   },
 });
 
@@ -363,24 +364,48 @@ const groupsData = {
 };
 
 const BUTTON = 'DeploymentAddressAddButtonQuery';
+const PERMISSION = 'DeploymentAddressAddButtonPermissionQuery';
 const GROUPS = 'IngressGatewayGroupSelectQuery';
 const MUTATION = 'DeploymentAddressAddModalMutation';
 const TABLE = 'DeploymentAddressTableQuery';
 const addButton = () =>
   screen.queryByRole('button', { name: /appAddress\.AddAddress/ });
 
-const openDialog = async () => {
+/** Answers the two reads of the Add button and gives the items asked. */
+const answerButton = async (
+  { pending, answer }: ReturnType<typeof renderPage>,
+  state: ButtonState = {},
+) => {
+  await answer(BUTTON, buttonData(state));
+  await waitFor(() => expect(pending(PERMISSION)).toHaveLength(1));
+  const items: Array<{ scopeType: string; scopeId: string }> =
+    pending(PERMISSION)[0].request.variables.items;
+  await answer(PERMISSION, {
+    data: items.length
+      ? {
+          myHeldPermissions: {
+            items: items.map(({ scopeId }) => ({
+              permissions: state.held?.[scopeId] ?? ['READ', 'UPDATE'],
+            })),
+          },
+        }
+      : {},
+  });
+  return items;
+};
+
+const openDialog = async (state: ButtonState = {}) => {
   const user = userEvent.setup();
   const page = renderPage();
   await page.answer(TABLE, tabData([ADDRESSES[0]]));
-  await page.answer(BUTTON, buttonData());
+  await answerButton(page, state);
   await user.click(addButton()!);
   const dialog = within(await screen.findByRole('dialog'));
   return { ...page, user, dialog };
 };
 
-const openForm = async (name?: string) => {
-  const page = await openDialog();
+const openForm = async (name?: string, state?: ButtonState) => {
+  const page = await openDialog(state);
   const { user, dialog } = page;
   await page.answer(GROUPS, groupsData);
   await user.click(
@@ -413,40 +438,54 @@ describe('DeploymentDetailPage adding an address', () => {
     Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it('shows the table alone without the update permission', async () => {
-    const { answer } = renderPage();
-    await answer(TABLE, tabData(ADDRESSES));
-    await answer(BUTTON, buttonData({ permissions: ['READ'] }));
+  it('asks for the permission on each app, and shows no button without one', async () => {
+    const page = renderPage();
+    await page.answer(TABLE, tabData(ADDRESSES));
+    // Two addresses of one app are one item.
+    const items = await answerButton(page, {
+      apps: [...ONE_APP, ...TWO_APPS],
+      held: { 'ingress-1': ['READ'], 'ingress-2': ['READ'] },
+    });
 
+    expect(items).toEqual(
+      ['ingress-1', 'ingress-2'].map((scopeId) => ({
+        scopeType: 'ingress',
+        scopeId,
+        entityType: 'ingress',
+      })),
+    );
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(addButton()).not.toBeInTheDocument();
   });
 
   it.each([
-    ['without an HTTP port', { ports: [PORTS[1]] }, 'appAddress.NoHttpPort'],
+    ['without an address', { apps: [] }, 'appAddress.NoAppToAddTo'],
     [
       'while the deployment stops',
       { state: 'TERMINATING' },
       'deployment.DeploymentStopped',
     ],
-  ])('cannot add %s', async (_name, options, reason) => {
-    const { answer } = renderPage();
-    await answer(TABLE, tabData(ADDRESSES));
-    await answer(BUTTON, buttonData(options));
+  ])('cannot add %s', async (_name, state, reason) => {
+    const page = renderPage();
+    await page.answer(TABLE, tabData(ADDRESSES));
+    await answerButton(page, state);
 
     // A button with a reason stays focusable, so it is `aria-disabled`.
     expect(addButton()).toHaveAttribute('aria-disabled', 'true');
     expect(addButton()).toHaveAccessibleDescription(reason);
   });
 
-  it('adds with the only HTTP port and lets the server pick the rest', async () => {
-    const { environment, answer, dialog, submit } = await openForm();
+  it('adds to the only app without asking, and reads the addresses again', async () => {
+    const { environment, pending, answer, dialog, submit } = await openForm();
     expect(dialog.getByText('appAddress.PublicNotice')).toBeInTheDocument();
+    expect(
+      dialog.queryByRole('button', { name: /appAddress\.App/ }),
+    ).not.toBeInTheDocument();
 
     const mutation = await submit();
-    expect(mutation.request.variables.input).toEqual({
-      targetPort: 8000,
-      ingressGatewayGroupId: 'group-id',
+    expect(mutation.request.variables).toEqual({
+      ingressId: 'ingress-1',
+      input: { ingressGatewayGroupId: 'group-id' },
     });
     await act(async () => {
       environment.mock.resolve(mutation, {
@@ -456,6 +495,7 @@ describe('DeploymentDetailPage adding an address', () => {
       });
     });
 
+    await waitFor(() => expect(pending(BUTTON)).toHaveLength(1));
     await answer(
       TABLE,
       tabData([ADDRESSES[0], { ...ADDRESSES[1], state: 'PENDING' }]),
@@ -463,6 +503,35 @@ describe('DeploymentDetailPage adding an address', () => {
     expect(
       screen.getByText('ingressGatewayGroup.State_PENDING'),
     ).toBeInTheDocument();
+  });
+
+  it('adds to the app picked of two', async () => {
+    const { user, dialog, submit } = await openForm(undefined, {
+      apps: TWO_APPS,
+    });
+    await user.click(dialog.getByRole('button', { name: /appAddress\.App/ }));
+    const options = await screen.findAllByRole('option');
+    expect(options).toHaveLength(2);
+    await user.click(options[1]);
+
+    const mutation = await submit();
+    expect(mutation.request.variables).toEqual({
+      ingressId: 'ingress-2',
+      input: { ingressGatewayGroupId: 'group-id' },
+    });
+  });
+
+  it('offers only the apps the caller may update', async () => {
+    const { dialog, submit } = await openForm(undefined, {
+      apps: TWO_APPS,
+      held: { 'ingress-1': ['READ'] },
+    });
+    expect(
+      dialog.queryByRole('button', { name: /appAddress\.App/ }),
+    ).not.toBeInTheDocument();
+
+    const mutation = await submit();
+    expect(mutation.request.variables.ingressId).toBe('ingress-2');
   });
 
   it('requires the group while the list is still read', async () => {
@@ -508,7 +577,7 @@ describe('DeploymentDetailPage adding an address', () => {
   it.each([
     ['subdomain', 'appAddress.NameInUse'],
     ['port', 'appAddress.PortInUse'],
-    ['targetPort', 'appAddress.GroupInUse'],
+    ['ingressGatewayGroupId', 'appAddress.GroupInUse'],
   ])(
     'shows a taken %s at its field and keeps the dialog',
     async (field, text) => {
@@ -527,10 +596,17 @@ describe('DeploymentDetailPage adding an address', () => {
         } as never);
       });
 
-      expect(await dialog.findByText(text)).toBeInTheDocument();
+      const error = await dialog.findByText(text);
+      const name = dialog.getByRole('textbox', {
+        name: 'appAddress.AddressName',
+      });
+      expect(name).toHaveValue('qwen3-chat');
+      // The group field comes before the name field.
       expect(
-        dialog.getByRole('textbox', { name: 'appAddress.AddressName' }),
-      ).toHaveValue('qwen3-chat');
+        !!(
+          error.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING
+        ),
+      ).toBe(field === 'ingressGatewayGroupId');
     },
   );
 });
