@@ -406,10 +406,7 @@ const DeploymentAccessTokensTable: React.FC<
   );
   // Another choice reads the list again, so it moves the time as a refresh does.
   const [choiceAt, setChoiceAt] = useState<string | null>(null);
-  // By the minute, as the page's valid token count is measured.
-  const expiryNow = dayjs(choiceAt && choiceAt > readAt ? choiceAt : readAt)
-    .startOf('minute')
-    .toISOString();
+  const expiryNow = choiceAt && choiceAt > readAt ? choiceAt : readAt;
   const queryVariables = {
     deploymentId,
     filter: toAccessTokenFilter(status, expiryNow),
