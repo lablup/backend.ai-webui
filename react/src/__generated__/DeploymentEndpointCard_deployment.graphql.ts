@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c4796116d39d9b7a45d73c7aec6c2aaa>>
+ * @generated SignedSource<<cf2c7714e86a9a5d18ec241d1e2fe147>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,6 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentEndpointCard_deployment$data = {
-  readonly accessTokens: {
-    readonly totalCount: number;
-  };
   readonly openToPublic: boolean;
   readonly url: string | null | undefined;
   readonly " $fragmentType": "DeploymentEndpointCard_deployment";
@@ -42,30 +39,12 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "openToPublic",
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "DeploymentAccessTokenPage",
-      "kind": "LinkedField",
-      "name": "accessTokens",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "totalCount",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
     }
   ],
   "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "cd032a9a872e1678c7d0dab70d94feba";
+(node as any).hash = "44be7d45be29a2f6297c02eeb359a89f";
 
 export default node;

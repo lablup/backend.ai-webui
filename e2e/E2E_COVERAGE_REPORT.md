@@ -51,13 +51,13 @@
 | Plugin System            | (config-based)                                   |    12    |   12    | ✅ 100% |
 | RBAC Management          | `/rbac`                                          |    26    |   25    | 🔶 96%  |
 | Auto Scaling Rule Preset | `/admin-serving?tab=auto-scaling-rule`           |    33    |   32    | 🔶 97%  |
-| Deployments              | `/deployments`, `/deployments/:id`               |    26    |   22    | 🔶 85%  |
+| Deployments              | `/deployments`, `/deployments/:id`               |    23    |   20    | 🔶 87%  |
 | Admin Deployment Preset  | `/admin/deployments/deployment-presets/new`      |    4     |    4    | ✅ 100% |
 | Runtime Parameters       | `/admin/deployments?tab=runtime-variant-presets` |    5     |    5    | ✅ 100% |
 | Project-Agnostic Scope   | `/admin/*` (except `admin-dashboard`)            |    5     |    5    | ✅ 100% |
 | Global Search Palette    | (header, every route)                            |    8     |    8    | ✅ 100% |
 | System Settings          | `/admin/system-settings`                         |    38    |   35    | 🔶 92%  |
-| **Total**                |                                                  | **583**  | **429** | **74%** |
+| **Total**                |                                                  | **580**  | **427** | **74%** |
 
 ---
 
@@ -1211,9 +1211,9 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 
 ### 30. Deployments (`/deployments`, `/deployments/:id`)
 
-**Test files:** [`e2e/project/deployments/deployment-lifecycle.spec.ts`](project/deployments/deployment-lifecycle.spec.ts), [`e2e/project/deployments/deployment-access-token.spec.ts`](project/deployments/deployment-access-token.spec.ts), [`e2e/admin/deployments/admin-deployment-filter.spec.ts`](admin/deployments/admin-deployment-filter.spec.ts)
+**Test files:** [`e2e/project/deployments/deployment-lifecycle.spec.ts`](project/deployments/deployment-lifecycle.spec.ts), [`e2e/admin/deployments/admin-deployment-filter.spec.ts`](admin/deployments/admin-deployment-filter.spec.ts)
 
-**Requires:** Superadmin login; `deployment-preset` feature flag (manager ≥ 26.4.x) for the revision-attach and access-token tests (they skip with an auditable reason otherwise), plus at least one `bai/ngc-pytorch` or python image. No hand-seeded preset or folder is required — [`e2e/utils/deployment-fixtures.ts`](utils/deployment-fixtures.ts) self-provisions the preset (find-or-create) and model folder per run.
+**Requires:** Superadmin login; `deployment-preset` feature flag (manager ≥ 26.4.x) for the revision-attach tests (they skip with an auditable reason otherwise), plus at least one `bai/ngc-pytorch` or python image. No hand-seeded preset or folder is required — [`e2e/utils/deployment-fixtures.ts`](utils/deployment-fixtures.ts) self-provisions the preset (find-or-create) and model folder per run.
 **Primary action:** "Create Deployment" → detail page → "Add Revision" (`Preset` / `Advanced` mode)
 
 #### List Page
@@ -1236,14 +1236,14 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 
 #### Detail Page
 
-| Feature                                                                                                            | Status | Test                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------- |
-| Basic Information card, revision tabs, Replicas / Auto-scaling sections, Access Tokens disabled without a revision | ✅     | `Admin can view the Basic Information and empty-state sections of a newly created deployment`               |
-| Edit deployment — Desired Replicas save persists; Cancel does not                                                  | ✅     | `Admin can update a deployment's Desired Replicas via the Edit modal`                                       |
-| Revision History tab — URL tab param, filter, table structure, empty state                                         | ✅     | `Admin can view the Revision History tab structure`                                                         |
-| "Deployment is ready" banner + "Test in Chat" → `/chat?deploymentId=` (status/replicas mocked over a real shell)   | ✅     | `admin sees the "Deployment is ready" banner …` / `admin can open the chat page from "Test in Chat" …`      |
-| Replica warnings (desired 0 / none running) replace the ready banner; hidden once stopped                          | ✅     | `admin sees a warning instead of the ready banner when …` / `admin does not see the replica warning once …` |
-| "No revision is deployed" hidden once stopped; "Test in Chat" hidden when chat is blocklisted                      | ✅     | `admin does not see the "No revision is deployed" warning …` / `admin cannot see "Test in Chat" …`          |
+| Feature                                                                                                          | Status | Test                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| Basic Information card, revision tabs, Replicas / Auto-scaling sections                                          | ✅     | `Admin can view the Basic Information and empty-state sections of a newly created deployment`               |
+| Edit deployment — Desired Replicas save persists; Cancel does not                                                | ✅     | `Admin can update a deployment's Desired Replicas via the Edit modal`                                       |
+| Revision History tab — URL tab param, filter, table structure, empty state                                       | ✅     | `Admin can view the Revision History tab structure`                                                         |
+| "Deployment is ready" banner + "Test in Chat" → `/chat?deploymentId=` (status/replicas mocked over a real shell) | ✅     | `admin sees the "Deployment is ready" banner …` / `admin can open the chat page from "Test in Chat" …`      |
+| Replica warnings (desired 0 / none running) replace the ready banner; hidden once stopped                        | ✅     | `admin sees a warning instead of the ready banner when …` / `admin does not see the replica warning once …` |
+| "No revision is deployed" hidden once stopped; "Test in Chat" hidden when chat is blocklisted                    | ✅     | `admin does not see the "No revision is deployed" warning …` / `admin cannot see "Test in Chat" …`          |
 
 #### Add Revision Modal
 
@@ -1261,17 +1261,14 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 | Add Auto Scaling Rule modal field set renders     | ✅     | `Admin can view the Add Auto Scaling Rule modal fields` |
 | Create + delete an auto-scaling rule (`cpu_util`) | ✅     | `Admin can create and then delete an auto-scaling rule` |
 
-#### Access Tokens
+#### Not covered
 
-| Feature                                                                            | Status | Test                                                                                                                     |
-| ---------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Create Access Token disabled without a revision → enabled after one → token issued | ✅     | `Admin can issue an access token after adding a revision to a deployment`                                                |
-| Access token table paginates past 10 tokens (mocked token list)                    | ✅     | `Admin can page through more than 10 access tokens on a deployment`                                                      |
-| Issued token appears as a table row / revoke                                       | ❌     | Deferred — list-refresh is non-deterministic while the deployment is still Deploying; belongs to backend-surface testing |
-| Replica scheduling completion (Lifecycle leaves Pending → replica scheduled)       | ❌     | Deferred — measured ~40s–20min+ on the shared cluster; out of scope for webui e2e                                        |
-| Revision rollback / promote from Revision History                                  | ❌     | -                                                                                                                        |
+| Feature                                                                      | Status | Test                                                                              |
+| ---------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------- |
+| Replica scheduling completion (Lifecycle leaves Pending → replica scheduled) | ❌     | Deferred — measured ~40s–20min+ on the shared cluster; out of scope for webui e2e |
+| Revision rollback / promote from Revision History                            | ❌     | -                                                                                 |
 
-**Coverage: 🔶 22/26 features (4 deferred to backend-surface testing or future work)**
+**Coverage: 🔶 20/23 features (3 deferred to backend-surface testing or future work)**
 
 ---
 

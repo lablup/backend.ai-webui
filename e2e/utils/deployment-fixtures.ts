@@ -62,10 +62,9 @@ const PRESET_RESOURCE_SLOTS = [
 const STALE_PRESET_AGE_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 /**
- * Shared deployment-shell helpers, used verbatim by both deployment specs
- * (deployment-lifecycle / deployment-access-token). They live here — the
- * shared home for deployment e2e utilities — rather than being copy-pasted
- * into each spec, so the two specs can never drift apart.
+ * Shared deployment-shell helpers. They live here — the shared home for
+ * deployment e2e utilities — rather than being copy-pasted into each spec, so
+ * the specs can never drift apart.
  */
 export function escapeForRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

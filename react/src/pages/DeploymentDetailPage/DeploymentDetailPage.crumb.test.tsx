@@ -52,9 +52,6 @@ vi.mock('./components/DeploymentReplicasCard', () => ({ default: () => null }));
 vi.mock('./components/DeploymentAutoScalingCard', () => ({
   default: () => null,
 }));
-vi.mock('./components/DeploymentAccessTokensCard', () => ({
-  default: () => null,
-}));
 vi.mock('./components/ModelDeploymentSummary', () => ({
   default: () => null,
 }));

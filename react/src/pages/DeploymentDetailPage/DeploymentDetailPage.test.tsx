@@ -7,7 +7,7 @@ import '../../../__test__/resizeObserver.mock.js';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
@@ -169,13 +169,6 @@ vi.mock('./components/DeploymentAutoScalingCard', async () => {
       React.createElement('div', { 'data-testid': 'mock-auto-scaling-card' }),
   };
 });
-vi.mock('./components/DeploymentAccessTokensCard', async () => {
-  const React = await import('react');
-  return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-access-tokens-card' }),
-  };
-});
 vi.mock('../../components/DeploymentAddRevisionModal', async () => {
   const React = await import('react');
   return {
@@ -217,10 +210,8 @@ const renderPage = (
         replicaCount: 1,
         desiredReplicaCount: 1,
         runningReplicas: { totalCount: 1 },
-        accessTokens: { totalCount: 1 },
         currentRevisionId: 'revision-1',
         targetRevisionId: 'revision-1',
-        creator: { email: 'me@backend.ai' },
         ...deploymentOverrides,
       }),
     }),
@@ -299,37 +290,23 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
   });
 });
 
-describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
-  const PRIVATE_DEPLOYMENT_WITHOUT_TOKENS = {
-    openToPublic: false,
-    url: 'https://endpoint.example',
-    accessTokens: { totalCount: 0 },
-  };
-  const addAccessTokenButton = () =>
-    screen.getByRole('button', { name: /deployment\.AddAccessToken/ });
-
+describe('DeploymentDetailPage private deployment', () => {
   beforeEach(() => {
     mockIsProjectAgnosticPage = true;
   });
 
-  it("names the ownership reason, matching the Access Tokens card's guard", async () => {
-    renderPage({
-      ...PRIVATE_DEPLOYMENT_WITHOUT_TOKENS,
-      creator: { email: 'someone-else@backend.ai' },
-    });
+  it('shows no banner or button about access tokens', async () => {
+    renderPage({ openToPublic: false });
 
-    const button = await waitFor(addAccessTokenButton);
-    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(
-      screen.getByText('deployment.accessToken.OnlyOwnerCanManage'),
+      await screen.findByText('deployment.DeploymentReady'),
     ).toBeInTheDocument();
-  });
-
-  it('carries no reason for the deployment owner', async () => {
-    renderPage(PRIVATE_DEPLOYMENT_WITHOUT_TOKENS);
-
-    const button = await waitFor(addAccessTokenButton);
-    expect(button).not.toHaveAttribute('aria-disabled');
+    expect(
+      screen.queryByText(/PrivateDeploymentAlertTitle/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /AccessToken/ }),
+    ).not.toBeInTheDocument();
   });
 });
 

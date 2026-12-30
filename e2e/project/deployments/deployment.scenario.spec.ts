@@ -657,44 +657,6 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
     },
   );
 
-  test.fixme(
-    'A user can issue an access token',
-    {
-      tag: ['@scenario', '@sc:deployment.create-access-token'],
-      annotation: [
-        {
-          type: 'route',
-          description: '/project/:projectName/deployments/:deploymentId',
-        },
-        {
-          type: 'fixme',
-          description:
-            'Cannot run: The local stack creates no deployment address.',
-        },
-      ],
-    },
-    async () => {},
-  );
-
-  test.fixme(
-    'A user can delete an access token',
-    {
-      tag: ['@scenario', '@sc:deployment.delete-access-token'],
-      annotation: [
-        {
-          type: 'route',
-          description: '/project/:projectName/deployments/:deploymentId',
-        },
-        {
-          type: 'fixme',
-          description:
-            'Cannot run: The local stack creates no deployment address.',
-        },
-      ],
-    },
-    async () => {},
-  );
-
   test(
     'A user can delete a deployment and find it in the terminated tab',
     {

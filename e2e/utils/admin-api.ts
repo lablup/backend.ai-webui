@@ -714,8 +714,7 @@ export async function deleteDeploymentsByNameViaApi(
 
 /**
  * Display-name prefixes of the deployments e2e specs create:
- * `e2e-plan-*` / `e2e-token-*` (deployment-lifecycle / deployment-access-token
- * / preset-integration) and the ticket-scoped `e2e-fr<N>-*` / `e2e-gh<N>-*`
+ * `e2e-plan-*` / `e2e-token-*` (deployment-lifecycle / preset-integration) and the ticket-scoped `e2e-fr<N>-*` / `e2e-gh<N>-*`
  * shells (add-revision-command-shell / add-revision-runtime-defaults).
  */
 export const E2E_DEPLOYMENT_PATTERN = /^e2e-(plan|token|fr\d+|gh\d+)-/i;

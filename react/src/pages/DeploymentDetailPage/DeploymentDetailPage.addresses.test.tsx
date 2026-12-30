@@ -116,7 +116,6 @@ const renderPage = (url = `${PATH}?tab=addresses`) => {
         creator: { email: 'me@backend.ai' },
         project: { name: 'vision' },
         runningReplicas: { totalCount: 1 },
-        accessTokens: { totalCount: 1 },
         ingressFrontends: { totalCount: 2 },
       }),
     }),
@@ -176,6 +175,18 @@ describe('DeploymentDetailPage addresses tab', () => {
     );
     expect(
       screen.getByRole('heading', { name: 'ingressGatewayGroup.Addresses' }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['with addresses', ADDRESSES],
+    ['with no address', []],
+  ])('says where access tokens are managed, %s', async (_, addresses) => {
+    const { answer } = renderPage();
+    await answer('DeploymentAddressTableQuery', tabData(addresses));
+
+    expect(
+      screen.getByText('appAddress.AccessTokensOnDetail'),
     ).toBeInTheDocument();
   });
 

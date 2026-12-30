@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
  Transient arrival highlight for a section reached through a URL hash
- (`#access-tokens`, `#revisions`). The ring follows the card's own radius;
+ (`#revisions`). The ring follows the card's own radius;
  `pending` while the page settles, `active` while the ring plays; the page
  removes the attribute on `animationend`, so the timing lives here.
 */

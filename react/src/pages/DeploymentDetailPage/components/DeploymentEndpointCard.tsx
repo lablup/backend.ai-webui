@@ -22,7 +22,7 @@ interface DeploymentEndpointCardProps {
   children?: React.ReactNode;
 }
 
-/** The address, visibility and access tokens both deployment kinds show. */
+/** The address and visibility both deployment kinds show. */
 const DeploymentEndpointCard: React.FC<DeploymentEndpointCardProps> = ({
   deploymentFrgmt,
   title,
@@ -35,9 +35,6 @@ const DeploymentEndpointCard: React.FC<DeploymentEndpointCardProps> = ({
       fragment DeploymentEndpointCard_deployment on Deployment {
         url
         openToPublic
-        accessTokens {
-          totalCount
-        }
       }
     `,
     deploymentFrgmt,
@@ -62,9 +59,6 @@ const DeploymentEndpointCard: React.FC<DeploymentEndpointCardProps> = ({
             falseLabel={t('deployment.Private')}
             fallback={fallback}
           />
-        </MetadataListItem>
-        <MetadataListItem label={t('deployment.AccessTokens')}>
-          {deployment.accessTokens.totalCount}
         </MetadataListItem>
       </BAIMetadataList>
     </BAICard>
