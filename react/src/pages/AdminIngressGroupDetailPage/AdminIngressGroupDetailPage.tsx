@@ -3,10 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AdminIngressGroupDetailPageQuery } from '../../__generated__/AdminIngressGroupDetailPageQuery.graphql';
+import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import { buildPath } from '../../helper/pathBuilder';
 import { useWebUINavigate } from '../../hooks';
 import IngressGroupSettingModal from '../AdminIngressGroupListPage/components/IngressGroupSettingModal';
 import { formatPorts } from '../AdminIngressGroupListPage/helper/ingressGroupRules';
+import IngressGroupAddressList from './components/IngressGroupAddressList';
 import IngressGroupDeleteModal from './components/IngressGroupDeleteModal';
 import { Heading } from '@lablup/ui-common/Heading';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -17,6 +19,8 @@ import {
   BAICard,
   BAIFlex,
   BAIMetadataList,
+  BAISkeleton,
+  BAITabCountBadge,
   BAIUnmountAfterClose,
   isValidUUID,
   useFetchKey,
@@ -24,7 +28,7 @@ import {
   INITIAL_FETCH_KEY,
 } from 'backend.ai-ui';
 import { PencilIcon, Trash2 } from 'lucide-react';
-import { useDeferredValue } from 'react';
+import { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
@@ -128,6 +132,34 @@ const AdminIngressGroupDetailPage: React.FC = () => {
         </BAIMetadataList>
       </BAICard>
 
+      <BAICard
+        id="ingress-group-addresses"
+        activeTabKey="addresses"
+        tabList={[
+          {
+            key: 'addresses',
+            label: t('ingressGroup.Addresses'),
+            endContent: (
+              <BAITabCountBadge
+                count={ingressGroup.addressCount.totalCount}
+                selected
+              />
+            ),
+          },
+        ]}
+      >
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <IngressGroupAddressList
+              ingressGroupId={ingressGroup.entityId}
+              fetchKey={
+                deferredFetchKey === INITIAL_FETCH_KEY ? '' : deferredFetchKey
+              }
+            />
+          </Suspense>
+        </BAIErrorBoundary>
+      </BAICard>
+
       <BAIUnmountAfterClose>
         <IngressGroupSettingModal
           open={isEditing}
@@ -143,7 +175,12 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           open={isDeleting}
           ingressGroupFrgmt={ingressGroup}
           onRequestClose={toggleDelete}
-          onViewAddresses={toggleDelete}
+          onViewAddresses={() => {
+            toggleDelete();
+            document
+              .getElementById('ingress-group-addresses')
+              ?.scrollIntoView({ behavior: 'smooth' });
+          }}
           onDeleted={() => webuiNavigate(buildPath('admin', 'ingress-groups'))}
         />
       </BAIUnmountAfterClose>
