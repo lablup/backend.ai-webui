@@ -47,6 +47,9 @@ vi.mock('../../hooks/useRouteScope', async (importOriginal) => ({
   },
 }));
 
+// Astryx keeps announced text in a live region that outlives a test.
+const NOT_ANNOUNCED = { ignore: '[data-astryx-live-region]' };
+
 interface Address {
   fieldId: string;
   entityType?: 'deployment' | 'session';
@@ -333,13 +336,15 @@ describe('AppAddressListPage', () => {
   it('shows an error when the first read fails', async () => {
     renderPage({ listFails: true });
 
-    expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
+    expect(
+      await screen.findByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('leaves the error of the first read when the condition changes', async () => {
     const { server } = renderPage({ listFails: true });
-    await screen.findByText('errorBoundary.Title');
+    await screen.findByText('errorBoundary.Title', NOT_ANNOUNCED);
 
     server.listFails = false;
     await userEvent.click(
@@ -347,7 +352,9 @@ describe('AppAddressListPage', () => {
     );
 
     expect(await screen.findByText('name-session-1')).toBeInTheDocument();
-    expect(screen.queryByText('errorBoundary.Title')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).not.toBeInTheDocument();
   });
 
   it('shows the new answer for a condition changed after a failed read again', async () => {
@@ -368,7 +375,9 @@ describe('AppAddressListPage', () => {
     );
 
     expect(await screen.findByText('name-deployment-9')).toBeInTheDocument();
-    expect(screen.queryByText('errorBoundary.Title')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).not.toBeInTheDocument();
   });
 
   it('keeps the addresses when a read again fails, and reads again', async () => {
