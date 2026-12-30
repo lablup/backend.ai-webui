@@ -7,11 +7,12 @@ import type { AdminIngressGroupDetailPageQuery } from '../../__generated__/Admin
 import { App } from '../../app-shim';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import { buildPath } from '../../helper/pathBuilder';
-import { useWebUINavigate } from '../../hooks';
+import { useTabQuerySnapshot, useWebUINavigate } from '../../hooks';
 import IngressGroupSettingModal from '../AdminIngressGroupListPage/components/IngressGroupSettingModal';
 import { formatPorts } from '../AdminIngressGroupListPage/helper/ingressGroupRules';
 import IngressGroupAddressList from './components/IngressGroupAddressList';
 import IngressGroupDeleteModal from './components/IngressGroupDeleteModal';
+import IngressGroupIngressList from './components/IngressGroupIngressList';
 import { Heading } from '@lablup/ui-common/Heading';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Token } from '@lablup/ui-common/Token';
@@ -32,6 +33,7 @@ import {
   INITIAL_FETCH_KEY,
 } from 'backend.ai-ui';
 import { PencilIcon, Trash2 } from 'lucide-react';
+import { parseAsStringLiteral } from 'nuqs';
 import { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -41,6 +43,10 @@ import {
   useRelayEnvironment,
 } from 'react-relay';
 import { useParams } from 'react-router-dom';
+
+const tabParser = parseAsStringLiteral(['ingresses', 'addresses']).withDefault(
+  'ingresses',
+);
 
 const AdminIngressGroupDetailPage: React.FC = () => {
   'use memo';
@@ -58,6 +64,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
   // An edit can change the states of the addresses, which its response lacks.
   const [addressFetchKey, updateAddressFetchKey] = useFetchKey();
   const deferredAddressFetchKey = useDeferredValue(addressFetchKey);
+  const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
   const [isEditing, { toggle: toggleEdit }] = useToggle(false);
   const [isDeleting, { toggle: toggleDelete }] = useToggle(false);
 
@@ -97,6 +104,9 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           tcpPorts
           allowedClientIps
           isDefault
+          ingressCount: ingresses {
+            totalCount
+          }
           addressCount: ingressFrontends {
             totalCount
           }
@@ -175,32 +185,53 @@ const AdminIngressGroupDetailPage: React.FC = () => {
       </BAICard>
 
       <BAICard
-        id="ingress-group-addresses"
-        activeTabKey="addresses"
+        id="ingress-group-tabs"
+        activeTabKey={currentTab}
+        onTabChange={onTabChange}
         tabList={[
+          {
+            key: 'ingresses',
+            label: t('ingressGroup.Ingresses'),
+            endContent: (
+              <BAITabCountBadge
+                count={ingressGroup.ingressCount.totalCount}
+                selected={currentTab === 'ingresses'}
+              />
+            ),
+          },
           {
             key: 'addresses',
             label: t('ingressGroup.Addresses'),
             endContent: (
               <BAITabCountBadge
                 count={ingressGroup.addressCount.totalCount}
-                selected
+                selected={currentTab === 'addresses'}
               />
             ),
           },
         ]}
       >
-        <BAIErrorBoundary>
+        <BAIErrorBoundary key={currentTab}>
           <Suspense fallback={<BAISkeleton />}>
-            <IngressGroupAddressList
-              ingressGroupId={ingressGroup.entityId}
-              fetchKey={
-                deferredFetchKey === INITIAL_FETCH_KEY &&
-                deferredAddressFetchKey === INITIAL_FETCH_KEY
-                  ? ''
-                  : `${deferredFetchKey}/${deferredAddressFetchKey}`
-              }
-            />
+            {currentTab === 'ingresses' ? (
+              <IngressGroupIngressList
+                ingressGroupId={ingressGroup.entityId}
+                fetchKey={
+                  deferredFetchKey === INITIAL_FETCH_KEY ? '' : deferredFetchKey
+                }
+                onChangeCount={updateFetchKey}
+              />
+            ) : (
+              <IngressGroupAddressList
+                ingressGroupId={ingressGroup.entityId}
+                fetchKey={
+                  deferredFetchKey === INITIAL_FETCH_KEY &&
+                  deferredAddressFetchKey === INITIAL_FETCH_KEY
+                    ? ''
+                    : `${deferredFetchKey}/${deferredAddressFetchKey}`
+                }
+              />
+            )}
           </Suspense>
         </BAIErrorBoundary>
       </BAICard>
@@ -222,8 +253,9 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           onRequestClose={toggleDelete}
           onViewAddresses={() => {
             toggleDelete();
+            onTabChange('addresses');
             document
-              .getElementById('ingress-group-addresses')
+              .getElementById('ingress-group-tabs')
               ?.scrollIntoView({ behavior: 'smooth' });
           }}
           onDeleted={() => webuiNavigate(buildPath('admin', 'ingress-groups'))}

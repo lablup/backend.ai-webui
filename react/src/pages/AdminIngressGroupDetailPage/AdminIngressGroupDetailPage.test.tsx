@@ -106,7 +106,7 @@ const renderPage = async ({
   render(
     <RelayEnvironmentProvider environment={environment}>
       <NuqsTestingAdapter hasMemory>
-        <MemoryRouter initialEntries={[`/${GROUP_ID}`]}>
+        <MemoryRouter initialEntries={[`/${GROUP_ID}?tab=addresses`]}>
           <BAIApp>
             <Suspense fallback={null}>
               <Routes>
