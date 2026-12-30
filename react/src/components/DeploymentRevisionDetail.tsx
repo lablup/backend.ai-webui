@@ -86,7 +86,6 @@ const DeploymentRevisionDetail: React.FC<{
   const revision = useFragment(
     graphql`
       fragment DeploymentRevisionDetail_revision on ModelRevision {
-        id
         fieldId
         revisionNumber
         createdAt

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<14fb687e444cb927d6acb5b97cf2c87f>>
+ * @generated SignedSource<<df5fa914790a9de39b883d306cc17b1b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -29,7 +29,6 @@ export type DeploymentRevisionDetail_revision$data = {
     readonly vfolderId: string;
   }>;
   readonly fieldId: string;
-  readonly id: string;
   readonly imageV2: {
     readonly id: string;
     readonly identity: {
@@ -123,39 +122,39 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "name",
   "storageKey": null
 },
 v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-},
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v3 = [
-  (v1/*: any*/),
-  (v2/*: any*/)
+v2 = [
+  (v0/*: any*/),
+  (v1/*: any*/)
 ],
-v4 = {
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "vfolderId",
   "storageKey": null
 },
-v5 = {
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountDestination",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
   "storageKey": null
 },
 v6 = {
@@ -166,8 +165,8 @@ v6 = {
   "name": "vfolder",
   "plural": false,
   "selections": [
+    (v5/*: any*/),
     (v0/*: any*/),
-    (v1/*: any*/),
     {
       "args": null,
       "kind": "FragmentSpread",
@@ -182,7 +181,6 @@ return {
   "metadata": null,
   "name": "DeploymentRevisionDetail_revision",
   "selections": [
-    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -289,7 +287,7 @@ return {
               "kind": "LinkedField",
               "name": "entries",
               "plural": true,
-              "selections": (v3/*: any*/),
+              "selections": (v2/*: any*/),
               "storageKey": null
             }
           ],
@@ -314,7 +312,7 @@ return {
           "name": "runtimeVariant",
           "plural": false,
           "selections": [
-            (v1/*: any*/)
+            (v0/*: any*/)
           ],
           "storageKey": null
         },
@@ -340,7 +338,7 @@ return {
               "kind": "LinkedField",
               "name": "entries",
               "plural": true,
-              "selections": (v3/*: any*/),
+              "selections": (v2/*: any*/),
               "storageKey": null
             }
           ],
@@ -361,7 +359,7 @@ return {
               "name": "presetId",
               "storageKey": null
             },
-            (v2/*: any*/),
+            (v1/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -370,7 +368,7 @@ return {
               "name": "preset",
               "plural": false,
               "selections": [
-                (v1/*: any*/),
+                (v0/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -413,8 +411,8 @@ return {
       "name": "modelMountConfig",
       "plural": false,
       "selections": [
+        (v3/*: any*/),
         (v4/*: any*/),
-        (v5/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -441,8 +439,8 @@ return {
       "name": "extraMounts",
       "plural": true,
       "selections": [
+        (v3/*: any*/),
         (v4/*: any*/),
-        (v5/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -462,7 +460,7 @@ return {
       "name": "imageV2",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
+        (v5/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -512,7 +510,7 @@ return {
           "name": "models",
           "plural": true,
           "selections": [
-            (v1/*: any*/),
+            (v0/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -649,6 +647,6 @@ return {
 };
 })();
 
-(node as any).hash = "3332d2d20d2a7980a6ff61918eb77d75";
+(node as any).hash = "22e29fc31c5f3ebaf52442aebba49598";
 
 export default node;
