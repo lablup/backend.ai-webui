@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "ツール権限オーバーライド",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "アクセス",
+    "AccessGuide": "ブラウザーではログインで、プログラムではアクセストークンでアクセスします。",
+    "AppAddresses": "アプリアドレス",
+    "FirstPortOfRevision": "リビジョンの最初のポート",
+    "GroupManagedNote": "ingress gateway group は管理者が登録し、プロジェクトに許可します。",
+    "NotFound": "アプリアドレスが見つかりません。",
+    "Port": "接続ポート",
+    "PortRange": "接続ポートの範囲",
+    "PreviousAddressNotice": "新しいアドレスが反映されるまで、以前のアドレスでアクセスできます。",
+    "TargetPort": "対象ポート"
+  },
   "auditLog": {
     "Action": "アクション",
     "ActorSearchPlaceholder": "実行者（メール）",

@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Ghi đè quyền công cụ",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Truy cập",
+    "AccessGuide": "Trình duyệt đăng nhập; chương trình dùng mã thông báo truy cập.",
+    "AppAddresses": "Địa chỉ ứng dụng",
+    "FirstPortOfRevision": "Cổng đầu tiên của phiên bản",
+    "GroupManagedNote": "Quản trị viên đăng ký các nhóm ingress gateway và cho phép dự án sử dụng.",
+    "NotFound": "Không tìm thấy địa chỉ ứng dụng.",
+    "Port": "Cổng",
+    "PortRange": "Dải cổng",
+    "PreviousAddressNotice": "Địa chỉ cũ vẫn truy cập được cho đến khi địa chỉ mới được áp dụng.",
+    "TargetPort": "Cổng đích"
+  },
   "auditLog": {
     "Action": "Hành động",
     "ActorSearchPlaceholder": "Người thực hiện (email)",

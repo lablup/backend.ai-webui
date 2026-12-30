@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "Araç izni geçersiz kılmaları",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "Erişim",
+    "AccessGuide": "Tarayıcılar oturum açar; programlar erişim belirteci kullanır.",
+    "AppAddresses": "Uygulama adresleri",
+    "FirstPortOfRevision": "Revizyonun ilk bağlantı noktası",
+    "GroupManagedNote": "Ingress gateway gruplarını bir yönetici kaydeder ve projelerin kullanmasına izin verir.",
+    "NotFound": "Uygulama adresi bulunamadı.",
+    "Port": "Bağlantı noktası",
+    "PortRange": "Bağlantı noktası aralığı",
+    "PreviousAddressNotice": "Yeni adres uygulanana kadar önceki adrese erişilebilir.",
+    "TargetPort": "Hedef bağlantı noktası"
+  },
   "auditLog": {
     "Action": "Eylem",
     "ActorSearchPlaceholder": "İşlemi yapan (e-posta)",

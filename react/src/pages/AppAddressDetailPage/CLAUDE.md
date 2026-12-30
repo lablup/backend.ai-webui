@@ -1,0 +1,7 @@
+# AppAddressDetailPage
+
+- Route: `/project/:projectName/app-addresses/:addressId`, any project member; the list and the menu item do not exist yet, so the breadcrumb is the page's own.
+- Shows one address (ingress frontend): an overview and, in the `?tab=ingress-gateway` tab (ADR 0021), its ingress gateway group.
+- The server reads the frontend with the READ of its target. A missing or refused one shows "not found"; other errors propagate.
+- A group that cannot be read leaves the name, purpose and network the frontend carries.
+- The page reads the frontend again while its state is `PENDING` or `RELEASING`.

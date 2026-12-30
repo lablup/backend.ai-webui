@@ -8,6 +8,7 @@ import type {
   IngressGatewayGroupAddressListQuery,
 } from '../../../__generated__/IngressGatewayGroupAddressListQuery.graphql';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { FRONTEND_STATE_COLORS } from '../helper/frontendStateColors';
 import {
   BAIBadge,
   BAIFlex,
@@ -15,18 +16,10 @@ import {
   BAISegmentedControlItem,
   BAITable,
   BAIText,
-  type SemanticColor,
 } from 'backend.ai-ui';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-
-const STATE_COLORS: Record<string, SemanticColor> = {
-  PENDING: 'info',
-  APPLIED: 'success',
-  FAILED: 'error',
-  RELEASING: 'warning',
-};
 
 interface IngressGatewayGroupAddressListProps {
   ingressGatewayGroupId: string;
@@ -138,7 +131,7 @@ const IngressGatewayGroupAddressList: React.FC<
             render: (__, record) => (
               <BAIFlex direction="column" align="start">
                 <BAIBadge
-                  color={STATE_COLORS[record.state]}
+                  color={FRONTEND_STATE_COLORS[record.state]}
                   text={t(`ingressGatewayGroup.State_${record.state}`)}
                 />
                 {record.failureReason ? (

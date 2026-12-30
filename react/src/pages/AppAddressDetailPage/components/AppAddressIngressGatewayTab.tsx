@@ -1,0 +1,101 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { AppAddressIngressGatewayTab_frontend$key } from '../../../__generated__/AppAddressIngressGatewayTab_frontend.graphql';
+import type { AppAddressIngressGatewayTab_group$key } from '../../../__generated__/AppAddressIngressGatewayTab_group.graphql';
+import { formatPorts } from '../../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
+import { MetadataListItem } from '@lablup/ui-common/MetadataList';
+import { Token } from '@lablup/ui-common/Token';
+import { BAIFlex, BAIMetadataList, BAIText } from 'backend.ai-ui';
+import { useTranslation } from 'react-i18next';
+import { graphql, useFragment } from 'react-relay';
+
+interface AppAddressIngressGatewayTabProps {
+  frontendFrgmt: AppAddressIngressGatewayTab_frontend$key;
+  /** `null` or `undefined` when the group cannot be read. */
+  ingressGatewayGroupFrgmt?: AppAddressIngressGatewayTab_group$key | null;
+}
+
+const AppAddressIngressGatewayTab: React.FC<
+  AppAddressIngressGatewayTabProps
+> = ({ frontendFrgmt, ingressGatewayGroupFrgmt }) => {
+  'use memo';
+  const { t } = useTranslation();
+
+  const frontend = useFragment(
+    graphql`
+      fragment AppAddressIngressGatewayTab_frontend on IngressFrontend {
+        entityType
+        ingressGatewayGroupName
+        ingressGatewayGroupPurpose
+        ingressGatewayGroupNetwork
+      }
+    `,
+    frontendFrgmt,
+  );
+  const group = useFragment(
+    graphql`
+      fragment AppAddressIngressGatewayTab_group on IngressGatewayGroup {
+        wildcardDomain
+        httpsPorts
+        tcpPorts
+        allowedClientIps
+      }
+    `,
+    ingressGatewayGroupFrgmt,
+  );
+
+  return (
+    <BAIFlex direction="column" align="stretch" gap="sm">
+      <BAIMetadataList>
+        <MetadataListItem label={t('ingressGatewayGroup.IngressGatewayGroup')}>
+          {frontend.ingressGatewayGroupName}
+        </MetadataListItem>
+        <MetadataListItem label={t('ingressGatewayGroup.Purpose')}>
+          <Token
+            color={
+              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+                ? 'yellow'
+                : 'default'
+            }
+            label={
+              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+                ? t('ingressGatewayGroup.Public')
+                : t('ingressGatewayGroup.Authenticated')
+            }
+          />
+        </MetadataListItem>
+        <MetadataListItem label={t('ingressGatewayGroup.Network')}>
+          {frontend.ingressGatewayGroupNetwork === 'INTERNAL'
+            ? t('ingressGatewayGroup.Internal')
+            : t('ingressGatewayGroup.External')}
+        </MetadataListItem>
+        {group ? (
+          <>
+            <MetadataListItem label={t('ingressGatewayGroup.Domain')}>
+              {group.wildcardDomain
+                ? `*.${group.wildcardDomain}`
+                : t('ingressGatewayGroup.NotSet')}
+            </MetadataListItem>
+            <MetadataListItem label={t('appAddress.PortRange')}>
+              {/* A deployment takes HTTPS listeners only. */}
+              {formatPorts(
+                frontend.entityType === 'deployment'
+                  ? group.httpsPorts
+                  : [...group.httpsPorts, ...group.tcpPorts],
+              ) || '-'}
+            </MetadataListItem>
+            <MetadataListItem label={t('ingressGatewayGroup.AllowedClientIps')}>
+              {group.allowedClientIps.join(', ') ||
+                t('ingressGatewayGroup.NoRestriction')}
+            </MetadataListItem>
+          </>
+        ) : null}
+      </BAIMetadataList>
+      <BAIText type="secondary">{t('appAddress.GroupManagedNote')}</BAIText>
+    </BAIFlex>
+  );
+};
+
+export default AppAddressIngressGatewayTab;

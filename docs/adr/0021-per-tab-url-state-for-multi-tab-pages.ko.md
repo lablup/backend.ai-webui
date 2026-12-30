@@ -103,6 +103,7 @@ flowchart TD
 | `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
 | `DeploymentDetailPage`         | `overview`, `revisions`, `replicas`, `auto-scaling` |
 | `AdminIngressGatewayGroupDetailPage`  | `ingressGateways`, `allow`, `addresses`            |
+| `AppAddressDetailPage`                | `overview`, `ingress-gateway`                      |
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
 

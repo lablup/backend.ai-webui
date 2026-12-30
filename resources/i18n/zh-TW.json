@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "工具權限覆蓋",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "存取",
+    "AccessGuide": "瀏覽器透過登入存取，程式使用存取權杖存取。",
+    "AppAddresses": "應用程式位址",
+    "FirstPortOfRevision": "修訂版本的第一個連接埠",
+    "GroupManagedNote": "ingress gateway group 由管理員註冊，並授權專案使用。",
+    "NotFound": "找不到應用程式位址。",
+    "Port": "存取連接埠",
+    "PortRange": "存取連接埠範圍",
+    "PreviousAddressNotice": "新位址生效之前，仍可透過原位址存取。",
+    "TargetPort": "目標連接埠"
+  },
   "auditLog": {
     "Action": "操作名稱",
     "ActorSearchPlaceholder": "執行者（電子郵件）",

@@ -359,6 +359,18 @@
     "ToolPermissionOverrides": "การแทนที่สิทธิ์เครื่องมือ",
     "TopP": "Top P"
   },
+  "appAddress": {
+    "Access": "การเข้าถึง",
+    "AccessGuide": "เบราว์เซอร์เข้าสู่ระบบ ส่วนโปรแกรมใช้โทเค็นการเข้าถึง",
+    "AppAddresses": "ที่อยู่แอป",
+    "FirstPortOfRevision": "พอร์ตแรกของรีวิชัน",
+    "GroupManagedNote": "ผู้ดูแลระบบเป็นผู้ลงทะเบียนกลุ่ม ingress gateway และอนุญาตให้โปรเจกต์ใช้งาน",
+    "NotFound": "ไม่พบที่อยู่แอป",
+    "Port": "พอร์ต",
+    "PortRange": "ช่วงพอร์ต",
+    "PreviousAddressNotice": "ยังเข้าถึงที่อยู่เดิมได้จนกว่าที่อยู่ใหม่จะมีผล",
+    "TargetPort": "พอร์ตปลายทาง"
+  },
   "auditLog": {
     "Action": "ชื่อการดำเนินการ",
     "ActorSearchPlaceholder": "ผู้ดำเนินการ (อีเมล)",
