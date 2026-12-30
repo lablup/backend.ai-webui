@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-12029-deployment-events-tab",
-  "baseSha": "f9388c147484e4402309371b6dc08f84f07ff0cf",
-  "headSha": "fcd2548caaeb8718900bf4d5f72a13003316d785",
+  "baseSha": "590677f24a568b38e17812e1267d043305c926d9",
+  "headSha": "154bad96feb7e3e6269dd9fa98fe1d304385a34d",
   "adrs": [
     {
       "id": "0020",
