@@ -88,7 +88,7 @@ const renderPage = (
   window.history.replaceState(null, '', url);
   const environment = createMockEnvironment();
   const operations: OperationDescriptor['request'][] = [];
-  const { addresses = ADDRESSES, hidden = [] } = server;
+  const { hidden = [] } = server;
 
   const resolve = (operation: OperationDescriptor) => {
     operations.push(operation.request);
@@ -103,13 +103,18 @@ const renderPage = (
           ],
         };
       }
+      const addresses = server.addresses ?? ADDRESSES;
+      // Another order than the first one, so a sort moves the rows.
+      const ordered = variables.orderBy?.[0]?.subdomain
+        ? [...addresses].reverse()
+        : addresses;
       return {
         data: {
           project: {
             id: variables.projectId,
             ingressFrontends: {
               totalCount: server.totalCount ?? addresses.length,
-              items: addresses.map((address) => ({
+              items: ordered.map((address) => ({
                 entityType: 'deployment',
                 appName: null,
                 targetPort: null,
@@ -303,7 +308,12 @@ describe('AppAddressListPage', () => {
 
     await userEvent.click(screen.getAllByText('Sort ascending')[0]);
 
-    await waitFor(() => expect(listReads().length).toBeGreaterThan(1));
+    await waitFor(() =>
+      expect(screen.getAllByRole('link')[0]).toHaveAccessibleName(
+        'https://address-2.example.com',
+      ),
+    );
+    expect(listReads()).toHaveLength(2);
     expect(screen.getByText('name-deployment-1')).toBeInTheDocument();
     expect(screen.getByText('name-deployment-2')).toBeInTheDocument();
     expect(nameReads()).toHaveLength(before);
@@ -314,6 +324,40 @@ describe('AppAddressListPage', () => {
 
     expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('leaves the error of the first read when the condition changes', async () => {
+    const { server } = renderPage({ listFails: true });
+    await screen.findByText('errorBoundary.Title');
+
+    server.listFails = false;
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'ingressGatewayGroup.Session' }),
+    );
+
+    expect(await screen.findByText('name-session-1')).toBeInTheDocument();
+    expect(screen.queryByText('errorBoundary.Title')).not.toBeInTheDocument();
+  });
+
+  it('shows the new answer for a condition changed after a failed read again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { server } = renderPage({
+      addresses: [
+        { fieldId: 'address-1', entityId: 'deployment-1', state: 'PENDING' },
+      ],
+    });
+    await screen.findByText('name-deployment-1');
+    server.listFails = true;
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    server.listFails = false;
+    server.addresses = [{ fieldId: 'address-9', entityId: 'deployment-9' }];
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'ingressGatewayGroup.Deployment' }),
+    );
+
+    expect(await screen.findByText('name-deployment-9')).toBeInTheDocument();
+    expect(screen.queryByText('errorBoundary.Title')).not.toBeInTheDocument();
   });
 
   it('keeps the addresses when a read again fails, and reads again', async () => {

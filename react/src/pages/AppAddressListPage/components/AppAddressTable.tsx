@@ -173,7 +173,8 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
   const { project: result } = useLazyLoadQuery<AppAddressTableQuery>(
     appAddressTableQuery,
     variables,
-    { fetchPolicy: 'store-and-network' },
+    // The store may hold the error of a read again; it is not drawn first.
+    { fetchPolicy: 'network-only' },
   );
   // A failed read again clears the record, so the last good one stays on screen.
   const [lastRead, setLastRead] = useState<{

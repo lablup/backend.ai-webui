@@ -133,7 +133,7 @@ const AppAddressListPage: React.FC = () => {
             hasClear
           />
         </BAIFlex>
-        <BAIErrorBoundary>
+        <BAIErrorBoundary resetKeys={[deferredVariables]}>
           <Suspense fallback={<BAISkeleton />}>
             <AppAddressTable
               variables={deferredVariables}
