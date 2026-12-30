@@ -235,6 +235,31 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
     expect(tab('Ingresses')).toHaveTextContent('2');
   });
 
+  it('opens an empty form again after a registration', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    const dialog = await openRegister(user, page);
+    await fillRegister(user, dialog, 'apps-9');
+    await page.resolve('IngressSettingModalCreateMutation');
+    await page.resolve('AdminIngressGroupDetailPageQuery');
+    await page.resolve('IngressGroupIngressListQuery');
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    await user.click(
+      screen.getByRole('button', { name: /ingressGroup.RegisterIngress/ }),
+    );
+    const again = within(await screen.findByRole('dialog'));
+    await resolveClusters(page);
+
+    expect(
+      again.getByRole('textbox', { name: 'ingressGroup.GatewayName' }),
+    ).toHaveValue('');
+    expect(
+      again.getByRole('textbox', { name: 'ingressGroup.Namespace' }),
+    ).toHaveValue('');
+  });
+
   it('cannot choose a cluster with an ingress or without a namespace', async () => {
     const user = userEvent.setup();
     const page = await renderPage();
