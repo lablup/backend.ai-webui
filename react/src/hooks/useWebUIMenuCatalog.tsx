@@ -245,8 +245,8 @@ export const useWebUIMenuCatalog = (): ReadonlyArray<WebUIMenuCatalogEntry> => {
       'admin',
     ),
     entry(
-      'ingress-group',
-      t('webui.menu.IngressGroups'),
+      'ingress-gateway-group',
+      t('webui.menu.IngressGatewayGroups'),
       <Link2 style={admin} size="1em" />,
       'admin',
     ),

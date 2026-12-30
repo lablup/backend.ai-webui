@@ -349,7 +349,7 @@ export default [
   //   scheduler          -> SchedulerPage / SchedulingProfileDetailPage
   //   admin-audit-log    -> AdminAuditLogPage
   //   agent              -> ResourcesPage
-  //   ingress-group      -> AdminIngressGroup*Page
+  //   ingress-gateway-group      -> AdminIngressGatewayGroup*Page
   //   project            -> ProjectPage
   //   settings           -> redirects to system-settings (Configurations tab)
   //   system-settings    -> WebUISettingsPage
@@ -374,7 +374,7 @@ export default [
   // src/helper/adminRouteLint.test.ts checks the `/admin` routes against this list.
   {
     files: [
-      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminRuntimeVariantDetailPage,AdminAuditLogPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,SchedulingProfileDetailPage,ResourcesPage,AdminIngressGroupListPage,AdminIngressGroupDetailPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
+      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminRuntimeVariantDetailPage,AdminAuditLogPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,SchedulingProfileDetailPage,ResourcesPage,AdminIngressGatewayGroupListPage,AdminIngressGatewayGroupDetailPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
       'src/components/DashboardPanels/**',
       'src/components/Chat/**',
     ],

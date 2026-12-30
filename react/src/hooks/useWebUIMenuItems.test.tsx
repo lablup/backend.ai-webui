@@ -212,14 +212,14 @@ describe('useWebUIMenuItems console of a turned-off page', () => {
   );
 });
 
-describe('useWebUIMenuItems ingress group entry', () => {
+describe('useWebUIMenuItems ingress gateway group entry', () => {
   it('lists it after Resources for a superadmin', () => {
     const { adminMenu } = renderMenu('superadmin', 'superadmin');
     const keys = adminMenu.map((item) => item.key);
-    expect(keys[keys.indexOf('agent') + 1]).toBe('ingress-group');
-    expect(adminMenu.find((item) => item.key === 'ingress-group')?.to).toBe(
-      '/admin/ingress-groups',
-    );
+    expect(keys[keys.indexOf('agent') + 1]).toBe('ingress-gateway-group');
+    expect(
+      adminMenu.find((item) => item.key === 'ingress-gateway-group')?.to,
+    ).toBe('/admin/ingress-gateway-groups');
   });
 
   it.each([
@@ -234,7 +234,7 @@ describe('useWebUIMenuItems ingress group entry', () => {
       });
       expect(
         [...adminMenu, ...generalMenu].map((item) => item.key),
-      ).not.toContain('ingress-group');
+      ).not.toContain('ingress-gateway-group');
     },
   );
 });
