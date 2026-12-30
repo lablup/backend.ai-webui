@@ -254,7 +254,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
       return;
     }
     write.running = true;
-    try {
+    const writeUntilSettled = async () => {
       do {
         write.rerun = false;
         const force = write.force;
@@ -280,10 +280,11 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
           rollBack(session, scope, attempt, error);
         }
       } while (write.rerun);
-    } finally {
+    };
+    await writeUntilSettled().finally(() => {
       write.running = false;
       endSessionIfIdle(session);
-    }
+    });
   };
 
   // Shows `next` at once, then writes each scope it changed: one write per

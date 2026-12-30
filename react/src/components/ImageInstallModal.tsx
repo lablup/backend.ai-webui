@@ -70,7 +70,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
     if (!chosenProject || !chosenResourceGroup) return;
     const installResourceGroup = chosenResourceGroup;
 
-    try {
+    const installImages = async () => {
       const installPromises = imagesToInstall.map(async (image, index) => {
         const imageName = `${image?.registry}/${image?.namespace}:${image?.tag}`;
 
@@ -205,9 +205,8 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
         }));
         await upsertSessionNotification(successCreations);
       }
-    } finally {
-      onRequestClose();
-    }
+    };
+    await installImages().finally(() => onRequestClose());
   };
 
   return (

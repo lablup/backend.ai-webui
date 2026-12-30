@@ -101,7 +101,7 @@ const FileUploadManager: React.FC = () => {
   const queueRef = useRef<PQueue | null>(null);
   // Before the enqueue effect, so the queue exists when it runs.
   useEffect(() => {
-    queueRef.current ??= new PQueue();
+    if (!queueRef.current) queueRef.current = new PQueue();
     queueRef.current.concurrency = maxConcurrentUploads || 2;
   }, [maxConcurrentUploads]);
 

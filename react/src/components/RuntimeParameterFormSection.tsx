@@ -994,10 +994,9 @@ const SliderWithValue: React.FC<SliderWithValueProps> = ({
   step,
 }) => {
   const decimals = (String(step).split('.')[1] ?? '').length;
-  const valueChars = Math.max(
-    min.toFixed(decimals).length,
-    max.toFixed(decimals).length,
-  );
+  const minText = min.toFixed(decimals);
+  const maxText = max.toFixed(decimals);
+  const valueChars = Math.max(minText.length, maxText.length);
   return (
     <BAIFlex gap="sm" align="start">
       <div style={{ flex: 1, minWidth: 0 }}>

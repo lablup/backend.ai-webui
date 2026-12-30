@@ -434,7 +434,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     const reads = selectedVariant?.readsVfolderConfigFiles ?? false;
 
     setIsSubmitting(true);
-    try {
+    const savePreset = async () => {
       if (mode === 'edit' && presetId) {
         await commitUpdate({
           input: {
@@ -527,12 +527,13 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
         message.success(t('adminDeploymentPreset.PresetCreated'));
         navigateToList();
       }
-    } catch (error: unknown) {
-      logger.error(error);
-      message.error(getErrorMessage(error, t('general.ErrorOccurred')));
-    } finally {
-      setIsSubmitting(false);
-    }
+    };
+    await savePreset()
+      .catch((error: unknown) => {
+        logger.error(error);
+        message.error(getErrorMessage(error, t('general.ErrorOccurred')));
+      })
+      .finally(() => setIsSubmitting(false));
   };
 
   return (

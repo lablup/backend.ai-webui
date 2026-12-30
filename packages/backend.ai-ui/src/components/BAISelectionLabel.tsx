@@ -21,13 +21,13 @@ export interface BAISelectionLabelProps extends Omit<
 
 const BAISelectionLabel: React.FC<BAISelectionLabelProps> = ({
   onClearSelection,
-  clearIcon = <CircleXIcon />,
+  clearIcon,
   ...selectionLabelProps
 }) => {
   return (
     <SelectionLabel
       {...selectionLabelProps}
-      clearIcon={clearIcon}
+      clearIcon={clearIcon ?? <CircleXIcon />}
       onClear={onClearSelection}
     />
   );

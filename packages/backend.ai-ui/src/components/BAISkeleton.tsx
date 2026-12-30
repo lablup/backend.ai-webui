@@ -132,7 +132,7 @@ const BAISkeleton: React.FC<BAISkeletonProps> = ({
   // `paragraph` — antd's default `<Skeleton active />`: an optional title bar
   // above `rows` lines, the last one short. `index` increments down the stack
   // so the shimmer reads as one wave instead of N synchronised pulses.
-  let index = startIndex;
+  const firstRowIndex = hasTitle ? startIndex + 1 : startIndex;
   const lines = (
     <VStack gap={LINE_GAP} align="stretch" width="100%">
       {hasTitle ? (
@@ -140,7 +140,7 @@ const BAISkeleton: React.FC<BAISkeletonProps> = ({
           width={hasAvatar ? TITLE_WIDTH_WITH_AVATAR : (width ?? '100%')}
           height={LINE_HEIGHT}
           radius={radius}
-          index={index++}
+          index={startIndex}
           {...skeletonProps}
         />
       ) : null}
@@ -152,7 +152,7 @@ const BAISkeleton: React.FC<BAISkeletonProps> = ({
           }
           height={LINE_HEIGHT}
           radius={radius}
-          index={index++}
+          index={firstRowIndex + row}
           {...skeletonProps}
         />
       ))}

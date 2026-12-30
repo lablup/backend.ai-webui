@@ -23,7 +23,7 @@ export interface BAIBoardItemTitleProps extends Omit<
 
 const BAIBoardItemTitle: React.FC<BAIBoardItemTitleProps> = ({
   extra,
-  tooltipIcon = <CircleHelp size="1em" />,
+  tooltipIcon,
   ...titleProps
 }) => {
   const { title } = titleProps;
@@ -45,7 +45,7 @@ const BAIBoardItemTitle: React.FC<BAIBoardItemTitleProps> = ({
           </BAIFlex>
         )
       }
-      tooltipIcon={tooltipIcon}
+      tooltipIcon={tooltipIcon ?? <CircleHelp size="1em" />}
       endContent={extra}
     />
   );

@@ -56,36 +56,27 @@ const SchedulerSettingModal = ({
             .then(async (values) => {
               const schedulerType = values.schedulerType as SchedulerType;
               const numRetriesToSkip = values.num_retries_to_skip;
-              try {
-                if (values.num_retries_to_skip_checkbox) {
-                  const { result } = await baiClient.setting.delete(
-                    `plugins/scheduler/${schedulerType}/num_retries_to_skip`,
-                    true,
-                  );
-                  if (result === 'ok') {
-                    message.success(t('notification.SuccessfullyUpdated'));
-                    onRequestClose();
-                  } else {
-                    throw new Error();
-                  }
-                } else {
-                  if (schedulerType !== 'fifo' && numRetriesToSkip !== '0') {
-                    throw new Error(t('settings.FifoOnly'));
-                  }
-                  const { result } = await baiClient.setting.set(
-                    `plugins/scheduler/${schedulerType}/num_retries_to_skip`,
-                    numRetriesToSkip,
-                  );
-                  if (result === 'ok') {
-                    message.success(t('notification.SuccessfullyUpdated'));
-                    onRequestClose();
-                  } else {
-                    throw new Error();
-                  }
-                }
-              } catch (e: any) {
-                message.error(e?.message || t('settings.FailedToSaveSettings'));
+              const settingKey = `plugins/scheduler/${schedulerType}/num_retries_to_skip`;
+              const shouldDelete = !!values.num_retries_to_skip_checkbox;
+              if (
+                !shouldDelete &&
+                schedulerType !== 'fifo' &&
+                numRetriesToSkip !== '0'
+              ) {
+                message.error(t('settings.FifoOnly'));
+                return;
               }
+              const saveRetries = async () => {
+                const { result } = shouldDelete
+                  ? await baiClient.setting.delete(settingKey, true)
+                  : await baiClient.setting.set(settingKey, numRetriesToSkip);
+                if (result !== 'ok') throw new Error();
+                message.success(t('notification.SuccessfullyUpdated'));
+                onRequestClose();
+              };
+              await saveRetries().catch((e: any) => {
+                message.error(e?.message || t('settings.FailedToSaveSettings'));
+              });
             })
             .catch(() => {});
         }
@@ -171,7 +162,11 @@ const SchedulerSettingModal = ({
             >
               <Form.Item
                 noStyle
-                dependencies={['schedulerType', 'num_retries_to_skip_checkbox']}
+                shouldUpdate={(prev, cur) =>
+                  prev.schedulerType !== cur.schedulerType ||
+                  prev.num_retries_to_skip_checkbox !==
+                    cur.num_retries_to_skip_checkbox
+                }
               >
                 {() => {
                   return (
@@ -220,7 +215,12 @@ const SchedulerSettingModal = ({
                   );
                 }}
               </Form.Item>
-              <Form.Item noStyle dependencies={['schedulerType']}>
+              <Form.Item
+                noStyle
+                shouldUpdate={(prev, cur) =>
+                  prev.schedulerType !== cur.schedulerType
+                }
+              >
                 {() => (
                   <Form.Item
                     noStyle

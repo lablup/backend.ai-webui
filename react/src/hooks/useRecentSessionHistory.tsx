@@ -51,11 +51,7 @@ const useSessionHistoryStore = (key: SessionHistoryKey) => {
 
   const setValue = async (next: Array<SessionHistory>): Promise<boolean> => {
     setPending({ value: next });
-    try {
-      return await write(next);
-    } finally {
-      setPending(undefined);
-    }
+    return write(next).finally(() => setPending(undefined));
   };
 
   const migrateLocalHistory = useEffectEvent(() => {
