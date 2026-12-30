@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="トップバー" />
   <meta name="twitter:description" content="トップバーには、WebUIの使用をサポートするさまざまな機能が含まれています。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"トップバー","inLanguage":"ja","description":"トップバーには、WebUIの使用をサポートするさまざまな機能が含まれています。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/header.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"トップバー","inLanguage":"ja","description":"トップバーには、WebUIの使用をサポートするさまざまな機能が含まれています。","dateModified":"2026-12-30T03:32:33.000Z","url":"https://webui.docs.backend.ai/next/ja/header.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/header.html" />
   <link rel="alternate" hreflang="en" href="../en/header.html" />
   <link rel="alternate" hreflang="ja" href="../ja/header.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (070a155)">v26.11.0-alpha.0 (070a155)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9aa1925)">v26.11.0-alpha.0 (9aa1925)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -169,7 +169,8 @@
 <li data-bai-block="9"><code>&lt;project&gt; へ移動</code>ボタンをクリックすると、アクセス可能なプロジェクトへ移動します。</li>
 </ul>
 <p data-bai-block="10">所属しているプロジェクトが1つもない場合は、<code>アクセス可能なプロジェクトがありません。</code>と
-<code>管理者にプロジェクトへのアクセス権を依頼してください。</code>が表示されます。</p>
+<code>管理者にプロジェクトへのアクセス権を依頼してください。</code>が表示されます。このとき、プロジェクトセレクターは
+無効になり、リストは開きません。</p>
 <div class="admonition admonition-note">
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
@@ -188,156 +189,158 @@
 <h2 data-bai-block="13" id="header-ログインセッションタイマー">ログインセッションタイマー<a class="hash-link" href="#header-ログインセッションタイマー" aria-label="Direct link to ログインセッションタイマー">#</a></h2>
 <p data-bai-block="14">ログインセッション管理が有効な場合、トップバーに自動ログアウトまでの残り時間と延長ボタンが表示されます。タイマーは<code>HH:mm:ss</code>形式で表示され、24時間以上の場合は日数も併せて表示されます。</p>
 <p data-bai-block="15">タイマーの横にある延長ボタン（リピートアイコン）をクリックすると、セッションの有効期限がリセットされ、ログインセッションが延長されます。</p>
+<p data-bai-block="16">同じブラウザで同じログインセッションを使用しているタブには、すべて同じ残り時間が表示されます。1つのタブでセッションを延長すると、他のタブのタイマーも更新されます。1つのタブでログアウトすると、他のタブには<code>ログインセッションの有効期限が切れました。</code>という画面が表示されます。</p>
+<p data-bai-block="17">タイマーの残り時間があるうちに新しいタブを開いたり、ページを再読み込みしたりしても、セッションは延長されません。延長するには、延長ボタンをクリックします。</p>
 <div class="admonition admonition-note">
-<div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="17">ログインセッションタイマーは、サーバーがログインセッション延長をサポートし、システム設定で有効化されている場合のみ表示されます。</p>
+<p data-bai-block="19">ログインセッションタイマーは、サーバーがログインセッション延長をサポートし、システム設定で有効化されている場合のみ表示されます。</p>
 </div></div>
 
 
 <p><a id="search"></a></p>
-<h2 data-bai-block="18" id="header-検索">検索<a class="hash-link" href="#header-検索" aria-label="Direct link to 検索">#</a></h2>
-<p data-bai-block="19">虫眼鏡ボタンをクリックすると検索パレットが開き、キーボードだけで任意のページ、ページタブ、設定項目に移動できます。</p>
-<p data-bai-block="20">ボタンをクリックするか、<code>Ctrl-K</code>(macOSでは<code>Cmd-K</code>)を押すとパレットが開きます。入力フィールドにカーソルがある状態でもショートカットを使用できます。</p>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/global_search_palette.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="960" /><figcaption>図 5.3</figcaption></figure>
+<h2 data-bai-block="20" id="header-検索">検索<a class="hash-link" href="#header-検索" aria-label="Direct link to 検索">#</a></h2>
+<p data-bai-block="21">虫眼鏡ボタンをクリックすると検索パレットが開き、キーボードだけで任意のページ、ページタブ、設定項目に移動できます。</p>
+<p data-bai-block="22">ボタンをクリックするか、<code>Ctrl-K</code>(macOSでは<code>Cmd-K</code>)を押すとパレットが開きます。入力フィールドにカーソルがある状態でもショートカットを使用できます。</p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/global_search_palette.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="960" /><figcaption>図 5.3</figcaption></figure>
 </p>
-<p data-bai-block="22"><code>ページ、タブ、設定を検索</code>というプレースホルダーが表示された検索欄に入力すると、ページ、ページタブ、設定項目をまとめて検索できます。項目の名前ではなく説明が一致した場合は、どこで見つかったかを示す<code>...内で見つかりました</code>という行が表示され、管理者メニューに属する結果には<code>管理者</code>または<code>プロジェクト管理者</code>のタグが付きます。入力した内容に一致する項目がない場合は<code>検索結果がありません</code>と表示されます。</p>
-<p data-bai-block="23">パレットでは、次の3つのグループのクイックアクションも利用できます。</p>
+<p data-bai-block="24"><code>ページ、タブ、設定を検索</code>というプレースホルダーが表示された検索欄に入力すると、ページ、ページタブ、設定項目をまとめて検索できます。項目の名前ではなく説明が一致した場合は、どこで見つかったかを示す<code>...内で見つかりました</code>という行が表示され、管理者メニューに属する結果には<code>管理者</code>または<code>プロジェクト管理者</code>のタグが付きます。入力した内容に一致する項目がない場合は<code>検索結果がありません</code>と表示されます。</p>
+<p data-bai-block="25">パレットでは、次の3つのグループのクイックアクションも利用できます。</p>
 <ul>
-<li data-bai-block="24"><code>作成</code>: 新規セッション開始、フォルダー作成、デプロイを作成</li>
-<li data-bai-block="25"><code>表示</code>: ダークモードまたはライトモードに切り替え、システム設定を使用する、UI言語を変更</li>
-<li data-bai-block="26"><code>パネルとヘルプ</code>: ユーザー設定を開く、お知らせを開く、サイドバーの開閉、このページのマニュアルを開く</li>
+<li data-bai-block="26"><code>作成</code>: 新規セッション開始、フォルダー作成、デプロイを作成</li>
+<li data-bai-block="27"><code>表示</code>: ダークモードまたはライトモードに切り替え、システム設定を使用する、UI言語を変更</li>
+<li data-bai-block="28"><code>パネルとヘルプ</code>: ユーザー設定を開く、お知らせを開く、サイドバーの開閉、このページのマニュアルを開く</li>
 </ul>
-<p data-bai-block="27">何も入力していない状態では、最近開いた結果が<code>最近の項目</code>の下に表示されます。</p>
+<p data-bai-block="29">何も入力していない状態では、最近開いた結果が<code>最近の項目</code>の下に表示されます。</p>
 <p><a id="session-monitor"></a></p>
-<h2 data-bai-block="28" id="header-セッションモニター">セッションモニター<a class="hash-link" href="#header-セッションモニター" aria-label="Direct link to セッションモニター">#</a></h2>
-<p data-bai-block="29">セッションモニターは、監視しているセッションの数をすべてのページの上部バーに表示します。クリックするとそのセッションの一覧が開き、モニター設定で何を監視するかを選択できます。</p>
+<h2 data-bai-block="30" id="header-セッションモニター">セッションモニター<a class="hash-link" href="#header-セッションモニター" aria-label="Direct link to セッションモニター">#</a></h2>
+<p data-bai-block="31">セッションモニターは、監視しているセッションの数をすべてのページの上部バーに表示します。クリックするとそのセッションの一覧が開き、モニター設定で何を監視するかを選択できます。</p>
 <div class="admonition admonition-note">
-<div data-bai-block="30" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="32" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="31">セッションモニターは実験的機能で、既定では無効になっています。ユーザー設定ページの<strong>実験的特徴</strong>にある<strong>セッションモニター</strong>項目を有効にした場合にのみ、上部バーに表示されます。</p>
+<p data-bai-block="33">セッションモニターは実験的機能で、既定では無効になっています。ユーザー設定ページの<strong>実験的特徴</strong>にある<strong>セッションモニター</strong>項目を有効にした場合にのみ、上部バーに表示されます。</p>
 </div></div>
 
 
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/session_monitor_popover.webp" alt="" class="doc-image" style="width:618px" loading="lazy" decoding="async" width="1236" height="1000" /><figcaption>図 5.4</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/session_monitor_popover.webp" alt="" class="doc-image" style="width:618px" loading="lazy" decoding="async" width="1236" height="1000" /><figcaption>図 5.4</figcaption></figure>
 </p>
-<p data-bai-block="33">その設定でアイドル終了の項目をオンにすると、アイドルチェックがセッションを終了する30分前と10分前に通知も届きます。</p>
+<p data-bai-block="35">その設定でアイドル終了の項目をオンにすると、アイドルチェックがセッションを終了する30分前と10分前に通知も届きます。</p>
 <p><a id="notification"></a></p>
-<h2 data-bai-block="34" id="header-通知">通知<a class="hash-link" href="#header-通知" aria-label="Direct link to 通知">#</a></h2>
-<p data-bai-block="35">ベル型のボタンは、イベント通知ボタンです。WebUIの操作中に記録する必要があるイベントがここに表示されます。コンピュートセッションの作成など、バックグラウンドタスクが実行されている場合、ここでジョブを確認できます。
+<h2 data-bai-block="36" id="header-通知">通知<a class="hash-link" href="#header-通知" aria-label="Direct link to 通知">#</a></h2>
+<p data-bai-block="37">ベル型のボタンは、イベント通知ボタンです。WebUIの操作中に記録する必要があるイベントがここに表示されます。コンピュートセッションの作成など、バックグラウンドタスクが実行されている場合、ここでジョブを確認できます。
 ショートカットキー(<code>]</code>)を押して通知エリアを開閉できます。</p>
-<p><figure data-bai-block="36" class="doc-figure"><img src="./images/notification_collapse.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="280" height="900" /><figcaption>図 5.5</figcaption></figure>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/notification_collapse.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="280" height="900" /><figcaption>図 5.5</figcaption></figure>
 </p>
 <p><a id="theme-mode"></a></p>
-<h2 data-bai-block="37" id="header-画面モード">画面モード<a class="hash-link" href="#header-画面モード" aria-label="Direct link to 画面モード">#</a></h2>
-<p data-bai-block="38">ライトモード/ダークモードボタンを使って、WebUIの画面モードを変更できます。</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/theme_mode.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="5760" height="1800" /><figcaption>図 5.6</figcaption></figure>
+<h2 data-bai-block="39" id="header-画面モード">画面モード<a class="hash-link" href="#header-画面モード" aria-label="Direct link to 画面モード">#</a></h2>
+<p data-bai-block="40">ライトモード/ダークモードボタンを使って、WebUIの画面モードを変更できます。</p>
+<p><figure data-bai-block="41" class="doc-figure"><img src="./images/theme_mode.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="5760" height="1800" /><figcaption>図 5.6</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="41">ユーザー設定ページの<strong>実験的特徴</strong>にある<strong>WebUI アシスタント</strong>項目を有効にした場合は、このボタンの代わりにWebUI アシスタントのボタンが表示され、画面モードは検索パレットの<code>表示</code>クイックアクションから切り替えられます。</p>
+<p data-bai-block="43">ユーザー設定ページの<strong>実験的特徴</strong>にある<strong>WebUI アシスタント</strong>項目を有効にした場合は、このボタンの代わりにWebUI アシスタントのボタンが表示され、画面モードは検索パレットの<code>表示</code>クイックアクションから切り替えられます。</p>
 </div></div>
 
 
 <p><a id="help"></a></p>
-<h2 data-bai-block="42" id="header-ヘルプ">ヘルプ<a class="hash-link" href="#header-ヘルプ" aria-label="Direct link to ヘルプ">#</a></h2>
-<p data-bai-block="43">疑問符ボタンをクリックすると、本ガイドドキュメントのウェブ版にアクセスできます。リンク先は、
+<h2 data-bai-block="44" id="header-ヘルプ">ヘルプ<a class="hash-link" href="#header-ヘルプ" aria-label="Direct link to ヘルプ">#</a></h2>
+<p data-bai-block="45">疑問符ボタンをクリックすると、本ガイドドキュメントのウェブ版にアクセスできます。リンク先は、
 現在使用しているWebUIに合わせて構成されます。</p>
 <p><a id="responsive-layout"></a></p>
-<h2 data-bai-block="44" id="header-レスポンシブレイアウト">レスポンシブレイアウト<a class="hash-link" href="#header-レスポンシブレイアウト" aria-label="Direct link to レスポンシブレイアウト">#</a></h2>
-<p data-bai-block="45">画面幅が狭い場合、トップバーは使いやすさを向上させるためにレイアウトを調整します。画面幅が狭くなると、サイドバートグルの代わりにメニューアイコンボタンがトップバーに表示されます。ユーザーの表示名が非表示になり、ユーザーメニューにはアバターアイコンのみが表示される場合があります。非常に小さい画面では、プロジェクトのラベルテキストも非表示になります。表示モードボタンとヘルプボタンもトップバーに表示されなくなるため、ユーザーメニューの<code>ダークモード</code> / <code>ライトモード</code>と<code>案内(ヘルプ)</code>項目を使用します。</p>
+<h2 data-bai-block="46" id="header-レスポンシブレイアウト">レスポンシブレイアウト<a class="hash-link" href="#header-レスポンシブレイアウト" aria-label="Direct link to レスポンシブレイアウト">#</a></h2>
+<p data-bai-block="47">画面幅が狭い場合、トップバーは使いやすさを向上させるためにレイアウトを調整します。画面幅が狭くなると、サイドバートグルの代わりにメニューアイコンボタンがトップバーに表示されます。ユーザーの表示名が非表示になり、ユーザーメニューにはアバターアイコンのみが表示される場合があります。非常に小さい画面では、プロジェクトのラベルテキストも非表示になります。表示モードボタンとヘルプボタンもトップバーに表示されなくなるため、ユーザーメニューの<code>ダークモード</code> / <code>ライトモード</code>と<code>案内(ヘルプ)</code>項目を使用します。</p>
 <p><a id="user-menu"></a></p>
-<h2 data-bai-block="46" id="header-ユーザーメニュー">ユーザーメニュー<a class="hash-link" href="#header-ユーザーメニュー" aria-label="Direct link to ユーザーメニュー">#</a></h2>
-<p data-bai-block="47">トップバーの右側にあるユーザーアイコンをクリックすると、ユーザーメニューが表示されます。</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/user_drop_down.webp" alt="" class="doc-image" style="width:228px" loading="lazy" decoding="async" width="456" height="628" /><figcaption>図 5.7</figcaption></figure>
+<h2 data-bai-block="48" id="header-ユーザーメニュー">ユーザーメニュー<a class="hash-link" href="#header-ユーザーメニュー" aria-label="Direct link to ユーザーメニュー">#</a></h2>
+<p data-bai-block="49">トップバーの右側にあるユーザーアイコンをクリックすると、ユーザーメニューが表示されます。</p>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/user_drop_down.webp" alt="" class="doc-image" style="width:228px" loading="lazy" decoding="async" width="456" height="628" /><figcaption>図 5.7</figcaption></figure>
 </p>
-<p data-bai-block="49">ドロップダウンの上部には、以下のユーザー情報が表示されます。これらの項目はクリックできない参考情報です。</p>
+<p data-bai-block="51">ドロップダウンの上部には、以下のユーザー情報が表示されます。これらの項目はクリックできない参考情報です。</p>
 <ul>
-<li data-bai-block="50"><strong>フルネーム</strong>: 現在のユーザーのフルネーム。</li>
-<li data-bai-block="51"><strong>メール</strong>: 現在のユーザーのメールアドレス。</li>
-<li data-bai-block="52"><strong>ロール</strong>: 現在のユーザーのロール（例: ユーザー、スーパー管理者）。</li>
+<li data-bai-block="52"><strong>フルネーム</strong>: 現在のユーザーのフルネーム。</li>
+<li data-bai-block="53"><strong>メール</strong>: 現在のユーザーのメールアドレス。</li>
+<li data-bai-block="54"><strong>ロール</strong>: 現在のユーザーのロール（例: ユーザー、スーパー管理者）。</li>
 </ul>
-<p data-bai-block="53">ユーザー情報の下には、以下のアクション項目があります。</p>
+<p data-bai-block="55">ユーザー情報の下には、以下のアクション項目があります。</p>
 <ul>
-<li data-bai-block="54"><code>管理者コンソールに切り替え</code> / <code>ユーザーコンソールに切り替え</code>: スーパー管理者が、ユーザーページと管理者ページを行き来します。</li>
-<li data-bai-block="55"><code>Backend.AIについて</code>: Backend.AI WebUIのバージョン、ライセンスの種類などの情報を表示します。</li>
-<li data-bai-block="56"><code>ユーザー情報の変更</code>: 現在ログインしているユーザーの情報を確認・更新します。</li>
-<li data-bai-block="57"><code>環境設定</code>: ユーザー設定ダイアログを開きます。<strong>ログ</strong> カテゴリでクライアント側に記録されたログとエラーの履歴を確認できます。</li>
-<li data-bai-block="58"><code>ダウンロード</code>: ダウンロードダイアログを開きます。スタンドアロンのWebUIデスクトップアプリと、Backend.AIコマンドラインインターフェース（CLI）を入手できます。この項目は、管理者がいずれか一方以上を有効にした場合のみ表示されます。</li>
-<li data-bai-block="59"><code>ログアウト</code>: WebUIからログアウトします。</li>
+<li data-bai-block="56"><code>管理者コンソールに切り替え</code> / <code>ユーザーコンソールに切り替え</code>: スーパー管理者が、ユーザーページと管理者ページを行き来します。</li>
+<li data-bai-block="57"><code>Backend.AIについて</code>: Backend.AI WebUIのバージョン、ライセンスの種類などの情報を表示します。</li>
+<li data-bai-block="58"><code>ユーザー情報の変更</code>: 現在ログインしているユーザーの情報を確認・更新します。</li>
+<li data-bai-block="59"><code>環境設定</code>: ユーザー設定ダイアログを開きます。<strong>ログ</strong> カテゴリでクライアント側に記録されたログとエラーの履歴を確認できます。</li>
+<li data-bai-block="60"><code>ダウンロード</code>: ダウンロードダイアログを開きます。スタンドアロンのWebUIデスクトップアプリと、Backend.AIコマンドラインインターフェース（CLI）を入手できます。この項目は、管理者がいずれか一方以上を有効にした場合のみ表示されます。</li>
+<li data-bai-block="61"><code>ログアウト</code>: WebUIからログアウトします。</li>
 </ul>
 <p><a id="downloads"></a></p>
-<h3 data-bai-block="60" id="header-ダウンロード">ダウンロード<a class="hash-link" href="#header-ダウンロード" aria-label="Direct link to ダウンロード">#</a></h3>
-<p data-bai-block="61"><code>ダウンロード</code>を選択すると、管理者が有効にした項目ごとにタブが用意されたダイアログが表示されます。
+<h3 data-bai-block="62" id="header-ダウンロード">ダウンロード<a class="hash-link" href="#header-ダウンロード" aria-label="Direct link to ダウンロード">#</a></h3>
+<p data-bai-block="63"><code>ダウンロード</code>を選択すると、管理者が有効にした項目ごとにタブが用意されたダイアログが表示されます。
 タブは<code>デスクトップアプリ</code>と<code>CLI</code>です。</p>
-<p><figure data-bai-block="62" class="doc-figure"><img src="./images/downloads_desktop_app_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="412" /><figcaption>図 5.8</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/downloads_desktop_app_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="412" /><figcaption>図 5.8</figcaption></figure>
 </p>
-<p data-bai-block="63"><code>デスクトップアプリ</code>タブでは、<strong>OS</strong>の項目で使用しているオペレーティングシステムを選択し、
+<p data-bai-block="65"><code>デスクトップアプリ</code>タブでは、<strong>OS</strong>の項目で使用しているオペレーティングシステムを選択し、
 使用しているCPUアーキテクチャのボタンをクリックするとダウンロードが始まります。スタンドアロン
 アプリを使うと、ブラウザなしで同じWebUIを利用できます。</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/downloads_cli_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1884" /><figcaption>図 5.9</figcaption></figure>
+<p><figure data-bai-block="66" class="doc-figure"><img src="./images/downloads_cli_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1884" /><figcaption>図 5.9</figcaption></figure>
 </p>
-<p data-bai-block="65"><code>CLI</code>タブでは、コマンドラインクライアントを使い始める方法が2つ用意されています。</p>
+<p data-bai-block="67"><code>CLI</code>タブでは、コマンドラインクライアントを使い始める方法が2つ用意されています。</p>
 <ul>
-<li data-bai-block="66"><strong>スタンドアロン実行ファイルをダウンロード</strong>: 使用しているオペレーティングシステムを選択し、
+<li data-bai-block="68"><strong>スタンドアロン実行ファイルをダウンロード</strong>: 使用しているオペレーティングシステムを選択し、
 使用しているCPUアーキテクチャのボタンをクリックします。LinuxとmacOSのビルドが提供されます。
 ダウンロード後は、ボタンの下に表示されたコマンドを実行して実行権限を付与し、必要に応じて
 <code>PATH</code>上に<code>backend.ai</code>としてインストールできます。macOSの場合はビルドがまだ署名されていないため、
 代わりにquarantine属性を先に解除する方法が案内されます。</li>
-<li data-bai-block="67"><strong>pipでインストール</strong>: Python仮想環境を作成し、接続中のサーバーとバージョンが一致する
+<li data-bai-block="69"><strong>pipでインストール</strong>: Python仮想環境を作成し、接続中のサーバーとバージョンが一致する
 クライアントをインストールし、クライアントに必要な環境変数を設定するスニペットが表示されます。
 スニペット右上のコピーボタンをクリックすると、全体をコピーできます。</li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="68" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="70" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="69">スニペットには現在のセッションのエンドポイントが自動で入力されますが、認証情報は表示されません。
+<p data-bai-block="71">スニペットには現在のセッションのエンドポイントが自動で入力されますが、認証情報は表示されません。
 実行する前に<code>&lt;your-access-key&gt;</code>と<code>&lt;your-secret-key&gt;</code>をご自身のキーペアに置き換えてください。
 また、スニペットはクライアントが必要とするPython 3.13を使用するよう固定しています。</p>
 </div></div>
 
 
 <p><a id="announcement-banner"></a></p>
-<h2 data-bai-block="70" id="header-お知らせバナー">お知らせバナー<a class="hash-link" href="#header-お知らせバナー" aria-label="Direct link to お知らせバナー">#</a></h2>
-<p data-bai-block="71">システム管理者がお知らせを公開している場合、すべてのページの上部にバナーが表示されます。お知らせはMarkdown形式をサポートしており、
+<h2 data-bai-block="72" id="header-お知らせバナー">お知らせバナー<a class="hash-link" href="#header-お知らせバナー" aria-label="Direct link to お知らせバナー">#</a></h2>
+<p data-bai-block="73">システム管理者がお知らせを公開している場合、すべてのページの上部にバナーが表示されます。お知らせはMarkdown形式をサポートしており、
 システムメンテナンス、アップデート、利用ガイドラインなどの重要な通知が含まれる
 場合があります。</p>
-<p data-bai-block="72">バナーにはお知らせのタイトルが表示されます。お知らせにメッセージがある場合は、
+<p data-bai-block="74">バナーにはお知らせのタイトルが表示されます。お知らせにメッセージがある場合は、
 <strong>詳細を見る</strong>をクリックするとメッセージが表示され、<strong>詳細を隠す</strong>をクリック
 すると再び折りたたまれます。</p>
-<p data-bai-block="73">閉じるアイコンをクリックするとバナーが閉じます。閉じたバナーは現在のブラウザ
+<p data-bai-block="75">閉じるアイコンをクリックするとバナーが閉じます。閉じたバナーは現在のブラウザ
 セッションの間は表示されず、管理者が新しいお知らせを公開したり、既存のお知らせ
 を変更したりすると再び表示されます。</p>
-<p data-bai-block="74">スーパー管理者の場合、バナーに<strong>編集</strong>ボタンも表示されます。このボタンをクリック
+<p data-bai-block="76">スーパー管理者の場合、バナーに<strong>編集</strong>ボタンも表示されます。このボタンをクリック
 するとお知らせ編集ダイアログが開き、どのページからでもお知らせを編集できます。
 詳細については、<a href="./admin_maintenance.html#system-announcement">システムのお知らせ</a>セクションを参照して
 ください。</p>
 <p><a id="sidebar-menus"></a></p>
-<h2 data-bai-block="75" id="header-サイドバーメニュー">サイドバーメニュー<a class="hash-link" href="#header-サイドバーメニュー" aria-label="Direct link to サイドバーメニュー">#</a></h2>
+<h2 data-bai-block="77" id="header-サイドバーメニュー">サイドバーメニュー<a class="hash-link" href="#header-サイドバーメニュー" aria-label="Direct link to サイドバーメニュー">#</a></h2>
 <p><a id="menus-available-to-your-role"></a></p>
-<h3 data-bai-block="76" id="header-ロールに応じて表示されるメニュー">ロールに応じて表示されるメニュー<a class="hash-link" href="#header-ロールに応じて表示されるメニュー" aria-label="Direct link to ロールに応じて表示されるメニュー">#</a></h3>
-<p data-bai-block="77">プロジェクト管理者向けの項目は、アカウント全体ではなく<strong>現在選択されているプロジェクト</strong>を基準に判定されます。作業中のプロジェクトはページアドレスの一部であるため、ヘッダーのプロジェクトセレクターでプロジェクトを切り替えるとロールが再評価されます。つまり、同じアカウントでもあるプロジェクトではプロジェクト管理者、別のプロジェクトでは一般ユーザーということがあり、それに応じてプロジェクト管理者向けの項目がサイドバーに表示されたり消えたりします。特定のプロジェクトを指すブックマークや共有リンクを開いた場合も同様で、ページが読み込まれた時点でそのプロジェクトにおけるロールがサイドバーに反映されます。</p>
-<p data-bai-block="78">プロジェクト管理者に提供される項目とその内容については、プロジェクト管理者機能の章の<a href="./project_admin.html#the-project-admin-sidebar">プロジェクト管理者用サイドバー</a>セクションを参照してください。</p>
-<h3 data-bai-block="79" id="header-サイドバーのサイズ変更">サイドバーのサイズ変更<a class="hash-link" href="#header-サイドバーのサイズ変更" aria-label="Direct link to サイドバーのサイズ変更">#</a></h3>
-<p data-bai-block="80">サイドバーの右側にあるボタンを使って、サイドバーのサイズを変更できます。ボタンをクリックすると、サイドバーの幅が大幅に縮小され、コンテンツをより広く表示できます。もう一度クリックすると、サイドバーは元の幅に戻ります。
+<h3 data-bai-block="78" id="header-ロールに応じて表示されるメニュー">ロールに応じて表示されるメニュー<a class="hash-link" href="#header-ロールに応じて表示されるメニュー" aria-label="Direct link to ロールに応じて表示されるメニュー">#</a></h3>
+<p data-bai-block="79">プロジェクト管理者向けの項目は、アカウント全体ではなく<strong>現在選択されているプロジェクト</strong>を基準に判定されます。作業中のプロジェクトはページアドレスの一部であるため、ヘッダーのプロジェクトセレクターでプロジェクトを切り替えるとロールが再評価されます。つまり、同じアカウントでもあるプロジェクトではプロジェクト管理者、別のプロジェクトでは一般ユーザーということがあり、それに応じてプロジェクト管理者向けの項目がサイドバーに表示されたり消えたりします。特定のプロジェクトを指すブックマークや共有リンクを開いた場合も同様で、ページが読み込まれた時点でそのプロジェクトにおけるロールがサイドバーに反映されます。</p>
+<p data-bai-block="80">プロジェクト管理者に提供される項目とその内容については、プロジェクト管理者機能の章の<a href="./project_admin.html#the-project-admin-sidebar">プロジェクト管理者用サイドバー</a>セクションを参照してください。</p>
+<h3 data-bai-block="81" id="header-サイドバーのサイズ変更">サイドバーのサイズ変更<a class="hash-link" href="#header-サイドバーのサイズ変更" aria-label="Direct link to サイドバーのサイズ変更">#</a></h3>
+<p data-bai-block="82">サイドバーの右側にあるボタンを使って、サイドバーのサイズを変更できます。ボタンをクリックすると、サイドバーの幅が大幅に縮小され、コンテンツをより広く表示できます。もう一度クリックすると、サイドバーは元の幅に戻ります。
 ショートカットキー ( <code>[</code> ) を使用して、サイドバーの狭い幅と元の幅を切り替えることもできます。</p>
-<p><figure data-bai-block="81" class="doc-figure"><img src="./images/menu_collapse.webp" alt="" class="doc-image" style="width:268px" loading="lazy" decoding="async" width="536" height="1800" /><figcaption>図 5.10</figcaption></figure>
+<p><figure data-bai-block="83" class="doc-figure"><img src="./images/menu_collapse.webp" alt="" class="doc-image" style="width:268px" loading="lazy" decoding="async" width="536" height="1800" /><figcaption>図 5.10</figcaption></figure>
 </p>
 <p><a id="pages-you-cannot-open"></a></p>
-<h3 data-bai-block="82" id="header-開けないページ">開けないページ<a class="hash-link" href="#header-開けないページ" aria-label="Direct link to 開けないページ">#</a></h3>
-<p data-bai-block="83">権限のないアドレスを開いた場合（別のロールを持っていたときに保存したブックマークや、管理者から共有されたリンクなど）、WebUIはページの内容の代わりに<strong>不正アクセス</strong>ページを表示します。このページには開こうとしたアドレスが表示され、そのページにアクセスする権限がないことの説明と、利用可能な最初のページへ移動するボタンが表示されます。同時にサイドバーは一般メニューに戻るため、ログアウトせずにナビゲーションを続けられます。</p>
-<p><figure data-bai-block="84" class="doc-figure"><img src="./images/unauthorized_access_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 5.11</figcaption></figure>
+<h3 data-bai-block="84" id="header-開けないページ">開けないページ<a class="hash-link" href="#header-開けないページ" aria-label="Direct link to 開けないページ">#</a></h3>
+<p data-bai-block="85">権限のないアドレスを開いた場合（別のロールを持っていたときに保存したブックマークや、管理者から共有されたリンクなど）、WebUIはページの内容の代わりに<strong>不正アクセス</strong>ページを表示します。このページには開こうとしたアドレスが表示され、そのページにアクセスする権限がないことの説明と、利用可能な最初のページへ移動するボタンが表示されます。同時にサイドバーは一般メニューに戻るため、ログアウトせずにナビゲーションを続けられます。</p>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/unauthorized_access_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 5.11</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="85" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<div data-bai-block="87" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="86">このページが表示されても、アカウントに問題があるわけではありません。アドレスで指定されたプロジェクトにおいて、ユーザーが持っていないロールがそのページに必要であることを意味します。アクセスできるはずだと思われる場合は、管理者にそのプロジェクトでのロールを確認するよう依頼してください。</p>
+<p data-bai-block="88">このページが表示されても、アカウントに問題があるわけではありません。アドレスで指定されたプロジェクトにおいて、ユーザーが持っていないロールがそのページに必要であることを意味します。アクセスできるはずだと思われる場合は、管理者にそのプロジェクトでのロールを確認するよう依頼してください。</p>
 </div></div>
 
 
@@ -345,7 +348,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/header/header.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月30日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./login.html">
