@@ -2431,7 +2431,7 @@
     "NoRestriction": "Keine Einschränkung",
     "NotFound": "Die Ingress-Gateway-Gruppe wurde nicht gefunden.",
     "NotSet": "Nicht festgelegt",
-    "OnePerCluster": "Registrieren Sie einen pro Cluster.",
+    "OnePerCluster": "Registrieren Sie eines pro Cluster.",
     "PortError_duplicate": "Derselbe Port wurde zweimal eingegeben.",
     "PortError_format": "Geben Sie Ports und Bereiche durch Kommas getrennt ein, z. B. 443, 10000-10010.",
     "PortError_limit": "Zu viele Ports: höchstens 64 einschließlich 443.",
