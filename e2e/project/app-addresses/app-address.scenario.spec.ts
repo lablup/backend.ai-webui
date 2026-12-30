@@ -33,3 +33,30 @@ test.fixme(
   },
   async () => {},
 );
+
+test.fixme(
+  'User can view the access tokens of an app',
+  {
+    tag: ['@scenario', '@sc:app-address.view-tokens'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
+  'User can delete an access token of an app',
+  {
+    tag: ['@scenario', '@sc:app-address.delete-token'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
+  'User can issue an access token of an app',
+  {
+    tag: ['@scenario', '@sc:app-address.issue-token'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);

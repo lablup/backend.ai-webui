@@ -5,11 +5,15 @@
 import type { AppAddressDetailPageQuery } from '../../__generated__/AppAddressDetailPageQuery.graphql';
 import WebUINavigate from '../../components/WebUINavigate';
 import { getErrorCode } from '../../helper/forbiddenError';
+import AppAddressAccessTokenModal, {
+  type IssuedAccessToken,
+} from './components/AppAddressAccessTokenModal';
 import AppAddressDetail from './components/AppAddressDetail';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
 import {
   BAIAlert,
   BAIFlex,
+  BAIUnmountAfterClose,
   isPermissionDeniedCode,
   isValidUUID,
   useInterval,
@@ -59,6 +63,10 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
   const [returnPath, setReturnPath] = useState<string | null>(null);
   // Set when a read fails, so that the change it would show is read again.
   const [needsRead, setNeedsRead] = useState(false);
+  // Held here: a new read of the address must not close the only view of it.
+  const [issuedToken, setIssuedToken] = useState<IssuedAccessToken | null>(
+    null,
+  );
 
   const { ingressFrontend: result } =
     useLazyLoadQuery<AppAddressDetailPageQuery>(query, variables, {
@@ -76,8 +84,10 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
   };
 
   // A refused or missing address is expected (bad-request for both, unless a
-  // superadmin asks); any other failure is not the page's to show.
+  // superadmin asks); any other failure is not the page's to show, and waits
+  // while a new token is open.
   if (
+    !issuedToken &&
     result &&
     !result.ok &&
     !result.errors.every((error) => {
@@ -106,7 +116,8 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
   );
 
   // A released address leaves once the worker has closed it.
-  if (!frontend && returnPath) return <WebUINavigate to={returnPath} replace />;
+  if (!frontend && returnPath && !issuedToken)
+    return <WebUINavigate to={returnPath} replace />;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
@@ -127,10 +138,18 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
             setReturnPath(path);
             reread();
           }}
+          onTokenIssued={setIssuedToken}
         />
       ) : (
         <BAIAlert type="warning" showIcon title={t('appAddress.NotFound')} />
       )}
+      <BAIUnmountAfterClose>
+        <AppAddressAccessTokenModal
+          open={!!issuedToken}
+          issued={issuedToken}
+          onRequestClose={() => setIssuedToken(null)}
+        />
+      </BAIUnmountAfterClose>
     </BAIFlex>
   );
 };

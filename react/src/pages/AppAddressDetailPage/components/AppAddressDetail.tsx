@@ -6,6 +6,8 @@ import type { AppAddressDetail_frontend$key } from '../../../__generated__/AppAd
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { useTabQuerySnapshot } from '../../../hooks';
 import { FRONTEND_STATE_COLORS } from '../../AdminIngressGatewayGroupDetailPage/helper/frontendStateColors';
+import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
+import AppAddressAccessTokensTab from './AppAddressAccessTokensTab';
 import AppAddressActions from './AppAddressActions';
 import AppAddressIngressGatewayTab from './AppAddressIngressGatewayTab';
 import AppAddressOverview from './AppAddressOverview';
@@ -18,6 +20,7 @@ import { graphql, useFragment } from 'react-relay';
 
 const tabParser = parseAsStringLiteral([
   'overview',
+  'access-tokens',
   'ingress-gateway',
 ]).withDefault('overview');
 
@@ -26,12 +29,14 @@ interface AppAddressDetailProps {
   onUpdated: () => void;
   /** `returnPath` is the target's page, where to go once the address is gone. */
   onReleased: (returnPath: string) => void;
+  onTokenIssued: (issued: IssuedAccessToken) => void;
 }
 
 const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
   frontendFrgmt,
   onUpdated,
   onReleased,
+  onTokenIssued,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -44,6 +49,7 @@ const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
         subdomain
         state
         ...AppAddressOverview_frontend
+        ...AppAddressAccessTokensTab_frontend
         ...AppAddressIngressGatewayTab_frontend
         ...AppAddressActions_frontend
       }
@@ -78,6 +84,7 @@ const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
         onTabChange={onTabChange}
         tabList={[
           { key: 'overview', label: t('deployment.tab.Overview') },
+          { key: 'access-tokens', label: t('appAddress.AccessTokens') },
           {
             key: 'ingress-gateway',
             label: t('ingressGatewayGroup.IngressGateways'),
@@ -88,6 +95,11 @@ const AppAddressDetail: React.FC<AppAddressDetailProps> = ({
           <Suspense fallback={<BAISkeleton />}>
             {currentTab === 'overview' ? (
               <AppAddressOverview frontendFrgmt={frontend} />
+            ) : currentTab === 'access-tokens' ? (
+              <AppAddressAccessTokensTab
+                frontendFrgmt={frontend}
+                onTokenIssued={onTokenIssued}
+              />
             ) : (
               <AppAddressIngressGatewayTab frontendFrgmt={frontend} />
             )}
