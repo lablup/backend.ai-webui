@@ -134,16 +134,22 @@ describe('LoginView preload after the manager version check (ADR 0073)', () => {
   });
 });
 
+const spyOnWindowListeners = () => vi.spyOn(window, 'addEventListener');
+
 describe('LoginView going back to an app address', () => {
   const RETURN_TO = `${ENDPOINT}/api/v2/auth/app-login?host=app.example.com&state=s1&path=%2Flab%3Fa%3D1`;
   const connected = vi.fn();
+  let reload = vi.fn();
+  let addListener: ReturnType<typeof spyOnWindowListeners>;
 
   const enterAt = (path: string, redirectTo = RETURN_TO) => {
     const url = new URL(
       `https://webui.example.com${path}?redirect_to=${encodeURIComponent(redirectTo)}`,
     );
     const assign = vi.fn();
+    reload = vi.fn();
     vi.stubGlobal('location', {
+      reload,
       href: url.href,
       origin: url.origin,
       pathname: url.pathname,
@@ -165,6 +171,7 @@ describe('LoginView going back to an app address', () => {
 
   beforeEach(() => {
     document.addEventListener('backend-ai-connected', connected);
+    addListener = spyOnWindowListeners();
     api.resumeLogin.mockRejectedValue({ statusCode: 404 });
     api.login.mockResolvedValue(true);
     api.continueLogin.mockResolvedValue(true);
@@ -172,6 +179,12 @@ describe('LoginView going back to an app address', () => {
 
   afterEach(() => {
     document.removeEventListener('backend-ai-connected', connected);
+    // The window outlives a test, and so would its `pageshow` listeners.
+    addListener.mock.calls
+      .filter(([type]) => type === 'pageshow')
+      .forEach(([type, listener]) =>
+        window.removeEventListener(type, listener),
+      );
   });
 
   it('goes to the address as given after a password login', async () => {
@@ -199,6 +212,19 @@ describe('LoginView going back to an app address', () => {
     expect(connected).not.toHaveBeenCalled();
     // The shell is not downloaded for a page that leaves.
     expect(connectViaGQL.mock.calls[0][5]).toBeUndefined();
+  });
+
+  it('reloads once when the browser restores the page it left', async () => {
+    const assign = enterAt('/');
+    renderLoginView();
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+
+    const show = (persisted: boolean) =>
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }));
+    show(false);
+    expect(reload).not.toHaveBeenCalled();
+    show(true);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('shows a step left without bai_sso and goes once it is done', async () => {

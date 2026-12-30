@@ -604,6 +604,10 @@ const LoginView: React.FC<{
       if (appLoginReturn) {
         // The screen stays locked until the page leaves.
         setIsLoading(true);
+        // Back from the app, a page restored from the cache is still locked.
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted) window.location.reload();
+        });
         window.location.assign(appLoginReturn);
       } else {
         setPluginApiEndpoint(connectedEndpoint);
