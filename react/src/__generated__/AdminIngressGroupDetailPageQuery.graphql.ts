@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a86f11234e91fb54d9aab8e714b54d9c>>
+ * @generated SignedSource<<990d1d17512c1ce14e78933bc007fd7d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,14 +10,14 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type IngressGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
-export type IngressGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
+export type IngressGatewayGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 export type AdminIngressGroupDetailPageQuery$variables = {
   id: string;
   skip: boolean;
 };
 export type AdminIngressGroupDetailPageQuery$data = {
-  readonly ingressGroup?: {
+  readonly ingressGatewayGroup?: {
     readonly addressCount: {
       readonly totalCount: number;
     };
@@ -33,11 +33,11 @@ export type AdminIngressGroupDetailPageQuery$data = {
     };
     readonly isDefault: boolean;
     readonly name: string;
-    readonly network: IngressGroupNetwork;
+    readonly network: IngressGatewayGroupNetwork;
     readonly projectCount: {
       readonly totalCount: number;
     };
-    readonly purpose: IngressGroupPurpose;
+    readonly purpose: IngressGatewayGroupPurpose;
     readonly tcpPorts: ReadonlyArray<number>;
     readonly wildcardDomain: string | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"IngressGroupDeleteModalFragment" | "IngressGroupSettingModalFragment">;
@@ -150,9 +150,9 @@ v12 = [
 v13 = {
   "alias": "ingressCount",
   "args": null,
-  "concreteType": "IngressPage",
+  "concreteType": "IngressGatewayPage",
   "kind": "LinkedField",
-  "name": "ingresses",
+  "name": "ingressGateways",
   "plural": false,
   "selections": (v12/*: any*/),
   "storageKey": null
@@ -170,7 +170,7 @@ v14 = {
 v15 = {
   "alias": "domainCount",
   "args": null,
-  "concreteType": "DomainIngressGroupPage",
+  "concreteType": "DomainIngressGatewayGroupPage",
   "kind": "LinkedField",
   "name": "domains",
   "plural": false,
@@ -180,7 +180,7 @@ v15 = {
 v16 = {
   "alias": "projectCount",
   "args": null,
-  "concreteType": "ProjectIngressGroupPage",
+  "concreteType": "ProjectIngressGatewayGroupPage",
   "kind": "LinkedField",
   "name": "projects",
   "plural": false,
@@ -202,9 +202,9 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "IngressGroup",
+            "concreteType": "IngressGatewayGroup",
             "kind": "LinkedField",
-            "name": "ingressGroup",
+            "name": "ingressGatewayGroup",
             "plural": false,
             "selections": [
               (v2/*: any*/),
@@ -254,9 +254,9 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "IngressGroup",
+            "concreteType": "IngressGatewayGroup",
             "kind": "LinkedField",
-            "name": "ingressGroup",
+            "name": "ingressGatewayGroup",
             "plural": false,
             "selections": [
               (v2/*: any*/),
@@ -306,9 +306,9 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "IngressPage",
+                "concreteType": "IngressGatewayPage",
                 "kind": "LinkedField",
-                "name": "ingresses",
+                "name": "ingressGateways",
                 "plural": false,
                 "selections": (v12/*: any*/),
                 "storageKey": null
@@ -321,16 +321,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "67731afbea749b5e83e5205d0ed60b5c",
+    "cacheID": "766ef8dfc6ffc15199fa826b58f4e20d",
     "id": null,
     "metadata": {},
     "name": "AdminIngressGroupDetailPageQuery",
     "operationKind": "query",
-    "text": "query AdminIngressGroupDetailPageQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  ingressGroup(id: $id) @skip(if: $skip) {\n    id\n    entityId\n    name\n    purpose\n    network\n    wildcardDomain\n    httpsPorts\n    tcpPorts\n    allowedClientIps\n    isDefault\n    ingressCount: ingresses {\n      totalCount\n    }\n    addressCount: ingressFrontends {\n      totalCount\n    }\n    domainCount: domains {\n      totalCount\n    }\n    projectCount: projects {\n      totalCount\n    }\n    ...IngressGroupSettingModalFragment\n    ...IngressGroupDeleteModalFragment\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingresses {\n    totalCount\n  }\n}\n\nfragment IngressGroupSettingModalFragment on IngressGroup {\n  entityId\n  name\n  purpose\n  network\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n  isDefault\n  domainFrontends: ingressFrontends(filter: {state: {notEquals: RELEASING}}) {\n    totalCount\n  }\n}\n"
+    "text": "query AdminIngressGroupDetailPageQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  ingressGatewayGroup(id: $id) @skip(if: $skip) {\n    id\n    entityId\n    name\n    purpose\n    network\n    wildcardDomain\n    httpsPorts\n    tcpPorts\n    allowedClientIps\n    isDefault\n    ingressCount: ingressGateways {\n      totalCount\n    }\n    addressCount: ingressFrontends {\n      totalCount\n    }\n    domainCount: domains {\n      totalCount\n    }\n    projectCount: projects {\n      totalCount\n    }\n    ...IngressGroupSettingModalFragment\n    ...IngressGroupDeleteModalFragment\n  }\n}\n\nfragment IngressGroupDeleteModalFragment on IngressGatewayGroup {\n  entityId\n  name\n  isDefault\n  addresses: ingressFrontends {\n    totalCount\n  }\n  ingressGateways {\n    totalCount\n  }\n}\n\nfragment IngressGroupSettingModalFragment on IngressGatewayGroup {\n  entityId\n  name\n  purpose\n  network\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n  isDefault\n  domainFrontends: ingressFrontends(filter: {state: {notEquals: RELEASING}}) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ee951f0b1f00253a7c5c9151796aff7e";
+(node as any).hash = "0267b15a8d6a7fd8a13403b028e6f890";
 
 export default node;

@@ -4,7 +4,7 @@
  */
 import type {
   IngressGroupIngressListQuery,
-  IngressOrderBy,
+  IngressGatewayOrderBy,
 } from '../../../__generated__/IngressGroupIngressListQuery.graphql';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import IngressDeleteModal from './IngressDeleteModal';
@@ -30,12 +30,12 @@ const AUTH_STATE_COLORS: Record<string, SemanticColor> = {
   FAILED: 'error',
 };
 
-type Ingress = NonNullable<
-  IngressGroupIngressListQuery['response']['ingressGroup']
->['ingresses']['items'][number];
+type IngressGateway = NonNullable<
+  IngressGroupIngressListQuery['response']['ingressGatewayGroup']
+>['ingressGateways']['items'][number];
 
 interface IngressGroupIngressListProps {
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** Changes when the page is read again. */
   fetchKey: string;
   /** An ingress was registered or deleted, so the counts changed. */
@@ -43,7 +43,7 @@ interface IngressGroupIngressListProps {
 }
 
 const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
-  ingressGroupId,
+  ingressGatewayGroupId,
   fetchKey,
   onChangeCount,
 }) => {
@@ -51,51 +51,52 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
   const { t } = useTranslation();
   const page = useBAIOffsetPageStateOnSearchParam<
     V2GraphQLFilter,
-    IngressOrderBy
+    IngressGatewayOrderBy
   >({ pageSize: 10, order: '-createdAt', orderFields: ['createdAt'] });
   const deferredVariables = useDeferredValue(page.variables);
   const [isRegistering, setIsRegistering] = useState(false);
-  const [editing, setEditing] = useState<Ingress | null>(null);
+  const [editing, setEditing] = useState<IngressGateway | null>(null);
   // Apart from `editing`, which the closing modal still reads.
   const [isEditing, setIsEditing] = useState(false);
-  const [deleting, setDeleting] = useState<Ingress | null>(null);
+  const [deleting, setDeleting] = useState<IngressGateway | null>(null);
 
-  const { ingressGroup } = useLazyLoadQuery<IngressGroupIngressListQuery>(
-    graphql`
-      query IngressGroupIngressListQuery(
-        $id: UUID!
-        $limit: Int!
-        $offset: Int!
-        $orderBy: [IngressOrderBy!]
-      ) {
-        ingressGroup(id: $id) {
-          ingresses(limit: $limit, offset: $offset, orderBy: $orderBy) {
-            totalCount
-            items {
-              id
-              executionEnvironmentId
-              kind
-              gateway {
-                namespace
-                name
+  const { ingressGatewayGroup } =
+    useLazyLoadQuery<IngressGroupIngressListQuery>(
+      graphql`
+        query IngressGroupIngressListQuery(
+          $id: UUID!
+          $limit: Int!
+          $offset: Int!
+          $orderBy: [IngressGatewayOrderBy!]
+        ) {
+          ingressGatewayGroup(id: $id) {
+            ingressGateways(limit: $limit, offset: $offset, orderBy: $orderBy) {
+              totalCount
+              items {
+                id
+                executionEnvironmentId
+                kind
+                gateway {
+                  namespace
+                  name
+                }
+                authState
+                authFailureReason
+                executionEnvironment {
+                  name
+                }
+                ...IngressSettingModalFragment
+                ...IngressDeleteModalFragment
               }
-              authState
-              authFailureReason
-              executionEnvironment {
-                name
-              }
-              ...IngressSettingModalFragment
-              ...IngressDeleteModalFragment
             }
           }
         }
-      }
-    `,
-    { id: ingressGroupId, ...deferredVariables },
-    fetchKey
-      ? { fetchKey, fetchPolicy: 'network-only' }
-      : { fetchPolicy: 'store-and-network' },
-  );
+      `,
+      { id: ingressGatewayGroupId, ...deferredVariables },
+      fetchKey
+        ? { fetchKey, fetchPolicy: 'network-only' }
+        : { fetchPolicy: 'store-and-network' },
+    );
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -112,7 +113,7 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
       <BAITable
         rowKey="id"
         scroll={{ x: 'max-content' }}
-        dataSource={[...(ingressGroup?.ingresses.items ?? [])]}
+        dataSource={[...(ingressGatewayGroup?.ingressGateways.items ?? [])]}
         columns={[
           {
             key: 'cluster',
@@ -195,7 +196,7 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
         ]}
         pagination={{
           ...page.tablePaginationOption,
-          total: ingressGroup?.ingresses.totalCount ?? 0,
+          total: ingressGatewayGroup?.ingressGateways.totalCount ?? 0,
           onChange: (current, pageSize) =>
             page.setTablePaginationOption({ current, pageSize }),
         }}
@@ -203,7 +204,7 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
       <BAIUnmountAfterClose>
         <IngressSettingModal
           open={isRegistering}
-          ingressGroupId={ingressGroupId}
+          ingressGatewayGroupId={ingressGatewayGroupId}
           onRequestClose={(success) => {
             setIsRegistering(false);
             if (success) onChangeCount();
@@ -213,15 +214,15 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
       <BAIUnmountAfterClose>
         <IngressSettingModal
           open={isEditing}
-          ingressGroupId={ingressGroupId}
-          ingressFrgmt={editing}
+          ingressGatewayGroupId={ingressGatewayGroupId}
+          ingressGatewayFrgmt={editing}
           onRequestClose={() => setIsEditing(false)}
         />
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <IngressDeleteModal
           open={!!deleting}
-          ingressFrgmt={deleting}
+          ingressGatewayFrgmt={deleting}
           onRequestClose={(success) => {
             setDeleting(null);
             if (success) onChangeCount();

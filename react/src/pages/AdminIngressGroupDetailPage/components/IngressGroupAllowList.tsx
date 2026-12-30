@@ -24,7 +24,7 @@ const targetParser = parseAsStringLiteral(['domain', 'project']).withDefault(
 );
 
 interface IngressGroupAllowListProps {
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** Changes when the page is read again. */
   fetchKey: string;
   /** A link was added or removed, so the counts changed. */
@@ -32,7 +32,7 @@ interface IngressGroupAllowListProps {
 }
 
 const IngressGroupAllowList: React.FC<IngressGroupAllowListProps> = ({
-  ingressGroupId,
+  ingressGatewayGroupId,
   fetchKey,
   onChangeCount,
 }) => {
@@ -81,13 +81,13 @@ const IngressGroupAllowList: React.FC<IngressGroupAllowListProps> = ({
       <Suspense fallback={<BAISkeleton />}>
         {target === 'domain' ? (
           <IngressGroupDomainList
-            ingressGroupId={ingressGroupId}
+            ingressGatewayGroupId={ingressGatewayGroupId}
             fetchKey={fetchKey}
             onChangeCount={onChangeCount}
           />
         ) : (
           <IngressGroupProjectList
-            ingressGroupId={ingressGroupId}
+            ingressGatewayGroupId={ingressGatewayGroupId}
             fetchKey={fetchKey}
             onChangeCount={onChangeCount}
           />
@@ -97,7 +97,7 @@ const IngressGroupAllowList: React.FC<IngressGroupAllowListProps> = ({
         <IngressGroupLinkModal
           open={isAdding}
           target={target}
-          ingressGroupId={ingressGroupId}
+          ingressGatewayGroupId={ingressGatewayGroupId}
           onLinked={onChangeCount}
           onRequestClose={() => setIsAdding(false)}
         />

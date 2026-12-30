@@ -4,7 +4,7 @@
  */
 import type { IngressSettingModalConflictQuery } from '../../../__generated__/IngressSettingModalConflictQuery.graphql';
 import type {
-  CreateIngressInput,
+  CreateIngressGatewayInput,
   IngressSettingModalCreateMutation,
 } from '../../../__generated__/IngressSettingModalCreateMutation.graphql';
 import type { IngressSettingModalFragment$key } from '../../../__generated__/IngressSettingModalFragment.graphql';
@@ -46,15 +46,15 @@ interface IngressSettingModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel'
 > {
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** The ingress to edit; `null` registers one. */
-  ingressFrgmt?: IngressSettingModalFragment$key | null;
+  ingressGatewayFrgmt?: IngressSettingModalFragment$key | null;
   onRequestClose: (success: boolean) => void;
 }
 
 const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
-  ingressGroupId,
-  ingressFrgmt = null,
+  ingressGatewayGroupId,
+  ingressGatewayFrgmt = null,
   onRequestClose,
   ...modalProps
 }) => {
@@ -65,9 +65,9 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
   const relayEnvironment = useRelayEnvironment();
   const formRef = useRef<FormInstance<FormValues>>(null);
 
-  const ingress = useFragment(
+  const ingressGateway = useFragment(
     graphql`
-      fragment IngressSettingModalFragment on Ingress {
+      fragment IngressSettingModalFragment on IngressGateway {
         entityId
         executionEnvironmentId
         gateway {
@@ -80,13 +80,15 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
         }
       }
     `,
-    ingressFrgmt,
+    ingressGatewayFrgmt,
   );
 
   const [commitCreate, isCreating] =
     useMutation<IngressSettingModalCreateMutation>(graphql`
-      mutation IngressSettingModalCreateMutation($input: CreateIngressInput!) {
-        adminCreateIngress(input: $input) {
+      mutation IngressSettingModalCreateMutation(
+        $input: CreateIngressGatewayInput!
+      ) {
+        adminCreateIngressGateway(input: $input) {
           id
         }
       }
@@ -96,9 +98,9 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
     useMutation<IngressSettingModalUpdateMutation>(graphql`
       mutation IngressSettingModalUpdateMutation(
         $id: UUID!
-        $input: UpdateIngressInput!
+        $input: UpdateIngressGatewayInput!
       ) {
-        updateIngress(id: $id, input: $input) {
+        updateIngressGateway(id: $id, input: $input) {
           id
           gateway {
             namespace
@@ -112,7 +114,8 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
 
   // The server takes only the namespace the cluster has now.
   const currentNamespace =
-    ingress?.executionEnvironment?.namespace ?? ingress?.gateway?.namespace;
+    ingressGateway?.executionEnvironment?.namespace ??
+    ingressGateway?.gateway?.namespace;
 
   // The server's conflict names no field, so the other ingresses are read.
   const showConflict = async (clusterId: string, gatewayName: string) => {
@@ -120,18 +123,18 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
       relayEnvironment,
       graphql`
         query IngressSettingModalConflictQuery(
-          $sameGateway: AdminIngressFilter!
-          $sameCluster: AdminIngressFilter!
+          $sameGateway: AdminIngressGatewayFilter!
+          $sameCluster: AdminIngressGatewayFilter!
           $isCreate: Boolean!
         ) {
-          sameGateway: adminIngresses(filter: $sameGateway, limit: 1) {
+          sameGateway: adminIngressGateways(filter: $sameGateway, limit: 1) {
             items {
-              ingressGroup {
+              ingressGatewayGroup {
                 name
               }
             }
           }
-          sameCluster: adminIngresses(filter: $sameCluster, limit: 1)
+          sameCluster: adminIngressGateways(filter: $sameCluster, limit: 1)
             @include(if: $isCreate) {
             totalCount
           }
@@ -143,10 +146,10 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
           gatewayName: { equals: gatewayName },
         },
         sameCluster: {
-          ingressGroupId: { equals: ingressGroupId },
+          ingressGatewayGroupId: { equals: ingressGatewayGroupId },
           executionEnvironmentId: { equals: clusterId },
         },
-        isCreate: !ingress,
+        isCreate: !ingressGateway,
       },
       { fetchPolicy: 'network-only' },
     )
@@ -160,7 +163,7 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
       ]);
       return;
     }
-    const group = found?.sameGateway.items[0]?.ingressGroup?.name;
+    const group = found?.sameGateway.items[0]?.ingressGatewayGroup?.name;
     formRef.current?.setFields([
       {
         name: 'gatewayName',
@@ -191,11 +194,11 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
     const { gatewayName, namespace } = values;
     const gateway = { namespace, name: gatewayName };
 
-    if (!ingress) {
+    if (!ingressGateway) {
       // The cluster field is not there while its choices are loading.
       if (!values.cluster) return;
-      const input: CreateIngressInput = {
-        ingressGroupId,
+      const input: CreateIngressGatewayInput = {
+        ingressGatewayGroupId,
         executionEnvironmentId: values.cluster,
         kind: 'kubernetes',
         gateway,
@@ -224,17 +227,21 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
       return;
     }
     if (
-      gatewayName === ingress.gateway?.name &&
-      namespace === ingress.gateway?.namespace
+      gatewayName === ingressGateway.gateway?.name &&
+      namespace === ingressGateway.gateway?.namespace
     ) {
       onRequestClose(false);
       return;
     }
     commitUpdate({
-      variables: { id: ingress.entityId, input: { gateway } },
+      variables: { id: ingressGateway.entityId, input: { gateway } },
       onCompleted: (_res, errors) => {
         if (errors?.length) {
-          showErrors(errors, ingress.executionEnvironmentId, gatewayName);
+          showErrors(
+            errors,
+            ingressGateway.executionEnvironmentId,
+            gatewayName,
+          );
           return;
         }
         message.success(t('ingressGroup.IngressUpdated'));
@@ -246,7 +253,7 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
         ).source;
         showErrors(
           source?.errors ?? [{ message: getErrorMessage(error) }],
-          ingress.executionEnvironmentId,
+          ingressGateway.executionEnvironmentId,
           gatewayName,
         );
       },
@@ -256,11 +263,11 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
   return (
     <BAIModal
       title={
-        ingress
+        ingressGateway
           ? t('ingressGroup.EditIngress')
           : t('ingressGroup.RegisterIngress')
       }
-      okText={ingress ? t('button.Save') : t('ingressGroup.Register')}
+      okText={ingressGateway ? t('button.Save') : t('ingressGroup.Register')}
       onOk={save}
       onCancel={() => onRequestClose(false)}
       confirmLoading={isCreating || isUpdating}
@@ -270,23 +277,23 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
         ref={formRef}
         layout="vertical"
         initialValues={
-          ingress
+          ingressGateway
             ? {
-                cluster: ingress.executionEnvironmentId,
-                gatewayName: ingress.gateway?.name,
+                cluster: ingressGateway.executionEnvironmentId,
+                gatewayName: ingressGateway.gateway?.name,
                 namespace: currentNamespace,
               }
             : undefined
         }
         preserve={false}
       >
-        {ingress ? (
+        {ingressGateway ? (
           <BAIFormItem label={t('ingressGroup.Cluster')} required>
             <BAITextInput
               aria-label={t('ingressGroup.Cluster')}
               value={
-                ingress.executionEnvironment?.name ??
-                ingress.executionEnvironmentId
+                ingressGateway.executionEnvironment?.name ??
+                ingressGateway.executionEnvironmentId
               }
               disabled
             />
@@ -301,7 +308,7 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
               ]}
             >
               <IngressClusterSelect
-                ingressGroupId={ingressGroupId}
+                ingressGatewayGroupId={ingressGatewayGroupId}
                 onSelectNamespace={(namespace) =>
                   formRef.current?.setFieldsValue({ namespace })
                 }

@@ -71,7 +71,7 @@ const renderPage = async ({
   };
   const resolveQuery = (operation: OperationDescriptor) =>
     MockPayloadGenerator.generate(operation, {
-      IngressGroup: () => ({
+      IngressGatewayGroup: () => ({
         id: 'g1',
         entityId: GROUP_ID,
         name: 'partner-auth',
@@ -83,7 +83,7 @@ const renderPage = async ({
         allowedClientIps: ['10.0.0.0/8'],
         isDefault: state.isDefault,
       }),
-      IngressPage: () => ({ totalCount: state.ingresses }),
+      IngressGatewayPage: () => ({ totalCount: state.ingresses }),
       // The counts are aliases of `ingressFrontends`; the list is not.
       IngressFrontendPage: ({ alias }) =>
         alias
@@ -307,7 +307,21 @@ describe('AdminIngressGroupDetailPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the reason the server refuses after the addresses were counted', async () => {
+  // The server's messages (`ingressgatewaygroup/rules.go`).
+  it.each([
+    [
+      'a frontend still has an address of the ingress gateway group',
+      'ingressGroup.DeleteHasAddressesLater',
+    ],
+    [
+      'a default ingress gateway group cannot be deleted',
+      'ingressGroup.DeleteDefault',
+    ],
+    [
+      'an ingress gateway of the ingress gateway group remains',
+      'ingressGroup.DeleteHasIngress',
+    ],
+  ])('shows the reason of the refusal "%s"', async (refusal, reason) => {
     const user = userEvent.setup();
     const page = await renderPage({ addresses: 0 });
     const { environment } = page;
@@ -324,20 +338,12 @@ describe('AdminIngressGroupDetailPage', () => {
       environment.mock.reject(
         mutation!,
         Object.assign(new Error('relay'), {
-          source: {
-            errors: [
-              {
-                message: 'a frontend still has an address of the ingress group',
-              },
-            ],
-          },
+          source: { errors: [{ message: refusal }] },
         }),
       );
     });
 
-    expect(
-      await screen.findByText('ingressGroup.DeleteHasAddressesLater'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(reason)).toBeInTheDocument();
   });
 
   it('reads the group again with the refresh button', async () => {

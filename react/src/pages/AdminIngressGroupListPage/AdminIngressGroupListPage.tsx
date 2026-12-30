@@ -3,9 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type {
-  AdminIngressGroupFilter,
+  AdminIngressGatewayGroupFilter,
   AdminIngressGroupListPageQuery,
-  IngressGroupOrderBy,
+  IngressGatewayGroupOrderBy,
 } from '../../__generated__/AdminIngressGroupListPageQuery.graphql';
 import { buildPath } from '../../helper/pathBuilder';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
@@ -36,15 +36,15 @@ const AdminIngressGroupListPage: React.FC = () => {
   const [isCreateOpen, { toggle: toggleCreate }] = useToggle(false);
 
   const page = useBAIOffsetPageStateOnSearchParam<
-    AdminIngressGroupFilter,
-    IngressGroupOrderBy
+    AdminIngressGatewayGroupFilter,
+    IngressGatewayGroupOrderBy
   >({ pageSize: 10, order: 'name', orderFields: ['name', 'createdAt'] });
   const deferredVariables = useDeferredValue(page.variables);
   const purpose = page.filter?.purpose?.equals ?? 'ALL';
   const name = page.filter?.name?.iContains ?? '';
 
   const setFilter = (nextPurpose: string, nextName: string) => {
-    const next: AdminIngressGroupFilter = {
+    const next: AdminIngressGatewayGroupFilter = {
       ...(nextPurpose === 'ALL'
         ? {}
         : { purpose: { equals: nextPurpose as 'PUBLIC' | 'AUTHENTICATED' } }),
@@ -53,16 +53,16 @@ const AdminIngressGroupListPage: React.FC = () => {
     page.setFilter(Object.keys(next).length ? next : null);
   };
 
-  const { adminIngressGroups } =
+  const { adminIngressGatewayGroups } =
     useLazyLoadQuery<AdminIngressGroupListPageQuery>(
       graphql`
         query AdminIngressGroupListPageQuery(
           $limit: Int!
           $offset: Int!
-          $filter: AdminIngressGroupFilter
-          $orderBy: [IngressGroupOrderBy!]
+          $filter: AdminIngressGatewayGroupFilter
+          $orderBy: [IngressGatewayGroupOrderBy!]
         ) {
-          adminIngressGroups(
+          adminIngressGatewayGroups(
             limit: $limit
             offset: $offset
             filter: $filter
@@ -77,7 +77,7 @@ const AdminIngressGroupListPage: React.FC = () => {
               network
               wildcardDomain
               isDefault
-              ingresses {
+              ingressGateways {
                 totalCount
               }
               ingressFrontends {
@@ -136,7 +136,7 @@ const AdminIngressGroupListPage: React.FC = () => {
         <BAITable
           rowKey="id"
           scroll={{ x: 'max-content' }}
-          dataSource={[...(adminIngressGroups?.items ?? [])]}
+          dataSource={[...(adminIngressGatewayGroups?.items ?? [])]}
           order={page.order}
           onChangeOrder={page.setOrder}
           columns={[
@@ -202,8 +202,8 @@ const AdminIngressGroupListPage: React.FC = () => {
               align: 'right' as const,
               render: (__, record) => (
                 <BAIFlex direction="column" align="end">
-                  <BAIText>{record.ingresses.totalCount}</BAIText>
-                  {record.ingresses.totalCount === 0 ? (
+                  <BAIText>{record.ingressGateways.totalCount}</BAIText>
+                  {record.ingressGateways.totalCount === 0 ? (
                     <BAIText type="danger">
                       {t('ingressGroup.RegistrationRequired')}
                     </BAIText>
@@ -220,7 +220,7 @@ const AdminIngressGroupListPage: React.FC = () => {
           ]}
           pagination={{
             ...page.tablePaginationOption,
-            total: adminIngressGroups?.totalCount ?? 0,
+            total: adminIngressGatewayGroups?.totalCount ?? 0,
             onChange: (current, pageSize) =>
               page.setTablePaginationOption({ current, pageSize }),
           }}

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f129640e87e65e3ec5122fa2e2d244db>>
+ * @generated SignedSource<<d60d3d5e58d10f1a090668383a65e177>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,14 +10,14 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type IngressFrontendState = "APPLIED" | "FAILED" | "PENDING" | "RELEASING" | "%future added value";
-export type IngressGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
 export type IngressFrontendFilter = {
   createdAt?: DateTimeFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
-  ingressGroupId?: UUIDFilter | null | undefined;
-  ingressGroupPurpose?: IngressGroupPurposeEnumFilter | null | undefined;
+  ingressGatewayGroupId?: UUIDFilter | null | undefined;
+  ingressGatewayGroupPurpose?: IngressGatewayGroupPurposeEnumFilter | null | undefined;
   port?: IntFilter | null | undefined;
   state?: IngressFrontendStateEnumFilter | null | undefined;
   subdomain?: StringFilter | null | undefined;
@@ -70,11 +70,11 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type IngressGroupPurposeEnumFilter = {
-  equals?: IngressGroupPurpose | null | undefined;
-  in?: ReadonlyArray<IngressGroupPurpose> | null | undefined;
-  notEquals?: IngressGroupPurpose | null | undefined;
-  notIn?: ReadonlyArray<IngressGroupPurpose> | null | undefined;
+export type IngressGatewayGroupPurposeEnumFilter = {
+  equals?: IngressGatewayGroupPurpose | null | undefined;
+  in?: ReadonlyArray<IngressGatewayGroupPurpose> | null | undefined;
+  notEquals?: IngressGatewayGroupPurpose | null | undefined;
+  notIn?: ReadonlyArray<IngressGatewayGroupPurpose> | null | undefined;
 };
 export type IngressFrontendOrderBy = {
   createdAt?: OrderDirection | null | undefined;
@@ -90,7 +90,7 @@ export type IngressGroupAddressListQuery$variables = {
   orderBy?: ReadonlyArray<IngressFrontendOrderBy> | null | undefined;
 };
 export type IngressGroupAddressListQuery$data = {
-  readonly ingressGroup: {
+  readonly ingressGatewayGroup: {
     readonly ingressFrontends: {
       readonly items: ReadonlyArray<{
         readonly appName: string | null | undefined;
@@ -258,9 +258,9 @@ return {
       {
         "alias": null,
         "args": (v5/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           (v6/*: any*/)
@@ -286,9 +286,9 @@ return {
       {
         "alias": null,
         "args": (v5/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           (v6/*: any*/),
@@ -305,16 +305,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "8dda1f6e976f44357bf7e73ac6a46521",
+    "cacheID": "e6ed021969eca154ed952901e6437fd6",
     "id": null,
     "metadata": {},
     "name": "IngressGroupAddressListQuery",
     "operationKind": "query",
-    "text": "query IngressGroupAddressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $filter: IngressFrontendFilter\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  ingressGroup(id: $id) {\n    ingressFrontends(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        entityType\n        appName\n        targetPort\n        url\n        state\n        failureReason\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query IngressGroupAddressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $filter: IngressFrontendFilter\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  ingressGatewayGroup(id: $id) {\n    ingressFrontends(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        entityType\n        appName\n        targetPort\n        url\n        state\n        failureReason\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f8cc5ed5c4eb95b2c3f514a6b80cfc3a";
+(node as any).hash = "5258ed7ad9be8145c0b6e92812d1bf78";
 
 export default node;

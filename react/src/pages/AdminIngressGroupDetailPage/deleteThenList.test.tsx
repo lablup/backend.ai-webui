@@ -60,9 +60,9 @@ it('returns to the list without the deleted group', async () => {
       environment.mock.resolve(
         operation!,
         MockPayloadGenerator.generate(operation!, {
-          IngressGroup: () => group,
-          IngressGroupPage: () => ({ totalCount: items.length, items }),
-          IngressPage: () => ({ totalCount: 0 }),
+          IngressGatewayGroup: () => group,
+          IngressGatewayGroupPage: () => ({ totalCount: items.length, items }),
+          IngressGatewayPage: () => ({ totalCount: 0 }),
           IngressFrontendPage: () => ({ totalCount: 0 }),
         }),
       );

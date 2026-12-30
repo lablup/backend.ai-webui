@@ -20,7 +20,7 @@ type Cluster =
   IngressClusterSelectQuery['response']['adminExecutionEnvironments']['items'][number];
 
 interface IngressClusterSelectProps {
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** Execution environment `entityId`, injected by `Form.Item`. */
   value?: string;
   onChange?: (value: string | undefined) => void;
@@ -28,7 +28,7 @@ interface IngressClusterSelectProps {
 }
 
 const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
-  ingressGroupId,
+  ingressGatewayGroupId,
   value,
   onChange,
   onSelectNamespace,
@@ -49,7 +49,7 @@ const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
           $limit: Int!
           $offset: Int!
           $filter: AdminExecutionEnvironmentFilter
-          $ingressGroupId: UUID!
+          $ingressGatewayGroupId: UUID!
           $ingressLimit: Int!
         ) {
           adminExecutionEnvironments(
@@ -66,8 +66,8 @@ const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
               namespace
             }
           }
-          ingressGroup(id: $ingressGroupId) {
-            ingresses(limit: $ingressLimit) {
+          ingressGatewayGroup(id: $ingressGatewayGroupId) {
+            ingressGateways(limit: $ingressLimit) {
               items {
                 executionEnvironmentId
               }
@@ -81,7 +81,7 @@ const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
           kind: { equals: 'kubernetes' },
           ...(deferredSearch ? { name: { iContains: deferredSearch } } : {}),
         },
-        ingressGroupId,
+        ingressGatewayGroupId,
         ingressLimit: MAX_INGRESSES,
       },
       { fetchPolicy: 'network-only' },
@@ -89,8 +89,8 @@ const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
     );
 
   const taken = new Set(
-    result.ingressGroup?.ingresses.items.map(
-      (ingress) => ingress.executionEnvironmentId,
+    result.ingressGatewayGroup?.ingressGateways.items.map(
+      (ingressGateway) => ingressGateway.executionEnvironmentId,
     ),
   );
   const options = (paginationData ?? []).map((cluster) => {

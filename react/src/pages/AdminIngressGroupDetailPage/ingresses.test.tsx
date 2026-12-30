@@ -82,7 +82,7 @@ const renderPage = async ({
       environment.mock.resolve(
         operation,
         MockPayloadGenerator.generate(operation, {
-          IngressGroup: () => ({
+          IngressGatewayGroup: () => ({
             id: 'g1',
             entityId: GROUP_ID,
             name: 'partner-auth',
@@ -94,7 +94,10 @@ const renderPage = async ({
             allowedClientIps: [],
             isDefault: false,
           }),
-          IngressPage: () => ({ totalCount: state.total, items: state.items }),
+          IngressGatewayPage: () => ({
+            totalCount: state.total,
+            items: state.items,
+          }),
           IngressFrontendPage: () => ({ totalCount: 0, items: [] }),
           ...resolvers,
         }),
@@ -225,7 +228,7 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
       'IngressSettingModalCreateMutation',
     );
     expect(mutation.request.variables.input).toEqual({
-      ingressGroupId: GROUP_ID,
+      ingressGatewayGroupId: GROUP_ID,
       executionEnvironmentId: 'env-9',
       kind: 'kubernetes',
       gateway: { namespace: 'bai', name: 'apps-9' },
@@ -321,13 +324,17 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
       await page.reject(
         'IngressSettingModalCreateMutation',
         'Conflict',
-        'ingress_create_conflict',
+        'ingress-gateway_create_conflict',
       );
       const lookup = await page.resolve('IngressSettingModalConflictQuery', {
-        IngressGroup: () => ({ name: groups[0] }),
-        IngressPage: ({ alias }) =>
+        IngressGatewayGroup: () => ({ name: groups[0] }),
+        IngressGatewayPage: ({ alias }) =>
           alias === 'sameGateway'
-            ? { items: groups.map((name) => ({ ingressGroup: { name } })) }
+            ? {
+                items: groups.map((name) => ({
+                  ingressGatewayGroup: { name },
+                })),
+              }
             : { totalCount: 0 },
       });
 
@@ -393,10 +400,10 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
     await page.reject(
       'IngressSettingModalCreateMutation',
       'Conflict',
-      'ingress_create_conflict',
+      'ingress-gateway_create_conflict',
     );
     await page.resolve('IngressSettingModalConflictQuery', {
-      IngressPage: ({ alias }) =>
+      IngressGatewayPage: ({ alias }) =>
         alias === 'sameCluster' ? { totalCount: 1 } : { items: [] },
     });
 
@@ -455,7 +462,7 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
       input: { gateway: { namespace: 'backend-ai', name: 'apps-new' } },
     });
     await page.resolve('IngressSettingModalUpdateMutation', {
-      Ingress: () => ({
+      IngressGateway: () => ({
         id: 'ingress-1',
         gateway: { namespace: 'backend-ai', name: 'apps-new' },
         authState: 'PENDING',
@@ -579,7 +586,7 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
     await confirmDelete(user, page);
     await page.reject(
       'IngressDeleteModalMutation',
-      'an ingress frontend still has an address through the ingress',
+      'an ingress frontend still has an address through the ingress gateway',
     );
 
     expect(

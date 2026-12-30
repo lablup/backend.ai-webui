@@ -34,7 +34,7 @@ interface IngressGroupLinkModalProps extends Omit<
   'title' | 'onOk' | 'onCancel' | 'confirmLoading'
 > {
   target: 'domain' | 'project';
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** At least one link was added. */
   onLinked: () => void;
   onRequestClose: () => void;
@@ -42,7 +42,7 @@ interface IngressGroupLinkModalProps extends Omit<
 
 const IngressGroupLinkModal: React.FC<IngressGroupLinkModalProps> = ({
   target,
-  ingressGroupId,
+  ingressGatewayGroupId,
   onLinked,
   onRequestClose,
   ...modalProps
@@ -62,11 +62,11 @@ const IngressGroupLinkModal: React.FC<IngressGroupLinkModalProps> = ({
   const linkDomain =
     useMutationWithPromise<IngressGroupLinkModalDomainMutation>(graphql`
       mutation IngressGroupLinkModalDomainMutation(
-        $input: DomainIngressGroupPairInput!
+        $input: DomainIngressGatewayGroupPairInput!
       ) {
-        linkDomainIngressGroup(input: $input) {
+        linkDomainIngressGatewayGroup(input: $input) {
           domainId
-          ingressGroupId
+          ingressGatewayGroupId
         }
       }
     `);
@@ -74,11 +74,11 @@ const IngressGroupLinkModal: React.FC<IngressGroupLinkModalProps> = ({
   const linkProject =
     useMutationWithPromise<IngressGroupLinkModalProjectMutation>(graphql`
       mutation IngressGroupLinkModalProjectMutation(
-        $input: ProjectIngressGroupPairInput!
+        $input: ProjectIngressGatewayGroupPairInput!
       ) {
-        linkProjectIngressGroup(input: $input) {
+        linkProjectIngressGatewayGroup(input: $input) {
           projectId
-          ingressGroupId
+          ingressGatewayGroupId
         }
       }
     `);
@@ -132,8 +132,8 @@ const IngressGroupLinkModal: React.FC<IngressGroupLinkModalProps> = ({
     const results = await Promise.allSettled(
       ids.map((id) =>
         isDomain
-          ? linkDomain({ input: { domainId: id, ingressGroupId } })
-          : linkProject({ input: { projectId: id, ingressGroupId } }),
+          ? linkDomain({ input: { domainId: id, ingressGatewayGroupId } })
+          : linkProject({ input: { projectId: id, ingressGatewayGroupId } }),
       ),
     );
     const refused = results.flatMap((result, index) =>

@@ -28,7 +28,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const MAX_IDS = 100;
 
 interface IngressGroupProjectListProps {
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   /** Changes when the page is read again. */
   fetchKey: string;
   /** A link was removed, so the counts changed. */
@@ -36,7 +36,7 @@ interface IngressGroupProjectListProps {
 }
 
 const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
-  ingressGroupId,
+  ingressGatewayGroupId,
   fetchKey,
   onChangeCount,
 }) => {
@@ -53,43 +53,44 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
     ? { fetchKey, fetchPolicy: 'network-only' as const }
     : { fetchPolicy: 'store-and-network' as const };
 
-  const { ingressGroup } = useLazyLoadQuery<IngressGroupProjectListQuery>(
-    graphql`
-      query IngressGroupProjectListQuery(
-        $id: UUID!
-        $limit: Int!
-        $offset: Int!
-      ) {
-        ingressGroup(id: $id) {
-          projects(limit: $limit, offset: $offset) {
-            totalCount
-            items {
-              projectId
+  const { ingressGatewayGroup } =
+    useLazyLoadQuery<IngressGroupProjectListQuery>(
+      graphql`
+        query IngressGroupProjectListQuery(
+          $id: UUID!
+          $limit: Int!
+          $offset: Int!
+        ) {
+          ingressGatewayGroup(id: $id) {
+            projects(limit: $limit, offset: $offset) {
+              totalCount
+              items {
+                projectId
+              }
             }
           }
         }
-      }
-    `,
-    {
-      id: ingressGroupId,
-      limit: deferredVariables.limit,
-      offset: deferredVariables.offset,
-    },
-    queryOptions,
-  );
+      `,
+      {
+        id: ingressGatewayGroupId,
+        limit: deferredVariables.limit,
+        offset: deferredVariables.offset,
+      },
+      queryOptions,
+    );
   useLastPageFallback({
     current: page.tablePaginationOption.current,
     pageSize: page.tablePaginationOption.pageSize,
-    totalCount: ingressGroup?.projects.totalCount ?? 0,
+    totalCount: ingressGatewayGroup?.projects.totalCount ?? 0,
     isStale:
-      !ingressGroup ||
+      !ingressGatewayGroup ||
       deferredVariables.offset !== page.variables.offset ||
       deferredVariables.limit !== page.variables.limit,
     onChangePage: (current) => page.setTablePaginationOption({ current }),
   });
   // Deferred, so the table stays while a changed page's ids are looked up.
   const projectIds = useDeferredValue(
-    ingressGroup?.projects.items.map((item) => item.projectId) ?? [],
+    ingressGatewayGroup?.projects.items.map((item) => item.projectId) ?? [],
   );
 
   // The relation holds only ids.
@@ -141,7 +142,7 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
         $limit: Int!
         $skip: Boolean!
       ) {
-        ingressGroup(id: $id) @skip(if: $skip) {
+        ingressGatewayGroup(id: $id) @skip(if: $skip) {
           domains(filter: { domainId: { in: $domainIds } }, limit: $limit) {
             items {
               domainId
@@ -151,7 +152,7 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
       }
     `,
     {
-      id: ingressGroupId,
+      id: ingressGatewayGroupId,
       domainIds,
       limit: MAX_IDS,
       skip: domainIds.length === 0,
@@ -159,25 +160,25 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
     queryOptions,
   );
   // `undefined` while unread, which is not the same as not allowed.
-  const allowedDomainIds = allowed.ingressGroup?.domains?.items.map(
+  const allowedDomainIds = allowed.ingressGatewayGroup?.domains?.items.map(
     (item) => item.domainId,
   );
 
   const unlinkProject =
     useMutationWithPromise<IngressGroupProjectListUnlinkMutation>(graphql`
       mutation IngressGroupProjectListUnlinkMutation(
-        $input: ProjectIngressGroupPairInput!
+        $input: ProjectIngressGatewayGroupPairInput!
       ) {
-        unlinkProjectIngressGroup(input: $input) {
+        unlinkProjectIngressGatewayGroup(input: $input) {
           projectId
-          ingressGroupId
+          ingressGatewayGroupId
         }
       }
     `);
 
   const unlink = async (projectId: string) => {
     try {
-      await unlinkProject({ input: { projectId, ingressGroupId } });
+      await unlinkProject({ input: { projectId, ingressGatewayGroupId } });
       message.success(t('ingressGroup.Unlinked'));
     } catch (error) {
       message.error(getErrorMessage(error));
@@ -190,7 +191,7 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
     <BAITable
       rowKey="projectId"
       scroll={{ x: 'max-content' }}
-      dataSource={[...(ingressGroup?.projects.items ?? [])]}
+      dataSource={[...(ingressGatewayGroup?.projects.items ?? [])]}
       columns={[
         {
           key: 'project',
@@ -257,7 +258,7 @@ const IngressGroupProjectList: React.FC<IngressGroupProjectListProps> = ({
       ]}
       pagination={{
         ...page.tablePaginationOption,
-        total: ingressGroup?.projects.totalCount ?? 0,
+        total: ingressGatewayGroup?.projects.totalCount ?? 0,
         onChange: (current, pageSize) =>
           page.setTablePaginationOption({ current, pageSize }),
       }}

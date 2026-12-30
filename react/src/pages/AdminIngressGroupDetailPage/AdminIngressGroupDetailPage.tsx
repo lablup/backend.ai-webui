@@ -78,7 +78,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
         relayEnvironment,
         graphql`
           query AdminIngressGroupDetailPageDeleteCheckQuery($id: UUID!) {
-            ingressGroup(id: $id) {
+            ingressGatewayGroup(id: $id) {
               ...IngressGroupDeleteModalFragment
             }
           }
@@ -93,44 +93,45 @@ const AdminIngressGroupDetailPage: React.FC = () => {
     toggleDelete();
   };
 
-  const { ingressGroup } = useLazyLoadQuery<AdminIngressGroupDetailPageQuery>(
-    graphql`
-      query AdminIngressGroupDetailPageQuery($id: UUID!, $skip: Boolean!) {
-        ingressGroup(id: $id) @skip(if: $skip) {
-          id
-          entityId
-          name
-          purpose
-          network
-          wildcardDomain
-          httpsPorts
-          tcpPorts
-          allowedClientIps
-          isDefault
-          ingressCount: ingresses {
-            totalCount
+  const { ingressGatewayGroup } =
+    useLazyLoadQuery<AdminIngressGroupDetailPageQuery>(
+      graphql`
+        query AdminIngressGroupDetailPageQuery($id: UUID!, $skip: Boolean!) {
+          ingressGatewayGroup(id: $id) @skip(if: $skip) {
+            id
+            entityId
+            name
+            purpose
+            network
+            wildcardDomain
+            httpsPorts
+            tcpPorts
+            allowedClientIps
+            isDefault
+            ingressCount: ingressGateways {
+              totalCount
+            }
+            addressCount: ingressFrontends {
+              totalCount
+            }
+            domainCount: domains {
+              totalCount
+            }
+            projectCount: projects {
+              totalCount
+            }
+            ...IngressGroupSettingModalFragment
+            ...IngressGroupDeleteModalFragment
           }
-          addressCount: ingressFrontends {
-            totalCount
-          }
-          domainCount: domains {
-            totalCount
-          }
-          projectCount: projects {
-            totalCount
-          }
-          ...IngressGroupSettingModalFragment
-          ...IngressGroupDeleteModalFragment
         }
-      }
-    `,
-    { id: groupId ?? '', skip: !groupId },
-    deferredFetchKey === INITIAL_FETCH_KEY
-      ? { fetchPolicy: 'store-and-network' }
-      : { fetchKey: deferredFetchKey, fetchPolicy: 'network-only' },
-  );
+      `,
+      { id: groupId ?? '', skip: !groupId },
+      deferredFetchKey === INITIAL_FETCH_KEY
+        ? { fetchPolicy: 'store-and-network' }
+        : { fetchKey: deferredFetchKey, fetchPolicy: 'network-only' },
+    );
 
-  if (!ingressGroup) {
+  if (!ingressGatewayGroup) {
     return (
       <BAIAlert type="warning" showIcon title={t('ingressGroup.NotFound')} />
     );
@@ -140,11 +141,13 @@ const AdminIngressGroupDetailPage: React.FC = () => {
     <BAIFlex direction="column" align="stretch" gap="md">
       <BAIFlex justify="between" wrap="wrap" gap="sm">
         <BAIFlex gap="sm">
-          <Heading level={3}>{ingressGroup.name}</Heading>
+          <Heading level={3}>{ingressGatewayGroup.name}</Heading>
           <Token
-            color={ingressGroup.purpose === 'PUBLIC' ? 'yellow' : 'default'}
+            color={
+              ingressGatewayGroup.purpose === 'PUBLIC' ? 'yellow' : 'default'
+            }
             label={
-              ingressGroup.purpose === 'PUBLIC'
+              ingressGatewayGroup.purpose === 'PUBLIC'
                 ? t('ingressGroup.Public')
                 : t('ingressGroup.Authenticated')
             }
@@ -168,27 +171,27 @@ const AdminIngressGroupDetailPage: React.FC = () => {
       <BAICard>
         <BAIMetadataList>
           <MetadataListItem label={t('ingressGroup.Domain')}>
-            {ingressGroup.wildcardDomain
-              ? `*.${ingressGroup.wildcardDomain}`
+            {ingressGatewayGroup.wildcardDomain
+              ? `*.${ingressGatewayGroup.wildcardDomain}`
               : `${t('ingressGroup.NotSet')}. ${t('ingressGroup.CannotMakeAddress')}`}
           </MetadataListItem>
           <MetadataListItem label={t('ingressGroup.Network')}>
-            {ingressGroup.network === 'INTERNAL'
+            {ingressGatewayGroup.network === 'INTERNAL'
               ? t('ingressGroup.Internal')
               : t('ingressGroup.External')}
           </MetadataListItem>
           <MetadataListItem label={t('ingressGroup.HttpsPorts')}>
-            {formatPorts(ingressGroup.httpsPorts) || '-'}
+            {formatPorts(ingressGatewayGroup.httpsPorts) || '-'}
           </MetadataListItem>
           <MetadataListItem label={t('ingressGroup.TcpPorts')}>
-            {formatPorts(ingressGroup.tcpPorts) || '-'}
+            {formatPorts(ingressGatewayGroup.tcpPorts) || '-'}
           </MetadataListItem>
           <MetadataListItem label={t('ingressGroup.AllowedClientIps')}>
-            {ingressGroup.allowedClientIps.join(', ') ||
+            {ingressGatewayGroup.allowedClientIps.join(', ') ||
               t('ingressGroup.NoRestriction')}
           </MetadataListItem>
           <MetadataListItem label={t('ingressGroup.Default')}>
-            {ingressGroup.isDefault ? t('button.Yes') : t('button.No')}
+            {ingressGatewayGroup.isDefault ? t('button.Yes') : t('button.No')}
           </MetadataListItem>
         </BAIMetadataList>
       </BAICard>
@@ -203,7 +206,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
             label: t('ingressGroup.Ingresses'),
             endContent: (
               <BAITabCountBadge
-                count={ingressGroup.ingressCount.totalCount}
+                count={ingressGatewayGroup.ingressCount.totalCount}
                 selected={currentTab === 'ingresses'}
               />
             ),
@@ -214,8 +217,8 @@ const AdminIngressGroupDetailPage: React.FC = () => {
             endContent: (
               <BAITabCountBadge
                 count={
-                  ingressGroup.domainCount.totalCount +
-                  ingressGroup.projectCount.totalCount
+                  ingressGatewayGroup.domainCount.totalCount +
+                  ingressGatewayGroup.projectCount.totalCount
                 }
                 selected={currentTab === 'allow'}
               />
@@ -226,7 +229,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
             label: t('ingressGroup.Addresses'),
             endContent: (
               <BAITabCountBadge
-                count={ingressGroup.addressCount.totalCount}
+                count={ingressGatewayGroup.addressCount.totalCount}
                 selected={currentTab === 'addresses'}
               />
             ),
@@ -237,7 +240,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           <Suspense fallback={<BAISkeleton />}>
             {currentTab === 'ingresses' ? (
               <IngressGroupIngressList
-                ingressGroupId={ingressGroup.entityId}
+                ingressGatewayGroupId={ingressGatewayGroup.entityId}
                 fetchKey={
                   deferredFetchKey === INITIAL_FETCH_KEY ? '' : deferredFetchKey
                 }
@@ -245,7 +248,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
               />
             ) : currentTab === 'allow' ? (
               <IngressGroupAllowList
-                ingressGroupId={ingressGroup.entityId}
+                ingressGatewayGroupId={ingressGatewayGroup.entityId}
                 fetchKey={
                   deferredFetchKey === INITIAL_FETCH_KEY ? '' : deferredFetchKey
                 }
@@ -253,7 +256,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
               />
             ) : (
               <IngressGroupAddressList
-                ingressGroupId={ingressGroup.entityId}
+                ingressGatewayGroupId={ingressGatewayGroup.entityId}
                 fetchKey={
                   deferredFetchKey === INITIAL_FETCH_KEY &&
                   deferredAddressFetchKey === INITIAL_FETCH_KEY
@@ -269,7 +272,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
       <BAIUnmountAfterClose>
         <IngressGroupSettingModal
           open={isEditing}
-          ingressGroupFrgmt={ingressGroup}
+          ingressGatewayGroupFrgmt={ingressGatewayGroup}
           onRequestClose={(success) => {
             toggleEdit();
             if (success) updateAddressFetchKey();
@@ -279,7 +282,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
       <BAIUnmountAfterClose>
         <IngressGroupDeleteModal
           open={isDeleting}
-          ingressGroupFrgmt={ingressGroup}
+          ingressGatewayGroupFrgmt={ingressGatewayGroup}
           onRequestClose={toggleDelete}
           onViewAddresses={() => {
             toggleDelete();

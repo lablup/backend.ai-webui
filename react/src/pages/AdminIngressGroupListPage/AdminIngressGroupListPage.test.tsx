@@ -33,7 +33,7 @@ const group = (overrides: object) => ({
   network: 'EXTERNAL',
   wildcardDomain: 'apps.example.com',
   isDefault: true,
-  ingresses: { totalCount: 2 },
+  ingressGateways: { totalCount: 2 },
   ingressFrontends: { totalCount: 34 },
   ...overrides,
 });
@@ -64,7 +64,7 @@ const resolveList = async (
     environment.mock.resolve(
       operation,
       MockPayloadGenerator.generate(operation, {
-        IngressGroupPage: () => ({ totalCount: items.length, items }),
+        IngressGatewayGroupPage: () => ({ totalCount: items.length, items }),
       }),
     );
   });
@@ -108,7 +108,7 @@ describe('AdminIngressGroupListPage', () => {
         name: 'default-public',
         purpose: 'PUBLIC',
         wildcardDomain: null,
-        ingresses: { totalCount: 0 },
+        ingressGateways: { totalCount: 0 },
       }),
     ]);
 
@@ -196,7 +196,7 @@ describe('AdminIngressGroupListPage', () => {
             errors: [
               {
                 message: 'Conflict',
-                extensions: { code: 'ingress-group_create_conflict' },
+                extensions: { code: 'ingress-gateway-group_create_conflict' },
               },
             ],
           },

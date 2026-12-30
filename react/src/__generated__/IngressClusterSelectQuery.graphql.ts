@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<05f26a13d912aa9ededf3bcc4915ee14>>
+ * @generated SignedSource<<654d81a78dde303bfca5a17f8ff41218>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -56,7 +56,7 @@ export type DateTimeFilter = {
 };
 export type IngressClusterSelectQuery$variables = {
   filter?: AdminExecutionEnvironmentFilter | null | undefined;
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
   ingressLimit: number;
   limit: number;
   offset: number;
@@ -71,8 +71,8 @@ export type IngressClusterSelectQuery$data = {
     }>;
     readonly totalCount: number;
   };
-  readonly ingressGroup: {
-    readonly ingresses: {
+  readonly ingressGatewayGroup: {
+    readonly ingressGateways: {
       readonly items: ReadonlyArray<{
         readonly executionEnvironmentId: string;
       }>;
@@ -93,7 +93,7 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "ingressGroupId"
+  "name": "ingressGatewayGroupId"
 },
 v2 = {
   "defaultValue": null,
@@ -197,7 +197,7 @@ v7 = [
   {
     "kind": "Variable",
     "name": "id",
-    "variableName": "ingressGroupId"
+    "variableName": "ingressGatewayGroupId"
   }
 ],
 v8 = [
@@ -231,23 +231,23 @@ return {
       {
         "alias": null,
         "args": (v7/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": (v8/*: any*/),
-            "concreteType": "IngressPage",
+            "concreteType": "IngressGatewayPage",
             "kind": "LinkedField",
-            "name": "ingresses",
+            "name": "ingressGateways",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Ingress",
+                "concreteType": "IngressGateway",
                 "kind": "LinkedField",
                 "name": "items",
                 "plural": true,
@@ -282,23 +282,23 @@ return {
       {
         "alias": null,
         "args": (v7/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "ingressGroup",
+        "name": "ingressGatewayGroup",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": (v8/*: any*/),
-            "concreteType": "IngressPage",
+            "concreteType": "IngressGatewayPage",
             "kind": "LinkedField",
-            "name": "ingresses",
+            "name": "ingressGateways",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Ingress",
+                "concreteType": "IngressGateway",
                 "kind": "LinkedField",
                 "name": "items",
                 "plural": true,
@@ -318,16 +318,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7fccdafdb98506dbe83093959486322d",
+    "cacheID": "3f4f95d3e56e5b64e5da471f54adc561",
     "id": null,
     "metadata": {},
     "name": "IngressClusterSelectQuery",
     "operationKind": "query",
-    "text": "query IngressClusterSelectQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminExecutionEnvironmentFilter\n  $ingressGroupId: UUID!\n  $ingressLimit: Int!\n) {\n  adminExecutionEnvironments(limit: $limit, offset: $offset, filter: $filter, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      namespace\n    }\n  }\n  ingressGroup(id: $ingressGroupId) {\n    ingresses(limit: $ingressLimit) {\n      items {\n        executionEnvironmentId\n        id\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query IngressClusterSelectQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminExecutionEnvironmentFilter\n  $ingressGatewayGroupId: UUID!\n  $ingressLimit: Int!\n) {\n  adminExecutionEnvironments(limit: $limit, offset: $offset, filter: $filter, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      namespace\n    }\n  }\n  ingressGatewayGroup(id: $ingressGatewayGroupId) {\n    ingressGateways(limit: $ingressLimit) {\n      items {\n        executionEnvironmentId\n        id\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "88b96b39c876d1ccad119c06c862426d";
+(node as any).hash = "13b50231e028179ad83bc260a998b83a";
 
 export default node;

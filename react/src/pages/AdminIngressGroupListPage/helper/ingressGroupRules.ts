@@ -4,7 +4,7 @@
  */
 import { isCidrRange, isValidIP } from '../../../helper';
 
-// The limits of the server's `internal/domain/ingressgroup/rules.go`.
+// The limits of the server's `internal/domain/ingressgatewaygroup/rules.go`.
 export const MAX_NAME_LENGTH = 64;
 const MAX_DOMAIN_LENGTH = 189;
 const MAX_LISTENERS = 64;

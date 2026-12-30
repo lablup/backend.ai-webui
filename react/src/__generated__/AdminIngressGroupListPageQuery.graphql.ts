@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f89709d36d5247c43b4ea101f7971459>>
+ * @generated SignedSource<<521c8cad418e9dd20426b339d47b44ac>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type IngressGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
-export type IngressGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
+export type IngressGatewayGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type AdminIngressGroupFilter = {
-  AND?: ReadonlyArray<AdminIngressGroupFilter> | null | undefined;
-  NOT?: ReadonlyArray<AdminIngressGroupFilter> | null | undefined;
-  OR?: ReadonlyArray<AdminIngressGroupFilter> | null | undefined;
+export type AdminIngressGatewayGroupFilter = {
+  AND?: ReadonlyArray<AdminIngressGatewayGroupFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminIngressGatewayGroupFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminIngressGatewayGroupFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   isDefault?: boolean | null | undefined;
   name?: StringFilter | null | undefined;
-  purpose?: IngressGroupPurposeEnumFilter | null | undefined;
+  purpose?: IngressGatewayGroupPurposeEnumFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -43,11 +43,11 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type IngressGroupPurposeEnumFilter = {
-  equals?: IngressGroupPurpose | null | undefined;
-  in?: ReadonlyArray<IngressGroupPurpose> | null | undefined;
-  notEquals?: IngressGroupPurpose | null | undefined;
-  notIn?: ReadonlyArray<IngressGroupPurpose> | null | undefined;
+export type IngressGatewayGroupPurposeEnumFilter = {
+  equals?: IngressGatewayGroupPurpose | null | undefined;
+  in?: ReadonlyArray<IngressGatewayGroupPurpose> | null | undefined;
+  notEquals?: IngressGatewayGroupPurpose | null | undefined;
+  notIn?: ReadonlyArray<IngressGatewayGroupPurpose> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -55,31 +55,31 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type IngressGroupOrderBy = {
+export type IngressGatewayGroupOrderBy = {
   createdAt?: OrderDirection | null | undefined;
   name?: OrderDirection | null | undefined;
 };
 export type AdminIngressGroupListPageQuery$variables = {
-  filter?: AdminIngressGroupFilter | null | undefined;
+  filter?: AdminIngressGatewayGroupFilter | null | undefined;
   limit: number;
   offset: number;
-  orderBy?: ReadonlyArray<IngressGroupOrderBy> | null | undefined;
+  orderBy?: ReadonlyArray<IngressGatewayGroupOrderBy> | null | undefined;
 };
 export type AdminIngressGroupListPageQuery$data = {
-  readonly adminIngressGroups: {
+  readonly adminIngressGatewayGroups: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly id: string;
       readonly ingressFrontends: {
         readonly totalCount: number;
       };
-      readonly ingresses: {
+      readonly ingressGateways: {
         readonly totalCount: number;
       };
       readonly isDefault: boolean;
       readonly name: string;
-      readonly network: IngressGroupNetwork;
-      readonly purpose: IngressGroupPurpose;
+      readonly network: IngressGatewayGroupNetwork;
+      readonly purpose: IngressGatewayGroupPurpose;
       readonly wildcardDomain: string | null | undefined;
     }>;
     readonly totalCount: number;
@@ -146,16 +146,16 @@ v6 = [
         "variableName": "orderBy"
       }
     ],
-    "concreteType": "IngressGroupPage",
+    "concreteType": "IngressGatewayGroupPage",
     "kind": "LinkedField",
-    "name": "adminIngressGroups",
+    "name": "adminIngressGatewayGroups",
     "plural": false,
     "selections": [
       (v4/*: any*/),
       {
         "alias": null,
         "args": null,
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
         "name": "items",
         "plural": true,
@@ -212,9 +212,9 @@ v6 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "IngressPage",
+            "concreteType": "IngressGatewayPage",
             "kind": "LinkedField",
-            "name": "ingresses",
+            "name": "ingressGateways",
             "plural": false,
             "selections": (v5/*: any*/),
             "storageKey": null
@@ -264,16 +264,16 @@ return {
     "selections": (v6/*: any*/)
   },
   "params": {
-    "cacheID": "e9f1b9a9d3132e181e23e11202942ba6",
+    "cacheID": "c35b490645aa14875dc76c021fafa5f0",
     "id": null,
     "metadata": {},
     "name": "AdminIngressGroupListPageQuery",
     "operationKind": "query",
-    "text": "query AdminIngressGroupListPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminIngressGroupFilter\n  $orderBy: [IngressGroupOrderBy!]\n) {\n  adminIngressGroups(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      purpose\n      network\n      wildcardDomain\n      isDefault\n      ingresses {\n        totalCount\n      }\n      ingressFrontends {\n        totalCount\n      }\n    }\n  }\n}\n"
+    "text": "query AdminIngressGroupListPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminIngressGatewayGroupFilter\n  $orderBy: [IngressGatewayGroupOrderBy!]\n) {\n  adminIngressGatewayGroups(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      purpose\n      network\n      wildcardDomain\n      isDefault\n      ingressGateways {\n        totalCount\n      }\n      ingressFrontends {\n        totalCount\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cf117db4526a551c35927fa449e52d4e";
+(node as any).hash = "cc0da469b965564916e733ce60e8374c";
 
 export default node;

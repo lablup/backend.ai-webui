@@ -3,13 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type {
-  CreateIngressGroupInput,
+  CreateIngressGatewayGroupInput,
   IngressGroupSettingModalCreateMutation,
 } from '../../../__generated__/IngressGroupSettingModalCreateMutation.graphql';
 import type { IngressGroupSettingModalFragment$key } from '../../../__generated__/IngressGroupSettingModalFragment.graphql';
 import type {
   IngressGroupSettingModalUpdateMutation,
-  UpdateIngressGroupInput,
+  UpdateIngressGatewayGroupInput,
 } from '../../../__generated__/IngressGroupSettingModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
@@ -70,12 +70,12 @@ interface IngressGroupSettingModalProps extends Omit<
   'onOk' | 'onCancel'
 > {
   /** The group to edit; `null` creates one. */
-  ingressGroupFrgmt?: IngressGroupSettingModalFragment$key | null;
+  ingressGatewayGroupFrgmt?: IngressGroupSettingModalFragment$key | null;
   onRequestClose: (success: boolean) => void;
 }
 
 const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
-  ingressGroupFrgmt = null,
+  ingressGatewayGroupFrgmt = null,
   onRequestClose,
   ...modalProps
 }) => {
@@ -87,7 +87,7 @@ const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
 
   const group = useFragment(
     graphql`
-      fragment IngressGroupSettingModalFragment on IngressGroup {
+      fragment IngressGroupSettingModalFragment on IngressGatewayGroup {
         entityId
         name
         purpose
@@ -105,15 +105,15 @@ const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
         }
       }
     `,
-    ingressGroupFrgmt,
+    ingressGatewayGroupFrgmt,
   );
 
   const [commitCreate, isCreating] =
     useMutation<IngressGroupSettingModalCreateMutation>(graphql`
       mutation IngressGroupSettingModalCreateMutation(
-        $input: CreateIngressGroupInput!
+        $input: CreateIngressGatewayGroupInput!
       ) {
-        adminCreateIngressGroup(input: $input) {
+        adminCreateIngressGatewayGroup(input: $input) {
           id
         }
       }
@@ -123,9 +123,9 @@ const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
     useMutation<IngressGroupSettingModalUpdateMutation>(graphql`
       mutation IngressGroupSettingModalUpdateMutation(
         $id: UUID!
-        $input: UpdateIngressGroupInput!
+        $input: UpdateIngressGatewayGroupInput!
       ) {
-        updateIngressGroup(id: $id, input: $input) {
+        updateIngressGatewayGroup(id: $id, input: $input) {
           id
           ...IngressGroupSettingModalFragment
         }
@@ -152,7 +152,7 @@ const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
   // A conflict goes to its field when the server's error tells which one it is.
   const showErrors = (
     errors: ReadonlyArray<ServerError>,
-    input: CreateIngressGroupInput | UpdateIngressGroupInput,
+    input: CreateIngressGatewayGroupInput | UpdateIngressGatewayGroupInput,
   ) => {
     const [error] = errors;
     const text = error?.message ?? '';
@@ -189,7 +189,7 @@ const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
     if (!values) return;
     const next = toInput(values);
     if (!group) {
-      const input: CreateIngressGroupInput = {
+      const input: CreateIngressGatewayGroupInput = {
         ...next,
         purpose: values.purpose,
       };
@@ -218,7 +218,7 @@ const IngressGroupSettingModal: React.FC<IngressGroupSettingModalProps> = ({
     const input = buildUpdateInput(
       toInput(initialValues as FormValues),
       next,
-    ) as UpdateIngressGroupInput;
+    ) as UpdateIngressGatewayGroupInput;
     if (Object.keys(input).length === 0) {
       onRequestClose(false);
       return;

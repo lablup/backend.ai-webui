@@ -87,7 +87,7 @@ const renderPage = async (server: Server, search = '?tab=allow') => {
     const isListed = (id: string) =>
       (named?.split(', ') ?? ['READY']).includes(stateOf(id));
     const resolvers: Parameters<typeof MockPayloadGenerator.generate>[1] = {
-      IngressGroup: () => ({
+      IngressGatewayGroup: () => ({
         id: 'g1',
         entityId: GROUP_ID,
         name: 'lab-auth',
@@ -99,16 +99,16 @@ const renderPage = async (server: Server, search = '?tab=allow') => {
         allowedClientIps: [],
         isDefault: false,
       }),
-      IngressPage: () => ({ totalCount: 0, items: [] }),
+      IngressGatewayPage: () => ({ totalCount: 0, items: [] }),
       IngressFrontendPage: () => ({ totalCount: 0, items: [] }),
-      DomainIngressGroupPage: () =>
+      DomainIngressGatewayGroupPage: () =>
         page(
           server.allowedDomains
             .filter((id) => !domainIds || domainIds.includes(id))
             .map((domainId) => ({ domainId })),
           variables,
         ),
-      ProjectIngressGroupPage: () =>
+      ProjectIngressGatewayGroupPage: () =>
         page(
           server.allowedProjects.map((projectId) => ({ projectId })),
           variables,

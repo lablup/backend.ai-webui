@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bbd5972d460d8207cf1659f0ae52c8a6>>
+ * @generated SignedSource<<3b60d44758f8fb32af7cbe695e73d07c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type DomainIngressGroupPairInput = {
+export type DomainIngressGatewayGroupPairInput = {
   domainId: string;
-  ingressGroupId: string;
+  ingressGatewayGroupId: string;
 };
 export type IngressGroupDomainListUnlinkMutation$variables = {
-  input: DomainIngressGroupPairInput;
+  input: DomainIngressGatewayGroupPairInput;
 };
 export type IngressGroupDomainListUnlinkMutation$data = {
-  readonly unlinkDomainIngressGroup: {
+  readonly unlinkDomainIngressGatewayGroup: {
     readonly domainId: string;
-    readonly ingressGroupId: string;
+    readonly ingressGatewayGroupId: string;
   };
 };
 export type IngressGroupDomainListUnlinkMutation = {
@@ -45,9 +45,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "DomainIngressGroup",
+    "concreteType": "DomainIngressGatewayGroup",
     "kind": "LinkedField",
-    "name": "unlinkDomainIngressGroup",
+    "name": "unlinkDomainIngressGatewayGroup",
     "plural": false,
     "selections": [
       {
@@ -61,7 +61,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ingressGroupId",
+        "name": "ingressGatewayGroupId",
         "storageKey": null
       }
     ],
@@ -86,16 +86,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "0c46ef33e76b53dffb8454a2ca118b74",
+    "cacheID": "fc2153446af4e59711353fd9d0d01740",
     "id": null,
     "metadata": {},
     "name": "IngressGroupDomainListUnlinkMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressGroupDomainListUnlinkMutation(\n  $input: DomainIngressGroupPairInput!\n) {\n  unlinkDomainIngressGroup(input: $input) {\n    domainId\n    ingressGroupId\n  }\n}\n"
+    "text": "mutation IngressGroupDomainListUnlinkMutation(\n  $input: DomainIngressGatewayGroupPairInput!\n) {\n  unlinkDomainIngressGatewayGroup(input: $input) {\n    domainId\n    ingressGatewayGroupId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ea74e6f013a2e9bd8bc82fa004557b73";
+(node as any).hash = "514cb833641a560ae46e99fca3353187";
 
 export default node;

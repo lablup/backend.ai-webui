@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3e65264e3adb38605d39ce5f36f8b04b>>
+ * @generated SignedSource<<751707cb2ee3166a46646083202ba1c9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,22 +10,22 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type IngressGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
-export type UpdateIngressGroupInput = {
+export type IngressGatewayGroupNetwork = "EXTERNAL" | "INTERNAL" | "%future added value";
+export type UpdateIngressGatewayGroupInput = {
   allowedClientIps?: ReadonlyArray<string> | null | undefined;
   httpsPorts?: ReadonlyArray<number> | null | undefined;
   isDefault?: boolean | null | undefined;
   name?: string | null | undefined;
-  network?: IngressGroupNetwork | null | undefined;
+  network?: IngressGatewayGroupNetwork | null | undefined;
   tcpPorts?: ReadonlyArray<number> | null | undefined;
   wildcardDomain?: string | null | undefined;
 };
 export type IngressGroupSettingModalUpdateMutation$variables = {
   id: string;
-  input: UpdateIngressGroupInput;
+  input: UpdateIngressGatewayGroupInput;
 };
 export type IngressGroupSettingModalUpdateMutation$data = {
-  readonly updateIngressGroup: {
+  readonly updateIngressGatewayGroup: {
     readonly id: string;
     readonly " $fragmentSpreads": FragmentRefs<"IngressGroupSettingModalFragment">;
   };
@@ -77,9 +77,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "updateIngressGroup",
+        "name": "updateIngressGatewayGroup",
         "plural": false,
         "selections": [
           (v2/*: any*/),
@@ -104,9 +104,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "IngressGroup",
+        "concreteType": "IngressGatewayGroup",
         "kind": "LinkedField",
-        "name": "updateIngressGroup",
+        "name": "updateIngressGatewayGroup",
         "plural": false,
         "selections": [
           (v2/*: any*/),
@@ -207,16 +207,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6c734334c9371d90065058646f1cb155",
+    "cacheID": "d389508b3d6997231ed9ea193fc8945d",
     "id": null,
     "metadata": {},
     "name": "IngressGroupSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation IngressGroupSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateIngressGroupInput!\n) {\n  updateIngressGroup(id: $id, input: $input) {\n    id\n    ...IngressGroupSettingModalFragment\n  }\n}\n\nfragment IngressGroupSettingModalFragment on IngressGroup {\n  entityId\n  name\n  purpose\n  network\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n  isDefault\n  domainFrontends: ingressFrontends(filter: {state: {notEquals: RELEASING}}) {\n    totalCount\n  }\n}\n"
+    "text": "mutation IngressGroupSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateIngressGatewayGroupInput!\n) {\n  updateIngressGatewayGroup(id: $id, input: $input) {\n    id\n    ...IngressGroupSettingModalFragment\n  }\n}\n\nfragment IngressGroupSettingModalFragment on IngressGatewayGroup {\n  entityId\n  name\n  purpose\n  network\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n  isDefault\n  domainFrontends: ingressFrontends(filter: {state: {notEquals: RELEASING}}) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "105a9fc8b5ff196a906354397c0dcd28";
+(node as any).hash = "ad66fc2b63c709697db60cdf17a5075d";
 
 export default node;

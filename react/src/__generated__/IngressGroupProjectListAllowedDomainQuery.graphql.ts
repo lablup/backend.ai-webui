@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<16c578224bb0debbd83a8675a60e63ac>>
+ * @generated SignedSource<<17ea452df719c09e40c19d3bb96863cf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,7 +16,7 @@ export type IngressGroupProjectListAllowedDomainQuery$variables = {
   skip: boolean;
 };
 export type IngressGroupProjectListAllowedDomainQuery$data = {
-  readonly ingressGroup?: {
+  readonly ingressGatewayGroup?: {
     readonly domains: {
       readonly items: ReadonlyArray<{
         readonly domainId: string;
@@ -83,7 +83,7 @@ v5 = {
       "variableName": "limit"
     }
   ],
-  "concreteType": "DomainIngressGroupPage",
+  "concreteType": "DomainIngressGatewayGroupPage",
   "kind": "LinkedField",
   "name": "domains",
   "plural": false,
@@ -91,7 +91,7 @@ v5 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "DomainIngressGroup",
+      "concreteType": "DomainIngressGatewayGroup",
       "kind": "LinkedField",
       "name": "items",
       "plural": true,
@@ -129,9 +129,9 @@ return {
           {
             "alias": null,
             "args": (v4/*: any*/),
-            "concreteType": "IngressGroup",
+            "concreteType": "IngressGatewayGroup",
             "kind": "LinkedField",
-            "name": "ingressGroup",
+            "name": "ingressGatewayGroup",
             "plural": false,
             "selections": [
               (v5/*: any*/)
@@ -163,9 +163,9 @@ return {
           {
             "alias": null,
             "args": (v4/*: any*/),
-            "concreteType": "IngressGroup",
+            "concreteType": "IngressGatewayGroup",
             "kind": "LinkedField",
-            "name": "ingressGroup",
+            "name": "ingressGatewayGroup",
             "plural": false,
             "selections": [
               (v5/*: any*/),
@@ -184,16 +184,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c125b180532175a5e3074094783d1ef7",
+    "cacheID": "8426f035e57191ef1978cbc446fff786",
     "id": null,
     "metadata": {},
     "name": "IngressGroupProjectListAllowedDomainQuery",
     "operationKind": "query",
-    "text": "query IngressGroupProjectListAllowedDomainQuery(\n  $id: UUID!\n  $domainIds: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  ingressGroup(id: $id) @skip(if: $skip) {\n    domains(filter: {domainId: {in: $domainIds}}, limit: $limit) {\n      items {\n        domainId\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query IngressGroupProjectListAllowedDomainQuery(\n  $id: UUID!\n  $domainIds: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  ingressGatewayGroup(id: $id) @skip(if: $skip) {\n    domains(filter: {domainId: {in: $domainIds}}, limit: $limit) {\n      items {\n        domainId\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b179055e5e900265eec3ca31f46c3846";
+(node as any).hash = "6b25ba8f109fd7f3ddb5815d018d5066";
 
 export default node;

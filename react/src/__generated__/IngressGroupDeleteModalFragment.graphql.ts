@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3d752687c1e18cdecb3ef65105fff839>>
+ * @generated SignedSource<<6c1515f7775050de14df2e3e53bdd7f6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,7 +15,7 @@ export type IngressGroupDeleteModalFragment$data = {
     readonly totalCount: number;
   };
   readonly entityId: string;
-  readonly ingresses: {
+  readonly ingressGateways: {
     readonly totalCount: number;
   };
   readonly isDefault: boolean;
@@ -77,19 +77,19 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "IngressPage",
+      "concreteType": "IngressGatewayPage",
       "kind": "LinkedField",
-      "name": "ingresses",
+      "name": "ingressGateways",
       "plural": false,
       "selections": (v0/*: any*/),
       "storageKey": null
     }
   ],
-  "type": "IngressGroup",
+  "type": "IngressGatewayGroup",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "63b7e2ad80fee692d686dbf002274d74";
+(node as any).hash = "8c2fa4dd52a271d111c289d8cd5e0c6b";
 
 export default node;
