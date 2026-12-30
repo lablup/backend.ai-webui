@@ -44,10 +44,17 @@ export const useWebUILocation = () => useLocation();
  * `key` names the search param, for a tab set nested in a page tab. Pass
  * `isActive: false` while that page tab is hidden, so the URL of another tab
  * is not stored as this set's. `keepState` carries the location state over.
+ * A change of `pageScope` takes every tab, the current one too, back to its
+ * first page (`current`).
  */
 export const useTabQuerySnapshot = <T extends string>(
   tabParser: ReturnType<SingleParserBuilder<T>['withDefault']>,
-  { key: paramKey = 'tab', isActive = true, keepState = false } = {},
+  {
+    key: paramKey = 'tab',
+    isActive = true,
+    keepState = false,
+    pageScope = '',
+  } = {},
 ) => {
   'use memo';
   const location = useWebUILocation();
@@ -64,6 +71,22 @@ export const useTabQuerySnapshot = <T extends string>(
   useEffect(() => {
     if (isActive) queryMapRef.current[currentTab] = location.search;
   }, [isActive, currentTab, location.search]);
+
+  const shownScope = useRef(pageScope);
+  const dropPages = useEffectEvent(() => {
+    const withoutPage = (search: string) => {
+      const params = new URLSearchParams(search);
+      params.delete('current');
+      return `?${params}`;
+    };
+    queryMapRef.current = _.mapValues(queryMapRef.current, withoutPage);
+    navigate({ search: withoutPage(location.search) }, { replace: true });
+  });
+  useEffect(() => {
+    if (shownScope.current === pageScope) return;
+    shownScope.current = pageScope;
+    dropPages();
+  }, [pageScope]);
 
   const onTabChange = (key: string) => {
     // No pathname — a partial { search } resolves against the current location.

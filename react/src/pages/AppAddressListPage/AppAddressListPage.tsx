@@ -8,6 +8,7 @@ import AppAddressTokenTab from './components/AppAddressTokenTab';
 import { BAICard } from 'backend.ai-ui';
 import { parseAsStringLiteral } from 'nuqs';
 import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
 
 const tabParser = parseAsStringLiteral([
   'addresses',
@@ -17,7 +18,11 @@ const tabParser = parseAsStringLiteral([
 const AppAddressListPage: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
-  const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
+  const { projectName } = useParams<{ projectName: string }>();
+  // The URL keeps its page across a project switch, and so do the hidden tabs.
+  const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser, {
+    pageScope: projectName,
+  });
 
   return (
     <BAICard

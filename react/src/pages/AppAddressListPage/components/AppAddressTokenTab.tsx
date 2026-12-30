@@ -21,17 +21,9 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import {
-  Suspense,
-  useDeferredValue,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchQuery, useRelayEnvironment } from 'react-relay';
-import { useParams } from 'react-router-dom';
 
 const tokenUseParser = parseAsStringLiteral(['shared', 'personal']).withDefault(
   'shared',
@@ -41,7 +33,6 @@ const AppAddressTokenTab: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const environment = useRelayEnvironment();
-  const { projectName } = useParams<{ projectName: string }>();
   // The URL project, never the header's (ADR 0001).
   const projectId = useUrlProjectValidity().resolvedId ?? '';
   // Set when a read fails, so that the change it would show is read again.
@@ -59,17 +50,6 @@ const AppAddressTokenTab: React.FC = () => {
     'tokenUse',
     tokenUseParser.withOptions({ history: 'replace' }),
   );
-
-  // The URL keeps its page across a project switch.
-  const shownProjectName = useRef(projectName);
-  const goToFirstPage = useEffectEvent(() => {
-    page.setTablePaginationOption({ current: 1 });
-  });
-  useEffect(() => {
-    if (shownProjectName.current === projectName) return;
-    shownProjectName.current = projectName;
-    goToFirstPage();
-  }, [projectName]);
 
   const variables: AppAddressTokenTableQuery['variables'] = {
     projectId,

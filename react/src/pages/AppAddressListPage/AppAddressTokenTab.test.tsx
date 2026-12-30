@@ -18,7 +18,7 @@ import {
   RouterProvider,
   useParams,
 } from 'react-router-dom';
-import type { OperationDescriptor } from 'relay-runtime';
+import type { GraphQLResponse, OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment } from 'relay-test-utils';
 
 const PROJECT_IDS: Record<string, string> = {
@@ -71,6 +71,8 @@ interface Token {
   expiresAt?: string | null;
   /** The addresses of the app, the newest first. */
   addresses?: Array<'APPLIED' | 'RELEASING'>;
+  /** The viewer may not read the ingress. */
+  hasNoIngress?: boolean;
 }
 
 interface ServerState {
@@ -79,6 +81,9 @@ interface ServerState {
   /** Apps the viewer holds no UPDATE on. */
   readOnly?: string[];
   listFails?: boolean;
+  permissionsFail?: boolean;
+  /** The project whose token read is never answered. */
+  pendingProjectId?: string;
 }
 
 const fromNow = (ms: number) => new Date(Date.now() + ms).toISOString();
@@ -100,6 +105,7 @@ const renderPage = (
     const { variables, node } = operation.request;
     switch (node.params.name) {
       case 'AppAddressTokenTableQuery':
+        if (variables.projectId === state.pendingProjectId) return null;
         if (state.listFails) {
           return {
             data: { project: null },
@@ -125,20 +131,22 @@ const renderPage = (
                         ? fromNow(30 * DAY)
                         : token.expiresAt,
                     createdAt: fromNow(-DAY),
-                    ingress: {
-                      id: `node-${ingressId}`,
-                      targetEntityType: 'deployment',
-                      targetEntityId: `deployment-of-${ingressId}`,
-                      appName: null,
-                      targetPort: 8000,
-                      frontends: (token.addresses ?? ['APPLIED']).map(
-                        (addressState, index) => ({
-                          fieldId: `${ingressId}-address-${index}`,
-                          url: `https://${ingressId}-${index}.example.com`,
-                          state: addressState,
-                        }),
-                      ),
-                    },
+                    ingress: token.hasNoIngress
+                      ? null
+                      : {
+                          id: `node-${ingressId}`,
+                          targetEntityType: 'deployment',
+                          targetEntityId: `deployment-of-${ingressId}`,
+                          appName: null,
+                          targetPort: 8000,
+                          frontends: (token.addresses ?? ['APPLIED']).map(
+                            (addressState, index) => ({
+                              fieldId: `${ingressId}-address-${index}`,
+                              url: `https://${ingressId}-${index}.example.com`,
+                              state: addressState,
+                            }),
+                          ),
+                        },
                   };
                 }),
               },
@@ -146,6 +154,12 @@ const renderPage = (
           },
         };
       case 'AppAddressTokenTablePermissionsQuery':
+        if (state.permissionsFail) {
+          return {
+            data: null,
+            errors: [{ message: 'failed' }],
+          } as unknown as GraphQLResponse;
+        }
         return {
           data: {
             myHeldPermissions: {
@@ -171,7 +185,7 @@ const renderPage = (
           data: {
             project: {
               id: variables.projectId,
-              ingressFrontends: { totalCount: 0, items: [] },
+              ingressFrontends: { totalCount: 25, items: [] },
               settling: { totalCount: 0 },
             },
           },
@@ -193,7 +207,7 @@ const renderPage = (
     }
   };
   // Each resolver answers one operation; the queue drops equal functions together.
-  for (let i = 0; i < 30; i += 1) {
+  for (let i = 0; i < 60; i += 1) {
     environment.mock.queueOperationResolver((operation) => resolve(operation));
   }
 
@@ -225,6 +239,34 @@ const renderPage = (
     operations.filter(({ node }) => node.params.name === name);
   return { router, reads, state };
 };
+
+const openTab = (name: 'addresses' | 'tokens') =>
+  userEvent.click(
+    screen.getByRole('button', {
+      name:
+        name === 'tokens'
+          ? 'appAddress.AccessTokens'
+          : 'ingressGatewayGroup.Addresses',
+    }),
+  );
+
+const deleteButtonOf = async (token: string) =>
+  (await rowOf(token)).findByRole('button', {
+    name: 'appAddress.DeleteToken',
+  });
+
+const deleteToken = async (token: string) => {
+  await userEvent.click(await deleteButtonOf(token));
+  const dialog = within(await screen.findByRole('dialog'));
+  await userEvent.type(
+    dialog.getByRole('textbox'),
+    'data.folders.DeleteForeverConfirmText',
+  );
+  await userEvent.click(dialog.getByRole('button', { name: /^Delete$/ }));
+};
+
+const tableText = (text: string) =>
+  within(screen.getByRole('table')).queryByText(text);
 
 const rowOf = async (text: string) =>
   within((await screen.findByText(text)).closest('tr') as HTMLElement);
@@ -431,9 +473,7 @@ describe('AppAddressListPage, access tokens tab', () => {
     );
     await user.click(dialog.getByRole('button', { name: /^Delete$/ }));
 
-    await waitFor(() =>
-      expect(screen.queryByRole('link', { name: /token-1/ })).toBeNull(),
-    );
+    await waitFor(() => expect(tableText('token-1')).not.toBeInTheDocument());
     await waitFor(() => expect(reads()).toHaveLength(2));
     expect(reads('AppAddressTokenTableDeleteMutation')[0].variables).toEqual({
       id: 'token-1',
@@ -515,4 +555,119 @@ describe('AppAddressListPage, access tokens tab', () => {
       }),
     );
   });
+
+  it('shows a token of an app that cannot be read without its app', async () => {
+    renderPage({ tokens: [{ fieldId: 'token-1', hasNoIngress: true }] });
+
+    const row = await rowOf('token-1');
+    expect(row.getAllByText('-')).toHaveLength(2);
+    expect(row.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('shows an error when the first permission read fails, and reads it again on a revisit', async () => {
+    const { state } = renderPage({ permissionsFail: true });
+    expect(
+      await screen.findByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).toBeInTheDocument();
+
+    state.permissionsFail = false;
+    await openTab('addresses');
+    await openTab('tokens');
+
+    expect(await deleteButtonOf('token-1')).toBeInTheDocument();
+    expect(
+      screen.queryByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the table when the permissions fail to be read on a revisit', async () => {
+    const { reads, state } = renderPage();
+    await deleteButtonOf('token-1');
+
+    state.permissionsFail = true;
+    await openTab('addresses');
+    await openTab('tokens');
+
+    await waitFor(() =>
+      expect(reads('AppAddressTokenTablePermissionsQuery')).toHaveLength(2),
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(await deleteButtonOf('token-1')).toBeInTheDocument();
+    expect(
+      screen.queryByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the table when the permissions of the apps left fail to be read', async () => {
+    const { reads, state } = renderPage({
+      tokens: [
+        { fieldId: 'token-1', ingressId: 'app-1' },
+        { fieldId: 'token-2', ingressId: 'app-2' },
+      ],
+    });
+    await deleteButtonOf('token-2');
+
+    state.permissionsFail = true;
+    await deleteToken('token-1');
+
+    await waitFor(() =>
+      expect(reads('AppAddressTokenTablePermissionsQuery')).toHaveLength(2),
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(tableText('token-1')).not.toBeInTheDocument();
+    expect(await deleteButtonOf('token-2')).toBeInTheDocument();
+    expect(
+      screen.queryByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).not.toBeInTheDocument();
+  });
+
+  it('draws no token of the project left while the next one is read', async () => {
+    const { router, reads } = renderPage({ pendingProjectId: 'project-2' });
+    await screen.findByText('token-1');
+
+    await act(() =>
+      router.navigate('/project/other/app-addresses?tab=access-tokens'),
+    );
+
+    await waitFor(() =>
+      expect(reads().at(-1)?.variables.projectId).toBe('project-2'),
+    );
+    expect(screen.queryByText('token-1')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['tokens', 'addresses', 'access-tokens', 'AppAddressTokenTableQuery'],
+    ['addresses', 'tokens', 'addresses', 'AppAddressTableQuery'],
+  ] as const)(
+    'opens the %s tab left on page 2 at the first page of another project',
+    async (left, shown, tab, query) => {
+      const { router, reads } = renderPage(
+        { totalCount: 25 },
+        `/project/default/app-addresses?tab=${tab}&current=2`,
+      );
+      await waitFor(() => expect(reads(query)[0]?.variables.offset).toBe(10));
+      await openTab(shown);
+
+      await act(() =>
+        router.navigate(
+          `/project/other/app-addresses${window.location.search}`,
+        ),
+      );
+      await openTab(left);
+
+      await waitFor(() =>
+        expect(reads(query).at(-1)?.variables).toMatchObject({
+          projectId: 'project-2',
+          offset: 0,
+        }),
+      );
+      expect(window.location.search).not.toContain('current=2');
+      expect(
+        reads(query).filter(
+          ({ variables }) =>
+            variables.projectId === 'project-2' && variables.offset !== 0,
+        ),
+      ).toHaveLength(0);
+    },
+  );
 });

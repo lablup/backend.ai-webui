@@ -162,7 +162,9 @@ const AppAddressTokenTable: React.FC<AppAddressTokenTableProps> = ({
   );
 
   const ingressIds = _.sortBy(_.uniq(_.map(items, 'ingressId'))) as string[];
-  const { data: updatableIds } = useTanQuery({
+  // Kept for the read of another set of apps, which starts with no data.
+  const [lastUpdatableIds, setLastUpdatableIds] = useState<string[]>();
+  const { data, error } = useTanQuery({
     queryKey: ['appAddressUpdatableApps', ingressIds],
     queryFn: async () => {
       const answer = await fetchQuery<AppAddressTokenTablePermissionsQuery>(
@@ -184,9 +186,14 @@ const AppAddressTokenTable: React.FC<AppAddressTokenTableProps> = ({
       );
     },
     enabled: ingressIds.length > 0,
-    // A failed permission read is not the absence of the permission.
-    throwOnError: true,
+    refetchInterval: (query) =>
+      query.state.status === 'error' ? RETRY_INTERVAL : false,
   });
+  if (data && !_.isEqual(lastUpdatableIds, data)) setLastUpdatableIds(data);
+  const updatableIds = data ?? lastUpdatableIds;
+  // A failed first read is not the absence of the permission. Not
+  // `throwOnError`, which also keeps a new mount from reading again.
+  if (error && !updatableIds) throw error;
 
   useLastPageFallback({
     current: page.tablePaginationOption.current,

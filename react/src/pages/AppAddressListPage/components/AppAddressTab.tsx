@@ -22,23 +22,14 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import { SearchIcon } from 'lucide-react';
-import {
-  Suspense,
-  useDeferredValue,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchQuery, useRelayEnvironment } from 'react-relay';
-import { useParams } from 'react-router-dom';
 
 const AppAddressTab: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const environment = useRelayEnvironment();
-  const { projectName } = useParams<{ projectName: string }>();
   // The URL project, never the header's (ADR 0001): that follows only after an effect.
   const projectId = useUrlProjectValidity().resolvedId ?? '';
   // Set when a read fails, so that the change it would show is read again.
@@ -52,17 +43,6 @@ const AppAddressTab: React.FC = () => {
     order: '-createdAt',
     orderFields: ['createdAt', 'subdomain', 'state'],
   });
-
-  // The URL keeps its page across a project switch.
-  const shownProjectName = useRef(projectName);
-  const goToFirstPage = useEffectEvent(() => {
-    page.setTablePaginationOption({ current: 1 });
-  });
-  useEffect(() => {
-    if (shownProjectName.current === projectName) return;
-    shownProjectName.current = projectName;
-    goToFirstPage();
-  }, [projectName]);
 
   // The filter of the URL is user input: only what the controls set is sent.
   const storedKind = page.filter?.entityType?.equals;
