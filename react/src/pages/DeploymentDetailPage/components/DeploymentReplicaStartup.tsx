@@ -392,7 +392,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
                       label={t('deployment.startupDiagnosis.EditSettings')}
                       isDisabled={!!editSettingsDisabledReason}
                       tooltip={editSettingsDisabledReason}
-                      onClick={onEditSettings}
+                      clickAction={async () => onEditSettings()}
                     />
                   )
                 }

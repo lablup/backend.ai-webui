@@ -167,7 +167,8 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
               label={t('deployment.startupDiagnosis.EditParameters')}
               isDisabled={!!addRevisionDisabledReason}
               tooltip={addRevisionDisabledReason}
-              onClick={() => onAddRevisionFrom(startingRevision)}
+              // The modal suspends on its preloaded preset count (ADR 0053).
+              clickAction={async () => onAddRevisionFrom(startingRevision)}
             />
           }
         />
@@ -189,7 +190,8 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
               label={t('deployment.startupDiagnosis.EditResources')}
               isDisabled={!!addRevisionDisabledReason}
               tooltip={addRevisionDisabledReason}
-              onClick={() => onAddRevisionFrom(startingRevision)}
+              // The modal suspends on its preloaded preset count (ADR 0053).
+              clickAction={async () => onAddRevisionFrom(startingRevision)}
             />
           }
         />

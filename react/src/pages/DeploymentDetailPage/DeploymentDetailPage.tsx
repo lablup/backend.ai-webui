@@ -73,7 +73,6 @@ import type { GraphQLFormattedError } from 'graphql';
 import { BotMessageSquareIcon, PlusIcon, TriangleAlert } from 'lucide-react';
 import { parseAsStringLiteral } from 'nuqs';
 import React, {
-  startTransition,
   Suspense,
   useEffect,
   useEffectEvent,
@@ -771,14 +770,11 @@ const DeploymentDetailPage: React.FC = () => {
                   deploymentId={deploymentGlobalId}
                   revision={startingRevision}
                   addRevisionDisabledReason={addRevisionDisabledReason}
-                  // The card's buttons are plain clicks, and the modal suspends
-                  // on the preset count: open it in a transition.
-                  onAddRevisionFrom={(source) =>
-                    startTransition(() => {
-                      setAddRevisionSourceFrgmt(source);
-                      openAddRevision();
-                    })
-                  }
+                  // Called from the card's button actions, so in a transition.
+                  onAddRevisionFrom={(source) => {
+                    setAddRevisionSourceFrgmt(source);
+                    void openAddRevision();
+                  }}
                   onRevisionApplied={handleRefetch}
                   onOpenRevisionHistory={() => {
                     webuiNavigate({
