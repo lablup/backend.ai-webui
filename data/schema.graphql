@@ -19727,6 +19727,11 @@ type Project implements Node {
   Added in 27.01.0. The ingress gateway groups the project may use: those allowed to both the project and its domain, unlike `allowedIngressGatewayGroups`, which lists those linked to the project itself. A get by UUID also reads a group allowed to only one of them. The caller needs the read permission of the project. `filter` selects ingress gateway groups; with no `limit` the page has 10 ingress gateway groups. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
   """
   usableIngressGatewayGroups(filter: IngressGatewayGroupFilter = null, orderBy: [IngressGatewayGroupOrderBy!] = null, limit: Int = null, offset: Int = null): IngressGatewayGroupPage!
+
+  """
+  Added in 27.01.0. The ingress frontends of the sessions and deployments of the project that the caller may read; the others are left out of the page and the total. The caller needs the read permission of the project. `filter` selects ingress frontends; with no `limit` the page has 10 ingress frontends. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
+  """
+  ingressFrontends(filter: IngressFrontendFilter = null, orderBy: [IngressFrontendOrderBy!] = null, limit: Int = null, offset: Int = null): IngressFrontendPage!
 }
 
 """Added in 27.01.0. The answer of the project aggregate."""

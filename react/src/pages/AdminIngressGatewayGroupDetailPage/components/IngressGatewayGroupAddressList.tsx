@@ -7,9 +7,9 @@ import type {
   IngressFrontendOrderBy,
   IngressGatewayGroupAddressListQuery,
 } from '../../../__generated__/IngressGatewayGroupAddressListQuery.graphql';
+import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
-import { FRONTEND_STATE_COLORS } from '../helper/frontendStateColors';
 import {
   BAIBadge,
   BAIFlex,

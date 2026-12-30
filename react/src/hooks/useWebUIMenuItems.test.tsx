@@ -13,13 +13,19 @@ import { useWebUIMenuItems } from './useWebUIMenuItems';
 import { renderHook } from '@testing-library/react';
 import type React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 let mockUserRole: string = 'user';
 let mockEffectiveAdminRole: EffectiveAdminRole = 'none';
 let mockIsCurrentProjectAdmin = false;
 let mockIsDomainAdmin = false;
 let mockCurrentMenuKey = 'session';
+let mockBlockList: string[] = [];
+
+vi.mock('./useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./useWebUIConfig')>()),
+  useEffectiveLoginConfig: () => ({ blockList: mockBlockList }),
+}));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -237,4 +243,27 @@ describe('useWebUIMenuItems ingress gateway group entry', () => {
       ).not.toContain('ingress-gateway-group');
     },
   );
+});
+
+describe('useWebUIMenuItems app address entry', () => {
+  afterEach(() => {
+    mockBlockList = [];
+  });
+
+  it('lists it after Deployments, in the project', () => {
+    const { generalMenu } = renderMenu('user', 'none');
+    const keys = generalMenu.map((item) => item.key);
+    expect(keys[keys.indexOf('deployments') + 1]).toBe('app-addresses');
+    expect(generalMenu.find((item) => item.key === 'app-addresses')?.to).toBe(
+      '/project/alpha/app-addresses',
+    );
+  });
+
+  it('is hidden by the menu blocklist', () => {
+    mockBlockList = ['app-addresses'];
+    const { generalMenu } = renderMenu('user', 'none');
+    const keys = generalMenu.map((item) => item.key);
+    expect(keys).toContain('deployments');
+    expect(keys).not.toContain('app-addresses');
+  });
 });

@@ -6,6 +6,26 @@ const DETAIL = {
   description: '/project/:projectName/app-addresses/:addressId',
 };
 const PENDING = { type: 'fixme', description: 'Not written yet.' };
+const LIST = {
+  type: 'route',
+  description: '/project/:projectName/app-addresses',
+};
+
+test.fixme(
+  'User can open the list of app addresses',
+  {
+    tag: ['@scenario', '@sc:app-address.list'],
+    annotation: [
+      LIST,
+      {
+        type: 'fixme',
+        description:
+          'The test server cannot publish an app address yet (no ingress gateway).',
+      },
+    ],
+  },
+  async () => {},
+);
 
 test.fixme(
   'User can view an app address',
