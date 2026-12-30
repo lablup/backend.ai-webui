@@ -1213,7 +1213,7 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 
 **Test files:** [`e2e/project/deployments/deployment-lifecycle.spec.ts`](project/deployments/deployment-lifecycle.spec.ts), [`e2e/admin/deployments/admin-deployment-filter.spec.ts`](admin/deployments/admin-deployment-filter.spec.ts)
 
-**Requires:** Superadmin login; `deployment-preset` feature flag (manager ≥ 26.4.x) for the revision-attach tests (they skip with an auditable reason otherwise), plus at least one `bai/ngc-pytorch` or python image. No hand-seeded preset or folder is required — [`e2e/utils/deployment-fixtures.ts`](utils/deployment-fixtures.ts) self-provisions the preset (find-or-create) and model folder per run.
+**Requires:** Superadmin login; `deployment-preset` feature flag (manager ≥ 26.4.x) for the revision-attach tests (they skip with an auditable reason otherwise), plus at least one `bai/ngc-pytorch` or python image. No hand-seeded folder is required — [`e2e/utils/deployment-fixtures.ts`](utils/deployment-fixtures.ts) provisions the model folder per run.
 **Primary action:** "Create Deployment" → detail page → "Add Revision" (`Preset` / `Advanced` mode)
 
 #### List Page

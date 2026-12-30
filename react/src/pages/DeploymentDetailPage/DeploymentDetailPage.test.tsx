@@ -296,7 +296,12 @@ describe('DeploymentDetailPage private deployment', () => {
   });
 
   it('shows no banner or button about access tokens', async () => {
-    renderPage({ openToPublic: false });
+    // The deployment the removed banner showed for: private, issued, no token.
+    renderPage({
+      openToPublic: false,
+      url: 'https://endpoint.example',
+      accessTokens: { totalCount: 0 },
+    });
 
     expect(
       await screen.findByText('deployment.DeploymentReady'),
@@ -305,7 +310,7 @@ describe('DeploymentDetailPage private deployment', () => {
       screen.queryByText(/PrivateDeploymentAlertTitle/),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /AccessToken/ }),
+      screen.queryByRole('button', { name: /accessToken/i }),
     ).not.toBeInTheDocument();
   });
 });
