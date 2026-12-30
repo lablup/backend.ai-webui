@@ -26,6 +26,18 @@ export const getErrorCode = (error: unknown): string | undefined => {
   return typeof code === 'string' ? code : undefined;
 };
 
+/** What the server said in an error Relay caught for an `@catch` field. */
+export const getCaughtErrorMessage = (error: unknown): string | undefined => {
+  // Relay drops `message` from it; RelayEnvironment keeps a copy.
+  const caught = error as
+    { message?: string; extensions?: { rawErrorMessage?: string } } | undefined;
+  return (
+    caught?.extensions?.rawErrorMessage ??
+    caught?.message ??
+    getErrorCode(caught)
+  );
+};
+
 /** Reads `<target>_<action>_forbidden`; `undefined` for any other code. */
 export const parseForbiddenCode = (
   code: string | undefined,

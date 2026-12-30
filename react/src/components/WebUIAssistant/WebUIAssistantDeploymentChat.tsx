@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { WebUIAssistantDeploymentChatQuery } from '../../__generated__/WebUIAssistantDeploymentChatQuery.graphql';
-import { getErrorCode } from '../../helper/forbiddenError';
+import { getCaughtErrorMessage } from '../../helper/forbiddenError';
 import { ingressAccessOf } from '../../helper/ingressTokenFetch';
 import WebUIAssistantChat from './WebUIAssistantChat';
 import { deploymentBaseURL } from './webUIAssistantPrompt';
@@ -49,13 +49,6 @@ const WebUIAssistantDeploymentChat: React.FC<
     { fetchPolicy: 'network-only', fetchKey },
   );
   const value = deployment.ok ? deployment.value : null;
-  // Relay drops `message` from a caught error; RelayEnvironment keeps a copy.
-  const readError = deployment.ok
-    ? undefined
-    : (deployment.errors[0] as {
-        message?: string;
-        extensions?: { rawErrorMessage?: string };
-      });
   const baseURL = value?.url ? deploymentBaseURL(value.url) : undefined;
 
   if (!baseURL) {
@@ -73,9 +66,7 @@ const WebUIAssistantDeploymentChat: React.FC<
           title={
             deployment.ok
               ? t('webuiAssistant.NoEndpointURL')
-              : (readError?.extensions?.rawErrorMessage ??
-                readError?.message ??
-                getErrorCode(readError) ??
+              : (getCaughtErrorMessage(deployment.errors[0]) ??
                 t('dialog.ErrorOccurred'))
           }
         />
