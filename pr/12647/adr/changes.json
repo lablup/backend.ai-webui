@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "refactor/gh-11969-ingress-gateway-screens",
   "baseSha": "d1e17cc5793c31e48124c5771f8e32685db3855b",
-  "headSha": "daa1624113642f090d24451213c9e6c82abbf998",
+  "headSha": "9a0ecc1f681ea056681d7183736e517fb98b0c9b",
   "adrs": [
     {
       "id": "0021",
