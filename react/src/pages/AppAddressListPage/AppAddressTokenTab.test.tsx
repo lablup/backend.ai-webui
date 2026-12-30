@@ -960,17 +960,18 @@ describe('AppAddressListPage, issuing an access token', () => {
 
   it('does not take a failed permission read for no permission', async () => {
     renderPage({ tokens: [], permissionsFail: true });
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'appAddress.CreateToken' }),
-    );
+    const dialog = await openIssueDialog();
 
-    // The error reaches the boundary around the page, the router's here.
+    // The app field shows the error; the dialog and the page stay.
     expect(
-      await screen.findByText('Unexpected Application Error!'),
+      await dialog.findByText('errorBoundary.Title', NOT_ANNOUNCED),
     ).toBeInTheDocument();
     expect(
       screen.queryByText('appAddress.NoUpdateOnApp'),
     ).not.toBeInTheDocument();
+    expect(
+      dialog.getByRole('button', { name: 'button.Create' }),
+    ).toBeInTheDocument();
   });
 
   it('keeps the app and the expiry when the server refuses', async () => {
