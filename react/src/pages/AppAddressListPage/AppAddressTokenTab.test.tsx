@@ -153,7 +153,7 @@ const renderPage = (
             },
           },
         };
-      case 'AppAddressTokenTablePermissionsQuery':
+      case 'useAppUpdatePermissionsQuery':
         if (state.permissionsFail) {
           return {
             data: null,
@@ -589,7 +589,7 @@ describe('AppAddressListPage, access tokens tab', () => {
     await openTab('tokens');
 
     await waitFor(() =>
-      expect(reads('AppAddressTokenTablePermissionsQuery')).toHaveLength(2),
+      expect(reads('useAppUpdatePermissionsQuery')).toHaveLength(2),
     );
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(await deleteButtonOf('token-1')).toBeInTheDocument();
@@ -611,7 +611,7 @@ describe('AppAddressListPage, access tokens tab', () => {
     await deleteToken('token-1');
 
     await waitFor(() =>
-      expect(reads('AppAddressTokenTablePermissionsQuery')).toHaveLength(2),
+      expect(reads('useAppUpdatePermissionsQuery')).toHaveLength(2),
     );
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(tableText('token-1')).not.toBeInTheDocument();
@@ -619,6 +619,26 @@ describe('AppAddressListPage, access tokens tab', () => {
     expect(
       screen.queryByText('errorBoundary.Title', NOT_ANNOUNCED),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows an error when the permissions of the apps of another page fail to be read', async () => {
+    const { router, state } = renderPage({
+      tokens: [{ fieldId: 'token-1', ingressId: 'app-1' }],
+      totalCount: 20,
+    });
+    await deleteButtonOf('token-1');
+
+    state.permissionsFail = true;
+    state.tokens = [{ fieldId: 'token-11', ingressId: 'app-2' }];
+    await act(() =>
+      router.navigate(
+        '/project/default/app-addresses?tab=access-tokens&current=2',
+      ),
+    );
+
+    expect(
+      await screen.findByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).toBeInTheDocument();
   });
 
   it('draws no token of the project left while the next one is read', async () => {

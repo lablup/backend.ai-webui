@@ -20,4 +20,4 @@
 - Lists `Project.ingressAccessTokens`, one kind at a time (`?tokenUse=`, default `shared`, filter `hasUser`), sorted by expiry or creation, newest first by default.
 - The app and its addresses are the token's `ingress`; the first address not `RELEASING` is linked, the rest counted. Target names are read by `hooks/useAppTargetNames`, as on the addresses tab.
 - Delete shows only for apps the caller holds `UPDATE` on (`myHeldPermissions`, one item per app of the page); a token with no expiry cannot be deleted.
-- A failed first read of the tokens or the permissions shows an error; a failed read again keeps the table and reads again.
+- A failed first read of the tokens or the permissions shows an error; a failed read again keeps the table and reads again. The permissions are read by `hooks/useAppUpdatePermissions`: an earlier answer stands only when it covers every app on screen.

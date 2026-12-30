@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1063e064f376503fd8e39684d38384ef>>
+ * @generated SignedSource<<729534ac69fd03602e551e0ec1094781>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,19 +18,19 @@ export type HeldPermissionQueryInput = {
   scopeId: string;
   scopeType: string;
 };
-export type AppAddressTokenTablePermissionsQuery$variables = {
+export type useAppUpdatePermissionsQuery$variables = {
   input: MyHeldPermissionsInput;
 };
-export type AppAddressTokenTablePermissionsQuery$data = {
+export type useAppUpdatePermissionsQuery$data = {
   readonly myHeldPermissions: {
     readonly items: ReadonlyArray<{
       readonly permissions: ReadonlyArray<PermissionBit>;
     }>;
   };
 };
-export type AppAddressTokenTablePermissionsQuery = {
-  response: AppAddressTokenTablePermissionsQuery$data;
-  variables: AppAddressTokenTablePermissionsQuery$variables;
+export type useAppUpdatePermissionsQuery = {
+  response: useAppUpdatePermissionsQuery$data;
+  variables: useAppUpdatePermissionsQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -83,7 +83,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "AppAddressTokenTablePermissionsQuery",
+    "name": "useAppUpdatePermissionsQuery",
     "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
@@ -92,20 +92,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "AppAddressTokenTablePermissionsQuery",
+    "name": "useAppUpdatePermissionsQuery",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "63710e713c3bef3d41650af49bcc974d",
+    "cacheID": "61b7c68713bb911a1a7c2852b2ff613a",
     "id": null,
     "metadata": {},
-    "name": "AppAddressTokenTablePermissionsQuery",
+    "name": "useAppUpdatePermissionsQuery",
     "operationKind": "query",
-    "text": "query AppAddressTokenTablePermissionsQuery(\n  $input: MyHeldPermissionsInput!\n) {\n  myHeldPermissions(input: $input) {\n    items {\n      permissions\n    }\n  }\n}\n"
+    "text": "query useAppUpdatePermissionsQuery(\n  $input: MyHeldPermissionsInput!\n) {\n  myHeldPermissions(input: $input) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c48f4f4b479fdb16516da645f9d048c2";
+(node as any).hash = "9a2a652280fdbd5805dd6f9d6626b65a";
 
 export default node;
