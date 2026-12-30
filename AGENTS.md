@@ -92,7 +92,7 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 
 ## Core Guidelines
 
-### React Essentials (detail: `.github/instructions/react.instructions.md`, auto-loaded via applyTo)
+### React Essentials (detail: `.github/instructions/react.instructions.md`)
 
 - The React Compiler compiles every component and hook in its default infer mode (ADR 0061): write no `'use memo'` directive, and start a body that must stay uncompiled with `'use no memo'` and its reason.
 - Use `BAIButton` `action` prop for async operations (auto loading state). Reach for Astryx first, then a `BAI*` wrapper when it adds real behaviour; never introduce a new Ant Design import.
@@ -135,7 +135,13 @@ nearest existing sibling component.
 
 When terms disagree, precedence is: (1) the live UI i18n label in `resources/i18n/{lang}.json`, (2) `terminology.json`, (3) `DOCUMENTATION-STYLE-GUIDE.md`. The higher-precedence source wins; fix the lower one to match (or open an FR to change the label). See `packages/backend.ai-webui-docs/TERMINOLOGY.md` for the term owner, new-term gate, and the atomic rename/deprecation checklist.
 
-### Auto-Applied Instructions (loaded when editing matching files)
+### Instruction Files (read before editing matching files)
+
+`.github/instructions/` holds the project's deltas per area. How a file reaches an agent depends on the agent:
+
+- **GitHub Copilot** applies a file to the paths in its `applyTo` front matter.
+- **Claude Code** does not read `applyTo`. The path-scoped rule `.claude/rules/instruction-files.md` loads when a matching file is opened and tells the session to read the instruction file.
+- **Any other agent** reads the file for the paths below before editing them.
 
 - `react.instructions.md` → `react/**/*.tsx,react/**/*.ts,packages/backend.ai-ui/src/**/*.tsx,packages/backend.ai-ui/src/**/*.ts`
 - `storybook.instructions.md` → `packages/backend.ai-ui/**/*.stories.tsx,packages/backend.ai-ui/**/*.stories.ts`
