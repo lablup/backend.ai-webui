@@ -37,12 +37,14 @@ interface IngressGroupDeleteModalProps extends Omit<
 > {
   ingressGroupFrgmt: IngressGroupDeleteModalFragment$key;
   onRequestClose: () => void;
+  onViewAddresses: () => void;
   onDeleted: () => void;
 }
 
 const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
   ingressGroupFrgmt,
   onRequestClose,
+  onViewAddresses,
   onDeleted,
   ...modalProps
 }) => {
@@ -96,11 +98,19 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
       <BAIModal
         {...modalProps}
         title={t('ingressGroup.CannotDelete', { name: group.name })}
+        cancelText={t('button.Close')}
+        okText={t('ingressGroup.ViewAddresses')}
+        // Only addresses have somewhere to go from here.
         footer={
-          <BAIFlex justify="end">
-            <BAIButton onClick={onRequestClose}>{t('button.Close')}</BAIButton>
-          </BAIFlex>
+          addressCount > 0 ? undefined : (
+            <BAIFlex justify="end">
+              <BAIButton onClick={onRequestClose}>
+                {t('button.Close')}
+              </BAIButton>
+            </BAIFlex>
+          )
         }
+        onOk={onViewAddresses}
         onCancel={onRequestClose}
       >
         <BAIFlex direction="column" align="start" gap="xs">

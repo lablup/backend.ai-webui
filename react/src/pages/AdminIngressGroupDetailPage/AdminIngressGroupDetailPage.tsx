@@ -5,10 +5,12 @@
 import type { AdminIngressGroupDetailPageDeleteCheckQuery } from '../../__generated__/AdminIngressGroupDetailPageDeleteCheckQuery.graphql';
 import type { AdminIngressGroupDetailPageQuery } from '../../__generated__/AdminIngressGroupDetailPageQuery.graphql';
 import { App } from '../../app-shim';
+import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import { buildPath } from '../../helper/pathBuilder';
 import { useWebUINavigate } from '../../hooks';
 import IngressGroupSettingModal from '../AdminIngressGroupListPage/components/IngressGroupSettingModal';
 import { formatPorts } from '../AdminIngressGroupListPage/helper/ingressGroupRules';
+import IngressGroupAddressList from './components/IngressGroupAddressList';
 import IngressGroupDeleteModal from './components/IngressGroupDeleteModal';
 import { Heading } from '@lablup/ui-common/Heading';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -20,6 +22,8 @@ import {
   BAIFetchKeyButton,
   BAIFlex,
   BAIMetadataList,
+  BAISkeleton,
+  BAITabCountBadge,
   BAIUnmountAfterClose,
   isValidUUID,
   useErrorMessageResolver,
@@ -28,7 +32,7 @@ import {
   INITIAL_FETCH_KEY,
 } from 'backend.ai-ui';
 import { PencilIcon, Trash2 } from 'lucide-react';
-import { useDeferredValue } from 'react';
+import { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
@@ -51,6 +55,9 @@ const AdminIngressGroupDetailPage: React.FC = () => {
     : null;
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
+  // An edit can change the states of the addresses, which its response lacks.
+  const [addressFetchKey, updateAddressFetchKey] = useFetchKey();
+  const deferredAddressFetchKey = useDeferredValue(addressFetchKey);
   const [isEditing, { toggle: toggleEdit }] = useToggle(false);
   const [isDeleting, { toggle: toggleDelete }] = useToggle(false);
 
@@ -90,6 +97,9 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           tcpPorts
           allowedClientIps
           isDefault
+          addressCount: ingressFrontends {
+            totalCount
+          }
           ...IngressGroupSettingModalFragment
           ...IngressGroupDeleteModalFragment
         }
@@ -164,11 +174,45 @@ const AdminIngressGroupDetailPage: React.FC = () => {
         </BAIMetadataList>
       </BAICard>
 
+      <BAICard
+        id="ingress-group-addresses"
+        activeTabKey="addresses"
+        tabList={[
+          {
+            key: 'addresses',
+            label: t('ingressGroup.Addresses'),
+            endContent: (
+              <BAITabCountBadge
+                count={ingressGroup.addressCount.totalCount}
+                selected
+              />
+            ),
+          },
+        ]}
+      >
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <IngressGroupAddressList
+              ingressGroupId={ingressGroup.entityId}
+              fetchKey={
+                deferredFetchKey === INITIAL_FETCH_KEY &&
+                deferredAddressFetchKey === INITIAL_FETCH_KEY
+                  ? ''
+                  : `${deferredFetchKey}/${deferredAddressFetchKey}`
+              }
+            />
+          </Suspense>
+        </BAIErrorBoundary>
+      </BAICard>
+
       <BAIUnmountAfterClose>
         <IngressGroupSettingModal
           open={isEditing}
           ingressGroupFrgmt={ingressGroup}
-          onRequestClose={toggleEdit}
+          onRequestClose={(success) => {
+            toggleEdit();
+            if (success) updateAddressFetchKey();
+          }}
         />
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
@@ -176,6 +220,12 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           open={isDeleting}
           ingressGroupFrgmt={ingressGroup}
           onRequestClose={toggleDelete}
+          onViewAddresses={() => {
+            toggleDelete();
+            document
+              .getElementById('ingress-group-addresses')
+              ?.scrollIntoView({ behavior: 'smooth' });
+          }}
           onDeleted={() => webuiNavigate(buildPath('admin', 'ingress-groups'))}
         />
       </BAIUnmountAfterClose>

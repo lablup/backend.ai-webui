@@ -2359,6 +2359,7 @@
     "UsesSSL": "Używa SSL"
   },
   "ingressGroup": {
+    "Address": "Adres",
     "Addresses": "Adresy",
     "AllowedClientIps": "Dozwolone adresy IP klientów",
     "AllowedClientIpsHelp": "Puste oznacza brak ograniczeń. Dotyczy tylko adresów w trybie portów.",
@@ -2376,6 +2377,7 @@
     "DeleteHasIngress": "W tej grupie jest jeszcze zarejestrowany ingress. Najpierw go usuń.",
     "DeleteIngressGroup": "Usuń grupę ingress",
     "Deleted": "Usunięto grupę ingress.",
+    "Deployment": "Wdrożenie",
     "DetailTitle": "Szczegóły grupy ingress",
     "Domain": "Domena",
     "DomainChangeDescription": "Dotychczasowe adresy przestaną działać. Tokeny dostępu zostaną zachowane.",
@@ -2395,6 +2397,7 @@
     "NameTaken": "Ta nazwa jest już używana.",
     "NameTooLong": "Nazwa może mieć do {{max}} znaków.",
     "Network": "Sieć",
+    "NoAddress": "Brak adresu",
     "NoRestriction": "Bez ograniczeń",
     "NotFound": "Nie znaleziono grupy ingress.",
     "NotSet": "Nie ustawiono",
@@ -2403,6 +2406,7 @@
     "PortError_limit": "Za dużo portów: do 64 łącznie z 443.",
     "PortError_range": "Port musi być z zakresu od 1 do 65535.",
     "PortError_tcp443": "Port 443 nie może być portem TCP.",
+    "PortNumber": "port {{port}}",
     "PortsHelp": "Porty oddziel przecinkami; zakres zapisz jako 10000-10010. Do 64 portów łącznie z 443. Port 443 nie może być portem TCP.",
     "Public": "Publiczna",
     "Purpose": "Przeznaczenie",
@@ -2410,9 +2414,17 @@
     "PurposeHelp": "Nie można zmienić po utworzeniu. Do grupy publicznej dostęp ma każdy.",
     "RegistrationRequired": "Wymagana rejestracja",
     "SearchByName": "Szukaj po nazwie",
+    "Session": "Sesja",
     "SetAsDefault": "Ustaw jako domyślną dla „{{purpose}}”",
+    "State_APPLIED": "Zastosowano",
+    "State_FAILED": "Niepowodzenie",
+    "State_PENDING": "Oczekuje",
+    "State_RELEASING": "Zwalnianie",
+    "Status": "Stan",
+    "Target": "Cel",
     "TcpPorts": "Porty TCP",
-    "Updated": "Zaktualizowano grupę ingress."
+    "Updated": "Zaktualizowano grupę ingress.",
+    "ViewAddresses": "Pokaż adresy"
   },
   "inputLimit": {
     "4to32chars": "(4~32 znaki)",

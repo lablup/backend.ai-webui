@@ -2360,6 +2360,7 @@
     "UsesSSL": "SSL 사용"
   },
   "ingressGroup": {
+    "Address": "주소",
     "Addresses": "주소",
     "AllowedClientIps": "허용된 IP",
     "AllowedClientIpsHelp": "비워 두면 제한하지 않습니다. 포트 모드의 주소에만 적용합니다.",
@@ -2377,6 +2378,7 @@
     "DeleteHasIngress": "이 group 에 등록된 ingress 가 있습니다. ingress 를 삭제한 뒤 삭제하세요.",
     "DeleteIngressGroup": "ingress group 삭제",
     "Deleted": "ingress group 을 삭제했습니다.",
+    "Deployment": "배포",
     "DetailTitle": "ingress group 상세",
     "Domain": "도메인",
     "DomainChangeDescription": "이전 주소로는 접근할 수 없게 됩니다. 접근 토큰은 유지됩니다.",
@@ -2396,6 +2398,7 @@
     "NameTaken": "이미 사용 중인 이름입니다.",
     "NameTooLong": "이름은 {{max}}자까지 입력할 수 있습니다.",
     "Network": "망",
+    "NoAddress": "주소 없음",
     "NoRestriction": "제한 없음",
     "NotFound": "ingress group 을 찾을 수 없습니다.",
     "NotSet": "설정하지 않음",
@@ -2404,6 +2407,7 @@
     "PortError_limit": "포트가 너무 많습니다. 443 을 포함해 64개까지입니다.",
     "PortError_range": "포트는 1부터 65535까지입니다.",
     "PortError_tcp443": "443 은 TCP 포트가 될 수 없습니다.",
+    "PortNumber": "{{port}} 포트",
     "PortsHelp": "포트는 쉼표로 구분하고 범위는 10000-10010 처럼 씁니다. 443 을 포함해 64개까지이며 443 은 TCP 포트가 될 수 없습니다.",
     "Public": "공개",
     "Purpose": "용도",
@@ -2411,9 +2415,17 @@
     "PurposeHelp": "생성한 뒤에는 바꿀 수 없습니다. 공개는 누구나 접근할 수 있습니다.",
     "RegistrationRequired": "등록 필요",
     "SearchByName": "이름 검색",
+    "Session": "세션",
     "SetAsDefault": "{{purpose}} 용도의 기본으로 지정",
+    "State_APPLIED": "반영됨",
+    "State_FAILED": "실패",
+    "State_PENDING": "대기 중",
+    "State_RELEASING": "해제 중",
+    "Status": "상태",
+    "Target": "대상",
     "TcpPorts": "TCP 포트",
-    "Updated": "ingress group 을 수정했습니다."
+    "Updated": "ingress group 을 수정했습니다.",
+    "ViewAddresses": "주소 보기"
   },
   "inputLimit": {
     "4to32chars": "(4~32자)",

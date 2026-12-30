@@ -2361,6 +2361,7 @@
     "UsesSSL": "Menggunakan SSL"
   },
   "ingressGroup": {
+    "Address": "Alamat",
     "Addresses": "Alamat",
     "AllowedClientIps": "IP klien yang diizinkan",
     "AllowedClientIpsHelp": "Kosong berarti tanpa batasan. Hanya berlaku untuk alamat dalam mode port.",
@@ -2378,6 +2379,7 @@
     "DeleteHasIngress": "Grup ini masih memiliki ingress terdaftar. Hapus terlebih dahulu.",
     "DeleteIngressGroup": "Hapus grup ingress",
     "Deleted": "Grup ingress dihapus.",
+    "Deployment": "Deployment",
     "DetailTitle": "Detail grup ingress",
     "Domain": "Domain",
     "DomainChangeDescription": "Alamat sebelumnya tidak dapat digunakan lagi. Token akses dipertahankan.",
@@ -2397,6 +2399,7 @@
     "NameTaken": "Nama ini sudah digunakan.",
     "NameTooLong": "Nama maksimal {{max}} karakter.",
     "Network": "Jaringan",
+    "NoAddress": "Tanpa alamat",
     "NoRestriction": "Tanpa batasan",
     "NotFound": "Grup ingress tidak ditemukan.",
     "NotSet": "Belum diatur",
@@ -2405,6 +2408,7 @@
     "PortError_limit": "Terlalu banyak port: maksimal 64 termasuk 443.",
     "PortError_range": "Port harus antara 1 dan 65535.",
     "PortError_tcp443": "443 tidak dapat menjadi port TCP.",
+    "PortNumber": "port {{port}}",
     "PortsHelp": "Pisahkan port dengan koma; rentang ditulis 10000-10010. Maksimal 64 port termasuk 443. 443 tidak dapat menjadi port TCP.",
     "Public": "Publik",
     "Purpose": "Tujuan",
@@ -2412,9 +2416,17 @@
     "PurposeHelp": "Tidak dapat diubah setelah dibuat. Siapa pun dapat mengakses grup publik.",
     "RegistrationRequired": "Perlu didaftarkan",
     "SearchByName": "Cari berdasarkan nama",
+    "Session": "Sesi",
     "SetAsDefault": "Jadikan default untuk \"{{purpose}}\"",
+    "State_APPLIED": "Diterapkan",
+    "State_FAILED": "Gagal",
+    "State_PENDING": "Menunggu",
+    "State_RELEASING": "Sedang dilepas",
+    "Status": "Status",
+    "Target": "Target",
     "TcpPorts": "Port TCP",
-    "Updated": "Grup ingress diperbarui."
+    "Updated": "Grup ingress diperbarui.",
+    "ViewAddresses": "Lihat alamat"
   },
   "inputLimit": {
     "4to32chars": "(4~32 karakter)",

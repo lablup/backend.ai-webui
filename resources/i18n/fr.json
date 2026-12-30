@@ -2359,6 +2359,7 @@
     "UsesSSL": "Utilise SSL"
   },
   "ingressGroup": {
+    "Address": "Adresse",
     "Addresses": "Adresses",
     "AllowedClientIps": "IP clientes autorisées",
     "AllowedClientIpsHelp": "Vide signifie aucune restriction. S'applique uniquement aux adresses en mode port.",
@@ -2376,6 +2377,7 @@
     "DeleteHasIngress": "Un ingress est encore enregistré dans ce groupe. Supprimez-le d'abord.",
     "DeleteIngressGroup": "Supprimer le groupe d'ingress",
     "Deleted": "Groupe d'ingress supprimé.",
+    "Deployment": "Déploiement",
     "DetailTitle": "Détails du groupe d'ingress",
     "Domain": "Domaine",
     "DomainChangeDescription": "Les anciennes adresses ne seront plus accessibles. Les jetons d'accès sont conservés.",
@@ -2395,6 +2397,7 @@
     "NameTaken": "Ce nom est déjà utilisé.",
     "NameTooLong": "Le nom peut contenir jusqu'à {{max}} caractères.",
     "Network": "Réseau",
+    "NoAddress": "Aucune adresse",
     "NoRestriction": "Aucune restriction",
     "NotFound": "Le groupe d'ingress est introuvable.",
     "NotSet": "Non défini",
@@ -2403,6 +2406,7 @@
     "PortError_limit": "Trop de ports : jusqu'à 64, 443 compris.",
     "PortError_range": "Un port doit être compris entre 1 et 65535.",
     "PortError_tcp443": "443 ne peut pas être un port TCP.",
+    "PortNumber": "port {{port}}",
     "PortsHelp": "Séparez les ports par des virgules ; une plage s'écrit 10000-10010. Jusqu'à 64 ports, 443 compris. 443 ne peut pas être un port TCP.",
     "Public": "Public",
     "Purpose": "Usage",
@@ -2410,9 +2414,17 @@
     "PurposeHelp": "Non modifiable après la création. Un groupe public est accessible à tous.",
     "RegistrationRequired": "Enregistrement requis",
     "SearchByName": "Rechercher par nom",
+    "Session": "Session",
     "SetAsDefault": "Définir par défaut pour « {{purpose}} »",
+    "State_APPLIED": "Appliquée",
+    "State_FAILED": "Échec",
+    "State_PENDING": "En attente",
+    "State_RELEASING": "Libération en cours",
+    "Status": "État",
+    "Target": "Cible",
     "TcpPorts": "Ports TCP",
-    "Updated": "Groupe d'ingress mis à jour."
+    "Updated": "Groupe d'ingress mis à jour.",
+    "ViewAddresses": "Voir les adresses"
   },
   "inputLimit": {
     "4to32chars": "(4 ~ 32 caractères)",

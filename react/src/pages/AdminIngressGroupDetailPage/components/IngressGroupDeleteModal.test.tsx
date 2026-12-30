@@ -44,6 +44,7 @@ const Harness = ({ afterClose }: { afterClose: () => void }) => {
       ingressGroupFrgmt={ingressGroup!}
       onRequestClose={() => setOpen(false)}
       onDeleted={() => {}}
+      onViewAddresses={() => {}}
       afterClose={afterClose}
     />
   );
