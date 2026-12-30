@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { FluentEmojiIcon } from '../../components/FluentEmojiIcon';
 import { useWebUINavigate } from '../../hooks';
 import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import './AIAgentPage.css';
 import AgentEditorModal from './components/AgentEditorModal';
+import { FluentEmojiIcon } from './components/FluentEmojiIcon';
 import { Button } from '@lablup/ui-common/Button';
 import {
   DropdownMenu,

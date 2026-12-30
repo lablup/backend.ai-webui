@@ -4,14 +4,14 @@
  */
 import '../../../__test__/matchMedia.mock.js';
 import ChatPageQuery from '../../__generated__/ChatPageQuery.graphql';
-import type { ChatHistoryData } from '../../components/Chat/ChatHistory';
 import type { ChatData } from '../../components/Chat/ChatModel';
+import ChatPage, { EditableChatTitle } from './ChatPage';
+import type { ChatHistoryData } from './components/Chat/ChatHistory';
 import {
   createChatHistoryStore,
   getChatHistoryOwner,
   getChatHistoryStore,
-} from '../../components/Chat/chatHistoryStore';
-import ChatPage, { EditableChatTitle } from './ChatPage';
+} from './components/Chat/chatHistoryStore';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -30,7 +30,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock('../../components/Chat/ChatCard', () => ({
+vi.mock('./components/Chat/ChatCard', () => ({
   default: ({ chat }: { chat: ChatData }) => (
     <>
       <span>{chat.provider.deploymentId}</span>

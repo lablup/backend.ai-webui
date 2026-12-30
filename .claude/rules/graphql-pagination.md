@@ -1,3 +1,13 @@
+---
+description: Use exactly one pagination mode per connection, first/after, last/before or limit/offset
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+  - "data/schema.graphql"
+  - "e2e/**/*.ts"
+  - "e2e-agent/**/*.ts"
+---
+
 # GraphQL Pagination Argument Mode Rule
 
 A GraphQL connection field exposes up to **three mutually-exclusive pagination
