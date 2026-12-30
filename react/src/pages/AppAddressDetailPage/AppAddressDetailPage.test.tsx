@@ -68,7 +68,10 @@ const resolvePending = async (
 
 const renderPage = async (
   initial: PageState = {},
-  { tab = 'overview' }: { tab?: string } = {},
+  {
+    tab = 'overview',
+    isDetailPending = false,
+  }: { tab?: string; isDetailPending?: boolean } = {},
 ) => {
   const environment = createMockEnvironment();
   const state = {
@@ -128,7 +131,8 @@ const renderPage = async (
       Session: () => ({ name: 'notebook' }),
       HeldPermission: () => ({ permissions: state.permissions }),
     });
-    return state.isGroupReadable
+    return state.isGroupReadable ||
+      !('ingressGatewayGroup' in (payload.data ?? {}))
       ? payload
       : {
           data: { ...payload.data, ingressGatewayGroup: null },
@@ -152,8 +156,21 @@ const renderPage = async (
     </RelayEnvironmentProvider>,
   );
   await resolvePending(environment, 'AppAddressDetailPageQuery', resolvePage);
-  if (!state.isMissing) {
-    await resolvePending(environment, 'AppAddressDetailQuery', resolveDetail);
+  if (!state.isMissing && !isDetailPending) {
+    await resolvePending(
+      environment,
+      tab === 'overview'
+        ? 'AppAddressOverviewQuery'
+        : 'AppAddressIngressGatewayTabQuery',
+      resolveDetail,
+    );
+    if (state.entityType === 'deployment') {
+      await resolvePending(
+        environment,
+        'AppAddressActionsQuery',
+        resolveDetail,
+      );
+    }
   }
   return { environment, state, resolvePage, resolveDetail };
 };
@@ -496,4 +513,36 @@ describe('AppAddressDetailPage', () => {
       (await screen.findAllByText('ingressGatewayGroup.State_APPLIED')).length,
     ).toBeGreaterThan(0);
   }, 20000);
+
+  it('shows the title and the tabs while the tab reads', async () => {
+    await renderPage({}, { isDetailPending: true });
+
+    expect(await screen.findByRole('heading')).toHaveTextContent('qwen3-chat');
+    expect(
+      screen.getByText('ingressGatewayGroup.State_APPLIED'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'deployment.tab.Overview' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: 'ingressGatewayGroup.IngressGateways',
+      }),
+    ).toBeInTheDocument();
+    // The body is still a skeleton, and the permission is not known yet.
+    expect(
+      screen.queryByText('ingressGatewayGroup.Target'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /button.Edit/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("names the app of a session's address as an app", async () => {
+    await renderPage({ entityType: 'session' });
+
+    expect(await screen.findByText('jupyter')).toBeInTheDocument();
+    expect(screen.getByText('appAddress.App')).toBeInTheDocument();
+    expect(screen.queryByText('appAddress.TargetPort')).not.toBeInTheDocument();
+  });
 });

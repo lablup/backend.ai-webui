@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AppAddressIngressGatewayTabQuery } from '../../../__generated__/AppAddressIngressGatewayTabQuery.graphql';
 import type { AppAddressIngressGatewayTab_frontend$key } from '../../../__generated__/AppAddressIngressGatewayTab_frontend.graphql';
-import type { AppAddressIngressGatewayTab_group$key } from '../../../__generated__/AppAddressIngressGatewayTab_group.graphql';
 import { formatPorts } from '../../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
 import { HTTPS_DEFAULT_PORT } from '../helper/ports';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -11,17 +11,15 @@ import { Token } from '@lablup/ui-common/Token';
 import { BAIFlex, BAIMetadataList, BAIText } from 'backend.ai-ui';
 import { uniq } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 interface AppAddressIngressGatewayTabProps {
   frontendFrgmt: AppAddressIngressGatewayTab_frontend$key;
-  /** `null` or `undefined` when the group cannot be read. */
-  ingressGatewayGroupFrgmt?: AppAddressIngressGatewayTab_group$key | null;
 }
 
 const AppAddressIngressGatewayTab: React.FC<
   AppAddressIngressGatewayTabProps
-> = ({ frontendFrgmt, ingressGatewayGroupFrgmt }) => {
+> = ({ frontendFrgmt }) => {
   'use memo';
   const { t } = useTranslation();
 
@@ -29,6 +27,7 @@ const AppAddressIngressGatewayTab: React.FC<
     graphql`
       fragment AppAddressIngressGatewayTab_frontend on IngressFrontend {
         entityType
+        ingressGatewayGroupId
         ingressGatewayGroupName
         ingressGatewayGroupPurpose
         ingressGatewayGroupNetwork
@@ -36,17 +35,21 @@ const AppAddressIngressGatewayTab: React.FC<
     `,
     frontendFrgmt,
   );
-  const group = useFragment(
-    graphql`
-      fragment AppAddressIngressGatewayTab_group on IngressGatewayGroup {
-        wildcardDomain
-        httpsPorts
-        tcpPorts
-        allowedClientIps
-      }
-    `,
-    ingressGatewayGroupFrgmt,
-  );
+  const { ingressGatewayGroup: group } =
+    useLazyLoadQuery<AppAddressIngressGatewayTabQuery>(
+      graphql`
+        query AppAddressIngressGatewayTabQuery($groupId: UUID!) {
+          ingressGatewayGroup(id: $groupId) @catch(to: NULL) {
+            wildcardDomain
+            httpsPorts
+            tcpPorts
+            allowedClientIps
+          }
+        }
+      `,
+      { groupId: frontend.ingressGatewayGroupId },
+      { fetchPolicy: 'store-and-network' },
+    );
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">

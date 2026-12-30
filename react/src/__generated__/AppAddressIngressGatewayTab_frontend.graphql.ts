@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4b459a02df29102e1a0066e0b6eb41f0>>
+ * @generated SignedSource<<8d7dc8d4a46654173108810b86213c80>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,7 @@ export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future a
 import { FragmentRefs } from "relay-runtime";
 export type AppAddressIngressGatewayTab_frontend$data = {
   readonly entityType: string;
+  readonly ingressGatewayGroupId: string;
   readonly ingressGatewayGroupName: string;
   readonly ingressGatewayGroupNetwork: IngressGatewayGroupNetwork;
   readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
@@ -35,6 +36,13 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "entityType",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ingressGatewayGroupId",
       "storageKey": null
     },
     {
@@ -63,6 +71,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "f55502b9c98bac1476c7e54f73cf5f64";
+(node as any).hash = "1c7746cf5f4445e6e87fbf7906192c93";
 
 export default node;
