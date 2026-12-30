@@ -48,13 +48,39 @@ import {
   BAIFlex,
   BAILogger,
   useBAILogger,
+  useErrorMessageResolver,
   useEventNotStable,
   useUpdatableState,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
+
+const chatCardQuery = graphql`
+  query ChatCardQuery($deploymentId: UUID!) {
+    deployment(id: $deploymentId) @catch {
+      id
+      entityId
+      url
+      replicaCount
+      desiredReplicaCount
+      ingressFrontends(limit: 100) {
+        items {
+          ingressId
+          url
+          ingressGatewayGroupPurpose
+        }
+      }
+      ...ChatHeader_Deployment
+    }
+  }
+`;
 
 // Astryx `Card` has no `title`/`styles` slots, so the header/body split below
 // is hand-composed; callers pass only `style`.
@@ -228,40 +254,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message: appMessage } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
-    graphql`
-      query ChatCardQuery($deploymentId: UUID!) {
-        deployment(id: $deploymentId) @catch {
-          id
-          entityId
-          url
-          replicaCount
-          desiredReplicaCount
-          ingressFrontends(limit: 100) {
-            items {
-              ingressId
-              url
-              ingressGatewayGroupPurpose
-            }
-          }
-          ...ChatHeader_Deployment
-        }
-      }
-    `,
+    chatCardQuery,
     {
       // The empty string keeps the store-only branch below from issuing a
       // network request.
       deploymentId: chat.provider.deploymentId ?? '',
     },
     {
-      // A refresh reads the address and its purpose again without suspending.
-      fetchKey,
-      fetchPolicy: !chat.provider.deploymentId
-        ? 'store-only'
-        : fetchKey === 'first'
-          ? 'store-or-network'
-          : 'store-and-network',
+      fetchPolicy: chat.provider.deploymentId
+        ? 'store-or-network'
+        : 'store-only',
     },
   );
   const deployment = deploymentResult.deployment.ok
@@ -312,6 +317,20 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     forbidden: t('chatui.NoAppPermission'),
     actingAs: t('chatui.NoTokenWhileActingAs'),
   });
+
+  // Not by refetching the query above: a failed request there replaces the chat
+  // with the error screen. The answer reaches it through the store.
+  const rereadDeployment = () => {
+    if (!chat.provider.deploymentId) return;
+    fetchQuery<ChatCardQuery>(
+      relayEnvironment,
+      chatCardQuery,
+      { deploymentId: chat.provider.deploymentId },
+      { fetchPolicy: 'network-only' },
+    ).subscribe({
+      error: (error: Error) => appMessage.error(getErrorMessage(error)),
+    });
+  };
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -731,6 +750,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                   chat.id,
                   data.token?.trim() || undefined,
                 );
+                rereadDeployment();
                 updateFetchKey();
                 onUpdateChat?.({
                   ...chat,
