@@ -1597,9 +1597,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [narrowEditorView, setNarrowEditorView] = useState<'nav' | 'pane'>(
     'pane',
   );
+  const editPaneRef = useRef<HTMLDivElement>(null);
   const goToEditStep = (step: RevisionEditStep) => {
     setEditStep(step);
     setNarrowEditorView('pane');
+    // The steps share one scroll container: show the next one from its top.
+    requestAnimationFrame(() =>
+      editPaneRef.current?.scrollIntoView?.({ block: 'start' }),
+    );
     if (step !== 'review') return;
     setReviewIssues(undefined);
     customForm.validateFields().then(
@@ -3283,7 +3288,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   }
                 />
               ) : null}
-              <div hidden={isEditNavView} style={{ minWidth: 0 }}>
+              <div
+                ref={editPaneRef}
+                hidden={isEditNavView}
+                style={{ minWidth: 0 }}
+              >
                 {isStepLayout && editStep === 'review' ? (
                   <DeploymentRevisionEditReview
                     changes={settingChanges}
