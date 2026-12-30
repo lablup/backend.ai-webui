@@ -709,6 +709,13 @@ describe('AdminIngressGatewayGroupDetailPage ingress gateways', () => {
     const page = await renderPage({ search: '?current=2' });
     const first = await page.resolve(
       'IngressGatewayGroupIngressGatewayListQuery',
+      // A second page must exist, or the table goes back to the first.
+      {
+        IngressGatewayPage: () => ({
+          totalCount: 11,
+          items: [ingressGateway(11, 'jeju-k8s', 'APPLIED')],
+        }),
+      },
     );
     expect(first.request.variables.offset).toBe(10);
 
