@@ -215,6 +215,30 @@ describe('DeploymentSummaryCard (#12028)', () => {
     ).toBeInTheDocument();
   });
 
+  it('does not count a token that expired within the current minute as valid', async () => {
+    // The query's `now` is the start of the minute, so it still lists this one.
+    renderSummary({
+      accessTokens: { count: 1 },
+      expiringAccessTokens: {
+        edges: [
+          {
+            node: {
+              id: 'token-1',
+              expiresAt: dayjs().subtract(5, 'second').toISOString(),
+            },
+          },
+        ],
+      },
+    });
+
+    expect(
+      await screen.findByText('deployment.summary.ValidTokens:0'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/deployment\.summary\.ValidTokensWithExpiry/),
+    ).not.toBeInTheDocument();
+  });
+
   it('counts valid tokens without an expiry line when none expires soon', async () => {
     renderSummary({
       accessTokens: { count: 1 },

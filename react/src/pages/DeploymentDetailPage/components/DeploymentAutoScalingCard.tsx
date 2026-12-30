@@ -61,6 +61,8 @@ import {
 
 interface DeploymentAutoScalingCardProps {
   deploymentFrgmt: DeploymentAutoScalingCard_deployment$key | null | undefined;
+  /** Changes when the page's refresh button is pressed; the rules are read again. */
+  refreshKey?: string;
 }
 
 /**
@@ -76,6 +78,7 @@ interface DeploymentAutoScalingCardProps {
  */
 const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
   deploymentFrgmt,
+  refreshKey,
 }) => {
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
@@ -126,6 +129,7 @@ const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
           deploymentEntityId={deployment.entityId}
           isEndpointDestroying={isEndpointDestroying}
           isOwnedByCurrentUser={isOwnedByCurrentUser}
+          refreshKey={refreshKey}
         />
       </Suspense>
     </BAICard>
@@ -142,6 +146,7 @@ interface DeploymentAutoScalingCardContentProps {
   deploymentEntityId: string;
   isEndpointDestroying: boolean;
   isOwnedByCurrentUser: boolean;
+  refreshKey?: string;
 }
 
 const DeploymentAutoScalingCardContent: React.FC<
@@ -151,6 +156,7 @@ const DeploymentAutoScalingCardContent: React.FC<
   deploymentEntityId,
   isEndpointDestroying,
   isOwnedByCurrentUser,
+  refreshKey,
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -255,7 +261,7 @@ const DeploymentAutoScalingCardContent: React.FC<
     deferredQueryVariables,
     {
       fetchPolicy: 'store-and-network',
-      fetchKey,
+      fetchKey: refreshKey ? `${fetchKey}:${refreshKey}` : fetchKey,
     },
   );
 

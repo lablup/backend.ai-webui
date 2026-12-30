@@ -73,6 +73,8 @@ interface DeploymentAccessTokensCardProps {
   onCreateModalOpenChange?: (open: boolean) => void;
   // Called after a token is created or deleted.
   onTokensChange?: () => void;
+  /** Changes when the page's refresh button is pressed; the tokens are read again. */
+  refreshKey?: string;
   cardRef?: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -82,6 +84,7 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
   isOwnedByCurrentUser = true,
   isDeploymentDestroying = false,
   onTokensChange,
+  refreshKey,
   cardRef,
   ...controlledModalProps
 }) => {
@@ -106,7 +109,11 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
 
   // useDeferredValue schedules Relay re-renders at low priority so the card
   // header stays interactive while the list suspends.
-  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredFetchKey = useDeferredValue(
+    refreshKey && refreshKey !== INITIAL_FETCH_KEY
+      ? `${fetchKey}:${refreshKey}`
+      : fetchKey,
+  );
 
   const deployment = useFragment(
     graphql`

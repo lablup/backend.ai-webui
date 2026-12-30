@@ -26,7 +26,8 @@ import { graphql, useFragment, useMutation } from 'react-relay';
 interface DeploymentHeaderActionsProps {
   deploymentFrgmt: DeploymentHeaderActions_deployment$key;
   isPendingRefetch: boolean;
-  onRefetch: () => void;
+  /** `isAuto` tells a poll tick from a press of the refresh button. */
+  onRefetch: (info?: { isAuto: boolean }) => void;
   /** Poll interval (ms) for the page query, or `null` to refresh on click only. */
   autoUpdateDelay?: number | null;
 }
@@ -100,7 +101,7 @@ const DeploymentHeaderActions: React.FC<DeploymentHeaderActionsProps> = ({
         <BAIFetchKeyButton
           loading={isPendingRefetch}
           value=""
-          onChange={onRefetch}
+          onChange={(_fetchKey, info) => onRefetch(info)}
           autoUpdateDelay={autoUpdateDelay}
         />
         <ButtonGroup label={t('general.Control')}>

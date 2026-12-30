@@ -94,7 +94,13 @@ const SEEDED_PRESETS = [
   preset('running-sum', RUNNING, gauge('sum', RUNNING), 300),
   preset('waiting-sum', WAITING, gauge('sum', WAITING), 400),
   preset('success-sum', SUCCESS, rate('sum', SUCCESS), 600, '5m'),
-  preset('latency-avg', LATENCY, rate('avg', `${LATENCY}_sum`), 700, '5m'),
+  preset(
+    'latency-avg',
+    LATENCY,
+    `avg by (\${{group_by}})(rate(${LATENCY}_sum{\${{labels}}}[\${{window}}]) / rate(${LATENCY}_count{\${{labels}}}[\${{window}}]))`,
+    700,
+    '5m',
+  ),
 ];
 
 const series = (...values: Array<string>) => ({
@@ -268,6 +274,21 @@ describe('DeploymentMetricsCard (#12052)', () => {
     expect(screen.getByText('deployment.metrics.Running')).toBeInTheDocument();
     const variables = await resultVariables();
     expect(variables).toMatchObject({ kvCacheOn: false, waitingOn: false });
+  });
+
+  it('still offers the missing preset of a two-metric chart that has no data', async () => {
+    renderCard({
+      presets: SEEDED_PRESETS.filter(({ node }) => node.metricName !== WAITING),
+    });
+
+    expect(
+      await screen.findByText(`deployment.metrics.NoPresetFor: ${WAITING}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: 'prometheusQueryPreset.CreatePreset',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('says so when this deployment reports no series, instead of an empty axis', async () => {

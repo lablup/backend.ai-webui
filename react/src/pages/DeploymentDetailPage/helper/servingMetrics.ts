@@ -13,6 +13,8 @@ export type ServingMetricKey =
 
 interface ServingMetric {
   readonly metricName: string;
+  /** Names other runtime versions export the same metric under. */
+  readonly otherMetricNames?: ReadonlyArray<string>;
   /** How the chart combines the replicas; a preset that aggregates otherwise is a fallback. */
   readonly aggregation: 'sum' | 'max' | 'avg';
   /** Whether a preset's template computes what the chart shows. */
@@ -38,6 +40,8 @@ export const SERVING_METRICS: Readonly<
 > = {
   kvCache: {
     metricName: 'vllm:gpu_cache_usage_perc',
+    // vLLM renamed it; newer versions export only this name.
+    otherMetricNames: ['vllm:kv_cache_usage_perc'],
     aggregation: 'max',
     presetPrefill: gaugePreset(
       'vllm-kv-cache-usage-by-deployment',
@@ -81,6 +85,9 @@ export const SERVING_METRICS: Readonly<
   latency: {
     metricName: 'vllm:e2e_request_latency_seconds',
     aggregation: 'avg',
+    // A histogram; only its sum over its count is a latency.
+    selects: (queryTemplate) =>
+      /_sum\b/.test(queryTemplate) && /_count\b/.test(queryTemplate),
     presetPrefill: {
       name: 'vllm-request-latency-by-deployment',
       metricName: 'vllm:e2e_request_latency_seconds',
@@ -110,12 +117,12 @@ interface ServingMetricPreset {
  */
 export const pickServingMetricPreset = <P extends ServingMetricPreset>(
   presets: ReadonlyArray<P>,
-  { metricName, aggregation, selects }: ServingMetric,
+  { metricName, otherMetricNames = [], aggregation, selects }: ServingMetric,
 ): P | null => {
   const leadsWithAggregation = new RegExp(`^\\s*${aggregation}\\b`);
   const candidates = presets.filter(
     (preset) =>
-      preset.metricName === metricName &&
+      [metricName, ...otherMetricNames].includes(preset.metricName) &&
       preset.options.filterLabels.includes(DEPLOYMENT_ID_LABEL) &&
       LABELS_PLACEHOLDER.test(preset.queryTemplate) &&
       (selects?.(preset.queryTemplate) ?? true),

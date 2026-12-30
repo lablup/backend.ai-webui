@@ -82,6 +82,8 @@ import { useLocation, useParams } from 'react-router-dom';
 // in progress, so the deployment state moves off the "applying" banner once the
 // rollout settles.
 const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
+// The summary and the banners read the page query, so it is polled outside a rollout too.
+const PAGE_POLL_INTERVAL = 15_000;
 
 const tabParser = parseAsStringLiteral([
   'revision',
@@ -213,6 +215,8 @@ const DeploymentDetailPage: React.FC = () => {
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [revisionFetchKey, updateRevisionFetchKey] = useFetchKey();
   const [replicaFetchKey, updateReplicaFetchKey] = useFetchKey();
+  // Bumped by a press of the header's refresh button, for the open tab's list.
+  const [tabRefreshKey, updateTabRefreshKey] = useFetchKey();
   const [
     addRevisionOpen,
     { setLeft: closeAddRevision, setRight: showAddRevision },
@@ -240,6 +244,12 @@ const DeploymentDetailPage: React.FC = () => {
     ? undefined
     : TAB_BY_HASH[hash];
   const currentTab = hashTab ?? tabInUrl;
+  // Leaving the Access Tokens tab unmounts the create modal; its open flag goes with it.
+  const [tabAtLastRender, setTabAtLastRender] = useState(currentTab);
+  if (tabAtLastRender !== currentTab) {
+    setTabAtLastRender(currentTab);
+    if (tabAtLastRender === 'access-tokens') closeCreateAccessToken();
+  }
   // Name the hash's tab in the URL, so its table state is kept under that tab.
   const nameTabInUrl = useEffectEvent((tab: DeploymentDetailTab) => {
     const search = new URLSearchParams(location.search);
@@ -489,6 +499,18 @@ const DeploymentDetailPage: React.FC = () => {
       updateFetchKey();
     });
   };
+  // A press also reads the open tab's list again; a poll tick only the page query.
+  const handleHeaderRefetch = (info?: { isAuto: boolean }) => {
+    startRefetchTransition(() => {
+      setNow(currentMinute());
+      updateFetchKey();
+      if (!info?.isAuto) {
+        updateRevisionFetchKey();
+        updateReplicaFetchKey();
+        updateTabRefreshKey();
+      }
+    });
+  };
 
   const handleAddRevisionRequestClose = (
     success?: boolean,
@@ -651,9 +673,11 @@ const DeploymentDetailPage: React.FC = () => {
         <DeploymentHeaderActions
           deploymentFrgmt={deployment}
           isPendingRefetch={isPendingRefetch}
-          onRefetch={handleRefetch}
+          onRefetch={handleHeaderRefetch}
           autoUpdateDelay={
-            isDeployingDifferentRevision ? REVISION_ROLLOUT_POLL_INTERVAL : null
+            isDeployingDifferentRevision
+              ? REVISION_ROLLOUT_POLL_INTERVAL
+              : PAGE_POLL_INTERVAL
           }
         />
       </BAIFlex>
@@ -693,7 +717,10 @@ const DeploymentDetailPage: React.FC = () => {
             </BAIFlex>
           )}
           {currentTab === 'auto-scaling' && (
-            <DeploymentAutoScalingCard deploymentFrgmt={deployment} />
+            <DeploymentAutoScalingCard
+              deploymentFrgmt={deployment}
+              refreshKey={tabRefreshKey}
+            />
           )}
           {currentTab === 'access-tokens' && (
             <DeploymentAccessTokensCard
@@ -713,6 +740,7 @@ const DeploymentDetailPage: React.FC = () => {
               // The page query holds the token counts the banner and the
               // summary read.
               onTokensChange={handleRefetch}
+              refreshKey={tabRefreshKey}
             />
           )}
           {currentTab === 'basic-info' && (

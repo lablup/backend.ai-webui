@@ -133,13 +133,19 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
     deployment.deployingRevision.id !== currentRevision?.id
       ? deployment.deployingRevision
       : null;
+  const listedExpiry =
+    deployment.expiringAccessTokens?.edges[0]?.node.expiresAt;
+  // The query's `now` is the start of the minute, so it can still list a token
+  // that expired since then.
+  const isListedExpiryPast =
+    !!listedExpiry && !dayjs(listedExpiry).isAfter(dayjs());
+  const nearestExpiry = isListedExpiryPast ? undefined : listedExpiry;
   const validTokenCount = Math.max(
     (deployment.accessTokens?.count ?? 0) -
-      (deployment.expiredAccessTokens?.count ?? 0),
+      (deployment.expiredAccessTokens?.count ?? 0) -
+      (isListedExpiryPast ? 1 : 0),
     0,
   );
-  const nearestExpiry =
-    deployment.expiringAccessTokens?.edges[0]?.node.expiresAt;
   const isNearestExpirySoon =
     !!nearestExpiry &&
     dayjs(nearestExpiry).diff(dayjs(), 'day') < TOKEN_EXPIRY_NOTICE_DAYS;

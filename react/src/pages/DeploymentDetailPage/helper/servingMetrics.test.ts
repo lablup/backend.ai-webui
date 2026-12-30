@@ -62,23 +62,23 @@ describe('pickServingMetricPreset', () => {
     expect(picked?.id).toBe('avg');
   });
 
-  it('reads the template, not the name: `avg_over_time` is not `avg`', () => {
+  it('reads the template, not the name: `sum_over_time` is not `sum`', () => {
     const picked = pickServingMetricPreset(
       [
         preset(
           'max',
-          'vllm:e2e_request_latency_seconds',
+          'vllm:num_requests_running',
           'max by (${{group_by}})(x{${{labels}}})',
           710,
         ),
         preset(
           'over-time',
-          'vllm:e2e_request_latency_seconds',
-          'avg_over_time(x{${{labels}}}[${{window}}])',
+          'vllm:num_requests_running',
+          'sum_over_time(x{${{labels}}}[${{window}}])',
           100,
         ),
       ],
-      SERVING_METRICS.latency,
+      SERVING_METRICS.running,
     );
     expect(picked?.id).toBe('over-time');
   });
@@ -122,6 +122,45 @@ describe('pickServingMetricPreset', () => {
     expect(
       pickServingMetricPreset(presets.slice(0, 1), SERVING_METRICS.successRate),
     ).toBe(null);
+  });
+});
+
+describe('pickServingMetricPreset for the charts with a special reading', () => {
+  it('charts the latency only from a mean of its sum over its count', () => {
+    const presets = [
+      preset(
+        'cumulative',
+        'vllm:e2e_request_latency_seconds',
+        'avg(vllm:e2e_request_latency_seconds_sum{${{labels}}})',
+        900,
+      ),
+      preset(
+        'mean',
+        'vllm:e2e_request_latency_seconds',
+        SERVING_METRICS.latency.presetPrefill.queryTemplate,
+        1000,
+      ),
+    ];
+    expect(pickServingMetricPreset(presets, SERVING_METRICS.latency)?.id).toBe(
+      'mean',
+    );
+    expect(
+      pickServingMetricPreset(presets.slice(0, 1), SERVING_METRICS.latency),
+    ).toBe(null);
+  });
+
+  it("reads the KV cache usage under the metric's newer name too", () => {
+    const presets = [
+      preset(
+        'renamed',
+        'vllm:kv_cache_usage_perc',
+        gauge('max', 'vllm:kv_cache_usage_perc'),
+        1,
+      ),
+    ];
+    expect(pickServingMetricPreset(presets, SERVING_METRICS.kvCache)?.id).toBe(
+      'renamed',
+    );
   });
 });
 

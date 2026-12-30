@@ -215,14 +215,6 @@ const DeploymentMetricChart: React.FC<{
             }))}
           />
         )}
-        {missing.length > 0 && (
-          <HStack align="center" gap={2} wrap="wrap">
-            <Text type="supporting" color="secondary">
-              {missingText}
-            </Text>
-            {createPresetButton}
-          </HStack>
-        )}
       </>
     );
   }
@@ -232,6 +224,15 @@ const DeploymentMetricChart: React.FC<{
       <VStack align="stretch" gap={2}>
         <Heading level={6}>{title}</Heading>
         {body}
+        {/* One of two metrics has no preset: said under the chart, the failure or the empty state alike. */}
+        {missing.length > 0 && missing.length < sources.length && (
+          <HStack align="center" gap={2} wrap="wrap">
+            <Text type="supporting" color="secondary">
+              {missingText}
+            </Text>
+            {createPresetButton}
+          </HStack>
+        )}
       </VStack>
     </StackItem>
   );

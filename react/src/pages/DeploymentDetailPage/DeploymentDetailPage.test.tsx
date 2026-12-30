@@ -14,6 +14,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -191,7 +192,10 @@ vi.mock('./components/DeploymentAccessTokensCard', async () => {
     default: (props: any) =>
       React.createElement(
         'div',
-        { 'data-testid': 'mock-access-tokens-card' },
+        {
+          'data-testid': 'mock-access-tokens-card',
+          'data-create-open': String(!!props.isCreateModalOpen),
+        },
         React.createElement(
           'button',
           { type: 'button', onClick: () => props.onTokensChange?.() },
@@ -465,6 +469,15 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
     );
   });
 
+  it('polls the page query outside a rollout too, so the summary follows the replicas', async () => {
+    renderPage({}, null, { search: '?tab=basic-info' });
+
+    expect(await screen.findByTestId('mock-header-actions')).toHaveAttribute(
+      'data-auto-update-delay',
+      '15000',
+    );
+  });
+
   it('keeps polling from the header while another revision is rolling out', async () => {
     renderPage({ deployingRevision: { id: 'revision-2' } }, null, {
       search: '?tab=basic-info',
@@ -490,6 +503,27 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
 
   beforeEach(() => {
     mockIsProjectAgnosticPage = true;
+  });
+
+  it('forgets the open create-token modal once the Access Tokens tab is left', async () => {
+    renderPage(PRIVATE_DEPLOYMENT_WITHOUT_TOKENS);
+    await screen.findByTestId('mock-revision-card');
+
+    await userEvent.click(addAccessTokenButton());
+    expect(
+      await screen.findByTestId('mock-access-tokens-card'),
+    ).toHaveAttribute('data-create-open', 'true');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'deployment.tab.Revision' }),
+    );
+    await screen.findByTestId('mock-revision-card');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'deployment.tab.AccessTokens' }),
+    );
+    expect(
+      await screen.findByTestId('mock-access-tokens-card'),
+    ).toHaveAttribute('data-create-open', 'false');
   });
 
   it("names the ownership reason, matching the Access Tokens card's guard", async () => {
@@ -658,7 +692,9 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
   });
 
   it('keeps the first-revision prompt open and loading until the count arrives', async () => {
-    const { environment } = renderPage(NO_REVISION, { offerFirstRevision: true });
+    const { environment } = renderPage(NO_REVISION, {
+      offerFirstRevision: true,
+    });
     const prompt = await screen.findByRole('dialog');
     const confirm = within(prompt).getByRole('button', {
       name: 'deployment.AddRevision',
