@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ac0c5c67d89893270e3797cc75542784>>
+ * @generated SignedSource<<1f19f115e250992df62a81b16985f786>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,6 +20,12 @@ export type AppAddressTableTargetNamesQuery$variables = {
   skipSessions: boolean;
 };
 export type AppAddressTableTargetNamesQuery$data = {
+  readonly myDeployments?: Result<{
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly name: string;
+    }>;
+  }, unknown>;
   readonly mySessions?: Result<{
     readonly items: ReadonlyArray<{
       readonly entityId: string;
@@ -131,7 +137,19 @@ v11 = [
   (v9/*: any*/),
   (v10/*: any*/)
 ],
-v12 = {
+v12 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Deployment",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": (v11/*: any*/),
+    "storageKey": null
+  }
+],
+v13 = {
   "fields": [
     {
       "fields": [
@@ -148,14 +166,14 @@ v12 = {
   "kind": "ObjectValue",
   "name": "filter"
 },
-v13 = {
+v14 = {
   "kind": "Variable",
   "name": "limit",
   "variableName": "sessionLimit"
 },
-v14 = [
-  (v12/*: any*/),
+v15 = [
   (v13/*: any*/),
+  (v14/*: any*/),
   {
     "fields": [
       {
@@ -174,7 +192,7 @@ v14 = [
     "name": "scope"
   }
 ],
-v15 = [
+v16 = [
   {
     "alias": null,
     "args": null,
@@ -186,23 +204,35 @@ v15 = [
     "storageKey": null
   }
 ],
-v16 = [
-  (v12/*: any*/),
-  (v13/*: any*/)
+v17 = [
+  (v13/*: any*/),
+  (v14/*: any*/)
 ],
-v17 = {
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v18 = [
+v19 = [
   (v9/*: any*/),
   (v10/*: any*/),
-  (v17/*: any*/)
+  (v18/*: any*/)
 ],
-v19 = [
+v20 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Deployment",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": (v19/*: any*/),
+    "storageKey": null
+  }
+],
+v21 = [
   {
     "alias": null,
     "args": null,
@@ -210,7 +240,7 @@ v19 = [
     "kind": "LinkedField",
     "name": "items",
     "plural": true,
-    "selections": (v18/*: any*/),
+    "selections": (v19/*: any*/),
     "storageKey": null
   }
 ];
@@ -251,21 +281,24 @@ return {
                   "kind": "LinkedField",
                   "name": "deployments",
                   "plural": false,
-                  "selections": [
-                    {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": "Deployment",
-                      "kind": "LinkedField",
-                      "name": "items",
-                      "plural": true,
-                      "selections": (v11/*: any*/),
-                      "storageKey": null
-                    }
-                  ],
+                  "selections": (v12/*: any*/),
                   "storageKey": null
                 }
               ],
+              "storageKey": null
+            },
+            "to": "RESULT"
+          },
+          {
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v8/*: any*/),
+              "concreteType": "DeploymentPage",
+              "kind": "LinkedField",
+              "name": "myDeployments",
+              "plural": false,
+              "selections": (v12/*: any*/),
               "storageKey": null
             },
             "to": "RESULT"
@@ -281,12 +314,12 @@ return {
             "kind": "CatchField",
             "field": {
               "alias": null,
-              "args": (v14/*: any*/),
+              "args": (v15/*: any*/),
               "concreteType": "SessionPage",
               "kind": "LinkedField",
               "name": "scopedSessions",
               "plural": false,
-              "selections": (v15/*: any*/),
+              "selections": (v16/*: any*/),
               "storageKey": null
             },
             "to": "RESULT"
@@ -295,12 +328,12 @@ return {
             "kind": "CatchField",
             "field": {
               "alias": null,
-              "args": (v16/*: any*/),
+              "args": (v17/*: any*/),
               "concreteType": "SessionPage",
               "kind": "LinkedField",
               "name": "mySessions",
               "plural": false,
-              "selections": (v15/*: any*/),
+              "selections": (v16/*: any*/),
               "storageKey": null
             },
             "to": "RESULT"
@@ -345,22 +378,21 @@ return {
                 "kind": "LinkedField",
                 "name": "deployments",
                 "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "Deployment",
-                    "kind": "LinkedField",
-                    "name": "items",
-                    "plural": true,
-                    "selections": (v18/*: any*/),
-                    "storageKey": null
-                  }
-                ],
+                "selections": (v20/*: any*/),
                 "storageKey": null
               },
-              (v17/*: any*/)
+              (v18/*: any*/)
             ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": (v8/*: any*/),
+            "concreteType": "DeploymentPage",
+            "kind": "LinkedField",
+            "name": "myDeployments",
+            "plural": false,
+            "selections": (v20/*: any*/),
             "storageKey": null
           }
         ]
@@ -372,22 +404,22 @@ return {
         "selections": [
           {
             "alias": null,
-            "args": (v14/*: any*/),
+            "args": (v15/*: any*/),
             "concreteType": "SessionPage",
             "kind": "LinkedField",
             "name": "scopedSessions",
             "plural": false,
-            "selections": (v19/*: any*/),
+            "selections": (v21/*: any*/),
             "storageKey": null
           },
           {
             "alias": null,
-            "args": (v16/*: any*/),
+            "args": (v17/*: any*/),
             "concreteType": "SessionPage",
             "kind": "LinkedField",
             "name": "mySessions",
             "plural": false,
-            "selections": (v19/*: any*/),
+            "selections": (v21/*: any*/),
             "storageKey": null
           }
         ]
@@ -395,16 +427,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "03fca8a8bd6214489437c897e64daa75",
+    "cacheID": "5484cfb413db4ac1733d6988a813c899",
     "id": null,
     "metadata": {},
     "name": "AppAddressTableTargetNamesQuery",
     "operationKind": "query",
-    "text": "query AppAddressTableTargetNamesQuery(\n  $projectId: UUID!\n  $deploymentIds: [UUID!]!\n  $deploymentLimit: Int!\n  $skipDeployments: Boolean!\n  $sessionIds: [UUID!]!\n  $sessionLimit: Int!\n  $skipSessions: Boolean!\n) {\n  project(id: $projectId) @skip(if: $skipDeployments) {\n    deployments(filter: {entityId: {in: $deploymentIds}}, limit: $deploymentLimit) {\n      items {\n        entityId\n        name\n        id\n      }\n    }\n    id\n  }\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: {entityId: {in: $sessionIds}}, limit: $sessionLimit) @skip(if: $skipSessions) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  mySessions(filter: {entityId: {in: $sessionIds}}, limit: $sessionLimit) @skip(if: $skipSessions) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
+    "text": "query AppAddressTableTargetNamesQuery(\n  $projectId: UUID!\n  $deploymentIds: [UUID!]!\n  $deploymentLimit: Int!\n  $skipDeployments: Boolean!\n  $sessionIds: [UUID!]!\n  $sessionLimit: Int!\n  $skipSessions: Boolean!\n) {\n  project(id: $projectId) @skip(if: $skipDeployments) {\n    deployments(filter: {entityId: {in: $deploymentIds}}, limit: $deploymentLimit) {\n      items {\n        entityId\n        name\n        id\n      }\n    }\n    id\n  }\n  myDeployments(filter: {entityId: {in: $deploymentIds}}, limit: $deploymentLimit) @skip(if: $skipDeployments) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: {entityId: {in: $sessionIds}}, limit: $sessionLimit) @skip(if: $skipSessions) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  mySessions(filter: {entityId: {in: $sessionIds}}, limit: $sessionLimit) @skip(if: $skipSessions) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "caeccf74827f2d8dcd4e59b4e549befe";
+(node as any).hash = "0c3242e73bddcf2f4c367e385bb5b6b3";
 
 export default node;

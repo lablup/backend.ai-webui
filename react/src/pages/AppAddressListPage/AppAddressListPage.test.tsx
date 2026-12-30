@@ -72,6 +72,8 @@ interface ServerState {
   hidden?: string[];
   namesFail?: boolean;
   projectSessionsRefused?: boolean;
+  /** The project search of deployments answers an empty page. */
+  projectDeploymentsEmpty?: boolean;
 }
 
 const renderPage = (
@@ -124,8 +126,13 @@ const renderPage = (
       data: {
         project: {
           id: variables.projectId,
-          deployments: { items: named(variables.deploymentIds) },
+          deployments: {
+            items: server.projectDeploymentsEmpty
+              ? []
+              : named(variables.deploymentIds),
+          },
         },
+        myDeployments: { items: named(variables.deploymentIds) },
         scopedSessions: refused ? null : { items: named(variables.sessionIds) },
         mySessions: { items: named(variables.sessionIds) },
       },
@@ -231,6 +238,31 @@ describe('AppAddressListPage', () => {
     expect(await screen.findByText('name-session-1')).toBeInTheDocument();
     expect(screen.getByText('name-deployment-1')).toBeInTheDocument();
   });
+
+  it('names own deployments when the project search is empty', async () => {
+    renderPage({ projectDeploymentsEmpty: true });
+
+    expect(await screen.findByText('name-deployment-1')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['deployment', { skipDeployments: false, skipSessions: true }],
+    ['session', { skipDeployments: true, skipSessions: false }],
+  ] as const)(
+    'searches only for %s targets on a page of them',
+    async (entityType, skipped) => {
+      const { nameReads } = renderPage({
+        addresses: [
+          { fieldId: 'address-1', entityType, entityId: `${entityType}-1` },
+        ],
+      });
+
+      expect(
+        await screen.findByText(`name-${entityType}-1`),
+      ).toBeInTheDocument();
+      expect(nameReads()[0].variables).toMatchObject(skipped);
+    },
+  );
 
   it('keeps the addresses when the names cannot be read', async () => {
     renderPage({ namesFail: true });

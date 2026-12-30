@@ -73,8 +73,8 @@ export const appAddressTableQuery = graphql`
   }
 `;
 
-// The sessions are searched twice: a member without the project-wide read of
-// sessions is refused the first search and still names their own by the second.
+// Both kinds are searched in the project and among the viewer's own: a member without
+// the project-wide read gets an empty page or a refusal from the first.
 const targetNamesQuery = graphql`
   query AppAddressTableTargetNamesQuery(
     $projectId: UUID!
@@ -94,6 +94,15 @@ const targetNamesQuery = graphql`
           entityId
           name
         }
+      }
+    }
+    myDeployments(
+      filter: { entityId: { in: $deploymentIds } }
+      limit: $deploymentLimit
+    ) @skip(if: $skipDeployments) @catch(to: RESULT) {
+      items {
+        entityId
+        name
       }
     }
     scopedSessions(
@@ -177,6 +186,9 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
       const targets = [
         ...((data?.project?.ok
           ? data.project.value?.deployments.items
+          : null) ?? []),
+        ...((data?.myDeployments?.ok
+          ? data.myDeployments.value?.items
           : null) ?? []),
         ...((data?.scopedSessions?.ok
           ? data.scopedSessions.value?.items
