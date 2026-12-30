@@ -6,7 +6,7 @@ import BAIFormItem from '../../../components/BAIFormItem';
 import {
   proxiesServingGroups,
   type SFTPProxyMapState,
-} from '../../../hooks/useSFTPResourceGroups';
+} from '../hooks/useSFTPResourceGroups';
 import { Token } from '@lablup/ui-common/Token';
 import {
   BAIAlert,

@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Distribuzioni non terminate con 0 repliche desiderate, quindi non gestiscono richieste. La colonna «Ciclo di vita» indica se l'hai impostato a 0 tu o se una regola di scalabilità automatica lo ha ridotto. Tornano in servizio quando le repliche desiderate sono 1 o più.",
     "Phase": "Fase",
     "PresetMode": "Modalità Preset",
+    "PresetsLoadFailed": "Impossibile caricare i preset di distribuzione.",
     "Private": "Privato",
     "PrivateDeploymentAlertTitle": "Distribuzione privata - usa un token di accesso per accedere all'endpoint.",
     "Project": "Progetto",
@@ -2256,7 +2257,8 @@
     "StepFailed": "Passaggio fallito",
     "StepProgress": "Passaggio {{current}}/{{total}}: {{label}}",
     "StepWarning": "Azione richiesta",
-    "SuccessfullyUpdated": "Aggiornato con successo"
+    "SuccessfullyUpdated": "Aggiornato con successo",
+    "TaskConnectionLost": "Connessione persa durante il monitoraggio di questa attività. Potrebbe essere ancora in esecuzione."
   },
   "project": {
     "Activate": "Attiva",

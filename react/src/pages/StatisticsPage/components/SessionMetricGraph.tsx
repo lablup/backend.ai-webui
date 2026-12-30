@@ -298,6 +298,10 @@ const getMetricData = (
     };
   });
 
+  const dataByTimestamp = new Map(
+    transformedData.map((data) => [data.timestamp, data]),
+  );
+
   const timeUnits = { s: 1, m: 60, h: 3600, d: 86400 };
   const stepUnit = step.slice(-1) as keyof typeof timeUnits;
   const stepValue = parseInt(step.slice(0, -1), 10);
@@ -306,10 +310,7 @@ const getMetricData = (
   const filledData = [];
   for (let i = Number(start); i < Number(end); i += stepSeconds) {
     const timestamp = i;
-    const existData = _.find(
-      transformedData,
-      (data) => data.timestamp === timestamp,
-    );
+    const existData = dataByTimestamp.get(timestamp);
     filledData.push({
       timestamp: dayjs(timestamp * 1000).format('lll'),
       capacity: convertMetricUnit(

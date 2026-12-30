@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Các triển khai chưa kết thúc nhưng có số bản sao mong muốn là 0 nên không xử lý yêu cầu. Cột Vòng đời cho biết bạn tự đặt về 0 hay quy tắc tự động mở rộng quy mô đã giảm xuống 0. Chúng trở lại phục vụ khi số bản sao mong muốn từ 1 trở lên.",
     "Phase": "Giai đoạn",
     "PresetMode": "Chế độ Preset",
+    "PresetsLoadFailed": "Không thể tải các preset triển khai.",
     "Private": "Riêng tư",
     "PrivateDeploymentAlertTitle": "Triển khai riêng tư - sử dụng mã thông báo truy cập để truy cập điểm cuối.",
     "Project": "Dự án",
@@ -2256,7 +2257,8 @@
     "StepFailed": "Bước thất bại",
     "StepProgress": "Bước {{current}}/{{total}}: {{label}}",
     "StepWarning": "Cần thực hiện hành động",
-    "SuccessfullyUpdated": "Cập nhật thành công"
+    "SuccessfullyUpdated": "Cập nhật thành công",
+    "TaskConnectionLost": "Mất kết nối khi đang theo dõi tác vụ này. Tác vụ có thể vẫn đang chạy."
   },
   "project": {
     "Activate": "Kích hoạt",

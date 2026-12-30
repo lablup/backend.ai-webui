@@ -53,7 +53,7 @@ export interface BAINotificationSource {
   open?: boolean;
   backgroundTask?: {
     status: 'pending' | 'rejected' | 'resolved';
-    percent?: number;
+    percent?: number | null;
   };
   onCancel?: (() => void) | null;
   onRetry?: (() => void) | null;
@@ -139,7 +139,7 @@ export function toBAINotificationStackItems<T extends BAINotificationSource>(
       // never been toasts.
       .filter((notification) => notification.open === true)
       .map((notification) => {
-        const percent = notification.backgroundTask?.percent;
+        const percent = notification.backgroundTask?.percent ?? undefined;
         const isPending = notification.backgroundTask?.status === 'pending';
         const content = renderContent?.(notification);
         return {
