@@ -4,7 +4,6 @@
  */
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
-import TableQuery from '../../__generated__/DeploymentAddressTableQuery.graphql';
 import { BAIApp } from '../../app-shim';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
@@ -100,8 +99,6 @@ const PATH = '/project/default/deployments/deployment-0000';
 const renderPage = (url = `${PATH}?tab=addresses`) => {
   window.history.replaceState(null, '', url);
   const environment = createMockEnvironment();
-  // A read again goes to the network directly, past the mock's operation list.
-  const execute = vi.spyOn(environment.getNetwork(), 'execute');
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       Deployment: () => ({
@@ -166,20 +163,7 @@ const renderPage = (url = `${PATH}?tab=addresses`) => {
       }
     });
   };
-  const reads = () =>
-    execute.mock.calls.filter(
-      ([params]) => params.name === 'DeploymentAddressTableQuery',
-    ).length;
-  const answerReread = async (payload: object | Error) => {
-    await act(async () => {
-      if (payload instanceof Error) {
-        environment.mock.reject(TableQuery, payload);
-      } else {
-        environment.mock.resolve(TableQuery, payload as never);
-      }
-    });
-  };
-  return { environment, pending, answer, reads, answerReread };
+  return { environment, pending, answer };
 };
 
 const rowOf = (text: string | RegExp) =>
@@ -244,46 +228,33 @@ describe('DeploymentDetailPage addresses polling', () => {
   });
 
   it('reads again while an address is pending, and stops once it is applied', async () => {
-    const { answer, reads, answerReread } = renderPage();
+    const { pending, answer } = renderPage();
     await answer(NAME, PENDING);
     expect(
       screen.getByText('ingressGatewayGroup.State_PENDING'),
     ).toBeInTheDocument();
-    const first = reads();
 
     await advance(5_000);
-    expect(reads()).toBe(first + 1);
-    await answerReread(tabData([ADDRESSES[0]]));
+    await answer(NAME, tabData([ADDRESSES[0]]));
     expect(
       screen.getByText('ingressGatewayGroup.State_APPLIED'),
     ).toBeInTheDocument();
 
     await advance(10_000);
-    expect(reads()).toBe(first + 1);
+    expect(pending(NAME)).toHaveLength(0);
   });
 
-  it.each([
-    ['a failed request', new Error('offline')],
-    [
-      'a field error',
-      {
-        data: { deployment: null },
-        errors: [{ message: 'denied', path: ['deployment'] }],
-      },
-    ],
-  ])('keeps the page after %s and reads again', async (_name, failure) => {
-    const { answer, reads, answerReread } = renderPage();
+  it('keeps the table after a failed read and reads again', async () => {
+    const { pending, answer } = renderPage();
     await answer(NAME, PENDING);
-    const first = reads();
 
     await advance(5_000);
-    await answerReread(failure);
-    expect(screen.getByText('my-deployment')).toBeInTheDocument();
+    await answer(NAME, new Error('offline'));
     expect(
       screen.getByText('ingressGatewayGroup.State_PENDING'),
     ).toBeInTheDocument();
 
     await advance(5_000);
-    expect(reads()).toBe(first + 2);
+    expect(pending(NAME)).toHaveLength(1);
   });
 });

@@ -16,8 +16,12 @@ import {
 import { BAICard, BAISkeleton } from 'backend.ai-ui';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
-import { createOperationDescriptor, getRequest } from 'relay-runtime';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useRelayEnvironment,
+} from 'react-relay';
 
 interface DeploymentAddressesTabProps {
   deploymentId: string;
@@ -61,27 +65,17 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
     orderBy: page.variables.orderBy,
   };
   const deferredVariables = useDeferredValue(variables);
-  // Reads again into the same records. Only a response without errors is
-  // written: a field error nulls `deployment`, which the page query reads too.
+  // Reads again into the same records, so a failed read keeps what is on screen.
   const reread = () => {
-    const operation = createOperationDescriptor(
-      getRequest(deploymentAddressTableQuery),
+    fetchQuery<DeploymentAddressTableQuery>(
+      environment,
+      deploymentAddressTableQuery,
       deferredVariables,
-    );
-    environment
-      .getNetwork()
-      .execute(operation.request.node.params, operation.request.variables, {
-        force: true,
-      })
-      .subscribe({
-        next: (response) => {
-          const isWhole =
-            'data' in response && !!response.data && !('errors' in response);
-          if (isWhole) environment.commitPayload(operation, response.data);
-          setNeedsRead(!isWhole);
-        },
-        error: () => setNeedsRead(true),
-      });
+      { fetchPolicy: 'network-only' },
+    ).subscribe({
+      complete: () => setNeedsRead(false),
+      error: () => setNeedsRead(true),
+    });
   };
 
   return (
