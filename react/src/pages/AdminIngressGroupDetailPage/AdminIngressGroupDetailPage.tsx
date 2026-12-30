@@ -168,10 +168,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
         <IngressGroupSettingModal
           open={isEditing}
           ingressGroupFrgmt={ingressGroup}
-          onRequestClose={(success) => {
-            toggleEdit();
-            if (success) updateFetchKey();
-          }}
+          onRequestClose={toggleEdit}
         />
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>

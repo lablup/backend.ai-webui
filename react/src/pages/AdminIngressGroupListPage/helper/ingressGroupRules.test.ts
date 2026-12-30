@@ -72,6 +72,9 @@ describe('allowed client IPs', () => {
     ['10.0.0.1/8', 'format'],
     ['10.0.0.0/8x', 'format'],
     ['host', 'format'],
+    ['1::2::3/64', 'format'],
+    [':::/0', 'format'],
+    ['fffff::/16', 'format'],
     ['10.0.0.1, 10.0.0.1/32', 'duplicate'],
     ['2001:db8::1, 2001:0db8:0::1', 'duplicate'],
   ])('refuses %s', (text, error) => {
