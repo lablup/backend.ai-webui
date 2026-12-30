@@ -9,6 +9,7 @@ import type {
 import type { DeploymentAddressesTab_deployment$key } from '../../../__generated__/DeploymentAddressesTab_deployment.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import DeploymentAddressAddButton from './DeploymentAddressAddButton';
 import {
   deploymentAddressTableQuery,
   default as DeploymentAddressTable,
@@ -79,7 +80,22 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
   };
 
   return (
-    <BAICard title={t('ingressGatewayGroup.Addresses')}>
+    <BAICard
+      title={t('ingressGatewayGroup.Addresses')}
+      extra={
+        // No button shows until the permission is known.
+        <Suspense fallback={null}>
+          <DeploymentAddressAddButton
+            deploymentId={deploymentId}
+            onAdded={() => {
+              // The newest address is on the first page.
+              page.setTablePaginationOption({ current: 1 });
+              reread();
+            }}
+          />
+        </Suspense>
+      }
+    >
       <BAIErrorBoundary>
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentAddressTable

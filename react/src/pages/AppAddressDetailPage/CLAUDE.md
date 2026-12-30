@@ -1,5 +1,6 @@
 # AppAddressDetailPage
 
+- `DeploymentDetailPage` also uses `helper/address` and `helper/ports`.
 - Route: `/project/:projectName/app-addresses/:addressId`, any project member; the list and the menu item do not exist yet, so the breadcrumb is the page's own.
 - Shows one address (ingress frontend): an overview and, in the `?tab=ingress-gateway` tab (ADR 0021), its ingress gateway group.
 - The server reads the frontend with the READ of its target. A missing or refused one shows "not found" (`ingress-frontend_read_bad-request` unless a superadmin asks); other errors propagate.
