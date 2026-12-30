@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bc2e678589e65586123096e9b38ee1a1>>
+ * @generated SignedSource<<5a5fc1def02eec7c098298b367b30fc8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,6 +15,7 @@ export type DeploymentSummaryCard_deployment$data = {
     readonly count: number;
   } | null | undefined;
   readonly currentRevision: {
+    readonly fieldId: string;
     readonly id: string;
     readonly modelDefinition: {
       readonly models: ReadonlyArray<{
@@ -34,6 +35,7 @@ export type DeploymentSummaryCard_deployment$data = {
     readonly " $fragmentSpreads": FragmentRefs<"DeploymentRevisionDetail_revision">;
   } | null | undefined;
   readonly deployingRevision: {
+    readonly fieldId: string;
     readonly id: string;
     readonly modelDefinition: {
       readonly models: ReadonlyArray<{
@@ -70,6 +72,12 @@ export type DeploymentSummaryCard_deployment$data = {
   };
   readonly uncheckedReplicas: {
     readonly count: number;
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly id: string;
+        readonly revisionId: string;
+      };
+    }>;
   } | null | undefined;
   readonly " $fragmentType": "DeploymentSummaryCard_deployment";
 };
@@ -82,30 +90,43 @@ const node: ReaderFragment = (function(){
 var v0 = {
   "equals": "RUNNING"
 },
-v1 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "count",
-    "storageKey": null
-  }
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "count",
+  "storageKey": null
+},
+v2 = [
+  (v1/*: any*/)
 ],
-v2 = {
+v3 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 100
+},
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v3 = {
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "fieldId",
+  "storageKey": null
+},
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "revisionNumber",
   "storageKey": null
 },
-v4 = {
+v7 = {
   "alias": null,
   "args": null,
   "concreteType": "ModelDefinition",
@@ -156,7 +177,7 @@ v4 = {
   ],
   "storageKey": null
 },
-v5 = {
+v8 = {
   "args": null,
   "kind": "FragmentSpread",
   "name": "DeploymentRevisionDetail_revision"
@@ -234,7 +255,7 @@ return {
       "kind": "LinkedField",
       "name": "replicas",
       "plural": false,
-      "selections": (v1/*: any*/),
+      "selections": (v2/*: any*/),
       "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"HEALTHY\"},\"status\":{\"equals\":\"RUNNING\"}})"
     },
     {
@@ -249,14 +270,47 @@ return {
             },
             "status": (v0/*: any*/)
           }
-        }
+        },
+        (v3/*: any*/)
       ],
       "concreteType": "ModelReplicaConnection",
       "kind": "LinkedField",
       "name": "replicas",
       "plural": false,
-      "selections": (v1/*: any*/),
-      "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"NOT_CHECKED\"},\"status\":{\"equals\":\"RUNNING\"}})"
+      "selections": [
+        (v1/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ModelReplicaEdge",
+          "kind": "LinkedField",
+          "name": "edges",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ModelReplica",
+              "kind": "LinkedField",
+              "name": "node",
+              "plural": false,
+              "selections": [
+                (v4/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "revisionId",
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"NOT_CHECKED\"},\"status\":{\"equals\":\"RUNNING\"}},limit:100)"
     },
     {
       "alias": null,
@@ -266,9 +320,10 @@ return {
       "name": "currentRevision",
       "plural": false,
       "selections": [
-        (v2/*: any*/),
-        (v3/*: any*/),
         (v4/*: any*/),
+        (v5/*: any*/),
+        (v6/*: any*/),
+        (v7/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -298,7 +353,7 @@ return {
           ],
           "storageKey": null
         },
-        (v5/*: any*/)
+        (v8/*: any*/)
       ],
       "storageKey": null
     },
@@ -310,10 +365,11 @@ return {
       "name": "deployingRevision",
       "plural": false,
       "selections": [
-        (v2/*: any*/),
-        (v3/*: any*/),
         (v4/*: any*/),
-        (v5/*: any*/)
+        (v5/*: any*/),
+        (v6/*: any*/),
+        (v7/*: any*/),
+        (v8/*: any*/)
       ],
       "storageKey": null
     },
@@ -324,7 +380,7 @@ return {
       "kind": "LinkedField",
       "name": "accessTokens",
       "plural": false,
-      "selections": (v1/*: any*/),
+      "selections": (v2/*: any*/),
       "storageKey": null
     },
     {
@@ -352,7 +408,7 @@ return {
       "kind": "LinkedField",
       "name": "accessTokens",
       "plural": false,
-      "selections": (v1/*: any*/),
+      "selections": (v2/*: any*/),
       "storageKey": null
     },
     {
@@ -375,11 +431,7 @@ return {
           "kind": "ObjectValue",
           "name": "filter"
         },
-        {
-          "kind": "Literal",
-          "name": "limit",
-          "value": 20
-        },
+        (v3/*: any*/),
         {
           "kind": "Literal",
           "name": "orderBy",
@@ -412,7 +464,7 @@ return {
               "name": "node",
               "plural": false,
               "selections": [
-                (v2/*: any*/),
+                (v4/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -435,6 +487,6 @@ return {
 };
 })();
 
-(node as any).hash = "b7227b8a7393f0a9bca5eb423b5eb7ee";
+(node as any).hash = "53eb010b014300df178a22206d1afb43";
 
 export default node;

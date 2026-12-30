@@ -68,7 +68,7 @@ const renderSummary = (deployment: Record<string, any>) => {
         },
         replicaState: { desiredReplicaCount: 3 },
         healthyReplicas: { count: 2 },
-        uncheckedReplicas: { count: 0 },
+        uncheckedReplicas: { count: 0, edges: [] },
         currentRevision: {
           id: 'revision-7',
           revisionNumber: 7,
@@ -118,6 +118,27 @@ describe('DeploymentSummaryCard (#12028)', () => {
       deployingRevision: { ...revision(true), id: 'revision-8' },
     });
     expect(await screen.findByText('0 / 3')).toBeInTheDocument();
+  });
+
+  it('counts the serving replicas of a current revision without a health check while a health-checked one is applied', async () => {
+    renderSummary({
+      healthyReplicas: { count: 0 },
+      uncheckedReplicas: {
+        count: 3,
+        edges: [
+          { node: { id: 'r1', revisionId: 'uuid-7' } },
+          { node: { id: 'r2', revisionId: 'uuid-7' } },
+          { node: { id: 'r3', revisionId: 'uuid-8' } },
+        ],
+      },
+      currentRevision: { ...revision(false), fieldId: 'uuid-7' },
+      deployingRevision: {
+        ...revision(true),
+        id: 'revision-8',
+        fieldId: 'uuid-8',
+      },
+    });
+    expect(await screen.findByText('2 / 3')).toBeInTheDocument();
   });
 
   it('counts an unchecked running replica of a revision without a health check', async () => {

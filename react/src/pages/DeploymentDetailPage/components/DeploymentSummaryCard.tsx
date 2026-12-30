@@ -5,6 +5,7 @@
 import type { DeploymentRevisionDetail_revision$key } from '../../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import type { DeploymentSummaryCard_deployment$key } from '../../../__generated__/DeploymentSummaryCard_deployment.graphql';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
+import { countAvailableReplicas } from '../helper/availableReplicas';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
@@ -64,11 +65,19 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
             status: { equals: RUNNING }
             healthStatus: { equals: NOT_CHECKED }
           }
+          limit: 100
         ) {
           count
+          edges {
+            node {
+              id
+              revisionId
+            }
+          }
         }
         currentRevision {
           id
+          fieldId
           revisionNumber
           modelDefinition {
             models {
@@ -88,6 +97,7 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         }
         deployingRevision {
           id
+          fieldId
           revisionNumber
           modelDefinition {
             models {
@@ -113,7 +123,7 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         expiringAccessTokens: accessTokens(
           filter: { expiresAt: { after: $now } }
           orderBy: [{ field: EXPIRES_AT, direction: ASC }]
-          limit: 20
+          limit: 100
         ) {
           edges {
             node {
@@ -130,17 +140,27 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
   const endpointUrl = deployment.networkAccess.endpointUrl;
   const desiredReplicas = deployment.replicaState?.desiredReplicaCount ?? 0;
   const currentRevision = deployment.currentRevision;
-  // With a health check, an unchecked replica is still loading and not serving
-  // yet. The revision being applied counts too: its replicas are the unchecked ones.
-  const hasHealthCheck = [currentRevision, deployment.deployingRevision].some(
-    (revision) =>
-      revision?.modelDefinition?.models?.some(
-        (model) => model?.service?.healthCheck?.enable,
-      ),
-  );
-  const availableReplicas =
-    (deployment.healthyReplicas?.count ?? 0) +
-    (hasHealthCheck ? 0 : (deployment.uncheckedReplicas?.count ?? 0));
+  // A rollout can mix a revision with a health check and one without.
+  const availableReplicas = countAvailableReplicas({
+    healthyCount: deployment.healthyReplicas?.count ?? 0,
+    uncheckedCount: deployment.uncheckedReplicas?.count ?? 0,
+    uncheckedRevisionIds: (deployment.uncheckedReplicas?.edges ?? []).map(
+      (edge) => edge.node.revisionId,
+    ),
+    revisions: [currentRevision, deployment.deployingRevision].flatMap(
+      (revision) =>
+        revision
+          ? [
+              {
+                fieldId: revision.fieldId,
+                hasHealthCheck: !!revision.modelDefinition?.models?.some(
+                  (model) => model?.service?.healthCheck?.enable,
+                ),
+              },
+            ]
+          : [],
+    ),
+  });
   const deployingRevision =
     deployment.deployingRevision &&
     deployment.deployingRevision.id !== currentRevision?.id
