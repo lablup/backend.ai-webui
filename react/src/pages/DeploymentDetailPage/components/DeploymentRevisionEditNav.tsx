@@ -6,7 +6,6 @@ import type { RevisionSettingGroup } from '../helper/revisionSettingsDiff';
 import { Badge } from '@lablup/ui-common/Badge';
 import { List, ListItem } from '@lablup/ui-common/List';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 export type RevisionEditStep = RevisionSettingGroup | 'review';
 
@@ -20,32 +19,32 @@ interface DeploymentRevisionEditNavProps {
   onSelect: (step: RevisionEditStep) => void;
 }
 
-/** The settings editor's steps, each with the number of settings it changes. */
+/**
+ * The settings editor's steps, each with the number of settings it changes.
+ * The caller gives it its navigation landmark.
+ */
 const DeploymentRevisionEditNav: React.FC<DeploymentRevisionEditNavProps> = ({
   steps,
   activeStep,
   onSelect,
 }) => {
-  const { t } = useTranslation();
   return (
-    <nav aria-label={t('deployment.editSettings.SettingSections')}>
-      <List density="compact">
-        {steps.map((step) => (
-          <ListItem
-            key={step.key}
-            itemKey={step.key}
-            label={step.label}
-            isSelected={step.key === activeStep}
-            endContent={
-              step.changedCount > 0 ? (
-                <Badge variant="warning" label={String(step.changedCount)} />
-              ) : null
-            }
-            onClick={() => onSelect(step.key)}
-          />
-        ))}
-      </List>
-    </nav>
+    <List density="compact">
+      {steps.map((step) => (
+        <ListItem
+          key={step.key}
+          itemKey={step.key}
+          label={step.label}
+          isSelected={step.key === activeStep}
+          endContent={
+            step.changedCount > 0 ? (
+              <Badge variant="warning" label={String(step.changedCount)} />
+            ) : null
+          }
+          onClick={() => onSelect(step.key)}
+        />
+      ))}
+    </List>
   );
 };
 

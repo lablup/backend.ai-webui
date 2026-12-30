@@ -111,7 +111,10 @@ import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { Collapsible } from '@lablup/ui-common/Collapsible';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
+import { Icon } from '@lablup/ui-common/Icon';
 import { IconButton } from '@lablup/ui-common/IconButton';
+import { Layout, LayoutContent, LayoutPanel } from '@lablup/ui-common/Layout';
+import { Toolbar } from '@lablup/ui-common/Toolbar';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAICheckboxInput,
@@ -144,9 +147,16 @@ import {
   type VFolderMountConfigValue,
   convertToBinaryUnit,
   parseValueWithUnit,
+  useBAIBreakpoint,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
+import {
+  ArrowLeft,
+  FolderOpenIcon,
+  Info,
+  PlusIcon,
+  RotateCw,
+} from 'lucide-react';
 import React, {
   Suspense,
   startTransition,
@@ -2249,6 +2259,36 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     ),
   };
   const editStepIndex = EDIT_STEPS.indexOf(editStep);
+  const editStepLabel = (step: RevisionEditStep) =>
+    step === 'review'
+      ? t('deployment.editSettings.ReviewAndApply')
+      : editGroupLabels[step];
+  // ADR 0020 R3 and section 6: below `md` the rail becomes a drill-down.
+  const { md } = useBAIBreakpoint();
+  const isNarrowEditor = !md;
+  const [narrowEditorView, setNarrowEditorView] = useState<'nav' | 'pane'>(
+    'pane',
+  );
+  const isEditNavView =
+    isStepLayout && isNarrowEditor && narrowEditorView === 'nav';
+  const editNav = (
+    <DeploymentRevisionEditNav
+      activeStep={editStep}
+      onSelect={(step) => {
+        setNarrowEditorView('pane');
+        goToEditStep(step);
+      }}
+      steps={EDIT_STEPS.map((step) => ({
+        key: step,
+        label: editStepLabel(step),
+        changedCount: !isEditFlow
+          ? 0
+          : step === 'review'
+            ? changedSettings.length
+            : (changedCountByGroup[step] ?? 0),
+      }))}
+    />
+  );
 
   const customFormElement = (
     <Form<FormValues>
@@ -3187,73 +3227,105 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </Form>
         )
       ) : (
-        // One tree for both layouts: toggling full screen must not remount the form,
-        // whose runtime parameter rows live in component state.
-        <BAIFlex direction="row" align="stretch" gap="xl" wrap="nowrap">
-          <div
-            hidden={!isStepLayout}
-            style={{ flexShrink: 0, width: EDIT_NAV_WIDTH }}
-          >
-            <div style={{ position: 'sticky', top: 0 }}>
-              <DeploymentRevisionEditNav
-                activeStep={editStep}
-                onSelect={goToEditStep}
-                steps={EDIT_STEPS.map((step) => ({
-                  key: step,
-                  label:
-                    step === 'review'
-                      ? t('deployment.editSettings.ReviewAndApply')
-                      : editGroupLabels[step],
-                  changedCount: !isEditFlow
-                    ? 0
-                    : step === 'review'
-                      ? changedSettings.length
-                      : (changedCountByGroup[step] ?? 0),
-                }))}
-              />
-            </div>
-          </div>
-          {isStepLayout ? (
-            <Divider orientation="vertical" style={{ height: 'auto' }} />
-          ) : null}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            {isStepLayout && editStep === 'review' ? (
-              <DeploymentRevisionEditReview
-                changes={settingChanges}
-                groupLabels={editGroupLabels}
-                sourceRevisionNumber={sourceRevision?.revisionNumber}
-                issues={reviewIssues}
-                onFix={(issue) => showEditField(issue.group, issue.name)}
-                onEdit={(change) => {
-                  const environIndex =
-                    change.field === 'environ'
-                      ? (
-                          (customForm.getFieldValue('environ') ??
-                            []) as FormValues['environ']
-                        ).findIndex((entry) => entry?.variable === change.name)
-                      : -1;
-                  // A typed image name is what applies, and it disables the version select.
-                  const isManualImage =
-                    change.field === 'image' &&
-                    !!customForm
-                      .getFieldValue(['environments', 'manual'])
-                      ?.trim();
-                  showEditField(
-                    change.group,
-                    environIndex >= 0
-                      ? ['environ', environIndex, 'value']
-                      : isManualImage
-                        ? ['environments', 'manual']
-                        : EDIT_FIELD_OF[change.field],
-                  );
-                }}
-              />
-            ) : null}
-            <div hidden={isStepLayout && editStep === 'review'}>
-              {customFormElement}
-            </div>
-          </div>
-        </BAIFlex>
+        // One tree for every layout: toggling full screen or crossing `md` must
+        // not remount the form, whose runtime parameter rows live in component
+        // state. The rail is ADR 0020 section 6's composition.
+        <Layout
+          height="auto"
+          padding={0}
+          start={
+            isStepLayout && !isNarrowEditor ? (
+              <LayoutPanel
+                hasDivider
+                padding={0}
+                width={EDIT_NAV_WIDTH}
+                isScrollable={false}
+                role="navigation"
+                label={t('deployment.editSettings.SettingSections')}
+              >
+                <div
+                  style={{
+                    position: 'sticky',
+                    top: 0,
+                    paddingBlock: 'var(--spacing-4)',
+                    paddingInline: 'var(--spacing-3)',
+                  }}
+                >
+                  {editNav}
+                </div>
+              </LayoutPanel>
+            ) : undefined
+          }
+          content={
+            // Layout escapes the modal body's padding; step 6 puts it back.
+            <LayoutContent padding={6} isScrollable={false}>
+              {/* Below `md` the rail and the pane are a drill-down. */}
+              {isEditNavView ? (
+                <nav aria-label={t('deployment.editSettings.SettingSections')}>
+                  {editNav}
+                </nav>
+              ) : null}
+              {isStepLayout && isNarrowEditor && !isEditNavView ? (
+                <Toolbar
+                  label={editStepLabel(editStep)}
+                  gap={2}
+                  startContent={
+                    <>
+                      <Button
+                        label={t('webui.menu.GoBack')}
+                        variant="ghost"
+                        size="sm"
+                        isIconOnly
+                        icon={<Icon icon={ArrowLeft} size="sm" />}
+                        onClick={() => setNarrowEditorView('nav')}
+                      />
+                      <Heading level={5}>{editStepLabel(editStep)}</Heading>
+                    </>
+                  }
+                />
+              ) : null}
+              <div hidden={isEditNavView} style={{ minWidth: 0 }}>
+                {isStepLayout && editStep === 'review' ? (
+                  <DeploymentRevisionEditReview
+                    changes={settingChanges}
+                    groupLabels={editGroupLabels}
+                    sourceRevisionNumber={sourceRevision?.revisionNumber}
+                    issues={reviewIssues}
+                    onFix={(issue) => showEditField(issue.group, issue.name)}
+                    onEdit={(change) => {
+                      const environIndex =
+                        change.field === 'environ'
+                          ? (
+                              (customForm.getFieldValue('environ') ??
+                                []) as FormValues['environ']
+                            ).findIndex(
+                              (entry) => entry?.variable === change.name,
+                            )
+                          : -1;
+                      // A typed image name is what applies, and it disables the version select.
+                      const isManualImage =
+                        change.field === 'image' &&
+                        !!customForm
+                          .getFieldValue(['environments', 'manual'])
+                          ?.trim();
+                      showEditField(
+                        change.group,
+                        environIndex >= 0
+                          ? ['environ', environIndex, 'value']
+                          : isManualImage
+                            ? ['environments', 'manual']
+                            : EDIT_FIELD_OF[change.field],
+                      );
+                    }}
+                  />
+                ) : null}
+                <div hidden={isStepLayout && editStep === 'review'}>
+                  {customFormElement}
+                </div>
+              </div>
+            </LayoutContent>
+          }
+        />
       )}
       {presetDetailQueryRef != null && (
         <PresetDetailLoader
@@ -3331,8 +3403,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                 : customVFolderSelectRef;
             activeForm.setFieldValue('modelFolderId', newFolderGlobalId);
             // Programmatic setFieldValue skips the select's onChange, so drop
-            // any subpath picked from the previously selected folder here.
+            // any subpath picked from the previously selected folder here, and
+            // record the new folder's name for the review.
             customForm.setFieldValue('modelSubpath', undefined);
+            const newFolderName = result.metadata?.name;
+            if (newFolderName) {
+              setPickedModelFolderNames((prev) => ({
+                ...prev,
+                [toModelFolderUuid(newFolderGlobalId)]: newFolderName,
+              }));
+            }
             startTransition(() => {
               activeRef.current?.refetch();
             });

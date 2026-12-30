@@ -157,12 +157,29 @@ vi.mock('../../../components/FolderCreateModal', async () => {
   const React = await import('react');
   return {
     default: (props: any) =>
-      React.createElement('div', {
-        'data-testid': 'mock-folder-create-modal',
-        'data-project-id': props.project?.id ?? '',
-        'data-show-project-select': String(!!props.showProjectSelect),
-        'data-project-select-tooltip': props.projectSelectTooltip ?? '',
-      }),
+      React.createElement(
+        'div',
+        {
+          'data-testid': 'mock-folder-create-modal',
+          'data-project-id': props.project?.id ?? '',
+          'data-show-project-select': String(!!props.showProjectSelect),
+          'data-project-select-tooltip': props.projectSelectTooltip ?? '',
+        },
+        props.open
+          ? React.createElement(
+              'button',
+              {
+                type: 'button',
+                onClick: () =>
+                  props.onRequestClose({
+                    entityId: '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d',
+                    metadata: { name: 'fresh-model-folder' },
+                  }),
+              },
+              'mock-create-folder',
+            )
+          : null,
+      ),
   };
 });
 
@@ -247,11 +264,21 @@ let presetSelectMounts = 0;
 
 // The model-folder picker is the probe for the folder-picker side of the
 // contract: it surfaces the project its `scope` reads.
+// jsdom matches no media query; the editor's rail shows from `md` up.
+const viewport = vi.hoisted(() => ({ md: true }));
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
     ...originalModule,
+    useBAIBreakpoint: () => ({
+      xs: !viewport.md,
+      sm: true,
+      md: viewport.md,
+      lg: viewport.md,
+      xl: false,
+      xxl: false,
+    }),
     BAIVFolderMountConfigInput: () => null,
     useSuspendedAutoMountedVFolders: () => ({
       autoMountedFolders: [],
@@ -909,6 +936,58 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
     ).not.toBeNull();
     await waitFor(() => expect(manualImage).toHaveFocus());
+  });
+
+  it('drills down from the section list to a section below `md`, keeping the form values', async () => {
+    viewport.md = false;
+    try {
+      const user = userEvent.setup();
+      renderModal(DEPLOYMENT_METADATA, { sourceRevision: SOURCE_REVISION });
+      const mountDestination = await screen.findByRole('textbox', {
+        name: 'modelService.ModelMountDestination',
+      });
+      await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+      await user.clear(mountDestination);
+      await user.type(mountDestination, '/data');
+
+      // The pane names its section beside a back button; the list is not shown.
+      expect(
+        screen.queryByRole('navigation', {
+          name: 'deployment.editSettings.SettingSections',
+        }),
+      ).not.toBeInTheDocument();
+      await user.click(
+        screen.getByRole('button', { name: 'webui.menu.GoBack' }),
+      );
+
+      await user.click(navItem('deployment.editSettings.ReviewAndApply'));
+      expect(await screen.findByText('/data')).toBeInTheDocument();
+    } finally {
+      viewport.md = true;
+    }
+  });
+
+  it('names a model folder created from the editor in the review', async () => {
+    const user = userEvent.setup();
+    renderModal(DEPLOYMENT_METADATA, { sourceRevision: SOURCE_REVISION });
+    const mountDestination = await screen.findByRole('textbox', {
+      name: 'modelService.ModelMountDestination',
+    });
+    await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+
+    await user.click(
+      screen.getByRole('button', { name: 'data.CreateANewStorageFolder' }),
+    );
+    await user.click(await screen.findByText('mock-create-folder'));
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+    );
+
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('fresh-model-folder')).toBeInTheDocument();
+    expect(
+      within(table).queryByText(/0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d/),
+    ).not.toBeInTheDocument();
   });
 
   it('keeps Apply disabled until the runtime parameters have loaded', async () => {
