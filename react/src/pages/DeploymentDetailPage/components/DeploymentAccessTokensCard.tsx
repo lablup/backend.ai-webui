@@ -588,7 +588,7 @@ const DeploymentAccessTokensTable: React.FC<
               row?.expiresAt ? (
                 <BAIFlex gap="xs" align="center">
                   {dayjs(row.expiresAt).format('ll LT')}
-                  {dayjs(row.expiresAt).isBefore(dayjs()) && (
+                  {dayjs(row.expiresAt).isBefore(expiryBase.now) && (
                     <Badge
                       variant="neutral"
                       label={t('deployment.accessToken.Expired')}
