@@ -15,7 +15,9 @@ import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
-import AppAddressAccessTokenCreateModal from './AppAddressAccessTokenCreateModal';
+import AppAddressAccessTokenCreateModal, {
+  type AccessTokenUse,
+} from './AppAddressAccessTokenCreateModal';
 import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
 import {
   BAIAlert,
@@ -24,6 +26,8 @@ import {
   BAIDeleteConfirmModal,
   BAIFlex,
   BAINameActionCell,
+  BAISegmentedControl,
+  BAISegmentedControlItem,
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
@@ -33,6 +37,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { PlusIcon, Trash2 } from 'lucide-react';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -41,6 +46,10 @@ import {
   useLazyLoadQuery,
   useMutation,
 } from 'react-relay';
+
+const tokenUseParser = parseAsStringLiteral(['shared', 'personal']).withDefault(
+  'shared',
+);
 
 interface AppAddressAccessTokensTabProps {
   frontendFrgmt: AppAddressAccessTokensTab_frontend$key;
@@ -81,11 +90,20 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
     order: '-createdAt',
     orderFields: ['createdAt', 'expiresAt'],
   });
+  const [tokenUse, setTokenUse] = useQueryState(
+    'tokenUse',
+    tokenUseParser.withOptions({ history: 'replace' }),
+  );
+  const showTokenList = (use: AccessTokenUse) => {
+    setTokenUse(use);
+    page.setTablePaginationOption({ current: 1 });
+  };
   const isDeployment = frontend.entityType === 'deployment';
   const variables = {
     ingressId: frontend.ingressId,
     entityId: frontend.entityId,
     isDeployment,
+    hasUser: tokenUse === 'personal',
     limit: page.variables.limit,
     offset: page.variables.offset,
     orderBy: page.variables.orderBy,
@@ -103,12 +121,18 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
         $ingressId: UUID!
         $entityId: UUID!
         $isDeployment: Boolean!
+        $hasUser: Boolean!
         $limit: Int!
         $offset: Int!
         $orderBy: [IngressAccessTokenOrderBy!]
       ) {
         ingress(id: $ingressId) @catch {
-          accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {
+          accessTokens(
+            filter: { hasUser: $hasUser }
+            limit: $limit
+            offset: $offset
+            orderBy: $orderBy
+          ) {
             totalCount
             items {
               fieldId
@@ -206,8 +230,22 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
-      {canManage ? (
-        <BAIFlex justify="end">
+      <BAIFlex justify="between" wrap="wrap" gap="sm">
+        <BAISegmentedControl
+          aria-label={t('appAddress.TokenUse')}
+          value={tokenUse}
+          onChange={(value) => showTokenList(value as AccessTokenUse)}
+        >
+          <BAISegmentedControlItem
+            value="shared"
+            label={t('appAddress.TokenUseShared')}
+          />
+          <BAISegmentedControlItem
+            value="personal"
+            label={t('appAddress.TokenUsePersonal')}
+          />
+        </BAISegmentedControl>
+        {canManage ? (
           <BAIButton
             type="primary"
             icon={<PlusIcon />}
@@ -215,9 +253,13 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
           >
             {t('appAddress.CreateToken')}
           </BAIButton>
-        </BAIFlex>
-      ) : null}
-      <BAIText type="secondary">{t('appAddress.TokenNotice')}</BAIText>
+        ) : null}
+      </BAIFlex>
+      <BAIText type="secondary">
+        {tokenUse === 'personal'
+          ? t('appAddress.TokenNoticePersonal')
+          : t('appAddress.TokenNotice')}
+      </BAIText>
       {frontend.ingressGatewayGroupPurpose === 'PUBLIC' ? (
         <BAIAlert
           type="info"
@@ -264,24 +306,29 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
               />
             ),
           },
-          {
-            key: 'user',
-            title: t('appAddress.TokenUser'),
-            render: (__, record) =>
-              !record.userId ? (
-                t('appAddress.TokenUseShared')
-              ) : record.userId === currentUser.uuid ? (
-                loginConfig.maskUserInfo ? (
-                  maskUserIdentity(currentUser.email ?? '')
-                ) : (
-                  currentUser.email
-                )
-              ) : (
-                <BAIText copyable={{ text: record.userId }}>
-                  {record.userId}
-                </BAIText>
-              ),
-          },
+          // The column follows the rows on screen, not the choice being read.
+          ...(deferredVariables.hasUser
+            ? [
+                {
+                  key: 'user',
+                  title: t('appAddress.TokenUser'),
+                  render: (__: unknown, record: { userId?: string | null }) =>
+                    !record.userId ? (
+                      '-'
+                    ) : record.userId === currentUser.uuid ? (
+                      loginConfig.maskUserInfo ? (
+                        maskUserIdentity(currentUser.email ?? '')
+                      ) : (
+                        currentUser.email
+                      )
+                    ) : (
+                      <BAIText copyable={{ text: record.userId }}>
+                        {record.userId}
+                      </BAIText>
+                    ),
+                },
+              ]
+            : []),
           {
             key: 'expiresAt',
             title: t('deployment.accessToken.Expiration'),
@@ -346,9 +393,11 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
           open={isIssuing}
           ingressId={frontend.ingressId}
           appLabel={appLabel}
+          defaultUsage={tokenUse}
           onRequestClose={() => setIsIssuing(false)}
-          onIssued={(issued) => {
+          onIssued={(issued, usage) => {
             onTokenIssued(issued);
+            if (usage !== tokenUse) showTokenList(usage);
             page.updateFetchKey();
           }}
         />

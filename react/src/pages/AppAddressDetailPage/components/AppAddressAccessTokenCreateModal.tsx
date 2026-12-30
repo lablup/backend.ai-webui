@@ -33,8 +33,10 @@ const MAX_DAYS = 365;
 const MAX_HOURS = MAX_DAYS * 24;
 const DATE_FORMAT = 'YYYY-MM-DD';
 
+export type AccessTokenUse = 'shared' | 'personal';
+
 interface FormValues {
-  usage: 'shared' | 'personal';
+  usage: AccessTokenUse;
   expiry: string;
   date?: ISODateString;
   time?: ISOTimeString;
@@ -47,13 +49,21 @@ interface AppAddressAccessTokenCreateModalProps extends Omit<
   ingressId: string;
   /** The app the token opens, for a reader. */
   appLabel: string;
+  defaultUsage: AccessTokenUse;
   onRequestClose: () => void;
-  onIssued: (issued: IssuedAccessToken) => void;
+  onIssued: (issued: IssuedAccessToken, usage: AccessTokenUse) => void;
 }
 
 const AppAddressAccessTokenCreateModal: React.FC<
   AppAddressAccessTokenCreateModalProps
-> = ({ ingressId, appLabel, onRequestClose, onIssued, ...modalProps }) => {
+> = ({
+  ingressId,
+  appLabel,
+  defaultUsage,
+  onRequestClose,
+  onIssued,
+  ...modalProps
+}) => {
   'use memo';
   const { t } = useTranslation();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -136,10 +146,10 @@ const AppAddressAccessTokenCreateModal: React.FC<
           setFailure(errors[0].message);
           return;
         }
-        onIssued({
-          token,
-          expiresAt: res[rootField]?.accessToken.expiresAt,
-        });
+        onIssued(
+          { token, expiresAt: res[rootField]?.accessToken.expiresAt },
+          values.usage,
+        );
         onRequestClose();
       },
       onError: (error) => setFailure(getErrorMessage(error)),
@@ -160,7 +170,7 @@ const AppAddressAccessTokenCreateModal: React.FC<
         ref={formRef}
         layout="vertical"
         initialValues={{
-          usage: 'shared',
+          usage: defaultUsage,
           expiry: '90',
           date: dayjs()
             .add(90 * 24, 'hour')
