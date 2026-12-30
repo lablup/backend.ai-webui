@@ -30,6 +30,8 @@ const DETAIL_ROUTE = {
   description: '/project/:projectName/deployments/:deploymentId',
 };
 
+const ADDRESS_PENDING = { type: 'fixme', description: 'Not written yet.' };
+
 // A page's first load can take longer than an assertion waits.
 const PAGE_LOAD = { timeout: 30_000 };
 // A replica takes a while to start.
@@ -730,5 +732,14 @@ test.describe('Deployment scenarios', { tag: ['@deployment'] }, () => {
         )
         .toBe('TERMINATED');
     },
+  );
+
+  test.fixme(
+    'A user can view the addresses of a deployment',
+    {
+      tag: ['@scenario', '@sc:deployment.view-addresses'],
+      annotation: [DETAIL_ROUTE, ADDRESS_PENDING],
+    },
+    async () => {},
   );
 });

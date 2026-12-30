@@ -101,7 +101,7 @@ flowchart TD
 | `DeploymentListPage`                 | `model`, `general`                                  |
 | `ProjectAdminDeploymentsPage`        | `model`, `general`                                  |
 | `AdminDeploymentPage` (`kind`)       | `model`, `general`                                  |
-| `DeploymentDetailPage`               | `overview`, `revisions`, `replicas`, `auto-scaling` |
+| `DeploymentDetailPage`               | `overview`, `revisions`, `replicas`, `auto-scaling`, `addresses` |
 | `AdminIngressGatewayGroupDetailPage` | `ingressGateways`, `allow`, `addresses`             |
 | `AppAddressDetailPage`               | `overview`, `ingress-gateway`                       |
 

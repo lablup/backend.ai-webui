@@ -71,6 +71,9 @@ vi.mock('./components/DeploymentReplicasCard', () => ({
 vi.mock('./components/DeploymentAutoScalingCard', () => ({
   default: () => <div data-testid="auto-scaling-card" />,
 }));
+vi.mock('./components/DeploymentAddressesTab', () => ({
+  default: () => <div data-testid="addresses-tab" />,
+}));
 vi.mock('./components/DeploymentAccessTokensCard', () => ({
   default: (props: { cardRef: React.Ref<HTMLDivElement> }) => (
     <div data-testid="access-tokens-card" ref={props.cardRef} />
@@ -126,6 +129,7 @@ const renderPage = (
         desiredReplicaCount: 1,
         runningReplicas: { totalCount: 1 },
         accessTokens: { totalCount: 1 },
+        ingressFrontends: { totalCount: 3 },
         currentRevisionId: 'revision-1',
         targetRevisionId: 'revision-1',
         creator: { email: 'me@backend.ai' },
@@ -170,6 +174,7 @@ const CARDS = [
   'revision-card',
   'replicas-card',
   'auto-scaling-card',
+  'addresses-tab',
 ];
 const shownCards = () => CARDS.filter((id) => screen.queryByTestId(id));
 const tab = (name: string) =>
@@ -205,8 +210,15 @@ describe('DeploymentDetailPage tabs', () => {
       expect(shownCards()).toEqual(['replicas-card']);
       await user.click(tab('AutoScaling'));
       expect(shownCards()).toEqual(['auto-scaling-card']);
-      expect(screen.getByText('my-deployment')).toBeInTheDocument();
       expect(tabParam()).toBe('auto-scaling');
+      const addresses = screen.getByRole('button', {
+        name: /ingressGatewayGroup\.Addresses/,
+      });
+      expect(addresses).toHaveTextContent('3');
+      await user.click(addresses);
+      expect(shownCards()).toEqual(['addresses-tab']);
+      expect(screen.getByText('my-deployment')).toBeInTheDocument();
+      expect(tabParam()).toBe('addresses');
     },
   );
 
