@@ -62,8 +62,9 @@ test.describe(
         await api.dispose();
       }
 
+      // "Add Rules" is on the Auto-scaling tab; only the open tab is mounted.
       await loginAsAdmin(page, request, {
-        path: `admin/deployments/${deploymentId}`,
+        path: `admin/deployments/${deploymentId}?tab=auto-scaling`,
       });
       await expect(
         page.getByRole('heading', { level: 3, name: deploymentName }),
