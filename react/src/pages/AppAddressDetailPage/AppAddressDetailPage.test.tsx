@@ -5,6 +5,7 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import { BAIApp } from '../../app-shim';
+import { maskUserIdentity } from '../../helper';
 import AppAddressDetailPage from './AppAddressDetailPage';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
@@ -53,7 +54,12 @@ vi.mock('react-i18next', async (importOriginal) => ({
 }));
 vi.mock('../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/backendai')>()),
-  useCurrentUserInfo: () => [{ uuid: MY_ID, email: 'me@example.com' }],
+  useCurrentUserInfo: () => [{ uuid: MY_ID, email: 'myself@example.com' }],
+}));
+const loginConfig = { maskUserInfo: false };
+vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/useWebUIConfig')>()),
+  useEffectiveLoginConfig: () => loginConfig,
 }));
 // The real one reads the client for its version redirect.
 vi.mock('../../components/WebUINavigate', async () => ({
@@ -657,7 +663,7 @@ describe('AppAddressDetailPage', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      within(await rowOf(TOKENS[1].fieldId)).getByText('me@example.com'),
+      within(await rowOf(TOKENS[1].fieldId)).getByText('myself@example.com'),
     ).toBeInTheDocument();
     expect(
       within(await rowOf('00000000-0000-0000-0000-00000000000d')).getByText(
@@ -669,6 +675,27 @@ describe('AppAddressDetailPage', () => {
       screen.getAllByRole('button', { name: 'appAddress.DeleteToken' }),
     ).toHaveLength(3);
   });
+
+  it.each([
+    [false, 'myself@example.com'],
+    [true, maskUserIdentity('myself@example.com')],
+  ])(
+    'shows my email in the user column, masked when set: %s',
+    async (maskUserInfo, shown) => {
+      loginConfig.maskUserInfo = maskUserInfo;
+      try {
+        await renderPage(
+          { tokens: [{ ...TOKENS[0], userId: MY_ID }] },
+          { tab: 'access-tokens' },
+        );
+
+        expect(await screen.findByText(shown)).toBeInTheDocument();
+        expect(!!screen.queryByText('myself@example.com')).toBe(!maskUserInfo);
+      } finally {
+        loginConfig.maskUserInfo = false;
+      }
+    },
+  );
 
   it('asks for the tokens by the ingress, newest first', async () => {
     const { environment } = await renderPage(
@@ -922,6 +949,34 @@ describe('AppAddressDetailPage', () => {
         await dialog.findByText(/the deployment is being terminated/),
       ).toBeInTheDocument();
       expect(screen.getByRole('dialog')).toBeInTheDocument();
+    },
+  );
+
+  // HTTP 200 with `errors`: a null root field, or no data at all.
+  it.each([
+    ['shared' as const, 'createIngressAccessToken', true],
+    ['shared' as const, 'createIngressAccessToken', false],
+    ['personal' as const, 'createMyIngressAccessToken', true],
+    ['personal' as const, 'createMyIngressAccessToken', false],
+  ])(
+    'keeps the dialog when a %s token answers errors (%s, null field: %s)',
+    async (usage, field, hasData) => {
+      const { page, dialog, mutation } = await issue({}, usage);
+
+      await act(async () => {
+        page.environment.mock.resolve(mutation, {
+          data: hasData ? { [field]: null } : null,
+          errors: [{ message: 'the deployment is being terminated' }],
+        } as unknown as Parameters<typeof page.environment.mock.resolve>[1]);
+      });
+
+      expect(
+        await dialog.findByText(/the deployment is being terminated/),
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+      expect(
+        screen.queryByText('appAddress.TokenCreated'),
+      ).not.toBeInTheDocument();
     },
   );
 
