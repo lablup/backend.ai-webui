@@ -143,6 +143,9 @@ const DeploymentListPage = React.lazy(
 const DeploymentDetailPage = React.lazy(
   () => import('./pages/DeploymentDetailPage/DeploymentDetailPage'),
 );
+const AppAddressListPage = React.lazy(
+  () => import('./pages/AppAddressListPage/AppAddressListPage'),
+);
 const AppAddressDetailPage = React.lazy(
   () => import('./pages/AppAddressDetailPage/AppAddressDetailPage'),
 );
@@ -447,15 +450,46 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         ],
       },
       {
-        path: 'app-addresses/:addressId',
-        element: (
-          <BAIErrorBoundary>
-            <Suspense fallback={<BAISkeleton rows={4} />}>
-              <AppAddressDetailPage />
-            </Suspense>
-          </BAIErrorBoundary>
-        ),
-        handle: { scope: 'project', hideBreadcrumb: true },
+        path: 'app-addresses',
+        handle: {
+          scope: 'project',
+          menuKey: 'app-addresses',
+          labelKey: 'webui.menu.AppAddresses',
+        },
+        children: [
+          {
+            index: true,
+            Component: () => {
+              const { t } = useTranslation();
+              useSuspendedBackendaiClient();
+              return (
+                <Suspense
+                  fallback={
+                    <BAICard title={t('webui.menu.AppAddresses')} loading />
+                  }
+                >
+                  <AppAddressListPage />
+                </Suspense>
+              );
+            },
+            handle: { scope: 'project', menuKey: 'app-addresses' },
+          },
+          {
+            path: ':addressId',
+            element: (
+              <BAIErrorBoundary>
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <AppAddressDetailPage />
+                </Suspense>
+              </BAIErrorBoundary>
+            ),
+            handle: {
+              scope: 'project',
+              menuKey: 'app-addresses',
+              hideBreadcrumb: true,
+            },
+          },
+        ],
       },
       {
         path: 'model-store',
@@ -1356,6 +1390,13 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         ),
       },
     ],
+  },
+  {
+    path: '/app-addresses',
+    handle: { labelKey: 'webui.menu.AppAddresses' },
+    Component: () => (
+      <ProjectScopedRedirect scope="project" featureKey="app-addresses" />
+    ),
   },
   {
     // FR-2664 — Legacy /serving fallback -> project deployments.

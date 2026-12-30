@@ -3,8 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AppAddressDetailPageQuery } from '../../__generated__/AppAddressDetailPageQuery.graphql';
+import AstryxRouterLink from '../../components/AstryxRouterLink';
 import WebUINavigate from '../../components/WebUINavigate';
 import { getErrorCode } from '../../helper/forbiddenError';
+import { useProjectPath } from '../../hooks/useRouteScope';
 import AppAddressAccessTokenModal, {
   type IssuedAccessToken,
 } from './components/AppAddressAccessTokenModal';
@@ -53,6 +55,7 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
   'use memo';
   const { t } = useTranslation();
   const environment = useRelayEnvironment();
+  const buildProjectPath = useProjectPath();
   const isValidId = isValidUUID(addressId.toLowerCase());
   const variables = {
     // The server rejects a non-UUID argument even when the field is skipped.
@@ -121,9 +124,11 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
 
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
-      {/* The list of addresses has no route yet. */}
       <Breadcrumbs variant="supporting">
-        <BreadcrumbItem isCurrent={false}>
+        <BreadcrumbItem
+          href={buildProjectPath('app-addresses')}
+          as={AstryxRouterLink}
+        >
           {t('appAddress.AppAddresses')}
         </BreadcrumbItem>
         <BreadcrumbItem isCurrent>

@@ -25,6 +25,7 @@ import {
   HardDrive,
   Info,
   Link2,
+  Link as LinkIcon,
   MessageSquare,
   PackagePlus,
   Palette,
@@ -92,6 +93,12 @@ export const useWebUIMenuCatalog = (): ReadonlyArray<WebUIMenuCatalogEntry> => {
       'deployments',
       t('webui.menu.Deployments'),
       <BAIEndpointsIcon style={user} />,
+      'user',
+    ),
+    entry(
+      'app-addresses',
+      t('webui.menu.AppAddresses'),
+      <LinkIcon style={user} size="1em" />,
       'user',
     ),
     entry(

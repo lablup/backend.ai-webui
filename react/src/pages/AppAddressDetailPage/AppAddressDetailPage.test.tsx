@@ -311,6 +311,9 @@ describe('AppAddressDetailPage', () => {
     expect(
       screen.queryByText('appAddress.PreviousAddressNotice'),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'appAddress.AppAddresses' }),
+    ).toHaveAttribute('href', '/project/default/app-addresses');
   });
 
   it('links a session address to the session', async () => {

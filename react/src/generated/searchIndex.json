@@ -2191,6 +2191,7 @@
         "error.UnknownError",
         "webui.menu.AIAgents",
         "webui.menu.AgentSummary",
+        "webui.menu.AppAddresses",
         "webui.menu.Branding",
         "webui.menu.Chat",
         "webui.menu.Configurations",
@@ -3304,6 +3305,7 @@
         "userSettings.WebUIAssistant",
         "webui.menu.AIAgents",
         "webui.menu.AgentSummary",
+        "webui.menu.AppAddresses",
         "webui.menu.Branding",
         "webui.menu.Chat",
         "webui.menu.Dashboard",
@@ -4778,6 +4780,31 @@
         "button.Add",
         "button.MoreActions",
         "general.AIAgent"
+      ]
+    },
+    {
+      "menuKey": "app-addresses",
+      "scope": "project",
+      "path": "/project/:projectName/app-addresses",
+      "labelKey": "webui.menu.AppAddresses",
+      "tabs": [],
+      "settings": [],
+      "keys": [
+        "appAddress.Access",
+        "appAddress.AppAddresses",
+        "appAddress.FirstPortOfRevision",
+        "appAddress.PortNumber",
+        "appAddress.SearchByName",
+        "general.All",
+        "ingressGatewayGroup.Address",
+        "ingressGatewayGroup.Authenticated",
+        "ingressGatewayGroup.Deployment",
+        "ingressGatewayGroup.IngressGatewayGroup",
+        "ingressGatewayGroup.NoAddress",
+        "ingressGatewayGroup.Public",
+        "ingressGatewayGroup.Session",
+        "ingressGatewayGroup.Status",
+        "ingressGatewayGroup.Target"
       ]
     },
     {

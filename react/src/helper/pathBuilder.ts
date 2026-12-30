@@ -90,6 +90,7 @@ export const MENU_KEY_TO_SCOPE_FEATURE: Record<string, ScopeFeature> = {
   session: { scope: 'project', featureKey: 'session' },
   job: { scope: 'project', featureKey: 'session' }, // alias -> session
   deployments: { scope: 'project', featureKey: 'deployments' },
+  'app-addresses': { scope: 'project', featureKey: 'app-addresses' },
   'model-store': { scope: 'project', featureKey: 'model-store' },
   'ai-agent': { scope: 'project', featureKey: 'ai-agent' },
   chat: { scope: 'project', featureKey: 'chat' },
