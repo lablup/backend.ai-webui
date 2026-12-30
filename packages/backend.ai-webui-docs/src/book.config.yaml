@@ -87,7 +87,6 @@ navigation:
         - path: deployment_manage/deployment_manage.md
         - path: deployment_access/deployment_access.md
         - path: chat/chat.md
-        - path: ai_agents/ai_agents.md
     - section: Administration
       items:
         - path: project_admin/project_admin.md
@@ -106,7 +105,6 @@ navigation:
                 - path: admin_runtime_parameters/admin_runtime_parameters.md
                 - path: admin_prometheus_presets/admin_prometheus_presets.md
             - path: admin_environments/admin_environments.md
-            - path: admin_reservoir/admin_reservoir.md
             - path: admin_scheduler/admin_scheduler.md
             - path: admin_resource_policies/admin_resource_policies.md
         - category: Infrastructure
@@ -169,7 +167,6 @@ navigation:
         - path: deployment_manage/deployment_manage.md
         - path: deployment_access/deployment_access.md
         - path: chat/chat.md
-        - path: ai_agents/ai_agents.md
     - section: 管理
       items:
         - path: project_admin/project_admin.md
@@ -188,7 +185,6 @@ navigation:
                 - path: admin_runtime_parameters/admin_runtime_parameters.md
                 - path: admin_prometheus_presets/admin_prometheus_presets.md
             - path: admin_environments/admin_environments.md
-            - path: admin_reservoir/admin_reservoir.md
             - path: admin_scheduler/admin_scheduler.md
             - path: admin_resource_policies/admin_resource_policies.md
         - category: インフラ
@@ -251,7 +247,6 @@ navigation:
         - path: deployment_manage/deployment_manage.md
         - path: deployment_access/deployment_access.md
         - path: chat/chat.md
-        - path: ai_agents/ai_agents.md
     - section: 관리자
       items:
         - path: project_admin/project_admin.md
@@ -270,7 +265,6 @@ navigation:
                 - path: admin_runtime_parameters/admin_runtime_parameters.md
                 - path: admin_prometheus_presets/admin_prometheus_presets.md
             - path: admin_environments/admin_environments.md
-            - path: admin_reservoir/admin_reservoir.md
             - path: admin_scheduler/admin_scheduler.md
             - path: admin_resource_policies/admin_resource_policies.md
         - category: 인프라
@@ -333,7 +327,6 @@ navigation:
         - path: deployment_manage/deployment_manage.md
         - path: deployment_access/deployment_access.md
         - path: chat/chat.md
-        - path: ai_agents/ai_agents.md
     - section: การดูแลระบบ
       items:
         - path: project_admin/project_admin.md
@@ -352,7 +345,6 @@ navigation:
                 - path: admin_runtime_parameters/admin_runtime_parameters.md
                 - path: admin_prometheus_presets/admin_prometheus_presets.md
             - path: admin_environments/admin_environments.md
-            - path: admin_reservoir/admin_reservoir.md
             - path: admin_scheduler/admin_scheduler.md
             - path: admin_resource_policies/admin_resource_policies.md
         - category: โครงสร้างพื้นฐาน

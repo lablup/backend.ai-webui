@@ -145,7 +145,7 @@ The server limit is the maximum upload size of the storage proxy, 100 GiB unless
 | **Disable menus** | The selected menus stay visible but cannot be clicked. The pages still open by their address. Dashboard panels that belong to these menus disappear. | The same menus | None |
 | **Hide agents** | Removes the **Agent Summary** menu and the choice of an agent for a new session. Users who are not superadmins no longer see agents in the session list and on the dashboard. | On, off | On |
 | **Show agent network usage** | Shows network traffic in the agent list and in agent details. | On, off | On |
-| **Enable Reservoir** | Shows the [**Reservoir**](#reservoir) menu to superadmins. | On, off | Off |
+| **Enable Reservoir** | Shows the **Reservoir** menu to superadmins. | On, off | Off |
 | **FastTrack URL** | Shows a **FastTrack** menu that opens this address in a new tab. | URL | Empty: no menu |
 | **User manual URL** | The site the help button opens. An empty field hides the button. | URL | `https://webui.docs.backend.ai` |
 | **Open the address as entered** | On: the help button always opens exactly the address above, for example a PDF. **WebUI Assistant** then cannot use the manual. | On, off | Off |
