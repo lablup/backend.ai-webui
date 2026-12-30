@@ -1039,6 +1039,40 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       expect(bytesOf(shmem)).toBe(64 * 1024 ** 2);
     });
 
+    it('keeps a resource option the form has no field for', async () => {
+      const resourceConfig = await applyUnrelatedChange({
+        ...SOURCE_REVISION,
+        resourceConfig: {
+          resourceOpts: {
+            entries: [
+              { name: 'shmem', value: '64m' },
+              { name: 'hugepages', value: '2g' },
+            ],
+          },
+        },
+      });
+      expect(resourceConfig.resourceOpts?.entries).toContainEqual({
+        name: 'hugepages',
+        value: '2g',
+      });
+    });
+
+    it('keeps an accelerator slot beside the one the form shows', async () => {
+      const resourceConfig = await applyUnrelatedChange({
+        ...SOURCE_REVISION,
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '2' },
+          { slotName: 'mem', quantity: '4294967296' },
+          { slotName: 'cuda.device', quantity: '1' },
+          { slotName: 'npu.device', quantity: '2' },
+        ],
+      });
+      expect(resourceConfig.resourceSlots.entries).toContainEqual({
+        resourceType: 'npu.device',
+        quantity: '2',
+      });
+    });
+
     it('keeps a memory that is not a round number of GiB', async () => {
       const resourceConfig = await applyUnrelatedChange({
         ...SOURCE_REVISION,

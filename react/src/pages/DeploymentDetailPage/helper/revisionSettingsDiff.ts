@@ -121,20 +121,32 @@ export interface RevisionSettingsContext {
   runtimeVariantName?: string;
   readsVfolderConfigFiles: boolean;
   isDefinitionPathHidden: boolean;
-  /** The runtime's arguments by flag, defined parameters and custom ones alike. */
-  runtimeArgs: ReadonlyArray<{ name: string; value: string }>;
+  /**
+   * The runtime's arguments by flag, defined parameters and custom ones alike.
+   * `valueType` is the defined parameter's; an argument without one is text.
+   */
+  runtimeArgs: ReadonlyArray<{
+    name: string;
+    value: string;
+    valueType?: string | null;
+  }>;
 }
 
 const text = (value: unknown): string =>
   value === undefined || value === null ? '' : String(value).trim();
 
-// A bare flag is on, and `0.90` is `0.9`: the runtime reads both the same.
-const argCompareValue = (value: string): string => {
+// A bare flag is on, and a number's `0.90` is `0.9`; any other argument is its text.
+const argCompareValue = (value: string, valueType?: string | null): string => {
   const trimmed = value.trim();
-  if (trimmed === '' || /^true$/i.test(trimmed)) return 'true';
-  if (/^false$/i.test(trimmed)) return 'false';
-  const asNumber = Number(trimmed);
-  return Number.isFinite(asNumber) ? String(asNumber) : trimmed;
+  if (valueType === 'BOOL' || valueType === 'FLAG') {
+    if (trimmed === '' || /^true$/i.test(trimmed)) return 'true';
+    if (/^false$/i.test(trimmed)) return 'false';
+  }
+  if (valueType === 'INT' || valueType === 'FLOAT') {
+    const asNumber = Number(trimmed);
+    if (trimmed !== '' && Number.isFinite(asNumber)) return String(asNumber);
+  }
+  return trimmed;
 };
 
 const sizeOf = (size: string | undefined) => ({
@@ -169,8 +181,14 @@ export const revisionSettingsOf = (
   context: RevisionSettingsContext,
 ): RevisionSetting[] => {
   const settings: RevisionSetting[] = [];
-  const add = (setting: Omit<RevisionSetting, 'key'> & { key?: string }) =>
-    settings.push({ ...setting, key: setting.key ?? setting.field });
+  // A flag or a variable can repeat: later ones pair by their position.
+  const seen = new Map<string, number>();
+  const add = (setting: Omit<RevisionSetting, 'key'> & { key?: string }) => {
+    const key = setting.key ?? setting.field;
+    const count = (seen.get(key) ?? 0) + 1;
+    seen.set(key, count);
+    settings.push({ ...setting, key: count > 1 ? `${key}#${count}` : key });
+  };
 
   const folderId = values.modelFolderId
     ? (safeDecodeUuid(values.modelFolderId) ?? values.modelFolderId)
@@ -216,7 +234,7 @@ export const revisionSettingsOf = (
         field: 'runtimeArg',
         name: arg.name,
         value: arg.value,
-        compareValue: argCompareValue(arg.value),
+        compareValue: argCompareValue(arg.value, arg.valueType),
         isSecret: looksSecret(arg.name),
       });
     }

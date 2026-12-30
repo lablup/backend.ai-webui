@@ -37,7 +37,7 @@ const context: RevisionSettingsContext = {
   isDefinitionPathHidden: false,
   runtimeArgs: [
     { name: '--max-model-len', value: '16384' },
-    { name: '--gpu-memory-utilization', value: '0.90' },
+    { name: '--gpu-memory-utilization', value: '0.90', valueType: 'FLOAT' },
   ],
 };
 
@@ -65,10 +65,55 @@ describe('revisionSettingsDiff', () => {
         ...context,
         runtimeArgs: [
           { name: '--max-model-len', value: '16384' },
-          { name: '--gpu-memory-utilization', value: '0.9' },
+          {
+            name: '--gpu-memory-utilization',
+            value: '0.9',
+            valueType: 'FLOAT',
+          },
         ],
       }),
     ).toEqual([]);
+  });
+
+  it('pairs a repeated flag by position, so editing one of them is a change', () => {
+    const before = revisionSettingsOf(values, {
+      ...context,
+      runtimeArgs: [
+        ...context.runtimeArgs,
+        { name: '--middleware', value: 'a' },
+        { name: '--middleware', value: 'b' },
+      ],
+    });
+    const after = revisionSettingsOf(values, {
+      ...context,
+      runtimeArgs: [
+        ...context.runtimeArgs,
+        { name: '--middleware', value: 'c' },
+        { name: '--middleware', value: 'b' },
+      ],
+    });
+    const edited = diffRevisionSettings(before, after).filter(
+      (change) => change.status !== 'same',
+    );
+    expect(
+      edited.map(({ name, before, after }) => ({ name, before, after })),
+    ).toEqual([{ name: '--middleware', before: 'a', after: 'c' }]);
+    const keys = diffRevisionSettings(before, after).map(({ key }) => key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('compares an argument without a numeric type as text', () => {
+    const withArg = (value: string): RevisionSettingsContext => ({
+      ...context,
+      runtimeArgs: [...context.runtimeArgs, { name: '--revision', value }],
+    });
+    const edited = diffRevisionSettings(
+      revisionSettingsOf(values, withArg('1.10')),
+      revisionSettingsOf(values, withArg('1.1')),
+    ).filter((change) => change.status !== 'same');
+    expect(
+      edited.map(({ name, before, after }) => ({ name, before, after })),
+    ).toEqual([{ name: '--revision', before: '1.10', after: '1.1' }]);
   });
 
   it('places each change in the group the editor shows it in', () => {

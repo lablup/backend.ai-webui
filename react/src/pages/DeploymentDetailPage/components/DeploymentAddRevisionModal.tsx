@@ -433,8 +433,11 @@ const revisionFormValuesOf = (
           startCommand: commandModeState.command,
           execution: commandModeState.execution,
           shell: commandModeState.shell,
-          port: service.port,
         }
+      : {}),
+    // A port can be stored without a command.
+    ...(readsVfolderConfigFiles && service?.port != null
+      ? { port: service.port }
       : {}),
   };
 
@@ -1045,6 +1048,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [runtimeCustomParamRows, setRuntimeCustomParamRows] = useState<
     RuntimeCustomParamRow[]
   >([]);
+  // The runtime `runtimeParamGroups` was last reported for.
+  const [runtimeParamGroupsVariant, setRuntimeParamGroupsVariant] =
+    useState<string>();
   const [tpParamKey, setTpParamKey] = useState<string>();
   // Names of the model folders picked in the select, keyed by folder UUID.
   const [pickedModelFolderNames, setPickedModelFolderNames] = useState<
@@ -1704,6 +1710,34 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     if (values.resource.shmem) {
       optsEntries.push({ name: 'shmem', value: values.resource.shmem });
     }
+    // The form shows cpu, memory, one accelerator and shared memory. What else
+    // the source revision holds travels unchanged instead of being dropped.
+    if (isEditFlow && sourceRevision) {
+      const sourceSlots = sourceRevision.resourceSlots ?? [];
+      const shownAccelerator = sourceSlots.find(
+        (slot) => slot.slotName !== 'cpu' && slot.slotName !== 'mem',
+      )?.slotName;
+      for (const slot of sourceSlots) {
+        if (
+          slot.slotName === 'cpu' ||
+          slot.slotName === 'mem' ||
+          slot.slotName === shownAccelerator ||
+          slotEntries.some((entry) => entry.resourceType === slot.slotName)
+        ) {
+          continue;
+        }
+        slotEntries.push({
+          resourceType: slot.slotName,
+          quantity: String(slot.quantity),
+        });
+      }
+      for (const entry of sourceRevision.resourceConfig?.resourceOpts
+        ?.entries ?? []) {
+        if (entry.name !== 'shmem') {
+          optsEntries.push({ name: entry.name, value: entry.value });
+        }
+      }
+    }
 
     const clusterMode =
       values.cluster_mode === 'single-node' ||
@@ -2009,7 +2043,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     effectiveMode === 'custom' &&
     !!watchedVariant?.name &&
     !watchedVariant.readsVfolderConfigFiles &&
-    runtimeParamGroups === undefined;
+    // Also while another runtime's parameters are still on screen.
+    (runtimeParamGroups === undefined ||
+      runtimeParamGroupsVariant !== watchedVariant.name);
   // Whether the watched variant reads the vfolder config files (command /
   // service-config fields, placeholders), in either Preset or Custom mode.
   const readsVfolderConfigFiles = !!watchedVariant?.readsVfolderConfigFiles;
@@ -2116,6 +2152,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       .filter((param) => param.valueType === 'FLAG')
       .map((param) => param.key),
   );
+  const paramTypeByKey = new Map(
+    (runtimeParamGroups ?? [])
+      .flatMap((group) => group.params)
+      .map((param) => [param.key, param.valueType]),
+  );
   const sourceRuntimeArgs = [
     ...(
       sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues ?? []
@@ -2125,6 +2166,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       return {
         name,
         value: flagKeys.has(name) && flagValue ? flagValue : entry.value,
+        valueType: paramTypeByKey.get(name),
       };
     }),
     ...parseStoredExtraArgs(sourcePrefill?.customArgs?.value ?? ''),
@@ -2146,10 +2188,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       : [
           ...collectRuntimeVariantPresetValues(
             watchedEditValues?.runtimeParams,
-          ).map((entry) => ({
-            name: paramKeyById.get(entry.presetId) ?? entry.presetId,
-            value: entry.value,
-          })),
+          ).map((entry) => {
+            const name = paramKeyById.get(entry.presetId) ?? entry.presetId;
+            return {
+              name,
+              value: entry.value,
+              valueType: paramTypeByKey.get(name),
+            };
+          }),
           ...runtimeCustomParamRows.map((row) => ({
             name: row.name,
             value: watchedEditValues?.runtimeCustomParams?.[row.id] ?? '',
@@ -2417,6 +2463,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                     onTouchedKeysChange={setRuntimeParamTouchedKeys}
                     onGroupsLoaded={(groups) => {
                       setRuntimeParamGroups(groups);
+                      setRuntimeParamGroupsVariant(variantName);
                       setTpParamKey(findTensorParallelParam(groups)?.key);
                     }}
                     onCustomRowsChange={setRuntimeCustomParamRows}
