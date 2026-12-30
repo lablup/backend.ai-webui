@@ -5,6 +5,7 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import { BAIApp } from '../../app-shim';
+import { FormConfigProvider } from '../../form-engine';
 import AdminIngressGroupDetailPage from './AdminIngressGroupDetailPage';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
@@ -41,7 +42,9 @@ const ingress = (
   gateway: { namespace: 'backend-ai', name: `apps-${n}` },
   authState,
   authFailureReason,
-  executionEnvironment: cluster ? { name: cluster } : null,
+  executionEnvironment: cluster
+    ? { name: cluster, namespace: 'backend-ai' }
+    : null,
 });
 
 const CLUSTERS = [
@@ -118,11 +121,20 @@ const renderPage = async ({
   render(
     <RelayEnvironmentProvider environment={environment}>
       <NuqsAdapter defaultOptions={{ shallow: false }}>
-        <BAIApp>
-          <Suspense fallback={null}>
-            <RouterProvider router={router} useTransitions={false} />
-          </Suspense>
-        </BAIApp>
+        <FormConfigProvider
+          requiredMark={(label, { required }) => (
+            <>
+              {label}
+              {!required && ' (optional)'}
+            </>
+          )}
+        >
+          <BAIApp>
+            <Suspense fallback={null}>
+              <RouterProvider router={router} useTransitions={false} />
+            </Suspense>
+          </BAIApp>
+        </FormConfigProvider>
       </NuqsAdapter>
     </RelayEnvironmentProvider>,
   );
@@ -292,6 +304,8 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
     expect(query.request.variables.filter).toEqual({
       kind: { equals: 'kubernetes' },
     });
+    // The server refuses a larger page.
+    expect(query.request.variables.ingressLimit).toBeLessThanOrEqual(100);
   });
 
   it.each([
@@ -327,6 +341,49 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
       ).toHaveValue('apps-auth');
     },
   );
+
+  it('keeps the name of a searched cluster after the search is cleared', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    const dialog = await openRegister(user, page);
+    const cluster = dialog.getByRole('combobox', {
+      name: /ingressGroup.Cluster/,
+    });
+    await user.click(cluster);
+    const search = () =>
+      screen
+        .getAllByRole('combobox')
+        .concat(screen.queryAllByRole('searchbox'))
+        .find((element) => element.tagName === 'INPUT' && element !== cluster)!;
+    await user.type(search(), 'ulsan');
+    await page.resolve('IngressClusterSelectQuery', {
+      ExecutionEnvironmentPage: () => ({
+        totalCount: 1,
+        items: [
+          {
+            id: 'c7',
+            entityId: 'env-7',
+            name: 'ulsan-k8s',
+            namespace: 'bai',
+          },
+        ],
+      }),
+    });
+    await user.click(await screen.findByRole('option', { name: /ulsan-k8s/ }));
+    if (cluster.getAttribute('aria-expanded') !== 'true') {
+      await user.click(cluster);
+    }
+    await user.clear(search());
+    await resolveClusters(page);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('option', { name: /ulsan-k8s/ }),
+      ).not.toBeInTheDocument(),
+    );
+
+    expect(cluster).toHaveTextContent('ulsan-k8s');
+    expect(cluster).not.toHaveTextContent('env-7');
+  });
 
   it('shows a cluster taken meanwhile on the cluster field', async () => {
     const user = userEvent.setup();
@@ -431,6 +488,76 @@ describe('AdminIngressGroupDetailPage ingresses', () => {
     expect(names(page.environment)).not.toContain(
       'IngressSettingModalUpdateMutation',
     );
+  });
+
+  const openEdit = async (
+    user: ReturnType<typeof userEvent.setup>,
+    page: Awaited<ReturnType<typeof renderPage>>,
+  ) => {
+    await page.resolve('IngressGroupIngressListQuery');
+    await user.click(
+      (await screen.findAllByRole('button', { name: 'button.Edit' })).at(-1)!,
+    );
+    return within(await screen.findByRole('dialog'));
+  };
+
+  const moved = {
+    ...ingress(1, 'seoul-k8s', 'FAILED'),
+    executionEnvironment: { name: 'seoul-k8s', namespace: 'bai-moved' },
+  };
+
+  it.each([
+    ['apps-new', 'apps-new'],
+    ['', 'apps-1'],
+  ])(
+    'sends the namespace the cluster has now (new name "%s")',
+    async (typed, sent) => {
+      const user = userEvent.setup();
+      const page = await renderPage({ items: [moved] });
+      const dialog = await openEdit(user, page);
+      expect(
+        dialog.getByRole('textbox', { name: 'ingressGroup.Namespace' }),
+      ).toHaveValue('bai-moved');
+      if (typed) {
+        const name = dialog.getByRole('textbox', {
+          name: 'ingressGroup.GatewayName',
+        });
+        await user.clear(name);
+        await user.type(name, typed);
+      }
+      await user.click(dialog.getByRole('button', { name: 'button.Save' }));
+
+      const mutation = await find(
+        page.environment,
+        'IngressSettingModalUpdateMutation',
+      );
+      expect(mutation.request.variables.input).toEqual({
+        gateway: { namespace: 'bai-moved', name: sent },
+      });
+    },
+  );
+
+  it('does not turn into the register form while the edit closes', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    const dialog = await openEdit(user, page);
+    await user.click(
+      dialog.getByRole('button', { name: 'general.button.Cancel' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+
+    expect(names(page.environment)).not.toContain('IngressClusterSelectQuery');
+  });
+
+  it('does not mark the read-only namespace as optional', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    const dialog = await openRegister(user, page);
+
+    expect(dialog.getAllByText('ingressGroup.Namespace')).not.toHaveLength(0);
+    expect(dialog.queryByText(/\(optional\)/)).not.toBeInTheDocument();
   });
 
   const confirmDelete = async (

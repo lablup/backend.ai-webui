@@ -76,6 +76,7 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
         }
         executionEnvironment {
           name
+          namespace
         }
       }
     `,
@@ -108,6 +109,10 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
         }
       }
     `);
+
+  // The server takes only the namespace the cluster has now.
+  const currentNamespace =
+    ingress?.executionEnvironment?.namespace ?? ingress?.gateway?.namespace;
 
   // The server's conflict names no field, so the other ingresses are read.
   const showConflict = async (clusterId: string, gatewayName: string) => {
@@ -218,7 +223,10 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
       });
       return;
     }
-    if (gatewayName === ingress.gateway?.name) {
+    if (
+      gatewayName === ingress.gateway?.name &&
+      namespace === ingress.gateway?.namespace
+    ) {
       onRequestClose(false);
       return;
     }
@@ -266,7 +274,7 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
             ? {
                 cluster: ingress.executionEnvironmentId,
                 gatewayName: ingress.gateway?.name,
-                namespace: ingress.gateway?.namespace,
+                namespace: currentNamespace,
               }
             : undefined
         }
@@ -322,6 +330,8 @@ const IngressSettingModal: React.FC<IngressSettingModalProps> = ({
           name="namespace"
           label={t('ingressGroup.Namespace')}
           extra={t('ingressGroup.NamespaceHelp')}
+          // Read-only: `required` only keeps the "(Optional)" mark off.
+          required
         >
           <BAITextInput aria-label={t('ingressGroup.Namespace')} disabled />
         </BAIFormItem>

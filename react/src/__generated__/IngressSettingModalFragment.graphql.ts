@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b57c6ac53a3755429777e040412efedc>>
+ * @generated SignedSource<<d26c982d27433b19a6d314e353bb4de8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,7 @@ export type IngressSettingModalFragment$data = {
   readonly entityId: string;
   readonly executionEnvironment: {
     readonly name: string;
+    readonly namespace: string | null | undefined;
   } | null | undefined;
   readonly executionEnvironmentId: string;
   readonly gateway: {
@@ -29,6 +30,13 @@ export type IngressSettingModalFragment$key = {
 
 const node: ReaderFragment = (function(){
 var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "namespace",
+  "storageKey": null
+},
+v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -63,14 +71,8 @@ return {
       "name": "gateway",
       "plural": false,
       "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "namespace",
-          "storageKey": null
-        },
-        (v0/*: any*/)
+        (v0/*: any*/),
+        (v1/*: any*/)
       ],
       "storageKey": null
     },
@@ -82,6 +84,7 @@ return {
       "name": "executionEnvironment",
       "plural": false,
       "selections": [
+        (v1/*: any*/),
         (v0/*: any*/)
       ],
       "storageKey": null
@@ -92,6 +95,6 @@ return {
 };
 })();
 
-(node as any).hash = "d2a209d159e7d265a38fdc1d930945a7";
+(node as any).hash = "fef3e0c8750f8e012b838bf6f766cb2a";
 
 export default node;

@@ -5,6 +5,7 @@
 import type { IngressClusterSelectQuery } from '../../../__generated__/IngressClusterSelectQuery.graphql';
 import {
   BAIComplexSelect,
+  type BAILabeledValue,
   useDebouncedDeferredValue,
   useLazyOffsetPageQuery,
 } from 'backend.ai-ui';
@@ -12,8 +13,8 @@ import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
 
-// A group has one ingress in a cluster, so this is a bound on the clusters.
-const MAX_INGRESSES = 1000;
+// The largest page the server gives. A taken cluster beyond it is refused on register.
+const MAX_INGRESSES = 100;
 
 type Cluster =
   IngressClusterSelectQuery['response']['adminExecutionEnvironments']['items'][number];
@@ -38,6 +39,8 @@ const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
   const [search, setSearch] = useState('');
   const deferredSearch = useDebouncedDeferredValue(search);
   const deferredValue = useDeferredValue(value);
+  // A searched cluster can be missing from the list once the search is cleared.
+  const [pickedName, setPickedName] = useState<BAILabeledValue['label']>();
 
   const { paginationData, result, loadNext, isLoadingNext } =
     useLazyOffsetPageQuery<IngressClusterSelectQuery, Cluster>(
@@ -115,9 +118,7 @@ const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
         deferredValue
           ? {
               value: deferredValue,
-              label:
-                options.find((option) => option.value === deferredValue)
-                  ?.label ?? deferredValue,
+              label: pickedName ?? deferredValue,
             }
           : null
       }
@@ -126,6 +127,7 @@ const IngressClusterSelect: React.FC<IngressClusterSelectProps> = ({
           ? undefined
           : (next?.value as string | undefined);
         onChange?.(id);
+        setPickedName(Array.isArray(next) ? undefined : next?.label);
         onSelectNamespace(
           paginationData?.find((cluster) => cluster.entityId === id)
             ?.namespace ?? '',

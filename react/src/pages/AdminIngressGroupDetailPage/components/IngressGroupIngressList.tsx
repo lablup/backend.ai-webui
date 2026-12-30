@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type {
-  IngressFilter,
   IngressGroupIngressListQuery,
   IngressOrderBy,
 } from '../../../__generated__/IngressGroupIngressListQuery.graphql';
@@ -18,6 +17,7 @@ import {
   BAIText,
   BAIUnmountAfterClose,
   type SemanticColor,
+  type V2GraphQLFilter,
 } from 'backend.ai-ui';
 import { PlusIcon, Trash2 } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
@@ -50,12 +50,14 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
   'use memo';
   const { t } = useTranslation();
   const page = useBAIOffsetPageStateOnSearchParam<
-    IngressFilter,
+    V2GraphQLFilter,
     IngressOrderBy
   >({ pageSize: 10, order: '-createdAt', orderFields: ['createdAt'] });
   const deferredVariables = useDeferredValue(page.variables);
   const [isRegistering, setIsRegistering] = useState(false);
   const [editing, setEditing] = useState<Ingress | null>(null);
+  // Apart from `editing`, which the closing modal still reads.
+  const [isEditing, setIsEditing] = useState(false);
   const [deleting, setDeleting] = useState<Ingress | null>(null);
 
   const { ingressGroup } = useLazyLoadQuery<IngressGroupIngressListQuery>(
@@ -170,7 +172,13 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
             title: '',
             render: (__, record) => (
               <BAIFlex gap="xs" justify="end">
-                <BAIButton size="small" onClick={() => setEditing(record)}>
+                <BAIButton
+                  size="small"
+                  onClick={() => {
+                    setEditing(record);
+                    setIsEditing(true);
+                  }}
+                >
                   {t('button.Edit')}
                 </BAIButton>
                 <BAIButton
@@ -204,10 +212,10 @@ const IngressGroupIngressList: React.FC<IngressGroupIngressListProps> = ({
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <IngressSettingModal
-          open={!!editing}
+          open={isEditing}
           ingressGroupId={ingressGroupId}
           ingressFrgmt={editing}
-          onRequestClose={() => setEditing(null)}
+          onRequestClose={() => setIsEditing(false)}
         />
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6afc4f73098fbff9f686fb0c6b17200d>>
+ * @generated SignedSource<<de15b7731cd14b385fc9406c7877a698>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -127,10 +127,17 @@ v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "namespace",
   "storageKey": null
 },
 v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v9 = {
   "alias": null,
   "args": null,
   "concreteType": "IngressGateway",
@@ -138,25 +145,19 @@ v8 = {
   "name": "gateway",
   "plural": false,
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "namespace",
-      "storageKey": null
-    },
-    (v7/*: any*/)
+    (v7/*: any*/),
+    (v8/*: any*/)
   ],
   "storageKey": null
 },
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "authState",
   "storageKey": null
 },
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -198,9 +199,9 @@ return {
                   (v4/*: any*/),
                   (v5/*: any*/),
                   (v6/*: any*/),
-                  (v8/*: any*/),
                   (v9/*: any*/),
                   (v10/*: any*/),
+                  (v11/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -209,7 +210,7 @@ return {
                     "name": "executionEnvironment",
                     "plural": false,
                     "selections": [
-                      (v7/*: any*/)
+                      (v8/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -270,9 +271,9 @@ return {
                   (v4/*: any*/),
                   (v5/*: any*/),
                   (v6/*: any*/),
-                  (v8/*: any*/),
                   (v9/*: any*/),
                   (v10/*: any*/),
+                  (v11/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -281,8 +282,9 @@ return {
                     "name": "executionEnvironment",
                     "plural": false,
                     "selections": [
-                      (v7/*: any*/),
-                      (v4/*: any*/)
+                      (v8/*: any*/),
+                      (v4/*: any*/),
+                      (v7/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -306,12 +308,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "02ff19d2ee3a5685842768990b066e95",
+    "cacheID": "647bec9dd80cacfcb0e70a1112986e51",
     "id": null,
     "metadata": {},
     "name": "IngressGroupIngressListQuery",
     "operationKind": "query",
-    "text": "query IngressGroupIngressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressOrderBy!]\n) {\n  ingressGroup(id: $id) {\n    ingresses(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        id\n        executionEnvironmentId\n        kind\n        gateway {\n          namespace\n          name\n        }\n        authState\n        authFailureReason\n        executionEnvironment {\n          name\n          id\n        }\n        ...IngressSettingModalFragment\n        ...IngressDeleteModalFragment\n      }\n    }\n    id\n  }\n}\n\nfragment IngressDeleteModalFragment on Ingress {\n  entityId\n  gateway {\n    name\n  }\n}\n\nfragment IngressSettingModalFragment on Ingress {\n  entityId\n  executionEnvironmentId\n  gateway {\n    namespace\n    name\n  }\n  executionEnvironment {\n    name\n    id\n  }\n}\n"
+    "text": "query IngressGroupIngressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressOrderBy!]\n) {\n  ingressGroup(id: $id) {\n    ingresses(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        id\n        executionEnvironmentId\n        kind\n        gateway {\n          namespace\n          name\n        }\n        authState\n        authFailureReason\n        executionEnvironment {\n          name\n          id\n        }\n        ...IngressSettingModalFragment\n        ...IngressDeleteModalFragment\n      }\n    }\n    id\n  }\n}\n\nfragment IngressDeleteModalFragment on Ingress {\n  entityId\n  gateway {\n    name\n  }\n}\n\nfragment IngressSettingModalFragment on Ingress {\n  entityId\n  executionEnvironmentId\n  gateway {\n    namespace\n    name\n  }\n  executionEnvironment {\n    name\n    namespace\n    id\n  }\n}\n"
   }
 };
 })();
