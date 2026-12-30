@@ -604,6 +604,7 @@
     "NoAppPermission": "Sinulla ei ole oikeutta käyttää tätä sovellusta. Tarvitset sovelluksen muokkausoikeuden.",
     "NoDeploymentAddress": "Tällä käyttöönotolla ei ole vielä osoitetta.",
     "NoDesiredReplicas": "Tämän käyttöönoton haluttu replikoiden määrä on 0, joten se ei voi vastata. Aseta haluttu replikoiden määrä arvoon 1 tai enemmän käyttääksesi sitä.",
+    "NoTokenWhileActingAs": "Henkilökohtaista käyttötunnusta ei voi myöntää, kun toimit toisena käyttäjänä.",
     "SelectAgent": "Valitse agentti",
     "SelectDeploymentToStart": "Aloita keskustelu valitsemalla käyttöönotto.",
     "SelectEndpoint": "Valitse Käyttöönotto",

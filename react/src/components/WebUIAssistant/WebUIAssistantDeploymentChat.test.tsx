@@ -4,7 +4,7 @@
  */
 import WebUIAssistantDeploymentChat from './WebUIAssistantDeploymentChat';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -77,5 +77,64 @@ describe('WebUIAssistantDeploymentChat', () => {
     expect(
       await screen.findByText('webuiAssistant.NoEndpointURL'),
     ).toBeInTheDocument();
+  });
+
+  it('reads the deployment again for a new fetch key', async () => {
+    const environment = createMockEnvironment();
+    const chat = (fetchKey: number) => (
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <WebUIAssistantDeploymentChat
+            key={fetchKey}
+            fetchKey={fetchKey}
+            deploymentId="00000000-0000-4000-8000-000000000001"
+            isVisible
+            onChangeConnection={() => {}}
+          />
+        </Suspense>
+      </RelayEnvironmentProvider>
+    );
+    const resolve = () =>
+      act(() =>
+        environment.mock.resolveMostRecentOperation((operation) =>
+          MockPayloadGenerator.generate(operation, {
+            Deployment: () => ({ url: null }),
+          }),
+        ),
+      );
+    const { rerender } = render(chat(0));
+    resolve();
+    await screen.findByText('webuiAssistant.NoEndpointURL');
+
+    rerender(chat(1));
+
+    expect(environment.mock.getAllOperations()).toHaveLength(1);
+  });
+
+  it("shows the server's message when the deployment cannot be read", async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => ({
+      data: { deployment: null },
+      errors: [
+        {
+          message: 'masked',
+          path: ['deployment'],
+          extensions: { rawErrorMessage: 'No read permission.' },
+        },
+      ],
+    }));
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <WebUIAssistantDeploymentChat
+            deploymentId="00000000-0000-4000-8000-000000000001"
+            isVisible
+            onChangeConnection={() => {}}
+          />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+
+    expect(await screen.findByText('No read permission.')).toBeInTheDocument();
   });
 });

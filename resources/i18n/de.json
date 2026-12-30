@@ -604,6 +604,7 @@
     "NoAppPermission": "Sie haben keine Berechtigung, diese App zu verwenden. Dafür ist die Änderungsberechtigung für die App erforderlich.",
     "NoDeploymentAddress": "Diese Bereitstellung hat noch keine Adresse.",
     "NoDesiredReplicas": "Die gewünschte Anzahl an Replikaten für diese Bereitstellung ist 0, daher kann sie nicht antworten. Setzen Sie die gewünschte Anzahl an Replikaten auf 1 oder mehr, um sie zu verwenden.",
+    "NoTokenWhileActingAs": "Während Sie als anderer Benutzer arbeiten, kann kein persönliches Zugriffstoken ausgestellt werden.",
     "SelectAgent": "Agent auswählen",
     "SelectDeploymentToStart": "Wählen Sie eine Bereitstellung aus, um zu chatten.",
     "SelectEndpoint": "Wählen Sie Bereitstellung aus",

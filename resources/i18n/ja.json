@@ -604,6 +604,7 @@
     "NoAppPermission": "このアプリを使用する権限がありません。アプリの更新権限が必要です。",
     "NoDeploymentAddress": "このデプロイにはまだアドレスがありません。",
     "NoDesiredReplicas": "このデプロイの目標レプリカ数が0のため、応答できません。目標レプリカ数を1以上に設定してください。",
+    "NoTokenWhileActingAs": "別のユーザーとして実行している間は、個人用アクセストークンを発行できません。",
     "SelectAgent": "エージェントを選択",
     "SelectDeploymentToStart": "チャットを始めるにはデプロイを選択してください。",
     "SelectEndpoint": "デプロイの選択",

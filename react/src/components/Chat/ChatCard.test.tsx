@@ -7,7 +7,7 @@ import '../../../__test__/resizeObserver.mock.js';
 import ChatCard from './ChatCard';
 import type { ChatData } from './ChatModel';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -50,12 +50,23 @@ vi.mock('./ChatInput', () => ({
 
 const renderCard = (
   deploymentId?: string,
-  { url = null, agentId }: { url?: string | null; agentId?: string } = {},
+  {
+    url = null,
+    agentId,
+    purpose,
+  }: { url?: string | null; agentId?: string; purpose?: string } = {},
 ) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      Deployment: () => ({ url, ingressFrontends: { items: [] } }),
+      Deployment: () => ({
+        url,
+        ingressFrontends: {
+          items: purpose
+            ? [{ ingressId: 'ing-1', url, ingressGatewayGroupPurpose: purpose }]
+            : [],
+        },
+      }),
     }),
   );
   render(
@@ -75,6 +86,7 @@ const renderCard = (
       </Suspense>
     </RelayEnvironmentProvider>,
   );
+  return environment;
 };
 
 beforeEach(() => {
@@ -128,11 +140,43 @@ describe('ChatCard of a deployment that lists no model', () => {
   it('tells a 401 of the app apart', async () => {
     models.result = { data: [], error: 401 };
 
-    renderCard(DEPLOYMENT, { url });
+    renderCard(DEPLOYMENT, { url, purpose: 'AUTHENTICATED' });
 
     expect(
       await screen.findByText('chatui.UnauthorizedByApp'),
     ).toBeInTheDocument();
+  });
+
+  it('does not blame the app for a 401 of a request without a token', async () => {
+    models.result = { data: [], error: 401 };
+
+    renderCard(DEPLOYMENT, { url });
+
+    expect(
+      await screen.findByText('chatui.CannotFindModel'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('chatui.UnauthorizedByApp'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('reads the deployment again on a model refresh', async () => {
+    models.result = { data: [] };
+    const environment = renderCard(DEPLOYMENT, { url });
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'button.RefreshModelInformation',
+      }),
+    );
+
+    await waitFor(() =>
+      expect(
+        environment.mock
+          .getAllOperations()
+          .map((operation) => operation.request.node.params.name),
+      ).toContain('ChatCardQuery'),
+    );
   });
 
   it('keeps the key field for an AI agent with its own address', async () => {

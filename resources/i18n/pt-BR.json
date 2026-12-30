@@ -604,6 +604,7 @@
     "NoAppPermission": "Você não tem permissão para usar este aplicativo. É necessária a permissão de atualização do aplicativo.",
     "NoDeploymentAddress": "Esta implantação ainda não tem endereço.",
     "NoDesiredReplicas": "O número desejado de réplicas para esta implantação é 0, portanto ela não pode responder. Defina o número desejado de réplicas como 1 ou mais para usá-la.",
+    "NoTokenWhileActingAs": "Não é possível emitir um token de acesso pessoal enquanto você atua como outro usuário.",
     "SelectAgent": "Selecionar agente",
     "SelectDeploymentToStart": "Selecione uma implantação para começar a conversar.",
     "SelectEndpoint": "Selecione a implantação",

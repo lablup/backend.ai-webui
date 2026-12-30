@@ -591,6 +591,7 @@
     "NoAppPermission": "You don't have permission to use this app. You need the update permission of the app.",
     "NoDeploymentAddress": "This deployment has no address yet.",
     "NoDesiredReplicas": "The desired replica count for this deployment is 0, so it cannot respond. Set the desired replica count to 1 or more to use it.",
+    "NoTokenWhileActingAs": "A personal access token can't be issued while you are running as another user.",
     "SelectAgent": "Select Agent",
     "SelectDeploymentToStart": "Select a deployment to start chatting.",
     "SelectEndpoint": "Select Deployment",

@@ -228,6 +228,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message: appMessage } = App.useApp();
+  const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
     graphql`
       query ChatCardQuery($deploymentId: UUID!) {
@@ -254,9 +255,13 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       deploymentId: chat.provider.deploymentId ?? '',
     },
     {
-      fetchPolicy: chat.provider.deploymentId
-        ? 'store-or-network'
-        : 'store-only',
+      // A refresh reads the address and its purpose again without suspending.
+      fetchKey,
+      fetchPolicy: !chat.provider.deploymentId
+        ? 'store-only'
+        : fetchKey === 'first'
+          ? 'store-or-network'
+          : 'store-and-network',
     },
   );
   const deployment = deploymentResult.deployment.ok
@@ -274,7 +279,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const [isPendingUpdate, startUpdateTransition] = useTransition();
 
   const dropContainerRef = useRef<HTMLDivElement>(null);
-  const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const [startTime, setStartTime] = useState<number | null>(null);
   const [endTime, setEndTime] = useState<number | null>(null);
 
@@ -304,11 +308,10 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     isDeploymentChat && !agentEndpoint?.endpoint_token
       ? ingressAccessOf(deployment?.url, deployment?.ingressFrontends.items)
       : undefined;
-  const ingressFetch = createIngressFetch(
-    relayEnvironment,
-    ingressAccess,
-    t('chatui.NoAppPermission'),
-  );
+  const ingressFetch = createIngressFetch(relayEnvironment, ingressAccess, {
+    forbidden: t('chatui.NoAppPermission'),
+    actingAs: t('chatui.NoTokenWhileActingAs'),
+  });
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -332,11 +335,17 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     ingressFetch,
     ingressAccess?.ingressId,
   );
+  const isTokenSent =
+    !!ingressAccess &&
+    !!baseURL &&
+    new URL(baseURL).origin === ingressAccess.origin;
   // Why a deployment refused, told apart from a model list that is just empty.
   const deploymentFailure = !isDeploymentChat
     ? undefined
     : (tokenError ??
-      (modelsErrorStatus === 401 ? t('chatui.UnauthorizedByApp') : undefined));
+      (modelsErrorStatus === 401 && isTokenSent
+        ? t('chatui.UnauthorizedByApp')
+        : undefined));
   const modelsError = deploymentFailure ?? endpointError;
   const showCustomEndpointForm =
     isCustomFormOpen ||

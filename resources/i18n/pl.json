@@ -604,6 +604,7 @@
     "NoAppPermission": "Nie masz uprawnień do korzystania z tej aplikacji. Wymagane jest uprawnienie do edycji aplikacji.",
     "NoDeploymentAddress": "To wdrożenie nie ma jeszcze adresu.",
     "NoDesiredReplicas": "Żądana liczba replik dla tego wdrożenia wynosi 0, więc nie może odpowiadać. Ustaw żądaną liczbę replik na 1 lub więcej, aby z niego korzystać.",
+    "NoTokenWhileActingAs": "Nie można wydać osobistego tokenu dostępu podczas działania jako inny użytkownik.",
     "SelectAgent": "Wybierz agenta",
     "SelectDeploymentToStart": "Wybierz wdrożenie, aby rozpocząć czat.",
     "SelectEndpoint": "Wybierz Wdrożenie",

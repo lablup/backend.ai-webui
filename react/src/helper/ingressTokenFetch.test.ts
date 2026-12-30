@@ -11,6 +11,13 @@ import {
 } from './ingressTokenFetch';
 import { createMockEnvironment } from 'relay-test-utils';
 
+const actAs = vi.hoisted(() => ({ target: null as object | null }));
+vi.mock('./actAs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./actAs')>()),
+  getActAsTarget: () => actAs.target,
+}));
+
+const NO = { forbidden: 'No permission', actingAs: 'Acting as' };
 const APP = 'https://app.example.com';
 const ACCESS = { ingressId: 'ing-1', origin: APP };
 const URL_OF_APP = `${APP}/v1/models`;
@@ -70,6 +77,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  actAs.target = null;
 });
 
 describe('ingressAccessOf', () => {
@@ -104,14 +112,14 @@ describe('createIngressFetch', () => {
     await createIngressFetch(
       environment,
       undefined,
-      'no',
+      NO,
     )(URL_OF_APP, {
       headers: { Authorization: '' },
     });
     await createIngressFetch(
       environment,
       ACCESS,
-      'no',
+      NO,
     )('https://other.example.com/v1/models', {
       headers: { Authorization: 'Bearer dummy' },
     });
@@ -123,10 +131,10 @@ describe('createIngressFetch', () => {
   it('issues one token for requests made at once, and reuses it', async () => {
     const { environment, server } = createServer();
     const { sent } = stubApp();
-    const appFetch = createIngressFetch(environment, ACCESS, 'no');
+    const appFetch = createIngressFetch(environment, ACCESS, NO);
 
     await Promise.all([appFetch(URL_OF_APP), appFetch(URL_OF_APP)]);
-    await createIngressFetch(environment, ACCESS, 'no')(URL_OF_APP);
+    await createIngressFetch(environment, ACCESS, NO)(URL_OF_APP);
 
     expect(server.issued).toBe(1);
     expect(sent).toEqual([
@@ -144,7 +152,7 @@ describe('createIngressFetch', () => {
     const response = await createIngressFetch(
       environment,
       ACCESS,
-      'no',
+      NO,
     )(URL_OF_APP, init);
 
     expect(response.status).toBe(200);
@@ -160,7 +168,7 @@ describe('createIngressFetch', () => {
     const response = await createIngressFetch(
       environment,
       ACCESS,
-      'no',
+      NO,
     )(URL_OF_APP);
 
     expect(response.status).toBe(401);
@@ -171,7 +179,7 @@ describe('createIngressFetch', () => {
   it('issues once for 401s that arrive together or late', async () => {
     const { environment, server } = createServer();
     stubApp(['secret-1']);
-    const appFetch = createIngressFetch(environment, ACCESS, 'no');
+    const appFetch = createIngressFetch(environment, ACCESS, NO);
 
     await Promise.all([appFetch(URL_OF_APP), appFetch(URL_OF_APP)]);
 
@@ -183,7 +191,7 @@ describe('createIngressFetch', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const { environment, server } = createServer();
     stubApp();
-    const appFetch = createIngressFetch(environment, ACCESS, 'no');
+    const appFetch = createIngressFetch(environment, ACCESS, NO);
 
     await appFetch(URL_OF_APP);
     vi.setSystemTime(Date.now() + 24 * 60 * 60 * 1000 - 60 * 1000);
@@ -200,7 +208,7 @@ describe('createIngressFetch', () => {
     const { environment } = createServer();
     stubApp(['secret-1']);
 
-    await createIngressFetch(environment, ACCESS, 'no')(URL_OF_APP);
+    await createIngressFetch(environment, ACCESS, NO)(URL_OF_APP);
 
     const kept = JSON.stringify([
       environment.getStore().getSource().toJSON(),
@@ -215,7 +223,7 @@ describe('createIngressFetch', () => {
   it('says why no token was issued, through the model list too', async () => {
     const { environment, server } = createServer();
     const { fetchMock } = stubApp();
-    const appFetch = createIngressFetch(environment, ACCESS, 'No permission');
+    const appFetch = createIngressFetch(environment, ACCESS, NO);
 
     server.refusal = {
       message: 'forbidden',
@@ -240,7 +248,7 @@ describe('createIngressFetch', () => {
   it('purges on logout, and another signed-in user starts with no token', async () => {
     const { environment, server } = createServer();
     const { sent } = stubApp();
-    const appFetch = createIngressFetch(environment, ACCESS, 'no');
+    const appFetch = createIngressFetch(environment, ACCESS, NO);
 
     await appFetch(URL_OF_APP);
     purgeIngressTokens();
@@ -255,5 +263,43 @@ describe('createIngressFetch', () => {
       'Bearer secret-2',
       'Bearer secret-3',
     ]);
+  });
+
+  it('says that acting as another user gets no token', async () => {
+    const { environment, server } = createServer();
+    stubApp();
+    actAs.target = { accessKey: 'other' };
+    server.refusal = {
+      message: 'forbidden',
+      extensions: { code: 'ingress_update_forbidden' },
+    };
+
+    await expect(
+      createIngressFetch(environment, ACCESS, NO)(URL_OF_APP),
+    ).rejects.toMatchObject({ message: 'Acting as', isForbidden: true });
+  });
+
+  it('purges a token that arrives after logout, and does not keep it', async () => {
+    const environment = createMockEnvironment();
+    stubApp();
+    const request = createIngressFetch(environment, ACCESS, NO)(URL_OF_APP);
+    const issue = environment.mock.getMostRecentOperation();
+
+    purgeIngressTokens();
+    environment.mock.resolve(issue, {
+      data: {
+        createMyIngressAccessToken: {
+          token: 'late',
+          accessToken: { fieldId: 'token-late' },
+        },
+      },
+    });
+    await request;
+
+    const purge = environment.mock.getMostRecentOperation();
+    expect(purge.request.node.params.name).toBe(
+      'ingressTokenFetchPurgeMutation',
+    );
+    expect(purge.request.variables).toEqual({ id: 'token-late' });
   });
 });

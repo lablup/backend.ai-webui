@@ -36,8 +36,8 @@ flowchart LR
 | Lifetime | 24시간. 끝나기 5분 전부터 브라우저 시계 기준으로 새로 바꾼다                                                   |
 | 401      | 새 토큰 하나를 발급해 같은 요청을 한 번 다시 보낸다. 두 번째 401은 그대로 돌려준다                             |
 | Issue    | ingress마다 한 번에 하나이며 채팅 칸과 도우미가 함께 쓴다                                                      |
-| Purge    | 교체된 토큰, 그리고 로그아웃할 때 발급한 모든 토큰. 답을 기다리지 않는다                                       |
-| Failure  | `IngressTokenError`: `_forbidden` code는 권한 이유, 그 밖에는 서버의 message                                   |
+| Purge    | 교체된 토큰. 로그아웃할 때는 발급한 모든 토큰과, 발급 중이던 토큰은 도착하는 대로. 답을 기다리지 않는다        |
+| Failure  | `IngressTokenError`: `_forbidden` code는 권한 이유나 act-as 이유, 그 밖에는 서버의 message                     |
 
 `url`과 같은 frontend가 없으면(주소 이동 중) 토큰을 붙이지 않는다.
 
@@ -57,6 +57,7 @@ flowchart LR
 
 - 배포 주소를 부르는 새 코드는 `createIngressFetch`로 요청을 보낸다.
 - 새로고침이나 닫은 tab이 남긴 토큰은 만료될 때까지 남는다.
+- 로그아웃의 purge는 되는 만큼만 한다. session이 끝나며 보낸 것이나 그 뒤에 도착한 토큰의 것은 거부될 수 있고, 그 토큰은 만료될 때까지 남는다.
 - 다른 origin으로 가는 redirect는 Fetch 표준대로 브라우저가 `Authorization`을 빼는 것에 기댄다.
 
 ## Sources

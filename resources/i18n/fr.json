@@ -604,6 +604,7 @@
     "NoAppPermission": "Vous n'êtes pas autorisé à utiliser cette application. L'autorisation de modification de l'application est requise.",
     "NoDeploymentAddress": "Ce déploiement n'a pas encore d'adresse.",
     "NoDesiredReplicas": "Le nombre de répliques souhaité pour ce déploiement est de 0, il ne peut donc pas répondre. Définissez le nombre de répliques souhaité sur 1 ou plus pour l'utiliser.",
+    "NoTokenWhileActingAs": "Impossible d'émettre un jeton d'accès personnel tant que vous agissez en tant qu'un autre utilisateur.",
     "SelectAgent": "Sélectionner un agent",
     "SelectDeploymentToStart": "Sélectionnez un déploiement pour commencer à discuter.",
     "SelectEndpoint": "Sélectionnez le déploiement",

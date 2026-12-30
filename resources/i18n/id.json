@@ -604,6 +604,7 @@
     "NoAppPermission": "Anda tidak memiliki izin untuk menggunakan aplikasi ini. Diperlukan izin ubah pada aplikasi.",
     "NoDeploymentAddress": "Deployment ini belum memiliki alamat.",
     "NoDesiredReplicas": "Jumlah replika yang diinginkan untuk penerapan ini adalah 0, sehingga tidak dapat merespons. Setel jumlah replika yang diinginkan menjadi 1 atau lebih untuk menggunakannya.",
+    "NoTokenWhileActingAs": "Token akses pribadi tidak dapat diterbitkan saat Anda berjalan sebagai pengguna lain.",
     "SelectAgent": "Pilih Agen",
     "SelectDeploymentToStart": "Pilih penerapan untuk mulai mengobrol.",
     "SelectEndpoint": "Pilih Penerapan",

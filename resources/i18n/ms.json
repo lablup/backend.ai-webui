@@ -604,6 +604,7 @@
     "NoAppPermission": "Anda tidak mempunyai kebenaran untuk menggunakan aplikasi ini. Kebenaran kemas kini aplikasi diperlukan.",
     "NoDeploymentAddress": "Deployment ini belum mempunyai alamat.",
     "NoDesiredReplicas": "Bilangan replika yang dikehendaki untuk penggunaan ini ialah 0, jadi ia tidak boleh membalas. Tetapkan bilangan replika yang dikehendaki kepada 1 atau lebih untuk menggunakannya.",
+    "NoTokenWhileActingAs": "Token akses peribadi tidak boleh dikeluarkan semasa anda berjalan sebagai pengguna lain.",
     "SelectAgent": "Pilih Ejen",
     "SelectDeploymentToStart": "Pilih penggunaan untuk mula bersembang.",
     "SelectEndpoint": "Pilih Penggunaan",

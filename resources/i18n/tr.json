@@ -604,6 +604,7 @@
     "NoAppPermission": "Bu uygulamayı kullanma izniniz yok. Uygulamanın güncelleme izni gerekir.",
     "NoDeploymentAddress": "Bu dağıtımın henüz bir adresi yok.",
     "NoDesiredReplicas": "Bu dağıtım için istenen kopya sayısı 0 olduğundan yanıt veremiyor. Kullanmak için istenen kopya sayısını 1 veya daha fazla olarak ayarlayın.",
+    "NoTokenWhileActingAs": "Başka bir kullanıcı olarak çalışırken kişisel erişim belirteci verilemez.",
     "SelectAgent": "Aracı Seç",
     "SelectDeploymentToStart": "Sohbete başlamak için bir dağıtım seçin.",
     "SelectEndpoint": "Dağıtımı Seçin",

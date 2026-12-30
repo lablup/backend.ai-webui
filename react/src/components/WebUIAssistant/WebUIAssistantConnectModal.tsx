@@ -59,6 +59,8 @@ export interface WebUIAssistantConnectModalProps extends Omit<
   'onOk' | 'onCancel' | 'children'
 > {
   onRequestClose: () => void;
+  /** A connection was saved, also one equal to the last. */
+  onConnected?: () => void;
 }
 
 /**
@@ -67,6 +69,7 @@ export interface WebUIAssistantConnectModalProps extends Omit<
  */
 const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   onRequestClose,
+  onConnected,
   ...modalProps
 }) => {
   'use memo';
@@ -109,6 +112,7 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     await setSaved({ ...connection, hasApiKey: !!apiKey });
     setCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID, apiKey);
     message.success(t('webuiAssistant.Connected'));
+    onConnected?.();
     onRequestClose();
   };
 
@@ -139,17 +143,20 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
       const probe = await fetchOpenAIModels(
         baseURL,
         undefined,
-        createIngressFetch(
-          relayEnvironment,
-          endpoint?.access,
-          t('chatui.NoAppPermission'),
-        ),
+        createIngressFetch(relayEnvironment, endpoint?.access, {
+          forbidden: t('chatui.NoAppPermission'),
+          actingAs: t('chatui.NoTokenWhileActingAs'),
+        }),
       );
       if (isClosedRef.current) return;
       if (probe.error || probe.data.length === 0) {
         setFailure(
           isAuthRejected(probe.error)
-            ? t('chatui.UnauthorizedByApp')
+            ? t(
+                endpoint?.access
+                  ? 'chatui.UnauthorizedByApp'
+                  : 'webuiAssistant.ConnectionRejected',
+              )
             : t('webuiAssistant.EndpointUnreachable', { url: baseURL }),
         );
         return;

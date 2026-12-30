@@ -604,6 +604,7 @@
     "NoAppPermission": "이 앱을 사용할 권한이 없습니다. 앱의 수정 권한이 필요합니다.",
     "NoDeploymentAddress": "이 배포에는 아직 주소가 없습니다.",
     "NoDesiredReplicas": "이 배포의 목표 복제본 수가 0이라 응답할 수 없습니다. 목표 복제본 수를 1 이상으로 설정해 주세요.",
+    "NoTokenWhileActingAs": "다른 사용자로 실행 중에는 본인용 접근 토큰을 발급할 수 없습니다.",
     "SelectAgent": "에이전트 선택",
     "SelectDeploymentToStart": "채팅을 시작하려면 배포를 선택하십시오.",
     "SelectEndpoint": "배포 선택",

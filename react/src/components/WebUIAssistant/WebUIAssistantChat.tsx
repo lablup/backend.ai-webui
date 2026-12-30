@@ -343,11 +343,10 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
 
   const { t } = useTranslation();
   const relayEnvironment = useRelayEnvironment();
-  const ingressFetch = createIngressFetch(
-    relayEnvironment,
-    ingressAccess,
-    t('chatui.NoAppPermission'),
-  );
+  const ingressFetch = createIngressFetch(relayEnvironment, ingressAccess, {
+    forbidden: t('chatui.NoAppPermission'),
+    actingAs: t('chatui.NoTokenWhileActingAs'),
+  });
   const location = useWebUILocation();
   // Set while a dashboard page is open: requests that change the board go to its agent.
   const dashboardAgent = useAtomValue(dashboardAgentAtom);

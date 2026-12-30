@@ -604,6 +604,7 @@
     "NoAppPermission": "您沒有使用此應用程式的權限。需要該應用程式的更新權限。",
     "NoDeploymentAddress": "此部署尚未有位址。",
     "NoDesiredReplicas": "此部署的目標副本數為 0，因此無法回應。請將目標副本數設定為 1 或以上以使用它。",
+    "NoTokenWhileActingAs": "以其他使用者身分執行時，無法核發個人存取權杖。",
     "SelectAgent": "選擇代理",
     "SelectDeploymentToStart": "請選擇部署以開始聊天。",
     "SelectEndpoint": "選擇部署",

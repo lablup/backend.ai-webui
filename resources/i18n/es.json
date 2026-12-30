@@ -604,6 +604,7 @@
     "NoAppPermission": "No tiene permiso para usar esta aplicación. Necesita el permiso de actualización de la aplicación.",
     "NoDeploymentAddress": "Esta implementación aún no tiene dirección.",
     "NoDesiredReplicas": "El número deseado de réplicas para este despliegue es 0, por lo que no puede responder. Establezca el número deseado de réplicas en 1 o más para usarlo.",
+    "NoTokenWhileActingAs": "No se puede emitir un token de acceso personal mientras actúa como otro usuario.",
     "SelectAgent": "Seleccionar agente",
     "SelectDeploymentToStart": "Seleccione un despliegue para empezar a chatear.",
     "SelectEndpoint": "Seleccionar despliegue",

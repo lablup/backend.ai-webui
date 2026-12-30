@@ -306,6 +306,7 @@ const WebUIAssistantDrawer: React.FC = () => {
             {connection.deploymentId ? (
               <WebUIAssistantDeploymentChat
                 deploymentId={connection.deploymentId}
+                fetchKey={conversationKey}
                 {...chatProps}
               />
             ) : (
@@ -353,6 +354,8 @@ const WebUIAssistantDrawer: React.FC = () => {
           <WebUIAssistantConnectModal
             open={isConnectOpen}
             onRequestClose={() => setIsConnectOpen(false)}
+            // A new chat reads the deployment again and drops the last error.
+            onConnected={() => setConversationKey((key) => key + 1)}
           />
         </BAIUnmountAfterClose>
       </Suspense>

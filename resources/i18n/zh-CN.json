@@ -604,6 +604,7 @@
     "NoAppPermission": "您没有使用此应用的权限。需要该应用的更新权限。",
     "NoDeploymentAddress": "此部署还没有地址。",
     "NoDesiredReplicas": "该部署的目标副本数为 0，因此无法响应。请将目标副本数设置为 1 或更多以使用它。",
+    "NoTokenWhileActingAs": "以其他用户身份运行时，无法签发个人访问令牌。",
     "SelectAgent": "选择代理",
     "SelectDeploymentToStart": "请选择部署以开始聊天。",
     "SelectEndpoint": "选择部署",

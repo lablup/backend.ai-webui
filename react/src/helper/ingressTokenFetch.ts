@@ -4,6 +4,7 @@
  */
 import type { ingressTokenFetchIssueMutation } from '../__generated__/ingressTokenFetchIssueMutation.graphql';
 import type { ingressTokenFetchPurgeMutation } from '../__generated__/ingressTokenFetchPurgeMutation.graphql';
+import { getActAsTarget } from './actAs';
 import { getErrorCode } from './forbiddenError';
 import { isPermissionDeniedCode } from 'backend.ai-ui';
 import { commitMutation, graphql, type IEnvironment } from 'relay-runtime';
@@ -17,6 +18,13 @@ export interface IngressAccess {
   ingressId: string;
   /** The only origin the token is sent to. */
   origin: string;
+}
+
+/** What the user reads when the server forbids the issue. */
+export interface IngressTokenMessages {
+  forbidden: string;
+  /** Running as another user, which the server forbids the same way. */
+  actingAs: string;
 }
 
 /** The token was not issued; `message` is what the user reads. */
@@ -76,7 +84,7 @@ let owner: unknown;
 const issueToken = (
   environment: IEnvironment,
   ingressId: string,
-  forbiddenMessage: string,
+  messages: IngressTokenMessages,
 ) =>
   new Promise<IssuedToken>((resolve, reject) => {
     const issuedAt = Date.now();
@@ -85,7 +93,11 @@ const issueToken = (
       const isForbidden = isPermissionDeniedCode(getErrorCode(error));
       reject(
         new IngressTokenError(
-          isForbidden ? forbiddenMessage : message,
+          !isForbidden
+            ? message
+            : getActAsTarget()
+              ? messages.actingAs
+              : messages.forbidden,
           isForbidden,
         ),
       );
@@ -164,7 +176,7 @@ export const purgeIngressTokens = () => {
 const tokenOf = (
   environment: IEnvironment,
   ingressId: string,
-  forbiddenMessage: string,
+  messages: IngressTokenMessages,
   rejected?: string,
 ): Promise<IssuedToken> => {
   const client = (globalThis as { backendaiclient?: unknown }).backendaiclient;
@@ -179,8 +191,13 @@ const tokenOf = (
   if (current && current.token !== rejected && Date.now() < current.renewAt) {
     return Promise.resolve(current);
   }
-  entry.pending = issueToken(environment, ingressId, forbiddenMessage)
+  entry.pending = issueToken(environment, ingressId, messages)
     .then((next) => {
+      // Logged out while it was issued: not kept.
+      if (entries.get(ingressId) !== entry) {
+        purgeToken(next);
+        return next;
+      }
       entry.issued = next;
       if (current) purgeToken(current);
       return next;
@@ -200,7 +217,7 @@ export const createIngressFetch =
   (
     environment: IEnvironment,
     access: IngressAccess | undefined,
-    forbiddenMessage: string,
+    messages: IngressTokenMessages,
   ): typeof fetch =>
   async (input, init) => {
     const url = input instanceof Request ? input.url : input;
@@ -215,17 +232,13 @@ export const createIngressFetch =
       headers.set('Authorization', `Bearer ${token}`);
       return fetch(input, { ...init, headers });
     };
-    const issued = await tokenOf(
-      environment,
-      access.ingressId,
-      forbiddenMessage,
-    );
+    const issued = await tokenOf(environment, access.ingressId, messages);
     const response = await send(issued.token);
     if (response.status !== 401) return response;
     const next = await tokenOf(
       environment,
       access.ingressId,
-      forbiddenMessage,
+      messages,
       issued.token,
     );
     return send(next.token);
