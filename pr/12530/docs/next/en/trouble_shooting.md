@@ -23,6 +23,18 @@ For anything else, tell your administrator what you did, when, and what the mess
 
 If pages show errors and there is no banner, the server itself may be down. Ask your administrator.
 
+<a id="refresh-failure-notice"></a>
+
+## A notice says that some of the content was not refreshed
+
+If **Couldn't refresh some of the content. The previous content is shown.** appears at the top of the page, part of what you see may be out of date.
+
+1. Click **Try again**. The notice disappears when the refresh succeeds.
+2. If the notice stays, check your network connection.
+3. If that does not help, tell your administrator.
+
+If buttons in an open folder are disabled with the message **Couldn't check your permission. Try again later.**, close the folder and open it again.
+
 <a id="route-error-pages"></a>
 <a id="pages-you-cannot-open"></a>
 

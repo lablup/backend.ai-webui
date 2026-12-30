@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="トラブルシューティング" />
   <meta name="twitter:description" content="画面に表示された内容を、以下の見出しから探します。次の問題は、ほかのページで説明しています。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"トラブルシューティング","inLanguage":"ja","description":"画面に表示された内容を、以下の見出しから探します。次の問題は、ほかのページで説明しています。","dateModified":"2026-12-28T18:11:35.000Z","url":"https://webui.docs.backend.ai/next/ja/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"トラブルシューティング","inLanguage":"ja","description":"画面に表示された内容を、以下の見出しから探します。次の問題は、ほかのページで説明しています。","dateModified":"2026-12-30T03:47:27.000Z","url":"https://webui.docs.backend.ai/next/ja/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
   <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
   <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3265275)">v26.11.0-alpha.0 (3265275)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (07b7e81)">v26.11.0-alpha.0 (07b7e81)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -176,90 +176,99 @@
 </tr>
 </tbody></table>
 <p data-bai-block="10">バナーが表示されずにページでエラーが出る場合は、サーバー自体が停止していることがあります。管理者に問い合わせてください。</p>
+<p><a id="refresh-failure-notice"></a></p>
+<h2 data-bai-block="11" id="trouble_shooting-一部の内容を更新できなかったという通知が表示される">一部の内容を更新できなかったという通知が表示される<a class="hash-link" href="#trouble_shooting-一部の内容を更新できなかったという通知が表示される" aria-label="Direct link to 一部の内容を更新できなかったという通知が表示される">#</a></h2>
+<p data-bai-block="12">ページの上部に<strong>一部の内容を更新できませんでした。以前の内容を表示しています。</strong> と表示された場合は、見えている内容の一部が古いことがあります。</p>
+<ol>
+<li data-bai-block="13"><strong>再試行</strong>をクリックします。更新に成功すると、通知は消えます。</li>
+<li data-bai-block="14">消えない場合は、ネットワーク接続を確認します。</li>
+<li data-bai-block="15">それでも直らない場合は、管理者に知らせます。</li>
+</ol>
+<p data-bai-block="16">開いているフォルダのボタンが無効になり、<strong>権限を確認できませんでした。しばらくしてからもう一度お試しください。</strong> と表示された場合は、フォルダを閉じて開き直します。</p>
 <p><a id="route-error-pages"></a>
 <a id="pages-you-cannot-open"></a></p>
-<h2 data-bai-block="11" id="trouble_shooting-目的のページの代わりにエラーページが開く">目的のページの代わりにエラーページが開く<a class="hash-link" href="#trouble_shooting-目的のページの代わりにエラーページが開く" aria-label="Direct link to 目的のページの代わりにエラーページが開く">#</a></h2>
+<h2 data-bai-block="17" id="trouble_shooting-目的のページの代わりにエラーページが開く">目的のページの代わりにエラーページが開く<a class="hash-link" href="#trouble_shooting-目的のページの代わりにエラーページが開く" aria-label="Direct link to 目的のページの代わりにエラーページが開く">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="12">
+<tr data-bai-block="18">
 <th>メッセージ</th>
 <th>意味</th>
 <th>対処</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="13">
+<tbody><tr data-bai-block="19">
 <td><strong>ページが見つかりません...</strong></td>
 <td>そのアドレスのページはありません。リンクが古いか、入力に間違いがあります。</td>
 <td>サイドバーからページを開き、ブックマークを登録し直します。</td>
 </tr>
-<tr data-bai-block="14">
+<tr data-bai-block="20">
 <td><strong>プロジェクト &#39;...&#39; が見つからないか、アクセス権がありません。</strong></td>
 <td>アドレスにあるプロジェクトのメンバーではないか、プロジェクトが存在しません。</td>
 <td>トップバーで別のプロジェクトを選択するか、管理者にメンバーへの追加を依頼します。</td>
 </tr>
-<tr data-bai-block="15">
+<tr data-bai-block="21">
 <td><strong>アクセス可能なプロジェクトがありません。</strong></td>
 <td>まだどのプロジェクトにも属していません。</td>
 <td>管理者にプロジェクトへの追加を依頼します。</td>
 </tr>
-<tr data-bai-block="16">
+<tr data-bai-block="22">
 <td><strong>不正アクセス</strong></td>
 <td>自分のロールでは、このページを開けません。</td>
 <td>必要な場合は管理者に問い合わせます。</td>
 </tr>
 </tbody></table>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/project_not_found_or_no_access.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2880" height="1800" /><figcaption>図 53.1</figcaption></figure>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/project_not_found_or_no_access.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2880" height="1800" /><figcaption>図 53.1</figcaption></figure>
 </p>
-<p data-bai-block="18"><strong>ページが見つかりません...</strong> と<strong>不正アクセス</strong>のページには、自分が使える最初のページに移動するボタンがあります。</p>
+<p data-bai-block="24"><strong>ページが見つかりません...</strong> と<strong>不正アクセス</strong>のページには、自分が使える最初のページに移動するボタンがあります。</p>
 <p><a id="reload-the-page"></a></p>
-<h2 data-bai-block="19" id="trouble_shooting-ページの表示が崩れる一覧の内容が古い">ページの表示が崩れる、一覧の内容が古い<a class="hash-link" href="#trouble_shooting-ページの表示が崩れる一覧の内容が古い" aria-label="Direct link to ページの表示が崩れる、一覧の内容が古い">#</a></h2>
+<h2 data-bai-block="25" id="trouble_shooting-ページの表示が崩れる一覧の内容が古い">ページの表示が崩れる、一覧の内容が古い<a class="hash-link" href="#trouble_shooting-ページの表示が崩れる一覧の内容が古い" aria-label="Direct link to ページの表示が崩れる、一覧の内容が古い">#</a></h2>
 <ol>
-<li data-bai-block="20"><code>Ctrl+R</code>（Macでは<code>Cmd+R</code>）でページを再読み込みします。デスクトップアプリでも同じです。</li>
-<li data-bai-block="21">直らない場合は、キャッシュを使わずに再読み込みします。Chromeでは<code>Ctrl+Shift+R</code>（Macでは<code>Cmd+Shift+R</code>）を押します。</li>
-<li data-bai-block="22">それでも表示が崩れる場合は、ブラウザが<a href="./installation.html#supported-browsers">対応するバージョン</a>かどうかを確認します。</li>
+<li data-bai-block="26"><code>Ctrl+R</code>（Macでは<code>Cmd+R</code>）でページを再読み込みします。デスクトップアプリでも同じです。</li>
+<li data-bai-block="27">直らない場合は、キャッシュを使わずに再読み込みします。Chromeでは<code>Ctrl+Shift+R</code>（Macでは<code>Cmd+Shift+R</code>）を押します。</li>
+<li data-bai-block="28">それでも表示が崩れる場合は、ブラウザが<a href="./installation.html#supported-browsers">対応するバージョン</a>かどうかを確認します。</li>
 </ol>
 <p><a id="jupyter-does-not-open"></a></p>
-<h2 data-bai-block="23" id="trouble_shooting-jupyter-notebookが開かない">Jupyter Notebookが開かない<a class="hash-link" href="#trouble_shooting-jupyter-notebookが開かない" aria-label="Direct link to Jupyter Notebookが開かない">#</a></h2>
-<p data-bai-block="24">ターミナルなど、ほかのアプリが開く場合は、自分でインストールしたJupyterが原因の可能性があります。すべてのセッションで<code>/home/work/.local</code>にマウントされるフォルダに、pipでJupyterをインストールすると起こります。</p>
+<h2 data-bai-block="29" id="trouble_shooting-jupyter-notebookが開かない">Jupyter Notebookが開かない<a class="hash-link" href="#trouble_shooting-jupyter-notebookが開かない" aria-label="Direct link to Jupyter Notebookが開かない">#</a></h2>
+<p data-bai-block="30">ターミナルなど、ほかのアプリが開く場合は、自分でインストールしたJupyterが原因の可能性があります。すべてのセッションで<code>/home/work/.local</code>にマウントされるフォルダに、pipでJupyterをインストールすると起こります。</p>
 <ol>
-<li data-bai-block="25">Jupyter Notebookが開かないセッションでターミナルを開き、<code>pip list --user</code>を実行します。フォルダにあるパッケージのうち、そのセッションのPythonバージョンのものだけが表示されます。</li>
-<li data-bai-block="26">一覧にあるもののうち、<code>notebook</code>と、名前が<code>jupyter</code>で始まるパッケージだけを削除します。たとえば<code>pip uninstall jupyterlab</code>を実行します。ほかのパッケージは残ります。</li>
-<li data-bai-block="27">新しいセッションを開始し、Jupyter Notebookを開きます。</li>
-<li data-bai-block="28">それでも開かない場合は、そのフォルダの<a href="./mount_vfolder.html#automount-folder">自動マウント</a>をオフにし、もう一度新しいセッションを開始します。この場合、フォルダにあるパッケージは、セッションで1つも使えなくなります。</li>
+<li data-bai-block="31">Jupyter Notebookが開かないセッションでターミナルを開き、<code>pip list --user</code>を実行します。フォルダにあるパッケージのうち、そのセッションのPythonバージョンのものだけが表示されます。</li>
+<li data-bai-block="32">一覧にあるもののうち、<code>notebook</code>と、名前が<code>jupyter</code>で始まるパッケージだけを削除します。たとえば<code>pip uninstall jupyterlab</code>を実行します。ほかのパッケージは残ります。</li>
+<li data-bai-block="33">新しいセッションを開始し、Jupyter Notebookを開きます。</li>
+<li data-bai-block="34">それでも開かない場合は、そのフォルダの<a href="./mount_vfolder.html#automount-folder">自動マウント</a>をオフにし、もう一度新しいセッションを開始します。この場合、フォルダにあるパッケージは、セッションで1つも使えなくなります。</li>
 </ol>
-<p data-bai-block="29">Jupyterを自分でインストールしたことがない場合や、ほかのアプリも開かない場合は、管理者に知らせてください。</p>
+<p data-bai-block="35">Jupyterを自分でインストールしたことがない場合や、ほかのアプリも開かない場合は、管理者に知らせてください。</p>
 <p><a id="install_pip_pkg"></a></p>
-<h2 data-bai-block="30" id="trouble_shooting-インストールしたpythonパッケージが次のセッションで消えている">インストールしたPythonパッケージが次のセッションで消えている<a class="hash-link" href="#trouble_shooting-インストールしたpythonパッケージが次のセッションで消えている" aria-label="Direct link to インストールしたPythonパッケージが次のセッションで消えている">#</a></h2>
-<p data-bai-block="31">pipでインストールしたパッケージは<code>/home/work/.local</code>に入り、セッションと一緒に削除されます。すべてのセッションにマウントされる<a href="./mount_vfolder.html#using-pip-with-automountfolder">フォルダに保存</a>してください。</p>
+<h2 data-bai-block="36" id="trouble_shooting-インストールしたpythonパッケージが次のセッションで消えている">インストールしたPythonパッケージが次のセッションで消えている<a class="hash-link" href="#trouble_shooting-インストールしたpythonパッケージが次のセッションで消えている" aria-label="Direct link to インストールしたPythonパッケージが次のセッションで消えている">#</a></h2>
+<p data-bai-block="37">pipでインストールしたパッケージは<code>/home/work/.local</code>に入り、セッションと一緒に削除されます。すべてのセッションにマウントされる<a href="./mount_vfolder.html#using-pip-with-automountfolder">フォルダに保存</a>してください。</p>
 <p><a id="installing_apt_pkg"></a></p>
-<h2 data-bai-block="32" id="trouble_shooting-aptやyumでパッケージをインストールできない">aptやyumでパッケージをインストールできない<a class="hash-link" href="#trouble_shooting-aptやyumでパッケージをインストールできない" aria-label="Direct link to aptやyumでパッケージをインストールできない">#</a></h2>
-<p data-bai-block="33">これらのコマンドには<code>sudo</code>が必要ですが、通常、セッションでは許可されていません。</p>
-<p data-bai-block="34">パッケージが必要な場合は、管理者に依頼してください。</p>
+<h2 data-bai-block="38" id="trouble_shooting-aptやyumでパッケージをインストールできない">aptやyumでパッケージをインストールできない<a class="hash-link" href="#trouble_shooting-aptやyumでパッケージをインストールできない" aria-label="Direct link to aptやyumでパッケージをインストールできない">#</a></h2>
+<p data-bai-block="39">これらのコマンドには<code>sudo</code>が必要ですが、通常、セッションでは許可されていません。</p>
+<p data-bai-block="40">パッケージが必要な場合は、管理者に依頼してください。</p>
 <p><a id="sftp-disconnection"></a></p>
-<h2 data-bai-block="35" id="trouble_shooting-sftpの転送が途中で止まる">SFTPの転送が途中で止まる<a class="hash-link" href="#trouble_shooting-sftpの転送が途中で止まる" aria-label="Direct link to SFTPの転送が途中で止まる">#</a></h2>
-<p data-bai-block="36">デスクトップアプリから開いた接続は、アプリを経由します。アプリを閉じると、転送も止まります。アプリを閉じていない場合は、<a href="./sftp_to_container.html#connection-errors">接続エラー</a>をご覧ください。</p>
+<h2 data-bai-block="41" id="trouble_shooting-sftpの転送が途中で止まる">SFTPの転送が途中で止まる<a class="hash-link" href="#trouble_shooting-sftpの転送が途中で止まる" aria-label="Direct link to SFTPの転送が途中で止まる">#</a></h2>
+<p data-bai-block="42">デスクトップアプリから開いた接続は、アプリを経由します。アプリを閉じると、転送も止まります。アプリを閉じていない場合は、<a href="./sftp_to_container.html#connection-errors">接続エラー</a>をご覧ください。</p>
 <ol>
-<li data-bai-block="37">デスクトップアプリをもう一度起動し、ログインします。</li>
-<li data-bai-block="38">セッションで<a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP</a>を開き直します。接続は自動では戻りません。</li>
-<li data-bai-block="39">転送をやり直し、終わるまでアプリを開いたままにします。</li>
+<li data-bai-block="43">デスクトップアプリをもう一度起動し、ログインします。</li>
+<li data-bai-block="44">セッションで<a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP</a>を開き直します。接続は自動では戻りません。</li>
+<li data-bai-block="45">転送をやり直し、終わるまでアプリを開いたままにします。</li>
 </ol>
 <p><a id="admin-troubleshooting"></a></p>
-<h2 data-bai-block="40" id="trouble_shooting-管理者向け">管理者向け<a class="hash-link" href="#trouble_shooting-管理者向け" aria-label="Direct link to 管理者向け">#</a></h2>
+<h2 data-bai-block="46" id="trouble_shooting-管理者向け">管理者向け<a class="hash-link" href="#trouble_shooting-管理者向け" aria-label="Direct link to 管理者向け">#</a></h2>
 <p><a id="users-cannot-open-apps"></a></p>
-<h3 data-bai-block="41" id="trouble_shooting-ユーザーがアプリを開けない">ユーザーがアプリを開けない<a class="hash-link" href="#trouble_shooting-ユーザーがアプリを開けない" aria-label="Direct link to ユーザーがアプリを開けない">#</a></h3>
-<p data-bai-block="42">誰もアプリを開けない場合は、まずApp Proxyを確認します。App Proxyは、ブラウザをセッションの中のアプリに接続するサーバープログラムです。再起動するか、サーバーをインストールした担当者に依頼してください。SSHまたはSFTPだけが失敗する場合は、メッセージを正確に教えてもらい、<a href="./sftp_to_container.html#connection-errors">接続エラー</a>で調べます。</p>
+<h3 data-bai-block="47" id="trouble_shooting-ユーザーがアプリを開けない">ユーザーがアプリを開けない<a class="hash-link" href="#trouble_shooting-ユーザーがアプリを開けない" aria-label="Direct link to ユーザーがアプリを開けない">#</a></h3>
+<p data-bai-block="48">誰もアプリを開けない場合は、まずApp Proxyを確認します。App Proxyは、ブラウザをセッションの中のアプリに接続するサーバープログラムです。再起動するか、サーバーをインストールした担当者に依頼してください。SSHまたはSFTPだけが失敗する場合は、メッセージを正確に教えてもらい、<a href="./sftp_to_container.html#connection-errors">接続エラー</a>で調べます。</p>
 <p><a id="used-resources-do-not-match"></a></p>
-<h3 data-bai-block="43" id="trouble_shooting-使用中のリソースが実行中のセッションと合わない">使用中のリソースが実行中のセッションと合わない<a class="hash-link" href="#trouble_shooting-使用中のリソースが実行中のセッションと合わない" aria-label="Direct link to 使用中のリソースが実行中のセッションと合わない">#</a></h3>
-<p data-bai-block="44">コンテナやネットワークの障害の後に起こることがあります。スーパー管理者として<strong>補修(メンテナンス)</strong> を開き、<a href="./admin_maintenance.html#server-management"><strong>使用量を再計算する</strong></a>をクリックします。</p>
+<h3 data-bai-block="49" id="trouble_shooting-使用中のリソースが実行中のセッションと合わない">使用中のリソースが実行中のセッションと合わない<a class="hash-link" href="#trouble_shooting-使用中のリソースが実行中のセッションと合わない" aria-label="Direct link to 使用中のリソースが実行中のセッションと合わない">#</a></h3>
+<p data-bai-block="50">コンテナやネットワークの障害の後に起こることがあります。スーパー管理者として<strong>補修(メンテナンス)</strong> を開き、<a href="./admin_maintenance.html#server-management"><strong>使用量を再計算する</strong></a>をクリックします。</p>
 <p><a id="pushed-image-does-not-appear"></a></p>
-<h3 data-bai-block="45" id="trouble_shooting-新しいイメージが表示されない">新しいイメージが表示されない<a class="hash-link" href="#trouble_shooting-新しいイメージが表示されない" aria-label="Direct link to 新しいイメージが表示されない">#</a></h3>
-<p data-bai-block="46">レジストリにイメージがプッシュされても、Backend.AIは自動では検知しません。スーパー管理者として、<strong>実行環境</strong>で<a href="./admin_environments.html#manage-docker-registry">レジストリを再スキャン</a>するか、<a href="./admin_maintenance.html#server-management"><strong>補修(メンテナンス)</strong></a>ですべてのレジストリを再スキャンします。</p>
+<h3 data-bai-block="51" id="trouble_shooting-新しいイメージが表示されない">新しいイメージが表示されない<a class="hash-link" href="#trouble_shooting-新しいイメージが表示されない" aria-label="Direct link to 新しいイメージが表示されない">#</a></h3>
+<p data-bai-block="52">レジストリにイメージがプッシュされても、Backend.AIは自動では検知しません。スーパー管理者として、<strong>実行環境</strong>で<a href="./admin_environments.html#manage-docker-registry">レジストリを再スキャン</a>するか、<a href="./admin_maintenance.html#server-management"><strong>補修(メンテナンス)</strong></a>ですべてのレジストリを再スキャンします。</p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/trouble_shooting/trouble_shooting.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月30日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_system_settings.html">
@@ -278,6 +287,7 @@
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%84%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E3%81%AE%E5%95%8F%E9%A1%8C%E3%82%92%E7%9F%A5%E3%82%89%E3%81%9B%E3%82%8B%E3%83%90%E3%83%8A%E3%83%BC%E3%81%8C%E8%A1%A8%E7%A4%BA%E3%81%95%E3%82%8C%E3%82%8B" data-toc-target="trouble_shooting-ネットワークやサーバーの問題を知らせるバナーが表示される">ネットワークやサーバーの問題を知らせるバナーが表示される</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%E4%B8%80%E9%83%A8%E3%81%AE%E5%86%85%E5%AE%B9%E3%82%92%E6%9B%B4%E6%96%B0%E3%81%A7%E3%81%8D%E3%81%AA%E3%81%8B%E3%81%A3%E3%81%9F%E3%81%A8%E3%81%84%E3%81%86%E9%80%9A%E7%9F%A5%E3%81%8C%E8%A1%A8%E7%A4%BA%E3%81%95%E3%82%8C%E3%82%8B" data-toc-target="trouble_shooting-一部の内容を更新できなかったという通知が表示される">一部の内容を更新できなかったという通知が表示される</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%E7%9B%AE%E7%9A%84%E3%81%AE%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AE%E4%BB%A3%E3%82%8F%E3%82%8A%E3%81%AB%E3%82%A8%E3%83%A9%E3%83%BC%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%8C%E9%96%8B%E3%81%8F" data-toc-target="trouble_shooting-目的のページの代わりにエラーページが開く">目的のページの代わりにエラーページが開く</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AE%E8%A1%A8%E7%A4%BA%E3%81%8C%E5%B4%A9%E3%82%8C%E3%82%8B%E4%B8%80%E8%A6%A7%E3%81%AE%E5%86%85%E5%AE%B9%E3%81%8C%E5%8F%A4%E3%81%84" data-toc-target="trouble_shooting-ページの表示が崩れる一覧の内容が古い">ページの表示が崩れる、一覧の内容が古い</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#trouble_shooting-jupyter-notebook%E3%81%8C%E9%96%8B%E3%81%8B%E3%81%AA%E3%81%84" data-toc-target="trouble_shooting-jupyter-notebookが開かない">Jupyter Notebookが開かない</a></li>
@@ -337,6 +347,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"trouble_shooting-ユーザートラブルシューティングガイド":"","trouble_shooting-セッションリストが正しく表示されない":"#reload-the-page","trouble_shooting-突然自分のアカウントでログインできなくなりました":"./login.html#if-you-cannot-log-in","trouble_shooting-オフラインであるというバナーが表示されます":"#offline-banner","trouble_shooting-リンクを開くと目的のページではなくエラーページが表示されます":"#route-error-pages","trouble_shooting-aptパッケージのインストール方法":"#installing_apt_pkg","trouble_shooting-pipでパッケージをインストールする方法":"#install_pip_pkg","trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません":"#jupyter-does-not-open","trouble_shooting-ページのレイアウトが崩れている":"#reload-the-page","trouble_shooting-sftp-切断":"#sftp-disconnection","trouble_shooting-管理者向けトラブルシューティングガイド":"#admin-troubleshooting","trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません":"#users-cannot-open-apps","trouble_shooting-指定されたリソースが実際の割り当てと一致しません":"#used-resources-do-not-match","trouble_shooting-dockerレジストリにプッシュされた後イメージが表示されません":"#pushed-image-does-not-appear"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"trouble_shooting-ユーザートラブルシューティングガイド":"","trouble_shooting-セッションリストが正しく表示されない":"#reload-the-page","trouble_shooting-突然自分のアカウントでログインできなくなりました":"./login.html#if-you-cannot-log-in","trouble_shooting-オフラインであるというバナーが表示されます":"#offline-banner","trouble_shooting-リンクを開くと目的のページではなくエラーページが表示されます":"#route-error-pages","trouble_shooting-aptパッケージのインストール方法":"#installing_apt_pkg","trouble_shooting-pipでパッケージをインストールする方法":"#install_pip_pkg","trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません":"#jupyter-does-not-open","trouble_shooting-ページのレイアウトが崩れている":"#reload-the-page","trouble_shooting-sftp-切断":"#sftp-disconnection","trouble_shooting-管理者向けトラブルシューティングガイド":"#admin-troubleshooting","trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません":"#users-cannot-open-apps","trouble_shooting-指定されたリソースが実際の割り当てと一致しません":"#used-resources-do-not-match","trouble_shooting-dockerレジストリにプッシュされた後イメージが表示されません":"#pushed-image-does-not-appear","trouble_shooting-一部の内容を更新できなかったという通知が表示されます":"#refresh-failure-notice"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>
