@@ -14,6 +14,7 @@ import {
 export const generateAssistantText = async ({
   baseURL,
   apiKey,
+  fetch,
   modelId,
   system,
   messages,
@@ -21,6 +22,7 @@ export const generateAssistantText = async ({
 }: {
   baseURL: string;
   apiKey?: string;
+  fetch?: typeof globalThis.fetch;
   modelId: string;
   system: string;
   messages: Array<ModelMessage>;
@@ -30,6 +32,7 @@ export const generateAssistantText = async ({
     name: 'backend-ai',
     baseURL,
     apiKey: apiKey || 'dummy',
+    fetch,
   });
   const { text } = await generateText({
     model: wrapLanguageModel({

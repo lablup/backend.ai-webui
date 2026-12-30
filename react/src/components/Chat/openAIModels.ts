@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { IngressTokenError } from '../../helper/ingressTokenFetch';
 import type { ChatModel } from './ChatModel';
 import * as _ from 'lodash-es';
 
@@ -29,16 +30,19 @@ const MODELS_FETCH_TIMEOUT_MS = 30000;
 export async function fetchOpenAIModels(
   baseURL: string,
   apiKey?: string,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<ModelsFetchResult> {
   let response: Response;
   try {
-    response = await fetch(createModelsURL(baseURL), {
+    response = await fetchImpl(createModelsURL(baseURL), {
       headers: {
         Authorization: apiKey ? `Bearer ${apiKey}` : '',
       },
       signal: AbortSignal.timeout(MODELS_FETCH_TIMEOUT_MS),
     });
   } catch (error) {
+    // Not the endpoint's failure: the caller shows why no token was issued.
+    if (error instanceof IngressTokenError) throw error;
     const isTimeout =
       error instanceof DOMException &&
       (error.name === 'TimeoutError' || error.name === 'AbortError');

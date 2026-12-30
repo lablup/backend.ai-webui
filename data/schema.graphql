@@ -6055,21 +6055,6 @@ input CreateDataSourceInput {
   isDefault: Boolean = null
 }
 
-"""Added in 27.01.0. Input for creating an access token."""
-input CreateDeploymentAccessTokenInput {
-  """Time the token expires. Leave it out for no expiry."""
-  expiresAt: DateTime = null
-}
-
-"""Added in 27.01.0. The new access token and its token text."""
-type CreateDeploymentAccessTokenPayload {
-  """The access token."""
-  accessToken: DeploymentAccessToken!
-
-  """The token text. It is shown once."""
-  token: String!
-}
-
 """
 Added in 27.01.0. Input for creating an auto scaling rule. At least one of `minThreshold` and `maxThreshold` is needed, and `minReplicas` is at most `maxReplicas`.
 """
@@ -13965,16 +13950,6 @@ type Mutation {
   partialBulkUnlinkDeploymentAgent(input: PartialBulkUnlinkDeploymentAgentInput!): PartialBulkUnlinkDeploymentAgentPayload!
 
   """
-  Added in 27.01.0. Create an access token of a deployment. The caller needs the update permission of the deployment. The token text is in the answer once. A deployment whose termination is requested answers a conflict.
-  """
-  createDeploymentAccessToken(deploymentId: UUID!, input: CreateDeploymentAccessTokenInput!): CreateDeploymentAccessTokenPayload!
-
-  """
-  Added in 27.01.0. Delete several access tokens at once. Each item is answered for separately.
-  """
-  partialBulkPurgeDeploymentAccessToken(input: PartialBulkPurgeDeploymentAccessTokenInput!): PartialBulkDeploymentAccessTokenPayload!
-
-  """
   Added in 27.01.0. Create an auto scaling rule of a deployment. The caller needs the update permission of the deployment. A metric preset that does not target sessions answers a bad request. A deployment whose termination is requested answers a conflict.
   """
   createDeploymentAutoScalingRule(deploymentId: UUID!, input: CreateDeploymentAutoScalingRuleInput!): DeploymentAutoScalingRule!
@@ -16670,17 +16645,6 @@ input PartialBulkDeleteVFolderInput {
 }
 
 """
-Added in 27.01.0. Result of a partial bulk operation on access tokens. An item that could not be processed is in `failed` and is not an error of the request: the request succeeds even when some or all items failed, so the client has to check `failed`.
-"""
-type PartialBulkDeploymentAccessTokenPayload {
-  """The access tokens this request removed, as they were before the purge."""
-  successes: [DeploymentAccessToken!]!
-
-  """The items not processed, each with the reason."""
-  failed: [PartialBulkFailure!]!
-}
-
-"""
 Added in 27.01.0. Result of a partial bulk operation on auto scaling rules. An item that could not be processed is in `failed` and is not an error of the request: the request succeeds even when some or all items failed, so the client has to check `failed`.
 """
 type PartialBulkDeploymentAutoScalingRulePayload {
@@ -17411,16 +17375,6 @@ Added in 27.01.0. Input for requesting the permanent deletion of several credent
 input PartialBulkPurgeCredentialInput {
   """
   UUIDs of the credentials to purge. At least one and at most 100, and one at most once.
-  """
-  ids: [UUID!]!
-}
-
-"""
-Added in 27.01.0. Input for purge several access tokens, each answered for separately.
-"""
-input PartialBulkPurgeDeploymentAccessTokenInput {
-  """
-  UUIDs of the access tokens to purge. At least one and at most 100, and a access token at most once.
   """
   ids: [UUID!]!
 }
