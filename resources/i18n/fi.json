@@ -362,14 +362,27 @@
   "appAddress": {
     "Access": "Käyttö",
     "AccessGuide": "Selaimet kirjautuvat sisään; ohjelmat käyttävät käyttötunnusta.",
+    "AddressName": "Osoitteen nimi",
     "AppAddresses": "Sovellusosoitteet",
+    "EditAddress": "Muokkaa osoitetta",
     "FirstPortOfRevision": "Revision ensimmäinen portti",
     "GroupManagedNote": "Ylläpitäjä rekisteröi ingress gateway -ryhmät ja sallii projektien käyttää niitä.",
+    "NameInUse": "Tämä nimi on jo käytössä.",
+    "NameInvalid": "Käytä 1–63 pientä kirjainta, numeroa ja väliviivaa; alussa ja lopussa kirjain tai numero.",
     "NotFound": "Sovellusosoitetta ei löytynyt.",
     "Port": "Portti",
+    "PortHelp": "443 tai ryhmän HTTPS-portti: {{ports}}",
+    "PortInUse": "Tämä portti on jo käytössä.",
     "PortRange": "Porttialue",
     "PreviousAddressNotice": "Edellinen osoite on käytettävissä, kunnes uusi on otettu käyttöön.",
-    "TargetPort": "Kohdeportti"
+    "Release": "Vapauta",
+    "ReleaseAddress": "Vapauta osoite",
+    "ReleaseDescription": "Osoitetta ei voi enää käyttää.",
+    "ReleaseTokens": "Myös sen käyttötunnukset poistetaan.",
+    "Released": "Vapautusta pyydetty.",
+    "TargetPort": "Kohdeportti",
+    "TokensKept": "Käyttötunnukset toimivat edelleen.",
+    "Updated": "Sovellusosoite päivitetty."
   },
   "auditLog": {
     "Action": "Toiminnon nimi",

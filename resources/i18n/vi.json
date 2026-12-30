@@ -362,14 +362,27 @@
   "appAddress": {
     "Access": "Truy cập",
     "AccessGuide": "Trình duyệt đăng nhập; chương trình dùng mã thông báo truy cập.",
+    "AddressName": "Tên địa chỉ",
     "AppAddresses": "Địa chỉ ứng dụng",
+    "EditAddress": "Sửa địa chỉ",
     "FirstPortOfRevision": "Cổng đầu tiên của phiên bản",
     "GroupManagedNote": "Quản trị viên đăng ký các nhóm ingress gateway và cho phép dự án sử dụng.",
+    "NameInUse": "Tên này đã được sử dụng.",
+    "NameInvalid": "Dùng 1 đến 63 chữ thường, chữ số và dấu gạch nối, bắt đầu và kết thúc bằng chữ hoặc số.",
     "NotFound": "Không tìm thấy địa chỉ ứng dụng.",
     "Port": "Cổng",
+    "PortHelp": "443 hoặc cổng HTTPS của nhóm: {{ports}}",
+    "PortInUse": "Cổng này đã được sử dụng.",
     "PortRange": "Dải cổng",
     "PreviousAddressNotice": "Địa chỉ cũ vẫn truy cập được cho đến khi địa chỉ mới được áp dụng.",
-    "TargetPort": "Cổng đích"
+    "Release": "Giải phóng",
+    "ReleaseAddress": "Giải phóng địa chỉ",
+    "ReleaseDescription": "Không thể dùng địa chỉ này nữa.",
+    "ReleaseTokens": "Mã thông báo truy cập của địa chỉ cũng bị xóa.",
+    "Released": "Đã yêu cầu giải phóng.",
+    "TargetPort": "Cổng đích",
+    "TokensKept": "Mã thông báo truy cập vẫn dùng được.",
+    "Updated": "Đã cập nhật địa chỉ ứng dụng."
   },
   "auditLog": {
     "Action": "Hành động",

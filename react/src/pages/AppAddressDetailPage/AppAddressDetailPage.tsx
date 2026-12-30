@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AppAddressDetailPageQuery } from '../../__generated__/AppAddressDetailPageQuery.graphql';
+import WebUINavigate from '../../components/WebUINavigate';
 import { getErrorCode } from '../../helper/forbiddenError';
 import AppAddressDetail from './components/AppAddressDetail';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
@@ -15,7 +16,7 @@ import {
   useFetchKey,
   useInterval,
 } from 'backend.ai-ui';
-import { useDeferredValue } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
@@ -37,6 +38,8 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
   const isValidId = isValidUUID(addressId.toLowerCase());
+  // Set once this page released the address.
+  const [returnPath, setReturnPath] = useState<string | null>(null);
 
   const { ingressFrontend: result } =
     useLazyLoadQuery<AppAddressDetailPageQuery>(
@@ -84,6 +87,9 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
       : null,
   );
 
+  // A released address leaves once the worker has closed it.
+  if (!frontend && returnPath) return <WebUINavigate to={returnPath} replace />;
+
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
       {/* The list of addresses has no route yet. */}
@@ -96,7 +102,14 @@ const AppAddress: React.FC<{ addressId: string }> = ({ addressId }) => {
         </BreadcrumbItem>
       </Breadcrumbs>
       {frontend ? (
-        <AppAddressDetail frontendFrgmt={frontend} />
+        <AppAddressDetail
+          frontendFrgmt={frontend}
+          onUpdated={updateFetchKey}
+          onReleased={(path) => {
+            setReturnPath(path);
+            updateFetchKey();
+          }}
+        />
       ) : (
         <BAIAlert type="warning" showIcon title={t('appAddress.NotFound')} />
       )}

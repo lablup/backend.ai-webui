@@ -362,14 +362,27 @@
   "appAddress": {
     "Access": "Zugriff",
     "AccessGuide": "Browser melden sich an; Programme verwenden ein Zugriffstoken.",
+    "AddressName": "Adressname",
     "AppAddresses": "App-Adressen",
+    "EditAddress": "Adresse bearbeiten",
     "FirstPortOfRevision": "Erster Port der Revision",
     "GroupManagedNote": "Ein Administrator registriert Ingress-Gateway-Gruppen und erlaubt Projekten deren Nutzung.",
+    "NameInUse": "Dieser Name wird bereits verwendet.",
+    "NameInvalid": "1 bis 63 Kleinbuchstaben, Ziffern und Bindestriche, beginnend und endend mit einem Buchstaben oder einer Ziffer.",
     "NotFound": "Die App-Adresse wurde nicht gefunden.",
     "Port": "Port",
+    "PortHelp": "443 oder ein HTTPS-Port der Gruppe: {{ports}}",
+    "PortInUse": "Dieser Port wird bereits verwendet.",
     "PortRange": "Portbereich",
     "PreviousAddressNotice": "Die bisherige Adresse bleibt erreichbar, bis die neue angewendet ist.",
-    "TargetPort": "Zielport"
+    "Release": "Freigeben",
+    "ReleaseAddress": "Adresse freigeben",
+    "ReleaseDescription": "Die Adresse kann nicht mehr verwendet werden.",
+    "ReleaseTokens": "Ihre Zugriffstoken werden ebenfalls gelöscht.",
+    "Released": "Freigabe angefordert.",
+    "TargetPort": "Zielport",
+    "TokensKept": "Zugriffstoken bleiben gültig.",
+    "Updated": "App-Adresse aktualisiert."
   },
   "auditLog": {
     "Action": "Aktion",

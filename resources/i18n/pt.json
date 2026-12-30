@@ -362,14 +362,27 @@
   "appAddress": {
     "Access": "Acesso",
     "AccessGuide": "Os navegadores iniciam sessão; os programas usam um token de acesso.",
+    "AddressName": "Nome do endereço",
     "AppAddresses": "Endereços de aplicações",
+    "EditAddress": "Editar endereço",
     "FirstPortOfRevision": "Primeira porta da revisão",
     "GroupManagedNote": "Um administrador regista os grupos de ingress gateway e permite que os projetos os utilizem.",
+    "NameInUse": "Este nome já está a ser utilizado.",
+    "NameInvalid": "Utilize 1 a 63 letras minúsculas, algarismos e hífenes, começando e terminando com uma letra ou um algarismo.",
     "NotFound": "O endereço da aplicação não foi encontrado.",
     "Port": "Porta",
+    "PortHelp": "443 ou uma porta HTTPS do grupo: {{ports}}",
+    "PortInUse": "Esta porta já está a ser utilizada.",
     "PortRange": "Intervalo de portas",
     "PreviousAddressNotice": "O endereço anterior continua acessível até o novo ser aplicado.",
-    "TargetPort": "Porta de destino"
+    "Release": "Libertar",
+    "ReleaseAddress": "Libertar endereço",
+    "ReleaseDescription": "O endereço deixa de poder ser utilizado.",
+    "ReleaseTokens": "Os respetivos tokens de acesso também são eliminados.",
+    "Released": "Libertação pedida.",
+    "TargetPort": "Porta de destino",
+    "TokensKept": "Os tokens de acesso continuam a funcionar.",
+    "Updated": "Endereço da aplicação atualizado."
   },
   "auditLog": {
     "Action": "Ação",
