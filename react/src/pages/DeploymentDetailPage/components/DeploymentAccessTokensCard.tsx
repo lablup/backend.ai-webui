@@ -327,7 +327,7 @@ const DEFAULT_ACCESS_TOKEN_ORDER_BY: ReadonlyArray<AccessTokenOrderBy> = [
 ];
 const accessTokenStatusValues = ['all', 'valid', 'expired'] as const;
 type AccessTokenStatus = (typeof accessTokenStatusValues)[number];
-const currentMinute = () => dayjs().startOf('minute').toISOString();
+const currentTime = () => dayjs().toISOString();
 const toAccessTokenFilter = (
   status: AccessTokenStatus,
   now: string,
@@ -356,6 +356,8 @@ const DeploymentAccessTokensTable: React.FC<
   deleteDisabled,
   onAfterDelete,
 }) => {
+  // Reads the clock in render when the fetch key changes; compiled, that read could freeze.
+  'use no memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -394,10 +396,10 @@ const DeploymentAccessTokensTable: React.FC<
   // "Expired" is measured from the last read: a refresh or another choice moves it.
   const [expiryBase, setExpiryBase] = useState(() => ({
     fetchKey,
-    now: currentMinute(),
+    now: currentTime(),
   }));
   if (expiryBase.fetchKey !== fetchKey) {
-    setExpiryBase({ fetchKey, now: currentMinute() });
+    setExpiryBase({ fetchKey, now: currentTime() });
   }
   const queryVariables = {
     deploymentId,
@@ -475,7 +477,7 @@ const DeploymentAccessTokensTable: React.FC<
           aria-label={t('deployment.accessToken.ExpirationStatus')}
           value={status}
           onChange={(value) => {
-            setExpiryBase({ fetchKey, now: currentMinute() });
+            setExpiryBase({ fetchKey, now: currentTime() });
             setQueryParams({
               status: value as AccessTokenStatus,
               current: 1,
