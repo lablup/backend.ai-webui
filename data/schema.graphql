@@ -11074,6 +11074,31 @@ type Ingress implements Node {
   Added in 27.01.0. The access tokens of the ingress, which are valid on each of its addresses, without the token text. `filter` selects tokens; with no `limit` the page has 10 tokens. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
   """
   accessTokens(filter: IngressAccessTokenFilter = null, orderBy: [IngressAccessTokenOrderBy!] = null, limit: Int = null, offset: Int = null): IngressAccessTokenPage!
+
+  """
+  Type of the target the requests go to: `session` or `deployment`.
+  """
+  targetEntityType: String!
+
+  """
+  UUID of the session or the deployment.
+  """
+  targetEntityId: UUID!
+
+  """
+  The app of a session. null for a deployment.
+  """
+  appName: String
+
+  """
+  The port of a deployment that takes the requests. null is the first port of the revision, and it is null for a session.
+  """
+  targetPort: Int
+
+  """
+  The ingress frontends, releasing ones included, the newest first. Empty once every address was released.
+  """
+  frontends: [IngressFrontend!]!
 }
 
 """
@@ -11100,6 +11125,11 @@ type IngressAccessToken {
   Time the token was created.
   """
   createdAt: DateTime!
+
+  """
+  The ingress of the token. `null` when the caller may not read it.
+  """
+  ingress: Ingress
 }
 
 """
@@ -19729,6 +19759,11 @@ type Project implements Node {
   Added in 27.01.0. The ingress frontends of the sessions and deployments of the project that the caller may read; the others are left out of the page and the total. The caller needs the read permission of the project. `filter` selects ingress frontends; with no `limit` the page has 10 ingress frontends. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
   """
   ingressFrontends(filter: IngressFrontendFilter = null, orderBy: [IngressFrontendOrderBy!] = null, limit: Int = null, offset: Int = null): IngressFrontendPage!
+
+  """
+  Added in 27.01.0. The access tokens of the ingresses of the sessions and deployments of the project, those of the ingresses the caller may read; the others are left out of the page and the total. The caller needs the read permission of the project. `filter` selects access tokens; with no `limit` the page has 10 access tokens. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
+  """
+  ingressAccessTokens(filter: IngressAccessTokenFilter = null, orderBy: [IngressAccessTokenOrderBy!] = null, limit: Int = null, offset: Int = null): IngressAccessTokenPage!
 }
 
 """Added in 27.01.0. The answer of the project aggregate."""

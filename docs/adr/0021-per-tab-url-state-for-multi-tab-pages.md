@@ -103,6 +103,7 @@ flowchart TD
 | `AdminDeploymentPage` (`kind`)       | `model`, `general`                                  |
 | `DeploymentDetailPage`               | `overview`, `revisions`, `replicas`, `auto-scaling`, `addresses` |
 | `AdminIngressGatewayGroupDetailPage` | `ingressGateways`, `allow`, `addresses`             |
+| `AppAddressListPage`                 | `addresses`, `access-tokens`                        |
 | `AppAddressDetailPage`               | `overview`, `access-tokens`, `ingress-gateway`      |
 
 ### 4. A page that owns its tabs' queries uses `useKeyedSnapshot`

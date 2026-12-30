@@ -2,23 +2,19 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AppAddressTableDeploymentNamesQuery } from '../../../__generated__/AppAddressTableDeploymentNamesQuery.graphql';
-import type { AppAddressTableOwnNamesQuery } from '../../../__generated__/AppAddressTableOwnNamesQuery.graphql';
 import type {
   AppAddressTableQuery,
   IngressFrontendFilter,
   IngressFrontendOrderBy,
 } from '../../../__generated__/AppAddressTableQuery.graphql';
-import type { AppAddressTableSessionNamesQuery } from '../../../__generated__/AppAddressTableSessionNamesQuery.graphql';
 import { getErrorCode } from '../../../helper/forbiddenError';
 import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
-import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useProjectPath } from '../../../hooks/useRouteScope';
+import { useAppTargetNames } from '../hooks/useAppTargetNames';
 import { Skeleton } from '@lablup/ui-common/Skeleton';
 import { Token } from '@lablup/ui-common/Token';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   BAIBadge,
   BAIFlex,
@@ -30,12 +26,7 @@ import {
 import * as _ from 'lodash-es';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  fetchQuery,
-  graphql,
-  useLazyLoadQuery,
-  useRelayEnvironment,
-} from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 // Poll interval (ms) while the worker has yet to write or remove an address.
 const SETTLING_POLL_INTERVAL = 5000;
@@ -78,74 +69,6 @@ export const appAddressTableQuery = graphql`
   }
 `;
 
-// A search the caller is refused answers `data: null`, which would take every other
-// field of its request with it (ADR 0033), so each gate has a request of its own.
-const ownNamesQuery = graphql`
-  query AppAddressTableOwnNamesQuery(
-    $deploymentIds: [UUID!]!
-    $deploymentLimit: Int!
-    $skipDeployments: Boolean!
-    $sessionIds: [UUID!]!
-    $sessionLimit: Int!
-    $skipSessions: Boolean!
-  ) {
-    myDeployments(
-      filter: { entityId: { in: $deploymentIds } }
-      limit: $deploymentLimit
-    ) @skip(if: $skipDeployments) {
-      items {
-        entityId
-        name
-      }
-    }
-    mySessions(filter: { entityId: { in: $sessionIds } }, limit: $sessionLimit)
-      @skip(if: $skipSessions) {
-      items {
-        entityId
-        name
-      }
-    }
-  }
-`;
-
-const deploymentNamesQuery = graphql`
-  query AppAddressTableDeploymentNamesQuery(
-    $projectId: UUID!
-    $ids: [UUID!]!
-    $limit: Int!
-  ) {
-    scopedDeployments(
-      scope: { projectIds: [$projectId] }
-      filter: { entityId: { in: $ids } }
-      limit: $limit
-    ) {
-      items {
-        entityId
-        name
-      }
-    }
-  }
-`;
-
-const sessionNamesQuery = graphql`
-  query AppAddressTableSessionNamesQuery(
-    $projectId: UUID!
-    $ids: [UUID!]!
-    $limit: Int!
-  ) {
-    scopedSessions(
-      scope: { projectIds: [$projectId] }
-      filter: { entityId: { in: $ids } }
-      limit: $limit
-    ) {
-      items {
-        entityId
-        name
-      }
-    }
-  }
-`;
-
 interface AppAddressTableProps {
   variables: AppAddressTableQuery['variables'];
   page: BAIOffsetPageState<IngressFrontendFilter, IngressFrontendOrderBy>;
@@ -165,10 +88,7 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const environment = useRelayEnvironment();
   const buildProjectPath = useProjectPath();
-
-  const queryClient = useQueryClient();
 
   const { project: result } = useLazyLoadQuery<AppAddressTableQuery>(
     appAddressTableQuery,
@@ -194,78 +114,10 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
   const items = project?.ingressFrontends.items ?? [];
   const totalCount = project?.ingressFrontends.totalCount ?? 0;
 
-  // Names every target of the page, and the table does not wait for it.
-  const idsOf = (entityType: string) =>
-    _.sortBy(
-      _.uniq(_.map(_.filter(items, { entityType }), 'entityId')),
-    ) as string[];
-  const deploymentIds = idsOf('deployment');
-  const sessionIds = idsOf('session');
-  const projectNamesKey = ['appAddressTargetNames', variables.projectId];
-  const { data: names, isFetching: isFetchingNames } = useTanQuery({
-    queryKey: [...projectNamesKey, deploymentIds, sessionIds],
-    queryFn: async () => {
-      // A refused or failed search names nothing; the others still do.
-      const [own, deployments, sessions] = await Promise.all([
-        fetchQuery<AppAddressTableOwnNamesQuery>(environment, ownNamesQuery, {
-          deploymentIds,
-          deploymentLimit: deploymentIds.length,
-          skipDeployments: !deploymentIds.length,
-          sessionIds,
-          sessionLimit: sessionIds.length,
-          skipSessions: !sessionIds.length,
-        })
-          .toPromise()
-          .catch(() => undefined),
-        deploymentIds.length
-          ? fetchQuery<AppAddressTableDeploymentNamesQuery>(
-              environment,
-              deploymentNamesQuery,
-              {
-                projectId: variables.projectId,
-                ids: deploymentIds,
-                limit: deploymentIds.length,
-              },
-            )
-              .toPromise()
-              .catch(() => undefined)
-          : undefined,
-        sessionIds.length
-          ? fetchQuery<AppAddressTableSessionNamesQuery>(
-              environment,
-              sessionNamesQuery,
-              {
-                projectId: variables.projectId,
-                ids: sessionIds,
-                limit: sessionIds.length,
-              },
-            )
-              .toPromise()
-              .catch(() => undefined)
-          : undefined,
-      ]);
-      const targets = [
-        ...(own?.myDeployments?.items ?? []),
-        ...(own?.mySessions?.items ?? []),
-        ...(deployments?.scopedDeployments?.items ?? []),
-        ...(sessions?.scopedSessions?.items ?? []),
-      ];
-      const known = queryClient.getQueriesData<Record<string, string>>({
-        queryKey: projectNamesKey,
-      });
-      return Object.assign(
-        {},
-        ...known.map(([, data]) => data),
-        Object.fromEntries(
-          targets.map((target) => [target.entityId, target.name]),
-        ),
-      ) as Record<string, string>;
-    },
-    enabled: deploymentIds.length + sessionIds.length > 0,
-    // Names already read stay while the next page of the same project is read.
-    placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[1] === variables.projectId ? previous : undefined,
-  });
+  const { names, isFetchingNames } = useAppTargetNames(
+    variables.projectId,
+    items,
+  );
 
   useLastPageFallback({
     current: page.tablePaginationOption.current,

@@ -28,6 +28,22 @@ test.fixme(
 );
 
 test.fixme(
+  'User can find and delete the access tokens of the project',
+  {
+    tag: ['@scenario', '@sc:app-address.list-tokens'],
+    annotation: [
+      LIST,
+      {
+        type: 'fixme',
+        description:
+          'The test server cannot publish an app address yet (no ingress gateway).',
+      },
+    ],
+  },
+  async () => {},
+);
+
+test.fixme(
   'User can view an app address',
   {
     tag: ['@scenario', '@sc:app-address.view'],

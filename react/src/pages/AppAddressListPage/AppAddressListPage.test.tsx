@@ -93,9 +93,9 @@ interface ServerState {
   pendingProjectId?: string;
 }
 
-const DEPLOYMENT_NAMES = 'AppAddressTableDeploymentNamesQuery';
-const SESSION_NAMES = 'AppAddressTableSessionNamesQuery';
-const OWN_NAMES = 'AppAddressTableOwnNamesQuery';
+const DEPLOYMENT_NAMES = 'useAppTargetNamesDeploymentQuery';
+const SESSION_NAMES = 'useAppTargetNamesSessionQuery';
+const OWN_NAMES = 'useAppTargetNamesOwnQuery';
 
 const renderPage = (
   server: ServerState = {},
@@ -209,7 +209,9 @@ const renderPage = (
       ({ node }) => node.params.name === 'AppAddressTableQuery',
     );
   const nameReads = () =>
-    operations.filter(({ node }) => node.params.name.endsWith('NamesQuery'));
+    operations.filter(({ node }) =>
+      node.params.name.startsWith('useAppTargetNames'),
+    );
   return { router, listReads, nameReads, server };
 };
 

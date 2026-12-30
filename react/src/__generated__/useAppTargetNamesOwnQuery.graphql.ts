@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ac580fdf932a2c01a0877e9fe69ab2b9>>
+ * @generated SignedSource<<b39d892dbfad881da027dad1287df0b1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type AppAddressTableOwnNamesQuery$variables = {
+export type useAppTargetNamesOwnQuery$variables = {
   deploymentIds: ReadonlyArray<string>;
   deploymentLimit: number;
   sessionIds: ReadonlyArray<string>;
@@ -17,7 +17,7 @@ export type AppAddressTableOwnNamesQuery$variables = {
   skipDeployments: boolean;
   skipSessions: boolean;
 };
-export type AppAddressTableOwnNamesQuery$data = {
+export type useAppTargetNamesOwnQuery$data = {
   readonly myDeployments?: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
@@ -31,9 +31,9 @@ export type AppAddressTableOwnNamesQuery$data = {
     }>;
   };
 };
-export type AppAddressTableOwnNamesQuery = {
-  response: AppAddressTableOwnNamesQuery$data;
-  variables: AppAddressTableOwnNamesQuery$variables;
+export type useAppTargetNamesOwnQuery = {
+  response: useAppTargetNamesOwnQuery$data;
+  variables: useAppTargetNamesOwnQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -156,7 +156,7 @@ return {
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "AppAddressTableOwnNamesQuery",
+    "name": "useAppTargetNamesOwnQuery",
     "selections": [
       {
         "condition": "skipDeployments",
@@ -229,7 +229,7 @@ return {
       (v5/*: any*/)
     ],
     "kind": "Operation",
-    "name": "AppAddressTableOwnNamesQuery",
+    "name": "useAppTargetNamesOwnQuery",
     "selections": [
       {
         "condition": "skipDeployments",
@@ -290,16 +290,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d941768351140c7017e4109a32cd07aa",
+    "cacheID": "2e85c71018714072eb0998d37cc0757b",
     "id": null,
     "metadata": {},
-    "name": "AppAddressTableOwnNamesQuery",
+    "name": "useAppTargetNamesOwnQuery",
     "operationKind": "query",
-    "text": "query AppAddressTableOwnNamesQuery(\n  $deploymentIds: [UUID!]!\n  $deploymentLimit: Int!\n  $skipDeployments: Boolean!\n  $sessionIds: [UUID!]!\n  $sessionLimit: Int!\n  $skipSessions: Boolean!\n) {\n  myDeployments(filter: {entityId: {in: $deploymentIds}}, limit: $deploymentLimit) @skip(if: $skipDeployments) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  mySessions(filter: {entityId: {in: $sessionIds}}, limit: $sessionLimit) @skip(if: $skipSessions) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
+    "text": "query useAppTargetNamesOwnQuery(\n  $deploymentIds: [UUID!]!\n  $deploymentLimit: Int!\n  $skipDeployments: Boolean!\n  $sessionIds: [UUID!]!\n  $sessionLimit: Int!\n  $skipSessions: Boolean!\n) {\n  myDeployments(filter: {entityId: {in: $deploymentIds}}, limit: $deploymentLimit) @skip(if: $skipDeployments) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  mySessions(filter: {entityId: {in: $sessionIds}}, limit: $sessionLimit) @skip(if: $skipSessions) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d160bdddc1efb66069a45fcca5983a1d";
+(node as any).hash = "51b1614fa72e8ae49daad10b0def58ec";
 
 export default node;
