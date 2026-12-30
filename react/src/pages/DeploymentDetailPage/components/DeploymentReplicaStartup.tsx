@@ -22,11 +22,12 @@ import { List, ListItem } from '@lablup/ui-common/List';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  badgeVariantForStatus,
   BAIAlert,
   BAIFlex,
+  BAIIntervalView,
   BAISkeleton,
   INITIAL_FETCH_KEY,
-  badgeVariantForStatus,
   toGlobalId,
   useTanQuery,
 } from 'backend.ai-ui';
@@ -36,6 +37,9 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const HISTORY_LIMIT = 100;
+
+// A relative time ("3 minutes ago") is worked out again this often.
+const RELATIVE_TIME_TICK_MS = 30_000;
 
 interface DeploymentReplicaStartupProps {
   /** Replica (route) UUID. */
@@ -313,9 +317,15 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
                 </Text>
               )}
               <Text type="supporting">
-                {t('deployment.startupDiagnosis.LastRecorded', {
-                  time: dayjs(detail.updatedAt).fromNow(),
-                })}
+                <BAIIntervalView
+                  callback={() =>
+                    t('deployment.startupDiagnosis.LastRecorded', {
+                      time: dayjs(detail.updatedAt).fromNow(),
+                    })
+                  }
+                  delay={RELATIVE_TIME_TICK_MS}
+                  triggerKey={detail.updatedAt}
+                />
               </Text>
             </BAIFlex>
           }

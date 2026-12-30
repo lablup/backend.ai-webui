@@ -225,7 +225,11 @@ const DeploymentDetailPage: React.FC = () => {
   const deploymentId = deploymentIdParam ?? '';
   const deploymentGlobalId = toGlobalId('ModelDeployment', deploymentId);
 
-  const { currentTab: tabInUrl, onTabChange } = useTabQuerySnapshot(tabParser);
+  const {
+    currentTab: tabInUrl,
+    onTabChange,
+    tabSearch,
+  } = useTabQuerySnapshot(tabParser);
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   // Query variable for "tokens still valid". Whole minutes: a suspended first
   // render drops this state, and a new value per retry would refetch forever.
@@ -596,10 +600,22 @@ const DeploymentDetailPage: React.FC = () => {
                 label={t('deployment.startupDiagnosis.Troubleshoot')}
                 onClick={() => {
                   setTroubleshootCount((count) => count + 1);
-                  webuiNavigate({
-                    search: currentTab === 'events' ? location.search : '',
-                    hash: STARTUP_DIAGNOSIS_HASH,
-                  });
+                  // The Events tab comes back with its own search and page; a
+                  // press on the card itself adds no history entry.
+                  webuiNavigate(
+                    {
+                      search:
+                        currentTab === 'events'
+                          ? location.search
+                          : tabSearch('events'),
+                      hash: STARTUP_DIAGNOSIS_HASH,
+                    },
+                    {
+                      replace:
+                        currentTab === 'events' &&
+                        hash === STARTUP_DIAGNOSIS_HASH,
+                    },
+                  );
                 }}
               />
             )

@@ -853,10 +853,27 @@ describe('DeploymentDetailPage startup diagnosis (#12030)', () => {
     await screen.findByTestId('mock-replicas-card');
     fireEvent.click(troubleshootButton()!);
 
-    expect(mockNavigate).toHaveBeenCalledWith({
-      search: '',
+    // The Events tab is named, so its own search and page come back with it.
+    expect(mockNavigate).toHaveBeenCalledWith(
+      { search: '?tab=events', hash: '#startup-diagnosis' },
+      { replace: false },
+    );
+  });
+
+  it('Troubleshoot pressed on the diagnosis itself adds no history entry', async () => {
+    renderPage(NO_RUNNING_REPLICA, null, {
+      search: '?evSearch=provision',
       hash: '#startup-diagnosis',
     });
+
+    await screen.findByTestId('mock-startup-diagnosis-card');
+    mockNavigate.mockClear();
+    fireEvent.click(troubleshootButton()!);
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      { search: '?evSearch=provision', hash: '#startup-diagnosis' },
+      { replace: true },
+    );
   });
 
   it('a `#startup-diagnosis` link marks the diagnosis card for arrival', async () => {

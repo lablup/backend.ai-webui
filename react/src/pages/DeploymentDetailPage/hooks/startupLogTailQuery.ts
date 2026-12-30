@@ -6,6 +6,9 @@ import type { BackendAIClient } from '../../../hooks';
 import { queryOptions } from '@tanstack/react-query';
 
 const LOG_TAIL_LINES = 20;
+// The tail is cut from the end of the log before any of it is cleaned, so a long
+// log is not copied whole. Enough for 20 lines; a longer line loses its start.
+const LOG_TAIL_MAX_CHARS = 64 * 1024;
 const LOG_TIMEOUT_MS = 15_000;
 // Model servers colour their output; the code block would print the escapes.
 const ANSI_ESCAPE = new RegExp(
@@ -38,11 +41,14 @@ export const startupLogTailQueryOptions = (
       baiClient.get_logs(sessionId, ownerAccessKey, null, LOG_TIMEOUT_MS).then(
         (response: { result?: { logs?: string } }) => ({
           lines: (response?.result?.logs ?? '')
+            .slice(-LOG_TAIL_MAX_CHARS)
             .replace(ANSI_ESCAPE, '')
             .trimEnd()
             .split('\n')
             .slice(-LOG_TAIL_LINES)
-            .map((line) => line.replace(/\r$/, '')),
+            // A progress bar redraws its line with carriage returns: show what
+            // a terminal would, the text after the last one.
+            .map((line) => line.replace(/\r+$/, '').split('\r').at(-1) ?? ''),
         }),
         (error: unknown) => ({ error }),
       ),
