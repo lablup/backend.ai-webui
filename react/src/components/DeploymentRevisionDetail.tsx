@@ -62,6 +62,24 @@ export interface RevisionDetailItem {
   searchText?: string;
 }
 
+/**
+ * A service's start command as the detail shows it: the `command` string as
+ * written, else the deprecated token list joined with shell quoting.
+ */
+const startCommandText = (service: {
+  readonly command?: string | null;
+  readonly startCommand?: unknown;
+}): string =>
+  service.command
+    ? service.command
+    : Array.isArray(service.startCommand)
+      ? formatShellCommand(service.startCommand)
+      : typeof service.startCommand === 'string'
+        ? service.startCommand
+        : service.startCommand
+          ? JSON.stringify(service.startCommand)
+          : '';
+
 const DeploymentRevisionDetail: React.FC<{
   revisionFrgmt: DeploymentRevisionDetail_revision$key;
   status?: 'current' | 'deploying' | 'none';
@@ -511,8 +529,9 @@ const DeploymentRevisionDetail: React.FC<{
       key: 'inference-runtime-config',
       label: t('modelService.RuntimeConfiguration'),
       group: 'modelAndRuntime',
+      // Searched as it is shown.
       searchText: hasInferenceRuntimeConfig
-        ? JSON.stringify(inferenceRuntimeConfig)
+        ? JSON.stringify(inferenceRuntimeConfig, null, 2)
         : undefined,
       children: hasInferenceRuntimeConfig ? (
         <SourceCodeView language="json">
@@ -589,26 +608,11 @@ const DeploymentRevisionDetail: React.FC<{
               key: `model-start-command-${idx}`,
               label: `${prefix}${t('modelService.StartCommand')}`,
               group: 'modelAndRuntime',
-              searchText:
-                model.service.command ||
-                (model.service.startCommand
-                  ? JSON.stringify(model.service.startCommand)
-                  : undefined),
+              searchText: startCommandText(model.service) || undefined,
               children:
                 model.service.command || model.service.startCommand ? (
                   <SourceCodeView language="shell">
-                    {/* Prefer the single-string `command` — shown
-                        verbatim so quotes and shell syntax are preserved.
-                        Fall back to the deprecated token list, joined with
-                        shell-quoting so it round-trips instead of being
-                        flattened by a plain `.join(' ')`. */}
-                    {model.service.command
-                      ? model.service.command
-                      : Array.isArray(model.service.startCommand)
-                        ? formatShellCommand(model.service.startCommand)
-                        : typeof model.service.startCommand === 'string'
-                          ? model.service.startCommand
-                          : JSON.stringify(model.service.startCommand)}
+                    {startCommandText(model.service)}
                   </SourceCodeView>
                 ) : (
                   renderFallback()

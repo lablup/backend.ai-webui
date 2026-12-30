@@ -225,7 +225,7 @@ const DeploymentCurrentRevisionTab: React.FC<
                   )}
                 </BAIFlex>
                 {/* TODO(needs-backend): a revision has no `activatedAt`, so the
-                    header shows when it was created, not applied (#12031). */}
+                    header shows when it was created, not applied (#12027). */}
                 <Text color="secondary">
                   {`${t('general.CreatedAt')}: ${dayjs(currentRevision.createdAt).format('lll')}`}
                 </Text>

@@ -31,7 +31,7 @@ const DeploymentRevisionSettingsSource: React.FC<
   // The manager clears `revisionPresetId` when the preset is deleted, so "set
   // directly" also covers that; a preset the user cannot read has no name.
   // TODO(needs-backend): a revision keeps only its preset's id and presets are
-  // edited in place, so "N settings changed from the preset" cannot follow (#12031).
+  // edited in place, so "N settings changed from the preset" cannot follow (#12027).
   return (
     <>
       {revision.revisionPresetId

@@ -6,6 +6,7 @@ import type {
   RevisionDetailGroup,
   RevisionDetailItem,
 } from '../../../components/DeploymentRevisionDetail';
+import '../../../components/DeploymentRevisionDetail.css';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Grid } from '@lablup/ui-common/Grid';

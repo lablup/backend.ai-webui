@@ -403,6 +403,41 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
     ).toBeInTheDocument();
   });
 
+  it('finds a start command and a runtime configuration by the text they show', async () => {
+    renderTab({
+      ...REVISION,
+      modelDefinition: {
+        models: [
+          {
+            ...REVISION.modelDefinition.models[0],
+            service: {
+              ...REVISION.modelDefinition.models[0].service,
+              command: null,
+              startCommand: ['python', '-m', 'vllm'],
+            },
+          },
+        ],
+      },
+    });
+    await screen.findByText('deployment.step.ModelAndRuntime');
+    const search = screen.getByRole('textbox', {
+      name: 'deployment.revisionSettings.SearchSettings',
+    });
+
+    // The deprecated token list is shown joined, not as JSON.
+    expect(screen.getByText('python -m vllm')).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: 'python -m' } });
+    expect(groupLabels()).toEqual({
+      'deployment.step.ModelAndRuntime': ['modelService.StartCommand'],
+    });
+
+    // The configuration is shown indented, with a space after each colon.
+    fireEvent.change(search, { target: { value: '"tensor_parallel": 1' } });
+    expect(groupLabels()).toEqual({
+      'deployment.step.ModelAndRuntime': ['modelService.RuntimeConfiguration'],
+    });
+  });
+
   it('names the preset a revision was created from', async () => {
     renderTab({
       ...REVISION,
