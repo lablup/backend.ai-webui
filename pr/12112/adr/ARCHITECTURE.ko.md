@@ -60,7 +60,7 @@
 | [0050 — Astryx CodeEditor as the only code editor](adr/0050-astryx-codeeditor-as-the-only-code-editor.ko.md) | 모든 code editor는 Astryx `CodeEditor`를 render하고(`react/`는 `BAICodeEditor`를 통해, GraphQL devtools panel은 직접), `monaco-editor`는 dependency가 아니다. |
 | [0051 — Suspense boundary placed by the caller](adr/0051-suspense-boundary-placed-by-the-caller.ko.md) | component는 자기 출력을 `<Suspense>`로 감싸지 않는다. boundary는 부르는 쪽이 두고, `suspenseRootRestriction`이 이를 강제한다. click으로 여는 modal에 대해서는 ADR 0053이 이를 좁힌다. |
 | [0052 — Sign-in block on an unsupported manager version](adr/0052-sign-in-block-on-an-unsupported-manager-version.ko.md) | sign-in은 `MIN_SUPPORTED_MANAGER_LINE`보다 낮은 manager를 거부한다. `connectViaGQL`이 `UnsupportedManagerVersionError`를 던지고, login 화면은 계속할 방법이 없는 안내를 보여 준다. |
-| [0053 — Preloaded queries for click-opened modals](adr/0053-preloaded-queries-for-click-opened-modals.ko.md) | button이 여는 modal 가운데 query variable이 click 시점에 정해지는 것은 `queryRef`를 받아 `usePreloadedQuery`로 읽는다. 여는 쪽이 `useQueryLoader`를 소유하고 button의 action 안에서 `loadQuery`를 부른다. 이 modal들에 한해 ADR 0051을 좁힌다. |
+| [0053 — Preloaded queries for click-opened modals](adr/0053-preloaded-queries-for-click-opened-modals.ko.md) | button이 여는 modal 가운데 query variable이 click 시점에 정해지는 것은 `queryRef`를 받아 `usePreloadedQuery`로 읽는다. 여는 쪽이 `useQueryLoader`를 소유하고 button의 action 안에서 `loadQuery`를 부른다. 이 modal들에 한해 ADR 0051을 좁히고, mutation 뒤 reload는 ADR 0074가 좁힌다. |
 | [0054 — ESLint suppressions baseline for new lint rules](adr/0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md) | 기존 code가 이미 어기는 lint 규칙은 `eslint-suppressions.json`의 baseline과 함께 `error`로 켜고, baseline은 줄어들기만 한다. |
 | [0057 — Launcher route token removal from the URL](adr/0057-launcher-route-token-removal-from-the-url.ko.md) | `/edu-applauncher`와 `/applauncher`는 login이 성공하면 URL에서 sToken을 지우고, reload나 Back/Forward 때는 `sToken` cookie에서 다시 읽는다. http page에서 token을 저장하는 곳은 ADR 0065가 대체한다. |
 | [0058 — Unused export lint rule for react/src](adr/0058-unused-export-lint-rule-for-react-src.ko.md) | ESLint 규칙 `import-x/no-unused-modules`는 `react/src`에서 error이고, 모든 package에서 `eslint-plugin-import-x`가 `eslint-plugin-import`를 대체한다. |
@@ -76,6 +76,7 @@
 | [0069 — Route code preloading](adr/0069-route-code-preloading.ko.md) | 각 메뉴 page는 코드 다운로드를 route `handle`의 `preload`로 선언하고, link에 닿을 때, browser가 한가할 때, sign-in 뒤 URL이 가리키는 page에 대해 시작한다. preload는 매니저에 요청을 보내지 않는다. ADR 0048의 preload set을 바꾼다. |
 | [0071 — Opt-in site settings in the docs toolkit](adr/0071-opt-in-site-settings-in-the-docs-toolkit.ko.md) | 일부 docs site에만 필요한 동작은 `docs-toolkit.config.yaml`의 설정이고 기본값은 꺼짐이며, 설정이 없는 site는 같은 파일로 build된다. |
 | [0072 — Optional page parts in the docs toolkit](adr/0072-optional-page-parts-in-the-docs-toolkit.ko.md) | docs site는 welcome page, sidebar의 3단, footer, question panel을 더할 수 있고, 각 부분은 쓸 때만 자기 asset을 만든다. panel은 배포가 정한 server의 얇은 client다. |
+| [0074 — Store updates after a Relay mutation](adr/0074-store-updates-after-a-relay-mutation.ko.md) | Relay store에 이미 있는 entity의 field나 상태를 바꾸는 mutation은 그 field를 선택하고 refetch를 보내지 않는다. 목록에 행을 넣거나 빼는 동작은 목록을 refetch한다. ADR 0053의 mutation 뒤 reload를 좁힌다. |
 
 ## 새 ADR을 적는 방법
 
