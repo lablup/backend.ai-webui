@@ -7,7 +7,13 @@ import '../../../__test__/resizeObserver.mock.js';
 import ChatCard from './ChatCard';
 import type { ChatData } from './ChatModel';
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -24,6 +30,12 @@ const aiAgent = vi.hoisted(() => ({
   binding: undefined as { endpoint_url?: string } | undefined,
 }));
 
+const appMessage = vi.hoisted(() => ({ error: vi.fn() }));
+
+vi.mock('../../app-shim', () => ({
+  App: { useApp: () => ({ message: appMessage }) },
+}));
+
 vi.mock('../../hooks/useAIAgent', () => ({
   useAIAgent: () => ({
     agents: [{ id: 'agent-1' }],
@@ -33,7 +45,12 @@ vi.mock('../../hooks/useAIAgent', () => ({
 
 const models = vi.hoisted(() => ({
   result: undefined as
-    { data: []; error?: number; tokenError?: string } | undefined,
+    | {
+        data: Array<{ id: string }>;
+        error?: number;
+        tokenError?: string;
+      }
+    | undefined,
 }));
 
 vi.mock('../../hooks/reactQueryAlias', () => ({
@@ -44,7 +61,10 @@ vi.mock('./ChatHeader', () => ({ default: () => null }));
 vi.mock('./ChatMessages', () => ({ default: () => null }));
 vi.mock('./ChatInput', () => ({
   default: ({ disabled }: { disabled?: boolean }) => (
-    <button disabled={disabled}>send</button>
+    <>
+      <input aria-label="draft" />
+      <button disabled={disabled}>send</button>
+    </>
   ),
 }));
 
@@ -69,7 +89,7 @@ const renderCard = (
       }),
     }),
   );
-  render(
+  const tree = () => (
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
         <ChatCard
@@ -84,12 +104,16 @@ const renderCard = (
           }}
         />
       </Suspense>
-    </RelayEnvironmentProvider>,
+    </RelayEnvironmentProvider>
   );
-  return environment;
+  const view = render(tree());
+  return Object.assign(environment, {
+    rerenderCard: () => view.rerender(tree()),
+  });
 };
 
 beforeEach(() => {
+  appMessage.error.mockClear();
   aiAgent.binding = undefined;
   models.result = undefined;
 });
@@ -177,6 +201,75 @@ describe('ChatCard of a deployment that lists no model', () => {
           .map((operation) => operation.request.node.params.name),
       ).toContain('ChatCardQuery'),
     );
+  });
+
+  it('keeps the chat and the draft when the reread fails', async () => {
+    models.result = { data: [] };
+    const environment = renderCard(DEPLOYMENT, { url });
+    fireEvent.change(await screen.findByLabelText('draft'), {
+      target: { value: 'half written' },
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'button.RefreshModelInformation' }),
+    );
+    act(() =>
+      environment.mock.rejectMostRecentOperation(new Error('Failed to fetch')),
+    );
+
+    // A query that kept the failure would throw on this render.
+    environment.rerenderCard();
+    expect(screen.getByLabelText('draft')).toHaveValue('half written');
+    await waitFor(() =>
+      expect(appMessage.error).toHaveBeenCalledWith('Failed to fetch'),
+    );
+  });
+
+  it('keeps the draft and recovers when the reread answers a field error', async () => {
+    models.result = { data: [] };
+    const environment = renderCard(DEPLOYMENT, { url });
+    fireEvent.change(await screen.findByLabelText('draft'), {
+      target: { value: 'half written' },
+    });
+    const refresh = () =>
+      fireEvent.click(
+        screen.getByRole('button', { name: 'button.RefreshModelInformation' }),
+      );
+
+    refresh();
+    act(() =>
+      environment.mock.resolveMostRecentOperation({
+        data: { deployment: null },
+        errors: [
+          {
+            message: 'masked',
+            path: ['deployment'],
+            extensions: { rawErrorMessage: 'The server is down.' },
+          },
+        ],
+      } as never),
+    );
+
+    expect(await screen.findByText('The server is down.')).toBeInTheDocument();
+    expect(appMessage.error).toHaveBeenCalledWith('The server is down.');
+    expect(screen.queryByText('error.InvalidBaseURL')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('draft')).toHaveValue('half written');
+
+    models.result = { data: [{ id: 'model-1' }] };
+    refresh();
+    act(() =>
+      environment.mock.resolveMostRecentOperation((operation) =>
+        MockPayloadGenerator.generate(operation, {
+          Deployment: () => ({ url, ingressFrontends: { items: [] } }),
+        }),
+      ),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'send' })).toBeEnabled(),
+    );
+    expect(screen.queryByText('The server is down.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('draft')).toHaveValue('half written');
   });
 
   it('keeps the key field for an AI agent with its own address', async () => {

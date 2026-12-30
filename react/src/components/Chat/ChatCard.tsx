@@ -4,6 +4,7 @@
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
+import { getCaughtErrorMessage } from '../../helper/forbiddenError';
 import {
   IngressTokenError,
   createIngressFetch,
@@ -45,16 +46,44 @@ import {
   wrapLanguageModel,
 } from 'ai';
 import {
+  BAIButton,
   BAIFlex,
   BAILogger,
   useBAILogger,
+  useErrorMessageResolver,
   useEventNotStable,
   useUpdatableState,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
+import { RotateCw } from 'lucide-react';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
+
+const chatCardQuery = graphql`
+  query ChatCardQuery($deploymentId: UUID!) {
+    deployment(id: $deploymentId) @catch {
+      id
+      entityId
+      url
+      replicaCount
+      desiredReplicaCount
+      ingressFrontends(limit: 100) {
+        items {
+          ingressId
+          url
+          ingressGatewayGroupPurpose
+        }
+      }
+      ...ChatHeader_Deployment
+    }
+  }
+`;
 
 // Astryx `Card` has no `title`/`styles` slots, so the header/body split below
 // is hand-composed; callers pass only `style`.
@@ -228,45 +257,30 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message: appMessage } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
-    graphql`
-      query ChatCardQuery($deploymentId: UUID!) {
-        deployment(id: $deploymentId) @catch {
-          id
-          entityId
-          url
-          replicaCount
-          desiredReplicaCount
-          ingressFrontends(limit: 100) {
-            items {
-              ingressId
-              url
-              ingressGatewayGroupPurpose
-            }
-          }
-          ...ChatHeader_Deployment
-        }
-      }
-    `,
+    chatCardQuery,
     {
       // The empty string keeps the store-only branch below from issuing a
       // network request.
       deploymentId: chat.provider.deploymentId ?? '',
     },
     {
-      // A refresh reads the address and its purpose again without suspending.
-      fetchKey,
-      fetchPolicy: !chat.provider.deploymentId
-        ? 'store-only'
-        : fetchKey === 'first'
-          ? 'store-or-network'
-          : 'store-and-network',
+      fetchPolicy: chat.provider.deploymentId
+        ? 'store-or-network'
+        : 'store-only',
     },
   );
   const deployment = deploymentResult.deployment.ok
     ? deploymentResult.deployment.value
     : null;
+  // With none selected the store-only read has nothing, which is no failure.
+  const readFailure =
+    !chat.provider.deploymentId || deploymentResult.deployment.ok
+      ? undefined
+      : (getCaughtErrorMessage(deploymentResult.deployment.errors[0]) ??
+        t('dialog.ErrorOccurred'));
   const hasNoDesiredReplicas =
     !!deployment &&
     (deployment.desiredReplicaCount ?? deployment.replicaCount) === 0;
@@ -312,6 +326,33 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     forbidden: t('chatui.NoAppPermission'),
     actingAs: t('chatui.NoTokenWhileActingAs'),
   });
+
+  // Not by refetching the query above: a failed request there replaces the chat
+  // with the error screen. The answer reaches it through the store.
+  const rereadDeployment = () => {
+    if (!chat.provider.deploymentId) return;
+    return fetchQuery<ChatCardQuery>(
+      relayEnvironment,
+      chatCardQuery,
+      { deploymentId: chat.provider.deploymentId },
+      { fetchPolicy: 'network-only' },
+    )
+      .toPromise()
+      .then(
+        (data) => {
+          // A field error answers as data, not as a failure.
+          if (data && !data.deployment.ok) {
+            appMessage.error(
+              getCaughtErrorMessage(data.deployment.errors[0]) ??
+                t('dialog.ErrorOccurred'),
+            );
+          }
+        },
+        (error: Error) => {
+          appMessage.error(getErrorMessage(error));
+        },
+      );
+  };
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -731,6 +772,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                   chat.id,
                   data.token?.trim() || undefined,
                 );
+                rereadDeployment();
                 updateFetchKey();
                 onUpdateChat?.({
                   ...chat,
@@ -757,14 +799,29 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         {!baseURL && !showCustomEndpointForm ? (
           <Banner
             role={hasNoDeploymentSelected ? 'status' : 'alert'}
-            title={t(
-              hasNoDeploymentSelected
-                ? 'chatui.SelectDeploymentToStart'
-                : isDeploymentChat && deployment && !deployment.url
-                  ? 'chatui.NoDeploymentAddress'
-                  : 'error.InvalidBaseURL',
-            )}
+            title={
+              (isDeploymentChat ? readFailure : undefined) ??
+              t(
+                hasNoDeploymentSelected
+                  ? 'chatui.SelectDeploymentToStart'
+                  : isDeploymentChat && deployment && !deployment.url
+                    ? 'chatui.NoDeploymentAddress'
+                    : 'error.InvalidBaseURL',
+              )
+            }
             status={hasNoDeploymentSelected ? 'info' : 'error'}
+            endContent={
+              isDeploymentChat && readFailure ? (
+                <BAIButton
+                  icon={<RotateCw size="1em" />}
+                  action={async () => {
+                    await rereadDeployment();
+                  }}
+                >
+                  {t('button.RefreshModelInformation')}
+                </BAIButton>
+              ) : undefined
+            }
             style={{
               marginBlock: token('--spacing-3'),
               marginInline: token('--spacing-4'),
