@@ -341,14 +341,19 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       // row equally, which starves Write.
       width: ENTITY_COLUMN_WIDTH,
       render: (_value, row) => (
-        <BAIFlex direction="column" align="start">
+        <>
           <Text>{rbacTypeLabel(row.entityType)}</Text>
           {row.entityType === 'ingress' && (
-            <Text type="supporting">
+            // The cell truncates; only this line wraps.
+            <Text
+              type="supporting"
+              display="block"
+              style={{ whiteSpace: 'normal' }}
+            >
               {t('rbac.IngressPermissionDescription')}
             </Text>
           )}
-        </BAIFlex>
+        </>
       ),
     },
     ...groupColumns,

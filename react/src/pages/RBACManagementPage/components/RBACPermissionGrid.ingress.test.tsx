@@ -90,6 +90,9 @@ describe('RBACPermissionGrid ingress permissions', () => {
     TYPE_LABELS.forEach((label) => expect(rowOf(label)).toBeInTheDocument());
     expect(screen.getAllByText(DESCRIPTION)).toHaveLength(1);
     expect(rowOf('Ingress (app access)')).toHaveTextContent(DESCRIPTION);
+    expect(screen.getByText(DESCRIPTION)).toHaveStyle({
+      whiteSpace: 'normal',
+    });
   });
 
   it('checks the granted read and update cells and has no use bit', () => {
