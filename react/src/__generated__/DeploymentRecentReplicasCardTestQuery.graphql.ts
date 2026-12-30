@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9aa876107fb3c10103c9e842558c3eaa>>
+ * @generated SignedSource<<ef5bcd1a792d504a3a7b9432c94c6fc8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -54,7 +54,61 @@ v4 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
-};
+},
+v5 = [
+  (v4/*: any*/),
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "ModelDefinition",
+    "kind": "LinkedField",
+    "name": "modelDefinition",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ModelConfig",
+        "kind": "LinkedField",
+        "name": "models",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ModelServiceConfig",
+            "kind": "LinkedField",
+            "name": "service",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ModelHealthCheck",
+                "kind": "LinkedField",
+                "name": "healthCheck",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "enable",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -202,60 +256,17 @@ return {
             "kind": "LinkedField",
             "name": "currentRevision",
             "plural": false,
-            "selections": [
-              (v4/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ModelDefinition",
-                "kind": "LinkedField",
-                "name": "modelDefinition",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ModelConfig",
-                    "kind": "LinkedField",
-                    "name": "models",
-                    "plural": true,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ModelServiceConfig",
-                        "kind": "LinkedField",
-                        "name": "service",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ModelHealthCheck",
-                            "kind": "LinkedField",
-                            "name": "healthCheck",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "enable",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "selections": (v5/*: any*/),
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ModelRevision",
+            "kind": "LinkedField",
+            "name": "deployingRevision",
+            "plural": false,
+            "selections": (v5/*: any*/),
             "storageKey": null
           },
           (v4/*: any*/)
@@ -265,12 +276,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "2a8999e9a9ede19494447c372d7a3fa6",
+    "cacheID": "dfba5f84d1f8b8f3af0ec8156bd3add6",
     "id": null,
     "metadata": {},
     "name": "DeploymentRecentReplicasCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentRecentReplicasCardTestQuery(\n  $deploymentId: ID!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentRecentReplicasCard_deployment\n    id\n  }\n}\n\nfragment DeploymentRecentReplicasCard_deployment on ModelDeployment {\n  replicaState {\n    desiredReplicaCount\n  }\n  healthyReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: HEALTHY}}) {\n    count\n  }\n  uncheckedReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: NOT_CHECKED}}, limit: 100) {\n    count\n    edges {\n      node {\n        id\n        revisionId\n      }\n    }\n  }\n  currentRevision {\n    id\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentRecentReplicasCardTestQuery(\n  $deploymentId: ID!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentRecentReplicasCard_deployment\n    id\n  }\n}\n\nfragment DeploymentRecentReplicasCard_deployment on ModelDeployment {\n  replicaState {\n    desiredReplicaCount\n  }\n  healthyReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: HEALTHY}}) {\n    count\n  }\n  uncheckedReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: NOT_CHECKED}}, limit: 100) {\n    count\n    edges {\n      node {\n        id\n        revisionId\n      }\n    }\n  }\n  currentRevision {\n    id\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n  }\n  deployingRevision {\n    id\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();

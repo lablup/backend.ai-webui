@@ -57,7 +57,7 @@ const DeploymentRecentReplicaList: React.FC<
         deployment(id: $deploymentId) {
           ...DeploymentRecentReplicasCard_deployment
           replicas(
-            filter: { status: { notIn: [TERMINATED, FAILED_TO_START] } }
+            filter: { status: { notIn: [TERMINATED] } }
             orderBy: [{ field: CREATED_AT, direction: DESC }]
             limit: $limit
             offset: 0

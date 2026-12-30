@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0fed07971c0f5f9cb7900f101c11e8d8>>
+ * @generated SignedSource<<abe778e977c3c9e6397310dfb0b3650b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,18 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentRecentReplicasCard_deployment$data = {
   readonly currentRevision: {
+    readonly id: string;
+    readonly modelDefinition: {
+      readonly models: ReadonlyArray<{
+        readonly service: {
+          readonly healthCheck: {
+            readonly enable: boolean;
+          } | null | undefined;
+        } | null | undefined;
+      }>;
+    } | null | undefined;
+  } | null | undefined;
+  readonly deployingRevision: {
     readonly id: string;
     readonly modelDefinition: {
       readonly models: ReadonlyArray<{
@@ -62,7 +74,61 @@ v2 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
-};
+},
+v3 = [
+  (v2/*: any*/),
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "ModelDefinition",
+    "kind": "LinkedField",
+    "name": "modelDefinition",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ModelConfig",
+        "kind": "LinkedField",
+        "name": "models",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ModelServiceConfig",
+            "kind": "LinkedField",
+            "name": "service",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ModelHealthCheck",
+                "kind": "LinkedField",
+                "name": "healthCheck",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "enable",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+];
 return {
   "argumentDefinitions": [],
   "kind": "Fragment",
@@ -175,60 +241,17 @@ return {
       "kind": "LinkedField",
       "name": "currentRevision",
       "plural": false,
-      "selections": [
-        (v2/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ModelDefinition",
-          "kind": "LinkedField",
-          "name": "modelDefinition",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ModelConfig",
-              "kind": "LinkedField",
-              "name": "models",
-              "plural": true,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "ModelServiceConfig",
-                  "kind": "LinkedField",
-                  "name": "service",
-                  "plural": false,
-                  "selections": [
-                    {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": "ModelHealthCheck",
-                      "kind": "LinkedField",
-                      "name": "healthCheck",
-                      "plural": false,
-                      "selections": [
-                        {
-                          "alias": null,
-                          "args": null,
-                          "kind": "ScalarField",
-                          "name": "enable",
-                          "storageKey": null
-                        }
-                      ],
-                      "storageKey": null
-                    }
-                  ],
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
+      "selections": (v3/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ModelRevision",
+      "kind": "LinkedField",
+      "name": "deployingRevision",
+      "plural": false,
+      "selections": (v3/*: any*/),
       "storageKey": null
     }
   ],
@@ -237,6 +260,6 @@ return {
 };
 })();
 
-(node as any).hash = "83856d55cc979b0aff344bbc9db7551f";
+(node as any).hash = "d04f71c3f55953a78c4a4bdee0530d9f";
 
 export default node;

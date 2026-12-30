@@ -43,7 +43,7 @@ const DeploymentRecentReplicasCard: React.FC<
           desiredReplicaCount
         }
         # The summary's Replicas count: an unchecked replica counts only when
-        # the current revision has no health check.
+        # neither the current revision nor the one being applied has a health check.
         healthyReplicas: replicas(
           filter: {
             status: { equals: RUNNING }
@@ -79,14 +79,30 @@ const DeploymentRecentReplicasCard: React.FC<
             }
           }
         }
+        deployingRevision {
+          id
+          modelDefinition {
+            models {
+              service {
+                healthCheck {
+                  enable
+                }
+              }
+            }
+          }
+        }
       }
     `,
     deploymentFrgmt,
   );
-  const hasHealthCheck =
-    !!deployment.currentRevision?.modelDefinition?.models?.some(
+  const hasHealthCheck = [
+    deployment.currentRevision,
+    deployment.deployingRevision,
+  ].some((revision) =>
+    revision?.modelDefinition?.models?.some(
       (model) => model?.service?.healthCheck?.enable,
-    );
+    ),
+  );
   const availableReplicas =
     (deployment.healthyReplicas?.count ?? 0) +
     (hasHealthCheck ? 0 : (deployment.uncheckedReplicas?.count ?? 0));

@@ -271,6 +271,20 @@ describe('DeploymentRecentReplicasCard (#12029)', () => {
     );
   });
 
+  it('asks for the replicas that failed to start too, as its description says', async () => {
+    renderCard();
+
+    const text = await waitFor(() => {
+      const operation = environment.mock.getMostRecentOperation();
+      expect(operation.request.node.params.name).toBe(
+        'DeploymentRecentReplicaListQuery',
+      );
+      return operation.request.node.params.text ?? '';
+    });
+    expect(text).toContain('notIn: [TERMINATED]');
+    await resolveReplicaQuery([]);
+  });
+
   it('says so when no replica is up', async () => {
     renderCard();
     await resolveReplicaQuery([]);
