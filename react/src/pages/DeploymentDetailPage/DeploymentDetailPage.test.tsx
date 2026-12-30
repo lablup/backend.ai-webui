@@ -506,7 +506,9 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
   });
 
   it('forgets the open create-token modal once the Access Tokens tab is left', async () => {
-    renderPage(PRIVATE_DEPLOYMENT_WITHOUT_TOKENS);
+    renderPage(PRIVATE_DEPLOYMENT_WITHOUT_TOKENS, null, {
+      search: '?tab=revision',
+    });
     await screen.findByTestId('mock-revision-card');
 
     await userEvent.click(addAccessTokenButton());
