@@ -13,7 +13,7 @@ import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import type { OperationDescriptor } from 'relay-runtime';
+import type { GraphQLResponse, OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment } from 'relay-test-utils';
 
 let mockProject = { id: 'project-1', name: 'default' };
@@ -71,10 +71,15 @@ interface ServerState {
   /** IDs the viewer cannot read. */
   hidden?: string[];
   namesFail?: boolean;
-  projectSessionsRefused?: boolean;
-  /** The project search of deployments answers an empty page. */
-  projectDeploymentsEmpty?: boolean;
+  /** Query names the server refuses or fails: `data: null` with `errors`. */
+  refused?: string[];
+  /** The list read answers an error. */
+  listFails?: boolean;
 }
+
+const DEPLOYMENT_NAMES = 'AppAddressTableDeploymentNamesQuery';
+const SESSION_NAMES = 'AppAddressTableSessionNamesQuery';
+const OWN_NAMES = 'AppAddressTableOwnNamesQuery';
 
 const renderPage = (
   server: ServerState = {},
@@ -87,8 +92,17 @@ const renderPage = (
 
   const resolve = (operation: OperationDescriptor) => {
     operations.push(operation.request);
-    const { variables } = operation.request;
-    if (operation.request.node.params.name === 'AppAddressTableQuery') {
+    const { variables, node } = operation.request;
+    const name = node.params.name;
+    if (name === 'AppAddressTableQuery') {
+      if (server.listFails) {
+        return {
+          data: { project: null },
+          errors: [
+            { message: 'failed', path: ['project', 'ingressFrontends'] },
+          ],
+        };
+      }
       return {
         data: {
           project: {
@@ -116,29 +130,29 @@ const renderPage = (
         },
       };
     }
-    if (server.namesFail) return new Error('names failed');
-    const named = (ids: string[]) =>
-      ids
+    if (server.refused?.includes(name)) {
+      // What the manager answers: a refused root field nulls the whole data.
+      return {
+        data: null,
+        errors: [{ message: 'refused' }],
+      } as unknown as GraphQLResponse;
+    }
+    const named = (ids: string[] = []) => ({
+      items: ids
         .filter((id) => !hidden.includes(id))
-        .map((id) => ({ id: `node-${id}`, entityId: id, name: `name-${id}` }));
-    const refused = server.projectSessionsRefused;
+        .map((id) => ({ id: `node-${id}`, entityId: id, name: `name-${id}` })),
+    });
+    if (name === DEPLOYMENT_NAMES) {
+      return { data: { scopedDeployments: named(variables.ids) } };
+    }
+    if (name === SESSION_NAMES) {
+      return { data: { scopedSessions: named(variables.ids) } };
+    }
     return {
       data: {
-        project: {
-          id: variables.projectId,
-          deployments: {
-            items: server.projectDeploymentsEmpty
-              ? []
-              : named(variables.deploymentIds),
-          },
-        },
-        myDeployments: { items: named(variables.deploymentIds) },
-        scopedSessions: refused ? null : { items: named(variables.sessionIds) },
-        mySessions: { items: named(variables.sessionIds) },
+        myDeployments: named(variables.deploymentIds),
+        mySessions: named(variables.sessionIds),
       },
-      ...(refused
-        ? { errors: [{ message: 'refused', path: ['scopedSessions'] }] }
-        : {}),
     };
   };
   // Each resolver answers one operation; the queue drops equal functions together.
@@ -173,10 +187,8 @@ const renderPage = (
       ({ node }) => node.params.name === 'AppAddressTableQuery',
     );
   const nameReads = () =>
-    operations.filter(
-      ({ node }) => node.params.name === 'AppAddressTableTargetNamesQuery',
-    );
-  return { router, listReads, nameReads };
+    operations.filter(({ node }) => node.params.name.endsWith('NamesQuery'));
+  return { router, listReads, nameReads, server };
 };
 
 describe('AppAddressListPage', () => {
@@ -209,7 +221,7 @@ describe('AppAddressListPage', () => {
     expect(screen.getByText('The group has no domain.')).toBeInTheDocument();
   });
 
-  it('names more than ten targets in one read', async () => {
+  it('names more than ten targets in one read of each search', async () => {
     const { nameReads } = renderPage(
       {
         addresses: Array.from({ length: 12 }, (_, i) => ({
@@ -221,8 +233,11 @@ describe('AppAddressListPage', () => {
     );
 
     expect(await screen.findByText('name-deployment-11')).toBeInTheDocument();
-    expect(nameReads()).toHaveLength(1);
-    expect(nameReads()[0].variables.deploymentLimit).toBe(12);
+    expect(nameReads().map(({ node }) => node.params.name)).toEqual([
+      OWN_NAMES,
+      DEPLOYMENT_NAMES,
+    ]);
+    expect(nameReads()[1].variables.limit).toBe(12);
   });
 
   it('shows the ID of a target that cannot be read', async () => {
@@ -232,46 +247,92 @@ describe('AppAddressListPage', () => {
     expect(screen.getByText('deployment-1')).toBeInTheDocument();
   });
 
-  it('names own sessions when the project search is refused', async () => {
-    renderPage({ projectSessionsRefused: true });
+  it('names own targets when both project searches are refused', async () => {
+    renderPage({ refused: [DEPLOYMENT_NAMES, SESSION_NAMES] });
 
     expect(await screen.findByText('name-session-1')).toBeInTheDocument();
     expect(screen.getByText('name-deployment-1')).toBeInTheDocument();
   });
 
-  it('names own deployments when the project search is empty', async () => {
-    renderPage({ projectDeploymentsEmpty: true });
-
-    expect(await screen.findByText('name-deployment-1')).toBeInTheDocument();
-  });
-
   it.each([
-    ['deployment', { skipDeployments: false, skipSessions: true }],
-    ['session', { skipDeployments: true, skipSessions: false }],
-  ] as const)(
+    ['deployment', DEPLOYMENT_NAMES, { skipSessions: true }],
+    ['session', SESSION_NAMES, { skipDeployments: true }],
+  ])(
     'searches only for %s targets on a page of them',
-    async (entityType, skipped) => {
+    async (entityType, projectSearch, skipped) => {
       const { nameReads } = renderPage({
         addresses: [
-          { fieldId: 'address-1', entityType, entityId: `${entityType}-1` },
+          {
+            fieldId: 'address-1',
+            entityType: entityType as Address['entityType'],
+            entityId: `${entityType}-1`,
+          },
         ],
       });
 
       expect(
         await screen.findByText(`name-${entityType}-1`),
       ).toBeInTheDocument();
+      expect(nameReads().map(({ node }) => node.params.name)).toEqual([
+        OWN_NAMES,
+        projectSearch,
+      ]);
       expect(nameReads()[0].variables).toMatchObject(skipped);
     },
   );
 
-  it('keeps the addresses when the names cannot be read', async () => {
-    renderPage({ namesFail: true });
+  it('keeps the addresses when no name can be read', async () => {
+    renderPage({ refused: [OWN_NAMES, DEPLOYMENT_NAMES, SESSION_NAMES] });
 
     expect(await screen.findByText('deployment-1')).toBeInTheDocument();
     expect(screen.getByText('session-1')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'https://qwen3.apps.example.com' }),
     ).toBeInTheDocument();
+  });
+
+  it('keeps the names when only the order changes', async () => {
+    const { listReads, nameReads } = renderPage({
+      addresses: [
+        { fieldId: 'address-1', entityId: 'deployment-2' },
+        { fieldId: 'address-2', entityId: 'deployment-1' },
+      ],
+    });
+    await screen.findByText('name-deployment-1');
+    const before = nameReads().length;
+
+    await userEvent.click(screen.getAllByText('Sort ascending')[0]);
+
+    await waitFor(() => expect(listReads().length).toBeGreaterThan(1));
+    expect(screen.getByText('name-deployment-1')).toBeInTheDocument();
+    expect(screen.getByText('name-deployment-2')).toBeInTheDocument();
+    expect(nameReads()).toHaveLength(before);
+  });
+
+  it('shows an error when the first read fails', async () => {
+    renderPage({ listFails: true });
+
+    expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('keeps the addresses when a read again fails, and reads again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { listReads, server } = renderPage({
+      addresses: [
+        { fieldId: 'address-1', entityId: 'deployment-1', state: 'PENDING' },
+      ],
+    });
+    await screen.findByText('name-deployment-1');
+
+    server.listFails = true;
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    const failed = listReads().length;
+    expect(screen.getByText('name-deployment-1')).toBeInTheDocument();
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(listReads().length).toBeGreaterThan(failed);
+    expect(screen.getByText('name-deployment-1')).toBeInTheDocument();
   });
 
   it('asks for what the URL holds', async () => {

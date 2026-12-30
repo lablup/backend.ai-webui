@@ -6,10 +6,10 @@ import type {
   DeploymentAddressTableQuery,
   IngressFrontendOrderBy,
 } from '../../../__generated__/DeploymentAddressTableQuery.graphql';
+import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useProjectPath } from '../../../hooks/useRouteScope';
-import { FRONTEND_STATE_COLORS } from '../../AdminIngressGatewayGroupDetailPage/helper/frontendStateColors';
 import { Token } from '@lablup/ui-common/Token';
 import {
   BAIBadge,

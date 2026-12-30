@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0f8ae896de23e2c911f6ded7392085f7>>
+ * @generated SignedSource<<934e6ea1894340571bf3a69137442f8d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+import { Result } from "relay-runtime";
 export type IngressFrontendState = "APPLIED" | "FAILED" | "PENDING" | "RELEASING" | "%future added value";
 export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
@@ -90,7 +91,7 @@ export type AppAddressTableQuery$variables = {
   projectId: string;
 };
 export type AppAddressTableQuery$data = {
-  readonly project: {
+  readonly project: Result<{
     readonly ingressFrontends: {
       readonly items: ReadonlyArray<{
         readonly appName: string | null | undefined;
@@ -109,7 +110,7 @@ export type AppAddressTableQuery$data = {
     readonly settling: {
       readonly totalCount: number;
     };
-  } | null | undefined;
+  } | null | undefined, unknown>;
 };
 export type AppAddressTableQuery = {
   response: AppAddressTableQuery$data;
@@ -309,17 +310,21 @@ return {
     "name": "AppAddressTableQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v5/*: any*/),
-        "concreteType": "Project",
-        "kind": "LinkedField",
-        "name": "project",
-        "plural": false,
-        "selections": [
-          (v7/*: any*/),
-          (v8/*: any*/)
-        ],
-        "storageKey": null
+        "kind": "CatchField",
+        "field": {
+          "alias": null,
+          "args": (v5/*: any*/),
+          "concreteType": "Project",
+          "kind": "LinkedField",
+          "name": "project",
+          "plural": false,
+          "selections": [
+            (v7/*: any*/),
+            (v8/*: any*/)
+          ],
+          "storageKey": null
+        },
+        "to": "RESULT"
       }
     ],
     "type": "Query",
@@ -370,6 +375,6 @@ return {
 };
 })();
 
-(node as any).hash = "2a48dff97cd85f4c5331537327127b67";
+(node as any).hash = "d4c2a3d57cf976cfb1e028e0efc88e12";
 
 export default node;

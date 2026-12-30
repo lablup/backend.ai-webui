@@ -5,5 +5,7 @@
 - The kind (`entityType`) and the name search (`subdomain`, not the URL) are the URL `filter`; only those two conditions are read from it. A project switch goes to the first page.
 - The list sorts by the address or the state, newest first by default.
 - An address carries only the ID of its target. One query names the targets of the page without suspending the table; a target that cannot be read shows its ID.
-- Both kinds are searched in the project and among the viewer's own: a member without the project-wide read gets an empty page or a refusal from the first.
+- Both kinds are searched among the viewer's own and in the project. A refused search answers `data: null` (ADR 0033), so the own searches and each project search are requests of their own.
+- Names already read stay while another read runs or fails, within one project.
+- A failed first read of the list shows an error; a failed read again keeps the addresses and reads again.
 - While any address of the project is `PENDING` or `RELEASING`, the page reads again.

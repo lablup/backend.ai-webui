@@ -2,19 +2,23 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AppAddressTableDeploymentNamesQuery } from '../../../__generated__/AppAddressTableDeploymentNamesQuery.graphql';
+import type { AppAddressTableOwnNamesQuery } from '../../../__generated__/AppAddressTableOwnNamesQuery.graphql';
 import type {
   AppAddressTableQuery,
   IngressFrontendFilter,
   IngressFrontendOrderBy,
 } from '../../../__generated__/AppAddressTableQuery.graphql';
-import type { AppAddressTableTargetNamesQuery } from '../../../__generated__/AppAddressTableTargetNamesQuery.graphql';
+import type { AppAddressTableSessionNamesQuery } from '../../../__generated__/AppAddressTableSessionNamesQuery.graphql';
+import { getErrorCode } from '../../../helper/forbiddenError';
+import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useProjectPath } from '../../../hooks/useRouteScope';
-import { FRONTEND_STATE_COLORS } from '../../AdminIngressGatewayGroupDetailPage/helper/frontendStateColors';
 import { Skeleton } from '@lablup/ui-common/Skeleton';
 import { Token } from '@lablup/ui-common/Token';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   BAIBadge,
   BAIFlex,
@@ -24,6 +28,7 @@ import {
   useInterval,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
@@ -43,7 +48,7 @@ export const appAddressTableQuery = graphql`
     $filter: IngressFrontendFilter
     $orderBy: [IngressFrontendOrderBy!]
   ) {
-    project(id: $projectId) {
+    project(id: $projectId) @catch(to: RESULT) {
       ingressFrontends(
         limit: $limit
         offset: $offset
@@ -73,11 +78,10 @@ export const appAddressTableQuery = graphql`
   }
 `;
 
-// Both kinds are searched in the project and among the viewer's own: a member without
-// the project-wide read gets an empty page or a refusal from the first.
-const targetNamesQuery = graphql`
-  query AppAddressTableTargetNamesQuery(
-    $projectId: UUID!
+// A search the caller is refused answers `data: null`, which would take every other
+// field of its request with it (ADR 0033), so each gate has a request of its own.
+const ownNamesQuery = graphql`
+  query AppAddressTableOwnNamesQuery(
     $deploymentIds: [UUID!]!
     $deploymentLimit: Int!
     $skipDeployments: Boolean!
@@ -85,39 +89,55 @@ const targetNamesQuery = graphql`
     $sessionLimit: Int!
     $skipSessions: Boolean!
   ) {
-    project(id: $projectId) @skip(if: $skipDeployments) @catch(to: RESULT) {
-      deployments(
-        filter: { entityId: { in: $deploymentIds } }
-        limit: $deploymentLimit
-      ) {
-        items {
-          entityId
-          name
-        }
-      }
-    }
     myDeployments(
       filter: { entityId: { in: $deploymentIds } }
       limit: $deploymentLimit
-    ) @skip(if: $skipDeployments) @catch(to: RESULT) {
-      items {
-        entityId
-        name
-      }
-    }
-    scopedSessions(
-      scope: { projectIds: [$projectId] }
-      filter: { entityId: { in: $sessionIds } }
-      limit: $sessionLimit
-    ) @skip(if: $skipSessions) @catch(to: RESULT) {
+    ) @skip(if: $skipDeployments) {
       items {
         entityId
         name
       }
     }
     mySessions(filter: { entityId: { in: $sessionIds } }, limit: $sessionLimit)
-      @skip(if: $skipSessions)
-      @catch(to: RESULT) {
+      @skip(if: $skipSessions) {
+      items {
+        entityId
+        name
+      }
+    }
+  }
+`;
+
+const deploymentNamesQuery = graphql`
+  query AppAddressTableDeploymentNamesQuery(
+    $projectId: UUID!
+    $ids: [UUID!]!
+    $limit: Int!
+  ) {
+    scopedDeployments(
+      scope: { projectIds: [$projectId] }
+      filter: { entityId: { in: $ids } }
+      limit: $limit
+    ) {
+      items {
+        entityId
+        name
+      }
+    }
+  }
+`;
+
+const sessionNamesQuery = graphql`
+  query AppAddressTableSessionNamesQuery(
+    $projectId: UUID!
+    $ids: [UUID!]!
+    $limit: Int!
+  ) {
+    scopedSessions(
+      scope: { projectIds: [$projectId] }
+      filter: { entityId: { in: $ids } }
+      limit: $limit
+    ) {
       items {
         entityId
         name
@@ -148,58 +168,102 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
   const environment = useRelayEnvironment();
   const buildProjectPath = useProjectPath();
 
-  const { project } = useLazyLoadQuery<AppAddressTableQuery>(
+  const queryClient = useQueryClient();
+
+  const { project: result } = useLazyLoadQuery<AppAddressTableQuery>(
     appAddressTableQuery,
     variables,
     { fetchPolicy: 'store-and-network' },
   );
+  // A failed read again clears the record, so the last good one stays on screen.
+  const [lastRead, setLastRead] = useState<{
+    variables: AppAddressTableQuery['variables'];
+    project: Extract<typeof result, { ok: true }>['value'];
+  }>();
+  if (result.ok) {
+    const read = { variables, project: result.value };
+    if (!_.isEqual(lastRead, read)) setLastRead(read);
+  } else if (!_.isEqual(lastRead?.variables, variables)) {
+    throw new Error(
+      result.errors.map((error) => getErrorCode(error)).join(', ') ||
+        'AppAddressTableQuery failed.',
+    );
+  }
+  const project = result.ok ? result.value : lastRead?.project;
   const items = project?.ingressFrontends.items ?? [];
   const totalCount = project?.ingressFrontends.totalCount ?? 0;
 
-  // One read names every target of the page, and the table does not wait for it.
+  // Names every target of the page, and the table does not wait for it.
   const idsOf = (entityType: string) =>
-    _.uniq(_.map(_.filter(items, { entityType }), 'entityId'));
+    _.sortBy(
+      _.uniq(_.map(_.filter(items, { entityType }), 'entityId')),
+    ) as string[];
   const deploymentIds = idsOf('deployment');
   const sessionIds = idsOf('session');
-  const { data: names, isLoading: isLoadingNames } = useTanQuery({
-    queryKey: [
-      'appAddressTargetNames',
-      variables.projectId,
-      deploymentIds,
-      sessionIds,
-    ],
+  const projectNamesKey = ['appAddressTargetNames', variables.projectId];
+  const { data: names, isFetching: isFetchingNames } = useTanQuery({
+    queryKey: [...projectNamesKey, deploymentIds, sessionIds],
     queryFn: async () => {
-      const data = await fetchQuery<AppAddressTableTargetNamesQuery>(
-        environment,
-        targetNamesQuery,
-        {
-          projectId: variables.projectId,
+      // A refused or failed search names nothing; the others still do.
+      const [own, deployments, sessions] = await Promise.all([
+        fetchQuery<AppAddressTableOwnNamesQuery>(environment, ownNamesQuery, {
           deploymentIds,
           deploymentLimit: deploymentIds.length,
           skipDeployments: !deploymentIds.length,
           sessionIds,
           sessionLimit: sessionIds.length,
           skipSessions: !sessionIds.length,
-        },
-        { fetchPolicy: 'network-only' },
-      ).toPromise();
+        })
+          .toPromise()
+          .catch(() => undefined),
+        deploymentIds.length
+          ? fetchQuery<AppAddressTableDeploymentNamesQuery>(
+              environment,
+              deploymentNamesQuery,
+              {
+                projectId: variables.projectId,
+                ids: deploymentIds,
+                limit: deploymentIds.length,
+              },
+            )
+              .toPromise()
+              .catch(() => undefined)
+          : undefined,
+        sessionIds.length
+          ? fetchQuery<AppAddressTableSessionNamesQuery>(
+              environment,
+              sessionNamesQuery,
+              {
+                projectId: variables.projectId,
+                ids: sessionIds,
+                limit: sessionIds.length,
+              },
+            )
+              .toPromise()
+              .catch(() => undefined)
+          : undefined,
+      ]);
       const targets = [
-        ...((data?.project?.ok
-          ? data.project.value?.deployments.items
-          : null) ?? []),
-        ...((data?.myDeployments?.ok
-          ? data.myDeployments.value?.items
-          : null) ?? []),
-        ...((data?.scopedSessions?.ok
-          ? data.scopedSessions.value?.items
-          : null) ?? []),
-        ...((data?.mySessions?.ok ? data.mySessions.value?.items : null) ?? []),
+        ...(own?.myDeployments?.items ?? []),
+        ...(own?.mySessions?.items ?? []),
+        ...(deployments?.scopedDeployments?.items ?? []),
+        ...(sessions?.scopedSessions?.items ?? []),
       ];
-      return Object.fromEntries(
-        targets.map((target) => [target.entityId, target.name]),
-      );
+      const known = queryClient.getQueriesData<Record<string, string>>({
+        queryKey: projectNamesKey,
+      });
+      return Object.assign(
+        {},
+        ...known.map(([, data]) => data),
+        Object.fromEntries(
+          targets.map((target) => [target.entityId, target.name]),
+        ),
+      ) as Record<string, string>;
     },
     enabled: deploymentIds.length + sessionIds.length > 0,
+    // Names already read stay while the next page of the same project is read.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === variables.projectId ? previous : undefined,
   });
 
   useLastPageFallback({
@@ -212,7 +276,7 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
 
   useInterval(
     onReread,
-    needsRead || (project?.settling.totalCount ?? 0) > 0
+    !result.ok || needsRead || (project?.settling.totalCount ?? 0) > 0
       ? SETTLING_POLL_INTERVAL
       : null,
   );
@@ -242,7 +306,7 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
           title: t('ingressGatewayGroup.Target'),
           render: (__, record) => (
             <BAIFlex direction="column" align="start">
-              {!names?.[record.entityId] && isLoadingNames ? (
+              {!names?.[record.entityId] && isFetchingNames ? (
                 <Skeleton width={120} height={16} />
               ) : (
                 <BAIText>{names?.[record.entityId] ?? record.entityId}</BAIText>
