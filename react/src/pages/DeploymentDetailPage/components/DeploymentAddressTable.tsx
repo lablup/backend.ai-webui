@@ -43,6 +43,11 @@ export const deploymentAddressTableQuery = graphql`
           url
           state
           failureReason
+          ingress {
+            accessTokens(limit: 1) {
+              totalCount
+            }
+          }
         }
       }
       # The same record as the count of the tab.
@@ -161,6 +166,16 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
               }
             />
           ),
+        },
+        {
+          key: 'accessTokens',
+          title: t('appAddress.AccessTokens'),
+          align: 'right',
+          // A public address takes no token; `ingress` is null when unreadable.
+          render: (__, record) =>
+            record.ingressGatewayGroupPurpose === 'PUBLIC'
+              ? '-'
+              : (record.ingress?.accessTokens.totalCount ?? '-'),
         },
         {
           key: 'state',

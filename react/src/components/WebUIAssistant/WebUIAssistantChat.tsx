@@ -2,6 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  IngressTokenError,
+  createIngressFetch,
+  type IngressAccess,
+} from '../../helper/ingressTokenFetch';
 import { pageToolRegistry } from '../../helper/pageToolRegistry';
 import { useWebUILocation } from '../../hooks';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
@@ -102,6 +107,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useRelayEnvironment } from 'react-relay';
 
 const MODEL_POLL_INTERVAL_MS = 5000;
 const TOOL_PROBE_RETRY_MS = 60_000;
@@ -296,6 +302,8 @@ interface WebUIAssistantChatProps {
   /** OpenAI-compatible base URL (`…/v1`). */
   baseURL: string;
   apiKey?: string;
+  /** Set for a deployment whose address takes a token; it is issued on demand. */
+  ingressAccess?: IngressAccess;
   /** Whether the panel is on screen; the model list is polled only then. */
   isVisible: boolean;
   /** Lets the user fix a connection the endpoint rejects or cannot be reached on. */
@@ -322,6 +330,7 @@ const styles = stylex.create({
 const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   baseURL: apiBaseURL,
   apiKey: token,
+  ingressAccess,
   isVisible,
   onChangeConnection,
   onWorkingChange,
@@ -333,6 +342,11 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   'use memo';
 
   const { t } = useTranslation();
+  const relayEnvironment = useRelayEnvironment();
+  const ingressFetch = createIngressFetch(relayEnvironment, ingressAccess, {
+    forbidden: t('chatui.NoAppPermission'),
+    actingAs: t('chatui.NoTokenWhileActingAs'),
+  });
   const location = useWebUILocation();
   // Set while a dashboard page is open: requests that change the board go to its agent.
   const dashboardAgent = useAtomValue(dashboardAgentAtom);
@@ -363,9 +377,18 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   };
 
   const modelsQuery = useTanQuery({
-    queryKey: ['webui-assistant-models', apiBaseURL, token],
+    queryKey: [
+      'webui-assistant-models',
+      apiBaseURL,
+      token,
+      ingressAccess?.ingressId,
+    ],
     queryFn: async () => {
-      const result = await fetchOpenAIModels(apiBaseURL ?? '', token);
+      const result = await fetchOpenAIModels(
+        apiBaseURL ?? '',
+        token,
+        ingressFetch,
+      );
       if (result.error) throw new ModelsQueryError(result.error);
       return result.data;
     },
@@ -376,7 +399,8 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
       const error = query.state.error;
       return !isVisible ||
         query.state.data?.length ||
-        (error instanceof ModelsQueryError && isAuthRejected(error.detail))
+        (error instanceof ModelsQueryError && isAuthRejected(error.detail)) ||
+        (error instanceof IngressTokenError && error.isForbidden)
         ? false
         : MODEL_POLL_INTERVAL_MS;
     },
@@ -385,6 +409,10 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   const modelsError =
     modelsQuery.error instanceof ModelsQueryError
       ? modelsQuery.error.detail
+      : undefined;
+  const tokenError =
+    modelsQuery.error instanceof IngressTokenError
+      ? modelsQuery.error.message
       : undefined;
   const modelId =
     models.find((model) => model.id === preferredModelId)?.id ?? models[0]?.id;
@@ -399,11 +427,18 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
 
   // Tool calls when the endpoint takes them; otherwise the prompt-only answers below.
   const toolsQuery = useTanQuery({
-    queryKey: ['webui-assistant-tool-calling', apiBaseURL, token, modelId],
+    queryKey: [
+      'webui-assistant-tool-calling',
+      apiBaseURL,
+      token,
+      ingressAccess?.ingressId,
+      modelId,
+    ],
     queryFn: () =>
       probeToolCalling({
         baseURL: apiBaseURL,
         apiKey: token,
+        fetch: ingressFetch,
         modelId: modelId ?? '',
       }).catch(() => false),
     enabled: !!modelId,
@@ -480,6 +515,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
       answer = await generateAssistantText({
         baseURL: apiBaseURL,
         apiKey: token,
+        fetch: ingressFetch,
         modelId: modelId ?? '',
         system: buildDashboardChatPrompt(agent.context),
         messages: [
@@ -569,6 +605,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           return streamToolChat({
             baseURL: apiBaseURL ?? '',
             apiKey: token,
+            fetch: ingressFetch,
             modelId: modelId ?? '',
             system: buildToolSystemPrompt(
               manual
@@ -613,6 +650,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         return streamChatCompletion({
           baseURL: apiBaseURL ?? '',
           apiKey: token,
+          fetch: ingressFetch,
           modelId: modelId ?? '',
           messages: uiMessages,
           abortSignal: init?.signal || undefined,
@@ -678,10 +716,17 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           padding: 'var(--spacing-3) var(--spacing-4)',
         }}
       >
-        {isTokenRejected ? (
+        {tokenError || isTokenRejected ? (
           <Banner
             status="error"
-            title={t('webuiAssistant.ConnectionRejected')}
+            title={
+              tokenError ??
+              t(
+                ingressAccess
+                  ? 'chatui.UnauthorizedByApp'
+                  : 'webuiAssistant.ConnectionRejected',
+              )
+            }
             role="alert"
           />
         ) : (
@@ -695,7 +740,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             )}
           </>
         )}
-        {(isTokenRejected || modelsError) && (
+        {(tokenError || isTokenRejected || modelsError) && (
           <Button
             variant="secondary"
             label={t('webuiAssistant.ChangeConnection')}

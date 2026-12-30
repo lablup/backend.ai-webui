@@ -14,6 +14,7 @@ import {
 export interface StreamChatCompletionOptions {
   baseURL: string;
   apiKey?: string;
+  fetch?: typeof globalThis.fetch;
   modelId: string;
   messages: Array<ChatMessage>;
   system?: string;
@@ -32,6 +33,7 @@ export interface StreamChatCompletionOptions {
 export function streamChatCompletion({
   baseURL,
   apiKey,
+  fetch,
   modelId,
   messages,
   system,
@@ -44,6 +46,7 @@ export function streamChatCompletion({
     name: 'backend-ai',
     baseURL,
     apiKey: apiKey || 'dummy',
+    fetch,
   });
   const result = streamText({
     abortSignal,
