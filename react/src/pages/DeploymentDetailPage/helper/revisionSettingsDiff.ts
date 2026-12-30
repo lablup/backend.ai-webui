@@ -136,12 +136,12 @@ export interface RevisionSettingsContext {
 const text = (value: unknown): string =>
   value === undefined || value === null ? '' : String(value).trim();
 
-// A bare flag is on, and a number's `0.90` is `0.9`; any other argument is its text.
+// A bare flag or `1` is on, and a number's `0.90` is `0.9`; any other argument is its text.
 const argCompareValue = (value: string, valueType?: string | null): string => {
   const trimmed = value.trim();
   if (valueType === 'BOOL' || valueType === 'FLAG') {
-    if (trimmed === '' || /^true$/i.test(trimmed)) return 'true';
-    if (/^false$/i.test(trimmed)) return 'false';
+    if (trimmed === '' || /^(true|1)$/i.test(trimmed)) return 'true';
+    if (/^(false|0)$/i.test(trimmed)) return 'false';
   }
   if (valueType === 'INT' || valueType === 'FLOAT') {
     const asNumber = Number(trimmed);
@@ -163,13 +163,12 @@ const preStartActionText = (
   (actions ?? [])
     .filter((action) => !!action?.action)
     .map((action) => {
-      let args: unknown = {};
       try {
-        args = JSON.parse(action?.args || '{}');
+        return `${action?.action} ${JSON.stringify(JSON.parse(action?.args || '{}'))}`;
       } catch {
         // The submit sends `{}` for arguments that are not JSON.
+        return `${action?.action} {}`;
       }
-      return `${action?.action} ${JSON.stringify(args)}`;
     })
     .join('\n');
 

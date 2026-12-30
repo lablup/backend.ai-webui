@@ -2189,7 +2189,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         valueType: paramTypeByKey.get(name),
       };
     }),
-    ...parseStoredExtraArgs(sourcePrefill?.customArgs?.value ?? ''),
+    // An argument the runtime defines compares by its type wherever it is stored.
+    ...parseStoredExtraArgs(sourcePrefill?.customArgs?.value ?? '').map(
+      (arg) => ({ ...arg, valueType: paramTypeByKey.get(arg.name) }),
+    ),
   ];
   const editedModelFolderUuid = watchedModelFolderId
     ? toModelFolderUuid(watchedModelFolderId)

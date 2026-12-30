@@ -75,6 +75,27 @@ describe('revisionSettingsDiff', () => {
     ).toEqual([]);
   });
 
+  it('reads a stored `1` of a boolean argument as the `true` the form sends', () => {
+    const withArg = (value: string) =>
+      revisionSettingsOf(values, {
+        ...context,
+        runtimeArgs: [
+          ...context.runtimeArgs,
+          { name: '--trust-remote-code', value, valueType: 'BOOL' },
+        ],
+      });
+    expect(
+      diffRevisionSettings(withArg('1'), withArg('true')).filter(
+        (change) => change.status !== 'same',
+      ),
+    ).toEqual([]);
+    expect(
+      diffRevisionSettings(withArg('1'), withArg('false')).filter(
+        (change) => change.status !== 'same',
+      ),
+    ).toHaveLength(1);
+  });
+
   it('pairs a repeated flag by position, so editing one of them is a change', () => {
     const before = revisionSettingsOf(values, {
       ...context,
