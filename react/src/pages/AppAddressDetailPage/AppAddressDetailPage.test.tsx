@@ -11,7 +11,7 @@ import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { inspect } from 'node:util';
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import {
@@ -207,11 +207,13 @@ const renderPage = async (
     location = useLocation();
     return null;
   };
+  const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
   render(
     <RelayEnvironmentProvider environment={environment}>
       <NuqsTestingAdapter
         hasMemory
         searchParams={search && `tab=${tab}&${search}`}
+        onUrlUpdate={onUrlUpdate}
       >
         <MemoryRouter
           initialEntries={[`/${ADDRESS_ID}?tab=${tab}&${search ?? ''}`]}
@@ -254,6 +256,7 @@ const renderPage = async (
     resolvePage,
     resolveDetail,
     location: () => location,
+    onUrlUpdate,
   };
 };
 
@@ -639,41 +642,92 @@ describe('AppAddressDetailPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it("tells shared, own and other users' tokens apart", async () => {
+  it('has no user column in the shared list', async () => {
+    await renderPage({}, { tab: 'access-tokens' });
+
+    expect(await screen.findByText(TOKENS[0].fieldId)).toBeInTheDocument();
+    expect(
+      screen.getByRole('radio', { name: 'appAddress.TokenUseShared' }),
+    ).toBeChecked();
+    expect(
+      screen.queryByRole('columnheader', { name: 'appAddress.TokenUser' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('appAddress.TokenNoticePersonal'),
+    ).not.toBeInTheDocument();
+  });
+
+  it("tells own and other users' tokens apart in the per-user list", async () => {
     await renderPage(
       {
         tokens: [
-          TOKENS[0],
           { ...TOKENS[1], userId: MY_ID },
-          {
-            ...TOKENS[0],
-            fieldId: '00000000-0000-0000-0000-00000000000d',
-            userId: OTHER_ID,
-          },
+          { ...TOKENS[0], userId: OTHER_ID },
         ],
       },
-      { tab: 'access-tokens' },
+      { tab: 'access-tokens', search: 'tokenUse=personal' },
     );
 
     const rowOf = async (text: string) =>
       (await screen.findByText(text)).closest('tr')!;
     expect(
-      within(await rowOf(TOKENS[0].fieldId)).getByText(
-        'appAddress.TokenUseShared',
-      ),
-    ).toBeInTheDocument();
-    expect(
       within(await rowOf(TOKENS[1].fieldId)).getByText('myself@example.com'),
     ).toBeInTheDocument();
     expect(
-      within(await rowOf('00000000-0000-0000-0000-00000000000d')).getByText(
-        OTHER_ID,
-      ),
+      within(await rowOf(TOKENS[0].fieldId)).getByText(OTHER_ID),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('appAddress.TokenNoticePersonal'),
     ).toBeInTheDocument();
     // Another user's token is deleted with the same permission.
     expect(
       screen.getAllByRole('button', { name: 'appAddress.DeleteToken' }),
-    ).toHaveLength(3);
+    ).toHaveLength(2);
+  });
+
+  it.each([
+    ['tokenUse=personal', true],
+    ['tokenUse=nobody', false],
+  ])('reads the list of the URL (%s)', async (search, hasUser) => {
+    const { environment } = await renderPage(
+      {},
+      { tab: 'access-tokens', search, isDetailPending: true },
+    );
+
+    const operation = await findMutation(
+      environment,
+      'AppAddressAccessTokensTabQuery',
+    );
+    expect(operation.request.variables).toMatchObject({ hasUser });
+  });
+
+  it('reads the other list from its first page, keeping the order', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage(
+      { tokenCount: 11 },
+      { tab: 'access-tokens', search: 'current=2&order=expiresAt' },
+    );
+
+    await user.click(
+      await screen.findByRole('radio', {
+        name: 'appAddress.TokenUsePersonal',
+      }),
+    );
+
+    const operation = await findMutation(
+      page.environment,
+      'AppAddressAccessTokensTabQuery',
+    );
+    expect(operation.request.variables).toMatchObject({
+      hasUser: true,
+      offset: 0,
+      orderBy: [{ expiresAt: 'ASC' }],
+    });
+    await waitFor(() =>
+      expect(
+        page.onUrlUpdate.mock.lastCall?.[0].searchParams.get('tokenUse'),
+      ).toBe('personal'),
+    );
   });
 
   it.each([
@@ -686,7 +740,7 @@ describe('AppAddressDetailPage', () => {
       try {
         await renderPage(
           { tokens: [{ ...TOKENS[0], userId: MY_ID }] },
-          { tab: 'access-tokens' },
+          { tab: 'access-tokens', search: 'tokenUse=personal' },
         );
 
         expect(await screen.findByText(shown)).toBeInTheDocument();
@@ -711,6 +765,7 @@ describe('AppAddressDetailPage', () => {
       ingressId: INGRESS_ID,
       entityId: DEPLOYMENT_ID,
       isDeployment: false,
+      hasUser: false,
       limit: 10,
       offset: 0,
       orderBy: [{ createdAt: 'DESC' }],
@@ -896,6 +951,11 @@ describe('AppAddressDetailPage', () => {
     ];
     await answerToken(page.environment, mutation);
     expect(await screen.findByText('secret-token')).toBeInTheDocument();
+    // The list that holds the new token is read.
+    expect(
+      (await findMutation(page.environment, 'AppAddressAccessTokensTabQuery'))
+        .request.variables,
+    ).toMatchObject({ hasUser: usage === 'personal', offset: 0 });
     // The token text is in its dialog and nowhere else.
     const kept = () =>
       [
@@ -931,6 +991,35 @@ describe('AppAddressDetailPage', () => {
     );
     expect(kept()).not.toContain('secret-token');
     consoleSpies.forEach((spy) => spy.mockRestore());
+  });
+
+  it('starts the dialog at the list on screen, and shows the list issued to', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage(
+      {},
+      { tab: 'access-tokens', search: 'tokenUse=personal' },
+    );
+    const dialog = await openDialog(user, /appAddress.CreateToken/);
+    expect(
+      dialog.getByRole('radio', { name: 'appAddress.TokenUsePersonal' }),
+    ).toBeChecked();
+
+    await user.click(
+      dialog.getByRole('radio', { name: 'appAddress.TokenUseShared' }),
+    );
+    await user.click(dialog.getByRole('button', { name: 'button.Create' }));
+    await answerToken(
+      page.environment,
+      await findMutation(
+        page.environment,
+        'AppAddressAccessTokenCreateModalMutation',
+      ),
+    );
+
+    expect(
+      (await findMutation(page.environment, 'AppAddressAccessTokensTabQuery'))
+        .request.variables,
+    ).toMatchObject({ hasUser: false, offset: 0 });
   });
 
   it.each(['shared' as const, 'personal' as const])(

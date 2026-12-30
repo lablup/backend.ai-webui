@@ -9,7 +9,8 @@
 - The page reads the frontend again while its state is `PENDING` or `RELEASING`, with `fetchQuery` so a failed read keeps the screen. It is not a `Node`, so `useStatusPolling` (ADR 0055) does not apply.
 - Edit (name and port, only changed values) and release show only for a deployment's address, to a caller holding `UPDATE` on that deployment (`myHeldPermissions`); both are off while releasing or while the deployment stops.
 - The token tab reads `ingress(id: ingressId)`, so a deployment's and a session's address behave alike; issue and delete show only with `UPDATE` on the ingress, and a token with no expiry cannot be deleted.
-- A token is shared (`createIngressAccessToken`) or personal (`createMyIngressAccessToken`, records the caller). The list names a personal token's user by email for the viewer, else by ID, with no per-row user query.
+- A token is shared (`createIngressAccessToken`) or personal (`createMyIngressAccessToken`, records the caller). The tab lists one kind (`?tokenUse=`, default `shared`, filter `hasUser`); the issue dialog starts at it and the list moves to the kind issued.
+- Only the personal list has a user column: the email for the viewer, else the ID, with no per-row user query.
 - A token text is answered once. It is blanked in the Relay store, and its dialog is the page's own, so a new or failed read of the address does not close it.
 - A refused read of the ingress is shown inside the token tab; other errors reach the tab's error boundary.
 - After a release from this page, the page goes to the deployment once the address is gone. A failed read after a change is retried.

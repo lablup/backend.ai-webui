@@ -51,6 +51,9 @@ interface Address {
   state: 'PENDING' | 'APPLIED' | 'FAILED' | 'RELEASING';
   targetPort?: number | null;
   failureReason?: string | null;
+  purpose?: 'PUBLIC' | 'AUTHENTICATED';
+  /** `null` is an ingress the caller may not read. */
+  tokenCount?: number | null;
 }
 
 const ADDRESSES: Address[] = [
@@ -76,13 +79,22 @@ const tabData = (addresses: Address[]) => {
         id: 'deployment-node-id',
         ingressFrontends: {
           ...page,
-          items: addresses.map((address) => ({
-            targetPort: null,
-            failureReason: null,
-            ingressGatewayGroupName: 'default-auth',
-            ingressGatewayGroupPurpose: 'AUTHENTICATED',
-            ...address,
-          })),
+          items: addresses.map(
+            ({ purpose = 'AUTHENTICATED', tokenCount = 0, ...address }) => ({
+              targetPort: null,
+              failureReason: null,
+              ingressGatewayGroupName: 'default-auth',
+              ingressGatewayGroupPurpose: purpose,
+              ingress:
+                tokenCount === null
+                  ? null
+                  : {
+                      id: `ingress-of-${address.fieldId}`,
+                      accessTokens: { totalCount: tokenCount },
+                    },
+              ...address,
+            }),
+          ),
         },
         all: page,
         settling: {
@@ -205,6 +217,27 @@ describe('DeploymentDetailPage addresses tab', () => {
     expect(
       failed.getByText('appAddress.FirstPortOfRevision'),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['the count', { tokenCount: 2 }, '2'],
+    ['zero', { tokenCount: 0 }, '0'],
+    ['a dash for a public address', { purpose: 'PUBLIC', tokenCount: 3 }, '-'],
+    ['a dash for an unreadable ingress', { tokenCount: null }, '-'],
+  ] as const)('shows %s in the token column', async (_, address, shown) => {
+    const { answer } = renderPage();
+    await answer(
+      'DeploymentAddressTableQuery',
+      tabData([{ ...ADDRESSES[0], ...address }]),
+    );
+
+    const headers = screen
+      .getAllByRole('columnheader')
+      .map((header) => header.textContent);
+    const cells = rowOf(/qwen3\.apps\.example\.com/).getAllByRole('cell');
+    expect(cells[headers.indexOf('appAddress.AccessTokens')]).toHaveTextContent(
+      shown,
+    );
   });
 
   it.each([PATH, '/admin/deployments/deployment-0000'])(

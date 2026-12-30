@@ -11130,6 +11130,10 @@ input IngressAccessTokenFilter {
   """
   expiresAt: DateTimeFilter = null
   createdAt: DateTimeFilter = null
+  """
+  `true` for a personal token, which records a user, `false` for a token that records none.
+  """
+  hasUser: Boolean = null
 }
 
 """
@@ -11165,6 +11169,11 @@ type IngressFrontend {
   UUID of the ingress.
   """
   ingressId: UUID!
+
+  """
+  The ingress of the ingress frontend. `null` when the caller may not read it.
+  """
+  ingress: Ingress
 
   """Type of the target the requests go to: `session` or `deployment`."""
   entityType: String!
