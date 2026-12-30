@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<221786f2b6e0fb0cf6ad2ab3b57907f4>>
+ * @generated SignedSource<<55ed1f5b01eb9cadd91a02d84eeb03b7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,9 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type AppAddressDetailQuery$variables = {
   entityId: string;
   groupId: string;
@@ -17,11 +20,18 @@ export type AppAddressDetailQuery$variables = {
 };
 export type AppAddressDetailQuery$data = {
   readonly deployment?: {
+    readonly desiredState: DeploymentDesiredState;
     readonly name: string;
+    readonly state: DeploymentState;
   } | null | undefined;
   readonly ingressGatewayGroup: {
-    readonly " $fragmentSpreads": FragmentRefs<"AppAddressIngressGatewayTab_group">;
+    readonly " $fragmentSpreads": FragmentRefs<"AppAddressIngressGatewayTab_group" | "AppAddressSettingModal_group">;
   } | null | undefined;
+  readonly myHeldPermissions?: {
+    readonly items: ReadonlyArray<{
+      readonly permissions: ReadonlyArray<PermissionBit>;
+    }>;
+  };
   readonly session?: {
     readonly name: string;
   } | null | undefined;
@@ -70,20 +80,90 @@ v3 = {
   "name": "name",
   "storageKey": null
 },
-v4 = [
-  (v3/*: any*/)
-],
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "state",
+  "storageKey": null
+},
 v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "desiredState",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": [
+    {
+      "fields": [
+        {
+          "items": [
+            {
+              "fields": [
+                {
+                  "kind": "Literal",
+                  "name": "entityType",
+                  "value": "deployment"
+                },
+                {
+                  "kind": "Variable",
+                  "name": "scopeId",
+                  "variableName": "entityId"
+                },
+                {
+                  "kind": "Literal",
+                  "name": "scopeType",
+                  "value": "deployment"
+                }
+              ],
+              "kind": "ObjectValue",
+              "name": "items.0"
+            }
+          ],
+          "kind": "ListValue",
+          "name": "items"
+        }
+      ],
+      "kind": "ObjectValue",
+      "name": "input"
+    }
+  ],
+  "concreteType": "MyHeldPermissionsPayload",
+  "kind": "LinkedField",
+  "name": "myHeldPermissions",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "HeldPermission",
+      "kind": "LinkedField",
+      "name": "items",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "permissions",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
-},
-v6 = [
-  (v3/*: any*/),
-  (v5/*: any*/)
-];
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -105,6 +185,11 @@ return {
               "args": null,
               "kind": "FragmentSpread",
               "name": "AppAddressIngressGatewayTab_group"
+            },
+            {
+              "args": null,
+              "kind": "FragmentSpread",
+              "name": "AppAddressSettingModal_group"
             }
           ],
           "storageKey": null
@@ -125,11 +210,16 @@ return {
               "kind": "LinkedField",
               "name": "deployment",
               "plural": false,
-              "selections": (v4/*: any*/),
+              "selections": [
+                (v3/*: any*/),
+                (v4/*: any*/),
+                (v5/*: any*/)
+              ],
               "storageKey": null
             },
             "to": "NULL"
-          }
+          },
+          (v6/*: any*/)
         ]
       },
       {
@@ -146,7 +236,9 @@ return {
               "kind": "LinkedField",
               "name": "session",
               "plural": false,
-              "selections": (v4/*: any*/),
+              "selections": [
+                (v3/*: any*/)
+              ],
               "storageKey": null
             },
             "to": "NULL"
@@ -199,7 +291,7 @@ return {
             "name": "allowedClientIps",
             "storageKey": null
           },
-          (v5/*: any*/)
+          (v7/*: any*/)
         ],
         "storageKey": null
       },
@@ -215,9 +307,15 @@ return {
             "kind": "LinkedField",
             "name": "deployment",
             "plural": false,
-            "selections": (v6/*: any*/),
+            "selections": [
+              (v3/*: any*/),
+              (v4/*: any*/),
+              (v5/*: any*/),
+              (v7/*: any*/)
+            ],
             "storageKey": null
-          }
+          },
+          (v6/*: any*/)
         ]
       },
       {
@@ -232,7 +330,10 @@ return {
             "kind": "LinkedField",
             "name": "session",
             "plural": false,
-            "selections": (v6/*: any*/),
+            "selections": [
+              (v3/*: any*/),
+              (v7/*: any*/)
+            ],
             "storageKey": null
           }
         ]
@@ -240,16 +341,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1a138d5a69230a666e760b2ed99ba77f",
+    "cacheID": "d0b1dc4fb2ee8b4eee797bc642693445",
     "id": null,
     "metadata": {},
     "name": "AppAddressDetailQuery",
     "operationKind": "query",
-    "text": "query AppAddressDetailQuery(\n  $entityId: UUID!\n  $groupId: UUID!\n  $isDeployment: Boolean!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressIngressGatewayTab_group\n    id\n  }\n  deployment(id: $entityId) @include(if: $isDeployment) {\n    name\n    id\n  }\n  session(id: $entityId) @skip(if: $isDeployment) {\n    name\n    id\n  }\n}\n\nfragment AppAddressIngressGatewayTab_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n}\n"
+    "text": "query AppAddressDetailQuery(\n  $entityId: UUID!\n  $groupId: UUID!\n  $isDeployment: Boolean!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressIngressGatewayTab_group\n    ...AppAddressSettingModal_group\n    id\n  }\n  deployment(id: $entityId) @include(if: $isDeployment) {\n    name\n    state\n    desiredState\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"deployment\", scopeId: $entityId, entityType: \"deployment\"}]}) @include(if: $isDeployment) {\n    items {\n      permissions\n    }\n  }\n  session(id: $entityId) @skip(if: $isDeployment) {\n    name\n    id\n  }\n}\n\nfragment AppAddressIngressGatewayTab_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n  tcpPorts\n  allowedClientIps\n}\n\nfragment AppAddressSettingModal_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n}\n"
   }
 };
 })();
 
-(node as any).hash = "00b838daef2553b6349ed3d14db24fff";
+(node as any).hash = "f6d7dc0d467852e6932532e9ea72e17c";
 
 export default node;

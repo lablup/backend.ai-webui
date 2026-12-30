@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1ea9f6952381c9ef88fb17ecd532daf4>>
+ * @generated SignedSource<<0081d93c65e548b2e40b63b7a1f577c6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,7 +17,7 @@ export type AppAddressDetail_frontend$data = {
   readonly ingressGatewayGroupId: string;
   readonly state: IngressFrontendState;
   readonly subdomain: string;
-  readonly " $fragmentSpreads": FragmentRefs<"AppAddressIngressGatewayTab_frontend" | "AppAddressOverview_frontend">;
+  readonly " $fragmentSpreads": FragmentRefs<"AppAddressIngressGatewayTab_frontend" | "AppAddressOverview_frontend" | "AppAddressReleaseModal_frontend" | "AppAddressSettingModal_frontend">;
   readonly " $fragmentType": "AppAddressDetail_frontend";
 };
 export type AppAddressDetail_frontend$key = {
@@ -75,12 +75,22 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "FragmentSpread",
       "name": "AppAddressIngressGatewayTab_frontend"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "AppAddressSettingModal_frontend"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "AppAddressReleaseModal_frontend"
     }
   ],
   "type": "IngressFrontend",
   "abstractKey": null
 };
 
-(node as any).hash = "03974728c7127db9889a93a3e3bc6552";
+(node as any).hash = "51149db590dc56dfc4700c8e89f1b8c8";
 
 export default node;

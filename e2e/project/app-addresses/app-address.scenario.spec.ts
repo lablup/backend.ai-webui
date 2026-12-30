@@ -15,3 +15,21 @@ test.fixme(
   },
   async () => {},
 );
+
+test.fixme(
+  'User can edit an app address',
+  {
+    tag: ['@scenario', '@sc:app-address.edit'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
+  'User can release an app address',
+  {
+    tag: ['@scenario', '@sc:app-address.release'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);

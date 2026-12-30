@@ -7,7 +7,8 @@ import '../../../__test__/resizeObserver.mock.js';
 import { BAIApp } from '../../app-shim';
 import AppAddressDetailPage from './AppAddressDetailPage';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -26,6 +27,10 @@ vi.mock('react-i18next', async (importOriginal) => ({
     i18n: { language: 'en' },
   }),
 }));
+// The real one reads the client for its version redirect.
+vi.mock('../../components/WebUINavigate', async () => ({
+  default: (await import('react-router-dom')).Navigate,
+}));
 vi.mock('../../hooks/useRouteScope', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useRouteScope')>()),
   useProjectPath: () => (key: string) => `/project/default/${key}`,
@@ -39,6 +44,7 @@ interface PageState {
   isMissing?: boolean;
   httpsPorts?: number[];
   purpose?: 'PUBLIC' | 'AUTHENTICATED';
+  permissions?: string[];
 }
 
 const resolvePending = async (
@@ -74,6 +80,7 @@ const renderPage = async (
     isMissing: false,
     httpsPorts: [443, 10000, 10001],
     purpose: 'AUTHENTICATED',
+    permissions: ['READ', 'UPDATE'],
     ...initial,
   };
   const resolvePage = (operation: OperationDescriptor) =>
@@ -113,8 +120,13 @@ const renderPage = async (
         tcpPorts: [20000],
         allowedClientIps: [],
       }),
-      Deployment: () => ({ name: 'qwen3' }),
+      Deployment: () => ({
+        name: 'qwen3',
+        state: 'READY',
+        desiredState: 'ACTIVE',
+      }),
       Session: () => ({ name: 'notebook' }),
+      HeldPermission: () => ({ permissions: state.permissions }),
     });
     return state.isGroupReadable
       ? payload
@@ -131,6 +143,7 @@ const renderPage = async (
             <Suspense fallback={null}>
               <Routes>
                 <Route path=":addressId" element={<AppAddressDetailPage />} />
+                <Route path="/project/default/*" element="the deployment" />
               </Routes>
             </Suspense>
           </BAIApp>
@@ -143,6 +156,40 @@ const renderPage = async (
     await resolvePending(environment, 'AppAddressDetailQuery', resolveDetail);
   }
   return { environment, state, resolvePage, resolveDetail };
+};
+
+const findMutation = async (
+  environment: RelayMockEnvironment,
+  name: string,
+) => {
+  let operation: OperationDescriptor | undefined;
+  await waitFor(() => {
+    operation = environment.mock
+      .getAllOperations()
+      .find((op) => op.request.node.params.name === name);
+    expect(operation).toBeDefined();
+  });
+  return operation!;
+};
+
+const openDialog = async (
+  user: ReturnType<typeof userEvent.setup>,
+  button: RegExp,
+) => {
+  await user.click(await screen.findByRole('button', { name: button }));
+  return within(await screen.findByRole('dialog'));
+};
+
+const submitName = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+) => {
+  const dialog = await openDialog(user, /button.Edit/);
+  const input = dialog.getByRole('textbox', { name: 'appAddress.AddressName' });
+  await user.clear(input);
+  await user.type(input, name);
+  await user.click(dialog.getByRole('button', { name: 'button.Save' }));
+  return dialog;
 };
 
 describe('AppAddressDetailPage', () => {
@@ -206,6 +253,200 @@ describe('AppAddressDetailPage', () => {
     await renderPage({ isMissing: true });
 
     expect(await screen.findByText('appAddress.NotFound')).toBeInTheDocument();
+  });
+
+  it('shows the previous address while a new name is applied', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    await submitName(user, 'qwen3-prod');
+    const mutation = await findMutation(
+      page.environment,
+      'AppAddressSettingModalMutation',
+    );
+    expect(mutation.request.variables).toEqual({
+      id: expect.any(String),
+      input: { subdomain: 'qwen3-prod' },
+    });
+
+    Object.assign(page.state, { state: 'PENDING', subdomain: 'qwen3-prod' });
+    await act(async () => {
+      page.environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    await resolvePending(
+      page.environment,
+      'AppAddressDetailPageQuery',
+      page.resolvePage,
+    );
+    expect(
+      await screen.findByText('appAddress.PreviousAddressNotice'),
+    ).toBeInTheDocument();
+
+    // The worker writes the new address, and the next read shows it.
+    Object.assign(page.state, {
+      state: 'APPLIED',
+      url: 'https://qwen3-prod.apps.example.com',
+    });
+    await waitFor(
+      () =>
+        expect(
+          page.environment.mock
+            .getAllOperations()
+            .map((op) => op.request.node.params.name),
+        ).toContain('AppAddressDetailPageQuery'),
+      { timeout: 7000 },
+    );
+    await resolvePending(
+      page.environment,
+      'AppAddressDetailPageQuery',
+      page.resolvePage,
+    );
+    expect(
+      await screen.findByRole('link', { name: /qwen3-prod\.apps/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('appAddress.PreviousAddressNotice'),
+    ).not.toBeInTheDocument();
+  }, 15000);
+
+  it.each([
+    ['subdomain', 'appAddress.NameInUse'],
+    ['port', 'appAddress.PortInUse'],
+  ])('keeps the dialog with the reason at %s', async (field, reason) => {
+    const user = userEvent.setup();
+    const { environment } = await renderPage();
+    const dialog = await submitName(user, 'taken');
+    const mutation = await findMutation(
+      environment,
+      'AppAddressSettingModalMutation',
+    );
+    await act(async () => {
+      environment.mock.reject(
+        mutation,
+        Object.assign(new Error('relay'), {
+          source: {
+            errors: [
+              {
+                message: 'in use',
+                extensions: { errors: [{ field, rule: 'in_use' }] },
+              },
+            ],
+          },
+        }),
+      );
+    });
+
+    expect(await dialog.findByText(reason)).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('releases after the name is typed, then returns to the deployment', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    const dialog = await openDialog(user, /appAddress.Release/);
+    await user.type(dialog.getByRole('textbox'), 'qwen3-chat');
+    await user.click(
+      dialog.getByRole('button', { name: 'appAddress.Release' }),
+    );
+    const mutation = await findMutation(
+      page.environment,
+      'AppAddressReleaseModalMutation',
+    );
+    page.state.state = 'RELEASING';
+    await act(async () => {
+      page.environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    // The read right after the release fails, and the next one still comes.
+    let failed: OperationDescriptor | undefined;
+    await waitFor(() => {
+      failed = page.environment.mock
+        .getAllOperations()
+        .find(
+          (op) => op.request.node.params.name === 'AppAddressDetailPageQuery',
+        );
+      expect(failed).toBeDefined();
+    });
+    await act(async () => {
+      page.environment.mock.reject(failed!, new Error('network'));
+    });
+    await waitFor(
+      () =>
+        expect(
+          page.environment.mock
+            .getAllOperations()
+            .map((op) => op.request.node.params.name),
+        ).toContain('AppAddressDetailPageQuery'),
+      { timeout: 7000 },
+    );
+    await resolvePending(
+      page.environment,
+      'AppAddressDetailPageQuery',
+      page.resolvePage,
+    );
+    expect(
+      (await screen.findAllByText('ingressGatewayGroup.State_RELEASING'))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /button.Edit/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
+    page.state.isMissing = true;
+    await waitFor(
+      () =>
+        expect(
+          page.environment.mock
+            .getAllOperations()
+            .map((op) => op.request.node.params.name),
+        ).toContain('AppAddressDetailPageQuery'),
+      { timeout: 7000 },
+    );
+    await resolvePending(
+      page.environment,
+      'AppAddressDetailPageQuery',
+      page.resolvePage,
+    );
+    expect(await screen.findByText('the deployment')).toBeInTheDocument();
+  }, 25000);
+
+  it.each([
+    ['AUTHENTICATED' as const, true],
+    ['PUBLIC' as const, false],
+  ])(
+    'mentions the access tokens when releasing an %s address: %s',
+    async (purpose, isMentioned) => {
+      const user = userEvent.setup();
+      await renderPage({ purpose });
+      const dialog = await openDialog(user, /appAddress.Release/);
+
+      expect(
+        dialog.getByText(/appAddress\.ReleaseDescription/),
+      ).toBeInTheDocument();
+      expect(!!dialog.queryByText(/appAddress\.ReleaseTokens/)).toBe(
+        isMentioned,
+      );
+    },
+  );
+
+  it.each([
+    ['without the update permission', { permissions: ['READ'] }],
+    ['of a session', { entityType: 'session' as const }],
+  ])('only shows an address %s', async (_case, state) => {
+    await renderPage(state);
+
+    expect(await screen.findByRole('heading')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /button.Edit/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /appAddress.Release/ }),
+    ).not.toBeInTheDocument();
   });
 
   it.each([
