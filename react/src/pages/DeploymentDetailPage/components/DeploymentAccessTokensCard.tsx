@@ -344,7 +344,7 @@ const toAccessTokenFilter = (
   status === 'expired'
     ? { expiresAt: { before: now } }
     : status === 'valid'
-      ? // TODO(needs-backend): no filter matches a NULL expiresAt, so a token that never expires is left out (#12644)
+      ? // TODO(needs-backend): no filter matches a NULL expiresAt, so a token that never expires is left out (BAI-3568)
         { expiresAt: { after: now } }
       : null;
 
