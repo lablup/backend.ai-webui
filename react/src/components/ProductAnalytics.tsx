@@ -109,6 +109,9 @@ const ProductAnalytics: React.FC<{ apiKey: string; apiHost: string }> = ({
       capture_pageleave: true,
       autocapture: true,
       disable_capture_url_hashes: true,
+      // The entry URL is kept in localStorage, where `before_send` does not reach.
+      mask_personal_data_properties: true,
+      custom_personal_data_properties: ['redirect_to'],
       capture_exceptions: {
         capture_unhandled_errors: true,
         capture_unhandled_rejections: true,

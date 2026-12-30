@@ -72,6 +72,8 @@ const SENSITIVE_LOG_KEY_STEMS = [
   'passphrase',
   'private_key',
   'privatekey',
+  // The address to return to after a redirect login carries a login `state`.
+  'redirect_to',
 ];
 
 const REDACTED_PLACEHOLDER = '********';
