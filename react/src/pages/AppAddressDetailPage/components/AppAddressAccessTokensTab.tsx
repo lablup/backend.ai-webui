@@ -9,9 +9,12 @@ import type {
 } from '../../../__generated__/AppAddressAccessTokensTabQuery.graphql';
 import type { AppAddressAccessTokensTab_frontend$key } from '../../../__generated__/AppAddressAccessTokensTab_frontend.graphql';
 import { App } from '../../../app-shim';
+import { maskUserIdentity } from '../../../helper';
 import { getErrorCode } from '../../../helper/forbiddenError';
+import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import AppAddressAccessTokenCreateModal from './AppAddressAccessTokenCreateModal';
 import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
 import {
@@ -54,6 +57,8 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isIssuing, setIsIssuing] = useState(false);
+  const [currentUser] = useCurrentUserInfo();
+  const loginConfig = useEffectiveLoginConfig();
 
   const frontend = useFragment(
     graphql`
@@ -107,6 +112,7 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
             totalCount
             items {
               fieldId
+              userId
               expiresAt
               createdAt
             }
@@ -257,6 +263,24 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
                 }
               />
             ),
+          },
+          {
+            key: 'user',
+            title: t('appAddress.TokenUser'),
+            render: (__, record) =>
+              !record.userId ? (
+                t('appAddress.TokenUseShared')
+              ) : record.userId === currentUser.uuid ? (
+                loginConfig.maskUserInfo ? (
+                  maskUserIdentity(currentUser.email ?? '')
+                ) : (
+                  currentUser.email
+                )
+              ) : (
+                <BAIText copyable={{ text: record.userId }}>
+                  {record.userId}
+                </BAIText>
+              ),
           },
           {
             key: 'expiresAt',

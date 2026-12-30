@@ -5,14 +5,22 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import { BAIApp } from '../../app-shim';
+import { maskUserIdentity } from '../../helper';
 import AppAddressDetailPage from './AppAddressDetailPage';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { inspect } from 'node:util';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import {
+  type Location,
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
 import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -20,14 +28,18 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
 const ADDRESS_ID = '00000000-0000-0000-0000-000000000001';
 const DEPLOYMENT_ID = '00000000-0000-0000-0000-000000000002';
 const INGRESS_ID = '00000000-0000-0000-0000-000000000003';
+const MY_ID = '00000000-0000-0000-0000-000000000004';
+const OTHER_ID = '00000000-0000-0000-0000-000000000005';
 const TOKENS = [
   {
     fieldId: '00000000-0000-0000-0000-00000000000a',
+    userId: null,
     expiresAt: '2099-01-01T00:00:00Z',
     createdAt: '2026-01-02T00:00:00Z',
   },
   {
     fieldId: '00000000-0000-0000-0000-00000000000b',
+    userId: null,
     expiresAt: '2000-01-01T00:00:00Z',
     createdAt: '1999-01-01T00:00:00Z',
   },
@@ -39,6 +51,15 @@ vi.mock('react-i18next', async (importOriginal) => ({
     t: (key: string) => key,
     i18n: { language: 'en' },
   }),
+}));
+vi.mock('../../hooks/backendai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
+  useCurrentUserInfo: () => [{ uuid: MY_ID, email: 'myself@example.com' }],
+}));
+const loginConfig = { maskUserInfo: false };
+vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/useWebUIConfig')>()),
+  useEffectiveLoginConfig: () => loginConfig,
 }));
 // The real one reads the client for its version redirect.
 vi.mock('../../components/WebUINavigate', async () => ({
@@ -60,6 +81,7 @@ interface PageState {
   permissions?: string[];
   tokens?: Array<{
     fieldId: string;
+    userId: string | null;
     expiresAt: string | null;
     createdAt: string;
   }>;
@@ -180,6 +202,11 @@ const renderPage = async (
           errors: [{ message: 'denied', path: ['ingressGatewayGroup'] }],
         };
   };
+  let location: Location | undefined;
+  const LocationProbe = () => {
+    location = useLocation();
+    return null;
+  };
   render(
     <RelayEnvironmentProvider environment={environment}>
       <NuqsTestingAdapter
@@ -189,6 +216,7 @@ const renderPage = async (
         <MemoryRouter
           initialEntries={[`/${ADDRESS_ID}?tab=${tab}&${search ?? ''}`]}
         >
+          <LocationProbe />
           <BAIApp>
             <Suspense fallback={null}>
               <Routes>
@@ -220,7 +248,13 @@ const renderPage = async (
       );
     }
   }
-  return { environment, state, resolvePage, resolveDetail };
+  return {
+    environment,
+    state,
+    resolvePage,
+    resolveDetail,
+    location: () => location,
+  };
 };
 
 const findMutation = async (
@@ -605,6 +639,64 @@ describe('AppAddressDetailPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it("tells shared, own and other users' tokens apart", async () => {
+    await renderPage(
+      {
+        tokens: [
+          TOKENS[0],
+          { ...TOKENS[1], userId: MY_ID },
+          {
+            ...TOKENS[0],
+            fieldId: '00000000-0000-0000-0000-00000000000d',
+            userId: OTHER_ID,
+          },
+        ],
+      },
+      { tab: 'access-tokens' },
+    );
+
+    const rowOf = async (text: string) =>
+      (await screen.findByText(text)).closest('tr')!;
+    expect(
+      within(await rowOf(TOKENS[0].fieldId)).getByText(
+        'appAddress.TokenUseShared',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(await rowOf(TOKENS[1].fieldId)).getByText('myself@example.com'),
+    ).toBeInTheDocument();
+    expect(
+      within(await rowOf('00000000-0000-0000-0000-00000000000d')).getByText(
+        OTHER_ID,
+      ),
+    ).toBeInTheDocument();
+    // Another user's token is deleted with the same permission.
+    expect(
+      screen.getAllByRole('button', { name: 'appAddress.DeleteToken' }),
+    ).toHaveLength(3);
+  });
+
+  it.each([
+    [false, 'myself@example.com'],
+    [true, maskUserIdentity('myself@example.com')],
+  ])(
+    'shows my email in the user column, masked when set: %s',
+    async (maskUserInfo, shown) => {
+      loginConfig.maskUserInfo = maskUserInfo;
+      try {
+        await renderPage(
+          { tokens: [{ ...TOKENS[0], userId: MY_ID }] },
+          { tab: 'access-tokens' },
+        );
+
+        expect(await screen.findByText(shown)).toBeInTheDocument();
+        expect(!!screen.queryByText('myself@example.com')).toBe(!maskUserInfo);
+      } finally {
+        loginConfig.maskUserInfo = false;
+      }
+    },
+  );
+
   it('asks for the tokens by the ingress, newest first', async () => {
     const { environment } = await renderPage(
       { entityType: 'session' },
@@ -733,14 +825,26 @@ describe('AppAddressDetailPage', () => {
     return { user, page, dialog };
   };
 
-  const issue = async (state: PageState = {}) => {
+  const issue = async (
+    state: PageState = {},
+    usage: 'shared' | 'personal' = 'shared',
+  ) => {
     const opened = await openIssueDialog(state);
+    if (usage === 'personal') {
+      await opened.user.click(
+        opened.dialog.getByRole('radio', {
+          name: 'appAddress.TokenUsePersonal',
+        }),
+      );
+    }
     await opened.user.click(
       opened.dialog.getByRole('button', { name: 'button.Create' }),
     );
     const mutation = await findMutation(
       opened.page.environment,
-      'AppAddressAccessTokenCreateModalMutation',
+      usage === 'personal'
+        ? 'AppAddressAccessTokenCreateModalMyMutation'
+        : 'AppAddressAccessTokenCreateModalMutation',
     );
     return { ...opened, mutation };
   };
@@ -762,8 +866,22 @@ describe('AppAddressDetailPage', () => {
   const daysFromNow = (iso: string) =>
     (new Date(iso).getTime() - Date.now()) / 86_400_000;
 
-  it('issues for 90 days by default, shows the token once and reads again', async () => {
-    const { user, page, dialog, mutation } = await issue();
+  it.each([
+    ['shared' as const, 'appAddress.TokenUseSharedHelp'],
+    ['personal' as const, 'appAddress.TokenUsePersonalHelp'],
+  ])('issues a %s token for 90 days, shown once', async (usage, help) => {
+    const consoleSpies = (
+      ['log', 'info', 'warn', 'error', 'debug'] as const
+    ).map((level) => vi.spyOn(console, level));
+    const { user, page, dialog, mutation } = await issue({}, usage);
+    expect(dialog.getByText(help)).toBeInTheDocument();
+    // Only the chosen mutation goes out.
+    expect(
+      page.environment.mock
+        .getAllOperations()
+        .map((op) => op.request.node.params.name)
+        .filter((name) => name.includes('CreateModal')),
+    ).toEqual([mutation.request.node.params.name]);
     expect(
       dialog.getByText('qwen3, appAddress.FirstPortOfRevision'),
     ).toBeInTheDocument();
@@ -778,9 +896,21 @@ describe('AppAddressDetailPage', () => {
     ];
     await answerToken(page.environment, mutation);
     expect(await screen.findByText('secret-token')).toBeInTheDocument();
-    expect(
-      JSON.stringify(page.environment.getStore().getSource().toJSON()),
-    ).not.toContain('secret-token');
+    // The token text is in its dialog and nowhere else.
+    const kept = () =>
+      [
+        window.location.href,
+        JSON.stringify(page.location()),
+        JSON.stringify({ ...localStorage }),
+        JSON.stringify({ ...sessionStorage }),
+        JSON.stringify(page.environment.getStore().getSource().toJSON()),
+        inspect(
+          consoleSpies.flatMap((spy) => spy.mock.calls),
+          { depth: Infinity },
+        ),
+      ].join('\n');
+    expect(kept()).not.toContain('secret-token');
+    expect(document.body.innerHTML.split('secret-token')).toHaveLength(2);
     await resolvePending(
       page.environment,
       'AppAddressAccessTokensTabQuery',
@@ -799,23 +929,56 @@ describe('AppAddressDetailPage', () => {
     await waitFor(() =>
       expect(screen.queryByText('secret-token')).not.toBeInTheDocument(),
     );
+    expect(kept()).not.toContain('secret-token');
+    consoleSpies.forEach((spy) => spy.mockRestore());
   });
 
-  it('keeps the dialog with the reason when issuing is refused', async () => {
-    const { page, dialog, mutation } = await issue();
+  it.each(['shared' as const, 'personal' as const])(
+    'keeps the dialog with the reason when a %s token is refused',
+    async (usage) => {
+      const { page, dialog, mutation } = await issue({}, usage);
 
-    await act(async () => {
-      page.environment.mock.reject(
-        mutation,
-        new Error('the deployment is being terminated'),
-      );
-    });
+      await act(async () => {
+        page.environment.mock.reject(
+          mutation,
+          new Error('the deployment is being terminated'),
+        );
+      });
 
-    expect(
-      await dialog.findByText(/the deployment is being terminated/),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-  });
+      expect(
+        await dialog.findByText(/the deployment is being terminated/),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    },
+  );
+
+  // HTTP 200 with `errors`: a null root field, or no data at all.
+  it.each([
+    ['shared' as const, 'createIngressAccessToken', true],
+    ['shared' as const, 'createIngressAccessToken', false],
+    ['personal' as const, 'createMyIngressAccessToken', true],
+    ['personal' as const, 'createMyIngressAccessToken', false],
+  ])(
+    'keeps the dialog when a %s token answers errors (%s, null field: %s)',
+    async (usage, field, hasData) => {
+      const { page, dialog, mutation } = await issue({}, usage);
+
+      await act(async () => {
+        page.environment.mock.resolve(mutation, {
+          data: hasData ? { [field]: null } : null,
+          errors: [{ message: 'the deployment is being terminated' }],
+        } as unknown as Parameters<typeof page.environment.mock.resolve>[1]);
+      });
+
+      expect(
+        await dialog.findByText(/the deployment is being terminated/),
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+      expect(
+        screen.queryByText('appAddress.TokenCreated'),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it.each(['2000-01-01', '2999-01-01'])(
     'does not issue with the custom expiry %s',
