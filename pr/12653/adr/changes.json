@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "feat/gh-11969-app-address-tokens",
   "baseSha": "372081c339e55c0f7c553e722a2db35353639e7c",
-  "headSha": "5704cdbeb0c0918952b861b055436eaa510b99e0",
+  "headSha": "2e68ff20f5fa4f60da3ecdbfd6604fbbfd1551e2",
   "adrs": [
     {
       "id": "0021",
