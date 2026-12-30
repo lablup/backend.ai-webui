@@ -148,7 +148,7 @@ test(
     const image = await pinFirstImage(screen, browser);
     await imageSnapshots.capture(image.imageId);
     const original = await servicePorts(browser, image.imageId);
-    // ManageAppsModal writes the apps into an existing service-ports label only.
+    // The row count and the restore below need an existing service-ports label.
     expect(original).toBeTruthy();
     const added = {
       app: `e2e-agent-app-${Date.now() % 100000}`,

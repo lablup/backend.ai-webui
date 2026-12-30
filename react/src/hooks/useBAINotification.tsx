@@ -63,7 +63,7 @@ interface BAINotificationArgs {
 // Helper type to ensure promise and onChange.resolved have matching types
 type BackgroundTaskConfig<T> = {
   taskId?: string;
-  percent?: number;
+  percent?: number | null;
   status: 'pending' | 'rejected' | 'resolved';
   onChange?: {
     pending?:
@@ -100,7 +100,7 @@ export interface NotificationState<T = any> extends BAINotificationArgs {
   to?: To;
   open?: boolean;
   icon?: 'folder';
-  node?: BAINodeNotificationItemFragment$key;
+  nodeFrgmt?: BAINodeNotificationItemFragment$key;
   backgroundTask?: BackgroundTaskConfig<T>;
   extraDescription?: ReactNode | null;
   onCancel?: (() => void) | null;
@@ -114,7 +114,7 @@ export interface NotificationState<T = any> extends BAINotificationArgs {
       label: string;
       status:
         'idle' | 'pending' | 'resolved' | 'rejected' | 'warned' | 'cancelled';
-      progress?: number;
+      progress?: number | null;
     }>;
     overallStatus:
       'idle' | 'running' | 'completed' | 'failed' | 'warned' | 'cancelled';
@@ -215,13 +215,13 @@ export const BAINotificationStackHost: React.FC = () => {
         : t('notification.SeeDetail')),
     cancelText: t('button.Cancel'),
     retryText: t('button.Retry'),
-    // `node` and `multiStep` render a complete notice of their own (folder /
+    // `nodeFrgmt` and `multiStep` render a complete notice of their own (folder /
     // session link, status tag, step list), so they take the body outright.
     renderContent: (notification) =>
-      notification.node ? (
+      notification.nodeFrgmt ? (
         <BAINodeNotificationItem
           notification={notification}
-          nodeFrgmt={notification.node}
+          nodeFrgmt={notification.nodeFrgmt}
         />
       ) : notification.multiStep ? (
         <Suspense fallback={null}>
@@ -235,7 +235,7 @@ export const BAINotificationStackHost: React.FC = () => {
     // Only the general notice needs the disclosure wired here — the two
     // renderers above draw their own `extraDescription`.
     renderExtra: (notification) =>
-      notification.node || notification.multiStep
+      notification.nodeFrgmt || notification.multiStep
         ? null
         : notification.extraDescription,
   });
@@ -267,6 +267,27 @@ export const useBAINotificationEffect = () => {
   const listeningTaskIdsRef = useRef<(string | undefined)[]>([]);
   const listeningPromiseKeysRef = useRef<NotificationState['key'][]>([]);
   const { upsertNotification } = useSetBAINotification();
+
+  const notifyConnectionLost = useEffectEvent(
+    (notification: NotificationState) => {
+      // Runs the caller's `onChange.rejected`, which releases its pending UI.
+      upsertNotification({
+        key: notification.key,
+        backgroundTask: { status: 'rejected' },
+        duration: CLOSING_DURATION,
+        open: true,
+        skipDesktopNotification: notification.skipDesktopNotification,
+      });
+      // Its text says the task failed, which is not known here.
+      upsertNotification(
+        {
+          key: notification.key,
+          description: t('notification.TaskConnectionLost'),
+        },
+        { skipOverrideByStatus: true },
+      );
+    },
+  );
 
   // Desktop mirror. A side effect, so it stays out of the render path: it
   // fires once per key, the first time that key asks to be shown.
@@ -448,6 +469,13 @@ export const useBAINotificationEffect = () => {
               open: true,
               skipDesktopNotification: notification.skipDesktopNotification,
             });
+          },
+          onConnectionLost: () => {
+            listeningTaskIdsRef.current = _.without(
+              listeningTaskIdsRef.current,
+              notification.backgroundTask?.taskId,
+            );
+            notifyConnectionLost(notification);
           },
         };
 

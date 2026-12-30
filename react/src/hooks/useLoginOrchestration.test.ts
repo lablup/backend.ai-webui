@@ -26,10 +26,7 @@ import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
-import {
-  INTENTIONAL_LOGOUT_FLAG,
-  SERVER_LOGOUT_FAILED_FLAG,
-} from './useLogout';
+import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
 import {
   configLoadedState,
   autoLogoutState,
@@ -332,22 +329,6 @@ describe('useLoginOrchestration - intentional logout flag', () => {
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBeNull();
   });
 
-  it('warns once that the server session may be active when the server logout failed', async () => {
-    sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
-    sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
-    const events: CustomEvent[] = [];
-    const onNotification = (e: Event) => events.push(e as CustomEvent);
-    document.addEventListener('add-bai-notification', onNotification);
-
-    const { options } = await renderOrchestrationHook(true, false);
-
-    document.removeEventListener('add-bai-notification', onNotification);
-    expect(options.onOpen).toHaveBeenCalledTimes(1);
-    expect(events).toHaveLength(1);
-    expect(events[0].detail.type).toBe('warning');
-    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
-  });
-
   it('proceeds with normal login flow when INTENTIONAL_LOGOUT_FLAG is absent', async () => {
     // No flag set
     const { options } = await renderOrchestrationHook(true, false);
@@ -471,6 +452,18 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     expect(options.onLogoutSession).toHaveBeenCalled();
     expect(options.onOpen).toHaveBeenCalled();
     expect(options.onLogin).not.toHaveBeenCalled();
+  });
+
+  it('shows the login panel when the stale session cannot be logged out', async () => {
+    backendaiOptions.set('last_window_close_time', Date.now() / 1000 - 10);
+
+    const { options } = await renderOrchestrationHook(true, true, {
+      onCheckLogin: vi.fn().mockResolvedValue(true),
+      onLogoutSession: vi.fn().mockRejectedValue(new Error('unreachable')),
+    });
+
+    expect(options.onOpen).toHaveBeenCalledTimes(1);
+    expect(options.onBlock).not.toHaveBeenCalled();
   });
 
   it('silently re-logs in when window was closed recently (< 3s ago)', async () => {

@@ -35,6 +35,8 @@ import {
   isDeploymentInStoppedCategory,
   useFetchKey,
   useMutationWithPromise,
+  useErrorMessageResolver,
+  useRefreshedLazyLoadQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
@@ -147,6 +149,7 @@ const DeploymentAutoScalingCardContent: React.FC<
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
 
@@ -239,7 +242,7 @@ const DeploymentAutoScalingCardContent: React.FC<
   );
 
   const { prometheusQueryPresets } =
-    useLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
+    useRefreshedLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
       graphql`
         query DeploymentAutoScalingCardPresetsQuery($limit: Int!) {
           prometheusQueryPresets(limit: $limit) {
@@ -430,7 +433,7 @@ const DeploymentAutoScalingCardContent: React.FC<
             .catch((error) => {
               const errors = Array.isArray(error) ? error : [error];
               for (const err of errors) {
-                message.error(err?.message || t('dialog.ErrorOccurred'));
+                message.error(getErrorMessage(err, t('dialog.ErrorOccurred')));
               }
             });
         }}

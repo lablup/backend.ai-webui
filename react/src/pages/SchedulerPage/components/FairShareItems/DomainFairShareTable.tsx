@@ -55,7 +55,8 @@ const isEnableSorter = (key: string) => {
 };
 
 interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
-  domainFairShareNodeFragment: DomainFairShareTableFragment$key | null;
+  domainFairShareNodeFrgmt: DomainFairShareTableFragment$key | null;
+  allowedDomainNames: ReadonlyArray<string>;
   selectedRows: Array<DomainFairShare>;
   onRowSelect: (
     selectedRowKeys: React.Key[],
@@ -66,7 +67,8 @@ interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
 }
 
 const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
-  domainFairShareNodeFragment,
+  domainFairShareNodeFrgmt,
+  allowedDomainNames,
   selectedRows,
   onRowSelect,
   onOpenWeightSetting,
@@ -122,7 +124,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
         ...UsageBucketModal_DomainFragment
       }
     `,
-    domainFairShareNodeFragment,
+    domainFairShareNodeFrgmt,
   );
 
   const columns: BAIColumnsType<DomainFairShare> = [
@@ -135,7 +137,10 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
       render: (_name, record) => (
         <BAINameActionCell
           icon={
-            <DomainResourceGroupWarningIcon domainFairShareFrgmt={record} />
+            <DomainResourceGroupWarningIcon
+              domainFairShareFrgmt={record}
+              allowedDomainNames={allowedDomainNames}
+            />
           }
           title={record?.domain?.basicInfo?.name || '-'}
           onTitleClick={() =>

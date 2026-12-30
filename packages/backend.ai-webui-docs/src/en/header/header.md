@@ -34,6 +34,7 @@ switching you to another project.
 If you do not belong to any project, the page shows
 `No accessible projects.` together with
 `Ask your administrator to grant you access to a project.`
+The project selector is disabled and its list does not open.
 
 :::note
 The project selector is not shown on the administration pages under
@@ -57,6 +58,14 @@ time in `HH:mm:ss` format (or includes a day count if longer than 24 hours).
 
 Click the extend button (repeat icon) next to the timer to reset the session
 expiration and extend your login session.
+
+In one browser, all tabs of the same login session show the same remaining time.
+When you extend the session in one tab, the timers in the other tabs are updated
+too. When you log out in one tab, the other tabs show the
+`Your login session has expired.` screen.
+
+Opening a new tab or reloading the page while the timer is still running does
+not extend the session. To extend it, click the extend button.
 
 :::note
 The login session timer is only visible when the server supports login session
@@ -158,7 +167,8 @@ On smaller screens, the top bar adjusts its layout for better usability. When
 the screen width is narrow, the sidebar toggle is replaced with a menu icon
 button in the top bar. The user's display name may also be hidden, showing only
 the avatar icon for the user menu. The project label text is hidden on very
-small screens.
+small screens. The display mode and help buttons also leave the top bar; use
+the `Dark mode` / `Light mode` and `Help` items in the user menu instead.
 
 <a id="user-menu"></a>
 
@@ -202,7 +212,9 @@ Each item has the following meaning. Enter the desired value and click the
 `Update` button to update your information.
 
 - **Full Name**: User's name (up to 64 characters).
-- **New password**: New password (8 characters or more containing at least 1
+- **Original password**: Your current password. Required when you enter a new
+  password.
+- **New Password**: New password (8 characters or more containing at least 1
   alphabet, number, and symbol). Click the eye icon to reveal the input.
 - **New password (again)**: Re-enter the new password for confirmation.
 - **Allowed client IPs**: Restrict login access to specific IP addresses or CIDR
@@ -212,6 +224,10 @@ Each item has the following meaning. Enter the desired value and click the
   list does not include your current IP, a warning is shown.
 - **2FA Enabled**: Enable or disable two-factor authentication. When enabled,
   you must enter an OTP code at login.
+
+If you entered a new password, a confirmation dialog appears when you click the
+`Update` button. After you confirm, your password is changed and you are logged
+out. Log in again with the new password.
 
 :::note
 Depending on the plugin settings, the `2FA Enabled` field might not be visible.

@@ -38,7 +38,7 @@ const ConfigurationsSettingList = () => {
   const { t } = useTranslation();
   const [isOpenOverlayNetworkModal, { toggle: toggleOverlayNetworkModal }] =
     useToggle(false);
-  const [isOpenSchedulerModal, { toggle: toggleSchedulerModal }] =
+  const [isOpenSchedulerModal, { set: setIsOpenSchedulerModal }] =
     useToggle(false);
   const [isOpenOpenIDModal, { toggle: toggleOpenIDModal }] = useToggle(false);
 
@@ -127,7 +127,7 @@ const ConfigurationsSettingList = () => {
             <Button
               icon={<Settings size="1em" />}
               label={t('settings.Config')}
-              onClick={toggleSchedulerModal}
+              onClick={() => setIsOpenSchedulerModal(true)}
             />
           ),
           showResetButton: false,
@@ -458,7 +458,7 @@ const ConfigurationsSettingList = () => {
       />
       <BAIUnmountAfterClose>
         <SchedulerSettingModal
-          onRequestClose={toggleSchedulerModal}
+          onRequestClose={() => setIsOpenSchedulerModal(false)}
           open={isOpenSchedulerModal}
         />
       </BAIUnmountAfterClose>

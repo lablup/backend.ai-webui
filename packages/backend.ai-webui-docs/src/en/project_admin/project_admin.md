@@ -26,9 +26,11 @@ Because project-admin authority is re-evaluated per selected project, the pages 
 
 <a id="set-project-admin"></a>
 
+<a id="project-admin-set-project-admin"></a>
+
 ## Set Project Admin
 
-Superadmins can grant and revoke project admin for one or more users in a single place through the **Set Project Admin** modal, launched from the **Project** admin page (**Users → Project**).
+Superadmins can grant and revoke project admin for one or more users in a single place through the **Set Project Admin** modal on the **Projects** page. To open the page, choose **Switch to Admin Console** in the user menu, then click **Projects** in the sidebar.
 
 On each project row, click the **Set Project Admin** button to open the modal.
 
@@ -52,7 +54,7 @@ The modal shows two alerts you should read before assigning or revoking:
 
 Next to the modal title, the **View RBAC permissions** icon opens the RBAC Management page with the project's `role_project_<project_id>_admin` role pre-filtered and its detail drawer open, so you can inspect the underlying role. For more on that role, see [Grant Project Admin authority](#grant-project-admin) in the RBAC Management chapter.
 
-When you add several users at once, any that fail are surfaced through an error notification that includes the number of users that could not be assigned; the users that succeeded are still granted.
+When you add several users at once and some of them fail, an error modal lists each failed user with an error message; the users that succeeded are still granted. Only the failed users remain selected, so you can click **Add** again to retry just those.
 
 <a id="the-project-admin-sidebar"></a>
 
@@ -93,7 +95,7 @@ The **Users** page lists every user who belongs to the currently selected projec
 The page provides the following controls:
 
 - **Active / Inactive** segmented control: Toggle between active and inactive users. Active is selected by default.
-- **Property filter**: Filter the list by E-Mail, ID, Username, Role, or Created At.
+- **Property filter**: Filter the list by Email, ID, Username, Role, or Created At.
 
 The Users page is **read-only** for project admins. There are no create, edit, or deactivate actions on this page — those operations are reserved for superadmins on the system-wide Users page in the [Admin Features](#admin-menus) chapter.
 
@@ -116,7 +118,7 @@ The page provides the following controls:
 - **Running / Finished** segmented control: Toggle between currently running sessions and sessions that have already finished.
 - **Property filter and sorting**: Filter the list by ID, Session Name, or Owner. The Owner value is picked from a searchable dropdown of user accounts rather than typed as a UUID, and the resulting filter tag shows the account's email address. Click a sortable column header to sort the table.
 
-Sessions take key-value labels as well: use a session's **Edit labels** action, or select several sessions and click **Add labels** to label them in bulk.
+On servers that support session labels, sessions take key-value labels as well: use a session's **Edit labels** action, or select several sessions and click **Add labels** to label them in bulk.
 
 ### Terminate sessions
 

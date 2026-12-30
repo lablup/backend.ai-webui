@@ -10,6 +10,7 @@ import { useIsCurrentProjectAdmin } from '../../hooks/useCurrentUserProjectRoles
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import DashboardPanelContent from './DashboardPanelContent';
 import DashboardPreviewMark from './DashboardPreviewMark';
+import { forgetShownRange, panelRefreshId } from './DashboardRefreshContext';
 import PanelFrame from './PanelFrame';
 import { PanelHeaderSettingsContext } from './PanelSettingsHeaderControls';
 import {
@@ -75,10 +76,16 @@ import {
   useDashboardBoards,
   type DashboardBoardsState,
 } from './useDashboardBoards';
-import { BAIBoardItemErrorBoundary, type BAIBoardItem } from 'backend.ai-ui';
+import {
+  BAIBoardItemErrorBoundary,
+  BAISkeleton,
+  type BAIBoardItem,
+} from 'backend.ai-ui';
 import { useAtom } from 'jotai';
 import * as _ from 'lodash-es';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useRelayEnvironment } from 'react-relay';
 
 /** Where a board is kept. The next storage backend replaces `useBoardStore`, nothing else. */
 type BoardStore = (
@@ -189,6 +196,7 @@ export const useDashboardBoard = ({
   draftActions,
 }: UseDashboardBoardOptions): UseDashboardBoardResult => {
   const { t } = useTranslation();
+  const relayEnvironment = useRelayEnvironment();
   const role = useCurrentUserRole();
   const isProjectAdmin = useIsCurrentProjectAdmin();
   const loginConfig = useEffectiveLoginConfig();
@@ -394,21 +402,31 @@ export const useDashboardBoard = ({
                     settings: effective,
                   })}
                 >
-                  <Component
-                    panel={viewPanel}
-                    queryRefs={queryRefs}
-                    onChangeFilter={(filter) =>
-                      save(updatePanel(board, panel.id, { filter }))
+                  <Suspense
+                    fallback={
+                      <PanelFrame
+                        title={t(panelTitleKey(definition, role, page))}
+                      >
+                        <BAISkeleton />
+                      </PanelFrame>
                     }
-                    onChangeSettings={(patch) =>
-                      save(
-                        updatePanel(board, panel.id, {
-                          settings: mergeSettings(panel.settings, patch),
-                        }),
-                      )
-                    }
-                    {...state}
-                  />
+                  >
+                    <Component
+                      panel={viewPanel}
+                      queryRefs={queryRefs}
+                      onChangeFilter={(filter) =>
+                        save(updatePanel(board, panel.id, { filter }))
+                      }
+                      onChangeSettings={(patch) =>
+                        save(
+                          updatePanel(board, panel.id, {
+                            settings: mergeSettings(panel.settings, patch),
+                          }),
+                        )
+                      }
+                      {...state}
+                    />
+                  </Suspense>
                 </DetailLinkContext.Provider>
               )}
             </DashboardPanelContent>,
@@ -428,6 +446,9 @@ export const useDashboardBoard = ({
         key={`${viewLegacyPanel.panelType}:${JSON.stringify(viewLegacyPanel.descriptor)}`}
         title={resolvePanelTitle(viewLegacyPanel.descriptor, t)}
         status="error"
+        onError={() =>
+          forgetShownRange(relayEnvironment, panelRefreshId(viewPanel.id))
+        }
       >
         <DashboardPanelContent
           panel={viewPanel}

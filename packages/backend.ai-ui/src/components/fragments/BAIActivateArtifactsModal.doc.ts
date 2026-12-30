@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Confirmation modal for putting one or more deactivated artifacts back into service on the Reservoir page. It reads a plural `BAIActivateArtifactsModalArtifactsFragment` on `Artifact` (selecting `id`, `entityId` and `name`), so the caller spreads that fragment on the artifact rows it selects from and passes the selected array as `selectedArtifactsFragment`. Confirming runs the `partialBulkRestoreArtifacts` mutation over the `entityId`s of that array. When every artifact is activated it shows a success message; when any fail (or the request itself is rejected, which counts every artifact as failed) it shows an error message with the count and lists the failed artifacts with their reasons in BAIBulkErrorModal. Either way it calls `onOk` once the request settles, passing the Relay ids of the failed artifacts. Its content is wrapped in BAIUnmountAfterClose so it unmounts once the modal has closed; remaining props go to BAIModal, but `onOk`, `onCancel`, `okText` and `okButtonProps` are applied after the spread and cannot be overridden.',
+      'Confirmation modal for putting one or more deactivated artifacts back into service on the Reservoir page. It reads a plural `BAIActivateArtifactsModalArtifactsFragment` on `Artifact` (selecting `id`, `entityId` and `name`), so the caller spreads that fragment on the artifact rows it selects from and passes the selected array as `selectedArtifactsFrgmt`. Confirming runs the `partialBulkRestoreArtifacts` mutation over the `entityId`s of that array. When every artifact is activated it shows a success message; when any fail (or the request itself is rejected, which counts every artifact as failed) it shows an error message with the count and lists the failed artifacts with their reasons in BAIBulkErrorModal. Either way it calls `onOk` once the request settles, passing the Relay ids of the failed artifacts. Its content is wrapped in BAIUnmountAfterClose so it unmounts once the modal has closed; remaining props go to BAIModal, but `onOk`, `onCancel`, `okText` and `okButtonProps` are applied after the spread and cannot be overridden.',
     bestPractices: [
       {
         guidance: true,
@@ -47,7 +47,7 @@ export const docs = {
   },
   props: [
     {
-      name: 'selectedArtifactsFragment',
+      name: 'selectedArtifactsFrgmt',
       type: 'BAIActivateArtifactsModalArtifactsFragment$key',
       description:
         'Plural fragment reference for the artifacts to activate. Its `entityId`s become the `partialBulkRestoreArtifacts` input and its `name` drives the confirmation copy; an empty array renders the plural message with a count of 0.',
@@ -71,7 +71,7 @@ export const docs = {
       label: 'Activating the selected artifacts on the Reservoir page',
       code: `<BAIActivateArtifactsModal
   open={!!selectedRestoreArtifacts.length}
-  selectedArtifactsFragment={selectedRestoreArtifacts}
+  selectedArtifactsFrgmt={selectedRestoreArtifacts}
   onCancel={() => setSelectedRestoreArtifacts([])}
   onOk={(_e, failedArtifactIds) => {
     updateFetchKey();

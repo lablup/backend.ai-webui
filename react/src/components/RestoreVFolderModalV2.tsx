@@ -13,7 +13,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
 import { commitMutation } from 'relay-runtime';
@@ -24,12 +24,12 @@ interface RestoreVFolderModalV2Props extends Omit<
 > {
   /** App-level contract, kept: consumers outside this area use it. */
   open?: boolean;
-  vfolderFrgmts?: RestoreVFolderModalV2Fragment$key;
+  vfolderNodesFrgmt?: RestoreVFolderModalV2Fragment$key;
   onRequestClose?: (success: boolean) => void;
 }
 
 const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
-  vfolderFrgmts,
+  vfolderNodesFrgmt,
   onRequestClose,
   ...baiModalProps
 }) => {
@@ -37,7 +37,6 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();
   const environment = useRelayEnvironment();
-  const [isRestoring, setIsRestoring] = useState(false);
 
   const vfolders = useFragment(
     graphql`
@@ -49,7 +48,7 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
         }
       }
     `,
-    vfolderFrgmts,
+    vfolderNodesFrgmt,
   );
 
   // TODO: replace this fan-out with a single bulk mutation once the manager
@@ -87,7 +86,6 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
       title={t('data.folders.Restore')}
       maskClosable={false}
       okText={t('data.folders.Restore')}
-      confirmLoading={isRestoring}
       onOk={() => {
         const promises = _.map(vfolders, (vfolder) =>
           restoreSingle(vfolder.entityId).catch((error) => {
@@ -99,9 +97,7 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
             return Promise.reject(error);
           }),
         );
-        setIsRestoring(true);
-        Promise.allSettled(promises).then((results) => {
-          setIsRestoring(false);
+        return Promise.allSettled(promises).then((results) => {
           const success = results.every(
             (result) => result.status === 'fulfilled',
           );

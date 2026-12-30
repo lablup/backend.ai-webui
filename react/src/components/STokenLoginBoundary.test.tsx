@@ -31,6 +31,10 @@ import {
   createBackendAIClient,
   tokenLogin,
 } from '../helper/loginSessionAuth';
+import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import * as endpointModule from '../hooks/useResolvedApiEndpoint';
 import { initializeConfigOnce } from '../hooks/useWebUIConfig';
 import {
@@ -38,6 +42,7 @@ import {
   type STokenLoginError,
 } from './STokenLoginBoundary';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import fs from 'fs';
 import { Provider as JotaiProvider, createStore } from 'jotai';
 import path from 'path';
@@ -51,6 +56,12 @@ import { vi, type Mock, type MockedFunction } from 'vitest';
 vi.mock('./DefaultProviders', () => ({
   __esModule: true,
   jotaiStore: { get: () => null, set: () => {} },
+}));
+
+const messageMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('../app-shim', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../app-shim')>()),
+  App: { useApp: () => ({ message: messageMock }) },
 }));
 
 vi.mock('../hooks/useWebUIConfig', async () => {
@@ -176,6 +187,9 @@ const renderBoundary = (
   );
 };
 
+// Exposed by Vitest's jsdom environment.
+declare const jsdom: { reconfigure: (settings: { url: string }) => void };
+
 // ---------------------------------------------------------------------------
 // Event spy
 // ---------------------------------------------------------------------------
@@ -187,6 +201,7 @@ const connectedEventHandler = () => {
 
 beforeEach(() => {
   connectedEventCount = 0;
+  localStorage.clear();
   document.addEventListener('backend-ai-connected', connectedEventHandler);
   setEndpoint('https://api.example.com');
   mockedCreateBackendAIClient.mockImplementation(() => ({
@@ -216,6 +231,16 @@ describe('STokenLoginBoundary', () => {
     });
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(tokenLogin).toHaveBeenCalledTimes(1);
+  });
+
+  test('leaves the sToken cookie in place after the login succeeds', async () => {
+    jsdom.reconfigure({ url: 'https://webui.example/' });
+    renderBoundary({ sToken: 'a/b=c+d' });
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(document.cookie).toContain('sToken=a%2Fb%3Dc%2Bd');
   });
 
   test('dispatches backend-ai-connected exactly once on success', async () => {
@@ -387,6 +412,48 @@ describe('STokenLoginBoundary', () => {
     expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 
+  test('ends a session whose logout was not confirmed before the login check', async () => {
+    markLogoutUnconfirmed('https://api.example.com');
+    const logout = vi.fn().mockResolvedValue(undefined);
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: { ...buildFakeClient(), logout },
+      clientConfig: {},
+    }));
+    renderBoundary({});
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(logout.mock.invocationCallOrder[0]).toBeLessThan(
+      mockedProbeLoginSession.mock.invocationCallOrder[0],
+    );
+    expect(mockedTokenLogin).toHaveBeenCalledTimes(1);
+    expect(isLogoutUnconfirmed('https://api.example.com')).toBe(false);
+  });
+
+  test('offers a retry while that logout still fails', async () => {
+    markLogoutUnconfirmed('https://api.example.com');
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: {
+        ...buildFakeClient(),
+        logout: vi.fn().mockRejectedValue(new Error('unreachable')),
+      },
+      clientConfig: {},
+    }));
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'server-unreachable' }),
+      );
+    });
+    expect(mockedProbeLoginSession).not.toHaveBeenCalled();
+    expect(mockedTokenLogin).not.toHaveBeenCalled();
+    expect(isLogoutUnconfirmed('https://api.example.com')).toBe(true);
+  });
+
   test('offers a retry instead of token_login when the live session has no user', async () => {
     const incomplete = new LoginBootstrapIncompleteError('resolver failed');
     mockedProbeLoginSession.mockRejectedValueOnce(incomplete);
@@ -547,5 +614,72 @@ describe('STokenLoginBoundary source', () => {
     expect(stripped).not.toMatch(/window\.history/);
     expect(stripped).not.toMatch(/document\.location/);
     expect(stripped).not.toMatch(/\bURLSearchParams\b/);
+  });
+});
+
+describe('Copy error details over plain HTTP', () => {
+  const copied: [type: string, text: string][] = [];
+  const execCommand = vi.fn();
+
+  beforeEach(() => {
+    copied.length = 0;
+    execCommand.mockImplementation(() => {
+      // The browser fires `copy` on the selection; record what is written to it.
+      const event = Object.assign(new Event('copy'), {
+        clipboardData: {
+          clearData: () => {},
+          setData: (type: string, text: string) => copied.push([type, text]),
+        },
+      });
+      document.getSelection()?.anchorNode?.dispatchEvent(event);
+      return true;
+    });
+    // Plain HTTP: the browser offers no `navigator.clipboard`.
+    vi.stubGlobal('navigator', { ...navigator, clipboard: undefined });
+    vi.stubGlobal('prompt', vi.fn());
+    Object.defineProperty(document, 'execCommand', {
+      value: execCommand,
+      configurable: true,
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(document, 'execCommand');
+  });
+
+  const clickCopy = async () => {
+    renderBoundary({ sToken: '' });
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'sTokenLoginBoundary.CopyErrorDetails',
+      }),
+    );
+  };
+
+  test('copies the details and says so', async () => {
+    await clickCopy();
+
+    expect(copied).toHaveLength(1);
+    expect(copied[0][0]).toBe('text/plain');
+    expect(JSON.parse(copied[0][1])).toEqual({
+      kind: 'missing-token',
+      cause: null,
+    });
+    expect(messageMock.success).toHaveBeenCalledWith(
+      'sTokenLoginBoundary.ErrorDetailsCopied',
+    );
+    expect(messageMock.error).not.toHaveBeenCalled();
+  });
+
+  test('says the copy failed when the browser refuses it', async () => {
+    execCommand.mockReturnValue(false);
+    await clickCopy();
+
+    expect(execCommand).toHaveBeenCalledWith('copy');
+    expect(messageMock.error).toHaveBeenCalledWith(
+      'sTokenLoginBoundary.ErrorDetailsCopyFailed',
+    );
+    expect(messageMock.success).not.toHaveBeenCalled();
   });
 });

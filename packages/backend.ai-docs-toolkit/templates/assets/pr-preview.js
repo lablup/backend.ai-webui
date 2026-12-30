@@ -1089,7 +1089,7 @@
 
     for (const p of summary.pages) {
       const a = document.querySelector(
-        `.doc-sidebar-nav a[href="./${p.slug}.html"]`,
+        `.doc-sidebar-groups a[href="./${p.slug}.html"]`,
       );
       if (!a) continue;
       a.appendChild(

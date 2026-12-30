@@ -27,9 +27,9 @@ import * as _ from 'lodash-es';
 import { parseAsString, useQueryState } from 'nuqs';
 import {
   useDeferredValue,
-  useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +48,16 @@ export const UserSessionsMetricsQuery = graphql`
   }
 `;
 
+const WIDE_VIEWPORT_QUERY = '(min-width: 2161px)';
+
+const subscribeToWideViewport = (onChange: () => void) => {
+  const mediaQuery = window.matchMedia(WIDE_VIEWPORT_QUERY);
+  mediaQuery.addEventListener('change', onChange);
+  return () => mediaQuery.removeEventListener('change', onChange);
+};
+
+const getIsWideViewport = () => window.matchMedia(WIDE_VIEWPORT_QUERY).matches;
+
 interface UserSessionsMetricsProps {
   queryRef: PreloadedQuery<UserSessionsMetricsQueryType>;
   onReload: (
@@ -60,6 +70,8 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
   queryRef,
   onReload,
 }) => {
+  // Reads the current time during render, which the compiler would cache.
+  'use no memo';
   const { t } = useTranslation();
 
   const [usageFetchKey, updateUsageFetchKey] = useUpdatableState('first');
@@ -72,7 +84,8 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
     'endDate',
     parseAsString.withDefault(dayjs().format('YYYY-MM-DD 23:59:59')),
   );
-  const userInfo = useCurrentUserInfo();
+  const [userInfo] = useCurrentUserInfo();
+  const userId = userInfo?.uuid ?? '';
   const dayDiff = dayjs(endDate).diff(dayjs(startDate), 'day');
 
   const { container_utilization_metric_metadata } =
@@ -81,7 +94,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
       useDeferredValue(queryRef),
     );
 
-  // eslint-disable-next-line bai/no-manual-memoization -- dependency of initialBoardItems, which must keep its identity
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of defaultBoardItems, which must keep its identity
   const sortedMetricMetadata = useMemo(() => {
     const metrics = container_utilization_metric_metadata?.metric_names || [];
 
@@ -127,34 +140,32 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
     return [...cpuUtil, ...memory, ...sortedAccelMetrics, ...sortedRest];
   }, [container_utilization_metric_metadata?.metric_names]);
 
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  // Not Astryx `useMediaQuery`: it reports `false` on the first render (ADR 0020 R3).
+  const isWideViewport = useSyncExternalStore(
+    subscribeToWideViewport,
+    getIsWideViewport,
+  );
 
   const [localStorageBoardItems, setLocalStorageBoardItems] =
     useBAISettingUserState('session_metrics_board_items');
 
-  const tooltip: Record<string, React.ReactNode> = {
-    cpu_util: newLineToBrElement(t('statistics.description.CPUUtilization')),
-    net_rx: newLineToBrElement(t('statistics.description.NetworkRx')),
-    net_tx: newLineToBrElement(t('statistics.description.NetworkTx')),
-  };
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of defaultBoardItems, which must keep its identity
+  const tooltip: Record<string, React.ReactNode> = useMemo(
+    () => ({
+      cpu_util: newLineToBrElement(t('statistics.description.CPUUtilization')),
+      net_rx: newLineToBrElement(t('statistics.description.NetworkRx')),
+      net_tx: newLineToBrElement(t('statistics.description.NetworkTx')),
+    }),
+    [t],
+  );
 
   // eslint-disable-next-line bai/no-manual-memoization -- identity drives the render-phase board reset below; a new array each render loops
-  const initialBoardItems = useMemo(() => {
-    const defaultBoardItem: Array<BAIBoardItem> = _.map(
-      sortedMetricMetadata,
-      (metric) => ({
+  const defaultBoardItems = useMemo(
+    (): Array<BAIBoardItem> =>
+      _.map(sortedMetricMetadata, (metric) => ({
         id: metric,
         rowSpan: 3,
-        columnSpan: windowWidth > 2160 ? 3 : 2,
+        columnSpan: isWideViewport ? 3 : 2,
         data: {
           content: (
             <SessionMetricGraph
@@ -163,7 +174,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
                 startDate: dayjs(startDate).unix().toString(),
                 endDate: dayjs(endDate).unix().toString(),
                 metricName: metric,
-                userId: userInfo[0]?.uuid ?? '',
+                userId,
                 dayDiff: dayDiff,
               }}
               fetchKey={usageFetchKey}
@@ -171,40 +182,36 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
             />
           ),
         },
-      }),
+      })),
+    [
+      sortedMetricMetadata,
+      startDate,
+      endDate,
+      usageFetchKey,
+      dayDiff,
+      isWideViewport,
+      userId,
+      tooltip,
+    ],
+  );
+
+  const [boardItems, setBoardItems] = useState<Array<BAIBoardItem>>([]);
+  const [prevDefaultBoardItems, setPrevDefaultBoardItems] =
+    useState<Array<BAIBoardItem>>();
+  // The stored layout is applied only when the content changes: saving a move or
+  // a resize must not replace the items the user just arranged.
+  if (prevDefaultBoardItems !== defaultBoardItems) {
+    setPrevDefaultBoardItems(defaultBoardItems);
+    setBoardItems(
+      localStorageBoardItems
+        ? filterOutEmpty(
+            _.map(localStorageBoardItems, (item) => {
+              const defaultItem = _.find(defaultBoardItems, { id: item.id });
+              return defaultItem ? { ...item, data: defaultItem.data } : null;
+            }),
+          )
+        : defaultBoardItems,
     );
-
-    if (localStorageBoardItems) {
-      const boardItemsWithContent = _.map(localStorageBoardItems, (item) => {
-        const initialItem = _.find(
-          defaultBoardItem,
-          (defaultItem) => defaultItem.id === item.id,
-        );
-        return initialItem ? { ...item, data: initialItem.data } : null;
-      });
-
-      return filterOutEmpty(boardItemsWithContent);
-    }
-
-    return defaultBoardItem;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    sortedMetricMetadata,
-    startDate,
-    endDate,
-    usageFetchKey,
-    dayDiff,
-    windowWidth,
-  ]);
-
-  const [boardItems, setBoardItems] =
-    useState<Array<BAIBoardItem>>(initialBoardItems);
-
-  const [prevInitialBoardItems, setPrevInitialBoardItems] =
-    useState(initialBoardItems);
-  if (prevInitialBoardItems !== initialBoardItems) {
-    setPrevInitialBoardItems(initialBoardItems);
-    setBoardItems(initialBoardItems);
   }
 
   return (
@@ -304,7 +311,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
               const resizedItemId = event.detail.resizedItem.id;
               changedItems = changedItems.map((item) => {
                 if (item.id === resizedItemId) {
-                  const originalItem = initialBoardItems.find(
+                  const originalItem = defaultBoardItems.find(
                     (orig) => orig.id === item.id,
                   );
                   if (originalItem) {
@@ -319,7 +326,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
                               startDate: dayjs(startDate).unix().toString(),
                               endDate: dayjs(endDate).unix().toString(),
                               metricName: item.id,
-                              userId: userInfo[0]?.uuid ?? '',
+                              userId,
                               dayDiff: dayDiff,
                             }}
                             fetchKey={usageFetchKey}

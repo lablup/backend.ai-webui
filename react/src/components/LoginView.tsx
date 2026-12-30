@@ -45,6 +45,7 @@ import {
   refreshConfigFromToml,
   type LoginConfigState,
 } from '../helper/loginConfig';
+import { normalizeEndpoint } from '../helper/loginEndpoint';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
   LoginProbeCancelledError,
@@ -58,10 +59,20 @@ import {
   probeLoginSessionForLogin,
   probeManager,
 } from '../helper/loginSessionAuth';
-import { resolvePluginScriptUrl } from '../helper/pluginPath';
+import {
+  importPluginScript,
+  resolvePluginScriptUrl,
+} from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
-import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
+import { useLoginEndpointStep } from '../hooks/useLoginEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
+import { forgetSharedLoginSessionExpiry } from '../hooks/useLoginSessionExpiration';
+import { forgetSTokenLogin } from '../hooks/useSToken';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
@@ -106,8 +117,9 @@ interface SessionProbe {
 const DISPLAYABLE_OPENID_ERROR_CODE = /^[A-Za-z0-9_-]{1,64}$/;
 
 const STORED_API_ENDPOINT_KEY = 'backendaiwebui.api_endpoint';
-// Electron: the webserver the endpoint step confirmed. API-mode sign-in stores a
+// The webserver the endpoint step confirmed. API-mode sign-in stores a
 // manager in STORED_API_ENDPOINT_KEY, which serves no config.toml to confirm.
+// The key keeps its "electron" name: browsers already hold a value under it.
 const STORED_SERVER_ENDPOINT_KEY = 'backendaiwebui.electron_server_endpoint';
 const readStored = (key: string) =>
   (localStorage.getItem(key) ?? '').replace(/^"+|"+$/g, '');
@@ -238,7 +250,7 @@ const LoginView: React.FC<{
   const usesEndpointStep = (globalThis as Record<string, unknown>).isElectron
     ? !isEndpointPinned
     : isConfigLoaded && !isEndpointPinned;
-  const endpointStep = useElectronEndpointStep({
+  const endpointStep = useLoginEndpointStep({
     isEnabled: usesEndpointStep,
     isPanelOpen: isLoginPanelOpen,
     storedEndpoint: serverEndpoint,
@@ -332,10 +344,7 @@ const LoginView: React.FC<{
     const pluginUrl = resolvePluginScriptUrl(loginPlugin, apiEndpoint);
     if (!pluginUrl) return;
 
-    // `@vite-ignore` opts out of Vite's static analysis. The URL is an
-    // absolute path (no relative `..` traversal), so esbuild's
-    // optimizeDeps scanner does not treat it as a module specifier.
-    import(/* @vite-ignore */ pluginUrl).catch(() => {
+    importPluginScript(pluginUrl).catch(() => {
       setLoginError({ message: t('error.LoginPluginLoadFailed') });
     });
   }, [isConfigLoaded, loginPlugin, apiEndpoint, t]);
@@ -349,7 +358,7 @@ const LoginView: React.FC<{
   // origin into `config.toml`), and a webserver cannot serve API-mode sign-in.
   // Derived, never stored: a config refresh re-applies the configured mode at
   // any time, so a value pinned once here would be silently reverted.
-  // Electron also signs in by session unless the confirmed server allows API
+  // The endpoint step also signs in by session unless the confirmed server allows API
   // sign-in, so a mode stored from an earlier version cannot strand the user.
   const isApiSigninBlocked =
     !!loginConfig.api_endpoint ||
@@ -372,12 +381,13 @@ const LoginView: React.FC<{
   // VITE_DEFAULT_PASSWORD so local dev sessions log in without retyping test
   // credentials. Runs once on mount; both overrides are `undefined` in
   // production builds, so this is a no-op there.
-  useEffect(() => {
+  const prefillDevCredentials = useEffectEvent(() => {
     if (devEmailOverride) form.setFieldsValue({ user_id: devEmailOverride });
     if (devPasswordOverride)
       form.setFieldsValue({ password: devPasswordOverride });
-    // Mount-only: the override constants are build-time frozen, so no deps.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    prefillDevCredentials();
   }, []);
 
   // Language initialization: bridge selected_language -> general.language
@@ -593,10 +603,11 @@ const LoginView: React.FC<{
     setPluginApiEndpoint(connectedEndpoint);
   };
 
+  /** Resolves false when the manager is unsupported and the app stays closed. */
   const doGQLConnect = async (
     client: ReturnType<typeof createBackendAIClient>['client'],
-    bootstrap?: LoginBootstrap | null,
-    attempt = loginAttemptRef.current,
+    bootstrap: LoginBootstrap | null | undefined,
+    attempt: number,
   ) => {
     // Read directly from Jotai store to get the latest config synchronously,
     // including any merged webserver config from loadConfigFromWebServer().
@@ -619,11 +630,12 @@ const LoginView: React.FC<{
       if (!(err instanceof UnsupportedManagerVersionError)) throw err;
       // No `backend-ai-connected`: the app stays closed behind this notice.
       showUnsupportedManager(err);
-      return;
+      return false;
     }
     setEndpoints(updatedEndpoints);
 
     postConnectSetup(client);
+    return true;
   };
 
   /**
@@ -914,19 +926,43 @@ const LoginView: React.FC<{
     )
       .trim()
       .replace(/\/+$/, '');
-    if (endpoint === '') return;
+    if (endpoint === '' || isLogoutUnconfirmed(endpoint)) return;
     sessionProbeRef.current = startSessionProbe(endpoint);
+  };
+
+  const warnLogoutUnconfirmed = () =>
+    document.dispatchEvent(
+      new CustomEvent('add-bai-notification', {
+        detail: {
+          open: true,
+          type: 'warning',
+          message: t('webui.ServerLogoutFailed'),
+        },
+      }),
+    );
+
+  const openAfterPageLoad = () => {
+    open();
+    if (isLogoutUnconfirmed(resolveEndpoint())) warnLogoutUnconfirmed();
   };
 
   const connectUsingSession = async (
     showError = true,
     endpointOverride?: string,
     isReloginAfterPasswordChange = false,
+    continuesSession = !showError,
   ) => {
     const ep = (endpointOverride ?? apiEndpoint).trim();
     if (ep === '') {
       setIsBlockPanelOpen(false);
       open();
+      return;
+    }
+    if (!showError && isLogoutUnconfirmed(ep)) {
+      setIsBlockPanelOpen(false);
+      open();
+      setIsLoading(false);
+      warnLogoutUnconfirmed();
       return;
     }
     const attempt = loginAttemptRef.current;
@@ -943,9 +979,11 @@ const LoginView: React.FC<{
     let client = probe.client;
     clientRef.current = client;
 
-    let bootstrap: LoginBootstrap | null;
+    let bootstrap: LoginBootstrap | null = null;
+    let isSessionLive: boolean;
     try {
       bootstrap = await probe.bootstrap;
+      isSessionLive = bootstrap !== null;
     } catch (err: unknown) {
       if (isCancelled()) return;
       if (err instanceof UnsupportedManagerVersionError) {
@@ -953,48 +991,71 @@ const LoginView: React.FC<{
         return;
       }
       if (err instanceof LoginBootstrapIncompleteError) {
-        showSessionLoadError(err);
-        return;
-      }
-      if (!showError && !(err instanceof LoginProbeCancelledError)) {
+        if (continuesSession) {
+          showSessionLoadError(err);
+          return;
+        }
+        isSessionLive = true;
+      } else if (!showError && !(err instanceof LoginProbeCancelledError)) {
         showServerUnreachable(async () => {
           await connectUsingSessionRef.current?.(false, ep);
         });
         return;
+      } else {
+        setIsBlockPanelOpen(false);
+        open();
+        setIsLoading(false);
+        if (showError && !(err instanceof LoginProbeCancelledError)) {
+          notification(t('error.CannotConnectToServer'));
+        }
+        return;
       }
-      setIsBlockPanelOpen(false);
-      open();
-      setIsLoading(false);
-      if (showError && !(err instanceof LoginProbeCancelledError)) {
-        notification(t('error.CannotConnectToServer'));
-      }
-      return;
     }
     if (isCancelled()) return;
-    // A session a failed logout left on the server may belong to another
-    // account; sign in as the account typed in instead of reusing it (#10667).
-    // An act-as tab shares the super admin's cookie; never log it out.
-    if (bootstrap && showError && userId && !getActAsTarget()) {
-      // Exact match on email, as the manager looks a login account up.
-      if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
-        await client.logout().catch(() => {});
-        if (isCancelled()) return;
-        client = createBackendAIClient(userId, password, ep, 'SESSION').client;
-        clientRef.current = client;
-        bootstrap = null;
+    // End the current session first, so every sign-in from the panel is a new
+    // one (#10667).
+    if (!continuesSession && isSessionLive) {
+      // An act-as tab shares the super admin's cookie; never log it out.
+      if (getActAsTarget()) {
+        open();
+        setIsLoading(false);
+        // A page load does not continue an unconfirmed logout's session.
+        notification(
+          t(
+            isLogoutUnconfirmed(ep)
+              ? 'webui.ServerLogoutFailed'
+              : 'login.ReloadToContinue',
+          ),
+        );
+        return;
       }
+      markLogoutUnconfirmed(ep);
+      try {
+        await client.logout();
+        clearUnconfirmedLogout(ep);
+      } catch (err) {
+        // The sign-in below then reports the failure.
+        logger.error('[LoginView] logout before sign-in failed', err);
+      }
+      // Forgotten even when the password below is refused.
+      forgetSTokenLogin();
+      if (isCancelled()) return;
+      client = createBackendAIClient(userId, password, ep, 'SESSION').client;
+      clientRef.current = client;
+      bootstrap = null;
     }
     if (bootstrap) {
       await probe.managerVersion;
       try {
         await doGQLConnect(client, bootstrap, attempt);
+        if (showError) clearUnconfirmedLogout(ep);
       } catch (err: unknown) {
         if (!isCancelled()) handleGQLError(err, showError);
       }
       return;
     }
 
-    if (!showError) {
+    if (continuesSession) {
       if (!userId || !password) {
         setIsBlockPanelOpen(false);
         open();
@@ -1017,6 +1078,9 @@ const LoginView: React.FC<{
     // with structured info from _wrapWithPromise.
     try {
       await client.login(otp, forceLoginApprovedRef.current);
+      clearUnconfirmedLogout(ep);
+      // Not in postConnectSetup, which also runs when a live session is reopened.
+      forgetSTokenLogin();
       await doGQLConnect(client, undefined, attempt);
       return;
     } catch (err: unknown) {
@@ -1070,7 +1134,8 @@ const LoginView: React.FC<{
 
     try {
       await probeManager(client);
-      await doGQLConnect(client, undefined, attempt);
+      const isConnected = await doGQLConnect(client, undefined, attempt);
+      if (isConnected) forgetSTokenLogin();
     } catch (err: unknown) {
       if (attempt !== loginAttemptRef.current) return;
       if (!(err instanceof LoginProbeCancelledError)) {
@@ -1085,8 +1150,8 @@ const LoginView: React.FC<{
     const isReloginAfterPasswordChange = reloginAfterPasswordChangeRef.current;
     reloginAfterPasswordChangeRef.current = false;
 
-    // Electron signs in by session against the confirmed webserver; the form
-    // field is the manager for API mode.
+    // With the endpoint step, session sign-in goes to the confirmed webserver;
+    // the form field is the manager for API mode.
     const epInput =
       usesEndpointStep && effectiveConnectionMode === 'SESSION'
         ? serverEndpoint
@@ -1121,6 +1186,8 @@ const LoginView: React.FC<{
           setIsLoading(false);
           return;
         }
+        // Signing in to a session that is still live extends it.
+        forgetSharedLoginSessionExpiry();
         await connectUsingSession(true, ep, isReloginAfterPasswordChange);
       } else {
         const apiKey = form.getFieldValue('api_key') || '';
@@ -1216,8 +1283,13 @@ const LoginView: React.FC<{
   // Used by the orchestration hook as `onLogoutSession`.
   const logoutSession = async (): Promise<void> => {
     sessionProbeRef.current = null;
+    // Whatever the server answers, as the menu's logout does.
+    forgetSTokenLogin();
     if (clientRef.current) {
+      const { endpoint } = clientRef.current._config;
+      markLogoutUnconfirmed(endpoint);
       await clientRef.current.logout();
+      clearUnconfirmedLogout(endpoint);
     }
   };
 
@@ -1225,7 +1297,7 @@ const LoginView: React.FC<{
   // This replaces the Lit shell's firstUpdated() login orchestration.
   useLoginOrchestration({
     onLogin: login,
-    onOpen: open,
+    onOpen: openAfterPageLoad,
     onBlock: block,
     onCheckLogin: checkLogin,
     onServerUnreachable: showServerUnreachable,
@@ -1347,23 +1419,35 @@ const LoginView: React.FC<{
     }
   };
 
-  const handleSAMLLogin = () => {
-    const ep = apiEndpoint.trim();
-    const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithSAML(client);
+  // An SSO sign-in comes back as a page load, which an unconfirmed logout would
+  // stop at the login panel, so do not leave for one until it is confirmed.
+  const confirmLogoutBeforeSSO = async (
+    client: ReturnType<typeof createBackendAIClient>['client'],
+  ): Promise<boolean> => {
+    const { endpoint } = client._config;
+    if (!isLogoutUnconfirmed(endpoint)) return true;
+    try {
+      await client.logout();
+      clearUnconfirmedLogout(endpoint);
+      return true;
+    } catch (err) {
+      logger.warn('[LoginView] logout before the SSO sign-in failed', err);
+      warnLogoutUnconfirmed();
+      return false;
+    }
   };
 
-  const handleOpenIDLogin = () => {
+  const handleSAMLLogin = async () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithOpenID(client);
+    if (await confirmLogoutBeforeSSO(client)) loginWithSAML(client);
   };
 
-  // Credentials are intentionally held in a ref (not state) to keep plaintext
-  // out of React state/DevTools; the ref is set alongside setNeedToResetPassword
-  // which drives the render that reads it here.
-  // eslint-disable-next-line react-hooks/refs -- see comment above
-  const expiredCredentials = expiredCredentialsRef.current;
+  const handleOpenIDLogin = async () => {
+    const ep = apiEndpoint.trim();
+    const { client } = createBackendAIClient('', '', ep, 'SESSION');
+    if (await confirmLogoutBeforeSSO(client)) loginWithOpenID(client);
+  };
 
   // The login screen background (Diagonal Weave + version/copyright metadata)
   // is the persisted splash from index.html, switched to backdrop mode by
@@ -1387,7 +1471,7 @@ const LoginView: React.FC<{
         needsOtpRegistration={needsOtpRegistration}
         totpRegistrationToken={totpRegistrationToken}
         needToResetPassword={needToResetPassword}
-        expiredCredentials={expiredCredentials}
+        expiredCredentialsRef={expiredCredentialsRef}
         showSignupModal={showSignupModal}
         signupPreloadedToken={signupPreloadedToken}
         showEndpointInput={showEndpointInput}
@@ -1493,7 +1577,7 @@ const LoginView: React.FC<{
               onClick={() => {
                 setSessionLoadError(null);
                 setIsLoading(true);
-                connectUsingSession(true);
+                connectUsingSession(true, undefined, false, true);
               }}
               label={t('button.Retry')}
             />
@@ -1533,7 +1617,17 @@ const LoginView: React.FC<{
                 loginAttemptRef.current += 1;
                 sessionProbeRef.current = null;
                 open();
-                notification(t('error.CannotConnectToServer'));
+                // The step's endpoint just failed, so show that instead of checking it again.
+                // After an API-mode sign-in the one that failed is a manager, not this server.
+                if (
+                  usesEndpointStep &&
+                  normalizeEndpoint(apiEndpoint) ===
+                    normalizeEndpoint(serverEndpoint)
+                ) {
+                  endpointStep.changeEndpoint('unreachable');
+                } else {
+                  notification(t('error.CannotConnectToServer'));
+                }
               }}
               label={t('login.GoToLogin')}
             />

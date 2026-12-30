@@ -102,7 +102,7 @@ export interface BAIArtifactTableProps extends Omit<
   BAITableProps<Artifact>,
   'dataSource' | 'columns' | 'rowKey' | 'onChangeOrder'
 > {
-  artifactFragment: BAIArtifactTableArtifactFragment$key;
+  artifactFrgmt: BAIArtifactTableArtifactFragment$key;
   onClickPull: (artifactId: string, revisionId: string) => void;
   onClickDelete: (artifactId: string) => void;
   onClickRestore: (artifactId: string) => void;
@@ -113,7 +113,7 @@ export interface BAIArtifactTableProps extends Omit<
 }
 
 const BAIArtifactTable = ({
-  artifactFragment,
+  artifactFrgmt,
   onClickPull,
   onClickDelete,
   onClickRestore,
@@ -163,7 +163,7 @@ const BAIArtifactTable = ({
         }
       }
     `,
-    artifactFragment,
+    artifactFrgmt,
   );
 
   const columns: Array<BAIColumnType<Artifact>> = [

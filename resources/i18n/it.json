@@ -437,6 +437,7 @@
     "Yes": "sì"
   },
   "chatui": {
+    "AttachmentNotStored": "Allegato non salvato a causa del limite di archiviazione del browser",
     "Attachments": "Allegati",
     "CannotFindModel": "Modelli LLM non trovati. Verificare il percorso di base e la compatibilità del token con OpenAI, quindi premere 'Aggiornare le informazioni sul modello'.",
     "ChatTitle": "Titolo della chat",
@@ -447,6 +448,9 @@
     "Deployment": "Distribuzione",
     "DeploymentModels": "Modelli di {{name}}",
     "History": "La storia",
+    "HistoryAttachmentsNotStored": "L'archiviazione del browser per la cronologia delle chat è piena. Alcuni allegati non vengono salvati nella cronologia delle chat.",
+    "HistoryCannotBeStored": "Questo browser non può salvare la cronologia delle chat. Le modifiche recenti a questa chat andranno perse dopo il ricaricamento.",
+    "HistoryOldestChatsRemoved": "L'archiviazione del browser per la cronologia delle chat è piena. Le chat meno recenti sono state rimosse.",
     "NewChat": "Nuova chiacchierata",
     "NoDesiredReplicas": "Il numero di repliche desiderato per questa distribuzione è 0, quindi non può rispondere. Imposta il numero di repliche desiderato su 1 o più per utilizzarla.",
     "SelectAgent": "Seleziona agente",
@@ -532,7 +536,8 @@
     "RevealSessionId": "Mostra l'ID di sessione",
     "SessionIdMasked": "Nascosto - {{masked}}",
     "Title": "Accedi con la Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Codice di verifica"
+    "VerificationCode": "Codice di verifica",
+    "VerificationCodeUnavailable": "Il browser calcola il codice di verifica solo su HTTPS o localhost, quindi questa pagina non può trasferire la sessione. Apri la WebUI tramite HTTPS e avvia di nuovo l'accesso (bai-agent login --endpoint … --webui https://…), oppure incolla l'ID di sessione nella CLI come indicato di seguito."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Mascheramento dell'IP client",
@@ -991,7 +996,6 @@
     "Invited": "invitato",
     "InvitedFolder": "Invitato",
     "InvitedFolders": "Cartelle invitate",
-    "InvitedFoldersTooltip": "Fai clic per controllare {{count}} inviti in sospeso",
     "ModelStore": "Negozio di modelli",
     "Models": "Modelli",
     "MyFolders": "Le mie cartelle",
@@ -999,7 +1003,6 @@
     "Permission": "Autorizzazione",
     "Pipeline": "Cartelle della pipeline",
     "Project": "Progetto",
-    "ProjectFolders": "Cartelle di progetto",
     "ProjectScopeHelpCurrent": "Vengono mostrate solo le cartelle del progetto corrente e quelle condivise con esso.",
     "ProjectScopeHelpPersonal": "Vengono mostrate solo le cartelle del tuo progetto personale e quelle che altri hanno condiviso con te.",
     "QuotaPerStorageVolume": "Quota per volume di archiviazione",
@@ -1013,6 +1016,7 @@
     "User": "Utente",
     "explorer": {
       "Actions": "Azioni",
+      "CouldNotCheckPermission": "Impossibile verificare la tua autorizzazione. Riprova più tardi.",
       "EditFile": "Modifica file",
       "EditFileUnsavedChangesDescription": "Le modifiche andranno perse se non vengono salvate.",
       "EditFileUnsavedChangesTitle": "Vuoi salvare le modifiche apportate a {{fileName}}?",
@@ -1038,6 +1042,7 @@
       "CannotDeletePipelineFolder": "Non puoi eliminare le cartelle della pipeline.",
       "CannotDeployFromAdminMenu": "Le distribuzioni vengono create dalla pagina Dati di un progetto; il menu di amministrazione non lo supporta.",
       "CannotRestorePipelineFolder": "Non puoi ripristinare le cartelle della pipeline.",
+      "CheckingCreatePermission": "Verifica del permesso di creare cartelle in questo progetto in corso…",
       "Cloneable": "Clonabile",
       "ConfirmCreateFolderVisibleToMembers": "La cartella creata sarà visibile agli altri membri di questo progetto ({{projectName}}). Vuoi davvero crearla in questo progetto?",
       "Control": "Controllo",
@@ -1055,6 +1060,7 @@
       "EmailInviteUsesSharedMountPermission": "Un invito via e-mail riceve l'autorizzazione di montaggio condivisa della cartella ({{permission}}). Può essere modificata dopo che l'utente ha accettato.",
       "ErrorMessage": "Messaggio di errore",
       "ExcludedFolders": "Le seguenti cartelle senza permesso di eliminazione saranno escluse.",
+      "FailedToCheckCreatePermission": "Impossibile verificare se puoi creare cartelle in questo progetto. Premi di nuovo \"{{createLabel}}\" per ripetere la verifica.",
       "FailedToDeleteFolders": "Impossibile eliminare le cartelle: {{folderNames}}",
       "FileRenamed": "File rinominato",
       "FolderCreated": "Cartella creata",
@@ -1268,6 +1274,7 @@
     "PausedTooltip": "Distribuzioni non terminate con 0 repliche desiderate, quindi non gestiscono richieste. La colonna «Ciclo di vita» indica se l'hai impostato a 0 tu o se una regola di scalabilità automatica lo ha ridotto. Tornano in servizio quando le repliche desiderate sono 1 o più.",
     "Phase": "Fase",
     "PresetMode": "Modalità Preset",
+    "PresetsLoadFailed": "Impossibile caricare i preset di distribuzione.",
     "Private": "Privato",
     "PrivateDeploymentAlertTitle": "Distribuzione privata - usa un token di accesso per accedere all'endpoint.",
     "Project": "Progetto",
@@ -2011,6 +2018,7 @@
     "PleaseInputLoginInfo": "Si prega di inserire ID e password per il login.",
     "PleaseInputOTPCode": "Inserisci il codice 2FA per l'accesso.",
     "PleaseWait": "Attendi per accedere.",
+    "ReloadToContinue": "Hai già effettuato l'accesso. Ricarica la pagina per continuare.",
     "SecretKey": "Chiave segreta",
     "SendChangePasswordEmail": "Invia email di modifica password",
     "ServerMaintenance": "Il server è attualmente in manutenzione. Per favore riprova più tardi.",
@@ -2249,7 +2257,8 @@
     "StepFailed": "Passaggio fallito",
     "StepProgress": "Passaggio {{current}}/{{total}}: {{label}}",
     "StepWarning": "Azione richiesta",
-    "SuccessfullyUpdated": "Aggiornato con successo"
+    "SuccessfullyUpdated": "Aggiornato con successo",
+    "TaskConnectionLost": "Connessione persa durante il monitoraggio di questa attività. Potrebbe essere ancora in esecuzione."
   },
   "project": {
     "Activate": "Attiva",
@@ -2917,10 +2926,13 @@
       "AppMustBeRun": "Avvia solo quando l'app è già in esecuzione",
       "AppMustBeRunDialog": "È possibile accedere e utilizzare questa app solo se è già in esecuzione tramite il terminale. In caso contrario, verrai indirizzato a una pagina di errore che si verifica quando l'app non è in esecuzione.",
       "ConfirmAndRun": "Ho controllato e comincio",
+      "CouldNotConnectToApp": "Impossibile connettersi all'app. Controlla la connessione di rete. Se è in corso un commit dell'immagine per questa sessione, riprova al termine.",
       "FailedToStartAppService": "Avvio del servizio app non riuscito.",
       "LaunchingApp": "Avvio dell'app {{appName}} in corso.",
       "OpenVSCodeRemote": "Aprire il codice locale di Visual Studio",
       "Prepared": "Preparato",
+      "ServerDidNotRespond": "Il server non ha risposto (HTTP {{status}}). Se è in corso un commit dell'immagine per questa sessione, riprova al termine.",
+      "ServerDidNotRespondInTime": "Il server non ha risposto in tempo. Se è in corso un commit dell'immagine per questa sessione, riprova al termine.",
       "SessionNotAccessible": "Questa sessione non è accessibile con la chiave di accesso corrente. Potrebbe essere stata terminata o creata con una chiave di accesso diversa. Passa alla chiave di accesso che possiede la sessione o crea una nuova sessione.",
       "TCPConnection": "Connessione TCP"
     },

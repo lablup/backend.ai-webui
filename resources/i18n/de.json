@@ -437,6 +437,7 @@
     "Yes": "Ja"
   },
   "chatui": {
+    "AttachmentNotStored": "Anhang aufgrund des Speicherlimits des Browsers nicht gespeichert",
     "Attachments": "Anhänge",
     "CannotFindModel": "LLM-Modelle nicht gefunden. Überprüfen Sie den Basispfad und die Token-Kompatibilität mit OpenAI und drücken Sie dann auf \"Modellinformationen aktualisieren\".",
     "ChatTitle": "Chat-Titel",
@@ -447,6 +448,9 @@
     "Deployment": "Bereitstellung",
     "DeploymentModels": "Modelle von {{name}}",
     "History": "Geschichte",
+    "HistoryAttachmentsNotStored": "Der Browser-Speicher für den Chat-Verlauf ist voll. Einige Anhänge werden nicht im Chat-Verlauf gespeichert.",
+    "HistoryCannotBeStored": "Dieser Browser kann den Chat-Verlauf nicht speichern. Die letzten Änderungen an diesem Chat sind nach dem Neuladen verschwunden.",
+    "HistoryOldestChatsRemoved": "Der Browser-Speicher für den Chat-Verlauf ist voll. Die ältesten Chats wurden entfernt.",
     "NewChat": "Neuer Chat",
     "NoDesiredReplicas": "Die gewünschte Anzahl an Replikaten für diese Bereitstellung ist 0, daher kann sie nicht antworten. Setzen Sie die gewünschte Anzahl an Replikaten auf 1 oder mehr, um sie zu verwenden.",
     "SelectAgent": "Agent auswählen",
@@ -532,7 +536,8 @@
     "RevealSessionId": "Sitzungs-ID anzeigen",
     "SessionIdMasked": "Verborgen - {{masked}}",
     "Title": "Backend.AI WebUI Agent CLI anmelden",
-    "VerificationCode": "Bestätigungscode"
+    "VerificationCode": "Bestätigungscode",
+    "VerificationCodeUnavailable": "Der Browser berechnet den Bestätigungscode nur über HTTPS oder auf localhost, daher kann diese Seite die Sitzung nicht übergeben. Öffnen Sie die WebUI über HTTPS und starten Sie die Anmeldung erneut (bai-agent login --endpoint … --webui https://…), oder fügen Sie die Sitzungs-ID wie unten gezeigt in die CLI ein."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Client-IP-Maskierung",
@@ -991,7 +996,6 @@
     "Invited": "eingeladen",
     "InvitedFolder": "Eingeladen",
     "InvitedFolders": "Eingeladene Ordner",
-    "InvitedFoldersTooltip": "Klicken Sie hier, um die ausstehenden {{count}} Einladung(en) zu prüfen.",
     "ModelStore": "Modellladen",
     "Models": "Modelle",
     "MyFolders": "Meine Ordner",
@@ -999,7 +1003,6 @@
     "Permission": "Genehmigung",
     "Pipeline": "Pipeline",
     "Project": "Projekt",
-    "ProjectFolders": "Projektordner",
     "ProjectScopeHelpCurrent": "Es werden nur Ordner des aktuellen Projekts und mit ihm geteilte Ordner angezeigt.",
     "ProjectScopeHelpPersonal": "Es werden nur Ordner Ihres persönlichen Projekts und Ordner angezeigt, die andere mit Ihnen geteilt haben.",
     "QuotaPerStorageVolume": "Kontingent pro Speichervolumen",
@@ -1013,6 +1016,7 @@
     "User": "Benutzer",
     "explorer": {
       "Actions": "Aktionen",
+      "CouldNotCheckPermission": "Ihre Berechtigung konnte nicht geprüft werden. Versuchen Sie es später erneut.",
       "EditFile": "Datei bearbeiten",
       "EditFileUnsavedChangesDescription": "Ihre Änderungen gehen verloren, wenn Sie sie nicht speichern.",
       "EditFileUnsavedChangesTitle": "Möchten Sie die Änderungen speichern, die Sie an {{fileName}} vorgenommen haben?",
@@ -1038,6 +1042,7 @@
       "CannotDeletePipelineFolder": "Sie können Pipeline -Ordner nicht löschen.",
       "CannotDeployFromAdminMenu": "Bereitstellungen werden auf der Seite Daten eines Projekts erstellt; das Admin-Menü unterstützt dies nicht.",
       "CannotRestorePipelineFolder": "Sie können Pipeline -Ordner nicht wiederherstellen.",
+      "CheckingCreatePermission": "Es wird geprüft, ob Sie in diesem Projekt Ordner erstellen dürfen…",
       "Cloneable": "klonbar",
       "ConfirmCreateFolderVisibleToMembers": "Der erstellte Ordner ist für andere Mitglieder dieses Projekts ({{projectName}}) sichtbar. Möchten Sie ihn wirklich in diesem Projekt erstellen?",
       "Control": "Steuerung",
@@ -1055,6 +1060,7 @@
       "EmailInviteUsesSharedMountPermission": "Eine E-Mail-Einladung erhält die Freigabe-Mount-Berechtigung des Ordners ({{permission}}). Sie kann geändert werden, nachdem der Benutzer angenommen hat.",
       "ErrorMessage": "Fehlermeldung",
       "ExcludedFolders": "Die folgenden Ordner ohne Löschberechtigung werden ausgeschlossen.",
+      "FailedToCheckCreatePermission": "Es konnte nicht geprüft werden, ob Sie in diesem Projekt Ordner erstellen dürfen. Klicken Sie erneut auf „{{createLabel}}“, um es noch einmal zu prüfen.",
       "FailedToDeleteFolders": "Löschen der Ordner fehlgeschlagen: {{folderNames}}",
       "FileRenamed": "Datei umbenannt",
       "FolderCreated": "Ordner erstellt",
@@ -1268,6 +1274,7 @@
     "PausedTooltip": "Nicht beendete Bereitstellungen mit 0 gewünschten Replikaten, die daher keine Anfragen bearbeiten. Die Spalte „Lebenszyklus“ zeigt, ob Sie den Wert auf 0 gesetzt haben oder eine Auto-Scaling-Regel auf 0 reduziert hat. Bei 1 oder mehr gewünschten Replikaten wechseln sie zurück zu „Aktiv“.",
     "Phase": "Phase",
     "PresetMode": "Preset-Modus",
+    "PresetsLoadFailed": "Die Bereitstellungs-Presets konnten nicht geladen werden.",
     "Private": "Privat",
     "PrivateDeploymentAlertTitle": "Private Bereitstellung - verwenden Sie ein Zugriffstoken, um auf den Endpunkt zuzugreifen.",
     "Project": "Projekt",
@@ -2011,6 +2018,7 @@
     "PleaseInputLoginInfo": "Bitte geben Sie ID und Passwort für die Anmeldung ein.",
     "PleaseInputOTPCode": "Bitte geben Sie Ihren 2FA -Code für die Login ein.",
     "PleaseWait": "Bitte warten Sie, um sich anzumelden.",
+    "ReloadToContinue": "Sie sind bereits angemeldet. Laden Sie die Seite neu, um fortzufahren.",
     "SecretKey": "Geheimer Schlüssel",
     "SendChangePasswordEmail": "E-Mail zum Ändern des Passworts senden",
     "ServerMaintenance": "Der Server befindet sich derzeit in Wartung. Bitte versuchen Sie es später erneut.",
@@ -2249,7 +2257,8 @@
     "StepFailed": "Schritt fehlgeschlagen",
     "StepProgress": "Schritt {{current}}/{{total}}: {{label}}",
     "StepWarning": "Aktion erforderlich",
-    "SuccessfullyUpdated": "Erfolgreich aktualisiert"
+    "SuccessfullyUpdated": "Erfolgreich aktualisiert",
+    "TaskConnectionLost": "Die Verbindung wurde beim Verfolgen dieser Aufgabe unterbrochen. Sie läuft möglicherweise noch."
   },
   "project": {
     "Activate": "Aktivieren",
@@ -2917,10 +2926,13 @@
       "AppMustBeRun": "Nur starten, wenn die App bereits läuft",
       "AppMustBeRunDialog": "Diese App kann nur aufgerufen und verwendet werden, wenn sie bereits über das Terminal läuft. Wenn nicht, werden Sie zu einer Fehlerseite geleitet, die auftritt, wenn die App nicht ausgeführt wird.",
       "ConfirmAndRun": "Ich habe nachgesehen und ich fange an",
+      "CouldNotConnectToApp": "Es konnte keine Verbindung zur App hergestellt werden. Prüfen Sie Ihre Netzwerkverbindung. Wenn für diese Sitzung ein Image-Commit läuft, versuchen Sie es nach dessen Abschluss erneut.",
       "FailedToStartAppService": "Der App-Dienst konnte nicht gestartet werden.",
       "LaunchingApp": "Die App {{appName}} wird gestartet.",
       "OpenVSCodeRemote": "Lokalen Visual Studio Code öffnen",
       "Prepared": "Bereit",
+      "ServerDidNotRespond": "Der Server hat nicht geantwortet (HTTP {{status}}). Wenn für diese Sitzung ein Image-Commit läuft, versuchen Sie es nach dessen Abschluss erneut.",
+      "ServerDidNotRespondInTime": "Der Server hat nicht rechtzeitig geantwortet. Wenn für diese Sitzung ein Image-Commit läuft, versuchen Sie es nach dessen Abschluss erneut.",
       "SessionNotAccessible": "Diese Sitzung ist mit dem aktuellen Zugriffsschlüssel nicht erreichbar. Sie wurde möglicherweise beendet oder mit einem anderen Zugriffsschlüssel erstellt. Wechseln Sie zum Zugriffsschlüssel, der die Sitzung besitzt, oder erstellen Sie eine neue Sitzung.",
       "TCPConnection": "TCP -Verbindung"
     },

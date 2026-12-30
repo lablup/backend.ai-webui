@@ -14,6 +14,7 @@ interface BAIBoardItemErrorBoundaryProps extends PropsWithChildren {
   style?: React.CSSProperties;
   /** A change in any of these clears a caught error and renders the children again. */
   resetKeys?: Array<unknown>;
+  onError?: () => void;
 }
 
 const BAIBoardItemErrorBoundary: React.FC<BAIBoardItemErrorBoundaryProps> = ({
@@ -22,6 +23,7 @@ const BAIBoardItemErrorBoundary: React.FC<BAIBoardItemErrorBoundaryProps> = ({
   children,
   style,
   resetKeys,
+  onError,
 }) => {
   const { t } = useBAIi18n();
   const { token } = useTheme();
@@ -56,6 +58,7 @@ const BAIBoardItemErrorBoundary: React.FC<BAIBoardItemErrorBoundaryProps> = ({
         );
       }}
       resetKeys={resetKeys}
+      onError={onError}
     >
       {children}
     </ErrorBoundary>

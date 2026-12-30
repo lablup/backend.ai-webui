@@ -44,7 +44,6 @@ import {
   type ProjectInList,
   useBAILogger,
   useErrorMessageResolver,
-  useToggle,
   useUpdatableState,
   BAISegmentedControl,
   BAISegmentedControlItem,
@@ -91,7 +90,7 @@ const ProjectPage = () => {
   const [openSettingModal, setOpenSettingModal] = useState(false);
   const [settingQueryRef, loadSettingQuery, disposeSettingQuery] =
     useQueryLoader<BAIProjectSettingModalQuery>(BAIProjectSettingQuery);
-  const [openBulkEditModal, { toggle: toggleBulkEditModal }] = useToggle(false);
+  const [openBulkEditModal, setOpenBulkEditModal] = useState(false);
   const [selectedProjectList, setSelectedProjectList] = useState<ProjectNode[]>(
     [],
   );
@@ -493,7 +492,7 @@ const ProjectPage = () => {
                   icon={
                     <SquarePenIcon style={{ color: token('--color-info') }} />
                   }
-                  onClick={toggleBulkEditModal}
+                  onClick={() => setOpenBulkEditModal(true)}
                 />
               </>
             )}
@@ -515,7 +514,7 @@ const ProjectPage = () => {
           </BAIFlex>
         </BAIFlex>
         <BAIProjectTable
-          projectFragment={filterOutEmpty(
+          projectFrgmt={filterOutEmpty(
             group_nodes?.edges.map((e) => e?.node) ?? [],
           )}
           loading={
@@ -673,20 +672,24 @@ const ProjectPage = () => {
               setSelectedProject(null);
               disposeSettingQuery();
             }}
-            projectFragment={selectedProject}
+            projectFrgmt={selectedProject}
           />
         )}
         <BAIUnmountAfterClose>
           <BAIProjectBulkEditModal
             open={openBulkEditModal}
-            selectedProjectFragments={selectedProjectList}
+            selectedProjectsFrgmt={selectedProjectList}
             onOk={() => {
               updateFetchKey();
-              toggleBulkEditModal();
+              setOpenBulkEditModal(false);
               setSelectedProjectList([]);
             }}
+            onCancelAfterPartialSave={(savedProjectIds) => {
+              updateFetchKey();
+              savedProjectIds.forEach(removeFromSelection);
+            }}
             onCancel={() => {
-              toggleBulkEditModal();
+              setOpenBulkEditModal(false);
             }}
           />
         </BAIUnmountAfterClose>

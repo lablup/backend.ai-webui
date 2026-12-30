@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8fc93b091cb984d779737b4937a200a6>>
+ * @generated SignedSource<<4852e6aa59d259be5e7ac3308101644e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type EditableVFolderNameV2Fragment$data = {
@@ -17,10 +18,7 @@ export type EditableVFolderNameV2Fragment$data = {
   readonly metadata: {
     readonly name: string;
   };
-  readonly ownership: {
-    readonly projectId: string | null | undefined;
-    readonly userId: string | null | undefined;
-  };
+  readonly permissions: ReadonlyArray<PermissionBit>;
   readonly status: VFolderOperationStatus;
   readonly " $fragmentType": "EditableVFolderNameV2Fragment";
 };
@@ -77,26 +75,8 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderOwnershipInfo",
-      "kind": "LinkedField",
-      "name": "ownership",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "userId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "projectId",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "permissions",
       "storageKey": null
     }
   ],
@@ -104,6 +84,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "b22344cd9da8bf5a69dd84deac5c4954";
+(node as any).hash = "143410c9129a83949f5fb3677221ad36";
 
 export default node;

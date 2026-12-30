@@ -14,8 +14,55 @@ import React, {
   useSyncExternalStore,
   useTransition,
 } from 'react';
+import { useRelayEnvironment } from 'react-relay';
+import type { IEnvironment } from 'relay-runtime';
 
 let fetchKeySeq = 0;
+
+/**
+ * The requests each card last showed, and the time their ranges end at: only
+ * the same time finds the card's last results in the store.
+ */
+type ShownRanges = Map<
+  string,
+  { id: string; at: number; requests: Set<string> }
+>;
+const shownRanges = new WeakMap<IEnvironment, ShownRanges>();
+
+const shownRangesOf = (environment: IEnvironment): ShownRanges => {
+  const ranges: ShownRanges = shownRanges.get(environment) ?? new Map();
+  shownRanges.set(environment, ranges);
+  return ranges;
+};
+
+/** Forgets what a card last showed, for a failure that unmounts the card. */
+export const forgetShownRange = (environment: IEnvironment, id: string) => {
+  const ranges = shownRangesOf(environment);
+  ranges.forEach((shown, key) => {
+    if (shown.id === id) ranges.delete(key);
+  });
+};
+
+/** Lets a suspended query, which runs no effect, ask its card to move on. */
+const createMoveOnRequest = () => {
+  let isAsked = false;
+  let listener: (() => void) | null = null;
+  return {
+    ask: () => {
+      if (isAsked) return;
+      isAsked = true;
+      // Asked during render, where no other component's state may change.
+      queueMicrotask(() => listener?.());
+    },
+    listen: (next: () => void) => {
+      listener = next;
+      if (isAsked) next();
+      return () => {
+        listener = null;
+      };
+    },
+  };
+};
 
 const DashboardRefreshContext = createContext<RefreshScheduler | null>(null);
 
@@ -39,6 +86,14 @@ interface DashboardFetchState {
   manualFetchKey: string;
   /** When the key last changed; the stable `now` for range filters. */
   refreshedAt: number;
+  /** The card was opened again and shows its last range until the new one loads. */
+  isLastRange: boolean;
+  /** Whether the card showed this request's result on its last visit. */
+  wasShown: (request: string) => boolean;
+  /** Remembers that the card shows this request's result. */
+  markShown: (request: string) => void;
+  /** Moves the card to the current range without waiting for the other cards. */
+  moveOn: () => void;
   /** A refresh is still rendering, its queries in flight. */
   isPending: boolean;
 }
@@ -49,18 +104,54 @@ export const panelRefreshId = (panelId: string) => `panel:${panelId}`;
 /**
  * A fetch key the scheduler bumps, in a transition, on every refresh of the
  * dashboard; `isPending` holds while that transition waits for its queries.
- * Outside a provider it stays at the initial key.
+ * Outside a provider it stays at the initial key. A card opened again starts at
+ * the time it last showed under `rememberAs`, then moves to now in a transition.
  */
-export const useDashboardFetchKey = (id: string): DashboardFetchState => {
+export const useDashboardFetchKey = (
+  id: string,
+  rememberAs: string,
+): DashboardFetchState => {
+  const environment = useRelayEnvironment();
   const scheduler = useDashboardRefreshScheduler();
   const [isPending, startTransition] = useTransition();
-  const [state, setState] = useState<Omit<DashboardFetchState, 'isPending'>>(
-    () => ({
+  const [state, setState] = useState<
+    Pick<
+      DashboardFetchState,
+      'fetchKey' | 'manualFetchKey' | 'refreshedAt' | 'isLastRange'
+    >
+  >(() => {
+    const lastShownAt = shownRangesOf(environment).get(rememberAs)?.at;
+    return {
       fetchKey: INITIAL_FETCH_KEY,
       manualFetchKey: INITIAL_FETCH_KEY,
-      refreshedAt: Date.now(),
-    }),
-  );
+      refreshedAt: lastShownAt ?? Date.now(),
+      isLastRange: lastShownAt !== undefined,
+    };
+  });
+  const [moveOnRequest] = useState(createMoveOnRequest);
+  const { refreshedAt, isLastRange } = state;
+  useEffect(() => {
+    if (isLastRange) {
+      // Read once: React runs the updater again on every retry of the transition.
+      const now = Date.now();
+      const moveToNow = () =>
+        setState((previous) =>
+          previous.isLastRange
+            ? { ...previous, refreshedAt: now, isLastRange: false }
+            : previous,
+        );
+      startTransition(moveToNow);
+      return moveOnRequest.listen(moveToNow);
+    }
+    // A refresh that failed or was denied must not bring back the result before it.
+    const ranges = shownRangesOf(environment);
+    if (ranges.get(rememberAs)?.at !== refreshedAt) ranges.delete(rememberAs);
+  }, [environment, rememberAs, refreshedAt, isLastRange, moveOnRequest]);
+  useEffect(() => {
+    if (!scheduler || !isLastRange) return;
+    scheduler.setLastRange(id, refreshedAt);
+    return () => scheduler.setLastRange(id, null);
+  }, [scheduler, id, refreshedAt, isLastRange]);
   useEffect(() => {
     if (!scheduler) return;
     scheduler.setPending(id, isPending);
@@ -77,11 +168,29 @@ export const useDashboardFetchKey = (id: string): DashboardFetchState => {
             fetchKey,
             manualFetchKey: manual ? fetchKey : previous.manualFetchKey,
             refreshedAt: at,
+            isLastRange: false,
           }));
         }),
     });
   }, [scheduler, id]);
-  return { ...state, isPending };
+  return {
+    ...state,
+    isPending,
+    wasShown: (request) =>
+      !!shownRangesOf(environment).get(rememberAs)?.requests.has(request),
+    markShown: (request) => {
+      const ranges = shownRangesOf(environment);
+      const shown = ranges.get(rememberAs);
+      if (shown?.at === refreshedAt) shown.requests.add(request);
+      else
+        ranges.set(rememberAs, {
+          id,
+          at: refreshedAt,
+          requests: new Set([request]),
+        });
+    },
+    moveOn: moveOnRequest.ask,
+  };
 };
 
 /** Refetches a TanStack query on the dashboard timer, like a card's fetch key. */
@@ -146,12 +255,12 @@ export const useBoardItemVisibility = (
 
 const noopSubscribe = () => () => {};
 
-/** When the dashboard last refreshed, automatically or by hand. */
+/** When the dashboard last refreshed, or the time of an earlier result it still shows. */
 export const useDashboardLastRefreshAt = (): number | null => {
   const scheduler = useDashboardRefreshScheduler();
   return useSyncExternalStore(
     scheduler ? (listener) => scheduler.subscribe(listener) : noopSubscribe,
-    () => scheduler?.getLastTickAt() ?? null,
+    () => scheduler?.getLastRefreshAt() ?? null,
   );
 };
 

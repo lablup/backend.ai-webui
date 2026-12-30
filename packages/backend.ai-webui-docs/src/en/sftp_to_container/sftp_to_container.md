@@ -13,8 +13,9 @@ Backend.AI supports SSH/SFTP connection to the created compute sessions
 
 ## For Linux / Mac
 
-First, create a compute session, then click the app icon (first button) in
-Control, followed by SSH / SFTP icon. Then, a daemon that allows SSH/SFTP access
+First, create a compute session. Click the session name to open the session
+details, click the **See App Dialog** button, and then click the SSH / SFTP icon.
+Then, a daemon that allows SSH/SFTP access
 from inside the container will be initiated, and the WebUI app interacts with
 the daemon through a local proxy service.
 
@@ -71,10 +72,10 @@ each FTP client manual for details.
 
 :::note
 The SSH/SFTP connection port number is randomly assigned each time when a session
-is created. If you want to use a specific SSH/SFTP port number, you can input
-the port number in the "Preferred SSH Port" field in the user settings menu.
-To avoid possible collisions with other services within the compute session,
-it is recommended to specify a port number between 10000-65000. However, if
+is created. If you want to use a specific SSH/SFTP port number, check
+**Try preferred port** in the app dialog and enter a port number between 1025
+and 65534 before you click the SSH / SFTP icon. If the option is not shown, ask
+your administrator to enable it. However, if
 SSH/SFTP connections are made by two or more compute sessions at the same
 time, the second SSH/SFTP connection cannot use the designated port (since
 the first SSH/SFTP connection has already taken it), so a random port number
@@ -97,18 +98,33 @@ permission of your private key file to 600. (`chmod 600 "<private key path>"`)
 
 ### Connection Errors
 
-The SSH/SFTP connection information is resolved through the App Proxy of the
-resource group that runs the session. When that step fails, no connection dialog
-opens and a notification reports the reason instead. The message tells you which
-part of the path failed:
+To open an SSH/SFTP connection, the WebUI starts the SSH/SFTP service in the
+session and gets the connection information through the App Proxy of the
+session's resource group. If either step fails, no connection dialog opens and a
+notification reports the reason instead. The main messages are:
 
-- **Proxy is not ready yet. Check proxy settings for detail.**: The WebUI could
-  not reach the App Proxy, or the proxy did not return any connection
-  information. The proxy may still be starting up, so wait a few seconds and
-  click the SSH/SFTP icon again. If the message keeps appearing, the App Proxy
-  is not reachable from your machine — for example it is blocked by a firewall,
-  or it is served over a different protocol than the WebUI itself. Ask your
-  administrator to check the **App Proxy Server Address** of the resource group.
+- **Could not connect to the app. Check your network connection.**: Your browser
+  could not reach the App Proxy, or could not read its response. The App Proxy
+  may be down, blocked by a firewall, or served over HTTP while the WebUI uses
+  HTTPS. Check your network connection and try again. If the message keeps
+  appearing, ask your administrator to check that the App Proxy is running and
+  that the **App Proxy Server Address** of the resource group is correct.
+- **The server did not respond (HTTP 504).**: A server on the connection path,
+  such as a gateway, returned an error page instead of a normal response. The
+  number is the HTTP status code and can differ. Wait a moment and click the
+  SSH/SFTP icon again. If the message keeps appearing, report it to your
+  administrator together with the number.
+- **The server did not respond in time.**: No response arrived within the time
+  limit. The server may be busy, or a firewall may be silently dropping the
+  connection. Wait a moment and click the SSH/SFTP icon again. If the message
+  keeps appearing, ask your administrator to check the Backend.AI server, the
+  App Proxy, and the firewall.
+- **Proxy is not ready yet. Check proxy settings for detail.**: The App Proxy
+  responded, but did not return usable connection information. Click the SSH/SFTP
+  icon again. If the message keeps appearing, ask your administrator to check the
+  App Proxy of the resource group. In the WebUI desktop app, this message also
+  appears when the local proxy built into the app has not started yet. In that
+  case, wait a few seconds and click the icon again, or restart the app.
 - **Proxy direct TCP connection is not supported yet**: The App Proxy answered,
   but it does not offer the direct TCP connection that SSH/SFTP requires.
   Web-based apps such as Jupyter Notebook and Terminal still work on the same
@@ -212,7 +228,7 @@ to. Let's choose `Remote-SSH: Connect to Host...`.
 ![](../images/vscode_remote_ssh_connect.webp)
 
 You will see the list of hosts in `.ssh/config`. Please select the host to
-connect, in this case, `vscode`.
+connect, in this case, `bai-vscode`.
 
 ![](../images/vscode_remote_ssh_select_host.webp)
 

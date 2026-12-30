@@ -58,6 +58,7 @@ import {
   toEntityLabelFilter,
   entityLabelFilterProperties,
   useIsLabelableEntityType,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, BanIcon, PlusIcon, UndoIcon } from 'lucide-react';
@@ -181,6 +182,7 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
   );
 
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
 
   const [commitDeactivateRole] =
@@ -244,7 +246,7 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
       },
       onError: (error) => {
         logger.error(error);
-        message.error(error?.message || t('general.ErrorOccurred'));
+        message.error(getErrorMessage(error, t('general.ErrorOccurred')));
       },
     });
   };
@@ -263,7 +265,7 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
       },
       onError: (error) => {
         logger.error(error);
-        message.error(error?.message || t('general.ErrorOccurred'));
+        message.error(getErrorMessage(error, t('general.ErrorOccurred')));
       },
     });
   };
@@ -576,7 +578,9 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
               })
               .catch((error) => {
                 logger.error('Failed to purge role', error);
-                message.error(error?.message || t('general.ErrorOccurred'));
+                message.error(
+                  getErrorMessage(error, t('general.ErrorOccurred')),
+                );
                 setPurgingRole(null);
               });
           }

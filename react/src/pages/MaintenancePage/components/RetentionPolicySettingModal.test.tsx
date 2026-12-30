@@ -15,7 +15,10 @@ import {
   RelayEnvironmentProvider,
   useLazyLoadQuery,
 } from 'react-relay';
-import type { OperationDescriptor } from 'relay-runtime';
+import type {
+  GraphQLSingularResponse,
+  OperationDescriptor,
+} from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 
@@ -57,6 +60,12 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   };
 });
 
+const message = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('../../../app-shim', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../app-shim')>()),
+  App: { useApp: () => ({ message }) },
+}));
+
 const EXISTING_POLICY = {
   id: 'UmV0ZW50aW9uUG9saWN5OjE=',
   entityId: 'b7d3c2a1-5e4f-4a3b-9c8d-1e2f3a4b5c6d',
@@ -69,6 +78,7 @@ type SeenOperation = { name: string; variables: Record<string, any> };
 
 const setupEnvironment = (
   existingCategoryPolicyEntityId: string | null = null,
+  updateResponse?: GraphQLSingularResponse,
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const seenOperations: Array<SeenOperation> = [];
@@ -84,6 +94,12 @@ const setupEnvironment = (
             : [],
         }),
       });
+    }
+    if (
+      updateResponse &&
+      name === 'RetentionPolicySettingModalUpdateMutation'
+    ) {
+      return updateResponse;
     }
     return MockPayloadGenerator.generate(operation, {
       RetentionPolicy: () => EXISTING_POLICY,
@@ -141,8 +157,11 @@ const EditModalHost = ({
   );
 };
 
-const renderEditModal = () => {
-  const { environment, seenOperations } = setupEnvironment();
+const renderEditModal = (updateResponse?: GraphQLSingularResponse) => {
+  const { environment, seenOperations } = setupEnvironment(
+    null,
+    updateResponse,
+  );
   const onRequestClose = vi.fn();
   render(
     <RelayEnvironmentProvider environment={environment}>
@@ -158,6 +177,10 @@ const findOperation = (operations: Array<SeenOperation>, name: string) =>
   operations.find((operation) => operation.name === name);
 
 describe('RetentionPolicySettingModal', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('renders the category, retention period and enabled fields in create mode', async () => {
     renderCreateModal();
 
@@ -288,5 +311,39 @@ describe('RetentionPolicySettingModal', () => {
         'RetentionPolicySettingModalCategoryCheckQuery',
       ),
     ).toBeUndefined();
+  });
+
+  // The update returns a non-null payload, so a refusal comes back as
+  // `data: null` and Relay wraps the errors in its own message.
+  it.each([
+    {
+      reason: 'the reason the server gave',
+      errors: [{ message: 'Retention period is too short.' }],
+      shown: 'Retention period is too short.',
+    },
+    {
+      reason: 'a general message when the server gave none',
+      errors: undefined,
+      shown: 'general.ErrorOccurred',
+    },
+  ])('shows $reason and stays open', async ({ errors, shown }) => {
+    const user = userEvent.setup();
+    const { onRequestClose } = renderEditModal({
+      data: null,
+      errors,
+    } as unknown as GraphQLSingularResponse);
+
+    const daysInput = await screen.findByLabelText(
+      'retentionPolicy.RetentionPeriodDays',
+    );
+    await user.clear(daysInput);
+    await user.type(daysInput, '1');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      expect(message.error).toHaveBeenCalledWith(shown);
+    });
+    expect(onRequestClose).not.toHaveBeenCalled();
+    expect(daysInput).toHaveValue('1');
   });
 });

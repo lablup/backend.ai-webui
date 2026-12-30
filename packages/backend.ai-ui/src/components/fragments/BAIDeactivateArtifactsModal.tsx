@@ -1,6 +1,7 @@
 import { BAIDeactivateArtifactsModalArtifactsFragment$key } from '../../__generated__/BAIDeactivateArtifactsModalArtifactsFragment.graphql';
 import { BAIDeactivateArtifactsModalDeleteArtifactsMutation } from '../../__generated__/BAIDeactivateArtifactsModalDeleteArtifactsMutation.graphql';
 import { App } from '../../app-shim';
+import { useErrorMessageResolver } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIBulkErrorModal from '../BAIBulkErrorModal';
 import BAIModal, { type BAIModalProps } from '../BAIModal';
@@ -16,7 +17,7 @@ export interface BAIDeactivateArtifactsModalProps extends Omit<
   BAIModalProps,
   'onOk'
 > {
-  selectedArtifactsFragment: BAIDeactivateArtifactsModalArtifactsFragmentKey;
+  selectedArtifactsFrgmt: BAIDeactivateArtifactsModalArtifactsFragmentKey;
   /** Called once the request settles; `failedArtifactIds` are the Relay ids of the artifacts that were not deactivated. */
   onOk?: (
     e: React.MouseEvent<HTMLButtonElement>,
@@ -31,13 +32,14 @@ interface ArtifactDeactivationFailure {
 }
 
 const BAIDeactivateArtifactsModal = ({
-  selectedArtifactsFragment,
+  selectedArtifactsFrgmt,
   onOk,
   onCancel,
   ...modalProps
 }: BAIDeactivateArtifactsModalProps) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const selectedArtifacts =
     useFragment<BAIDeactivateArtifactsModalArtifactsFragment$key>(
       graphql`
@@ -48,7 +50,7 @@ const BAIDeactivateArtifactsModal = ({
           name
         }
       `,
-      selectedArtifactsFragment,
+      selectedArtifactsFrgmt,
     );
 
   const [deleteArtifacts, isInflightDeleteArtifacts] =
@@ -147,11 +149,12 @@ const BAIDeactivateArtifactsModal = ({
                   selectedArtifacts.map((a) => ({
                     key: a.id,
                     name: a.name,
-                    error:
-                      err.message ??
+                    error: getErrorMessage(
+                      err,
                       t(
                         'comp:BAIDeactivateArtifactsModal.FailedToDeactivateArtifacts',
                       ),
+                    ),
                   })),
                 );
               },

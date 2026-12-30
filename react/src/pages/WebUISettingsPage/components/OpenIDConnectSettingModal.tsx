@@ -41,7 +41,7 @@ import {
   useErrorMessageResolver,
   useTanQuery,
 } from 'backend.ai-ui';
-import { Suspense, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const PEM_PLACEHOLDER = '-----BEGIN …-----';
@@ -52,19 +52,6 @@ const labelWithHelp = (label: string, help: string) => (
     <BAIQuestionIconWithTooltip title={help} />
   </BAIFlex>
 );
-// Keeps the Form.Item outside the boundary: a suspended select stays registered, with its value and rules.
-const SuspendedControl = ({
-  render,
-  ...controlProps
-}: {
-  render: (controlProps: Record<string, unknown>) => ReactNode;
-} & Record<string, unknown>) => (
-  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-  <Suspense fallback={<BAISelect loading disabled />}>
-    {render(controlProps)}
-  </Suspense>
-);
-
 interface OpenIDConnectSettingModalProps extends BAIModalProps {
   onRequestClose: () => void;
 }
@@ -78,7 +65,6 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const baiClient = useSuspendedBackendaiClient();
   const formRef = useRef<FormInstance<OpenIDFormValues>>(null);
-  const isSavingRef = useRef(false);
 
   // The query keeps only flags for secrets: the raw trees never reach the cache.
   // gcTime 0 drops it on close, so every open reads etcd before the form is built.
@@ -99,7 +85,6 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
     gcTime: 0,
     staleTime: 0,
   });
-  const [isSaving, setIsSaving] = useState(false);
 
   const urlRule: Rule = {
     validator: async (_, value?: string) => {
@@ -137,40 +122,33 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
   });
 
   const save = async () => {
-    if (!stored || isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
+    const form = formRef.current;
+    if (
+      !stored ||
+      !form ||
+      !(await form.validateFields().then(
+        () => true,
+        () => false,
+      ))
+    )
+      return;
+    // The whole store, not the validated subset: a field whose control has not mounted keeps its value.
+    const change = buildOpenIDConfigChange(
+      { ...stored.values, ...form.getFieldsValue(true) },
+      stored,
+    );
+    if (isPluginConfigChangeEmpty(change)) {
+      onRequestClose();
+      return;
+    }
     try {
-      const form = formRef.current;
-      if (
-        !form ||
-        !(await form.validateFields().then(
-          () => true,
-          () => false,
-        ))
-      )
-        return;
-      // The whole store, not the validated subset: a field whose control has not mounted keeps its value.
-      const change = buildOpenIDConfigChange(
-        { ...stored.values, ...form.getFieldsValue(true) },
-        stored,
-      );
-      if (isPluginConfigChangeEmpty(change)) {
-        onRequestClose();
-        return;
-      }
-      try {
-        await applyPluginConfigChange(baiClient, change);
-        message.success(t('notification.SuccessfullyUpdated'));
-        onRequestClose();
-      } catch (error) {
-        message.error(getErrorMessage(error));
-        // A partial write leaves etcd ahead of `stored`; the next diff needs the real state.
-        await refetch();
-      }
-    } finally {
-      isSavingRef.current = false;
-      setIsSaving(false);
+      await applyPluginConfigChange(baiClient, change);
+      message.success(t('notification.SuccessfullyUpdated'));
+      onRequestClose();
+    } catch (error) {
+      message.error(getErrorMessage(error));
+      // A partial write leaves etcd ahead of `stored`; the next diff needs the real state.
+      await refetch();
     }
   };
 
@@ -197,7 +175,6 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
       okText={t('button.Save')}
       cancelText={t('button.Cancel')}
       okButtonProps={{ disabled: !stored }}
-      confirmLoading={isSaving}
       loading={isLoading}
       {...modalProps}
     >
@@ -405,32 +382,40 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                         header: t('credential.Domain'),
                         width: 1.5,
                         render: ({ key: _key, name, ...rest }, index) => (
-                          <Form.Item
-                            {...rest}
-                            name={[name, 'domain']}
-                            style={{ marginBottom: 0 }}
-                            rules={[requiredRule]}
-                          >
-                            <SuspendedControl
-                              render={(controlProps) => (
-                                <BAIDomainSelect
-                                  {...controlProps}
+                          // The fallback repeats the field so its value and rules stay registered while the select loads.
+                          <Suspense
+                            fallback={
+                              <Form.Item
+                                {...rest}
+                                name={[name, 'domain']}
+                                style={{ marginBottom: 0 }}
+                                rules={[requiredRule]}
+                              >
+                                <BAISelect
+                                  loading
+                                  disabled
                                   aria-label={`${t('credential.Domain')} ${index + 1}`}
-                                  onChange={(value, option) => {
-                                    (
-                                      controlProps.onChange as
-                                        | ((v: unknown, o?: unknown) => void)
-                                        | undefined
-                                    )?.(value, option);
-                                    formRef.current?.setFieldValue(
-                                      ['group_mapping', name, 'project'],
-                                      undefined,
-                                    );
-                                  }}
                                 />
-                              )}
-                            />
-                          </Form.Item>
+                              </Form.Item>
+                            }
+                          >
+                            <Form.Item
+                              {...rest}
+                              name={[name, 'domain']}
+                              style={{ marginBottom: 0 }}
+                              rules={[requiredRule]}
+                            >
+                              <BAIDomainSelect
+                                aria-label={`${t('credential.Domain')} ${index + 1}`}
+                                onChange={() => {
+                                  formRef.current?.setFieldValue(
+                                    ['group_mapping', name, 'project'],
+                                    undefined,
+                                  );
+                                }}
+                              />
+                            </Form.Item>
+                          </Suspense>
                         ),
                       },
                       {
@@ -452,35 +437,47 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                                 'domain',
                               ]);
                               return (
-                                <Form.Item
-                                  {...rest}
-                                  name={[name, 'project']}
-                                  style={{ marginBottom: 0 }}
-                                  rules={[requiredRule]}
+                                <Suspense
+                                  fallback={
+                                    <Form.Item
+                                      {...rest}
+                                      name={[name, 'project']}
+                                      style={{ marginBottom: 0 }}
+                                      rules={[requiredRule]}
+                                    >
+                                      <BAISelect
+                                        loading
+                                        disabled
+                                        aria-label={`${t('general.Project')} ${index + 1}`}
+                                      />
+                                    </Form.Item>
+                                  }
                                 >
-                                  <SuspendedControl
-                                    render={(controlProps) =>
-                                      domain ? (
-                                        <ProjectNameSelect
-                                          {...controlProps}
-                                          domain={domain}
-                                          aria-label={`${t('general.Project')} ${index + 1}`}
-                                        />
-                                      ) : (
-                                        <BAISelect
-                                          disabled
-                                          disabledMessage={t(
-                                            'settings.sso.SelectDomainFirst',
-                                          )}
-                                          aria-label={`${t('general.Project')} ${index + 1}`}
-                                          placeholder={t(
-                                            'settings.sso.SelectDomainFirst',
-                                          )}
-                                        />
-                                      )
-                                    }
-                                  />
-                                </Form.Item>
+                                  <Form.Item
+                                    {...rest}
+                                    name={[name, 'project']}
+                                    style={{ marginBottom: 0 }}
+                                    rules={[requiredRule]}
+                                  >
+                                    {domain ? (
+                                      <ProjectNameSelect
+                                        domain={domain}
+                                        aria-label={`${t('general.Project')} ${index + 1}`}
+                                      />
+                                    ) : (
+                                      <BAISelect
+                                        disabled
+                                        disabledMessage={t(
+                                          'settings.sso.SelectDomainFirst',
+                                        )}
+                                        aria-label={`${t('general.Project')} ${index + 1}`}
+                                        placeholder={t(
+                                          'settings.sso.SelectDomainFirst',
+                                        )}
+                                      />
+                                    )}
+                                  </Form.Item>
+                                </Suspense>
                               );
                             }}
                           </Form.Item>
@@ -491,22 +488,33 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                         header: t('credential.UserResourcePolicy'),
                         width: 1.6,
                         render: ({ key: _key, name, ...rest }, index) => (
-                          <Form.Item
-                            {...rest}
-                            name={[name, 'user_resource_policy']}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <SuspendedControl
-                              render={(controlProps) => (
-                                <UserResourcePolicySelect
-                                  {...controlProps}
-                                  allowClear
-                                  placeholder={t('settings.sso.SelectValue')}
+                          <Suspense
+                            fallback={
+                              <Form.Item
+                                {...rest}
+                                name={[name, 'user_resource_policy']}
+                                style={{ marginBottom: 0 }}
+                              >
+                                <BAISelect
+                                  loading
+                                  disabled
                                   aria-label={`${t('credential.UserResourcePolicy')} ${index + 1}`}
                                 />
-                              )}
-                            />
-                          </Form.Item>
+                              </Form.Item>
+                            }
+                          >
+                            <Form.Item
+                              {...rest}
+                              name={[name, 'user_resource_policy']}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <UserResourcePolicySelect
+                                allowClear
+                                placeholder={t('settings.sso.SelectValue')}
+                                aria-label={`${t('credential.UserResourcePolicy')} ${index + 1}`}
+                              />
+                            </Form.Item>
+                          </Suspense>
                         ),
                       },
                       {
@@ -514,23 +522,34 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                         header: t('resourcePolicy.KeypairResourcePolicy'),
                         width: 1.6,
                         render: ({ key: _key, name, ...rest }, index) => (
-                          <Form.Item
-                            {...rest}
-                            name={[name, 'keypair_resource_policy']}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <SuspendedControl
-                              render={(controlProps) => (
-                                <BAIAdminKeypairResourcePolicySelect
-                                  {...controlProps}
-                                  label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
-                                  isLabelHidden
-                                  allowClear
-                                  placeholder={t('settings.sso.SelectValue')}
+                          <Suspense
+                            fallback={
+                              <Form.Item
+                                {...rest}
+                                name={[name, 'keypair_resource_policy']}
+                                style={{ marginBottom: 0 }}
+                              >
+                                <BAISelect
+                                  loading
+                                  disabled
+                                  aria-label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
                                 />
-                              )}
-                            />
-                          </Form.Item>
+                              </Form.Item>
+                            }
+                          >
+                            <Form.Item
+                              {...rest}
+                              name={[name, 'keypair_resource_policy']}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <BAIAdminKeypairResourcePolicySelect
+                                label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
+                                isLabelHidden
+                                allowClear
+                                placeholder={t('settings.sso.SelectValue')}
+                              />
+                            </Form.Item>
+                          </Suspense>
                         ),
                       },
                     ]}

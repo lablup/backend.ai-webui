@@ -437,6 +437,7 @@
     "Yes": "sim"
   },
   "chatui": {
+    "AttachmentNotStored": "Anexo não armazenado devido ao limite de armazenamento do navegador",
     "Attachments": "Anexos",
     "CannotFindModel": "Modelos LLM não encontrados. Verifique o caminho de base e a compatibilidade do token com o OpenAI e, em seguida, prima \"Atualizar informações sobre o modelo\"",
     "ChatTitle": "Título da conversa",
@@ -447,6 +448,9 @@
     "Deployment": "Implementação",
     "DeploymentModels": "Modelos de {{name}}",
     "History": "História",
+    "HistoryAttachmentsNotStored": "O armazenamento do navegador para o histórico de conversas está cheio. Alguns anexos não são guardados no histórico de conversas.",
+    "HistoryCannotBeStored": "Este navegador não consegue guardar o histórico de conversas. As alterações recentes desta conversa desaparecerão após recarregar.",
+    "HistoryOldestChatsRemoved": "O armazenamento do navegador para o histórico de conversas está cheio. As conversas mais antigas foram removidas.",
     "NewChat": "Novo chat",
     "NoDesiredReplicas": "O número desejado de réplicas para esta implementação é 0, pelo que não pode responder. Defina o número desejado de réplicas para 1 ou mais para a utilizar.",
     "SelectAgent": "Selecionar agente",
@@ -532,7 +536,8 @@
     "RevealSessionId": "Mostrar o ID de sessão",
     "SessionIdMasked": "Oculto - {{masked}}",
     "Title": "Iniciar sessão na Backend.AI WebUI Agent CLI",
-    "VerificationCode": "Código de verificação"
+    "VerificationCode": "Código de verificação",
+    "VerificationCodeUnavailable": "O navegador só calcula o código de verificação em HTTPS ou localhost, pelo que esta página não pode transferir a sessão. Abra a WebUI por HTTPS e inicie novamente a sessão a partir da CLI (bai-agent login --endpoint … --webui https://…), ou cole o ID de sessão na CLI como indicado abaixo."
   },
   "clientIpMasking": {
     "ClientIpMasking": "Mascaramento de IP do cliente",
@@ -991,7 +996,6 @@
     "Invited": "convidamos",
     "InvitedFolder": "Convidado",
     "InvitedFolders": "Pastas convidadas",
-    "InvitedFoldersTooltip": "Clique para verificar {{count}} convite(s) pendente(s)",
     "ModelStore": "Loja de modelos",
     "Models": "Modelos",
     "MyFolders": "Minhas pastas",
@@ -999,7 +1003,6 @@
     "Permission": "Permissão",
     "Pipeline": "Pastas de pipelines",
     "Project": "Projeto",
-    "ProjectFolders": "Pastas de projeto",
     "ProjectScopeHelpCurrent": "Apenas as pastas do projeto atual e as pastas partilhadas com ele são apresentadas.",
     "ProjectScopeHelpPersonal": "Apenas as pastas do seu projeto pessoal e as pastas que outros partilharam consigo são apresentadas.",
     "QuotaPerStorageVolume": "Quota por volume de armazenamento",
@@ -1013,6 +1016,7 @@
     "User": "Do utilizador",
     "explorer": {
       "Actions": "Ações",
+      "CouldNotCheckPermission": "Não foi possível verificar a sua permissão. Tente novamente mais tarde.",
       "EditFile": "Editar ficheiro",
       "EditFileUnsavedChangesDescription": "As suas alterações serão perdidas se não as guardar.",
       "EditFileUnsavedChangesTitle": "Deseja guardar as alterações que fez em {{fileName}}?",
@@ -1038,6 +1042,7 @@
       "CannotDeletePipelineFolder": "Você não pode excluir pastas de pipeline.",
       "CannotDeployFromAdminMenu": "As implementações são criadas na página Dados de um projeto; o menu de administração não tem suporte para isso.",
       "CannotRestorePipelineFolder": "Você não pode restaurar pastas de pipeline.",
+      "CheckingCreatePermission": "A verificar se pode criar pastas neste projeto…",
       "Cloneable": "Clonável",
       "ConfirmCreateFolderVisibleToMembers": "A pasta que criar ficará visível para outros membros deste projeto ({{projectName}}). Quer mesmo criá-la neste projeto?",
       "Control": "Ao controle",
@@ -1055,6 +1060,7 @@
       "EmailInviteUsesSharedMountPermission": "Um convite por e-mail recebe a permissão de montagem partilhada da pasta ({{permission}}). Pode ser alterada depois de o utilizador aceitar.",
       "ErrorMessage": "Mensagem de erro",
       "ExcludedFolders": "As pastas abaixo que não têm permissão para excluir serão ignoradas.",
+      "FailedToCheckCreatePermission": "Não foi possível verificar se pode criar pastas neste projeto. Prima \"{{createLabel}}\" novamente para voltar a verificar.",
       "FailedToDeleteFolders": "Falha ao excluir pastas: {{folderNames}}",
       "FileRenamed": "Arquivo renomeado",
       "FolderCreated": "Pasta criada",
@@ -1268,6 +1274,7 @@
     "PausedTooltip": "Implementações não terminadas com 0 réplicas pretendidas, por isso não processam pedidos. A coluna Ciclo de vida mostra se definiu 0 ou se uma regra de escalamento automático reduziu o valor. Voltam a servir quando as réplicas pretendidas são 1 ou mais.",
     "Phase": "Fase",
     "PresetMode": "Modo Preset",
+    "PresetsLoadFailed": "Não foi possível carregar os presets de implementação.",
     "Private": "Privado",
     "PrivateDeploymentAlertTitle": "Implementação privada - utilize um token de acesso para aceder ao endpoint.",
     "Project": "Projeto",
@@ -2011,6 +2018,7 @@
     "PleaseInputLoginInfo": "Por favor, insira ID e senha para login.",
     "PleaseInputOTPCode": "Por favor, digite seu código 2FA para login.",
     "PleaseWait": "Por favor, espere para fazer o login.",
+    "ReloadToContinue": "Já tem sessão iniciada. Recarregue a página para continuar.",
     "SecretKey": "Chave secreta",
     "SendChangePasswordEmail": "Enviar e-mail para alterar a senha",
     "ServerMaintenance": "O servidor está atualmente em manutenção. Por favor, tente novamente mais tarde.",
@@ -2249,7 +2257,8 @@
     "StepFailed": "Etapa falhou",
     "StepProgress": "Etapa {{current}}/{{total}}: {{label}}",
     "StepWarning": "Ação necessária",
-    "SuccessfullyUpdated": "Atualizado com sucesso"
+    "SuccessfullyUpdated": "Atualizado com sucesso",
+    "TaskConnectionLost": "A ligação perdeu-se durante o acompanhamento desta tarefa. Pode ainda estar em execução."
   },
   "project": {
     "Activate": "Ativar",
@@ -2917,10 +2926,13 @@
       "AppMustBeRun": "Comece apenas quando o aplicativo já estiver em execução",
       "AppMustBeRunDialog": "Este aplicativo só pode ser acessado e usado se já estiver em execução no terminal. Caso contrário, você será direcionado para uma página de erro que ocorre quando o aplicativo não está em execução.",
       "ConfirmAndRun": "Eu verifiquei e vou começar",
+      "CouldNotConnectToApp": "Não foi possível ligar à aplicação. Verifique a sua ligação de rede. Se estiver em curso um commit de imagem para esta sessão, tente novamente após a conclusão.",
       "FailedToStartAppService": "Falha ao iniciar o serviço de aplicação.",
       "LaunchingApp": "Iniciando o aplicativo {{appName}}.",
       "OpenVSCodeRemote": "Abrir o código local do Visual Studio",
       "Prepared": "Preparado",
+      "ServerDidNotRespond": "O servidor não respondeu (HTTP {{status}}). Se estiver em curso um commit de imagem para esta sessão, tente novamente após a conclusão.",
+      "ServerDidNotRespondInTime": "O servidor não respondeu a tempo. Se estiver em curso um commit de imagem para esta sessão, tente novamente após a conclusão.",
       "SessionNotAccessible": "Esta sessão não está acessível com a chave de acesso atual. Pode ter sido terminada ou criada com uma chave de acesso diferente. Mude para a chave de acesso que possui a sessão ou crie uma nova sessão.",
       "TCPConnection": "Conexão TCP"
     },

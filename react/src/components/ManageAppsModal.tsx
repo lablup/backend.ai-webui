@@ -28,6 +28,8 @@ interface ManageAppsModalProps extends BAIModalProps {
   onRequestClose: (success: boolean) => void;
 }
 
+const SERVICE_PORTS_LABEL = 'ai.backend.service-ports';
+
 type ServicePort = { app: string; protocol: string; port: number };
 
 const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
@@ -36,6 +38,7 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -73,7 +76,7 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
       const servicePortsIdx = _.findIndex(
         image.labels as { key: string; value: string }[],
         (item: { [key: string]: string }) =>
-          item !== null && item?.key === 'ai.backend.service-ports',
+          item !== null && item?.key === SERVICE_PORTS_LABEL,
       );
       if (servicePortsIdx !== -1) {
         const rawValue = image.labels[servicePortsIdx]?.value;
@@ -103,16 +106,16 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
             return `${item.app}:${item.protocol}:${item.port}`;
           })
           .join(',');
-        const labels = _.map(
-          image.labels as { key: string; value: string }[],
-          (label) => {
-            if (label.key.includes('service-ports')) {
-              return { key: label.key, value: values };
-            } else {
-              return { key: label.key, value: label.value?.toString() || '' };
-            }
-          },
+        // The manager replaces the whole map, so every other label is sent back.
+        const labels = _.fromPairs(
+          _.map(_.compact(image.labels), (label) => [
+            label.key,
+            label.value?.toString() || '',
+          ]),
         );
+        if (values || _.has(labels, [SERVICE_PORTS_LABEL])) {
+          labels[SERVICE_PORTS_LABEL] = values;
+        }
         // Service ports are stored as image label metadata read by the
         // manager at session-creation time, so a modification applies to
         // newly created sessions immediately without any image reinstall.
@@ -121,9 +124,7 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
             id: toLocalId(image.id),
             input: {
               // An empty label list left the labels untouched under `modify_image`.
-              labels: _.isEmpty(labels)
-                ? undefined
-                : _.fromPairs(_.map(labels, (l) => [l.key, l.value])),
+              labels: _.isEmpty(labels) ? undefined : labels,
             },
           },
           onCompleted: (_res, errors) => {
@@ -143,7 +144,11 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
           },
         });
       })
-      .catch(() => {});
+      .catch((error) => {
+        // Validation failures are already shown inline by the form.
+        if (error?.errorFields) return;
+        message.error(getErrorMessage(error, t('dialog.ErrorOccurred')));
+      });
   };
 
   return (

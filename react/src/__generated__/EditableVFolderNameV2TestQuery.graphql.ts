@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ddcea07bbd452f550654e18124500f84>>
+ * @generated SignedSource<<80e6d0b58d4353865aab0fb87d76e25d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -37,13 +37,7 @@ v1 = [
     "name": "vfolderId",
     "variableName": "vfolderId"
   }
-],
-v2 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "UUID"
-};
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -127,26 +121,8 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderOwnershipInfo",
-            "kind": "LinkedField",
-            "name": "ownership",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "userId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "projectId",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "permissions",
             "storageKey": null
           }
         ],
@@ -155,7 +131,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d17784ca732eefc2820a978cab1f082f",
+    "cacheID": "e0bae1d74d7b46c191c14f83f95626ba",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -189,14 +165,18 @@ return {
           "plural": false,
           "type": "String"
         },
-        "vfolderV2.ownership": {
-          "enumValues": null,
+        "vfolderV2.permissions": {
+          "enumValues": [
+            "READ",
+            "UPDATE",
+            "CREATE",
+            "SOFT_DELETE",
+            "HARD_DELETE"
+          ],
           "nullable": false,
-          "plural": false,
-          "type": "VFolderOwnershipInfo"
+          "plural": true,
+          "type": "PermissionBit"
         },
-        "vfolderV2.ownership.projectId": (v2/*: any*/),
-        "vfolderV2.ownership.userId": (v2/*: any*/),
         "vfolderV2.status": {
           "enumValues": [
             "READY",
@@ -215,7 +195,7 @@ return {
     },
     "name": "EditableVFolderNameV2TestQuery",
     "operationKind": "query",
-    "text": "query EditableVFolderNameV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...EditableVFolderNameV2Fragment\n    id\n  }\n}\n\nfragment EditableVFolderNameV2Fragment on VFolder {\n  id\n  entityId\n  status\n  metadata {\n    name\n  }\n  ownership {\n    userId\n    projectId\n  }\n}\n"
+    "text": "query EditableVFolderNameV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...EditableVFolderNameV2Fragment\n    id\n  }\n}\n\nfragment EditableVFolderNameV2Fragment on VFolder {\n  id\n  entityId\n  status\n  metadata {\n    name\n  }\n  permissions\n}\n"
   }
 };
 })();

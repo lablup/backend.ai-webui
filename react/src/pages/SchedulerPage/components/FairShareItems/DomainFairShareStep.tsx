@@ -83,7 +83,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { resourceGroups, domainFairShares } =
+  const { resourceGroups, allowedDomains, domainFairShares } =
     useLazyLoadQuery<DomainFairShareStepQuery>(
       graphql`
         query DomainFairShareStepQuery(
@@ -119,6 +119,12 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
                 ...DomainFairShareTableFragment
               }
             }
+          }
+          # After the fair shares: SchedulerPage reads the first null field from the error.
+          allowedDomains: adminAllowedDomainsForResourceGroupV2(
+            resourceGroupName: $resourceGroupName
+          ) @required(action: THROW) {
+            items
           }
         }
       `,
@@ -169,9 +175,10 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
         }}
       />
       <DomainFairShareTable
-        domainFairShareNodeFragment={
+        domainFairShareNodeFrgmt={
           domainFairShares?.edges?.map((edge) => edge?.node) || null
         }
+        allowedDomainNames={allowedDomains.items}
         loading={
           loading ||
           queryVariables !== deferredQueryVariables ||
