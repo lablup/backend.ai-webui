@@ -101,6 +101,7 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
       valuePropName: 'isCreateModalOpen',
       trigger: 'onCreateModalOpenChange',
     });
+  const [isCreatingToken, setIsCreatingToken] = useState(false);
   // After successful creation, show the plaintext token once in a modal.
   const [createdToken, setCreatedToken] = useState<{
     token: string;
@@ -217,45 +218,49 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
       <BAIUnmountAfterClose>
         <CreateAccessTokenModal
           open={isCreateModalOpen}
-          confirmLoading={false}
+          confirmLoading={isCreatingToken}
           onRequestClose={(result) => {
-            setIsCreateModalOpen(false);
-            if (result) {
-              // Kick off the mutation after the modal closes to avoid
-              // overlapping dialogs.
-              commitCreateMutation({
-                input: {
-                  modelDeploymentId: deployment.entityId,
-                  // Schema requires DateTime! (non-null); map "no expiration" to a far-future date.
-                  expiresAt:
-                    result.expiresAt ?? new Date('2099-12-31').toISOString(),
-                },
-              })
-                .then((response) => {
-                  const created = response.createAccessToken?.accessToken;
-                  if (created) {
-                    setCreatedToken({
-                      token: created.token,
-                      expiresAt: created.expiresAt ?? null,
-                    });
-                  }
-                  message.success({
-                    key: 'access-token-created',
-                    content: t('deployment.accessToken.Created'),
-                  });
-                  handleRefetch();
-                  onTokensChange?.();
-                })
-                .catch((error) => {
-                  const errors = Array.isArray(error) ? error : [error];
-                  for (const err of errors) {
-                    message.error(
-                      getErrorMessage(err, t('dialog.ErrorOccurred')),
-                    );
-                  }
-                  logger.error(error);
-                });
+            if (!result) {
+              setIsCreateModalOpen(false);
+              return;
             }
+            // The modal stays open until the token arrives: leaving the tab
+            // meanwhile would drop the dialog that shows the new token.
+            setIsCreatingToken(true);
+            commitCreateMutation({
+              input: {
+                modelDeploymentId: deployment.entityId,
+                // Schema requires DateTime! (non-null); map "no expiration" to a far-future date.
+                expiresAt:
+                  result.expiresAt ?? new Date('2099-12-31').toISOString(),
+              },
+            })
+              .then((response) => {
+                const created = response.createAccessToken?.accessToken;
+                setIsCreateModalOpen(false);
+                if (created) {
+                  setCreatedToken({
+                    token: created.token,
+                    expiresAt: created.expiresAt ?? null,
+                  });
+                }
+                message.success({
+                  key: 'access-token-created',
+                  content: t('deployment.accessToken.Created'),
+                });
+                handleRefetch();
+                onTokensChange?.();
+              })
+              .catch((error) => {
+                const errors = Array.isArray(error) ? error : [error];
+                for (const err of errors) {
+                  message.error(
+                    getErrorMessage(err, t('dialog.ErrorOccurred')),
+                  );
+                }
+                logger.error(error);
+              })
+              .finally(() => setIsCreatingToken(false));
           }}
         />
       </BAIUnmountAfterClose>
