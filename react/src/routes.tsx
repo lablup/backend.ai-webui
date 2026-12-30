@@ -206,12 +206,13 @@ const RBACManagementPage = React.lazy(
 const AdminSessionPage = React.lazy(
   () => import('./pages/AdminSessionPage/AdminSessionPage'),
 );
-const AdminIngressGroupListPage = React.lazy(
-  () => import('./pages/AdminIngressGroupListPage/AdminIngressGroupListPage'),
-);
-const AdminIngressGroupDetailPage = React.lazy(
+const AdminIngressGatewayGroupListPage = React.lazy(
   () =>
-    import('./pages/AdminIngressGroupDetailPage/AdminIngressGroupDetailPage'),
+    import('./pages/AdminIngressGatewayGroupListPage/AdminIngressGatewayGroupListPage'),
+);
+const AdminIngressGatewayGroupDetailPage = React.lazy(
+  () =>
+    import('./pages/AdminIngressGatewayGroupDetailPage/AdminIngressGatewayGroupDetailPage'),
 );
 const AdminRuntimeVariantDetailPage = React.lazy(
   () =>
@@ -1082,12 +1083,12 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         },
       },
       {
-        path: 'ingress-groups',
+        path: 'ingress-gateway-groups',
         handle: {
           scope: 'admin',
-          menuKey: 'ingress-group',
+          menuKey: 'ingress-gateway-group',
           access: 'superadmin',
-          labelKey: 'webui.menu.IngressGroups',
+          labelKey: 'webui.menu.IngressGatewayGroups',
         },
         children: [
           {
@@ -1095,27 +1096,48 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             element: (
               <BAIErrorBoundary>
                 <Suspense fallback={<BAISkeleton rows={4} />}>
-                  <AdminIngressGroupListPage />
+                  <AdminIngressGatewayGroupListPage />
                 </Suspense>
               </BAIErrorBoundary>
             ),
-            handle: { scope: 'admin', menuKey: 'ingress-group' },
+            handle: { scope: 'admin', menuKey: 'ingress-gateway-group' },
           },
           {
-            path: ':ingressGroupId',
+            path: ':ingressGatewayGroupId',
             element: (
               <BAIErrorBoundary>
                 <Suspense fallback={<BAISkeleton rows={4} />}>
-                  <AdminIngressGroupDetailPage />
+                  <AdminIngressGatewayGroupDetailPage />
                 </Suspense>
               </BAIErrorBoundary>
             ),
             handle: {
               scope: 'admin',
-              menuKey: 'ingress-group',
+              menuKey: 'ingress-gateway-group',
               access: 'superadmin',
-              labelKey: 'ingressGroup.DetailTitle',
+              labelKey: 'ingressGatewayGroup.DetailTitle',
             },
+          },
+        ],
+      },
+      {
+        // Old URLs of the ingress gateway group pages.
+        path: 'ingress-groups',
+        children: [
+          {
+            index: true,
+            Component: () => (
+              <AdminRedirect featureKey="ingress-gateway-groups" />
+            ),
+          },
+          {
+            path: ':id',
+            Component: () => (
+              <AdminRedirect
+                featureKey="ingress-gateway-groups"
+                options={{ param: 'id' }}
+              />
+            ),
           },
         ],
       },

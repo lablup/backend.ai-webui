@@ -2,17 +2,19 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { mainLayoutChildRoutes } from '../routes';
 import {
   AdminRedirect,
   ProjectScopedRedirect,
   ProjectStartRedirect,
 } from './legacyRedirects';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import {
   Outlet,
   RouterProvider,
   createMemoryRouter,
   useLocation,
+  type RouteObject,
 } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -118,6 +120,46 @@ describe('project-scoped legacy redirects', () => {
     renderAt('/admin-deployments/dep-1#revisions');
     expect(await screen.findByTestId('location')).toHaveTextContent(
       '/admin/deployments/dep-1#revisions',
+    );
+  });
+});
+
+describe('the old URLs of the ingress gateway group pages', () => {
+  const oldRoute = mainLayoutChildRoutes
+    .find((route) => route.path === 'admin')
+    ?.children?.find((route) => route.path === 'ingress-groups');
+
+  it.each([
+    [
+      '/admin/ingress-groups?current=2#list',
+      '/admin/ingress-gateway-groups?current=2#list',
+    ],
+    [
+      '/admin/ingress-groups/group-1?tab=allow&target=project',
+      '/admin/ingress-gateway-groups/group-1?tab=allow&target=project',
+    ],
+  ])('sends %s to %s', async (from, to) => {
+    const router = createMemoryRouter(
+      [
+        {
+          element: (
+            <>
+              <LocationProbe />
+              <Outlet />
+            </>
+          ),
+          children: [
+            { path: '/admin', children: [oldRoute as RouteObject] },
+            { path: '*', element: null },
+          ],
+        },
+      ],
+      { initialEntries: [from] },
+    );
+    render(<RouterProvider router={router} />);
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(to),
     );
   });
 });
