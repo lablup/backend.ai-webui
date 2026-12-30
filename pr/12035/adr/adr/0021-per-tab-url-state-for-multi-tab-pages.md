@@ -90,7 +90,7 @@ flowchart TD
 - **Scope**: The shape is for a tab set in which no tab reads a Relay query whose variables come from URL keys. A tab body that does belongs to section 4.
 - **Query without variables**: When a tab reads a Relay query that takes no variables, the host still owns its `useQueryLoader` and loads it in the tab click, on mount, and after a back, forward or router push when it is not loaded yet. `StatisticsPage` does this for `user-session-history`.
 - **Other data sources**: A tab that reads TanStack Query (`allocation-history`, `configurations`) or a shared hook (`useScopedAppConfig` in the `settings` tab) starts its request when it renders.
-- **Signature**: `useTabQuerySnapshot(tabParser)` in `react/src/hooks/index.tsx` returns `{ currentTab, onTabChange }`. The host passes `currentTab` to `BAICard`'s `activeTabKey` and `onTabChange` to its `onTabChange`.
+- **Signature**: `useTabQuerySnapshot(tabParser)` in `react/src/hooks/index.tsx` returns `{ currentTab, onTabChange, tabSearch }`. The host passes `currentTab` to `BAICard`'s `activeTabKey` and `onTabChange` to its `onTabChange`. `tabSearch(key)` gives the query string a tab was last left with, for a handler that goes to a tab with a hash, as the Troubleshoot button of `DeploymentDetailPage` does.
 - **What the hook stores**: The hook keeps the raw `location.search` of each visited tab in a `queryMapRef`. `onTabChange(key)` calls `useWebUINavigate()` with only `search`, set to the stored string or to `?tab=<key>`, so the pathname stays. The navigation pushes a history entry.
 - **Children**: Each child tab declares its own URL keys and is not changed by the host. The host does not hoist a child's keys into its own state.
 - **Callers**:
@@ -137,7 +137,7 @@ flowchart TD
 ### 8. A widget tab keeps only its tab key in the URL
 
 - **Tab key**: A tabbed card inside a detail page stores its tab under a key named for the card, not `tab`, with `history: 'replace'`. `DeploymentRevisionCard` uses `revisionTab`.
-- **Table state**: A new widget tab keeps its filter, order, and pagination in React state, with `useBAIPaginationOptionState` for pagination, as `DeploymentAuditLogTab` and `DeploymentAutoScalingCard` do.
+- **Table state**: A new widget tab keeps its filter, order, and pagination in React state, with `useBAIPaginationOptionState` for pagination, as `DeploymentAuditLogTab` does.
 - **Existing URL keys**: `DeploymentRevisionHistoryTab` (`rv*` keys) and `DeploymentReplicasCard` (`r*` keys) still write table state to the deployment detail URL. Their prefixes keep them apart from each other, which section 2 requires.
 
 ### 9. Settings rails and drawer tabs write no search param

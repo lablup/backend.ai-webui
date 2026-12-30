@@ -90,7 +90,7 @@ flowchart TD
 - **Scope**: 이 모양은 URL key에서 variables를 얻는 Relay query를 읽는 tab이 하나도 없는 tab set에 쓴다. 그런 query를 읽는 tab body는 4절을 따른다.
 - **Query without variables**: tab이 variables 없는 Relay query를 읽으면 그 query의 `useQueryLoader`도 host가 갖는다. host는 tab click과 mount 때 query를 load한다. 뒤로 가기나 앞으로 가기, router push 때는 아직 load하지 않았을 때만 load한다. `StatisticsPage`가 `user-session-history`에서 이렇게 한다.
 - **Other data sources**: TanStack Query를 읽는 tab(`allocation-history`, `configurations`)과 공유 hook을 읽는 tab(`settings` tab의 `useScopedAppConfig`)은 render할 때 요청을 시작한다.
-- **Signature**: `react/src/hooks/index.tsx`의 `useTabQuerySnapshot(tabParser)`는 `{ currentTab, onTabChange }`를 돌려준다. host는 `currentTab`을 `BAICard`의 `activeTabKey`에, `onTabChange`를 `BAICard`의 `onTabChange`에 넘긴다.
+- **Signature**: `react/src/hooks/index.tsx`의 `useTabQuerySnapshot(tabParser)`는 `{ currentTab, onTabChange, tabSearch }`를 돌려준다. host는 `currentTab`을 `BAICard`의 `activeTabKey`에, `onTabChange`를 `BAICard`의 `onTabChange`에 넘긴다. `tabSearch(key)`는 그 tab을 마지막으로 떠날 때의 query string을 준다. `DeploymentDetailPage`의 Troubleshoot 버튼처럼 hash를 붙여 tab으로 가는 handler가 쓴다.
 - **What the hook stores**: hook은 방문한 각 tab의 `location.search` 원문을 `queryMapRef`에 둔다. `onTabChange(key)`는 `search`만 넘겨 `useWebUINavigate()`를 부르고, `search`는 저장된 문자열이나 `?tab=<key>`다. 그래서 pathname은 그대로다. 이 navigation은 history entry를 하나 쌓는다.
 - **Children**: 각 child tab은 자기 URL key를 선언하고, host는 child를 바꾸지 않는다. host는 child의 key를 자기 state로 끌어올리지 않는다.
 - **Callers**:
@@ -137,7 +137,7 @@ flowchart TD
 ### 8. widget tab은 tab key만 URL에 둔다
 
 - **Tab key**: detail page 안의 tab 달린 card는 `tab`이 아니라 card 이름을 딴 key 아래에 `history: 'replace'`로 tab을 저장한다. `DeploymentRevisionCard`는 `revisionTab`을 쓴다.
-- **Table state**: 새 widget tab은 filter, order, pagination을 React state에 두고, pagination에는 `useBAIPaginationOptionState`를 쓴다. `DeploymentAuditLogTab`과 `DeploymentAutoScalingCard`가 이렇게 한다.
+- **Table state**: 새 widget tab은 filter, order, pagination을 React state에 두고, pagination에는 `useBAIPaginationOptionState`를 쓴다. `DeploymentAuditLogTab`이 이렇게 한다.
 - **Existing URL keys**: `DeploymentRevisionHistoryTab`(`rv*` key)과 `DeploymentReplicasCard`(`r*` key)는 아직 table 상태를 deployment detail URL에 쓴다. 두 component의 prefix가 서로를 갈라 놓으며, 2절이 이것을 요구한다.
 
 ### 9. 설정 rail과 drawer tab은 search param을 쓰지 않는다
