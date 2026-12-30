@@ -47,7 +47,11 @@ vi.mock('../../../hooks/useBAISetting', () => ({
 vi.mock('../hooks/useActivateDeploymentRevision', () => ({
   useActivateDeploymentRevision: () => vi.fn(),
 }));
-vi.mock('./DeploymentAddRevisionModal', () => ({ default: () => null }));
+// The tab preloads the modal's preset count query, so the query stays the real one.
+vi.mock('./DeploymentAddRevisionModal', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./DeploymentAddRevisionModal')>()),
+  default: () => null,
+}));
 vi.mock('../../../components/DeploymentRevisionDetailDrawer', () => ({
   default: () => null,
 }));
