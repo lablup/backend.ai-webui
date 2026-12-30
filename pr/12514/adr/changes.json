@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-12497-docs-moved-addresses",
-  "baseSha": "bf9df26401a743ce5459aeb3b73f087b68d4b455",
-  "headSha": "ddeccd75d9ceb5f0b8035babf2b436cb750d7409",
+  "baseSha": "f9388c147484e4402309371b6dc08f84f07ff0cf",
+  "headSha": "b8d6f316ecc1d2310d7571d042420d78c0aee2f4",
   "adrs": [
     {
       "id": "0073",
