@@ -2678,6 +2678,7 @@
         "rbac.FilterByPermissionType",
         "rbac.GrantedAt",
         "rbac.Inactive",
+        "rbac.IngressPermissionDescription",
         "rbac.NoPermissionsToDisplay",
         "rbac.PermissionChangesFailed",
         "rbac.PermissionNotEditable",

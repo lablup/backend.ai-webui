@@ -340,7 +340,16 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       // Pixel widths on every column but Write: proportional widths split the
       // row equally, which starves Write.
       width: ENTITY_COLUMN_WIDTH,
-      render: (_value, row) => <Text>{rbacTypeLabel(row.entityType)}</Text>,
+      render: (_value, row) => (
+        <BAIFlex direction="column" align="start">
+          <Text>{rbacTypeLabel(row.entityType)}</Text>
+          {row.entityType === 'ingress' && (
+            <Text type="supporting">
+              {t('rbac.IngressPermissionDescription')}
+            </Text>
+          )}
+        </BAIFlex>
+      ),
     },
     ...groupColumns,
   ];
