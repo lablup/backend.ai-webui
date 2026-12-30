@@ -10,6 +10,7 @@ import {
   BAIDeleteConfirmModal,
   BAIFlex,
   BAIModal,
+  type BAIModalProps,
   BAIText,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
@@ -23,9 +24,18 @@ const REFUSALS = [
   [/an ingress of the ingress group remains/, 'ingressGroup.DeleteHasIngress'],
 ] as const;
 
-interface IngressGroupDeleteModalProps {
+interface IngressGroupDeleteModalProps extends Omit<
+  BAIModalProps,
+  | 'title'
+  | 'children'
+  | 'footer'
+  | 'onOk'
+  | 'onCancel'
+  | 'okText'
+  | 'cancelText'
+  | 'confirmLoading'
+> {
   ingressGroupFrgmt: IngressGroupDeleteModalFragment$key;
-  open: boolean;
   onRequestClose: () => void;
   onViewAddresses: () => void;
   onDeleted: () => void;
@@ -33,10 +43,10 @@ interface IngressGroupDeleteModalProps {
 
 const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
   ingressGroupFrgmt,
-  open,
   onRequestClose,
   onViewAddresses,
   onDeleted,
+  ...modalProps
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -86,7 +96,7 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
   if (reasons.length > 0) {
     return (
       <BAIModal
-        open={open}
+        {...modalProps}
         title={t('ingressGroup.CannotDelete', { name: group.name })}
         cancelText={t('button.Close')}
         okText={t('ingressGroup.ViewAddresses')}
@@ -114,7 +124,7 @@ const IngressGroupDeleteModal: React.FC<IngressGroupDeleteModalProps> = ({
 
   return (
     <BAIDeleteConfirmModal
-      open={open}
+      {...modalProps}
       title={t('ingressGroup.DeleteIngressGroup')}
       target={t('ingressGroup.IngressGroup')}
       items={[{ key: group.entityId, label: group.name }]}

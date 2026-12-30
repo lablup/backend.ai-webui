@@ -110,7 +110,13 @@ export const checkClientIps = (
       ? /\/\d+$/.test(item) && isCidrRange(item)
       : isValidIP(item);
     if (!isValid) return { error: 'format', item };
-    const network = networkOf(item);
+    let network: string;
+    try {
+      network = networkOf(item);
+    } catch {
+      // `URL` refuses some spellings the check above lets through, as `:::`.
+      return { error: 'format', item };
+    }
     if (seen.has(network)) return { error: 'duplicate', item };
     seen.add(network);
   }

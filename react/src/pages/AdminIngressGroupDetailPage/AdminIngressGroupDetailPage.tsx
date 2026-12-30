@@ -55,6 +55,9 @@ const AdminIngressGroupDetailPage: React.FC = () => {
     : null;
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
+  // An edit can change the states of the addresses, which its response lacks.
+  const [addressFetchKey, updateAddressFetchKey] = useFetchKey();
+  const deferredAddressFetchKey = useDeferredValue(addressFetchKey);
   const [isEditing, { toggle: toggleEdit }] = useToggle(false);
   const [isDeleting, { toggle: toggleDelete }] = useToggle(false);
 
@@ -192,7 +195,10 @@ const AdminIngressGroupDetailPage: React.FC = () => {
             <IngressGroupAddressList
               ingressGroupId={ingressGroup.entityId}
               fetchKey={
-                deferredFetchKey === INITIAL_FETCH_KEY ? '' : deferredFetchKey
+                deferredFetchKey === INITIAL_FETCH_KEY &&
+                deferredAddressFetchKey === INITIAL_FETCH_KEY
+                  ? ''
+                  : `${deferredFetchKey}/${deferredAddressFetchKey}`
               }
             />
           </Suspense>
@@ -205,7 +211,7 @@ const AdminIngressGroupDetailPage: React.FC = () => {
           ingressGroupFrgmt={ingressGroup}
           onRequestClose={(success) => {
             toggleEdit();
-            if (success) updateFetchKey();
+            if (success) updateAddressFetchKey();
           }}
         />
       </BAIUnmountAfterClose>

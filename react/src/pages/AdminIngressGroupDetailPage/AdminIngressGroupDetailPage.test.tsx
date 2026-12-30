@@ -63,7 +63,12 @@ const renderPage = async ({
   ingresses = 0,
 }: GroupState = {}) => {
   const environment = createMockEnvironment();
-  const state = { isDefault, addresses, ingresses };
+  const state = {
+    isDefault,
+    addresses,
+    ingresses,
+    wildcardDomain: 'apps.example.com',
+  };
   const resolveQuery = (operation: OperationDescriptor) =>
     MockPayloadGenerator.generate(operation, {
       IngressGroup: () => ({
@@ -72,7 +77,7 @@ const renderPage = async ({
         name: 'partner-auth',
         purpose: 'AUTHENTICATED',
         network: 'EXTERNAL',
-        wildcardDomain: 'apps.example.com',
+        wildcardDomain: state.wildcardDomain,
         httpsPorts: [443],
         tcpPorts: [10000, 10001],
         allowedClientIps: ['10.0.0.0/8'],
@@ -349,5 +354,48 @@ describe('AdminIngressGroupDetailPage', () => {
     );
 
     expect(await screen.findByText('button.Yes')).toBeInTheDocument();
+  });
+
+  it('shows a saved change without reading the page again', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage();
+    const dialog = await openDialog(user, /button.Edit/);
+    const domain = dialog.getByRole('textbox', { name: 'ingressGroup.Domain' });
+    await user.clear(domain);
+    await user.type(domain, 'ai.example.com');
+    await user.click(dialog.getByRole('button', { name: 'button.Save' }));
+    page.state.wildcardDomain = 'ai.example.com';
+    await resolvePending(
+      page.environment,
+      'IngressGroupSettingModalUpdateMutation',
+      page.resolveQuery,
+    );
+
+    expect(await screen.findByText('*.ai.example.com')).toBeInTheDocument();
+    expect(
+      page.environment.mock
+        .getAllOperations()
+        .map((op) => op.request.node.params.name),
+    ).not.toContain('AdminIngressGroupDetailPageQuery');
+    // The states of the addresses change with the domain.
+    await resolvePending(
+      page.environment,
+      'IngressGroupAddressListQuery',
+      page.resolveQuery,
+    );
+  });
+
+  it('asks for the name again when the delete dialog is reopened', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage({ addresses: 0 });
+    const first = await openDelete(user, page);
+    await user.type(first.getByRole('textbox'), 'partner-auth');
+    await user.click(first.getByRole('button', { name: /cancel/i }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+
+    const second = await openDelete(user, page);
+    expect(second.getByRole('textbox')).toHaveValue('');
   });
 });
