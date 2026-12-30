@@ -131,7 +131,9 @@ async function openModalWithVariant(
   mocks: GraphQLMockMap,
 ) {
   await setupGraphQLMocks(page, mocks);
-  await loginAsAdmin(page, request, { path: `deployments/${deploymentId}` });
+  await loginAsAdmin(page, request, {
+    path: `deployments/${deploymentId}?tab=revision`,
+  });
   const modal = await openAddRevisionAdvanced(page);
   await selectRuntimeVariant(page, modal, variant);
   return modal;

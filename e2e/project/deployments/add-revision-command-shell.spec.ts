@@ -117,7 +117,9 @@ async function setupCommandScenario(
     DeploymentAddRevisionModalManualImageQuery: manualImageResolveMock(),
     DeploymentAddRevisionModalAddMutation: addRevisionMutationMock(capture),
   });
-  await loginAsAdmin(page, request, { path: `deployments/${deploymentId}` });
+  await loginAsAdmin(page, request, {
+    path: `deployments/${deploymentId}?tab=revision`,
+  });
   const modal = await openAddRevisionAdvanced(page);
   await selectRuntimeVariant(page, modal, 'custom');
   return { modal, capture };

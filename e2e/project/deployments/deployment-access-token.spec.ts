@@ -18,6 +18,7 @@ import {
 import {
   cleanupDeploymentFixtures,
   ensureDeploymentPreset,
+  openDeploymentTab,
   selectRevisionModalOption,
 } from '../../utils/deployment-fixtures';
 import { loginAsAdmin } from '../../utils/test-util';
@@ -102,7 +103,7 @@ test.describe(
           await api.dispose();
         }
         await loginAsAdmin(page, request, {
-          path: `deployments/${deploymentId}`,
+          path: `deployments/${deploymentId}?tab=access-tokens`,
         });
         const createAccessTokenButton = page.getByRole('button', {
           name: 'Create Access Token',
@@ -112,7 +113,9 @@ test.describe(
         const preset = await ensureDeploymentPreset(page);
         presetId = preset.presetId;
 
+        await openDeploymentTab(page, 'Revision');
         await addPresetRevision(page, preset.presetName, folderName);
+        await openDeploymentTab(page, 'Access Tokens');
 
         await expect(createAccessTokenButton).toBeEnabled({ timeout: 30000 });
         // A neighbouring card cell can sit over the button and intercept a
@@ -223,7 +226,7 @@ test.describe(
         },
       });
       await loginAsAdmin(page, request, {
-        path: `deployments/${deploymentId}`,
+        path: `deployments/${deploymentId}?tab=access-tokens`,
       });
 
       const card = page.locator('.bai-card').filter({

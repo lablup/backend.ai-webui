@@ -43,7 +43,9 @@ async function openAdvancedAddRevisionWithManualImage(
   await modifyConfigToml(page, request, {
     general: { allowManualImageNameForSession: true },
   });
-  await loginAsAdmin(page, request, { path: `deployments/${deploymentId}` });
+  await loginAsAdmin(page, request, {
+    path: `deployments/${deploymentId}?tab=revision`,
+  });
   await page
     .getByRole('button', { name: 'Add Revision', exact: true })
     .first()
@@ -263,7 +265,7 @@ test.describe(
         environments: { showNonInstalledImages: true },
       });
       await loginAsAdmin(page, request, {
-        path: `deployments/${deploymentId}`,
+        path: `deployments/${deploymentId}?tab=revision`,
       });
 
       await page

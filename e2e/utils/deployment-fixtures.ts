@@ -70,6 +70,24 @@ export async function createDeploymentShell(
   }
 }
 
+/** Opens a page tab of the deployment detail page; only the open tab is mounted. */
+export async function openDeploymentTab(
+  page: Page,
+  name:
+    | 'Events'
+    | 'Revision'
+    | 'Monitoring'
+    | 'Auto-scaling'
+    | 'Access Tokens'
+    | 'Basic Information',
+): Promise<void> {
+  const tab = page
+    .getByRole('navigation', { name: 'Deployment sections' })
+    .getByRole('button', { name, exact: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-current', 'true');
+}
+
 /**
  * Permanently deletes a deployment via the list page's per-row delete icon
  * and the typed-name "Delete Deployment" confirmation modal, then verifies
