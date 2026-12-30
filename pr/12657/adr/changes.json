@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "feat/gh-11969-app-login-return",
   "baseSha": "d91256bc7f395562e6d0c9a923948186e003bdb4",
-  "headSha": "b8132829d298c21c92a4a04772f628bc431bd912",
+  "headSha": "dc499a7ef18134f556281edade8258ca427c5d38",
   "adrs": [
     {
       "id": "0039",
