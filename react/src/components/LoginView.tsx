@@ -29,6 +29,7 @@ import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { extractErrorType } from '../helper';
 import { getActAsTarget } from '../helper/actAs';
+import { allowedAppLoginReturn } from '../helper/appLoginReturn';
 import {
   devApiEndpointOverride,
   devEmailOverride,
@@ -130,6 +131,9 @@ const LOGIN_STEP_TYPES = [
 // Marks the address a redirect login returns to, so the screen reads the steps
 // the callback left (`login/state`).
 const REDIRECT_RETURN_PARAM = 'bai_sso';
+
+// Where an app address sends a signed-out browser back to; read on `/` only.
+const APP_LOGIN_RETURN_PARAM = 'redirect_to';
 
 const STORED_API_ENDPOINT_KEY = 'backendaiwebui.api_endpoint';
 // Electron: the webserver the endpoint step confirmed. API-mode sign-in stores a
@@ -321,6 +325,12 @@ const LoginView: React.FC<{
   // Dev-only Backspace bumps this to cancel the login in flight; each step compares
   // the value it started with after every await and drops a stale result.
   const loginAttemptRef = useRef(0);
+  // Checked against the endpoint only when used: it is not known at mount.
+  const [appLoginReturnValue] = useState(() =>
+    window.location.pathname === '/'
+      ? new URLSearchParams(window.location.search).get(APP_LOGIN_RETURN_PARAM)
+      : null,
+  );
 
   // Trigger config loading on mount
   useEffect(() => {
@@ -559,21 +569,27 @@ const LoginView: React.FC<{
   // saved-credentials cleanup, panel close, connected-event dispatch, and
   // endpoint persistence.
   const postConnectSetup = useCallback(
-    (client: ReturnType<typeof createBackendAIClient>['client']) => {
-      const event = new CustomEvent('backend-ai-connected', {
-        detail: client,
-      });
-      document.dispatchEvent(event);
-      // Delay closing the login panel until MainLayout has rendered to avoid
-      // a blank screen flash between the login modal and the main UI.
-      // Routes without MainLayout (e.g. /interactive-login) pass
-      // waitForMainLayout={false} so the panel closes immediately.
-      if (!waitForMainLayout || (globalThis as any).__mainLayoutReady) {
-        close();
-      } else {
-        document.addEventListener('main-layout-ready', () => close(), {
-          once: true,
+    (
+      client: ReturnType<typeof createBackendAIClient>['client'],
+      appLoginReturn: string | null,
+    ) => {
+      // Going back to an app, the app does not open here.
+      if (!appLoginReturn) {
+        const event = new CustomEvent('backend-ai-connected', {
+          detail: client,
         });
+        document.dispatchEvent(event);
+        // Delay closing the login panel until MainLayout has rendered to avoid
+        // a blank screen flash between the login modal and the main UI.
+        // Routes without MainLayout (e.g. /interactive-login) pass
+        // waitForMainLayout={false} so the panel closes immediately.
+        if (!waitForMainLayout || (globalThis as any).__mainLayoutReady) {
+          close();
+        } else {
+          document.addEventListener('main-layout-ready', () => close(), {
+            once: true,
+          });
+        }
       }
       stepChallengeRef.current = null;
       clearSavedLoginInfo();
@@ -585,7 +601,13 @@ const LoginView: React.FC<{
       const connectedEndpoint =
         (globalThis as any).backendaiclient?._config?.endpoint || apiEndpoint;
       localStorage.setItem('backendaiwebui.api_endpoint', connectedEndpoint);
-      setPluginApiEndpoint(connectedEndpoint);
+      if (appLoginReturn) {
+        // The screen stays locked until the page leaves.
+        setIsLoading(true);
+        window.location.assign(appLoginReturn);
+      } else {
+        setPluginApiEndpoint(connectedEndpoint);
+      }
     },
     [
       close,
@@ -608,6 +630,12 @@ const LoginView: React.FC<{
       // hasn't re-rendered yet after the Jotai atom update.
       const cfg = jotaiStore.get(loginConfigState) ?? configRef.current;
 
+      // An API-key login has no session cookie, so it never goes back.
+      const appLoginReturn =
+        client._config.connectionMode === 'SESSION'
+          ? allowedAppLoginReturn(appLoginReturnValue, client._config.endpoint)
+          : null;
+
       let updatedEndpoints: string[];
       try {
         updatedEndpoints = await connectViaGQL(
@@ -617,7 +645,7 @@ const LoginView: React.FC<{
           bootstrap,
           () => attempt !== loginAttemptRef.current,
           // ADR 0052: the shell downloads only once the manager is supported.
-          onManagerSupported,
+          appLoginReturn ? undefined : onManagerSupported,
         );
       } catch (err: unknown) {
         if (!(err instanceof UnsupportedManagerVersionError)) throw err;
@@ -627,10 +655,10 @@ const LoginView: React.FC<{
       }
       setEndpoints(updatedEndpoints);
 
-      postConnectSetup(client);
+      postConnectSetup(client, appLoginReturn);
       return true;
     },
-    [endpoints, postConnectSetup, onManagerSupported],
+    [endpoints, postConnectSetup, onManagerSupported, appLoginReturnValue],
   );
 
   /**
@@ -1227,10 +1255,13 @@ const LoginView: React.FC<{
     },
     [isRedirectReturn, setRedirectReturnParam],
   );
+  // A callback that was to go back to an app returns here without the mark.
+  const hasAppLoginReturn =
+    allowedAppLoginReturn(appLoginReturnValue, apiEndpoint.trim()) !== null;
   useEffect(
     function resumeRedirectLoginSteps() {
-      if (!isRedirectReturn || !isLoginPanelOpen) return;
-      if (isRedirectResumedRef.current) return;
+      if (!isRedirectReturn && !hasAppLoginReturn) return;
+      if (!isLoginPanelOpen || isRedirectResumedRef.current) return;
       isRedirectResumedRef.current = true;
       stepOriginRef.current = 'redirect';
       continueSteppedLogin((client) => client.resumeLogin()).catch((err) => {
@@ -1242,6 +1273,7 @@ const LoginView: React.FC<{
     },
     [
       isRedirectReturn,
+      hasAppLoginReturn,
       isLoginPanelOpen,
       continueSteppedLogin,
       showLoginRefusal,
@@ -1643,13 +1675,16 @@ const LoginView: React.FC<{
         apiEndpoint.trim(),
         'SESSION',
       );
-      const returnTo = new URL(window.location.href);
-      returnTo.searchParams.set(REDIRECT_RETURN_PARAM, '1');
+      const markedReturn = new URL(window.location.href);
+      markedReturn.searchParams.set(REDIRECT_RETURN_PARAM, '1');
+      const returnTo =
+        allowedAppLoginReturn(appLoginReturnValue, apiEndpoint.trim()) ??
+        markedReturn.toString();
       // The page leaves for the IdP on success, so the form stays locked.
       setIsLoading(true);
       try {
         redirectToLoginProvider(
-          await client.startRedirectLogin(slug, returnTo.toString()),
+          await client.startRedirectLogin(slug, returnTo),
         );
       } catch (err) {
         logger.error('[LoginView] redirect login failed to start', err);
@@ -1661,7 +1696,14 @@ const LoginView: React.FC<{
         setIsLoading(false);
       }
     },
-    [apiEndpoint, handleLoginError, logger, notification, t],
+    [
+      apiEndpoint,
+      appLoginReturnValue,
+      handleLoginError,
+      logger,
+      notification,
+      t,
+    ],
   );
 
   // Credentials are intentionally held in a ref (not state) to keep plaintext
