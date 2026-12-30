@@ -1,0 +1,274 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { AppAddressAccessTokensTabDeleteMutation } from '../../../__generated__/AppAddressAccessTokensTabDeleteMutation.graphql';
+import type {
+  AppAddressAccessTokensTabQuery,
+  IngressAccessTokenOrderBy,
+} from '../../../__generated__/AppAddressAccessTokensTabQuery.graphql';
+import type { AppAddressAccessTokensTab_frontend$key } from '../../../__generated__/AppAddressAccessTokensTab_frontend.graphql';
+import { App } from '../../../app-shim';
+import { getErrorCode } from '../../../helper/forbiddenError';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
+import {
+  BAIAlert,
+  BAIBadge,
+  BAIDeleteConfirmModal,
+  BAIFlex,
+  BAINameActionCell,
+  BAITable,
+  BAIText,
+  isPermissionDeniedCode,
+  useErrorMessageResolver,
+} from 'backend.ai-ui';
+import dayjs from 'dayjs';
+import * as _ from 'lodash-es';
+import { Trash2 } from 'lucide-react';
+import { useDeferredValue, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useMutation,
+} from 'react-relay';
+
+interface AppAddressAccessTokensTabProps {
+  frontendFrgmt: AppAddressAccessTokensTab_frontend$key;
+}
+
+const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
+  frontendFrgmt,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const frontend = useFragment(
+    graphql`
+      fragment AppAddressAccessTokensTab_frontend on IngressFrontend {
+        ingressId
+        ingressGatewayGroupPurpose
+      }
+    `,
+    frontendFrgmt,
+  );
+  const page = useBAIOffsetPageStateOnSearchParam<
+    never,
+    IngressAccessTokenOrderBy
+  >({
+    pageSize: 10,
+    order: '-createdAt',
+    orderFields: ['createdAt', 'expiresAt'],
+  });
+  const variables = {
+    ingressId: frontend.ingressId,
+    limit: page.variables.limit,
+    offset: page.variables.offset,
+    orderBy: page.variables.orderBy,
+  };
+  const deferredVariables = useDeferredValue(variables);
+
+  const { ingress: result, myHeldPermissions } =
+    useLazyLoadQuery<AppAddressAccessTokensTabQuery>(
+      graphql`
+        query AppAddressAccessTokensTabQuery(
+          $ingressId: UUID!
+          $limit: Int!
+          $offset: Int!
+          $orderBy: [IngressAccessTokenOrderBy!]
+        ) {
+          ingress(id: $ingressId) @catch {
+            accessTokens(limit: $limit, offset: $offset, orderBy: $orderBy) {
+              totalCount
+              items {
+                fieldId
+                expiresAt
+                createdAt
+              }
+            }
+          }
+          # The server's own decision for issuing and deleting a token.
+          myHeldPermissions(
+            input: {
+              items: [
+                {
+                  scopeType: "ingress"
+                  scopeId: $ingressId
+                  entityType: "ingress"
+                }
+              ]
+            }
+          ) {
+            items {
+              permissions
+            }
+          }
+        }
+      `,
+      deferredVariables,
+      page.queryOptions,
+    );
+
+  const [commitDelete, isDeleting] =
+    useMutation<AppAddressAccessTokensTabDeleteMutation>(graphql`
+      mutation AppAddressAccessTokensTabDeleteMutation($id: UUID!) {
+        purgeIngressAccessToken(id: $id) {
+          fieldId
+        }
+      }
+    `);
+
+  const isRefused =
+    !!result &&
+    !result.ok &&
+    result.errors.every((error) =>
+      isPermissionDeniedCode(getErrorCode(error) ?? ''),
+    );
+  if (result && !result.ok && !isRefused) {
+    throw new Error(
+      result.errors.map((error) => getErrorCode(error)).join(', ') ||
+        'AppAddressAccessTokensTabQuery failed.',
+    );
+  }
+  const accessTokens = result?.ok ? result.value?.accessTokens : undefined;
+  const canManage =
+    !!myHeldPermissions?.items[0]?.permissions.includes('UPDATE');
+  const isStale =
+    !_.isEqual(deferredVariables, variables) ||
+    page.queryOptions.fetchKey !== page.fetchKey;
+  useLastPageFallback({
+    current: page.tablePaginationOption.current,
+    pageSize: page.tablePaginationOption.pageSize,
+    totalCount: accessTokens?.totalCount ?? 0,
+    isStale: !accessTokens || isStale,
+    onChangePage: (current) => page.setTablePaginationOption({ current }),
+  });
+
+  if (isRefused) {
+    return (
+      <BAIAlert
+        type="warning"
+        showIcon
+        title={t('appAddress.TokenReadDenied')}
+      />
+    );
+  }
+
+  return (
+    <BAIFlex direction="column" align="stretch" gap="sm">
+      <BAIText type="secondary">{t('appAddress.TokenNotice')}</BAIText>
+      {frontend.ingressGatewayGroupPurpose === 'PUBLIC' ? (
+        <BAIAlert
+          type="info"
+          showIcon
+          title={t('appAddress.TokenPublicNotice')}
+        />
+      ) : null}
+      <BAITable
+        rowKey="fieldId"
+        scroll={{ x: 'max-content' }}
+        loading={isStale}
+        dataSource={[...(accessTokens?.items ?? [])]}
+        order={page.order}
+        onChangeOrder={page.setOrder}
+        columns={[
+          {
+            key: 'id',
+            title: t('general.ID'),
+            render: (__, record) => (
+              <BAINameActionCell
+                title={
+                  <BAIText copyable={{ text: record.fieldId }}>
+                    {record.fieldId}
+                  </BAIText>
+                }
+                showActions="always"
+                actions={
+                  canManage
+                    ? [
+                        {
+                          key: 'delete',
+                          title: t('appAddress.DeleteToken'),
+                          icon: <Trash2 size="1em" />,
+                          type: 'danger',
+                          // Only a deployment group issues one with no expiry.
+                          disabled: record.expiresAt
+                            ? false
+                            : { reason: t('appAddress.TokenNotDeletable') },
+                          onClick: () => setDeletingId(record.fieldId),
+                        },
+                      ]
+                    : []
+                }
+              />
+            ),
+          },
+          {
+            key: 'expiresAt',
+            title: t('deployment.accessToken.Expiration'),
+            sorter: true,
+            render: (__, record) =>
+              record.expiresAt ? (
+                <BAIFlex gap="xs">
+                  {dayjs(record.expiresAt).format('ll LT')}
+                  {dayjs(record.expiresAt).isBefore(dayjs()) ? (
+                    <BAIBadge color="error" text={t('appAddress.Expired')} />
+                  ) : null}
+                </BAIFlex>
+              ) : (
+                t('deployment.accessToken.NoExpiration')
+              ),
+          },
+          {
+            key: 'createdAt',
+            title: t('deployment.CreatedAt'),
+            sorter: true,
+            render: (__, record) => dayjs(record.createdAt).format('ll LT'),
+          },
+        ]}
+        pagination={{
+          ...page.tablePaginationOption,
+          total: accessTokens?.totalCount ?? 0,
+          onChange: (current, pageSize) =>
+            page.setTablePaginationOption({ current, pageSize }),
+        }}
+      />
+      <BAIDeleteConfirmModal
+        open={!!deletingId}
+        title={t('appAddress.DeleteToken')}
+        description={t('appAddress.DeleteTokenWarning')}
+        items={deletingId ? [{ key: deletingId, label: deletingId }] : []}
+        confirmText={t('data.folders.DeleteForeverConfirmText')}
+        requireConfirmInput
+        inputProps={{ placeholder: t('data.folders.DeleteForeverConfirmText') }}
+        confirmLoading={isDeleting}
+        onOk={() => {
+          if (!deletingId) return;
+          commitDelete({
+            variables: { id: deletingId },
+            onCompleted: (_res, errors) => {
+              if (errors?.length) {
+                message.error(errors[0].message);
+                return;
+              }
+              message.success(t('appAddress.TokenDeleted'));
+              setDeletingId(null);
+              page.updateFetchKey();
+            },
+            onError: (error) => {
+              message.error(getErrorMessage(error));
+            },
+          });
+        }}
+        onCancel={() => setDeletingId(null)}
+      />
+    </BAIFlex>
+  );
+};
+
+export default AppAddressAccessTokensTab;

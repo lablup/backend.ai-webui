@@ -19,6 +19,19 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
 
 const ADDRESS_ID = '00000000-0000-0000-0000-000000000001';
 const DEPLOYMENT_ID = '00000000-0000-0000-0000-000000000002';
+const INGRESS_ID = '00000000-0000-0000-0000-000000000003';
+const TOKENS = [
+  {
+    fieldId: '00000000-0000-0000-0000-00000000000a',
+    expiresAt: '2099-01-01T00:00:00Z',
+    createdAt: '2026-01-02T00:00:00Z',
+  },
+  {
+    fieldId: '00000000-0000-0000-0000-00000000000b',
+    expiresAt: '2000-01-01T00:00:00Z',
+    createdAt: '1999-01-01T00:00:00Z',
+  },
+];
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -45,6 +58,13 @@ interface PageState {
   httpsPorts?: number[];
   purpose?: 'PUBLIC' | 'AUTHENTICATED';
   permissions?: string[];
+  tokens?: Array<{
+    fieldId: string;
+    expiresAt: string | null;
+    createdAt: string;
+  }>;
+  tokenCount?: number;
+  isTokenReadRefused?: boolean;
 }
 
 const resolvePending = async (
@@ -71,7 +91,8 @@ const renderPage = async (
   {
     tab = 'overview',
     isDetailPending = false,
-  }: { tab?: string; isDetailPending?: boolean } = {},
+    search,
+  }: { tab?: string; isDetailPending?: boolean; search?: string } = {},
 ) => {
   const environment = createMockEnvironment();
   const state = {
@@ -84,6 +105,9 @@ const renderPage = async (
     httpsPorts: [443, 10000, 10001],
     purpose: 'AUTHENTICATED',
     permissions: ['READ', 'UPDATE'],
+    tokens: TOKENS,
+    tokenCount: undefined as number | undefined,
+    isTokenReadRefused: false,
     ...initial,
   };
   const resolvePage = (operation: OperationDescriptor) =>
@@ -100,6 +124,7 @@ const renderPage = async (
         }
       : MockPayloadGenerator.generate(operation, {
           IngressFrontend: () => ({
+            ingressId: INGRESS_ID,
             entityType: state.entityType,
             entityId: DEPLOYMENT_ID,
             appName: state.entityType === 'session' ? 'jupyter' : null,
@@ -130,7 +155,23 @@ const renderPage = async (
       }),
       Session: () => ({ name: 'notebook' }),
       HeldPermission: () => ({ permissions: state.permissions }),
+      IngressAccessTokenPage: () => ({
+        items: state.tokens,
+        totalCount: state.tokenCount ?? state.tokens.length,
+      }),
     });
+    if (state.isTokenReadRefused && 'ingress' in (payload.data ?? {})) {
+      return {
+        data: { ...payload.data, ingress: null },
+        errors: [
+          {
+            message: 'denied',
+            path: ['ingress'],
+            extensions: { code: 'ingress_read_forbidden' },
+          },
+        ],
+      };
+    }
     return state.isGroupReadable ||
       !('ingressGatewayGroup' in (payload.data ?? {}))
       ? payload
@@ -141,8 +182,13 @@ const renderPage = async (
   };
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <NuqsTestingAdapter hasMemory>
-        <MemoryRouter initialEntries={[`/${ADDRESS_ID}?tab=${tab}`]}>
+      <NuqsTestingAdapter
+        hasMemory
+        searchParams={search && `tab=${tab}&${search}`}
+      >
+        <MemoryRouter
+          initialEntries={[`/${ADDRESS_ID}?tab=${tab}&${search ?? ''}`]}
+        >
           <BAIApp>
             <Suspense fallback={null}>
               <Routes>
@@ -159,9 +205,11 @@ const renderPage = async (
   if (!state.isMissing && !isDetailPending) {
     await resolvePending(
       environment,
-      tab === 'overview'
-        ? 'AppAddressOverviewQuery'
-        : 'AppAddressIngressGatewayTabQuery',
+      {
+        overview: 'AppAddressOverviewQuery',
+        'access-tokens': 'AppAddressAccessTokensTabQuery',
+        'ingress-gateway': 'AppAddressIngressGatewayTabQuery',
+      }[tab]!,
       resolveDetail,
     );
     if (state.entityType === 'deployment') {
@@ -436,7 +484,7 @@ describe('AppAddressDetailPage', () => {
     ['AUTHENTICATED' as const, true],
     ['PUBLIC' as const, false],
   ])(
-    'mentions the access tokens when releasing an %s address: %s',
+    'says the access tokens are kept when releasing an %s address: %s',
     async (purpose, isMentioned) => {
       const user = userEvent.setup();
       await renderPage({ purpose });
@@ -445,7 +493,7 @@ describe('AppAddressDetailPage', () => {
       expect(
         dialog.getByText(/appAddress\.ReleaseDescription/),
       ).toBeInTheDocument();
-      expect(!!dialog.queryByText(/appAddress\.ReleaseTokens/)).toBe(
+      expect(!!dialog.queryByText(/appAddress\.ReleaseKeepsTokens/)).toBe(
         isMentioned,
       );
     },
@@ -544,5 +592,131 @@ describe('AppAddressDetailPage', () => {
     expect(await screen.findByText('jupyter')).toBeInTheDocument();
     expect(screen.getByText('appAddress.App')).toBeInTheDocument();
     expect(screen.queryByText('appAddress.TargetPort')).not.toBeInTheDocument();
+  });
+
+  it('lists the tokens of the ingress of the address', async () => {
+    await renderPage({}, { tab: 'access-tokens' });
+
+    expect(await screen.findByText(TOKENS[0].fieldId)).toBeInTheDocument();
+    expect(screen.getAllByText('appAddress.Expired')).toHaveLength(1);
+    expect(screen.getByText('appAddress.TokenNotice')).toBeInTheDocument();
+    expect(
+      screen.queryByText('appAddress.TokenPublicNotice'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('asks for the tokens by the ingress, newest first', async () => {
+    const { environment } = await renderPage(
+      { entityType: 'session' },
+      { tab: 'access-tokens', isDetailPending: true },
+    );
+    const operation = await findMutation(
+      environment,
+      'AppAddressAccessTokensTabQuery',
+    );
+
+    expect(operation.request.variables).toEqual({
+      ingressId: INGRESS_ID,
+      limit: 10,
+      offset: 0,
+      orderBy: [{ createdAt: 'DESC' }],
+    });
+  });
+
+  it('says a public address needs no token and still lists them', async () => {
+    await renderPage({ purpose: 'PUBLIC' }, { tab: 'access-tokens' });
+
+    expect(
+      await screen.findByText('appAddress.TokenPublicNotice'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(TOKENS[0].fieldId)).toBeInTheDocument();
+  });
+
+  it('only lists the tokens with the read permission alone', async () => {
+    await renderPage({ permissions: ['READ'] }, { tab: 'access-tokens' });
+
+    expect(await screen.findByText(TOKENS[0].fieldId)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'appAddress.DeleteToken' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('refuses the tokens inside their tab alone', async () => {
+    await renderPage({ isTokenReadRefused: true }, { tab: 'access-tokens' });
+
+    expect(
+      await screen.findByText('appAddress.TokenReadDenied'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading')).toHaveTextContent('qwen3-chat');
+    expect(
+      screen.getByRole('button', { name: 'deployment.tab.Overview' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('does not delete a token with no expiry, and says why', async () => {
+    await renderPage(
+      { tokens: [{ ...TOKENS[0], expiresAt: null }] },
+      { tab: 'access-tokens' },
+    );
+
+    const button = await screen.findByRole('button', {
+      name: 'appAddress.DeleteToken',
+    });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByText('appAddress.TokenNotDeletable'),
+    ).toBeInTheDocument();
+  });
+
+  it('deletes a token after the text is typed, then reads again', async () => {
+    const user = userEvent.setup();
+    const page = await renderPage(
+      { tokens: [TOKENS[0]] },
+      { tab: 'access-tokens' },
+    );
+    const dialog = await openDialog(user, /appAddress.DeleteToken/);
+    expect(
+      dialog.getByText('appAddress.DeleteTokenWarning'),
+    ).toBeInTheDocument();
+    await user.type(
+      dialog.getByRole('textbox'),
+      'data.folders.DeleteForeverConfirmText',
+    );
+    await user.click(dialog.getByRole('button', { name: /^Delete$/ }));
+    const mutation = await findMutation(
+      page.environment,
+      'AppAddressAccessTokensTabDeleteMutation',
+    );
+    expect(mutation.request.variables).toEqual({ id: TOKENS[0].fieldId });
+
+    page.state.tokens = [];
+    await act(async () => {
+      page.environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    await resolvePending(
+      page.environment,
+      'AppAddressAccessTokensTabQuery',
+      page.resolveDetail,
+    );
+    await waitFor(() =>
+      expect(screen.queryByText(TOKENS[0].fieldId)).not.toBeInTheDocument(),
+    );
+  });
+
+  it('goes back to the last page once the page is past the end', async () => {
+    const { environment } = await renderPage(
+      { tokens: [], tokenCount: 11 },
+      { tab: 'access-tokens', search: 'current=3' },
+    );
+
+    const operation = await findMutation(
+      environment,
+      'AppAddressAccessTokensTabQuery',
+    );
+    expect(operation.request.variables).toMatchObject({ offset: 10 });
   });
 });

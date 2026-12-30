@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a3c8ed01f0e93c4887907149f0b7c4a3>>
+ * @generated SignedSource<<1f4e2faa0f9cf509cfdebd2fb0bf8a6a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -182,6 +182,13 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "ingressId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "ingressGatewayGroupId",
                 "storageKey": null
               },
@@ -214,12 +221,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fd500e94c87ecedef50981547fa26a8e",
+    "cacheID": "1788c3a345672fd5be4f9ed1e9b13b1c",
     "id": null,
     "metadata": {},
     "name": "AppAddressDetailPageQuery",
     "operationKind": "query",
-    "text": "query AppAddressDetailPageQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  ingressFrontend(id: $id) @skip(if: $skip) {\n    subdomain\n    state\n    ...AppAddressDetail_frontend\n  }\n}\n\nfragment AppAddressActions_frontend on IngressFrontend {\n  entityId\n  ingressGatewayGroupId\n  state\n  ...AppAddressSettingModal_frontend\n  ...AppAddressReleaseModal_frontend\n}\n\nfragment AppAddressDetail_frontend on IngressFrontend {\n  entityType\n  subdomain\n  state\n  ...AppAddressOverview_frontend\n  ...AppAddressIngressGatewayTab_frontend\n  ...AppAddressActions_frontend\n}\n\nfragment AppAddressIngressGatewayTab_frontend on IngressFrontend {\n  entityType\n  ingressGatewayGroupId\n  ingressGatewayGroupName\n  ingressGatewayGroupPurpose\n  ingressGatewayGroupNetwork\n}\n\nfragment AppAddressOverview_frontend on IngressFrontend {\n  entityType\n  entityId\n  appName\n  targetPort\n  ingressGatewayGroupPurpose\n  port\n  url\n  state\n  failureReason\n}\n\nfragment AppAddressReleaseModal_frontend on IngressFrontend {\n  fieldId\n  subdomain\n  ingressGatewayGroupPurpose\n}\n\nfragment AppAddressSettingModal_frontend on IngressFrontend {\n  fieldId\n  subdomain\n  port\n  url\n  ingressGatewayGroupPurpose\n}\n"
+    "text": "query AppAddressDetailPageQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  ingressFrontend(id: $id) @skip(if: $skip) {\n    subdomain\n    state\n    ...AppAddressDetail_frontend\n  }\n}\n\nfragment AppAddressAccessTokensTab_frontend on IngressFrontend {\n  ingressId\n  ingressGatewayGroupPurpose\n}\n\nfragment AppAddressActions_frontend on IngressFrontend {\n  entityId\n  ingressGatewayGroupId\n  state\n  ...AppAddressSettingModal_frontend\n  ...AppAddressReleaseModal_frontend\n}\n\nfragment AppAddressDetail_frontend on IngressFrontend {\n  entityType\n  subdomain\n  state\n  ...AppAddressOverview_frontend\n  ...AppAddressAccessTokensTab_frontend\n  ...AppAddressIngressGatewayTab_frontend\n  ...AppAddressActions_frontend\n}\n\nfragment AppAddressIngressGatewayTab_frontend on IngressFrontend {\n  entityType\n  ingressGatewayGroupId\n  ingressGatewayGroupName\n  ingressGatewayGroupPurpose\n  ingressGatewayGroupNetwork\n}\n\nfragment AppAddressOverview_frontend on IngressFrontend {\n  entityType\n  entityId\n  appName\n  targetPort\n  ingressGatewayGroupPurpose\n  port\n  url\n  state\n  failureReason\n}\n\nfragment AppAddressReleaseModal_frontend on IngressFrontend {\n  fieldId\n  subdomain\n  ingressGatewayGroupPurpose\n}\n\nfragment AppAddressSettingModal_frontend on IngressFrontend {\n  fieldId\n  subdomain\n  port\n  url\n  ingressGatewayGroupPurpose\n}\n"
   }
 };
 })();

@@ -68,7 +68,7 @@ const AppAddressReleaseModal: React.FC<AppAddressReleaseModalProps> = ({
       okText={t('appAddress.Release')}
       description={
         frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED'
-          ? `${t('appAddress.ReleaseDescription')} ${t('appAddress.ReleaseTokens')}`
+          ? `${t('appAddress.ReleaseDescription')} ${t('appAddress.ReleaseKeepsTokens')}`
           : t('appAddress.ReleaseDescription')
       }
       items={[{ key: frontend.fieldId, label: frontend.subdomain }]}

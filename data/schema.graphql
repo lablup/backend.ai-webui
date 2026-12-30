@@ -11056,11 +11056,87 @@ type IncludeSessionIdleChecksPayload {
 }
 
 """
+Added in 27.01.0. One app of a session or one port of a deployment, opened through its ingress frontends. Reading it needs the read permission on the ingress. The ingress of a terminated deployment is read, its addresses releasing, until they are released and it is deleted.
+"""
+type Ingress implements Node {
+  """
+  The Globally Unique ID of this object
+  """
+  id: ID!
+
+  """
+  Added in 27.01.0. The access tokens of the ingress, which are valid on each of its addresses, without the token text. `filter` selects tokens; with no `limit` the page has 10 tokens. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
+  """
+  accessTokens(filter: IngressAccessTokenFilter = null, orderBy: [IngressAccessTokenOrderBy!] = null, limit: Int = null, offset: Int = null): IngressAccessTokenPage!
+}
+
+"""
+Added in 27.01.0. A token a program uses to reach the addresses of an ingress. It holds neither the token text nor its hash: the text is in the answer of `createIngressAccessToken` only.
+"""
+type IngressAccessToken {
+  """
+  UUID of the access token.
+  """
+  fieldId: UUID!
+  """
+  UUID of the ingress. The token is valid on each of its addresses.
+  """
+  ingressId: UUID!
+  """
+  Time the token expires. An expired token is still answered. `null` is no expiry, which only a token a deployment group issued has.
+  """
+  expiresAt: DateTime
+  """
+  Time the token was created.
+  """
+  createdAt: DateTime!
+}
+
+"""
+Added in 27.01.0. Filter on the fields of an access token. The conditions that are set apply together.
+"""
+input IngressAccessTokenFilter {
+  fieldId: UUIDFilter = null
+  """
+  A token with no expiry matches `notEquals` only.
+  """
+  expiresAt: DateTimeFilter = null
+  createdAt: DateTimeFilter = null
+}
+
+"""
+Added in 27.01.0. Order of the access token search. Set exactly one field. In a list of these, the list order is the priority.
+"""
+input IngressAccessTokenOrderBy @oneOf {
+  createdAt: OrderDirection = null
+  expiresAt: OrderDirection = null
+}
+
+"""
+Added in 27.01.0. One page of access tokens of an ingress.
+"""
+type IngressAccessTokenPage {
+  """
+  The access tokens of the page.
+  """
+  items: [IngressAccessToken!]!
+  """
+  Number of access tokens that match the filter, not only those of the page.
+  """
+  totalCount: Int!
+}
+
+"""
 Added in 27.01.0. One address a user reaches: an app of a session or a port of a deployment, published through an ingress gateway group. The read permission of the session or the deployment shows it.
 """
 type IngressFrontend {
   """UUID of the ingress frontend."""
   fieldId: UUID!
+
+  """
+  UUID of the ingress.
+  """
+  ingressId: UUID!
 
   """Type of the target the requests go to: `session` or `deployment`."""
   entityType: String!
@@ -14285,6 +14361,11 @@ type Mutation {
   Added in 27.01.0. Update the name and port of an ingress frontend of a deployment, which keeps its id and tokens and waits to be applied. The caller needs the update permission of the deployment. A name in use or a port in use with `STRICT` answers a conflict whose `extensions.errors` names the field, and a releasing ingress frontend answers a conflict. An ingress gateway group that is no longer allowed and an ingress frontend of a session answer a bad request.
   """
   updateIngressFrontend(id: UUID!, input: UpdateIngressFrontendInput!): IngressFrontend!
+
+  """
+  Added in 27.01.0. Delete an access token at once. The caller needs the update permission on its ingress. A token a deployment group issued answers a conflict.
+  """
+  purgeIngressAccessToken(id: UUID!): IngressAccessToken!
 
   """
   Added in 27.01.0. Release an ingress frontend of a deployment: it becomes `RELEASING` and is removed once its address is closed. The caller needs the update permission of the deployment. A releasing ingress frontend answers a conflict.
@@ -21092,6 +21173,11 @@ type Query {
   Added in 27.01.0. Get an ingress gateway group by its UUID. The caller needs the read permission on the ingress gateway group.
   """
   ingressGatewayGroup(id: UUID!): IngressGatewayGroup
+
+  """
+  Added in 27.01.0. Get an ingress by its UUID. The caller needs the read permission on the ingress.
+  """
+  ingress(id: UUID!): Ingress
 
   """
   Added in 27.01.0. Get an ingress frontend by its UUID. The caller needs the read permission of its session or deployment.
