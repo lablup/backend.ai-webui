@@ -6,8 +6,8 @@ import { RolePermissionSummaryTableFragment$key } from '../../../__generated__/R
 import { RolePermissionSummaryTableGrantMutation } from '../../../__generated__/RolePermissionSummaryTableGrantMutation.graphql';
 import { RolePermissionSummaryTableQuery } from '../../../__generated__/RolePermissionSummaryTableQuery.graphql';
 import { RolePermissionSummaryTableRevokeMutation } from '../../../__generated__/RolePermissionSummaryTableRevokeMutation.graphql';
-import { reasonMessage } from '../../../helper/mutationError';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
+import { reasonMessage } from '../helper/mutationError';
 import RBACPermissionGrid, {
   type RBACPermissionChanges,
   type RBACPermissionSaveFailure,

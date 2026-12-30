@@ -4,7 +4,7 @@
  */
 import { UserStatsData, UserStatsDataKey } from '../../../hooks';
 import { useThemeMode } from '../../../hooks/useThemeMode';
-import useUserUsageStats from '../../../hooks/useUserUsageStats';
+import useUserUsageStats from '../hooks/useUserUsageStats';
 import { Period } from './AllocationHistory';
 import './AllocationHistoryStatistics.css';
 import { ChartTooltipContent } from '@lablup/ui-common';
