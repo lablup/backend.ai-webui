@@ -293,6 +293,10 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
     renderTab({ ...REVISION, clusterConfig: { mode: 'MULTI_NODE', size: 2 } });
     const total = (await screen.findByText(TOTAL_LABEL)).closest('div');
     expect(total).not.toBeNull();
+    // 1g of shared memory per container × 2 containers × 3 replicas.
+    expect(
+      screen.getByText('(resourcePreset.SharedMemory 6 GiB)'),
+    ).toBeInTheDocument();
     // 8 CPU per container × 2 containers × 3 replicas.
     expect(screen.getByText('48')).toBeInTheDocument();
     expect(

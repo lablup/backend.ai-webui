@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8f3dff412b7ec0fcc6427feab66da382>>
+ * @generated SignedSource<<680d08aa80e4418ffbbded37636f4c5e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,6 +18,14 @@ export type DeploymentCurrentRevisionTab_deployment$data = {
     readonly createdAt: string;
     readonly fieldId: string;
     readonly id: string;
+    readonly resourceConfig: {
+      readonly resourceOpts: {
+        readonly entries: ReadonlyArray<{
+          readonly name: string;
+          readonly value: string;
+        }>;
+      } | null | undefined;
+    };
     readonly resourceSlots: ReadonlyArray<{
       readonly quantity: any;
       readonly slotName: string;
@@ -164,6 +172,53 @@ return {
           "storageKey": null
         },
         {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceConfig",
+          "kind": "LinkedField",
+          "name": "resourceConfig",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ResourceOpts",
+              "kind": "LinkedField",
+              "name": "resourceOpts",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "ResourceOptsEntry",
+                  "kind": "LinkedField",
+                  "name": "entries",
+                  "plural": true,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "name",
+                      "storageKey": null
+                    },
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "value",
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        },
+        {
           "args": null,
           "kind": "FragmentSpread",
           "name": "DeploymentRevisionSettingsSource_revision"
@@ -198,6 +253,6 @@ return {
 };
 })();
 
-(node as any).hash = "2a9e40ca23ee1adf123277828f581ae9";
+(node as any).hash = "2a6579978abfc8d07b75806de22fc971";
 
 export default node;

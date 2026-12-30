@@ -80,6 +80,14 @@ const DeploymentCurrentRevisionTab: React.FC<
             slotName
             quantity
           }
+          resourceConfig {
+            resourceOpts {
+              entries {
+                name
+                value
+              }
+            }
+          }
           ...DeploymentRevisionSettingsSource_revision
           ...DeploymentRevisionDetail_revision
           ...DeploymentAddRevisionModal_revisionSource
@@ -128,6 +136,25 @@ const DeploymentCurrentRevisionTab: React.FC<
     };
   });
 
+  // Shared memory is allocated per container, beside the slots.
+  const shmemPerContainer = _.find(
+    currentRevision?.resourceConfig?.resourceOpts?.entries,
+    (entry) => entry.name === 'shmem',
+  )?.value;
+  const totalShmem = shmemPerContainer
+    ? convertToBinaryUnit(
+        String(
+          (convertToBinaryUnit(shmemPerContainer, '')?.number ?? 0) *
+            containersPerReplica *
+            desiredReplicaCount,
+        ),
+        'auto',
+      )?.displayValue
+    : undefined;
+  const totalShmemText = totalShmem
+    ? `(${t('resourcePreset.SharedMemory')} ${totalShmem})`
+    : undefined;
+
   const totalItem: RevisionDetailItem | null =
     desiredReplicaCount > 0 && totalSlots.length > 0
       ? {
@@ -136,15 +163,16 @@ const DeploymentCurrentRevisionTab: React.FC<
           label: t('deployment.revisionSettings.TotalForReplicas', {
             replicaCount: desiredReplicaCount,
           }),
-          searchText: totalSlots
-            .map((slot) =>
+          searchText: [
+            ...totalSlots.map((slot) =>
               [
                 slot.slotName,
                 mergedResourceSlots[slot.slotName]?.human_readable_name,
                 formatSlotAmount(slot.slotName, slot.value),
               ].join(' '),
-            )
-            .join(' '),
+            ),
+            totalShmemText,
+          ].join(' '),
           children: (
             <BAIFlex direction="column" align="start" gap="xxs">
               <BAIFlex gap="sm" wrap="wrap">
@@ -156,6 +184,9 @@ const DeploymentCurrentRevisionTab: React.FC<
                   />
                 ))}
               </BAIFlex>
+              {totalShmemText && (
+                <Text color="secondary">{totalShmemText}</Text>
+              )}
               {containersPerReplica > 1 && (
                 <Text color="secondary">
                   {t('deployment.revisionSettings.ContainersPerReplica', {
