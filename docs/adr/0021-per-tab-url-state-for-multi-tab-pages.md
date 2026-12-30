@@ -102,6 +102,7 @@ flowchart TD
 | `ProjectAdminDeploymentsPage`  | `model`, `general`                           |
 | `AdminDeploymentPage` (`kind`) | `model`, `general`                           |
 | `DeploymentDetailPage`         | `overview`, `revisions`, `replicas`, `auto-scaling` |
+| `AdminIngressGroupDetailPage`  | `ingresses`, `addresses`                     |
 
 ### 4. A page that owns its tabs' queries uses `useKeyedSnapshot`
 

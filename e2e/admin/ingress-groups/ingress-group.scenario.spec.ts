@@ -43,3 +43,30 @@ test.fixme(
   },
   async () => {},
 );
+
+test.fixme(
+  'Superadmin can register an ingress',
+  {
+    tag: ['@scenario', '@sc:ingress-group.register-ingress'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
+  'Superadmin can edit an ingress',
+  {
+    tag: ['@scenario', '@sc:ingress-group.edit-ingress'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
+  'Superadmin can delete an ingress',
+  {
+    tag: ['@scenario', '@sc:ingress-group.delete-ingress'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
