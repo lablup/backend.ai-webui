@@ -403,6 +403,7 @@
     "TokenDeleted": "Đã xóa mã thông báo truy cập.",
     "TokenExpiryLimit": "Tối đa 365 ngày.",
     "TokenExpiryOutOfRange": "Chọn thời điểm sau hiện tại và trong vòng 365 ngày.",
+    "TokenExpiryTime": "Giờ hết hạn",
     "TokenNotDeletable": "Mã thông báo này do một nhóm triển khai cấp nên không thể xóa.",
     "TokenNotice": "Mã thông báo truy cập dùng được trên mọi địa chỉ của ứng dụng này và được giữ lại khi giải phóng địa chỉ.",
     "TokenPublicNotice": "Địa chỉ này là công khai, có thể truy cập mà không cần mã thông báo.",

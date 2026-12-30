@@ -403,6 +403,7 @@
     "TokenDeleted": "Jeton d’accès supprimé.",
     "TokenExpiryLimit": "365 jours au maximum.",
     "TokenExpiryOutOfRange": "Choisissez un moment postérieur à maintenant et dans les 365 jours.",
+    "TokenExpiryTime": "Heure d’expiration",
     "TokenNotDeletable": "Ce jeton a été émis par un groupe de déploiement et ne peut pas être supprimé.",
     "TokenNotice": "Les jetons d’accès fonctionnent sur toutes les adresses de cette application et sont conservés lorsqu’une adresse est libérée.",
     "TokenPublicNotice": "Cette adresse est publique et accessible sans jeton.",

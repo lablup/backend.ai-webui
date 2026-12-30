@@ -390,6 +390,7 @@
     "TokenDeleted": "Access token deleted.",
     "TokenExpiryLimit": "Up to 365 days.",
     "TokenExpiryOutOfRange": "Choose a time after now and within 365 days.",
+    "TokenExpiryTime": "Expiration time",
     "TokenNotDeletable": "A deployment group issued this token, so it cannot be deleted.",
     "TokenNotice": "Access tokens work on every address of this app and are kept when an address is released.",
     "TokenPublicNotice": "This address is public and can be accessed without a token.",

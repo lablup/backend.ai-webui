@@ -403,6 +403,7 @@
     "TokenDeleted": "Token akses dihapus.",
     "TokenExpiryLimit": "Paling lama 365 hari.",
     "TokenExpiryOutOfRange": "Pilih waktu setelah sekarang dan dalam 365 hari.",
+    "TokenExpiryTime": "Waktu kedaluwarsa",
     "TokenNotDeletable": "Token ini diterbitkan oleh grup deployment sehingga tidak dapat dihapus.",
     "TokenNotice": "Token akses berlaku di semua alamat aplikasi ini dan tetap ada saat sebuah alamat dilepas.",
     "TokenPublicNotice": "Alamat ini publik dan dapat diakses tanpa token.",

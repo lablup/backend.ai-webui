@@ -403,6 +403,7 @@
     "TokenDeleted": "접근 토큰을 삭제했습니다.",
     "TokenExpiryLimit": "365일까지 정할 수 있습니다.",
     "TokenExpiryOutOfRange": "지금 이후부터 365일 안의 때를 고르세요.",
+    "TokenExpiryTime": "만료 시각",
     "TokenNotDeletable": "배포 group 이 발급한 토큰이므로 삭제할 수 없습니다.",
     "TokenNotice": "접근 토큰은 이 앱의 모든 주소에서 쓸 수 있고, 주소를 해제해도 유지됩니다.",
     "TokenPublicNotice": "이 주소는 공개 주소이므로 토큰 없이 접근할 수 있습니다.",

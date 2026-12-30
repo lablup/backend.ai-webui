@@ -403,6 +403,7 @@
     "TokenDeleted": "Token di accesso eliminato.",
     "TokenExpiryLimit": "Fino a 365 giorni.",
     "TokenExpiryOutOfRange": "Scegli un momento successivo a ora ed entro 365 giorni.",
+    "TokenExpiryTime": "Ora di scadenza",
     "TokenNotDeletable": "Questo token è stato emesso da un gruppo di distribuzione e non può essere eliminato.",
     "TokenNotice": "I token di accesso funzionano su tutti gli indirizzi di questa app e vengono mantenuti quando un indirizzo viene rilasciato.",
     "TokenPublicNotice": "Questo indirizzo è pubblico ed è accessibile senza token.",

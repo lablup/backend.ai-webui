@@ -403,6 +403,7 @@
     "TokenDeleted": "Käyttötunnus poistettu.",
     "TokenExpiryLimit": "Enintään 365 päivää.",
     "TokenExpiryOutOfRange": "Valitse ajankohta, joka on nykyhetken jälkeen ja 365 päivän sisällä.",
+    "TokenExpiryTime": "Vanhentumisaika",
     "TokenNotDeletable": "Käyttöönottoryhmä on myöntänyt tämän tunnuksen, joten sitä ei voi poistaa.",
     "TokenNotice": "Käyttötunnukset toimivat tämän sovelluksen kaikissa osoitteissa ja säilyvät, kun osoite vapautetaan.",
     "TokenPublicNotice": "Tämä osoite on julkinen, ja siihen pääsee ilman tunnusta.",

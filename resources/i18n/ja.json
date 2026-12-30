@@ -403,6 +403,7 @@
     "TokenDeleted": "アクセストークンを削除しました。",
     "TokenExpiryLimit": "365日まで指定できます。",
     "TokenExpiryOutOfRange": "現在より後で、365日以内の日時を選択してください。",
+    "TokenExpiryTime": "有効期限の時刻",
     "TokenNotDeletable": "デプロイグループが発行したトークンのため、削除できません。",
     "TokenNotice": "アクセストークンはこのアプリのすべてのアドレスで使用でき、アドレスを解放しても保持されます。",
     "TokenPublicNotice": "このアドレスは公開されており、トークンなしでアクセスできます。",

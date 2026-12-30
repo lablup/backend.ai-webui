@@ -403,6 +403,7 @@
     "TokenDeleted": "已删除访问令牌。",
     "TokenExpiryLimit": "最长 365 天。",
     "TokenExpiryOutOfRange": "请选择晚于当前时间且在 365 天内的时间。",
+    "TokenExpiryTime": "到期时间",
     "TokenNotDeletable": "此令牌由部署组签发，无法删除。",
     "TokenNotice": "访问令牌可用于此应用的所有地址，释放地址后仍会保留。",
     "TokenPublicNotice": "此地址为公开地址，无需令牌即可访问。",

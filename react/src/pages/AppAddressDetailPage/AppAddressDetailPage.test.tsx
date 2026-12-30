@@ -617,6 +617,8 @@ describe('AppAddressDetailPage', () => {
 
     expect(operation.request.variables).toEqual({
       ingressId: INGRESS_ID,
+      entityId: DEPLOYMENT_ID,
+      isDeployment: false,
       limit: 10,
       offset: 0,
       orderBy: [{ createdAt: 'DESC' }],
@@ -638,6 +640,9 @@ describe('AppAddressDetailPage', () => {
     expect(await screen.findByText(TOKENS[0].fieldId)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'appAddress.DeleteToken' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /appAddress.CreateToken/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -843,6 +848,82 @@ describe('AppAddressDetailPage', () => {
       ).not.toContain('AppAddressAccessTokenCreateModalMutation');
     },
   );
+
+  const chooseExpiry = async (
+    { user, dialog }: Awaited<ReturnType<typeof openIssueDialog>>,
+    // 7, 30, 90 and 365 days, then the custom one.
+    index: number,
+  ) => {
+    await user.click(
+      dialog.getByRole('combobox', {
+        name: 'deployment.accessToken.Expiration',
+      }),
+    );
+    await user.click((await screen.findAllByRole('option'))[index]);
+  };
+
+  it.each([
+    ['unreadable time', undefined, '99:99'],
+    // The last day allowed, later than the limit on it.
+    ['time past the limit', '2028-01-01', '23:00'],
+  ])('does not issue with a custom %s', async (_case, date, time) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2027, 0, 1, 12));
+      const opened = await openIssueDialog();
+      const { user, page, dialog } = opened;
+      await chooseExpiry(opened, 4);
+      if (date) {
+        const dateInput = dialog.getByRole('combobox', {
+          name: /CustomExpiration/,
+        });
+        await user.clear(dateInput);
+        await user.type(dateInput, `${date}{Enter}`);
+      }
+      const timeInput = dialog.getByRole('textbox', {
+        name: /TokenExpiryTime/,
+      });
+      await user.clear(timeInput);
+      await user.type(timeInput, time);
+      await user.click(dialog.getByRole('button', { name: 'button.Create' }));
+
+      expect(
+        await dialog.findByText('appAddress.TokenExpiryOutOfRange'),
+      ).toBeInTheDocument();
+      expect(
+        page.environment.mock
+          .getAllOperations()
+          .map((op) => op.request.node.params.name),
+      ).not.toContain('AppAddressAccessTokenCreateModalMutation');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sends no more than 365 * 24 hours across a daylight saving change', async () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // 365 calendar days from here are 365 * 24 + 1 hours.
+      vi.setSystemTime(new Date('2027-11-06T12:00:00-04:00'));
+      const opened = await openIssueDialog();
+      await chooseExpiry(opened, 3);
+      await opened.user.click(
+        opened.dialog.getByRole('button', { name: 'button.Create' }),
+      );
+      const mutation = await findMutation(
+        opened.page.environment,
+        'AppAddressAccessTokenCreateModalMutation',
+      );
+
+      expect(
+        Date.parse(mutation.request.variables.input.expiresAt) - Date.now(),
+      ).toBeLessThanOrEqual(365 * 24 * 3_600_000);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    }
+  });
 
   it('sends a year a little short of the limit', async () => {
     const { user, page, dialog } = await openIssueDialog();

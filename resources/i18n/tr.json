@@ -403,6 +403,7 @@
     "TokenDeleted": "Erişim belirteci silindi.",
     "TokenExpiryLimit": "En fazla 365 gün.",
     "TokenExpiryOutOfRange": "Şimdiden sonra ve 365 gün içinde bir zaman seçin.",
+    "TokenExpiryTime": "Sona erme saati",
     "TokenNotDeletable": "Bu belirteci bir dağıtım grubu oluşturduğu için silinemez.",
     "TokenNotice": "Erişim belirteçleri bu uygulamanın tüm adreslerinde çalışır ve bir adres serbest bırakıldığında korunur.",
     "TokenPublicNotice": "Bu adres herkese açıktır ve belirteç olmadan erişilebilir.",

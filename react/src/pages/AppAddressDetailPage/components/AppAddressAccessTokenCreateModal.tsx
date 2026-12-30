@@ -6,14 +6,17 @@ import type { AppAddressAccessTokenCreateModalMutation } from '../../../__genera
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
 import type { IssuedAccessToken } from './AppAddressAccessTokenModal';
-import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
+import type { ISODateString } from '@lablup/ui-common/DateInput';
+import type { ISOTimeString } from '@lablup/ui-common/TimeInput';
 import {
   BAIAlert,
-  BAIDateTimeInput,
+  BAIDateInput,
+  BAIFlex,
   BAIModal,
   type BAIModalProps,
   BAISelect,
   BAIText,
+  BAITimeInput,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -23,11 +26,14 @@ import { graphql, useMutation } from 'react-relay';
 
 /** The server's longest life of a token. */
 const MAX_DAYS = 365;
-const DATE_TIME_FORMAT = 'YYYY-MM-DDTHH:mm';
+/** Hours, as the server counts: a calendar day may have 23 or 25. */
+const MAX_HOURS = MAX_DAYS * 24;
+const DATE_FORMAT = 'YYYY-MM-DD';
 
 interface FormValues {
   expiry: string;
-  datetime?: ISODateTimeString;
+  date?: ISODateString;
+  time?: ISOTimeString;
 }
 
 interface AppAddressAccessTokenCreateModalProps extends Omit<
@@ -48,9 +54,10 @@ const AppAddressAccessTokenCreateModal: React.FC<
   const { t } = useTranslation();
   const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance<FormValues>>(null);
-  // Set while the date field holds typed text it refuses; the form value is the
+  // Set while a field holds typed text it refuses; the form value is the
   // previous one then.
-  const isEntryRejected = useRef(false);
+  const isDateRejected = useRef(false);
+  const isTimeRejected = useRef(false);
   const [failure, setFailure] = useState<string | null>(null);
 
   const [commitCreate, isCreating] =
@@ -75,10 +82,10 @@ const AppAddressAccessTokenCreateModal: React.FC<
     setFailure(null);
     const chosen =
       values.expiry === 'custom'
-        ? dayjs(values.datetime)
-        : dayjs().add(Number(values.expiry), 'day');
+        ? dayjs(`${values.date}T${values.time}`)
+        : dayjs().add(Number(values.expiry) * 24, 'hour');
     // Short of the limit, so that a server clock behind this one takes it.
-    const latest = dayjs().add(MAX_DAYS, 'day').subtract(5, 'minute');
+    const latest = dayjs().add(MAX_HOURS, 'hour').subtract(5, 'minute');
     let token = '';
     commitCreate({
       variables: {
@@ -123,7 +130,10 @@ const AppAddressAccessTokenCreateModal: React.FC<
         layout="vertical"
         initialValues={{
           expiry: '90',
-          datetime: dayjs().add(90, 'day').format(DATE_TIME_FORMAT),
+          date: dayjs()
+            .add(90 * 24, 'hour')
+            .format(DATE_FORMAT),
+          time: dayjs().format('HH:mm'),
         }}
         preserve={false}
       >
@@ -142,12 +152,17 @@ const AppAddressAccessTokenCreateModal: React.FC<
           <BAISelect
             showSearch={false}
             aria-label={t('deployment.accessToken.Expiration')}
+            // The fields mount anew, with no refused text.
+            onChange={() => {
+              isDateRejected.current = false;
+              isTimeRejected.current = false;
+            }}
             options={[
               ...[7, 30, 90, MAX_DAYS].map((num) => ({
                 value: String(num),
                 label: `${t('general.Days', { num })}, ${dayjs()
-                  .add(num, 'day')
-                  .format('YYYY-MM-DD')}`,
+                  .add(num * 24, 'hour')
+                  .format(DATE_FORMAT)}`,
               })),
               {
                 value: 'custom',
@@ -159,38 +174,59 @@ const AppAddressAccessTokenCreateModal: React.FC<
         <Form.Item noStyle dependencies={['expiry']}>
           {({ getFieldValue }) =>
             getFieldValue('expiry') === 'custom' ? (
-              <BAIFormItem
-                name="datetime"
-                label={t('deployment.accessToken.CustomExpiration')}
-                required
-                rules={[
-                  {
-                    validator: (_rule, value?: string) =>
-                      !isEntryRejected.current &&
-                      value &&
-                      dayjs(value).isAfter(dayjs()) &&
-                      !dayjs(value).isAfter(dayjs().add(MAX_DAYS, 'day'))
-                        ? Promise.resolve()
-                        : Promise.reject(
-                            new Error(t('appAddress.TokenExpiryOutOfRange')),
-                          ),
-                  },
-                ]}
-              >
-                <BAIDateTimeInput
-                  aria-label={t('deployment.accessToken.CustomExpiration')}
-                  width="100%"
-                  min={dayjs().format(DATE_TIME_FORMAT) as ISODateTimeString}
-                  max={
-                    dayjs()
-                      .add(MAX_DAYS, 'day')
-                      .format(DATE_TIME_FORMAT) as ISODateTimeString
-                  }
-                  onEntryErrorChange={(error) => {
-                    isEntryRejected.current = !!error;
-                  }}
-                />
-              </BAIFormItem>
+              // Two fields: a date-time field does not report refused time text.
+              <BAIFlex gap="xs" align="start">
+                <BAIFormItem
+                  name="date"
+                  label={t('deployment.accessToken.CustomExpiration')}
+                  required
+                  dependencies={['time']}
+                  rules={[
+                    ({ getFieldValue }) => ({
+                      validator: () => {
+                        const chosen = dayjs(
+                          `${getFieldValue('date')}T${getFieldValue('time')}`,
+                        );
+                        return !isDateRejected.current &&
+                          !isTimeRejected.current &&
+                          getFieldValue('date') &&
+                          getFieldValue('time') &&
+                          chosen.isAfter(dayjs()) &&
+                          !chosen.isAfter(dayjs().add(MAX_HOURS, 'hour'))
+                          ? Promise.resolve()
+                          : Promise.reject(
+                              new Error(t('appAddress.TokenExpiryOutOfRange')),
+                            );
+                      },
+                    }),
+                  ]}
+                >
+                  <BAIDateInput
+                    aria-label={t('deployment.accessToken.CustomExpiration')}
+                    min={dayjs().format(DATE_FORMAT) as ISODateString}
+                    max={
+                      dayjs()
+                        .add(MAX_HOURS, 'hour')
+                        .format(DATE_FORMAT) as ISODateString
+                    }
+                    onEntryErrorChange={(error) => {
+                      isDateRejected.current = !!error;
+                    }}
+                  />
+                </BAIFormItem>
+                <BAIFormItem
+                  name="time"
+                  label={t('appAddress.TokenExpiryTime')}
+                  required
+                >
+                  <BAITimeInput
+                    aria-label={t('appAddress.TokenExpiryTime')}
+                    onEntryErrorChange={(error) => {
+                      isTimeRejected.current = !!error;
+                    }}
+                  />
+                </BAIFormItem>
+              </BAIFlex>
             ) : null
           }
         </Form.Item>
