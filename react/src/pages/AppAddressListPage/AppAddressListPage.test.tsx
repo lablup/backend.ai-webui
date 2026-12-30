@@ -12,11 +12,18 @@ import userEvent from '@testing-library/user-event';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import {
+  createBrowserRouter,
+  RouterProvider,
+  useParams,
+} from 'react-router-dom';
 import type { GraphQLResponse, OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment } from 'relay-test-utils';
 
-let mockProject = { id: 'project-1', name: 'default' };
+const PROJECT_IDS: Record<string, string> = {
+  default: 'project-1',
+  other: 'project-2',
+};
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -26,14 +33,18 @@ vi.mock('react-i18next', async (importOriginal) => ({
     i18n: { language: 'en' },
   }),
 }));
-vi.mock('../../hooks/useCurrentProject', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../hooks/useCurrentProject')>()),
-  useCurrentProjectValue: () => mockProject,
+vi.mock('../../hooks/useUrlProjectValidity', () => ({
+  useUrlProjectValidity: () => {
+    const { projectName = '' } = useParams();
+    return { resolvedId: PROJECT_IDS[projectName] };
+  },
 }));
 vi.mock('../../hooks/useRouteScope', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useRouteScope')>()),
-  useProjectPath: () => (path: string) =>
-    `/project/${mockProject.name}/${path}`,
+  useProjectPath: () => {
+    const { projectName } = useParams();
+    return (path: string) => `/project/${projectName}/${path}`;
+  },
 }));
 
 interface Address {
@@ -75,6 +86,8 @@ interface ServerState {
   refused?: string[];
   /** The list read answers an error. */
   listFails?: boolean;
+  /** The project whose list read is never answered. */
+  pendingProjectId?: string;
 }
 
 const DEPLOYMENT_NAMES = 'AppAddressTableDeploymentNamesQuery';
@@ -95,6 +108,7 @@ const renderPage = (
     const { variables, node } = operation.request;
     const name = node.params.name;
     if (name === 'AppAddressTableQuery') {
+      if (variables.projectId === server.pendingProjectId) return null;
       if (server.listFails) {
         return {
           data: { project: null },
@@ -197,9 +211,6 @@ const renderPage = (
 };
 
 describe('AppAddressListPage', () => {
-  beforeEach(() => {
-    mockProject = { id: 'project-1', name: 'default' };
-  });
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -445,7 +456,6 @@ describe('AppAddressListPage', () => {
     await screen.findByText('name-session-1');
     expect(listReads()[0].variables.offset).toBe(10);
 
-    mockProject = { id: 'project-2', name: 'other' };
     await act(() => router.navigate('/project/other/app-addresses?current=2'));
 
     await waitFor(() =>
@@ -454,6 +464,27 @@ describe('AppAddressListPage', () => {
         offset: 0,
       }),
     );
+  });
+
+  it('draws no row of the project left while the next one is read', async () => {
+    const { router, listReads } = renderPage({
+      pendingProjectId: 'project-2',
+    });
+    await screen.findByText('name-deployment-1');
+    const before = listReads().length;
+
+    await act(() => router.navigate('/project/other/app-addresses'));
+
+    await waitFor(() => expect(listReads().length).toBeGreaterThan(before));
+    expect(
+      new Set(
+        listReads()
+          .slice(before)
+          .map(({ variables }) => variables.projectId),
+      ),
+    ).toEqual(new Set(['project-2']));
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText('name-deployment-1')).not.toBeInTheDocument();
   });
 
   it('reads again while an address is pending', async () => {

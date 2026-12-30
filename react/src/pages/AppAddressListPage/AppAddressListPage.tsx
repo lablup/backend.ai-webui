@@ -9,7 +9,7 @@ import type {
 } from '../../__generated__/AppAddressTableQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
+import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import {
   appAddressTableQuery,
   default as AppAddressTable,
@@ -40,7 +40,8 @@ const AppAddressListPage: React.FC = () => {
   const { t } = useTranslation();
   const environment = useRelayEnvironment();
   const { projectName } = useParams<{ projectName: string }>();
-  const projectId = useCurrentProjectValue().id ?? '';
+  // The URL project, never the header's (ADR 0001): that follows only after an effect.
+  const projectId = useUrlProjectValidity().resolvedId ?? '';
   // Set when a read fails, so that the change it would show is read again.
   const [needsRead, setNeedsRead] = useState(false);
 
@@ -92,12 +93,15 @@ const AppAddressListPage: React.FC = () => {
     orderBy: page.variables.orderBy,
   };
   const deferredVariables = useDeferredValue(variables);
+  // The rows of another project are never drawn, as their links take the URL's.
+  const shownVariables =
+    deferredVariables.projectId === projectId ? deferredVariables : variables;
   // Reads again into the same records, so a failed read keeps what is on screen.
   const reread = () => {
     fetchQuery<AppAddressTableQuery>(
       environment,
       appAddressTableQuery,
-      deferredVariables,
+      shownVariables,
       { fetchPolicy: 'network-only' },
     ).subscribe({
       complete: () => setNeedsRead(false),
@@ -133,12 +137,12 @@ const AppAddressListPage: React.FC = () => {
             hasClear
           />
         </BAIFlex>
-        <BAIErrorBoundary resetKeys={[deferredVariables]}>
+        <BAIErrorBoundary key={projectId} resetKeys={[shownVariables]}>
           <Suspense fallback={<BAISkeleton />}>
             <AppAddressTable
-              variables={deferredVariables}
+              variables={shownVariables}
               page={page}
-              isLoading={deferredVariables !== variables}
+              isLoading={shownVariables !== variables}
               needsRead={needsRead}
               onReread={reread}
             />
