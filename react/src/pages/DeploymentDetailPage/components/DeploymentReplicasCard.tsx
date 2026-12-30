@@ -244,8 +244,10 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
   );
   const [logSessionId, setLogSessionId] = useState<string | null>(null);
   const [isPendingLogOpen, startLogOpenTransition] = useTransition();
-  const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
-    useState<DeploymentRevisionDetail_revision$key | null>(null);
+  const [drawerRevision, setDrawerRevision] = useState<{
+    id: string;
+    frgmt: DeploymentRevisionDetail_revision$key;
+  } | null>(null);
 
   const { deployment: listData } =
     useLazyLoadQuery<DeploymentReplicasCardListQuery>(
@@ -258,6 +260,12 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           $offset: Int
         ) {
           deployment(id: $deploymentId) {
+            currentRevision {
+              id
+            }
+            deployingRevision {
+              id
+            }
             replicas(
               filter: $filter
               orderBy: $orderBy
@@ -506,9 +514,10 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           <>
             <Link
               onClick={() =>
-                setDrawerRevisionFrgmt(
-                  revision as DeploymentRevisionDetail_revision$key,
-                )
+                setDrawerRevision({
+                  id: revision.id,
+                  frgmt: revision as DeploymentRevisionDetail_revision$key,
+                })
               }
             >
               {revision.revisionNumber != null
@@ -634,9 +643,18 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
-          open={!!drawerRevisionFrgmt}
-          revisionFrgmt={drawerRevisionFrgmt}
-          onClose={() => setDrawerRevisionFrgmt(null)}
+          open={!!drawerRevision}
+          revisionFrgmt={drawerRevision?.frgmt}
+          status={
+            !drawerRevision
+              ? undefined
+              : drawerRevision.id === listData?.currentRevision?.id
+                ? 'current'
+                : drawerRevision.id === listData?.deployingRevision?.id
+                  ? 'deploying'
+                  : 'none'
+          }
+          onClose={() => setDrawerRevision(null)}
         />
       </BAIUnmountAfterClose>
       <Suspense fallback={null}>

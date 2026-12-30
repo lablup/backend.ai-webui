@@ -509,6 +509,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
         <DeploymentRevisionDetailDrawer
           open={!!drawerRevisionFrgmt}
           revisionFrgmt={drawerRevisionFrgmt}
+          status="current"
           onClose={() => setDrawerRevisionFrgmt(null)}
         />
       </BAIUnmountAfterClose>

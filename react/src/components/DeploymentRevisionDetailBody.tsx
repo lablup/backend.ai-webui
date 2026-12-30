@@ -101,7 +101,9 @@ const DeploymentRevisionDetailBody: React.FC<
               xstyle={styles.statusBadge}
             />
           ) : null}
-          {revisionId && <BAIId uuid={revisionId} />}
+          {revisionId && (
+            <BAIId uuid={revisionId} style={{ maxWidth: '100%' }} />
+          )}
         </BAIFlex>
         <BAIFlex gap="md" align="center" wrap="wrap">
           <BAIFlex gap="xxs" align="center">

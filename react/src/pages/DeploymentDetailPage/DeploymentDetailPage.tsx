@@ -921,6 +921,15 @@ const DeploymentDetailPage: React.FC = () => {
       <BAIUnmountAfterClose>
         <DeploymentRevisionDetailDrawer
           revisionFrgmt={createdRevisionFrgmt}
+          status={
+            !createdRevisionFrgmt
+              ? undefined
+              : createdRevisionFrgmt.id === deployment.currentRevision?.id
+                ? 'current'
+                : createdRevisionFrgmt.id === deployment.deployingRevision?.id
+                  ? 'deploying'
+                  : 'none'
+          }
           open={!!createdRevisionFrgmt}
           onClose={() => setCreatedRevisionFrgmt(null)}
         />

@@ -614,6 +614,7 @@ const AdminDeployment = ({
         <DeploymentRevisionDetailDrawer
           open={!!drawerRevision}
           revisionFrgmt={drawerRevision}
+          status="current"
           onClose={() => setDrawerRevisionId(null)}
         />
       </BAIUnmountAfterClose>
