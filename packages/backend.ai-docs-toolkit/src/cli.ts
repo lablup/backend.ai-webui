@@ -120,6 +120,19 @@ function getCommand(argv: string[]): Command | null {
   return null;
 }
 
+function getNumberFlag(argv: string[], flag: string): number | undefined {
+  const raw = getFlagValue(argv, flag);
+  if (raw === undefined) return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0) {
+    console.error(
+      `Error: ${flag} must be a non-negative number, got "${raw}".`,
+    );
+    process.exit(1);
+  }
+  return value;
+}
+
 function hasFlag(argv: string[], flag: string): boolean {
   return argv.includes(flag);
 }
