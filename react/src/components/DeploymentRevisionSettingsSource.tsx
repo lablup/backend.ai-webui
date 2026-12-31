@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { DeploymentRevisionSettingsSource_revision$key } from '../../../__generated__/DeploymentRevisionSettingsSource_revision.graphql';
+import type { DeploymentRevisionSettingsSource_revision$key } from '../__generated__/DeploymentRevisionSettingsSource_revision.graphql';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';

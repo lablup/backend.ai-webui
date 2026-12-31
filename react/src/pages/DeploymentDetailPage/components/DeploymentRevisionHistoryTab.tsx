@@ -10,6 +10,7 @@ import {
 } from '../../../__generated__/DeploymentRevisionHistoryTabListQuery.graphql';
 import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__generated__/DeploymentRevisionHistoryTab_deployment.graphql';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
+import DeploymentRevisionSettingsSource from '../../../components/DeploymentRevisionSettingsSource';
 import FolderLink from '../../../components/FolderLink';
 import { convertToOrderBy } from '../../../helper';
 import { buildPath } from '../../../helper/pathBuilder';
@@ -26,7 +27,6 @@ import DeploymentAddRevisionModal, {
   DeploymentAddRevisionQuery,
 } from './DeploymentAddRevisionModal';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
-import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';

@@ -9,6 +9,11 @@ interface SourceCodeViewProps {
   children: string;
   language: string;
   style?: React.CSSProperties;
+  /** Wraps long lines in place of a horizontal scroll. */
+  isWrapped?: boolean;
+  hasLineNumbers?: boolean;
+  /** The block scrolls past this height. */
+  maxHeight?: number;
 }
 
 // Astryx's tokenizer covers every language this view is given; anything else
@@ -28,6 +33,9 @@ const SourceCodeView: React.FC<SourceCodeViewProps> = ({
   children,
   language,
   style,
+  isWrapped,
+  hasLineNumbers,
+  maxHeight,
 }) => {
   const lang = language.toLowerCase();
   return (
@@ -35,6 +43,9 @@ const SourceCodeView: React.FC<SourceCodeViewProps> = ({
       code={children ?? ''}
       language={SUPPORTED_LANGUAGES.has(lang) ? lang : 'plaintext'}
       width="100%"
+      isWrapped={isWrapped}
+      hasLineNumbers={hasLineNumbers}
+      maxHeight={maxHeight}
       style={{ flex: 1, minWidth: 0, ...style }}
     />
   );

@@ -136,3 +136,74 @@ describe('DeploymentRevisionDetail environment variables', () => {
     expect(screen.getByText(/HF_TOKEN=hf_secret/)).toBeInTheDocument();
   });
 });
+
+describe('DeploymentRevisionDetail drawer body (#12638)', () => {
+  const groupNames = () =>
+    screen
+      .getAllByRole('group')
+      .map((group) => group.getAttribute('aria-label'));
+
+  it('starts with the revision number, its ID and where its settings came from', async () => {
+    renderDetail('current', {
+      revisionNumber: 7,
+      fieldId: '5a8f3c1e-0000-4000-8000-000000000007',
+      revisionPresetId: null,
+      revisionPreset: null,
+    });
+    expect(
+      await screen.findByRole('heading', { name: '#7' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('5a8f3c1e-0000-4000-8000-000000000007'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('deployment.revisionSettings.SetDirectly'),
+    ).toBeInTheDocument();
+  });
+
+  it('lays the settings out in the three groups of the Revision tab, in its order', async () => {
+    renderDetail();
+    await screen.findByText('deployment.ModelFolder');
+    expect(groupNames()).toEqual([
+      'deployment.step.ModelAndRuntime',
+      'deployment.revisionSettings.EnvironmentAndResources',
+      'deployment.revisionSettings.HealthCheckAndAdvanced',
+    ]);
+  });
+
+  it('gives no row to a setting the revision does not use', async () => {
+    renderDetail(undefined, {
+      extraMounts: [],
+      modelRuntimeConfig: {
+        runtimeVariant: { name: 'custom' },
+        inferenceRuntimeConfig: {},
+        environ: { entries: [] },
+        runtimeVariantPresetValues: [],
+      },
+    });
+    expect(
+      await screen.findByText('deployment.RuntimeVariant'),
+    ).toBeInTheDocument();
+    for (const label of [
+      'deployment.AdditionalMounts',
+      'modelService.RuntimeParamTitle',
+      'modelService.RuntimeConfiguration',
+      'deployment.Environ',
+    ]) {
+      expect(screen.queryByText(label)).not.toBeInTheDocument();
+    }
+  });
+
+  it('leaves out a group none of whose settings has a value', async () => {
+    effective.allowCustomModelDefinitionPath = false;
+    renderDetail(undefined, {
+      extraMounts: [],
+      modelDefinition: { models: [] },
+    });
+    await screen.findByText('deployment.ModelFolder');
+    expect(groupNames()).not.toContain(
+      'deployment.revisionSettings.HealthCheckAndAdvanced',
+    );
+    effective.allowCustomModelDefinitionPath = true;
+  });
+});

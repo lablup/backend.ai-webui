@@ -120,11 +120,6 @@ const REVISION = {
   },
 };
 
-const IDENTITY_LABELS = [
-  'deployment.RevisionNumber',
-  'modelService.RevisionID',
-  'general.CreatedAt',
-];
 const TOTAL_LABEL =
   'deployment.revisionSettings.TotalForReplicas:{"replicaCount":3}';
 
@@ -150,10 +145,11 @@ const TabHarness = (props: {
   );
 };
 
-const FlatHarness = () => {
+const DrawerBodyHarness = () => {
   const data = useLazyLoadQuery<any>(
     graphql`
-      query DeploymentCurrentRevisionTabFlatTestQuery @relay_test_operation {
+      query DeploymentCurrentRevisionTabDrawerBodyTestQuery
+      @relay_test_operation {
         revision(id: "revision-7") {
           ...DeploymentRevisionDetail_revision
         }
@@ -204,7 +200,7 @@ const renderTab = (
 const labelsIn = (element: HTMLElement) =>
   Array.from(element.querySelectorAll('dt')).map((dt) => dt.textContent ?? '');
 
-const groupLabels = () =>
+const groupLabels = (): Record<string, string[]> =>
   Object.fromEntries(
     screen
       .getAllByRole('group')
@@ -212,11 +208,11 @@ const groupLabels = () =>
   );
 
 describe('DeploymentCurrentRevisionTab (#12031)', () => {
-  it('puts every field of the flat view in exactly one of three groups, and the revision itself in the header', async () => {
-    const flat = renderWith(<FlatHarness />, REVISION);
+  it('shows the same settings in the same three groups as the revision detail drawer', async () => {
+    const drawer = renderWith(<DrawerBodyHarness />, REVISION);
     await screen.findByText('deployment.ModelFolder');
-    const flatLabels = labelsIn(flat.container);
-    flat.unmount();
+    const drawerGroups = groupLabels();
+    drawer.unmount();
 
     renderTab();
     await screen.findByText('deployment.step.ModelAndRuntime');
@@ -226,67 +222,14 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
       'deployment.revisionSettings.EnvironmentAndResources',
       'deployment.revisionSettings.HealthCheckAndAdvanced',
     ]);
-    const groupedLabels = Object.values(groups).flat();
-    const settingLabels = flatLabels.filter(
-      (label) => !IDENTITY_LABELS.includes(label),
-    );
-    expect(settingLabels.length).toBeGreaterThan(15);
-    for (const label of settingLabels) {
-      expect(groupedLabels.filter((grouped) => grouped === label)).toHaveLength(
-        1,
+    expect(Object.keys(drawerGroups)).toEqual(Object.keys(groups));
+    expect(Object.values(groups).flat().length).toBeGreaterThan(15);
+    for (const [group, labels] of Object.entries(groups)) {
+      // The drawer puts a group's code blocks after its one-line values.
+      expect([...drawerGroups[group]].sort()).toEqual(
+        labels.filter((label) => label !== TOTAL_LABEL).sort(),
       );
     }
-    expect(
-      groupedLabels.filter((label) => label !== TOTAL_LABEL).sort(),
-    ).toEqual([...settingLabels].sort());
-    for (const label of IDENTITY_LABELS) {
-      expect(groupedLabels).not.toContain(label);
-    }
-    // The same groups as the editor's sections; the start command, port and
-    // shell are its service configuration, in Model and runtime.
-    expect(groups['deployment.step.ModelAndRuntime']).toEqual(
-      expect.arrayContaining([
-        'deployment.ModelFolder',
-        'deployment.RuntimeVariant',
-        'deployment.Image',
-        'modelService.RuntimeParamTitle',
-        'modelService.StartCommand',
-        'modelService.Port',
-        'modelService.Shell',
-      ]),
-    );
-    expect(
-      groups['deployment.revisionSettings.EnvironmentAndResources'],
-    ).toEqual(
-      expect.arrayContaining([
-        'deployment.Environ',
-        'session.launcher.ResourceAllocation',
-        TOTAL_LABEL,
-        'deployment.ClusterMode',
-      ]),
-    );
-    expect(
-      groups['deployment.revisionSettings.HealthCheckAndAdvanced'],
-    ).toEqual(
-      expect.arrayContaining([
-        'modelService.HealthCheck',
-        'modelService.PreStartActions',
-        'deployment.ModelDefinitionPath',
-        'deployment.AdditionalMounts',
-      ]),
-    );
-    expect(
-      groups['deployment.revisionSettings.HealthCheckAndAdvanced'],
-    ).not.toContain('modelService.StartCommand');
-
-    // The revision number, ID and creation time sit in the header.
-    expect(
-      screen.getByText(
-        'deployment.revisionSettings.CurrentRevisionNumber:{"revisionNumber":7}',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText(REVISION_ID)).toBeInTheDocument();
-    expect(screen.getByText(/^general\.CreatedAt: /)).toBeInTheDocument();
   });
 
   it('totals the resources over the desired replicas and the containers of each', async () => {

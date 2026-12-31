@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8a9f5a565f0ad56a84703a66703ebfdf>>
+ * @generated SignedSource<<17368e414622a92f05ea453d4546db99>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -244,25 +244,29 @@ v10 = {
   ],
   "storageKey": null
 },
-v11 = {
+v11 = [
+  (v9/*: any*/),
+  (v6/*: any*/)
+],
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v12 = [
+v13 = [
   (v9/*: any*/),
-  (v11/*: any*/)
+  (v12/*: any*/)
 ],
-v13 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "key",
   "storageKey": null
 },
-v14 = {
+v15 = {
   "alias": null,
   "args": null,
   "concreteType": "ModelRuntimeConfig",
@@ -277,10 +281,7 @@ v14 = {
       "kind": "LinkedField",
       "name": "runtimeVariant",
       "plural": false,
-      "selections": [
-        (v9/*: any*/),
-        (v6/*: any*/)
-      ],
+      "selections": (v11/*: any*/),
       "storageKey": null
     },
     {
@@ -305,7 +306,7 @@ v14 = {
           "kind": "LinkedField",
           "name": "entries",
           "plural": true,
-          "selections": (v12/*: any*/),
+          "selections": (v13/*: any*/),
           "storageKey": null
         }
       ],
@@ -326,7 +327,7 @@ v14 = {
           "name": "presetId",
           "storageKey": null
         },
-        (v11/*: any*/),
+        (v12/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -351,7 +352,7 @@ v14 = {
               "name": "targetSpec",
               "plural": false,
               "selections": [
-                (v13/*: any*/)
+                (v14/*: any*/)
               ],
               "storageKey": null
             },
@@ -365,14 +366,31 @@ v14 = {
   ],
   "storageKey": null
 },
-v15 = {
+v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "createdAt",
   "storageKey": null
 },
-v16 = {
+v17 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "revisionPresetId",
+  "storageKey": null
+},
+v18 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "DeploymentRevisionPreset",
+  "kind": "LinkedField",
+  "name": "revisionPreset",
+  "plural": false,
+  "selections": (v11/*: any*/),
+  "storageKey": null
+},
+v19 = {
   "alias": null,
   "args": null,
   "concreteType": "ClusterConfig",
@@ -397,7 +415,7 @@ v16 = {
   ],
   "storageKey": null
 },
-v17 = {
+v20 = {
   "alias": null,
   "args": null,
   "concreteType": "AllocatedResourceSlot",
@@ -422,7 +440,7 @@ v17 = {
   ],
   "storageKey": null
 },
-v18 = {
+v21 = {
   "alias": null,
   "args": null,
   "concreteType": "ResourceConfig",
@@ -445,7 +463,7 @@ v18 = {
           "kind": "LinkedField",
           "name": "entries",
           "plural": true,
-          "selections": (v12/*: any*/),
+          "selections": (v13/*: any*/),
           "storageKey": null
         }
       ],
@@ -454,21 +472,21 @@ v18 = {
   ],
   "storageKey": null
 },
-v19 = {
+v22 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "vfolderId",
   "storageKey": null
 },
-v20 = {
+v23 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountDestination",
   "storageKey": null
 },
-v21 = {
+v24 = {
   "alias": null,
   "args": null,
   "concreteType": "VirtualFolderNode",
@@ -488,7 +506,7 @@ v21 = {
   ],
   "storageKey": null
 },
-v22 = {
+v25 = {
   "alias": null,
   "args": null,
   "concreteType": "ModelMountConfig",
@@ -496,8 +514,8 @@ v22 = {
   "name": "modelMountConfig",
   "plural": false,
   "selections": [
-    (v19/*: any*/),
-    (v20/*: any*/),
+    (v22/*: any*/),
+    (v23/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -512,11 +530,11 @@ v22 = {
       "name": "subpath",
       "storageKey": null
     },
-    (v21/*: any*/)
+    (v24/*: any*/)
   ],
   "storageKey": null
 },
-v23 = {
+v26 = {
   "alias": null,
   "args": null,
   "concreteType": "ExtraVFolderMountInfo",
@@ -524,8 +542,8 @@ v23 = {
   "name": "extraMounts",
   "plural": true,
   "selections": [
-    (v19/*: any*/),
-    (v20/*: any*/),
+    (v22/*: any*/),
+    (v23/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -533,15 +551,15 @@ v23 = {
       "name": "mountPerm",
       "storageKey": null
     },
-    (v21/*: any*/)
+    (v24/*: any*/)
   ],
   "storageKey": null
 },
-v24 = [
-  (v13/*: any*/),
-  (v11/*: any*/)
+v27 = [
+  (v14/*: any*/),
+  (v12/*: any*/)
 ],
-v25 = {
+v28 = {
   "alias": null,
   "args": null,
   "concreteType": "ImageV2",
@@ -590,7 +608,7 @@ v25 = {
           "kind": "LinkedField",
           "name": "tags",
           "plural": true,
-          "selections": (v24/*: any*/),
+          "selections": (v27/*: any*/),
           "storageKey": null
         },
         {
@@ -600,7 +618,7 @@ v25 = {
           "kind": "LinkedField",
           "name": "labels",
           "plural": true,
-          "selections": (v24/*: any*/),
+          "selections": (v27/*: any*/),
           "storageKey": null
         }
       ],
@@ -786,14 +804,16 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v10/*: any*/),
-              (v14/*: any*/),
               (v15/*: any*/),
               (v16/*: any*/),
               (v17/*: any*/),
               (v18/*: any*/),
-              (v22/*: any*/),
-              (v23/*: any*/),
-              (v25/*: any*/)
+              (v19/*: any*/),
+              (v20/*: any*/),
+              (v21/*: any*/),
+              (v25/*: any*/),
+              (v26/*: any*/),
+              (v28/*: any*/)
             ],
             "storageKey": null
           },
@@ -809,14 +829,16 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v10/*: any*/),
-              (v15/*: any*/),
               (v16/*: any*/),
               (v17/*: any*/),
               (v18/*: any*/),
-              (v14/*: any*/),
-              (v22/*: any*/),
-              (v23/*: any*/),
-              (v25/*: any*/)
+              (v19/*: any*/),
+              (v20/*: any*/),
+              (v21/*: any*/),
+              (v15/*: any*/),
+              (v25/*: any*/),
+              (v26/*: any*/),
+              (v28/*: any*/)
             ],
             "storageKey": null
           },
@@ -935,12 +957,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a88753b22ab35048af6fb97879f42277",
+    "cacheID": "d2562825fa96a64e310de402a09d49fc",
     "id": null,
     "metadata": {},
     "name": "DeploymentSummaryCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on ModelRevision {\n  id\n  fieldId\n  revisionNumber\n  createdAt\n  clusterConfig {\n    mode\n    size\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  modelRuntimeConfig {\n    runtimeVariant {\n      name\n      id\n    }\n    inferenceRuntimeConfig\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        name\n        displayName\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  extraMounts {\n    vfolderId\n    mountDestination\n    mountPerm\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        startCommand\n        shell\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          path\n          initialDelay\n          maxRetries\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  healthyReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: HEALTHY}}) {\n    count\n  }\n  uncheckedReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: NOT_CHECKED}}, limit: 100) {\n    count\n    edges {\n      node {\n        id\n        revisionId\n      }\n    }\n  }\n  currentRevision {\n    id\n    fieldId\n    revisionNumber\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n    ...DeploymentRevisionDetail_revision\n  }\n  deployingRevision {\n    id\n    fieldId\n    revisionNumber\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n    ...DeploymentRevisionDetail_revision\n  }\n  accessTokens {\n    count\n  }\n  expiredAccessTokens: accessTokens(filter: {expiresAt: {before: $now}}) {\n    count\n  }\n  expiringAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 100) {\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n\nfragment FolderLink_vfolderNode on VirtualFolderNode {\n  row_id\n  name\n  ...VFolderNodeIdenticonFragment\n}\n\nfragment VFolderNodeIdenticonFragment on VirtualFolderNode {\n  id\n}\n"
+    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on ModelRevision {\n  fieldId\n  revisionNumber\n  createdAt\n  revisionPresetId\n  ...DeploymentRevisionSettingsSource_revision\n  clusterConfig {\n    mode\n    size\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  modelRuntimeConfig {\n    runtimeVariant {\n      name\n      id\n    }\n    inferenceRuntimeConfig\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        name\n        displayName\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  extraMounts {\n    vfolderId\n    mountDestination\n    mountPerm\n    vfolder {\n      id\n      name\n      ...FolderLink_vfolderNode\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        startCommand\n        shell\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          path\n          initialDelay\n          maxRetries\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n}\n\nfragment DeploymentRevisionSettingsSource_revision on ModelRevision {\n  revisionPresetId\n  revisionPreset {\n    name\n    id\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  healthyReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: HEALTHY}}) {\n    count\n  }\n  uncheckedReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: NOT_CHECKED}}, limit: 100) {\n    count\n    edges {\n      node {\n        id\n        revisionId\n      }\n    }\n  }\n  currentRevision {\n    id\n    fieldId\n    revisionNumber\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n    ...DeploymentRevisionDetail_revision\n  }\n  deployingRevision {\n    id\n    fieldId\n    revisionNumber\n    modelDefinition {\n      models {\n        service {\n          healthCheck {\n            enable\n          }\n        }\n      }\n    }\n    ...DeploymentRevisionDetail_revision\n  }\n  accessTokens {\n    count\n  }\n  expiredAccessTokens: accessTokens(filter: {expiresAt: {before: $now}}) {\n    count\n  }\n  expiringAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 100) {\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n\nfragment FolderLink_vfolderNode on VirtualFolderNode {\n  row_id\n  name\n  ...VFolderNodeIdenticonFragment\n}\n\nfragment VFolderNodeIdenticonFragment on VirtualFolderNode {\n  id\n}\n"
   }
 };
 })();

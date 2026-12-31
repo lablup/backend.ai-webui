@@ -476,6 +476,7 @@ const ProjectAdminDeploymentsContent: React.FC<
         <DeploymentRevisionDetailDrawer
           open={!!drawerRevisionFrgmt}
           revisionFrgmt={drawerRevisionFrgmt}
+          status="current"
           onClose={() => setDrawerRevisionFrgmt(null)}
         />
       </BAIUnmountAfterClose>
