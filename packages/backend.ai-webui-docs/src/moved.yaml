@@ -134,3 +134,8 @@ deployment.md#model-card-details: model_store.md#model-card-details
 
 
 # Administration: system pages
+rbac_management.md#create-a-role: rbac_management.md#create-a-role
+rbac_management.md#edit-a-role: rbac_management.md#edit-a-role
+rbac_management.md#permission-examples: rbac_management.md#permission-examples
+rbac_management.md#system-vs-custom-roles: rbac_management.md#system-vs-custom-roles
+rbac_management.md#view-role-details: rbac_management.md#view-role-details
