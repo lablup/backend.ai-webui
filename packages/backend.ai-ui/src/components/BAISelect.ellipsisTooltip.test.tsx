@@ -13,15 +13,18 @@ const options = [
 ];
 
 // The trigger is a combobox, or a button when the listbox has a search box.
-const hoverTrigger = (name: string) => {
+const hoverTrigger = async (name: string) => {
   const trigger =
     screen.queryAllByRole('combobox', { name })[0] ??
     screen.getAllByRole('button', { name: new RegExp(name) })[0];
   fireEvent.pointerEnter(trigger);
   fireEvent.mouseEnter(trigger);
-  fireEvent.focus(trigger);
-  act(() => {
-    vi.runAllTimers();
+  // The tooltip opens on a move over the trigger, not on arrival alone.
+  fireEvent.mouseMove(trigger, { movementX: 1 });
+  // The first tooltip on a page loads its layer on demand.
+  await act(async () => {
+    await vi.dynamicImportSettled();
+    await vi.runAllTimersAsync();
   });
 };
 
@@ -42,14 +45,14 @@ describe('BAISelect truncated value tooltip (#11446)', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows the whole label of a truncated value by default', () => {
+  it('shows the whole label of a truncated value by default', async () => {
     stubClipping(true);
     render(<BAISelect aria-label="Image" options={options} value="long" />);
-    hoverTrigger('Image');
+    await hoverTrigger('Image');
     expect(screen.getByRole('tooltip')).toHaveTextContent(longLabel);
   });
 
-  it('shows no tooltip when showTooltipOnEllipsis is false', () => {
+  it('shows no tooltip when showTooltipOnEllipsis is false', async () => {
     stubClipping(true);
     render(
       <BAISelect
@@ -59,11 +62,11 @@ describe('BAISelect truncated value tooltip (#11446)', () => {
         value="long"
       />,
     );
-    hoverTrigger('Image');
+    await hoverTrigger('Image');
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
-  it('shows no tooltip on a rich trigger, whose label span is visually hidden', () => {
+  it('shows no tooltip on a rich trigger, whose label span is visually hidden', async () => {
     stubClipping(true);
     render(
       <BAISelect
@@ -73,14 +76,14 @@ describe('BAISelect truncated value tooltip (#11446)', () => {
         value="long"
       />,
     );
-    hoverTrigger('Image');
+    await hoverTrigger('Image');
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
-  it('shows no tooltip while the label fits', () => {
+  it('shows no tooltip while the label fits', async () => {
     stubClipping(false);
     render(<BAISelect aria-label="Image" options={options} value="short" />);
-    hoverTrigger('Image');
+    await hoverTrigger('Image');
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 });

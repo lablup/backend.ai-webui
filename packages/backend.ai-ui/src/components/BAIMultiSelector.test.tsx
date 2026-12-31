@@ -18,15 +18,18 @@ const allValues = options.map((option) => option.value);
 const allLabels = 'Interactive, Batch, Inference, System, Training';
 
 // The trigger is a combobox, or a button when the listbox has a search box.
-const hoverTrigger = (name: string) => {
+const hoverTrigger = async (name: string) => {
   const trigger =
     screen.queryAllByRole('combobox', { name })[0] ??
     screen.getAllByRole('button', { name: new RegExp(name) })[0];
   fireEvent.pointerEnter(trigger);
   fireEvent.mouseEnter(trigger);
-  fireEvent.focus(trigger);
-  act(() => {
-    vi.runAllTimers();
+  // The tooltip opens on a move over the trigger, not on arrival alone.
+  fireEvent.mouseMove(trigger, { movementX: 1 });
+  // The first tooltip on a page loads its layer on demand.
+  await act(async () => {
+    await vi.dynamicImportSettled();
+    await vi.runAllTimersAsync();
   });
 };
 
@@ -38,7 +41,7 @@ describe('multi-select trigger tooltip (#10951)', () => {
     vi.useRealTimers();
   });
 
-  it('BAIMultiSelector shows no tooltip unless showSelectedOptionsTooltip is passed', () => {
+  it('BAIMultiSelector shows no tooltip unless showSelectedOptionsTooltip is passed', async () => {
     const { unmount } = render(
       <BAIMultiSelector
         aria-label="Session types"
@@ -46,7 +49,7 @@ describe('multi-select trigger tooltip (#10951)', () => {
         value={allValues}
       />,
     );
-    hoverTrigger('Session types');
+    await hoverTrigger('Session types');
     expect(screen.queryByRole('tooltip')).toBeNull();
     unmount();
 
@@ -58,11 +61,11 @@ describe('multi-select trigger tooltip (#10951)', () => {
         value={allValues}
       />,
     );
-    hoverTrigger('Session types');
+    await hoverTrigger('Session types');
     expect(screen.getByRole('tooltip')).toHaveTextContent(allLabels);
   });
 
-  it('BAISelect mode="multiple" passes showSelectedOptionsTooltip through', () => {
+  it('BAISelect mode="multiple" passes showSelectedOptionsTooltip through', async () => {
     const { unmount } = render(
       <BAISelect
         mode="multiple"
@@ -71,7 +74,7 @@ describe('multi-select trigger tooltip (#10951)', () => {
         value={allValues}
       />,
     );
-    hoverTrigger('Session types');
+    await hoverTrigger('Session types');
     expect(screen.queryByRole('tooltip')).toBeNull();
     unmount();
 
@@ -84,7 +87,7 @@ describe('multi-select trigger tooltip (#10951)', () => {
         value={allValues}
       />,
     );
-    hoverTrigger('Session types');
+    await hoverTrigger('Session types');
     expect(screen.getByRole('tooltip')).toHaveTextContent(allLabels);
   });
 });

@@ -231,17 +231,21 @@ describe('BAIText ellipsis', () => {
     // The tooltip repeats the text, so the clamp box is addressed by class.
     const box = (text: string) =>
       screen.getByText(text, { selector: '.bai-text-content' });
-    const hover = (node: HTMLElement) => {
+    // The tooltip opens on a move over the trigger, not on arrival alone.
+    const hover = async (node: HTMLElement) => {
       fireEvent.mouseEnter(node);
-      act(() => {
-        vi.runAllTimers();
+      fireEvent.mouseMove(node, { movementX: 1 });
+      // The first tooltip on a page loads its layer on demand.
+      await act(async () => {
+        await vi.dynamicImportSettled();
+        await vi.runAllTimersAsync();
       });
     };
 
-    it('shows the full text on hover once it overflows', () => {
+    it('shows the full text on hover once it overflows', async () => {
       setOverflow(true);
       render(<BAIText ellipsis={{ tooltip: true }}>the full value</BAIText>);
-      hover(box('the full value'));
+      await hover(box('the full value'));
       const tooltip = screen.getByRole('tooltip');
       expect(tooltip).toHaveTextContent('the full value');
       // The bubble is a sibling of the anchor, so it inherits a table cell's
@@ -249,45 +253,45 @@ describe('BAIText ellipsis', () => {
       expect(tooltip.querySelector('.bai-text-tooltip')).not.toBeNull();
     });
 
-    it('shows a custom node, or a `{ title }`, instead of the children', () => {
+    it('shows a custom node, or a `{ title }`, instead of the children', async () => {
       setOverflow(true);
       const { unmount } = render(
         <BAIText ellipsis={{ tooltip: 'custom' }}>shown</BAIText>,
       );
-      hover(box('shown'));
+      await hover(box('shown'));
       expect(screen.getByRole('tooltip')).toHaveTextContent('custom');
       unmount();
 
       render(
         <BAIText ellipsis={{ tooltip: { title: 'titled' } }}>shown</BAIText>,
       );
-      hover(box('shown'));
+      await hover(box('shown'));
       expect(screen.getByRole('tooltip')).toHaveTextContent('titled');
     });
 
-    it('falls back to the children for an antd TooltipProps object without title', () => {
+    it('falls back to the children for an antd TooltipProps object without title', async () => {
       setOverflow(true);
       render(
         <BAIText ellipsis={{ tooltip: { placement: 'topLeft' } }}>
           the full value
         </BAIText>,
       );
-      hover(box('the full value'));
+      await hover(box('the full value'));
       expect(screen.getByRole('tooltip')).toHaveTextContent('the full value');
     });
 
-    it('stays silent when the text fits, or when tooltip is off', () => {
+    it('stays silent when the text fits, or when tooltip is off', async () => {
       setOverflow(false);
       const { unmount } = render(
         <BAIText ellipsis={{ tooltip: true }}>fits</BAIText>,
       );
-      hover(box('fits'));
+      await hover(box('fits'));
       expect(screen.queryByRole('tooltip')).toBeNull();
       unmount();
 
       setOverflow(true);
       render(<BAIText ellipsis={{ tooltip: false }}>clipped</BAIText>);
-      hover(box('clipped'));
+      await hover(box('clipped'));
       expect(screen.queryByRole('tooltip')).toBeNull();
     });
 
@@ -298,14 +302,14 @@ describe('BAIText ellipsis', () => {
       });
     };
 
-    it('re-measures when the children change without a resize', () => {
+    it('re-measures when the children change without a resize', async () => {
       // A fixed-width cell whose value changes does not resize, so the
       // ResizeObserver never fires; the hook must re-check on new children.
       setOverflow(false);
       const { rerender } = render(
         <BAIText ellipsis={{ tooltip: true }}>short</BAIText>,
       );
-      hover(box('short'));
+      await hover(box('short'));
       expect(screen.queryByRole('tooltip')).toBeNull();
       unhover(box('short'));
 
@@ -313,13 +317,13 @@ describe('BAIText ellipsis', () => {
       rerender(
         <BAIText ellipsis={{ tooltip: true }}>a much longer value</BAIText>,
       );
-      hover(box('a much longer value'));
+      await hover(box('a much longer value'));
       expect(screen.getByRole('tooltip')).toHaveTextContent(
         'a much longer value',
       );
     });
 
-    it('re-measures when the ResizeObserver fires', () => {
+    it('re-measures when the ResizeObserver fires', async () => {
       const original = global.ResizeObserver;
       let notify: (() => void) | undefined;
       global.ResizeObserver = class {
@@ -333,13 +337,13 @@ describe('BAIText ellipsis', () => {
       try {
         setOverflow(false);
         render(<BAIText ellipsis={{ tooltip: true }}>long</BAIText>);
-        hover(box('long'));
+        await hover(box('long'));
         expect(screen.queryByRole('tooltip')).toBeNull();
         unhover(box('long'));
 
         setOverflow(true);
         act(() => notify?.());
-        hover(box('long'));
+        await hover(box('long'));
         expect(screen.getByRole('tooltip')).toHaveTextContent('long');
       } finally {
         global.ResizeObserver = original;
