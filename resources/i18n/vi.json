@@ -379,6 +379,7 @@
     "DaysLeft": "Còn {{num}} ngày",
     "DeleteToken": "Xóa mã thông báo truy cập",
     "DeleteTokenWarning": "Các chương trình dùng mã thông báo này sẽ không còn truy cập được ứng dụng qua bất kỳ địa chỉ nào.",
+    "Details": "Chi tiết",
     "EditAddress": "Sửa địa chỉ",
     "Expired": "Đã hết hạn",
     "FirstPortOfRevision": "Cổng đầu tiên của phiên bản",

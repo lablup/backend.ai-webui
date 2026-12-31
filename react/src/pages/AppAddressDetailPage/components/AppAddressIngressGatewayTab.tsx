@@ -31,6 +31,9 @@ const AppAddressIngressGatewayTab: React.FC<
         ingressGatewayGroupName
         ingressGatewayGroupPurpose
         ingressGatewayGroupNetwork
+        ingressGateway {
+          kind
+        }
       }
     `,
     frontendFrgmt,
@@ -100,6 +103,12 @@ const AppAddressIngressGatewayTab: React.FC<
                 t('ingressGatewayGroup.NoRestriction')}
             </MetadataListItem>
           </>
+        ) : frontend.ingressGateway ? (
+          <MetadataListItem label={t('ingressGatewayGroup.Kind')}>
+            {frontend.ingressGateway.kind === 'kubernetes'
+              ? 'Kubernetes'
+              : frontend.ingressGateway.kind}
+          </MetadataListItem>
         ) : null}
       </BAIMetadataList>
       <BAIText type="secondary">{t('appAddress.GroupManagedNote')}</BAIText>

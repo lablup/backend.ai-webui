@@ -379,6 +379,7 @@
     "DaysLeft": "Jours restants : {{num}}",
     "DeleteToken": "Supprimer le jeton d’accès",
     "DeleteTokenWarning": "Les programmes qui utilisent ce jeton ne pourront plus accéder à cette application par aucune de ses adresses.",
+    "Details": "Détails",
     "EditAddress": "Modifier l’adresse",
     "Expired": "Expiré",
     "FirstPortOfRevision": "Premier port de la révision",

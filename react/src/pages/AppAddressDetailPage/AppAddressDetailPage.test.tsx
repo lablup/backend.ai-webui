@@ -96,6 +96,7 @@ interface PageState {
   }>;
   tokenCount?: number;
   isTokenReadRefused?: boolean;
+  isSessionReadable?: boolean;
   /** `entity_share` on the ingress; none by default. */
   sharePermissions?: string[];
 }
@@ -135,6 +136,7 @@ const renderPage = async (
     subdomain: 'qwen3-chat',
     isGroupReadable: true,
     isDeploymentReadable: true,
+    isSessionReadable: true,
     isMissing: false,
     httpsPorts: [443, 10000, 10001],
     purpose: 'AUTHENTICATED',
@@ -172,6 +174,7 @@ const renderPage = async (
             ingressGatewayGroupName: 'default-auth',
             ingressGatewayGroupPurpose: state.purpose,
             ingressGatewayGroupNetwork: 'EXTERNAL',
+            ingressGateway: { kind: 'kubernetes' },
             subdomain: state.subdomain,
             port: 443,
             url: state.url,
@@ -221,6 +224,12 @@ const renderPage = async (
       return {
         data: { ...payload.data, deployment: null },
         errors: [{ message: 'denied', path: ['deployment'] }],
+      };
+    }
+    if (!state.isSessionReadable && 'session' in (payload.data ?? {})) {
+      return {
+        data: { ...payload.data, session: null },
+        errors: [{ message: 'denied', path: ['session'] }],
       };
     }
     return state.isGroupReadable ||
@@ -366,16 +375,62 @@ describe('AppAddressDetailPage', () => {
 
     expect(await screen.findByText('*.apps.example.com')).toBeInTheDocument();
     expect(screen.getByText('443, 10000-10001')).toBeInTheDocument();
+    expect(screen.queryByText('Kubernetes')).not.toBeInTheDocument();
   });
 
   it('keeps what the address carries when the group cannot be read', async () => {
     await renderPage({ isGroupReadable: false }, { tab: 'ingress-gateway' });
 
     expect(await screen.findByText('default-auth')).toBeInTheDocument();
+    expect(screen.getByText('Kubernetes')).toBeInTheDocument();
     expect(
       screen.queryByText('ingressGatewayGroup.Domain'),
     ).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['deployment' as const, { isDeploymentReadable: false }],
+    ['session' as const, { isSessionReadable: false }],
+  ])(
+    'shows an unreadable %s as its ID with no link',
+    async (entityType, state) => {
+      await renderPage({ entityType, ...state });
+
+      expect(
+        await screen.findByText(DEPLOYMENT_ID, { exact: false }),
+      ).toBeInTheDocument();
+      expect(
+        screen
+          .getAllByRole('link')
+          .filter((link) => link.getAttribute('href')?.includes(DEPLOYMENT_ID)),
+      ).toHaveLength(0);
+    },
+  );
+
+  it.each([
+    [['READ', 'UPDATE'], true],
+    [['READ'], false],
+  ])(
+    'offers a user the app alone is shared with %j the token actions: %s',
+    async (permissions, canManage) => {
+      await renderPage(
+        { permissions, isDeploymentReadable: false, isGroupReadable: false },
+        { tab: 'access-tokens' },
+      );
+
+      expect(await screen.findByText(TOKENS[0].fieldId)).toBeInTheDocument();
+      expect(
+        !!screen.queryByRole('button', { name: /appAddress.CreateToken/ }),
+      ).toBe(canManage);
+      expect(
+        screen.queryAllByRole('button', { name: /appAddress.DeleteToken/ })
+          .length > 0,
+      ).toBe(canManage);
+      for (const name of [/button.Edit/, /appAddress.Release/]) {
+        expect(!!screen.queryByRole('button', { name })).toBe(canManage);
+      }
+    },
+  );
 
   it('says so when the address has no URL', async () => {
     await renderPage({ url: null, state: 'PENDING' });
