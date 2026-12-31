@@ -1,5 +1,5 @@
 // spec: Information page tests
-import { loginAsAdmin } from '../../utils/test-util';
+import { exactText, loginAsAdmin } from '../../utils/test-util';
 import test, { expect } from '@playwright/test';
 
 test.describe('Information', { tag: ['@functional', '@information'] }, () => {
@@ -22,15 +22,11 @@ test.describe('Information', { tag: ['@functional', '@information'] }, () => {
 
     // Verify Component section
     await expect(page.getByText('Component', { exact: true })).toBeVisible();
-    await expect(
-      page.getByText('Docker version', { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText('PostgreSQL version', { exact: true }),
-    ).toBeVisible();
+    await expect(exactText(page, 'Docker version')).toBeVisible();
+    await expect(exactText(page, 'PostgreSQL version')).toBeVisible();
 
     // Verify License section
     await expect(page.getByText('License', { exact: true })).toBeVisible();
-    await expect(page.getByText('License Type', { exact: true })).toBeVisible();
+    await expect(exactText(page, 'License Type')).toBeVisible();
   });
 });

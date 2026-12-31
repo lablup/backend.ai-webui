@@ -892,18 +892,27 @@ export function getTableRefreshButton(page: Page) {
 }
 
 /**
+ * The elements with a visible piece of text that is exactly `text`. Unlike
+ * `getByText(text, { exact: true })`, it finds a label that also holds hidden
+ * text: since Astryx 0.7.36 a tooltip keeps a hidden copy of its content next
+ * to its trigger, and a sortable header starts with a hidden sort hint.
+ */
+export function exactText(page: Page, text: string) {
+  return page.locator(
+    `xpath=descendant-or-self::*[not(ancestor-or-self::*[@hidden])][text()[normalize-space()="${text}"]]`,
+  );
+}
+
+/**
  * A table column header by its exact label, so "Name" does not match
- * "Metric Name". It compares each visible piece of text with the label: since
- * Astryx 0.7.36 a header also holds hidden text (a sort hint, a copy of its
- * help tooltip), and before that its name is "Sort by <field>".
+ * "Metric Name". Its accessible name is no use here: it also holds the label of
+ * a help button, and before Astryx 0.7.36 it is "Sort by <field>".
  */
 export function getSortableColumnHeader(scope: Page | Locator, label: string) {
   const page = 'page' in scope ? scope.page() : scope;
-  return scope.getByRole('columnheader').filter({
-    has: page.locator(
-      `xpath=descendant-or-self::*[not(ancestor-or-self::*[@hidden])][text()[normalize-space()="${label}"]]`,
-    ),
-  });
+  return scope
+    .getByRole('columnheader')
+    .filter({ has: exactText(page, label) });
 }
 
 /**
