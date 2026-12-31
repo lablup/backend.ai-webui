@@ -37,176 +37,331 @@ languages:
 # The legacy flat form (a list of `{title, path}` directly under each
 # language) is still accepted by `loadBookConfig`. Pages within a group
 # render in the listed order; group ordering is preserved when flattened
-# for the PDF pipeline. The 5 categories below were chosen to balance
-# bucket sizes (4-9 chapters each) and follow a typical reader's journey:
-# learn the product (Getting Started) → use it (Workloads → Storage & Data) →
-# administer it (Administration) → look up reference material (Reference).
-#
-# Reordering note: The flat order produced by flattening these groups
-# differs slightly from the legacy book.config.yaml ordering — chapters
-# now group with their thematic siblings (e.g. Cluster Session moves
-# next to other Workloads chapters; SFTP-to-container moves into Storage &
-# Data). The PDF pipeline reads the flattened list, so the PDF chapter
-# order will match the new grouped sequence.
+# for the PDF pipeline. The tabs follow what the reader is doing: learn the
+# product (Getting Started) → work in sessions (Sessions) → keep files (Storage &
+# Data) → deploy and use models (Models) → administer (Administration) → look
+# something up (Reference). Inside a tab there is one page per screen or object,
+# in the order of the app's menu. The PDF reads the flattened list, so its
+# chapters come in the same order.
 # ----------------------------------------------------------------------------
 navigation:
   en:
     - section: Getting Started
       items:
         - path: quickstart.md
-        - path: disclaimer.md
         - path: overview/overview.md
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - section: Workloads
+        - path: my_account/my_account.md
+        - path: user_settings/user_settings.md
+    - section: Sessions
       items:
+        - path: sessions_all/sessions_all.md
         - path: session_page/session_page.md
+        - path: session_apps/session_apps.md
+        - path: sftp_to_container/sftp_to_container.md
           items:
-            - path: sessions_all/sessions_all.md
-            - path: cluster_session/cluster_session.md
-        - path: deployment/deployment.md
-        - path: chat/chat.md
+            - path: ssh_client_package/ssh_client_package.md
+        - path: cluster_session/cluster_session.md
+        - path: session_idle_checks/session_idle_checks.md
         - path: my_environments/my_environments.md
+        - path: start_from_url/start_from_url.md
+        - path: resource_sharing/resource_sharing.md
+        - path: agent_summary/agent_summary.md
+        - path: statistics/statistics.md
     - section: Storage & Data
       items:
         - path: vfolder/vfolder.md
+        - path: mount_vfolder/mount_vfolder.md
+        - path: folder_transfer/folder_transfer.md
+        - path: share_vfolder/share_vfolder.md
+    - section: Models
+      items:
+        - path: model_store/model_store.md
+        - path: deployment/deployment.md
           items:
-            - path: mount_vfolder/mount_vfolder.md
-            - path: share_vfolder/share_vfolder.md
-            - path: sftp_to_container/sftp_to_container.md
+            - path: deployment_settings/deployment_settings.md
+            - path: deployment_files/deployment_files.md
+        - path: deployment_manage/deployment_manage.md
+        - path: deployment_access/deployment_access.md
+        - path: chat/chat.md
     - section: Administration
       items:
-        - path: user_settings/user_settings.md
         - path: project_admin/project_admin.md
-        - path: rbac_management/rbac_management.md
-        - path: agent_summary/agent_summary.md
-        - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
+        - category: Operations
+          items:
+            - path: admin_users/admin_users.md
+              items:
+                - path: admin_credentials/admin_credentials.md
+            - path: admin_projects/admin_projects.md
+            - path: admin_sessions/admin_sessions.md
+            - path: admin_deployments/admin_deployments.md
+              items:
+                - path: admin_model_store/admin_model_store.md
+                - path: admin_deployment_presets/admin_deployment_presets.md
+                - path: admin_runtime_parameters/admin_runtime_parameters.md
+                - path: admin_prometheus_presets/admin_prometheus_presets.md
+            - path: admin_environments/admin_environments.md
+            - path: admin_scheduler/admin_scheduler.md
+            - path: admin_resource_policies/admin_resource_policies.md
+        - category: Infrastructure
+          items:
+            - path: admin_resources/admin_resources.md
+            - path: admin_storage/admin_storage.md
+            - path: admin_maintenance/admin_maintenance.md
+            - path: admin_diagnostics/admin_diagnostics.md
+        - category: System
+          items:
+            - path: rbac_management/rbac_management.md
+            - path: admin_branding/admin_branding.md
+            - path: admin_system_settings/admin_system_settings.md
     - section: Reference
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
+        - path: disclaimer.md
         - path: references/references.md
   ja:
     - section: はじめに
       items:
         - path: quickstart.md
-        - path: disclaimer.md
         - path: overview/overview.md
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - section: ワークロード
+        - path: my_account/my_account.md
+        - path: user_settings/user_settings.md
+    - section: セッション
       items:
+        - path: sessions_all/sessions_all.md
         - path: session_page/session_page.md
+        - path: session_apps/session_apps.md
+        - path: sftp_to_container/sftp_to_container.md
           items:
-            - path: sessions_all/sessions_all.md
-            - path: cluster_session/cluster_session.md
-        - path: deployment/deployment.md
-        - path: chat/chat.md
+            - path: ssh_client_package/ssh_client_package.md
+        - path: cluster_session/cluster_session.md
+        - path: session_idle_checks/session_idle_checks.md
         - path: my_environments/my_environments.md
+        - path: start_from_url/start_from_url.md
+        - path: resource_sharing/resource_sharing.md
+        - path: agent_summary/agent_summary.md
+        - path: statistics/statistics.md
     - section: ストレージとデータ
       items:
         - path: vfolder/vfolder.md
+        - path: mount_vfolder/mount_vfolder.md
+        - path: folder_transfer/folder_transfer.md
+        - path: share_vfolder/share_vfolder.md
+    - section: モデル
+      items:
+        - path: model_store/model_store.md
+        - path: deployment/deployment.md
           items:
-            - path: mount_vfolder/mount_vfolder.md
-            - path: share_vfolder/share_vfolder.md
-            - path: sftp_to_container/sftp_to_container.md
+            - path: deployment_settings/deployment_settings.md
+            - path: deployment_files/deployment_files.md
+        - path: deployment_manage/deployment_manage.md
+        - path: deployment_access/deployment_access.md
+        - path: chat/chat.md
     - section: 管理
       items:
-        - path: user_settings/user_settings.md
         - path: project_admin/project_admin.md
-        - path: rbac_management/rbac_management.md
-        - path: agent_summary/agent_summary.md
-        - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
+        - category: 運用
+          items:
+            - path: admin_users/admin_users.md
+              items:
+                - path: admin_credentials/admin_credentials.md
+            - path: admin_projects/admin_projects.md
+            - path: admin_sessions/admin_sessions.md
+            - path: admin_deployments/admin_deployments.md
+              items:
+                - path: admin_model_store/admin_model_store.md
+                - path: admin_deployment_presets/admin_deployment_presets.md
+                - path: admin_runtime_parameters/admin_runtime_parameters.md
+                - path: admin_prometheus_presets/admin_prometheus_presets.md
+            - path: admin_environments/admin_environments.md
+            - path: admin_scheduler/admin_scheduler.md
+            - path: admin_resource_policies/admin_resource_policies.md
+        - category: インフラ
+          items:
+            - path: admin_resources/admin_resources.md
+            - path: admin_storage/admin_storage.md
+            - path: admin_maintenance/admin_maintenance.md
+            - path: admin_diagnostics/admin_diagnostics.md
+        - category: システム
+          items:
+            - path: rbac_management/rbac_management.md
+            - path: admin_branding/admin_branding.md
+            - path: admin_system_settings/admin_system_settings.md
     - section: リファレンス
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
+        - path: disclaimer.md
         - path: references/references.md
   ko:
     - section: 시작하기
       items:
         - path: quickstart.md
-        - path: disclaimer.md
         - path: overview/overview.md
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - section: 워크로드
+        - path: my_account/my_account.md
+        - path: user_settings/user_settings.md
+    - section: 세션
       items:
+        - path: sessions_all/sessions_all.md
         - path: session_page/session_page.md
+        - path: session_apps/session_apps.md
+        - path: sftp_to_container/sftp_to_container.md
           items:
-            - path: sessions_all/sessions_all.md
-            - path: cluster_session/cluster_session.md
-        - path: deployment/deployment.md
-        - path: chat/chat.md
+            - path: ssh_client_package/ssh_client_package.md
+        - path: cluster_session/cluster_session.md
+        - path: session_idle_checks/session_idle_checks.md
         - path: my_environments/my_environments.md
+        - path: start_from_url/start_from_url.md
+        - path: resource_sharing/resource_sharing.md
+        - path: agent_summary/agent_summary.md
+        - path: statistics/statistics.md
     - section: 스토리지 및 데이터
       items:
         - path: vfolder/vfolder.md
-          items:
-            - path: mount_vfolder/mount_vfolder.md
-            - path: share_vfolder/share_vfolder.md
-            - path: sftp_to_container/sftp_to_container.md
-    - section: 관리
+        - path: mount_vfolder/mount_vfolder.md
+        - path: folder_transfer/folder_transfer.md
+        - path: share_vfolder/share_vfolder.md
+    - section: 모델
       items:
-        - path: user_settings/user_settings.md
+        - path: model_store/model_store.md
+        - path: deployment/deployment.md
+          items:
+            - path: deployment_settings/deployment_settings.md
+            - path: deployment_files/deployment_files.md
+        - path: deployment_manage/deployment_manage.md
+        - path: deployment_access/deployment_access.md
+        - path: chat/chat.md
+    - section: 관리자
+      items:
         - path: project_admin/project_admin.md
-        - path: rbac_management/rbac_management.md
-        - path: agent_summary/agent_summary.md
-        - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
+        - category: 운영
+          items:
+            - path: admin_users/admin_users.md
+              items:
+                - path: admin_credentials/admin_credentials.md
+            - path: admin_projects/admin_projects.md
+            - path: admin_sessions/admin_sessions.md
+            - path: admin_deployments/admin_deployments.md
+              items:
+                - path: admin_model_store/admin_model_store.md
+                - path: admin_deployment_presets/admin_deployment_presets.md
+                - path: admin_runtime_parameters/admin_runtime_parameters.md
+                - path: admin_prometheus_presets/admin_prometheus_presets.md
+            - path: admin_environments/admin_environments.md
+            - path: admin_scheduler/admin_scheduler.md
+            - path: admin_resource_policies/admin_resource_policies.md
+        - category: 인프라
+          items:
+            - path: admin_resources/admin_resources.md
+            - path: admin_storage/admin_storage.md
+            - path: admin_maintenance/admin_maintenance.md
+            - path: admin_diagnostics/admin_diagnostics.md
+        - category: 시스템
+          items:
+            - path: rbac_management/rbac_management.md
+            - path: admin_branding/admin_branding.md
+            - path: admin_system_settings/admin_system_settings.md
     - section: 참고 자료
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
+        - path: disclaimer.md
         - path: references/references.md
   th:
     - section: เริ่มต้นใช้งาน
       items:
         - path: quickstart.md
-        - path: disclaimer.md
         - path: overview/overview.md
         - path: installation/installation.md
         - path: login/login.md
         - path: header/header.md
         - path: dashboard/dashboard.md
-    - section: เวิร์กโหลด
+        - path: my_account/my_account.md
+        - path: user_settings/user_settings.md
+    - section: เซสชัน
       items:
+        - path: sessions_all/sessions_all.md
         - path: session_page/session_page.md
+        - path: session_apps/session_apps.md
+        - path: sftp_to_container/sftp_to_container.md
           items:
-            - path: sessions_all/sessions_all.md
-            - path: cluster_session/cluster_session.md
-        - path: deployment/deployment.md
-        - path: chat/chat.md
+            - path: ssh_client_package/ssh_client_package.md
+        - path: cluster_session/cluster_session.md
+        - path: session_idle_checks/session_idle_checks.md
         - path: my_environments/my_environments.md
+        - path: start_from_url/start_from_url.md
+        - path: resource_sharing/resource_sharing.md
+        - path: agent_summary/agent_summary.md
+        - path: statistics/statistics.md
     - section: พื้นที่จัดเก็บและข้อมูล
       items:
         - path: vfolder/vfolder.md
+        - path: mount_vfolder/mount_vfolder.md
+        - path: folder_transfer/folder_transfer.md
+        - path: share_vfolder/share_vfolder.md
+    - section: โมเดล
+      items:
+        - path: model_store/model_store.md
+        - path: deployment/deployment.md
           items:
-            - path: mount_vfolder/mount_vfolder.md
-            - path: share_vfolder/share_vfolder.md
-            - path: sftp_to_container/sftp_to_container.md
+            - path: deployment_settings/deployment_settings.md
+            - path: deployment_files/deployment_files.md
+        - path: deployment_manage/deployment_manage.md
+        - path: deployment_access/deployment_access.md
+        - path: chat/chat.md
     - section: การดูแลระบบ
       items:
-        - path: user_settings/user_settings.md
         - path: project_admin/project_admin.md
-        - path: rbac_management/rbac_management.md
-        - path: agent_summary/agent_summary.md
-        - path: statistics/statistics.md
         - path: admin_menu/admin_menu.md
+        - category: การดำเนินงาน
+          items:
+            - path: admin_users/admin_users.md
+              items:
+                - path: admin_credentials/admin_credentials.md
+            - path: admin_projects/admin_projects.md
+            - path: admin_sessions/admin_sessions.md
+            - path: admin_deployments/admin_deployments.md
+              items:
+                - path: admin_model_store/admin_model_store.md
+                - path: admin_deployment_presets/admin_deployment_presets.md
+                - path: admin_runtime_parameters/admin_runtime_parameters.md
+                - path: admin_prometheus_presets/admin_prometheus_presets.md
+            - path: admin_environments/admin_environments.md
+            - path: admin_scheduler/admin_scheduler.md
+            - path: admin_resource_policies/admin_resource_policies.md
+        - category: โครงสร้างพื้นฐาน
+          items:
+            - path: admin_resources/admin_resources.md
+            - path: admin_storage/admin_storage.md
+            - path: admin_maintenance/admin_maintenance.md
+            - path: admin_diagnostics/admin_diagnostics.md
+        - category: ระบบ
+          items:
+            - path: rbac_management/rbac_management.md
+            - path: admin_branding/admin_branding.md
+            - path: admin_system_settings/admin_system_settings.md
     - section: เอกสารอ้างอิง
       items:
         - path: trouble_shooting/trouble_shooting.md
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
+        - path: disclaimer.md
         - path: references/references.md

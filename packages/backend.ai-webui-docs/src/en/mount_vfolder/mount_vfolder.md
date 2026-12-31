@@ -80,7 +80,6 @@ to confirm that the contents are \"file inside user2-vfolder\".
 Performing file management on a mounted folder when you create a compute session,
 data can be preserved even after users ends the compute session.
 
-
 <a id="using-automount-folder"></a>
 
 ## Configure a compute session environment using an auto-mounted folder
@@ -88,7 +87,6 @@ data can be preserved even after users ends the compute session.
 If a new program or library is required that is not pre-installed in a compute session, a storage folder with [auto-mount](#automount-folder) configured,
 which is independent of the compute session lifecycle, can be used to install the package.
 Configure a consistent environment regardless of the type of compute session.
-
 
 <a id="using-pip-with-automountfolder"></a>
 
@@ -112,7 +110,6 @@ When using multiple Python versions or sessions with different Python versions, 
 This can be circumvented by branching `PYTHONPATH` environment variable via the `.bashrc`.
 This is because the user's `pip` package is installed in the path specified in the `PYTHONPATH`.
 :::
-
 
 <a id="using-linuxbrew-with-automountfolder"></a>
 
@@ -141,3 +138,24 @@ Homebrew can be configured as follows:
    ```
 `brew` installs packages under `/home/linuxbrew/.linuxbrew`, which is where the auto-mounted folder appears.
 So the Homebrew packages previously installed can be used again, even if the compute session is deleted and a new compute session is created.
+
+<a id="automount-folder"></a>
+
+## Auto-mounted folders
+
+
+A folder with an auto-mount configured is mounted into compute sessions on its
+own, without being selected when the session is created. Use it to configure
+user packages or environments — a `pip` prefix, Homebrew, `pyenv` — that stay
+the same across different kinds of compute session.
+
+An auto-mount is set either on a project, so the folder is mounted in every
+session created in that project, or on a user, so it is mounted in every session
+that user creates. The folder list's **Auto-mount** column shows whether a folder
+has one; to add, change or remove it, open the folder and use the **Auto-mount**
+section of the **Metadata** panel.
+
+For more detailed information on the usage of auto-mounted folders, refer to
+[examples of using auto-mounted folders](#using-automount-folder).
+
+![=697px](../images/vfolder_automount_metadata_section.webp)
