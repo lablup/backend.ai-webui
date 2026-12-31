@@ -299,6 +299,27 @@ describe("check:addresses", () => {
     ]);
   });
 
+  it("gives a heading with |version| the id the site gives it", async () => {
+    const root = await movedManual();
+    const setVersion = (version: string) =>
+      write(root, { "../package.json": JSON.stringify({ version }) });
+    setVersion("1.2.0");
+    write(root, { "en/start.md": `${OLD["en/start.md"]}\n## New in |version|\n` });
+    await quiet(() => checkAddresses(configOf(root), { write: true }));
+    const { start } = JSON.parse(read(root, "src/addresses.json"));
+    const listed = start.at(-1).headings.en;
+    assert.equal(listed, "new-in-v120");
+    assert.ok(
+      read(await build(root), "en/start.html").includes(`id="start-${listed}"`),
+    );
+
+    // The next release changes the id on the site, so the old address is lost.
+    setVersion("1.3.0");
+    assert.deepEqual(await check(root), [
+      '[en] moved.yaml: the section was not found, add "start.md#new-in-v120: <new page>.md"',
+    ]);
+  });
+
   it("reports lines that are wrong or not needed", async () => {
     const root = await movedManual(
       `${LINES}start.md: users.md\nadmin.md#typo: users.md\nadmin.md#roles: policy.md#nowhere\n`,
