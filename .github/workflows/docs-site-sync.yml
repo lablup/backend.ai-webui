@@ -1,11 +1,11 @@
 # Keeps https://webui.docs.backend.ai equal to the repository (ADR 0070).
 #
 # This starts the deployments of the docs site: when the site differs from the
-# repository, and always after a stable release, it requests one Amplify build,
-# and it fails if the site has not caught up. It covers a push that changes the
-# docs, a release whose files are attached after it is published, a webhook call
-# that failed, and an Amplify build that failed. docs-archive-orphan-branch.yml
-# requests its own build.
+# repository, it requests one Amplify build, and it fails if the site has not
+# caught up. It covers a push that changes the docs, a release, whose build it
+# requests once the PDFs are attached, a webhook call that failed, and an
+# Amplify build that failed. docs-archive-orphan-branch.yml requests its own
+# build after a push to a release branch.
 name: docs-site-sync
 
 on:
@@ -25,10 +25,11 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
   workflow_run:
-    # package.yml attaches the web bundle, which marks a release (ADR 0070). `workflow_run` always runs main's copy of
-    # this file, so release branches need no copy.
+    # package.yml attaches the web bundle and the PDFs, which mark a release (ADR 0070). `workflow_run` always runs
+    # main's copy of this file, so release branches need no copy. Its start is enough to wait for the PDFs without
+    # the desktop builds; its end covers PDFs that came late, or from a rerun.
     workflows: ["Build and Release Packages"]
-    types: [completed]
+    types: [requested, completed]
   schedule:
     - cron: "43 */6 * * *"
   workflow_dispatch:
@@ -43,13 +44,13 @@ jobs:
     # fail after the PDFs are attached.
     if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'release' && !contains(github.event.workflow_run.head_branch, '-')) }}
     # On the job, so that a skipped run never replaces a pending one. Releases
-    # have their own group: GitHub keeps only the newest pending run, and a push
-    # that changes nothing must not replace a release's build.
+    # have a group each: GitHub keeps only the newest pending run, and neither a
+    # push that changes nothing nor another release may replace a release's build.
     concurrency:
-      group: docs-site-sync${{ github.event_name == 'workflow_run' && '-release' || '' }}
+      group: docs-site-sync-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || 'main' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,15 +61,21 @@ jobs:
         with:
           install-args: "--filter backend.ai-webui-docs"
 
+      - name: Wait for the PDFs of the release
+        if: ${{ github.event_name == 'workflow_run' }}
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
+          ACTION: ${{ github.event.action }}
+        # Longer than PDF_GRACE_MS, which starts when the web bundle is attached.
+        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs wait-release "$TAG" 40 "$ACTION"
+
       - name: Compare the site with the repository
         id: check
         run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check
 
       - name: Request an Amplify build
         id: request
-        # Always after a release: a build that ran before its PDFs were attached
-        # has no links to them, and site-versions.json does not show that.
-        if: ${{ steps.check.outputs.stale == 'true' || github.event_name == 'workflow_run' }}
+        if: ${{ steps.check.outputs.stale == 'true' }}
         env:
           WEBHOOK: ${{ secrets.AMPLIFY_DOCS_WEBHOOK_URL }}
         run: |

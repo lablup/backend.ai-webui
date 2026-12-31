@@ -310,8 +310,9 @@ jobs:
       # POSTing the Amplify incoming webhook builds main's HEAD, which
       # re-renders the refreshed archive immediately. A failure here is
       # only a warning: docs-site-sync.yml requests the build again (ADR 0070).
+      # It also requests the build of a release, once the PDFs are attached.
       - name: Trigger Amplify docs rebuild
-        if: ${{ steps.resolve.outputs.dry_run != 'true' }}
+        if: ${{ steps.resolve.outputs.dry_run != 'true' && github.event_name != 'release' }}
         env:
           WEBHOOK: ${{ secrets.AMPLIFY_DOCS_WEBHOOK_URL }}
         run: |

@@ -70,7 +70,7 @@ flowchart LR
 - **Fixing an archive**: docs 수정이 archive된 minor에 닿는 길은 그 minor의 release branch에 수정이 들어가는 것 하나다. 그러면 workflow가 다시 실행된다.
 - **Rendering**: Amplify build는 `docs-toolkit.config.yaml`의 `ref:` 줄 중 값 전체가 `docs-archive/<digits>.<digits>`에 맞는 줄을 모두 fetch하고, 각각을 `.docs-archive/<ref의 /를 __로 바꾼 이름>` 아래 worktree로 check out한 뒤, `docs-toolkit build:web --lang all --no-strict`를 한 번 실행한다. `packages/backend.ai-docs-toolkit/src/versions.ts`의 `resolveVersionSource`가 `archive-branch` entry를 그 worktree에 연결하고, `website-generator.ts`의 `generateWebsite`가 `main`에서 build한 toolkit으로 그것을 렌더한다.
 - **Missing archive**: Amplify build는 `origin`에 없거나 `docs-archive/<digits>.<digits>`에 맞지 않는 ref를 fetch하지 않는다. 그런 entry에는 worktree가 없으므로 `resolveVersionSource`가 경고를 돌려주고, build는 실패하지 않고 그 version을 건너뛴다.
-- **Live refresh**: dry run이 아닌 실행이 끝나면, push든 release든 `workflow_dispatch`든 시작 경로와 상관없이 workflow는 저장소 secret `AMPLIFY_DOCS_WEBHOOK_URL`에 저장된 Amplify incoming webhook에 POST한다. 그래서 갱신된 archive는 바로 다시 렌더된다. secret이 없거나 POST가 실패하면 workflow는 경고를 남기고 그대로 성공한다.
+- **Live refresh**: push나 `workflow_dispatch`로 시작한, dry run이 아닌 실행이 끝나면 workflow는 저장소 secret `AMPLIFY_DOCS_WEBHOOK_URL`에 저장된 Amplify incoming webhook에 POST한다. 그래서 갱신된 archive는 바로 다시 렌더된다. release로 시작한 실행은 POST하지 않는다. PDF가 붙은 뒤 `docs-site-sync.yml`이 그 build를 요청하기 때문이다([ADR 0070](0070-docs-site-versions-from-release-tags.ko.md#4-workflow-하나가-site와-저장소를-비교한다)). secret이 없거나 POST가 실패하면 workflow는 경고를 남기고 그대로 성공한다.
 
 ### 3. `versions:`는 minor만 나열한다
 
@@ -95,7 +95,7 @@ flowchart LR
 
 - **Release automation**: 안정 release가 게시되면 `.github/workflows/docs-version-pdftag-pr.yml`이 `main`을 향한 PR을 연다. 새 minor라면 PR은 `next` 바로 아래에 `archive-branch` entry를 더하고, 그 minor가 현재 latest보다 새것일 때만 `latest: true`를 그쪽으로 옮긴다. 그래서 오래된 minor의 backfill도 `next` 바로 아래, 더 새 minor들 위에 들어가고, PR reviewer가 그 entry를 제자리로 옮긴다. 이미 나열된 minor라면 PR은 그 entry의 `pdfTag`를 올린다. 이 편집은 `packages/backend.ai-webui-docs/scripts/set-version-pdftag.mjs`에 있고, PR을 merge하면 Amplify rebuild가 시작된다.
 - **PDF filename**: `pdfFilenameTemplate`은 literal `v` 없이 `Backend.AI_WebUI_User_Guide_{version}_{lang}.pdf`로 둔다. `getDocVersion()`이 이미 `{version}`을 `v`가 붙은 값으로 바꾸기 때문이다.
-- **PDF 메뉴**: 모든 페이지의 header에는 그 version과 언어의 PDF를 담은 메뉴가 있다. 전체 파일과, `pdf --min`이 만드는 작은 `.min.pdf`다. `release-pdfs.ts`가 `website.pdfBaseUrl`, `pdfTag`, `pdfFilenameTemplate`으로 링크를 만들고, build 중에 `HEAD` 요청으로 파일 크기를 묻는다. 없거나 읽을 수 없는 파일은 빠지고, 두 파일이 모두 없는 version에는 메뉴가 없다. PDF 때문에 site build가 실패하는 일은 없다. template을 바꾸면 옛 이름으로 release된 version의 메뉴는 비게 된다.
+- **PDF 메뉴**: 모든 페이지의 header에는 그 version과 언어의 PDF를 담은 메뉴가 있다. 전체 파일과, `pdf --min`이 만드는 작은 `.min.pdf`다. `release-pdfs.ts`가 `website.pdfBaseUrl`, `pdfTag`, `pdfFilenameTemplate`으로 링크를 만들고, build 중에 `HEAD` 요청으로 파일 크기를 묻는다. 없거나 읽을 수 없는 파일은 빠지고, 두 파일이 모두 없는 version에는 메뉴가 없다. PDF가 없다고 site build가 실패하는 일은 없다. template을 바꾸면 옛 이름으로 release된 version의 메뉴는 비게 된다.
 
 ### 4. redirect는 `/latest/` alias를 대상으로 한다
 
