@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { Form } from '../../form-engine';
+import { Form, type FormInstance } from '../../form-engine';
 import BAIFormItem from '../BAIFormItem';
 import { normalizeCustomEndpointURL, type ChatModel } from './ChatModel';
 import { fetchOpenAIModels, type ModelsFetchError } from './openAIModels';
@@ -11,7 +11,7 @@ import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { LinkIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type CustomEndpointFormValues = {
@@ -51,7 +51,7 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
-  const [form] = Form.useForm<CustomEndpointFormValues>();
+  const formRef = useRef<FormInstance<CustomEndpointFormValues>>(null);
   const [isProbing, setIsProbing] = useState(false);
   const [failure, setFailure] = useState<
     { error: ProbeFailure; baseURL: string } | undefined
@@ -81,12 +81,12 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   };
 
   const submit = () => {
-    form.validateFields().then(connect);
+    formRef.current?.validateFields().then(connect);
   };
 
   const retryWithV1 = (url: string) => {
-    form.setFieldsValue({ baseURL: url });
-    connect({ baseURL: url, apiKey: form.getFieldValue('apiKey') });
+    formRef.current?.setFieldsValue({ baseURL: url });
+    connect({ baseURL: url, apiKey: formRef.current?.getFieldValue('apiKey') });
   };
 
   const describeFailure = ({
@@ -160,15 +160,18 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
       }}
     >
       <Form
-        form={form}
+        ref={formRef}
         layout="vertical"
         size="small"
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
         onValuesChange={(changed) => {
           // The filled key belongs to the saved address; a typed one stays.
-          if ('baseURL' in changed && !form.isFieldTouched('apiKey')) {
-            form.setFieldsValue({ apiKey: '' });
+          if (
+            'baseURL' in changed &&
+            !formRef.current?.isFieldTouched('apiKey')
+          ) {
+            formRef.current?.setFieldsValue({ apiKey: '' });
           }
         }}
       >

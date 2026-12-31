@@ -645,13 +645,39 @@ describe('ChatCard with a direct address', () => {
     );
   });
 
-  it('keeps the filled key for the same address', async () => {
+  it('keeps the filled key for the same address on Enter', async () => {
     await openForm();
 
-    connect();
+    fireEvent.keyDown(screen.getByLabelText('chatui.customEndpoint.ApiKey'), {
+      key: 'Enter',
+    });
 
     await waitFor(() =>
       expect(requestsTo(A, '/v1/models')).toContain('Bearer key-of-a'),
+    );
+  });
+
+  it('empties the key filled again after the address changed', async () => {
+    await openForm();
+    // The form stays up while the chat lists no model.
+    models.result = { data: [] };
+    fireEvent.change(screen.getByLabelText('chatui.customEndpoint.ApiKey'), {
+      target: { value: 'key-of-b' },
+    });
+    changeURL(`${B}/v1`);
+    connect();
+    await waitFor(() => expect(requestsTo(B, '/v1/models')).toHaveLength(2));
+    expect(screen.getByLabelText('chatui.customEndpoint.BaseURL')).toHaveValue(
+      `${B}/v1`,
+    );
+    expect(screen.getByLabelText('chatui.customEndpoint.ApiKey')).toHaveValue(
+      'key-of-b',
+    );
+
+    changeURL(`${A}/v1`);
+
+    expect(screen.getByLabelText('chatui.customEndpoint.ApiKey')).toHaveValue(
+      '',
     );
   });
 
