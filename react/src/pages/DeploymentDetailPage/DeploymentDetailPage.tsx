@@ -82,9 +82,8 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
-// Poll interval (ms) for refreshing the page query while a revision rollout is
-// in progress, so the deployment state moves off the "applying" banner once it
-// settles.
+// Poll interval (ms) for refreshing the page query while a revision rollout or
+// an address is pending, so the banner about it leaves once it settles.
 const DEPLOYMENT_STATE_POLL_INTERVAL = 5000;
 
 const tabParser = parseAsStringLiteral([
@@ -348,6 +347,18 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
             ingressFrontends {
               totalCount
             }
+            # For the preparing banner. orderBy keeps its record apart from the
+            # Add button's limit: 100, whose rows lack these fields.
+            addresses: ingressFrontends(
+              limit: 100
+              orderBy: [{ createdAt: DESC }]
+            ) {
+              items {
+                url
+                state
+                ingressGatewayGroupPurpose
+              }
+            }
             ...DeploymentAddRevisionModal_deployment
             ...GeneralDeploymentModal_deployment
             ...DeploymentBasicInfoCard_deployment
@@ -380,16 +391,34 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
   const isDeployingDifferentRevision =
     !!loadedDeployment?.targetRevisionId &&
     loadedDeployment.targetRevisionId !== loadedDeployment.currentRevisionId;
+  // Addresses being written while the deployment has none open yet. A failed
+  // one is not waited for; the addresses tab says why.
+  const addresses = loadedDeployment?.addresses.items ?? [];
+  const pendingAddresses =
+    loadedDeployment &&
+    (loadedDeployment.currentRevisionId || loadedDeployment.targetRevisionId) &&
+    !isDeploymentInStoppedCategory(
+      loadedDeployment.state as BAIDeploymentStatus,
+    ) &&
+    !isDeploymentTerminationRequested(loadedDeployment) &&
+    addresses.every((address) => !address.url)
+      ? addresses.filter((address) => address.state === 'PENDING')
+      : [];
+  const isPreparingAddress = pendingAddresses.length > 0;
   // A requested termination is read through `nodes(id)` until it settles.
   useDeploymentStatusPolling(
     loadedDeployment ? [loadedDeployment] : [],
     handleRefetch,
   );
   // The basic info card's refresh button polls the rollout on the overview tab;
-  // the other tabs do not mount it.
+  // the other tabs do not mount it, and nothing else reads the addresses.
+  const isPolledByCard =
+    shownTab === 'overview' && isDeployingDifferentRevision;
   useInterval(
     handleRefetch,
-    shownTab !== 'overview' && isDeployingDifferentRevision && !isPendingRefetch
+    (isDeployingDifferentRevision || isPreparingAddress) &&
+      !isPolledByCard &&
+      !isPendingRefetch
       ? DEPLOYMENT_STATE_POLL_INTERVAL
       : null,
   );
@@ -552,11 +581,35 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
         !hasNoRevision &&
         !isDeploymentDestroying &&
         cannotUseModelServiceAlert()}
-      {isDeploymentReady && !hasNoRevision && !hasNoActiveReplicas && (
+      {/* Ready is not said of a deployment with no address to use yet. */}
+      {isDeploymentReady &&
+        !hasNoRevision &&
+        !hasNoActiveReplicas &&
+        !isPreparingAddress && (
+          <Banner
+            role="status"
+            status="success"
+            title={t('deployment.DeploymentReady')}
+          />
+        )}
+      {isPreparingAddress && (
         <Banner
           role="status"
-          status="success"
-          title={t('deployment.DeploymentReady')}
+          status="info"
+          title={
+            hasNoDesiredReplicas || (isDeploymentReady && !hasNoRunningReplicas)
+              ? t('deployment.PreparingAddress')
+              : t('deployment.PreparingDeploymentAndAddress')
+          }
+          // A public address takes no token.
+          description={
+            pendingAddresses.some(
+              (address) =>
+                address.ingressGatewayGroupPurpose === 'AUTHENTICATED',
+            )
+              ? t('deployment.PreparingAddressTokenGuide')
+              : undefined
+          }
         />
       )}
       {/* Also suppress the "no revision" warning once the deployment is

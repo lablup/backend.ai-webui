@@ -115,28 +115,32 @@ const tabData = (addresses: Address[]) => {
 
 const PATH = '/project/default/deployments/deployment-0000';
 
-const renderPage = (url = `${PATH}?tab=addresses`) => {
+const deploymentResolvers = (overrides: object) => ({
+  Deployment: () => ({
+    id: 'deployment-node-id',
+    name: 'my-deployment',
+    state: 'READY',
+    desiredState: null,
+    managedBy: 'MODEL_DEPLOYMENT',
+    projectId: 'project-id',
+    openToPublic: true,
+    url: 'https://endpoint.example',
+    currentRevisionId: 'revision-1',
+    targetRevisionId: 'revision-1',
+    creator: { email: 'me@backend.ai' },
+    project: { name: 'vision' },
+    runningReplicas: { totalCount: 1 },
+    ingressFrontends: { totalCount: 2 },
+    addresses: { items: [] },
+    ...overrides,
+  }),
+});
+
+const renderPage = (url = `${PATH}?tab=addresses`, deployment: object = {}) => {
   window.history.replaceState(null, '', url);
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
-    MockPayloadGenerator.generate(operation, {
-      Deployment: () => ({
-        id: 'deployment-node-id',
-        name: 'my-deployment',
-        state: 'READY',
-        desiredState: null,
-        managedBy: 'MODEL_DEPLOYMENT',
-        projectId: 'project-id',
-        openToPublic: true,
-        url: 'https://endpoint.example',
-        currentRevisionId: 'revision-1',
-        targetRevisionId: 'revision-1',
-        creator: { email: 'me@backend.ai' },
-        project: { name: 'vision' },
-        runningReplicas: { totalCount: 1 },
-        ingressFrontends: { totalCount: 2 },
-      }),
-    }),
+    MockPayloadGenerator.generate(operation, deploymentResolvers(deployment)),
   );
   const router = createBrowserRouter(
     [
@@ -1047,5 +1051,93 @@ describe('DeploymentDetailPage adding an address', () => {
     expect(
       dialog.getByRole('textbox', { name: 'appAddress.AddressName' }),
     ).toHaveValue('qwen3-chat');
+  });
+});
+
+describe('DeploymentDetailPage address being prepared', () => {
+  const PAGE_QUERY = 'DeploymentDetailPageQuery';
+  const waiting = (
+    ingressGatewayGroupPurpose: 'PUBLIC' | 'AUTHENTICATED' = 'AUTHENTICATED',
+  ) => ({ url: null, state: 'PENDING', ingressGatewayGroupPurpose });
+  const applied = {
+    url: 'https://qwen3.apps.example.com',
+    state: 'APPLIED',
+    ingressGatewayGroupPurpose: 'AUTHENTICATED',
+  };
+  const failed = { ...waiting(), state: 'FAILED' };
+  const renderWith = (items: object[], deployment: object = {}) =>
+    renderPage(`${PATH}?tab=replicas`, {
+      addresses: { items },
+      ...deployment,
+    });
+  const WHOLE = 'deployment.PreparingDeploymentAndAddress';
+  const ADDRESS_ONLY = 'deployment.PreparingAddress';
+  const GUIDE = 'deployment.PreparingAddressTokenGuide';
+  const READY = 'deployment.DeploymentReady';
+  const STARTING = { state: 'DEPLOYING', runningReplicas: { totalCount: 0 } };
+
+  it.each([
+    ['a starting deployment', STARTING, WHOLE],
+    ['a running deployment', {}, ADDRESS_ONLY],
+    ['no desired replica', { desiredReplicaCount: 0 }, ADDRESS_ONLY],
+  ])('says so for %s, and not that it is ready', async (_, extra, title) => {
+    renderWith([waiting()], extra);
+
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    expect(screen.getByText(GUIDE)).toBeInTheDocument();
+    expect(screen.queryByText(READY)).not.toBeInTheDocument();
+  });
+
+  it('leaves the token guide out for a public address', async () => {
+    renderWith([waiting('PUBLIC')], STARTING);
+
+    expect(await screen.findByText(WHOLE)).toBeInTheDocument();
+    expect(screen.queryByText(GUIDE)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['with no address, or none it may read', [], {}],
+    ['with an open address', [waiting(), applied], {}],
+    ['with failed addresses only', [failed], {}],
+    ['while stopping', [waiting()], { desiredState: 'TERMINATED' }],
+    ['once stopped', [waiting()], { state: 'TERMINATED' }],
+    [
+      'with no revision',
+      [waiting()],
+      { currentRevisionId: null, targetRevisionId: null },
+    ],
+  ])('shows nothing %s', async (_, items, extra) => {
+    renderWith(items, extra);
+    await screen.findByRole('heading', { name: 'my-deployment' });
+
+    expect(screen.queryByText(WHOLE)).not.toBeInTheDocument();
+    expect(screen.queryByText(ADDRESS_ONLY)).not.toBeInTheDocument();
+  });
+
+  it('leaves once the address is applied, without the addresses tab', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { environment, pending } = renderWith([waiting()]);
+    const advance = (ms: number) =>
+      act(() => vi.advanceTimersByTimeAsync(ms) as unknown as Promise<void>);
+    expect(await screen.findByText(ADDRESS_ONLY)).toBeInTheDocument();
+
+    await advance(5_000);
+    expect(pending(PAGE_QUERY)).toHaveLength(1);
+    await act(async () => {
+      environment.mock.resolve(
+        pending(PAGE_QUERY)[0],
+        MockPayloadGenerator.generate(
+          pending(PAGE_QUERY)[0],
+          deploymentResolvers({ addresses: { items: [applied] } }),
+        ),
+      );
+    });
+    expect(screen.queryByText(ADDRESS_ONLY)).not.toBeInTheDocument();
+    expect(screen.getByText(READY)).toBeInTheDocument();
+
+    await advance(10_000);
+    expect(pending(PAGE_QUERY)).toHaveLength(0);
+    expect(pending('DeploymentAddressTableQuery')).toHaveLength(0);
+    vi.useRealTimers();
   });
 });
