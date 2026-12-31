@@ -19,9 +19,12 @@ import {
   DEFAULT_PRIMARY_COLOR_SOFT,
   validateCssColor,
 } from "./config.js";
+import {
+  LINE_BREAK_CSS,
+  lineBreakCss,
+  UNSPACED_LANGS,
+} from "./cjk-line-breaks.js";
 import type { DarkBrandingColors } from "./config.js";
-
-const CJK_LANGS = new Set(["ko", "ja", "zh", "zh-CN", "zh-TW"]);
 
 /**
  * Subset of `ResolvedBrandingConfig` consumed by the stylesheet. The
@@ -96,7 +99,6 @@ export function generateWebStyles(
   lang?: string,
   branding?: StyleBrandingTokens,
 ): string {
-  const isCjk = lang ? CJK_LANGS.has(lang) : false;
 
   // Validate every interpolated color so a misconfigured value cannot
   // break out of the surrounding declaration and inject CSS rules.
@@ -371,7 +373,7 @@ body {
   background: var(--bai-bg);
   margin: 0;
   padding: 0;
-  ${isCjk ? "word-break: keep-all;" : ""}
+  ${lineBreakCss(lang) ?? ""}
   overflow-wrap: break-word;
 }
 
@@ -1097,12 +1099,96 @@ body.bai-drawer-open .bai-scrim {
   padding: 14px 8px 24px;
 }
 
-.doc-sidebar__scroll::-webkit-scrollbar {
-  width: 8px;
+/* The rails' scrollbars show only under the pointer or keyboard focus, and
+   keep their width when hidden. Touch and forced-colors keep native bars. */
+@media (hover: hover) and (forced-colors: none) {
+  .doc-sidebar,
+  .doc-toc {
+    --bai-rail-thumb: transparent;
+  }
+  :is(.doc-sidebar, .doc-toc):is(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible)
+  ) {
+    --bai-rail-thumb: var(--bai-text-3);
+  }
+  :is(.doc-sidebar, .doc-sidebar__scroll, .doc-toc)::-webkit-scrollbar {
+    width: 8px;
+  }
+  :is(.doc-sidebar, .doc-sidebar__scroll, .doc-toc)::-webkit-scrollbar-thumb {
+    background: var(--bai-rail-thumb) padding-box;
+    border: 1px solid transparent;
+    border-radius: 4px;
+  }
+  /* Dragging can leave the rail. */
+  :is(.doc-sidebar, .doc-sidebar__scroll, .doc-toc)::-webkit-scrollbar-thumb:active {
+    background-color: var(--bai-text-3);
+  }
+  /* Firefox. Elsewhere scrollbar-color would switch the rules above off. */
+  @supports not selector(::-webkit-scrollbar) {
+    .doc-sidebar,
+    .doc-sidebar__scroll,
+    .doc-toc {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bai-rail-thumb) transparent;
+    }
+  }
 }
-.doc-sidebar__scroll::-webkit-scrollbar-thumb {
-  background: var(--bai-border);
-  border-radius: 4px;
+
+/* The rails fade out over 32px on a side that has more to scroll to. The
+   mask leaves the separator line and the scrollbar out of the fade. */
+@property --bai-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --bai-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes bai-rail-fade-top {
+  from {
+    --bai-fade-top: 0px;
+  }
+  to {
+    --bai-fade-top: 32px;
+  }
+}
+@keyframes bai-rail-fade-bottom {
+  from {
+    --bai-fade-bottom: 32px;
+  }
+  to {
+    --bai-fade-bottom: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (forced-colors: none) {
+    .doc-sidebar__scroll,
+    .doc-toc {
+      animation:
+        bai-rail-fade-top linear both,
+        bai-rail-fade-bottom linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range:
+        0px 32px,
+        calc(100% - 32px) 100%;
+      mask:
+        linear-gradient(#000 0 0) 0 0 / 1px 100% no-repeat,
+        linear-gradient(#000 0 0) 100% 0 / 8px 100% no-repeat,
+        linear-gradient(
+          to bottom,
+          transparent,
+          #000 var(--bai-fade-top),
+          #000 calc(100% - var(--bai-fade-bottom)),
+          transparent
+        );
+      /* Keeps a link reached by keyboard out of the fade. */
+      scroll-padding-block: 32px;
+    }
+  }
 }
 
 /* Sidebar header (legacy F3) — Phase 2 hides it; the topbar carries the
@@ -3067,6 +3153,15 @@ details > :last-child {
   border-left: 1px solid var(--bai-border);
 }
 
+/* 14px and the 8px scrollbar make the 22px of the left side, with or
+   without overflow. */
+@media (hover: hover) and (forced-colors: none) {
+  .doc-toc {
+    padding-right: 14px;
+    scrollbar-gutter: stable;
+  }
+}
+
 .doc-toc[data-empty="true"] > .doc-toc__heading,
 .doc-toc[data-empty="true"] > .doc-toc__list {
   /* Hide the heading and list when there is nothing to spy on, but
@@ -3285,11 +3380,13 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
   // Base styles without any language-specific conditional
   const baseStyles = generateWebStyles(undefined, branding);
 
-  // Generate :lang() selectors for CJK word-break from CJK_LANGS
-  const cjkSelectors = Array.from(CJK_LANGS)
-    .sort()
-    .map((code) => `:lang(${code}) body`)
-    .join(",\n");
+  const lineBreakRules = Object.entries(LINE_BREAK_CSS)
+    .map(([code, css]) => `:lang(${code}) body {\n  ${css}\n}`)
+    .join("\n");
+  // A table scrolls on a narrow screen instead of wrapping its short labels.
+  const unspacedCells = UNSPACED_LANGS.map(
+    (code) => `:lang(${code}) :is(th, td)`,
+  ).join(",\n");
 
   return (
     baseStyles +
@@ -3490,49 +3587,10 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
 }
 
 /* ==========================================================================
-   Per-version PDF download card (FR-2732)
-   --------------------------------------------------------------------------
-   The card is rendered ONLY on the per-language landing page
-   (\`<version>/<lang>/index.html\`) when \`versions[].pdfTag\` is set.
-   The landing page is intentionally stylesheet-free in the no-tag
-   baseline (byte-equivalence with the legacy meta-refresh stub), so
-   the card ships its own inline copy of these rules. The class
-   definitions are mirrored here so consumers who want to extend the
-   card (e.g., add it to the topbar in a future phase) can rely on the
-   shared stylesheet.
-   ========================================================================== */
-.pdf-download-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--bai-border);
-  border-radius: var(--bai-radius);
-  background: var(--bai-primary-soft);
-  color: var(--bai-text);
-  text-decoration: none;
-  font-weight: 500;
-}
-.pdf-download-card:hover {
-  border-color: var(--bai-primary);
-  color: var(--bai-primary);
-}
-.pdf-download-card:focus-visible {
-  outline: 2px solid var(--bai-primary);
-  outline-offset: 2px;
-}
-.pdf-download-card__icon {
-  display: inline-flex;
-  color: var(--bai-primary);
-}
-.pdf-download-card__label {
-  flex: 1 1 auto;
-}
-
-/* ==========================================================================
    CJK Language Rules (via :lang() selectors for shared stylesheet)
    ========================================================================== */
-${cjkSelectors} {
+${lineBreakRules}
+${unspacedCells} {
   word-break: keep-all;
 }
 `

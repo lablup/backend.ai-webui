@@ -1,3 +1,11 @@
+---
+description: An export under react/src that no other file imports is a lint error; delete it or the export keyword
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "react/eslint.config.js"
+  - "react/eslint-suppressions.json"
+---
+
 # No Unused Exports in react/src
 
 **An export of a script under `react/src` that no other file imports is a lint
@@ -59,7 +67,7 @@ src/hooks/useFoo.ts
 - `bash scripts/verify.sh` passes, including the `Lint` lane.
 - `react/eslint-suppressions.json` holds no `import-x/no-unused-modules` entry.
 - A PR that deletes a module shows the deleted `__generated__` files of its
-  `graphql` tags (`review-ignored-paths.md`, rule 3).
+  `graphql` tags (`REVIEW.md`, "What not to post", item 6).
 
 ## Related
 

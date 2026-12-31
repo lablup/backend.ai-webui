@@ -11,7 +11,7 @@ import BAINameActionCell from './BAINameActionCell';
 import type { BAINameActionCellAction } from './BAINameActionCell';
 import { Theme, defineTheme } from '@lablup/ui-common/theme';
 import '@testing-library/jest-dom';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 
@@ -348,5 +348,26 @@ describe('BAINameActionCell — minTitleWidth reserves width for the title', () 
 
     expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
     expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+});
+
+describe('BAINameActionCell — async action in the more menu (#12566)', () => {
+  it('shows loading on the More button until the action settles', async () => {
+    let finish = () => {};
+    renderAction({
+      showInMenu: 'always',
+      action: () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    });
+    const more = screen.getByRole('button', { name: /MoreActions|More/ });
+
+    await userEvent.click(more);
+    await userEvent.click(screen.getByText('Act'));
+    expect(more).toHaveAttribute('aria-busy', 'true');
+
+    finish();
+    await waitFor(() => expect(more).not.toHaveAttribute('aria-busy', 'true'));
   });
 });

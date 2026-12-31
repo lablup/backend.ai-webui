@@ -6,8 +6,16 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -154,9 +162,26 @@ vi.mock('./components/DeploymentAccessTokensCard', async () => {
 });
 vi.mock('./components/DeploymentAddRevisionModal', async () => {
   const React = await import('react');
+  const { usePreloadedQuery } = await import('react-relay');
+  const { default: query } =
+    await import('../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql');
+  const MockAddRevisionModal = (props: any) => {
+    const data = usePreloadedQuery<any>(query, props.queryRef);
+    return props.open
+      ? React.createElement(
+          'button',
+          {
+            'data-testid': 'mock-add-revision-modal',
+            'data-preset-count': String(data.deploymentRevisionPresets?.count),
+            onClick: () => props.onRequestClose(),
+          },
+          'close',
+        )
+      : null;
+  };
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-add-revision-modal' }),
+    DeploymentAddRevisionQuery: query,
+    default: MockAddRevisionModal,
   };
 });
 vi.mock('../../components/DeploymentRevisionDetailDrawer', async () => {
@@ -211,7 +236,7 @@ const renderPage = (
           { pathname: '/deployments/deployment-0000', state: locationState },
         ]}
       >
-        <>
+        <ErrorBoundary fallback={<div>page-error</div>}>
           <Suspense fallback={null}>
             <Routes>
               <Route
@@ -220,10 +245,11 @@ const renderPage = (
               />
             </Routes>
           </Suspense>
-        </>
+        </ErrorBoundary>
       </MemoryRouter>
     </RelayEnvironmentProvider>,
   );
+  return environment;
 };
 
 describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
@@ -351,6 +377,128 @@ describe('DeploymentDetailPage first-revision prompt (#11499)', () => {
     renderPage({}, JUST_CREATED);
 
     expect(await screen.findByText('test-deployment')).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.FirstRevisionPromptTitle'),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
+  const NO_REVISION = { currentRevision: null, deployingRevision: null };
+  const settleCount = async (
+    environment: RelayMockEnvironment,
+    result: number | null | Error,
+  ) => {
+    const operation = environment.mock.getMostRecentOperation();
+    expect(operation.request.node.operation.name).toBe(
+      'DeploymentAddRevisionModalPresetCountQuery',
+    );
+    await act(async () => {
+      if (result instanceof Error) {
+        environment.mock.reject(operation, result);
+      } else {
+        environment.mock.resolve(operation, {
+          data: {
+            deploymentRevisionPresets:
+              result === null ? null : { count: result },
+          },
+        });
+      }
+    });
+  };
+  const expectPageWaiting = () => {
+    expect(screen.getByText('test-deployment')).toBeVisible();
+    expect(
+      screen.queryByTestId('mock-add-revision-modal'),
+    ).not.toBeInTheDocument();
+  };
+
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = true;
+  });
+
+  it.each([
+    ['no presets', 0, '0'],
+    ['presets', 3, '3'],
+    ['a field the manager refused', null, 'undefined'],
+  ] as const)(
+    'keeps the banner button loading, then opens the modal with %s',
+    async (_name, result, count) => {
+      const environment = renderPage(NO_REVISION);
+      const button = await screen.findByRole('button', {
+        name: /deployment\.AddRevision/,
+      });
+
+      await act(async () => {
+        fireEvent.click(button);
+      });
+      expect(button).toHaveAttribute('aria-busy', 'true');
+      expectPageWaiting();
+
+      await settleCount(environment, result);
+      expect(
+        await screen.findByTestId('mock-add-revision-modal'),
+      ).toHaveAttribute('data-preset-count', count);
+      expect(button).not.toHaveAttribute('aria-busy', 'true');
+    },
+  );
+
+  it('sends a failed request to the error boundary above the modal', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    const environment = renderPage(NO_REVISION);
+    await act(async () => {
+      fireEvent.click(
+        await screen.findByRole('button', { name: /deployment\.AddRevision/ }),
+      );
+    });
+    await settleCount(environment, new Error('count failed'));
+    expect(await screen.findByText('page-error')).toBeInTheDocument();
+    consoleError.mockRestore();
+  });
+
+  it('requests the count again on the next open', async () => {
+    const environment = renderPage(NO_REVISION);
+    const button = await screen.findByRole('button', {
+      name: /deployment\.AddRevision/,
+    });
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    await settleCount(environment, 0);
+    fireEvent.click(await screen.findByTestId('mock-add-revision-modal'));
+    expect(
+      screen.queryByTestId('mock-add-revision-modal'),
+    ).not.toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expectPageWaiting();
+    await settleCount(environment, 3);
+    expect(
+      await screen.findByTestId('mock-add-revision-modal'),
+    ).toHaveAttribute('data-preset-count', '3');
+  });
+
+  it('keeps the first-revision prompt open and loading until the count arrives', async () => {
+    const environment = renderPage(NO_REVISION, { offerFirstRevision: true });
+    const prompt = await screen.findByRole('dialog');
+    const confirm = within(prompt).getByRole('button', {
+      name: 'deployment.AddRevision',
+    });
+
+    await act(async () => {
+      fireEvent.click(confirm);
+    });
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+    expectPageWaiting();
+
+    await settleCount(environment, 0);
+    expect(
+      await screen.findByTestId('mock-add-revision-modal'),
+    ).toHaveAttribute('data-preset-count', '0');
     expect(
       screen.queryByText('deployment.FirstRevisionPromptTitle'),
     ).not.toBeInTheDocument();

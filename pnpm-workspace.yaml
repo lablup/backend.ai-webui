@@ -6,9 +6,9 @@ catalog:
   # Astryx pins are exact and move as one set with @lablup/ui-common, which
   # pins the same versions (ADR 0009): a mismatch installs a second core, and
   # scripts/migration-gates/single-astryx-core-gate.mjs fails.
-  "@astryxdesign/cli": 0.7.26
-  "@astryxdesign/core": 0.7.26
-  "@astryxdesign/lab": 0.7.26-canary.g7dfb1fb
+  "@astryxdesign/cli": 0.7.36
+  "@astryxdesign/core": 0.7.36
+  "@astryxdesign/lab": 0.7.36-canary.g0be4555
   # StyleX moves with them: keep it on the version @astryxdesign/cli's
   # @stylexjs/babel-plugin range resolves to, or core and lab resolve against
   # two StyleX copies and install twice.
@@ -18,8 +18,8 @@ catalog:
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
   # main may pin a canary; a stable webui tag pins a plain X.Y.Z release
   # (`scripts/ui-common-pin.mjs --check --release`, create-release).
-  "@lablup/ui-common": 0.3.3-pr-227-20261231063935-bd524d02b
-  "@lablup/ui-common-cli": 0.3.3-pr-227-20261231063935-bd524d02b
+  "@lablup/ui-common": 0.4.0
+  "@lablup/ui-common-cli": 0.4.0
   "@eslint-react/eslint-plugin": ^5.30.8
   "@eslint/js": ^10.0.1
   "@tanstack/react-query": ^5.101.4
@@ -90,16 +90,17 @@ minimumReleaseAgeExclude:
   # canary adoption with an exact pin; canary releases never age past the
   # quarantine window by design, so the exclusion is permanent while the
   # pin exists. Tarball-verified build (MAPPING.md header).
-  - "@astryxdesign/lab@0.7.26-canary.g7dfb1fb"
+  - "@astryxdesign/lab@0.7.36-canary.g0be4555"
+  # One-time exception for Astryx 0.7.36 only, approved by the maintainer on
+  # 2026-12-31. Remove these three after 2027-01-01 17:40 UTC (7 days old).
+  - "@astryxdesign/core@0.7.36"
+  - "@astryxdesign/cli@0.7.36"
+  - "@astryxdesign/theme-neutral@0.7.36"
   # ui-common is Lablup's own package, pinned exactly and moved on purpose:
   # its canaries and PR previews are installed the day they are published
   # (scripts/ui-common-pin.mjs), so it is excluded by name, permanently.
   - "@lablup/ui-common"
   - "@lablup/ui-common-cli"
-  # tar 8.0.5: published 2026-12-02, inside the 7-day window at adoption time.
-  # 8.0.0 patches GHSA-25mm-r35j-6hgm (high), but 8.0.2 is the minimum safe
-  # version (GHSA-7c32-79xj-j3jp, high, < 8.0.2). Remove after 2026-12-09.
-  - tar@8.0.5
 minimumReleaseAgeIgnoreMissingTime: false
 resolutionMode: time-based
 
@@ -123,7 +124,7 @@ overrides:
   "@typescript/typescript6>@typescript/old": npm:typescript@~6.0.3
   # The lab canary peers on the core canary it was cut from; run it on the
   # pinned stable core instead of a second copy (ui-common upgrade adds this).
-  "@astryxdesign/lab>@astryxdesign/core": "0.7.26"
+  "@astryxdesign/lab>@astryxdesign/core": "0.7.36"
   tar-fs@2: 2.1.4
   # Runtime security overrides — FR-3014. Pin transitive deps that end up in
   # the production bundle to the first Dependabot-recommended patched
@@ -171,7 +172,7 @@ overrides:
   "shell-quote@^1": ^1.9.0 # quote() newline injection (#391 critical), quadratic parse() (#421 high)
   # Scoped to pkg, the only tar consumer: tar 8 changed the stream API, and pkg
   # loads it on every run but only calls extract({ file }), which 8.x keeps.
-  "@yao-pkg/pkg>tar": ^8.0.5 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical); sync extraction stall (#553)
+  "@yao-pkg/pkg>tar": ^8.1.12 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical); sync extraction stall (#553); memory disclosure (#594 high)
   # linkedom (via @astryxdesign/cli) reaches domutils through htmlparser2 10.x,
   # which ranges ^3.2.2, and css-select 7, which locks 4.0.2; no 3.x is patched.
   domutils: ^4.1.0 # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr (#592, #593 high)
@@ -188,7 +189,7 @@ overrides:
   "css-what@^8": ^8.1.0 # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (#578-580); css-select 7 ranges ^8.0.0
   "terser@^5": ^5.51.3 # GHSA-6jpm-p5cq-9q44 (#555); @rollup/plugin-terser and terser-webpack-plugin range ^5
   "minimatch@^11": ^11.0.10 # GHSA-3924-r96c-gp9w (#575); eslint and glob 14 range ^11.0.x
-  "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
+  "ws@^8": ^8.23.4 # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr (high, <8.23.2); ships in the pkg local proxy
   # #11307. An optional peer of vitest that nothing here uses. A fresh
   # resolution leaves it out, but a branch carrying an older lockfile keeps
   # 20.x (it did in #11170). Keep while vitest ranges the peer as `*`.

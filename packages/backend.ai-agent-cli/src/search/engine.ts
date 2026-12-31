@@ -226,8 +226,8 @@ export function runSearch(
         reason: evidence.reason,
         bodyCoverage: evidence.bodyCoverage,
         titleLength: term.title.length,
-        // Terms are a more precise unit than an h2, so they win equal scores.
-        depth: 1,
+        // Terms are more precise than a page title or an h2, so they win equal scores.
+        depth: 0,
         hit: {
           id,
           domain: 'terminology',
@@ -402,9 +402,9 @@ export function showDocsSection(
   const cache = new Map<string, DocsPage | null>();
   const page = pages.find((entry) => entry.slug === slug);
   const knownIds = pages.flatMap((entry) =>
-    entry.parsed.headings
-      .filter((heading) => heading.level > 1)
-      .map((heading) => docsSectionId(entry.slug, heading.anchor)),
+    entry.parsed.headings.map((heading) =>
+      docsSectionId(entry.slug, heading.anchor),
+    ),
   );
   const notFound = (): CliError =>
     new CliError('not_found', `Unknown docs id: ${options.id}.`, {

@@ -77,11 +77,9 @@ export interface Version {
   /** The directory segment under `dist/web/` for this version. Equal to `label`. */
   outDir: string;
   /**
-   * Optional release tag (FR-2731) for building the per-version PDF
-   * download URL. Validated against `^v\d+\.\d+\.\d+$` at config load.
-   * `undefined` means "no PDF card for this version" — downstream
-   * renderers must distinguish missing vs present rather than coercing
-   * to an empty string.
+   * Optional release tag (FR-2731) whose PDFs the header menu links
+   * (`release-pdfs.ts`). Validated against `^v\d+\.\d+\.\d+$` at config load.
+   * `undefined` means "no PDF menu for this version".
    */
   pdfTag?: string;
 }

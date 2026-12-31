@@ -97,7 +97,7 @@ sequenceDiagram
 ### 4. modal 안의 reload는 `onReload`를 거친다
 
 - **`onReload` prop**: query를 reload하는 modal(filter, order, page, refresh, mutation 이후)은 `onReload: (variables: Query['variables'], options?: UseQueryLoaderLoadQueryOptions) => void`를 받는다. opener가 자신의 `loadQuery`를 넘긴다.
-- **Reload call**: modal의 event handler가 `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })`를 호출하고, fetch policy를 항상 넘긴다. 기본값 `'store-or-network'`는 이미 store에 있는 variables에 대해 request를 보내지 않기 때문이다. refresh와 mutation 이후의 reload는 `'network-only'`를 넘긴다. filter, order, page 변경은 `'network-only'`나 `'store-and-network'`를 넘긴다. modal은 render나 effect에서 reload를 시작하지 않는다.
+- **Reload call**: modal의 event handler가 `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })`를 호출하고, fetch policy를 항상 넘긴다. 기본값 `'store-or-network'`는 이미 store에 있는 variables에 대해 request를 보내지 않기 때문이다. refresh와 mutation 이후의 reload는 `'network-only'`를 넘긴다. 어떤 mutation이 reload하는지는 [ADR 0074](0074-store-updates-after-a-relay-mutation.ko.md)가 정한다. filter, order, page 변경은 `'network-only'`나 `'store-and-network'`를 넘긴다. modal은 render나 effect에서 reload를 시작하지 않는다.
 - **Previous result**: modal은 `usePreloadedQuery(Query, useDeferredValue(queryRef))`로 읽으므로, 다음 결과를 load하는 동안 이전 결과가 화면에 남는다. `deferredQueryRef !== queryRef`가 modal의 loading 상태다. `RouteSchedulingHistoryModal`이 이렇게 reload한다.
 
 ### 5. #11905가 전환하는 modal
@@ -137,7 +137,7 @@ sequenceDiagram
 
 - **Request timing**: request는 click 안에서 시작하고, 닫힌 modal은 query를 실행하지 않는다. modal을 열 때마다 request를 하나 보낸다.
 - **Later open**: modal은 click 시점이 아니라, response가 오고 자신의 Suspense boundary 없이 mount될 때 suspend하는 modal의 child가 모두 준비된 뒤에 나타난다.
-- **More menu action**: `BAINameActionCell`의 More menu action도 같은 handler를 실행한다. modal이 열릴 때까지 More button이 loading 상태를 보여 주고 menu를 다시 열지 않는다.
+- **More menu action**: `BAINameActionCell`의 More menu action은 같은 handler를 실행하고, More button은 modal이 render될 수 있을 때까지 loading 상태를 보여 준다.
 - **Failure scope**: 열 때든 reload할 때든 실패한 request는 modal을 감싼 card, tab 또는 page를 그 boundary의 error view로 바꾼다.
 - **Earlier preloaded modals**: #11905는 1절·2절과 다른 네 opener를 바꾸지 않는다. `DeploymentReplicasCard`(`RouteSchedulingHistoryModal`), `DeploymentBasicInfoCard`(`DeploymentSchedulingHistoryModal`), `VFolderNodesV2`(`VFolderDeployModal`)는 `'store-and-network'`로 열고, modal을 `BAIUnmountAfterClose`로 감싸며, `disposeQuery()`를 호출하지 않는다. `ResourceGroupDetailDrawer`는 자신의 `useTransition`에서 setting modal을 열고, `isPending`을 edit button에 넘기며, modal을 `BAIUnmountAfterClose`로 감싸고 `afterClose`에서 query를 dispose한다.
 - **Opener that still catches**: `ProjectPage.openProjectAdminSettingModal`은 `ProjectAdminSettingModal`을 열기 전에 `fetchQuery`를 await하고, 실패한 load를 catch해서 `message.error`를 보여 준다. 이 opener는 2절도 3절도 따르지 않는다.

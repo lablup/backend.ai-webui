@@ -8,7 +8,7 @@
 - A site that sets none of these settings gets the same output as before. A PR that adds a setting proves this by building the WebUI manual and the example site with both toolkits and comparing every file.
 - `website.pageUrls: folder` gives each page the address `<lang>/user-guide/fleet/`, taken from its source path. The default `filename` keeps `<lang>/fleet.html`.
 - `markdown.headingIds: source` keeps heading ids as the author wrote them, and `markdown.fileLinks: true` turns links to other Markdown files into links to their pages.
-- All address arithmetic is in `packages/backend.ai-docs-toolkit/src/page-address.ts`. No other step of the website build joins a [slug](#glossary) with `.html` or counts `../`. The exported `buildIndexPage`, which the build does not call, knows the default addresses only.
+- All address arithmetic is in `packages/backend.ai-docs-toolkit/src/page-address.ts`. No other step of the website build joins a [slug](#glossary) with `.html` or counts `../`.
 - Out of scope: the PDF pipeline, and the PR preview marks of `diff:web`, which read `filename` addresses only.
 
 ## Context

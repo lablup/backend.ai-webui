@@ -15,12 +15,12 @@ import type { RouteScope } from './pathBuilder';
  * can resolve every target against the published manual sources without a
  * TypeScript toolchain (FR-3773).
  *
- * Keep `path` in sync with the route menu keys in `routes.tsx` and `tab` with
+ * Keep `path` in sync with the route menu and help keys in `routes.tsx` and `tab` with
  * each page's `?tab=` values; unmapped routes fall back to the index page.
  */
 
 interface HelpAnchorEntry {
-  /** Route menu key (`useCurrentMenuKey()`); `''` is the root route. */
+  /** Route `helpKey` or menu key; `''` is the root route. */
   path: string;
   /** Route scope this entry overrides, for a menu key shared across scopes. */
   scope?: RouteScope;
