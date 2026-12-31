@@ -3,8 +3,9 @@
 # Pushes to `main` and docs-archive-orphan-branch.yml already start a build.
 # This covers what they cannot see: a release whose files are attached
 # after it is published, a
-# webhook call that failed, and an Amplify build that failed. When the site
-# differs it requests one build and fails if the site has not caught up.
+# webhook call that failed, and an Amplify build that failed. It requests one
+# build when the site differs, and always after a stable release, then fails
+# if the site has not caught up.
 name: docs-site-sync
 
 on:
@@ -22,8 +23,10 @@ permissions:
 
 jobs:
   docs-site-sync:
-    # package.yml also runs by hand, as a dry run that attaches nothing.
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'release' }}
+    # Not after a prerelease (its tag has a `-`), nor after package.yml by hand,
+    # a dry run that attaches nothing. A failed run counts: a desktop build can
+    # fail after the PDFs are attached.
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'release' && !contains(github.event.workflow_run.head_branch, '-')) }}
     # On the job, so that a skipped run never replaces a pending one.
     concurrency:
       group: docs-site-sync
@@ -45,7 +48,10 @@ jobs:
         run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check
 
       - name: Request an Amplify build
-        if: ${{ steps.check.outputs.stale == 'true' }}
+        id: request
+        # Always after a release: a build that ran before its PDFs were attached
+        # has no links to them, and site-versions.json does not show that.
+        if: ${{ steps.check.outputs.stale == 'true' || github.event_name == 'workflow_run' }}
         env:
           WEBHOOK: ${{ secrets.AMPLIFY_DOCS_WEBHOOK_URL }}
         run: |
@@ -53,10 +59,13 @@ jobs:
             echo "::error::The AMPLIFY_DOCS_WEBHOOK_URL secret is not set."
             exit 1
           fi
+          echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           # No retry: a request that timed out may have started a build.
           curl -fsS -o /dev/null --max-time 30 \
             -X POST "$WEBHOOK" -H 'Content-Type: application/json' -d '{}'
 
       - name: Wait until the site is current
-        if: ${{ steps.check.outputs.stale == 'true' }}
-        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check --wait-minutes 30
+        if: ${{ steps.request.outcome == 'success' }}
+        env:
+          REQUESTED_AT: ${{ steps.request.outputs.at }}
+        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check --wait-minutes 30 --started-after "$REQUESTED_AT"

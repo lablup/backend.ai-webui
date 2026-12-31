@@ -118,10 +118,12 @@ release tags and the `docs-archive/<minor>` branches:
   in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
 - Each minor shows its newest published patch.
 
-`docs-site-sync.yml` runs after each release's `package.yml`, every six hours,
-and by hand. It compares `https://webui.docs.backend.ai/site-versions.json`
-with the repository, requests one build when they differ, and fails when the
-site is still different after 30 minutes.
+`docs-site-sync.yml` runs after each stable release's `package.yml`, every six
+hours, and by hand. It compares `https://webui.docs.backend.ai/site-versions.json`
+with the repository and requests one build when they differ. After a release it
+always requests one, because an earlier build may have run before the PDFs were
+attached. It fails when no build that started after the request is live after 30
+minutes, or when the site is still different.
 
 When it fails, its log names what differs. Look for a failed build in the
 Amplify console first: one build renders every version, so one broken page
