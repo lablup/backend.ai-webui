@@ -7,7 +7,6 @@ import type { AppAddressSharedTable_shares$key } from '../../../__generated__/Ap
 import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
-import { acceptedAppShareCountAtom } from '../../../hooks/useVFolderInvitations';
 import { Link } from '@lablup/ui-common/Link';
 import {
   BAIBadge,
@@ -19,8 +18,6 @@ import {
   useEntitySharePermissionLabels,
   useInterval,
 } from 'backend.ai-ui';
-import { useAtomValue } from 'jotai';
-import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -131,14 +128,6 @@ const AppAddressSharedTable: React.FC<AppAddressSharedTableProps> = ({
   });
 
   useInterval(onReread, needsRead ? RETRY_INTERVAL : null);
-
-  // An app invitation accepted while the list is up reads it again.
-  const acceptedCount = useAtomValue(acceptedAppShareCountAtom);
-  const [countAtMount] = useState(acceptedCount);
-  const readAgain = useEffectEvent(onReread);
-  useEffect(() => {
-    if (acceptedCount !== countAtMount) readAgain();
-  }, [acceptedCount, countAtMount]);
 
   return (
     <BAITable

@@ -7,15 +7,24 @@ import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useIsPersonalProject } from '../../../hooks/useAccessibleProjects';
 import { useUrlProjectValidity } from '../../../hooks/useUrlProjectValidity';
+import { acceptedAppShareCountAtom } from '../../../hooks/useVFolderInvitations';
 import AppAddressSharedReadGate from './AppAddressSharedReadGate';
 import {
   appAddressSharedTableQuery,
   default as AppAddressSharedTable,
 } from './AppAddressSharedTable';
 import { BAISkeleton } from 'backend.ai-ui';
+import { useAtomValue } from 'jotai';
 import * as _ from 'lodash-es';
-import { Suspense, useDeferredValue, useState } from 'react';
+import {
+  Suspense,
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from 'react';
 import { fetchQuery, useRelayEnvironment } from 'react-relay';
+import { createOperationDescriptor, getRequest } from 'relay-runtime';
 
 /** The apps shared to the viewer on their personal project, else to the URL project. */
 const AppAddressSharedTab: React.FC = () => {
@@ -58,6 +67,32 @@ const AppAddressSharedTab: React.FC = () => {
       error: () => setNeedsRead(true),
     });
   };
+
+  // Held here: the table's first read suspends, and would lose the count.
+  const acceptedCount = useAtomValue(acceptedAppShareCountAtom);
+  const [countAtMount] = useState(acceptedCount);
+  const readAfterAccept = useEffectEvent(() => {
+    const operation = createOperationDescriptor(
+      getRequest(appAddressSharedTableQuery),
+      shownVariables,
+    );
+    // A read under way began before the accept, and `fetchQuery` would join it.
+    if (environment.isRequestActive(operation.request.identifier)) {
+      // Relay drops the request only after telling it ended: read after that.
+      const readNext = () => queueMicrotask(reread);
+      fetchQuery<AppAddressSharedTableQuery>(
+        environment,
+        appAddressSharedTableQuery,
+        shownVariables,
+      ).subscribe({ complete: readNext, error: readNext });
+    } else if (environment.check(operation).status !== 'missing') {
+      // A list never read, as without the permission, is left unread.
+      reread();
+    }
+  });
+  useEffect(() => {
+    if (acceptedCount !== countAtMount) readAfterAccept();
+  }, [acceptedCount, countAtMount]);
 
   const table = (
     <AppAddressSharedTable

@@ -74,6 +74,8 @@ interface ServerState {
   permissions?: string[];
   /** The list read is refused: `data: null`. */
   listFails?: boolean;
+  /** The list reads are left unanswered. */
+  listPends?: boolean;
 }
 
 const renderTab = async (server: ServerState = {}, projectName = 'mine') => {
@@ -96,6 +98,7 @@ const renderTab = async (server: ServerState = {}, projectName = 'mine') => {
         },
       };
     }
+    if (server.listPends) return null;
     if (server.listFails) {
       return {
         data: null,
@@ -143,7 +146,7 @@ const renderTab = async (server: ServerState = {}, projectName = 'mine') => {
   const reads = (name: string) =>
     operations.filter(({ node }) => node.params.name === name);
   const listReads = () => reads('AppAddressSharedTableQuery');
-  return { router, store, reads, listReads };
+  return { router, store, reads, listReads, environment };
 };
 
 describe('AppAddressListPage, apps shared to you', () => {
@@ -255,11 +258,12 @@ describe('AppAddressListPage, apps shared to you', () => {
   });
 
   it("says the project's shares cannot be read, and asks for none", async () => {
-    const { listReads } = await renderTab({ permissions: [] }, 'team');
+    const { store, listReads } = await renderTab({ permissions: [] }, 'team');
 
     expect(
       await screen.findByText('appAddress.ShareListDenied'),
     ).toBeInTheDocument();
+    await act(async () => store.set(acceptedAppShareCountAtom, 1));
     expect(listReads()).toHaveLength(0);
   });
 
@@ -287,5 +291,28 @@ describe('AppAddressListPage, apps shared to you', () => {
     await act(async () => store.set(acceptedAppShareCountAtom, 2));
     await waitFor(() => expect(listReads()).toHaveLength(3));
     expect(screen.getByText('new:8000')).toBeInTheDocument();
+  });
+
+  it('reads again after the first read when an invitation is accepted during it', async () => {
+    const server: ServerState = { listPends: true };
+    const { store, listReads, environment } = await renderTab(server);
+    expect(listReads()).toHaveLength(1);
+
+    await act(async () => store.set(acceptedAppShareCountAtom, 1));
+    // No second request yet, so the first answer cannot arrive after it.
+    expect(listReads()).toHaveLength(1);
+
+    server.listPends = false;
+    server.own = [share('own'), share('new')];
+    // The first read answers with the list from before the accept.
+    const items = [share('own')];
+    await act(async () => {
+      environment.mock.resolve(environment.mock.getMostRecentOperation(), {
+        data: { myEntityShares: { totalCount: 1, items } },
+      });
+    });
+
+    expect(await screen.findByText('new:8000')).toBeInTheDocument();
+    expect(listReads()).toHaveLength(2);
   });
 });
