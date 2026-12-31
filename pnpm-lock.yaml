@@ -364,7 +364,7 @@ overrides:
   yaml@^1: ^1.10.3
   lodash: ^4.18.0
   cross-spawn@^7: ^7.1.2
-  ws@^8: ^8.23.0
+  ws@^8: ^8.23.4
   shell-quote@^1: ^1.9.0
   tar@^7: 7.5.21
   unzipper@^0.12: ^0.12.5
@@ -575,8 +575,8 @@ importers:
         specifier: ^7.4.0
         version: 7.4.0
       ws:
-        specifier: ^8.23.0
-        version: 8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+        specifier: ^8.23.4
+        version: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
 
   packages/backend.ai-agent-cli:
     devDependencies:
@@ -11003,8 +11003,8 @@ packages:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -18178,7 +18178,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      ws: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -21470,7 +21470,7 @@ snapshots:
       recast: 0.23.21
       semver: 7.8.5
       use-sync-external-store: 1.6.0(react@19.2.8)
-      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      ws: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     optionalDependencies:
       '@types/react': 19.2.18
       prettier: 3.9.6
@@ -22825,7 +22825,7 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6):
+  ws@8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6):
     optionalDependencies:
       bufferutil: 4.1.0
       utf-8-validate: 6.0.6
@@ -23112,6 +23112,6 @@ time:
   workbox-routing@7.4.0: '2025-11-19T17:46:27.837Z'
   workbox-strategies@7.4.0: '2025-11-19T17:46:27.913Z'
   workbox-sw@7.4.0: '2025-11-19T17:46:24.508Z'
-  ws@8.23.0: '2026-11-12T21:39:13.861Z'
+  ws@8.23.4: '2026-12-18T17:26:21.695Z'
   yaml@2.9.0: '2026-05-11T10:16:24.045Z'
   zod@4.6.6: '2026-10-11T16:18:23.878Z'
