@@ -330,11 +330,11 @@
       "decidingFR": null,
       "preferred": {
         "en": "role",
-        "ko": "권한",
+        "ko": "역할",
         "ja": "ロール",
         "th": "บทบาท"
       },
-      "description": "A named set of permissions assignable to users. The Korean i18n uses \"권한\" for both \"Role\" and \"Permission\" in different contexts."
+      "description": "A named set of permissions assignable to users."
     },
     {
       "id": "rbac-permission",
@@ -343,11 +343,11 @@
       "decidingFR": null,
       "preferred": {
         "en": "permission",
-        "ko": "세부 권한",
+        "ko": "권한",
         "ja": "権限",
         "th": "สิทธิ์"
       },
-      "description": "A fine-grained access rule within a role. \"세부 권한\" is used specifically for fine-grained permissions within a role."
+      "description": "A fine-grained access rule within a role."
     },
     {
       "id": "rbac-role-assignment",
@@ -356,7 +356,7 @@
       "decidingFR": null,
       "preferred": {
         "en": "role assignment",
-        "ko": "권한 할당",
+        "ko": "역할 할당",
         "ja": "ロール割り当て",
         "th": "การมอบหมายบทบาท"
       },
@@ -369,7 +369,7 @@
       "decidingFR": null,
       "preferred": {
         "en": "scope type",
-        "ko": "적용 범위 타입",
+        "ko": "적용 범위",
         "ja": "スコープタイプ",
         "th": "ประเภทขอบเขต"
       },
@@ -420,7 +420,8 @@
       "preferred": {
         "en": "superadmin",
         "ko": "슈퍼 관리자",
-        "ja": "スーパー管理者"
+        "ja": "スーパー管理者",
+        "th": "ผู้ดูแลระบบสูงสุด"
       },
       "description": "Full system access across all domains."
     },
@@ -468,7 +469,8 @@
       "preferred": {
         "en": "Deployment",
         "ko": "배포",
-        "ja": "モデルサービス"
+        "ja": "デプロイ",
+        "th": "การปรับใช้"
       },
       "description": "Sidebar menu item. Documentation section: deployment/deployment.md"
     },
