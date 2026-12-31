@@ -55,3 +55,8 @@ export const resolvePluginScriptUrl = (
     ? `${apiEndpoint}/dist/plugins/${path}.js`
     : `/dist/plugins/${path}.js`;
 };
+
+// Module-level because React Compiler skips a component that contains `import()`.
+// `@vite-ignore`: the URL is computed at runtime, outside the module graph.
+export const importPluginScript = (pluginUrl: string): Promise<unknown> =>
+  import(/* @vite-ignore */ pluginUrl);

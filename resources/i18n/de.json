@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Nicht beendete Bereitstellungen mit 0 gewünschten Replikaten, die daher keine Anfragen bearbeiten. Die Spalte „Lebenszyklus“ zeigt, ob Sie den Wert auf 0 gesetzt haben oder eine Auto-Scaling-Regel auf 0 reduziert hat. Bei 1 oder mehr gewünschten Replikaten wechseln sie zurück zu „Aktiv“.",
     "Phase": "Phase",
     "PresetMode": "Preset-Modus",
+    "PresetsLoadFailed": "Die Bereitstellungs-Presets konnten nicht geladen werden.",
     "Private": "Privat",
     "PrivateDeploymentAlertTitle": "Private Bereitstellung - verwenden Sie ein Zugriffstoken, um auf den Endpunkt zuzugreifen.",
     "Project": "Projekt",
@@ -2256,7 +2257,8 @@
     "StepFailed": "Schritt fehlgeschlagen",
     "StepProgress": "Schritt {{current}}/{{total}}: {{label}}",
     "StepWarning": "Aktion erforderlich",
-    "SuccessfullyUpdated": "Erfolgreich aktualisiert"
+    "SuccessfullyUpdated": "Erfolgreich aktualisiert",
+    "TaskConnectionLost": "Die Verbindung wurde beim Verfolgen dieser Aufgabe unterbrochen. Sie läuft möglicherweise noch."
   },
   "project": {
     "Activate": "Aktivieren",

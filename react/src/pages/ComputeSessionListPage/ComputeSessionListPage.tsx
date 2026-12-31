@@ -8,7 +8,6 @@ import {
   ComputeSessionListPageQuery$variables,
 } from '../../__generated__/ComputeSessionListPageQuery.graphql';
 import { App } from '../../app-shim';
-import ActionItemContent from '../../components/ActionItemContent';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAITabs from '../../components/BAITabs';
 import TerminateSessionModal from '../../components/ComputeSessionNodeItems/TerminateSessionModal';
@@ -17,7 +16,6 @@ import SessionNodes, {
 } from '../../components/SessionNodes';
 import SessionResourceGrid from '../../components/SessionResourceGrid';
 import { handleRowSelectionChange } from '../../helper';
-import { ExtractResultValue } from '../../helper/resultTypes';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
@@ -28,8 +26,10 @@ import {
   useResourceGroupStatusForCurrentProject,
 } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import ActionItemContent from './components/ActionItemContent';
 import ConfigurableResourceCard from './components/ConfigurableResourceCard';
 import WebMCPSessionListTools from './components/WebMCPSessionListTools';
+import { ExtractResultValue } from './helper/resultTypes';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Grid, GridSpan } from '@lablup/ui-common/Grid';

@@ -55,8 +55,9 @@ export interface CreateVFolderOptions {
   usageMode?: 'general' | 'model';
   /**
    * Create a project folder in this project (name or id) instead of a user
-   * folder. `true` picks the e2e project. A user folder is not listed on a
-   * team project's Data page, so a spec that finds the folder there needs one.
+   * folder. `true` picks the e2e project. A team project's Data page lists a
+   * user folder under its All (default) and My Project scopes, not under
+   * Current Project.
    */
   project?: string | true;
   cloneable?: boolean;
