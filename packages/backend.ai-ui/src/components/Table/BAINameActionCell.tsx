@@ -2,8 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- Adapter over ui-common `NameActionCell` (#12709): keeps the antd-shaped props
- of its call sites and draws the title, whose link needs the app's router.
+ Adapter over ui-common `NameActionCell` that draws the title, whose link needs
+ the app's router (ADR 0076).
+
+ PILOT-DECISION: the props are standalone, not `NameActionCellProps`: a frozen
+ antd-shaped surface that keeps the call sites compiling.
 */
 import BAILink from '../BAILink';
 import BAIText from '../BAIText';
