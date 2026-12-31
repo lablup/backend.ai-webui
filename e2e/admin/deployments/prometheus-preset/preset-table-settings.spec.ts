@@ -3,7 +3,10 @@
 import { createAdminApiContext } from '../../../utils/admin-api';
 import { createPrometheusPresetViaApi } from '../../../utils/api/admin-deployments';
 import { createTestResources } from '../../../utils/test-resources';
-import { loginAsAdmin } from '../../../utils/test-util';
+import {
+  getSortableColumnHeader,
+  loginAsAdmin,
+} from '../../../utils/test-util';
 import { waitForAccountSettingsWrite } from '../../../utils/user-settings-util';
 import { test, expect, Page } from '@playwright/test';
 
@@ -11,15 +14,6 @@ const PRESET_TAB_PATH = 'admin/deployments?tab=prometheus-preset';
 
 const resources = createTestResources();
 test.afterEach(() => resources.cleanup());
-
-// Sortable headers take their accessible name from the sort button, which
-// falls back to the column key ("Sort by createdAt"), so match the header text.
-function presetColumnHeader(page: Page, label: string) {
-  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return page
-    .getByRole('columnheader')
-    .filter({ hasText: new RegExp(`^${escaped}$`) });
-}
 
 async function applyColumnSettings(
   page: Page,
@@ -53,7 +47,7 @@ async function applyColumnSettings(
 }
 
 async function expectSortCycle(page: Page, label: string) {
-  const header = presetColumnHeader(page, label);
+  const header = getSortableColumnHeader(page, label);
   await header.click();
   await expect(header).toHaveAttribute('aria-sort', 'ascending', {
     timeout: 10000,
@@ -80,8 +74,8 @@ test.describe(
     }) => {
       await loginAsAdmin(page, request, { path: PRESET_TAB_PATH });
       await expect(page.getByRole('table')).toBeVisible({ timeout: 30000 });
-      const createdAt = presetColumnHeader(page, 'Created At');
-      const updatedAt = presetColumnHeader(page, 'Updated At');
+      const createdAt = getSortableColumnHeader(page, 'Created At');
+      const updatedAt = getSortableColumnHeader(page, 'Updated At');
 
       await test.step('hidden by default', async () => {
         await expect(createdAt).toBeHidden();
