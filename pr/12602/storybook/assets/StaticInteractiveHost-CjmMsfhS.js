@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{t}from"./react-DlPsW1c0.js";import{t as n}from"./jsx-runtime-MKhVqBIO.js";import{n as r,t as i}from"./interactiveHost-BB55RXyo.js";function a({children:e}){let t=(0,o.use)(i);return(0,s.jsx)(i,{value:t===!0||`static`,children:e})}var o,s;function c(){return(c=e((()=>{o=t(),r(),s=n()})))()}export{c as n,a as t};

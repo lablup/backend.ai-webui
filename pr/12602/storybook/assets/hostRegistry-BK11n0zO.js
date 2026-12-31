@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t,o as n}from"./sharedContext-BTkaxvom.js";var r;function i(){return(i=e((()=>{r=t(n(`gestures/host`,1),()=>new WeakMap)})))()}export{i as n,r as t};
