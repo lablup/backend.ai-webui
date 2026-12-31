@@ -4,12 +4,12 @@
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- A docs site can add four parts: a full-width welcome page, a third sidebar level, a footer with groups of links, and a [question panel](#glossary). Each is off by default under the rules of ADR 0071.
+- A docs site can add five parts: a full-width welcome page, a third sidebar level, a footer with groups of links, a header menu with the PDFs of a release (ADR 0023), and a [question panel](#glossary). Each is off by default under the rules of ADR 0071.
 - The welcome page and the third level are content. They follow the version and the language that hold them, so an archived version without them keeps its look.
 - The question panel is a thin client. It sends the question, the page address and the language to one address that the deployment sets, and shows the answer. The model, its key and its limits belong to the server behind that address.
 - No secret can be in the settings: a setting that looks like one stops the build.
 - The answer is untrusted. The panel adds it as text nodes, and only `http` and `https` addresses become links.
-- Out of scope: the server that answers, and the PDF pipeline, which ignores all four parts.
+- Out of scope: the server that answers, and the PDF pipeline, which ignores all five parts.
 
 ## Context
 
@@ -39,7 +39,7 @@ sequenceDiagram
 
 ### 1. Each part has its own files, written only when it is used
 
-- **Assets**: `welcome.css`, `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `assistant.css` and `assistant.js` in `templates/assets/` are written and linked only for pages that use the part. Shared stylesheets and scripts do not change, so other sites build to the same files.
+- **Assets**: `welcome.css`, `nav-tree.css`, `nav-tree.js`, `site-footer.css`, `pdf-menu.css`, `pdf-menu.js`, `assistant.css` and `assistant.js` in `templates/assets/` are written and linked only for pages that use the part. Shared stylesheets and scripts do not change, so other sites build to the same files.
 - **Look**: the parts use the `--bai-*` tokens and define no color of their own.
 
 ### 2. A page can hold pages in the navigation, one level deep

@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-12697-docs-pdf-menu",
   "baseSha": "c53ddf37b884ce1c2bddaf5680ef53ffa519a4ff",
-  "headSha": "15d0e74cd9deff3fd56ef439cba9f8807b5240da",
+  "headSha": "d0f6503691c870fe29a085ef8f08164d9280e00f",
   "adrs": [
     {
       "id": "0023",
@@ -18,10 +18,40 @@
           "status": "modified"
         }
       }
+    },
+    {
+      "id": "0071",
+      "status": "modified",
+      "title": "Opt-in site settings in the docs toolkit",
+      "files": {
+        "en": {
+          "path": "adr/0071-opt-in-site-settings-in-the-docs-toolkit.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0071-opt-in-site-settings-in-the-docs-toolkit.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0072",
+      "status": "modified",
+      "title": "Optional page parts in the docs toolkit",
+      "files": {
+        "en": {
+          "path": "adr/0072-optional-page-parts-in-the-docs-toolkit.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0072-optional-page-parts-in-the-docs-toolkit.ko.md",
+          "status": "modified"
+        }
+      }
     }
   ],
   "architecture": {
-    "en": "unchanged",
-    "ko": "unchanged"
+    "en": "modified",
+    "ko": "modified"
   }
 }
