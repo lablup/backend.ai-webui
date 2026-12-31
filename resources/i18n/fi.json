@@ -1327,9 +1327,14 @@
       "Deleted": "Pääsytunnus on poistettu.",
       "EndpointNotIssuedYet": "Verkkopäätepistettä ei ole vielä myönnetty.",
       "Expiration": "Vanhentuminen",
+      "ExpirationStatus": "Vanhenemisen tila",
+      "Expired": "Vanhentunut",
       "NoExpiration": "Ei vanhentumista",
+      "NoExpiredTokens": "Ei vanhentuneita käyttöoikeustunnuksia.",
+      "NoValidTokens": "Ei voimassa olevia käyttöoikeustunnuksia.",
       "OnlyOwnerCanManage": "Vain käyttöönoton omistaja voi hallita pääsytunnuksia.",
-      "Token": "Tunnus"
+      "Token": "Tunnus",
+      "Valid": "Voimassa"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Ota käyttöön uutena revisiona",

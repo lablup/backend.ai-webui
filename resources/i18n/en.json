@@ -1327,9 +1327,14 @@
       "Deleted": "Access token has been deleted.",
       "EndpointNotIssuedYet": "The network endpoint has not been issued yet.",
       "Expiration": "Expiration",
+      "ExpirationStatus": "Expiration status",
+      "Expired": "Expired",
       "NoExpiration": "No Expiration",
+      "NoExpiredTokens": "No expired access tokens.",
+      "NoValidTokens": "No valid access tokens.",
       "OnlyOwnerCanManage": "Only the deployment owner can manage access tokens.",
-      "Token": "Token"
+      "Token": "Token",
+      "Valid": "Valid"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Apply as New Revision",

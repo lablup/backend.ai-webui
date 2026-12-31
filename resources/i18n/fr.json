@@ -1327,9 +1327,14 @@
       "Deleted": "Le jeton d'accès a été supprimé.",
       "EndpointNotIssuedYet": "Le point d'accès réseau n'a pas encore été émis.",
       "Expiration": "Expiration",
+      "ExpirationStatus": "État d'expiration",
+      "Expired": "Expiré",
       "NoExpiration": "Sans expiration",
+      "NoExpiredTokens": "Aucun jeton d'accès expiré.",
+      "NoValidTokens": "Aucun jeton d'accès valide.",
       "OnlyOwnerCanManage": "Seul le propriétaire du déploiement peut gérer les jetons d'accès.",
-      "Token": "Jeton"
+      "Token": "Jeton",
+      "Valid": "Valides"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Appliquer comme nouvelle révision",

@@ -1327,9 +1327,14 @@
       "Deleted": "Erişim jetonu silindi.",
       "EndpointNotIssuedYet": "Ağ uç noktası henüz oluşturulmadı.",
       "Expiration": "Son Kullanma Tarihi",
+      "ExpirationStatus": "Sona erme durumu",
+      "Expired": "Süresi doldu",
       "NoExpiration": "Son Kullanma Tarihi Yok",
+      "NoExpiredTokens": "Süresi dolmuş erişim belirteci yok.",
+      "NoValidTokens": "Geçerli erişim belirteci yok.",
       "OnlyOwnerCanManage": "Erişim jetonlarını yalnızca dağıtım sahibi yönetebilir.",
-      "Token": "Jeton"
+      "Token": "Jeton",
+      "Valid": "Geçerli"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Yeni revizyon olarak uygula",

@@ -1327,9 +1327,14 @@
       "Deleted": "アクセストークンが削除されました。",
       "EndpointNotIssuedYet": "ネットワークエンドポイントはまだ発行されていません。",
       "Expiration": "有効期限",
+      "ExpirationStatus": "有効期限の状態",
+      "Expired": "期限切れ",
       "NoExpiration": "有効期限なし",
+      "NoExpiredTokens": "期限切れのアクセストークンはありません。",
+      "NoValidTokens": "有効なアクセストークンはありません。",
       "OnlyOwnerCanManage": "アクセストークンを管理できるのはデプロイのオーナーのみです。",
-      "Token": "トークン"
+      "Token": "トークン",
+      "Valid": "有効"
     },
     "editSettings": {
       "ApplyAsNewRevision": "新しいリビジョンとして適用",

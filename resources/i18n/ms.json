@@ -1327,9 +1327,14 @@
       "Deleted": "Token akses telah dipadam.",
       "EndpointNotIssuedYet": "Titik akhir rangkaian belum dikeluarkan.",
       "Expiration": "Tamat Tempoh",
+      "ExpirationStatus": "Status tamat tempoh",
+      "Expired": "Tamat tempoh",
       "NoExpiration": "Tanpa Tamat Tempoh",
+      "NoExpiredTokens": "Tiada token akses yang tamat tempoh.",
+      "NoValidTokens": "Tiada token akses yang sah.",
       "OnlyOwnerCanManage": "Hanya pemilik penggunaan boleh mengurus token akses.",
-      "Token": "Token"
+      "Token": "Token",
+      "Valid": "Sah"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Gunakan sebagai Semakan Baharu",

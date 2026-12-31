@@ -1327,9 +1327,14 @@
       "Deleted": "Zugriffstoken wurde gelöscht.",
       "EndpointNotIssuedYet": "Der Netzwerk-Endpoint wurde noch nicht ausgegeben.",
       "Expiration": "Ablaufdatum",
+      "ExpirationStatus": "Ablaufstatus",
+      "Expired": "Abgelaufen",
       "NoExpiration": "Kein Ablaufdatum",
+      "NoExpiredTokens": "Keine abgelaufenen Zugriffstoken.",
+      "NoValidTokens": "Keine gültigen Zugriffstoken.",
       "OnlyOwnerCanManage": "Nur der Eigentümer der Bereitstellung kann Zugriffstoken verwalten.",
-      "Token": "Token"
+      "Token": "Token",
+      "Valid": "Gültig"
     },
     "editSettings": {
       "ApplyAsNewRevision": "Als neue Revision anwenden",
