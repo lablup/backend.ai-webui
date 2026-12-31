@@ -18,6 +18,7 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import CreationRefusalBanner from '../../../components/CreationRefusalBanner';
 import type { DeploymentAddRevisionModalCreatedRevision } from '../../../components/DeploymentAddRevisionModal';
+import DeploymentPortAccessField from '../../../components/DeploymentPortAccessField';
 import EnvVarFormList from '../../../components/EnvVarFormList';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import ImageEnvironmentSelectFormItems from '../../../components/ImageEnvironmentSelectFormItems';
@@ -34,6 +35,12 @@ import {
   jsonToEntries,
 } from '../../../helper/deploymentRevisionJson';
 import {
+  defaultPortAccess,
+  REFUSED_ADDRESS_FIELDS,
+  type PortAccessValue,
+  toIngressFrontends,
+} from '../../../helper/portAccess';
+import {
   AUTOMATIC_DEFAULT_SHMEM,
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
 } from '../../../helper/resourceAllocationDefaults';
@@ -44,6 +51,7 @@ import {
   toSharedMemoryFormValue,
 } from '../../../helper/resourceSlotFormValues';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../../hooks';
+import { useDefaultIngressGatewayGroups } from '../../../hooks/useDefaultIngressGatewayGroups';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
@@ -52,13 +60,6 @@ import type { EnvVarFormListValue } from '../../../types/envVar';
 import type { ImageEnvironmentFormInput } from '../../../types/image';
 import type { ProjectContext } from '../../../types/projectContext';
 import type { ResourceAllocationFormValue } from '../../../types/resourceAllocation';
-import {
-  defaultPortAccess,
-  type PortAccessValue,
-  toIngressFrontends,
-} from '../helper/portAccess';
-import { useDefaultIngressGatewayGroups } from '../hooks/useDefaultIngressGatewayGroups';
-import DeploymentPortAccessField from './DeploymentPortAccessField';
 import { Banner } from '@lablup/ui-common/Banner';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -725,19 +726,14 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             : t('appAddress.TargetPortRefused');
           return [{ name: ['ports', row, 'port'], errors: [text] }];
         }
-        const at = {
-          ingressGatewayGroupId: ['group', t('appAddress.GroupInUse')],
-          subdomain: ['subdomain', t('appAddress.NameInUse')],
-          port: ['port', t('appAddress.PortInUse')],
-          portEnforcement: ['port', t('appAddress.PortInUse')],
-        }[key];
+        const at = REFUSED_ADDRESS_FIELDS[key];
         if (!at) return [];
         const [name, inUse] = at;
         open();
         return [
           {
             name: ['ports', row, 'address', name],
-            errors: [isInUse ? inUse : getErrorMessage(error)],
+            errors: [isInUse ? t(inUse) : getErrorMessage(error)],
           },
         ];
       }),
@@ -755,6 +751,16 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         },
       }),
     );
+  };
+
+  // A refusal is about the port and protocol sent, so it goes with them.
+  const clearRowRefusal = (row: number) => {
+    if (formRef.current?.getFieldValue(['ports', row, 'address', 'refusal'])) {
+      formRef.current.setFieldValue(
+        ['ports', row, 'address', 'refusal'],
+        undefined,
+      );
+    }
   };
 
   const resolveImageId = async (
@@ -1378,6 +1384,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
                           <BAINumberInput
                             width="100%"
                             aria-label={`${t('deployment.Port')} ${index + 1}`}
+                            onChange={() => clearRowRefusal(name)}
                           />
                         </Form.Item>
                       ),
@@ -1393,6 +1400,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
                         >
                           <BAISelect
                             aria-label={`${t('deployment.Protocol')} ${index + 1}`}
+                            onChange={() => clearRowRefusal(name)}
                             options={PORT_PROTOCOLS.map((value) => ({
                               value,
                               label: value,

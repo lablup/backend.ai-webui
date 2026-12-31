@@ -103,7 +103,7 @@ const FirstRevisionModalStub = ({
     data-refused={!!refusal}
   >
     {header}
-    {footer}
+    {footer({})}
     <button
       type="button"
       onClick={() => {

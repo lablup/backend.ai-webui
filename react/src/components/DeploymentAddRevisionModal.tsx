@@ -266,7 +266,7 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
     project: ProjectContextOrNull;
     resourceGroupName?: string;
     header?: React.ReactNode;
-    footer?: React.ReactNode;
+    footer?: DeploymentFirstRevisionModalProps['footer'];
     validateSettings?: () => Promise<unknown>;
     confirmLoading: boolean;
     refusal?: unknown;
@@ -1998,6 +1998,19 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // blanking them. The Advanced "Model Definition File Path" field is
   // deliberately not an input here — it selects which yaml is read, so feeding
   // it back would make the fields above it depend on their own hint source.
+  // The port the hand-entered revision names; a command without one sends 8000.
+  const watchedPort = Form.useWatch('port', customForm);
+  const watchedStartCommand = Form.useWatch('startCommand', customForm);
+  const watchedDefinitionPath = Form.useWatch('definitionPath', customForm);
+  const customPort = !readsVfolderConfigFiles
+    ? undefined
+    : (watchedPort ??
+      (watchedStartCommand
+        ? 8000
+        : watchedDefinitionPath
+          ? undefined
+          : vfolderModelDefinitionDefaults?.port));
+
   const modelDefinitionDefaults: Partial<ParsedModelDefinition> | null =
     activeDbModelDefinitionDefaults || vfolderModelDefinitionDefaults
       ? {
@@ -2879,7 +2892,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </Collapsible>
         </Form>
       )}
-      {firstRevision?.footer}
+      {firstRevision?.footer?.(
+        effectiveMode === 'preset'
+          ? { presetId: presetFormSelectedPresetId }
+          : { runtimeVariantId: watchedRuntimeVariantId, port: customPort },
+      )}
       {/*
         Kept mounted (not gated by `presetDetailId`) for the same reason as the
         model-card boundary below: revealing the preset modal recedes an

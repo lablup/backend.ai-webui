@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<14b47567501e06664183bc6cfb930aa9>>
+ * @generated SignedSource<<5291439ef8c82b188ae2a8351029cf2d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,9 +10,11 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type IngressPortEnforcement = "PREFERRED" | "STRICT" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type CreateModelDeploymentInput = {
   agentIds?: ReadonlyArray<string> | null | undefined;
+  ingressFrontends?: ReadonlyArray<DeploymentIngressFrontendInput> | null | undefined;
   initialRevision: InitialModelRevisionInput;
   name: string;
   projectId: string;
@@ -22,6 +24,13 @@ export type CreateModelDeploymentInput = {
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;
+};
+export type DeploymentIngressFrontendInput = {
+  ingressGatewayGroupId: string;
+  port?: number | null | undefined;
+  portEnforcement?: IngressPortEnforcement | null | undefined;
+  subdomain?: string | null | undefined;
+  targetPort: number;
 };
 export type InitialModelRevisionInput = {
   clusterMode?: ClusterMode | null | undefined;

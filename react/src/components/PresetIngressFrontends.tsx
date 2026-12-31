@@ -23,7 +23,7 @@ interface PresetIngressFrontendsProps {
 }
 
 /** A group neither in `groups` nor named by its entry shows its id. */
-const PresetIngressFrontendList: React.FC<
+export const PresetIngressFrontendList: React.FC<
   PresetIngressFrontendsProps & {
     groups:
       | ReadonlyArray<{
@@ -32,8 +32,10 @@ const PresetIngressFrontendList: React.FC<
           readonly purpose: string;
         }>
       | undefined;
+    /** Says that the purpose of a group shown by its id is not known. */
+    showsUnknownPurpose?: boolean;
   }
-> = ({ frontends, groups }) => {
+> = ({ frontends, groups, showsUnknownPurpose }) => {
   'use memo';
   const { t } = useTranslation();
 
@@ -62,10 +64,11 @@ const PresetIngressFrontendList: React.FC<
           >
             {[
               group?.name ?? ingressGatewayGroupId,
-              group &&
-                (group.purpose === 'PUBLIC'
+              group
+                ? group.purpose === 'PUBLIC'
                   ? t('ingressGatewayGroup.Public')
-                  : t('ingressGatewayGroup.Authenticated')),
+                  : t('ingressGatewayGroup.Authenticated')
+                : showsUnknownPurpose && t('appAddress.PurposeUnknown'),
               targetPort != null &&
                 t('appAddress.PortNumber', { port: targetPort }),
             ]

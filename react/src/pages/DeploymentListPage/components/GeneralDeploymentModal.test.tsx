@@ -1923,6 +1923,38 @@ describe('who reaches each port of a new general deployment', () => {
     expect(inRow()).toHaveLength(0);
   });
 
+  it.each(['number', 'protocol'])(
+    'drops the refusal of the row once its port %s changes',
+    async (changed) => {
+      const user = userEvent.setup();
+      const environment = await fillCreate(user);
+      await create(user, environment);
+      await refuseCreate(environment, 'ingressFrontends[0]', 'refused');
+      // The banner at the top says it too.
+      const refusals = () =>
+        screen.queryAllByText(/refused by the server/).length;
+      const before = refusals();
+
+      if (changed === 'number') {
+        const port = screen.getByRole('spinbutton', {
+          name: 'deployment.Port 1',
+        });
+        await user.clear(port);
+        await user.type(port, '9090');
+        await user.tab();
+      } else {
+        await user.click(
+          screen.getByRole('button', { name: /deployment\.Protocol 1/ }),
+        );
+        await user.click(
+          await screen.findByRole('option', { name: 'PREOPEN' }),
+        );
+      }
+
+      await waitFor(() => expect(refusals()).toBe(before - 1));
+    },
+  );
+
   it('shows no address when the groups are unread and the first port is TCP', async () => {
     const user = userEvent.setup();
     const environment = await fillCreate(user, { groups: null }, [

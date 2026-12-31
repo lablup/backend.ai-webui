@@ -4,8 +4,10 @@
  */
 import type { AppAddressIngressGatewayTabQuery } from '../../../__generated__/AppAddressIngressGatewayTabQuery.graphql';
 import type { AppAddressIngressGatewayTab_frontend$key } from '../../../__generated__/AppAddressIngressGatewayTab_frontend.graphql';
-import { formatPorts } from '../../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
-import { HTTPS_DEFAULT_PORT } from '../helper/ports';
+import {
+  HTTPS_DEFAULT_PORT,
+  formatPorts,
+} from '../../../helper/ingressAddress';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Token } from '@lablup/ui-common/Token';
 import { BAIFlex, BAIMetadataList, BAIText } from 'backend.ai-ui';

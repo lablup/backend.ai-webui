@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { DeploymentIngressFrontendInput } from '../../../__generated__/GeneralDeploymentModalCreateMutation.graphql';
-import type { IngressGatewayGroupOption } from '../../DeploymentDetailPage/components/IngressGatewayGroupSelect';
+import type { DeploymentIngressFrontendInput } from '../__generated__/GeneralDeploymentModalCreateMutation.graphql';
+import type { IngressGatewayGroupOption } from './ingressAddress';
 
 export type PortAccess = 'AUTHENTICATED' | 'PUBLIC' | 'NONE';
 
@@ -23,6 +23,8 @@ export interface PortAccessValue {
 export interface DefaultIngressGatewayGroups {
   status: 'loading' | 'loaded' | 'unreadable';
   AUTHENTICATED?: IngressGatewayGroupOption;
+  /** The one the server uses by default, when the project may use it. */
+  defaultAuthenticated?: IngressGatewayGroupOption;
   PUBLIC?: IngressGatewayGroupOption;
 }
 
@@ -31,6 +33,18 @@ interface PortRow {
   protocol?: string;
   address?: PortAccessValue;
 }
+
+/** Whether the user set any value of the address, so the default is not used. */
+export const hasChosenAccess = (value: PortAccessValue | undefined) =>
+  !!(value?.access || value?.group || value?.subdomain || value?.port);
+
+/** The field of an address a server refusal names, and its text when in use. */
+export const REFUSED_ADDRESS_FIELDS: Record<string, [string, string]> = {
+  ingressGatewayGroupId: ['group', 'appAddress.GroupInUse'],
+  subdomain: ['subdomain', 'appAddress.NameInUse'],
+  port: ['port', 'appAddress.PortInUse'],
+  portEnforcement: ['port', 'appAddress.PortInUse'],
+};
 
 /** The protocols the server makes an address for. */
 export const hasAddressProtocol = (protocol?: string) =>
@@ -70,6 +84,44 @@ export const resolvePortAccess = (
   return { access, group };
 };
 
+const toIngressFrontend = (
+  targetPort: number,
+  group: IngressGatewayGroupOption,
+  address: PortAccessValue | undefined,
+): DeploymentIngressFrontendInput => ({
+  targetPort,
+  ingressGatewayGroupId: group.entityId,
+  ...(address?.subdomain ? { subdomain: address.subdomain } : {}),
+  ...(address?.port
+    ? {
+        port: address.port,
+        portEnforcement: address.portEnforcement ?? 'STRICT',
+      }
+    : {}),
+});
+
+/** The default access of the one address of a model deployment. */
+export const defaultModelAccess = (groups: DefaultIngressGatewayGroups) =>
+  defaultPortAccess([{ protocol: 'HTTP' }], 0, groups);
+
+/**
+ * `ingressFrontends` of an address the user chose; `null` when there is no
+ * group to make it in, so the create must not be sent.
+ */
+export const toChosenIngressFrontends = (
+  targetPort: number,
+  value: PortAccessValue | undefined,
+  groups: DefaultIngressGatewayGroups,
+): DeploymentIngressFrontendInput[] | null => {
+  const { access, group } = resolvePortAccess(
+    value,
+    defaultModelAccess(groups),
+    groups,
+  );
+  if (access === 'NONE') return [];
+  return group ? [toIngressFrontend(targetPort, group, value)] : null;
+};
+
 /**
  * `ingressFrontends` of a create, and the port row of each entry. With the
  * groups unread it is left out, so the server's default applies, unless the
@@ -92,17 +144,7 @@ export const toIngressFrontends = (
     isChanged ||= access !== defaultAccess;
     if (!group) return;
     rows.push(index);
-    ingressFrontends.push({
-      targetPort: port as number,
-      ingressGatewayGroupId: group.entityId,
-      ...(address?.subdomain ? { subdomain: address.subdomain } : {}),
-      ...(address?.port
-        ? {
-            port: address.port,
-            portEnforcement: address.portEnforcement ?? 'STRICT',
-          }
-        : {}),
-    });
+    ingressFrontends.push(toIngressFrontend(port as number, group, address));
   });
   if (groups.status === 'unreadable' && !isChanged) return { rows };
   return { ingressFrontends, rows };

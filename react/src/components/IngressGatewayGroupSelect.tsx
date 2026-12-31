@@ -2,7 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { IngressGatewayGroupSelectQuery } from '../../../__generated__/IngressGatewayGroupSelectQuery.graphql';
+import type { IngressGatewayGroupSelectQuery } from '../__generated__/IngressGatewayGroupSelectQuery.graphql';
+import type { IngressGatewayGroupOption } from '../helper/ingressAddress';
 import {
   BAIComplexSelect,
   BAIFlex,
@@ -13,10 +14,6 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
-
-export type IngressGatewayGroupOption = NonNullable<
-  IngressGatewayGroupSelectQuery['response']['project']
->['usableIngressGatewayGroups']['items'][number];
 
 export interface IngressGatewayGroupSelectProps {
   projectId: string;

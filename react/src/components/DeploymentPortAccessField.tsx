@@ -2,22 +2,23 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import BAIFormItem from '../../../components/BAIFormItem';
-import { Form } from '../../../form-engine';
-import { formatPorts } from '../../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
+import { Form } from '../form-engine';
 import {
-  addressUrl,
+  HTTPS_DEFAULT_PORT,
   SUBDOMAIN_PATTERN,
-} from '../../AppAddressDetailPage/helper/address';
-import { HTTPS_DEFAULT_PORT } from '../../AppAddressDetailPage/helper/ports';
-import IngressGatewayGroupField from '../../DeploymentDetailPage/components/IngressGatewayGroupField';
+  addressUrl,
+  formatPorts,
+} from '../helper/ingressAddress';
 import {
   type DefaultIngressGatewayGroups,
   hasAddressProtocol,
+  hasChosenAccess,
   type PortAccess,
   type PortAccessValue,
   resolvePortAccess,
 } from '../helper/portAccess';
+import BAIFormItem from './BAIFormItem';
+import IngressGatewayGroupField from './IngressGatewayGroupField';
 import { Button } from '@lablup/ui-common/Button';
 import {
   BAIFlex,
@@ -40,6 +41,10 @@ interface DeploymentPortAccessFieldProps {
   protocol?: string;
   defaultAccess: PortAccess;
   groups: DefaultIngressGatewayGroups;
+  /** Names the address in place of the port and protocol. */
+  label?: string;
+  /** What applies while nothing is chosen, when `defaultAccess` does not. */
+  inherited?: React.ReactNode;
 }
 
 /** Who reaches one port of a deployment being created, and at which address. */
@@ -51,11 +56,13 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
   protocol,
   defaultAccess,
   groups,
+  label,
+  inherited,
 }) => {
   'use memo';
   const { t } = useTranslation();
   const form = Form.useFormInstance();
-  const title = `${port ?? '-'}, ${protocol}`;
+  const title = label ?? `${port ?? '-'}, ${protocol}`;
   // A refusal is about the values sent: it goes once one of them changes.
   const clearRefusal = (...keys: string[]) => {
     form.setFields(keys.map((key) => ({ name: [...path, key], errors: [] })));
@@ -82,18 +89,19 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
           defaultAccess,
           groups,
         );
+        const isInherited = !!inherited && !hasChosenAccess(value);
         // Unread groups leave the server's default, and none, to choose from.
         const isUnreadable = groups.status === 'unreadable';
         const canSignIn =
           !!groups.AUTHENTICATED ||
-          (isUnreadable && defaultAccess === 'AUTHENTICATED');
+          (isUnreadable && !inherited && defaultAccess === 'AUTHENTICATED');
         const subdomain = value?.subdomain;
         return (
           <BAIFlex direction="column" align="stretch" gap="xxs">
             <BAIText strong>{title}</BAIText>
             <BAISegmentedControl
-              aria-label={`${t('appAddress.Access')} ${title}`}
-              value={access}
+              aria-label={label ?? `${t('appAddress.Access')} ${title}`}
+              value={isInherited ? '' : access}
               onChange={(next) => {
                 form.setFieldValue([...path, 'access'], next);
                 // A group of the other purpose does not carry over.
@@ -131,7 +139,9 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
                 {t('appAddress.NoPublicGroup')}
               </BAIText>
             ) : null}
-            {value?.isDetailed && access !== 'NONE' ? (
+            {isInherited ? (
+              inherited
+            ) : value?.isDetailed && access !== 'NONE' ? (
               <>
                 <BAIFormItem
                   name={[...name, 'group']}
