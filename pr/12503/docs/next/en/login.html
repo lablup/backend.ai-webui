@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Login" />
   <meta name="twitter:description" content="To log in you need the address of your WebUI and an account. If you have no account, see Sign up." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Login","inLanguage":"en","description":"To log in you need the address of your WebUI and an account. If you have no account, see Sign up.","dateModified":"2026-12-31T01:55:26.000Z","url":"https://webui.docs.backend.ai/next/en/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Login","inLanguage":"en","description":"To log in you need the address of your WebUI and an account. If you have no account, see Sign up.","dateModified":"2026-12-31T03:11:07.000Z","url":"https://webui.docs.backend.ai/next/en/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/login.html" />
   <link rel="alternate" hreflang="en" href="../en/login.html" />
   <link rel="alternate" hreflang="ja" href="../ja/login.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (adeacff)">v26.11.0-alpha.0 (adeacff)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b21f62)">v26.11.0-alpha.0 (0b21f62)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -163,137 +163,146 @@
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/login_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 4.1</figcaption></figure>
 </p>
 <p data-bai-block="7">If two-factor authentication is on for your account, you are then asked for <a href="#otp-login">a one-time password</a>.</p>
+<p data-bai-block="8">When you log in with an email address, all tabs of the browser share that login. If you log in again, the earlier login ends in every tab, even if the new password is wrong. To use two accounts at the same time, open the second one in a private window or in another browser.</p>
 <p><a id="api-endpoint"></a></p>
-<h3 data-bai-block="8" id="login-choose-the-server">Choose the server<a class="hash-link" href="#login-choose-the-server" aria-label="Direct link to Choose the server">#</a></h3>
-<p data-bai-block="9">If your administrator has not set a server, you are asked for its address before you log in.</p>
+<h3 data-bai-block="9" id="login-choose-the-server">Choose the server<a class="hash-link" href="#login-choose-the-server" aria-label="Direct link to Choose the server">#</a></h3>
+<p data-bai-block="10">If your administrator has not set a server, you are asked for its address before you log in.</p>
 <ol>
-<li data-bai-block="10">In <strong>Login Endpoint</strong>, enter the address of the Backend.AI Webserver, starting with <code>http://</code> or <code>https://</code>. It can differ from the address of the WebUI. If you do not know it, ask your administrator.</li>
-<li data-bai-block="11">Click <strong>Continue</strong>. The login form for that server appears.</li>
+<li data-bai-block="11">In <strong>Login Endpoint</strong>, enter the address of the Backend.AI Webserver, starting with <code>http://</code> or <code>https://</code>. It can differ from the address of the WebUI. If you do not know it, ask your administrator.</li>
+<li data-bai-block="12">Click <strong>Continue</strong>. The login form for that server appears.</li>
 </ol>
-<p data-bai-block="12">The WebUI remembers the address and skips this step next time. Addresses you used before are listed under the field. To use another server, click <strong>Change endpoint</strong> on the login form.</p>
+<p data-bai-block="13">The WebUI remembers the address and skips this step next time. Addresses you used before are listed under the field. To use another server, click <strong>Change endpoint</strong> on the login form.</p>
 <p><a id="connection-mode"></a></p>
-<h3 data-bai-block="13" id="login-log-in-with-an-api-key">Log in with an API key<a class="hash-link" href="#login-log-in-with-an-api-key" aria-label="Direct link to Log in with an API key">#</a></h3>
-<p data-bai-block="14">If your administrator allows it, the login form lets you choose between <strong>Session</strong> (email and password) and <strong>API</strong> (a keypair). You cannot select <strong>API</strong> when the WebUI connects through a Backend.AI Webserver.</p>
-<p data-bai-block="15">Your administrator can tell you the address of the Backend.AI Manager. The secret key is shown only once, when a keypair is issued. If you did not keep it, <a href="./my_account.html#issuing-a-new-keypair">issue a new keypair</a>. If you cannot log in yet, ask your administrator.</p>
+<h3 data-bai-block="14" id="login-log-in-with-an-api-key">Log in with an API key<a class="hash-link" href="#login-log-in-with-an-api-key" aria-label="Direct link to Log in with an API key">#</a></h3>
+<p data-bai-block="15">If your administrator allows it, the login form lets you choose between <strong>Session</strong> (email and password) and <strong>API</strong> (a keypair). You cannot select <strong>API</strong> when the WebUI connects through a Backend.AI Webserver.</p>
+<p data-bai-block="16">Your administrator can tell you the address of the Backend.AI Manager. The secret key is shown only once, when a keypair is issued. If you did not keep it, <a href="./my_account.html#issuing-a-new-keypair">issue a new keypair</a>. If you cannot log in yet, ask your administrator.</p>
 <ol>
-<li data-bai-block="16">Select <strong>API</strong>.</li>
-<li data-bai-block="17">In <strong>Endpoint</strong>, enter the address of the Manager. If you do not see the field, click <strong>Advanced</strong>.</li>
-<li data-bai-block="18">Enter the <strong>API Key</strong> and the <strong>Secret Key</strong> of your keypair.</li>
-<li data-bai-block="19">Click <strong>Login</strong>.</li>
+<li data-bai-block="17">Select <strong>API</strong>.</li>
+<li data-bai-block="18">In <strong>Endpoint</strong>, enter the address of the Manager. If you do not see the field, click <strong>Advanced</strong>.</li>
+<li data-bai-block="19">Enter the <strong>API Key</strong> and the <strong>Secret Key</strong> of your keypair.</li>
+<li data-bai-block="20">Click <strong>Login</strong>.</li>
 </ol>
 <p><a id="sso-login"></a></p>
-<h3 data-bai-block="20" id="login-log-in-with-your-organizations-account">Log in with your organization&#39;s account<a class="hash-link" href="#login-log-in-with-your-organizations-account" aria-label="Direct link to Log in with your organization's account">#</a></h3>
-<p data-bai-block="21">If your administrator has set up single sign-on (SSO), more buttons appear below <strong>Login</strong>:</p>
+<h3 data-bai-block="21" id="login-log-in-with-your-organizations-account">Log in with your organization&#39;s account<a class="hash-link" href="#login-log-in-with-your-organizations-account" aria-label="Direct link to Log in with your organization's account">#</a></h3>
+<p data-bai-block="22">If your administrator has set up single sign-on (SSO), more buttons appear below <strong>Login</strong>:</p>
 <ul>
-<li data-bai-block="22"><strong>Login with SAML</strong> uses your organization&#39;s SAML identity provider.</li>
-<li data-bai-block="23"><strong>Login with</strong> followed by a name uses an OpenID Connect provider with that name.</li>
+<li data-bai-block="23"><strong>Login with SAML</strong> uses your organization&#39;s SAML identity provider.</li>
+<li data-bai-block="24"><strong>Login with</strong> followed by a name uses an OpenID Connect provider with that name.</li>
 </ul>
-<p data-bai-block="24">Click the button and log in on the page of the provider. You then return to the WebUI.</p>
+<p data-bai-block="25">Click the button and log in on the page of the provider. You then return to the WebUI.</p>
 <p><a id="otp-login"></a></p>
-<h3 data-bai-block="25" id="login-log-in-with-a-one-time-password">Log in with a one-time password<a class="hash-link" href="#login-log-in-with-a-one-time-password" aria-label="Direct link to Log in with a one-time password">#</a></h3>
-<p data-bai-block="26">If two-factor authentication (2FA) is on for your account, <strong>One-time password</strong> appears after you click <strong>Login</strong>.</p>
+<h3 data-bai-block="26" id="login-log-in-with-a-one-time-password">Log in with a one-time password<a class="hash-link" href="#login-log-in-with-a-one-time-password" aria-label="Direct link to Log in with a one-time password">#</a></h3>
+<p data-bai-block="27">If two-factor authentication (2FA) is on for your account, <strong>One-time password</strong> appears after you click <strong>Login</strong>.</p>
 <ol>
-<li data-bai-block="27">Open your authenticator app, for example Google Authenticator, 1Password or Bitwarden.</li>
-<li data-bai-block="28">Enter the 6-digit code it shows for Backend.AI and click <strong>Login</strong>.</li>
+<li data-bai-block="28">Open your authenticator app, for example Google Authenticator, 1Password or Bitwarden.</li>
+<li data-bai-block="29">Enter the 6-digit code it shows for Backend.AI and click <strong>Login</strong>.</li>
 </ol>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/ask_otp_when_login.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 4.2</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/ask_otp_when_login.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 4.2</figcaption></figure>
 </p>
 <p><a id="totp-setup-on-login"></a></p>
-<h3 data-bai-block="30" id="login-set-up-2fa-at-your-first-login">Set up 2FA at your first login<a class="hash-link" href="#login-set-up-2fa-at-your-first-login" aria-label="Direct link to Set up 2FA at your first login">#</a></h3>
-<p data-bai-block="31">If your administrator requires 2FA and you have not set it up, a setup dialog appears after you click <strong>Login</strong>.</p>
+<h3 data-bai-block="31" id="login-set-up-2fa-at-your-first-login">Set up 2FA at your first login<a class="hash-link" href="#login-set-up-2fa-at-your-first-login" aria-label="Direct link to Set up 2FA at your first login">#</a></h3>
+<p data-bai-block="32">If your administrator requires 2FA and you have not set it up, a setup dialog appears after you click <strong>Login</strong>.</p>
 <ol>
-<li data-bai-block="32">Scan the QR code with your authenticator app, or type the key shown below the QR code into the app.</li>
-<li data-bai-block="33">Enter the 6-digit code from the app and click <strong>OK</strong>. The login form returns and asks for a one-time password.</li>
-<li data-bai-block="34">Enter the next code from the app and click <strong>Login</strong>.</li>
+<li data-bai-block="33">Scan the QR code with your authenticator app, or type the key shown below the QR code into the app.</li>
+<li data-bai-block="34">Enter the 6-digit code from the app and click <strong>OK</strong>. The login form returns and asks for a one-time password.</li>
+<li data-bai-block="35">Enter the next code from the app and click <strong>Login</strong>.</li>
 </ol>
-<p data-bai-block="35">From then on, every login asks for a code. You can <a href="./my_account.html#2fa-setup">turn 2FA on or off in your account settings</a>. If you lose your authenticator app, ask your administrator to turn 2FA off.</p>
+<p data-bai-block="36">From then on, every login asks for a code. You can <a href="./my_account.html#2fa-setup">turn 2FA on or off in your account settings</a>. If you lose your authenticator app, ask your administrator to turn 2FA off.</p>
 <p><a id="sign-up"></a></p>
-<h2 data-bai-block="36" id="login-sign-up">Sign up<a class="hash-link" href="#login-sign-up" aria-label="Direct link to Sign up">#</a></h2>
-<p data-bai-block="37">You can create an account yourself if the login form has a <strong>Sign up</strong> link. If it does not, ask your administrator for an account.</p>
+<h2 data-bai-block="37" id="login-sign-up">Sign up<a class="hash-link" href="#login-sign-up" aria-label="Direct link to Sign up">#</a></h2>
+<p data-bai-block="38">You can create an account yourself if the login form has a <strong>Sign up</strong> link. If it does not, ask your administrator for an account.</p>
 <ol>
-<li data-bai-block="38">On the login form, click <strong>Sign up</strong>.</li>
-<li data-bai-block="39">Enter your <strong>Email</strong>. <strong>User Name</strong> is optional.</li>
-<li data-bai-block="40">If <strong>Invitation Token</strong> is shown, enter the token your administrator gave you.</li>
-<li data-bai-block="41">Enter a password in <strong>Password</strong> and again in <strong>Verify Password</strong>. It needs at least 8 characters, with an English letter, a number and a symbol.</li>
-<li data-bai-block="42">Read the <strong>Terms of Service</strong> and the <strong>Privacy Policy</strong>, and select the checkbox to agree.</li>
-<li data-bai-block="43">Click <strong>Sign up</strong>.</li>
+<li data-bai-block="39">On the login form, click <strong>Sign up</strong>.</li>
+<li data-bai-block="40">Enter your <strong>Email</strong>. <strong>User Name</strong> is optional.</li>
+<li data-bai-block="41">If <strong>Invitation Token</strong> is shown, enter the token your administrator gave you.</li>
+<li data-bai-block="42">Enter a password in <strong>Password</strong> and again in <strong>Verify Password</strong>. It needs at least 8 characters, with an English letter, a number and a symbol.</li>
+<li data-bai-block="43">Read the <strong>Terms of Service</strong> and the <strong>Privacy Policy</strong>, and select the checkbox to agree.</li>
+<li data-bai-block="44">Click <strong>Sign up</strong>.</li>
 </ol>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/signup_dialog.webp" alt="" class="doc-image" style="width:400px" loading="lazy" decoding="async" width="800" height="1336" /><figcaption>Figure 4.3</figcaption></figure>
+<p><figure data-bai-block="45" class="doc-figure"><img src="./images/signup_dialog.webp" alt="" class="doc-image" style="width:400px" loading="lazy" decoding="async" width="800" height="1336" /><figcaption>Figure 4.3</figcaption></figure>
 </p>
-<p data-bai-block="45">If you receive a verification email, open the link in it before you log in. If no email comes and you cannot log in, ask your administrator whether your account needs approval.</p>
+<p data-bai-block="46">If you receive a verification email, open the link in it before you log in. If no email comes and you cannot log in, ask your administrator whether your account needs approval.</p>
 <p><a id="when-you-forgot-your-password"></a></p>
-<h2 data-bai-block="46" id="login-reset-a-forgotten-password">Reset a forgotten password<a class="hash-link" href="#login-reset-a-forgotten-password" aria-label="Direct link to Reset a forgotten password">#</a></h2>
+<h2 data-bai-block="47" id="login-reset-a-forgotten-password">Reset a forgotten password<a class="hash-link" href="#login-reset-a-forgotten-password" aria-label="Direct link to Reset a forgotten password">#</a></h2>
 <ol>
-<li data-bai-block="47">On the login form, click <strong>Change</strong> next to <strong>Forgot password?</strong>. <strong>Send change password email</strong> opens.</li>
-<li data-bai-block="48">Enter the email address of your account and click <strong>Send</strong>.</li>
-<li data-bai-block="49">Open the link in the email and set a new password.</li>
+<li data-bai-block="48">On the login form, click <strong>Change</strong> next to <strong>Forgot password?</strong>. <strong>Send change password email</strong> opens.</li>
+<li data-bai-block="49">Enter the email address of your account and click <strong>Send</strong>.</li>
+<li data-bai-block="50">Open the link in the email and set a new password.</li>
 </ol>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/forgot_password_panel.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="552" /><figcaption>Figure 4.4</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/forgot_password_panel.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="552" /><figcaption>Figure 4.4</figcaption></figure>
 </p>
-<p data-bai-block="51">If the login form has no <strong>Change</strong> link, ask your administrator to reset your password.</p>
+<p data-bai-block="52">If the login form has no <strong>Change</strong> link, ask your administrator to reset your password.</p>
 <p><a id="log-out"></a></p>
-<h2 data-bai-block="52" id="login-log-out">Log out<a class="hash-link" href="#login-log-out" aria-label="Direct link to Log out">#</a></h2>
-<p data-bai-block="53">Click your name in the upper-right corner and select <strong>Log Out</strong>. If the top bar shows a timer, you are logged out when it reaches zero. You can <a href="./header.html#login-session-timer">extend the time</a> before that.</p>
+<h2 data-bai-block="53" id="login-log-out">Log out<a class="hash-link" href="#login-log-out" aria-label="Direct link to Log out">#</a></h2>
+<p data-bai-block="54">Click your name in the upper-right corner and select <strong>Log Out</strong>. If the top bar shows a timer, you are logged out when it reaches zero. You can <a href="./header.html#login-session-timer">extend the time</a> before that.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="55" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div class="admonition-content">
+
+<p data-bai-block="56">If you see <strong>Signed out on this device, but the server could not confirm it. Your server session may still be active.</strong>, log in again and then log out again. If the message comes back, open <a href="./my_account.html#login-sessions-tab">Login Sessions</a> in another browser and end that login there.</p>
+</div></div>
+
+
 <p><a id="if-you-cannot-log-in"></a></p>
-<h2 data-bai-block="54" id="login-if-you-cannot-log-in">If you cannot log in<a class="hash-link" href="#login-if-you-cannot-log-in" aria-label="Direct link to If you cannot log in">#</a></h2>
+<h2 data-bai-block="57" id="login-if-you-cannot-log-in">If you cannot log in<a class="hash-link" href="#login-if-you-cannot-log-in" aria-label="Direct link to If you cannot log in">#</a></h2>
 <table>
 <thead>
-<tr data-bai-block="55">
+<tr data-bai-block="58">
 <th>Message</th>
 <th>What it means</th>
 <th>What to do</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="56">
+<tbody><tr data-bai-block="59">
 <td><strong>Login information mismatch. Check your information</strong></td>
 <td>The email or password is wrong, or you entered a username.</td>
 <td>Type them again, with your email address. If you forgot the password, <a href="#when-you-forgot-your-password">reset it</a>.</td>
 </tr>
-<tr data-bai-block="57">
+<tr data-bai-block="60">
 <td><strong>There have been too many login failures in a short time. Login is blocked for a while.</strong></td>
 <td>The server blocks more attempts for some time.</td>
 <td>Wait, then try again. If it is urgent, ask your administrator to lift the block.</td>
 </tr>
-<tr data-bai-block="58">
+<tr data-bai-block="61">
 <td><strong>Cannot connect to the server.</strong> and a hint</td>
 <td>The server is down, or your network does not reach it.</td>
 <td>Check your network. If other sites open, tell your administrator.</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="62">
 <td><strong>Login failed. Check login information.</strong></td>
 <td>The server refused the login for another reason.</td>
 <td>Read the reason below the message, and send it to your administrator if it does not help.</td>
 </tr>
-<tr data-bai-block="60">
+<tr data-bai-block="63">
 <td><strong>This server serves no config.toml. Check that the address is a Backend.AI Webserver.</strong></td>
 <td>The address belongs to something other than a Backend.AI Webserver.</td>
 <td>Ask your administrator for the right address.</td>
 </tr>
 </tbody></table>
 <p><a id="concurrent-session-detection"></a></p>
-<h3 data-bai-block="61" id="login-logged-in-elsewhere">Logged in elsewhere<a class="hash-link" href="#login-logged-in-elsewhere" aria-label="Direct link to Logged in elsewhere">#</a></h3>
-<p data-bai-block="62"><strong>Logged in elsewhere</strong> opens when you have reached the number of logins your administrator allows at one time. <strong>Login</strong> ends your oldest login and logs you in here. Your compute sessions keep running. <strong>Cancel</strong> leaves your other logins as they are. Without this window, you can still be logged in elsewhere: see <a href="./my_account.html#login-sessions-tab">Login Sessions</a>.</p>
+<h3 data-bai-block="64" id="login-logged-in-elsewhere">Logged in elsewhere<a class="hash-link" href="#login-logged-in-elsewhere" aria-label="Direct link to Logged in elsewhere">#</a></h3>
+<p data-bai-block="65"><strong>Logged in elsewhere</strong> opens when you have reached the number of logins your administrator allows at one time. <strong>Login</strong> ends your oldest login and logs you in here. Your compute sessions keep running. <strong>Cancel</strong> leaves your other logins as they are. Without this window, you can still be logged in elsewhere: see <a href="./my_account.html#login-sessions-tab">Login Sessions</a>.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="63" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="66" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="64">Another login can be a browser that you closed without logging out. If you cannot explain it, someone may know your password. Click <strong>Login</strong>, then <a href="./my_account.html#my-account">change your password</a>. This ends all your logins, including this one, so log in again with the new password.</p>
+<p data-bai-block="67">Another login can be a browser that you closed without logging out. If you cannot explain it, someone may know your password. Click <strong>Login</strong>, then <a href="./my_account.html#my-account">change your password</a>. This ends all your logins, including this one, so log in again with the new password.</p>
 </div></div>
 
 
 <p><a id="expired-password"></a></p>
-<h3 data-bai-block="65" id="login-expired-password">Expired password<a class="hash-link" href="#login-expired-password" aria-label="Direct link to Expired password">#</a></h3>
-<p data-bai-block="66">If your password has expired, <strong>Please change your password.</strong> opens when you click <strong>Login</strong>.</p>
+<h3 data-bai-block="68" id="login-expired-password">Expired password<a class="hash-link" href="#login-expired-password" aria-label="Direct link to Expired password">#</a></h3>
+<p data-bai-block="69">If your password has expired, <strong>Please change your password.</strong> opens when you click <strong>Login</strong>.</p>
 <ol>
-<li data-bai-block="67">In <strong>New Password</strong> and <strong>New password (again)</strong>, enter a password different from the current one. It needs at least 8 characters, with an English letter, a number and a symbol.</li>
-<li data-bai-block="68">Click <strong>Update</strong>. You are logged in with the new password.</li>
+<li data-bai-block="70">In <strong>New Password</strong> and <strong>New password (again)</strong>, enter a password different from the current one. It needs at least 8 characters, with an English letter, a number and a symbol.</li>
+<li data-bai-block="71">Click <strong>Update</strong>. You are logged in with the new password.</li>
 </ol>
 <p><a id="unsupported-manager-version"></a></p>
-<h3 data-bai-block="69" id="login-unsupported-backendai-version">Unsupported Backend.AI version<a class="hash-link" href="#login-unsupported-backendai-version" aria-label="Direct link to Unsupported Backend.AI version">#</a></h3>
-<p data-bai-block="70">A WebUI version works only with Backend.AI managers of a certain version or later. If the manager of your server is older, <strong>Unsupported Backend.AI version</strong> opens and you cannot log in. If you were still logged in, you are logged out.</p>
-<p data-bai-block="71">The dialog shows the version of this WebUI, the oldest manager version it can log in to (only the first two numbers count), and the version of your server. Your administrator needs all three.</p>
-<p data-bai-block="72">If the dialog has a <strong>Change endpoint</strong> button, click it and connect to a newer server. Otherwise ask your administrator to upgrade Backend.AI or to give you a WebUI that works with the present version.</p>
-<p data-bai-block="73">If you came through a link from another portal, the same information appears on a page without buttons. Ask your administrator in that case too.</p>
+<h3 data-bai-block="72" id="login-unsupported-backendai-version">Unsupported Backend.AI version<a class="hash-link" href="#login-unsupported-backendai-version" aria-label="Direct link to Unsupported Backend.AI version">#</a></h3>
+<p data-bai-block="73">A WebUI version works only with Backend.AI managers of a certain version or later. If the manager of your server is older, <strong>Unsupported Backend.AI version</strong> opens and you cannot log in. If you were still logged in, you are logged out.</p>
+<p data-bai-block="74">The dialog shows the version of this WebUI, the oldest manager version it can log in to (only the first two numbers count), and the version of your server. Your administrator needs all three.</p>
+<p data-bai-block="75">If the dialog has a <strong>Change endpoint</strong> button, click it and connect to a newer server. Otherwise ask your administrator to upgrade Backend.AI or to give you a WebUI that works with the present version.</p>
+<p data-bai-block="76">If you came through a link from another portal, the same information appears on a page without buttons. Ask your administrator in that case too.</p>
 
 </section>
     <div class="page-footer">

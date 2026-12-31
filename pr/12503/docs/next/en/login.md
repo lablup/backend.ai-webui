@@ -19,6 +19,8 @@ To log in you need the address of your WebUI and an account. If you have no acco
 
 If two-factor authentication is on for your account, you are then asked for [a one-time password](#otp-login).
 
+When you log in with an email address, all tabs of the browser share that login. If you log in again, the earlier login ends in every tab, even if the new password is wrong. To use two accounts at the same time, open the second one in a private window or in another browser.
+
 <a id="api-endpoint"></a>
 
 ### Choose the server
@@ -111,6 +113,10 @@ If the login form has no **Change** link, ask your administrator to reset your p
 ## Log out
 
 Click your name in the upper-right corner and select **Log Out**. If the top bar shows a timer, you are logged out when it reaches zero. You can [extend the time](header.md#login-session-timer) before that.
+
+:::warning
+If you see **Signed out on this device, but the server could not confirm it. Your server session may still be active.**, log in again and then log out again. If the message comes back, open [Login Sessions](my_account.md#login-sessions-tab) in another browser and end that login there.
+:::
 
 <a id="if-you-cannot-log-in"></a>
 

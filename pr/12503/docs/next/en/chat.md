@@ -109,7 +109,9 @@ A deleted chat cannot be restored, and you are not asked to confirm.
 
 To delete a chat, click **Delete Chat** next to it in **History**. This deletes all the cards of the chat.
 
-Chats are kept only in this browser, so you do not see them on another computer. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.
+Chats are kept only in this browser, so you do not see them on another computer. They stay in this browser after you log out. On a shared computer, delete them before you log out. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.
+
+If you see **This browser cannot store the chat history. Recent changes to this chat will be gone after a reload.**, copy what you want to keep before you reload the page or close the tab.
 
 <a id="model-connection-settings"></a>
 
@@ -132,13 +134,14 @@ If you see one of these messages, do what the table says:
 | **LLM models not found.** | Correct the base path or the token as above. |
 | **The desired replica count for this deployment is 0, so it cannot respond.** | Set **Desired Replicas** of the deployment to 1 or more. |
 | **Endpoint URL is not valid.** | Select a deployment. If one is selected, check that it is running and has an address. |
+| **The endpoint rejected the request (401/403).** | The key is wrong or no longer valid. If you chat with an agent, correct its **API Key** on **AI Agents**. For a custom deployment, enter the key again. |
 | Any other red banner | It shows the error message of the server. If the deployment is yours, look for the cause in the session logs of its replica. If not, tell its owner. Then send your message again. |
 
 <a id="choose-a-token"></a>
 
 ### Choose a token
 
-**Select Token** lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used.
+**Select Token** lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used. Your choice is not saved: after you reload the page, the newest one is used again.
 
 A token created with **No Expiration** shows the date `Dec 31, 2099`.
 

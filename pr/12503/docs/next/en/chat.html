@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Chat" />
   <meta name="twitter:description" content="Talk to the language models you have deployed, and compare the answers of several models side by side." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Chat","inLanguage":"en","description":"Talk to the language models you have deployed, and compare the answers of several models side by side.","dateModified":"2026-12-31T01:56:59.000Z","url":"https://webui.docs.backend.ai/next/en/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Chat","inLanguage":"en","description":"Talk to the language models you have deployed, and compare the answers of several models side by side.","dateModified":"2026-12-31T03:11:07.000Z","url":"https://webui.docs.backend.ai/next/en/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (adeacff)">v26.11.0-alpha.0 (adeacff)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0b21f62)">v26.11.0-alpha.0 (0b21f62)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -239,49 +239,54 @@
 
 
 <p data-bai-block="47">To delete a chat, click <strong>Delete Chat</strong> next to it in <strong>History</strong>. This deletes all the cards of the chat.</p>
-<p data-bai-block="48">Chats are kept only in this browser, so you do not see them on another computer. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.</p>
+<p data-bai-block="48">Chats are kept only in this browser, so you do not see them on another computer. They stay in this browser after you log out. On a shared computer, delete them before you log out. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.</p>
+<p data-bai-block="49">If you see <strong>This browser cannot store the chat history. Recent changes to this chat will be gone after a reload.</strong>, copy what you want to keep before you reload the page or close the tab.</p>
 <p><a id="model-connection-settings"></a></p>
-<h2 data-bai-block="49" id="chat-if-the-model-does-not-answer">If the model does not answer<a class="hash-link" href="#chat-if-the-model-does-not-answer" aria-label="Direct link to If the model does not answer">#</a></h2>
-<p data-bai-block="50">If the chat card cannot read the list of models, a form appears above the messages.</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>Figure 31.7</figcaption></figure>
+<h2 data-bai-block="50" id="chat-if-the-model-does-not-answer">If the model does not answer<a class="hash-link" href="#chat-if-the-model-does-not-answer" aria-label="Direct link to If the model does not answer">#</a></h2>
+<p data-bai-block="51">If the chat card cannot read the list of models, a form appears above the messages.</p>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>Figure 31.7</figcaption></figure>
 </p>
 <ol>
-<li data-bai-block="52">Check the <strong>Base Path</strong>. It is added to the address of the deployment and must include the version, for example <code>v1</code> for an OpenAI-compatible API.</li>
-<li data-bai-block="53">Check the <strong>Token</strong>, which gives you access to the deployment.</li>
-<li data-bai-block="54">Click <strong>Refresh Model Information</strong>.</li>
+<li data-bai-block="53">Check the <strong>Base Path</strong>. It is added to the address of the deployment and must include the version, for example <code>v1</code> for an OpenAI-compatible API.</li>
+<li data-bai-block="54">Check the <strong>Token</strong>, which gives you access to the deployment.</li>
+<li data-bai-block="55">Click <strong>Refresh Model Information</strong>.</li>
 </ol>
-<p data-bai-block="55">If the form stays, check that the page of the deployment shows <strong>Deployment is ready</strong>. The chat works only with models that have an OpenAI-compatible API.</p>
-<p data-bai-block="56">If you see one of these messages, do what the table says:</p>
+<p data-bai-block="56">If the form stays, check that the page of the deployment shows <strong>Deployment is ready</strong>. The chat works only with models that have an OpenAI-compatible API.</p>
+<p data-bai-block="57">If you see one of these messages, do what the table says:</p>
 <table>
 <thead>
-<tr data-bai-block="57">
+<tr data-bai-block="58">
 <th>Message</th>
 <th>What to do</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="58">
+<tbody><tr data-bai-block="59">
 <td><strong>LLM models not found.</strong></td>
 <td>Correct the base path or the token as above.</td>
 </tr>
-<tr data-bai-block="59">
+<tr data-bai-block="60">
 <td><strong>The desired replica count for this deployment is 0, so it cannot respond.</strong></td>
 <td>Set <strong>Desired Replicas</strong> of the deployment to 1 or more.</td>
 </tr>
-<tr data-bai-block="60">
+<tr data-bai-block="61">
 <td><strong>Endpoint URL is not valid.</strong></td>
 <td>Select a deployment. If one is selected, check that it is running and has an address.</td>
 </tr>
-<tr data-bai-block="61">
+<tr data-bai-block="62">
+<td><strong>The endpoint rejected the request (401/403).</strong></td>
+<td>The key is wrong or no longer valid. If you chat with an agent, correct its <strong>API Key</strong> on <strong>AI Agents</strong>. For a custom deployment, enter the key again.</td>
+</tr>
+<tr data-bai-block="63">
 <td>Any other red banner</td>
 <td>It shows the error message of the server. If the deployment is yours, look for the cause in the session logs of its replica. If not, tell its owner. Then send your message again.</td>
 </tr>
 </tbody></table>
 <p><a id="choose-a-token"></a></p>
-<h3 data-bai-block="62" id="chat-choose-a-token">Choose a token<a class="hash-link" href="#chat-choose-a-token" aria-label="Direct link to Choose a token">#</a></h3>
-<p data-bai-block="63"><strong>Select Token</strong> lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used.</p>
-<p data-bai-block="64">A token created with <strong>No Expiration</strong> shows the date <code>Dec 31, 2099</code>.</p>
-<p data-bai-block="65">If the list is empty, click <strong>Access Token Settings</strong> (the gear icon) and <a href="./deployment_access.html#generating-tokens">create a token</a>. When you come back, the new token is in the list.</p>
-<p><figure data-bai-block="66" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="758" height="302" /><figcaption>Figure 31.8</figcaption></figure>
+<h3 data-bai-block="64" id="chat-choose-a-token">Choose a token<a class="hash-link" href="#chat-choose-a-token" aria-label="Direct link to Choose a token">#</a></h3>
+<p data-bai-block="65"><strong>Select Token</strong> lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used. Your choice is not saved: after you reload the page, the newest one is used again.</p>
+<p data-bai-block="66">A token created with <strong>No Expiration</strong> shows the date <code>Dec 31, 2099</code>.</p>
+<p data-bai-block="67">If the list is empty, click <strong>Access Token Settings</strong> (the gear icon) and <a href="./deployment_access.html#generating-tokens">create a token</a>. When you come back, the new token is in the list.</p>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:379px" loading="lazy" decoding="async" width="758" height="302" /><figcaption>Figure 31.8</figcaption></figure>
 </p>
 
 </section>
