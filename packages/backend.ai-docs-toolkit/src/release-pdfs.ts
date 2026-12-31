@@ -7,8 +7,8 @@
 import { escapeHtml } from "./markdown-extensions.js";
 import { toMinPdfFilename } from "./pdf-min-images.js";
 
-/** A file with the letters PDF, drawn as lines so that no font is needed. */
-const PDF_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10V4.5A1.5 1.5 0 0 1 7.5 3H14l4.5 4.5V10M14 3v4.5h4.5M3 20.5v-7h2.2a2.1 2.1 0 0 1 0 4.2H3M10 13.5v7h1.4a2.6 2.6 0 0 0 2.6-2.6v-1.8a2.6 2.6 0 0 0-2.6-2.6zM21.5 13.5h-4v7M17.5 17h3.2"/></svg>`;
+/** The letters PDF above a download arrow, drawn as lines so that no font is needed. */
+const PDF_ICON = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 8.25v-6h1.5a1.75 1.75 0 0 1 0 3.5h-1.5M8.25 2.25v6h.9A2.35 2.35 0 0 0 11.5 5.9V4.6a2.35 2.35 0 0 0-2.35-2.35zM17.25 2.25h-3v6M14.25 5.25h2.4"/><path d="M10 10.75v5M7.5 13.25l2.5 2.5 2.5-2.5M3.75 15.25v1.5c0 .83.67 1.5 1.5 1.5h9.5c.83 0 1.5-.67 1.5-1.5v-1.5"/></svg>`;
 
 interface PdfLabels {
   /** The button. */
@@ -24,26 +24,26 @@ interface PdfLabels {
 const PDF_LABELS: Record<string, PdfLabels> = {
   en: {
     menu: "Download PDF",
-    full: "PDF ({size} MB)",
-    small: "Light PDF ({size} MB)",
+    full: "Standard ({size} MB)",
+    small: "Light ({size} MB)",
     smallNote: "With lower image quality",
   },
   ko: {
     menu: "PDF 내려받기",
-    full: "PDF ({size}MB)",
-    small: "가벼운 PDF ({size}MB)",
+    full: "기본 ({size}MB)",
+    small: "경량 ({size}MB)",
     smallNote: "그림 화질을 낮춘 버전입니다",
   },
   ja: {
     menu: "PDFをダウンロード",
-    full: "PDF（{size}MB）",
-    small: "軽量版PDF（{size}MB）",
+    full: "標準（{size}MB）",
+    small: "軽量（{size}MB）",
     smallNote: "画像の画質を下げた版です",
   },
   th: {
     menu: "ดาวน์โหลด PDF",
-    full: "PDF ({size} MB)",
-    small: "PDF ขนาดเบา ({size} MB)",
+    full: "มาตรฐาน ({size} MB)",
+    small: "ขนาดเบา ({size} MB)",
     smallNote: "ฉบับที่ลดคุณภาพของรูปภาพ",
   },
 };
