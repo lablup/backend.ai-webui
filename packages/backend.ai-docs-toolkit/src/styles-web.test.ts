@@ -99,7 +99,7 @@ test("generateWebsiteStyles — the rails' scrollbars show only on hover or keyb
   );
   assert.match(
     block,
-    /:is\(:hover, :has\(:focus-visible\)\) \{\s*--bai-rail-thumb: var\(--bai-text-3\);/,
+    /:is\(\s*:hover,\s*:focus-visible,\s*:has\(:focus-visible\)\s*\) \{\s*--bai-rail-thumb: var\(--bai-text-3\);/,
   );
   // A browser that supports both ignores ::-webkit-scrollbar as soon as
   // scrollbar-color is set, so the standard properties stay in the guard.
