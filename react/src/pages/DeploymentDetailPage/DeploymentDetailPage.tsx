@@ -65,6 +65,7 @@ import {
   isDeploymentInStoppedCategory,
   useFetchKey,
   useInterval,
+  useStatusPolling,
   useToggle,
 } from 'backend.ai-ui';
 import type { GraphQLFormattedError } from 'graphql';
@@ -79,13 +80,50 @@ import React, {
   useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 // Poll interval (ms) for refreshing the page query while a revision rollout is
 // in progress, so the deployment state moves off the "applying" banner once it
 // settles.
 const DEPLOYMENT_STATE_POLL_INTERVAL = 5000;
+
+// What the preparing banner reads, with the page query's arguments so that it
+// lands on the same record. A failed read keeps what is on screen.
+const addressStateQuery = graphql`
+  query DeploymentDetailPageAddressStateQuery($ids: [ID!]!) {
+    nodes(ids: $ids) {
+      ... on Deployment {
+        id
+        state
+        desiredState
+        currentRevisionId
+        targetRevisionId
+        url
+        replicaCount
+        desiredReplicaCount
+        runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
+          totalCount
+        }
+        addresses: ingressFrontends(
+          limit: 100
+          orderBy: [{ createdAt: DESC }]
+        ) {
+          items {
+            url
+            state
+            ingressGatewayGroupPurpose
+          }
+        }
+      }
+    }
+  }
+`;
 
 const tabParser = parseAsStringLiteral([
   'overview',
@@ -214,6 +252,7 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
     routeScope === 'project' ? 'chat' : 'admin-chat',
   );
 
+  const environment = useRelayEnvironment();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [revisionFetchKey, updateRevisionFetchKey] = useFetchKey();
@@ -348,6 +387,18 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
             ingressFrontends {
               totalCount
             }
+            # For the preparing banner. orderBy keeps its record apart from the
+            # Add button's limit: 100, whose rows lack these fields.
+            addresses: ingressFrontends(
+              limit: 100
+              orderBy: [{ createdAt: DESC }]
+            ) {
+              items {
+                url
+                state
+                ingressGatewayGroupPurpose
+              }
+            }
             ...DeploymentAddRevisionModal_deployment
             ...GeneralDeploymentModal_deployment
             ...DeploymentBasicInfoCard_deployment
@@ -380,6 +431,20 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
   const isDeployingDifferentRevision =
     !!loadedDeployment?.targetRevisionId &&
     loadedDeployment.targetRevisionId !== loadedDeployment.currentRevisionId;
+  // Addresses being written while the deployment has none open yet. A failed
+  // one is not waited for; the addresses tab says why.
+  const addresses = loadedDeployment?.addresses.items ?? [];
+  const pendingAddresses =
+    loadedDeployment &&
+    (loadedDeployment.currentRevisionId || loadedDeployment.targetRevisionId) &&
+    !isDeploymentInStoppedCategory(
+      loadedDeployment.state as BAIDeploymentStatus,
+    ) &&
+    !isDeploymentTerminationRequested(loadedDeployment) &&
+    addresses.every((address) => !address.url)
+      ? addresses.filter((address) => address.state === 'PENDING')
+      : [];
+  const isPreparingAddress = pendingAddresses.length > 0;
   // A requested termination is read through `nodes(id)` until it settles.
   useDeploymentStatusPolling(
     loadedDeployment ? [loadedDeployment] : [],
@@ -393,6 +458,18 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
       ? DEPLOYMENT_STATE_POLL_INTERVAL
       : null,
   );
+  // A rollout reads the page query, addresses included.
+  useStatusPolling({
+    nodesQuery: addressStateQuery,
+    transitionIds:
+      loadedDeployment && isPreparingAddress && !isDeployingDifferentRevision
+        ? [loadedDeployment.id]
+        : [],
+    onStableTick: () => {},
+    // Deleted or no longer readable; the page query says which.
+    onVanished: () => handleRefetch(),
+    transitionIntervalMs: DEPLOYMENT_STATE_POLL_INTERVAL,
+  });
 
   // The kind comes from `managedBy`, not from the address (ADR 0065).
   const kind = deploymentResult.ok
@@ -548,15 +625,46 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
           }
         />
       )}
+      {/* A first rollout has no replica yet; the preparing banner covers it. */}
       {hasNoActiveReplicas &&
+        !(
+          isPreparingAddress &&
+          deploymentStatus === 'DEPLOYING' &&
+          !hasNoDesiredReplicas
+        ) &&
         !hasNoRevision &&
         !isDeploymentDestroying &&
         cannotUseModelServiceAlert()}
-      {isDeploymentReady && !hasNoRevision && !hasNoActiveReplicas && (
+      {/* Ready is not said of a deployment with no address to use yet. */}
+      {isDeploymentReady &&
+        !hasNoRevision &&
+        !hasNoActiveReplicas &&
+        !isPreparingAddress && (
+          <Banner
+            role="status"
+            status="success"
+            title={t('deployment.DeploymentReady')}
+          />
+        )}
+      {isPreparingAddress && (
         <Banner
           role="status"
-          status="success"
-          title={t('deployment.DeploymentReady')}
+          status="info"
+          title={
+            hasNoDesiredReplicas || (isDeploymentReady && !hasNoRunningReplicas)
+              ? t('deployment.PreparingAddress')
+              : t('deployment.PreparingDeploymentAndAddress')
+          }
+          // A public address takes no token, and no replica takes no request.
+          description={
+            !hasNoDesiredReplicas &&
+            pendingAddresses.some(
+              (address) =>
+                address.ingressGatewayGroupPurpose === 'AUTHENTICATED',
+            )
+              ? t('deployment.PreparingAddressTokenGuide')
+              : undefined
+          }
         />
       )}
       {/* Also suppress the "no revision" warning once the deployment is
@@ -701,6 +809,15 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
             <DeploymentAddressesTab
               deploymentId={deploymentId}
               deploymentFrgmt={deployment}
+              // The page has not read the address yet.
+              onAdded={() => {
+                fetchQuery(
+                  environment,
+                  addressStateQuery,
+                  { ids: [deployment.id] },
+                  { fetchPolicy: 'network-only' },
+                ).subscribe({ error: () => {} });
+              }}
             />
           )}
         </Suspense>

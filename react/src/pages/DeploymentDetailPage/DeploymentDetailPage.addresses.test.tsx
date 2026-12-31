@@ -115,28 +115,32 @@ const tabData = (addresses: Address[]) => {
 
 const PATH = '/project/default/deployments/deployment-0000';
 
-const renderPage = (url = `${PATH}?tab=addresses`) => {
+const deploymentResolvers = (overrides: object) => ({
+  Deployment: () => ({
+    id: 'deployment-node-id',
+    name: 'my-deployment',
+    state: 'READY',
+    desiredState: null,
+    managedBy: 'MODEL_DEPLOYMENT',
+    projectId: 'project-id',
+    openToPublic: true,
+    url: 'https://endpoint.example',
+    currentRevisionId: 'revision-1',
+    targetRevisionId: 'revision-1',
+    creator: { email: 'me@backend.ai' },
+    project: { name: 'vision' },
+    runningReplicas: { totalCount: 1 },
+    ingressFrontends: { totalCount: 2 },
+    addresses: { items: [] },
+    ...overrides,
+  }),
+});
+
+const renderPage = (url = `${PATH}?tab=addresses`, deployment: object = {}) => {
   window.history.replaceState(null, '', url);
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
-    MockPayloadGenerator.generate(operation, {
-      Deployment: () => ({
-        id: 'deployment-node-id',
-        name: 'my-deployment',
-        state: 'READY',
-        desiredState: null,
-        managedBy: 'MODEL_DEPLOYMENT',
-        projectId: 'project-id',
-        openToPublic: true,
-        url: 'https://endpoint.example',
-        currentRevisionId: 'revision-1',
-        targetRevisionId: 'revision-1',
-        creator: { email: 'me@backend.ai' },
-        project: { name: 'vision' },
-        runningReplicas: { totalCount: 1 },
-        ingressFrontends: { totalCount: 2 },
-      }),
-    }),
+    MockPayloadGenerator.generate(operation, deploymentResolvers(deployment)),
   );
   const router = createBrowserRouter(
     [
@@ -1047,5 +1051,207 @@ describe('DeploymentDetailPage adding an address', () => {
     expect(
       dialog.getByRole('textbox', { name: 'appAddress.AddressName' }),
     ).toHaveValue('qwen3-chat');
+  });
+});
+
+describe('DeploymentDetailPage address being prepared', () => {
+  const STATE_QUERY = 'DeploymentDetailPageAddressStateQuery';
+  const waiting = (
+    ingressGatewayGroupPurpose: 'PUBLIC' | 'AUTHENTICATED' = 'AUTHENTICATED',
+  ) => ({ url: null, state: 'PENDING', ingressGatewayGroupPurpose });
+  const applied = {
+    url: 'https://qwen3.apps.example.com',
+    state: 'APPLIED',
+    ingressGatewayGroupPurpose: 'AUTHENTICATED',
+  };
+  const failed = { ...waiting(), state: 'FAILED' };
+  const renderWith = (items: object[], deployment: object = {}) =>
+    renderPage(`${PATH}?tab=replicas`, {
+      addresses: { items },
+      ...deployment,
+    });
+  const WHOLE = 'deployment.PreparingDeploymentAndAddress';
+  const ADDRESS_ONLY = 'deployment.PreparingAddress';
+  const GUIDE = 'deployment.PreparingAddressTokenGuide';
+  const READY = 'deployment.DeploymentReady';
+  const STARTING = { state: 'DEPLOYING', runningReplicas: { totalCount: 0 } };
+  const NO_DESIRED = { desiredReplicaCount: 0 };
+  const NO_RUNNING_WARNING = 'deployment.NoRunningReplicas';
+  const NO_DESIRED_WARNING = 'deployment.NoDesiredReplicas';
+  const stateData = (items: object[]) => ({
+    data: {
+      nodes: [
+        {
+          __typename: 'Deployment',
+          id: 'deployment-node-id',
+          state: 'READY',
+          desiredState: null,
+          currentRevisionId: 'revision-1',
+          targetRevisionId: 'revision-1',
+          url: null,
+          replicaCount: 1,
+          desiredReplicaCount: 1,
+          runningReplicas: { totalCount: 1 },
+          addresses: { items },
+        },
+      ],
+    },
+  });
+
+  it.each([
+    ['a starting deployment', STARTING, WHOLE],
+    ['a running deployment', {}, ADDRESS_ONLY],
+  ])('says so for %s, and not that it is ready', async (_, extra, title) => {
+    renderWith([waiting()], extra);
+
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    expect(screen.getByText(GUIDE)).toBeInTheDocument();
+    expect(screen.queryByText(READY)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['READY', {}],
+    ['DEPLOYING', STARTING],
+  ])(
+    'leaves the token guide out with no desired replica, %s',
+    async (_, extra) => {
+      renderWith([waiting()], { ...extra, ...NO_DESIRED });
+
+      expect(await screen.findByText(ADDRESS_ONLY)).toBeInTheDocument();
+      expect(screen.queryByText(GUIDE)).not.toBeInTheDocument();
+      expect(screen.getByText(NO_DESIRED_WARNING)).toBeInTheDocument();
+    },
+  );
+
+  it('does not warn of no replica while a deployment starts', async () => {
+    renderWith([waiting()], STARTING);
+
+    expect(await screen.findByText(WHOLE)).toBeInTheDocument();
+    expect(screen.queryByText(NO_RUNNING_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('warns of no running replica of a ready deployment', async () => {
+    renderWith([waiting()], { runningReplicas: { totalCount: 0 } });
+
+    expect(await screen.findByText(WHOLE)).toBeInTheDocument();
+    expect(screen.getByText(NO_RUNNING_WARNING)).toBeInTheDocument();
+  });
+
+  it('leaves the token guide out for a public address', async () => {
+    renderWith([waiting('PUBLIC')], STARTING);
+
+    expect(await screen.findByText(WHOLE)).toBeInTheDocument();
+    expect(screen.queryByText(GUIDE)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['with no address, or none it may read', [], {}],
+    ['with an open address', [waiting(), applied], {}],
+    ['with failed addresses only', [failed], {}],
+    ['while stopping', [waiting()], { desiredState: 'TERMINATED' }],
+    ['once stopped', [waiting()], { state: 'TERMINATED' }],
+    [
+      'with no revision',
+      [waiting()],
+      { currentRevisionId: null, targetRevisionId: null },
+    ],
+  ])('shows nothing %s', async (_, items, extra) => {
+    renderWith(items, extra);
+    await screen.findByRole('heading', { name: 'my-deployment' });
+
+    expect(screen.queryByText(WHOLE)).not.toBeInTheDocument();
+    expect(screen.queryByText(ADDRESS_ONLY)).not.toBeInTheDocument();
+  });
+
+  it('keeps the screen over a failed read and leaves once applied', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { environment } = renderPage(`${PATH}?tab=overview`, {
+      addresses: { items: [waiting()] },
+    });
+    const advance = (ms: number) =>
+      act(() => vi.advanceTimersByTimeAsync(ms) as unknown as Promise<void>);
+    expect(await screen.findByText(ADDRESS_ONLY)).toBeInTheDocument();
+    const before = new Set(environment.mock.getAllOperations());
+    const sent = () =>
+      environment.mock
+        .getAllOperations()
+        .filter((operation) => !before.has(operation));
+
+    await advance(5_000);
+    const names = sent().map((operation) => operation.request.node.params.name);
+    await act(async () => {
+      environment.mock.reject(sent()[0], new Error('network'));
+    });
+    expect(screen.getByText(ADDRESS_ONLY)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'my-deployment' }),
+    ).toBeInTheDocument();
+    // Neither the page query nor a query of a card was sent again.
+    expect(names).toEqual([STATE_QUERY]);
+
+    await advance(5_000);
+    await act(async () => {
+      environment.mock.resolve(sent()[0], stateData([applied]) as never);
+    });
+    expect(screen.queryByText(ADDRESS_ONLY)).not.toBeInTheDocument();
+    expect(screen.getByText(READY)).toBeInTheDocument();
+
+    await advance(10_000);
+    expect(sent()).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it('reads the page once and stops when the deployment is gone', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { environment, pending } = renderWith([waiting()]);
+    const advance = (ms: number) =>
+      act(() => vi.advanceTimersByTimeAsync(ms) as unknown as Promise<void>);
+    expect(await screen.findByText(ADDRESS_ONLY)).toBeInTheDocument();
+
+    await advance(5_000);
+    await act(async () => {
+      environment.mock.resolve(pending(STATE_QUERY)[0], {
+        data: { nodes: [null] },
+      });
+    });
+    const reads = pending('DeploymentDetailPageQuery');
+    expect(reads).toHaveLength(1);
+    await act(async () => {
+      environment.mock.resolve(reads[0], {
+        data: { deployment: null },
+        errors: [{ message: 'Insufficient permission', path: ['deployment'] }],
+      } as never);
+    });
+    expect(
+      screen.getByText('deployment.NotAccessibleOrDeleted'),
+    ).toBeInTheDocument();
+
+    await advance(10_000);
+    expect(pending(STATE_QUERY)).toHaveLength(0);
+    expect(pending('DeploymentDetailPageQuery')).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['says it is being prepared', stateData([waiting()]), ADDRESS_ONLY],
+    ['keeps the screen when that read fails', new Error('network'), READY],
+  ])('after an address is added, %s', async (_, answered, shown) => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const { environment, pickPort, submit, pending, answer } = await openForm();
+    await pickPort(8000);
+    const mutation = await submit();
+    expect(pending(STATE_QUERY)).toHaveLength(0);
+    await act(async () => {
+      environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    await answer(STATE_QUERY, answered);
+
+    expect(await screen.findByText(shown)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'my-deployment' }),
+    ).toBeInTheDocument();
   });
 });
