@@ -115,7 +115,7 @@ import { BAIPopconfirm } from 'backend.ai-ui';
 
 ### ✅ Correct — reversible confirm on a table row action
 
-`BAINameActionCell` actions take a `popConfirm` object (`BAIPopconfirmConfig`: `title`, `description`, `okText`, `cancelText`, `okButtonProps.danger`, `onConfirm`, `onCancel`). The visible icon button asks in ui-common's `ConfirmPopover`, as `BAIPopconfirm` does; from the more-menu the same question opens as an `AlertModal`. Both stay open and pending until `onConfirm` settles.
+`BAINameActionCell` actions take a `popConfirm` object (`BAIPopconfirmConfig`: `title`, `description`, `okText`, `cancelText`, `okButtonProps.danger`, `onConfirm`, `onCancel`). The visible icon button asks in ui-common's `ConfirmPopover`, as `BAIPopconfirm` does; from the more-menu the same question opens as an `AlertModal`. Both are pending while the promise `onConfirm` returns is unsettled, close when it resolves and stay open when it rejects.
 
 ```tsx
 // react/src/pages/AdminUsersPage/components/AdminUserCredentialList.tsx
