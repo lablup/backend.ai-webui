@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-31T04:26:06.955Z",
+  "generatedAt": "2026-12-31T04:41:19.975Z",
   "languages": [
     "en",
     "ja",
@@ -13,8 +13,8 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 3,
-        "added": 1,
+        "changes": 7,
+        "added": 5,
         "modified": 1,
         "removed": 1,
         "images": 0,
@@ -29,16 +29,20 @@
           "url": "next/en/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
           "counts": {
-            "added": 1,
+            "added": 5,
             "modified": 1,
             "removed": 1,
             "images": 0,
-            "total": 3
+            "total": 7
           },
           "fingerprints": [
             "70fceb3183ca",
-            "ddf49b403354",
-            "8b143c3555d8"
+            "b0cf2ba37efc",
+            "504d21fa4a79",
+            "38041ba2a0a4",
+            "e9a71141e49f",
+            "18e061f62610",
+            "7a472cb89186"
           ]
         }
       ]
@@ -46,10 +50,10 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 3,
-        "added": 1,
-        "modified": 1,
-        "removed": 1,
+        "changes": 6,
+        "added": 4,
+        "modified": 2,
+        "removed": 0,
         "images": 0,
         "newPages": 0,
         "deletedPages": 0
@@ -62,16 +66,19 @@
           "url": "next/ja/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
           "counts": {
-            "added": 1,
-            "modified": 1,
-            "removed": 1,
+            "added": 4,
+            "modified": 2,
+            "removed": 0,
             "images": 0,
-            "total": 3
+            "total": 6
           },
           "fingerprints": [
-            "213538a0b495",
-            "4625cd81f1f0",
-            "14a6eacb6113"
+            "2d146797efc7",
+            "9c58f81ef307",
+            "1ff5b1b1cd74",
+            "df7e9bab1abd",
+            "af0b1c1c06bf",
+            "a695ecc11b05"
           ]
         }
       ]
@@ -79,10 +86,10 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 3,
-        "added": 1,
-        "modified": 1,
-        "removed": 1,
+        "changes": 6,
+        "added": 4,
+        "modified": 2,
+        "removed": 0,
         "images": 0,
         "newPages": 0,
         "deletedPages": 0
@@ -95,16 +102,19 @@
           "url": "next/ko/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
           "counts": {
-            "added": 1,
-            "modified": 1,
-            "removed": 1,
+            "added": 4,
+            "modified": 2,
+            "removed": 0,
             "images": 0,
-            "total": 3
+            "total": 6
           },
           "fingerprints": [
-            "807257272473",
-            "2db3fe2b9143",
-            "05a0499f72b1"
+            "41ac6e4ac570",
+            "7855c42b7e7b",
+            "46065ef9e400",
+            "845794fb0216",
+            "2782978769db",
+            "c6fc67e48d09"
           ]
         }
       ]
@@ -112,10 +122,10 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 3,
-        "added": 1,
-        "modified": 1,
-        "removed": 1,
+        "changes": 6,
+        "added": 4,
+        "modified": 2,
+        "removed": 0,
         "images": 0,
         "newPages": 0,
         "deletedPages": 0
@@ -128,16 +138,19 @@
           "url": "next/th/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
           "counts": {
-            "added": 1,
-            "modified": 1,
-            "removed": 1,
+            "added": 4,
+            "modified": 2,
+            "removed": 0,
             "images": 0,
-            "total": 3
+            "total": 6
           },
           "fingerprints": [
-            "5dcefcfdb120",
-            "37660ec73eca",
-            "4daa28711070"
+            "1e1fd84b859a",
+            "053ac7c63c47",
+            "75fa5bdf2aad",
+            "11d7cbe6b9fb",
+            "8efc2954ef6b",
+            "90f4b5cb277d"
           ]
         }
       ]
