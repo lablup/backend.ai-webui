@@ -344,9 +344,9 @@ options:
 Which folders are deleted depends on how they were created:
 
 - **Folders that the user owns** are deleted, except the shared folders that you keep.
-  These are folders created before version 26.10, folders created by importing a GitHub
-  or GitLab repository, and folders created through the CLI or API without choosing a
-  project.
+  These are folders that the user created for themselves before version 26.10, folders
+  created by importing a GitHub or GitLab repository, and folders created through the
+  CLI or API without choosing a project.
 - Folders created with **Create Folder** in version 26.10 or later belong to a project.
   They stay in that project, whichever option you choose.
 
@@ -354,7 +354,7 @@ After the purge, open the **Data** page of the admin console and check the folde
 remain. Move the ones you no longer need to the trash, then delete them on the **Trash**
 tab. If the **PROJECTS** [retention policy](#data-retention) is turned on, the personal
 project of the purged user is deleted later, together with the folders left in it and
-their files.
+their files. This includes the shared folders that you became the owner of.
 
 If some of the selected users cannot be permanently deleted, a failure dialog lists each affected
 user's email together with the error message, while the remaining users are purged normally.
