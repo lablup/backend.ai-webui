@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>トップバー - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="トップバー" />
   <meta name="twitter:description" content="トップバーには、WebUIの使用をサポートするさまざまな機能が含まれています。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"トップバー","inLanguage":"ja","description":"トップバーには、WebUIの使用をサポートするさまざまな機能が含まれています。","dateModified":"2026-12-30T03:32:33.000Z","url":"https://webui.docs.backend.ai/next/ja/header.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"トップバー","inLanguage":"ja","description":"トップバーには、WebUIの使用をサポートするさまざまな機能が含まれています。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/header.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/header.html" />
   <link rel="alternate" hreflang="en" href="../en/header.html" />
   <link rel="alternate" hreflang="ja" href="../ja/header.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (833abf9)">v26.11.0-alpha.0 (833abf9)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (7cec247)">v26.11.0-alpha.0 (7cec247)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -157,31 +157,20 @@
 <p><a id="project-selector"></a></p>
 <h2 data-bai-block="3" id="header-プロジェクトセレクター">プロジェクトセレクター<a class="hash-link" href="#header-プロジェクトセレクター" aria-label="Direct link to プロジェクトセレクター">#</a></h2>
 <p data-bai-block="4">トップバーのプロジェクトセレクターを使用して、プロジェクトを切り替えることができます。個人プロジェクトには、<strong>マイプロジェクト</strong>を選択してアクセスできます。各プロジェクトには異なるリソースポリシーが設定されている場合があるため、プロジェクトを切り替えると利用可能なリソースポリシーも変更される場合があります。</p>
-<p data-bai-block="5">プロジェクトセレクターにはアクセスできるプロジェクトが表示されます。存在しない、またはアクセス権のないプロジェクト名を
-含むアドレスを開いた場合、別のプロジェクトへ勝手に切り替わることはなく、プロジェクトセレクターは
-未選択の状態で表示され、ページに状況が案内されます。</p>
+<p data-bai-block="5">プロジェクトセレクターにはアクセスできるプロジェクトが表示されます。存在しない、またはアクセス権のないプロジェクト名を含むアドレスを開いた場合、別のプロジェクトへ勝手に切り替わることはなく、プロジェクトセレクターは未選択の状態で表示され、ページに状況が案内されます。</p>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/project_not_found_or_no_access.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2880" height="1800" /><figcaption>図 5.2</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="7"><code>プロジェクト &#39;&lt;name&gt;&#39; が見つからないか、アクセス権がありません。</code>というメッセージが表示されます。</li>
-<li data-bai-block="8">その下に、ページ上部のプロジェクトセレクターからアクセス可能なプロジェクトを選択するよう促す
-案内が表示されます。</li>
+<li data-bai-block="8">その下に、ページ上部のプロジェクトセレクターからアクセス可能なプロジェクトを選択するよう促す案内が表示されます。</li>
 <li data-bai-block="9"><code>&lt;project&gt; へ移動</code>ボタンをクリックすると、アクセス可能なプロジェクトへ移動します。</li>
 </ul>
-<p data-bai-block="10">所属しているプロジェクトが1つもない場合は、<code>アクセス可能なプロジェクトがありません。</code>と
-<code>管理者にプロジェクトへのアクセス権を依頼してください。</code>が表示されます。このとき、プロジェクトセレクターは
-無効になり、リストは開きません。</p>
+<p data-bai-block="10">所属しているプロジェクトが1つもない場合は、<code>アクセス可能なプロジェクトがありません。</code>と<code>管理者にプロジェクトへのアクセス権を依頼してください。</code>が表示されます。このとき、プロジェクトセレクターは無効になり、リストは開きません。</p>
 <div class="admonition admonition-note">
 <div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="12"><strong>管理者設定</strong>配下の管理者ページ（<code>/admin/</code>で始まるアドレス）では、プロジェクトセレクターは
-表示されません。これらのページは特定のプロジェクト内ではなく、すべてのプロジェクトを対象に
-動作するため、そのページを表示している間はトップバーからセレクターが非表示になります。選択内容は
-変更されないため、管理者ページから移動すると、以前に選択していたプロジェクトがそのまま選択された
-状態になります。管理者ページでプロジェクトが必要な場合は、ページまたはダイアログで明示的に
-プロジェクトを選択します。たとえば、管理者データページのフォルダ作成ダイアログには<strong>対象プロジェクト</strong>
-項目があり、イメージのインストールダイアログには<strong>インストールセッションのプロジェクト</strong>項目があります。</p>
+<p data-bai-block="12"><strong>管理者設定</strong>配下の管理者ページ（<code>/admin/</code>で始まるアドレス）では、プロジェクトセレクターは表示されません。これらのページは特定のプロジェクト内ではなく、すべてのプロジェクトを対象に動作するため、そのページを表示している間はトップバーからセレクターが非表示になります。選択内容は変更されないため、管理者ページから移動すると、以前に選択していたプロジェクトがそのまま選択された状態になります。管理者ページでプロジェクトが必要な場合は、ページまたはダイアログで明示的にプロジェクトを選択します。たとえば、管理者データページのフォルダ作成ダイアログには<strong>対象プロジェクト</strong>項目があり、イメージのインストールダイアログには<strong>インストールセッションのプロジェクト</strong>項目があります。</p>
 </div></div>
 
 
@@ -229,8 +218,7 @@
 <p data-bai-block="35">その設定でアイドル終了の項目をオンにすると、アイドルチェックがセッションを終了する30分前と10分前に通知も届きます。</p>
 <p><a id="notification"></a></p>
 <h2 data-bai-block="36" id="header-通知">通知<a class="hash-link" href="#header-通知" aria-label="Direct link to 通知">#</a></h2>
-<p data-bai-block="37">ベル型のボタンは、イベント通知ボタンです。WebUIの操作中に記録する必要があるイベントがここに表示されます。コンピュートセッションの作成など、バックグラウンドタスクが実行されている場合、ここでジョブを確認できます。
-ショートカットキー(<code>]</code>)を押して通知エリアを開閉できます。</p>
+<p data-bai-block="37">ベル型のボタンは、イベント通知ボタンです。WebUIの操作中に記録する必要があるイベントがここに表示されます。コンピュートセッションの作成など、バックグラウンドタスクが実行されている場合、ここでジョブを確認できます。ショートカットキー(<code>]</code>)を押して通知エリアを開閉できます。</p>
 <p><figure data-bai-block="38" class="doc-figure"><img src="./images/notification_collapse.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="280" height="900" /><figcaption>図 5.5</figcaption></figure>
 </p>
 <p><a id="theme-mode"></a></p>
@@ -248,8 +236,7 @@
 
 <p><a id="help"></a></p>
 <h2 data-bai-block="44" id="header-ヘルプ">ヘルプ<a class="hash-link" href="#header-ヘルプ" aria-label="Direct link to ヘルプ">#</a></h2>
-<p data-bai-block="45">疑問符ボタンをクリックすると、本ガイドドキュメントのウェブ版にアクセスできます。リンク先は、
-現在使用しているWebUIに合わせて構成されます。</p>
+<p data-bai-block="45">疑問符ボタンをクリックすると、本ガイドドキュメントのウェブ版にアクセスできます。リンク先は、現在使用しているWebUIに合わせて構成されます。</p>
 <p><a id="responsive-layout"></a></p>
 <h2 data-bai-block="46" id="header-レスポンシブレイアウト">レスポンシブレイアウト<a class="hash-link" href="#header-レスポンシブレイアウト" aria-label="Direct link to レスポンシブレイアウト">#</a></h2>
 <p data-bai-block="47">画面幅が狭い場合、トップバーは使いやすさを向上させるためにレイアウトを調整します。画面幅が狭くなると、サイドバートグルの代わりにメニューアイコンボタンがトップバーに表示されます。ユーザーの表示名が非表示になり、ユーザーメニューにはアバターアイコンのみが表示される場合があります。非常に小さい画面では、プロジェクトのラベルテキストも非表示になります。表示モードボタンとヘルプボタンもトップバーに表示されなくなるため、ユーザーメニューの<code>ダークモード</code> / <code>ライトモード</code>と<code>案内(ヘルプ)</code>項目を使用します。</p>
@@ -275,51 +262,32 @@
 </ul>
 <p><a id="downloads"></a></p>
 <h3 data-bai-block="62" id="header-ダウンロード">ダウンロード<a class="hash-link" href="#header-ダウンロード" aria-label="Direct link to ダウンロード">#</a></h3>
-<p data-bai-block="63"><code>ダウンロード</code>を選択すると、管理者が有効にした項目ごとにタブが用意されたダイアログが表示されます。
-タブは<code>デスクトップアプリ</code>と<code>CLI</code>です。</p>
+<p data-bai-block="63"><code>ダウンロード</code>を選択すると、管理者が有効にした項目ごとにタブが用意されたダイアログが表示されます。タブは<code>デスクトップアプリ</code>と<code>CLI</code>です。</p>
 <p><figure data-bai-block="64" class="doc-figure"><img src="./images/downloads_desktop_app_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="412" /><figcaption>図 5.8</figcaption></figure>
 </p>
-<p data-bai-block="65"><code>デスクトップアプリ</code>タブでは、<strong>OS</strong>の項目で使用しているオペレーティングシステムを選択し、
-使用しているCPUアーキテクチャのボタンをクリックするとダウンロードが始まります。スタンドアロン
-アプリを使うと、ブラウザなしで同じWebUIを利用できます。</p>
+<p data-bai-block="65"><code>デスクトップアプリ</code>タブでは、<strong>OS</strong>の項目で使用しているオペレーティングシステムを選択し、使用しているCPUアーキテクチャのボタンをクリックするとダウンロードが始まります。スタンドアロンアプリを使うと、ブラウザなしで同じWebUIを利用できます。</p>
 <p><figure data-bai-block="66" class="doc-figure"><img src="./images/downloads_cli_tab.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1884" /><figcaption>図 5.9</figcaption></figure>
 </p>
 <p data-bai-block="67"><code>CLI</code>タブでは、コマンドラインクライアントを使い始める方法が2つ用意されています。</p>
 <ul>
-<li data-bai-block="68"><strong>スタンドアロン実行ファイルをダウンロード</strong>: 使用しているオペレーティングシステムを選択し、
-使用しているCPUアーキテクチャのボタンをクリックします。LinuxとmacOSのビルドが提供されます。
-ダウンロード後は、ボタンの下に表示されたコマンドを実行して実行権限を付与し、必要に応じて
-<code>PATH</code>上に<code>backend.ai</code>としてインストールできます。macOSの場合はビルドがまだ署名されていないため、
-代わりにquarantine属性を先に解除する方法が案内されます。</li>
-<li data-bai-block="69"><strong>pipでインストール</strong>: Python仮想環境を作成し、接続中のサーバーとバージョンが一致する
-クライアントをインストールし、クライアントに必要な環境変数を設定するスニペットが表示されます。
-スニペット右上のコピーボタンをクリックすると、全体をコピーできます。</li>
+<li data-bai-block="68"><strong>スタンドアロン実行ファイルをダウンロード</strong>: 使用しているオペレーティングシステムを選択し、使用しているCPUアーキテクチャのボタンをクリックします。LinuxとmacOSのビルドが提供されます。ダウンロード後は、ボタンの下に表示されたコマンドを実行して実行権限を付与し、必要に応じて
+<code>PATH</code>上に<code>backend.ai</code>としてインストールできます。macOSの場合はビルドがまだ署名されていないため、代わりにquarantine属性を先に解除する方法が案内されます。</li>
+<li data-bai-block="69"><strong>pipでインストール</strong>: Python仮想環境を作成し、接続中のサーバーとバージョンが一致するクライアントをインストールし、クライアントに必要な環境変数を設定するスニペットが表示されます。スニペット右上のコピーボタンをクリックすると、全体をコピーできます。</li>
 </ul>
 <div class="admonition admonition-note">
 <div data-bai-block="70" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="71">スニペットには現在のセッションのエンドポイントが自動で入力されますが、認証情報は表示されません。
-実行する前に<code>&lt;your-access-key&gt;</code>と<code>&lt;your-secret-key&gt;</code>をご自身のキーペアに置き換えてください。
-また、スニペットはクライアントが必要とするPython 3.13を使用するよう固定しています。</p>
+<p data-bai-block="71">スニペットには現在のセッションのエンドポイントが自動で入力されますが、認証情報は表示されません。実行する前に<code>&lt;your-access-key&gt;</code>と<code>&lt;your-secret-key&gt;</code>をご自身のキーペアに置き換えてください。また、スニペットはクライアントが必要とするPython 3.13を使用するよう固定しています。</p>
 </div></div>
 
 
 <p><a id="announcement-banner"></a></p>
 <h2 data-bai-block="72" id="header-お知らせバナー">お知らせバナー<a class="hash-link" href="#header-お知らせバナー" aria-label="Direct link to お知らせバナー">#</a></h2>
-<p data-bai-block="73">システム管理者がお知らせを公開している場合、すべてのページの上部にバナーが表示されます。お知らせはMarkdown形式をサポートしており、
-システムメンテナンス、アップデート、利用ガイドラインなどの重要な通知が含まれる
-場合があります。</p>
-<p data-bai-block="74">バナーにはお知らせのタイトルが表示されます。お知らせにメッセージがある場合は、
-<strong>詳細を見る</strong>をクリックするとメッセージが表示され、<strong>詳細を隠す</strong>をクリック
-すると再び折りたたまれます。</p>
-<p data-bai-block="75">閉じるアイコンをクリックするとバナーが閉じます。閉じたバナーは現在のブラウザ
-セッションの間は表示されず、管理者が新しいお知らせを公開したり、既存のお知らせ
-を変更したりすると再び表示されます。</p>
-<p data-bai-block="76">スーパー管理者の場合、バナーに<strong>編集</strong>ボタンも表示されます。このボタンをクリック
-するとお知らせ編集ダイアログが開き、どのページからでもお知らせを編集できます。
-詳細については、<a href="./admin_maintenance.html#system-announcement">システムのお知らせ</a>セクションを参照して
-ください。</p>
+<p data-bai-block="73">システム管理者がお知らせを公開している場合、すべてのページの上部にバナーが表示されます。お知らせはMarkdown形式をサポートしており、システムメンテナンス、アップデート、利用ガイドラインなどの重要な通知が含まれる場合があります。</p>
+<p data-bai-block="74">バナーにはお知らせのタイトルが表示されます。お知らせにメッセージがある場合は、<strong>詳細を見る</strong>をクリックするとメッセージが表示され、<strong>詳細を隠す</strong>をクリックすると再び折りたたまれます。</p>
+<p data-bai-block="75">閉じるアイコンをクリックするとバナーが閉じます。閉じたバナーは現在のブラウザセッションの間は表示されず、管理者が新しいお知らせを公開したり、既存のお知らせを変更したりすると再び表示されます。</p>
+<p data-bai-block="76">スーパー管理者の場合、バナーに<strong>編集</strong>ボタンも表示されます。このボタンをクリックするとお知らせ編集ダイアログが開き、どのページからでもお知らせを編集できます。詳細については、<a href="./admin_maintenance.html#system-announcement">システムのお知らせ</a>セクションを参照してください。</p>
 <p><a id="sidebar-menus"></a></p>
 <h2 data-bai-block="77" id="header-サイドバーメニュー">サイドバーメニュー<a class="hash-link" href="#header-サイドバーメニュー" aria-label="Direct link to サイドバーメニュー">#</a></h2>
 <p><a id="menus-available-to-your-role"></a></p>
@@ -327,8 +295,7 @@
 <p data-bai-block="79">プロジェクト管理者向けの項目は、アカウント全体ではなく<strong>現在選択されているプロジェクト</strong>を基準に判定されます。作業中のプロジェクトはページアドレスの一部であるため、ヘッダーのプロジェクトセレクターでプロジェクトを切り替えるとロールが再評価されます。つまり、同じアカウントでもあるプロジェクトではプロジェクト管理者、別のプロジェクトでは一般ユーザーということがあり、それに応じてプロジェクト管理者向けの項目がサイドバーに表示されたり消えたりします。特定のプロジェクトを指すブックマークや共有リンクを開いた場合も同様で、ページが読み込まれた時点でそのプロジェクトにおけるロールがサイドバーに反映されます。</p>
 <p data-bai-block="80">プロジェクト管理者に提供される項目とその内容については、プロジェクト管理者機能の章の<a href="./project_admin.html#the-project-admin-sidebar">プロジェクト管理者用サイドバー</a>セクションを参照してください。</p>
 <h3 data-bai-block="81" id="header-サイドバーのサイズ変更">サイドバーのサイズ変更<a class="hash-link" href="#header-サイドバーのサイズ変更" aria-label="Direct link to サイドバーのサイズ変更">#</a></h3>
-<p data-bai-block="82">サイドバーの右側にあるボタンを使って、サイドバーのサイズを変更できます。ボタンをクリックすると、サイドバーの幅が大幅に縮小され、コンテンツをより広く表示できます。もう一度クリックすると、サイドバーは元の幅に戻ります。
-ショートカットキー ( <code>[</code> ) を使用して、サイドバーの狭い幅と元の幅を切り替えることもできます。</p>
+<p data-bai-block="82">サイドバーの右側にあるボタンを使って、サイドバーのサイズを変更できます。ボタンをクリックすると、サイドバーの幅が大幅に縮小され、コンテンツをより広く表示できます。もう一度クリックすると、サイドバーは元の幅に戻ります。ショートカットキー ( <code>[</code> ) を使用して、サイドバーの狭い幅と元の幅を切り替えることもできます。</p>
 <p><figure data-bai-block="83" class="doc-figure"><img src="./images/menu_collapse.webp" alt="" class="doc-image" style="width:268px" loading="lazy" decoding="async" width="536" height="1800" /><figcaption>図 5.10</figcaption></figure>
 </p>
 <p><a id="pages-you-cannot-open"></a></p>
@@ -348,7 +315,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/header/header.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月30日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./login.html">
