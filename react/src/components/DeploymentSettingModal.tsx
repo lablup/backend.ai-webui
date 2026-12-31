@@ -280,6 +280,8 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   // A create sends one address at most, so its refusals are of that one.
   const showAddressRefusal = (err: unknown) => {
     const footerForm = footerFormRef.current;
+    // Settings opened here have no field registered yet to carry an error.
+    const wasDetailed = !!footerForm?.getFieldValue(['address', 'isDetailed']);
     getInputValidationErrors(err).forEach(({ field, rule }) => {
       const match = /^ingressFrontends\[0\](?:\.(\w+))?$/.exec(field);
       if (!match) return;
@@ -311,12 +313,12 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
       if (!at) return;
       const [name, inUse] = at;
       open();
-      footerForm?.setFields([
-        {
-          name: ['address', name],
-          errors: [rule === 'in_use' ? t(inUse) : getErrorMessage(err)],
-        },
-      ]);
+      const reason = rule === 'in_use' ? t(inUse) : getErrorMessage(err);
+      if (!wasDetailed) {
+        footerForm?.setFieldValue(['address', 'refusal'], reason);
+        return;
+      }
+      footerForm?.setFields([{ name: ['address', name], errors: [reason] }]);
     });
   };
 
