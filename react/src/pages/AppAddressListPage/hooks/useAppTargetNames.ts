@@ -9,6 +9,7 @@ import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import { useQueryClient } from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
+import type { IEnvironment } from 'relay-runtime';
 
 // A search the caller is refused answers `data: null`, which would take every other
 // field of its request with it (ADR 0033), so each gate has a request of its own.
@@ -78,6 +79,62 @@ const sessionNamesQuery = graphql`
   }
 `;
 
+// The server refuses a `limit` over this.
+const MAX_LIMIT = 100;
+
+const readNames = async (
+  environment: IEnvironment,
+  projectId: string,
+  deploymentIds: string[],
+  sessionIds: string[],
+) => {
+  // A refused or failed search names nothing; the others still do.
+  const [own, deployments, sessions] = await Promise.all([
+    fetchQuery<useAppTargetNamesOwnQuery>(environment, ownNamesQuery, {
+      deploymentIds,
+      deploymentLimit: deploymentIds.length,
+      skipDeployments: !deploymentIds.length,
+      sessionIds,
+      sessionLimit: sessionIds.length,
+      skipSessions: !sessionIds.length,
+    })
+      .toPromise()
+      .catch(() => undefined),
+    deploymentIds.length
+      ? fetchQuery<useAppTargetNamesDeploymentQuery>(
+          environment,
+          deploymentNamesQuery,
+          {
+            projectId,
+            ids: deploymentIds,
+            limit: deploymentIds.length,
+          },
+        )
+          .toPromise()
+          .catch(() => undefined)
+      : undefined,
+    sessionIds.length
+      ? fetchQuery<useAppTargetNamesSessionQuery>(
+          environment,
+          sessionNamesQuery,
+          {
+            projectId,
+            ids: sessionIds,
+            limit: sessionIds.length,
+          },
+        )
+          .toPromise()
+          .catch(() => undefined)
+      : undefined,
+  ]);
+  return [
+    ...(own?.myDeployments?.items ?? []),
+    ...(own?.mySessions?.items ?? []),
+    ...(deployments?.scopedDeployments?.items ?? []),
+    ...(sessions?.scopedSessions?.items ?? []),
+  ];
+};
+
 /**
  * The names of the sessions and deployments the apps open, by their ID, read
  * without suspending. A target that cannot be read has none.
@@ -103,61 +160,36 @@ export const useAppTargetNames = (
   const { data: names, isFetching: isFetchingNames } = useTanQuery({
     queryKey: [...projectNamesKey, deploymentIds, sessionIds],
     queryFn: async () => {
-      // A refused or failed search names nothing; the others still do.
-      const [own, deployments, sessions] = await Promise.all([
-        fetchQuery<useAppTargetNamesOwnQuery>(environment, ownNamesQuery, {
-          deploymentIds,
-          deploymentLimit: deploymentIds.length,
-          skipDeployments: !deploymentIds.length,
-          sessionIds,
-          sessionLimit: sessionIds.length,
-          skipSessions: !sessionIds.length,
-        })
-          .toPromise()
-          .catch(() => undefined),
-        deploymentIds.length
-          ? fetchQuery<useAppTargetNamesDeploymentQuery>(
-              environment,
-              deploymentNamesQuery,
-              {
-                projectId: projectId,
-                ids: deploymentIds,
-                limit: deploymentIds.length,
-              },
-            )
-              .toPromise()
-              .catch(() => undefined)
-          : undefined,
-        sessionIds.length
-          ? fetchQuery<useAppTargetNamesSessionQuery>(
-              environment,
-              sessionNamesQuery,
-              {
-                projectId: projectId,
-                ids: sessionIds,
-                limit: sessionIds.length,
-              },
-            )
-              .toPromise()
-              .catch(() => undefined)
-          : undefined,
-      ]);
-      const read = [
-        ...(own?.myDeployments?.items ?? []),
-        ...(own?.mySessions?.items ?? []),
-        ...(deployments?.scopedDeployments?.items ?? []),
-        ...(sessions?.scopedSessions?.items ?? []),
-      ];
-      const known = queryClient.getQueriesData<Record<string, string>>({
-        queryKey: projectNamesKey,
-      });
-      return Object.assign(
+      const known: Record<string, string> = Object.assign(
         {},
-        ...known.map(([, data]) => data),
-        Object.fromEntries(
-          read.map((target) => [target.entityId, target.name]),
+        ...queryClient
+          .getQueriesData<Record<string, string>>({
+            queryKey: projectNamesKey,
+          })
+          .map(([, data]) => data),
+      );
+      // Over one request's worth, the names read already are not asked again.
+      const toAsk = (ids: string[]) =>
+        ids.length > MAX_LIMIT ? ids.filter((id) => !(id in known)) : ids;
+      const deploymentChunks = _.chunk(toAsk(deploymentIds), MAX_LIMIT);
+      const sessionChunks = _.chunk(toAsk(sessionIds), MAX_LIMIT);
+      const read = await Promise.all(
+        _.range(Math.max(deploymentChunks.length, sessionChunks.length)).map(
+          (i) =>
+            readNames(
+              environment,
+              projectId,
+              deploymentChunks[i] ?? [],
+              sessionChunks[i] ?? [],
+            ),
         ),
-      ) as Record<string, string>;
+      );
+      return {
+        ...known,
+        ...Object.fromEntries(
+          _.flatten(read).map((target) => [target.entityId, target.name]),
+        ),
+      };
     },
     enabled: deploymentIds.length + sessionIds.length > 0,
     // Names already read stay while the next page of the same project is read.

@@ -9,6 +9,9 @@ import type {
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useUrlProjectValidity } from '../../../hooks/useUrlProjectValidity';
+import AppAddressAccessTokenCreateModal from '../../AppAddressDetailPage/components/AppAddressAccessTokenCreateModal';
+import type { IssuedAccessToken } from '../../AppAddressDetailPage/components/AppAddressAccessTokenModal';
+import AppAddressAppSelect from './AppAddressAppSelect';
 import {
   appAddressTokenTableQuery,
   default as AppAddressTokenTable,
@@ -18,6 +21,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAISkeleton,
+  BAIUnmountAfterClose,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
@@ -29,7 +33,17 @@ const tokenUseParser = parseAsStringLiteral(['shared', 'personal']).withDefault(
   'shared',
 );
 
-const AppAddressTokenTab: React.FC = () => {
+interface AppAddressTokenTabProps {
+  isIssuing: boolean;
+  onIssueClose: () => void;
+  onTokenIssued: (issued: IssuedAccessToken) => void;
+}
+
+const AppAddressTokenTab: React.FC<AppAddressTokenTabProps> = ({
+  isIssuing,
+  onIssueClose,
+  onTokenIssued,
+}) => {
   'use memo';
   const { t } = useTranslation();
   const environment = useRelayEnvironment();
@@ -64,11 +78,11 @@ const AppAddressTokenTab: React.FC = () => {
   const shownVariables =
     deferredVariables.projectId === projectId ? deferredVariables : variables;
   // Reads again into the same records, so a failed read keeps what is on screen.
-  const reread = () => {
+  const reread = (next = shownVariables) => {
     fetchQuery<AppAddressTokenTableQuery>(
       environment,
       appAddressTokenTableQuery,
-      shownVariables,
+      next,
       { fetchPolicy: 'network-only' },
     ).subscribe({
       complete: () => setNeedsRead(false),
@@ -104,10 +118,29 @@ const AppAddressTokenTab: React.FC = () => {
             page={page}
             isLoading={!_.isEqual(shownVariables, variables)}
             needsRead={needsRead}
-            onReread={reread}
+            onReread={() => reread()}
           />
         </Suspense>
       </BAIErrorBoundary>
+      <BAIUnmountAfterClose>
+        <AppAddressAccessTokenCreateModal
+          open={isIssuing}
+          appField={<AppAddressAppSelect projectId={projectId} />}
+          defaultUsage={tokenUse}
+          onRequestClose={onIssueClose}
+          onIssued={(issued, usage) => {
+            onTokenIssued(issued);
+            // The first page of the kind issued, read again even if shown.
+            setTokenUse(usage);
+            page.setTablePaginationOption({ current: 1 });
+            reread({
+              ...shownVariables,
+              offset: 0,
+              filter: { hasUser: usage === 'personal' },
+            });
+          }}
+        />
+      </BAIUnmountAfterClose>
     </BAIFlex>
   );
 };

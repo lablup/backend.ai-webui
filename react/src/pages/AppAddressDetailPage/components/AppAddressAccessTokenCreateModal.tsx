@@ -18,12 +18,13 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAISelect,
+  BAISkeleton,
   BAIText,
   BAITimeInput,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { useRef, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 
@@ -40,25 +41,41 @@ interface FormValues {
   expiry: string;
   date?: ISODateString;
   time?: ISOTimeString;
+  /** Set by `appField`. */
+  ingressId?: string;
 }
 
-interface AppAddressAccessTokenCreateModalProps extends Omit<
+/** The app the token opens: one already known, or one chosen in the form. */
+type AppProps =
+  | {
+      ingressId: string;
+      /** The app, for a reader. */
+      appLabel: string;
+      appField?: never;
+    }
+  | {
+      ingressId?: never;
+      appLabel?: never;
+      /** The control of the choice; its value is the ingress ID. */
+      appField: React.ReactElement;
+    };
+
+type AppAddressAccessTokenCreateModalProps = Omit<
   BAIModalProps,
   'title' | 'children' | 'onOk' | 'onCancel' | 'okText' | 'confirmLoading'
-> {
-  ingressId: string;
-  /** The app the token opens, for a reader. */
-  appLabel: string;
-  defaultUsage: AccessTokenUse;
-  onRequestClose: () => void;
-  onIssued: (issued: IssuedAccessToken, usage: AccessTokenUse) => void;
-}
+> &
+  AppProps & {
+    defaultUsage: AccessTokenUse;
+    onRequestClose: () => void;
+    onIssued: (issued: IssuedAccessToken, usage: AccessTokenUse) => void;
+  };
 
 const AppAddressAccessTokenCreateModal: React.FC<
   AppAddressAccessTokenCreateModalProps
 > = ({
   ingressId,
   appLabel,
+  appField,
   defaultUsage,
   onRequestClose,
   onIssued,
@@ -108,7 +125,8 @@ const AppAddressAccessTokenCreateModal: React.FC<
 
   const create = async () => {
     const values = await formRef.current?.validateFields().catch(() => null);
-    if (!values) return;
+    const targetId = ingressId ?? values?.ingressId;
+    if (!values || !targetId) return;
     setFailure(null);
     const chosen =
       values.expiry === 'custom'
@@ -124,7 +142,7 @@ const AppAddressAccessTokenCreateModal: React.FC<
     let token = '';
     commit({
       variables: {
-        ingressId,
+        ingressId: targetId,
         input: {
           expiresAt: (chosen.isAfter(latest) ? latest : chosen).toISOString(),
         },
@@ -179,12 +197,27 @@ const AppAddressAccessTokenCreateModal: React.FC<
         }}
         preserve={false}
       >
-        <BAIFormItem
-          label={t('appAddress.App')}
-          extra={t('appAddress.TokenAppScope')}
-        >
-          <BAIText>{appLabel}</BAIText>
-        </BAIFormItem>
+        {/* The apps are read on the first draw; nothing is sent meanwhile. */}
+        <Suspense fallback={<BAISkeleton />}>
+          <BAIFormItem
+            name={appField ? 'ingressId' : undefined}
+            label={t('appAddress.App')}
+            extra={t('appAddress.TokenAppScope')}
+            required={!!appField}
+            rules={
+              appField
+                ? [
+                    {
+                      required: true,
+                      message: t('appAddress.SelectAppRequired'),
+                    },
+                  ]
+                : undefined
+            }
+          >
+            {appField ?? <BAIText>{appLabel}</BAIText>}
+          </BAIFormItem>
+        </Suspense>
         <Form.Item noStyle dependencies={['usage']}>
           {({ getFieldValue }) => (
             <BAIFormItem

@@ -11087,6 +11087,11 @@ type Ingress implements Node {
   accessTokens(filter: IngressAccessTokenFilter = null, orderBy: [IngressAccessTokenOrderBy!] = null, limit: Int = null, offset: Int = null): IngressAccessTokenPage!
 
   """
+  UUID of the ingress.
+  """
+  entityId: UUID!
+
+  """
   Type of the target the requests go to: `session` or `deployment`.
   """
   targetEntityType: String!
@@ -11110,6 +11115,43 @@ type Ingress implements Node {
   The ingress frontends, releasing ones included, the newest first. Empty once every address was released.
   """
   frontends: [IngressFrontend!]!
+}
+
+"""
+Added in 27.01.0. Filter for the ingress search. The conditions that are set apply together.
+"""
+input IngressFilter {
+  """
+  Type of the target: `session` or `deployment`.
+  """
+  targetEntityType: StringFilter = null
+  """
+  The app of a session. An ingress of a deployment has none.
+  """
+  appName: StringFilter = null
+  """
+  The port of a deployment. An ingress of a session, and one of the first port, has none.
+  """
+  targetPort: IntFilter = null
+  createdAt: DateTimeFilter = null
+}
+
+"""
+Added in 27.01.0. Order of the ingress search. Set exactly one field. In a list of these, the list order is the priority.
+"""
+input IngressOrderBy @oneOf {
+  createdAt: OrderDirection = null
+}
+
+"""
+Added in 27.01.0. One page of ingresses.
+"""
+type IngressPage {
+  items: [Ingress!]!
+  """
+  Number of ingresses that match the filter, not only those of the page.
+  """
+  totalCount: Int!
 }
 
 """
@@ -19780,6 +19822,11 @@ type Project implements Node {
   Added in 27.01.0. The access tokens of the ingresses of the sessions and deployments of the project, those of the ingresses the caller may read; the others are left out of the page and the total. The caller needs the read permission of the project. `filter` selects access tokens; with no `limit` the page has 10 access tokens. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
   """
   ingressAccessTokens(filter: IngressAccessTokenFilter = null, orderBy: [IngressAccessTokenOrderBy!] = null, limit: Int = null, offset: Int = null): IngressAccessTokenPage!
+
+  """
+  Added in 27.01.0. The ingresses the project owns that the caller may read; the others are left out of the page and the total, and one shared with the project is not listed. The caller needs the read permission of the project. `filter` selects ingresses; with no `limit` the page has 10 ingresses. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
+  """
+  ingresses(filter: IngressFilter = null, orderBy: [IngressOrderBy!] = null, limit: Int = null, offset: Int = null): IngressPage!
 }
 
 """Added in 27.01.0. The answer of the project aggregate."""
