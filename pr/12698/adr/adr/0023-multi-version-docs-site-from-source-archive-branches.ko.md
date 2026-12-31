@@ -1,6 +1,8 @@
 # 0023 — Multi-version docs site from source archive branches
 
 > Decision 2절의 **Branch content** 항목은 [ADR 0029](0029-user-manual-images-in-git-lfs.ko.md)가 넓힌다. archive는 각 이미지 blob을 source ref가 저장한 그대로 두며, 그것이 Git LFS pointer이면 archive 루트에 그 경로들을 `filter=lfs`로 표시하는 `.gitattributes`도 둔다. 나머지 결정은 그대로 발효 중이다.
+>
+> Decision 3절의 **Release automation** 항목, 그 항목이 설명하는 `latest`·`pdfTag`·목록 순서 편집, Decision 2절의 **Missing archive** 항목, Consequences의 **Release steps** 항목은 [ADR 0070](0070-docs-site-versions-from-release-tags.ko.md)이 대신한다. Amplify build가 release tag에서 이 값들을 정하며, merge할 봇 PR은 없다. 설계도의 `docs-version-pdftag-pr.yml`은 더 이상 존재하지 않는다.
 
 ## Summary
 

@@ -1,6 +1,8 @@
 # 0023 — Multi-version docs site from source archive branches
 
 > [ADR 0029](0029-user-manual-images-in-git-lfs.md) extends the **Branch content** item of Decision 2: an archive keeps each image blob as its source ref stores it, and when those are Git LFS pointers the archive root also holds a `.gitattributes` marking them `filter=lfs`. The other decisions stay in force.
+>
+> [ADR 0070](0070-docs-site-versions-from-release-tags.md) replaces the **Release automation** item of Decision 3, the `latest`, `pdfTag`, and list-order edits that item describes, the **Missing archive** item of Decision 2, and the **Release steps** item of Consequences: the Amplify build sets them from the release tags, and no bot PR is merged. `docs-version-pdftag-pr.yml` in the diagram no longer exists.
 
 ## Summary
 
