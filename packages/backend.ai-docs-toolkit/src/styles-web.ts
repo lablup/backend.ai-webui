@@ -1132,6 +1132,61 @@ body.bai-drawer-open .bai-scrim {
   }
 }
 
+/* The rails fade out over 32px on a side that has more to scroll to. The
+   mask leaves the separator line and the scrollbar out of the fade. */
+@property --bai-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --bai-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes bai-rail-fade-top {
+  from {
+    --bai-fade-top: 0px;
+  }
+  to {
+    --bai-fade-top: 32px;
+  }
+}
+@keyframes bai-rail-fade-bottom {
+  from {
+    --bai-fade-bottom: 32px;
+  }
+  to {
+    --bai-fade-bottom: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (forced-colors: none) {
+    .doc-sidebar__scroll,
+    .doc-toc {
+      animation:
+        bai-rail-fade-top linear both,
+        bai-rail-fade-bottom linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range:
+        0px 32px,
+        calc(100% - 32px) 100%;
+      mask:
+        linear-gradient(#000 0 0) 0 0 / 1px 100% no-repeat,
+        linear-gradient(#000 0 0) 100% 0 / 8px 100% no-repeat,
+        linear-gradient(
+          to bottom,
+          transparent,
+          #000 var(--bai-fade-top),
+          #000 calc(100% - var(--bai-fade-bottom)),
+          transparent
+        );
+      /* Keeps a link reached by keyboard out of the fade. */
+      scroll-padding-block: 32px;
+    }
+  }
+}
+
 /* Sidebar header (legacy F3) — Phase 2 hides it; the topbar carries the
    product brand and version pill now. The structural HTML stays so
    downstream consumers that haven't migrated still get a working page. */
