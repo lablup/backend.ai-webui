@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "fix/gh-12680-docs-check-addresses-version",
+  "baseSha": "487dc8c8c3c48ed6190d03880df9f00e186d82c0",
+  "headSha": "dfbfd721f2040ea5e9a7968e9ab7c31bed9fc835",
+  "adrs": [
+    {
+      "id": "0073",
+      "status": "modified",
+      "title": "Forwards from old manual addresses",
+      "files": {
+        "en": {
+          "path": "adr/0073-forwards-from-old-manual-addresses.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0073-forwards-from-old-manual-addresses.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
