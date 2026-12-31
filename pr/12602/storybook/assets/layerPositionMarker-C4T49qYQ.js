@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{t}from"./jsx-runtime-MKhVqBIO.js";function n({ref:e}){return(0,r.jsx)(`template`,{ref:e,className:`x1s85apg xixxii4 x1o0tod x13vifvy xnalus7 xqtp20y xb3r6kr xlshs6z x47corl`})}var r;function i(){return(i=e((()=>{r=t()})))()}export{i as n,n as t};
