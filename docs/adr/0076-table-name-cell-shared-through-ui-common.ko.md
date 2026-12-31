@@ -5,7 +5,8 @@
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
 - 행의 이름과 그 옆의 action을 보여 주는 표의 cell은 ui-common `NameActionCell`이다. `packages/backend.ai-ui/`(BUI)의 `BAINameActionCell`은 그 위의 [adapter](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md#용어)이고, call site가 쓰는 prop을 유지한다.
-- 이 결정은 [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md) 1절 **Table cluster**의 한 문장, "`BAINameActionCell`은 link adapter와 BUI 전용 token 때문에 BUI에 남는다"를 뒤집는다. ADR 0009의 나머지는 그대로 유효하다.
+- 이 결정은 [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md) 1절 **Table cluster**의 한 문장, "`BAINameActionCell`은 link adapter와 BUI 전용 token 때문에 BUI에 남는다"를 뒤집는다.
+- 이 cell에는 ADR 0009에 대한 예외가 둘 있다. adapter가 theme token 둘을 knob으로 넘기고(1절 **Single components**), adapter의 props type이 ui-common의 type을 extend하지 않는다(4절 **Adapter props**). 다른 모든 component에는 ADR 0009가 그대로 유효하다.
 
 ## Context
 
@@ -49,13 +50,13 @@ flowchart LR
 | Hover colors  | `--color-info-bg`와 `--color-error-bg`를 [component knob](#용어) `--name-action-cell-info-hover`와 `--name-action-cell-danger-hover`로 넘긴다.                    |
 | Class name    | `custom.css` 파일과 e2e spec이 선택하는 `bai-name-action-cell-actions`를 action 묶음에 붙인다.                                                                    |
 
-- **Props type**: `BAINameActionCellProps`는 단독 interface이고 `NameActionCellProps`를 extend하지 않는다. `.claude/rules/component-props-extension.md`가 frozen antd 모양 interface에 허용하는 방식이다. 새 `NameActionCell` prop은 adapter가 더할 때만 call site에 닿는다.
+- **Props type**: `BAINameActionCellProps`는 단독 interface이고 `NameActionCellProps`를 extend하지 않는다. ADR 0009 4절에 대한 예외이고, `.claude/rules/component-props-extension.md`가 frozen antd 모양 interface에 허용하는 방식이다. 새 `NameActionCell` prop은 adapter가 더할 때만 call site에 닿는다.
 - **Import**: `react/`와 BUI의 코드는 `NameActionCell`이 아니라 `BAINameActionCell`을 render한다.
 - **Reversible actions only**: `popConfirm`은 되돌릴 수 있는 action에만 쓴다. 영구 삭제는 `onClick`에서 `BAIDeleteConfirmModal`을 연다(`.claude/rules/destructive-confirmation.md`).
 
 ### 3. ui-common은 Astryx token을 읽고 나머지는 adapter가 넘긴다
 
-`NameActionCell`은 `var(--color-info, var(--color-accent))`와 `var(--color-error)`를 읽는다. hover 배경은 Astryx token으로 만든 기본값을 가지며, adapter가 두 knob으로 그것을 WebUI theme의 값으로 바꾼다. ui-common이 WebUI theme의 이름을 직접 읽는 ADR 0009의 **Single components** 항목과는 다르다.
+`NameActionCell`은 `var(--color-info, var(--color-accent))`와 `var(--color-error)`를 읽는다. hover 배경은 Astryx token으로 만든 기본값을 가지며, adapter가 두 knob으로 그것을 WebUI theme의 값으로 바꾼다. ui-common이 WebUI theme의 이름을 직접 읽는 ADR 0009 **Single components** 항목에 대한 예외다.
 
 ## 대안과 기각 사유
 
