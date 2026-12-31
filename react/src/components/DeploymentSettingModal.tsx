@@ -13,7 +13,7 @@ import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
 import {
   hasChosenAccess,
   REFUSED_ADDRESS_FIELDS,
-  toIngressFrontends,
+  toChosenIngressFrontends,
 } from '../helper/portAccess';
 import { useWebUINavigate } from '../hooks';
 import { useDefaultIngressGatewayGroups } from '../hooks/useDefaultIngressGatewayGroups';
@@ -411,18 +411,18 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
       footerForm?.setFieldValue(['address', 'refusal'], undefined);
     }
     // Untouched, it is left out: the preset or the server decides.
+    // A chosen one is always sent, so without a group nothing is created.
     const ingressFrontends = hasChosenAccess(address)
-      ? toIngressFrontends(
-          [
-            {
-              port: address?.targetPort ?? undefined,
-              protocol: 'HTTP',
-              address,
-            },
-          ],
+      ? toChosenIngressFrontends(
+          address?.targetPort as number,
+          address,
           gatewayGroups,
-        ).ingressFrontends
+        )
       : undefined;
+    if (ingressFrontends === null) {
+      footerForm?.validateFields([['address', 'gate']]).catch(() => {});
+      return;
+    }
     commitCreate({
       variables: {
         input: {

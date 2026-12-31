@@ -77,6 +77,7 @@ export const useDefaultIngressGatewayGroups = (
                 AUTHENTICATED:
                   project.defaultAuthenticated?.items[0] ??
                   project.authenticated?.items[0],
+                defaultAuthenticated: project.defaultAuthenticated?.items[0],
                 PUBLIC:
                   project.defaultPublic?.items[0] ?? project.public?.items[0],
               }

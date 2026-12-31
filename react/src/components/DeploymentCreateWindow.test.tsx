@@ -145,13 +145,43 @@ const VALUE_QUERIES: Record<string, object> = {
   },
 };
 
+const gatewayGroup = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
+  id: `${purpose}-node`,
+  entityId: `${purpose}-group`,
+  name: `${purpose.toLowerCase()}-name`,
+  purpose,
+  network: 'EXTERNAL',
+  wildcardDomain: `${purpose.toLowerCase()}.example.com`,
+  httpsPorts: [10443],
+});
+
+// Without `hasDefault` the authenticated group is not the server's default one.
+const defaultGroups = ({ hasDefault = true } = {}) => {
+  const page = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
+    items: [gatewayGroup(purpose)],
+  });
+  return {
+    data: {
+      project: {
+        id: 'project-node',
+        defaultAuthenticated: hasDefault
+          ? page('AUTHENTICATED')
+          : { items: [] },
+        authenticated: page('AUTHENTICATED'),
+        defaultPublic: page('PUBLIC'),
+        public: page('PUBLIC'),
+      },
+    },
+  };
+};
+
 // Answers every query a select or the modal makes, as often as it is asked,
 // and keeps what each one asked for.
 const answerQueries = (
   environment: RelayMockEnvironment,
   responses: Record<
     string,
-    object | ((variables: Record<string, unknown>) => object)
+    object | ((variables: Record<string, unknown>) => object) | null
   > = {},
   presets: object[] = [PRESET],
 ) => {
@@ -168,7 +198,13 @@ const answerQueries = (
         return null;
       }
       asked[name] = operation.request.variables;
-      const given = responses[name] ?? VALUE_QUERIES[name];
+      // A `null` response leaves the query pending.
+      if (responses[name] === null) return null;
+      const given =
+        responses[name] ??
+        (name === 'useDefaultIngressGatewayGroupsQuery'
+          ? defaultGroups()
+          : VALUE_QUERIES[name]);
       const response =
         typeof given === 'function'
           ? given(operation.request.variables)
@@ -744,44 +780,22 @@ describe('adding a revision', () => {
   });
 });
 
-const gatewayGroup = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
-  id: `${purpose}-node`,
-  entityId: `${purpose}-group`,
-  name: `${purpose.toLowerCase()}-name`,
-  purpose,
-  network: 'EXTERNAL',
-  wildcardDomain: `${purpose.toLowerCase()}.example.com`,
-  httpsPorts: [10443],
-});
-
-const defaultGroups = () => {
-  const page = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
-    items: [gatewayGroup(purpose)],
-  });
-  return {
-    data: {
-      project: {
-        id: 'project-node',
-        defaultAuthenticated: page('AUTHENTICATED'),
-        authenticated: page('AUTHENTICATED'),
-        defaultPublic: page('PUBLIC'),
-        public: page('PUBLIC'),
-      },
-    },
-  };
-};
-
 interface PresetAccess {
   /** `null` is not specified, an empty list is no address. */
   purposes?: Array<'AUTHENTICATED' | 'PUBLIC'> | null;
   port?: number;
+  readsVfolderConfigFiles?: boolean;
 }
 
 // What the access field reads of each preset.
 const presetAccess =
   (presets: Record<string, PresetAccess>) =>
   (variables: Record<string, unknown>) => {
-    const { purposes = null, port } = presets[String(variables.presetId)] ?? {};
+    const {
+      purposes = null,
+      port,
+      readsVfolderConfigFiles = false,
+    } = presets[String(variables.presetId)] ?? {};
     return {
       data: {
         deploymentRevisionPreset: {
@@ -797,7 +811,7 @@ const presetAccess =
           modelDefinition: port ? { models: [{ service: { port } }] } : null,
           runtimeVariant: {
             id: 'variant-global',
-            readsVfolderConfigFiles: false,
+            readsVfolderConfigFiles,
             defaultModelDefinition: null,
           },
         },
@@ -832,13 +846,14 @@ describe('who reaches a new model deployment', () => {
   const openWindow = async (
     user: ReturnType<typeof userEvent.setup>,
     presets: Record<string, PresetAccess>,
+    responses: Parameters<typeof answerQueries>[1] = {},
   ) => {
     const environment = createMockEnvironment();
     answerQueries(
       environment,
       {
-        useDefaultIngressGatewayGroupsQuery: defaultGroups(),
         usePresetDeploymentAccessQuery: presetAccess(presets),
+        ...responses,
       },
       [PRESET, PRESET_LARGE],
     );
@@ -1023,5 +1038,110 @@ describe('who reaches a new model deployment', () => {
 
     expect(await screen.findByText('appAddress.NameInUse')).toBeInTheDocument();
     expect(name).toHaveValue('taken');
+  });
+
+  // The window after a press that must not send anything.
+  const expectRefused = async (
+    user: ReturnType<typeof userEvent.setup>,
+    environment: RelayMockEnvironment,
+    reason: string,
+  ) => {
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+    expect(await screen.findByText(reason)).toBeInTheDocument();
+    expect(
+      operationNamed(environment, 'DeploymentSettingModalCreateMutation'),
+    ).toBeUndefined();
+  };
+
+  it('creates nothing for sign-in chosen without a group, over a public preset', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(
+      user,
+      {
+        'preset-id': { port: 8000 },
+        'preset-large-id': { purposes: ['PUBLIC'], port: 8000 },
+      },
+      { useDefaultIngressGatewayGroupsQuery: { data: { project: null } } },
+    );
+    await choose(user, 'appAddress.NoAddress');
+    await choose(user, 'ingressGatewayGroup.Authenticated');
+    await choosePreset(user, /vllm-large/);
+
+    await expectRefused(user, environment, 'appAddress.NoGroupToSend');
+
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.UsePresetValue' }),
+    );
+    expect(await create(user, environment)).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  it('creates nothing for a name entered while the groups are read', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(
+      user,
+      { 'preset-id': { port: 8000 } },
+      { useDefaultIngressGatewayGroupsQuery: null },
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.DetailedSettings' }),
+    );
+    await user.type(
+      await screen.findByRole('textbox', { name: 'appAddress.AddressName' }),
+      'mine',
+    );
+
+    await expectRefused(user, environment, 'appAddress.GroupsLoading');
+  });
+
+  it('asks to choose when the default group cannot be used', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(
+      user,
+      { 'preset-id': { port: 8000 } },
+      {
+        useDefaultIngressGatewayGroupsQuery: defaultGroups({
+          hasDefault: false,
+        }),
+      },
+    );
+    expect(
+      await screen.findByText('appAddress.DefaultAccessUnavailable'),
+    ).toBeInTheDocument();
+    within(access())
+      .getAllByRole('radio')
+      .forEach((radio) => expect(radio).not.toBeChecked());
+
+    await expectRefused(user, environment, 'appAddress.ChooseAccess');
+
+    await choose(user, 'ingressGatewayGroup.Authenticated');
+    expect((await create(user, environment)).ingressFrontends).toEqual([
+      { targetPort: 8000, ingressGatewayGroupId: 'AUTHENTICATED-group' },
+    ]);
+  });
+
+  it('leaves the port of a folder-reading variant to the user', async () => {
+    const user = userEvent.setup();
+    await openWindow(user, {
+      'preset-id': { port: 8000, readsVfolderConfigFiles: true },
+    });
+
+    await choose(user, 'ingressGatewayGroup.Public');
+
+    expect(
+      screen.getByRole('spinbutton', { name: 'appAddress.TargetPort' }),
+    ).toHaveValue('');
+  });
+
+  it('creates nothing while the preset is read', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(
+      user,
+      {},
+      { usePresetDeploymentAccessQuery: null },
+    );
+
+    await expectRefused(user, environment, 'appAddress.PresetAccessLoading');
   });
 });

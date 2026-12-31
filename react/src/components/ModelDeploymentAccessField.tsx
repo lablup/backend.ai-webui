@@ -5,10 +5,11 @@
 import { Form } from '../form-engine';
 import {
   type DefaultIngressGatewayGroups,
-  defaultPortAccess,
+  defaultModelAccess,
   hasChosenAccess,
   type PortAccessValue,
   resolvePortAccess,
+  toChosenIngressFrontends,
 } from '../helper/portAccess';
 import { usePresetDeploymentAccess } from '../hooks/usePresetDeploymentAccess';
 import BAIFormItem from './BAIFormItem';
@@ -40,8 +41,35 @@ interface ModelDeploymentAccessFieldProps extends ModelDeploymentAccessSource {
   groups: DefaultIngressGatewayGroups;
 }
 
-/** A new model deployment has one address, and its port may not be known. */
-const HTTP_ROW = [{ protocol: 'HTTP' }];
+/**
+ * Refuses the form while what a create would send is not what is shown:
+ * `problem` is the message key of the reason.
+ */
+const AccessGate: React.FC<{ problem?: string }> = ({ problem }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const form = Form.useFormInstance();
+
+  // The last refusal is not about the problem there is now.
+  useEffect(() => {
+    form.setFields([{ name: ['address', 'gate'], errors: [] }]);
+  }, [form, problem]);
+
+  return (
+    <BAIFormItem
+      name={['address', 'gate']}
+      style={{ marginBottom: 0 }}
+      rules={[
+        {
+          validator: () =>
+            problem ? Promise.reject(new Error(t(problem))) : Promise.resolve(),
+        },
+      ]}
+    >
+      <input type="hidden" />
+    </BAIFormItem>
+  );
+};
 
 /** Who reaches a new model deployment, under the form's `address`. */
 const ModelDeploymentAccessField: React.FC<ModelDeploymentAccessFieldProps> = ({
@@ -60,7 +88,7 @@ const ModelDeploymentAccessField: React.FC<ModelDeploymentAccessFieldProps> = ({
     runtimeVariantId,
   );
   const knownPort = port ?? preset.port;
-  const defaultAccess = defaultPortAccess(HTTP_ROW, 0, groups);
+  const defaultAccess = defaultModelAccess(groups);
 
   // A port the user has not typed follows what is known.
   useEffect(() => {
@@ -70,9 +98,18 @@ const ModelDeploymentAccessField: React.FC<ModelDeploymentAccessFieldProps> = ({
   }, [form, knownPort]);
 
   const frontends = presetId ? preset.frontends : undefined;
-  const inherited = !presetId ? undefined : preset.status === 'loading' ? (
+  const isPresetLoading = !!presetId && preset.status === 'loading';
+  const isPresetUnreadable = !!presetId && preset.status === 'unreadable';
+  // With no list of a preset, the server takes the default group or refuses.
+  const isDefaultUnavailable =
+    !isPresetLoading &&
+    !isPresetUnreadable &&
+    !frontends &&
+    groups.status === 'loaded' &&
+    !groups.defaultAuthenticated;
+  const inherited = isPresetLoading ? (
     <BAISkeleton rows={1} />
-  ) : preset.status === 'unreadable' ? (
+  ) : isPresetUnreadable ? (
     <BAIText type="danger">{t('appAddress.PresetAccessUnreadable')}</BAIText>
   ) : frontends ? (
     <BAIFlex direction="column" align="start" gap="xxs">
@@ -96,6 +133,8 @@ const ModelDeploymentAccessField: React.FC<ModelDeploymentAccessFieldProps> = ({
         </BAIText>
       ) : null}
     </BAIFlex>
+  ) : isDefaultUnavailable ? (
+    <BAIText type="danger">{t('appAddress.DefaultAccessUnavailable')}</BAIText>
   ) : undefined;
 
   return (
@@ -104,6 +143,17 @@ const ModelDeploymentAccessField: React.FC<ModelDeploymentAccessFieldProps> = ({
         const value: ModelAccessValue | undefined = getFieldValue('address');
         const isChosen = hasChosenAccess(value);
         const { access } = resolvePortAccess(value, defaultAccess, groups);
+        const problem = isChosen
+          ? toChosenIngressFrontends(0, value, groups)
+            ? undefined
+            : groups.status === 'loading'
+              ? 'appAddress.GroupsLoading'
+              : 'appAddress.NoGroupToSend'
+          : isPresetLoading
+            ? 'appAddress.PresetAccessLoading'
+            : isDefaultUnavailable
+              ? 'appAddress.ChooseAccess'
+              : undefined;
         return (
           <BAIFlex direction="column" align="stretch" gap="xs">
             <DeploymentPortAccessField
@@ -147,7 +197,7 @@ const ModelDeploymentAccessField: React.FC<ModelDeploymentAccessFieldProps> = ({
                   variant="ghost"
                   size="sm"
                   label={t(
-                    inherited
+                    frontends || isPresetLoading || isPresetUnreadable
                       ? 'appAddress.UsePresetValue'
                       : 'appAddress.UseDefaultValue',
                   )}
@@ -157,6 +207,7 @@ const ModelDeploymentAccessField: React.FC<ModelDeploymentAccessFieldProps> = ({
                 />
               </BAIFlex>
             ) : null}
+            <AccessGate problem={problem} />
           </BAIFlex>
         );
       }}

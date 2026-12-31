@@ -26,7 +26,7 @@ interface PresetDeploymentAccess {
 /**
  * What a new deployment takes from its revision preset, or from its runtime
  * variant without one. A variant that reads the folder's definition file leaves
- * the port unknown. It reads without suspending.
+ * the port unknown, whatever the preset names. It reads without suspending.
  */
 export const usePresetDeploymentAccess = (
   projectId: string,
@@ -97,18 +97,19 @@ export const usePresetDeploymentAccess = (
           return;
         }
         const variant = preset?.runtimeVariant ?? response.runtimeVariant;
-        const variantDefinition =
-          variant && !variant.readsVfolderConfigFiles
-            ? variant.defaultModelDefinition
-            : undefined;
+        // The folder's file may name another port than the definitions here.
+        const isPortKnowable = variant?.readsVfolderConfigFiles === false;
         setAnswer({
           key,
           status: 'loaded',
           frontends: preset?.deploymentDefaults.ingressFrontends,
           groups: response.project?.usableIngressGatewayGroups.items,
-          port:
-            parseModelDefinition(preset?.modelDefinition)[0]?.service?.port ??
-            parseModelDefinition(variantDefinition)[0]?.service?.port,
+          port: isPortKnowable
+            ? (parseModelDefinition(preset?.modelDefinition)[0]?.service
+                ?.port ??
+              parseModelDefinition(variant.defaultModelDefinition)[0]?.service
+                ?.port)
+            : undefined,
         });
       },
       error: (error: Error) => {
