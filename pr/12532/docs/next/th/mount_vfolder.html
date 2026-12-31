@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>การเมาท์โฟลเดอร์จัดเก็บ - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <title>เมานต์โฟลเดอร์จัดเก็บ - Backend.AI WebUI User Guide - ภาษาไทย</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…" />
+  <meta name="description" content="เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/mount_vfolder.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="การเมาท์โฟลเดอร์จัดเก็บ" />
-  <meta property="og:description" content="Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…" />
+  <meta property="og:title" content="เมานต์โฟลเดอร์จัดเก็บ" />
+  <meta property="og:description" content="เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/mount_vfolder.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="การเมาท์โฟลเดอร์จัดเก็บ" />
-  <meta name="twitter:description" content="Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…" />
+  <meta name="twitter:title" content="เมานต์โฟลเดอร์จัดเก็บ" />
+  <meta name="twitter:description" content="เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเมาท์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี /home/work/ ได้…","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เมานต์โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ…","dateModified":"2026-12-31T01:56:59.000Z","url":"https://webui.docs.backend.ai/next/th/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,10 +126,10 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="true">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">โฟลเดอร์จัดเก็บ</a></li>
-      <li><a class="doc-tree__link" href="./mount_vfolder.html" aria-current="page">การเมาท์โฟลเดอร์จัดเก็บ</a></li>
-      <li><a class="doc-tree__link" href="./folder_transfer.html">การถ่ายโอนไฟล์</a></li>
-      <li><a class="doc-tree__link" href="./share_vfolder.html">การแชร์โฟลเดอร์จัดเก็บ</a></li></ul>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">ข้อมูล</a></li>
+      <li><a class="doc-tree__link" href="./mount_vfolder.html" aria-current="page">เมานต์โฟลเดอร์จัดเก็บ</a></li>
+      <li><a class="doc-tree__link" href="./folder_transfer.html">ถ่ายโอนไฟล์</a></li>
+      <li><a class="doc-tree__link" href="./share_vfolder.html">แชร์โฟลเดอร์จัดเก็บ</a></li></ul>
     </nav>
   </div>
 </aside>
@@ -142,145 +142,73 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">การเมาท์โฟลเดอร์จัดเก็บ</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">เมานต์โฟลเดอร์จัดเก็บ</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-mount_vfolder">
-<h1 data-bai-block="0" id="mount_vfolder-การเชอมตอโฟลเดอรเขากบเซสชนการคอมพวเตอร">การเชื่อมต่อโฟลเดอร์เข้ากับเซสชันการคอมพิวเตอร์<a class="hash-link" href="#mount_vfolder-การเชอมตอโฟลเดอรเขากบเซสชนการคอมพวเตอร" aria-label="Direct link to การเชื่อมต่อโฟลเดอร์เข้ากับเซสชันการคอมพิวเตอร์">#</a></h1>
+<p><a id="mounting-folders-to-a-compute-session"></a></p>
+<h1 data-bai-block="0" id="mount_vfolder-เมานตโฟลเดอรจดเกบในเซสชน">เมานต์โฟลเดอร์จัดเก็บในเซสชัน<a class="hash-link" href="#mount_vfolder-เมานตโฟลเดอรจดเกบในเซสชน" aria-label="Direct link to เมานต์โฟลเดอร์จัดเก็บในเซสชัน">#</a></h1>
+<p data-bai-block="1">เมานต์โฟลเดอร์จัดเก็บตอนเริ่มเซสชัน เพื่ออ่านและเขียนไฟล์ของโฟลเดอร์ในเซสชันนั้น ไฟล์ในโฟลเดอร์ที่เมานต์จะยังอยู่เมื่อเซสชันยุติ ส่วนไฟล์อื่นทั้งหมดจะหายไป รวมถึงไฟล์ที่อยู่ใน <code>/home/work/</code> โดยตรง</p>
+<p data-bai-block="2">เพิ่มโฟลเดอร์ในเซสชันที่กำลังทำงานไม่ได้ ให้เริ่มเซสชันใหม่</p>
 <p><a id="session-mounts"></a></p>
-<p data-bai-block="1">Backend.AI มีฟังก์ชันในการเมาท์โฟลเดอร์จัดเก็บเมื่อสร้างเซสชันการคำนวณ
-เมื่อเริ่มเซสชันการคำนวณใหม่ ผู้ใช้จะสามารถเข้าถึงไดเรกทอรี <code>/home/work/</code> ได้
-ไดเรกทอรีและไฟล์ทั่วไปที่สร้างไว้ภายใต้ <code>/home/work/</code> จะหายไปเมื่อเซสชันการคำนวณสิ้นสุดลง
-ทั้งนี้เนื่องจากเซสชันการคำนวณถูกสร้างและลบแบบไดนามิกบนพื้นฐานของคอนเทนเนอร์
-หากต้องการเก็บข้อมูลภายในคอนเทนเนอร์ไว้โดยไม่คำนึงถึงวงจรชีวิตของคอนเทนเนอร์ ต้องเมาท์โฟลเดอร์โฮสต์แยกต่างหากเข้าไปในคอนเทนเนอร์ จากนั้นจึงสร้างไฟล์ภายในโฟลเดอร์ที่เมาท์ไว้</p>
-<p data-bai-block="2">ไปที่หน้า &#39;เซสชัน&#39; แล้วคลิกปุ่ม &#39;เริ่มเซสชัน&#39;
-หลังจากกรอกข้อมูลในขั้นตอน &#39;ประเภทเซสชัน&#39; และ &#39;สภาพแวดล้อม &amp; การจัดสรรทรัพยากร&#39; แล้ว
-ให้ไปที่ขั้นตอน &#39;ข้อมูลและการจัดเก็บ&#39; แล้วเปิดดรอปดาวน์ <strong>เลือกโฟลเดอร์</strong> เพื่อดูโฟลเดอร์ที่ผู้ใช้สามารถเมาท์ได้
-เลือกโฟลเดอร์หนึ่งโฟลเดอร์หรือมากกว่านั้นจากดรอปดาวน์นี้ โฟลเดอร์ที่เลือกแต่ละรายการจะถูกเพิ่มเข้าไปในรายการโฟลเดอร์ที่จะเมาท์
-เอกสารนี้จะอธิบายวิธีการเมาท์โฟลเดอร์สองโฟลเดอร์คือ <code>user1-ml-test</code> และ <code>user2-vfolder</code> และสร้างเซสชัน</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>รูปที่ 22.1</figcaption></figure>
+<h2 data-bai-block="3" id="mount_vfolder-เมานตโฟลเดอร">เมานต์โฟลเดอร์<a class="hash-link" href="#mount_vfolder-เมานตโฟลเดอร" aria-label="Direct link to เมานต์โฟลเดอร์">#</a></h2>
+<ol>
+<li data-bai-block="4">ในหน้า <strong>เซสชัน</strong> คลิก <strong>เริ่มเซสชัน</strong></li>
+<li data-bai-block="5">ไปที่ขั้นตอน <strong>ข้อมูลและการจัดเก็บ</strong></li>
+<li data-bai-block="6">เปิด <strong>เลือกโฟลเดอร์</strong> แล้วเลือกโฟลเดอร์อย่างน้อยหนึ่งโฟลเดอร์ หากต้องการสร้างโฟลเดอร์ใหม่ ให้คลิก <strong>สร้างโฟลเดอร์จัดเก็บใหม่</strong> (<code>+</code>)</li>
+<li data-bai-block="7">ทำขั้นตอนที่เหลือให้เสร็จแล้วเริ่มเซสชัน</li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>รูปที่ 22.1</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="5">การคลิก &#39;ชื่อโฟลเดอร์&#39; ในขั้นตอน &#39;ข้อมูลและการจัดเก็บ&#39; จะเปิดตัวสำรวจโฟลเดอร์ของโฟลเดอร์นั้น
-จากหน้านี้ ผู้ใช้สามารถดูโฟลเดอร์ที่สร้างไว้ สร้างโฟลเดอร์ใหม่ และอัปโหลดไฟล์ได้
-สำหรับคำแนะนำที่ละเอียดยิ่งขึ้นเกี่ยวกับโฟลเดอร์ โปรดดูที่ส่วน <a href="./vfolder.html#explore-folder">สำรวจโฟลเดอร์</a></p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="6" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="7">นอกจากนี้ ยังสามารถสร้างโฟลเดอร์เสมือนใหม่ได้โดยการคลิกปุ่ม &#39;+&#39;
-สำหรับข้อมูลเพิ่มเติมเกี่ยวกับการสร้างโฟลเดอร์ใหม่ในหน้าตัวเปิดเซสชัน (session launcher)
-โปรดดูที่ส่วน <a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a></p>
-</div></div>
-
-
-<p data-bai-block="8">ในเซสชันที่สร้างขึ้น ให้คลิกที่ชื่อเซสชันที่สร้างเพื่อเปิดลิ้นชักข้อมูลรายละเอียด จากนั้น
-คลิกปุ่มไอคอน &#39;เรียกใช้แอปเทอร์มินัล&#39; เพื่อเปิดแอปเทอร์มินัล
-หรือคุณสามารถเปิดแอปเทอร์มินัลจากการแจ้งเตือนได้เช่นกัน
-เมื่อรันคำสั่ง <code>ls</code> คุณจะเห็นว่าโฟลเดอร์ <code>user1-ml-test</code> และ <code>user2-vfolder</code> ถูกเมาท์ไว้ภายใต้ไดเรกทอรีโฮม</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/execute_terminal_app.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3352" height="1840" /><figcaption>รูปที่ 22.2</figcaption></figure>
-</p>
-<p><figure data-bai-block="10" class="doc-figure"><img src="./images/execute_terminal_app2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3354" height="1968" /><figcaption>รูปที่ 22.3</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="12">โดยค่าเริ่มต้น โฟลเดอร์ที่เลือกจะถูกเมาท์โดยใช้ชื่อของโฟลเดอร์ภายใต้ <code>/home/work/</code> ภายในเซสชันการคำนวณ
-ตัวอย่างเช่น หากชื่อโฟลเดอร์คือ <code>test</code> จะถูกเมาท์ที่ <code>/home/work/test</code>
-หากต้องการกำหนดพาธของการเมาท์เอง ให้ระบุพาธแบบสัมบูรณ์ในช่อง <strong>พาธในคอนเทนเนอร์ (destination)</strong> ที่แถวของโฟลเดอร์นั้น
-การระบุ <code>/workspace</code> ในช่องของโฟลเดอร์ <code>test</code> จะเมาท์ไปที่ <code>/workspace</code> ภายในเซสชัน
-การระบุพาธแบบสัมพัทธ์จะเมาท์โฟลเดอร์ภายใต้ <code>/home/work/</code> ด้วยพาธดังกล่าว</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="13" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="14">หากต้องการเมาท์โฟลเดอร์ย่อยแทนทั้งโฟลเดอร์ ให้ระบุช่อง <strong>พาธในโฟลเดอร์ (source)</strong> ที่แถวของโฟลเดอร์นั้น
-คลิกที่ช่องนี้เพื่อเรียกดูโฟลเดอร์และเลือกพาธ หากเว้นว่างไว้จะเป็นการเมาท์ root ของโฟลเดอร์</p>
-</div></div>
-
-
-<p data-bai-block="15">Backend.AI มีตัวเลือกในการเก็บไฟล์ในโฟลเดอร์ไว้เมื่อเซสชันการคำนวณถูกลบ
-ตัวอย่างด้านล่างแสดงให้เห็นถึงสิ่งที่เกิดขึ้น</p>
-<p data-bai-block="16">ภายใต้ <code>user2-vfolder</code> ให้สร้าง <code>test_file</code>
-เติมเนื้อหาด้วยข้อความ &quot;file inside user2-vfolder&quot;</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/mounted_folders_in_terminal.webp" alt="" class="doc-image" style="width:682px" loading="lazy" decoding="async" width="1364" height="284" /><figcaption>รูปที่ 22.4</figcaption></figure>
-</p>
-<p data-bai-block="18">เมื่อรันคำสั่ง <code>ls</code> ที่ <code>user2-vfolder</code> ผู้ใช้จะยืนยันได้ว่าไฟล์ถูกสร้างขึ้นเรียบร้อยแล้ว
-โปรดทราบว่าสามารถตรวจสอบเนื้อหาของไฟล์ได้ด้วยคำสั่ง <code>cat</code></p>
-<p data-bai-block="19">ตอนนี้ให้ลบเซสชันการคำนวณและไปที่หน้าข้อมูล
-หาโฟลเดอร์ <code>user2-vfolder</code> เปิดตัวสำรวจไฟล์ และตรวจสอบว่า <code>test_file</code> มีอยู่
-คลิกปุ่ม &#39;ดาวน์โหลด&#39; ที่แถวของไฟล์ ซึ่งแสดงอยู่ในคอลัมน์ &#39;ชื่อ&#39; เพื่อดาวน์โหลดไฟล์ไปยังเครื่องในเครื่อง และเปิดไฟล์
-เพื่อยืนยันว่าเนื้อหาเป็น &quot;file inside user2-vfolder&quot;</p>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/download_file_from_folder.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3240" height="1420" /><figcaption>รูปที่ 22.5</figcaption></figure>
-</p>
-<p data-bai-block="21">เมื่อคุณจัดการไฟล์บนโฟลเดอร์ที่เมาท์ไว้ในขณะสร้างเซสชันการคำนวณ
-ข้อมูลจะสามารถคงอยู่ได้แม้หลังจากที่ผู้ใช้สิ้นสุดเซสชันการคำนวณ</p>
-<p><a id="using-automount-folder"></a></p>
-<h2 data-bai-block="22" id="mount_vfolder-การกำหนดคาสภาพแวดลอมของเซสชนการคำนวณดวยโฟลเดอรทเมานตอตโนมต">การกำหนดค่าสภาพแวดล้อมของเซสชันการคำนวณด้วยโฟลเดอร์ที่เมานต์อัตโนมัติ<a class="hash-link" href="#mount_vfolder-การกำหนดคาสภาพแวดลอมของเซสชนการคำนวณดวยโฟลเดอรทเมานตอตโนมต" aria-label="Direct link to การกำหนดค่าสภาพแวดล้อมของเซสชันการคำนวณด้วยโฟลเดอร์ที่เมานต์อัตโนมัติ">#</a></h2>
-<p data-bai-block="23">หากต้องการใช้โปรแกรมหรือไลบรารีใหม่ที่ไม่ได้ถูกติดตั้งไว้ล่วงหน้าในเซสชันการคำนวณ คุณสามารถตั้งค่า<a href="#automount-folder">การเมานต์อัตโนมัติ</a>ให้กับโฟลเดอร์จัดเก็บ
-ซึ่งเป็นอิสระจากวงจรชีวิตของเซสชันการคำนวณ เพื่อติดตั้งแพ็กเกจ
-สิ่งนี้ช่วยให้คุณสามารถกำหนดค่าสภาพแวดล้อมที่สอดคล้องกันได้ โดยไม่คำนึงถึงประเภทของเซสชันการคำนวณ</p>
-<p><a id="using-pip-with-automountfolder"></a></p>
-<h3 data-bai-block="24" id="mount_vfolder-ตดตงแพกเกจ-python-ผาน-pip">ติดตั้งแพ็กเกจ Python ผ่าน pip<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจ-python-ผาน-pip" aria-label="Direct link to ติดตั้งแพ็กเกจ Python ผ่าน pip">#</a></h3>
-<p data-bai-block="25">โดยค่าเริ่มต้น <code>pip</code> จะติดตั้งแพ็กเกจของผู้ใช้ในโฟลเดอร์ <code>.local</code> ภายใต้โฟลเดอร์โฮมของผู้ใช้
-หากต้องการเก็บรักษาแพ็กเกจเหล่านี้ไว้ข้ามเซสชัน ให้สร้างโฟลเดอร์จัดเก็บ เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> ในกล่องโต้ตอบการสร้าง
-และกำหนด <strong>พาธที่เมานต์</strong> เป็น <code>/home/work/.local</code>
-ดังนั้น หากต้องการให้แพ็กเกจ Python ที่ชื่อ <code>tqdm</code> ถูกติดตั้งอยู่ตลอดเวลา ไม่ว่าสภาพแวดล้อมการคำนวณจะเป็นแบบใด
-สามารถรันคำสั่งต่อไปนี้ได้จากเทอร์มินัล:</p>
-<div data-bai-block="26" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
-<p data-bai-block="27">หลังจากนั้น เซสชันการคำนวณใหม่ทุกเซสชันจะเมานต์โฟลเดอร์ดังกล่าวที่ <code>/home/work/.local</code>
-ทำให้ผู้ใช้สามารถใช้แพ็กเกจ <code>tqdm</code> ได้โดยไม่ต้องติดตั้งซ้ำอีก</p>
-<div class="admonition admonition-note">
-<div data-bai-block="28" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="29">เมื่อใช้งาน Python หลายเวอร์ชัน หรือใช้เซสชันที่มี Python เวอร์ชันต่างกัน แพ็กเกจอาจมีปัญหาด้านความเข้ากันได้
-สามารถหลีกเลี่ยงปัญหานี้ได้โดยการแยกตัวแปรสภาพแวดล้อม <code>PYTHONPATH</code> ผ่านไฟล์ <code>.bashrc</code>
-เนื่องจากแพ็กเกจ <code>pip</code> ของผู้ใช้จะถูกติดตั้งในพาธที่ระบุไว้ใน <code>PYTHONPATH</code></p>
-</div></div>
-
-
-<p><a id="using-linuxbrew-with-automountfolder"></a></p>
-<h3 data-bai-block="30" id="mount_vfolder-ตดตงแพกเกจผาน-homebrew">ติดตั้งแพ็กเกจผ่าน Homebrew<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจผาน-homebrew" aria-label="Direct link to ติดตั้งแพ็กเกจผ่าน Homebrew">#</a></h3>
-<p data-bai-block="31">ตัวจัดการแพ็กเกจ เช่น <code>apt</code> ของ Ubuntu หรือ <code>yum</code> ของ CentOS มักจะต้องใช้สิทธิ์ <code>root</code>
-ด้วยเหตุผลด้านความปลอดภัย การเข้าถึง <code>sudo</code> และ <code>root</code> ถูกบล็อกไว้โดยค่าเริ่มต้นในเซสชันการคำนวณของ Backend.AI (อาจได้รับอนุญาตขึ้นอยู่กับการตั้งค่า) ดังนั้นเราจึงแนะนำให้ใช้ <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> ซึ่งไม่ต้องใช้ <code>sudo</code></p>
-<p data-bai-block="32">สามารถตั้งค่า Homebrew ได้ดังนี้:</p>
+<p data-bai-block="9">ระบบจะเมานต์โฟลเดอร์โดยใช้ชื่อของโฟลเดอร์ เช่น โฟลเดอร์ชื่อ <code>test</code> จะอยู่ที่ <code>/home/work/test</code> หากต้องการตรวจดู ให้เปิดเทอร์มินัลในเซสชันแล้วรัน <code>ls</code></p>
+<p><a id="change-what-is-mounted-and-where"></a></p>
+<h3 data-bai-block="10" id="mount_vfolder-เลอกพาธ">เลือกพาธ<a class="hash-link" href="#mount_vfolder-เลอกพาธ" aria-label="Direct link to เลือกพาธ">#</a></h3>
+<p data-bai-block="11">แต่ละโฟลเดอร์ที่เลือกมีช่องที่ไม่บังคับสองช่อง</p>
 <ul>
-<li data-bai-block="33"><p>สร้างโฟลเดอร์จัดเก็บในหน้าข้อมูล และกำหนด <strong>พาธที่เมานต์</strong> ของการเมานต์อัตโนมัติเป็น
-<code>/home/linuxbrew/.linuxbrew</code></p>
-</li>
-<li data-bai-block="34"><p>สร้างเซสชันการคำนวณ (โฟลเดอร์ดังกล่าวจะถูกเมานต์โดยอัตโนมัติที่
-<code>/home/linuxbrew/.linuxbrew</code>)</p>
-</li>
-<li data-bai-block="35"><p>ติดตั้ง Homebrew ในเซสชันการคำนวณ หากยังไม่ได้ติดตั้ง</p>
-<div data-bai-block="36" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> /bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="37"><p>สามารถติดตั้งแพ็กเกจ Homebrew ได้ดังนี้:</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">Hello,</span><span style="color:#9ECBFF"> world!</span></span></code></pre></div>
-</li>
+<li data-bai-block="12"><strong>พาธในโฟลเดอร์ (source)</strong>: เมานต์ไดเรกทอรีในโฟลเดอร์แทนทั้งโฟลเดอร์ คลิกที่ช่องเพื่อเลือกจากรายการในโฟลเดอร์ ใช้ <code>..</code> ในพาธไม่ได้</li>
+<li data-bai-block="13"><strong>พาธในคอนเทนเนอร์ (destination)</strong>: เมานต์โฟลเดอร์ไว้ที่อื่น หากป้อน <code>/workspace</code> โฟลเดอร์จะอยู่ที่ <code>/workspace</code> หากป้อน <code>data</code> โฟลเดอร์จะอยู่ที่ <code>/home/work/data</code> หากต้องการตรวจดู ให้รัน <code>ls</code> ตามด้วยพาธนี้ หากใช้พาธนอก <code>/home/work</code> ห้ามใช้พาธในโฟลเดอร์ระบบ เช่น <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code> หรือ <code>/usr</code> ช่องนี้จะไม่แสดงข้อผิดพลาดขณะป้อน แต่เมื่อคลิก <strong>เริ่ม</strong> จะมีข้อผิดพลาดแสดงขึ้นและเซสชันจะไม่เริ่ม</li>
 </ul>
-<p data-bai-block="39"><code>brew</code> จะติดตั้งแพ็กเกจภายใต้ <code>/home/linuxbrew/.linuxbrew</code> ซึ่งเป็นตำแหน่งที่โฟลเดอร์ที่เมานต์อัตโนมัติปรากฏอยู่
-ดังนั้น แพ็กเกจ Homebrew ที่ติดตั้งไว้ก่อนหน้านี้จะสามารถใช้งานได้อีกครั้ง แม้ว่าจะลบเซสชันการคำนวณเดิมและสร้างเซสชันการคำนวณใหม่ก็ตาม</p>
+<p data-bai-block="14">สองโฟลเดอร์ใช้พาธในคอนเทนเนอร์เดียวกันไม่ได้ โดยนับพาธของโฟลเดอร์ที่เมานต์อัตโนมัติด้วย</p>
 <p><a id="automount-folder"></a></p>
-<h2 data-bai-block="40" id="mount_vfolder-โฟลเดอรทเมานตอตโนมต">โฟลเดอร์ที่เมานต์อัตโนมัติ<a class="hash-link" href="#mount_vfolder-โฟลเดอรทเมานตอตโนมต" aria-label="Direct link to โฟลเดอร์ที่เมานต์อัตโนมัติ">#</a></h2>
-<p data-bai-block="41">โฟลเดอร์ที่ตั้งค่าการเมานต์อัตโนมัติไว้จะถูกเมานต์ในเซสชันการคำนวณเอง โดยไม่ต้องเลือกตอนสร้างเซสชัน การใช้ฟีเจอร์นี้จะช่วยให้คุณสามารถกำหนดค่าแพ็กเกจหรือสภาพแวดล้อมของผู้ใช้ เช่น ตำแหน่งติดตั้งของ <code>pip</code>, Homebrew หรือ <code>pyenv</code> ที่จะไม่เปลี่ยนแปลงไปตามชนิดของเซสชันการคำนวณ</p>
-<p data-bai-block="42">การเมานต์อัตโนมัติตั้งค่าได้ทั้งในระดับโปรเจกต์ ซึ่งจะเมานต์โฟลเดอร์ในทุกเซสชันที่สร้างในโปรเจกต์นั้น และในระดับผู้ใช้ ซึ่งจะเมานต์ในทุกเซสชันที่ผู้ใช้นั้นสร้าง คอลัมน์ <strong>เมานต์อัตโนมัติ</strong> ในรายการโฟลเดอร์จะแสดงว่าโฟลเดอร์นั้นตั้งค่าไว้แล้วหรือไม่ ส่วนการเพิ่ม แก้ไข และลบนั้นทำได้โดยเปิดโฟลเดอร์แล้วไปที่ส่วน <strong>เมานต์อัตโนมัติ</strong> ในแผง <strong>ข้อมูลเมตา</strong></p>
-<p data-bai-block="43">สำหรับข้อมูลเพิ่มเติมเกี่ยวกับการใช้งานโฟลเดอร์ที่เมานต์อัตโนมัติ โปรดดูที่
-<a href="#using-automount-folder">ตัวอย่างการใช้งานโฟลเดอร์ที่เมานต์อัตโนมัติ</a></p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>รูปที่ 22.6</figcaption></figure>
+<h2 data-bai-block="15" id="mount_vfolder-โฟลเดอรทเมานตอตโนมต">โฟลเดอร์ที่เมานต์อัตโนมัติ<a class="hash-link" href="#mount_vfolder-โฟลเดอรทเมานตอตโนมต" aria-label="Direct link to โฟลเดอร์ที่เมานต์อัตโนมัติ">#</a></h2>
+<p data-bai-block="16">ระบบจะเมานต์โฟลเดอร์แบบนี้ในเซสชันใหม่โดยไม่ต้องเลือก จะเมานต์ในเซสชันใดบ้างขึ้นอยู่กับโปรเจกต์ของโฟลเดอร์</p>
+<ul>
+<li data-bai-block="17">โฟลเดอร์ใน <strong>โปรเจกต์ของฉัน</strong> ซึ่งเป็นโปรเจกต์ส่วนตัวของคุณ จะเมานต์ในทุกเซสชันที่คุณสร้าง ไม่ว่าในโปรเจกต์ใด</li>
+<li data-bai-block="18">โฟลเดอร์ในโปรเจกต์อื่นจะเมานต์ในทุกเซสชันที่สร้างในโปรเจกต์นั้น คุณต้องมีสิทธิ์ตั้งค่าการเมานต์อัตโนมัติในโปรเจกต์นั้น หากไม่มี ให้ขอจากผู้ดูแลระบบ</li>
+</ul>
+<p data-bai-block="19">หากต้องการเมานต์โฟลเดอร์ที่มีอยู่แล้วโดยอัตโนมัติ ให้ทำดังนี้</p>
+<ol>
+<li data-bai-block="20">ในหน้า <strong>ข้อมูล</strong> คลิกชื่อโฟลเดอร์</li>
+<li data-bai-block="21">ในแท็บ <strong>ข้อมูลเมตา</strong> ไปที่ <strong>เมานต์อัตโนมัติ</strong> แล้วคลิก <strong>เพิ่มการเมานต์อัตโนมัติ</strong></li>
+<li data-bai-block="22">ป้อน <strong>พาธที่เมานต์</strong> ในเซสชัน เช่น <code>/home/work/datasets</code> หากป้อนพาธในโฟลเดอร์ระบบที่อยู่นอก <code>/home/work</code> เช่น <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code> หรือ <code>/usr</code> ระบบจะไม่รับพาธนั้นและไม่บันทึกการเมานต์อัตโนมัติ</li>
+<li data-bai-block="23">หากต้องการเมานต์เพียงบางส่วนของโฟลเดอร์ ให้ป้อนส่วนนั้นในช่อง <strong>พาธย่อย</strong> จุด (<code>.</code>) หมายถึงทั้งโฟลเดอร์</li>
+<li data-bai-block="24">เลือก <strong>สิทธิ์การเมานต์</strong> แล้วคลิก <strong>เพิ่ม</strong></li>
+</ol>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>รูปที่ 22.2</figcaption></figure>
 </p>
+<p data-bai-block="26">หากต้องการเปลี่ยนหรือเลิกใช้ ให้คลิก <strong>แก้ไขการเมานต์อัตโนมัติ</strong> หรือ <strong>ลบการเมานต์อัตโนมัติ</strong> ที่เดียวกัน สำหรับโฟลเดอร์ใหม่ ให้เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> ตอน<a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์</a></p>
+<p data-bai-block="27">คอลัมน์ <strong>เมานต์อัตโนมัติ</strong> ในหน้า <strong>ข้อมูล</strong> แสดงว่าโฟลเดอร์ใดเมานต์อัตโนมัติ เมื่อเริ่มเซสชัน โฟลเดอร์เหล่านี้จะแสดงใน <strong>โฟลเดอร์ที่ mount อัตโนมัติ</strong> และเลือกซ้ำไม่ได้</p>
+<p><a id="using-automount-folder"></a></p>
+<h2 data-bai-block="28" id="mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน">เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน<a class="hash-link" href="#mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน" aria-label="Direct link to เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน">#</a></h2>
+<p data-bai-block="29">แพ็กเกจที่ติดตั้งในเซสชันจะหายไปพร้อมกับเซสชัน หากต้องการใช้แพ็กเกจ Python ในเซสชันต่อ ๆ ไป ให้ติดตั้งในโฟลเดอร์ที่เมานต์อัตโนมัติตามพาธที่ระบุด้านล่าง</p>
+<p><a id="using-pip-with-automountfolder"></a></p>
+<h3 data-bai-block="30" id="mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip">ติดตั้งแพ็กเกจ Python ด้วย pip<a class="hash-link" href="#mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip" aria-label="Direct link to ติดตั้งแพ็กเกจ Python ด้วย pip">#</a></h3>
+<p data-bai-block="31"><code>pip</code> ติดตั้งแพ็กเกจของผู้ใช้ไว้ใน <code>/home/work/.local</code></p>
+<ol>
+<li data-bai-block="32"><p><a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์จัดเก็บ</a> ในช่อง <strong>โครงการปลายทาง</strong> เลือก <strong>โปรเจกต์ของฉัน</strong> เพื่อให้เมานต์เฉพาะในเซสชันของคุณเอง</p>
+</li>
+<li data-bai-block="33"><p>ในกล่องโต้ตอบเดียวกัน เปิด <strong>การตั้งค่าเมานต์อัตโนมัติ</strong> และกำหนด <strong>พาธที่เมานต์</strong> เป็น <code>/home/work/.local</code> ปล่อยให้ <strong>สิทธิ์การเมานต์</strong> เป็น <strong>อ่านและเขียน</strong></p>
+</li>
+<li data-bai-block="34"><p>เริ่มเซสชันใหม่แล้วเปิดเทอร์มินัล</p>
+</li>
+<li data-bai-block="35"><p>ติดตั้งแพ็กเกจ</p>
+<div data-bai-block="36" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
+</li>
+</ol>
+<p data-bai-block="37">เซสชันใหม่จะใช้ <code>tqdm</code> ได้โดยไม่ต้องติดตั้งอีก แพ็กเกจจะเก็บแยกตามเวอร์ชันของ Python หากใช้เซสชันที่มีเวอร์ชันอื่น ให้ติดตั้งใหม่</p>
+<p><a id="using-linuxbrew-with-automountfolder"></a></p>
+<h3 data-bai-block="38" id="mount_vfolder-แพกเกจทตดตงดวย-homebrew">แพ็กเกจที่ติดตั้งด้วย Homebrew<a class="hash-link" href="#mount_vfolder-แพกเกจทตดตงดวย-homebrew" aria-label="Direct link to แพ็กเกจที่ติดตั้งด้วย Homebrew">#</a></h3>
+<p data-bai-block="39"><a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew</a> เก็บแพ็กเกจไว้ใน <code>/home/linuxbrew</code> ซึ่งเมานต์โฟลเดอร์จัดเก็บไว้ที่นั่นไม่ได้ แพ็กเกจจึงหายไปพร้อมกับเซสชัน หากต้องการใช้แพ็กเกจในทุกเซสชัน ให้ติดต่อผู้ดูแลระบบเพื่อขอเพิ่มแพ็กเกจลงในอิมเมจ</p>
 
 </section>
     <div class="page-footer">
@@ -291,11 +219,11 @@
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./vfolder.html">
         <div class="pagination-nav__sublabel">ก่อนหน้า</div>
-        <div class="pagination-nav__label">&laquo; โฟลเดอร์จัดเก็บ</div>
+        <div class="pagination-nav__label">&laquo; ข้อมูล</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./folder_transfer.html">
         <div class="pagination-nav__sublabel">ถัดไป</div>
-        <div class="pagination-nav__label">การถ่ายโอนไฟล์ &raquo;</div>
+        <div class="pagination-nav__label">ถ่ายโอนไฟล์ &raquo;</div>
       </a>
 </nav>
     </div>
@@ -304,10 +232,12 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%84%E0%B8%B2%E0%B8%AA%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B9%81%E0%B8%A7%E0%B8%94%E0%B8%A5%E0%B8%AD%E0%B8%A1%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%94%E0%B8%A7%E0%B8%A2%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%97%E0%B9%80%E0%B8%A1%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B8%AD%E0%B8%95%E0%B9%82%E0%B8%99%E0%B8%A1%E0%B8%95" data-toc-target="mount_vfolder-การกำหนดคาสภาพแวดลอมของเซสชนการคำนวณดวยโฟลเดอรทเมานตอตโนมต">การกำหนดค่าสภาพแวดล้อมของเซสชันการคำนวณด้วยโฟลเดอร์ที่เมานต์อัตโนมัติ</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88-python-%E0%B8%9C%E0%B8%B2%E0%B8%99-pip" data-toc-target="mount_vfolder-ตดตงแพกเกจ-python-ผาน-pip">ติดตั้งแพ็กเกจ Python ผ่าน pip</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88%E0%B8%9C%E0%B8%B2%E0%B8%99-homebrew" data-toc-target="mount_vfolder-ตดตงแพกเกจผาน-homebrew">ติดตั้งแพ็กเกจผ่าน Homebrew</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%80%E0%B8%A1%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3" data-toc-target="mount_vfolder-เมานตโฟลเดอร">เมานต์โฟลเดอร์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%80%E0%B8%A5%E0%B8%AD%E0%B8%81%E0%B8%9E%E0%B8%B2%E0%B8%98" data-toc-target="mount_vfolder-เลอกพาธ">เลือกพาธ</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%97%E0%B9%80%E0%B8%A1%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B8%AD%E0%B8%95%E0%B9%82%E0%B8%99%E0%B8%A1%E0%B8%95" data-toc-target="mount_vfolder-โฟลเดอรทเมานตอตโนมต">โฟลเดอร์ที่เมานต์อัตโนมัติ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%80%E0%B8%81%E0%B8%9A%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88%E0%B8%97%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%84%E0%B8%A7%E0%B9%83%E0%B8%8A%E0%B9%83%E0%B8%99%E0%B8%97%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99" data-toc-target="mount_vfolder-เกบแพกเกจทตดตงไวใชในทกเซสชน">เก็บแพ็กเกจที่ติดตั้งไว้ใช้ในทุกเซสชัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88-python-%E0%B8%94%E0%B8%A7%E0%B8%A2-pip" data-toc-target="mount_vfolder-ตดตงแพกเกจ-python-ดวย-pip">ติดตั้งแพ็กเกจ Python ด้วย pip</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88%E0%B8%97%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B8%94%E0%B8%A7%E0%B8%A2-homebrew" data-toc-target="mount_vfolder-แพกเกจทตดตงดวย-homebrew">แพ็กเกจที่ติดตั้งด้วย Homebrew</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -357,5 +287,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"mount_vfolder-การกำหนดคาสภาพแวดลอมของเซสชนการคำนวณดวยโฟลเดอรทเมานตอตโนมต":"#using-automount-folder","mount_vfolder-ตดตงแพกเกจ-python-ผาน-pip":"#using-pip-with-automountfolder","mount_vfolder-ตดตงแพกเกจผาน-homebrew":"#using-linuxbrew-with-automountfolder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

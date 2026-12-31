@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="เอกสารนี้อธิบายวิธีการสร้างการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณ ในสภาพแวดล้อมที่ไม่สามารถใช้ส่วนติดต่อผู้ใช้แบบกราฟิก (GUI) ได้" />
+  <meta name="description" content="บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/ssh_client_package.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์" />
-  <meta property="og:description" content="เอกสารนี้อธิบายวิธีการสร้างการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณ ในสภาพแวดล้อมที่ไม่สามารถใช้ส่วนติดต่อผู้ใช้แบบกราฟิก (GUI) ได้" />
+  <meta property="og:description" content="บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/ssh_client_package.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์" />
-  <meta name="twitter:description" content="เอกสารนี้อธิบายวิธีการสร้างการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณ ในสภาพแวดล้อมที่ไม่สามารถใช้ส่วนติดต่อผู้ใช้แบบกราฟิก (GUI) ได้" />
+  <meta name="twitter:description" content="บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์","inLanguage":"th","description":"เอกสารนี้อธิบายวิธีการสร้างการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณ ในสภาพแวดล้อมที่ไม่สามารถใช้ส่วนติดต่อผู้ใช้แบบกราฟิก (GUI) ได้","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์","inLanguage":"th","description":"บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ แอป SSH / SFTP จะง่ายกว่า","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/th/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,11 +126,11 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">เซสชันการคำนวณ</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">หน้าเซสชัน</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">เริ่มเซสชันใหม่</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">เซสชัน</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">แอปในเซสชัน</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">การเชื่อมต่อ SSH / SFTP</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การเชื่อมต่อ SSH / SFTP"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0">
           <li><a class="doc-tree__link" href="./ssh_client_package.html" aria-current="page">เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์</a></li>
         </ul>
@@ -154,148 +154,77 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">เซสชัน</a></li>
-    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sftp_to_container.html">การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sftp_to_container.html">การเชื่อมต่อ SSH / SFTP</a></li>
     <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-ssh_client_package">
 <p><a id="establish-ssh-connection-with-backendai-client-package"></a></p>
-<h1 data-bai-block="0" id="ssh_client_package-ตงคาการเชอมตอ-ssh-ดวยแพกเกจ-backendai-client">ตั้งค่าการเชื่อมต่อ SSH ด้วยแพ็กเกจ Backend.AI Client<a class="hash-link" href="#ssh_client_package-ตงคาการเชอมตอ-ssh-ดวยแพกเกจ-backendai-client" aria-label="Direct link to ตั้งค่าการเชื่อมต่อ SSH ด้วยแพ็กเกจ Backend.AI Client">#</a></h1>
-<p data-bai-block="1">เอกสารนี้อธิบายวิธีการสร้างการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณ
-ในสภาพแวดล้อมที่ไม่สามารถใช้ส่วนติดต่อผู้ใช้แบบกราฟิก (GUI) ได้</p>
-<p data-bai-block="2">โดยทั่วไป โหนด GPU ที่เรียกใช้เซสชันการคำนวณ (คอนเทนเนอร์) ไม่สามารถเข้าถึงได้
-โดยตรงจากภายนอก ดังนั้น เพื่อสร้างการเชื่อมต่อ SSH หรือ sFTP
-ไปยังเซสชันการคำนวณ จำเป็นต้องเริ่มต้นพร็อกซีในพื้นที่ที่สร้างอุโมงค์
-เพื่อถ่ายทอดการเชื่อมต่อระหว่างผู้ใช้และเซสชัน การใช้
-แพ็กเกจ Backend.AI Client กระบวนการนี้ค่อนข้างง่ายในการกำหนดค่า</p>
+<h1 data-bai-block="0" id="ssh_client_package-เชอมตอ-ssh-ดวยแพกเกจไคลเอนต">เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์<a class="hash-link" href="#ssh_client_package-เชอมตอ-ssh-ดวยแพกเกจไคลเอนต" aria-label="Direct link to เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์">#</a></h1>
+<p data-bai-block="1">บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ <a href="./sftp_to_container.html#ssh-sftp-container">แอป <strong>SSH / SFTP</strong></a> จะง่ายกว่า</p>
 <p><a id="prepare-backendai-client-package"></a></p>
-<h2 data-bai-block="3" id="ssh_client_package-เตรยมแพกเกจ-backendai-client">เตรียมแพ็กเกจ Backend.AI Client<a class="hash-link" href="#ssh_client_package-เตรยมแพกเกจ-backendai-client" aria-label="Direct link to เตรียมแพ็กเกจ Backend.AI Client">#</a></h2>
-<p><a id="prepare-with-docker-image"></a></p>
-<h3 data-bai-block="4" id="ssh_client_package-เตรยมดวยอมเมจ-docker">เตรียมด้วยอิมเมจ Docker<a class="hash-link" href="#ssh_client_package-เตรยมดวยอมเมจ-docker" aria-label="Direct link to เตรียมด้วยอิมเมจ Docker">#</a></h3>
-<p data-bai-block="5">แพ็กเกจ Backend.AI Client มีให้ใช้งานเป็นอิมเมจ Docker คุณสามารถดึง
-อิมเมจจาก Docker Hub ได้ด้วยคำสั่งต่อไปนี้:</p>
-<div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#6A737D"># หากคุณต้องการใช้เวอร์ชันที่ระบุ คุณสามารถดึงอิมเมจได้ด้วยคำสั่งต่อไปนี้:</span></span>
-<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client:</span><span style="color:#E1E4E8">${VERSION}</span></span></code></pre></div>
-<p data-bai-block="7">เวอร์ชันของเซิร์ฟเวอร์ Backend.AI สามารถพบได้ในเมนู &quot;เกี่ยวกับ Backend.AI&quot; ที่
-ปรากฏขึ้นเมื่อคุณคลิกที่ไอคอนรูปคนที่มุมขวาบนของ Web UI</p>
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/check_backend_server_version.webp" alt="" class="doc-image" style="width:350px" loading="lazy" decoding="async" width="700" height="610" /><figcaption>รูปที่ 13.1</figcaption></figure>
-</p>
-<p data-bai-block="9">เรียกใช้อิมเมจ Docker ด้วยคำสั่งต่อไปนี้:</p>
-<div data-bai-block="10" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
-<p data-bai-block="11">ตรวจสอบว่าคำสั่ง <code>backend.ai</code> พร้อมใช้งานในคอนเทนเนอร์หรือไม่ หาก
-พร้อมใช้งาน ข้อความช่วยเหลือจะแสดงขึ้น</p>
-<div data-bai-block="12" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span></span></code></pre></div>
+<h2 data-bai-block="2" id="ssh_client_package-ตดตงไคลเอนต">ติดตั้งไคลเอนต์<a class="hash-link" href="#ssh_client_package-ตดตงไคลเอนต" aria-label="Direct link to ติดตั้งไคลเอนต์">#</a></h2>
+<p data-bai-block="3">ไคลเอนต์ต้องเป็นเวอร์ชันเดียวกับเซิร์ฟเวอร์ หากต้องการดูเวอร์ชัน ให้คลิกชื่อของคุณที่มุมขวาบนของ WebUI แล้วคลิก <strong>เกี่ยวกับ Backend.AI</strong> ใช้ตัวเลขหลัง <strong>Backend.AI Cluster</strong> ไม่ใช่ตัวเลขของ Web UI</p>
 <p><a id="prepare-directly-from-host-with-a-python-virtual-environment"></a></p>
-<h3 data-bai-block="13" id="ssh_client_package-เตรยมโดยตรงจากโฮสตดวยสภาพแวดลอมเสมอน-python">เตรียมโดยตรงจากโฮสต์ด้วยสภาพแวดล้อมเสมือน Python<a class="hash-link" href="#ssh_client_package-เตรยมโดยตรงจากโฮสตดวยสภาพแวดลอมเสมอน-python" aria-label="Direct link to เตรียมโดยตรงจากโฮสต์ด้วยสภาพแวดล้อมเสมือน Python">#</a></h3>
-<p data-bai-block="14">หากคุณไม่สามารถหรือไม่ต้องการใช้ Docker คุณสามารถติดตั้งแพ็กเกจ Backend.AI Client
-โดยตรงบนเครื่องโฮสต์ของคุณได้ ข้อกำหนดเบื้องต้นคือ:</p>
-<ul>
-<li data-bai-block="15">เวอร์ชัน Python ที่จำเป็นอาจแตกต่างกันไปขึ้นอยู่กับเวอร์ชันของ Backend.AI Client
-คุณสามารถตรวจสอบตารางความเข้ากันได้ที่
-<a href="https://github.com/lablup/backend.ai#python-version-compatibility">https://github.com/lablup/backend.ai#python-version-compatibility</a></li>
-<li data-bai-block="16">อาจจำเป็นต้องใช้คอมไพเลอร์ <code>clang</code></li>
-<li data-bai-block="17">อาจจำเป็นต้องใช้แพ็กเกจ <code>zstd</code> หากคุณใช้ Python binary ของ <code>indygreg</code></li>
-</ul>
-<p data-bai-block="18">ขอแนะนำให้ใช้สภาพแวดล้อมเสมือน Python ในการติดตั้งแพ็กเกจ
-วิธีหนึ่งคือใช้ Python binary ที่สร้างแบบคงที่จาก
-คลัง <code>indygreg</code> ดาวน์โหลด binary ที่ตรงกับสถาปัตยกรรมเครื่องในพื้นที่ของคุณ
-จากหน้าต่อไปนี้และแตกไฟล์</p>
-<ul>
-<li data-bai-block="19"><p><a href="https://github.com/indygreg/python-build-standalone/releases">https://github.com/indygreg/python-build-standalone/releases</a></p>
-</li>
-<li data-bai-block="20"><p>หากคุณใช้สภาพแวดล้อม Ubuntu แบบ x86 ที่ได้รับความนิยม คุณสามารถดาวน์โหลดและ
-แตกไฟล์ได้ดังต่อไปนี้:</p>
-<div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> wget</span><span style="color:#9ECBFF"> https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> tar</span><span style="color:#79B8FF"> -I</span><span style="color:#9ECBFF"> unzstd</span><span style="color:#79B8FF"> -xvf</span><span style="color:#79B8FF"> *</span><span style="color:#9ECBFF">.tar.zst</span></span></code></pre></div>
-</li>
-</ul>
-<p data-bai-block="22">หลังจากแตกไฟล์ binary แล้ว จะมีการสร้างไดเรกทอรี <code>python</code> ภายใต้
-ไดเรกทอรีปัจจุบัน คุณสามารถตรวจสอบเวอร์ชันของ Python ที่ดาวน์โหลดได้โดยเรียกใช้
-คำสั่งต่อไปนี้</p>
-<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">./python/install/bin/python3</span><span style="color:#79B8FF"> -V</span></span>
-<span class="line output-line">Python 3.11.8</span></code></pre></div>
-<p data-bai-block="24">เพื่อหลีกเลี่ยงไม่ให้ส่งผลกระทบต่อสภาพแวดล้อม Python อื่น ๆ บนระบบ ขอแนะนำให้
-สร้างสภาพแวดล้อมเสมือน Python แยกต่างหาก เมื่อคุณเรียกใช้
-คำสั่งต่อไปนี้ จะมีการสร้างสภาพแวดล้อมเสมือน Python ภายใต้ไดเรกทอรี
-<code>.venv.</code></p>
-<div data-bai-block="25" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">./python/install/bin/python3</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span></code></pre></div>
-<p data-bai-block="26">เปิดใช้งานสภาพแวดล้อมเสมือน เนื่องจากมีการเปิดใช้งานสภาพแวดล้อมเสมือนใหม่แล้ว
-จะมีเพียงแพ็กเกจ <code>pip</code> และ <code>setuptools</code> เท่านั้นที่ติดตั้งไว้เมื่อ
-คุณเรียกใช้คำสั่ง <code>pip list</code></p>
-<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
-<span class="line output-line">(.venv) $ pip list</span>
-<span class="line output-line">Package    Version</span>
-<span class="line output-line">---------- -------</span>
-<span class="line output-line">pip        24.0</span>
-<span class="line output-line">setuptools 65.5.0</span></code></pre></div>
-<p data-bai-block="28">ตอนนี้ ติดตั้งแพ็กเกจ Backend.AI Client ติดตั้งแพ็กเกจไคลเอ็นต์ตาม
-เวอร์ชันของเซิร์ฟเวอร์ ที่นี่เราสมมติว่าเวอร์ชันคือ 23.09 หาก
-มีข้อผิดพลาดที่เกี่ยวข้องกับการติดตั้งเกิดขึ้นกับแพ็กเกจ <code>netifaces</code> คุณอาจต้อง
-ลดเวอร์ชันของ <code>pip</code> และ <code>setuptools</code> ตรวจสอบว่าคำสั่ง <code>backend.ai</code>
-พร้อมใช้งานหรือไม่</p>
-<div data-bai-block="29" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> pip==</span><span style="color:#79B8FF">24.0</span><span style="color:#E1E4E8"> &#x26;&#x26; </span><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> setuptools==</span><span style="color:#79B8FF">65.5.0</span></span>
-<span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> backend.ai-client~=</span><span style="color:#79B8FF">23.09</span></span>
-<span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> backend.ai</span></span></code></pre></div>
+<h3 data-bai-block="4" id="ssh_client_package-ตดตงดวย-pip">ติดตั้งด้วย pip<a class="hash-link" href="#ssh_client_package-ตดตงดวย-pip" aria-label="Direct link to ติดตั้งด้วย pip">#</a></h3>
+<p data-bai-block="5">ไคลเอนต์ปัจจุบันต้องใช้ Python 3.13 และยังใช้กับ Python เวอร์ชันที่ใหม่กว่านี้ไม่ได้ สำหรับไคลเอนต์เวอร์ชันอื่น ดู<a href="https://client-py.docs.backend.ai">เอกสารของไคลเอนต์</a> หากเซิร์ฟเวอร์เก่ากว่า ให้แทนที่ <code>python3.13</code> ด้านล่างด้วยเวอร์ชัน Python ที่ไคลเอนต์ของเซิร์ฟเวอร์นั้นต้องใช้</p>
+<div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;เวอร์ชันของเซิร์ฟเวอร์>"</span></span>
+<span class="line"><span style="color:#B392F0">python3.13</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span>
+<span class="line"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> pip</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> "backend.ai-client==${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span></span>
+<span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#79B8FF"> --help</span></span></code></pre></div>
+<p data-bai-block="7">เมนูผู้ใช้ของ WebUI มี <strong>ดาวน์โหลด</strong> เว้นแต่ผู้ดูแลระบบจะปิดไว้ แท็บ <strong>CLI</strong> จะแสดงคำสั่งติดตั้งโดยใส่เวอร์ชันไว้ให้แล้ว ส่วนบรรทัด <code>export</code> ที่อยู่ใต้คำสั่งติดตั้งในแท็บนั้นใช้เข้าสู่ระบบด้วย access key หากทำตามขั้นตอนในหน้านี้ ให้ข้ามบรรทัดเหล่านั้น</p>
+<p data-bai-block="8">แท็บนี้ยังมีไคลเอนต์แบบไฟล์เดียวที่ไม่ต้องใช้ Python สำหรับ Linux และ Mac ที่ใช้ Apple Silicon ไฟล์นี้มักเป็นเวอร์ชันใหม่ที่สุด จึงควรตรวจสอบว่าเข้ากับเซิร์ฟเวอร์ของคุณ ให้กำหนดให้ไฟล์รันได้ด้วย <code>chmod +x</code> แล้วรันไฟล์นี้แทน <code>backend.ai</code></p>
+<p><a id="prepare-with-docker-image"></a></p>
+<h3 data-bai-block="9" id="ssh_client_package-รนดวย-docker">รันด้วย Docker<a class="hash-link" href="#ssh_client_package-รนดวย-docker" aria-label="Direct link to รันด้วย Docker">#</a></h3>
+<p data-bai-block="10">โดยปกติให้<a href="#prepare-directly-from-host-with-a-python-virtual-environment">ติดตั้งไคลเอนต์ด้วย pip</a> อิมเมจนี้มีเฉพาะบางเวอร์ชัน หาก Docker แจ้งว่าไม่พบอิมเมจ ให้ติดตั้งด้วย pip</p>
+<div data-bai-block="11" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;เวอร์ชันของเซิร์ฟเวอร์>"</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> "lablup/backend.ai-client:${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
+<p data-bai-block="12">ให้ทำขั้นตอนด้านล่างภายในคอนเทนเนอร์ เมื่อออกจากคอนเทนเนอร์ ระบบจะลบคอนเทนเนอร์พร้อมไฟล์ในนั้น <a href="#use-your-own-ssh-and-scp-commands">คำสั่ง SSH และ SCP ของคุณเอง</a>เข้าถึงทันเนลในคอนเทนเนอร์ไม่ได้ หากจะใช้คำสั่งเหล่านั้น ให้ติดตั้งไคลเอนต์ด้วย pip</p>
 <p><a id="setting-up-server-connection-for-cli"></a></p>
-<h2 data-bai-block="30" id="ssh_client_package-การตงคาการเชอมตอเซรฟเวอรสำหรบ-cli">การตั้งค่าการเชื่อมต่อเซิร์ฟเวอร์สำหรับ CLI<a class="hash-link" href="#ssh_client_package-การตงคาการเชอมตอเซรฟเวอรสำหรบ-cli" aria-label="Direct link to การตั้งค่าการเชื่อมต่อเซิร์ฟเวอร์สำหรับ CLI">#</a></h2>
-<p data-bai-block="31">สร้างไฟล์ <code>.env</code> และเพิ่มเนื้อหาต่อไปนี้ ใช้ที่อยู่เดียวกันสำหรับ
-<code>webserver-url</code> ที่คุณใช้เชื่อมต่อกับบริการ Web UI จาก
-เบราว์เซอร์ของคุณ</p>
-<div data-bai-block="32" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
-<span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT</span><span style="color:#F97583">=&#x3C;</span><span style="color:#9ECBFF">webserver-url</span><span style="color:#F97583">></span></span></code></pre></div>
-<p data-bai-block="33">เรียกใช้คำสั่ง CLI ต่อไปนี้เพื่อเชื่อมต่อกับเซิร์ฟเวอร์ ป้อนอีเมลและ
-รหัสผ่านที่คุณใช้เข้าสู่ระบบจากเบราว์เซอร์ของคุณ หากทุกอย่างเป็นไปด้วยดี คุณ
-จะเห็นข้อความ <code>Login succeeded</code></p>
-<div data-bai-block="34" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
-<span class="line output-line">User ID: myuser@test.com</span>
+<h2 data-bai-block="13" id="ssh_client_package-เขาสระบบ">เข้าสู่ระบบ<a class="hash-link" href="#ssh_client_package-เขาสระบบ" aria-label="Direct link to เข้าสู่ระบบ">#</a></h2>
+<ol>
+<li data-bai-block="14"><p>สร้างไฟล์ชื่อ <code>.env</code> ในโฟลเดอร์ที่จะรันไคลเอนต์ ใช้ที่อยู่เดียวกับที่เปิด WebUI ในเบราว์เซอร์ โดยไม่รวมพาธที่ต่อท้าย เช่น <code>https://webui.example.com</code></p>
+<div data-bai-block="15" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
+<span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;ที่อยู่ของ WebUI>"</span></span></code></pre></div>
+</li>
+<li data-bai-block="16"><p>เข้าสู่ระบบด้วยที่อยู่อีเมลและรหัสผ่านที่ใช้ใน WebUI</p>
+<div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
+<span class="line output-line">User ID: user@example.com</span>
 <span class="line output-line">Password:</span>
 <span class="line output-line">✓ Login succeeded.</span></code></pre></div>
+</li>
+</ol>
 <p><a id="sshscp-connection-to-computation-session"></a></p>
-<h2 data-bai-block="35" id="ssh_client_package-การเชอมตอ-sshscp-ไปยงเซสชนการคำนวณ">การเชื่อมต่อ SSH/SCP ไปยังเซสชันการคำนวณ<a class="hash-link" href="#ssh_client_package-การเชอมตอ-sshscp-ไปยงเซสชนการคำนวณ" aria-label="Direct link to การเชื่อมต่อ SSH/SCP ไปยังเซสชันการคำนวณ">#</a></h2>
-<p data-bai-block="36">สร้างเซสชันการคำนวณจากเบราว์เซอร์โดยการเมานต์โฟลเดอร์ที่คุณต้องการ
-คัดลอกข้อมูลไป คุณสามารถสร้างเซสชันโดยใช้ CLI ก็ได้ แต่เพื่อ
-ความสะดวก ให้เราสมมติว่าคุณได้สร้างจากเบราว์เซอร์แล้ว จดจำ
-ชื่อของเซสชันการคำนวณที่สร้างขึ้น ที่นี่เราสมมติว่าคือ
-<code>ibnFmWim-session</code></p>
-<p data-bai-block="37">หากคุณเพียงต้องการ SSH ให้ดำเนินการคำสั่งต่อไปนี้:</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> ibnFmWim-session</span></span>
-<span class="line output-line">∙ running a temporary sshd proxy at localhost:9922 ...</span>
-<span class="line output-line">work@main1[ibnFmWim-session]:~$</span></code></pre></div>
-<p data-bai-block="39">หากคุณต้องการเรียกใช้คำสั่ง ssh อย่างชัดเจนด้วยคีย์ส่วนตัว SSH ของคุณเอง คุณ
-จำเป็นต้องเรียกใช้คำสั่งต่อไปนี้ก่อนเพื่อเริ่มต้นบริการพร็อกซีในพื้นที่ที่
-ถ่ายทอดการเชื่อมต่อจากเครื่องในพื้นที่ไปยังเซสชันการคำนวณ คุณสามารถ
-ระบุพอร์ต (9922) ที่จะใช้บนเครื่องในพื้นที่ได้ด้วยตัวเลือก b</p>
-<div data-bai-block="40" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> ibnFmWim-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span>
-<span class="line output-line">∙ A local proxy to the application &quot;sshd&quot; provided by the session &quot;ibnFmWim-session&quot; is available at:</span>
-<span class="line output-line">tcp://127.0.0.1:9922</span></code></pre></div>
-<p data-bai-block="41">เปิดหน้าต่างเทอร์มินัลใหม่บนเครื่องในพื้นที่ของคุณ แล้วใช้คีย์ส่วนตัวของคีย์แพร์
-ที่คุณลงทะเบียนไว้ใน<a href="./my_account.html#user-ssh-keypair-management">การจัดการคู่คีย์ SSH</a>
-เพื่อ SSH ดังต่อไปนี้ เนื่องจากคุณเริ่มต้นพร็อกซี
-ในพื้นที่บนพอร์ต 9922 ที่อยู่การเชื่อมต่อควรเป็น 127.0.0.1 และพอร์ต
-ควรเป็น 9922 ใช้บัญชีผู้ใช้ <code>work</code> สำหรับการเชื่อมต่อ</p>
-<div data-bai-block="42" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">work@127.0.0.1</span></span>
-<span class="line output-line">Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.</span>
-<span class="line output-line">work@</span></code></pre></div>
-<p data-bai-block="43">ในทำนองเดียวกัน คุณสามารถใช้คำสั่ง <code>scp</code> เพื่อคัดลอกไฟล์ได้ ในกรณีนี้ คุณ
-ควรคัดลอกไฟล์ไปยังโฟลเดอร์ที่เมานต์ภายในเซสชันการคำนวณ เพื่อ
-รักษาไฟล์ไว้แม้หลังจากที่เซสชันสิ้นสุดลงแล้ว</p>
-<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span>
-<span class="line output-line">Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.</span>
-<span class="line output-line">test_file.xlsx</span></code></pre></div>
-<p data-bai-block="45">เมื่องานทั้งหมดเสร็จสิ้นแล้ว กด <code>Ctrl-C</code> บนเทอร์มินัลแรกเพื่อ
-ยกเลิกบริการพร็อกซีในพื้นที่</p>
+<h2 data-bai-block="18" id="ssh_client_package-เชอมตอกบเซสชน">เชื่อมต่อกับเซสชัน<a class="hash-link" href="#ssh_client_package-เชอมตอกบเซสชน" aria-label="Direct link to เชื่อมต่อกับเซสชัน">#</a></h2>
+<p data-bai-block="19">ต้องใช้ชื่อของเซสชันที่กำลังทำงาน ในตัวอย่างต่อไปนี้คือ <code>my-session</code> ดูชื่อได้ในหน้า <strong>เซสชัน</strong> หากต้องการเก็บไฟล์ที่คัดลอก ให้เริ่มเซสชันพร้อม<a href="./sessions_all.html#data-and-storage">โฟลเดอร์ที่เมานต์ไว้</a></p>
+<p data-bai-block="20">หากต้องการเปิดเชลล์ในเซสชัน ให้รันคำสั่งนี้ ใช้ได้แม้ไม่ได้ลงทะเบียนคีย์</p>
+<div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span></span></code></pre></div>
+<p data-bai-block="22">หากลงทะเบียนคีย์สาธารณะไว้ใน<a href="./my_account.html#user-ssh-keypair-management">การตั้งค่าผู้ใช้</a>แล้ว ให้เพิ่มพาธของคีย์ส่วนตัว</p>
+<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span></span></code></pre></div>
+<p><a id="use-your-own-ssh-and-scp-commands"></a></p>
+<h3 data-bai-block="24" id="ssh_client_package-ใชคำสง-ssh-และ-scp-ของคณเอง">ใช้คำสั่ง SSH และ SCP ของคุณเอง<a class="hash-link" href="#ssh_client_package-ใชคำสง-ssh-และ-scp-ของคณเอง" aria-label="Direct link to ใช้คำสั่ง SSH และ SCP ของคุณเอง">#</a></h3>
+<p data-bai-block="25">คีย์ส่วนตัวต้องเป็นคู่กับคีย์สาธารณะที่ลงทะเบียนไว้ใน<a href="./my_account.html#user-ssh-keypair-management">การตั้งค่าผู้ใช้</a> ลงทะเบียนคีย์ก่อนเริ่มเซสชัน</p>
+<ol>
+<li data-bai-block="26"><p>เปิดอุโมงค์ไปยังเซสชันที่พอร์ต 9922 ของคอมพิวเตอร์ แล้วปล่อยให้ทำงานต่อไป</p>
+<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> my-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span></code></pre></div>
+</li>
+<li data-bai-block="28"><p>ในเทอร์มินัลอีกหน้าต่างหนึ่ง เชื่อมต่อกับพอร์ตนั้นด้วยผู้ใช้ <code>work</code></p>
+<div data-bai-block="29" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  work@127.0.0.1</span></span></code></pre></div>
+</li>
+<li data-bai-block="30"><p>หากต้องการคัดลอกไฟล์ไปยังโฟลเดอร์ที่เมานต์ไว้ ให้ใช้ <code>scp</code> กับพอร์ตเดียวกัน โดยแทนที่ <code>myfolder</code> ด้วยชื่อโฟลเดอร์ของคุณ</p>
+<div data-bai-block="31" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span></code></pre></div>
+</li>
+<li data-bai-block="32"><p>เมื่อใช้เสร็จแล้ว กด <code>Ctrl+C</code> ในเทอร์มินัลแรกเพื่อปิดอุโมงค์</p>
+</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -306,7 +235,7 @@
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./sftp_to_container.html">
         <div class="pagination-nav__sublabel">ก่อนหน้า</div>
-        <div class="pagination-nav__label">&laquo; การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ</div>
+        <div class="pagination-nav__label">&laquo; การเชื่อมต่อ SSH / SFTP</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./cluster_session.html">
         <div class="pagination-nav__sublabel">ถัดไป</div>
@@ -319,11 +248,12 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%E0%B9%80%E0%B8%95%E0%B8%A3%E0%B8%A2%E0%B8%A1%E0%B9%81%E0%B8%9E%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%88-backendai-client" data-toc-target="ssh_client_package-เตรยมแพกเกจ-backendai-client">เตรียมแพ็กเกจ Backend.AI Client</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-%E0%B9%80%E0%B8%95%E0%B8%A3%E0%B8%A2%E0%B8%A1%E0%B8%94%E0%B8%A7%E0%B8%A2%E0%B8%AD%E0%B8%A1%E0%B9%80%E0%B8%A1%E0%B8%88-docker" data-toc-target="ssh_client_package-เตรยมดวยอมเมจ-docker">เตรียมด้วยอิมเมจ Docker</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-%E0%B9%80%E0%B8%95%E0%B8%A3%E0%B8%A2%E0%B8%A1%E0%B9%82%E0%B8%94%E0%B8%A2%E0%B8%95%E0%B8%A3%E0%B8%87%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B9%82%E0%B8%AE%E0%B8%AA%E0%B8%95%E0%B8%94%E0%B8%A7%E0%B8%A2%E0%B8%AA%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B9%81%E0%B8%A7%E0%B8%94%E0%B8%A5%E0%B8%AD%E0%B8%A1%E0%B9%80%E0%B8%AA%E0%B8%A1%E0%B8%AD%E0%B8%99-python" data-toc-target="ssh_client_package-เตรยมโดยตรงจากโฮสตดวยสภาพแวดลอมเสมอน-python">เตรียมโดยตรงจากโฮสต์ด้วยสภาพแวดล้อมเสมือน Python</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD%E0%B9%80%E0%B8%8B%E0%B8%A3%E0%B8%9F%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%9A-cli" data-toc-target="ssh_client_package-การตงคาการเชอมตอเซรฟเวอรสำหรบ-cli">การตั้งค่าการเชื่อมต่อเซิร์ฟเวอร์สำหรับ CLI</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD-sshscp-%E0%B9%84%E0%B8%9B%E0%B8%A2%E0%B8%87%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93" data-toc-target="ssh_client_package-การเชอมตอ-sshscp-ไปยงเซสชนการคำนวณ">การเชื่อมต่อ SSH/SCP ไปยังเซสชันการคำนวณ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B9%84%E0%B8%84%E0%B8%A5%E0%B9%80%E0%B8%AD%E0%B8%99%E0%B8%95" data-toc-target="ssh_client_package-ตดตงไคลเอนต">ติดตั้งไคลเอนต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-%E0%B8%95%E0%B8%94%E0%B8%95%E0%B8%87%E0%B8%94%E0%B8%A7%E0%B8%A2-pip" data-toc-target="ssh_client_package-ตดตงดวย-pip">ติดตั้งด้วย pip</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-%E0%B8%A3%E0%B8%99%E0%B8%94%E0%B8%A7%E0%B8%A2-docker" data-toc-target="ssh_client_package-รนดวย-docker">รันด้วย Docker</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%AA%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A" data-toc-target="ssh_client_package-เขาสระบบ">เข้าสู่ระบบ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD%E0%B8%81%E0%B8%9A%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99" data-toc-target="ssh_client_package-เชอมตอกบเซสชน">เชื่อมต่อกับเซสชัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-%E0%B9%83%E0%B8%8A%E0%B8%84%E0%B8%B3%E0%B8%AA%E0%B8%87-ssh-%E0%B9%81%E0%B8%A5%E0%B8%B0-scp-%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%93%E0%B9%80%E0%B8%AD%E0%B8%87" data-toc-target="ssh_client_package-ใชคำสง-ssh-และ-scp-ของคณเอง">ใช้คำสั่ง SSH และ SCP ของคุณเอง</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

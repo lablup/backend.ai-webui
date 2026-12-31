@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -156,7 +156,7 @@
       <li><a class="doc-tree__link" href="./admin_resources.html">에이전트와 자원 그룹</a></li>
       <li><a class="doc-tree__link" href="./admin_storage.html">스토리지 호스트와 쿼터</a></li>
       <li><a class="doc-tree__link" href="./admin_maintenance.html">관리</a></li>
-      <li><a class="doc-tree__link" href="./admin_diagnostics.html">진단과 시스템 정보</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">진단과 정보</a></li>
     </ul>
     <p class="doc-tree__heading" id="doc-tree-group-3">시스템</p>
     <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
@@ -186,9 +186,9 @@
 <a id="prometheus-preset-list-and-filter"></a>
 <a id="prometheus-preset-column-settings"></a></p>
 <h1 data-bai-block="0" id="admin_prometheus_presets-프로메테우스-프리셋">프로메테우스 프리셋<a class="hash-link" href="#admin_prometheus_presets-프로메테우스-프리셋" aria-label="Direct link to 프로메테우스 프리셋">#</a></h1>
-<p data-bai-block="1">프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 <a href="#auto-scaling-rules">오토스케일링 규칙</a>에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 <strong>배포</strong>를 열고 <strong>프로메테우스 프리셋</strong> 탭을 선택합니다.</p>
+<p data-bai-block="1">프로메테우스 프리셋이 있으면 쿼리를 다시 쓰지 않고도 <a href="./deployment_manage.html#auto-scaling-rules">오토스케일링 규칙</a>에서 프로메테우스의 메트릭을 쓸 수 있습니다. 프리셋은 슈퍼 관리자가 정의합니다. 관리자 콘솔에서 <strong>배포</strong>를 열고 <strong>프로메테우스 프리셋</strong> 탭을 선택합니다.</p>
 <p data-bai-block="2"><a href="./admin_menu.html#admin-dashboard">관리자 대시보드</a>의 <strong>노드별 GPU 사용률</strong> 카드도 이런 프리셋에서 데이터를 읽습니다. 맞는 프리셋이 없으면 카드에서 바로 만들 수 있습니다.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>그림 42.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1736" /><figcaption>그림 42.1</figcaption></figure>
 </p>
 <p data-bai-block="4">프로메테우스에서 쿼리를 직접 실행해 보려면 <strong>쿼리 템플릿</strong> 열에서 복사하고, <code>${{labels}}</code> 같은 <a href="#prometheus-preset-create">자리 표시자</a>를 값으로 바꿉니다.</p>
 <p><a id="prometheus-preset-create"></a></p>

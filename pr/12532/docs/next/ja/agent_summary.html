@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="リソース概要ページでは、プロジェクトで利用できるコンピュートエージェント（エージェントノード）と、各エージェントのリソース割り当て状況を読み取り専用で確認できます。コンピュートセッションを作成する前に、CPU、メモリ、アクセラレータの残り容量を確認するために使用します。" />
+  <meta name="description" content="セッションを開始する前に、エージェントごとに空いているCPU、メモリ、アクセラレータの量を確認できます。エージェントは、セッションを実行するサーバーです。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/agent_summary.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="リソース概要" />
-  <meta property="og:description" content="リソース概要ページでは、プロジェクトで利用できるコンピュートエージェント（エージェントノード）と、各エージェントのリソース割り当て状況を読み取り専用で確認できます。コンピュートセッションを作成する前に、CPU、メモリ、アクセラレータの残り容量を確認するために使用します。" />
+  <meta property="og:description" content="セッションを開始する前に、エージェントごとに空いているCPU、メモリ、アクセラレータの量を確認できます。エージェントは、セッションを実行するサーバーです。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/agent_summary.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="リソース概要" />
-  <meta name="twitter:description" content="リソース概要ページでは、プロジェクトで利用できるコンピュートエージェント（エージェントノード）と、各エージェントのリソース割り当て状況を読み取り専用で確認できます。コンピュートセッションを作成する前に、CPU、メモリ、アクセラレータの残り容量を確認するために使用します。" />
+  <meta name="twitter:description" content="セッションを開始する前に、エージェントごとに空いているCPU、メモリ、アクセラレータの量を確認できます。エージェントは、セッションを実行するサーバーです。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース概要","inLanguage":"ja","description":"リソース概要ページでは、プロジェクトで利用できるコンピュートエージェント（エージェントノード）と、各エージェントのリソース割り当て状況を読み取り専用で確認できます。コンピュートセッションを作成する前に、CPU、メモリ、アクセラレータの残り容量を確認するために使用します。","dateModified":"2026-12-28T05:27:09.000Z","url":"https://webui.docs.backend.ai/next/ja/agent_summary.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソース概要","inLanguage":"ja","description":"セッションを開始する前に、エージェントごとに空いているCPU、メモリ、アクセラレータの量を確認できます。エージェントは、セッションを実行するサーバーです。","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ja/agent_summary.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/agent_summary.html" />
   <link rel="alternate" hreflang="en" href="../en/agent_summary.html" />
   <link rel="alternate" hreflang="ja" href="../ja/agent_summary.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,20 +126,20 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">コンピュートセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">セッションページ</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">新規セッション開始</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">セッション</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">セッション内のアプリ</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">コンピュートセッションへのSFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「コンピュートセッションへのSFTP接続」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「SSH / SFTP接続」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッションの回収</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッション</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">利用環境</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
-      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの分割とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの共有とスケジューリング</a></li>
       <li><a class="doc-tree__link" href="./agent_summary.html" aria-current="page">リソース概要</a></li>
       <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
     </nav>
@@ -159,48 +159,29 @@
 </nav>
     <section class="chapter" id="chapter-agent_summary">
 <h1 data-bai-block="0" id="agent_summary-リソース概要">リソース概要<a class="hash-link" href="#agent_summary-リソース概要" aria-label="Direct link to リソース概要">#</a></h1>
-<p data-bai-block="1">リソース概要ページでは、プロジェクトで利用できるコンピュート<strong>エージェント</strong>（エージェントノード）と、各エージェントのリソース割り当て状況を読み取り専用で確認できます。コンピュートセッションを作成する前に、CPU、メモリ、アクセラレータの残り容量を確認するために使用します。</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/agent_summary.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.1</figcaption></figure>
+<p data-bai-block="1">セッションを開始する前に、エージェントごとに空いているCPU、メモリ、アクセラレータの量を確認できます。エージェントは、セッションを実行するサーバーです。</p>
+<p data-bai-block="2">このページは、最初は表示されません。サイドバーに<strong>リソース概要</strong>がない場合は、<a href="./admin_system_settings.html#system-settings">システム設定</a>の<strong>エージェントを非表示</strong>をオフにするよう、管理者に依頼してください。ページはあるのに一覧が空のままの場合は、サーバーの設定で、エージェントがユーザーに表示されないようになっている可能性があります。管理者に確認してください。</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/agent_summary.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.1</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="3" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="4">サーバーの設定によっては、リソース概要機能が利用できない場合があります。その場合は、システムの管理者にお問い合わせください。</p>
-</div></div>
-
-
-<h2 data-bai-block="5" id="agent_summary-列">列<a class="hash-link" href="#agent_summary-列" aria-label="Direct link to 列">#</a></h2>
-<p data-bai-block="6">エージェントリストには次の列が表示されます。</p>
-<ul>
-<li data-bai-block="7"><strong>ID</strong>: エージェントの一意の識別子です。</li>
-<li data-bai-block="8"><strong>アーキテクチャ</strong>: エージェントの CPU アーキテクチャです（例: <code>x86_64</code>）。</li>
-<li data-bai-block="9"><strong>割り当て情報</strong>: エージェントの各リソーススロットの使用中の容量と利用可能な容量を、使用率のプログレスバーとともに表示します。<ul>
-<li data-bai-block="10">CPU はコア数、メモリは GiB 単位で表示され、エージェントに搭載されているアクセラレータ（GPU や fGPU など）は追加のスロットとして表示されます。</li>
-<li data-bai-block="11">使用率が 80% を超えると、プログレスバーが赤色で表示されます。</li>
-</ul>
-</li>
-<li data-bai-block="12"><strong>リソースグループ</strong>: エージェントが属するリソースグループです。</li>
-<li data-bai-block="13"><strong>スケジューリング可能かどうか</strong>: エージェントが新しいセッションを受け入れられるかどうかです。チェックアイコンはスケジューリング可能であることを、淡色表示のマイナスアイコンは不可であることを示します。</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="14" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="15">SFTP 専用のリソースグループに属するエージェントは、このリストから自動的に除外されるため、ストレージ専用のエージェントはここには表示されません。</p>
-</div></div>
-
+<p data-bai-block="4">一覧には、自分が使えるエージェントが表示されます。現在のプロジェクトのファイル転送専用のエージェントは除かれます。停止したエージェントを見るには、<strong>終了しました</strong>を選択します。接続が切れたエージェントは、どちらの一覧にも表示されません。</p>
+<p><a id="columns"></a></p>
+<h2 data-bai-block="5" id="agent_summary-リソースが空いているエージェントを探す">リソースが空いているエージェントを探す<a class="hash-link" href="#agent_summary-リソースが空いているエージェントを探す" aria-label="Direct link to リソースが空いているエージェントを探す">#</a></h2>
+<ol>
+<li data-bai-block="6"><strong>割り当て情報</strong>を見ます。リソースごとに、セッションに割り当て済みの量が表示されます。80%を超えるとバーが赤くなりますが、残りのリソースは使えます。</li>
+<li data-bai-block="7"><strong>スケジューリング可能かどうか</strong>にチェックマークがあることを確認します。チェックマークがないエージェントでは、新しいセッションは開始されません。</li>
+<li data-bai-block="8">エージェントの<strong>リソースグループ</strong>を確認し、<a href="./sessions_all.html#start-a-new-session">セッションを開始する</a>ときに選択します。ランチャーに表示されない場合、そのグループは自分の別のプロジェクトのものです。先にプロジェクトを切り替えてください。グループの中のエージェントはスケジューラが選ぶため、セッションが別のエージェントで実行されることもあります。</li>
+</ol>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/agent_summary/agent_summary.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./resource_sharing.html">
         <div class="pagination-nav__sublabel">前へ</div>
-        <div class="pagination-nav__label">&laquo; GPUの分割とスケジューリング</div>
+        <div class="pagination-nav__label">&laquo; GPUの共有とスケジューリング</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./statistics.html">
         <div class="pagination-nav__sublabel">次へ</div>
@@ -213,7 +194,7 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#agent_summary-%E5%88%97" data-toc-target="agent_summary-列">列</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#agent_summary-%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%81%8C%E7%A9%BA%E3%81%84%E3%81%A6%E3%81%84%E3%82%8B%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%82%92%E6%8E%A2%E3%81%99" data-toc-target="agent_summary-リソースが空いているエージェントを探す">リソースが空いているエージェントを探す</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -263,5 +244,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"agent_summary-列":"#columns"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

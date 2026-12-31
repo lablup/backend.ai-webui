@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI provides variaous pre-built ML and HPC kernel images." />
+  <meta name="description" content="See which accelerators and features Backend.AI supports, and find the documents about the server and the Python client." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/appendix.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Appendix" />
-  <meta property="og:description" content="Backend.AI provides variaous pre-built ML and HPC kernel images." />
+  <meta property="og:description" content="See which accelerators and features Backend.AI supports, and find the documents about the server and the Python client." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/appendix.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Appendix" />
-  <meta name="twitter:description" content="Backend.AI provides variaous pre-built ML and HPC kernel images." />
+  <meta name="twitter:description" content="See which accelerators and features Backend.AI supports, and find the documents about the server and the Python client." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Appendix","inLanguage":"en","description":"Backend.AI provides variaous pre-built ML and HPC kernel images.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/appendix.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Appendix","inLanguage":"en","description":"See which accelerators and features Backend.AI supports, and find the documents about the server and the Python client.","dateModified":"2026-12-31T01:55:26.000Z","url":"https://webui.docs.backend.ai/next/en/appendix.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/appendix.html" />
   <link rel="alternate" hreflang="en" href="../en/appendix.html" />
   <link rel="alternate" hreflang="ja" href="../ja/appendix.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -129,8 +129,7 @@
       <ul class="doc-tree"><li><a class="doc-tree__link" href="./trouble_shooting.html">Troubleshooting</a></li>
       <li><a class="doc-tree__link" href="./appendix.html" aria-current="page">Appendix</a></li>
       <li><a class="doc-tree__link" href="./license_agreement.html">License Agreement</a></li>
-      <li><a class="doc-tree__link" href="./disclaimer.html">Disclaimer</a></li>
-      <li><a class="doc-tree__link" href="./references.html">References</a></li></ul>
+      <li><a class="doc-tree__link" href="./disclaimer.html">Disclaimer</a></li></ul>
     </nav>
   </div>
 </aside>
@@ -148,295 +147,230 @@
 </nav>
     <section class="chapter" id="chapter-appendix">
 <h1 data-bai-block="0" id="appendix-appendix">Appendix<a class="hash-link" href="#appendix-appendix" aria-label="Direct link to Appendix">#</a></h1>
-<p><a id="multi-version-machine-learning-container-support"></a></p>
-<h2 data-bai-block="1" id="appendix-multi-version-machine-learning-container-support">Multi-version machine learning container support<a class="hash-link" href="#appendix-multi-version-machine-learning-container-support" aria-label="Direct link to Multi-version machine learning container support">#</a></h2>
-<p data-bai-block="2">Backend.AI provides variaous pre-built ML and HPC kernel images. Therefore,
-users can immediately utilize major libraries and packages without having to
-install packages by themselves. Here, we&#39;ll walk through an example that takes
-advantage of multiple versions of the multiple ML library immediately.</p>
-<p data-bai-block="3">Go to the Sessions page and open the session launch dialog. There may be various
-kernel images depending on the installation settings.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/various_kernel_images.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="930" /><figcaption>Figure 54.1</figcaption></figure>
-</p>
-<p data-bai-block="5">Here, let&#39;s select the TensorFlow 2.3 environment and created a session.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/session_launch_dialog_tf23.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="798" /><figcaption>Figure 54.2</figcaption></figure>
-</p>
-<p data-bai-block="7">Open the web terminal of the created session and run the following Python
-command. You can see that TensorFlow 2.3 version is installed.</p>
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/tf23_version_print.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3806" height="530" /><figcaption>Figure 54.3</figcaption></figure>
-</p>
-<p data-bai-block="9">This time, let&#39;s select the TensorFlow 1.15 environment to create a compute
-session. If resources are insufficient, delete the previous session.</p>
-<p><figure data-bai-block="10" class="doc-figure"><img src="./images/session_launch_dialog_tf115.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="798" /><figcaption>Figure 54.4</figcaption></figure>
-</p>
-<p data-bai-block="11">Open the web terminal of the created session and run the same Python command as
-before. You can see that TensorFlow 1.15(.4) version is installed.</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/tf115_version_print.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2522" height="470" /><figcaption>Figure 54.5</figcaption></figure>
-</p>
-<p data-bai-block="13">Finally, create a compute session using PyTorch version 1.9.</p>
-<p><figure data-bai-block="14" class="doc-figure"><img src="./images/session_launch_dialog_pytorch17.webp" alt="" class="doc-image" style="width:740px" loading="lazy" decoding="async" width="1480" height="890" /><figcaption>Figure 54.6</figcaption></figure>
-</p>
-<p data-bai-block="15">Open the web terminal of the created session and run the following Python
-command. You can see that PyTorch 1.9 version is installed.</p>
-<p><figure data-bai-block="16" class="doc-figure"><img src="./images/pytorch17_version_print.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2852" height="552" /><figcaption>Figure 54.7</figcaption></figure>
-</p>
-<p data-bai-block="17">Like this, you can utilize various versions of major libraries such as
-TensorFlow and PyTorch through Backend.AI without unnecessary effort to install them.</p>
-<p><a id="backend-ai-server-installation-guide"></a></p>
-<h2 data-bai-block="18" id="appendix-backendai-server-installation-guide">Backend.AI server installation guide<a class="hash-link" href="#appendix-backendai-server-installation-guide" aria-label="Direct link to Backend.AI server installation guide">#</a></h2>
-<p data-bai-block="19">For Backend.AI Server daemons/services, following hardware specification should be met. For
-optimal performance, just double the amount of each resources.</p>
-<ul>
-<li data-bai-block="20">Manager: 2 cores, 4 GiB memory</li>
-<li data-bai-block="21">Agent: 4 cores, 32 GiB memory, NVIDIA GPU (for GPU workload), &gt; 512 GiB SSD</li>
-<li data-bai-block="22">Webserver: 2 cores, 4 GiB memory</li>
-<li data-bai-block="23">App Proxy: 2 cores, 4 GiB memory</li>
-<li data-bai-block="24">PostgreSQL DB: 2 cores, 4 GiB memory</li>
-<li data-bai-block="25">Redis: 1 core, 2 GiB memory</li>
-<li data-bai-block="26">Etcd: 1 core, 2 GiB memory</li>
-</ul>
-<p data-bai-block="27">The essential host dependent packages that must be pre-installed before installing
-each service are:</p>
-<ul>
-<li data-bai-block="28">WebUI: Operating system that can run the latest browsers (Windows, Mac
-OS, Ubuntu, etc.)</li>
-<li data-bai-block="29">Manager: Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)</li>
-<li data-bai-block="30">Agent: docker (≥19.03), CUDA/CUDA Toolkit (≥8, 11 recommend),
-nvidia-docker v2, Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)</li>
-<li data-bai-block="31">Webserver: Python (≥3.8), pyenv/pyenv-virtualenv (≥1.2)</li>
-<li data-bai-block="32">App Proxy: docker (≥19.03), docker-compose (≥1.24)</li>
-<li data-bai-block="33">PostgreSQL DB: docker (≥19.03), docker-compose (≥1.24)</li>
-<li data-bai-block="34">Redis: docker (≥19.03), docker-compose (≥1.24)</li>
-<li data-bai-block="35">Etcd: docker (≥19.03), docker-compose (≥1.24)</li>
-</ul>
-<p data-bai-block="36">For Enterprise version, Backend.AI server daemons are installed by Lablup support team and following materials/services are provided after initial installation:</p>
-<ul>
-<li data-bai-block="37">DVD 1 (includes Backend.AI packages)</li>
-<li data-bai-block="38">User GUI Guide manual</li>
-<li data-bai-block="39">Admin GUI Guide manual</li>
-<li data-bai-block="40">Installation report</li>
-<li data-bai-block="41">First-time user/admin on-site tutorial (3-5 hours)</li>
-</ul>
-<p data-bai-block="42">Product maintenance and support information: the commercial contract includes a
-monthly/annual subscription fee for the Enterprise version by default. Initial
-user/administrator training (1-2 times) and wired/wireless customer support
-services are provided for about 2 weeks after initial installation, minor
-release updater support and customer support services through online channels
-are provided for 3-6 months. Maintenance and support services provided
-afterwards may have different details depending on the terms of the contract.</p>
+<p data-bai-block="1">See which accelerators and features Backend.AI supports, and find the documents about the server and the Python client.</p>
 <p><a id="backend-ai-feature-details"></a></p>
-<h2 data-bai-block="43" id="appendix-backendai-feature-details">Backend.AI feature details<a class="hash-link" href="#appendix-backendai-feature-details" aria-label="Direct link to Backend.AI feature details">#</a></h2>
-<p data-bai-block="44"><strong>Accelerator Support</strong></p>
+<h2 data-bai-block="2" id="appendix-backendai-feature-details">Backend.AI feature details<a class="hash-link" href="#appendix-backendai-feature-details" aria-label="Direct link to Backend.AI feature details">#</a></h2>
+<p data-bai-block="3">Features marked (Enterprise) are only in the Enterprise edition.</p>
+<p data-bai-block="4"><strong>Accelerator Support</strong></p>
 <table>
 <thead>
-<tr data-bai-block="45">
+<tr data-bai-block="5">
 <th>Category</th>
 <th>Minimum</th>
 <th>Dedicated features</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="46">
+<tbody><tr data-bai-block="6">
 <td>AMD</td>
 <td>MI250X or later</td>
 <td></td>
 </tr>
-<tr data-bai-block="47">
+<tr data-bai-block="7">
 <td>Furiosa</td>
 <td>Warboy / RNGD</td>
 <td></td>
 </tr>
-<tr data-bai-block="48">
+<tr data-bai-block="8">
 <td>Google</td>
 <td>TPU</td>
 <td></td>
 </tr>
-<tr data-bai-block="49">
+<tr data-bai-block="9">
 <td>Graphcore</td>
 <td>IPU</td>
 <td></td>
 </tr>
-<tr data-bai-block="50">
+<tr data-bai-block="10">
 <td>Groq</td>
 <td>Groqcard</td>
 <td></td>
 </tr>
-<tr data-bai-block="51">
+<tr data-bai-block="11">
 <td>HyperAccel</td>
 <td>LPU</td>
 <td></td>
 </tr>
-<tr data-bai-block="52">
+<tr data-bai-block="12">
 <td>Intel</td>
 <td>Gaudi 2 and 3</td>
 <td>Memory usage based automatic idle resource reclamation</td>
 </tr>
-<tr data-bai-block="53">
+<tr data-bai-block="13">
 <td>NVIDIA support</td>
 <td>CUDA compute capability 7.5 or later<br>- Model inference: NVIDIA Hopper or later (depending on the target quantization)<br>- Model training: NVIDIA Ampere or later</td>
 <td>(Enterprise) Fractional GPU virtualization and sharing for containers<br>Container-level multi GPU<br>Multiple CUDA library version support<br>GPUDirect storage support<br>NGC (NVIDIA GPU Cloud) image integration<br>GPU-GPU Network auto configuration</td>
 </tr>
-<tr data-bai-block="54">
+<tr data-bai-block="14">
 <td>Rebellions</td>
 <td>ATOM / ATOM+ / ATOM-Max</td>
 <td></td>
 </tr>
-<tr data-bai-block="55">
+<tr data-bai-block="15">
 <td>Sapeon</td>
 <td>X220 / X330</td>
 <td></td>
 </tr>
-<tr data-bai-block="56">
+<tr data-bai-block="16">
 <td>Tenstorrent</td>
 <td>Wormhole</td>
 <td></td>
 </tr>
 </tbody></table>
-<p data-bai-block="57"><strong>Other Features</strong></p>
+<p data-bai-block="17"><strong>Other Features</strong></p>
 <table>
 <thead>
-<tr data-bai-block="58">
+<tr data-bai-block="18">
 <th>Category</th>
 <th>Feature</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="59">
+<tbody><tr data-bai-block="19">
 <td>Scaling</td>
 <td>On-premise installation on both bare-metal / VM</td>
 </tr>
-<tr data-bai-block="60">
+<tr data-bai-block="20">
 <td></td>
 <td>Hybrid cloud (on-premise + cloud)</td>
 </tr>
-<tr data-bai-block="61">
+<tr data-bai-block="21">
 <td></td>
 <td>Polycloud (multi-cloud federation)</td>
 </tr>
-<tr data-bai-block="62">
+<tr data-bai-block="22">
 <td>Scheduling</td>
 <td>Unified scheduling &amp; monitoring with GUI admin</td>
 </tr>
-<tr data-bai-block="63">
+<tr data-bai-block="23">
 <td></td>
 <td>Per-user resource policy</td>
 </tr>
-<tr data-bai-block="64">
+<tr data-bai-block="24">
 <td></td>
 <td>Per-keypair resource policy</td>
 </tr>
-<tr data-bai-block="65">
+<tr data-bai-block="25">
 <td></td>
 <td>Per-project resource policy</td>
 </tr>
-<tr data-bai-block="66">
+<tr data-bai-block="26">
 <td></td>
 <td>Availability-slot based scheduling</td>
 </tr>
-<tr data-bai-block="67">
+<tr data-bai-block="27">
 <td></td>
 <td>(Enterprise) Utilization based resource management</td>
 </tr>
-<tr data-bai-block="68">
+<tr data-bai-block="28">
 <td>Cluster partitioning</td>
 <td>Resource groups by H/W spec and usage</td>
 </tr>
-<tr data-bai-block="69">
+<tr data-bai-block="29">
 <td></td>
 <td>(Enterprise) Access control of users to resource group</td>
 </tr>
-<tr data-bai-block="70">
+<tr data-bai-block="30">
 <td></td>
 <td>(Enterprise) Access control of project to resource group</td>
 </tr>
-<tr data-bai-block="71">
+<tr data-bai-block="31">
 <td>Security</td>
 <td>Sandboxing via hypervisor/container</td>
 </tr>
-<tr data-bai-block="72">
+<tr data-bai-block="32">
 <td></td>
 <td>Access logs for each user</td>
 </tr>
-<tr data-bai-block="73">
+<tr data-bai-block="33">
 <td></td>
 <td>Per session (container) logs</td>
 </tr>
-<tr data-bai-block="74">
+<tr data-bai-block="34">
 <td>UI / UX</td>
 <td>GUI web interface</td>
 </tr>
-<tr data-bai-block="75">
+<tr data-bai-block="35">
 <td></td>
 <td>(Enterprise) Admin GUI web interface</td>
 </tr>
-<tr data-bai-block="76">
+<tr data-bai-block="36">
 <td></td>
 <td>(Enterprise) MLOps pipeline web interface</td>
 </tr>
-<tr data-bai-block="77">
+<tr data-bai-block="37">
 <td>Data management</td>
 <td>EFS, NFS, SMB and distributed file system (CephFS, GlusterFS, HDFS, etc)</td>
 </tr>
-<tr data-bai-block="78">
+<tr data-bai-block="38">
 <td></td>
 <td>(Enterprise) Storage solution integration: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA</td>
 </tr>
-<tr data-bai-block="79">
+<tr data-bai-block="39">
 <td></td>
 <td>Fine-grained Access control to data by user/project</td>
 </tr>
-<tr data-bai-block="80">
+<tr data-bai-block="40">
 <td></td>
 <td>Per user/project based storage quota management*</td>
 </tr>
-<tr data-bai-block="81">
+<tr data-bai-block="41">
 <td>Developer support</td>
 <td>Universal programming languages (Python, C/C++, etc)</td>
 </tr>
-<tr data-bai-block="82">
+<tr data-bai-block="42">
 <td></td>
 <td>Interactive web apps (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio, etc)</td>
 </tr>
-<tr data-bai-block="83">
+<tr data-bai-block="43">
 <td></td>
 <td>Offering various type of computing sessions (Interactive, Batch, Inference)</td>
 </tr>
-<tr data-bai-block="84">
+<tr data-bai-block="44">
 <td>For data scientists</td>
 <td>User running multiple versions of libraries (e.g., TensorFlow, PyTorch)</td>
 </tr>
-<tr data-bai-block="85">
+<tr data-bai-block="45">
 <td></td>
 <td>Concurrent user of multiple versions of libraries</td>
 </tr>
-<tr data-bai-block="86">
+<tr data-bai-block="46">
 <td></td>
 <td>Periodic update of ML libraries</td>
 </tr>
-<tr data-bai-block="87">
+<tr data-bai-block="47">
 <td>Customer support (Enterprise)</td>
 <td>On-site installation (bare-metal / VM)</td>
 </tr>
-<tr data-bai-block="88">
+<tr data-bai-block="48">
 <td></td>
 <td>Configuration support (on-premise + cloud)</td>
 </tr>
-<tr data-bai-block="89">
+<tr data-bai-block="49">
 <td></td>
 <td>Admin / user training</td>
 </tr>
-<tr data-bai-block="90">
+<tr data-bai-block="50">
 <td></td>
 <td>Support for updating to latest version</td>
 </tr>
-<tr data-bai-block="91">
+<tr data-bai-block="51">
 <td></td>
 <td>Priority development and escalation</td>
 </tr>
-<tr data-bai-block="92">
+<tr data-bai-block="52">
 <td></td>
 <td>Customized container image / kernel or kernel repository</td>
 </tr>
 </tbody></table>
-<p data-bai-block="93">* ONLY Available on storage supports directory quota management</p>
+<p data-bai-block="53">* ONLY Available on storage supports directory quota management</p>
+<p><a id="backend-ai-server-installation-guide"></a></p>
+<h2 data-bai-block="54" id="appendix-install-a-backendai-server">Install a Backend.AI server<a class="hash-link" href="#appendix-install-a-backendai-server" aria-label="Direct link to Install a Backend.AI server">#</a></h2>
+<p data-bai-block="55">This manual is about the WebUI. To install and run the server, read the <a href="https://docs.backend.ai/en/latest/">Backend.AI documentation</a>.</p>
+<p><a id="references"></a></p>
+<h2 data-bai-block="56" id="appendix-references">References<a class="hash-link" href="#appendix-references" aria-label="Direct link to References">#</a></h2>
+<ul>
+<li data-bai-block="57"><a href="https://client-py.docs.backend.ai/en/latest/">Client SDK for Python</a>: using Backend.AI from Python and from the command line</li>
+<li data-bai-block="58"><a href="https://github.com/lablup/backend.ai-webui/releases">WebUI releases</a>: what changed in each version</li>
+</ul>
 
 </section>
     <div class="page-footer">
@@ -460,9 +394,9 @@ afterwards may have different details depending on the terms of the contract.</p
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-multi-version-machine-learning-container-support" data-toc-target="appendix-multi-version-machine-learning-container-support">Multi-version machine learning container support</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-backendai-server-installation-guide" data-toc-target="appendix-backendai-server-installation-guide">Backend.AI server installation guide</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-backendai-feature-details" data-toc-target="appendix-backendai-feature-details">Backend.AI feature details</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-install-a-backendai-server" data-toc-target="appendix-install-a-backendai-server">Install a Backend.AI server</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#appendix-references" data-toc-target="appendix-references">References</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -512,6 +446,6 @@ afterwards may have different details depending on the terms of the contract.</p
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"gpu-virtualization-and-fractional-gpu-allocation":"./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation","appendix-gpu-virtualization-and-fractional-gpu-allocation":"./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation","automated-job-scheduling":"./resource_sharing.html#automated-job-scheduling","appendix-automated-job-scheduling":"./resource_sharing.html#automated-job-scheduling","convert-a-compute-session-to-a-new-private-docker-image":"./my_environments.html#convert-a-compute-session-to-a-new-private-docker-image","appendix-convert-a-compute-session-to-a-new-private-docker-image":"./my_environments.html#convert-a-compute-session-to-a-new-private-docker-image","integration-examples":"./session_apps.html#integration-examples","appendix-integration-examples":"./session_apps.html#integration-examples","appendix-using-mlflow":"./session_apps.html#session_apps-using-mlflow"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"gpu-virtualization-and-fractional-gpu-allocation":"./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation","appendix-gpu-virtualization-and-fractional-gpu-allocation":"./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation","automated-job-scheduling":"./resource_sharing.html#automated-job-scheduling","appendix-automated-job-scheduling":"./resource_sharing.html#automated-job-scheduling","multi-version-machine-learning-container-support":"./sessions_all.html#environments-and-resource-allocation","appendix-multi-version-machine-learning-container-support":"./sessions_all.html#environments-and-resource-allocation","convert-a-compute-session-to-a-new-private-docker-image":"./my_environments.html#convert-a-compute-session-to-a-new-private-docker-image","appendix-convert-a-compute-session-to-a-new-private-docker-image":"./my_environments.html#convert-a-compute-session-to-a-new-private-docker-image","appendix-backendai-server-installation-guide":"#backend-ai-server-installation-guide","integration-examples":"./session_apps.html#integration-examples","appendix-integration-examples":"./session_apps.html#integration-examples","appendix-using-mlflow":"./session_apps.html#using-mlflow"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

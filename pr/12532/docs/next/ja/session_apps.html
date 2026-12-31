@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="既に実行中のコンピュートセッションを使用および管理する方法を見てみましょう。セッション詳細パネル右上の最初のアイコンをクリックすると、アプリランチャーが開き、そのセッションで利用可能なアプリサービスが表示されます。" />
+  <meta name="description" content="実行中のセッションのJupyter、ターミナルなどのアプリを、ブラウザで開けます。手元のコンピューターでの準備は不要です。コードは、セッションのパッケージとリソースを使ってセッションの中で実行されます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/session_apps.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="セッション内のアプリ" />
-  <meta property="og:description" content="既に実行中のコンピュートセッションを使用および管理する方法を見てみましょう。セッション詳細パネル右上の最初のアイコンをクリックすると、アプリランチャーが開き、そのセッションで利用可能なアプリサービスが表示されます。" />
+  <meta property="og:description" content="実行中のセッションのJupyter、ターミナルなどのアプリを、ブラウザで開けます。手元のコンピューターでの準備は不要です。コードは、セッションのパッケージとリソースを使ってセッションの中で実行されます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/session_apps.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="セッション内のアプリ" />
-  <meta name="twitter:description" content="既に実行中のコンピュートセッションを使用および管理する方法を見てみましょう。セッション詳細パネル右上の最初のアイコンをクリックすると、アプリランチャーが開き、そのセッションで利用可能なアプリサービスが表示されます。" />
+  <meta name="twitter:description" content="実行中のセッションのJupyter、ターミナルなどのアプリを、ブラウザで開けます。手元のコンピューターでの準備は不要です。コードは、セッションのパッケージとリソースを使ってセッションの中で実行されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション内のアプリ","inLanguage":"ja","description":"既に実行中のコンピュートセッションを使用および管理する方法を見てみましょう。セッション詳細パネル右上の最初のアイコンをクリックすると、アプリランチャーが開き、そのセッションで利用可能なアプリサービスが表示されます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッション内のアプリ","inLanguage":"ja","description":"実行中のセッションのJupyter、ターミナルなどのアプリを、ブラウザで開けます。手元のコンピューターでの準備は不要です。コードは、セッションのパッケージとリソースを使ってセッションの中で実行されます。","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ja/session_apps.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_apps.html" />
   <link rel="alternate" hreflang="en" href="../en/session_apps.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_apps.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,20 +126,20 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">コンピュートセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">セッションページ</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">新規セッション開始</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">セッション</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html" aria-current="page">セッション内のアプリ</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">コンピュートセッションへのSFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「コンピュートセッションへのSFTP接続」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「SSH / SFTP接続」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッションの回収</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッション</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">利用環境</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
-      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの分割とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの共有とスケジューリング</a></li>
       <li><a class="doc-tree__link" href="./agent_summary.html">リソース概要</a></li>
       <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
     </nav>
@@ -159,121 +159,126 @@
 </nav>
     <section class="chapter" id="chapter-session_apps">
 <h1 data-bai-block="0" id="session_apps-セッション内のアプリ">セッション内のアプリ<a class="hash-link" href="#session_apps-セッション内のアプリ" aria-label="Direct link to セッション内のアプリ">#</a></h1>
+<p data-bai-block="1">実行中のセッションのJupyter、ターミナルなどのアプリを、ブラウザで開けます。手元のコンピューターでの準備は不要です。コードは、セッションのパッケージとリソースを使ってセッションの中で実行されます。</p>
 <p><a id="use_session"></a></p>
-<h2 data-bai-block="1" id="session_apps-jupyter-notebookを使う">Jupyter Notebookを使う<a class="hash-link" href="#session_apps-jupyter-notebookを使う" aria-label="Direct link to Jupyter Notebookを使う">#</a></h2>
-<p data-bai-block="2">既に実行中のコンピュートセッションを使用および管理する方法を見てみましょう。セッション詳細パネル右上の最初のアイコンをクリックすると、アプリランチャーが開き、そのセッションで利用可能なアプリサービスが表示されます。</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/app_dialog.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1402" /><figcaption>図 11.1</figcaption></figure>
+<h2 data-bai-block="2" id="session_apps-アプリを開く">アプリを開く<a class="hash-link" href="#session_apps-アプリを開く" aria-label="Direct link to アプリを開く">#</a></h2>
+<p data-bai-block="3">アプリを開けるのは、実行中の自分のセッションだけです。アップロードセッションには、アプリのボタンがありません。</p>
+<ol>
+<li data-bai-block="4"><strong>セッション</strong>ページで、セッション名をクリックします。</li>
+<li data-bai-block="5">詳細パネルの右上にある最初のアイコン、<strong>アプリダイアログを見る</strong>をクリックします。アプリランチャーが開きます。</li>
+<li data-bai-block="6">アプリをクリックします。新しいタブで開きます。</li>
+</ol>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/app_dialog.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1402" /><figcaption>図 11.1</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="5">アプリアイコンの下には2つのチェックオプションがあります。それぞれを選択した状態でアプリを開くと、次の機能が適用されます。</p>
+<p data-bai-block="8">表示されるアプリは、セッションの環境によって異なります。<a href="./sessions_all.html#set-preopen-ports">事前開放ポート</a>として追加したポートは、アプリの下に表示されます。</p>
+<p data-bai-block="9">次のアプリには、もう1つ手順が必要です。</p>
+<ul>
+<li data-bai-block="10"><strong>TensorBoard</strong>では、ログのあるフォルダを入力します。<code>/home/work/logs</code>が候補として入っています。フォルダは先に作成しておく必要があります。セッションですでに動作しているTensorBoardは再起動されます。</li>
+<li data-bai-block="11"><strong>MLFlow UI</strong>と<strong>NNI Board</strong>は、ターミナルで起動してからでないと使えません。詳しくは<a href="#using-mlflow">MLFlowで実験を記録する</a>をご覧ください。</li>
+<li data-bai-block="12"><strong>SSH / SFTP</strong>、<strong>Visual Studio Code (Desktop)</strong>、VNC、RDPは、手元のコンピューターのプログラムを接続します。詳しくは<a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP接続</a>をご覧ください。</li>
+</ul>
+<p data-bai-block="13">ブラウザでは、管理者が<strong>TCP アプリを表示</strong>をオンにしている場合にだけ、<strong>SSH / SFTP</strong>と<strong>Visual Studio Code (Desktop)</strong> が表示されます。デスクトップアプリでは常に表示されます。</p>
 <p><a id="open-app-to-public"></a></p>
-<ul>
-<li data-bai-block="6">アプリを公開する: アプリを外部に公開します。基本的に、ターミナルやJupyter Notebookサービスなどの
-Webサービスは未認証と見なされるため、サービスURLを知っていても他のユーザーはアクセスできません。ただし、このオプションをチェックすると、サービスURL（およびポート番号）を知っている人なら誰でもアクセスして使用できるようになります。もちろん、ユーザーはサービスにアクセスするためのネットワーク経路を持っている必要があります。接続できる相手を制限するには、オプションの下の入力欄に、許可するクライアントIPアドレスまたはCIDR範囲をカンマまたはスペースで区切って入力します。</li>
-<li data-bai-block="7">優先ポートを試す: このオプションをチェックしない場合、WebサービスのポートはBackend.AIが事前に準備したポートプールからランダムに割り当てられます。このオプションをチェックして特定のポート番号を入力すると、入力したポート番号が最初に試行されます。ただし、ポートがポートプールにまったく存在しない、または他のサービスが既にそのポートを使用している可能性があるため、常に希望のポートが割り当てられる保証はありません。この場合、ポート番号はランダムに割り当てられます。ポート番号は1025～65534の範囲で指定する必要があります。</li>
-</ul>
-<p data-bai-block="8">システム構成によっては、これらのオプションが表示されない場合があります。</p>
-</div></div>
-
-
-<p data-bai-block="9">Jupyter Notebookをクリックしてみましょう。</p>
-<p><figure data-bai-block="10" class="doc-figure"><img src="./images/jupyter_app.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2420" height="582" /><figcaption>図 11.2</figcaption></figure>
-</p>
-<p data-bai-block="11">新しいウィンドウが開き、Jupyter Notebookが実行されていることが確認できます。このNotebookは実行中のコンピュートセッション内で作成されており、ボタンをクリックするだけで簡単に使用できます。また、コンピュートセッションが提供する言語環境とライブラリをそのまま使用できるため、別途パッケージをインストールする必要はありません。Jupyter Notebookの詳しい使い方については、Jupyter Notebookの公式ドキュメントを参照してください。</p>
-<p data-bai-block="12">右上の「NEW」ボタンをクリックして「Notebook for Backend.AI」を選択すると、ユーザーがコードを入力できるipynbウィンドウが表示されます。</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/backendai_notebook_menu.webp" alt="" class="doc-image" style="width:404px" loading="lazy" decoding="async" width="807" height="544" /><figcaption>図 11.3</figcaption></figure>
-</p>
-<p data-bai-block="14">このウィンドウでは、ユーザーはセッションが提供する環境を使用して、任意のコードを入力して実行できます。コードは、コンピュートセッションが実際に作成されているBackend.AIのノードで実行され、ローカルマシン上に別途環境を構成する必要はありません。</p>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/notebook_code_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2336" height="1178" /><figcaption>図 11.4</figcaption></figure>
-</p>
-<p data-bai-block="16">ウィンドウを閉じると、Notebookファイルエクスプローラーで<code>Untitled.ipynb</code>ファイルを確認できます。ここで作成されたファイルは、セッションが終了すると削除される点に注意してください。セッションが終了した後もファイルを保存する方法については、データとストレージフォルダセクションで説明しています。</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/untitled_ipynb_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="652" /><figcaption>図 11.5</figcaption></figure>
-</p>
-<h2 data-bai-block="18" id="session_apps-ウェブターミナルを使う">ウェブターミナルを使う<a class="hash-link" href="#session_apps-ウェブターミナルを使う" aria-label="Direct link to ウェブターミナルを使う">#</a></h2>
-<p data-bai-block="19">このセクションでは、ウェブターミナルの使用方法について説明します。ターミナルアイコン（2番目のボタン）をクリックすると、コンテナのttydアプリを使用できます。新しいウィンドウにターミナルが表示され、次の図のようにシェルコマンドを実行してコンピュートセッションにアクセスできます。コマンドに慣れている場合は、さまざまなLinuxコマンドを簡単に実行できます。Jupyter Notebookで作成した<code>Untitled.ipynb</code>ファイルが、<code>ls</code>コマンドでも一覧に表示されていることが確認できます。これは、両方のアプリが同じコンテナ環境で実行されていることを示しています。</p>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/session_terminal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2182" height="1062" /><figcaption>図 11.6</figcaption></figure>
-</p>
-<p data-bai-block="21">ここで作成したファイルは、Jupyter Notebookでもすぐに確認できます。逆に、Jupyter Notebookでファイルに加えた変更も、ターミナルからすぐに確認できます。これは、同じコンピュートセッション内で同じファイルを使用しているためです。</p>
-<p data-bai-block="22">このほかにも、コンピュートセッションが提供する実行環境の種類に応じて、TensorBoardやJupyter LabなどのWebベースのサービスを利用できます。</p>
-<h2 data-bai-block="23" id="session_apps-ウェブターミナルの高度な使い方">ウェブターミナルの高度な使い方<a class="hash-link" href="#session_apps-ウェブターミナルの高度な使い方" aria-label="Direct link to ウェブターミナルの高度な使い方">#</a></h2>
-<p data-bai-block="24">ウェブベースのターミナルには、内部的に<a href="https://github.com/tmux/tmux/wiki">tmux</a>というユーティリティが組み込まれています。tmuxは、1つのシェル内で複数のシェルウィンドウを開くことをサポートするターミナルマルチプレクサーで、複数のプログラムをフォアグラウンドで同時に実行できるようにします。tmuxのより強力な機能を活用したい場合は、tmuxの公式ドキュメントや、インターネット上のさまざまな使用例を参照してください。</p>
-<p data-bai-block="25">ここでは、いくつかのシンプルで便利な機能を紹介します。</p>
-<h3 data-bai-block="26" id="session_apps-ターミナルの内容をコピーする">ターミナルの内容をコピーする<a class="hash-link" href="#session_apps-ターミナルの内容をコピーする" aria-label="Direct link to ターミナルの内容をコピーする">#</a></h3>
-<p data-bai-block="27">tmuxには多くの便利な機能がありますが、初めて使用するユーザーにとっては少し戸惑うかもしれません。特に、tmuxは独自のクリップボードバッファを持っているため、ターミナルの内容をコピーする際、既定ではtmux内でしか貼り付けできないという問題が発生する場合があります。さらに、Webブラウザ内のtmuxにユーザーのシステムクリップボードを公開するのは難しく、ターミナルの内容をユーザーのコンピュータ上の他のプログラムにコピー＆ペーストすることはできません。いわゆる<code>Ctrl-C</code> / <code>Ctrl-V</code>はtmuxでは動作しません。</p>
-<p data-bai-block="28">ターミナルの内容をシステムのクリップボードにコピー＆ペーストする必要がある場合、ユーザーは一時的にtmuxのマウスサポートをオフにすることができます。まず、<code>Ctrl-B</code>キーを押してtmux制御モードに入ります。次に、<code>:set -g mouse off</code>と入力して
-<code>Enter</code>キーを押します（先頭のコロンも入力することに注意してください）。画面下部のステータスバーで、入力内容を確認できます。その後、ターミナルから必要なテキストをマウスでドラッグし、<code>Ctrl-C</code>または<code>Cmd-C</code>（マックの場合）を押して、ユーザーのコンピュータのクリップボードにコピーします。</p>
-<p data-bai-block="29">マウスサポートをオフにすると、マウスホイールでターミナルの前のページの内容をスクロールできません。この場合、ユーザーはマウスサポートを再度オンにすることができます。<code>Ctrl-B</code>を押し、今度は<code>:set -g mouse on</code>と入力します。これで、マウスホイールでスクロールして前のページの内容を確認できるようになります。</p>
-<p data-bai-block="30"><code>Ctrl-B</code>の後に<code>:set -g mouse off</code>または<code>:set -g mouse on</code>を覚えておくと、ウェブターミナルをより便利に使用できます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="31" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<h3 data-bai-block="14" id="session_apps-ほかの人がアプリを開けるようにする">ほかの人がアプリを開けるようにする<a class="hash-link" href="#session_apps-ほかの人がアプリを開けるようにする" aria-label="Direct link to ほかの人がアプリを開けるようにする">#</a></h3>
+<p data-bai-block="15">通常、セッションのアプリを開けるのは自分だけです。<strong>アプリを公開する</strong>が表示されるかどうかは、管理者の設定によります。デスクトップアプリには表示されません。</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="32"><code>Ctrl-B</code>はtmuxの既定の制御モードキーです。ユーザーのホームディレクトリにある<code>.tmux.conf</code>を修正して別の制御キーを設定している場合は、<code>Ctrl-B</code>の代わりに設定したキーの組み合わせを押してください。</p>
+<p data-bai-block="17">公開したアプリは、アドレスを知っていて、ネットワークで接続できる人なら誰でも使えます。セッションのファイルとターミナルも使えることになります。アドレスの入力欄を空のままにすると、すべてのIPアドレスが許可されます。公開したアプリを自分で閉じるには、セッションを終了するしかないため、終了してもよいセッションで公開してください。しばらく誰も使っていないWebアプリは、サーバーが閉じることもあります。</p>
 </div></div>
 
 
-<div class="admonition admonition-note">
-<div data-bai-block="33" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<ol>
+<li data-bai-block="18">アプリランチャーで<strong>アプリを公開する</strong>にチェックを入れます。</li>
+<li data-bai-block="19">許可するクライアントのIPアドレスまたは範囲を、<code>10.0.0.0/24</code>のように、カンマで区切って入力します。</li>
+<li data-bai-block="20">アプリをクリックし、開いたアプリのアドレスを相手に伝えます。アプリをすでに開いていた場合は、新しいアドレスが割り当てられます。公開されるのは、このアドレスだけです。</li>
+</ol>
+<p data-bai-block="21">公開をやめるには、セッションを終了します。このオプションなしでアプリを開き直しても、公開したアドレスは閉じません。</p>
+<h3 data-bai-block="22" id="session_apps-ポートを指定する">ポートを指定する<a class="hash-link" href="#session_apps-ポートを指定する" aria-label="Direct link to ポートを指定する">#</a></h3>
+<p data-bai-block="23">アプリには通常、ランダムなポートが割り当てられます。<strong>優先ポートを試す</strong>が表示されるかどうかは、管理者の設定によります。ポートを指定するには、アプリをクリックする前に<strong>優先ポートを試す</strong>にチェックを入れ、1025～65534のポートを入力します。そのポートが使用中の場合や、許可されていない場合、アプリは開きません。別のポートを試すか、<strong>優先ポートを試す</strong>のチェックを外してランダムなポートにします。</p>
+<p data-bai-block="24">ポートの指定が有効なのは、アプリを初めて開くときだけです。すでに開いているアプリのポートは変わりません。</p>
+<p><a id="use-jupyter-notebook"></a></p>
+<h2 data-bai-block="25" id="session_apps-jupyter-notebookでコードを書く">Jupyter Notebookでコードを書く<a class="hash-link" href="#session_apps-jupyter-notebookでコードを書く" aria-label="Direct link to Jupyter Notebookでコードを書く">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="26" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="34">ウィンドウズ環境では、次のショートカットを参照してください。</p>
-<ul>
-<li data-bai-block="35">コピー: <code>Shift</code>を押しながら、マウスの右ボタンをクリックしてドラッグします。</li>
-<li data-bai-block="36">ペースト: <code>Ctrl-Shift-V</code>を押します。</li>
-</ul>
+<p data-bai-block="27">新しいノートブックは、Jupyterで開いているフォルダに保存されます。それが<a href="./sessions_all.html#data-and-storage">マウントしたフォルダ</a>でない場合、ノートブックはセッションの終了時に削除されます。</p>
 </div></div>
 
 
-<h3 data-bai-block="37" id="session_apps-キーボードを使ってターミナルの履歴を確認する">キーボードを使ってターミナルの履歴を確認する<a class="hash-link" href="#session_apps-キーボードを使ってターミナルの履歴を確認する" aria-label="Direct link to キーボードを使ってターミナルの履歴を確認する">#</a></h3>
-<p data-bai-block="38">ターミナルの内容をコピーしながら、同時にターミナルの以前の内容を確認する方法もあります。キーボードを使って以前の内容を確認する方法です。まず<code>Ctrl-B</code>をクリックし、次に<code>Page Up</code>および/または<code>Page Down</code>キーを押します。検索モードを終了するには、<code>q</code>キーを押すだけです。この方法を使うと、マウスサポートがオフになっている場合でも、ターミナルの履歴内容を確認できます。</p>
+<ol>
+<li data-bai-block="28">アプリランチャーで<strong>Jupyter Notebook</strong>をクリックします。</li>
+<li data-bai-block="29">Jupyterのファイル一覧で、マウントしたフォルダを開きます。セッションを開始するときに選択したフォルダの名前で表示されます。</li>
+<li data-bai-block="30"><strong>New</strong>メニューを開き、セッションの環境を選択します。空のノートブックが開きます。</li>
+<li data-bai-block="31">コードを入力し、実行します。</li>
+</ol>
+<p><a id="use-web-terminal"></a></p>
+<h2 data-bai-block="32" id="session_apps-webターミナルを使う">Webターミナルを使う<a class="hash-link" href="#session_apps-webターミナルを使う" aria-label="Direct link to Webターミナルを使う">#</a></h2>
+<p data-bai-block="33">詳細パネルの右上の<strong>ターミナルアプリを起動する</strong>、またはアプリランチャーの<strong>Console</strong>をクリックします。ターミナルとJupyterでは、同じファイルを扱えます。ターミナルを共有したり、ポートを指定したりするには、<strong>Console</strong>を使います。</p>
+<p data-bai-block="34">ターミナルでは<a href="https://github.com/tmux/tmux/wiki">tmux</a>が動いているため、コピーやスクロールの方法が通常と異なります。</p>
+<p><a id="advanced-web-terminal-usage"></a>
+<a id="copy-terminal-contents"></a></p>
+<h3 data-bai-block="35" id="session_apps-ターミナルの文字をコピーする">ターミナルの文字をコピーする<a class="hash-link" href="#session_apps-ターミナルの文字をコピーする" aria-label="Direct link to ターミナルの文字をコピーする">#</a></h3>
+<p data-bai-block="36">コピーした文字は、tmuxの中にだけ保存されます。手元のコンピューターのクリップボードにコピーするには、先にtmuxのマウス機能をオフにします。</p>
+<ol>
+<li data-bai-block="37"><code>Ctrl+B</code>を押し、<code>:set -g mouse off</code>と入力して<code>Enter</code>を押します。入力した文字は画面の下部に表示されます。</li>
+<li data-bai-block="38">マウスで文字を選択し、<code>Ctrl+C</code>（Macでは<code>Cmd+C</code>）を押します。</li>
+<li data-bai-block="39">マウスホイールでのスクロールに戻すには、<code>Ctrl+B</code>を押し、<code>:set -g mouse on</code>と入力して<code>Enter</code>を押します。</li>
+</ol>
+<p data-bai-block="40">Windowsでは、もっと簡単な方法があります。コピーするには、<code>Shift</code>を押したまま、マウスの右ボタンでドラッグします。貼り付けるには、<code>Ctrl+Shift+V</code>を押します。</p>
+<p><a id="check-the-terminal-history-using-keyboard"></a></p>
+<h3 data-bai-block="41" id="session_apps-キーボードでスクロールする">キーボードでスクロールする<a class="hash-link" href="#session_apps-キーボードでスクロールする" aria-label="Direct link to キーボードでスクロールする">#</a></h3>
+<p data-bai-block="42"><code>Ctrl+B</code>を押し、続けて<code>Page Up</code>または<code>Page Down</code>を押します。マウス機能がオフのときも使えます。<code>q</code>を押すとプロンプトに戻ります。</p>
 <p><a id="tmux_guide"></a></p>
-<h3 data-bai-block="39" id="session_apps-複数のシェルを起動する">複数のシェルを起動する<a class="hash-link" href="#session_apps-複数のシェルを起動する" aria-label="Direct link to 複数のシェルを起動する">#</a></h3>
-<p data-bai-block="40">tmuxの主な利点は、1つのターミナルウィンドウで複数のシェルを起動して使用できることです。<code>Ctrl-B</code>キーを押してから<code>c</code>を押すと、新しいシェル環境が表示されます。この時点で前のウィンドウは表示されなくなりますが、終了したわけではありません。<code>Ctrl-B</code>を押してから<code>w</code>を押します。現在tmuxで開いているシェルのリストが表示されます。<code>0:</code>で始まるシェルが最初のシェル環境で、<code>1:</code>で始まるシェルは今作成したシェルです。ユーザーは上下キーでシェル間を移動できます。カーソルを<code>0:</code>のシェルに置き、Enterキーを押して選択します。</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>図 11.7</figcaption></figure>
+<h3 data-bai-block="43" id="session_apps-複数のシェルで作業する">複数のシェルで作業する<a class="hash-link" href="#session_apps-複数のシェルで作業する" aria-label="Direct link to 複数のシェルで作業する">#</a></h3>
+<p data-bai-block="44">1つのターミナルで、複数のシェルを開けます。表示していないシェルも実行を続けます。</p>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>キー</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td><code>Ctrl+B</code>、続けて<code>c</code></td>
+<td>新しいシェルを開きます。</td>
+</tr>
+<tr data-bai-block="47">
+<td><code>Ctrl+B</code>、続けて<code>w</code></td>
+<td>シェルの一覧を表示します。矢印キーで選択し、<code>Enter</code>を押します。</td>
+</tr>
+<tr data-bai-block="48">
+<td><code>Ctrl+B</code>、続けて<code>x</code>、<code>y</code></td>
+<td>シェルを閉じます。<code>exit</code>と入力しても同じです。</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/tmux_multi_session_pane.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2784" height="2164" /><figcaption>図 11.2</figcaption></figure>
 </p>
-<p data-bai-block="42">このように、ユーザーはウェブターミナル内で複数のシェル環境を使用できます。現在のシェルを終了するには、<code>exit</code>コマンドを入力するか、<code>Ctrl-B x</code>キーを押してから<code>y</code>と入力します。</p>
-<p data-bai-block="43">まとめると次のとおりです。</p>
-<ul>
-<li data-bai-block="44"><code>Ctrl-B c</code>: 新しいtmuxシェルを作成する</li>
-<li data-bai-block="45"><code>Ctrl-B w</code>: 現在のtmuxシェルを照会して移動する</li>
-<li data-bai-block="46"><code>exit</code>または<code>Ctrl-B x</code>: 現在のシェルを終了する</li>
-</ul>
-<p data-bai-block="47">上記のコマンドを組み合わせることで、ユーザーは複数のシェル上でさまざまなタスクを同時に実行できます。</p>
-<p><a id="integration-examples"></a></p>
-<h2 data-bai-block="48" id="session_apps-連携例">連携例<a class="hash-link" href="#session_apps-連携例" aria-label="Direct link to 連携例">#</a></h2>
-<p data-bai-block="49">このセクションでは、Backend.AIプラットフォームで活用できるアプリケーション、ツールキット、機械学習ツールの代表的な使用例を紹介します。ここでは、各ツールの基本的な使い方とBackend.AI環境での設定方法を簡単な例とともに説明します。プロジェクトに必要なツールを選択し活用する際の参考になれば幸いです。</p>
-<p data-bai-block="50">このガイドで扱う内容は特定バージョンのプログラムに基づいて作成されているため、今後のアップデートにより使用方法が変わる可能性があります。そのため、このドキュメントは参考としてご利用いただき、変更事項については最新の公式ドキュメントもあわせてご確認ください。それでは、Backend.AIで活用できる強力なツールを一つずつ見ていきましょう。このセクションが皆さまの研究および開発に役立つガイドとなることを願っています。</p>
-<h3 data-bai-block="51" id="session_apps-mlflowの使用">MLFlowの使用<a class="hash-link" href="#session_apps-mlflowの使用" aria-label="Direct link to MLFlowの使用">#</a></h3>
-<p data-bai-block="52">Backend.AIにはMLFlowとMLFlow UIを内蔵アプリとしてサポートする多数の実行イメージがあります。ただし、実行するために追加の手順が必要になる場合があります。以下の手順に従うことで、ローカル環境で使用するのと同様に、Backend.AIでパラメータと結果を追跡できます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="53" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="54">このセクションでは、すでにセッションを作成し、セッション内でアプリを実行しようとしている状態を前提としています。セッション作成およびアプリ実行の経験がない場合は、<a href="./sessions_all.html#start-a-new-session">新しいセッションの作成方法</a>セクションを先にご覧ください。</p>
-</div></div>
-
-
-<p data-bai-block="55">まず、ターミナルアプリ「console」を起動し、以下のコマンドを実行します。これによりMLFlowトラッキングUIサーバーが開始されます。</p>
-<div data-bai-block="56" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
-<p data-bai-block="57">次に、アプリランチャーダイアログで「MLFlow UI」アプリをクリックします。</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/app_dialog.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1402" /><figcaption>図 11.8</figcaption></figure>
-</p>
-<p data-bai-block="59">しばらくすると、MLFlow UIの新しいページが表示されます。</p>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/mlflow_UI.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3808" height="1930" /><figcaption>図 11.9</figcaption></figure>
-</p>
-<p data-bai-block="61">MLFlowを使用すると、実行するたびにメトリクス、パラメータなどの実験を追跡できます。簡単な例から実験追跡を始めましょう。</p>
-<div data-bai-block="62" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
+<p data-bai-block="50"><code>.tmux.conf</code>で別のプレフィックスキーを設定している場合は、<code>Ctrl+B</code>の代わりにそのキーを押します。</p>
+<p><a id="integration-examples"></a>
+<a id="using-mlflow"></a></p>
+<h2 data-bai-block="51" id="session_apps-mlflowで実験を記録する">MLFlowで実験を記録する<a class="hash-link" href="#session_apps-mlflowで実験を記録する" aria-label="Direct link to MLFlowで実験を記録する">#</a></h2>
+<p data-bai-block="52">セッションのアプリランチャーに<strong>MLFlow UI</strong>が表示されている場合は、学習のパラメータと結果を実行ごとに比べられます。表示されていない場合は、別の環境でセッションを開始します。</p>
+<ol>
+<li data-bai-block="53"><p>ターミナルを開き、マウントしたフォルダでMLFlowのサーバーを起動します。こうすると、セッションが終了しても記録が残ります。</p>
+<div data-bai-block="54" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> "/home/work/&#x3C;フォルダ名>"</span></span>
+<span class="line"><span style="color:#B392F0">mlflow</span><span style="color:#9ECBFF"> ui</span><span style="color:#79B8FF"> --host</span><span style="color:#79B8FF"> 0.0.0.0</span></span></code></pre></div>
+</li>
+<li data-bai-block="55"><p>アプリランチャーで<strong>MLFlow UI</strong>をクリックし、<strong>確認して始めます</strong>をクリックします。新しいタブにMLFlowのページが開きます。エラーページが表示された場合は、MLFlowのサーバーが動作していません。</p>
+</li>
+<li data-bai-block="56"><p><code>Ctrl+B</code>、続けて<code>c</code>を押して2つ目のシェルを開き、同じフォルダでMLFlowの学習の例を実行します。</p>
+<div data-bai-block="57" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> "/home/work/&#x3C;フォルダ名>"</span></span>
+<span class="line"><span style="color:#B392F0">wget</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/mlflow/mlflow/master/examples/sklearn_elasticnet_diabetes/linux/train_diabetes.py</span></span>
 <span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span></span></code></pre></div>
-<p data-bai-block="63">Pythonコードを実行した後、MLFlowで実験結果を確認できます。</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/mlflow_first_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>図 11.10</figcaption></figure>
-</p>
-<p data-bai-block="65">コード実行時に引数を渡してハイパーパラメータを設定することもできます。</p>
-<div data-bai-block="66" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
-<p data-bai-block="67">いくつかのトレーニングを行った後で、結果とともに訓練されたモデルを比較することができます。</p>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>図 11.11</figcaption></figure>
+</li>
+<li data-bai-block="58"><p>パラメータを変えて、もう一度実行します。</p>
+<div data-bai-block="59" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> train_diabetes.py</span><span style="color:#79B8FF"> 0.2</span><span style="color:#79B8FF"> 0.05</span></span></code></pre></div>
+</li>
+</ol>
+<p data-bai-block="60">実行するたびに、<strong>MLFlow UI</strong>に新しい行が加わります。比べるには、複数の行を選択します。</p>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/mlflow_multiple_execution.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2994" height="1696" /><figcaption>図 11.3</figcaption></figure>
 </p>
 
 </section>
@@ -285,11 +290,11 @@ Webサービスは未認証と見なされるため、サービスURLを知っ�
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./session_page.html">
         <div class="pagination-nav__sublabel">前へ</div>
-        <div class="pagination-nav__label">&laquo; セッションページ</div>
+        <div class="pagination-nav__label">&laquo; セッション</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./sftp_to_container.html">
         <div class="pagination-nav__sublabel">次へ</div>
-        <div class="pagination-nav__label">コンピュートセッションへのSFTP接続 &raquo;</div>
+        <div class="pagination-nav__label">SSH / SFTP接続 &raquo;</div>
       </a>
 </nav>
     </div>
@@ -298,14 +303,15 @@ Webサービスは未認証と見なされるため、サービスURLを知っ�
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-jupyter-notebook%E3%82%92%E4%BD%BF%E3%81%86" data-toc-target="session_apps-jupyter-notebookを使う">Jupyter Notebookを使う</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-%E3%82%A6%E3%82%A7%E3%83%96%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%82%92%E4%BD%BF%E3%81%86" data-toc-target="session_apps-ウェブターミナルを使う">ウェブターミナルを使う</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-%E3%82%A6%E3%82%A7%E3%83%96%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%81%AE%E9%AB%98%E5%BA%A6%E3%81%AA%E4%BD%BF%E3%81%84%E6%96%B9" data-toc-target="session_apps-ウェブターミナルの高度な使い方">ウェブターミナルの高度な使い方</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%81%AE%E5%86%85%E5%AE%B9%E3%82%92%E3%82%B3%E3%83%94%E3%83%BC%E3%81%99%E3%82%8B" data-toc-target="session_apps-ターミナルの内容をコピーする">ターミナルの内容をコピーする</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%E3%82%92%E4%BD%BF%E3%81%A3%E3%81%A6%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%81%AE%E5%B1%A5%E6%AD%B4%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="session_apps-キーボードを使ってターミナルの履歴を確認する">キーボードを使ってターミナルの履歴を確認する</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E8%A4%87%E6%95%B0%E3%81%AE%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%92%E8%B5%B7%E5%8B%95%E3%81%99%E3%82%8B" data-toc-target="session_apps-複数のシェルを起動する">複数のシェルを起動する</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-%E9%80%A3%E6%90%BA%E4%BE%8B" data-toc-target="session_apps-連携例">連携例</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-mlflow%E3%81%AE%E4%BD%BF%E7%94%A8" data-toc-target="session_apps-mlflowの使用">MLFlowの使用</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-%E3%82%A2%E3%83%97%E3%83%AA%E3%82%92%E9%96%8B%E3%81%8F" data-toc-target="session_apps-アプリを開く">アプリを開く</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E3%81%BB%E3%81%8B%E3%81%AE%E4%BA%BA%E3%81%8C%E3%82%A2%E3%83%97%E3%83%AA%E3%82%92%E9%96%8B%E3%81%91%E3%82%8B%E3%82%88%E3%81%86%E3%81%AB%E3%81%99%E3%82%8B" data-toc-target="session_apps-ほかの人がアプリを開けるようにする">ほかの人がアプリを開けるようにする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E3%83%9D%E3%83%BC%E3%83%88%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="session_apps-ポートを指定する">ポートを指定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-jupyter-notebook%E3%81%A7%E3%82%B3%E3%83%BC%E3%83%89%E3%82%92%E6%9B%B8%E3%81%8F" data-toc-target="session_apps-jupyter-notebookでコードを書く">Jupyter Notebookでコードを書く</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-web%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%82%92%E4%BD%BF%E3%81%86" data-toc-target="session_apps-webターミナルを使う">Webターミナルを使う</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%81%AE%E6%96%87%E5%AD%97%E3%82%92%E3%82%B3%E3%83%94%E3%83%BC%E3%81%99%E3%82%8B" data-toc-target="session_apps-ターミナルの文字をコピーする">ターミナルの文字をコピーする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%E3%81%A7%E3%82%B9%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B" data-toc-target="session_apps-キーボードでスクロールする">キーボードでスクロールする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_apps-%E8%A4%87%E6%95%B0%E3%81%AE%E3%82%B7%E3%82%A7%E3%83%AB%E3%81%A7%E4%BD%9C%E6%A5%AD%E3%81%99%E3%82%8B" data-toc-target="session_apps-複数のシェルで作業する">複数のシェルで作業する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_apps-mlflow%E3%81%A7%E5%AE%9F%E9%A8%93%E3%82%92%E8%A8%98%E9%8C%B2%E3%81%99%E3%82%8B" data-toc-target="session_apps-mlflowで実験を記録する">MLFlowで実験を記録する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

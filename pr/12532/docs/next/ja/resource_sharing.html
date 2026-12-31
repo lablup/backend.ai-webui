@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GPUの分割とスケジューリング - Backend.AI WebUI User Guide - 日本語</title>
+  <title>GPUの共有とスケジューリング - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AIは、1つの物理GPUを複数のユーザーで分割して同時に共有できるGPU仮想化技術をサポートしています。したがって、GPUの計算能力をあまり必要としないタスクを実行する場合、GPUの一部を割り当ててコンピュートセッションを作成できます。" />
+  <meta name="description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/resource_sharing.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="GPUの分割とスケジューリング" />
-  <meta property="og:description" content="Backend.AIは、1つの物理GPUを複数のユーザーで分割して同時に共有できるGPU仮想化技術をサポートしています。したがって、GPUの計算能力をあまり必要としないタスクを実行する場合、GPUの一部を割り当ててコンピュートセッションを作成できます。" />
+  <meta property="og:title" content="GPUの共有とスケジューリング" />
+  <meta property="og:description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/resource_sharing.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="GPUの分割とスケジューリング" />
-  <meta name="twitter:description" content="Backend.AIは、1つの物理GPUを複数のユーザーで分割して同時に共有できるGPU仮想化技術をサポートしています。したがって、GPUの計算能力をあまり必要としないタスクを実行する場合、GPUの一部を割り当ててコンピュートセッションを作成できます。" />
+  <meta name="twitter:title" content="GPUの共有とスケジューリング" />
+  <meta name="twitter:description" content="GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPUの分割とスケジューリング","inLanguage":"ja","description":"Backend.AIは、1つの物理GPUを複数のユーザーで分割して同時に共有できるGPU仮想化技術をサポートしています。したがって、GPUの計算能力をあまり必要としないタスクを実行する場合、GPUの一部を割り当ててコンピュートセッションを作成できます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GPUの共有とスケジューリング","inLanguage":"ja","description":"GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ja/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/resource_sharing.html" />
   <link rel="alternate" hreflang="en" href="../en/resource_sharing.html" />
   <link rel="alternate" hreflang="ja" href="../ja/resource_sharing.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,20 +126,20 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">コンピュートセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">セッションページ</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">新規セッション開始</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">セッション</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">セッション内のアプリ</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">コンピュートセッションへのSFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「コンピュートセッションへのSFTP接続」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「SSH / SFTP接続」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッションの回収</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッション</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">利用環境</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
-      <li><a class="doc-tree__link" href="./resource_sharing.html" aria-current="page">GPUの分割とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html" aria-current="page">GPUの共有とスケジューリング</a></li>
       <li><a class="doc-tree__link" href="./agent_summary.html">リソース概要</a></li>
       <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
     </nav>
@@ -154,46 +154,35 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">セッション</a></li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">GPUの分割とスケジューリング</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">GPUの共有とスケジューリング</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-resource_sharing">
-<h1 data-bai-block="0" id="resource_sharing-gpuの分割とスケジューリング">GPUの分割とスケジューリング<a class="hash-link" href="#resource_sharing-gpuの分割とスケジューリング" aria-label="Direct link to GPUの分割とスケジューリング">#</a></h1>
+<h1 data-bai-block="0" id="resource_sharing-gpuの共有とスケジューリング">GPUの共有とスケジューリング<a class="hash-link" href="#resource_sharing-gpuの共有とスケジューリング" aria-label="Direct link to GPUの共有とスケジューリング">#</a></h1>
+<p data-bai-block="1">GPUの一部だけを使って小さなジョブを実行できます。空きリソースで実行できる数より多くのセッションを開始することもでき、残りのセッションは待機し、必要なリソースが空くと開始します。</p>
 <p><a id="gpu-virtualization-and-fractional-gpu-allocation"></a></p>
-<h2 data-bai-block="1" id="resource_sharing-gpu仮想化およびフラクショナルgpu割り当て">GPU仮想化およびフラクショナルGPU割り当て<a class="hash-link" href="#resource_sharing-gpu仮想化およびフラクショナルgpu割り当て" aria-label="Direct link to GPU仮想化およびフラクショナルGPU割り当て">#</a></h2>
-<p data-bai-block="2">Backend.AIは、1つの物理GPUを複数のユーザーで分割して同時に共有できるGPU仮想化技術をサポートしています。したがって、GPUの計算能力をあまり必要としないタスクを実行する場合、GPUの一部を割り当ててコンピュートセッションを作成できます。1フラクショナルGPU (fGPU) が実際に割り当てるGPUリソースの量は、管理者の設定によってシステムごとに異なる場合があります。例えば、管理者が1つの物理GPUを5つに分割するように設定した場合、5 fGPUは1物理GPU、または1 fGPUは0.2物理GPUを意味します。コンピュートセッション作成時に1 fGPUを設定すると、そのセッションは0.2物理GPUに相当するストリーミングマルチプロセッサ (SM) およびGPUメモリを利用できます。</p>
-<p data-bai-block="3">このセクションでは、GPUの一部を割り当てて計算セッションを作成し、その計算コンテナ内で認識されたGPUが本当に部分的な物理GPUに対応しているかどうかを確認します。</p>
-<p data-bai-block="4">まず、ホストノードにインストールされている物理GPUの種類とメモリ容量を確認しましょう。本ガイドで使用するGPUノードは、以下の図のように8 GBのメモリを搭載したGPUを備えています。また、管理者の設定により、1 fGPUは0.5物理GPUに相当する量（または1物理GPUは2 fGPU）に設定されています。</p>
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/host_gpu.webp" alt="" class="doc-image" style="width:722px" loading="lazy" decoding="async" width="1444" height="738" /><figcaption>図 18.1</figcaption></figure>
+<h2 data-bai-block="2" id="resource_sharing-gpuの一部を使う">GPUの一部を使う<a class="hash-link" href="#resource_sharing-gpuの一部を使う" aria-label="Direct link to GPUの一部を使う">#</a></h2>
+<p data-bai-block="3">管理者がGPUを分割している場合は、<a href="./sessions_all.html#start-a-new-session">ランチャー</a>の<strong>AIアクセラレータ</strong>に<strong>fGPU</strong>（フラクショナルGPU）が表示されます。<code>0.5</code>のように、必要な量を入力します。管理者が刻み幅を制限していることがあります。<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>では整数しか使えません。</p>
+<p data-bai-block="4"><strong>AIアクセラレータ</strong>の項目がない場合は、fGPUを含むリソースプリセットを選択します。</p>
+<p data-bai-block="5">1 fGPUの大きさは、管理者の設定によって異なります。決まった量のGPUメモリが必要な場合は、管理者に確認してください。1つのGPUを2 fGPUに分割している場合、0.5 fGPUはその4分の1です。8 GBのGPUであれば、セッションには約2 GBのGPUメモリと、4分の1の演算ユニットが割り当てられます。</p>
+<p data-bai-block="6">割り当てられた量を確認するには、セッションの<a href="./session_apps.html#use-web-terminal">ターミナル</a>で次のコマンドを実行します。</p>
+<div data-bai-block="7" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">nvidia-smi</span></span></code></pre></div>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>図 18.1</figcaption></figure>
 </p>
-<p data-bai-block="6">それでは、セッションページに移動し、以下のように0.5 fGPUを割り当ててコンピュートセッションを作成してみましょう。</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/session_launch_dialog_with_gpu.webp" alt="" class="doc-image" style="width:740px" loading="lazy" decoding="async" width="1480" height="2264" /><figcaption>図 18.2</figcaption></figure>
-</p>
-<p data-bai-block="8">セッション一覧のAIアクセラレータパネルで、0.5 fGPUが割り当てられていることを確認できます。</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/session_list_with_gpu.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="580" /><figcaption>図 18.3</figcaption></figure>
-</p>
-<p data-bai-block="10">次に、コンテナに直接接続し、割り当てられたGPUメモリが本当に0.5ユニット（約2 GB）に相当するかを確認しましょう。Webターミナルを起動し、ターミナルが表示されたら <code>nvidia-smi</code> コマンドを実行します。以下の図のとおり、約2 GBのGPUメモリが割り当てられていることを確認できます。これは、このコンピュートセッションのコンテナ内で物理GPUが実際に4分の1に分割して割り当てられていることを示しており、PCIパススルーのような方法では実現できないものです。</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>図 18.4</figcaption></figure>
-</p>
-<p data-bai-block="12">Jupyter Notebookを開いて、シンプルなMLトレーニングコードを実行しましょう。</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/mnist_train.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1900" height="1228" /><figcaption>図 18.5</figcaption></figure>
-</p>
-<p data-bai-block="14">トレーニング実行中に、GPUホストノードのシェルに接続し、<code>nvidia-smi</code> コマンドを実行します。プロセスに1つのGPUがアタッチされており、このプロセスが物理GPUのリソースの約25%を占有していることを確認できます。（GPU占有率はトレーニングコードやGPUモデルによって大きく異なる場合があります。）</p>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/host_nvidia_smi.webp" alt="" class="doc-image" style="width:717px" loading="lazy" decoding="async" width="1434" height="730" /><figcaption>図 18.6</figcaption></figure>
-</p>
-<p data-bai-block="16">あるいは、Webターミナルから <code>nvidia-smi</code> コマンドを実行して、コンテナ内のGPU使用履歴を確認することもできます。</p>
+<p data-bai-block="9">セッションに割り当てられた分だけが表示されます。<strong>Memory-Usage</strong>の右側の数値が割り当てられた量で、この例では2 GBです。</p>
 <p><a id="automated-job-scheduling"></a></p>
-<h2 data-bai-block="17" id="resource_sharing-自動ジョブスケジューリング">自動ジョブスケジューリング<a class="hash-link" href="#resource_sharing-自動ジョブスケジューリング" aria-label="Direct link to 自動ジョブスケジューリング">#</a></h2>
-<p data-bai-block="18">Backend.AIサーバーには、独自開発されたタスクスケジューラーが組み込まれています。これにより、すべてのエージェントノードの利用可能なリソースを自動的にチェックし、ユーザーのリソース要求を満たすエージェントに対してコンピュートセッションの作成を委任します。さらに、リソースが不足している場合、ユーザーのコンピュートセッションの作成要求は、ジョブキューのPENDING状態として登録されます。その後、リソースが再び利用可能になると、保留された要求が再開されてコンピュートセッションの作成が行われます。</p>
-<p data-bai-block="19">ジョブスケジューラの動作は、ユーザーWebUIから簡単に確認することができます。GPUホストが最大2つのfGPUを割り当てることができる場合、それぞれ1つのfGPUの割り当てを要求する3つのコンピュートセッションを同時に作成してみましょう。セッションランチャーの環境 &amp; リソース配分ステップで、AIアクセラレータを1に設定します。続いてレビューと開始ステップで、ローンチボタンの横にあるメニューを開いて複数セッションを起動を選択します。セッション数を3に指定して開始をクリックすると、3つのセッションが同時に要求されます。これは、合計3つのfGPUを要求する3つのセッションが、2つのfGPUしか存在しないときに作成される状況です。</p>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/session_launch_dialog_2_sessions.webp" alt="" class="doc-image" style="width:560px" loading="lazy" decoding="async" width="1120" height="832" /><figcaption>図 18.7</figcaption></figure>
+<h2 data-bai-block="10" id="resource_sharing-リソースが空くまでセッションを待機させる">リソースが空くまでセッションを待機させる<a class="hash-link" href="#resource_sharing-リソースが空くまでセッションを待機させる" aria-label="Direct link to リソースが空くまでセッションを待機させる">#</a></h2>
+<p data-bai-block="11">リソースが空いていなくても、セッションの開始を要求できます。リソースが足りない場合、セッションは<strong>PENDING</strong>のまま待機し、必要な量が空くとスケジューラが開始します。管理者が待機時間を制限していることがあります。その時間を過ぎるとセッションは終了するため、新しく開始する必要があります。</p>
+<p data-bai-block="12">たとえば、空きが2 fGPUのときに、1 fGPUを使うセッションを3つ開始したとします。</p>
+<ol>
+<li data-bai-block="13"><p>2つのセッションが<strong>RUNNING</strong>に、3つ目が<strong>PENDING</strong>になります。</p>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/pending_session_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="712" /><figcaption>図 18.2</figcaption></figure>
 </p>
-<p data-bai-block="21">しばらく待つと、3つのコンピュートセッションが一覧表示されるのが見えます。ステータスパネルをよく見ると、3つのコンピュートセッションのうち2つはRUNNING状態ですが、もう1つのコンピュートセッションはPENDING状態のままであることがわかります。このPENDINGセッションはジョブキューに登録されているだけで、不十分なGPUリソースのために実際にはコンテナが割り当てられていません。</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/pending_session_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="712" /><figcaption>図 18.8</figcaption></figure>
-</p>
-<p data-bai-block="23">それでは、RUNNING状態にある2つのセッションのうち1つを削除しましょう。すると、PENDING状態にあるコンピュートセッションがジョブスケジューラによってリソースが割り当てられ、すぐにRUNNING状態に変わることが確認できます。このようにして、ジョブスケジューラはユーザーのコンピュートセッションリクエストを保持するためにジョブキューを利用し、リソースが利用可能になると自動的にリクエストを処理します。</p>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/pending_to_running.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="646" /><figcaption>図 18.9</figcaption></figure>
-</p>
+</li>
+<li data-bai-block="15"><p>実行中の2つのうち1つを終了すると、3つ目が自動的に開始します。</p>
+</li>
+</ol>
+<p data-bai-block="16">思ったより長く待機している場合は、<a href="./session_page.html#session-scheduling-history">スケジュール履歴</a>で理由を確認できます。</p>
 
 </section>
     <div class="page-footer">
@@ -217,8 +206,8 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-gpu%E4%BB%AE%E6%83%B3%E5%8C%96%E3%81%8A%E3%82%88%E3%81%B3%E3%83%95%E3%83%A9%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%8A%E3%83%ABgpu%E5%89%B2%E3%82%8A%E5%BD%93%E3%81%A6" data-toc-target="resource_sharing-gpu仮想化およびフラクショナルgpu割り当て">GPU仮想化およびフラクショナルGPU割り当て</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%E8%87%AA%E5%8B%95%E3%82%B8%E3%83%A7%E3%83%96%E3%82%B9%E3%82%B1%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AA%E3%83%B3%E3%82%B0" data-toc-target="resource_sharing-自動ジョブスケジューリング">自動ジョブスケジューリング</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-gpu%E3%81%AE%E4%B8%80%E9%83%A8%E3%82%92%E4%BD%BF%E3%81%86" data-toc-target="resource_sharing-gpuの一部を使う">GPUの一部を使う</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%81%8C%E7%A9%BA%E3%81%8F%E3%81%BE%E3%81%A7%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E5%BE%85%E6%A9%9F%E3%81%95%E3%81%9B%E3%82%8B" data-toc-target="resource_sharing-リソースが空くまでセッションを待機させる">リソースが空くまでセッションを待機させる</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

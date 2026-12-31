@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Once the deployment is Ready, you can click on its name in the Deployments list to open the Deployment Detail Page." />
+  <meta name="description" content="To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/deployment_access.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Call a Deployment" />
-  <meta property="og:description" content="Once the deployment is Ready, you can click on its name in the Deployments list to open the Deployment Detail Page." />
+  <meta property="og:description" content="To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/deployment_access.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Call a Deployment" />
-  <meta name="twitter:description" content="Once the deployment is Ready, you can click on its name in the Deployments list to open the Deployment Detail Page." />
+  <meta name="twitter:description" content="To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Call a Deployment","inLanguage":"en","description":"Once the deployment is Ready, you can click on its name in the Deployments list to open the Deployment Detail Page.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Call a Deployment","inLanguage":"en","description":"To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token.","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -153,107 +153,71 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-deployment_access">
-<h1 data-bai-block="0" id="deployment_access-call-a-deployment">Call a Deployment<a class="hash-link" href="#deployment_access-call-a-deployment" aria-label="Direct link to Call a Deployment">#</a></h1>
-<p><a id="generating-tokens"></a></p>
-<h2 data-bai-block="1" id="deployment_access-generating-tokens">Generating tokens<a class="hash-link" href="#deployment_access-generating-tokens" aria-label="Direct link to Generating tokens">#</a></h2>
-<p data-bai-block="2">Once the deployment is <strong>Ready</strong>, you can click on its name in the Deployments list to open the Deployment Detail Page. The <strong>Endpoint URL</strong> is shown in the <strong>Basic Information</strong> card. If <strong>Open to Public</strong> is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.</p>
-<p data-bai-block="3">Access tokens are managed in the <strong>Access Tokens</strong> card at the bottom of the Deployment Detail Page. Hover the ⓘ icon next to the card title for a summary: <em>&quot;Manage access tokens for authenticating API requests to this deployment&#39;s endpoint.&quot;</em></p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/generate_token.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="458" /><figcaption>Figure 30.1</figcaption></figure>
-</p>
-<h3 data-bai-block="5" id="deployment_access-creating-an-access-token">Creating an access token<a class="hash-link" href="#deployment_access-creating-an-access-token" aria-label="Direct link to Creating an access token">#</a></h3>
+<p><a id="accessing-your-deployment"></a></p>
+<h1 data-bai-block="0" id="deployment_access-call-a-deployment">Call a deployment<a class="hash-link" href="#deployment_access-call-a-deployment" aria-label="Direct link to Call a deployment">#</a></h1>
+<p data-bai-block="1">To use your model from an app or a script, you need its endpoint URL and, for a private deployment, an access token. Both are on the deployment&#39;s page: on the <strong>Deployments</strong> page, click the deployment&#39;s name.</p>
+<p data-bai-block="2">On this page, only the owner of the deployment can create and delete tokens. To use a private deployment of another user, ask its owner for the endpoint URL and a token.</p>
+<p><a id="generating-tokens"></a>
+<a id="creating-an-access-token"></a></p>
+<h2 data-bai-block="3" id="deployment_access-create-an-access-token">Create an access token<a class="hash-link" href="#deployment_access-create-an-access-token" aria-label="Direct link to Create an access token">#</a></h2>
+<p data-bai-block="4">If <strong>Visibility</strong> on the deployment&#39;s page is <strong>Public</strong>, no token is needed. Continue with <a href="#making-api-requests">Send a request</a>.</p>
 <ol>
-<li data-bai-block="6">Click the <code>Create Access Token</code> button in the card header. You can also click <strong>Add Access Token</strong> in the <strong>Private deployment</strong> banner at the top of the page — it opens the same dialog.</li>
-<li data-bai-block="7">Choose an <strong>Expiration</strong> for the token:<ul>
-<li data-bai-block="8"><code>7 Days</code>, <code>30 Days</code>, or <code>90 Days</code>: The token expires that many days from now. <code>7 Days</code> is the default.</li>
-<li data-bai-block="9"><strong>Custom Expiration</strong>: Reveals a date-and-time picker so you can set the exact expiry. The chosen moment must be in the future.</li>
-<li data-bai-block="10"><strong>No Expiration</strong>: Sets the expiration to a far-future date (<code>December 31, 2099</code>), so the token effectively never expires. This date — not a literal <em>No Expiration</em> label — is what appears afterward in the token dialog, the access token list, and the Chat token selector.</li>
-</ul>
-</li>
-<li data-bai-block="11">Click <code>Create Access Token</code> to issue it.</li>
+<li data-bai-block="5">On the deployment&#39;s page, find the <strong>Access Tokens</strong> card and click <strong>Create Access Token</strong>.</li>
+<li data-bai-block="6">In <strong>Expiration</strong>, select how long the token is valid. It starts at <strong>7 Days</strong>. With <strong>Custom Expiration</strong> you set the day and time.</li>
+<li data-bai-block="7">Click <strong>Create Access Token</strong>.</li>
+<li data-bai-block="8">In the <strong>Token</strong> dialog, copy the token. You can also copy it from the list later.</li>
 </ol>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>Figure 30.2</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>Figure 30.1</figcaption></figure>
 </p>
-<blockquote>
-<p data-bai-block="13">The <code>Create Access Token</code> button is disabled until the manager has issued a network endpoint for the deployment; while it is disabled, its tooltip reads <em>&quot;The network endpoint has not been issued yet.&quot;</em> It is also disabled for a deployment you do not own (<em>&quot;Only the deployment owner can manage access tokens.&quot;</em>) and for a deployment that is stopping or no longer active (<em>&quot;The deployment is stopping or no longer active.&quot;</em>). Those last two conditions disable deleting a token as well.</p>
-</blockquote>
-<p data-bai-block="14">After the token is issued, a <strong>Token</strong> dialog shows the token value once, together with a copy button and the expiration date you chose. Copy the token from this dialog, or from the table afterwards.</p>
-<h3 data-bai-block="15" id="deployment_access-access-token-list">Access token list<a class="hash-link" href="#deployment_access-access-token-list" aria-label="Direct link to Access token list">#</a></h3>
-<p data-bai-block="16">The card lists every access token issued for this deployment, newest first by default:</p>
-<ul>
-<li data-bai-block="17"><strong>Token</strong>: The token value, shown truncated with a copy button. A delete icon in the same cell removes the token.</li>
-<li data-bai-block="18"><strong>Created At</strong>: When the token was issued.</li>
-<li data-bai-block="19"><strong>Expiration</strong>: When the token expires. Tokens created with <strong>No Expiration</strong> show <code>December 31, 2099</code>.</li>
-</ul>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/generated_token_copy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="384" /><figcaption>Figure 30.3</figcaption></figure>
-</p>
-<p data-bai-block="21">Send the token in the <code>Authorization</code> request header:</p>
-<table>
-<thead>
-<tr data-bai-block="22">
-<th>Key</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody><tr data-bai-block="23">
-<td>Content-Type</td>
-<td>application/json</td>
-</tr>
-<tr data-bai-block="24">
-<td>Authorization</td>
-<td>BackendAI <code>&lt;token&gt;</code></td>
-</tr>
-</tbody></table>
-<h3 data-bai-block="25" id="deployment_access-deleting-an-access-token">Deleting an access token<a class="hash-link" href="#deployment_access-deleting-an-access-token" aria-label="Direct link to Deleting an access token">#</a></h3>
-<p data-bai-block="26">Click the delete icon in a token&#39;s row. The <strong>Delete Access Token</strong> dialog asks you to type <code>delete</code> to confirm; the OK button stays disabled until the typed text matches.</p>
+<p data-bai-block="10">Anyone who has the token can use the deployment until the token expires or you delete it. Create one token for each app, so that you can delete one without stopping the others.</p>
+<p data-bai-block="11">A token with <strong>No Expiration</strong> is listed with a date at the end of 2099.</p>
+<p data-bai-block="12"><strong>Create Access Token</strong> is disabled until the deployment has an endpoint URL, and when the deployment is stopping or stopped.</p>
+<p><a id="making-api-requests"></a></p>
+<h2 data-bai-block="13" id="deployment_access-send-a-request">Send a request<a class="hash-link" href="#deployment_access-send-a-request" aria-label="Direct link to Send a request">#</a></h2>
+<ol>
+<li data-bai-block="14"><p>On the deployment&#39;s page, check that the banner <strong>Deployment is ready</strong> is there.</p>
+</li>
+<li data-bai-block="15"><p>In the <strong>Basic Information</strong> card, copy <strong>Endpoint URL</strong>.</p>
+</li>
+<li data-bai-block="16"><p>Send the token in the <code>Authorization</code> header. This example works for vLLM and SGLang and lists the names of the models:</p>
+<div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;endpoint URL without a slash at the end>"</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">/v1/models"</span></span></code></pre></div>
+</li>
+<li data-bai-block="18"><p>Ask the model something. Put a name from the answer in place of <code>&lt;model name&gt;</code>:</p>
+<div data-bai-block="19" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"model": "&#x3C;model name>", "messages": [{"role": "user", "content": "Hello"}]}'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">/v1/chat/completions"</span></span></code></pre></div>
+</li>
+</ol>
+<p data-bai-block="20"><code>BackendAI</code> in place of <code>Bearer</code> works too. For a public deployment, leave out the <code>Authorization</code> header.</p>
+<p data-bai-block="21">Other programs use other paths after the endpoint URL. <strong>Runtime</strong> in the <strong>Current Revision</strong> tab names the program. Look up its paths in its documentation.</p>
+<p data-bai-block="22">If the answer is <code>401</code>, the token was refused. Check that you copied all of it, and that it has not expired or been deleted. If it is <code>403</code>, the IP address you call from is not allowed. Ask your administrator.</p>
+<p data-bai-block="23">If the address does not answer at all, check the network first. Your app or script must be able to reach the address, which may not be possible from outside a closed network.</p>
+<p><a id="llm-chat-test"></a></p>
+<h2 data-bai-block="24" id="deployment_access-try-a-language-model-in-chat">Try a language model in Chat<a class="hash-link" href="#deployment_access-try-a-language-model-in-chat" aria-label="Direct link to Try a language model in Chat">#</a></h2>
+<ol>
+<li data-bai-block="25">On the deployment&#39;s page, wait for the banner <strong>Deployment is ready</strong>.</li>
+<li data-bai-block="26">Click <strong>Test in Chat</strong>. The <strong>Chat</strong> page opens with your model selected.</li>
+</ol>
+<p><a id="choosing-a-token-on-the-chat-page"></a></p>
+<p data-bai-block="27">For a private deployment, <a href="#creating-an-access-token">create a token</a> first. Chat uses the newest valid one by itself. If Chat cannot reach the model with that token, choose another one in <a href="./chat.html#model-connection-settings">the form that appears</a>.</p>
+<p><a id="deleting-an-access-token"></a></p>
+<h2 data-bai-block="28" id="deployment_access-delete-an-access-token">Delete an access token<a class="hash-link" href="#deployment_access-delete-an-access-token" aria-label="Direct link to Delete an access token">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="29" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="28">Deleting an access token is <strong>irreversible</strong> and takes effect immediately. Any client still sending that token will start receiving authentication failures.</p>
+<p data-bai-block="30">Apps that still send the token are refused as soon as it is deleted. You cannot undo this.</p>
 </div></div>
 
 
-<h2 data-bai-block="29" id="deployment_access-accessing-your-deployment">Accessing your deployment<a class="hash-link" href="#deployment_access-accessing-your-deployment" aria-label="Direct link to Accessing your deployment">#</a></h2>
-<h3 data-bai-block="30" id="deployment_access-making-api-requests">Making API requests<a class="hash-link" href="#deployment_access-making-api-requests" aria-label="Direct link to Making API requests">#</a></h3>
-<p data-bai-block="31">To allow end users to call your deployment, share the deployment URL with them. If the <strong>Open to Public</strong> option is enabled, you can share the <strong>Endpoint URL</strong> from the Deployment Detail Page directly. If the deployment is private, share the URL along with an access token.</p>
-<p data-bai-block="32">Here is a simple command using <code>curl</code> to verify that the deployment is responding:</p>
-<div data-bai-block="33" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
-<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;model-service-endpoint>"</span></span>
-<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> GET</span><span style="color:#79B8FF"> \</span></span>
-<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Authorization: BackendAI </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
-<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
-<div class="admonition admonition-warning">
-<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
-<div class="admonition-content">
-
-<p data-bai-block="35">By default, end users must be on a network that can reach the deployment URL. If the deployment was created in a closed network, only end users with access to that network can reach the service.</p>
-</div></div>
-
-
-<h3 data-bai-block="36" id="deployment_access-llm-chat-test">LLM chat test<a class="hash-link" href="#deployment_access-llm-chat-test" aria-label="Direct link to LLM chat test">#</a></h3>
-<p data-bai-block="37">If you have created a Large Language Model (LLM) service, you can test the LLM in real-time.
-When the deployment is ready, a <code>Test in Chat</code> button appears in the <strong>Deployment is ready</strong> banner at the top of the Deployment Detail Page. Click it to start the test.</p>
-<p><figure data-bai-block="38" class="doc-figure"><img src="./images/LLM_chat_test.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>Figure 30.4</figcaption></figure>
-</p>
-<p data-bai-block="39">You will be redirected to the Chat page, where the model you created is automatically selected.
-Using the chat interface provided on the Chat page, you can test the LLM model.
-For more information about the chat feature, please refer to the <a href="./chat.html#chat-page">Chat page</a>.</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/LLM_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>Figure 30.5</figcaption></figure>
-</p>
-<h4 data-bai-block="41" id="deployment_access-choosing-a-token-on-the-chat-page">Choosing a token on the Chat page<a class="hash-link" href="#deployment_access-choosing-a-token-on-the-chat-page" aria-label="Direct link to Choosing a token on the Chat page">#</a></h4>
-<p data-bai-block="42">When the Chat page is talking to a Backend.AI deployment, the token field is a selector listing that deployment&#39;s access tokens rather than a plain text box:</p>
-<ul>
-<li data-bai-block="43">Every option shows the <strong>last six characters</strong> of the token as a code chip, plus its expiry date (for example <code>~ Aug 26, 2026</code>, or <code>~ Dec 31, 2099</code> for tokens created with <strong>No Expiration</strong>). All tokens begin with the same JWT header, so the tail is the part that actually tells them apart. Hover an option to see the full issued → expiry timestamps.</li>
-<li data-bai-block="44"><strong>Expired tokens are hidden.</strong> Only tokens that are still valid appear in the list.</li>
-<li data-bai-block="45">When the field is empty, the <strong>most recently created valid token</strong> is selected for you. If you clear the selection deliberately, it is not re-applied.</li>
-<li data-bai-block="46">The gear icon next to the field (<strong>Access Token Settings</strong>) opens the deployment&#39;s Access Tokens section, so you can issue a new token without losing your place. The list reloads when you come back, so a token you just created is immediately selectable.</li>
-</ul>
-<p data-bai-block="47">If the deployment has no valid token, the selector is empty; create one first as described in <a href="#generating-tokens">Access Tokens</a>.</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/chat_deployment_token_select.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2184" height="454" /><figcaption>Figure 30.6</figcaption></figure>
-</p>
-<p data-bai-block="49">If the Chat page cannot get the model list from the deployment, it shows a panel where you can set the <strong>Base Path</strong> and <strong>Token</strong> yourself. See <a href="./chat.html#model-connection-settings">Model connection settings</a> for these fields.</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/LLM_chat_custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>Figure 30.7</figcaption></figure>
-</p>
+<ol>
+<li data-bai-block="31">In the <strong>Access Tokens</strong> card, click <strong>Delete Access Token</strong> next to the token.</li>
+<li data-bai-block="32">Type <code>delete</code> and click <strong>Delete</strong>.</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -277,13 +241,10 @@ For more information about the chat feature, please refer to the <a href="./chat
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-generating-tokens" data-toc-target="deployment_access-generating-tokens">Generating tokens</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-creating-an-access-token" data-toc-target="deployment_access-creating-an-access-token">Creating an access token</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-access-token-list" data-toc-target="deployment_access-access-token-list">Access token list</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-deleting-an-access-token" data-toc-target="deployment_access-deleting-an-access-token">Deleting an access token</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-accessing-your-deployment" data-toc-target="deployment_access-accessing-your-deployment">Accessing your deployment</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-making-api-requests" data-toc-target="deployment_access-making-api-requests">Making API requests</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-llm-chat-test" data-toc-target="deployment_access-llm-chat-test">LLM chat test</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-create-an-access-token" data-toc-target="deployment_access-create-an-access-token">Create an access token</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-send-a-request" data-toc-target="deployment_access-send-a-request">Send a request</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-try-a-language-model-in-chat" data-toc-target="deployment_access-try-a-language-model-in-chat">Try a language model in Chat</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-delete-an-access-token" data-toc-target="deployment_access-delete-an-access-token">Delete an access token</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

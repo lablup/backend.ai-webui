@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="나의 실행 환경 페이지에서 세션 커밋을 통해 생성된 사용자 정의 이미지를 관리할 수 있습니다." />
+  <meta name="description" content="실행 중인 세션을 설치한 패키지까지 이미지로 저장해 두고, 그 이미지로 새 세션을 시작할 수 있습니다. 저장한 이미지는 나의 실행 환경 페이지에 나옵니다. 다른 사용자에게는 보이지 않지만 관리자는 볼 수 있습니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/my_environments.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="나의 실행 환경" />
-  <meta property="og:description" content="나의 실행 환경 페이지에서 세션 커밋을 통해 생성된 사용자 정의 이미지를 관리할 수 있습니다." />
+  <meta property="og:description" content="실행 중인 세션을 설치한 패키지까지 이미지로 저장해 두고, 그 이미지로 새 세션을 시작할 수 있습니다. 저장한 이미지는 나의 실행 환경 페이지에 나옵니다. 다른 사용자에게는 보이지 않지만 관리자는 볼 수 있습니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/my_environments.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="나의 실행 환경" />
-  <meta name="twitter:description" content="나의 실행 환경 페이지에서 세션 커밋을 통해 생성된 사용자 정의 이미지를 관리할 수 있습니다." />
+  <meta name="twitter:description" content="실행 중인 세션을 설치한 패키지까지 이미지로 저장해 두고, 그 이미지로 새 세션을 시작할 수 있습니다. 저장한 이미지는 나의 실행 환경 페이지에 나옵니다. 다른 사용자에게는 보이지 않지만 관리자는 볼 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"나의 실행 환경","inLanguage":"ko","description":"나의 실행 환경 페이지에서 세션 커밋을 통해 생성된 사용자 정의 이미지를 관리할 수 있습니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"나의 실행 환경","inLanguage":"ko","description":"실행 중인 세션을 설치한 패키지까지 이미지로 저장해 두고, 그 이미지로 새 세션을 시작할 수 있습니다. 저장한 이미지는 나의 실행 환경 페이지에 나옵니다. 다른 사용자에게는 보이지 않지만 관리자는 볼 수 있습니다.","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ko/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_environments.html" />
   <link rel="alternate" hreflang="en" href="../en/my_environments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_environments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,17 +126,17 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">연산 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">세션 페이지</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">새 세션 시작</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">세션</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">세션에서 앱 사용</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">연산 세션에 대한 SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="연산 세션에 대한 SFTP 연결의 하위 페이지"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="SSH / SFTP 연결의 하위 페이지"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">클라이언트 패키지로 SSH 접속</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">클러스터 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션 회수</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html" aria-current="page">나의 실행 환경</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URL로 시작</a></li>
       <li><a class="doc-tree__link" href="./resource_sharing.html">GPU 분할과 스케줄링</a></li>
@@ -160,116 +160,60 @@
     <section class="chapter" id="chapter-my_environments">
 <p><a id="my-environments"></a></p>
 <h1 data-bai-block="0" id="my_environments-나의-실행-환경">나의 실행 환경<a class="hash-link" href="#my_environments-나의-실행-환경" aria-label="Direct link to 나의 실행 환경">#</a></h1>
-<p data-bai-block="1">나의 실행 환경 페이지에서
-<a href="#save-session-commit">세션 커밋</a>을 통해 생성된
-사용자 정의 이미지를 관리할 수 있습니다.</p>
-<p data-bai-block="2">이미지 탭에서는 연산 세션으로부터 변환된 이미지를 조회하고 관리할 수 있습니다.
-테이블에는 각 이미지에 대한 다음과 같은 메타데이터가 표시됩니다:</p>
-<ul>
-<li data-bai-block="3"><strong>전체 이미지 경로</strong>: 이미지의 전체 경로이며, 복사 아이콘을 클릭하여 클립보드에
-빠르게 복사할 수 있습니다.</li>
-<li data-bai-block="4"><strong>제어</strong>: 이미지를 삭제할 수 있는 삭제 버튼이 포함되어 있습니다.</li>
-<li data-bai-block="5"><strong>레지스트리</strong>: 이미지가 저장된 컨테이너 레지스트리.</li>
-<li data-bai-block="6"><strong>아키텍처</strong>: 이미지의 CPU 아키텍처.</li>
-<li data-bai-block="7"><strong>네임스페이스</strong>: 이미지가 속한 네임스페이스.</li>
-<li data-bai-block="8"><strong>기본 이미지 이름</strong>: 기본 이미지의 이름.</li>
-<li data-bai-block="9"><strong>버전</strong>: 이미지의 버전 식별자.</li>
-<li data-bai-block="10"><strong>태그</strong>: 이미지에 연결된 레이블.</li>
-<li data-bai-block="11"><strong>해시값</strong>: 이미지의 고유 콘텐츠 해시.</li>
-</ul>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/my_environments.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>그림 16.1</figcaption></figure>
-</p>
-<h2 data-bai-block="13" id="my_environments-이미지-목록-검색-및-새로고침">이미지 목록 검색 및 새로고침<a class="hash-link" href="#my_environments-이미지-목록-검색-및-새로고침" aria-label="Direct link to 이미지 목록 검색 및 새로고침">#</a></h2>
-<p data-bai-block="14">테이블 상단의 검색 바에 키워드를 입력하여 이미지 목록을 필터링할 수 있습니다.
-입력하는 즉시 검색어와 일치하는 이미지만 표시됩니다.</p>
-<p data-bai-block="15">이미지 목록을 새로고침하려면 검색 바 옆의 새로고침 버튼을 클릭합니다.</p>
-<h2 data-bai-block="16" id="my_environments-이미지-경로-복사">이미지 경로 복사<a class="hash-link" href="#my_environments-이미지-경로-복사" aria-label="Direct link to 이미지 경로 복사">#</a></h2>
-<p data-bai-block="17">전체 이미지 경로를 복사하여 수동 이미지 이름으로 세션을 생성할 수 있습니다.</p>
+<p data-bai-block="1">실행 중인 세션을 설치한 패키지까지 이미지로 저장해 두고, 그 이미지로 새 세션을 시작할 수 있습니다. 저장한 이미지는 <strong>나의 실행 환경</strong> 페이지에 나옵니다. 다른 사용자에게는 보이지 않지만 관리자는 볼 수 있습니다.</p>
+<p data-bai-block="2">이미지로 저장하는 기능은 처음에는 꺼져 있습니다. 세션 상세 정보 패널에 <strong>컨테이너 커밋하기</strong>가 없으면 관리자에게 <a href="./admin_system_settings.html#system-settings">시스템 설정</a>의 <strong>컨테이너 커밋 사용</strong>을 켜 달라고 요청하세요. 관리자가 WebUI에서 대신 저장해 줄 수는 없습니다.</p>
+<p><a id="save-session-commit"></a>
+<a id="convert-a-compute-session-to-a-new-private-docker-image"></a></p>
+<h2 data-bai-block="3" id="my_environments-세션을-이미지로-저장하기">세션을 이미지로 저장하기<a class="hash-link" href="#my_environments-세션을-이미지로-저장하기" aria-label="Direct link to 세션을 이미지로 저장하기">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="5"><code>/home/work</code>와 마운트한 폴더의 파일은 이미지에 저장되지 않습니다. <code>/home/work</code>의 파일 중 남길 것은 마운트한 폴더로 옮기세요. 남기려는 패키지는 <code>sudo pip install &lt;패키지 이름&gt;</code>처럼 시스템 폴더에 설치하세요. <code>sudo</code> 없이 설치한 패키지는 <code>/home/work/.local</code>에 있으므로 다시 설치해야 합니다.</p>
+</div></div>
+
+
+<p data-bai-block="6">세션에서 <code>sudo</code>를 쓸 수 있는지는 관리자가 정합니다. 쓸 수 없다면 Python 패키지를 <a href="./trouble_shooting.html#install_pip_pkg">자동 마운트 폴더</a>에 설치해 두세요. 그러면 이미지를 만들지 않아도 됩니다.</p>
 <ol>
-<li data-bai-block="18"><strong>전체 이미지 경로</strong> 열의 이미지 이름 옆에 있는 복사 아이콘을 클릭하여
-클립보드에 복사합니다.</li>
-<li data-bai-block="19">세션 페이지로 이동하여 새 세션 생성을 시작합니다.</li>
-<li data-bai-block="20">복사한 이미지 경로를 수동 이미지 입력 필드에 붙여넣습니다.</li>
+<li data-bai-block="7"><a href="./sessions_all.html#start-a-new-session">인터랙티브 세션을 시작</a>하고 <a href="./session_apps.html#use-web-terminal">터미널</a>에서 필요한 패키지를 설치합니다.</li>
+<li data-bai-block="8">세션이 <strong>RUNNING</strong>일 때 상세 정보 패널에서 <strong>컨테이너 커밋하기</strong>를 클릭합니다.</li>
+<li data-bai-block="9"><strong>커밋 이미지 이름</strong>에 4~32자로 이름을 입력합니다. 영문자, 숫자, 하이픈(<code>-</code>), 밑줄(<code>_</code>), 마침표(<code>.</code>)를 쓸 수 있습니다. 같은 실행 환경에서 만든 내 이미지가 이 이름으로 이미 있으면 새 이미지로 바뀝니다.</li>
+<li data-bai-block="10"><strong>OK</strong>를 클릭합니다.</li>
+<li data-bai-block="11">알림에 <strong>세션 커밋 작업 완료</strong>가 나올 때까지 기다립니다. 이제 <strong>나의 실행 환경</strong> 페이지에 이미지가 나옵니다.</li>
 </ol>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/copy_image_name_manual.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="810" /><figcaption>그림 16.2</figcaption></figure>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/push_session_to_customized_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="422" /><figcaption>그림 16.1</figcaption></figure>
+</p>
+<p data-bai-block="13">이미지가 다 만들어질 때까지 <a href="./session_page.html#delete_session">세션을 종료</a>하지 마세요. 도중에 종료하면 이미지가 저장되지 않을 수 있습니다. 세션이 끝나면 마운트한 폴더 밖의 파일은 삭제됩니다.</p>
+<p data-bai-block="14">만들 수 있는 이미지의 수에 한도가 있을 수 있습니다. 한도에 이르면 쓰지 않는 <a href="#delete-customized-image">이미지를 삭제</a>하세요.</p>
+<p><a id="utilizing-converted-images-of-ongoing-sessions"></a></p>
+<h2 data-bai-block="15" id="my_environments-내-이미지로-세션-시작하기">내 이미지로 세션 시작하기<a class="hash-link" href="#my_environments-내-이미지로-세션-시작하기" aria-label="Direct link to 내 이미지로 세션 시작하기">#</a></h2>
+<p data-bai-block="16"><a href="./sessions_all.html#start-a-new-session">새 세션을 시작</a>할 때 <strong>실행 환경 / 버전</strong>에서 이미지를 선택합니다. 내 이미지에는 <strong>Customized</strong>와 저장할 때 붙인 이름이 표시됩니다.</p>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/select_customized_image.webp" alt="" class="doc-image" style="width:674px" loading="lazy" decoding="async" width="1348" height="240" /><figcaption>그림 16.2</figcaption></figure>
+</p>
+<p><a id="copying-the-image-path"></a></p>
+<h3 data-bai-block="18" id="my_environments-이미지-이름을-직접-입력하기">이미지 이름을 직접 입력하기<a class="hash-link" href="#my_environments-이미지-이름을-직접-입력하기" aria-label="Direct link to 이미지 이름을 직접 입력하기">#</a></h3>
+<p data-bai-block="19">세션 시작 화면에 <strong>환경 이름 (수동)</strong> 항목이 있으면 이미지의 전체 이름을 직접 입력해도 됩니다.</p>
+<ol>
+<li data-bai-block="20"><strong>나의 실행 환경</strong> 페이지의 <strong>전체 이미지 경로</strong> 열에서 복사 아이콘을 클릭합니다.</li>
+<li data-bai-block="21">세션 시작 화면의 <strong>환경 이름 (수동)</strong> 항목에 붙여넣습니다.</li>
+</ol>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/copy_image_name_manual.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="810" /><figcaption>그림 16.3</figcaption></figure>
 </p>
 <p><a id="delete-customized-image"></a></p>
-<h2 data-bai-block="22" id="my_environments-사용자-정의-이미지-삭제">사용자 정의 이미지 삭제<a class="hash-link" href="#my_environments-사용자-정의-이미지-삭제" aria-label="Direct link to 사용자 정의 이미지 삭제">#</a></h2>
-<p data-bai-block="23">이미지를 삭제하려면:</p>
+<h2 data-bai-block="23" id="my_environments-이미지-삭제하기">이미지 삭제하기<a class="hash-link" href="#my_environments-이미지-삭제하기" aria-label="Direct link to 이미지 삭제하기">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="24" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="25">삭제한 이미지는 되돌릴 수 없고, 그 이미지로는 세션을 시작할 수 없습니다. 이미 실행 중인 세션은 계속 실행됩니다.</p>
+</div></div>
+
+
 <ol>
-<li data-bai-block="24"><strong>제어</strong> 열의 빨간색 휴지통 아이콘을 클릭합니다.</li>
-<li data-bai-block="25">확인 모달의 입력란에 <code>영구 삭제</code>를 입력하고 삭제를 확인합니다.</li>
+<li data-bai-block="26"><strong>나의 실행 환경</strong> 페이지에서 <strong>태그</strong> 열의 이름을 보고 이미지를 찾습니다. 검색란에서는 이 이름으로 찾을 수 없으므로 <code>python</code>처럼 이미지 경로의 일부를 입력하세요.</li>
+<li data-bai-block="27"><strong>제어</strong> 열에서 휴지통 아이콘을 클릭합니다.</li>
+<li data-bai-block="28"><code>영구 삭제</code>를 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
 </ol>
-<div class="admonition admonition-warning">
-<div data-bai-block="26" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
-<div class="admonition-content">
-
-<p data-bai-block="27">이미지 삭제는 되돌릴 수 없습니다. 삭제 후에는 해당 이미지로 새로운 세션을
-생성할 수 없습니다.</p>
-</div></div>
-
-
-<h2 data-bai-block="28" id="my_environments-테이블-열-사용자-정의">테이블 열 사용자 정의<a class="hash-link" href="#my_environments-테이블-열-사용자-정의" aria-label="Direct link to 테이블 열 사용자 정의">#</a></h2>
-<p data-bai-block="29">특정 열을 숨기거나 보이게 하려면, 테이블 우측 하단의 기어 아이콘을 클릭합니다.
-표시할 열을 선택할 수 있는 다이얼로그가 나타납니다.</p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="916" /><figcaption>그림 16.3</figcaption></figure>
-</p>
-<p><a id="save-session-commit"></a></p>
-<h2 data-bai-block="31" id="my_environments-세션-커밋-저장하기">세션 커밋 저장하기<a class="hash-link" href="#my_environments-세션-커밋-저장하기" aria-label="Direct link to 세션 커밋 저장하기">#</a></h2>
-<p data-bai-block="32">Backend.AI는 &quot;세션을 이미지로 변환&quot; 기능을 지원합니다. <code>RUNNING</code> 상태의 세션을 커밋하면 세션의 현재 상태가 새로운 이미지로 저장됩니다. 세션 상세 정보 패널에서 <code>컨테이너 커밋하기</code> 버튼(네 번째 아이콘)을 클릭하면 세션 정보가 표시된 <strong>세션을 이미지로 커밋하기</strong> 대화 상자가 열립니다. <strong>커밋 이미지 이름</strong>을 입력한 후 세션을 새 이미지로 변환할 수 있습니다. 이미지 이름은 4자에서 32자 사이여야 하며, 영숫자, 하이픈(<code>-</code>), 밑줄(<code>_</code>) 또는 마침표(<code>.</code>)만 포함할 수 있습니다. 시스템 설정에 따라 이 버튼은 보이지 않을 수 있습니다.</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/push_session_to_customized_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="422" /><figcaption>그림 16.4</figcaption></figure>
-</p>
-<p data-bai-block="34">입력 필드에 이미지 이름을 입력한 후 <code>OK</code> 버튼을 클릭합니다. 이 방법으로 생성된 커스텀 이미지는 향후 세션 생성 시 사용할 수 있습니다. 그러나 이미지 커밋 시 컨테이너에 마운트된 디렉토리는 외부 자원으로 간주되어 최종 이미지에 포함되지 않습니다. <code>/home/work</code>는 마운트 폴더(스크래치 디렉토리)이므로 포함되지 않는다는 점을 기억하세요.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="36">현재 Backend.AI는 세션이 <code>INTERACTIVE</code> 모드일 때만 &quot;세션을 이미지로 변환&quot; 기능을 지원합니다. 예기치 않은 오류를 방지하기 위해, 커밋 진행 중에는 세션을 종료하지 못할 수 있습니다. 진행 중인 프로세스를 중단하려면, 해당 세션을 확인하고 강제 종료하세요.</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="37" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="38">&quot;세션을 이미지로 변환&quot; 횟수는 사용자 자원 정책에 의해 제한될 수 있습니다. 이 경우 <a href="#delete-customized-image">기존 커스텀 이미지 삭제</a> 후 다시 시도하세요. 그래도 문제가 해결되지 않으면, 관리자에게 문의하시기 바랍니다.</p>
-</div></div>
-
-
-<h2 data-bai-block="39" id="my_environments-진행-중인-세션의-변환된-이미지-활용">진행 중인 세션의 변환된 이미지 활용<a class="hash-link" href="#my_environments-진행-중인-세션의-변환된-이미지-활용" aria-label="Direct link to 진행 중인 세션의 변환된 이미지 활용">#</a></h2>
-<p data-bai-block="40">진행 중인 세션을 이미지로 변환하면, 새 세션을 생성할 때 세션 런처의 실행 환경에서 이 이미지를 선택할 수 있습니다. 이 이미지는 다른 사용자에게 노출되지 않으며, 현재 세션 상태를 그대로 계속 사용하려는 경우에 유용합니다. 변환된 이미지에는 <code>Customized&lt;세션 이름&gt;</code> 태그가 지정됩니다.</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/select_customized_image.webp" alt="" class="doc-image" style="width:674px" loading="lazy" decoding="async" width="1348" height="240" /><figcaption>그림 16.5</figcaption></figure>
-</p>
-<p data-bai-block="42">향후 세션 생성을 위해 환경 이름을 수동으로 입력하려면, 복사 아이콘을 누릅니다.</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/copy_customized_image.webp" alt="" class="doc-image" style="width:512px" loading="lazy" decoding="async" width="1024" height="64" /><figcaption>그림 16.6</figcaption></figure>
-</p>
-<p><a id="convert-a-compute-session-to-a-new-private-docker-image"></a></p>
-<h2 data-bai-block="44" id="my_environments-실행-중인-연산-세션을-새로운-비공개-docker-이미지로-변환">실행 중인 연산 세션을 새로운 비공개 Docker 이미지로 변환<a class="hash-link" href="#my_environments-실행-중인-연산-세션을-새로운-비공개-docker-이미지로-변환" aria-label="Direct link to 실행 중인 연산 세션을 새로운 비공개 Docker 이미지로 변환">#</a></h2>
-<p data-bai-block="45">실행 중인 연산 세션(컨테이너)을 새로운 Docker 이미지로 변환하여 추후 연산 세션을 생성할 때 사용할 수 있습니다.</p>
-<ul>
-<li data-bai-block="46">먼저, 필요한 패키지를 설치하고 원하는 대로 설정을 조정하여 연산 세션을 준비합니다.</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="47" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="48">OS 패키지를 설치하려면(예: <code>apt</code> 명령을 통해) 일반적으로 <code>sudo</code> 권한이 필요합니다. 기관의 보안 정책에 따라 컨테이너 내에서 <code>sudo</code>를 사용할 수 없을 수도 있습니다.</p>
-<p data-bai-block="49">Python 패키지를 설치할 때는 <a href="./mount_vfolder.html#using-automount-folder">자동 마운트가 설정된 폴더</a>를 사용하여 <a href="./trouble_shooting.html#install_pip_pkg">pip를 통해 설치</a>하는 것을 권장합니다. 그러나 새로운 이미지에 Python 패키지를 포함시키려면, <code>sudo pip install &lt;패키지명&gt;</code> 명령을 사용하여 홈 디렉터리가 아닌 시스템 디렉터리에 설치해야 합니다. 홈 디렉터리(보통 <code>/home/work/</code>)의 내용은 연산 세션을 Docker 이미지로 변환할 때 저장되지 않습니다.</p>
-</div></div>
-
-
-<ul>
-<li data-bai-block="50"><p>연산 세션 준비가 완료되면, <a href="#save-session-commit">세션 커밋 저장하기</a>에서 설명한 대로 세션을 커밋합니다. 새 이미지는 <a href="#my-environments">나의 실행 환경</a> 페이지에 표시됩니다.</p>
-</li>
-<li data-bai-block="51"><p>커밋 작업은 관리자가 <a href="./admin_system_settings.html#system-settings">시스템 설정</a>에서 <strong>컨테이너 커밋 사용</strong>을 켠 경우에만 표시됩니다. 표시되지 않으면 관리자에게 세션 변환을 요청하고 전체 이미지 이름과 태그를 안내받습니다.</p>
-</li>
-<li data-bai-block="52"><p>이 이미지로 연산 세션을 생성하려면 세션 런처의 실행 환경에서 이미지를 선택하거나, <strong>환경 이름 (수동)</strong> 필드에 이미지 이름을 입력합니다. 이 필드는 관리자가 시스템 설정에서 <strong>사용자 지정 이미지</strong>를 켠 경우에만 표시됩니다. 해당 이미지는 비공개이며 다른 사용자에게는 표시되지 않습니다.</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/session-creation-by-specifying-image-name.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="798" /><figcaption>그림 16.7</figcaption></figure>
-</p>
-</li>
-<li data-bai-block="54"><p>새로운 Docker 이미지를 사용하여 연산 세션이 생성됩니다.</p>
-</li>
-</ul>
 
 </section>
     <div class="page-footer">
@@ -280,7 +224,7 @@
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./session_idle_checks.html">
         <div class="pagination-nav__sublabel">이전</div>
-        <div class="pagination-nav__label">&laquo; 유휴 세션 회수</div>
+        <div class="pagination-nav__label">&laquo; 유휴 세션</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./start_from_url.html">
         <div class="pagination-nav__sublabel">다음</div>
@@ -293,13 +237,10 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EB%AA%A9%EB%A1%9D-%EA%B2%80%EC%83%89-%EB%B0%8F-%EC%83%88%EB%A1%9C%EA%B3%A0%EC%B9%A8" data-toc-target="my_environments-이미지-목록-검색-및-새로고침">이미지 목록 검색 및 새로고침</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EA%B2%BD%EB%A1%9C-%EB%B3%B5%EC%82%AC" data-toc-target="my_environments-이미지-경로-복사">이미지 경로 복사</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%A0%95%EC%9D%98-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%82%AD%EC%A0%9C" data-toc-target="my_environments-사용자-정의-이미지-삭제">사용자 정의 이미지 삭제</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%ED%85%8C%EC%9D%B4%EB%B8%94-%EC%97%B4-%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%A0%95%EC%9D%98" data-toc-target="my_environments-테이블-열-사용자-정의">테이블 열 사용자 정의</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%84%B8%EC%85%98-%EC%BB%A4%EB%B0%8B-%EC%A0%80%EC%9E%A5%ED%95%98%EA%B8%B0" data-toc-target="my_environments-세션-커밋-저장하기">세션 커밋 저장하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%A7%84%ED%96%89-%EC%A4%91%EC%9D%B8-%EC%84%B8%EC%85%98%EC%9D%98-%EB%B3%80%ED%99%98%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%99%9C%EC%9A%A9" data-toc-target="my_environments-진행-중인-세션의-변환된-이미지-활용">진행 중인 세션의 변환된 이미지 활용</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%8B%A4%ED%96%89-%EC%A4%91%EC%9D%B8-%EC%97%B0%EC%82%B0-%EC%84%B8%EC%85%98%EC%9D%84-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%B9%84%EA%B3%B5%EA%B0%9C-docker-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EB%B3%80%ED%99%98" data-toc-target="my_environments-실행-중인-연산-세션을-새로운-비공개-docker-이미지로-변환">실행 중인 연산 세션을 새로운 비공개 Docker 이미지로 변환</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%84%B8%EC%85%98%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%A0%80%EC%9E%A5%ED%95%98%EA%B8%B0" data-toc-target="my_environments-세션을-이미지로-저장하기">세션을 이미지로 저장하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EB%82%B4-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%84%B8%EC%85%98-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0" data-toc-target="my_environments-내-이미지로-세션-시작하기">내 이미지로 세션 시작하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_environments-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%9D%B4%EB%A6%84%EC%9D%84-%EC%A7%81%EC%A0%91-%EC%9E%85%EB%A0%A5%ED%95%98%EA%B8%B0" data-toc-target="my_environments-이미지-이름을-직접-입력하기">이미지 이름을 직접 입력하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="my_environments-이미지-삭제하기">이미지 삭제하기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -349,5 +290,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"my_environments-이미지-목록-검색-및-새로고침":"#my-environments","my_environments-이미지-경로-복사":"#copying-the-image-path","my_environments-사용자-정의-이미지-삭제":"#delete-customized-image","my_environments-테이블-열-사용자-정의":"#my-environments"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

@@ -4,26 +4,18 @@ navTitle: Agent Summary
 
 # Agent Summary
 
-The Agent Summary page gives you a read-only overview of the compute **agents** (agent nodes) available to your project and how their resources are currently allocated. Use it to check how much CPU, memory, and accelerator capacity remains before you create a compute session.
+You can see how much CPU, memory and accelerators are free on each agent before you start a session. An agent is a server that runs sessions.
+
+The page is hidden by default. If **Agent Summary** is not in the sidebar, ask your administrator to turn off **Hide agents** in the [system settings](admin_system_settings.md#system-settings). If the page is there but the list stays empty, the server may hide agents from users: ask your administrator.
 
 ![](images/agent_summary.webp)
 
-:::note
-Depending on the server configuration, the Agent Summary feature may not be available. In that case, please contact the administrator of your system.
-:::
+The list shows the agents you can use. Agents that only transfer files for the current project are left out. To see agents that were shut down, select **Terminated**. An agent that lost its connection is in neither list.
 
-## Columns
+<a id="columns"></a>
 
-The agent list displays the following columns:
+## Find an agent with free resources
 
-- **ID**: The unique identifier of the agent.
-- **Architecture**: The CPU architecture of the agent (for example, `x86_64`).
-- **Allocation**: The occupied and available capacity for each resource slot on the agent, shown with a utilization progress bar.
-   * CPU is shown as the number of cores, memory in GiB, and any accelerators (such as GPU or fGPU) present on the agent are listed as additional slots.
-   * The progress bar turns red when utilization exceeds 80%.
-- **Resource Group**: The resource group the agent belongs to.
-- **Schedulable**: Whether the agent can accept new sessions. A check icon indicates the agent is schedulable, while a dimmed minus icon indicates it is not.
-
-:::note
-Agents that belong to SFTP-dedicated resource groups are automatically excluded from this list, so storage-only agents do not appear here.
-:::
+1. Look at **Allocation**. It shows how much of each resource is already allocated to sessions. The bar turns red above 80%, but you can still use what is left.
+2. Check that **Schedulable** has a check mark. An agent without one takes no new sessions.
+3. Note the **Resource Group** of the agent, and select it when you [start your session](sessions_all.md#start-a-new-session). If the launcher does not offer it, the group belongs to another of your projects: switch the project first. The scheduler chooses the agent in the group, so your session can run on another one.

@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="คุณสามารถกำหนดชื่อไฟล์กำหนดโมเดลได้ หากคุณไม่ได้ ป้อนฟิลด์อื่นใดในเส้นทางไฟล์กำหนดโมเดล ระบบจะถือว่าเป็น model-definition.yml หรือ model-definition.yaml" />
+  <meta name="description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/deployment_files.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="ไฟล์การกำหนดค่าการปรับใช้" />
-  <meta property="og:description" content="คุณสามารถกำหนดชื่อไฟล์กำหนดโมเดลได้ หากคุณไม่ได้ ป้อนฟิลด์อื่นใดในเส้นทางไฟล์กำหนดโมเดล ระบบจะถือว่าเป็น model-definition.yml หรือ model-definition.yaml" />
+  <meta property="og:description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/deployment_files.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ไฟล์การกำหนดค่าการปรับใช้" />
-  <meta name="twitter:description" content="คุณสามารถกำหนดชื่อไฟล์กำหนดโมเดลได้ หากคุณไม่ได้ ป้อนฟิลด์อื่นใดในเส้นทางไฟล์กำหนดโมเดล ระบบจะถือว่าเป็น model-definition.yml หรือ model-definition.yaml" />
+  <meta name="twitter:description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ไฟล์การกำหนดค่าการปรับใช้","inLanguage":"th","description":"คุณสามารถกำหนดชื่อไฟล์กำหนดโมเดลได้ หากคุณไม่ได้ ป้อนฟิลด์อื่นใดในเส้นทางไฟล์กำหนดโมเดล ระบบจะถือว่าเป็น model-definition.yml หรือ model-definition.yaml","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ไฟล์การกำหนดค่าการปรับใช้","inLanguage":"th","description":"การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,22 +155,29 @@
 </nav>
     <section class="chapter" id="chapter-deployment_files">
 <p><a id="custom-runtime-config-files"></a></p>
-<h1 data-bai-block="0" id="deployment_files-ไฟลการกำหนดคาสำหรบ-custom-runtime">ไฟล์การกำหนดค่าสำหรับ Custom Runtime<a class="hash-link" href="#deployment_files-ไฟลการกำหนดคาสำหรบ-custom-runtime" aria-label="Direct link to ไฟล์การกำหนดค่าสำหรับ Custom Runtime">#</a></h1>
+<h1 data-bai-block="0" id="deployment_files-ไฟลการกำหนดคาการปรบใช">ไฟล์การกำหนดค่าการปรับใช้<a class="hash-link" href="#deployment_files-ไฟลการกำหนดคาการปรบใช" aria-label="Direct link to ไฟล์การกำหนดค่าการปรับใช้">#</a></h1>
+<p data-bai-block="1">การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์</p>
+<table>
+<thead>
+<tr data-bai-block="2">
+<th>ไฟล์</th>
+<th>กำหนดอะไร</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="3">
+<td><code>model-definition.yaml</code></td>
+<td>วิธีเริ่มและตรวจสอบเซิร์ฟเวอร์: คำสั่ง พอร์ต การตรวจสอบสุขภาพ</td>
+</tr>
+<tr data-bai-block="4">
+<td><code>deployment-config.yaml</code></td>
+<td>สิ่งที่ใช้รัน: อิมเมจ ทรัพยากร ตัวแปรสภาพแวดล้อม</td>
+</tr>
+</tbody></table>
+<p data-bai-block="5">เฉพาะรันไทม์ที่อ่านไฟล์จากโฟลเดอร์โมเดลเท่านั้นที่ใช้ไฟล์เหล่านี้ เช่น <strong>Custom</strong> ส่วน vLLM และ SGLang จะไม่ใช้ทั้งสองไฟล์</p>
 <p><a id="model-definition-guide"></a></p>
-<h2 data-bai-block="1" id="deployment_files-การสรางไฟลกำหนดโมเดล">การสร้างไฟล์กำหนดโมเดล<a class="hash-link" href="#deployment_files-การสรางไฟลกำหนดโมเดล" aria-label="Direct link to การสร้างไฟล์กำหนดโมเดล">#</a></h2>
-<div class="admonition admonition-note">
-<div data-bai-block="2" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="3">คุณสามารถกำหนดชื่อไฟล์กำหนดโมเดลได้ หากคุณไม่ได้
-ป้อนฟิลด์อื่นใดในเส้นทางไฟล์กำหนดโมเดล ระบบจะถือว่าเป็น <code>model-definition.yml</code>
-หรือ <code>model-definition.yaml</code></p>
-</div></div>
-
-
-<p data-bai-block="4">ไฟล์กำหนดโมเดลประกอบด้วยข้อมูลการกำหนดค่าที่ระบบ Backend.AI ต้องการเพื่อเริ่มต้น เตรียมการ และปรับขนาดเซสชัน inference โดยอัตโนมัติ ไฟล์นี้ถูกจัดเก็บในโฟลเดอร์ประเภทโมเดลแยกต่างหากจากอิมเมจคอนเทนเนอร์ที่มีเอนจิน inference ซึ่งช่วยให้เอนจินสามารถให้บริการโมเดลที่แตกต่างกันตามความต้องการเฉพาะ และไม่จำเป็นต้องสร้างและ deploy อิมเมจคอนเทนเนอร์ใหม่ทุกครั้งที่โมเดลเปลี่ยน โดยการโหลดการกำหนดโมเดลและข้อมูลโมเดลจากที่จัดเก็บบนเครือข่าย กระบวนการ deploy สามารถทำได้ง่ายและเหมาะสมยิ่งขึ้นระหว่างการปรับขนาดอัตโนมัติ</p>
-<p data-bai-block="5">ไฟล์กำหนดโมเดลมีรูปแบบดังนี้:</p>
-<div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<h2 data-bai-block="6" id="deployment_files-เขยนไฟลนยามโมเดล">เขียนไฟล์นิยามโมเดล<a class="hash-link" href="#deployment_files-เขยนไฟลนยามโมเดล" aria-label="Direct link to เขียนไฟล์นิยามโมเดล">#</a></h2>
+<p data-bai-block="7">ตัวอย่างนี้เริ่มเว็บเซิร์ฟเวอร์ขนาดเล็กและตรวจสอบทุก 10 วินาที</p>
+<div data-bai-block="8" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
 <span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"simple-http-server"</span></span>
 <span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
 <span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
@@ -179,7 +186,7 @@
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">-m</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">http.server</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">--directory</span></span>
-<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/home/work</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/models</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">"8000"</span></span>
 <span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span>
 <span class="line"><span style="color:#85E89D">      health_check</span><span style="color:#E1E4E8">:</span></span>
@@ -188,151 +195,187 @@
 <span class="line"><span style="color:#85E89D">        max_retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span></span>
 <span class="line"><span style="color:#85E89D">        max_wait_time</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">15.0</span></span>
 <span class="line"><span style="color:#85E89D">        expected_status_code</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">200</span></span>
-<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">60.0</span></span></code></pre></div>
-<p data-bai-block="7"><strong>คำอธิบายคู่คีย์-ค่า สำหรับไฟล์กำหนดโมเดล</strong></p>
-<div class="admonition admonition-note">
-<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="9">ฟิลด์ที่ไม่มีเครื่องหมาย &quot;(จำเป็น)&quot; เป็นตัวเลือก</p>
-</div></div>
-
-
-<ul>
-<li data-bai-block="10"><p><code>name</code> (จำเป็น): กำหนดชื่อของโมเดล</p>
-</li>
-<li data-bai-block="11"><p><code>model_path</code> (จำเป็น): ระบุเส้นทางที่โมเดลถูกกำหนด</p>
-</li>
-<li data-bai-block="12"><p><code>service</code>: รายการสำหรับจัดระเบียบข้อมูลเกี่ยวกับไฟล์ที่จะให้บริการ
-(รวมถึงสคริปต์คำสั่งและโค้ด)</p>
-<ul>
-<li data-bai-block="13"><p><code>pre_start_actions</code>: การดำเนินการที่จะดำเนินการก่อน <code>start_command</code> การดำเนินการเหล่านี้
-เตรียมสภาพแวดล้อมโดยการสร้างไฟล์การกำหนดค่า การตั้งค่าไดเรกทอรี หรือ
-การรันสคริปต์เริ่มต้น การดำเนินการจะถูกดำเนินการตามลำดับที่กำหนด</p>
-<ul>
-<li data-bai-block="14"><code>action</code>: ประเภทของการดำเนินการที่จะดำเนินการ ดูข้อมูลประเภทการดำเนินการที่มีและพารามิเตอร์ได้ที่
-<a href="#prestart-actions">การดำเนินการก่อนเริ่ม</a></li>
-<li data-bai-block="15"><code>args</code>: พารามิเตอร์เฉพาะการดำเนินการ แต่ละประเภทการดำเนินการมีอาร์กิวเมนต์ที่จำเป็นต่างกัน</li>
-</ul>
-</li>
-<li data-bai-block="16"><p><code>start_command</code> (จำเป็น): ระบุคำสั่งที่จะดำเนินการในการให้บริการโมเดล
-สามารถเป็นสตริงหรือรายการสตริง</p>
-</li>
-<li data-bai-block="17"><p><code>port</code> (จำเป็น): พอร์ตคอนเทนเนอร์สำหรับบริการโมเดล (เช่น <code>8000</code>, <code>8080</code>)</p>
-</li>
-<li data-bai-block="18"><p><code>health_check</code>: การกำหนดค่าสำหรับการตรวจสอบสุขภาพของบริการโมเดลเป็นระยะ
-เมื่อได้รับการกำหนดค่าแล้ว ระบบจะตรวจสอบโดยอัตโนมัติว่าบริการตอบสนองอย่างถูกต้อง
-และลบอินสแตนซ์ที่ไม่สมบูรณ์ออกจากการเส้นทางการรับส่งข้อมูล</p>
-<ul>
-<li data-bai-block="19"><code>path</code> (จำเป็น): เส้นทาง HTTP endpoint สำหรับคำขอตรวจสอบสุขภาพ (เช่น <code>/health</code>, <code>/v1/health</code>)</li>
-<li data-bai-block="20"><code>interval</code> (ค่าเริ่มต้น: <code>10.0</code>): เวลาเป็นวินาทีระหว่างการตรวจสอบสุขภาพต่อเนื่อง</li>
-<li data-bai-block="21"><code>max_retries</code> (ค่าเริ่มต้น: <code>10</code>): จำนวนความล้มเหลวต่อเนื่องที่อนุญาตก่อนที่จะทำเครื่องหมาย
-บริการเป็น <code>UNHEALTHY</code> บริการจะยังคงรับการรับส่งข้อมูลจนกว่าจะเกินเกณฑ์นี้</li>
-<li data-bai-block="22"><code>max_wait_time</code> (ค่าเริ่มต้น: <code>15.0</code>): เวลาหมดเวลาเป็นวินาทีสำหรับแต่ละคำขอ HTTP ตรวจสอบสุขภาพ
-หากไม่ได้รับการตอบกลับภายในเวลานี้ การตรวจสอบจะถือว่าล้มเหลว</li>
-<li data-bai-block="23"><code>expected_status_code</code> (ค่าเริ่มต้น: <code>200</code>): รหัสสถานะ HTTP ที่บ่งชี้ว่าการตอบกลับมีสุขภาพดี
-ค่าทั่วไป: <code>200</code> (OK), <code>204</code> (No Content)</li>
-<li data-bai-block="24"><code>initial_delay</code> (ค่าเริ่มต้น: <code>60.0</code>): เวลาเป็นวินาทีที่รอหลังจากสร้างคอนเทนเนอร์
-ก่อนที่จะเริ่มการตรวจสอบสุขภาพ สิ่งนี้ให้เวลาสำหรับการโหลดโมเดล การเตรียม GPU
-และการอุ่นเครื่องบริการ ตั้งค่าที่สูงขึ้นสำหรับโมเดลขนาดใหญ่ (เช่น <code>300.0</code> สำหรับ LLMs 70B+)</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<p data-bai-block="25"><strong>ความเข้าใจพฤติกรรมการตรวจสอบสุขภาพ</strong></p>
-<p data-bai-block="26">ระบบการตรวจสอบสุขภาพจะตรวจสอบคอนเทนเนอร์บริการโมเดลแต่ละตัวและจัดการการเส้นทางการรับส่งข้อมูลโดยอัตโนมัติตามสถานะสุขภาพ</p>
-<p data-bai-block="27"><strong>① AppProxy: การควบคุมการกำหนดเส้นทาง Traffic</strong></p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>รูปที่ 28.1</figcaption></figure>
-</p>
-<p data-bai-block="29"><strong>② Manager: การจัดการสถานะสุขภาพและ Eviction</strong></p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>รูปที่ 28.2</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="31" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="32">สถานะสุขภาพภายใน (ใช้สำหรับการเส้นทางการรับส่งข้อมูล) อาจไม่ถูก
-ซิงโครไนซ์ทันทีกับสถานะที่แสดงในส่วนติดต่อผู้ใช้</p>
-</div></div>
-
-
-<p data-bai-block="33"><strong>เวลาจนถึง UNHEALTHY</strong>:</p>
-<ul>
-<li data-bai-block="34"><p>การเริ่มต้นครั้งแรก: <code>initial_delay + interval × (max_retries + 1)</code></p>
-<p>ตัวอย่างกับค่าเริ่มต้น: 60 + 10 × 11 = <strong>170 วินาที</strong> (ประมาณ 3 นาที)</p>
-</li>
-<li data-bai-block="35"><p>ระหว่างการทำงาน (หลังจากสุขภาพดีแล้ว): <code>interval × (max_retries + 1)</code></p>
-<p>ตัวอย่างกับค่าเริ่มต้น: 10 × 11 = <strong>110 วินาที</strong> (ประมาณ 2 นาที)</p>
-</li>
-</ul>
-<p><a id="prestart-actions"></a></p>
-<p data-bai-block="36"><strong>คำอธิบายการดำเนินการบริการที่รองรับใน Backend.AI การให้บริการโมเดล</strong></p>
-<ul>
-<li data-bai-block="37"><p><code>write_file</code>: การดำเนินการเพื่อสร้างไฟล์ด้วยชื่อไฟล์ที่กำหนดและเพิ่มเนื้อหา
-สิทธิ์การเข้าถึงเริ่มต้นคือ <code>644</code></p>
-<ul>
-<li data-bai-block="38"><code>arg/filename</code>: ระบุชื่อไฟล์</li>
-<li data-bai-block="39"><code>body</code>: ระบุเนื้อหาที่จะเพิ่มลงในไฟล์</li>
-<li data-bai-block="40"><code>mode</code>: ระบุสิทธิ์การเข้าถึงไฟล์</li>
-<li data-bai-block="41"><code>append</code>: ตั้งค่าว่าจะเขียนทับหรือผนวกเนื้อหาลงในไฟล์เป็น <code>True</code> หรือ <code>False</code></li>
-</ul>
-</li>
-<li data-bai-block="42"><p><code>write_tempfile</code>: การดำเนินการเพื่อสร้างไฟล์ด้วยชื่อไฟล์ชั่วคราว (<code>.py</code>) และผนวกเนื้อหา
-หากไม่ได้ระบุค่าสำหรับ mode สิทธิ์การเข้าถึงเริ่มต้นจะเป็น <code>644</code></p>
-<ul>
-<li data-bai-block="43"><code>body</code>: ระบุเนื้อหาที่จะเพิ่มลงในไฟล์</li>
-<li data-bai-block="44"><code>mode</code>: ระบุสิทธิ์การเข้าถึงไฟล์</li>
-</ul>
-</li>
-<li data-bai-block="45"><p><code>run_command</code>: ผลลัพธ์จากการดำเนินการคำสั่ง รวมถึงข้อผิดพลาดใดๆ จะถูกส่งกลับในรูปแบบต่อไปนี้
-(<code>out</code>: ผลลัพธ์จากการดำเนินการคำสั่ง, <code>err</code>: ข้อความแสดงข้อผิดพลาดหากเกิดข้อผิดพลาดระหว่างการดำเนินการ)</p>
-<ul>
-<li data-bai-block="46"><code>args/command</code>: ระบุคำสั่งที่จะดำเนินการเป็นอาร์เรย์ (เช่น คำสั่ง <code>python3 -m http.server 8080</code> กลายเป็น [&quot;python3&quot;, &quot;-m&quot;, &quot;http.server&quot;, &quot;8080&quot;])</li>
-</ul>
-</li>
-<li data-bai-block="47"><p><code>mkdir</code>: การดำเนินการเพื่อสร้างไดเรกทอรีตามเส้นทางที่ระบุ</p>
-<ul>
-<li data-bai-block="48"><code>args/path</code>: ระบุเส้นทางเพื่อสร้างไดเรกทอรี</li>
-</ul>
-</li>
-<li data-bai-block="49"><p><code>log</code>: การดำเนินการเพื่อพิมพ์ล็อกตามข้อความที่ระบุ</p>
-<ul>
-<li data-bai-block="50"><code>args/message</code>: ระบุข้อความที่จะแสดงในล็อก</li>
-<li data-bai-block="51"><code>debug</code>: ตั้งค่าเป็น <code>True</code> หากอยู่ในโหมดดีบัก มิฉะนั้นตั้งค่าเป็น <code>False</code></li>
-</ul>
-</li>
-</ul>
-<h2 data-bai-block="52" id="deployment_files-การอปโหลดไฟลกำหนดโมเดลไปยงโฟลเดอรประเภทโมเดล">การอัปโหลดไฟล์กำหนดโมเดลไปยังโฟลเดอร์ประเภทโมเดล<a class="hash-link" href="#deployment_files-การอปโหลดไฟลกำหนดโมเดลไปยงโฟลเดอรประเภทโมเดล" aria-label="Direct link to การอัปโหลดไฟล์กำหนดโมเดลไปยังโฟลเดอร์ประเภทโมเดล">#</a></h2>
-<p data-bai-block="53">เพื่ออัปโหลดไฟล์กำหนดโมเดล (<code>model-definition.yml</code>) ไปยังโฟลเดอร์ประเภทโมเดล คุณต้องสร้างโฟลเดอร์เสมือน เมื่อสร้างโฟลเดอร์เสมือน ให้เลือกประเภท <code>model</code> แทนประเภท <code>general</code> เริ่มต้น โปรดดูส่วน <a href="./vfolder.html#create-storage-folder">การสร้างโฟลเดอร์จัดเก็บ</a> ในหน้า Data สำหรับคำแนะนำเกี่ยวกับวิธีสร้างโฟลเดอร์</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/model_type_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="892" /><figcaption>รูปที่ 28.3</figcaption></figure>
-</p>
-<p data-bai-block="55">หลังจากสร้างโฟลเดอร์แล้ว ให้ตั้งค่าคุณสมบัติ <strong>โหมดการใช้งาน</strong> ของตัวกรองการค้นหาในหน้าข้อมูลเป็น <strong>โมเดล</strong> คลิกไอคอนโฟลเดอร์ประเภทโมเดลที่สร้างขึ้นล่าสุดเพื่อเปิดตัวสำรวจโฟลเดอร์ และอัปโหลดไฟล์กำหนดโมเดล สำหรับข้อมูลเพิ่มเติมเกี่ยวกับวิธีใช้ตัวสำรวจโฟลเดอร์ โปรดดูส่วน <a href="./vfolder.html#explore-folder">สำรวจโฟลเดอร์</a></p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/model_type_folder_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="648" /><figcaption>รูปที่ 28.4</figcaption></figure>
-</p>
-<p><figure data-bai-block="57" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>รูปที่ 28.5</figcaption></figure>
-</p>
-<p><a id="service-definition-file"></a></p>
-<h2 data-bai-block="58" id="deployment_files-การกำหนดคาลวงหนาสำหรบ-deployment-deployment-configyaml">การกำหนดค่าล่วงหน้าสำหรับ Deployment (<code>deployment-config.yaml</code>)<a class="hash-link" href="#deployment_files-การกำหนดคาลวงหนาสำหรบ-deployment-deployment-configyaml" aria-label="Direct link to การกำหนดค่าล่วงหน้าสำหรับ Deployment (deployment-config.yaml)">#</a></h2>
-<p data-bai-block="59">คุณสามารถวางไฟล์ <code>deployment-config.yaml</code> ในโฟลเดอร์โมเดลเพื่อกำหนดค่าล่วงหน้าสำหรับทรัพยากร สภาพแวดล้อม และการตั้งค่า runtime ที่ใช้เมื่อสร้าง deployment จากโมเดลนั้น เมื่อไฟล์มีอยู่ ค่าต่างๆ จะถูกใช้เป็น <strong>ค่าเริ่มต้น</strong> สิ่งใดก็ตามที่คุณตั้งค่าเมื่อสร้าง deployment (ในฟอร์ม Add Revision หรือคำขอ API) จะแทนที่ค่าเหล่านั้น</p>
-<div class="admonition admonition-note">
-<div data-bai-block="60" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="61">ไฟล์ <code>service-definition.toml</code> (รูปแบบ TOML) ในโฟลเดอร์เดียวกันยังคงถูกอ่านเป็นทางเลือกสำรอง แต่เป็น <strong>deprecated</strong> — ให้ใช้ <code>deployment-config.yaml</code> สำหรับโฟลเดอร์โมเดลของคุณ</p>
-</div></div>
-
-
-<p data-bai-block="62">ไฟล์นี้จะถูกอ่านเฉพาะกับ runtime variant ที่อ่านการตั้งค่าจากโฟลเดอร์โมเดล เช่น <strong>Custom</strong> ส่วน variant อื่น เช่น <code>vLLM</code> และ <code>SGLang</code> จะไม่ใช้ไฟล์นี้</p>
-<p data-bai-block="63"><code>deployment-config.yaml</code> เป็น <strong>ตัวเลือก</strong> คุณสามารถ deploy โมเดลได้แม้ไม่มีไฟล์นี้ หากมีไฟล์แต่มีข้อผิดพลาดทางไวยากรณ์หรือมีค่าที่ผิดประเภท จะไม่สามารถสร้าง revision ได้ เมื่อใช้ร่วมกับ <code>model-definition.yaml</code> ที่เป็นตัวเลือก (ซึ่งอธิบายโมเดลและเซิร์ฟเวอร์ inference) จะช่วยให้ผู้ดูแลระบบสามารถส่งค่าเริ่มต้นที่สมเหตุสมผลไปพร้อมกับโมเดลได้</p>
-<p data-bai-block="64">ค่าต่างๆ ถูกกำหนดตามลำดับต่อไปนี้ จากความสำคัญต่ำสุดถึงสูงสุด</p>
+<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1800.0</span></span></code></pre></div>
 <ol>
-<li data-bai-block="65"><strong>พรีเซ็ตการปรับใช้</strong> — ค่าของพรีเซ็ต หากคุณใช้พรีเซ็ต</li>
-<li data-bai-block="66"><strong><code>deployment-config.yaml</code></strong> — แทนที่ค่าของพรีเซ็ต</li>
-<li data-bai-block="67"><strong>การป้อนข้อมูลเมื่อ deployment</strong> (ฟอร์ม Add Revision / คำขอ API) — แทนที่ทุกสิ่ง</li>
+<li data-bai-block="9">บันทึกไฟล์ของคุณเป็น <code>model-definition.yaml</code> หรือใช้ชื่อ <code>model-definition.yml</code> ก็ได้</li>
+<li data-bai-block="10"><a href="#uploading-model-definition-file-to-model-type-folder">อัปโหลดไฟล์</a>ไว้ที่ระดับบนสุดของโฟลเดอร์โมเดล</li>
+<li data-bai-block="11"><a href="./deployment.html#create-deployment">สร้างการปรับใช้</a>หากยังไม่มี แล้ว<a href="./deployment.html#add-revision">เพิ่มรีวิชัน</a> ซึ่งเป็นการตั้งค่าที่การปรับใช้จะใช้รัน เลือกรันไทม์ <strong>Custom</strong> และเว้น <strong>คำสั่ง</strong> <strong>พอร์ต</strong> และการกระทำก่อนเริ่มให้ว่าง</li>
+<li data-bai-block="12">ในหน้าของการปรับใช้ รอจนแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดง หากไม่แสดง ดู<a href="./deployment_manage.html#deployment-does-not-start">หากการปรับใช้ไม่เริ่มทำงาน</a></li>
 </ol>
-<p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code> และ <code>environ</code> จะถูกรวมทีละคีย์ ดังนั้นคีย์ที่คุณไม่ได้แทนที่จะยังคงค่าเดิม</p>
-<div data-bai-block="69" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text">deployment-config.yaml</span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
+<p data-bai-block="13">หากไฟล์มีชื่ออื่นหรืออยู่ที่อื่น ให้ป้อนพาธของไฟล์ใน<a href="./deployment_settings.html#advanced-settings">เส้นทางไฟล์นิยามโมเดล</a></p>
+<p><a id="model-definition-fields"></a></p>
+<h3 data-bai-block="14" id="deployment_files-ฟลด">ฟิลด์<a class="hash-link" href="#deployment_files-ฟลด" aria-label="Direct link to ฟิลด์">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="15">
+<th>ฟิลด์</th>
+<th>จำเป็น</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="16">
+<td><code>name</code></td>
+<td>ใช่</td>
+<td>ชื่อของโมเดล</td>
+</tr>
+<tr data-bai-block="17">
+<td><code>model_path</code></td>
+<td>ใช่</td>
+<td>ตำแหน่งที่เรพลิกาจะพบโฟลเดอร์โมเดล คือ <code>/models</code> เว้นแต่เปลี่ยน <strong>ปลายทางการเมาท์สำหรับโฟลเดอร์โมเดล</strong></td>
+</tr>
+<tr data-bai-block="18">
+<td><code>service</code></td>
+<td>เมื่อต้องการให้บริการโมเดล</td>
+<td>ประกอบด้วยฟิลด์ด้านล่าง</td>
+</tr>
+<tr data-bai-block="19">
+<td><code>service.start_command</code></td>
+<td>ใช่</td>
+<td>คำสั่งที่เริ่มเซิร์ฟเวอร์ เขียนเป็นข้อความหรือรายการก็ได้ และรันผ่านเชลล์ใน <code>service.shell</code> หากเขียนเป็นรายการ ระบบจะส่งต่ออักขระ เช่น <code>$</code> และ <code>&amp;&amp;</code> เป็นข้อความธรรมดา</td>
+</tr>
+<tr data-bai-block="20">
+<td><code>service.shell</code></td>
+<td>ไม่</td>
+<td>เชลล์ที่รันคำสั่ง หากไม่ระบุ จะเป็น <code>/bin/bash</code> เชลล์นี้ต้องมีอยู่ในอิมเมจ หากต้องการรันโดยไม่ผ่านเชลล์ ให้เขียน <code>shell: &quot;&quot;</code></td>
+</tr>
+<tr data-bai-block="21">
+<td><code>service.port</code></td>
+<td>ใช่</td>
+<td>พอร์ตที่เซิร์ฟเวอร์รอรับการเชื่อมต่อ</td>
+</tr>
+<tr data-bai-block="22">
+<td><code>service.pre_start_actions</code></td>
+<td>ไม่</td>
+<td><a href="#prestart-actions">การกระทำ</a>ที่ทำงานตามลำดับก่อนเซิร์ฟเวอร์เริ่ม</td>
+</tr>
+<tr data-bai-block="23">
+<td><code>service.health_check</code></td>
+<td>ไม่</td>
+<td>ประกอบด้วยฟิลด์ด้านล่าง หากไม่มี ระบบจะไม่ตรวจสอบเรพลิกา</td>
+</tr>
+</tbody></table>
+<p data-bai-block="24">ภายใต้ <code>health_check</code></p>
+<table>
+<thead>
+<tr data-bai-block="25">
+<th>ฟิลด์</th>
+<th>ค่าเริ่มต้น</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="26">
+<td><code>path</code></td>
+<td>ต้องระบุ</td>
+<td>พาธที่ระบบเรียก เช่น <code>/health</code></td>
+</tr>
+<tr data-bai-block="27">
+<td><code>interval</code></td>
+<td>10</td>
+<td>จำนวนวินาทีระหว่างการตรวจสอบสองครั้ง</td>
+</tr>
+<tr data-bai-block="28">
+<td><code>max_retries</code></td>
+<td>10</td>
+<td>หากไม่ผ่านติดต่อกันครบจำนวนนี้ ระบบจะถือว่าเรพลิกาผิดปกติ</td>
+</tr>
+<tr data-bai-block="29">
+<td><code>max_wait_time</code></td>
+<td>15</td>
+<td>จำนวนวินาทีที่รอคำตอบหนึ่งครั้ง</td>
+</tr>
+<tr data-bai-block="30">
+<td><code>expected_status_code</code></td>
+<td>200</td>
+<td>รหัสสถานะ HTTP ของคำตอบที่ปกติ</td>
+</tr>
+<tr data-bai-block="31">
+<td><code>initial_delay</code></td>
+<td>1800</td>
+<td>จำนวนวินาทีที่ให้เวลาเรพลิกาเริ่มทำงานและผ่านการตรวจสอบครั้งแรก การตรวจสอบที่ไม่ผ่านในช่วงนี้จะไม่นับ หากไม่ผ่านทันเวลา ระบบจะหยุดเรพลิกา ให้เพิ่มค่านี้สำหรับโมเดลที่โหลดนานกว่านี้</td>
+</tr>
+</tbody></table>
+<p><a id="understanding-health-check-behavior"></a></p>
+<h3 data-bai-block="32" id="deployment_files-การตรวจสอบสขภาพทำอะไร">การตรวจสอบสุขภาพทำอะไร<a class="hash-link" href="#deployment_files-การตรวจสอบสขภาพทำอะไร" aria-label="Direct link to การตรวจสอบสุขภาพทำอะไร">#</a></h3>
+<p data-bai-block="33">คำขอของผู้ใช้จะไปยังเรพลิกาที่รับการเชื่อมต่อเท่านั้น เรพลิกาที่รับการเชื่อมต่อแต่ไม่ตอบสนองอาจยังได้รับคำขอจนกว่าระบบจะหยุดเรพลิกานั้น หากเรพลิกาไม่ผ่านการตรวจสอบติดต่อกันหลายครั้งเกินไป ระบบจะถือว่าเรพลิกานั้นผิดปกติ จากนั้นจะหยุดเรพลิกานั้นและสร้างตัวใหม่แทน โดยปกติภายในหนึ่งนาที เว้นแต่ผู้ดูแลระบบตั้งค่าไว้เป็นอย่างอื่นสำหรับกลุ่มทรัพยากร</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>รูปที่ 28.1</figcaption></figure>
+</p>
+<p data-bai-block="35">เรพลิกาแต่ละตัวผ่านสถานะเหล่านี้</p>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>รูปที่ 28.2</figcaption></figure>
+</p>
+<p data-bai-block="37">สถานะบนหน้าจอไม่ได้เป็นตัวตัดสินว่าเรพลิกาจะได้รับคำขอหรือไม่ เรพลิกาที่ผิดปกติอาจยังได้รับคำขอจนกว่าระบบจะหยุดเรพลิกานั้น</p>
+<p><a id="time-to-unhealthy"></a></p>
+<p data-bai-block="38">หากเรพลิกาไม่ตอบ ระบบจะหยุดเรพลิกาหรือถือว่าผิดปกติเมื่อผ่านไปตามเวลาต่อไปนี้</p>
+<table>
+<thead>
+<tr data-bai-block="39">
+<th>กรณี</th>
+<th>หลังจาก</th>
+<th>ค่าเริ่มต้น</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="40">
+<td>ยังไม่เคยผ่านการตรวจสอบ</td>
+<td><code>initial_delay</code> แล้วระบบจะหยุดเรพลิกา</td>
+<td>30 นาที</td>
+</tr>
+<tr data-bai-block="41">
+<td>เคยปกติมาก่อน</td>
+<td>ประมาณ <code>interval × max_retries</code> แล้วระบบจะถือว่าผิดปกติ หากการตรวจสอบแต่ละครั้งล้มเหลวทันที เช่น เมื่อเซิร์ฟเวอร์หยุดทำงานไปแล้ว แต่หากเซิร์ฟเวอร์ค้าง จะใช้เวลานานกว่านั้น เพราะการตรวจสอบแต่ละครั้งต้องรอจนครบ <code>max_wait_time</code></td>
+<td>ประมาณ 100 วินาที หากเซิร์ฟเวอร์ค้างจะใช้เวลาหลายนาที</td>
+</tr>
+</tbody></table>
+<p><a id="prestart-actions"></a></p>
+<h3 data-bai-block="42" id="deployment_files-การกระทำกอนเรม">การกระทำก่อนเริ่ม<a class="hash-link" href="#deployment_files-การกระทำกอนเรม" aria-label="Direct link to การกระทำก่อนเริ่ม">#</a></h3>
+<p data-bai-block="43">เขียนการกระทำไว้ใต้ <code>service</code> แต่ละรายการมีชื่อใน <code>action</code> และอาร์กิวเมนต์ใน <code>args</code></p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"my-model"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
+<span class="line"><span style="color:#85E89D">          args</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">            path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"python /models/server.py"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span></code></pre></div>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>การกระทำ</th>
+<th>ใช้ทำอะไร</th>
+<th>อาร์กิวเมนต์</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td><code>write_file</code></td>
+<td>เขียนไฟล์ หากมีไฟล์ชื่อเดียวกันอยู่แล้ว จะเขียนทับเสมอ</td>
+<td><code>filename</code>, <code>body</code> (รายการของบรรทัด), <code>mode</code> (สิทธิ์ หากไม่ระบุจะเป็น <code>644</code>)</td>
+</tr>
+<tr data-bai-block="47">
+<td><code>write_tempfile</code></td>
+<td>เขียนไฟล์ที่มีชื่อชั่วคราวและลงท้ายด้วย <code>.py</code> หากการกระทำอื่นต้องใช้ไฟล์นี้ ให้ใช้ <code>write_file</code> ซึ่งกำหนดชื่อเองได้</td>
+<td><code>body</code> (เนื้อหาเป็นข้อความ), <code>mode</code> (หากไม่ระบุจะเป็น <code>644</code>)</td>
+</tr>
+<tr data-bai-block="48">
+<td><code>run_command</code></td>
+<td>รันคำสั่งที่จบการทำงานเอง เช่น เพื่อเตรียมข้อมูล</td>
+<td><code>command</code> เป็นรายการ เช่น <code>[&quot;python3&quot;, &quot;/models/prepare.py&quot;]</code></td>
+</tr>
+<tr data-bai-block="49">
+<td><code>mkdir</code></td>
+<td>สร้างโฟลเดอร์</td>
+<td><code>path</code></td>
+</tr>
+<tr data-bai-block="50">
+<td><code>log</code></td>
+<td>เขียนข้อความลงในบันทึก</td>
+<td><code>message</code>, <code>debug</code> (<code>true</code> สำหรับข้อความดีบัก)</td>
+</tr>
+</tbody></table>
+<p><a id="service-definition-file"></a></p>
+<h2 data-bai-block="51" id="deployment_files-กำหนดคาเรมตนดวย-deployment-configyaml">กำหนดค่าเริ่มต้นด้วย deployment-config.yaml<a class="hash-link" href="#deployment_files-กำหนดคาเรมตนดวย-deployment-configyaml" aria-label="Direct link to กำหนดค่าเริ่มต้นด้วย deployment-config.yaml">#</a></h2>
+<ol>
+<li data-bai-block="52"><p>บันทึกไฟล์แบบนี้เป็น <code>deployment-config.yaml</code></p>
+<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
 <span class="line"><span style="color:#85E89D">architecture</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"x86_64"</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#85E89D">resource_slots</span><span style="color:#E1E4E8">:</span></span>
@@ -345,19 +388,62 @@
 <span class="line"></span>
 <span class="line"><span style="color:#85E89D">resource_opts</span><span style="color:#E1E4E8">:</span></span>
 <span class="line"><span style="color:#85E89D">  shmem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"8g"</span></span></code></pre></div>
-<p data-bai-block="70"><strong>ข้อมูลอ้างอิงช่อง</strong></p>
-<ul>
-<li data-bai-block="71"><code>image</code>: เส้นทางแบบเต็มของอิมเมจคอนเทนเนอร์ (เช่น <code>example.com/model-server:latest</code>) มีผลเฉพาะเมื่อกำหนด <code>architecture</code> ด้วย</li>
-<li data-bai-block="72"><code>architecture</code>: สถาปัตยกรรม CPU ของอิมเมจ (เช่น <code>x86_64</code>, <code>aarch64</code>)</li>
-<li data-bai-block="73"><code>resource_slots</code>: ทรัพยากรการคำนวณที่จัดสรรให้กับแต่ละ replica<ul>
-<li data-bai-block="74"><code>cpu</code>: จำนวนแกน CPU (เช่น <code>4</code>, <code>8</code>)</li>
-<li data-bai-block="75"><code>mem</code>: จำนวนหน่วยความจำพร้อมหน่วยต่อท้าย (เช่น <code>&quot;16gb&quot;</code>)</li>
-<li data-bai-block="76"><code>&quot;cuda.shares&quot;</code> / <code>&quot;cuda.device&quot;</code>: การจัดสรร GPU แบบเศษส่วนหรือทั้งหมด ใส่เครื่องหมายคำพูดสำหรับคีย์ที่มีจุด</li>
-</ul>
 </li>
-<li data-bai-block="77"><code>environ</code>: ตัวแปรสภาพแวดล้อมที่ส่งไปยังคอนเทนเนอร์บริการ inference</li>
-<li data-bai-block="78"><code>resource_opts</code>: ตัวเลือกทรัพยากรเพิ่มเติมเช่น <code>shmem</code> (ขนาดหน่วยความจำที่แชร์)</li>
-</ul>
+<li data-bai-block="54"><p><a href="#uploading-model-definition-file-to-model-type-folder">อัปโหลดไฟล์</a>ไว้ที่ระดับบนสุดของโฟลเดอร์โมเดล</p>
+</li>
+<li data-bai-block="55"><p><a href="./deployment.html#quick-deploy">ปรับใช้โฟลเดอร์ด้วยพรีเซ็ต</a>ที่มีรันไทม์ซึ่งอ่านไฟล์เหล่านี้ ใน <strong>โหมดขั้นสูง</strong> ค่าอิมเมจ, CPU, หน่วยความจำ และหน่วยความจำที่ใช้ร่วมกันในไฟล์จะไม่มีผล เพราะแบบฟอร์มจะส่งค่าของตัวเองเสมอ</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>ฟิลด์</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><code>image</code></td>
+<td>ชื่อเต็มของอิมเมจตามที่ลงทะเบียนไว้ในเซิร์ฟเวอร์นี้ ปุ่ม ⓘ ข้างพรีเซ็ตจะแสดงชื่ออิมเมจของพรีเซ็ต หากเป็นอิมเมจอื่น ให้สอบถามผู้ดูแลระบบ มีผลเฉพาะเมื่อระบุ <code>architecture</code> ด้วย</td>
+</tr>
+<tr data-bai-block="58">
+<td><code>architecture</code></td>
+<td>สถาปัตยกรรม CPU ของอิมเมจ เช่น <code>x86_64</code> หรือ <code>aarch64</code></td>
+</tr>
+<tr data-bai-block="59">
+<td><code>resource_slots</code></td>
+<td>ทรัพยากรของเรพลิกาแต่ละตัว ได้แก่ <code>cpu</code>, <code>mem</code> พร้อมหน่วย และตัวเร่ง เช่น <code>&quot;cuda.shares&quot;</code> (ส่วนของ GPU) หรือ <code>&quot;cuda.device&quot;</code> (GPU ทั้งตัว) ใส่เครื่องหมายคำพูดครอบชื่อที่มีจุด</td>
+</tr>
+<tr data-bai-block="60">
+<td><code>environ</code></td>
+<td>ตัวแปรสภาพแวดล้อม ทุกค่าต้องเป็นข้อความ จึงต้องใส่เครื่องหมายคำพูดครอบตัวเลข</td>
+</tr>
+<tr data-bai-block="61">
+<td><code>resource_opts</code></td>
+<td>ตัวเลือกเพิ่มเติม เช่น <code>shmem</code> สำหรับขนาดหน่วยความจำที่ใช้ร่วมกัน</td>
+</tr>
+</tbody></table>
+<p data-bai-block="62">หากไฟล์มีข้อผิดพลาดทางไวยากรณ์หรือมีค่าผิดชนิด จะสร้างรีวิชันจากโฟลเดอร์นั้นไม่ได้ หากปรับใช้โฟลเดอร์ด้วยพรีเซ็ต การปรับใช้ที่ไม่มีรีวิชันจะค้างอยู่ในรายการ ให้ลบการปรับใช้นั้น แก้ไขไฟล์ แล้วปรับใช้อีกครั้ง</p>
+<p><a id="deployment-config-priority"></a></p>
+<h3 data-bai-block="63" id="deployment_files-ระบบใชคาจากทใด">ระบบใช้ค่าจากที่ใด<a class="hash-link" href="#deployment_files-ระบบใชคาจากทใด" aria-label="Direct link to ระบบใช้ค่าจากที่ใด">#</a></h3>
+<p data-bai-block="64">หากกำหนดค่าเดียวกันไว้หลายที่ ระบบจะใช้ค่าที่อยู่หลังสุดในรายการนี้</p>
+<ol>
+<li data-bai-block="65">พรีเซ็ตการปรับใช้</li>
+<li data-bai-block="66"><code>deployment-config.yaml</code></li>
+<li data-bai-block="67">ค่าที่ป้อนตอนเพิ่มรีวิชัน หรือส่งผ่าน API</li>
+</ol>
+<p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code> และ <code>environ</code> จะรวมกันทีละรายการ รายการที่ไม่ได้กำหนดใหม่จะคงค่าเดิม</p>
+<p data-bai-block="69">ระบบจะใช้คำสั่งและพอร์ตที่ป้อนตอนเพิ่มรีวิชันแทนค่าใน <code>model-definition.yaml</code></p>
+<p data-bai-block="70">หากไม่มี <code>deployment-config.yaml</code> ระบบจะยังอ่านไฟล์ <code>service-definition.toml</code> จากการตั้งค่าแบบเก่า ส่วนโฟลเดอร์ใหม่ ให้ใช้ <code>deployment-config.yaml</code></p>
+<p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
+<h2 data-bai-block="71" id="deployment_files-อปโหลดไฟล">อัปโหลดไฟล์<a class="hash-link" href="#deployment_files-อปโหลดไฟล" aria-label="Direct link to อัปโหลดไฟล์">#</a></h2>
+<ol>
+<li data-bai-block="72">หากยังไม่มีโฟลเดอร์โมเดล ให้<a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์</a>โดยตั้ง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong></li>
+<li data-bai-block="73">ในหน้า <strong>ข้อมูล</strong> ตั้งตัวกรอง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong> เพื่อหาโฟลเดอร์ แล้วคลิกชื่อโฟลเดอร์</li>
+<li data-bai-block="74"><a href="./vfolder.html#explore-folder">อัปโหลดไฟล์</a>ไว้ที่ระดับบนสุดของโฟลเดอร์</li>
+</ol>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>รูปที่ 28.3</figcaption></figure>
+</p>
+<p data-bai-block="76">แก้ไขไฟล์ในหน้านั้นได้ด้วย ตัวแก้ไขของ WebUI จะแสดงข้อผิดพลาดในโครงสร้าง และถามก่อนบันทึกไฟล์ที่ยังมีข้อผิดพลาด การแก้ไขไฟล์ไม่มีผลกับการปรับใช้ที่ทำงานอยู่แล้ว หากต้องการใช้ค่าใหม่ ให้<a href="./deployment.html#add-revision">เพิ่มรีวิชัน</a></p>
 
 </section>
     <div class="page-footer">
@@ -381,9 +467,13 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5" data-toc-target="deployment_files-การสรางไฟลกำหนดโมเดล">การสร้างไฟล์กำหนดโมเดล</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AD%E0%B8%9B%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5%E0%B9%84%E0%B8%9B%E0%B8%A2%E0%B8%87%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%A0%E0%B8%97%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5" data-toc-target="deployment_files-การอปโหลดไฟลกำหนดโมเดลไปยงโฟลเดอรประเภทโมเดล">การอัปโหลดไฟล์กำหนดโมเดลไปยังโฟลเดอร์ประเภทโมเดล</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%84%E0%B8%B2%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%AB%E0%B8%99%E0%B8%B2%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%9A-deployment-deployment-configyaml" data-toc-target="deployment_files-การกำหนดคาลวงหนาสำหรบ-deployment-deployment-configyaml">การกำหนดค่าล่วงหน้าสำหรับ Deployment (deployment-config.yaml)</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B9%80%E0%B8%82%E0%B8%A2%E0%B8%99%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%99%E0%B8%A2%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5" data-toc-target="deployment_files-เขยนไฟลนยามโมเดล">เขียนไฟล์นิยามโมเดล</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%9F%E0%B8%A5%E0%B8%94" data-toc-target="deployment_files-ฟลด">ฟิลด์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%AA%E0%B8%AD%E0%B8%9A%E0%B8%AA%E0%B8%82%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%97%E0%B8%B3%E0%B8%AD%E0%B8%B0%E0%B9%84%E0%B8%A3" data-toc-target="deployment_files-การตรวจสอบสขภาพทำอะไร">การตรวจสอบสุขภาพทำอะไร</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B8%B3%E0%B8%81%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A3%E0%B8%A1" data-toc-target="deployment_files-การกระทำกอนเรม">การกระทำก่อนเริ่ม</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%84%E0%B8%B2%E0%B9%80%E0%B8%A3%E0%B8%A1%E0%B8%95%E0%B8%99%E0%B8%94%E0%B8%A7%E0%B8%A2-deployment-configyaml" data-toc-target="deployment_files-กำหนดคาเรมตนดวย-deployment-configyaml">กำหนดค่าเริ่มต้นด้วย deployment-config.yaml</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%84%E0%B8%B2%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%97%E0%B9%83%E0%B8%94" data-toc-target="deployment_files-ระบบใชคาจากทใด">ระบบใช้ค่าจากที่ใด</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B8%AD%E0%B8%9B%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94%E0%B9%84%E0%B8%9F%E0%B8%A5" data-toc-target="deployment_files-อปโหลดไฟล">อัปโหลดไฟล์</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

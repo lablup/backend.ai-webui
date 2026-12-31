@@ -8,7 +8,7 @@ navTitle: Prometheusプリセット
 
 # Prometheusプリセット
 
-Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、[自動スケーリングルール](#auto-scaling-rules)でPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールで**デプロイ**を開き、**Prometheusプリセット**タブを選択します。
+Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、[自動スケーリングルール](deployment_manage.md#auto-scaling-rules)でPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールで**デプロイ**を開き、**Prometheusプリセット**タブを選択します。
 
 [管理者のダッシュボード](admin_menu.md#admin-dashboard)の**ノード別GPU使用率**カードも、このプリセットからデータを読み込みます。合うプリセットがない場合は、カードから作成できます。
 

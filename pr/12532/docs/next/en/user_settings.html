@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>User Settings - Backend.AI WebUI User Guide - English</title>
+  <title>Settings &amp; Logs - Backend.AI WebUI User Guide - English</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="The User Settings dialog allows you to customize your Backend.AI WebUI experience." />
+  <meta name="description" content="Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and look at what the WebUI asked the server." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/user_settings.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="User Settings" />
-  <meta property="og:description" content="The User Settings dialog allows you to customize your Backend.AI WebUI experience." />
+  <meta property="og:title" content="Settings &amp; Logs" />
+  <meta property="og:description" content="Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and look at what the WebUI asked the server." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/user_settings.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="User Settings" />
-  <meta name="twitter:description" content="The User Settings dialog allows you to customize your Backend.AI WebUI experience." />
+  <meta name="twitter:title" content="Settings &amp; Logs" />
+  <meta name="twitter:description" content="Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and look at what the WebUI asked the server." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"User Settings","inLanguage":"en","description":"The User Settings dialog allows you to customize your Backend.AI WebUI experience.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Settings & Logs","inLanguage":"en","description":"Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and look at what the WebUI asked the server.","dateModified":"2026-12-31T01:55:26.000Z","url":"https://webui.docs.backend.ai/next/en/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/user_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/user_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/user_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -133,7 +133,7 @@
       <li><a class="doc-tree__link" href="./header.html">Top Bar</a></li>
       <li><a class="doc-tree__link" href="./dashboard.html">Dashboard</a></li>
       <li><a class="doc-tree__link" href="./my_account.html">Account and Security</a></li>
-      <li><a class="doc-tree__link" href="./user_settings.html" aria-current="page">User Settings</a></li></ul>
+      <li><a class="doc-tree__link" href="./user_settings.html" aria-current="page">Settings &amp; Logs</a></li></ul>
     </nav>
   </div>
 </aside>
@@ -146,238 +146,136 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./quickstart.html">Getting Started</a></li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">User Settings</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Settings &amp; Logs</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-user_settings">
 <p><a id="user-settings"></a></p>
-<h1 data-bai-block="0" id="user_settings-user-settings">User Settings<a class="hash-link" href="#user_settings-user-settings" aria-label="Direct link to User Settings">#</a></h1>
-<p data-bai-block="1">The User Settings dialog allows you to customize your Backend.AI WebUI
-experience. You can open it by clicking the person icon at the top right and
-selecting the Preferences menu; it opens over the page you are on, so closing
-it puts you back where you were. From here, you can configure preferences such as theme mode,
-language, desktop notifications, SSH keypair management, shell scripts, and
-experimental features. You can also review the client-side logs, the login
-sessions currently signed in to your account, and your login history.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/preferences.webp" alt="" class="doc-image" style="width:175px" loading="lazy" decoding="async" width="350" height="564" /><figcaption>Figure 8.1</figcaption></figure>
+<h1 data-bai-block="0" id="user_settings-settings-logs">Settings &amp; Logs<a class="hash-link" href="#user_settings-settings-logs" aria-label="Direct link to Settings &amp; Logs">#</a></h1>
+<p data-bai-block="1">Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and look at what the WebUI asked the server. Click <strong>Preferences</strong> in the user menu at the right end of the top bar. The <strong>Settings &amp; Logs</strong> dialog opens over the page you are on.</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/user_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 8.1</figcaption></figure>
 </p>
-<p data-bai-block="3">The dialog is organized into four categories, listed down its left side:
-<strong>General</strong>, <strong>Logs</strong>, <strong>Login Sessions</strong>, and <strong>Login History</strong>. On a narrow
-screen the list fills the dialog and selecting a category opens it, with a back
-button to return to the list.</p>
+<p data-bai-block="3">The dialog also has your <a href="./my_account.html#login-sessions-tab">login sessions</a>, your <a href="./my_account.html#login-history-tab">login history</a>, and your keys, which are described in <a href="./my_account.html#my-keypair-information">Account and Security</a>.</p>
 <p><a id="general-tab"></a></p>
-<h2 data-bai-block="4" id="user_settings-general">General<a class="hash-link" href="#user_settings-general" aria-label="Direct link to General">#</a></h2>
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/user_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 8.2</figcaption></figure>
-</p>
-<p data-bai-block="6">The General category contains all preference settings organized into groups:
-<strong>Preferences</strong>, <strong>Shell Environments</strong>, and <strong>Experimental features</strong>. Every
-group is listed one after another; use the search bar to narrow the list down
-to the setting you are looking for.</p>
-<h3 data-bai-block="7" id="user_settings-searching-and-filtering-settings">Searching and filtering settings<a class="hash-link" href="#user_settings-searching-and-filtering-settings" aria-label="Direct link to Searching and filtering settings">#</a></h3>
-<p data-bai-block="8">At the top of the settings area, you can use the <strong>search bar</strong> to quickly find
-a specific setting by name. Type a keyword, and only matching settings will be
-displayed.</p>
-<p data-bai-block="9">You can also check the <strong>Display Only Changes</strong> checkbox to filter the list
-and show only settings that have been modified from their default values. This
-is useful for reviewing all customizations you have made at a glance.</p>
-<h3 data-bai-block="10" id="user_settings-resetting-settings-to-default">Resetting settings to default<a class="hash-link" href="#user_settings-resetting-settings-to-default" aria-label="Direct link to Resetting settings to default">#</a></h3>
-<p data-bai-block="11">To restore all settings to their default values, click the <strong>Reset</strong> button at
-the top of the settings area. A confirmation dialog appears before the reset is
-applied, warning you that the action cannot be undone.</p>
-<p data-bai-block="12">Each individual setting also has its own reset button (displayed when the value
-differs from the default), allowing you to reset a single setting without
-affecting others.</p>
-<h3 data-bai-block="13" id="user_settings-theme-mode">Theme mode<a class="hash-link" href="#user_settings-theme-mode" aria-label="Direct link to Theme mode">#</a></h3>
-<p data-bai-block="14">Select the display mode for the WebUI. You can choose from:</p>
+<h2 data-bai-block="4" id="user_settings-change-a-setting">Change a setting<a class="hash-link" href="#user_settings-change-a-setting" aria-label="Direct link to Change a setting">#</a></h2>
+<p data-bai-block="5">In <strong>General</strong>, a change takes effect at once. Only the dialogs for your scripts and your SSH public key have a save button. Most settings apply to this browser only. <strong>Theme</strong>, the narrow sidebar and most experimental features follow your account.</p>
+<table>
+<thead>
+<tr data-bai-block="6">
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="7">
+<td><strong>Theme Mode</strong></td>
+<td>Light, dark, or the same as your computer (<strong>Follow System</strong>)</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>Theme</strong></td>
+<td>The colors of the whole WebUI. It appears only if your administrator offers more than one theme.</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>Enables Desktop Notifications</strong></td>
+<td>Shows notifications outside the browser too. The browser asks for your permission first.</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>Set Compact Sidebar as Default</strong></td>
+<td>Starts with the narrow sidebar</td>
+</tr>
+<tr data-bai-block="11">
+<td><strong>Language</strong></td>
+<td>The language of the WebUI. Languages other than English and Korean are machine translations.</td>
+</tr>
+<tr data-bai-block="12">
+<td><strong>Keep Login Session Information while Logout</strong></td>
+<td>Desktop app only. Keeps your login information for the next start.</td>
+</tr>
+<tr data-bai-block="13">
+<td><strong>My Keypair Information</strong></td>
+<td><a href="./my_account.html#my-keypair-information">Your access keys</a></td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>SSH Keypair Management</strong></td>
+<td><a href="./my_account.html#user-ssh-keypair-management">Your SSH public key</a></td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>Max Concurrent File Upload Limit</strong></td>
+<td>How many files upload at the same time, from 2 to 5</td>
+</tr>
+</tbody></table>
+<p><a id="resetting-settings-to-default"></a></p>
+<h3 data-bai-block="16" id="user_settings-find-or-undo-your-changes">Find or undo your changes<a class="hash-link" href="#user_settings-find-or-undo-your-changes" aria-label="Direct link to Find or undo your changes">#</a></h3>
 <ul>
-<li data-bai-block="15"><strong>Follow System</strong>: Automatically matches your operating system&#39;s light or dark
-mode setting.</li>
-<li data-bai-block="16"><strong>Light Mode</strong>: Always use the light theme.</li>
-<li data-bai-block="17"><strong>Dark Mode</strong>: Always use the dark theme.</li>
+<li data-bai-block="17">To see only what you changed, select <strong>Display Only Changes</strong>.</li>
+<li data-bai-block="18">To undo one change, point at the setting. Click the gear button (<strong>Reset</strong>) that appears next to its name, and confirm.</li>
+<li data-bai-block="19">To undo all changes, click <strong>Reset</strong> at the top and confirm. You cannot take this back, so look at your changes first. Your scripts and keys stay as they are.</li>
 </ul>
-<h3 data-bai-block="18" id="user_settings-theme">Theme<a class="hash-link" href="#user_settings-theme" aria-label="Direct link to Theme">#</a></h3>
-<p data-bai-block="19">A theme is a color family that Backend.AI applies across the whole WebUI, in
-both light and dark mode. When theme selection is available, the <strong>Theme</strong>
-setting lets you pick one of the built-in themes that ship with the product:</p>
-<ul>
-<li data-bai-block="20"><strong>Default</strong>: The standard look, built from the colors configured for your
-installation.</li>
-<li data-bai-block="21"><strong>Stained</strong></li>
-<li data-bai-block="22"><strong>Glass</strong></li>
-<li data-bai-block="23"><strong>Reverie</strong></li>
-<li data-bai-block="24"><strong>Bliss</strong></li>
-</ul>
-<p data-bai-block="25">The selected theme is applied immediately, and the choice is remembered for your
-account. Click the setting&#39;s reset button to go back to <strong>Default</strong>.</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/user_settings_theme.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 8.3</figcaption></figure>
+<p><a id="edit-bootstrap-script"></a></p>
+<h2 data-bai-block="20" id="user_settings-run-a-script-when-a-session-starts">Run a script when a session starts<a class="hash-link" href="#user_settings-run-a-script-when-a-session-starts" aria-label="Direct link to Run a script when a session starts">#</a></h2>
+<p data-bai-block="21">A bootstrap script runs once in every new session. For example, it can set your name for Git with <code>git config --global user.name &quot;Your Name&quot;</code>.</p>
+<ol>
+<li data-bai-block="22">In <strong>General</strong>, click <strong>Config</strong> under <strong>Edit Bootstrap Script</strong>.</li>
+<li data-bai-block="23">Write the script and click <strong>Save And Close</strong>. It applies to sessions you start from now on.</li>
+</ol>
+<p data-bai-block="24">Keep it short: you cannot use the session until the script has ended. For work that takes long, use a terminal in the running session. To have Python packages in every session, <a href="./mount_vfolder.html#using-pip-with-automountfolder">keep them in a folder</a>.</p>
+<p><a id="edit-user-config-script"></a></p>
+<h2 data-bai-block="25" id="user_settings-use-the-same-shell-and-editor-settings-in-every-session">Use the same shell and editor settings in every session<a class="hash-link" href="#user_settings-use-the-same-shell-and-editor-settings-in-every-session" aria-label="Direct link to Use the same shell and editor settings in every session">#</a></h2>
+<p data-bai-block="26">Write your <code>.bashrc</code> and a few other settings files once and use them in all your sessions, for example to have your own command aliases. Your file replaces the default one of the session.</p>
+<ol>
+<li data-bai-block="27"><p>In <strong>General</strong>, click <strong>Config</strong> under <strong>Edit User Config Script</strong>.</p>
+</li>
+<li data-bai-block="28"><p>In <strong>User Config Script</strong>, select the file: <code>.bashrc</code>, <code>.zshrc</code>, <code>.tmux.conf.local</code>, <code>.vimrc</code> or <code>.Renviron</code>.</p>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/edit_user_config_script.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="800" height="238" /><figcaption>Figure 8.2</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="28">The <strong>Theme</strong> setting appears only when your administrator has enabled theme
-customization and more than one theme is available for your installation. The
-set of themes offered can therefore differ from the list above.</p>
-</div></div>
-
-
-<h3 data-bai-block="29" id="user_settings-enables-desktop-notifications">Enables desktop notifications<a class="hash-link" href="#user_settings-enables-desktop-notifications" aria-label="Direct link to Enables desktop notifications">#</a></h3>
-<p data-bai-block="30">Enables or disables the desktop notification feature. When turned on, Backend.AI
-uses the operating system&#39;s notification system in addition to in-app
-notifications. Turning this off does not affect notifications within the web UI.
-Depending on the operating system, notification permissions may need to be
-enabled in system settings.</p>
-<h3 data-bai-block="31" id="user_settings-set-compact-sidebar-as-default">Set compact sidebar as default<a class="hash-link" href="#user_settings-set-compact-sidebar-as-default" aria-label="Direct link to Set compact sidebar as default">#</a></h3>
-<p data-bai-block="32">When this option is on, the left sidebar will be shown in a compact form
-(narrower width). The change is applied immediately. The <code>[</code> shortcut key
-also switches the sidebar width while no dialog is open and no input field is
-focused.</p>
-<h3 data-bai-block="33" id="user_settings-language">Language<a class="hash-link" href="#user_settings-language" aria-label="Direct link to Language">#</a></h3>
-<p data-bai-block="34">Set the interface language. The language selector is a searchable dropdown that
-lists 20 languages: English, 한국어 (Korean), brasileiro (Brazilian Portuguese),
-简体中文 (Simplified Chinese), 繁體中文 (Traditional Chinese), Français (French),
-Suomalainen (Finnish), Deutsch (German), Ελληνική (Greek),
-Bahasa Indonesia (Indonesian), Italiano (Italian), 日本語 (Japanese),
-Монгол (Mongolian), Polski (Polish), Português (Portuguese), русский (Russian),
-Español (Spanish), ภาษาไทย (Thai), Türkçe (Turkish), and
-Tiếng Việt (Vietnamese). You can type in the dropdown to filter and quickly
-find a language.</p>
-<p data-bai-block="35">The language that matches your browser&#39;s default is indicated with a &quot;(Default)&quot;
-label next to its name. Languages other than English and Korean are provided via
-machine translation. Some UI items may not update their language before the page
-is refreshed.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="37">Some translated items may be marked as <code>__NOT_TRANSLATED__</code>, which
-indicates the item is not yet translated for that language. Since Backend.AI
-WebUI is open sourced, anyone willing to help improve translations
-can contribute: <a href="https://github.com/lablup/backend.ai-webui">https://github.com/lablup/backend.ai-webui</a>.</p>
-</div></div>
-
-
-<h3 data-bai-block="38" id="user_settings-keep-login-session-information-while-logout">Keep login session information while logout<a class="hash-link" href="#user_settings-keep-login-session-information-while-logout" aria-label="Direct link to Keep login session information while logout">#</a></h3>
-<div class="admonition admonition-note">
-<div data-bai-block="39" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="40">This setting is only available in the Electron (desktop) app.</p>
-</div></div>
-
-
-<p data-bai-block="41">When enabled, the WebUI app preserves your current login session information
-for the next app launch. If the option is turned off, login information will be
-cleared each time you log out.</p>
-<h3 data-bai-block="42" id="user_settings-automatic-update-check">Automatic update check<a class="hash-link" href="#user_settings-automatic-update-check" aria-label="Direct link to Automatic update check">#</a></h3>
-<p data-bai-block="43">A notification window pops up when a new WebUI version is detected. It works
-only in an environment where Internet access is available. If the feature is
-automatically disabled, clicking the toggle again will resume update checks.</p>
-<h3 data-bai-block="44" id="user_settings-max-concurrent-file-upload-limit">Max concurrent file upload limit<a class="hash-link" href="#user_settings-max-concurrent-file-upload-limit" aria-label="Direct link to Max concurrent file upload limit">#</a></h3>
-<p data-bai-block="45">Limits the number of files that can be uploaded simultaneously through the
-File Explorer. You can select a value between 2 and 5. The default value is 2.</p>
-<h3 data-bai-block="46" id="user_settings-edit-bootstrap-script">Edit bootstrap script<a class="hash-link" href="#user_settings-edit-bootstrap-script" aria-label="Direct link to Edit bootstrap script">#</a></h3>
-<p data-bai-block="47">If you want to execute a one-time script just after your compute session
-starts, write down the contents here.</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/edit_bootstrap_script.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="800" height="228" /><figcaption>Figure 8.4</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="49" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="50">The compute session will remain in the <code>PREPARING</code> status until the bootstrap
-script finishes its execution. Since you cannot use the session until it
-is <code>RUNNING</code>, if the script contains long-running tasks, it might be
-better to remove them from the bootstrap script and run them in a terminal
-app.</p>
-</div></div>
-
-
-<h3 data-bai-block="51" id="user_settings-edit-user-config-script">Edit user config script<a class="hash-link" href="#user_settings-edit-user-config-script" aria-label="Direct link to Edit user config script">#</a></h3>
-<p data-bai-block="52">You can write config scripts to replace the default ones in a compute
-session. Files like <code>.bashrc</code>, <code>.tmux.conf.local</code>, <code>.vimrc</code>, etc. can be
-customized. The scripts are saved for each user and can be used when certain
-automation tasks are required. For example, you can modify the <code>.bashrc</code>
-script to register your command aliases or specify that certain files are always
-downloaded to a specific location.</p>
-<p data-bai-block="53">Use the drop-down menu at the top to select the type of script you want to write
-(<code>.bashrc</code>, <code>.zshrc</code>, <code>.tmux.conf.local</code>, <code>.vimrc</code>, or <code>.Renviron</code>) and then
-write the content. Click <code>Save And Close</code> to save the script and close the
-dialog, or open the arrow next to it and select <code>Save Without Close</code> to save
-while keeping the dialog open. The buttons on the left of the dialog delete the
-script or reset your unsaved changes.</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/edit_user_config_script.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="800" height="238" /><figcaption>Figure 8.5</figcaption></figure>
-</p>
+</li>
+<li data-bai-block="30"><p>Write its content and click <strong>Save And Close</strong>. It applies to sessions you start from now on.</p>
+</li>
+</ol>
+<p><a id="delete-a-script"></a></p>
+<h3 data-bai-block="31" id="user_settings-delete-a-script">Delete a script<a class="hash-link" href="#user_settings-delete-a-script" aria-label="Direct link to Delete a script">#</a></h3>
+<ol>
+<li data-bai-block="32">Open the script and click the trash can button.</li>
+<li data-bai-block="33">Type the name of the file, or <code>Delete</code> for the bootstrap script, and confirm.</li>
+</ol>
+<p data-bai-block="34"><strong>Reset</strong>, the arrow button next to the trash can, empties the editor after you confirm. It does not bring back the saved script. To get that back, close the dialog without saving.</p>
 <p><a id="experimental-features"></a></p>
-<h3 data-bai-block="55" id="user_settings-experimental-features">Experimental features<a class="hash-link" href="#user_settings-experimental-features" aria-label="Direct link to Experimental features">#</a></h3>
-<p data-bai-block="56">Access new experimental features early -- these may change or be removed in
-future updates. Each feature is turned on with its <strong>Enabled</strong> checkbox.</p>
-<p><figure data-bai-block="57" class="doc-figure"><img src="./images/experimental_features.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 8.6</figcaption></figure>
+<h2 data-bai-block="35" id="user_settings-try-experimental-features">Try experimental features<a class="hash-link" href="#user_settings-try-experimental-features" aria-label="Direct link to Try experimental features">#</a></h2>
+<p data-bai-block="36">These features are not finished. They can change or disappear. Select one under <strong>Experimental features</strong> in <strong>General</strong> to turn it on.</p>
+<p><figure data-bai-block="37" class="doc-figure"><img src="./images/experimental_features.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 8.3</figcaption></figure>
 </p>
-<ul>
-<li data-bai-block="58"><strong>AI Agents</strong>: Adds the <strong>AI Agents</strong> menu to the sidebar.</li>
-<li data-bai-block="59"><strong>Import from Hugging Face</strong>: Adds an <strong>Import Hugging Face Model</strong> tab to the
-dialog opened by the Dashboard&#39;s <strong>Start From URL</strong> card, so you can import a
-model from Hugging Face directly into a model folder. The tab appears only
-when model deployment is also available in your installation.</li>
-<li data-bai-block="60"><strong>Session resource grid view</strong>: Adds a <strong>View mode</strong> toggle -- <strong>Table</strong> or
-<strong>Grid</strong> -- above the session list on the Sessions page, on the
-<strong>Sessions</strong> page of the admin console, and on the <strong>Sessions</strong> tab of the <strong>Agent Info</strong> drawer on
-the Resources page. <strong>Grid</strong> replaces the table with one cell per session,
-colored by the session&#39;s live resource utilization. The toggle appears only
-while this feature is enabled; for the grid&#39;s own controls, see
-<a href="./session_page.html#session-list-view-and-refresh">Session List View</a>.</li>
-<li data-bai-block="61"><strong>Session monitor</strong>: Shows the number of sessions you watch in the top bar,
-on every page. For details, see the <a href="./header.html#session-monitor">Session monitor</a>
-section.</li>
-<li data-bai-block="62"><strong>WebUI Assistant</strong>: Adds a chat panel button to the top bar that guides you
-through using the WebUI, based on this user manual. The first time you open
-the panel, you connect it to a chat model deployment or to an
-OpenAI-compatible endpoint. The chat assistant goes beyond guidance and can
-act on the WebUI directly. It opens the page you ask for and fills in the
-session launcher in advance so that you can check it before launching. When
-it proposes a dashboard layout, it first previews it on the board before
-anything is actually applied.</li>
-</ul>
+<table>
+<thead>
+<tr data-bai-block="38">
+<th>Feature</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="39">
+<td><strong>AI Agents</strong></td>
+<td>The <strong>AI Agents</strong> menu, where you chat with a model that has instructions prepared for it</td>
+</tr>
+<tr data-bai-block="40">
+<td><strong>Import from Hugging Face</strong></td>
+<td><a href="./start_from_url.html#start-from-url">Bringing in a model from Hugging Face</a>, if your server has model serving</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>Session resource grid view</strong></td>
+<td>A <a href="./session_page.html#session-list-view-and-refresh">grid view of sessions</a>, colored by how busy they are</td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>Session monitor</strong></td>
+<td>The <a href="./header.html#session-monitor">number of sessions you watch</a> in the top bar</td>
+</tr>
+<tr data-bai-block="43">
+<td><strong>WebUI Assistant</strong></td>
+<td>A chat that knows this manual, opens pages and fills in the session launcher for you to check. Connect it to a chat model when you first open it.</td>
+</tr>
+</tbody></table>
 <p><a id="logs-tab"></a></p>
-<h2 data-bai-block="63" id="user_settings-logs">Logs<a class="hash-link" href="#user_settings-logs" aria-label="Direct link to Logs">#</a></h2>
-<p data-bai-block="64">Displays detailed information of various logs recorded on the client side. Open
-this category to find out more about errors that occurred.
-You can search and filter the logs, and refresh the list. To delete all logs,
-click the <strong>Clear Logs</strong> button at the top right. Sensitive values such as
-passwords and tokens are masked, so you may see <code>********</code> in the
-<strong>Request Url</strong> and <strong>Parameters</strong> columns.</p>
-<p><figure data-bai-block="65" class="doc-figure"><img src="./images/user_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 8.7</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="66" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="67">If you only have one page logged in, clicking the <strong>Refresh</strong> button may not
-seem to work properly. The log is a collection of requests to the server and
-responses from the server, and the page behind this dialog sends none while
-you are reading them. To check that logs are being stacked properly, close the
-dialog, do something on another page, and open <strong>Logs</strong> again.</p>
-</div></div>
-
-
-<p data-bai-block="68">Clicking <strong>Clear Logs</strong> opens a confirmation dialog. Type <strong>Clear Logs</strong> into
-the confirmation field to enable the <strong>Delete</strong> button, then click <strong>Delete</strong>.</p>
-<p><figure data-bai-block="69" class="doc-figure"><img src="./images/clear_logs_confirm.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 8.8</figcaption></figure>
-</p>
-<div class="admonition admonition-danger">
-<div data-bai-block="70" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
-<div class="admonition-content">
-
-<p data-bai-block="71">Clearing the logs is <strong>irreversible</strong> — deleted logs cannot be restored.</p>
-</div></div>
-
-
-<p data-bai-block="72">If you want to hide or show certain columns, click the gear icon at the bottom
-right of the table. A dialog will appear where you can select the columns you
-want to see.</p>
-<p><figure data-bai-block="73" class="doc-figure"><img src="./images/logs_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="866" /><figcaption>Figure 8.9</figcaption></figure>
-</p>
+<h2 data-bai-block="44" id="user_settings-read-the-log">Read the log<a class="hash-link" href="#user_settings-read-the-log" aria-label="Direct link to Read the log">#</a></h2>
+<p data-bai-block="45"><strong>Logs</strong> lists the requests that the WebUI sent to the server and that the server accepted. Failed requests are not in the list. When something fails in the WebUI, copy the message on the screen for your administrator. Errors inside a session are in <a href="./session_page.html#query-compute-session-log">the log of the session</a>.</p>
+<p data-bai-block="46">The log keeps only recent requests, in this browser. To choose its columns, click the gear button below the table.</p>
+<p data-bai-block="47">To empty the log for good, click <strong>Clear Logs</strong> and type <code>Clear Logs</code>. On a shared computer, do this before you log out.</p>
 
 </section>
     <div class="page-footer">
@@ -392,7 +290,7 @@ want to see.</p>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./sessions_all.html">
         <div class="pagination-nav__sublabel">Next &middot; Sessions</div>
-        <div class="pagination-nav__label">Compute Sessions &raquo;</div>
+        <div class="pagination-nav__label">Start a New Session &raquo;</div>
       </a>
 </nav>
     </div>
@@ -401,21 +299,13 @@ want to see.</p>
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#user_settings-general" data-toc-target="user_settings-general">General</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-searching-and-filtering-settings" data-toc-target="user_settings-searching-and-filtering-settings">Searching and filtering settings</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-resetting-settings-to-default" data-toc-target="user_settings-resetting-settings-to-default">Resetting settings to default</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-theme-mode" data-toc-target="user_settings-theme-mode">Theme mode</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-theme" data-toc-target="user_settings-theme">Theme</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-enables-desktop-notifications" data-toc-target="user_settings-enables-desktop-notifications">Enables desktop notifications</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-set-compact-sidebar-as-default" data-toc-target="user_settings-set-compact-sidebar-as-default">Set compact sidebar as default</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-language" data-toc-target="user_settings-language">Language</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-keep-login-session-information-while-logout" data-toc-target="user_settings-keep-login-session-information-while-logout">Keep login session information while logout</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-automatic-update-check" data-toc-target="user_settings-automatic-update-check">Automatic update check</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-max-concurrent-file-upload-limit" data-toc-target="user_settings-max-concurrent-file-upload-limit">Max concurrent file upload limit</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-edit-bootstrap-script" data-toc-target="user_settings-edit-bootstrap-script">Edit bootstrap script</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-edit-user-config-script" data-toc-target="user_settings-edit-user-config-script">Edit user config script</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-experimental-features" data-toc-target="user_settings-experimental-features">Experimental features</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#user_settings-logs" data-toc-target="user_settings-logs">Logs</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#user_settings-change-a-setting" data-toc-target="user_settings-change-a-setting">Change a setting</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-find-or-undo-your-changes" data-toc-target="user_settings-find-or-undo-your-changes">Find or undo your changes</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#user_settings-run-a-script-when-a-session-starts" data-toc-target="user_settings-run-a-script-when-a-session-starts">Run a script when a session starts</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#user_settings-use-the-same-shell-and-editor-settings-in-every-session" data-toc-target="user_settings-use-the-same-shell-and-editor-settings-in-every-session">Use the same shell and editor settings in every session</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#user_settings-delete-a-script" data-toc-target="user_settings-delete-a-script">Delete a script</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#user_settings-try-experimental-features" data-toc-target="user_settings-try-experimental-features">Try experimental features</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#user_settings-read-the-log" data-toc-target="user_settings-read-the-log">Read the log</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -465,6 +355,6 @@ want to see.</p>
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"user_settings-my-keypair-information":"./my_account.html#my_account-my-keypair-information","user_settings-browsing-your-keypairs":"./my_account.html#my_account-browsing-your-keypairs","user_settings-issuing-a-new-keypair":"./my_account.html#my_account-issuing-a-new-keypair","user_settings-managing-active-keypairs":"./my_account.html#my_account-managing-active-keypairs","user_settings-managing-inactive-keypairs":"./my_account.html#my_account-managing-inactive-keypairs","user-ssh-keypair-management":"./my_account.html#user-ssh-keypair-management","user_settings-ssh-keypair-management":"./my_account.html#user-ssh-keypair-management","login-sessions-tab":"./my_account.html#login-sessions-tab","user_settings-login-sessions":"./my_account.html#login-sessions-tab","user_settings-filtering-login-sessions":"./my_account.html#my_account-filtering-login-sessions","user_settings-revoking-a-login-session":"./my_account.html#my_account-revoking-a-login-session","login-history-tab":"./my_account.html#login-history-tab","user_settings-login-history":"./my_account.html#login-history-tab","user_settings-result-values":"./my_account.html#my_account-result-values","user_settings-filtering-login-history":"./my_account.html#my_account-filtering-login-history"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"user_settings-general":"#general-tab","user_settings-searching-and-filtering-settings":"#resetting-settings-to-default","user_settings-resetting-settings-to-default":"#resetting-settings-to-default","user_settings-theme-mode":"#general-tab","user_settings-theme":"#general-tab","user_settings-enables-desktop-notifications":"#general-tab","user_settings-set-compact-sidebar-as-default":"#general-tab","user_settings-language":"#general-tab","user_settings-keep-login-session-information-while-logout":"#general-tab","user_settings-automatic-update-check":"#general-tab","user_settings-my-keypair-information":"./my_account.html#my-keypair-information","user_settings-browsing-your-keypairs":"./my_account.html#my-keypair-information","user_settings-issuing-a-new-keypair":"./my_account.html#issuing-a-new-keypair","user_settings-managing-active-keypairs":"./my_account.html#managing-active-keypairs","user_settings-managing-inactive-keypairs":"./my_account.html#managing-inactive-keypairs","user-ssh-keypair-management":"./my_account.html#user-ssh-keypair-management","user_settings-ssh-keypair-management":"./my_account.html#user-ssh-keypair-management","user_settings-max-concurrent-file-upload-limit":"#general-tab","user_settings-edit-bootstrap-script":"#edit-bootstrap-script","user_settings-edit-user-config-script":"#edit-user-config-script","user_settings-experimental-features":"#experimental-features","user_settings-logs":"#logs-tab","login-sessions-tab":"./my_account.html#login-sessions-tab","user_settings-login-sessions":"./my_account.html#login-sessions-tab","user_settings-filtering-login-sessions":"./my_account.html#login-sessions-tab","user_settings-revoking-a-login-session":"./my_account.html#revoking-a-login-session","login-history-tab":"./my_account.html#login-history-tab","user_settings-login-history":"./my_account.html#login-history-tab","user_settings-result-values":"./my_account.html#result-values","user_settings-filtering-login-history":"./my_account.html#login-history-tab"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

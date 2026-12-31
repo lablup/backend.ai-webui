@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="管理者サイドバーメニューから システム設定 を選択すると、WebUI がすべてのユーザーに対してどのように動作するかを管理できます。このページには システム設定 と 構成 の2つのタブがあります。" />
+  <meta name="description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_system_settings.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="システム設定" />
-  <meta property="og:description" content="管理者サイドバーメニューから システム設定 を選択すると、WebUI がすべてのユーザーに対してどのように動作するかを管理できます。このページには システム設定 と 構成 の2つのタブがあります。" />
+  <meta property="og:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_system_settings.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="システム設定" />
-  <meta name="twitter:description" content="管理者サイドバーメニューから システム設定 を選択すると、WebUI がすべてのユーザーに対してどのように動作するかを管理できます。このページには システム設定 と 構成 の2つのタブがあります。" />
+  <meta name="twitter:description" content="ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"管理者サイドバーメニューから システム設定 を選択すると、WebUI がすべてのユーザーに対してどのように動作するかを管理できます。このページには システム設定 と 構成 の2つのタブがあります。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"システム設定","inLanguage":"ja","description":"ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーでシステム設定をクリックします。","dateModified":"2026-12-31T01:58:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,7 +155,7 @@
     <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
       <li><a class="doc-tree__link" href="./admin_resources.html">エージェントとリソースグループ</a></li>
       <li><a class="doc-tree__link" href="./admin_storage.html">ストレージホストとクォータ</a></li>
-      <li><a class="doc-tree__link" href="./admin_maintenance.html">メンテナンス</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">補修(メンテナンス)</a></li>
       <li><a class="doc-tree__link" href="./admin_diagnostics.html">診断とシステム情報</a></li>
     </ul>
     <p class="doc-tree__heading" id="doc-tree-group-3">システム</p>
@@ -183,130 +183,653 @@
     <section class="chapter" id="chapter-admin_system_settings">
 <p><a id="system-settings"></a></p>
 <h1 data-bai-block="0" id="admin_system_settings-システム設定">システム設定<a class="hash-link" href="#admin_system_settings-システム設定" aria-label="Direct link to システム設定">#</a></h1>
-<p data-bai-block="1">管理者サイドバーメニューから <strong>システム設定</strong> を選択すると、WebUI がすべてのユーザーに対してどのように動作するかを管理できます。このページには <strong>システム設定</strong> と <strong>構成</strong> の2つのタブがあります。</p>
-<p data-bai-block="2"><strong>システム設定</strong> タブでは、スーパー管理者がサインイン方法、セッション作成オプション、サイドバーメニューなど、WebUI がドメインのすべてのユーザーに提供するオプションを設定します。変更した値はすぐに保存され、すべてのユーザーに適用されます。<strong>初期化</strong> はドメインに保存されたすべての値を削除して各設定を既定値に戻します。<strong>JSON 設定</strong> は現在の設定を JSON で表示し、ファイルへのエクスポートやファイルからのインポートができます。</p>
+<p data-bai-block="1">ログインの方法、新しいセッションの上限、メニュー、ダウンロードなど、ドメインのユーザーにWebUIで何を使えるようにするかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで<strong>システム設定</strong>をクリックします。</p>
+<p data-bai-block="2">このページには2つのタブがあります。<strong>システム設定</strong>はWebUIのオプションで、ドメインごとに保存されます。変更されるのは現在のドメイン、つまり自分のアカウントが属するドメインの値です。別のドメインの値を変更するには、そのドメインのWebUIのアドレスを開き、そのドメインのスーパー管理者のアカウントでログインします。1つのWebサーバーにログインできるのは、1つのドメインのアカウントだけです。<strong>構成</strong>は<a href="#server-configuration">Backend.AIサーバーの設定</a>です。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 52.1</figcaption></figure>
 </p>
-<p data-bai-block="4"><strong>構成</strong> タブでは、Backend.AIサーバーの主要な設定を確認できます。現在、設定を変更および一覧表示できる複数のコントロールが提供されています。</p>
-<p data-bai-block="5"><code>Digest</code>、<code>Tag</code>、<code>None</code>のオプションから1つを選択することで、イメージの自動インストールと更新ルールを変更できます。<code>Digest</code>はイメージのチェックサムの一種で、イメージの整合性を検証し、重複するレイヤーを再利用することで、イメージのダウンロード効率を向上させます。<code>Tag</code>はイメージの整合性を保証しないため、開発用のオプションのみとなります。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="6" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<p><a id="change-a-system-setting"></a></p>
+<h2 data-bai-block="4" id="admin_system_settings-設定を変更する">設定を変更する<a class="hash-link" href="#admin_system_settings-設定を変更する" aria-label="Direct link to 設定を変更する">#</a></h2>
+<ol>
+<li data-bai-block="5"><strong>システム設定</strong>タブで、設定を探します。検索欄では、名前と説明を検索できます。</li>
+<li data-bai-block="6">値を変更します。スイッチと選択肢は、すぐに保存されます。数値と文字列は、<code>Enter</code>を押すか、入力欄から離れると保存されます。</li>
+</ol>
+<p data-bai-block="7">変更は、自分の画面にはすぐに反映されます。ドメインのほかのユーザーには、次にページを読み込んだときに反映されます。プラグインは、自分の画面でもページを読み込むときにだけ読み込まれます。</p>
+<p data-bai-block="8">値を保存できない場合は、元の値に戻り、メッセージが表示されます。</p>
+<p data-bai-block="9">ドメインが複数ある環境では、ログインの前に表示されるものは、すべて1つのドメインの設定に従います。<code>config.toml</code>の<code>general.apiDomainName</code>で指定したドメインです。対象は、<strong>サインイン</strong>と<strong>プラグイン</strong>のグループと、ユーザーマニュアルに関する2つの設定です。<code>config.toml</code>は、Webサーバーが自身の構成をもとに作成します。値を変更するには、Webサーバーの担当者に依頼してください。</p>
+<p><a id="reset-system-settings"></a></p>
+<h2 data-bai-block="10" id="admin_system_settings-設定を初期化する">設定を初期化する<a class="hash-link" href="#admin_system_settings-設定を初期化する" aria-label="Direct link to 設定を初期化する">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="7">各ルールの意味を完全に理解していない場合は、ルールの選択を変更しないでください。</p>
+<p data-bai-block="12"><strong>初期化</strong>をクリックすると、ドメインに保存した値がすべて削除されます。元に戻せるように、先に設定をエクスポートしてください。システムのお知らせは残ります。</p>
 </div></div>
 
 
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>図 52.2</figcaption></figure>
-</p>
-<p data-bai-block="9"><strong>構成</strong> タブでは、インストールされているアクセラレータプラグインも確認できます。<strong>プラグイン</strong> と <strong>エンタープライズ機能</strong> の項目は読み取り専用です。Manager が対応するリソーススロットを報告するとチェックが付き、対応するプラグインがインストールされていることを示します。</p>
 <ul>
-<li data-bai-block="10"><strong>プラグイン</strong>: <strong>オープンソースのCUDA GPUのサポート</strong>、<strong>ROCmGPUサポート</strong></li>
-<li data-bai-block="11"><strong>エンタープライズ機能</strong>: <strong>フラクショナルGPU</strong>、<strong>TPU</strong>、<strong>IPUサポート</strong>、<strong>ATOM対応</strong>、<strong>ATOM+対応</strong>、<strong>ATOM Max対応</strong>、<strong>Rebel100</strong>、<strong>Gaudi 2 のサポート</strong>、<strong>Warboyサポート</strong>、<strong>RNGD</strong>、<strong>Hyperaccel LPU</strong>、<strong>Tenstorrent n300</strong>、<strong>Intel XPU のサポート</strong>、<strong>Intel 分割 XPU</strong></li>
+<li data-bai-block="13">1つの設定を初期化するには、その設定にマウスポインターを合わせ、名前の横の歯車アイコン（<strong>初期化</strong>）をクリックし、確認のダイアログで確定します。</li>
+<li data-bai-block="14">デフォルトと違うものを見るには、<strong>変更された項目のみ表示</strong>を選択します。</li>
+<li data-bai-block="15">すべてを初期化するには、<strong>初期化</strong>をクリックし、確認用の文字を入力して確定します。</li>
 </ul>
-<p data-bai-block="12">Backend.AIは、複数のベンダーにわたる幅広いAIアクセラレータをサポートしています：</p>
+<p><a id="system-settings-json"></a></p>
+<h2 data-bai-block="16" id="admin_system_settings-設定をエクスポートインポートする">設定をエクスポート、インポートする<a class="hash-link" href="#admin_system_settings-設定をエクスポートインポートする" aria-label="Direct link to 設定をエクスポート、インポートする">#</a></h2>
+<ol>
+<li data-bai-block="17"><strong>JSON 設定</strong>をクリックします。現在の値がJSONで表示されます。</li>
+<li data-bai-block="18">控えを残すには、<strong>JSON をエクスポート</strong>をクリックします。ファイルを読み込むには、<strong>JSON をインポート</strong>をクリックします。ファイルは1 MBまでです。</li>
+<li data-bai-block="19">ダイアログの内容を保存するには、<strong>適用</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="20">JSONにない設定は、元の値のままです。WebUIが認識できない項目は除かれ、一覧で表示されます。正しくない値が1つでもあると何も適用されず、どの値が正しくないかがダイアログに表示されます。</p>
+<p><a id="system-settings-reference"></a></p>
+<h2 data-bai-block="21" id="admin_system_settings-設定の一覧">設定の一覧<a class="hash-link" href="#admin_system_settings-設定の一覧" aria-label="Direct link to 設定の一覧">#</a></h2>
+<p data-bai-block="22">「デフォルト」は、何も保存していないときの値です。</p>
+<p><a id="system-settings-sign-in"></a></p>
+<h3 data-bai-block="23" id="admin_system_settings-サインイン">サインイン<a class="hash-link" href="#admin_system_settings-サインイン" aria-label="Direct link to サインイン">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="24">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="25">
+<td><strong>自動サインアウト</strong></td>
+<td>WebUIの最後のタブを閉じたユーザーは、もう一度ログインする必要があります。ページを再読み込みしても、ログアウトにはなりません。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="26">
+<td><strong>API キーでのログイン</strong></td>
+<td>ログインのフォームで、<strong>セッション</strong>と<strong>API</strong>を選択できるようにします。<code>config.toml</code>に<code>general.apiEndpoint</code>が設定されている間、<strong>API</strong>は使えません。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>パスワードの再設定を許可</strong></td>
+<td>パスワード変更のメールを送るリンクを、ログインのフォームに追加します。マネージャーのプラグインが必要です。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>サインアップの自動承認</strong></td>
+<td>オン: 誰でもサインアップできます。オフ: サインアップに招待トークンが必要です。サインアップのリンクは、<code>config.toml</code>の<code>general.signupSupport</code>で表示します。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>外部サービスへの SSO サインイン時にアカウント切り替えを許可</strong></td>
+<td>Backend.AIのアカウントで別のサービスにログインすることを確認するときに、ユーザーが別のアカウントを選択できます。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>SSO サインインを許可</strong></td>
+<td>ログインのフォームにSSOのボタンを表示します。マネージャーのプラグインが必要です。OpenIDについては、<a href="#set-up-openid-connect">設定の方法</a>をご覧ください。</td>
+<td>SAML、OpenID</td>
+<td>なし</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>SSO OpenID ボタンのラベル</strong></td>
+<td>「…ログイン」ボタンに表示する名前。</td>
+<td>文字列</td>
+<td>空欄: 「OpenID」</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-session"></a></p>
+<h3 data-bai-block="32" id="admin_system_settings-セッション">セッション<a class="hash-link" href="#admin_system_settings-セッション" aria-label="Direct link to セッション">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="33">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="34">
+<td><strong>デフォルトのセッションイメージ</strong></td>
+<td>セッションランチャーを開いたときに選択されているイメージ。</td>
+<td>イメージ名</td>
+<td>空欄: 一覧の最初のイメージ</td>
+</tr>
+<tr data-bai-block="35">
+<td><strong>カスタムイメージを許可</strong></td>
+<td>イメージ名を自分で入力する欄を追加します。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="36">
+<td><strong>カスタムリソース割り当てを許可</strong></td>
+<td>オフ: ユーザーが選択できるのは、<a href="./admin_environments.html#manage-resource-preset">リソースプリセット</a>だけです。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+<tr data-bai-block="37">
+<td><strong>コンテナコミットを有効化</strong></td>
+<td>所有者が、実行中のセッションをイメージとして保存できます。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="38">
+<td><strong>事前開放ポートの最大数</strong></td>
+<td>1つのセッションで開ける事前開放ポートの数。0にすると、ランチャーで指定できなくなります。</td>
+<td>0～100</td>
+<td>10</td>
+</tr>
+<tr data-bai-block="39">
+<td><strong>セッションあたりの最大 CPU コア数</strong></td>
+<td>CPUの入力欄の上限。</td>
+<td>1以上の整数</td>
+<td>64</td>
+</tr>
+<tr data-bai-block="40">
+<td><strong>セッションあたりの最大メモリ</strong></td>
+<td>メモリの入力欄の上限。</td>
+<td>1 GiB～300 PiB</td>
+<td>64 GiB</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>セッションあたりの最大共有メモリ</strong></td>
+<td>共有メモリの入力欄の上限。</td>
+<td>サイズ、または<strong>無制限</strong></td>
+<td><strong>無制限</strong></td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>セッションあたりの最大 CUDA GPU 数</strong></td>
+<td>CUDA GPUの入力欄の上限。専用の設定がないアクセラレータにも適用されます。</td>
+<td>整数</td>
+<td>16</td>
+</tr>
+<tr data-bai-block="43">
+<td><strong>セッションあたりの最大 fGPU 数</strong></td>
+<td>フラクショナルGPUの上限。</td>
+<td>数値、小数も可</td>
+<td>16</td>
+</tr>
+<tr data-bai-block="44">
+<td><strong>セッションあたりの最大 ROCm GPU 数</strong></td>
+<td>ROCm GPUの上限。</td>
+<td>整数</td>
+<td>10</td>
+</tr>
+<tr data-bai-block="45">
+<td><strong>セッションあたりの最大 TPU 数</strong>、<strong>セッションあたりの最大 IPU 数</strong>、<strong>セッションあたりの最大 ATOM 数</strong>、<strong>セッションあたりの最大 ATOM+ 数</strong>、<strong>セッションあたりの最大 Gaudi 2 数</strong>、<strong>セッションあたりの最大 Warboy 数</strong>、<strong>セッションあたりの最大 RNGD 数</strong></td>
+<td>各アクセラレータの上限。</td>
+<td>整数</td>
+<td>8</td>
+</tr>
+<tr data-bai-block="46">
+<td><strong>セッションあたりの最大 Hyperaccel LPU 数</strong></td>
+<td>Hyperaccel LPUの上限。</td>
+<td>整数</td>
+<td>空欄: CUDA GPUの上限と同じ</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>未インストールのイメージを表示</strong></td>
+<td>エージェントにインストール済みのものだけでなく、登録されているすべてのイメージを表示します。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+</tbody></table>
+<p data-bai-block="48">これらの上限は、WebUIの入力欄を制限するものです。キーペア、プロジェクト、リソースグループの上限も適用され、最も低いものが有効になります。</p>
+<p data-bai-block="49">アクセラレータには1以上を入力します。0にすると、上限は8になります。アクセラレータを使わせないようにするには、<a href="./admin_resource_policies.html#manage-resource-policy">リソースポリシー</a>を使います。</p>
+<p><a id="system-settings-app-launcher"></a></p>
+<h3 data-bai-block="50" id="admin_system_settings-アプリランチャー">アプリランチャー<a class="hash-link" href="#admin_system_settings-アプリランチャー" aria-label="Direct link to アプリランチャー">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="51">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="52">
+<td><strong>アプリの外部公開を許可</strong></td>
+<td>アプリランチャーに、<strong>アプリを公開する</strong>のチェックボックスと、許可するクライアントのIPアドレスの入力欄を追加します。デスクトップアプリには表示されません。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="53">
+<td><strong>希望ポートの指定を許可</strong></td>
+<td>アプリランチャーに<strong>優先ポートを試す</strong>を追加します。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="54">
+<td><strong>TCP アプリを表示</strong></td>
+<td>SSH/SFTPなどのTCPアプリを一覧に表示します。デスクトップアプリでは常に表示されます。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-images"></a></p>
+<h3 data-bai-block="55" id="admin_system_settings-イメージ">イメージ<a class="hash-link" href="#admin_system_settings-イメージ" aria-label="Direct link to イメージ">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><strong>デフォルトのインポート環境</strong></td>
+<td>ユーザーが取り込むノートブック、リポジトリ、Hugging Faceのモデルに使うイメージ。</td>
+<td>イメージ名</td>
+<td><code>cr.backend.ai/multiarch/python:3.9-ubuntu20.04</code></td>
+</tr>
+<tr data-bai-block="58">
+<td><strong>システム SSH イメージ</strong></td>
+<td>ストレージフォルダから開くSFTPセッションのイメージ。</td>
+<td>イメージ名</td>
+<td>空欄: インストール済みの最初のシステムイメージ</td>
+</tr>
+<tr data-bai-block="59">
+<td><strong>デフォルトのファイルブラウザイメージ</strong></td>
+<td>ストレージフォルダから開くFileBrowserのセッションのイメージ。</td>
+<td>イメージ名</td>
+<td>空欄: FileBrowserを含む、インストール済みの最初のイメージ</td>
+</tr>
+</tbody></table>
+<p data-bai-block="60">設定にもインストール済みのイメージにも使えるものがない間は、フォルダのSFTPボタンまたはFileBrowserのボタンが無効になります。</p>
+<p><a id="system-settings-data"></a></p>
+<h3 data-bai-block="61" id="admin_system_settings-データ">データ<a class="hash-link" href="#admin_system_settings-データ" aria-label="Direct link to データ">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="62">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="63">
+<td><strong>フォルダーエクスプローラーにファイルサイズを表示</strong></td>
+<td>フォルダのサイズを表示します。ファイルのサイズは常に表示されます。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="64">
+<td><strong>モデルフォルダを有効化</strong></td>
+<td>フォルダのタイプのフィルターに<strong>モデル</strong>を表示し、リポジトリの取り込みで利用モードを選択できるようにします。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+<tr data-bai-block="65">
+<td><strong>単一アップロードファイルのサイズ</strong></td>
+<td>これより大きいファイルが含まれていると、選択したファイルはアップロードされません。</td>
+<td>1 MiB～100 GiB、または<strong>サーバーの上限を使用</strong></td>
+<td><strong>サーバーの上限を使用</strong></td>
+</tr>
+<tr data-bai-block="66">
+<td><strong>アップロードのチャンクサイズ</strong></td>
+<td>ファイルを分割して送るときの1つの大きさ。<strong>自動</strong>では15～200 MiBで、ファイルが大きいほど大きくなります。</td>
+<td>1 MiB～1 GiB、または<strong>自動</strong></td>
+<td><strong>自動</strong></td>
+</tr>
+</tbody></table>
+<p data-bai-block="67">サーバーの上限は、ストレージプロキシの最大アップロードサイズです。変更していなければ100 GiBです。</p>
+<p><a id="system-settings-deployments"></a></p>
+<h3 data-bai-block="68" id="admin_system_settings-デプロイ">デプロイ<a class="hash-link" href="#admin_system_settings-デプロイ" aria-label="Direct link to デプロイ">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="69">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="70">
+<td><strong>カスタムモデル定義ファイルパス</strong></td>
+<td>リビジョンを追加するときに<strong>モデル定義ファイルパス</strong>を表示します。オフ: サーバーのデフォルトのパスを使います。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-menu"></a></p>
+<h3 data-bai-block="71" id="admin_system_settings-メニュー">メニュー<a class="hash-link" href="#admin_system_settings-メニュー" aria-label="Direct link to メニュー">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="72">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="73">
+<td><strong>メニューを非表示</strong></td>
+<td>選択したメニューを消し、そのページも開けないようにします。すべてのロールに適用されます。関連するダッシュボードのパネルも表示されなくなります。</td>
+<td>ユーザー、プロジェクト管理者、管理者のメニュー</td>
+<td>なし</td>
+</tr>
+<tr data-bai-block="74">
+<td><strong>メニューを無効化</strong></td>
+<td>選択したメニューは表示されますが、クリックできなくなります。アドレスを入力すれば、ページは開けます。関連するダッシュボードのパネルは表示されなくなります。</td>
+<td>同じメニュー</td>
+<td>なし</td>
+</tr>
+<tr data-bai-block="75">
+<td><strong>エージェントを非表示</strong></td>
+<td><strong>リソース概要</strong>メニューと、新しいセッションのエージェントの選択を消します。スーパー管理者以外のユーザーには、セッション一覧とダッシュボードにもエージェントが表示されなくなります。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+<tr data-bai-block="76">
+<td><strong>エージェントのネットワーク使用量を表示</strong></td>
+<td>エージェントの一覧と詳細に、ネットワークの通信量を表示します。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+<tr data-bai-block="77">
+<td><strong>Reservoir を有効化</strong></td>
+<td>スーパー管理者に<strong>Reservoir</strong>メニューを表示します。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="78">
+<td><strong>FastTrack URL</strong></td>
+<td>このアドレスを新しいタブで開く<strong>FastTrack</strong>メニューを表示します。</td>
+<td>URL</td>
+<td>空欄: メニューなし</td>
+</tr>
+<tr data-bai-block="79">
+<td><strong>ユーザーマニュアル URL</strong></td>
+<td>ヘルプボタンで開くサイト。空欄にすると、ボタンが表示されなくなります。</td>
+<td>URL</td>
+<td><code>https://webui.docs.backend.ai</code></td>
+</tr>
+<tr data-bai-block="80">
+<td><strong>入力したアドレスのまま開く</strong></td>
+<td>オン: ヘルプボタンは、PDFなど、上のアドレスをいつもそのまま開きます。<strong>WebUI アシスタント</strong>はマニュアルを使えなくなります。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="81">
+<td><strong>外部サイトへのリンクを非表示</strong></td>
+<td>ランタイムパラメータの横の<strong>ドキュメント</strong>リンクを消します。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+</tbody></table>
+<p data-bai-block="82"><strong>システム設定</strong>はメニューの一覧に含まれていないため、このページを開けなくなることはありません。<strong>構成</strong>を非表示にすると、このページからそのタブが消えます。</p>
+<p data-bai-block="83">自分のサーバーにマニュアルのコピーを置く場合は、元のサイトと同じ構成の<code>&lt;アドレス&gt;/&lt;バージョン&gt;/&lt;言語&gt;/</code>にする必要があります。アドレスが有効な<code>http</code>または<code>https</code>のURLでない場合や、ユーザー名またはパスワードを含む場合は、ヘルプボタンで元のマニュアルが開きます。</p>
+<p><a id="system-settings-downloads"></a></p>
+<h3 data-bai-block="84" id="admin_system_settings-ダウンロード">ダウンロード<a class="hash-link" href="#admin_system_settings-ダウンロード" aria-label="Direct link to ダウンロード">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="85">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="86">
+<td><strong>デスクトップアプリのダウンロードを表示</strong></td>
+<td>ユーザーメニューの<strong>ダウンロード</strong>に、デスクトップアプリを表示します。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+<tr data-bai-block="87">
+<td><strong>デスクトップアプリのダウンロード URL</strong></td>
+<td>デスクトップアプリのファイルがある場所。</td>
+<td>URL</td>
+<td>GitHubのWebUIのリリース</td>
+</tr>
+<tr data-bai-block="88">
+<td><strong>CLI のダウンロードを表示</strong></td>
+<td><strong>ダウンロード</strong>に、コマンドラインクライアントを表示します。</td>
+<td>オン、オフ</td>
+<td>オン</td>
+</tr>
+<tr data-bai-block="89">
+<td><strong>CLI のダウンロード URL</strong></td>
+<td>コマンドラインクライアントのファイルがある場所。</td>
+<td>URL</td>
+<td>GitHubのBackend.AIの最新リリース</td>
+</tr>
+</tbody></table>
+<p data-bai-block="90">両方をオフにすると、ユーザーメニューから<strong>ダウンロード</strong>が消えます。アドレスを入力した後でGitHubに戻すには、<a href="#reset-system-settings">その設定を初期化します</a>。入力欄を空にすると、アドレスがない状態になります。</p>
+<p data-bai-block="91">自分のサーバーにファイルを置く場合は、アドレスの下に次の名前で置きます。</p>
 <ul>
-<li data-bai-block="13"><strong>NVIDIA</strong><ul>
-<li data-bai-block="14">Spark (GB10)</li>
-<li data-bai-block="15">Blackwell (B300、B200、RTX PRO 6000など)</li>
-<li data-bai-block="16">Hopper (H200、H100 NVLなど)</li>
-<li data-bai-block="17">Grace Superchip (GB300、GB200、GH200など)</li>
-<li data-bai-block="18">Turing (Titan RTX、RTX 8000、T4)</li>
-<li data-bai-block="19">Ampere (A100、A40、A10など)</li>
-<li data-bai-block="20">Ada Lovelace (L40S、L4)</li>
-<li data-bai-block="21">Jetson (TX、Xavier、Orin、Thorなど)</li>
+<li data-bai-block="92">デスクトップアプリ: <code>/v&lt;バージョン&gt;/backend.ai-desktop-&lt;バージョン&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;拡張子&gt;</code>。バージョンはWebUIのもの、OSは<code>linux</code>、<code>macos</code>、<code>win</code>、アーキテクチャは<code>arm64</code>、<code>x64</code>です。拡張子は、macOSでは<code>dmg</code>、それ以外では<code>zip</code>です。</li>
+<li data-bai-block="93">コマンドラインクライアント: <code>/backendai-client-&lt;os&gt;-&lt;arch&gt;</code>。<code>linux-x86_64</code>、<code>linux-aarch64</code>、<code>macos-aarch64</code>に対応します。</li>
 </ul>
-</li>
-<li data-bai-block="22"><strong>Intel</strong><ul>
-<li data-bai-block="23">Gaudi 3</li>
-<li data-bai-block="24">Gaudi 2</li>
-<li data-bai-block="25">Gaudi 1</li>
-<li data-bai-block="26">Arc</li>
-</ul>
-</li>
-<li data-bai-block="27"><strong>AMD</strong><ul>
-<li data-bai-block="28">Instinct MIシリーズ (MI300Xを含む)</li>
-<li data-bai-block="29">MI300A</li>
-<li data-bai-block="30">MI250</li>
-</ul>
-</li>
-<li data-bai-block="31"><strong>Rebellions</strong><ul>
-<li data-bai-block="32">ATOM Max</li>
-<li data-bai-block="33">ATOM+</li>
-<li data-bai-block="34">REBEL</li>
-</ul>
-</li>
-<li data-bai-block="35"><strong>FuriosaAI</strong><ul>
-<li data-bai-block="36">RNGD</li>
-</ul>
-</li>
-<li data-bai-block="37"><strong>Tenstorrent</strong><ul>
-<li data-bai-block="38">Wormhole n150s</li>
-<li data-bai-block="39">Wormhole n300s</li>
-</ul>
-</li>
-<li data-bai-block="40"><strong>Google</strong><ul>
-<li data-bai-block="41">TPU v7 (Ironwood)</li>
-<li data-bai-block="42">Coral TPU v5p</li>
-<li data-bai-block="43">Coral TPU v5e</li>
-<li data-bai-block="44">TPU v4</li>
-</ul>
-</li>
-<li data-bai-block="45"><strong>Graphcore</strong><ul>
-<li data-bai-block="46">C600 IPU</li>
-<li data-bai-block="47">Bow IPU</li>
-</ul>
-</li>
-<li data-bai-block="48"><strong>HyperAccel</strong><ul>
-<li data-bai-block="49">LPU</li>
-</ul>
-</li>
-<li data-bai-block="50"><strong>Groq</strong><ul>
-<li data-bai-block="51">LPU</li>
-</ul>
-</li>
-<li data-bai-block="52"><strong>Cerebras</strong><ul>
-<li data-bai-block="53">WSE-3</li>
-</ul>
-</li>
-</ul>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>図 52.3</figcaption></figure>
+<p><a id="system-settings-account"></a></p>
+<h3 data-bai-block="94" id="admin_system_settings-アカウント">アカウント<a class="hash-link" href="#admin_system_settings-アカウント" aria-label="Direct link to アカウント">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="95">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="96">
+<td><strong>ユーザー情報をマスク</strong></td>
+<td>ログインしているユーザー自身の名前とメールアドレスを、最初の2文字とメールのドメインを除いて隠します。管理者の一覧では、ほかの人の名前もそのまま読めます。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="97">
+<td><strong>サービスからの退会を許可</strong></td>
+<td>サイドバーの下部に<strong>サービスを終了する</strong>を表示します。マネージャーのプラグインが必要です。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="98">
+<td><strong>テーマのカスタマイズを許可</strong></td>
+<td>インストールされているテーマに選択肢が2つ以上ある場合、ユーザーが自分の設定で<strong>テーマ</strong>を選択できます。ライトモードとダークモードは、いつでも選択できます。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+<tr data-bai-block="99">
+<td><strong>ログインセッションの延長を有効化</strong></td>
+<td>サーバーが対応している場合、ログアウトまでの残り時間と、延長するボタンをトップバーに表示します。</td>
+<td>オン、オフ</td>
+<td>オフ</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-diagnostics"></a></p>
+<h3 data-bai-block="100" id="admin_system_settings-診断">診断<a class="hash-link" href="#admin_system_settings-診断" aria-label="Direct link to 診断">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="101">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="102">
+<td><strong>ストレージ使用量の警告しきい値</strong></td>
+<td>使用率がこの値以上になったストレージボリュームについて、<a href="./admin_diagnostics.html#diagnostics"><strong>診断</strong></a>で警告します。</td>
+<td>0～100%</td>
+<td>90%</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-plugins"></a></p>
+<h3 data-bai-block="103" id="admin_system_settings-プラグイン">プラグイン<a class="hash-link" href="#admin_system_settings-プラグイン" aria-label="Direct link to プラグイン">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="104">
+<th>設定</th>
+<th>内容</th>
+<th>値</th>
+<th>デフォルト</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="105">
+<td><strong>ログインプラグインのパス</strong></td>
+<td>ログインページのプラグイン。</td>
+<td>パス1つ</td>
+<td>空欄</td>
+</tr>
+<tr data-bai-block="106">
+<td><strong>ページプラグインのパス</strong></td>
+<td>メニューにページを追加するプラグイン。</td>
+<td>カンマで区切ったパス</td>
+<td>空欄</td>
+</tr>
+</tbody></table>
+<p data-bai-block="107">WebUIは、<code>&lt;WebUIのアドレス&gt;/dist/plugins/&lt;パス&gt;.js</code>からプラグインを読み込みます。これはWebのアドレスで、サーバーのディスクの最上位にあるフォルダではありません。設定には、パスだけを<code>.js</code>を付けずに入力します。使えるのは、半角の英数字、<code>-</code>、<code>_</code>と、フォルダを区切る<code>/</code>です。この規則に合わないパスには印が付き、保存されません。</p>
+<p><a id="system-announcement"></a></p>
+<h2 data-bai-block="108" id="admin_system_settings-お知らせを公開する">お知らせを公開する<a class="hash-link" href="#admin_system_settings-お知らせを公開する" aria-label="Direct link to お知らせを公開する">#</a></h2>
+<p data-bai-block="109">お知らせは、すべてのページの上部に表示されるバナーです。メンテナンスの予定などを知らせるのに使います。ドメインの全ユーザーに表示されます。</p>
+<ol>
+<li data-bai-block="110"><strong>システム設定</strong>タブの<strong>システムのお知らせ</strong>で、<strong>お知らせを編集</strong>をクリックします。すでに公開している場合は、バナーからも編集できます。</li>
+<li data-bai-block="111"><strong>タイトル</strong>に、1行の文を入力します。バナーに常に表示されます。</li>
+<li data-bai-block="112">詳しい内容が必要な場合は、<strong>メッセージ</strong>にMarkdownで入力します。読む人がバナーを開くと表示されます。入力中の表示は、<strong>プレビュー</strong>で確認できます。</li>
+<li data-bai-block="113"><strong>公開</strong>をクリックします。ほかのユーザーには、ページを再読み込みすると表示されます。</li>
+</ol>
+<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>図 52.2</figcaption></figure>
 </p>
-<p data-bai-block="55"><strong>SSO プロバイダー</strong> セクションでは、ManagerのSSOプラグインを設定します。<strong>OpenID Connect</strong> の <strong>構成</strong> をクリックすると、Keycloak、Microsoft Entra ID、Okta などの
-OpenID Connect ID プロバイダーによるサインインを設定できます。プロバイダーのディスカバリー
-URLまたは個別のエンドポイント、クライアント資格情報、サインイン後にユーザーが戻るWebUIのアドレス、トークン署名シークレット、そしてサインインしたユーザーをドメインとプロジェクトに割り当てるプロバイダーグループのマッピングを指定します。ログインページに表示されるSSOサインインボタンは、<strong>システム設定</strong> タブで別途設定します。</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>図 52.4</figcaption></figure>
+<p data-bai-block="115">表示せずに文だけを用意しておくには、<strong>公開</strong>の横のメニューを開き、<strong>下書きとして保存</strong>をクリックします。すでに公開しているお知らせの場合は、バナーが表示されなくなります。</p>
+<p data-bai-block="116">お知らせを削除するには、<strong>削除</strong>をクリックし、確定します。バナーを閉じた人には、新しいタブを開くか、お知らせが変更されるまで、もう一度表示されることはありません。</p>
+<p><a id="server-configuration"></a></p>
+<h2 data-bai-block="117" id="admin_system_settings-サーバーの設定を変更する">サーバーの設定を変更する<a class="hash-link" href="#admin_system_settings-サーバーの設定を変更する" aria-label="Direct link to サーバーの設定を変更する">#</a></h2>
+<p data-bai-block="118"><strong>構成</strong>タブは、1つのドメインではなく、Backend.AIサーバー全体に適用されます。</p>
+<p><a id="image-update-rule"></a></p>
+<h3 data-bai-block="119" id="admin_system_settings-エージェントがイメージをダウンロードする条件を選択する">エージェントがイメージをダウンロードする条件を選択する<a class="hash-link" href="#admin_system_settings-エージェントがイメージをダウンロードする条件を選択する" aria-label="Direct link to エージェントがイメージをダウンロードする条件を選択する">#</a></h3>
+<p data-bai-block="120"><strong>イメージの自動インストール/更新ルール</strong>で、開始しようとしているセッションのイメージを、エージェントがいつダウンロードするかを選択します。</p>
+<table>
+<thead>
+<tr data-bai-block="121">
+<th>値</th>
+<th>ダウンロードする条件</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="122">
+<td><strong>ダイジェスト</strong>（デフォルト）</td>
+<td>イメージがないとき、または登録されているイメージと異なるとき。</td>
+</tr>
+<tr data-bai-block="123">
+<td><strong>タグ</strong></td>
+<td>同じ名前のイメージがないときだけ。同じ名前のまま内容が変わったイメージは、更新されません。</td>
+</tr>
+<tr data-bai-block="124">
+<td><strong>無し</strong></td>
+<td>ダウンロードしません。イメージがないと、セッションは開始されません。</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>図 52.3</figcaption></figure>
 </p>
-<p data-bai-block="57">ユーザーがマルチノードクラスターセッションを起動すると、Backend.AIはプライベートなノード間通信をサポートするためにオーバーレイネットワークを動的に作成します。管理者は、MTU（Maximum Transmission Unit）の値がネットワーク速度の向上に確実に寄与する場合、オーバーレイネットワークのMTU値を設定できます。</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 52.5</figcaption></figure>
+<p><a id="overlay-network-mtu"></a></p>
+<h3 data-bai-block="126" id="admin_system_settings-オーバーレイネットワークのmtuを設定する">オーバーレイネットワークのMTUを設定する<a class="hash-link" href="#admin_system_settings-オーバーレイネットワークのmtuを設定する" aria-label="Direct link to オーバーレイネットワークのMTUを設定する">#</a></h3>
+<p data-bai-block="127">複数のノードで動くセッションは、オーバーレイネットワークで通信します。詳しくは<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>をご覧ください。MTUを変更するのは、ネットワークが対応している値がわかっている場合だけにしてください。</p>
+<ol>
+<li data-bai-block="128"><strong>オーバーレイネットワーク</strong>の横の<strong>構成</strong>をクリックします。</li>
+<li data-bai-block="129"><strong>MTU</strong>を15000以下で入力します。サーバーに任せるには、<strong>設定を解除</strong>を選択します。</li>
+<li data-bai-block="130"><strong>保存</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 52.4</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="59" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="60">Backend.AIクラスターセッションの詳細については、<a href="./cluster_session.html#backendai-cluster-compute-session">Backend.AIクラスターコンピュートセッション</a>セクションを参照してください。</p>
-</div></div>
-
-
-<p data-bai-block="61">スケジューラーの設定ボタンをクリックすると、ジョブスケジューラごとの構成を編集できます。スケジューラ設定の値は、各<a href="./admin_resources.html#scheduling-methods">リソースグループ</a>にスケジューラ設定がない場合に使用されるデフォルト値です。リソースグループ固有の設定がある場合、この値は無視されます。</p>
-<p data-bai-block="62">現在サポートされているスケジューリング方式は、<code>FIFO</code>、<code>LIFO</code>、<code>DRF</code>、<code>Fair Share</code>です。各スケジューリング方式は、上記の<a href="./admin_resources.html#scheduling-methods">スケジューリング方式</a>と同じです。スケジューラオプションにはセッション作成再試行が含まれます。セッション作成再試行とは、セッション作成に失敗した場合の再試行回数を指します。試行回数内にセッションを作成できない場合、リクエストは無視され、Backend.AIは次のリクエストを処理します。現在、変更が可能なのはスケジューラがFIFOの場合のみです。</p>
-<p><figure data-bai-block="63" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 52.6</figcaption></figure>
+<p><a id="scheduler-default-options"></a></p>
+<h3 data-bai-block="132" id="admin_system_settings-セッション作成の再試行">セッション作成の再試行<a class="hash-link" href="#admin_system_settings-セッション作成の再試行" aria-label="Direct link to セッション作成の再試行">#</a></h3>
+<p data-bai-block="133">このダイアログでは、スケジューラごとに再試行の回数を保存します。サーバーはこの値を保管しますが、セッションをいつ再試行するかの判断には使いません。実際に使われる回数は、<a href="./admin_resources.html#manage-resource-group">リソースグループ</a>の<strong>デフォルトセッションオプション</strong> &gt; <strong>Handler オプション</strong>で設定します。その回数だけ失敗した待機中のセッションは優先度が下がるため、ほかのセッションを妨げません。新しいリソースグループの初期値は5です。欄を空にすると（<strong>無制限</strong>）、再試行の回数に制限はなくなり、優先度も変わりません。</p>
+<ol>
+<li data-bai-block="134"><strong>スケジューラー</strong>の横の<strong>構成</strong>をクリックします。</li>
+<li data-bai-block="135">スケジューラを、<strong>FIFO</strong>、<strong>LIFO</strong>、<strong>DRF</strong>、<strong>Fair Share</strong>から選択します。リソースグループが使うスケジューラは変わりません。</li>
+<li data-bai-block="136"><strong>セッション作成の再試行</strong>に数値を入力します。値を消すには、<strong>設定を解除</strong>を選択します。<strong>FIFO</strong>以外のスケジューラで保存できるのは、<strong>設定を解除</strong>だけです。</li>
+<li data-bai-block="137"><strong>保存</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 52.5</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="64" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="65">今後も、より広範な設定コントロールを追加していきます。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="66" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="67">システム設定はデフォルト設定です。リソースグループに特定の値がある場合、システム設定で構成された値はそれによって上書きされます。</p>
-</div></div>
-
+<p><a id="set-up-openid-connect"></a></p>
+<h3 data-bai-block="139" id="admin_system_settings-openid-connectでのログインを設定する">OpenID Connectでのログインを設定する<a class="hash-link" href="#admin_system_settings-openid-connectでのログインを設定する" aria-label="Direct link to OpenID Connectでのログインを設定する">#</a></h3>
+<p data-bai-block="140">ユーザーが、Keycloak、Microsoft Entra ID、OktaなどのIDプロバイダーでログインできるようにします。マネージャーにOpenID Connectプラグインがインストールされ、有効になっている必要があります。わからない場合は、マネージャーの担当者に確認してください。</p>
+<ol>
+<li data-bai-block="141">プロバイダーで、<code>&lt;WebUIのアドレス&gt;/func/openid/redirect</code>をリダイレクトURIとして登録します。IDトークンに<code>groups</code>クレームが含まれるように設定します。</li>
+<li data-bai-block="142"><strong>SSO プロバイダー</strong>の<strong>OpenID Connect</strong>の横にある<strong>構成</strong>をクリックします。</li>
+<li data-bai-block="143"><strong>ディスカバリー URL (well-known)</strong> に、プロバイダーのディスカバリーのアドレス全体を入力します。例: <code>https://&lt;プロバイダー&gt;/.well-known/openid-configuration</code>。ない場合は、その下の発行者とエンドポイントを入力します。</li>
+<li data-bai-block="144"><strong>クライアント ID</strong>を入力し、<strong>クライアント認証</strong>を選択します。クライアントシークレットか、秘密鍵とその証明書を使います。</li>
+<li data-bai-block="145"><strong>WebUI アドレス</strong>に、ログインの後でユーザーが戻るアドレスを入力します。</li>
+<li data-bai-block="146"><strong>許可するリダイレクト先ホスト</strong>に、<strong>WebUI アドレス</strong>のホストのほかに、ユーザーが戻れるホストを入力します。プロバイダーにも、各ホストの<code>/func/openid/redirect</code>を登録します。空欄にすると、どのホストも許可されます。<strong>WebUI アドレス</strong>のホストだけを許可するには、そのホストをここに入力します。</li>
+<li data-bai-block="147"><strong>トークン署名シークレット</strong>に、自分で決めた長いランダムな文字列を入力します。ログインの後にマネージャーが発行するトークンの署名に使われます。</li>
+<li data-bai-block="148"><strong>プロバイダーグループのマッピング</strong>で、プロバイダーのグループごとにドメインとプロジェクトを設定します。ユーザーに当てはまる最初の行が使われます。どのグループにも属していないユーザーは、OpenID Connectではログインできません。</li>
+<li data-bai-block="149"><strong>保存</strong>をクリックします。</li>
+<li data-bai-block="150">マネージャーを再起動します。最初に設定したときと、プロバイダーのエンドポイントを変更したときに必要です。</li>
+<li data-bai-block="151"><strong>システム設定</strong>タブの<strong>SSO サインインを許可</strong>で、<strong>OpenID</strong>を選択します。ログインページにボタンが表示されます。</li>
+</ol>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>図 52.6</figcaption></figure>
+</p>
+<p><a id="installed-accelerator-plugins"></a></p>
+<h3 data-bai-block="153" id="admin_system_settings-対応しているアクセラレータを確認する">対応しているアクセラレータを確認する<a class="hash-link" href="#admin_system_settings-対応しているアクセラレータを確認する" aria-label="Direct link to 対応しているアクセラレータを確認する">#</a></h3>
+<p data-bai-block="154"><strong>プラグイン</strong>と<strong>エンタープライズ機能</strong>には、WebUIが対応しているアクセラレータの種類が表示されます。チェックが付いているのは、マネージャーが認識しているアクセラレータです。つまり、そのプラグインがインストールされています。ここでは変更できません。</p>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>図 52.7</figcaption></figure>
+</p>
+<p data-bai-block="156">Backend.AIは、次のベンダーのアクセラレータに対応しています。</p>
+<ul>
+<li data-bai-block="157"><strong>NVIDIA</strong><ul>
+<li data-bai-block="158">Spark (GB10)</li>
+<li data-bai-block="159">Blackwell (B300、B200、RTX PRO 6000など)</li>
+<li data-bai-block="160">Hopper (H200、H100 NVLなど)</li>
+<li data-bai-block="161">Grace Superchip (GB300、GB200、GH200など)</li>
+<li data-bai-block="162">Turing (Titan RTX、RTX 8000、T4)</li>
+<li data-bai-block="163">Ampere (A100、A40、A10など)</li>
+<li data-bai-block="164">Ada Lovelace (L40S、L4)</li>
+<li data-bai-block="165">Jetson (TX、Xavier、Orin、Thorなど)</li>
+</ul>
+</li>
+<li data-bai-block="166"><strong>Intel</strong><ul>
+<li data-bai-block="167">Gaudi 3</li>
+<li data-bai-block="168">Gaudi 2</li>
+<li data-bai-block="169">Gaudi 1</li>
+<li data-bai-block="170">Arc</li>
+</ul>
+</li>
+<li data-bai-block="171"><strong>AMD</strong><ul>
+<li data-bai-block="172">Instinct MIシリーズ (MI300Xを含む)</li>
+<li data-bai-block="173">MI300A</li>
+<li data-bai-block="174">MI250</li>
+</ul>
+</li>
+<li data-bai-block="175"><strong>Rebellions</strong><ul>
+<li data-bai-block="176">ATOM Max</li>
+<li data-bai-block="177">ATOM+</li>
+<li data-bai-block="178">REBEL</li>
+</ul>
+</li>
+<li data-bai-block="179"><strong>FuriosaAI</strong><ul>
+<li data-bai-block="180">RNGD</li>
+</ul>
+</li>
+<li data-bai-block="181"><strong>Tenstorrent</strong><ul>
+<li data-bai-block="182">Wormhole n150s</li>
+<li data-bai-block="183">Wormhole n300s</li>
+</ul>
+</li>
+<li data-bai-block="184"><strong>Google</strong><ul>
+<li data-bai-block="185">TPU v7 (Ironwood)</li>
+<li data-bai-block="186">Coral TPU v5p</li>
+<li data-bai-block="187">Coral TPU v5e</li>
+<li data-bai-block="188">TPU v4</li>
+</ul>
+</li>
+<li data-bai-block="189"><strong>Graphcore</strong><ul>
+<li data-bai-block="190">C600 IPU</li>
+<li data-bai-block="191">Bow IPU</li>
+</ul>
+</li>
+<li data-bai-block="192"><strong>HyperAccel</strong><ul>
+<li data-bai-block="193">LPU</li>
+</ul>
+</li>
+<li data-bai-block="194"><strong>Groq</strong><ul>
+<li data-bai-block="195">LPU</li>
+</ul>
+</li>
+<li data-bai-block="196"><strong>Cerebras</strong><ul>
+<li data-bai-block="197">WSE-3</li>
+</ul>
+</li>
+</ul>
 
 </section>
     <div class="page-footer">
@@ -321,16 +844,39 @@ URLまたは個別のエンドポイント、クライアント資格情報、�
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./trouble_shooting.html">
         <div class="pagination-nav__sublabel">次へ &middot; リファレンス</div>
-        <div class="pagination-nav__label">FAQ＆トラブルシューティング &raquo;</div>
+        <div class="pagination-nav__label">トラブルシューティング &raquo;</div>
       </a>
 </nav>
     </div>
     
   </main>
-  <aside class="doc-toc" aria-labelledby="doc-toc-heading" data-empty="true">
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
-  <ul class="doc-toc__list"></ul>
-  
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-設定を変更する">設定を変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E8%A8%AD%E5%AE%9A%E3%82%92%E5%88%9D%E6%9C%9F%E5%8C%96%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-設定を初期化する">設定を初期化する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E8%A8%AD%E5%AE%9A%E3%82%92%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E3%82%A4%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%88%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-設定をエクスポートインポートする">設定をエクスポート、インポートする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E8%A8%AD%E5%AE%9A%E3%81%AE%E4%B8%80%E8%A6%A7" data-toc-target="admin_system_settings-設定の一覧">設定の一覧</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%B5%E3%82%A4%E3%83%B3%E3%82%A4%E3%83%B3" data-toc-target="admin_system_settings-サインイン">サインイン</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3" data-toc-target="admin_system_settings-セッション">セッション</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%A2%E3%83%97%E3%83%AA%E3%83%A9%E3%83%B3%E3%83%81%E3%83%A3%E3%83%BC" data-toc-target="admin_system_settings-アプリランチャー">アプリランチャー</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8" data-toc-target="admin_system_settings-イメージ">イメージ</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%83%87%E3%83%BC%E3%82%BF" data-toc-target="admin_system_settings-データ">データ</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4" data-toc-target="admin_system_settings-デプロイ">デプロイ</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC" data-toc-target="admin_system_settings-メニュー">メニュー</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89" data-toc-target="admin_system_settings-ダウンロード">ダウンロード</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88" data-toc-target="admin_system_settings-アカウント">アカウント</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E8%A8%BA%E6%96%AD" data-toc-target="admin_system_settings-診断">診断</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3" data-toc-target="admin_system_settings-プラグイン">プラグイン</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%E3%82%92%E5%85%AC%E9%96%8B%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-お知らせを公開する">お知らせを公開する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E3%81%AE%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-サーバーの設定を変更する">サーバーの設定を変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%81%8C%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B%E6%9D%A1%E4%BB%B6%E3%82%92%E9%81%B8%E6%8A%9E%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-エージェントがイメージをダウンロードする条件を選択する">エージェントがイメージをダウンロードする条件を選択する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%AC%E3%82%A4%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E3%81%AEmtu%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-オーバーレイネットワークのmtuを設定する">オーバーレイネットワークのMTUを設定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E4%BD%9C%E6%88%90%E3%81%AE%E5%86%8D%E8%A9%A6%E8%A1%8C" data-toc-target="admin_system_settings-セッション作成の再試行">セッション作成の再試行</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-openid-connect%E3%81%A7%E3%81%AE%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-openid-connectでのログインを設定する">OpenID Connectでのログインを設定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-%E5%AF%BE%E5%BF%9C%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%82%A2%E3%82%AF%E3%82%BB%E3%83%A9%E3%83%AC%E3%83%BC%E3%82%BF%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="admin_system_settings-対応しているアクセラレータを確認する">対応しているアクセラレータを確認する</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
     <div class="doc-toc__heading">ヘルプ</div>
     <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_system_settings/admin_system_settings.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>このページを編集</a>

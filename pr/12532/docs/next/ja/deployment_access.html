@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="デプロイのステータスが 準備完了 になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。基本情報 カードで エンドポイントURL を確認できます。公開 が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。" />
+  <meta name="description" content="アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。デプロイページで、デプロイの名前をクリックします。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/deployment_access.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="デプロイの呼び出し" />
-  <meta property="og:description" content="デプロイのステータスが 準備完了 になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。基本情報 カードで エンドポイントURL を確認できます。公開 が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。" />
+  <meta property="og:description" content="アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。デプロイページで、デプロイの名前をクリックします。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/deployment_access.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="デプロイの呼び出し" />
-  <meta name="twitter:description" content="デプロイのステータスが 準備完了 になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。基本情報 カードで エンドポイントURL を確認できます。公開 が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。" />
+  <meta name="twitter:description" content="アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。デプロイページで、デプロイの名前をクリックします。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの呼び出し","inLanguage":"ja","description":"デプロイのステータスが 準備完了 になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。基本情報 カードで エンドポイントURL を確認できます。公開 が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの呼び出し","inLanguage":"ja","description":"アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。デプロイページで、デプロイの名前をクリックします。","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -130,7 +130,7 @@
       <li>
         <div class="doc-tree__row"><a class="doc-tree__link" href="./deployment.html">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「デプロイ」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
-          <li><a class="doc-tree__link" href="./deployment_settings.html">リビジョンの設定</a></li>
+          <li><a class="doc-tree__link" href="./deployment_settings.html">リビジョン設定</a></li>
           <li><a class="doc-tree__link" href="./deployment_files.html">デプロイの設定ファイル</a></li>
         </ul>
       </li>
@@ -153,104 +153,71 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-deployment_access">
+<p><a id="accessing-your-deployment"></a></p>
 <h1 data-bai-block="0" id="deployment_access-デプロイの呼び出し">デプロイの呼び出し<a class="hash-link" href="#deployment_access-デプロイの呼び出し" aria-label="Direct link to デプロイの呼び出し">#</a></h1>
-<p><a id="generating-tokens"></a></p>
-<h2 data-bai-block="1" id="deployment_access-トークンの生成">トークンの生成<a class="hash-link" href="#deployment_access-トークンの生成" aria-label="Direct link to トークンの生成">#</a></h2>
-<p data-bai-block="2">デプロイのステータスが <strong>準備完了</strong> になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。<strong>基本情報</strong> カードで <strong>エンドポイントURL</strong> を確認できます。<strong>公開</strong> が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。無効の場合は、以下の説明に従ってトークンを作成してください。</p>
-<p data-bai-block="3">アクセストークンは、デプロイ詳細ページ下部の <strong>アクセストークン</strong> カードで管理します。カードタイトル横の ⓘ アイコンにカーソルを合わせると、<em>「このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。」</em> という説明が表示されます。</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/generate_token.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="458" /><figcaption>図 30.1</figcaption></figure>
-</p>
-<h3 data-bai-block="5" id="deployment_access-アクセストークンの作成">アクセストークンの作成<a class="hash-link" href="#deployment_access-アクセストークンの作成" aria-label="Direct link to アクセストークンの作成">#</a></h3>
+<p data-bai-block="1">アプリやスクリプトからモデルを使うには、エンドポイントURLが必要です。非公開のデプロイでは、アクセストークンも必要です。どちらもデプロイのページにあります。<strong>デプロイ</strong>ページで、デプロイの名前をクリックします。</p>
+<p data-bai-block="2">このページでトークンを作成、削除できるのは、デプロイの所有者だけです。ほかのユーザーの非公開のデプロイを使うには、エンドポイントURLとトークンを所有者に教えてもらってください。</p>
+<p><a id="generating-tokens"></a>
+<a id="creating-an-access-token"></a></p>
+<h2 data-bai-block="3" id="deployment_access-アクセストークンを作成する">アクセストークンを作成する<a class="hash-link" href="#deployment_access-アクセストークンを作成する" aria-label="Direct link to アクセストークンを作成する">#</a></h2>
+<p data-bai-block="4">デプロイのページの<strong>公開範囲</strong>が<strong>公開</strong>であれば、トークンは不要です。<a href="#making-api-requests">リクエストを送る</a>に進みます。</p>
 <ol>
-<li data-bai-block="6">カードヘッダーの <code>アクセストークンを作成</code> ボタンをクリックします。ページ上部の <strong>非公開デプロイメント</strong> バナーにある <strong>アクセストークンを追加</strong> ボタンからも同じダイアログを開けます。</li>
-<li data-bai-block="7">トークンの <strong>有効期限</strong> を選択します。<ul>
-<li data-bai-block="8"><code>7日</code>、<code>30日</code>、<code>90日</code>: 現時点からその日数後に失効します。既定値は <code>7日</code> です。</li>
-<li data-bai-block="9"><strong>カスタム有効期限</strong>: 日時ピッカーが表示され、失効時点を直接指定できます。指定する時点は現在より未来である必要があります。</li>
-<li data-bai-block="10"><strong>有効期限なし</strong>: 有効期限を遠い未来の日付（<code>2099年12月31日</code>）に設定し、実質的に失効しないトークンを作成します。以降、トークンダイアログ、アクセストークン一覧、チャットのトークン選択欄には「有効期限なし」という文言ではなく、この日付が表示されます。</li>
-</ul>
-</li>
-<li data-bai-block="11"><code>アクセストークンを作成</code> をクリックして発行します。</li>
+<li data-bai-block="5">デプロイのページの<strong>アクセストークン</strong>カードで、<strong>アクセストークンを作成</strong>をクリックします。</li>
+<li data-bai-block="6"><strong>有効期限</strong>で、トークンを使える期間を選択します。最初は<strong>7日</strong>になっています。<strong>カスタム有効期限</strong>を選択すると、日付と時刻を設定できます。</li>
+<li data-bai-block="7"><strong>アクセストークンを作成</strong>をクリックします。</li>
+<li data-bai-block="8"><strong>トークン</strong>ダイアログでトークンをコピーします。後で一覧からコピーすることもできます。</li>
 </ol>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>図 30.2</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>図 30.1</figcaption></figure>
 </p>
-<blockquote>
-<p data-bai-block="13">マネージャーがまだネットワークエンドポイントを発行していない間、<code>アクセストークンを作成</code> ボタンは無効になり、ツールチップに <em>「ネットワークエンドポイントはまだ発行されていません。」</em> と表示されます。自分が所有していないデプロイメントでは <em>「アクセストークンを管理できるのはデプロイのオーナーのみです。」</em>、停止中またはすでに稼働していないデプロイメントでは <em>「デプロイは停止中か、すでに稼働していません。」</em> と表示され、ボタンは無効になります。この 2 つの条件では、トークンの削除も無効になります。</p>
-</blockquote>
-<p data-bai-block="14">トークンが発行されると <strong>トークン</strong> ダイアログが開き、トークンの値とコピーボタン、選択した有効期限が一度だけ表示されます。このダイアログから、または後で一覧からトークンをコピーできます。</p>
-<h3 data-bai-block="15" id="deployment_access-アクセストークン一覧">アクセストークン一覧<a class="hash-link" href="#deployment_access-アクセストークン一覧" aria-label="Direct link to アクセストークン一覧">#</a></h3>
-<p data-bai-block="16">カードには、このデプロイメントに発行されたすべてのアクセストークンがデフォルトでは新しい順に表示されます。</p>
-<ul>
-<li data-bai-block="17"><strong>トークン</strong>: トークンの値です。省略表示され、コピーボタンが付いています。同じセルの削除アイコンからトークンを削除できます。</li>
-<li data-bai-block="18"><strong>作成日時</strong>: トークンが発行された日時です。</li>
-<li data-bai-block="19"><strong>有効期限</strong>: トークンが失効する日時です。<strong>有効期限なし</strong> で作成したトークンは <code>2099年12月31日</code> と表示されます。</li>
-</ul>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/generated_token_copy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="384" /><figcaption>図 30.3</figcaption></figure>
-</p>
-<p data-bai-block="21">トークンは <code>Authorization</code> リクエストヘッダーで送信します。</p>
-<table>
-<thead>
-<tr data-bai-block="22">
-<th>Key</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody><tr data-bai-block="23">
-<td>Content-Type</td>
-<td>application/json</td>
-</tr>
-<tr data-bai-block="24">
-<td>Authorization</td>
-<td>BackendAI <code>&lt;token&gt;</code></td>
-</tr>
-</tbody></table>
-<h3 data-bai-block="25" id="deployment_access-アクセストークンの削除">アクセストークンの削除<a class="hash-link" href="#deployment_access-アクセストークンの削除" aria-label="Direct link to アクセストークンの削除">#</a></h3>
-<p data-bai-block="26">トークン行の削除アイコンをクリックします。<strong>アクセストークンを削除</strong> ダイアログで確認のために <code>削除</code> と入力する必要があり、入力した値が一致するまで OK ボタンは無効のままです。</p>
+<p data-bai-block="10">トークンを持っている人は、トークンが期限切れになるか削除されるまで、誰でもデプロイを使えます。アプリごとに別のトークンを作成しておくと、1つを削除してもほかのアプリは止まりません。</p>
+<p data-bai-block="11"><strong>有効期限なし</strong>のトークンは、一覧に2099年末の日付で表示されます。</p>
+<p data-bai-block="12">デプロイにエンドポイントURLが割り当てられるまで、<strong>アクセストークンを作成</strong>は無効です。デプロイが停止中または停止済みの場合も無効になります。</p>
+<p><a id="making-api-requests"></a></p>
+<h2 data-bai-block="13" id="deployment_access-リクエストを送る">リクエストを送る<a class="hash-link" href="#deployment_access-リクエストを送る" aria-label="Direct link to リクエストを送る">#</a></h2>
+<ol>
+<li data-bai-block="14"><p>デプロイのページに、<strong>デプロイの準備が完了しました</strong>というバナーが表示されていることを確認します。</p>
+</li>
+<li data-bai-block="15"><p><strong>基本情報</strong>カードで<strong>エンドポイントURL</strong>をコピーします。</p>
+</li>
+<li data-bai-block="16"><p>トークンを<code>Authorization</code>ヘッダーに入れて送ります。次の例はvLLMとSGLangで使え、モデルの名前の一覧を表示します。エンドポイントURLの末尾に<code>/</code>がある場合は、取り除いて入力します。</p>
+<div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;endpoint URL without a slash at the end>"</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">/v1/models"</span></span></code></pre></div>
+</li>
+<li data-bai-block="18"><p>モデルに質問します。<code>&lt;model name&gt;</code>を、応答に含まれるモデルの名前に置き換えます。</p>
+<div data-bai-block="19" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"model": "&#x3C;model name>", "messages": [{"role": "user", "content": "Hello"}]}'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">/v1/chat/completions"</span></span></code></pre></div>
+</li>
+</ol>
+<p data-bai-block="20"><code>Bearer</code>の代わりに<code>BackendAI</code>も使えます。公開されているデプロイの場合は、<code>Authorization</code>ヘッダーを省きます。</p>
+<p data-bai-block="21">ほかのプログラムでは、エンドポイントURLの後に続くパスが異なります。プログラムのドキュメントで確認してください。プログラムの名前は、<strong>現在の Revision</strong>タブの<strong>ランタイム</strong>に表示されます。</p>
+<p data-bai-block="22">応答が<code>401</code>の場合は、トークンが拒否されています。トークン全体をコピーしたか、期限が切れたり削除されたりしていないかを確認します。<code>403</code>の場合は、リクエスト元のIPアドレスが許可されていません。管理者に問い合わせてください。</p>
+<p data-bai-block="23">アドレスがまったく応答しない場合は、まずネットワークを確認します。アプリやスクリプトからこのアドレスに接続できる必要がありますが、閉域網の外からは接続できないことがあります。</p>
+<p><a id="llm-chat-test"></a></p>
+<h2 data-bai-block="24" id="deployment_access-チャットで言語モデルを試す">チャットで言語モデルを試す<a class="hash-link" href="#deployment_access-チャットで言語モデルを試す" aria-label="Direct link to チャットで言語モデルを試す">#</a></h2>
+<ol>
+<li data-bai-block="25">デプロイのページで、<strong>デプロイの準備が完了しました</strong>というバナーが表示されるまで待ちます。</li>
+<li data-bai-block="26"><strong>チャットでテスト</strong>をクリックします。自分のモデルが選択された状態で<strong>チャット</strong>ページが開きます。</li>
+</ol>
+<p><a id="choosing-a-token-on-the-chat-page"></a></p>
+<p data-bai-block="27">非公開のデプロイの場合は、先に<a href="#creating-an-access-token">トークンを作成</a>します。チャットでは、有効なトークンのうち最も新しいものが自動的に使われます。このトークンでモデルに接続できない場合は、<a href="./chat.html#model-connection-settings">チャットに表示される入力フォーム</a>で別のトークンを選びます。</p>
+<p><a id="deleting-an-access-token"></a></p>
+<h2 data-bai-block="28" id="deployment_access-アクセストークンを削除する">アクセストークンを削除する<a class="hash-link" href="#deployment_access-アクセストークンを削除する" aria-label="Direct link to アクセストークンを削除する">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div data-bai-block="29" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="28">アクセストークンの削除は <strong>元に戻せず</strong>、即座に反映されます。そのトークンを使い続けているクライアントは認証に失敗するようになります。</p>
+<p data-bai-block="30">トークンを削除すると、そのトークンを使っているアプリのリクエストはすぐに拒否されます。元に戻すことはできません。</p>
 </div></div>
 
 
-<h2 data-bai-block="29" id="deployment_access-デプロイへのアクセス">デプロイへのアクセス<a class="hash-link" href="#deployment_access-デプロイへのアクセス" aria-label="Direct link to デプロイへのアクセス">#</a></h2>
-<h3 data-bai-block="30" id="deployment_access-apiリクエストの送信">APIリクエストの送信<a class="hash-link" href="#deployment_access-apiリクエストの送信" aria-label="Direct link to APIリクエストの送信">#</a></h3>
-<p data-bai-block="31">デプロイへのアクセスを可能にするため、デプロイ URL をエンドユーザーと共有します。<strong>公開</strong> が有効の場合、デプロイ詳細ページの <strong>エンドポイントURL</strong> をそのまま共有できます。非公開デプロイの場合は、URL とアクセストークンを併せて共有します。</p>
-<p data-bai-block="32">以下は、デプロイへのリクエスト送信が正しく機能しているかどうかを確認する <code>curl</code> コマンドの簡単な例です：</p>
-<div data-bai-block="33" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
-<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;model-service-endpoint>"</span></span>
-<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> GET</span><span style="color:#79B8FF"> \</span></span>
-<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Authorization: BackendAI </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
-<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
-<div class="admonition admonition-warning">
-<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
-<div class="admonition-content">
-
-<p data-bai-block="35">デフォルトでは、エンドユーザーはエンドポイントにアクセスできるネットワーク上にいる必要があります。サービスがクローズドネットワークで作成された場合、そのクローズドネットワーク内にアクセスできるエンドユーザーのみがサービスにアクセスできます。</p>
-</div></div>
-
-
-<h3 data-bai-block="36" id="deployment_access-llmチャットテスト">LLMチャットテスト<a class="hash-link" href="#deployment_access-llmチャットテスト" aria-label="Direct link to LLMチャットテスト">#</a></h3>
-<p data-bai-block="37">大規模言語モデル（LLM）サービスを作成した場合、リアルタイムでLLMをテストできます。デプロイの準備が完了すると、デプロイ詳細ページ上部の <strong>デプロイの準備が完了しました</strong> バナーに <code>チャットでテスト</code> ボタンが表示されます。このボタンをクリックしてテストを開始します。</p>
-<p><figure data-bai-block="38" class="doc-figure"><img src="./images/LLM_chat_test.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>図 30.4</figcaption></figure>
-</p>
-<p data-bai-block="39">作成したモデルが自動的に選択されたChatページにリダイレクトされます。Chatページで提供されるチャットインターフェースを使用して、LLMモデルをテストできます。チャット機能の詳細については、<a href="./chat.html#chat-page">Chatページ</a>を参照してください。</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/LLM_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>図 30.5</figcaption></figure>
-</p>
-<h4 data-bai-block="41" id="deployment_access-chat-ページでのトークン選択">Chat ページでのトークン選択<a class="hash-link" href="#deployment_access-chat-ページでのトークン選択" aria-label="Direct link to Chat ページでのトークン選択">#</a></h4>
-<p data-bai-block="42">Chat ページが Backend.AI のデプロイメントに接続している場合、トークン欄は単なるテキスト入力ではなく、そのデプロイメントのアクセストークン一覧を表示するセレクタになります。</p>
-<ul>
-<li data-bai-block="43">各選択肢にはトークンの <strong>末尾 6 文字</strong> がコードチップとして表示され、その横に有効期限（例: <code>~ 2026年8月26日</code>、<strong>有効期限なし</strong> で作成したトークンは <code>~ 2099年12月31日</code>）が表示されます。すべてのトークンは同じ JWT ヘッダーで始まるため、実際に区別できるのは末尾の部分です。選択肢にカーソルを合わせると、発行日時 → 有効期限の全体を確認できます。</li>
-<li data-bai-block="44"><strong>期限切れのトークンは表示されません。</strong> 有効なトークンのみが一覧に表示されます。</li>
-<li data-bai-block="45">欄が空の場合は、<strong>最後に作成された有効なトークン</strong> が自動的に選択されます。利用者が意図的に選択を解除した場合は、再び自動選択されることはありません。</li>
-<li data-bai-block="46">欄の横の歯車アイコン（<strong>アクセストークンの設定</strong>）をクリックすると、そのデプロイメントのアクセストークン領域が開き、作業を中断せずに新しいトークンを発行できます。戻ると一覧が再読み込みされるため、作成したばかりのトークンをすぐに選択できます。</li>
-</ul>
-<p data-bai-block="47">デプロイメントに有効なトークンが 1 つもない場合、セレクタは空になります。<a href="#generating-tokens">トークンの生成</a> を参照して先にトークンを作成してください。</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/chat_deployment_token_select.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2184" height="454" /><figcaption>図 30.6</figcaption></figure>
-</p>
-<p data-bai-block="49">チャットページがデプロイからモデル一覧を取得できない場合、<strong>ベースパス</strong> と <strong>トークン</strong> を自分で設定できるパネルが表示されます。各フィールドについては <a href="./chat.html#model-connection-settings">モデル接続設定</a> を参照してください。</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/LLM_chat_custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>図 30.7</figcaption></figure>
-</p>
+<ol>
+<li data-bai-block="31"><strong>アクセストークン</strong>カードで、トークンの横の<strong>アクセストークンを削除</strong>をクリックします。</li>
+<li data-bai-block="32"><code>削除</code>と入力し、<strong>削除</strong>をクリックします。</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -274,13 +241,10 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%81%AE%E7%94%9F%E6%88%90" data-toc-target="deployment_access-トークンの生成">トークンの生成</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%81%AE%E4%BD%9C%E6%88%90" data-toc-target="deployment_access-アクセストークンの作成">アクセストークンの作成</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E4%B8%80%E8%A6%A7" data-toc-target="deployment_access-アクセストークン一覧">アクセストークン一覧</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%81%AE%E5%89%8A%E9%99%A4" data-toc-target="deployment_access-アクセストークンの削除">アクセストークンの削除</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%81%B8%E3%81%AE%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9" data-toc-target="deployment_access-デプロイへのアクセス">デプロイへのアクセス</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-api%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%E3%81%AE%E9%80%81%E4%BF%A1" data-toc-target="deployment_access-apiリクエストの送信">APIリクエストの送信</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-llm%E3%83%81%E3%83%A3%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88" data-toc-target="deployment_access-llmチャットテスト">LLMチャットテスト</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B" data-toc-target="deployment_access-アクセストークンを作成する">アクセストークンを作成する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%E3%82%92%E9%80%81%E3%82%8B" data-toc-target="deployment_access-リクエストを送る">リクエストを送る</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%E3%83%81%E3%83%A3%E3%83%83%E3%83%88%E3%81%A7%E8%A8%80%E8%AA%9E%E3%83%A2%E3%83%87%E3%83%AB%E3%82%92%E8%A9%A6%E3%81%99" data-toc-target="deployment_access-チャットで言語モデルを試す">チャットで言語モデルを試す</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="deployment_access-アクセストークンを削除する">アクセストークンを削除する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

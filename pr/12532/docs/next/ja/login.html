@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="WebUIを起動すると、ログインダイアログが表示されます。まだサインアップしていない場合は、ダイアログの下部にあるサインアップリンクをクリックしてください。" />
+  <meta name="description" content="ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/login.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="ログイン" />
-  <meta property="og:description" content="WebUIを起動すると、ログインダイアログが表示されます。まだサインアップしていない場合は、ダイアログの下部にあるサインアップリンクをクリックしてください。" />
+  <meta property="og:description" content="ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/login.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ログイン" />
-  <meta name="twitter:description" content="WebUIを起動すると、ログインダイアログが表示されます。まだサインアップしていない場合は、ダイアログの下部にあるサインアップリンクをクリックしてください。" />
+  <meta name="twitter:description" content="ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ログイン","inLanguage":"ja","description":"WebUIを起動すると、ログインダイアログが表示されます。まだサインアップしていない場合は、ダイアログの下部にあるサインアップリンクをクリックしてください。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ログイン","inLanguage":"ja","description":"ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、サインアップするをご覧ください。","dateModified":"2026-12-31T03:11:07.000Z","url":"https://webui.docs.backend.ai/next/ja/login.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/login.html" />
   <link rel="alternate" hreflang="en" href="../en/login.html" />
   <link rel="alternate" hreflang="ja" href="../ja/login.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -133,7 +133,7 @@
       <li><a class="doc-tree__link" href="./header.html">トップバー</a></li>
       <li><a class="doc-tree__link" href="./dashboard.html">ダッシュボード</a></li>
       <li><a class="doc-tree__link" href="./my_account.html">アカウントとセキュリティ</a></li>
-      <li><a class="doc-tree__link" href="./user_settings.html">ユーザー設定</a></li></ul>
+      <li><a class="doc-tree__link" href="./user_settings.html">設定とログ</a></li></ul>
     </nav>
   </div>
 </aside>
@@ -150,164 +150,159 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-login">
-<h1 data-bai-block="0" id="login-サインアップとログイン">サインアップとログイン<a class="hash-link" href="#login-サインアップとログイン" aria-label="Direct link to サインアップとログイン">#</a></h1>
-<p><a id="sign-up"></a></p>
-<h2 data-bai-block="1" id="login-サインアップ">サインアップ<a class="hash-link" href="#login-サインアップ" aria-label="Direct link to サインアップ">#</a></h2>
-<p data-bai-block="2">WebUIを起動すると、ログインダイアログが表示されます。まだサインアップしていない場合は、ダイアログの下部にある<code>サインアップ</code>リンクをクリックしてください。</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/login_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 4.1</figcaption></figure>
+<h1 data-bai-block="0" id="login-ログインとサインアップ">ログインとサインアップ<a class="hash-link" href="#login-ログインとサインアップ" aria-label="Direct link to ログインとサインアップ">#</a></h1>
+<p data-bai-block="1">ログインするには、WebUIのアドレスとアカウントが必要です。アカウントがない場合は、<a href="#sign-up">サインアップする</a>をご覧ください。</p>
+<p><a id="log-in"></a>
+<a id="log-in-to-the-webui"></a></p>
+<h2 data-bai-block="2" id="login-ログインする">ログインする<a class="hash-link" href="#login-ログインする" aria-label="Direct link to ログインする">#</a></h2>
+<ol>
+<li data-bai-block="3">WebUIのアドレスを開きます。<strong>ログインエンドポイント</strong>の入力を求められたら、先に<a href="#api-endpoint">サーバーのアドレスを入力</a>します。</li>
+<li data-bai-block="4">メールアドレスとパスワードを入力します。ユーザー名でログインできるのは、管理者からそのように案内された場合だけです。</li>
+<li data-bai-block="5"><strong>ログイン</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/login_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 4.1</figcaption></figure>
 </p>
-<p data-bai-block="4">必要な情報を入力し、利用規約/プライバシーポリシーを読み同意した上で、<code>サインアップ</code>ボタンをクリックしてください。システム設定によっては、サインアップに招待トークンを入力する必要がある場合があります。メールアドレスが本人のものであることを確認するための確認メールが送信されることがあります。確認メールが送信された場合は、メールを読んでリンクをクリックし、検証を通過してからアカウントでログインする必要があります。</p>
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/signup_dialog.webp" alt="" class="doc-image" style="width:400px" loading="lazy" decoding="async" width="800" height="1336" /><figcaption>図 4.2</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="6" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="7">サーバーの構成およびプラグインの設定によっては、匿名ユーザーによるサインアップが許可されていない場合があります。その場合は、システムの管理者に連絡してください。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="9">悪意のあるユーザーがパスワードを推測するのを防ぐために、パスワードは8文字以上で、少なくとも1つのアルファベット、数字、特殊文字を含む必要があります。</p>
-</div></div>
-
-
-<p><a id="log-in"></a></p>
-<h2 data-bai-block="10" id="login-ログイン">ログイン<a class="hash-link" href="#login-ログイン" aria-label="Direct link to ログイン">#</a></h2>
-<p data-bai-block="11">メールアドレス（またはユーザー名）とパスワードを入力し、<code>ログイン</code>ボタンをクリックします。</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/login_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 4.3</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="13" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="14">ログイン画面では、ログインダイアログの背後にアニメーションする「ダイアゴナルウィーブ」背景パターンが表示されます。オペレーティングシステムでモーションを減らす設定が有効になっている場合、このアニメーションは自動的に無効になります。アプリケーションのバージョンおよびビルド情報は画面左下に、著作権情報は画面右下に表示されます。ログインダイアログが開くと、最初のフィールドに自動的にフォーカスが当たります。<code>セッション</code>モードではメールアドレス/ユーザー名フィールド、<code>API</code>モードでは<strong>APIキー</strong>フィールドです。</p>
-</div></div>
-
-
-<p><a id="connection-mode"></a></p>
-<h3 data-bai-block="15" id="login-接続モード">接続モード<a class="hash-link" href="#login-接続モード" aria-label="Direct link to 接続モード">#</a></h3>
-<p data-bai-block="16">管理者が有効にしている場合、ログインダイアログの上部に<code>セッション</code>モードと<code>API</code>モードを選択できるモードセレクターが表示されます。</p>
-<ul>
-<li data-bai-block="17"><strong>セッション</strong>: 標準的なログインモードです。メールアドレス/ユーザー名とパスワードを入力して認証します。ほとんどのユーザーにとってデフォルトのモードです。</li>
-<li data-bai-block="18"><strong>API</strong>: キーペアを使用してBackend.AI Managerに直接ログインします。メールアドレスとパスワードの代わりに、Managerのアドレス、<strong>APIキー</strong>、<strong>シークレットキー</strong>を入力します。WebUIがBackend.AI Webserverを経由して接続するように設定されている場合、このモードは選択できません。</li>
-</ul>
+<p data-bai-block="7">アカウントで二要素認証が有効になっている場合は、続けて<a href="#otp-login">ワンタイムパスワード</a>を求められます。</p>
+<p data-bai-block="8">メールアドレスでログインすると、ブラウザのすべてのタブがそのログインを使います。もう一度ログインすると、前のログインはすべてのタブで終了します。新しく入力したパスワードが間違っていた場合も同じです。2つのアカウントを同時に使うには、2つ目のアカウントでは、シークレットウィンドウか別のブラウザからログインします。</p>
 <p><a id="api-endpoint"></a></p>
-<h3 data-bai-block="19" id="login-apiエンドポイント">APIエンドポイント<a class="hash-link" href="#login-apiエンドポイント" aria-label="Direct link to APIエンドポイント">#</a></h3>
-<p data-bai-block="20">管理者がエンドポイントを固定していない場合、ログインダイアログは最初に接続先のサーバーを尋ねます。<strong>ログインエンドポイント</strong>フィールドにBackend.AI WebserverのURLを入力し、<code>続行</code>ボタンをクリックします。WebUIがサーバーに接続できると、ログインフォームが表示されます。別のサーバーに接続するには、ログインフォームの<code>エンドポイントを変更</code>をクリックします。</p>
-<p data-bai-block="21">WebUIは接続したエンドポイントを記憶するため、次回からはこのステップなしでログインフォームが表示されます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="22" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="23">Webサーバーのインストールおよびセットアップ環境によっては、エンドポイントが固定されている場合があります。その場合、ログインフォームがすぐに表示され、エンドポイントは変更できません。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="24" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="25">Backend.AIは、ユーザーのパスワードを一方向ハッシュを通じて安全に保持します。BSDのデフォルトパスワードハッシュであるBCryptが使用されるため、サーバーの管理者でもユーザーのパスワードを知ることはできません。</p>
-</div></div>
-
-
+<h3 data-bai-block="9" id="login-サーバーを選ぶ">サーバーを選ぶ<a class="hash-link" href="#login-サーバーを選ぶ" aria-label="Direct link to サーバーを選ぶ">#</a></h3>
+<p data-bai-block="10">管理者がサーバーを設定していない場合は、ログインする前にサーバーのアドレスを求められます。</p>
+<ol>
+<li data-bai-block="11"><strong>ログインエンドポイント</strong>に、Backend.AI Webサーバーのアドレスを<code>http://</code>または<code>https://</code>から入力します。WebUIのアドレスとは異なることがあります。わからない場合は、管理者に問い合わせてください。</li>
+<li data-bai-block="12"><strong>続行</strong>をクリックします。そのサーバーのログイン画面が表示されます。</li>
+</ol>
+<p data-bai-block="13">アドレスはWebUIに保存されるため、次回からこの手順は不要です。以前に使ったアドレスは、入力欄の下に表示されます。別のサーバーを使うには、ログイン画面で<strong>エンドポイントを変更</strong>をクリックします。</p>
+<p><a id="connection-mode"></a></p>
+<h3 data-bai-block="14" id="login-apiキーでログインする">APIキーでログインする<a class="hash-link" href="#login-apiキーでログインする" aria-label="Direct link to APIキーでログインする">#</a></h3>
+<p data-bai-block="15">管理者が許可している場合は、ログイン画面で<strong>セッション</strong>（メールアドレスとパスワード）と<strong>API</strong>（キーペア）のどちらかを選択できます。WebUIがBackend.AI Webサーバーを使って接続する設定の場合は、<strong>API</strong>を選択できません。</p>
+<p data-bai-block="16">Backend.AI Managerのアドレスは、管理者に確認してください。シークレットキーは、キーペアの発行時に一度だけ表示されます。保管していない場合は、<a href="./my_account.html#issuing-a-new-keypair">新しいキーペアを発行</a>してください。まだログインできない場合は、管理者に依頼してください。</p>
+<ol>
+<li data-bai-block="17"><strong>API</strong>を選択します。</li>
+<li data-bai-block="18"><strong>エンドポイント</strong>に、Managerのアドレスを入力します。入力欄が見えない場合は、<strong>詳細設定</strong>をクリックします。</li>
+<li data-bai-block="19">キーペアの<strong>APIキー</strong>と<strong>シークレットキー</strong>を入力します。</li>
+<li data-bai-block="20"><strong>ログイン</strong>をクリックします。</li>
+</ol>
 <p><a id="sso-login"></a></p>
-<h3 data-bai-block="26" id="login-ssoログイン-saml-openid">SSOログイン (SAML / OpenID)<a class="hash-link" href="#login-ssoログイン-saml-openid" aria-label="Direct link to SSOログイン (SAML / OpenID)">#</a></h3>
-<p data-bai-block="27">管理者がSSO（シングルサインオン）を設定している場合、標準の<code>ログイン</code>ボタンの下に追加のログインボタンが表示されることがあります。</p>
+<h3 data-bai-block="21" id="login-組織のアカウントでログインする">組織のアカウントでログインする<a class="hash-link" href="#login-組織のアカウントでログインする" aria-label="Direct link to 組織のアカウントでログインする">#</a></h3>
+<p data-bai-block="22">管理者がシングルサインオン（SSO）を設定している場合は、<strong>ログイン</strong>の下にボタンが追加されます。</p>
 <ul>
-<li data-bai-block="28"><strong>SAMLログイン</strong>: 組織のSAML IDプロバイダーを使用して認証します。</li>
-<li data-bai-block="29"><strong>[Realm名]ログイン</strong>: OpenID Connectプロバイダーを使用して認証します。ボタンのラベルには管理者が設定したrealm名が表示されます。</li>
+<li data-bai-block="23"><strong>SAMLログイン</strong>は、組織のSAML認証サービスを使います。</li>
+<li data-bai-block="24">名前の付いた<strong>ログイン</strong>ボタンは、その名前のOpenID Connect認証サービスを使います。</li>
 </ul>
-<p data-bai-block="30">該当するSSOボタンをクリックすると、組織のIDプロバイダーにリダイレクトされ、認証が行われます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="31" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<p data-bai-block="25">ボタンをクリックし、認証サービスのページでログインします。その後、WebUIに戻ります。</p>
+<p><a id="otp-login"></a></p>
+<h3 data-bai-block="26" id="login-ワンタイムパスワードでログインする">ワンタイムパスワードでログインする<a class="hash-link" href="#login-ワンタイムパスワードでログインする" aria-label="Direct link to ワンタイムパスワードでログインする">#</a></h3>
+<p data-bai-block="27">アカウントで二要素認証（2FA）が有効になっている場合は、<strong>ログイン</strong>をクリックした後に<strong>二要素認証</strong>の入力欄が表示されます。</p>
+<ol>
+<li data-bai-block="28">Google Authenticator、1Password、Bitwardenなどの認証アプリを開きます。</li>
+<li data-bai-block="29">Backend.AIの項目に表示されている6桁のコードを入力し、<strong>ログイン</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/ask_otp_when_login.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 4.2</figcaption></figure>
+</p>
+<p><a id="totp-setup-on-login"></a></p>
+<h3 data-bai-block="31" id="login-初回ログイン時に二要素認証を設定する">初回ログイン時に二要素認証を設定する<a class="hash-link" href="#login-初回ログイン時に二要素認証を設定する" aria-label="Direct link to 初回ログイン時に二要素認証を設定する">#</a></h3>
+<p data-bai-block="32">管理者が二要素認証を必須にしていて、自分のアカウントでまだ設定していない場合は、<strong>ログイン</strong>をクリックした後に設定ダイアログが表示されます。</p>
+<ol>
+<li data-bai-block="33">認証アプリでQRコードを読み取るか、QRコードの下に表示されているキーをアプリに入力します。</li>
+<li data-bai-block="34">アプリに表示された6桁のコードを入力し、<strong>OK</strong>をクリックします。ログイン画面に戻り、ワンタイムパスワードを求められます。</li>
+<li data-bai-block="35">アプリに新しく表示されたコードを入力し、<strong>ログイン</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="36">以後、ログインのたびにコードを求められます。<a href="./my_account.html#2fa-setup">二要素認証のオンとオフは、アカウントの設定で切り替えます</a>。認証アプリを使えなくなった場合は、二要素認証をオフにするよう管理者に依頼してください。</p>
+<p><a id="sign-up"></a></p>
+<h2 data-bai-block="37" id="login-サインアップする">サインアップする<a class="hash-link" href="#login-サインアップする" aria-label="Direct link to サインアップする">#</a></h2>
+<p data-bai-block="38">ログイン画面に<strong>サインアップ</strong>のリンクがあれば、自分でアカウントを作成できます。リンクがない場合は、管理者にアカウントを依頼してください。</p>
+<ol>
+<li data-bai-block="39">ログイン画面で<strong>サインアップ</strong>をクリックします。</li>
+<li data-bai-block="40"><strong>Eメール</strong>を入力します。<strong>ユーザー名</strong>は省略できます。</li>
+<li data-bai-block="41"><strong>招待トークン</strong>が表示されている場合は、管理者から受け取ったトークンを入力します。</li>
+<li data-bai-block="42"><strong>パスワード</strong>と<strong>パスワード（再び）</strong> に、同じパスワードを入力します。8文字以上で、英字、数字、記号をそれぞれ1文字以上含める必要があります。</li>
+<li data-bai-block="43"><strong>利用規約</strong>と<strong>個人情報保護方針</strong>を読み、同意のチェックボックスにチェックを入れます。</li>
+<li data-bai-block="44"><strong>サインアップ</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="45" class="doc-figure"><img src="./images/signup_dialog.webp" alt="" class="doc-image" style="width:400px" loading="lazy" decoding="async" width="800" height="1336" /><figcaption>図 4.3</figcaption></figure>
+</p>
+<p data-bai-block="46">確認メールが届いた場合は、メールのリンクを開いてからログインします。メールが届かず、ログインもできない場合は、アカウントに承認が必要かどうかを管理者に確認してください。</p>
+<p><a id="when-you-forgot-your-password"></a></p>
+<h2 data-bai-block="47" id="login-忘れたパスワードを再設定する">忘れたパスワードを再設定する<a class="hash-link" href="#login-忘れたパスワードを再設定する" aria-label="Direct link to 忘れたパスワードを再設定する">#</a></h2>
+<ol>
+<li data-bai-block="48">ログイン画面で、<strong>パスワードをお忘れですか？</strong> の横にある<strong>パスワードを変更する</strong>をクリックします。<strong>パスワード変更メールを送信する</strong>ダイアログが開きます。</li>
+<li data-bai-block="49">アカウントのメールアドレスを入力し、<strong>送信</strong>をクリックします。</li>
+<li data-bai-block="50">メールのリンクを開き、新しいパスワードを設定します。</li>
+</ol>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/forgot_password_panel.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="552" /><figcaption>図 4.4</figcaption></figure>
+</p>
+<p data-bai-block="52">ログイン画面に<strong>パスワードを変更する</strong>のリンクがない場合は、管理者にパスワードの再設定を依頼してください。</p>
+<p><a id="log-out"></a></p>
+<h2 data-bai-block="53" id="login-ログアウトする">ログアウトする<a class="hash-link" href="#login-ログアウトする" aria-label="Direct link to ログアウトする">#</a></h2>
+<p data-bai-block="54">右上の自分の名前をクリックし、<strong>ログアウト</strong>を選択します。トップバーにタイマーが表示されている場合は、残り時間がなくなるとログアウトされます。その前に<a href="./header.html#login-session-timer">時間を延長</a>できます。</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="55" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="32">SSOログインオプションは、システム管理者が有効にした場合のみ表示されます。</p>
+<p data-bai-block="56"><strong>このデバイスではログアウトしましたが、サーバーでログアウトを確認できませんでした。サーバーのセッションがまだ有効な可能性があります。</strong> と表示された場合は、もう一度ログインしてから、ログアウトします。同じメッセージがまた表示されたら、別のブラウザで<a href="./my_account.html#login-sessions-tab">ログインセッション</a>を開き、そのログインを終了します。</p>
 </div></div>
 
 
-<p><a id="otp-login"></a></p>
-<h3 data-bai-block="33" id="login-otpログイン-二要素認証">OTPログイン (二要素認証)<a class="hash-link" href="#login-otpログイン-二要素認証" aria-label="Direct link to OTPログイン (二要素認証)">#</a></h3>
-<p data-bai-block="34">アカウントで二要素認証(2FA)が有効になっている場合、メールアドレスとパスワードを入力した後にOTP（ワンタイムパスワード）フィールドが追加で表示されます。</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/ask_otp_when_login.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 4.4</figcaption></figure>
-</p>
-<p data-bai-block="36">認証アプリケーション（Google Authenticator、1Password、Bitwardenなど）を開き、OTPフィールドに6桁のコードを入力するとログインが完了します。</p>
-<p><a id="totp-setup-on-login"></a></p>
-<h3 data-bai-block="37" id="login-初回ログイン時のtotp設定">初回ログイン時のTOTP設定<a class="hash-link" href="#login-初回ログイン時のtotp設定" aria-label="Direct link to 初回ログイン時のTOTP設定">#</a></h3>
-<p data-bai-block="38">管理者が二要素認証を必須に設定しており、まだTOTPを設定していない場合、メールアドレスとパスワードを入力して<code>ログイン</code>ボタンをクリックすると、設定ダイアログが表示されます。認証アプリケーションでQRコードをスキャンするか、提供されたキーを手動で入力し、6桁の認証コードを入力すると設定が完了します。その後、ログインダイアログにOTPフィールドが表示されます。OTPコードを入力し、<code>ログイン</code>ボタンをもう一度クリックします。</p>
-<p data-bai-block="39">TOTP設定後は、毎回のログイン時にOTPコードの入力が必要になります。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="40" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<p><a id="if-you-cannot-log-in"></a></p>
+<h2 data-bai-block="57" id="login-ログインできない場合">ログインできない場合<a class="hash-link" href="#login-ログインできない場合" aria-label="Direct link to ログインできない場合">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="58">
+<th>メッセージ</th>
+<th>意味</th>
+<th>対処</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="59">
+<td><strong>ログイン情報が一致しません。情報を確認する</strong></td>
+<td>メールアドレスかパスワードが間違っています。または、ユーザー名を入力しています。</td>
+<td>メールアドレスとパスワードをもう一度入力します。パスワードを忘れた場合は、<a href="#when-you-forgot-your-password">再設定</a>します。</td>
+</tr>
+<tr data-bai-block="60">
+<td><strong>短時間にログイン失敗が多すぎます。しばらくログインがブロックされます。</strong></td>
+<td>サーバーがしばらくログインを受け付けません。</td>
+<td>時間を置いてからやり直します。急ぐ場合は、ブロックの解除を管理者に依頼します。</td>
+</tr>
+<tr data-bai-block="61">
+<td><strong>サーバーに接続できません。</strong> とヒントの表示</td>
+<td>サーバーが停止しているか、ネットワークがサーバーに届いていません。</td>
+<td>ネットワークを確認します。ほかのサイトが開く場合は、管理者に知らせます。</td>
+</tr>
+<tr data-bai-block="62">
+<td><strong>ログインに失敗しました。ログイン情報を確認してください。</strong></td>
+<td>サーバーが別の理由でログインを拒否しました。</td>
+<td>メッセージの下に表示された理由を読みます。解決しない場合は、その理由を管理者に送ります。</td>
+</tr>
+<tr data-bai-block="63">
+<td><strong>このサーバーは config.toml を提供していません。アドレスが Backend.AI Webサーバーか確認してください。</strong></td>
+<td>Backend.AI Webサーバーではないアドレスです。</td>
+<td>管理者に正しいアドレスを確認します。</td>
+</tr>
+</tbody></table>
+<p><a id="concurrent-session-detection"></a></p>
+<h3 data-bai-block="64" id="login-別の場所でログイン中">別の場所でログイン中<a class="hash-link" href="#login-別の場所でログイン中" aria-label="Direct link to 別の場所でログイン中">#</a></h3>
+<p data-bai-block="65">管理者が決めた同時ログイン数の上限に達していると、<strong>別の場所でログイン中</strong>が開きます。<strong>ログイン</strong>をクリックすると、最も古いログインが終了し、ここでログインします。コンピュートセッションは実行されたままです。<strong>キャンセル</strong>をクリックすると、ほかのログインはそのまま残ります。この画面が開かなくても、別の場所でログインしていることがあります。<a href="./my_account.html#login-sessions-tab">ログイン中の場所</a>で確認できます。</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="66" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="41">アカウント設定での2FAの有効化・無効化の詳細については、トップバー機能の<a href="./my_account.html#2fa-setup">2FA設定</a>セクションを参照してください。</p>
+<p data-bai-block="67">ほかのログインは、ログアウトせずに閉じたブラウザのものである場合があります。心当たりがない場合は、パスワードをほかの人に知られているおそれがあります。<strong>ログイン</strong>をクリックしてログインし、<a href="./my_account.html#my-account">パスワードを変更</a>してください。変更すると、現在のものも含めてすべてのログインが終了するので、新しいパスワードでもう一度ログインします。</p>
 </div></div>
 
 
 <p><a id="expired-password"></a></p>
-<h3 data-bai-block="42" id="login-パスワードの有効期限が切れた場合">パスワードの有効期限が切れた場合<a class="hash-link" href="#login-パスワードの有効期限が切れた場合" aria-label="Direct link to パスワードの有効期限が切れた場合">#</a></h3>
-<p data-bai-block="43">パスワードの有効期限が切れている場合、<code>ログイン</code>ボタンをクリックすると<code>パスワードを変更してください。</code>ダイアログが表示されます。<strong>新しいパスワード</strong>と**新しいパスワードを再入力）**フィールドに、現在のパスワードとは異なる新しいパスワードを入力し、<code>更新</code>ボタンをクリックします。その後、WebUIが新しいパスワードでログインします。</p>
+<h3 data-bai-block="68" id="login-パスワードの期限切れ">パスワードの期限切れ<a class="hash-link" href="#login-パスワードの期限切れ" aria-label="Direct link to パスワードの期限切れ">#</a></h3>
+<p data-bai-block="69">パスワードの有効期限が切れている場合は、<strong>ログイン</strong>をクリックすると<strong>パスワードを変更してください。</strong> が開きます。</p>
+<ol>
+<li data-bai-block="70"><strong>新しいパスワード</strong>と<strong>新しいパスワードを再入力）</strong> に、現在と異なるパスワードを入力します。8文字以上で、英字、数字、記号をそれぞれ1文字以上含める必要があります。</li>
+<li data-bai-block="71"><strong>更新</strong>をクリックします。新しいパスワードでログインします。</li>
+</ol>
 <p><a id="unsupported-manager-version"></a></p>
-<h3 data-bai-block="44" id="login-サポートされていない-backendai-バージョン">サポートされていない Backend.AI バージョン<a class="hash-link" href="#login-サポートされていない-backendai-バージョン" aria-label="Direct link to サポートされていない Backend.AI バージョン">#</a></h3>
-<p data-bai-block="45">WebUIの各バージョンは、特定のリリース以降のBackend.AIマネージャーでのみ動作します。WebUIがエンドポイントに接続し、Backend.AIマネージャーがそれより古いバージョンであることを確認した場合、ログインは行われません。ログイン状態のままWebUIに再アクセスした場合も同様で、その場合は既存のログインもログアウトされます。代わりに、閉じることのできない<code>サポートされていない Backend.AI バージョン</code>ダイアログが表示され、次の情報が示されます。</p>
-<ul>
-<li data-bai-block="46"><strong>WebUI バージョン</strong>: 使用中のWebUIのバージョンです。</li>
-<li data-bai-block="47"><strong>互換性のある最小 Backend.AI バージョン</strong>: このWebUIがログインできる最も古いBackend.AIのリリースライン（例: <code>26.10</code>）です。バージョンの先頭2つの数字のみが比較されます。</li>
-<li data-bai-block="48"><strong>現在の Backend.AI マネージャーバージョン</strong>: 接続したエンドポイントのマネージャーのバージョンです。</li>
-</ul>
-<p data-bai-block="49">続行するには、次のいずれかを行います。</p>
-<ul>
-<li data-bai-block="50">ログインダイアログで<a href="#api-endpoint">APIエンドポイント</a>を入力できる場合は、<code>エンドポイントを変更</code>ボタンをクリックし、サポートされているBackend.AIバージョンが動作するエンドポイントに接続します。</li>
-<li data-bai-block="51">それ以外の場合、ダイアログには操作ボタンがありません。管理者にBackend.AIを最小互換バージョン以降にアップグレードするか、現在のBackend.AIバージョンに対応するWebUIバージョンを提供するよう依頼してください。</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="52" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="53">トークンリンク（外部ポータルなど）でログインする場合は、同じ情報がボタンのないエラーカードに表示されるため、再試行できません。この場合も管理者に問い合わせてください。</p>
-</div></div>
-
-
-<p><a id="concurrent-session-detection"></a></p>
-<h3 data-bai-block="54" id="login-同時セッションの検出">同時セッションの検出<a class="hash-link" href="#login-同時セッションの検出" aria-label="Direct link to 同時セッションの検出">#</a></h3>
-<p data-bai-block="55">別のブラウザやデバイスで既にログインしている状態でログインを試みると、既存のセッションがアクティブであることを通知する確認ダイアログが表示されます。既存のセッションを終了して新しいログインを続行するか、キャンセルして既存のセッションを維持するかを選択できます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="56" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="57">この機能は、アカウントへの意図しない同時アクセスを防止します。このダイアログが予期せず表示された場合は、他の誰かが資格情報を使用している可能性があります。その場合はログインを続行して他のセッションを終了し、パスワードの変更を検討してください。</p>
-</div></div>
-
-
-<p data-bai-block="58">ログイン後、ダッシュボードで現在のリソース使用状況などの情報を確認できます。</p>
-<p data-bai-block="59">右上のユーザーアイコンをクリックすると、ユーザーメニューが表示されます。<code>ログアウト</code>メニューを選択するとログアウトできます。</p>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/signout_button.webp" alt="" class="doc-image" style="width:180px" loading="lazy" decoding="async" width="360" height="628" /><figcaption>図 4.5</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="61" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="62">システムにログインセッションタイマーが有効になっている場合、タイマーが満了すると自動的にログアウトされます。詳細については、トップバー機能の<a href="./header.html#login-session-timer">ログインセッションタイマー</a>セクションを参照してください。</p>
-</div></div>
-
-
-<p><a id="when-you-forgot-your-password"></a></p>
-<h2 data-bai-block="63" id="login-パスワードを忘れた場合">パスワードを忘れた場合<a class="hash-link" href="#login-パスワードを忘れた場合" aria-label="Direct link to パスワードを忘れた場合">#</a></h2>
-<p data-bai-block="64">パスワードを忘れた場合、ログインパネルの<code>パスワードをお忘れですか？</code>テキストの横にある<code>パスワードを変更する</code>リンクをクリックします。メールアドレスを入力するダイアログが表示され、パスワード変更リンクが記載されたメールを受け取ることができます。メールの指示に従ってパスワードをリセットしてください。</p>
-<p><figure data-bai-block="65" class="doc-figure"><img src="./images/forgot_password_panel.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="552" /><figcaption>図 4.6</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="66" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="67">サーバーの設定によっては、パスワード変更機能が利用できない場合があります。その場合は、管理者に連絡してください。</p>
-</div></div>
-
+<h3 data-bai-block="72" id="login-サポートされていないbackendaiのバージョン">サポートされていないBackend.AIのバージョン<a class="hash-link" href="#login-サポートされていないbackendaiのバージョン" aria-label="Direct link to サポートされていないBackend.AIのバージョン">#</a></h3>
+<p data-bai-block="73">WebUIが対応するBackend.AI Managerの最低バージョンは、WebUIのバージョンごとに決まっています。サーバーのマネージャーがそれより古いと、<strong>サポートされていない Backend.AI バージョン</strong>が開き、ログインできません。ログイン中だった場合は、ログアウトされます。</p>
+<p data-bai-block="74">ダイアログには、このWebUIのバージョン、ログインできる最も古いマネージャーのバージョン（最初の2つの数字だけを比較します）、サーバーのバージョンが表示されます。管理者に問い合わせるときは、3つすべてを伝えてください。</p>
+<p data-bai-block="75">ダイアログに<strong>エンドポイントを変更</strong>ボタンがある場合は、クリックして、より新しいバージョンのサーバーに接続します。ない場合は、Backend.AIのアップグレードか、現在のバージョンで動作するWebUIの提供を管理者に依頼してください。</p>
+<p data-bai-block="76">別のポータルのリンクから開いた場合は、同じ情報がボタンのないページに表示されます。この場合も管理者に問い合わせてください。</p>
 
 </section>
     <div class="page-footer">
@@ -331,17 +326,19 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E3%82%B5%E3%82%A4%E3%83%B3%E3%82%A2%E3%83%83%E3%83%97" data-toc-target="login-サインアップ">サインアップ</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3" data-toc-target="login-ログイン">ログイン</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E6%8E%A5%E7%B6%9A%E3%83%A2%E3%83%BC%E3%83%89" data-toc-target="login-接続モード">接続モード</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-api%E3%82%A8%E3%83%B3%E3%83%89%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88" data-toc-target="login-apiエンドポイント">APIエンドポイント</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-sso%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3-saml-openid" data-toc-target="login-ssoログイン-saml-openid">SSOログイン (SAML / OpenID)</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-otp%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3-%E4%BA%8C%E8%A6%81%E7%B4%A0%E8%AA%8D%E8%A8%BC" data-toc-target="login-otpログイン-二要素認証">OTPログイン (二要素認証)</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E5%88%9D%E5%9B%9E%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E6%99%82%E3%81%AEtotp%E8%A8%AD%E5%AE%9A" data-toc-target="login-初回ログイン時のtotp設定">初回ログイン時のTOTP設定</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%AE%E6%9C%89%E5%8A%B9%E6%9C%9F%E9%99%90%E3%81%8C%E5%88%87%E3%82%8C%E3%81%9F%E5%A0%B4%E5%90%88" data-toc-target="login-パスワードの有効期限が切れた場合">パスワードの有効期限が切れた場合</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%81%95%E3%82%8C%E3%81%A6%E3%81%84%E3%81%AA%E3%81%84-backendai-%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3" data-toc-target="login-サポートされていない-backendai-バージョン">サポートされていない Backend.AI バージョン</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E5%90%8C%E6%99%82%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E6%A4%9C%E5%87%BA" data-toc-target="login-同時セッションの検出">同時セッションの検出</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%82%92%E5%BF%98%E3%82%8C%E3%81%9F%E5%A0%B4%E5%90%88" data-toc-target="login-パスワードを忘れた場合">パスワードを忘れた場合</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%99%E3%82%8B" data-toc-target="login-ログインする">ログインする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E3%82%92%E9%81%B8%E3%81%B6" data-toc-target="login-サーバーを選ぶ">サーバーを選ぶ</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-api%E3%82%AD%E3%83%BC%E3%81%A7%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%99%E3%82%8B" data-toc-target="login-apiキーでログインする">APIキーでログインする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E7%B5%84%E7%B9%94%E3%81%AE%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%81%A7%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%99%E3%82%8B" data-toc-target="login-組織のアカウントでログインする">組織のアカウントでログインする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E3%83%AF%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%A7%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%99%E3%82%8B" data-toc-target="login-ワンタイムパスワードでログインする">ワンタイムパスワードでログインする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E5%88%9D%E5%9B%9E%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E6%99%82%E3%81%AB%E4%BA%8C%E8%A6%81%E7%B4%A0%E8%AA%8D%E8%A8%BC%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="login-初回ログイン時に二要素認証を設定する">初回ログイン時に二要素認証を設定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E3%82%B5%E3%82%A4%E3%83%B3%E3%82%A2%E3%83%83%E3%83%97%E3%81%99%E3%82%8B" data-toc-target="login-サインアップする">サインアップする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E5%BF%98%E3%82%8C%E3%81%9F%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%82%92%E5%86%8D%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="login-忘れたパスワードを再設定する">忘れたパスワードを再設定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E3%83%AD%E3%82%B0%E3%82%A2%E3%82%A6%E3%83%88%E3%81%99%E3%82%8B" data-toc-target="login-ログアウトする">ログアウトする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#login-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%A7%E3%81%8D%E3%81%AA%E3%81%84%E5%A0%B4%E5%90%88" data-toc-target="login-ログインできない場合">ログインできない場合</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E5%88%A5%E3%81%AE%E5%A0%B4%E6%89%80%E3%81%A7%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E4%B8%AD" data-toc-target="login-別の場所でログイン中">別の場所でログイン中</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%AE%E6%9C%9F%E9%99%90%E5%88%87%E3%82%8C" data-toc-target="login-パスワードの期限切れ">パスワードの期限切れ</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#login-%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%81%95%E3%82%8C%E3%81%A6%E3%81%84%E3%81%AA%E3%81%84backendai%E3%81%AE%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3" data-toc-target="login-サポートされていないbackendaiのバージョン">サポートされていないBackend.AIのバージョン</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -391,6 +388,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"sidebar-menus":"./header.html#sidebar-menus","login-サイドバーメニュー":"./header.html#sidebar-menus","menus-available-to-your-role":"./header.html#menus-available-to-your-role","login-ロールに応じて表示されるメニュー":"./header.html#menus-available-to-your-role","login-サイドバーのサイズ変更":"./header.html#header-%E3%82%B5%E3%82%A4%E3%83%89%E3%83%90%E3%83%BC%E3%81%AE%E3%82%B5%E3%82%A4%E3%82%BA%E5%A4%89%E6%9B%B4","pages-you-cannot-open":"./header.html#pages-you-cannot-open","login-開けないページ":"./header.html#pages-you-cannot-open"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"login-サインアップ":"#sign-up","login-ログイン":"#log-in","login-接続モード":"#connection-mode","login-apiエンドポイント":"#api-endpoint","login-ssoログイン-saml-openid":"#sso-login","login-otpログイン-二要素認証":"#otp-login","login-初回ログイン時のtotp設定":"#totp-setup-on-login","login-パスワードの有効期限が切れた場合":"#expired-password","login-サポートされていない-backendai-バージョン":"#unsupported-manager-version","login-同時セッションの検出":"#concurrent-session-detection","login-パスワードを忘れた場合":"#when-you-forgot-your-password","sidebar-menus":"./header.html#sidebar-menus","login-サイドバーメニュー":"./header.html#sidebar-menus","menus-available-to-your-role":"./header.html#menus-available-to-your-role","login-ロールに応じて表示されるメニュー":"./header.html#menus-available-to-your-role","login-サイドバーのサイズ変更":"./header.html#sidebar-menus","pages-you-cannot-open":"./trouble_shooting.html#route-error-pages","login-開けないページ":"./trouble_shooting.html#route-error-pages"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

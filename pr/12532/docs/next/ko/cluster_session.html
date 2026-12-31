@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI는 분산 컴퓨팅 및 분산 학습 작업을 지원하기 위해 클러스터 연산 세션을 지원합니다. 클러스터 세션은 여러 개의 컨테이너로 구성되며, 각 컨테이너는 여러 물리 노드에 걸쳐 생성됩니다." />
+  <meta name="description" content="클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/cluster_session.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="클러스터 세션" />
-  <meta property="og:description" content="Backend.AI는 분산 컴퓨팅 및 분산 학습 작업을 지원하기 위해 클러스터 연산 세션을 지원합니다. 클러스터 세션은 여러 개의 컨테이너로 구성되며, 각 컨테이너는 여러 물리 노드에 걸쳐 생성됩니다." />
+  <meta property="og:description" content="클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/cluster_session.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="클러스터 세션" />
-  <meta name="twitter:description" content="Backend.AI는 분산 컴퓨팅 및 분산 학습 작업을 지원하기 위해 클러스터 연산 세션을 지원합니다. 클러스터 세션은 여러 개의 컨테이너로 구성되며, 각 컨테이너는 여러 물리 노드에 걸쳐 생성됩니다." />
+  <meta name="twitter:description" content="클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클러스터 세션","inLanguage":"ko","description":"Backend.AI는 분산 컴퓨팅 및 분산 학습 작업을 지원하기 위해 클러스터 연산 세션을 지원합니다. 클러스터 세션은 여러 개의 컨테이너로 구성되며, 각 컨테이너는 여러 물리 노드에 걸쳐 생성됩니다.","dateModified":"2026-12-28T05:27:09.000Z","url":"https://webui.docs.backend.ai/next/ko/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클러스터 세션","inLanguage":"ko","description":"클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다.","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ko/cluster_session.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/cluster_session.html" />
   <link rel="alternate" hreflang="en" href="../en/cluster_session.html" />
   <link rel="alternate" hreflang="ja" href="../ja/cluster_session.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,17 +126,17 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">연산 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">세션 페이지</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">새 세션 시작</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">세션</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">세션에서 앱 사용</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">연산 세션에 대한 SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="연산 세션에 대한 SFTP 연결의 하위 페이지"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="SSH / SFTP 연결의 하위 페이지"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">클라이언트 패키지로 SSH 접속</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html" aria-current="page">클러스터 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션 회수</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">나의 실행 환경</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URL로 시작</a></li>
       <li><a class="doc-tree__link" href="./resource_sharing.html">GPU 분할과 스케줄링</a></li>
@@ -158,93 +158,93 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-cluster_session">
-<h1 data-bai-block="0" id="cluster_session-backendai-클러스터-연산-세션">Backend.AI 클러스터 연산 세션<a class="hash-link" href="#cluster_session-backendai-클러스터-연산-세션" aria-label="Direct link to Backend.AI 클러스터 연산 세션">#</a></h1>
 <p><a id="backendai-cluster-compute-session"></a></p>
-<h3 data-bai-block="1" id="cluster_session-backendai-클러스터-연산-세션-개괄">Backend.AI 클러스터 연산 세션 개괄<a class="hash-link" href="#cluster_session-backendai-클러스터-연산-세션-개괄" aria-label="Direct link to Backend.AI 클러스터 연산 세션 개괄">#</a></h3>
-<p data-bai-block="2">Backend.AI는 분산 컴퓨팅 및 분산 학습 작업을 지원하기 위해 클러스터 연산 세션을 지원합니다. 클러스터 세션은 여러 개의 컨테이너로 구성되며, 각 컨테이너는 여러 물리 노드에 걸쳐 생성됩니다. 클러스터 세션에 속한 컨테이너들은 동적으로 생성된 사설 네트워크를 통해 자동으로 연결됩니다. 임시 도메인 이름(<code>main1</code>, <code>sub1</code>, <code>sub2</code> 등)이 자동으로 부여되어, SSH 접속과 같은 네트워크 작업을 간편하게 수행할 수 있습니다. 컨테이너 간 SSH 접속에 필요한 모든 비밀 키와 각종 설정은 자동으로 생성됩니다.</p>
-<p data-bai-block="3">Backend.AI 클러스터 세션의 상세 특징은 다음을 참고하십시오.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/overview_cluster_session.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1736" height="762" /><figcaption>그림 14.1</figcaption></figure>
+<h1 data-bai-block="0" id="cluster_session-클러스터-세션">클러스터 세션<a class="hash-link" href="#cluster_session-클러스터-세션" aria-label="Direct link to 클러스터 세션">#</a></h1>
+<p data-bai-block="1">클러스터 세션은 세션 하나를 컨테이너 여러 개로 실행합니다. 컨테이너 하나로는 모자란 학습이나 연산에 씁니다. 컨테이너들은 사설 네트워크로 연결되고 마운트한 폴더를 함께 쓰며, 따로 설정하지 않아도 서로 SSH로 접속할 수 있습니다.</p>
+<p data-bai-block="2">컨테이너 하나가 메인 컨테이너 <code>main1</code>이고, 나머지는 <code>sub1</code>, <code>sub2</code>, <code>sub3</code>과 같이 번호가 붙습니다.</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/overview_cluster_session.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1736" height="762" /><figcaption>그림 14.1</figcaption></figure>
 </p>
-<ul>
-<li data-bai-block="5"><p>클러스터 세션을 구성하는 컨테이너는 한 자원 그룹에 속한 하나 이상의 물리 노드에 걸쳐 생성됩니다.</p>
-</li>
-<li data-bai-block="6"><p>클러스터 세션은 하나의 메인 컨테이너(<code>main1</code>)와 하나 이상의 서브 컨테이너(<code>subX</code>)로 구성됩니다.</p>
-</li>
-<li data-bai-block="7"><p>모든 구성 컨테이너는 동일한 자원을 할당하여 생성됩니다. 위 그림에서 session X의 네 개 컨테이너는 모두 동일한 양의 자원으로 생성됩니다.</p>
-</li>
-<li data-bai-block="8"><p>모든 구성 컨테이너는 연산 세션 생성 시 지정한 스토리지 폴더를 동일하게 마운트합니다.</p>
-</li>
-<li data-bai-block="9"><p>모든 구성 컨테이너는 사설 네트워크로 묶입니다.</p>
-<ul>
-<li data-bai-block="10">메인 컨테이너의 이름은 <code>main1</code>입니다.</li>
-<li data-bai-block="11">서브 컨테이너는 <code>sub1</code>, <code>sub2</code>, ... 순서로 이름이 부여됩니다.</li>
-<li data-bai-block="12">한 클러스터 세션을 구성하는 컨테이너 사이에는 별도의 방화벽이 없습니다.</li>
-<li data-bai-block="13">사용자는 메인 컨테이너에 직접 접속할 수 있으며, 서브 컨테이너는 메인 컨테이너에 먼저 접속한 후 메인 컨테이너 내에서 접속할 수 있습니다.</li>
-</ul>
-</li>
-<li data-bai-block="14"><p>두 가지 모드/형태의 클러스터 세션이 있습니다.</p>
-<ul>
-<li data-bai-block="15">단일 노드 클러스터 세션: 하나의 물리 노드에서 두 개 이상의 컨테이너를 묶어 구성한 클러스터 세션입니다. 위 그림에서는 session Z가 이에 해당하며 로컬 브릿지 네트워크로 묶입니다.</li>
-<li data-bai-block="16">다중 노드 클러스터 세션: 두 개 이상의 컨테이너를 서로 다른 물리 노드에 배치해서 구성한 클러스터 세션입니다. 위 그림에서는 session X가 이에 해당하며, 오버레이 네트워크로 묶입니다.</li>
-<li data-bai-block="17">하나의 컨테이너를 가지는 연산 세션은 클러스터 세션이 아닌 일반 연산 세션으로 분류합니다. 위 그림에서는 session Y가 이에 해당합니다.</li>
-</ul>
-</li>
-<li data-bai-block="18"><p>다음과 같은 경우에는 단일 노드 클러스터 세션이 생성됩니다.</p>
-<ul>
-<li data-bai-block="19">연산 세션 생성 시 <strong>클러스터 모드 설정</strong> 항목에서 &quot;단일 노드&quot;를 선택한 경우입니다. 모든 컨테이너를 동시에 생성할 수 있는 충분한 자원을 갖춘 단일 에이전트가 없으면, 세션은 대기(<code>PENDING</code>) 상태로 유지됩니다.</li>
-<li data-bai-block="20">연산 세션 생성 시 <strong>클러스터 모드 설정</strong> 항목에서 &quot;다중 노드&quot;를 선택했으나, 모든 컨테이너를 동시에 생성할 수 있는 자원을 가진 단일 에이전트가 있을 경우, 그 에이전트에 모든 컨테이너를 배치합니다. 이는 가능한 외부 네트워크를 배제하여 네트워크 지연 시간을 줄이기 위함입니다.</li>
-</ul>
-</li>
-</ul>
-<p data-bai-block="21">클러스터 세션의 각 컨테이너에는 다음과 같은 환경 변수가 지정됩니다. 클러스터 구성 및 현재 접속된 컨테이너 정보를 확인하기 위해 참고할 수 있습니다.</p>
-<ul>
-<li data-bai-block="22"><code>BACKENDAI_CLUSTER_HOST</code>: 현재 컨테이너의 이름 (예: <code>main1</code>)</li>
-<li data-bai-block="23"><code>BACKENDAI_CLUSTER_HOSTS</code>: 현재 클러스터 세션에 속한 모든 컨테이너의 이름
-(예: <code>main1,sub1,sub2</code>)</li>
-<li data-bai-block="24"><code>BACKENDAI_CLUSTER_IDX</code>: 현재 컨테이너의 숫자 인덱스 (예: <code>1</code>)</li>
-<li data-bai-block="25"><code>BACKENDAI_CLUSTER_MODE</code>: 클러스터 세션 모드/형태 (예: <code>single-node</code>)</li>
-<li data-bai-block="26"><code>BACKENDAI_CLUSTER_ROLE</code>: 현재 컨테이너의 유형 (예: <code>main</code>)</li>
-<li data-bai-block="27"><code>BACKENDAI_CLUSTER_SIZE</code>: 현재 클러스터 세션에 속한 전체 컨테이너 수
-(예: <code>4</code>)</li>
-<li data-bai-block="28"><code>BACKENDAI_KERNEL_ID</code>: 현재 컨테이너의 ID
-(예: <code>3614fdf3-0e04-...</code>)</li>
-<li data-bai-block="29"><code>BACKENDAI_SESSION_ID</code>: 현재 컨테이너가 속한 클러스터 세션의 ID
-(예: <code>3614fdf3-0e04-...</code>). 메인 컨테이너의 <code>BACKENDAI_KERNEL_ID</code>는
-<code>BACKENDAI_SESSION_ID</code>와 동일합니다.</li>
-</ul>
+<p data-bai-block="4">그림에서 세션 X는 여러 에이전트(세션을 실행하는 서버)에 나뉘어 있고, 세션 Z는 에이전트 하나에서 실행됩니다. 세션 Y는 컨테이너가 하나뿐이므로 클러스터 세션이 아닙니다.</p>
+<p data-bai-block="5">클러스터 세션은 컨테이너와 네트워크만 마련해 줍니다. 작업은 코드에서 나누어야 하므로 PyTorch나 TensorFlow의 분산 학습 기능, Horovod 같은 라이브러리를 씁니다.</p>
 <p><a id="use-of-backendai-cluster-compute-session"></a></p>
-<h3 data-bai-block="30" id="cluster_session-backendai-클러스터-연산-세션의-사용">Backend.AI 클러스터 연산 세션의 사용<a class="hash-link" href="#cluster_session-backendai-클러스터-연산-세션의-사용" aria-label="Direct link to Backend.AI 클러스터 연산 세션의 사용">#</a></h3>
-<p data-bai-block="31">이번 절에서는 실제로 사용자 GUI를 통해 클러스터 연산 세션을 생성하고 사용하는 방법에 관해 알아보겠습니다.</p>
-<p data-bai-block="32">세션 페이지에서 <code>세션 시작</code> 버튼을 클릭한 후 일반 연산 세션을 생성하는 것과 같은 방식으로 설정합니다. 이 때 설정한 자원의 양은 <strong>하나의 컨테이너에</strong> 할당되는 양입니다. 예를 들어, CPU를 4개로 설정한 경우 클러스터 세션을 구성하는 각 컨테이너에 4 코어 CPU가 할당됩니다. 클러스터 연산 세션 전체에 할당되는 자원 양이 아니라는 점에 유의하십시오. 클러스터 연산 세션을 생성하기 위해서는 여기서 설정한 자원 양의 N배에 해당하는 서버 자원이 필요합니다 (N은 클러스터 크기). 데이터 보존을 위해 스토리지 폴더를 마운트하는 것도 잊지 마십시오.</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/session_launch_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3370" /><figcaption>그림 14.2</figcaption></figure>
-</p>
-<p data-bai-block="34"><a href="./sessions_all.html#environments-and-resource-allocation">자원 할당</a> 설정의 <strong>클러스터 모드 설정</strong> 항목에서 원하는 클러스터 생성 형태를 결정할 수 있습니다.</p>
-<ul>
-<li data-bai-block="35">다중 노드: 구성 컨테이너는 자원 그룹 내에 있는 여러 물리 노드에 걸쳐 생성됩니다. 다만, 모든 컨테이너가 하나의 물리 노드에 생성될 수 있는 경우에는, 하나의 물리 노드에 우선 생성합니다. 이는 컨테이너 간 통신 과정에서 네트워크 지연 시간을 최대한 줄이기 위함입니다.</li>
-<li data-bai-block="36">단일 노드: 모든 구성 컨테이너는 하나의 물리 노드에 생성됩니다.</li>
+<h2 data-bai-block="6" id="cluster_session-클러스터-세션-시작하기">클러스터 세션 시작하기<a class="hash-link" href="#cluster_session-클러스터-세션-시작하기" aria-label="Direct link to 클러스터 세션 시작하기">#</a></h2>
+<ol>
+<li data-bai-block="7">평소처럼 <a href="./sessions_all.html#start-a-new-session">새 세션을 시작</a>하고 데이터와 코드를 둘 폴더를 마운트합니다. 그 밖의 파일과 <code>main1</code>에 설치한 패키지는 다른 컨테이너에 없습니다.</li>
+<li data-bai-block="8"><strong>자원 할당</strong>에서 컨테이너 하나의 자원을 정합니다. 모든 컨테이너에 같은 양이 할당됩니다. CPU 코어를 4개로 정하고 컨테이너를 3개 만들면 세션은 코어 12개를 씁니다. 가속기는 정수로만 정할 수 있습니다.</li>
+<li data-bai-block="9"><strong>클러스터 모드 설정</strong>에서 모드를 선택합니다.<ul>
+<li data-bai-block="10"><strong>단일 노드</strong>: 모든 컨테이너가 에이전트 하나에서 실행되어 데이터를 빠르게 주고받습니다. 모두 들어갈 만한 에이전트가 없으면 세션이 <strong>PENDING</strong> 상태로 기다립니다. 그럴 때는 세션을 종료하고, 자원을 줄이거나 <strong>다중 노드</strong>로 바꿔 새로 시작하세요.</li>
+<li data-bai-block="11"><strong>다중 노드</strong>: 컨테이너마다 따로 배치되어 에이전트 하나나 여러 개에서 실행됩니다. 에이전트 하나로는 모자랄 때 선택합니다. 처음에는 이 모드가 선택되어 있습니다.</li>
 </ul>
-<p data-bai-block="37">그다음 <strong>클러스터 크기</strong>를 설정합니다. 3으로 설정할 경우, 메인 컨테이너를 포함해서 총 세 개의 컨테이너가 생성됩니다. 이 세 개의 컨테이너는 사설 네트워크로 묶여 하나의 연산 세션을 구성합니다.</p>
-<p data-bai-block="38">시작 버튼을 클릭하여 연산 세션 생성 요청을 보내고 잠시 기다리면 클러스터 세션이 생성됩니다. 세션 생성 이후에, 세션 상세 정보 패널의 <strong>커널</strong> 탭에서 생성된 컨테이너를 확인할 수 있습니다.</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/cluster_session_created.webp" alt="" class="doc-image" style="width:751px" loading="lazy" decoding="async" width="1502" height="438" /><figcaption>그림 14.3</figcaption></figure>
+</li>
+<li data-bai-block="12"><strong>클러스터 모드 설정</strong> 바로 아래에서 메인 컨테이너를 포함한 컨테이너 수를 정합니다. 1로 정하면 보통 세션이 됩니다. 최대 개수는 관리자가 정합니다. 숫자를 바꿀 수 없다면 컨테이너를 하나만 쓸 수 있는 것입니다.</li>
+<li data-bai-block="13">세션을 시작합니다.</li>
+</ol>
+<p data-bai-block="14">컨테이너는 세션 상세 정보 패널의 <strong>커널</strong>에 나옵니다.</p>
+<h2 data-bai-block="15" id="cluster_session-컨테이너에서-작업하기">컨테이너에서 작업하기<a class="hash-link" href="#cluster_session-컨테이너에서-작업하기" aria-label="Direct link to 컨테이너에서 작업하기">#</a></h2>
+<p data-bai-block="16">앱과 <a href="./session_apps.html#use-web-terminal">터미널</a>은 <code>main1</code>에서 열립니다. 다른 컨테이너에는 <code>main1</code>에서 이름으로 접속합니다.</p>
+<div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#9ECBFF"> sub1</span></span></code></pre></div>
+<p><figure data-bai-block="18" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>그림 14.2</figcaption></figure>
 </p>
-<p data-bai-block="40">방금 생성한 연산 세션에서 터미널 앱을 열어 보겠습니다. 환경 변수를 조회하면, 위 섹션에서 설명한 <code>BACKENDAI_CLUSTER_*</code> 변수들이 설정되어 있는 것을 확인할 수 있습니다. 각 환경 변수의 의미와 값을 위의 설명과 비교해 보십시오.</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/terminal_on_main_container.webp" alt="" class="doc-image" style="width:404px" loading="lazy" decoding="async" width="808" height="240" /><figcaption>그림 14.4</figcaption></figure>
-</p>
-<p data-bai-block="42"><code>sub1</code> 컨테이너로 SSH 접속을 할 수도 있습니다. 별도의 SSH 설정 없이, <code>ssh sub1</code> 명령어를 입력하기만 하면 됩니다. <code>work@</code> 뒤의 호스트 이름이 변경된 것을 확인할 수 있으며, 이는 서브 컨테이너의 셸이 표시되고 있음을 나타냅니다.</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/terminal_on_sub1_container.webp" alt="" class="doc-image" style="width:427px" loading="lazy" decoding="async" width="854" height="698" /><figcaption>그림 14.5</figcaption></figure>
-</p>
-<p data-bai-block="44">이런 방식으로 Backend.AI에서는 클러스터 연산 세션을 손쉽게 생성할 수 있습니다. 클러스터 연산 세션을 통해 분산 학습 및 연산을 실행하기 위해서는, TensorFlow/PyTorch 등 ML 라이브러리에서 제공하는 분산 학습용 모듈이나 Horovod, NNI, MLFlow 등과 같은 별도의 지원 소프트웨어가 필요하고, 해당 소프트웨어를 활용할 수 있는 방식으로 코드를 주의 깊게 작성해야 합니다. Backend.AI에서는 분산 학습에 필요한 소프트웨어를 포함하는 커널 이미지를 제공하고 있으므로, 해당 이미지를 사용하여 분산 학습 알고리즘을 구현해 볼 수 있습니다.</p>
+<p data-bai-block="19">컨테이너 사이에는 방화벽이 없습니다.</p>
+<p data-bai-block="20">프로그램은 모든 컨테이너에서 실행합니다. 프로그램에서는 다음 환경 변수로 클러스터의 구성을 알 수 있습니다. 컨테이너의 순위(rank)로는 <code>BACKENDAI_CLUSTER_LOCAL_RANK</code>를 쓰세요.</p>
+<table>
+<thead>
+<tr data-bai-block="21">
+<th>변수</th>
+<th>값</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="22">
+<td><code>BACKENDAI_CLUSTER_HOST</code></td>
+<td>이 컨테이너의 이름</td>
+<td><code>main1</code></td>
+</tr>
+<tr data-bai-block="23">
+<td><code>BACKENDAI_CLUSTER_HOSTS</code></td>
+<td>모든 컨테이너의 이름. 순서는 세션마다 다를 수 있습니다.</td>
+<td><code>main1,sub1,sub2</code></td>
+</tr>
+<tr data-bai-block="24">
+<td><code>BACKENDAI_CLUSTER_IDX</code></td>
+<td>같은 역할 안에서 이 컨테이너의 번호. <code>main1</code>과 <code>sub1</code>이 모두 <code>1</code>이므로 순위(rank)로 쓰지 마세요.</td>
+<td><code>1</code></td>
+</tr>
+<tr data-bai-block="25">
+<td><code>BACKENDAI_CLUSTER_LOCAL_RANK</code></td>
+<td>세션 전체에서 이 컨테이너의 순위(rank). <code>0</code>부터 시작하고 <code>main1</code>이 <code>0</code>입니다.</td>
+<td><code>0</code></td>
+</tr>
+<tr data-bai-block="26">
+<td><code>BACKENDAI_CLUSTER_ROLE</code></td>
+<td>이 컨테이너의 역할</td>
+<td><code>main</code></td>
+</tr>
+<tr data-bai-block="27">
+<td><code>BACKENDAI_CLUSTER_SIZE</code></td>
+<td>컨테이너 수</td>
+<td><code>3</code></td>
+</tr>
+<tr data-bai-block="28">
+<td><code>BACKENDAI_KERNEL_ID</code></td>
+<td>이 컨테이너의 ID</td>
+<td><code>3614fdf3-0e04-...</code></td>
+</tr>
+<tr data-bai-block="29">
+<td><code>BACKENDAI_SESSION_ID</code></td>
+<td>세션의 ID. 모든 컨테이너에서 같습니다.</td>
+<td><code>cb8ca604-639e-...</code></td>
+</tr>
+</tbody></table>
 <p><a id="see-logs-per-container"></a></p>
-<h3 data-bai-block="45" id="cluster_session-컨테이너-별-로그-확인하기">컨테이너 별 로그 확인하기<a class="hash-link" href="#cluster_session-컨테이너-별-로그-확인하기" aria-label="Direct link to 컨테이너 별 로그 확인하기">#</a></h3>
-<p data-bai-block="46">로그 모달에서 각 컨테이너의 로그를 확인할 수 있습니다. 이 기능을 통해 <code>main</code> 컨테이너뿐만 아니라 <code>sub</code> 컨테이너에서 어떤 일이 일어나고 있는지 파악하는 데 도움이 됩니다.</p>
-<p><figure data-bai-block="47" class="doc-figure"><img src="./images/log_modal_per_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2856" height="1712" /><figcaption>그림 14.6</figcaption></figure>
-</p>
+<h2 data-bai-block="30" id="cluster_session-컨테이너-하나의-로그-보기">컨테이너 하나의 로그 보기<a class="hash-link" href="#cluster_session-컨테이너-하나의-로그-보기" aria-label="Direct link to 컨테이너 하나의 로그 보기">#</a></h2>
+<p data-bai-block="31">세션 상세 정보 패널에서 <strong>컨테이너 로그 보기</strong>를 클릭하고 창 위쪽에서 컨테이너를 선택합니다. <strong>커널</strong>에서 호스트명 옆의 로그 아이콘을 클릭해도 됩니다.</p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/cluster_session/cluster_session.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 31일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./ssh_client_package.html">
@@ -253,7 +253,7 @@
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./session_idle_checks.html">
         <div class="pagination-nav__sublabel">다음</div>
-        <div class="pagination-nav__label">유휴 세션 회수 &raquo;</div>
+        <div class="pagination-nav__label">유휴 세션 &raquo;</div>
       </a>
 </nav>
     </div>
@@ -262,9 +262,9 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#cluster_session-backendai-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%97%B0%EC%82%B0-%EC%84%B8%EC%85%98-%EA%B0%9C%EA%B4%84" data-toc-target="cluster_session-backendai-클러스터-연산-세션-개괄">Backend.AI 클러스터 연산 세션 개괄</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#cluster_session-backendai-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%97%B0%EC%82%B0-%EC%84%B8%EC%85%98%EC%9D%98-%EC%82%AC%EC%9A%A9" data-toc-target="cluster_session-backendai-클러스터-연산-세션의-사용">Backend.AI 클러스터 연산 세션의 사용</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#cluster_session-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88-%EB%B3%84-%EB%A1%9C%EA%B7%B8-%ED%99%95%EC%9D%B8%ED%95%98%EA%B8%B0" data-toc-target="cluster_session-컨테이너-별-로그-확인하기">컨테이너 별 로그 확인하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#cluster_session-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%84%B8%EC%85%98-%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0" data-toc-target="cluster_session-클러스터-세션-시작하기">클러스터 세션 시작하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#cluster_session-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%EC%97%90%EC%84%9C-%EC%9E%91%EC%97%85%ED%95%98%EA%B8%B0" data-toc-target="cluster_session-컨테이너에서-작업하기">컨테이너에서 작업하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#cluster_session-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88-%ED%95%98%EB%82%98%EC%9D%98-%EB%A1%9C%EA%B7%B8-%EB%B3%B4%EA%B8%B0" data-toc-target="cluster_session-컨테이너-하나의-로그-보기">컨테이너 하나의 로그 보기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -314,5 +314,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"cluster_session-backendai-클러스터-연산-세션-개괄":"#backendai-cluster-compute-session","cluster_session-backendai-클러스터-연산-세션의-사용":"#use-of-backendai-cluster-compute-session","cluster_session-컨테이너-별-로그-확인하기":"#see-logs-per-container"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

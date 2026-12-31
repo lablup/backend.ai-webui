@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="URL 로 시작 대화상자에는 가져오기 원본별로 노트북 가져오기, GitHub 저장소 가져오기, GitLab 저장소 가져오기 탭이 있습니다. 실험적 기능인 Hugging Face 가져오기를 활성화하면 Hugging Face 모델 가져오기 탭이 추가로 표시됩니다." />
+  <meta name="description" content="노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/start_from_url.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="URL로 시작" />
-  <meta property="og:description" content="URL 로 시작 대화상자에는 가져오기 원본별로 노트북 가져오기, GitHub 저장소 가져오기, GitLab 저장소 가져오기 탭이 있습니다. 실험적 기능인 Hugging Face 가져오기를 활성화하면 Hugging Face 모델 가져오기 탭이 추가로 표시됩니다." />
+  <meta property="og:description" content="노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/start_from_url.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="URL로 시작" />
-  <meta name="twitter:description" content="URL 로 시작 대화상자에는 가져오기 원본별로 노트북 가져오기, GitHub 저장소 가져오기, GitLab 저장소 가져오기 탭이 있습니다. 실험적 기능인 Hugging Face 가져오기를 활성화하면 Hugging Face 모델 가져오기 탭이 추가로 표시됩니다." />
+  <meta name="twitter:description" content="노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"URL 로 시작 대화상자에는 가져오기 원본별로 노트북 가져오기, GitHub 저장소 가져오기, GitLab 저장소 가져오기 탭이 있습니다. 실험적 기능인 Hugging Face 가져오기를 활성화하면 Hugging Face 모델 가져오기 탭이 추가로 표시됩니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"URL로 시작","inLanguage":"ko","description":"노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ko/start_from_url.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/start_from_url.html" />
   <link rel="alternate" hreflang="en" href="../en/start_from_url.html" />
   <link rel="alternate" hreflang="ja" href="../ja/start_from_url.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,17 +126,17 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">연산 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">세션 페이지</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">새 세션 시작</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">세션</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">세션에서 앱 사용</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">연산 세션에 대한 SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="연산 세션에 대한 SFTP 연결의 하위 페이지"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="SSH / SFTP 연결의 하위 페이지"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">클라이언트 패키지로 SSH 접속</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">클러스터 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션 회수</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">나의 실행 환경</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html" aria-current="page">URL로 시작</a></li>
       <li><a class="doc-tree__link" href="./resource_sharing.html">GPU 분할과 스케줄링</a></li>
@@ -160,134 +160,55 @@
     <section class="chapter" id="chapter-start_from_url">
 <p><a id="start-from-url"></a></p>
 <h1 data-bai-block="0" id="start_from_url-url-로-시작">URL 로 시작<a class="hash-link" href="#start_from_url-url-로-시작" aria-label="Direct link to URL 로 시작">#</a></h1>
-<p data-bai-block="1"><strong>URL 로 시작</strong> 대화상자에는 가져오기 원본별로 <strong>노트북 가져오기</strong>,
-<strong>GitHub 저장소 가져오기</strong>, <strong>GitLab 저장소 가져오기</strong> 탭이 있습니다. 실험적 기능인
-Hugging Face 가져오기를 활성화하면 <strong>Hugging Face 모델 가져오기</strong> 탭이 추가로
-표시됩니다.</p>
-<h2 data-bai-block="2" id="start_from_url-노트북-가져오기">노트북 가져오기<a class="hash-link" href="#start_from_url-노트북-가져오기" aria-label="Direct link to 노트북 가져오기">#</a></h2>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>그림 17.1</figcaption></figure>
-</p>
+<p data-bai-block="1">노트북, 저장소, 모델을 내 컴퓨터에 내려받지 않고 주소만으로 Backend.AI에 가져올 수 있습니다.</p>
+<p data-bai-block="2"><a href="./dashboard.html#dashboard">대시보드</a>의 <strong>URL 로 시작</strong> 카드에서 <strong>지금 시작하기</strong>를 클릭하고, 가져올 곳의 탭을 선택합니다.</p>
+<p data-bai-block="3">가져올 때 오류에 <strong>No such environment image.</strong> 문구가 나오면, 관리자에게 <a href="./admin_system_settings.html#system-settings">시스템 설정</a>의 <strong>기본 가져오기 환경</strong>을 정해 달라고 요청하세요. 노트북은 이 설정이 없어도 <strong>설정 후 실행</strong>에서 실행 환경을 선택하면 실행할 수 있습니다.</p>
+<p><a id="import-notebook"></a></p>
+<h2 data-bai-block="4" id="start_from_url-노트북-실행하기">노트북 실행하기<a class="hash-link" href="#start_from_url-노트북-실행하기" aria-label="Direct link to 노트북 실행하기">#</a></h2>
+<p data-bai-block="5">노트북은 브라우저가 아니라 세션이 내려받습니다. 세션에서 접근할 수 있는 주소여야 하므로 <code>localhost</code>나 <code>127.0.0.1</code>은 쓸 수 없습니다. 포트, 공백(<code>%20</code>), <code>?</code>가 들어 있는 주소도 입력할 수 없습니다.</p>
 <ol>
-<li data-bai-block="4"><p><strong>가져올 노트북 URL</strong> 필드에 Jupyter Notebook URL(<code>.ipynb</code>으로 끝나는)을
-입력합니다</p>
-</li>
-<li data-bai-block="5"><p><strong>가져와서 실행</strong> 버튼을 클릭하면 자동으로 세션이 생성되고 Jupyter에서
-노트북이 열립니다</p>
-<p>버튼 옆의 드롭다운 화살표를 클릭하고 <strong>설정 후 실행</strong>을 선택하면 실행
-전에 세션 환경을 사용자화할 수 있습니다.</p>
-</li>
+<li data-bai-block="6"><strong>노트북 가져오기</strong>의 <strong>가져올 노트북 URL</strong>에 노트북 주소를 입력합니다. 주소는 <code>.ipynb</code>로 끝나야 합니다. GitHub의 노트북 페이지 주소를 그대로 입력해도 됩니다.</li>
+<li data-bai-block="7"><strong>가져와서 실행</strong>을 클릭합니다. 세션이 시작되고 노트북을 <code>/home/work</code>에 내려받습니다. 실행 환경과 자원을 직접 정하거나, 노트북을 남길 폴더를 마운트하려면 버튼 옆의 메뉴에서 <strong>설정 후 실행</strong>을 클릭합니다.</li>
+<li data-bai-block="8">세션이 실행되면 세션의 <a href="./session_apps.html#use_session">앱 런처</a>에서 <strong>Jupyter Notebook</strong>을 열고 노트북을 클릭합니다. 알림에 있는 Jupyter 버튼을 클릭하면 오류 페이지가 열릴 수 있습니다.</li>
 </ol>
-<div class="admonition admonition-note">
-<div data-bai-block="6" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="7">노트북은 연산 세션 내부에서 다운로드되므로(부트스트랩 스크립트가 <code>curl -O &lt;url&gt;</code>을
-실행합니다), 입력한 URL은 연산 세션에서 접근할 수 있어야 합니다. <code>localhost</code>나
-<code>127.0.0.1</code> 같은 로컬 주소는 사용자의 컴퓨터가 아니라 세션 컨테이너 자신을 가리키므로
-동작하지 않습니다. 연산 세션에서 접근 가능한 URL을 입력하세요.</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="9">팝업 차단기를 해제해야 실행 중인 노트북 창을 바로 확인할 수 있습니다. 또한,
-세션을 실행할 자원이 충분하지 않은 경우 가져온 노트북이 실행되지 않습니다.</p>
-</div></div>
-
-
-<p data-bai-block="10">탭 하단에서 &quot;Run on Backend.AI&quot; 뱃지 코드를 생성할 수 있습니다. HTML 또는
-Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링크를 삽입할 수
-있습니다.</p>
-<h2 data-bai-block="11" id="start_from_url-github-저장소-가져오기">GitHub 저장소 가져오기<a class="hash-link" href="#start_from_url-github-저장소-가져오기" aria-label="Direct link to GitHub 저장소 가져오기">#</a></h2>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/start_from_url_github.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1070" /><figcaption>그림 17.2</figcaption></figure>
+<p data-bai-block="9">노트북은 세션이 끝나면 삭제됩니다. 남기려면 마운트한 폴더로 복사하세요. 마운트한 폴더가 없으면 Jupyter에서 내 컴퓨터로 내려받으세요.</p>
+<p><figure data-bai-block="10" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>그림 17.1</figcaption></figure>
 </p>
+<p data-bai-block="11">노트북을 공유하려면 주소를 입력한 뒤, 탭 아래쪽의 배지 코드를 복사해 README나 웹 페이지에 넣습니다. 이 WebUI에 계정이 있는 사람이 배지를 클릭하고 <strong>가져와서 실행</strong>을 클릭하면 노트북이 실행됩니다.</p>
+<p><a id="import-github-repository"></a></p>
+<h2 data-bai-block="12" id="start_from_url-github-저장소-복사하기">GitHub 저장소 복사하기<a class="hash-link" href="#start_from_url-github-저장소-복사하기" aria-label="Direct link to GitHub 저장소 복사하기">#</a></h2>
+<p data-bai-block="13">github.com과 gitlab.com의 공개 저장소만 가져올 수 있습니다. GitLab의 하위 그룹에 있는 프로젝트는 가져올 수 없습니다.</p>
 <ol>
-<li data-bai-block="13"><strong>GitHub 주소</strong> 필드에 유효한 GitHub 저장소 URL을 입력합니다</li>
-<li data-bai-block="14">저장소가 저장될 <strong>스토리지 호스트</strong>를 선택합니다</li>
-<li data-bai-block="15">필요한 경우 <strong>폴더 사용 방식</strong>(일반 또는 모델)을 설정합니다</li>
-<li data-bai-block="16"><strong>가져오기</strong> 버튼을 클릭하여 저장소를 새 스토리지 폴더로 복제합니다</li>
+<li data-bai-block="14"><strong>GitHub 저장소 가져오기</strong>의 <strong>GitHub 주소</strong>에 저장소 주소를 입력합니다. 기본 브랜치가 아닌 브랜치를 가져오려면 그 브랜치의 주소를 입력합니다.</li>
+<li data-bai-block="15">새 폴더를 둘 <strong>스토리지 호스트</strong>를 선택합니다. 잘 모르면 선택되어 있는 것을 그대로 둡니다.</li>
+<li data-bai-block="16"><strong>폴더 사용 방식</strong>이 보이면 <strong>일반</strong>을 선택합니다. 배포할 모델이라면 <strong>모델</strong>을 선택합니다.</li>
+<li data-bai-block="17"><strong>가져오기</strong>를 클릭합니다.</li>
 </ol>
-<p data-bai-block="17">가져온 저장소는 스토리지 폴더로 변환되며, 세션 시작 시 마운트할 수 있습니다.</p>
-<h2 data-bai-block="18" id="start_from_url-gitlab-저장소-가져오기">GitLab 저장소 가져오기<a class="hash-link" href="#start_from_url-gitlab-저장소-가져오기" aria-label="Direct link to GitLab 저장소 가져오기">#</a></h2>
-<p><figure data-bai-block="19" class="doc-figure"><img src="./images/start_from_url_gitlab.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1242" /><figcaption>그림 17.3</figcaption></figure>
-</p>
-<ol>
-<li data-bai-block="20"><strong>GitLab 주소</strong> 필드에 유효한 GitLab 저장소 URL을 입력합니다</li>
-<li data-bai-block="21">필요한 경우 <strong>GitLab 브랜치 이름</strong>을 지정합니다 (기본값: <code>master</code>)</li>
-<li data-bai-block="22">저장소가 저장될 <strong>스토리지 호스트</strong>를 선택합니다</li>
-<li data-bai-block="23">필요한 경우 <strong>폴더 사용 방식</strong>(일반 또는 모델)을 설정합니다</li>
-<li data-bai-block="24"><strong>가져오기</strong> 버튼을 클릭하여 저장소를 새 스토리지 폴더로 복제합니다</li>
-</ol>
-<h2 data-bai-block="25" id="start_from_url-hugging-face-모델-가져오기">Hugging Face 모델 가져오기<a class="hash-link" href="#start_from_url-hugging-face-모델-가져오기" aria-label="Direct link to Hugging Face 모델 가져오기">#</a></h2>
-<p data-bai-block="26"><strong>Hugging Face 모델 가져오기</strong> 탭에서는 Hugging Face의 모델을 모델 폴더로
-다운로드할 수 있습니다. 다운로드한 모델은 이후 연산 세션에 마운트하거나 배포로
-서비스할 수 있습니다.</p>
+<p data-bai-block="18"><strong>내 프로젝트</strong>에 새 폴더가 만들어지고 배치 세션이 그 폴더로 파일을 복사합니다. 세션이 끝나면 폴더를 열어 파일이 들어 있는지 확인하고 <a href="./sessions_all.html#data-and-storage">마운트</a>해 쓰세요. Git 기록은 없고, <code>.gitignore</code>처럼 맨 위 폴더에 있는 숨김 파일도 빠집니다.</p>
+<p><a id="import-gitlab-repository"></a></p>
+<h2 data-bai-block="19" id="start_from_url-gitlab-저장소-복사하기">GitLab 저장소 복사하기<a class="hash-link" href="#start_from_url-gitlab-저장소-복사하기" aria-label="Direct link to GitLab 저장소 복사하기">#</a></h2>
+<p data-bai-block="20"><strong>GitLab 저장소 가져오기</strong>에서 GitHub와 같은 순서로 합니다. 다만 브랜치는 주소가 아니라 <strong>GitLab 브랜치 이름</strong>에 입력합니다. 프로젝트의 기본 브랜치가 <code>master</code>가 아니면(예: <code>main</code>) 꼭 입력하세요. 이름이 맞지 않으면 세션은 끝나도 폴더가 비어 있습니다.</p>
+<p><a id="import-hugging-face-model"></a></p>
+<h2 data-bai-block="21" id="start_from_url-hugging-face-모델-내려받기">Hugging Face 모델 내려받기<a class="hash-link" href="#start_from_url-hugging-face-모델-내려받기" aria-label="Direct link to Hugging Face 모델 내려받기">#</a></h2>
+<p data-bai-block="22">이 탭은 <a href="./user_settings.html#experimental-features">실험적 기능</a>입니다. 사용자 설정에서 <strong>Hugging Face에서 가져오기</strong>를 켜야 보입니다. 관리자가 배포 기능도 켜 두어야 합니다.</p>
 <div class="admonition admonition-warning">
-<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>실험적 기능</div>
+<div data-bai-block="23" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="28">이 탭은 <a href="./user_settings.html#user-settings">사용자 설정</a> 페이지의 <strong>실험적 기능</strong> 항목에서
-<strong>Hugging Face에서 가져오기</strong>를 활성화해야 표시됩니다. 실험적 기능은 향후
-업데이트에서 변경되거나 제거될 수 있습니다.</p>
+<p data-bai-block="24">여기에 입력한 토큰은 관리자가 볼 수 있습니다. 읽기 전용 토큰을 쓰세요.</p>
 </div></div>
 
 
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>그림 17.4</figcaption></figure>
-</p>
 <ol>
-<li data-bai-block="30"><p><strong>Hugging Face 모델 URL 또는 ID</strong> 필드에 모델을 입력합니다.
-<code>https://huggingface.co/openai/gpt-oss-20b</code>와 같은 모델 페이지 URL과
-<code>openai/gpt-oss-20b</code>와 같은 모델 ID를 모두 사용할 수 있습니다. 데이터셋,
-스페이스 등 모델이 아닌 페이지의 주소는 허용되지 않습니다.</p>
-<p>필드에 유효한 모델을 입력하면 잠시 후 대화상자가 Hugging Face에서 모델을
-조회합니다. 확인하는 동안 로딩 표시가 나타나며, 가져오기를 시작하기 전에
-필드 아래에 미리보기 카드를 표시합니다. 카드에는 Hugging Face 페이지로
-연결되는 모델 ID 링크, 모델의 작업 및 라이브러리 태그, 크기,
-수정일이 표시됩니다.</p>
-</li>
-<li data-bai-block="31"><p>필요한 경우 <strong>리비전</strong>에 다운로드할 모델 저장소의 브랜치, 태그 또는 커밋을
-입력합니다. 비워 두면 기본 리비전을 다운로드하며, 입력한 주소에 리비전이
-포함되어 있으면 해당 리비전을 사용합니다.</p>
-</li>
-<li data-bai-block="32"><p>필요한 경우 <strong>Hugging Face 토큰</strong>을 입력합니다. 접근이 제한되었거나 비공개인
-모델에는 토큰이 필요합니다.</p>
-</li>
-<li data-bai-block="33"><p>다운로드할 <strong>모델 폴더</strong>를 선택합니다. 필드 아래의 안내 문구처럼 현재
-프로젝트에서 쓰기 권한으로 마운트할 수 있는 모델 폴더만 표시됩니다.
-다운로드 세션이 폴더에 파일을 쓰기 때문에 읽기 전용으로만 마운트할 수 있는
-폴더는 제외됩니다. 선택기 옆의 버튼으로 선택한 폴더 열기, 새 모델 폴더 생성,
-목록 새로고침을 수행할 수 있습니다.</p>
-</li>
-<li data-bai-block="34"><p><strong>모델을 폴더로 다운로드</strong> 버튼을 클릭합니다.</p>
-</li>
+<li data-bai-block="25"><strong>Hugging Face 모델 가져오기</strong>에서 모델의 주소나 <code>openai/gpt-oss-20b</code> 같은 ID를 입력합니다. 모델의 크기와 마지막 수정 시각이 카드로 나옵니다.</li>
+<li data-bai-block="26">특정 브랜치, 태그, 커밋을 내려받으려면 <strong>리비전</strong>에 입력합니다.</li>
+<li data-bai-block="27">비공개 모델이나 접근 제한(gated) 모델이면 <strong>Hugging Face 토큰</strong>을 입력합니다. 접근 제한 모델은 Hugging Face에서 라이선스에도 동의해야 합니다. 비공개 모델이면 토큰을 입력해도 카드 대신 <strong>모델을 찾을 수 없거나 비공개 모델입니다.</strong> 메시지가 나오지만 그대로 내려받을 수 있습니다.</li>
+<li data-bai-block="28"><strong>모델 폴더</strong>에서 폴더를 선택하거나, 옆의 버튼으로 새 폴더를 만듭니다. 목록에는 현재 프로젝트에서 쓰기 권한이 있는 모델 폴더가 나옵니다. 카드에 나온 모델의 크기만큼 폴더에 빈 용량이 있어야 합니다.</li>
+<li data-bai-block="29"><strong>모델을 폴더로 다운로드</strong>를 클릭합니다.</li>
 </ol>
-<p data-bai-block="35">대화상자가 닫히고 다운로드를 수행하는 배치 세션이 시작됩니다. 다운로드는 해당
-세션 내부에서 진행되므로 세션 페이지에서 진행 상황을 확인할 수 있으며, 세션이
-성공적으로 종료되면 모델을 사용할 수 있습니다. 세션이 실패하면 다운로드가
-완료되지 않은 것이므로 모델을 사용할 수 없습니다.</p>
-<p data-bai-block="36">모델은 선택한 폴더 안에 모델 이름으로 만들어진 하위 폴더에 저장됩니다. 예를 들어
-<code>openai/gpt-oss-20b</code>는 <code>gpt-oss-20b/</code>에 다운로드됩니다. 따라서 하나의 모델 폴더에
-여러 모델을 함께 보관할 수 있습니다.</p>
-<div class="admonition admonition-warning">
-<div data-bai-block="37" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
-<div class="admonition-content">
-
-<p data-bai-block="38">토큰은 다운로드 세션에 <code>HF_TOKEN</code> 환경 변수로 전달되며 관리자가 확인할 수
-있습니다. 읽기 전용 토큰을 사용하십시오.</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="39" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="40">이 탭은 모델 폴더로 다운로드하므로, 배포 기능이 활성화된 계정에서만 사용할 수
-있습니다. 크기가 큰 모델은 다운로드에 오랜 시간이 걸리며 대상 폴더의 저장 용량을
-소모합니다.</p>
-</div></div>
-
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>그림 17.2</figcaption></figure>
+</p>
+<p data-bai-block="31">배치 세션이 <code>gpt-oss-20b/</code>처럼 모델 이름을 딴 하위 폴더로 모델을 내려받습니다. 진행 상황은 <a href="./session_page.html#session-page">세션 페이지</a>에 나오며, 세션이 오류 없이 끝나면 모델을 쓸 수 있습니다. 큰 모델은 시간이 오래 걸리고 폴더의 용량 한도를 많이 씁니다.</p>
 
 </section>
     <div class="page-footer">
@@ -311,10 +232,10 @@ Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링�
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-%EB%85%B8%ED%8A%B8%EB%B6%81-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0" data-toc-target="start_from_url-노트북-가져오기">노트북 가져오기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-github-%EC%A0%80%EC%9E%A5%EC%86%8C-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0" data-toc-target="start_from_url-github-저장소-가져오기">GitHub 저장소 가져오기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-gitlab-%EC%A0%80%EC%9E%A5%EC%86%8C-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0" data-toc-target="start_from_url-gitlab-저장소-가져오기">GitLab 저장소 가져오기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-hugging-face-%EB%AA%A8%EB%8D%B8-%EA%B0%80%EC%A0%B8%EC%98%A4%EA%B8%B0" data-toc-target="start_from_url-hugging-face-모델-가져오기">Hugging Face 모델 가져오기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-%EB%85%B8%ED%8A%B8%EB%B6%81-%EC%8B%A4%ED%96%89%ED%95%98%EA%B8%B0" data-toc-target="start_from_url-노트북-실행하기">노트북 실행하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-github-%EC%A0%80%EC%9E%A5%EC%86%8C-%EB%B3%B5%EC%82%AC%ED%95%98%EA%B8%B0" data-toc-target="start_from_url-github-저장소-복사하기">GitHub 저장소 복사하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-gitlab-%EC%A0%80%EC%9E%A5%EC%86%8C-%EB%B3%B5%EC%82%AC%ED%95%98%EA%B8%B0" data-toc-target="start_from_url-gitlab-저장소-복사하기">GitLab 저장소 복사하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#start_from_url-hugging-face-%EB%AA%A8%EB%8D%B8-%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0" data-toc-target="start_from_url-hugging-face-모델-내려받기">Hugging Face 모델 내려받기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。" />
+  <meta name="description" content="セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、/home/work/の直下にあるものも含めて、すべて失われます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/mount_vfolder.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="ストレージフォルダのマウント" />
-  <meta property="og:description" content="Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。" />
+  <meta property="og:description" content="セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、/home/work/の直下にあるものも含めて、すべて失われます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/mount_vfolder.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ストレージフォルダのマウント" />
-  <meta name="twitter:description" content="Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。" />
+  <meta name="twitter:description" content="セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、/home/work/の直下にあるものも含めて、すべて失われます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは /home/work/ ディレクトリにアクセスできます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダのマウント","inLanguage":"ja","description":"セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、/home/work/の直下にあるものも含めて、すべて失われます。","dateModified":"2026-12-31T01:56:59.000Z","url":"https://webui.docs.backend.ai/next/ja/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,7 +126,7 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="true">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">ストレージフォルダ</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">データ</a></li>
       <li><a class="doc-tree__link" href="./mount_vfolder.html" aria-current="page">ストレージフォルダのマウント</a></li>
       <li><a class="doc-tree__link" href="./folder_transfer.html">ファイルの転送</a></li>
       <li><a class="doc-tree__link" href="./share_vfolder.html">ストレージフォルダの共有</a></li></ul>
@@ -146,102 +146,69 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-mount_vfolder">
-<h1 data-bai-block="0" id="mount_vfolder-コンピュートセッションへのフォルダのマウント">コンピュートセッションへのフォルダのマウント<a class="hash-link" href="#mount_vfolder-コンピュートセッションへのフォルダのマウント" aria-label="Direct link to コンピュートセッションへのフォルダのマウント">#</a></h1>
+<p><a id="mounting-folders-to-a-compute-session"></a></p>
+<h1 data-bai-block="0" id="mount_vfolder-セッションへのストレージフォルダのマウント">セッションへのストレージフォルダのマウント<a class="hash-link" href="#mount_vfolder-セッションへのストレージフォルダのマウント" aria-label="Direct link to セッションへのストレージフォルダのマウント">#</a></h1>
+<p data-bai-block="1">セッションを開始するときにストレージフォルダをマウントすると、セッションの中でそのファイルを読み書きできます。マウントしたフォルダのファイルは、セッションが終了しても残ります。それ以外のファイルは、<code>/home/work/</code>の直下にあるものも含めて、すべて失われます。</p>
+<p data-bai-block="2">実行中のセッションにフォルダを追加することはできません。新しいセッションを開始してください。</p>
 <p><a id="session-mounts"></a></p>
-<p data-bai-block="1">Backend.AIは、コンピュートセッション作成時にストレージフォルダをマウントする機能を提供しています。新しいコンピュートセッションが開始されると、ユーザーは <code>/home/work/</code> ディレクトリにアクセスできます。
-<code>/home/work/</code> 配下に作成された通常のディレクトリやファイルは、コンピュートセッションが終了すると消失します。これは、コンピュートセッションがコンテナをベースに動的に作成・削除されるためです。コンテナのライフサイクルに関係なくコンテナ内のデータを保持するには、別のホストフォルダをコンテナにマウントし、マウントされたフォルダ内にファイルを作成する必要があります。</p>
-<p data-bai-block="2">「セッション」ページに移動し、「セッション開始」ボタンをクリックします。「セッションタイプ」、「環境 &amp; リソース配分」のステップを入力した後、「データストレージ選択」ステップに進み、<strong>フォルダを選択</strong> ドロップダウンを開くと、ユーザーがマウントできるフォルダが表示されます。このドロップダウンから1つ以上のフォルダを選択すると、選択したフォルダがマウントするフォルダの一覧に追加されます。このドキュメントでは、<code>user1-ml-test</code> と <code>user2-vfolder</code> の2つのフォルダをマウントしてセッションを作成する方法を説明します。</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>図 22.1</figcaption></figure>
+<h2 data-bai-block="3" id="mount_vfolder-フォルダをマウントする">フォルダをマウントする<a class="hash-link" href="#mount_vfolder-フォルダをマウントする" aria-label="Direct link to フォルダをマウントする">#</a></h2>
+<ol>
+<li data-bai-block="4"><strong>セッション</strong>ページで<strong>セッション開始</strong>をクリックします。</li>
+<li data-bai-block="5"><strong>データストレージ選択</strong>のステップに進みます。</li>
+<li data-bai-block="6"><strong>フォルダを選択</strong>を開き、フォルダを1つ以上選択します。新しく作成するには、<strong>新規ストレージフォルダー作成</strong>（<code>+</code>）をクリックします。</li>
+<li data-bai-block="7">残りのステップを済ませ、セッションを開始します。</li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/create_session_with_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2032" height="860" /><figcaption>図 22.1</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="5">「データストレージ選択」ステップで「フォルダ名」をクリックすると、そのフォルダのフォルダエクスプローラーが開きます。ここから、ユーザーは作成済みのフォルダを表示したり、新しいフォルダを作成したり、ファイルをアップロードしたりできます。フォルダに関するより詳細な操作については、<a href="./vfolder.html#explore-folder">フォルダを探索</a>セクションを参照してください。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="6" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="7">また、「+」ボタンをクリックして新しいバーチャルフォルダを作成することもできます。セッションランチャーページで新しいフォルダを作成する方法の詳細については、<a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成</a>セクションを参照してください。</p>
-</div></div>
-
-
-<p data-bai-block="8">作成されたセッションで、セッション名をクリックして詳細情報ドロワーを開きます。そして、「ターミナルアプリを起動する」アイコンボタンをクリックしてターミナルアプリを開きます。または通知からターミナルアプリを開くこともできます。<code>ls</code> コマンドを実行すると、<code>user1-ml-test</code> フォルダと <code>user2-vfolder</code> フォルダがホームディレクトリ配下にマウントされていることを確認できます。</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/execute_terminal_app.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3352" height="1840" /><figcaption>図 22.2</figcaption></figure>
-</p>
-<p><figure data-bai-block="10" class="doc-figure"><img src="./images/execute_terminal_app2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3354" height="1968" /><figcaption>図 22.3</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="12">選択したフォルダは、デフォルトでコンピュートセッション内の <code>/home/work/</code> 配下にフォルダ名でマウントされます。例えば、フォルダ名が <code>test</code> の場合、<code>/home/work/test</code> にマウントされます。マウントパスをカスタマイズするには、該当フォルダの行の <strong>コンテナのパス (destination)</strong> フィールドに絶対パスを記入します。<code>test</code> フォルダのフィールドに <code>/workspace</code> と記入すると、セッション内の <code>/workspace</code> にマウントされます。相対パスを記入した場合は、そのパスを付けて <code>/home/work/</code> 配下にフォルダがマウントされます。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="13" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="14">フォルダ全体ではなくサブフォルダをマウントするには、該当フォルダの行の <strong>フォルダ内のパス (source)</strong> フィールドを入力します。フィールドをクリックするとフォルダを参照してパスを選択でき、空のままにするとフォルダのルートがマウントされます。</p>
-</div></div>
-
-
-<p data-bai-block="15">Backend.AIは、計算セッションが削除される際にフォルダー内のファイルを保持するオプションを提供します。以下の例は、何が起こっているかを示しています。</p>
-<p data-bai-block="16"><code>user2-vfolder</code> の配下に <code>test_file</code> を作成します。ファイルの内容は &quot;file inside user2-vfolder&quot; とします。</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/mounted_folders_in_terminal.webp" alt="" class="doc-image" style="width:682px" loading="lazy" decoding="async" width="1364" height="284" /><figcaption>図 22.4</figcaption></figure>
-</p>
-<p data-bai-block="18"><code>user2-vfolder</code> に対して <code>ls</code> コマンドを実行すると、ファイルが正常に作成されたことを確認できます。ファイルの内容は <code>cat</code> コマンドで確認できます。</p>
-<p data-bai-block="19">次に、コンピュートセッションを削除してデータページに移動します。<code>user2-vfolder</code> フォルダを見つけ、ファイルエクスプローラーを開いて <code>test_file</code> が存在することを確認します。「名前」列のファイルの行に表示される「ダウンロード」ボタンをクリックしてファイルをローカルマシンにダウンロードし、ファイルを開いて内容が &quot;file inside user2-vfolder&quot; であることを確認します。</p>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/download_file_from_folder.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3240" height="1420" /><figcaption>図 22.5</figcaption></figure>
-</p>
-<p data-bai-block="21">コンピュートセッションを作成するときにマウントされたフォルダでファイル管理を行うと、ユーザーがコンピュートセッションを終了した後もデータを保持できます。</p>
-<p><a id="using-automount-folder"></a></p>
-<h2 data-bai-block="22" id="mount_vfolder-自動マウントフォルダを使用して計算セッション環境を構成する">自動マウントフォルダを使用して計算セッション環境を構成する<a class="hash-link" href="#mount_vfolder-自動マウントフォルダを使用して計算セッション環境を構成する" aria-label="Direct link to 自動マウントフォルダを使用して計算セッション環境を構成する">#</a></h2>
-<p data-bai-block="23">コンピュートセッションにプリインストールされていない新しいプログラムやライブラリが必要な場合、コンピュートセッションのライフサイクルから独立したストレージフォルダに<a href="#automount-folder">自動マウント</a>を設定して、パッケージをインストールできます。これにより、コンピュートセッションの種類に関係なく一貫した環境を構成できます。</p>
-<p><a id="using-pip-with-automountfolder"></a></p>
-<h3 data-bai-block="24" id="mount_vfolder-pipでpythonパッケージをインストールする">pipでPythonパッケージをインストールする<a class="hash-link" href="#mount_vfolder-pipでpythonパッケージをインストールする" aria-label="Direct link to pipでPythonパッケージをインストールする">#</a></h3>
-<p data-bai-block="25"><code>pip</code> はデフォルトでユーザーのホームフォルダ配下の <code>.local</code> フォルダにユーザーパッケージをインストールします。セッションが変わってもこれらのパッケージを保持するには、ストレージフォルダを作成する際に作成ダイアログで<strong>自動マウント設定</strong>をオンにし、<strong>マウントパス</strong>に <code>/home/work/.local</code> を指定します。したがって、コンピューティング環境に関係なく <code>tqdm</code> という Python パッケージを常にインストール済みの状態に保つには、ターミナルから以下のようなコマンドを実行します。</p>
-<div data-bai-block="26" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
-<p data-bai-block="27">その後、新しいコンピュートセッションを作成すると、そのフォルダが <code>/home/work/.local</code> に自動的にマウントされるため、ユーザーは <code>tqdm</code> パッケージを再インストールすることなく利用できます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="28" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="29">複数のPythonバージョン、または異なるPythonバージョンを使用するセッションを利用する場合、パッケージに互換性の問題が発生する可能性があります。これは、<code>.bashrc</code> を通じて <code>PYTHONPATH</code> 環境変数を分岐させることで回避できます。これは、ユーザーの <code>pip</code> パッケージが <code>PYTHONPATH</code> で指定されたパスにインストールされるためです。</p>
-</div></div>
-
-
-<p><a id="using-linuxbrew-with-automountfolder"></a></p>
-<h3 data-bai-block="30" id="mount_vfolder-homebrewでパッケージをインストールする">Homebrewでパッケージをインストールする<a class="hash-link" href="#mount_vfolder-homebrewでパッケージをインストールする" aria-label="Direct link to Homebrewでパッケージをインストールする">#</a></h3>
-<p data-bai-block="31">Ubuntuの <code>apt</code> やCentOSの <code>yum</code> のようなパッケージマネージャーは通常 <code>root</code> 権限を必要とします。セキュリティ上の理由から、Backend.AIのコンピュートセッションではデフォルトで <code>sudo</code> と <code>root</code> のアクセスがブロックされているため（設定によっては許可される場合もあります）、<code>sudo</code> を必要としない <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a> の使用を推奨します。</p>
-<p data-bai-block="32">Homebrewは以下のように設定できます。</p>
+<p data-bai-block="9">フォルダは、同じ名前のディレクトリにマウントされます。たとえば<code>test</code>というフォルダは<code>/home/work/test</code>にあります。確認するには、セッションでターミナルを開き、<code>ls</code>を実行します。</p>
+<p><a id="change-what-is-mounted-and-where"></a></p>
+<h3 data-bai-block="10" id="mount_vfolder-パスを指定する">パスを指定する<a class="hash-link" href="#mount_vfolder-パスを指定する" aria-label="Direct link to パスを指定する">#</a></h3>
+<p data-bai-block="11">選択したフォルダごとに、次の2つの項目を入力できます。どちらも省略できます。</p>
 <ul>
-<li data-bai-block="33"><p>データページでストレージフォルダを作成し、自動マウントの<strong>マウントパス</strong>に
-<code>/home/linuxbrew/.linuxbrew</code> を指定します。</p>
-</li>
-<li data-bai-block="34"><p>コンピュートセッションを作成します（そのフォルダは <code>/home/linuxbrew/.linuxbrew</code> に自動的にマウントされます）。</p>
-</li>
-<li data-bai-block="35"><p>まだインストールされていない場合は、コンピュートセッション内でHomebrewをインストールします。</p>
-<div data-bai-block="36" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> /bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
-</li>
-<li data-bai-block="37"><p>Homebrewパッケージは以下のようにインストールできます。</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> hello</span></span>
-<span class="line"><span style="color:#B392F0">Hello,</span><span style="color:#9ECBFF"> world!</span></span></code></pre></div>
-</li>
+<li data-bai-block="12"><strong>フォルダ内のパス (source)</strong>: フォルダ全体の代わりに、その中のディレクトリをマウントします。入力欄をクリックすると、フォルダの中を見ながら選べます。パスに<code>..</code>は使えません。</li>
+<li data-bai-block="13"><strong>コンテナのパス (destination)</strong>: 別の場所にマウントします。<code>/workspace</code>と入力すると<code>/workspace</code>に、<code>data</code>と入力すると<code>/home/work/data</code>にマウントされます。確認するには、このパスを指定して<code>ls</code>を実行します。<code>/home/work</code>の外では、<code>/home</code>、<code>/mnt</code>、<code>/opt</code>、<code>/tmp</code>、<code>/usr</code>などのシステムフォルダの中のパスは使えません。入力時にエラーは表示されませんが、<strong>ローンチ</strong>をクリックするとエラーが表示され、セッションは開始されません。</li>
 </ul>
-<p data-bai-block="39"><code>brew</code> は <code>/home/linuxbrew/.linuxbrew</code> 配下にパッケージをインストールします。このディレクトリには自動マウントされたフォルダが割り当てられます。したがって、コンピュートセッションを削除して新しいコンピュートセッションを作成しても、以前にインストールしたHomebrewパッケージを再利用できます。</p>
+<p data-bai-block="14">2つのフォルダに同じコンテナのパスは使えません。自動マウントフォルダのパスも対象に含まれます。</p>
 <p><a id="automount-folder"></a></p>
-<h2 data-bai-block="40" id="mount_vfolder-自動マウントフォルダ">自動マウントフォルダ<a class="hash-link" href="#mount_vfolder-自動マウントフォルダ" aria-label="Direct link to 自動マウントフォルダ">#</a></h2>
-<p data-bai-block="41">自動マウントが設定されたフォルダは、コンピュートセッションの作成時に選択しなくてもセッションにマウントされます。この機能を利用すると、<code>pip</code> のインストール先や Homebrew、<code>pyenv</code> など、異なる種類のコンピュートセッションでも変わらないユーザーパッケージや環境を構成できます。</p>
-<p data-bai-block="42">自動マウントはプロジェクト単位またはユーザー単位で設定します。プロジェクトに設定した場合はそのプロジェクトで作成されるすべてのセッションに、ユーザーに設定した場合はそのユーザーが作成するすべてのセッションにフォルダがマウントされます。設定の有無はフォルダ一覧の<strong>自動マウント</strong>列で確認でき、追加・編集・削除はフォルダを開いて<strong>メタデータ</strong>パネルの<strong>自動マウント</strong>セクションで行います。</p>
-<p data-bai-block="43">自動マウントフォルダの使用方法の詳細については、<a href="#using-automount-folder">自動マウントフォルダの使用例</a>を参照してください。</p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>図 22.6</figcaption></figure>
+<h2 data-bai-block="15" id="mount_vfolder-自動マウントフォルダ">自動マウントフォルダ<a class="hash-link" href="#mount_vfolder-自動マウントフォルダ" aria-label="Direct link to 自動マウントフォルダ">#</a></h2>
+<p data-bai-block="16">自動マウントフォルダは、選択しなくても新しいセッションにマウントされます。どのセッションにマウントされるかは、フォルダが属するプロジェクトによって異なります。</p>
+<ul>
+<li data-bai-block="17"><strong>マイプロジェクト</strong>（個人プロジェクト）のフォルダは、どのプロジェクトでも、自分が作成するすべてのセッションにマウントされます。</li>
+<li data-bai-block="18">それ以外のプロジェクトのフォルダは、そのプロジェクトで作成されるすべてのセッションにマウントされます。設定するには、そのプロジェクトで自動マウントを設定する権限が必要です。権限がない場合は、管理者に依頼してください。</li>
+</ul>
+<p data-bai-block="19">既存のフォルダを自動マウントするには、次のように設定します。</p>
+<ol>
+<li data-bai-block="20"><strong>データ</strong>ページで、フォルダ名をクリックします。</li>
+<li data-bai-block="21"><strong>メタデータ</strong>タブの<strong>自動マウント</strong>で、<strong>自動マウントを追加</strong>をクリックします。</li>
+<li data-bai-block="22"><strong>マウントパス</strong>に、セッションの中のパスを入力します。例: <code>/home/work/datasets</code>。<code>/home/work</code>の外では、<code>/home</code>、<code>/mnt</code>、<code>/opt</code>、<code>/tmp</code>、<code>/usr</code>などのシステムフォルダの中のパスは使えません。入力しても拒否され、自動マウントは保存されません。</li>
+<li data-bai-block="23">フォルダの一部だけをマウントするには、<strong>サブパス</strong>に入力します。ドット（<code>.</code>）はフォルダ全体を表します。</li>
+<li data-bai-block="24"><strong>マウント権限</strong>を選択し、<strong>追加</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>図 22.2</figcaption></figure>
 </p>
+<p data-bai-block="26">変更または解除するには、同じ場所で<strong>自動マウントを編集</strong>または<strong>自動マウントを削除</strong>をクリックします。新しいフォルダの場合は、<a href="./vfolder.html#create-storage-folder">作成するとき</a>に<strong>自動マウント設定</strong>をオンにします。</p>
+<p data-bai-block="27">自動マウントが設定されているフォルダは、<strong>データ</strong>ページの<strong>自動マウント</strong>列で確認できます。セッションを開始するときは<strong>自動マウントフォルダ</strong>に表示され、重ねて選択することはできません。</p>
+<p><a id="using-automount-folder"></a></p>
+<h2 data-bai-block="28" id="mount_vfolder-インストールしたパッケージを次のセッションでも使う">インストールしたパッケージを次のセッションでも使う<a class="hash-link" href="#mount_vfolder-インストールしたパッケージを次のセッションでも使う" aria-label="Direct link to インストールしたパッケージを次のセッションでも使う">#</a></h2>
+<p data-bai-block="29">セッションにインストールしたパッケージは、セッションとともに失われます。Pythonパッケージを以後のセッションでも使うには、以下で指定するパスに自動マウントされるフォルダにインストールします。</p>
+<p><a id="using-pip-with-automountfolder"></a></p>
+<h3 data-bai-block="30" id="mount_vfolder-pipでpythonパッケージをインストールする">pipでPythonパッケージをインストールする<a class="hash-link" href="#mount_vfolder-pipでpythonパッケージをインストールする" aria-label="Direct link to pipでPythonパッケージをインストールする">#</a></h3>
+<p data-bai-block="31"><code>pip</code>は、ユーザーのパッケージを<code>/home/work/.local</code>にインストールします。</p>
+<ol>
+<li data-bai-block="32"><p><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。自分のセッションにだけマウントされるように、<strong>対象プロジェクト</strong>で<strong>マイプロジェクト</strong>を選択します。</p>
+</li>
+<li data-bai-block="33"><p>同じダイアログで<strong>自動マウント設定</strong>をオンにし、<strong>マウントパス</strong>を<code>/home/work/.local</code>に設定します。<strong>マウント権限</strong>は<strong>読み書き可能</strong>のままにします。</p>
+</li>
+<li data-bai-block="34"><p>新しいセッションを開始し、ターミナルを開きます。</p>
+</li>
+<li data-bai-block="35"><p>パッケージをインストールします。</p>
+<div data-bai-block="36" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
+</li>
+</ol>
+<p data-bai-block="37">これ以降の新しいセッションでは、<code>tqdm</code>をインストールし直さなくても使えます。パッケージはPythonのバージョンごとに分けて保存されるため、別のバージョンのセッションでは改めてインストールしてください。</p>
+<p><a id="using-linuxbrew-with-automountfolder"></a></p>
+<h3 data-bai-block="38" id="mount_vfolder-homebrewでインストールしたパッケージ">Homebrewでインストールしたパッケージ<a class="hash-link" href="#mount_vfolder-homebrewでインストールしたパッケージ" aria-label="Direct link to Homebrewでインストールしたパッケージ">#</a></h3>
+<p data-bai-block="39"><a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew</a>は、パッケージを<code>/home/linuxbrew</code>に保存します。このパスにはストレージフォルダをマウントできないため、パッケージはセッションとともに失われます。パッケージをどのセッションでも使えるようにするには、イメージに追加するよう管理者に依頼してください。</p>
 
 </section>
     <div class="page-footer">
@@ -252,7 +219,7 @@
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./vfolder.html">
         <div class="pagination-nav__sublabel">前へ</div>
-        <div class="pagination-nav__label">&laquo; ストレージフォルダ</div>
+        <div class="pagination-nav__label">&laquo; データ</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./folder_transfer.html">
         <div class="pagination-nav__sublabel">次へ</div>
@@ -265,10 +232,12 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E8%87%AA%E5%8B%95%E3%83%9E%E3%82%A6%E3%83%B3%E3%83%88%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%A6%E8%A8%88%E7%AE%97%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%92%E6%A7%8B%E6%88%90%E3%81%99%E3%82%8B" data-toc-target="mount_vfolder-自動マウントフォルダを使用して計算セッション環境を構成する">自動マウントフォルダを使用して計算セッション環境を構成する</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-pip%E3%81%A7python%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B" data-toc-target="mount_vfolder-pipでpythonパッケージをインストールする">pipでPythonパッケージをインストールする</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-homebrew%E3%81%A7%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B" data-toc-target="mount_vfolder-homebrewでパッケージをインストールする">Homebrewでパッケージをインストールする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E3%83%9E%E3%82%A6%E3%83%B3%E3%83%88%E3%81%99%E3%82%8B" data-toc-target="mount_vfolder-フォルダをマウントする">フォルダをマウントする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-%E3%83%91%E3%82%B9%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="mount_vfolder-パスを指定する">パスを指定する</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E8%87%AA%E5%8B%95%E3%83%9E%E3%82%A6%E3%83%B3%E3%83%88%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80" data-toc-target="mount_vfolder-自動マウントフォルダ">自動マウントフォルダ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#mount_vfolder-%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%97%E3%81%9F%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%82%92%E6%AC%A1%E3%81%AE%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%A7%E3%82%82%E4%BD%BF%E3%81%86" data-toc-target="mount_vfolder-インストールしたパッケージを次のセッションでも使う">インストールしたパッケージを次のセッションでも使う</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-pip%E3%81%A7python%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B" data-toc-target="mount_vfolder-pipでpythonパッケージをインストールする">pipでPythonパッケージをインストールする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#mount_vfolder-homebrew%E3%81%A7%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%97%E3%81%9F%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8" data-toc-target="mount_vfolder-homebrewでインストールしたパッケージ">Homebrewでインストールしたパッケージ</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -318,5 +287,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"mount_vfolder-自動マウントフォルダを使用して計算セッション環境を構成する":"#using-automount-folder","mount_vfolder-homebrewでパッケージをインストールする":"#using-linuxbrew-with-automountfolder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

@@ -1,248 +1,98 @@
 ---
-navTitle: User Settings
+navTitle: Settings & Logs
 ---
 
 <a id="user-settings"></a>
 
-# User Settings
+# Settings & Logs
 
-The User Settings dialog allows you to customize your Backend.AI WebUI
-experience. You can open it by clicking the person icon at the top right and
-selecting the Preferences menu; it opens over the page you are on, so closing
-it puts you back where you were. From here, you can configure preferences such as theme mode,
-language, desktop notifications, SSH keypair management, shell scripts, and
-experimental features. You can also review the client-side logs, the login
-sessions currently signed in to your account, and your login history.
-
-![=175px](images/preferences.webp)
-
-The dialog is organized into four categories, listed down its left side:
-**General**, **Logs**, **Login Sessions**, and **Login History**. On a narrow
-screen the list fills the dialog and selecting a category opens it, with a back
-button to return to the list.
-
-<a id="general-tab"></a>
-
-## General
+Change how the WebUI looks and behaves for you, write scripts that run in your sessions, and look at what the WebUI asked the server. Click **Preferences** in the user menu at the right end of the top bar. The **Settings & Logs** dialog opens over the page you are on.
 
 ![](images/user_settings_page.webp)
 
-The General category contains all preference settings organized into groups:
-**Preferences**, **Shell Environments**, and **Experimental features**. Every
-group is listed one after another; use the search bar to narrow the list down
-to the setting you are looking for.
+The dialog also has your [login sessions](my_account.md#login-sessions-tab), your [login history](my_account.md#login-history-tab), and your keys, which are described in [Account and Security](my_account.md#my-keypair-information).
 
-### Searching and filtering settings
+<a id="general-tab"></a>
 
-At the top of the settings area, you can use the **search bar** to quickly find
-a specific setting by name. Type a keyword, and only matching settings will be
-displayed.
+## Change a setting
 
-You can also check the **Display Only Changes** checkbox to filter the list
-and show only settings that have been modified from their default values. This
-is useful for reviewing all customizations you have made at a glance.
+In **General**, a change takes effect at once. Only the dialogs for your scripts and your SSH public key have a save button. Most settings apply to this browser only. **Theme**, the narrow sidebar and most experimental features follow your account.
 
-### Resetting settings to default
+| Setting | What it does |
+|---|---|
+| **Theme Mode** | Light, dark, or the same as your computer (**Follow System**) |
+| **Theme** | The colors of the whole WebUI. It appears only if your administrator offers more than one theme. |
+| **Enables Desktop Notifications** | Shows notifications outside the browser too. The browser asks for your permission first. |
+| **Set Compact Sidebar as Default** | Starts with the narrow sidebar |
+| **Language** | The language of the WebUI. Languages other than English and Korean are machine translations. |
+| **Keep Login Session Information while Logout** | Desktop app only. Keeps your login information for the next start. |
+| **My Keypair Information** | [Your access keys](my_account.md#my-keypair-information) |
+| **SSH Keypair Management** | [Your SSH public key](my_account.md#user-ssh-keypair-management) |
+| **Max Concurrent File Upload Limit** | How many files upload at the same time, from 2 to 5 |
 
-To restore all settings to their default values, click the **Reset** button at
-the top of the settings area. A confirmation dialog appears before the reset is
-applied, warning you that the action cannot be undone.
+<a id="resetting-settings-to-default"></a>
 
-Each individual setting also has its own reset button (displayed when the value
-differs from the default), allowing you to reset a single setting without
-affecting others.
+### Find or undo your changes
 
-### Theme mode
+- To see only what you changed, select **Display Only Changes**.
+- To undo one change, point at the setting. Click the gear button (**Reset**) that appears next to its name, and confirm.
+- To undo all changes, click **Reset** at the top and confirm. You cannot take this back, so look at your changes first. Your scripts and keys stay as they are.
 
-Select the display mode for the WebUI. You can choose from:
+<a id="edit-bootstrap-script"></a>
 
-- **Follow System**: Automatically matches your operating system's light or dark
-  mode setting.
-- **Light Mode**: Always use the light theme.
-- **Dark Mode**: Always use the dark theme.
+## Run a script when a session starts
 
-### Theme
+A bootstrap script runs once in every new session. For example, it can set your name for Git with `git config --global user.name "Your Name"`.
 
-A theme is a color family that Backend.AI applies across the whole WebUI, in
-both light and dark mode. When theme selection is available, the **Theme**
-setting lets you pick one of the built-in themes that ship with the product:
+1. In **General**, click **Config** under **Edit Bootstrap Script**.
+2. Write the script and click **Save And Close**. It applies to sessions you start from now on.
 
-- **Default**: The standard look, built from the colors configured for your
-  installation.
-- **Stained**
-- **Glass**
-- **Reverie**
-- **Bliss**
+Keep it short: you cannot use the session until the script has ended. For work that takes long, use a terminal in the running session. To have Python packages in every session, [keep them in a folder](mount_vfolder.md#using-pip-with-automountfolder).
 
-The selected theme is applied immediately, and the choice is remembered for your
-account. Click the setting's reset button to go back to **Default**.
+<a id="edit-user-config-script"></a>
 
-![](images/user_settings_theme.webp)
+## Use the same shell and editor settings in every session
 
-:::note
-The **Theme** setting appears only when your administrator has enabled theme
-customization and more than one theme is available for your installation. The
-set of themes offered can therefore differ from the list above.
-:::
+Write your `.bashrc` and a few other settings files once and use them in all your sessions, for example to have your own command aliases. Your file replaces the default one of the session.
 
-### Enables desktop notifications
+1. In **General**, click **Config** under **Edit User Config Script**.
+2. In **User Config Script**, select the file: `.bashrc`, `.zshrc`, `.tmux.conf.local`, `.vimrc` or `.Renviron`.
 
-Enables or disables the desktop notification feature. When turned on, Backend.AI
-uses the operating system's notification system in addition to in-app
-notifications. Turning this off does not affect notifications within the web UI.
-Depending on the operating system, notification permissions may need to be
-enabled in system settings.
+   ![](images/edit_user_config_script.webp)
 
-### Set compact sidebar as default
+3. Write its content and click **Save And Close**. It applies to sessions you start from now on.
 
-When this option is on, the left sidebar will be shown in a compact form
-(narrower width). The change is applied immediately. The `[` shortcut key
-also switches the sidebar width while no dialog is open and no input field is
-focused.
+<a id="delete-a-script"></a>
 
-### Language
+### Delete a script
 
-Set the interface language. The language selector is a searchable dropdown that
-lists 20 languages: English, 한국어 (Korean), brasileiro (Brazilian Portuguese),
-简体中文 (Simplified Chinese), 繁體中文 (Traditional Chinese), Français (French),
-Suomalainen (Finnish), Deutsch (German), Ελληνική (Greek),
-Bahasa Indonesia (Indonesian), Italiano (Italian), 日本語 (Japanese),
-Монгол (Mongolian), Polski (Polish), Português (Portuguese), русский (Russian),
-Español (Spanish), ภาษาไทย (Thai), Türkçe (Turkish), and
-Tiếng Việt (Vietnamese). You can type in the dropdown to filter and quickly
-find a language.
+1. Open the script and click the trash can button.
+2. Type the name of the file, or `Delete` for the bootstrap script, and confirm.
 
-The language that matches your browser's default is indicated with a "(Default)"
-label next to its name. Languages other than English and Korean are provided via
-machine translation. Some UI items may not update their language before the page
-is refreshed.
-
-:::note
-Some translated items may be marked as `__NOT_TRANSLATED__`, which
-indicates the item is not yet translated for that language. Since Backend.AI
-WebUI is open sourced, anyone willing to help improve translations
-can contribute: https://github.com/lablup/backend.ai-webui.
-:::
-
-### Keep login session information while logout
-
-:::note
-This setting is only available in the Electron (desktop) app.
-:::
-
-When enabled, the WebUI app preserves your current login session information
-for the next app launch. If the option is turned off, login information will be
-cleared each time you log out.
-
-### Automatic update check
-
-A notification window pops up when a new WebUI version is detected. It works
-only in an environment where Internet access is available. If the feature is
-automatically disabled, clicking the toggle again will resume update checks.
-
-### Max concurrent file upload limit
-
-Limits the number of files that can be uploaded simultaneously through the
-File Explorer. You can select a value between 2 and 5. The default value is 2.
-
-### Edit bootstrap script
-
-If you want to execute a one-time script just after your compute session
-starts, write down the contents here.
-
-![](images/edit_bootstrap_script.webp)
-
-:::note
-The compute session will remain in the `PREPARING` status until the bootstrap
-script finishes its execution. Since you cannot use the session until it
-is `RUNNING`, if the script contains long-running tasks, it might be
-better to remove them from the bootstrap script and run them in a terminal
-app.
-:::
-
-### Edit user config script
-
-You can write config scripts to replace the default ones in a compute
-session. Files like `.bashrc`, `.tmux.conf.local`, `.vimrc`, etc. can be
-customized. The scripts are saved for each user and can be used when certain
-automation tasks are required. For example, you can modify the `.bashrc`
-script to register your command aliases or specify that certain files are always
-downloaded to a specific location.
-
-Use the drop-down menu at the top to select the type of script you want to write
-(`.bashrc`, `.zshrc`, `.tmux.conf.local`, `.vimrc`, or `.Renviron`) and then
-write the content. Click `Save And Close` to save the script and close the
-dialog, or open the arrow next to it and select `Save Without Close` to save
-while keeping the dialog open. The buttons on the left of the dialog delete the
-script or reset your unsaved changes.
-
-![](images/edit_user_config_script.webp)
+**Reset**, the arrow button next to the trash can, empties the editor after you confirm. It does not bring back the saved script. To get that back, close the dialog without saving.
 
 <a id="experimental-features"></a>
 
-### Experimental features
+## Try experimental features
 
-Access new experimental features early -- these may change or be removed in
-future updates. Each feature is turned on with its **Enabled** checkbox.
+These features are not finished. They can change or disappear. Select one under **Experimental features** in **General** to turn it on.
 
 ![](images/experimental_features.webp)
 
-- **AI Agents**: Adds the **AI Agents** menu to the sidebar.
-- **Import from Hugging Face**: Adds an **Import Hugging Face Model** tab to the
-  dialog opened by the Dashboard's **Start From URL** card, so you can import a
-  model from Hugging Face directly into a model folder. The tab appears only
-  when model deployment is also available in your installation.
-- **Session resource grid view**: Adds a **View mode** toggle -- **Table** or
-  **Grid** -- above the session list on the Sessions page, on the
-  **Sessions** page of the admin console, and on the **Sessions** tab of the **Agent Info** drawer on
-  the Resources page. **Grid** replaces the table with one cell per session,
-  colored by the session's live resource utilization. The toggle appears only
-  while this feature is enabled; for the grid's own controls, see
-  [Session List View](session_page.md#session-list-view-and-refresh).
-- **Session monitor**: Shows the number of sessions you watch in the top bar,
-  on every page. For details, see the [Session monitor](header.md#session-monitor)
-  section.
-- **WebUI Assistant**: Adds a chat panel button to the top bar that guides you
-  through using the WebUI, based on this user manual. The first time you open
-  the panel, you connect it to a chat model deployment or to an
-  OpenAI-compatible endpoint. The chat assistant goes beyond guidance and can
-  act on the WebUI directly. It opens the page you ask for and fills in the
-  session launcher in advance so that you can check it before launching. When
-  it proposes a dashboard layout, it first previews it on the board before
-  anything is actually applied.
+| Feature | What it adds |
+|---|---|
+| **AI Agents** | The **AI Agents** menu, where you chat with a model that has instructions prepared for it |
+| **Import from Hugging Face** | [Bringing in a model from Hugging Face](start_from_url.md#start-from-url), if your server has model serving |
+| **Session resource grid view** | A [grid view of sessions](session_page.md#session-list-view-and-refresh), colored by how busy they are |
+| **Session monitor** | The [number of sessions you watch](header.md#session-monitor) in the top bar |
+| **WebUI Assistant** | A chat that knows this manual, opens pages and fills in the session launcher for you to check. Connect it to a chat model when you first open it. |
 
 <a id="logs-tab"></a>
 
-## Logs
+## Read the log
 
-Displays detailed information of various logs recorded on the client side. Open
-this category to find out more about errors that occurred.
-You can search and filter the logs, and refresh the list. To delete all logs,
-click the **Clear Logs** button at the top right. Sensitive values such as
-passwords and tokens are masked, so you may see `********` in the
-**Request Url** and **Parameters** columns.
+**Logs** lists the requests that the WebUI sent to the server and that the server accepted. Failed requests are not in the list. When something fails in the WebUI, copy the message on the screen for your administrator. Errors inside a session are in [the log of the session](session_page.md#query-compute-session-log).
 
-![](images/user_log.webp)
+The log keeps only recent requests, in this browser. To choose its columns, click the gear button below the table.
 
-:::note
-If you only have one page logged in, clicking the **Refresh** button may not
-seem to work properly. The log is a collection of requests to the server and
-responses from the server, and the page behind this dialog sends none while
-you are reading them. To check that logs are being stacked properly, close the
-dialog, do something on another page, and open **Logs** again.
-:::
-
-Clicking **Clear Logs** opens a confirmation dialog. Type **Clear Logs** into
-the confirmation field to enable the **Delete** button, then click **Delete**.
-
-![=520px](images/clear_logs_confirm.webp)
-
-:::danger
-Clearing the logs is **irreversible** — deleted logs cannot be restored.
-:::
-
-If you want to hide or show certain columns, click the gear icon at the bottom
-right of the table. A dialog will appear where you can select the columns you
-want to see.
-
-![=420px](images/logs_table_setting.webp)
+To empty the log for good, click **Clear Logs** and type `Clear Logs`. On a shared computer, do this before you log out.

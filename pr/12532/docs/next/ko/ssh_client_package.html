@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="이 절에서는 그래픽 사용자 인터페이스(GUI)를 사용할 수 없는 환경에서 연산 세션에 SSH 접속을 설정하는 방법을 설명합니다." />
+  <meta name="description" content="서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/ssh_client_package.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="클라이언트 패키지로 SSH 접속" />
-  <meta property="og:description" content="이 절에서는 그래픽 사용자 인터페이스(GUI)를 사용할 수 없는 환경에서 연산 세션에 SSH 접속을 설정하는 방법을 설명합니다." />
+  <meta property="og:description" content="서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/ssh_client_package.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="클라이언트 패키지로 SSH 접속" />
-  <meta name="twitter:description" content="이 절에서는 그래픽 사용자 인터페이스(GUI)를 사용할 수 없는 환경에서 연산 세션에 SSH 접속을 설정하는 방법을 설명합니다." />
+  <meta name="twitter:description" content="서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클라이언트 패키지로 SSH 접속","inLanguage":"ko","description":"이 절에서는 그래픽 사용자 인터페이스(GUI)를 사용할 수 없는 환경에서 연산 세션에 SSH 접속을 설정하는 방법을 설명합니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"클라이언트 패키지로 SSH 접속","inLanguage":"ko","description":"서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 SSH / SFTP 앱이 더 쉽습니다.","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ko/ssh_client_package.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/ssh_client_package.html" />
   <link rel="alternate" hreflang="en" href="../en/ssh_client_package.html" />
   <link rel="alternate" hreflang="ja" href="../ja/ssh_client_package.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,17 +126,17 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">연산 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">세션 페이지</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">새 세션 시작</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">세션</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">세션에서 앱 사용</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">연산 세션에 대한 SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="연산 세션에 대한 SFTP 연결의 하위 페이지"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP 연결</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="SSH / SFTP 연결의 하위 페이지"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0">
           <li><a class="doc-tree__link" href="./ssh_client_package.html" aria-current="page">클라이언트 패키지로 SSH 접속</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">클러스터 세션</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션 회수</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">유휴 세션</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">나의 실행 환경</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URL로 시작</a></li>
       <li><a class="doc-tree__link" href="./resource_sharing.html">GPU 분할과 스케줄링</a></li>
@@ -154,104 +154,77 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">세션</a></li>
-    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sftp_to_container.html">연산 세션에 대한 SFTP 연결</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sftp_to_container.html">SSH / SFTP 연결</a></li>
     <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">클라이언트 패키지로 SSH 접속</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-ssh_client_package">
 <p><a id="establish-ssh-connection-with-backendai-client-package"></a></p>
-<h1 data-bai-block="0" id="ssh_client_package-backendai-클라이언트-패키지로-ssh-접속-설정">Backend.AI 클라이언트 패키지로 SSH 접속 설정<a class="hash-link" href="#ssh_client_package-backendai-클라이언트-패키지로-ssh-접속-설정" aria-label="Direct link to Backend.AI 클라이언트 패키지로 SSH 접속 설정">#</a></h1>
-<p data-bai-block="1">이 절에서는 그래픽 사용자 인터페이스(GUI)를 사용할 수 없는 환경에서 연산 세션에 SSH 접속을 설정하는 방법을 설명합니다.</p>
-<p data-bai-block="2">일반적으로 연산 세션(컨테이너)을 실행하는 GPU 노드는 외부에서 직접 접근할 수 없습니다. 따라서 연산 세션에 SSH 또는 SFTP 접속을 하려면, 사용자와 세션을 잇는 터널을 생성하는 로컬 proxy를 실행해야 합니다. Backend.AI Client 패키지를 사용하면 이 과정을 비교적 간단하게 설정합니다.</p>
+<h1 data-bai-block="0" id="ssh_client_package-클라이언트-패키지로-ssh-접속하기">클라이언트 패키지로 SSH 접속하기<a class="hash-link" href="#ssh_client_package-클라이언트-패키지로-ssh-접속하기" aria-label="Direct link to 클라이언트 패키지로 SSH 접속하기">#</a></h1>
+<p data-bai-block="1">서버처럼 브라우저가 없는 컴퓨터에서는 Backend.AI의 명령줄 클라이언트로 세션에 접속할 수 있습니다. 브라우저를 쓸 수 있다면 <a href="./sftp_to_container.html#ssh-sftp-container"><strong>SSH / SFTP</strong> 앱</a>이 더 쉽습니다.</p>
 <p><a id="prepare-backendai-client-package"></a></p>
-<h2 data-bai-block="3" id="ssh_client_package-backendai-client-패키지-준비">Backend.AI Client 패키지 준비<a class="hash-link" href="#ssh_client_package-backendai-client-패키지-준비" aria-label="Direct link to Backend.AI Client 패키지 준비">#</a></h2>
-<p><a id="prepare-with-docker-image"></a></p>
-<h3 data-bai-block="4" id="ssh_client_package-docker-이미지로-준비">Docker 이미지로 준비<a class="hash-link" href="#ssh_client_package-docker-이미지로-준비" aria-label="Direct link to Docker 이미지로 준비">#</a></h3>
-<p data-bai-block="5">Backend.AI Client 패키지는 Docker 이미지로 제공됩니다. 다음 명령으로 Docker Hub에서 이미지를 가져옵니다.</p>
-<div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#6A737D"># 특정 버전을 사용하려면 다음 명령으로 이미지를 가져올 수 있습니다:</span></span>
-<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client:</span><span style="color:#E1E4E8">${VERSION}</span></span></code></pre></div>
-<p data-bai-block="7">Backend.AI 서버 버전은 Web UI 우측 상단의 사람 아이콘을 클릭하면 나타나는 &quot;Backend.AI에 대하여&quot; 메뉴에서 확인합니다.</p>
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/check_backend_server_version.webp" alt="" class="doc-image" style="width:350px" loading="lazy" decoding="async" width="700" height="610" /><figcaption>그림 13.1</figcaption></figure>
-</p>
-<p data-bai-block="9">다음 명령으로 Docker 이미지를 실행합니다.</p>
-<div data-bai-block="10" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
-<p data-bai-block="11">컨테이너에서 <code>backend.ai</code> 명령을 사용할 수 있는지 확인합니다. 사용 가능하면 도움말 메시지가 표시됩니다.</p>
-<div data-bai-block="12" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span></span></code></pre></div>
+<h2 data-bai-block="2" id="ssh_client_package-클라이언트-설치하기">클라이언트 설치하기<a class="hash-link" href="#ssh_client_package-클라이언트-설치하기" aria-label="Direct link to 클라이언트 설치하기">#</a></h2>
+<p data-bai-block="3">클라이언트의 버전은 서버의 버전과 같아야 합니다. 서버 버전은 WebUI 오른쪽 위의 내 이름을 클릭하고 <strong>Backend.AI에 대하여</strong>를 클릭하면 나옵니다. Web UI 버전이 아니라 <strong>Backend.AI Cluster</strong> 뒤의 번호입니다.</p>
 <p><a id="prepare-directly-from-host-with-a-python-virtual-environment"></a></p>
-<h3 data-bai-block="13" id="ssh_client_package-python-가상-환경으로-호스트에서-직접-준비">Python 가상 환경으로 호스트에서 직접 준비<a class="hash-link" href="#ssh_client_package-python-가상-환경으로-호스트에서-직접-준비" aria-label="Direct link to Python 가상 환경으로 호스트에서 직접 준비">#</a></h3>
-<p data-bai-block="14">Docker를 사용할 수 없거나 사용하지 않으려면 Backend.AI Client 패키지를 호스트 머신에 직접 설치합니다. 사전 요구 사항은 다음과 같습니다.</p>
-<ul>
-<li data-bai-block="15">필요한 Python 버전은 Backend.AI Client 버전에 따라 다를 수 있습니다. 호환성 매트릭스는 다음에서 확인하세요: <a href="https://github.com/lablup/backend.ai#python-version-compatibility">https://github.com/lablup/backend.ai#python-version-compatibility</a>.</li>
-<li data-bai-block="16"><code>clang</code> 컴파일러가 필요할 수 있습니다.</li>
-<li data-bai-block="17"><code>indygreg</code> Python 바이너리를 사용하는 경우 <code>zstd</code> 패키지가 필요할 수 있습니다.</li>
-</ul>
-<p data-bai-block="18">패키지 설치에는 Python 가상 환경을 사용하는 것이 좋습니다. 한 가지 방법은 <code>indygreg</code> 리포지토리의 정적으로 빌드된 Python 바이너리를 사용하는 것입니다. 다음 페이지에서 로컬 머신 아키텍처에 맞는 바이너리를 다운로드하고 압축을 해제합니다.</p>
-<ul>
-<li data-bai-block="19"><p><a href="https://github.com/indygreg/python-build-standalone/releases">https://github.com/indygreg/python-build-standalone/releases</a></p>
-</li>
-<li data-bai-block="20"><p>일반적인 x86 기반 Ubuntu 환경을 사용하는 경우, 다음과 같이 다운로드하고 압축을 해제합니다:</p>
-<div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> wget</span><span style="color:#9ECBFF"> https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst</span></span>
-<span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> tar</span><span style="color:#79B8FF"> -I</span><span style="color:#9ECBFF"> unzstd</span><span style="color:#79B8FF"> -xvf</span><span style="color:#79B8FF"> *</span><span style="color:#9ECBFF">.tar.zst</span></span></code></pre></div>
-</li>
-</ul>
-<p data-bai-block="22">바이너리 압축을 해제하면 현재 디렉토리 아래에 <code>python</code> 디렉토리가 생성됩니다. 다음 명령으로 다운로드한 Python 버전을 확인합니다.</p>
-<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">./python/install/bin/python3</span><span style="color:#79B8FF"> -V</span></span>
-<span class="line output-line">Python 3.11.8</span></code></pre></div>
-<p data-bai-block="24">시스템의 다른 Python 환경에 영향을 주지 않도록 별도의 Python 가상 환경을 생성하는 것이 좋습니다. 다음 명령을 실행하면 <code>.venv</code> 디렉토리 아래에 Python 가상 환경이 생성됩니다.</p>
-<div data-bai-block="25" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">./python/install/bin/python3</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span></code></pre></div>
-<p data-bai-block="26">가상 환경을 활성화합니다. 새 가상 환경이 활성화되었으므로 <code>pip list</code> 명령을 실행하면 <code>pip</code>과 <code>setuptools</code> 패키지만 설치되어 있는 것을 확인할 수 있습니다.</p>
-<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
-<span class="line output-line">(.venv) $ pip list</span>
-<span class="line output-line">Package    Version</span>
-<span class="line output-line">---------- -------</span>
-<span class="line output-line">pip        24.0</span>
-<span class="line output-line">setuptools 65.5.0</span></code></pre></div>
-<p data-bai-block="28">이제 Backend.AI Client 패키지를 설치합니다. 서버 버전에 맞는 클라이언트 패키지를 설치합니다. 여기서는 버전이 23.09라고 가정합니다. <code>netifaces</code> 패키지와 관련된 설치 오류가 발생하면 <code>pip</code>과 <code>setuptools</code>의 버전을 낮춰야 할 수 있습니다. <code>backend.ai</code> 명령을 사용할 수 있는지 확인합니다.</p>
-<div data-bai-block="29" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> pip==</span><span style="color:#79B8FF">24.0</span><span style="color:#E1E4E8"> &#x26;&#x26; </span><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> setuptools==</span><span style="color:#79B8FF">65.5.0</span></span>
-<span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> backend.ai-client~=</span><span style="color:#79B8FF">23.09</span></span>
-<span class="line"><span style="color:#E1E4E8">(</span><span style="color:#B392F0">.venv</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> backend.ai</span></span></code></pre></div>
+<h3 data-bai-block="4" id="ssh_client_package-pip로-설치하기">pip로 설치하기<a class="hash-link" href="#ssh_client_package-pip로-설치하기" aria-label="Direct link to pip로 설치하기">#</a></h3>
+<p data-bai-block="5">최신 클라이언트에는 Python 3.13이 필요합니다. 더 높은 Python 버전에서는 아직 쓸 수 없습니다. 클라이언트의 다른 버전은 <a href="https://client-py.docs.backend.ai">클라이언트 문서</a>에서 확인하세요. 서버가 최신이 아니면 아래의 <code>python3.13</code>을 서버 버전의 클라이언트에 필요한 Python 버전으로 바꿉니다.</p>
+<div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;서버 버전>"</span></span>
+<span class="line"><span style="color:#B392F0">python3.13</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span>
+<span class="line"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> .venv/bin/activate</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> pip</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> "backend.ai-client==${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span></span>
+<span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#79B8FF"> --help</span></span></code></pre></div>
+<p data-bai-block="7">관리자가 끄지 않았다면 WebUI의 사용자 메뉴에 <strong>다운로드</strong>가 있습니다. <strong>CLI</strong> 탭에 서버 버전이 채워진 설치 명령이 나옵니다. 그 아래의 <code>export</code> 줄은 액세스 키로 로그인하는 방법이므로, 이 페이지의 순서를 따를 때는 빼세요.</p>
+<p data-bai-block="8">이 탭에서 Python 없이 쓸 수 있는 실행 파일도 내려받을 수 있습니다. Linux용과 Apple 실리콘 Mac용이 있습니다. 보통 최신 버전이므로 서버 버전과 맞는지 확인하세요. 내려받은 파일에 <code>chmod +x</code>로 실행 권한을 주고, <code>backend.ai</code> 대신 그 파일을 실행합니다.</p>
+<p><a id="prepare-with-docker-image"></a></p>
+<h3 data-bai-block="9" id="ssh_client_package-docker로-실행하기">Docker로 실행하기<a class="hash-link" href="#ssh_client_package-docker로-실행하기" aria-label="Direct link to Docker로 실행하기">#</a></h3>
+<p data-bai-block="10">보통은 <a href="#prepare-directly-from-host-with-a-python-virtual-environment">클라이언트를 pip로 설치</a>하세요. 이 이미지는 일부 버전에만 있습니다. Docker에서 이미지를 찾을 수 없다고 나오면 pip로 설치합니다.</p>
+<div data-bai-block="11" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> VERSION</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;서버 버전>"</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> "lablup/backend.ai-client:${</span><span style="color:#E1E4E8">VERSION</span><span style="color:#9ECBFF">}"</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
+<p data-bai-block="12">아래 순서는 컨테이너 안에서 따라 합니다. 컨테이너에서 나오면 컨테이너와 그 안의 파일이 삭제됩니다. 컨테이너 안에 연 포트에는 접속할 수 없으므로, <a href="#use-your-own-ssh-and-scp-commands">SSH와 SCP 명령을 직접 쓰려면</a> 클라이언트를 pip로 설치하세요.</p>
 <p><a id="setting-up-server-connection-for-cli"></a></p>
-<h2 data-bai-block="30" id="ssh_client_package-cli-서버-접속-설정">CLI 서버 접속 설정<a class="hash-link" href="#ssh_client_package-cli-서버-접속-설정" aria-label="Direct link to CLI 서버 접속 설정">#</a></h2>
-<p data-bai-block="31"><code>.env</code> 파일을 생성하고 다음 내용을 추가합니다. <code>webserver-url</code>에는 브라우저에서 Web UI 서비스에 접속할 때 사용하는 동일한 주소를 입력합니다.</p>
-<div data-bai-block="32" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
-<span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT</span><span style="color:#F97583">=&#x3C;</span><span style="color:#9ECBFF">webserver-url</span><span style="color:#F97583">></span></span></code></pre></div>
-<p data-bai-block="33">다음 CLI 명령을 실행하여 서버에 접속합니다. 브라우저에서 로그인할 때 사용하는 이메일과 비밀번호를 입력합니다. 정상적으로 완료되면 <code>Login succeeded</code> 메시지가 표시됩니다.</p>
-<div data-bai-block="34" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
-<span class="line output-line">User ID: myuser@test.com</span>
+<h2 data-bai-block="13" id="ssh_client_package-로그인하기">로그인하기<a class="hash-link" href="#ssh_client_package-로그인하기" aria-label="Direct link to 로그인하기">#</a></h2>
+<ol>
+<li data-bai-block="14"><p>클라이언트를 실행할 폴더에 <code>.env</code> 파일을 만듭니다. 주소는 브라우저에서 WebUI를 열 때 쓰는 주소이며, <code>https://webui.example.com</code>처럼 뒤의 경로는 뺍니다.</p>
+<div data-bai-block="15" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT_TYPE</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">session</span></span>
+<span class="line"><span style="color:#E1E4E8">BACKEND_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;WebUI 주소>"</span></span></code></pre></div>
+</li>
+<li data-bai-block="16"><p>WebUI에서 쓰는 이메일 주소와 비밀번호로 로그인합니다.</p>
+<div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> login</span></span>
+<span class="line output-line">User ID: user@example.com</span>
 <span class="line output-line">Password:</span>
 <span class="line output-line">✓ Login succeeded.</span></code></pre></div>
+</li>
+</ol>
 <p><a id="sshscp-connection-to-computation-session"></a></p>
-<h2 data-bai-block="35" id="ssh_client_package-연산-세션에-sshscp-접속">연산 세션에 SSH/SCP 접속<a class="hash-link" href="#ssh_client_package-연산-세션에-sshscp-접속" aria-label="Direct link to 연산 세션에 SSH/SCP 접속">#</a></h2>
-<p data-bai-block="36">브라우저에서 데이터를 복사할 폴더를 마운트하여 연산 세션을 생성합니다. CLI로도 세션을 생성할 수 있지만, 편의를 위해 브라우저에서 생성했다고 가정합니다. 생성된 연산 세션의 이름을 기억해 둡니다. 여기서는 <code>ibnFmWim-session</code>이라고 가정합니다.</p>
-<p data-bai-block="37">단순히 SSH 접속만 하려면 다음 명령을 실행합니다.</p>
-<div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> ibnFmWim-session</span></span>
-<span class="line output-line">∙ running a temporary sshd proxy at localhost:9922 ...</span>
-<span class="line output-line">work@main1[ibnFmWim-session]:~$</span></code></pre></div>
-<p data-bai-block="39">본인의 SSH 개인 키로 ssh 명령을 직접 실행하려면, 먼저 다음 명령을 실행하여 로컬 머신에서 연산 세션으로 가는 연결을 중계하는 로컬 proxy 서비스를 시작해야 합니다. <code>-b</code> 옵션으로 로컬 머신에서 사용할 포트(9922)를 지정합니다.</p>
-<div data-bai-block="40" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> ibnFmWim-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span>
-<span class="line output-line">∙ A local proxy to the application &quot;sshd&quot; provided by the session &quot;ibnFmWim-session&quot; is available at:</span>
-<span class="line output-line">tcp://127.0.0.1:9922</span></code></pre></div>
-<p data-bai-block="41">로컬 머신에서 다른 터미널 창을 엽니다. <a href="./my_account.html#user-ssh-keypair-management">SSH 키페어 관리</a>에 등록한 키페어의 개인 키로 다음과 같이 SSH 접속합니다. 로컬 proxy를 포트 9922에서 실행했으므로, 접속 주소는 127.0.0.1, 포트는 9922로 설정합니다. 접속 사용자 계정은 <code>work</code>을 사용합니다.</p>
-<div data-bai-block="42" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">work@127.0.0.1</span></span>
-<span class="line output-line">Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.</span>
-<span class="line output-line">work@</span></code></pre></div>
-<p data-bai-block="43">마찬가지로 <code>scp</code> 명령으로 파일을 복사합니다. 이 경우 세션이 종료된 후에도 파일을 보존하려면 연산 세션 내의 마운트된 폴더에 파일을 복사해야 합니다.</p>
-<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">-P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span>
-<span class="line output-line">Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.</span>
-<span class="line output-line">test_file.xlsx</span></code></pre></div>
-<p data-bai-block="45">모든 작업이 완료되면 첫 번째 터미널에서 <code>Ctrl-C</code>를 눌러 로컬 proxy 서비스를 종료합니다.</p>
+<h2 data-bai-block="18" id="ssh_client_package-세션에-접속하기">세션에 접속하기<a class="hash-link" href="#ssh_client_package-세션에-접속하기" aria-label="Direct link to 세션에 접속하기">#</a></h2>
+<p data-bai-block="19">실행 중인 세션의 이름이 필요합니다. 이름은 <strong>세션</strong> 페이지에서 확인합니다. 아래 예에서는 <code>my-session</code>입니다. 복사한 파일을 남기려면 <a href="./sessions_all.html#data-and-storage">폴더를 마운트</a>한 세션을 쓰세요.</p>
+<p data-bai-block="20">세션의 셸을 열려면 다음 명령을 실행합니다. 키를 등록하지 않아도 접속됩니다.</p>
+<div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span></span></code></pre></div>
+<p data-bai-block="22"><a href="./my_account.html#user-ssh-keypair-management">사용자 설정</a>에 공개 키를 등록했다면 개인 키의 경로를 덧붙입니다.</p>
+<div data-bai-block="23" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> ssh</span><span style="color:#9ECBFF"> my-session</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span></span></code></pre></div>
+<p><a id="use-your-own-ssh-and-scp-commands"></a></p>
+<h3 data-bai-block="24" id="ssh_client_package-ssh와-scp-명령을-직접-쓰기">SSH와 SCP 명령을 직접 쓰기<a class="hash-link" href="#ssh_client_package-ssh와-scp-명령을-직접-쓰기" aria-label="Direct link to SSH와 SCP 명령을 직접 쓰기">#</a></h3>
+<p data-bai-block="25">개인 키는 <a href="./my_account.html#user-ssh-keypair-management">사용자 설정</a>에 등록한 공개 키와 짝이어야 합니다. 키는 세션을 시작하기 전에 등록해야 합니다.</p>
+<ol>
+<li data-bai-block="26"><p>내 컴퓨터의 9922번 포트를 세션에 연결하고, 명령을 실행한 채로 둡니다.</p>
+<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">backend.ai</span><span style="color:#9ECBFF"> app</span><span style="color:#9ECBFF"> my-session</span><span style="color:#9ECBFF"> sshd</span><span style="color:#79B8FF"> -b</span><span style="color:#79B8FF"> 9922</span></span></code></pre></div>
+</li>
+<li data-bai-block="28"><p>다른 터미널에서 <code>work</code> 사용자로 그 포트에 접속합니다.</p>
+<div data-bai-block="29" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  work@127.0.0.1</span></span></code></pre></div>
+</li>
+<li data-bai-block="30"><p>마운트한 폴더로 파일을 복사하려면 같은 포트로 <code>scp</code>를 실행합니다. <code>myfolder</code>는 폴더의 이름으로 바꿉니다.</p>
+<div data-bai-block="31" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">scp</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -P</span><span style="color:#79B8FF"> 9922</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  test_file.xlsx</span><span style="color:#9ECBFF"> work@127.0.0.1:/home/work/myfolder/</span></span></code></pre></div>
+</li>
+<li data-bai-block="32"><p>다 쓰면 첫 번째 터미널에서 <code>Ctrl+C</code>를 눌러 연결을 닫습니다.</p>
+</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -262,7 +235,7 @@
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./sftp_to_container.html">
         <div class="pagination-nav__sublabel">이전</div>
-        <div class="pagination-nav__label">&laquo; 연산 세션에 대한 SFTP 연결</div>
+        <div class="pagination-nav__label">&laquo; SSH / SFTP 연결</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./cluster_session.html">
         <div class="pagination-nav__sublabel">다음</div>
@@ -275,11 +248,12 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-backendai-client-%ED%8C%A8%ED%82%A4%EC%A7%80-%EC%A4%80%EB%B9%84" data-toc-target="ssh_client_package-backendai-client-패키지-준비">Backend.AI Client 패키지 준비</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-docker-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%A4%80%EB%B9%84" data-toc-target="ssh_client_package-docker-이미지로-준비">Docker 이미지로 준비</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-python-%EA%B0%80%EC%83%81-%ED%99%98%EA%B2%BD%EC%9C%BC%EB%A1%9C-%ED%98%B8%EC%8A%A4%ED%8A%B8%EC%97%90%EC%84%9C-%EC%A7%81%EC%A0%91-%EC%A4%80%EB%B9%84" data-toc-target="ssh_client_package-python-가상-환경으로-호스트에서-직접-준비">Python 가상 환경으로 호스트에서 직접 준비</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-cli-%EC%84%9C%EB%B2%84-%EC%A0%91%EC%86%8D-%EC%84%A4%EC%A0%95" data-toc-target="ssh_client_package-cli-서버-접속-설정">CLI 서버 접속 설정</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%EC%97%B0%EC%82%B0-%EC%84%B8%EC%85%98%EC%97%90-sshscp-%EC%A0%91%EC%86%8D" data-toc-target="ssh_client_package-연산-세션에-sshscp-접속">연산 세션에 SSH/SCP 접속</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%ED%81%B4%EB%9D%BC%EC%9D%B4%EC%96%B8%ED%8A%B8-%EC%84%A4%EC%B9%98%ED%95%98%EA%B8%B0" data-toc-target="ssh_client_package-클라이언트-설치하기">클라이언트 설치하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-pip%EB%A1%9C-%EC%84%A4%EC%B9%98%ED%95%98%EA%B8%B0" data-toc-target="ssh_client_package-pip로-설치하기">pip로 설치하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-docker%EB%A1%9C-%EC%8B%A4%ED%96%89%ED%95%98%EA%B8%B0" data-toc-target="ssh_client_package-docker로-실행하기">Docker로 실행하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%EB%A1%9C%EA%B7%B8%EC%9D%B8%ED%95%98%EA%B8%B0" data-toc-target="ssh_client_package-로그인하기">로그인하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#ssh_client_package-%EC%84%B8%EC%85%98%EC%97%90-%EC%A0%91%EC%86%8D%ED%95%98%EA%B8%B0" data-toc-target="ssh_client_package-세션에-접속하기">세션에 접속하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#ssh_client_package-ssh%EC%99%80-scp-%EB%AA%85%EB%A0%B9%EC%9D%84-%EC%A7%81%EC%A0%91-%EC%93%B0%EA%B8%B0" data-toc-target="ssh_client_package-ssh와-scp-명령을-직접-쓰기">SSH와 SCP 명령을 직접 쓰기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

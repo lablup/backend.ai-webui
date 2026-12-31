@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="배포 상태가 준비됨이 되면 배포 목록에서 해당 배포 이름을 클릭하여 배포 상세 페이지를 엽니다. 기본 정보 카드에서 엔드포인트 URL을 확인할 수 있습니다. 외부에 공개가 활성화된 경우 최종 사용자는 토큰 없이 배포에 접근할 수 있습니다." />
+  <meta name="description" content="앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/deployment_access.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="배포한 모델 호출" />
-  <meta property="og:description" content="배포 상태가 준비됨이 되면 배포 목록에서 해당 배포 이름을 클릭하여 배포 상세 페이지를 엽니다. 기본 정보 카드에서 엔드포인트 URL을 확인할 수 있습니다. 외부에 공개가 활성화된 경우 최종 사용자는 토큰 없이 배포에 접근할 수 있습니다." />
+  <meta property="og:description" content="앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/deployment_access.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="배포한 모델 호출" />
-  <meta name="twitter:description" content="배포 상태가 준비됨이 되면 배포 목록에서 해당 배포 이름을 클릭하여 배포 상세 페이지를 엽니다. 기본 정보 카드에서 엔드포인트 URL을 확인할 수 있습니다. 외부에 공개가 활성화된 경우 최종 사용자는 토큰 없이 배포에 접근할 수 있습니다." />
+  <meta name="twitter:description" content="앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포한 모델 호출","inLanguage":"ko","description":"배포 상태가 준비됨이 되면 배포 목록에서 해당 배포 이름을 클릭하여 배포 상세 페이지를 엽니다. 기본 정보 카드에서 엔드포인트 URL을 확인할 수 있습니다. 외부에 공개가 활성화된 경우 최종 사용자는 토큰 없이 배포에 접근할 수 있습니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포한 모델 호출","inLanguage":"ko","description":"앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -153,109 +153,71 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-deployment_access">
-<h1 data-bai-block="0" id="deployment_access-배포한-모델-호출">배포한 모델 호출<a class="hash-link" href="#deployment_access-배포한-모델-호출" aria-label="Direct link to 배포한 모델 호출">#</a></h1>
-<p><a id="generating-tokens"></a></p>
-<h2 data-bai-block="1" id="deployment_access-토큰-생성">토큰 생성<a class="hash-link" href="#deployment_access-토큰-생성" aria-label="Direct link to 토큰 생성">#</a></h2>
-<p data-bai-block="2">배포 상태가 <strong>준비됨</strong>이 되면 배포 목록에서 해당 배포 이름을 클릭하여 배포 상세 페이지를 엽니다. <strong>기본 정보</strong> 카드에서 <strong>엔드포인트 URL</strong>을 확인할 수 있습니다. <strong>외부에 공개</strong>가 활성화된 경우 최종 사용자는 토큰 없이 배포에 접근할 수 있습니다. 비활성화된 경우 아래 설명에 따라 토큰을 생성하세요.</p>
-<p data-bai-block="3">액세스 토큰은 배포 상세 페이지 하단의 <strong>액세스 토큰</strong> 카드에서 관리합니다. 카드 제목 옆의 ⓘ 아이콘에 마우스를 올리면 <em>&quot;이 배포의 엔드포인트에 API 요청을 인증하기 위한 액세스 토큰을 관리합니다.&quot;</em> 라는 설명이 표시됩니다.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/generate_token.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="458" /><figcaption>그림 30.1</figcaption></figure>
-</p>
-<h3 data-bai-block="5" id="deployment_access-액세스-토큰-생성">액세스 토큰 생성<a class="hash-link" href="#deployment_access-액세스-토큰-생성" aria-label="Direct link to 액세스 토큰 생성">#</a></h3>
+<p><a id="accessing-your-deployment"></a></p>
+<h1 data-bai-block="0" id="deployment_access-배포한-모델-호출하기">배포한 모델 호출하기<a class="hash-link" href="#deployment_access-배포한-모델-호출하기" aria-label="Direct link to 배포한 모델 호출하기">#</a></h1>
+<p data-bai-block="1">앱이나 스크립트에서 모델을 사용하려면 엔드포인트 URL이 필요합니다. 비공개 배포라면 액세스 토큰도 있어야 합니다. 둘 다 배포의 상세 페이지에 있습니다. <strong>배포</strong> 페이지에서 배포 이름을 클릭하면 열립니다.</p>
+<p data-bai-block="2">이 페이지에서 토큰은 배포 소유자만 만들고 삭제할 수 있습니다. 다른 사용자의 비공개 배포를 쓰려면 소유자에게 엔드포인트 URL과 토큰을 받습니다.</p>
+<p><a id="generating-tokens"></a>
+<a id="creating-an-access-token"></a></p>
+<h2 data-bai-block="3" id="deployment_access-액세스-토큰-만들기">액세스 토큰 만들기<a class="hash-link" href="#deployment_access-액세스-토큰-만들기" aria-label="Direct link to 액세스 토큰 만들기">#</a></h2>
+<p data-bai-block="4">배포의 상세 페이지에서 <strong>공개 범위</strong>가 <strong>공개</strong>이면 토큰이 필요 없습니다. 바로 <a href="#making-api-requests">요청을 보냅니다</a>.</p>
 <ol>
-<li data-bai-block="6">카드 헤더의 <code>액세스 토큰 생성</code> 버튼을 클릭합니다. 페이지 상단의 <strong>비공개 배포</strong> 배너에 있는 <strong>액세스 토큰 추가</strong> 버튼을 클릭해도 동일한 대화 상자가 열립니다.</li>
-<li data-bai-block="7">토큰의 <strong>만료일</strong>을 선택합니다.<ul>
-<li data-bai-block="8"><code>7일</code>, <code>30일</code>, <code>90일</code>: 지금부터 해당 일수 뒤에 만료됩니다. 기본값은 <code>7일</code>입니다.</li>
-<li data-bai-block="9"><strong>만료일 직접 설정</strong>: 날짜·시간 선택기가 나타나 만료 시점을 직접 지정할 수 있습니다. 지정한 시점은 현재보다 미래여야 합니다.</li>
-<li data-bai-block="10"><strong>만료 없음</strong>: 만료일을 먼 미래 날짜(<code>2099년 12월 31일</code>)로 설정하여 사실상 만료되지 않는 토큰을 생성합니다. 이후 토큰 대화 상자, 액세스 토큰 목록, 채팅 토큰 선택기에는 &quot;만료 없음&quot;이라는 문구 대신 이 날짜가 표시됩니다.</li>
-</ul>
-</li>
-<li data-bai-block="11"><code>액세스 토큰 생성</code>을 클릭하여 토큰을 발급합니다.</li>
+<li data-bai-block="5">배포의 상세 페이지에 있는 <strong>액세스 토큰</strong> 카드에서 <strong>액세스 토큰 생성</strong>을 클릭합니다.</li>
+<li data-bai-block="6"><strong>만료일</strong>에서 토큰을 사용할 기간을 고릅니다. 처음에는 <strong>7일</strong>입니다. <strong>만료일 직접 설정</strong>을 고르면 날짜와 시각을 정합니다.</li>
+<li data-bai-block="7"><strong>액세스 토큰 생성</strong>을 클릭합니다.</li>
+<li data-bai-block="8"><strong>토큰</strong> 창에서 토큰을 복사합니다. 나중에 목록에서 복사해도 됩니다.</li>
 </ol>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>그림 30.2</figcaption></figure>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>그림 30.1</figcaption></figure>
 </p>
-<blockquote>
-<p data-bai-block="13">매니저가 아직 네트워크 엔드포인트를 발급하지 않았다면 <code>액세스 토큰 생성</code> 버튼은 비활성화되며, 툴팁에 <em>&quot;아직 네트워크 엔드포인트가 발급되지 않았습니다.&quot;</em> 라고 표시됩니다. 본인이 소유하지 않은 배포에서는 <em>&quot;배포 소유자만 액세스 토큰을 관리할 수 있습니다.&quot;</em>, 중지 중이거나 더 이상 활성 상태가 아닌 배포에서는 <em>&quot;배포가 중지 중이거나 더 이상 활성 상태가 아닙니다.&quot;</em> 라고 표시되며 버튼이 비활성화됩니다. 이 두 조건에서는 토큰 삭제도 비활성화됩니다.</p>
-</blockquote>
-<p data-bai-block="14">토큰이 발급되면 <strong>토큰</strong> 대화 상자가 열려 토큰 값과 복사 버튼, 그리고 선택한 만료일을 한 번 보여줍니다. 이 대화 상자에서 토큰을 복사하거나, 이후 목록에서 복사할 수 있습니다.</p>
-<h3 data-bai-block="15" id="deployment_access-액세스-토큰-목록">액세스 토큰 목록<a class="hash-link" href="#deployment_access-액세스-토큰-목록" aria-label="Direct link to 액세스 토큰 목록">#</a></h3>
-<p data-bai-block="16">카드에는 이 배포에 발급된 모든 액세스 토큰이 기본적으로 최신순으로 표시됩니다.</p>
-<ul>
-<li data-bai-block="17"><strong>토큰</strong>: 토큰 값입니다. 축약되어 표시되며 복사 버튼도 함께 있습니다. 같은 셀의 삭제 아이콘으로 토큰을 삭제할 수 있습니다.</li>
-<li data-bai-block="18"><strong>생성일</strong>: 토큰이 발급된 시점입니다.</li>
-<li data-bai-block="19"><strong>만료일</strong>: 토큰이 만료되는 시점입니다. <strong>만료 없음</strong>으로 생성한 토큰은 <code>2099년 12월 31일</code>로 표시됩니다.</li>
-</ul>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/generated_token_copy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="384" /><figcaption>그림 30.3</figcaption></figure>
-</p>
-<p data-bai-block="21">토큰은 <code>Authorization</code> 요청 헤더로 전달합니다.</p>
-<table>
-<thead>
-<tr data-bai-block="22">
-<th>Key</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody><tr data-bai-block="23">
-<td>Content-Type</td>
-<td>application/json</td>
-</tr>
-<tr data-bai-block="24">
-<td>Authorization</td>
-<td>BackendAI <code>&lt;token&gt;</code></td>
-</tr>
-</tbody></table>
-<h3 data-bai-block="25" id="deployment_access-액세스-토큰-삭제">액세스 토큰 삭제<a class="hash-link" href="#deployment_access-액세스-토큰-삭제" aria-label="Direct link to 액세스 토큰 삭제">#</a></h3>
-<p data-bai-block="26">토큰 행의 삭제 아이콘을 클릭합니다. <strong>액세스 토큰 삭제</strong> 대화 상자가 열리면 확인을 위해 <code>삭제</code>를 입력해야 하며, 입력한 값이 일치할 때까지 확인 버튼은 비활성화됩니다.</p>
+<p data-bai-block="10">토큰이 있는 사람은 토큰이 만료되거나 삭제될 때까지 누구나 배포를 사용할 수 있습니다. 앱마다 토큰을 따로 만들면 한 토큰을 삭제해도 다른 앱은 멈추지 않습니다.</p>
+<p data-bai-block="11"><strong>만료 없음</strong>으로 만든 토큰은 목록에 2099년 말의 날짜로 나옵니다.</p>
+<p data-bai-block="12">배포에 아직 엔드포인트 URL이 없거나, 배포가 중지 중이거나 중지되었으면 <strong>액세스 토큰 생성</strong>이 비활성화됩니다.</p>
+<p><a id="making-api-requests"></a></p>
+<h2 data-bai-block="13" id="deployment_access-요청-보내기">요청 보내기<a class="hash-link" href="#deployment_access-요청-보내기" aria-label="Direct link to 요청 보내기">#</a></h2>
+<ol>
+<li data-bai-block="14"><p>배포의 상세 페이지에 <strong>배포가 준비되었습니다.</strong> 배너가 있는지 확인합니다.</p>
+</li>
+<li data-bai-block="15"><p><strong>기본 정보</strong> 카드에서 <strong>엔드포인트 URL</strong>을 복사합니다.</p>
+</li>
+<li data-bai-block="16"><p>토큰을 <code>Authorization</code> 헤더에 넣어 요청을 보냅니다. 다음은 vLLM과 SGLang에서 모델 이름을 받아 오는 예입니다. 엔드포인트 URL 끝에 <code>/</code>가 있으면 빼고 넣습니다.</p>
+<div data-bai-block="17" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;endpoint URL without a slash at the end>"</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">/v1/models"</span></span></code></pre></div>
+</li>
+<li data-bai-block="18"><p>모델에 질문을 보냅니다. <code>&lt;model name&gt;</code> 자리에는 앞에서 받은 이름을 넣습니다.</p>
+<div data-bai-block="19" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"model": "&#x3C;model name>", "messages": [{"role": "user", "content": "Hello"}]}'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">/v1/chat/completions"</span></span></code></pre></div>
+</li>
+</ol>
+<p data-bai-block="20"><code>Bearer</code> 대신 <code>BackendAI</code>를 써도 됩니다. 공개 배포라면 <code>Authorization</code> 헤더를 뺍니다.</p>
+<p data-bai-block="21">다른 프로그램은 엔드포인트 URL 뒤에 붙는 경로가 다릅니다. 어떤 프로그램인지 <strong>현재 리비전</strong> 탭의 <strong>런타임</strong>에서 보고, 경로는 그 프로그램의 문서에서 확인합니다.</p>
+<p data-bai-block="22">응답이 <code>401</code>이면 토큰이 거부된 것입니다. 토큰을 빠짐없이 복사했는지, 만료되거나 삭제되지 않았는지 확인합니다. <code>403</code>이면 요청을 보낸 IP 주소가 허용되지 않은 것이므로 관리자에게 문의하세요.</p>
+<p data-bai-block="23">주소가 전혀 응답하지 않으면 네트워크부터 확인합니다. 요청을 보내는 쪽에서 이 주소에 접속할 수 있어야 하는데, 폐쇄망 밖에서는 접속하지 못할 수 있습니다.</p>
+<p><a id="llm-chat-test"></a></p>
+<h2 data-bai-block="24" id="deployment_access-채팅에서-언어-모델-시험하기">채팅에서 언어 모델 시험하기<a class="hash-link" href="#deployment_access-채팅에서-언어-모델-시험하기" aria-label="Direct link to 채팅에서 언어 모델 시험하기">#</a></h2>
+<ol>
+<li data-bai-block="25">배포의 상세 페이지에 <strong>배포가 준비되었습니다.</strong> 배너가 나올 때까지 기다립니다.</li>
+<li data-bai-block="26"><strong>채팅으로 테스트하기</strong>를 클릭합니다. 모델이 선택된 <strong>채팅</strong> 페이지가 열립니다.</li>
+</ol>
+<p><a id="choosing-a-token-on-the-chat-page"></a></p>
+<p data-bai-block="27">비공개 배포라면 먼저 <a href="#creating-an-access-token">토큰을 만듭니다</a>. 유효한 토큰 중 가장 최근에 만든 것이 자동으로 쓰입니다. 이 토큰으로 모델에 연결하지 못하면 <a href="./chat.html#model-connection-settings">채팅에 나타나는 입력 양식</a>에서 다른 토큰을 고릅니다.</p>
+<p><a id="deleting-an-access-token"></a></p>
+<h2 data-bai-block="28" id="deployment_access-액세스-토큰-삭제하기">액세스 토큰 삭제하기<a class="hash-link" href="#deployment_access-액세스-토큰-삭제하기" aria-label="Direct link to 액세스 토큰 삭제하기">#</a></h2>
 <div class="admonition admonition-danger">
-<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div data-bai-block="29" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="28">액세스 토큰 삭제는 <strong>되돌릴 수 없으며</strong> 즉시 적용됩니다. 해당 토큰을 계속 사용하는 클라이언트는 인증에 실패하게 됩니다.</p>
+<p data-bai-block="30">토큰을 삭제하면 그 토큰을 쓰던 앱의 요청이 바로 거부됩니다. 되돌릴 수 없습니다.</p>
 </div></div>
 
 
-<h2 data-bai-block="29" id="deployment_access-배포에-접근하기">배포에 접근하기<a class="hash-link" href="#deployment_access-배포에-접근하기" aria-label="Direct link to 배포에 접근하기">#</a></h2>
-<h3 data-bai-block="30" id="deployment_access-api-요청-보내기">API 요청 보내기<a class="hash-link" href="#deployment_access-api-요청-보내기" aria-label="Direct link to API 요청 보내기">#</a></h3>
-<p data-bai-block="31">배포에 접근할 수 있도록 배포 URL을 최종 사용자와 공유합니다. <strong>외부에 공개</strong>가 활성화된 경우 배포 상세 페이지의 <strong>엔드포인트 URL</strong>을 그대로 공유할 수 있습니다. 비공개 배포의 경우 URL과 액세스 토큰을 함께 공유합니다.</p>
-<p data-bai-block="32">다음은 <code>curl</code> 명령을 사용하여 배포가 정상 응답하는지 확인하는 간단한 예시입니다:</p>
-<div data-bai-block="33" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
-<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;model-service-endpoint>"</span></span>
-<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> GET</span><span style="color:#79B8FF"> \</span></span>
-<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Authorization: BackendAI </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
-<span class="line"><span style="color:#9ECBFF">  "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
-<div class="admonition admonition-warning">
-<div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
-<div class="admonition-content">
-
-<p data-bai-block="35">기본적으로, 엔드 유저는 엔드포인트에 액세스할 수 있는
-네트워크에 있어야 합니다. 서비스가 폐쇄된 네트워크에서 생성된 경우,
-해당 폐쇄된 네트워크 내에서 액세스할 수 있는 엔드
-유저만 서비스에 액세스할 수 있습니다.</p>
-</div></div>
-
-
-<h3 data-bai-block="36" id="deployment_access-llm-채팅-테스트">LLM 채팅 테스트<a class="hash-link" href="#deployment_access-llm-채팅-테스트" aria-label="Direct link to LLM 채팅 테스트">#</a></h3>
-<p data-bai-block="37">대형 언어 모델(LLM) 서비스를 생성한 경우, 실시간으로 LLM을 테스트할 수 있습니다.
-배포가 준비되면 배포 상세 페이지 상단의 <strong>배포가 준비되었습니다.</strong> 배너에 <code>채팅으로 테스트하기</code> 버튼이 나타납니다. 이 버튼을 클릭하여 테스트를 시작합니다.</p>
-<p><figure data-bai-block="38" class="doc-figure"><img src="./images/LLM_chat_test.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>그림 30.4</figcaption></figure>
-</p>
-<p data-bai-block="39">생성한 모델이 자동으로 선택된 채팅 페이지로 리디렉션되며, 여기서 바로 LLM 모델을 테스트할 수 있습니다.
-채팅 기능에 대한 자세한 내용은 <a href="./chat.html#chat-page">채팅 페이지</a>를 참조하세요.</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/LLM_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>그림 30.5</figcaption></figure>
-</p>
-<h4 data-bai-block="41" id="deployment_access-채팅-페이지에서-토큰-선택하기">채팅 페이지에서 토큰 선택하기<a class="hash-link" href="#deployment_access-채팅-페이지에서-토큰-선택하기" aria-label="Direct link to 채팅 페이지에서 토큰 선택하기">#</a></h4>
-<p data-bai-block="42">채팅 페이지가 Backend.AI 배포에 연결되어 있으면, 토큰 입력란은 일반 텍스트 입력창이 아니라 해당 배포의 액세스 토큰 목록을 보여주는 선택기로 표시됩니다.</p>
-<ul>
-<li data-bai-block="43">각 항목에는 토큰의 <strong>마지막 6자리</strong>가 코드 형태로 표시되고, 그 옆에 만료일(예: <code>~ 2026년 8월 26일</code>, <strong>만료 없음</strong>으로 생성한 토큰은 <code>~ 2099년 12월 31일</code>)이 함께 표시됩니다. 모든 토큰은 동일한 JWT 헤더로 시작하므로, 실제로 서로를 구분해 주는 부분은 끝부분입니다. 항목에 마우스를 올리면 생성 시각 → 만료 시각 전체를 확인할 수 있습니다.</li>
-<li data-bai-block="44"><strong>만료된 토큰은 표시되지 않습니다.</strong> 아직 유효한 토큰만 목록에 나타납니다.</li>
-<li data-bai-block="45">입력란이 비어 있으면 <strong>가장 최근에 생성된 유효한 토큰</strong>이 자동으로 선택됩니다. 사용자가 직접 선택을 해제한 경우에는 다시 채워지지 않습니다.</li>
-<li data-bai-block="46">입력란 옆의 톱니바퀴 아이콘(<strong>액세스 토큰 설정</strong>)을 클릭하면 해당 배포의 액세스 토큰 영역으로 이동하여 새 토큰을 발급할 수 있습니다. 돌아오면 목록이 다시 로드되므로 방금 생성한 토큰을 바로 선택할 수 있습니다.</li>
-</ul>
-<p data-bai-block="47">배포에 유효한 토큰이 하나도 없으면 선택기는 비어 있습니다. <a href="#generating-tokens">토큰 생성</a>을 참고하여 먼저 토큰을 발급하세요.</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/chat_deployment_token_select.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2184" height="454" /><figcaption>그림 30.6</figcaption></figure>
-</p>
-<p data-bai-block="49">채팅 페이지가 배포에서 모델 목록을 가져오지 못하면 <strong>기본 경로</strong>와 <strong>토큰</strong>을 직접 설정할 수 있는 패널이 표시됩니다. 각 필드에 대한 설명은 <a href="./chat.html#model-connection-settings">모델 연결 설정</a>을 참고하세요.</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/LLM_chat_custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>그림 30.7</figcaption></figure>
-</p>
+<ol>
+<li data-bai-block="31"><strong>액세스 토큰</strong> 카드에서 토큰 옆의 <strong>액세스 토큰 삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="32"><code>삭제</code>를 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
+</ol>
 
 </section>
     <div class="page-footer">
@@ -279,13 +241,10 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%ED%86%A0%ED%81%B0-%EC%83%9D%EC%84%B1" data-toc-target="deployment_access-토큰-생성">토큰 생성</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-%EC%95%A1%EC%84%B8%EC%8A%A4-%ED%86%A0%ED%81%B0-%EC%83%9D%EC%84%B1" data-toc-target="deployment_access-액세스-토큰-생성">액세스 토큰 생성</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-%EC%95%A1%EC%84%B8%EC%8A%A4-%ED%86%A0%ED%81%B0-%EB%AA%A9%EB%A1%9D" data-toc-target="deployment_access-액세스-토큰-목록">액세스 토큰 목록</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-%EC%95%A1%EC%84%B8%EC%8A%A4-%ED%86%A0%ED%81%B0-%EC%82%AD%EC%A0%9C" data-toc-target="deployment_access-액세스-토큰-삭제">액세스 토큰 삭제</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%EB%B0%B0%ED%8F%AC%EC%97%90-%EC%A0%91%EA%B7%BC%ED%95%98%EA%B8%B0" data-toc-target="deployment_access-배포에-접근하기">배포에 접근하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-api-%EC%9A%94%EC%B2%AD-%EB%B3%B4%EB%82%B4%EA%B8%B0" data-toc-target="deployment_access-api-요청-보내기">API 요청 보내기</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_access-llm-%EC%B1%84%ED%8C%85-%ED%85%8C%EC%8A%A4%ED%8A%B8" data-toc-target="deployment_access-llm-채팅-테스트">LLM 채팅 테스트</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%EC%95%A1%EC%84%B8%EC%8A%A4-%ED%86%A0%ED%81%B0-%EB%A7%8C%EB%93%A4%EA%B8%B0" data-toc-target="deployment_access-액세스-토큰-만들기">액세스 토큰 만들기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%EC%9A%94%EC%B2%AD-%EB%B3%B4%EB%82%B4%EA%B8%B0" data-toc-target="deployment_access-요청-보내기">요청 보내기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%EC%B1%84%ED%8C%85%EC%97%90%EC%84%9C-%EC%96%B8%EC%96%B4-%EB%AA%A8%EB%8D%B8-%EC%8B%9C%ED%97%98%ED%95%98%EA%B8%B0" data-toc-target="deployment_access-채팅에서-언어-모델-시험하기">채팅에서 언어 모델 시험하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_access-%EC%95%A1%EC%84%B8%EC%8A%A4-%ED%86%A0%ED%81%B0-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="deployment_access-액세스-토큰-삭제하기">액세스 토큰 삭제하기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

@@ -219,12 +219,17 @@ After repeated failed logins, an active user can be blocked for a while. To let 
 ## Permanently delete users
 
 :::danger
-This cannot be undone. The account is deleted with its keypairs and its folders, and its running sessions are ended. The records of its sessions stay, without an owner. Only folders that another user has accepted can be kept; you decide about them in step 4. A folder whose invitation is still unanswered is deleted.
+This cannot be undone. The account is deleted with its keypairs and the folders it owns, and its running sessions are ended. The records of its sessions stay, without an owner. Of the folders it owns, only those that another user has accepted can be kept; you decide about them in step 4. If the invitation is still unanswered, the folder is deleted.
 :::
+
+Which folders are deleted depends on how they were created:
+
+- **Folders that the user owns** are deleted, except the shared folders that you keep. These are folders created before version 26.10, folders created by importing a GitHub or GitLab repository, and folders created through the CLI or API without choosing a project.
+- Folders created with **Create Folder** in version 26.10 or later belong to a project. They stay in that project, whichever option you choose in step 4.
 
 If you need files from the user's folders, copy them to another place **before you deactivate the account**. You can open the folders with [Use as this user](#use-as-this-user), which works only while the account is active. If it is already inactive, activate it again first.
 
-The folders are deleted even while a session still uses them, also when another user runs that session. The server can refuse to delete a user who still has a deployment. By then, their sessions have been ended and the deletion of their folders has started. Step 1 prevents both.
+Folders that the user owns are deleted even while a session still uses them, also when another user runs that session. The server can refuse to delete a user who still has a deployment. By then, their sessions have been ended and the deletion of these folders has started. Step 1 prevents both.
 
 Only accounts in the **Inactive** list can be deleted. The list also holds accounts in **Before Verification**, so check that you have not selected someone who is waiting for approval.
 
@@ -232,10 +237,12 @@ Only accounts in the **Inactive** list can be deleted. The list also holds accou
 2. Open the **Inactive** list.
 3. For one user, click **Permanently Delete** (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.
 4. Choose what happens to the users' shared folders and deployments:
-   - **Delete shared virtual folders as well?** If you select it, folders that other users have accepted are deleted too. If not, you become their owner, but they stay in the deleted user's personal project. If the **PROJECTS** [retention policy](admin_maintenance.md#data-retention) is turned on, that project is deleted later, together with these folders and their files. You find these folders on the [**Data** page of the admin console](admin_storage.md#admin-storage-folders), not on the **Data** page of the user console. To keep files, open the folder there, download them, and upload them to a folder that you create yourself.
-   - **Delete created deployments as well?** After step 1, none are left. If a user still has one, select this. Otherwise that user is not deleted, but their sessions are ended and their folders are deleted all the same. The deployments do not move to your account.
+   - **Delete shared virtual folders as well?** This applies to folders that the user owns and another user has accepted. If you select it, they are deleted too. If not, they are kept and you become their owner. Even then, a folder can be deleted if you delete the users who accepted it at the same time.
+   - **Delete created deployments as well?** After step 1, none are left. If a user still has one, select this. Otherwise that user is not deleted, but their sessions are ended and the folders they own are deleted all the same. The deployments do not move to your account.
 5. Type the phrase shown in the dialog and click **Permanently Delete**.
 
 ![=520px](images/purge_users_modal.webp)
 
 If some users fail, a list shows their addresses and the reasons, and the others are deleted.
+
+After the deletion, check the folders that remain in the user's personal project. They are on the [**Data** page of the admin console](admin_storage.md#admin-storage-folders), not on the **Data** page of the user console. Delete the ones you no longer need. To keep files, open the folder there, download them, and upload them to a folder that you create yourself. If the **PROJECTS** [retention policy](admin_maintenance.md#data-retention) is turned on, the personal project is deleted later, together with these folders and their files.

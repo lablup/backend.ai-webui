@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="배포 목록에서 배포 이름을 클릭하면 배포에 대한 상세 정보를 볼 수 있습니다." />
+  <meta name="description" content="배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/deployment_manage.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="배포 관리" />
-  <meta property="og:description" content="배포 목록에서 배포 이름을 클릭하면 배포에 대한 상세 정보를 볼 수 있습니다." />
+  <meta property="og:description" content="배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/deployment_manage.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="배포 관리" />
-  <meta name="twitter:description" content="배포 목록에서 배포 이름을 클릭하면 배포에 대한 상세 정보를 볼 수 있습니다." />
+  <meta name="twitter:description" content="배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포 목록에서 배포 이름을 클릭하면 배포에 대한 상세 정보를 볼 수 있습니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 관리","inLanguage":"ko","description":"배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. 배포 페이지에서 배포 이름을 클릭하면 열립니다.","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -154,209 +154,221 @@
 </nav>
     <section class="chapter" id="chapter-deployment_manage">
 <p><a id="deployment-detail-page"></a></p>
-<h1 data-bai-block="0" id="deployment_manage-배포-상세-페이지">배포 상세 페이지<a class="hash-link" href="#deployment_manage-배포-상세-페이지" aria-label="Direct link to 배포 상세 페이지">#</a></h1>
-<p data-bai-block="1">배포 목록에서 배포 이름을 클릭하면 배포에 대한 상세 정보를 볼 수 있습니다.</p>
-<h2 data-bai-block="2" id="deployment_manage-배포-알림">배포 알림<a class="hash-link" href="#deployment_manage-배포-알림" aria-label="Direct link to 배포 알림">#</a></h2>
-<p data-bai-block="3">배포 상세 페이지는 배포의 현재 상태에 따라 페이지 상단에 상황별 알림 배너를 표시합니다.</p>
-<ul>
-<li data-bai-block="4"><strong>배포가 준비되었습니다.</strong>: 배포 상태가 <strong>준비됨</strong>이고, 리비전이 있으며, 실행 중인 복제본이 하나 이상 있을 때 표시됩니다. 페이지를 떠나지 않고 모델을 테스트할 수 있도록 LLM 채팅 테스트 인터페이스로 이동하는 <strong>채팅으로 테스트하기</strong> 버튼이 포함됩니다.</li>
-<li data-bai-block="5"><strong>비공개 배포입니다. 엔드포인트에 접근하려면 액세스 토큰이 필요합니다.</strong>: <strong>외부에 공개</strong> 옵션이 비활성화되어 있고, 엔드포인트 URL이 발급되었으며, 아직 액세스 토큰이 하나도 없을 때 표시됩니다. 배너에서 바로 액세스 토큰 생성 대화 상자를 여는 <strong>액세스 토큰 추가</strong> 버튼이 포함되며, 첫 토큰을 생성하면 배너는 사라집니다. 자세한 내용은 <a href="./deployment_access.html#generating-tokens">토큰 생성</a>을 참고하세요.</li>
-<li data-bai-block="6"><strong>배포된 리비전이 없습니다. 리비전을 추가하여 서비스를 활성화하세요.</strong>: 배포에 현재 리비전이 없을 때 표시됩니다. <code>리비전 추가</code>를 클릭하여 첫 번째 리비전을 만들고 서비스를 활성화합니다.</li>
-<li data-bai-block="7"><strong>목표 복제본 수가 0으로 설정되어 배포를 사용할 수 없습니다. 목표 복제본 수를 1 이상으로 변경해 주세요.</strong>: <strong>목표 복제본 수</strong>가 0일 때 표시됩니다. <strong>기본 정보</strong> 카드의 <strong>수정</strong>을 클릭하여 <strong>목표 복제본 수</strong>를 1 이상으로 설정합니다.</li>
-<li data-bai-block="8"><strong>사용 가능한 복제본이 없어 배포를 사용할 수 없습니다. 리비전 설정과 복제본 상태를 확인해 주세요.</strong>: <strong>목표 복제본 수</strong>가 1 이상이지만 실행 중인 복제본이 없을 때 표시됩니다. 현재 리비전과 <a href="#replicas-tab-history">복제본</a> 카드를 확인합니다.</li>
-<li data-bai-block="9"><strong>이 배포는 다른 프로젝트에 속해 있습니다.</strong>: 배포가 현재 선택된 프로젝트와 다른 프로젝트에 속할 때 표시됩니다. 이 알림이 표시되는 동안 <code>리비전 추가</code> 버튼은 비활성화됩니다. 알림의 <strong>&#39;{프로젝트 이름}&#39; 프로젝트로 이동</strong> 버튼을 클릭하여 해당 프로젝트로 전환하고 배포를 관리할 수 있습니다.</li>
-</ul>
-<h2 data-bai-block="10" id="deployment_manage-기본-정보">기본 정보<a class="hash-link" href="#deployment_manage-기본-정보" aria-label="Direct link to 기본 정보">#</a></h2>
-<p data-bai-block="11"><strong>기본 정보</strong> 카드에는 배포의 메타데이터가 표시됩니다.</p>
-<ul>
-<li data-bai-block="12"><strong>라이프사이클</strong>: 배포 상태입니다. 옆에 있는 <strong>스케줄링 기록</strong> 버튼을 클릭하면 배포의 스케줄링 이벤트를 확인할 수 있습니다. 자세한 내용은 <a href="#scheduling-history">스케줄링 기록</a>을 참고하세요.</li>
-<li data-bai-block="13"><strong>엔드포인트 URL</strong>: 배포를 호출하기 위한 URL입니다.</li>
-<li data-bai-block="14"><strong>공개 범위</strong>: <strong>공개</strong> / <strong>비공개</strong> 태그로 표시됩니다. <strong>공개</strong>는 액세스 토큰 없이 엔드포인트에 접근할 수 있음을 의미하며, <strong>비공개</strong>는 호출자가 유효한 액세스 토큰을 함께 보내야 함을 의미합니다.</li>
-<li data-bai-block="15"><strong>목표 복제본 수</strong>: 배포가 계속 실행하도록 유지하는 복제본 수입니다.</li>
-<li data-bai-block="16"><strong>태그</strong></li>
-<li data-bai-block="17"><strong>라벨</strong>: 배포에 부여된 키-값 라벨입니다. 이 행의 <strong>라벨 편집</strong>을 클릭하여 라벨을 변경할 수 있습니다.</li>
-<li data-bai-block="18"><strong>배포 ID</strong></li>
-<li data-bai-block="19"><strong>자원 그룹</strong>: 배포가 실행되는 자원 그룹입니다. 배포 생성 시 한 번 설정되며 리비전별로 바뀌지 않습니다.</li>
-<li data-bai-block="20"><strong>프로젝트</strong> 및 <strong>도메인</strong></li>
-</ul>
-<p data-bai-block="21">실행 중인 리비전의 모델 폴더, 자원, 이미지, 환경 변수는 <a href="#revisions-tab">현재 리비전 탭</a>에 표시됩니다.</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>그림 29.1</figcaption></figure>
+<h1 data-bai-block="0" id="deployment_manage-배포-관리">배포 관리<a class="hash-link" href="#deployment_manage-배포-관리" aria-label="Direct link to 배포 관리">#</a></h1>
+<p data-bai-block="1">배포의 상세 페이지에서 동작 상태를 확인하고, 설정과 복제본 수를 바꾸고, 배포를 삭제합니다. <strong>배포</strong> 페이지에서 배포 이름을 클릭하면 열립니다.</p>
+<p data-bai-block="2">이 페이지에서 오토스케일링 규칙과 액세스 토큰은 배포 소유자만 관리할 수 있습니다.</p>
+<p><a id="deployment-alerts"></a></p>
+<h2 data-bai-block="3" id="deployment_manage-동작-상태-확인하기">동작 상태 확인하기<a class="hash-link" href="#deployment_manage-동작-상태-확인하기" aria-label="Direct link to 동작 상태 확인하기">#</a></h2>
+<p data-bai-block="4">페이지 위쪽의 배너에 지금 상태와 다음에 할 일이 나옵니다.</p>
+<table>
+<thead>
+<tr data-bai-block="5">
+<th>배너</th>
+<th>할 일</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="6">
+<td><strong>배포가 준비되었습니다.</strong></td>
+<td>그대로 사용하면 됩니다. 언어 모델을 시험해 보려면 <strong>채팅으로 테스트하기</strong>를 클릭합니다.</td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>비공개 배포입니다. 엔드포인트에 접근하려면 액세스 토큰이 필요합니다.</strong></td>
+<td><strong>액세스 토큰 추가</strong>를 클릭해 <a href="./deployment_access.html#generating-tokens">첫 토큰을 만듭니다</a>.</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>배포된 리비전이 없습니다.</strong></td>
+<td><strong>리비전 추가</strong>를 클릭해 <a href="./deployment.html#add-revision">리비전을 추가합니다</a>.</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>목표 복제본 수가 0으로 설정되어 배포를 사용할 수 없습니다.</strong></td>
+<td><strong>수정</strong>을 클릭하고 <strong>목표 복제본 수</strong>를 1 이상으로 바꿉니다.</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>사용 가능한 복제본이 없어 배포를 사용할 수 없습니다.</strong></td>
+<td>방금 시작했다면 기다립니다. 그렇지 않으면 <a href="#deployment-does-not-start">배포가 시작되지 않을 때</a>를 봅니다.</td>
+</tr>
+<tr data-bai-block="11">
+<td><strong>이 배포는 다른 프로젝트에 속해 있습니다.</strong></td>
+<td>배너의 버튼을 클릭해 그 프로젝트로 전환합니다. 전환하기 전에는 리비전을 추가할 수 없습니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="12">앱에서 사용할 주소는 <strong>기본 정보</strong> 카드의 <strong>엔드포인트 URL</strong>입니다.</p>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>그림 29.1</figcaption></figure>
 </p>
-<h3 data-bai-block="23" id="deployment_manage-더보기-메뉴-수정-및-삭제">더보기 메뉴 (수정 및 삭제)<a class="hash-link" href="#deployment_manage-더보기-메뉴-수정-및-삭제" aria-label="Direct link to 더보기 메뉴 (수정 및 삭제)">#</a></h3>
-<p data-bai-block="24"><strong>기본 정보</strong> 카드 헤더에는 <strong>새로고침</strong> 버튼, <strong>수정</strong> 버튼과 <strong>더보기</strong> 메뉴가 있습니다. <strong>수정</strong> 버튼을 클릭하면 <a href="./deployment.html#create-deployment">배포 생성 모달</a>에서 설명한 <strong>배포 수정</strong> 모달이 열립니다. 더보기 메뉴에는 <strong>배포 삭제</strong>가 있습니다.</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/endpoint_detail_more_menu.webp" alt="" class="doc-image" style="width:160px" loading="lazy" decoding="async" width="320" height="182" /><figcaption>그림 29.2</figcaption></figure>
+<p><a id="deployment-does-not-start"></a></p>
+<h3 data-bai-block="14" id="deployment_manage-배포가-시작되지-않을-때">배포가 시작되지 않을 때<a class="hash-link" href="#deployment_manage-배포가-시작되지-않을-때" aria-label="Direct link to 배포가 시작되지 않을 때">#</a></h3>
+<ol>
+<li data-bai-block="15"><strong>복제본</strong> 카드에서 <strong>종료됨</strong>을 선택합니다. 시작하지 못한 복제본은 <strong>실행 중</strong>이 아니라 여기에 <strong>종료됨</strong>이나 <strong>시작 실패</strong>로 나옵니다. 목록이 비어 있으면 <strong>실행 중</strong>을 선택합니다. <strong>프로비저닝 중</strong>인 복제본은 아직 시작을 기다리는 것이므로 3단계로 넘어갑니다.</li>
+<li data-bai-block="16"><strong>세션</strong> 열의 이름을 클릭한 뒤 <strong>컨테이너 로그 보기</strong>를 클릭해 로그를 읽습니다. 원인은 대개 여기에 있습니다.</li>
+<li data-bai-block="17">세션이 없거나 로그에 원인이 없으면 복제본 상태 옆의 기록 버튼을 클릭합니다. <strong>복제본 스케줄링 기록</strong>에서 실패한 단계와 메시지를 확인합니다. 오류 코드가 함께 나오기도 합니다. 그래도 모르면 <a href="#scheduling-history">배포의 스케줄링 기록</a>을 봅니다.</li>
+<li data-bai-block="18">원인에 따라 조치합니다.<ul>
+<li data-bai-block="19">설정이 틀렸으면 <a href="#new-revision-based-on-this">새 리비전</a>을 만들어 고칩니다.</li>
+<li data-bai-block="20">큰 모델을 불러오는 데 오래 걸리면 새 리비전에서 <a href="./deployment_settings.html#health-check-and-pre-start-actions">초기 헬스 체크 유예 시간</a>을 늘립니다. 이 시간 안에 응답하지 않는 복제본은 중지됩니다.</li>
+<li data-bai-block="21">자원이 부족하면 새 리비전에서 자원을 줄이거나 다른 세션이 끝나기를 기다립니다.</li>
+<li data-bai-block="22">오류의 뜻을 모르면 메시지를 관리자에게 전합니다.</li>
+</ul>
+</li>
+</ol>
+<p><a id="replicas-tab-history"></a></p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 29.2</figcaption></figure>
+</p>
+<p><a id="revisions-tab"></a></p>
+<h2 data-bai-block="24" id="deployment_manage-실행할-내용-바꾸기">실행할 내용 바꾸기<a class="hash-link" href="#deployment_manage-실행할-내용-바꾸기" aria-label="Direct link to 실행할 내용 바꾸기">#</a></h2>
+<p data-bai-block="25">리비전은 수정할 수 없습니다. 모델, 이미지, 자원, 시작 명령어를 바꾸려면 새 리비전을 추가해 적용합니다. 예전 리비전은 <strong>리비전 히스토리</strong>에 남아 있어 되돌릴 수 있습니다. 배포에는 최근 리비전 10개와 현재 리비전이 남고, 새로 추가하면 가장 오래된 것이 삭제됩니다. <a href="./deployment.html#using-a-preset-when-deploying-a-model">프리셋</a>으로 만든 배포에서는 프리셋이 이 수를 다르게 정할 수 있습니다.</p>
+<p data-bai-block="26">프리셋에서 다른 방식을 정하지 않았으면, 리비전을 적용할 때 새 복제본이 실행될 때까지 예전 복제본이 계속 응답합니다. 그동안에는 늘어난 복제본을 실행할 자원이 더 필요합니다.</p>
+<p><a id="new-revision-based-on-this"></a></p>
+<h3 data-bai-block="27" id="deployment_manage-설정-일부만-바꾸기">설정 일부만 바꾸기<a class="hash-link" href="#deployment_manage-설정-일부만-바꾸기" aria-label="Direct link to 설정 일부만 바꾸기">#</a></h3>
+<ol>
+<li data-bai-block="28"><strong>리비전 히스토리</strong>에서 기준으로 삼을 리비전의 <strong>더보기</strong> 메뉴를 엽니다.</li>
+<li data-bai-block="29"><strong>이 리비전 기반으로 리비전 생성</strong>을 클릭합니다. 창이 <strong>프리셋 모드</strong>로 열리면 <strong>고급 모드</strong>로 바꾸어야 그 리비전의 모든 값이 보입니다.</li>
+<li data-bai-block="30">필요한 값을 바꾸고 <strong>리비전 추가</strong>를 클릭합니다. <strong>추가 후 바로 적용</strong>을 끄지 않으면 새 리비전이 바로 적용됩니다.</li>
+</ol>
+<p><a id="revision-history-tab"></a></p>
+<h3 data-bai-block="31" id="deployment_manage-예전-리비전으로-되돌리기">예전 리비전으로 되돌리기<a class="hash-link" href="#deployment_manage-예전-리비전으로-되돌리기" aria-label="Direct link to 예전 리비전으로 되돌리기">#</a></h3>
+<ol>
+<li data-bai-block="32"><strong>리비전 히스토리</strong>에서 되돌릴 리비전의 <strong>적용</strong>을 클릭합니다.</li>
+<li data-bai-block="33"><strong>적용</strong>을 다시 클릭해 확인합니다. 바뀌는 동안 <strong>적용 중</strong>으로 표시되고, 끝나면 <strong>현재</strong>로 바뀝니다. 목록은 저절로 갱신되지 않으므로, 목록의 새로고침 버튼을 클릭해 확인합니다.</li>
+</ol>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="566" /><figcaption>그림 29.3</figcaption></figure>
+</p>
+<p data-bai-block="35">현재 리비전과 이미 적용 중인 리비전에는 <strong>적용</strong>을 쓸 수 없습니다. 삭제 중이거나 삭제된 배포에서도 마찬가지입니다.</p>
+<h3 data-bai-block="36" id="deployment_manage-두-리비전-비교하기">두 리비전 비교하기<a class="hash-link" href="#deployment_manage-두-리비전-비교하기" aria-label="Direct link to 두 리비전 비교하기">#</a></h3>
+<ol>
+<li data-bai-block="37"><strong>리비전 히스토리</strong>에서 리비전 두 개를 선택합니다.</li>
+<li data-bai-block="38"><strong>비교</strong>를 클릭합니다. <strong>리비전 비교</strong> 창에 서로 다른 설정만 나옵니다.</li>
+<li data-bai-block="39">모든 설정을 보려면 <strong>변경 없는 항목 표시</strong>를 켭니다. 환경 변수 값이 가려져 있으면 <strong>값 표시</strong>를 켭니다.</li>
+</ol>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>그림 29.4</figcaption></figure>
+</p>
+<p data-bai-block="41">현재 리비전과 비교하려면 리비전의 <strong>더보기</strong> 메뉴에서 <strong>현재 리비전과 비교</strong>를 클릭합니다.</p>
+<p data-bai-block="42">슈퍼 관리자는 리비전으로 <a href="./admin_deployment_presets.html#deployment-presets">배포 프리셋</a>을 만들 수 있습니다. <strong>더보기</strong> 메뉴에서 <strong>이 리비전으로 프리셋 생성</strong>을 클릭합니다.</p>
+<p><a id="more-menu-edit-and-delete"></a></p>
+<h2 data-bai-block="43" id="deployment_manage-복제본-수-바꾸기">복제본 수 바꾸기<a class="hash-link" href="#deployment_manage-복제본-수-바꾸기" aria-label="Direct link to 복제본 수 바꾸기">#</a></h2>
+<ol>
+<li data-bai-block="44"><strong>기본 정보</strong> 카드에서 <strong>수정</strong>을 클릭합니다.</li>
+<li data-bai-block="45"><strong>목표 복제본 수</strong>를 정합니다. 0으로 정하면 배포가 일시 중지됩니다. 요청에는 응답하지 않지만 주소와 리비전은 그대로 남습니다. <a href="#auto-scaling-rules">오토스케일링 규칙</a>이 있으면 규칙이 복제본을 다시 늘릴 수 있으므로 먼저 규칙을 삭제하세요.</li>
+<li data-bai-block="46"><strong>저장</strong>을 클릭합니다.</li>
+</ol>
+<p data-bai-block="47">이름과 태그도 이 창에서 바꿉니다. 저장하면 창에 있는 복제본 수도 항상 함께 전송됩니다. 오토스케일링 규칙이 있으면 저장하기 전에 <strong>목표 복제본 수</strong>를 카드에 나오는 수와 같게 맞추세요. <strong>외부에 공개</strong>는 보이기만 하고 바꿀 수 없습니다.</p>
+<p><a id="auto-scaling-rules"></a></p>
+<h2 data-bai-block="48" id="deployment_manage-복제본-수-자동으로-조정하기">복제본 수 자동으로 조정하기<a class="hash-link" href="#deployment_manage-복제본-수-자동으로-조정하기" aria-label="Direct link to 복제본 수 자동으로 조정하기">#</a></h2>
+<p data-bai-block="49">측정값이 기준값보다 커지거나 작아지면 규칙이 복제본을 늘리거나 줄입니다.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="50" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="51"><strong>최소 복제본 수</strong>의 초기값은 0입니다. <strong>스케일 인</strong>이나 <strong>스케일 인 &amp; 아웃</strong> 규칙을 이대로 저장하면 복제본이 모두 없어져 배포가 응답하지 않을 수 있습니다. 배포가 계속 응답해야 한다면 <strong>최소 복제본 수</strong>를 1 이상으로 정하세요.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="52"><strong>오토스케일링</strong> 카드에서 <strong>규칙 추가</strong>를 클릭합니다.</li>
+<li data-bai-block="53"><strong>메트릭 소스</strong>에서 측정값을 가져올 곳을 선택합니다.<ul>
+<li data-bai-block="54"><strong>Kernel</strong>은 복제본의 자원 사용량을 측정합니다. <strong>메트릭 이름</strong>에 CPU 사용률이면 <code>cpu_util</code>, 메모리 사용률이면 <code>mem</code>을 입력합니다. 단위는 둘 다 퍼센트입니다.</li>
+<li data-bai-block="55"><strong>프로메테우스</strong>는 관리자가 준비해 둔 쿼리를 사용합니다. 목록에서 고릅니다.</li>
+</ul>
+</li>
+<li data-bai-block="56"><strong>조건</strong>에서 규칙이 언제 동작할지 고르고 기준값을 입력합니다. 예를 들어 메모리의 80퍼센트면 <code>80</code>입니다.<ul>
+<li data-bai-block="57"><strong>스케일 인</strong>은 측정값이 기준값보다 작으면 복제본을 줄입니다.</li>
+<li data-bai-block="58"><strong>스케일 아웃</strong>은 측정값이 기준값보다 크면 복제본을 늘립니다.</li>
+<li data-bai-block="59"><strong>스케일 인 &amp; 아웃</strong>은 아래 기준값보다 작으면 줄이고, 위 기준값보다 크면 늘립니다.</li>
+</ul>
+</li>
+<li data-bai-block="60">나머지 항목을 정하고 <strong>OK</strong>를 클릭합니다.</li>
+</ol>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>그림 29.5</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="62">
+<th>항목</th>
+<th>의미</th>
+<th>초기값</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="63">
+<td><strong>단계 크기</strong></td>
+<td>한 번에 늘리거나 줄이는 복제본 수</td>
+<td>1</td>
+</tr>
+<tr data-bai-block="64">
+<td><strong>쿨다운 시간(초)</strong></td>
+<td>한 번 조정한 뒤 다음 조정까지 기다리는 시간</td>
+<td>300 또는 프로메테우스 프리셋의 값</td>
+</tr>
+<tr data-bai-block="65">
+<td><strong>최소 복제본 수</strong></td>
+<td>이보다 적게 줄이지 않습니다</td>
+<td>0</td>
+</tr>
+<tr data-bai-block="66">
+<td><strong>최대 복제본 수</strong></td>
+<td>이보다 많이 늘리지 않습니다</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p data-bai-block="67">규칙은 <strong>기본 정보</strong> 카드의 <strong>목표 복제본 수</strong>를 바꾸며, 실제로 이 수만큼 실행됩니다. <strong>수정</strong> 창에는 직접 정한 숫자가 그대로 보이므로 <a href="#more-menu-edit-and-delete">저장하기 전에 맞춰야 합니다</a>. 규칙이 복제본 수를 마지막으로 바꾼 때는 목록의 <strong>최근 실행 시점</strong>에 나옵니다. 규칙을 고치거나 삭제하려면 규칙 옆의 버튼을 사용합니다.</p>
+<p><a id="terminating-a-deployment"></a></p>
+<h2 data-bai-block="68" id="deployment_manage-배포-삭제하기">배포 삭제하기<a class="hash-link" href="#deployment_manage-배포-삭제하기" aria-label="Direct link to 배포 삭제하기">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="70">배포를 삭제하면 복제본이 모두 멈추고 주소도 더 이상 응답하지 않습니다. 되돌릴 수 없습니다. 잠시만 멈추려면 삭제하지 말고 <a href="#more-menu-edit-and-delete"><strong>목표 복제본 수</strong>를 0으로 바꾸세요</a>.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="71"><strong>기본 정보</strong> 카드의 <strong>더보기</strong> 메뉴에서 <strong>배포 삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="72">배포 이름을 입력합니다.</li>
+<li data-bai-block="73"><strong>삭제</strong>를 클릭합니다.</li>
+</ol>
+<p data-bai-block="74">삭제한 배포는 <strong>배포</strong> 페이지의 <strong>종료됨</strong> 탭에 남아 있다가, 관리자가 정한 <a href="./admin_maintenance.html#data-retention">보존 정책</a>이 있으면 그에 따라 삭제됩니다.</p>
+<p><a id="deployment-reference"></a></p>
+<p><a id="audit-log-tab"></a></p>
+<h2 data-bai-block="75" id="deployment_manage-화면-항목-설명">화면 항목 설명<a class="hash-link" href="#deployment_manage-화면-항목-설명" aria-label="Direct link to 화면 항목 설명">#</a></h2>
+<p data-bai-block="76">누가 언제 배포를 바꿨는지 보려면 <strong>감사로그</strong> 탭을 엽니다.</p>
+<p><a id="replicas"></a></p>
+<h3 data-bai-block="77" id="deployment_manage-복제본-상태">복제본 상태<a class="hash-link" href="#deployment_manage-복제본-상태" aria-label="Direct link to 복제본 상태">#</a></h3>
+<p data-bai-block="78">복제본마다 서로 다른 상태 세 가지가 있습니다.</p>
+<table>
+<thead>
+<tr data-bai-block="79">
+<th>열</th>
+<th>값</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="80">
+<td><strong>라이프사이클</strong></td>
+<td><strong>프로비저닝 중</strong>, <strong>실행 중</strong>, <strong>종료 중</strong>, <strong>종료됨</strong>, <strong>시작 실패</strong></td>
+<td>복제본이 어느 단계에 있는지 나타냅니다.</td>
+</tr>
+<tr data-bai-block="81">
+<td><strong>헬스 상태</strong></td>
+<td><strong>정상</strong>, <strong>비정상</strong>, <strong>저하됨</strong>, <strong>미확인</strong></td>
+<td>마지막 헬스 체크 결과입니다. <strong>비정상</strong>은 헬스 체크에 연속으로 너무 많이 실패한 상태입니다. 보통 곧 중지되고 새 복제본으로 교체됩니다. 세션 로그를 확인합니다. <strong>저하됨</strong>은 최근 헬스 체크 결과가 없는 상태입니다. 요청은 계속 받을 수 있습니다. <strong>미확인</strong>은 오류가 아니라 아직 끝난 헬스 체크가 없다는 뜻입니다.</td>
+</tr>
+<tr data-bai-block="82">
+<td><strong>트래픽 상태</strong></td>
+<td><strong>활성</strong>, <strong>비활성</strong></td>
+<td>복제본이 요청을 받는지 나타냅니다.</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="83" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 29.6</figcaption></figure>
+</p>
+<p><a id="current-revision-tab"></a></p>
+<h3 data-bai-block="84" id="deployment_manage-현재-리비전">현재 리비전<a class="hash-link" href="#deployment_manage-현재-리비전" aria-label="Direct link to 현재 리비전">#</a></h3>
+<p data-bai-block="85">지금 요청을 처리하는 리비전의 모든 설정이 나오는 탭입니다. <strong>런타임 파라미터</strong>와 <strong>런타임 구성</strong>에 정한 값이 없으면 <code>-</code>로 표시됩니다. 헬스 체크 설정은 헬스 체크를 켠 리비전에만 나옵니다. 항목의 의미는 <a href="./deployment_settings.html#add-revision-field-reference">리비전 설정</a>에 있습니다.</p>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>그림 29.7</figcaption></figure>
 </p>
 <p><a id="scheduling-history"></a></p>
-<h3 data-bai-block="26" id="deployment_manage-스케줄링-기록">스케줄링 기록<a class="hash-link" href="#deployment_manage-스케줄링-기록" aria-label="Direct link to 스케줄링 기록">#</a></h3>
-<p data-bai-block="27"><strong>기본 정보</strong> 카드에서 라이프사이클 상태 옆의 <strong>스케줄링 기록</strong> 버튼을 클릭하면 <strong>배포 스케줄링 기록</strong> 모달이 열립니다. 해당 배포에 기록된 스케줄링 이벤트가 최신순으로 표시되고 속성 필터 바(ID, 단계, 결과, 이전 상태, 이후 상태, 오류 코드, 메시지, 생성일, 업데이트일)와 새로 고침 버튼도 있습니다.</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 29.3</figcaption></figure>
+<h3 data-bai-block="87" id="deployment_manage-스케줄링-기록">스케줄링 기록<a class="hash-link" href="#deployment_manage-스케줄링-기록" aria-label="Direct link to 스케줄링 기록">#</a></h3>
+<p data-bai-block="88">배포가 한 상태에 머물러 있는데 복제본만 보아서는 이유를 알 수 없으면, <strong>기본 정보</strong> 카드의 <strong>라이프사이클</strong> 옆에서 <strong>스케줄링 기록</strong>을 클릭합니다. <strong>배포 스케줄링 기록</strong> 창에 시스템이 한 일이 최신 순으로 나옵니다.</p>
+<p><figure data-bai-block="89" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 29.8</figcaption></figure>
 </p>
 <p><a id="scheduling-history-substeps"></a></p>
-<p data-bai-block="29">세부단계가 기록된 이벤트에는 행 왼쪽에 확장 화살표가 표시됩니다. 이를 클릭하면 해당 단계의 세부단계가 한 행에 하나씩 표시되는 간결한 인라인 표가 열리며, 다음 컬럼으로 구성됩니다.</p>
-<ul>
-<li data-bai-block="30"><strong>세부단계</strong>: 세부단계의 이름입니다.</li>
-<li data-bai-block="31"><strong>결과</strong>: 세부단계의 결과로, 색상으로 구분된 마커로 표시됩니다.</li>
-<li data-bai-block="32"><strong>소요 시간</strong>: 세부단계에 걸린 시간입니다(예: <code>120 ms</code>, <code>1.35 s</code>).</li>
-<li data-bai-block="33"><strong>시간</strong>: 세부단계가 시작된 시각으로, 밀리초까지 표시됩니다.</li>
-<li data-bai-block="34"><strong>오류 코드</strong>: 세부단계에 기록된 오류 코드이며, 없으면 <code>-</code> 로 표시됩니다.</li>
-<li data-bai-block="35"><strong>메시지</strong>: 세부단계의 상세 내용이나 오류 문구로, 한 줄로 축약되어 표시됩니다.</li>
-</ul>
-<p data-bai-block="36">복제본 탭에서 여는 <strong>복제본 스케줄링 기록</strong> 모달도 동일한 표를 사용합니다. <a href="#replicas-tab-history">복제본</a>을 참고하세요.</p>
-<p><a id="revisions-tab"></a></p>
-<h2 data-bai-block="37" id="deployment_manage-리비전-탭">리비전 탭<a class="hash-link" href="#deployment_manage-리비전-탭" aria-label="Direct link to 리비전 탭">#</a></h2>
-<p data-bai-block="38">배포 상세 페이지의 <strong>리비전</strong> 카드에는 <strong>현재 리비전</strong>, <strong>리비전 히스토리</strong>, <strong>감사로그</strong> 세 개의 탭이 있습니다. 카드 상단의 <code>리비전 추가</code> 버튼은 모든 탭에서 사용할 수 있으며, 리비전 추가 모달을 엽니다(<a href="./deployment.html#add-revision">리비전 추가</a> 참고).</p>
-<h3 data-bai-block="39" id="deployment_manage-현재-리비전-탭">현재 리비전 탭<a class="hash-link" href="#deployment_manage-현재-리비전-탭" aria-label="Direct link to 현재 리비전 탭">#</a></h3>
-<p data-bai-block="40"><strong>현재 리비전</strong> 탭은 현재 활성 상태로 트래픽을 처리 중인 리비전의 전체 설정을 표시합니다.</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>그림 29.4</figcaption></figure>
-</p>
-<p data-bai-block="42">다음 필드가 표시됩니다:</p>
-<ul>
-<li data-bai-block="43"><strong>리비전 번호</strong>: 자동 할당된 순서 번호입니다(예: <em>#3</em>).</li>
-<li data-bai-block="44"><strong>리비전 ID</strong>: 이 리비전의 UUID입니다.</li>
-<li data-bai-block="45"><strong>생성일</strong></li>
-<li data-bai-block="46"><strong>자원 할당</strong>: 각 복제본의 자원 할당(CPU, 메모리, 가속기)과 <strong>공유 메모리(SHM)</strong> 크기입니다. 공유 메모리는 추론 서버가 사용할 수 있는 <code>/dev/shm</code>의 크기로, 다중 GPU 및 다중 프로세스 추론 워크로드에서 중요합니다.</li>
-<li data-bai-block="47"><strong>모델 폴더</strong>: 각 복제본에 마운트된 모델 폴더로, 링크와 함께 <strong>모델 폴더 마운트할 경로</strong>가 표시됩니다. 하위 폴더를 마운트한 리비전에서는 <code>서브경로: &lt;값&gt;</code> 줄도 함께 표시됩니다.</li>
-<li data-bai-block="48"><strong>모델 정의 파일 경로</strong>: 모델 폴더 내 모델 정의 파일 경로입니다.</li>
-<li data-bai-block="49"><strong>추가 마운트</strong>: 각 복제본에 마운트된 추가 스토리지 폴더입니다.</li>
-<li data-bai-block="50"><strong>런타임</strong>: 서빙 런타임입니다(예: <code>vLLM</code>, <code>SGLang</code>, <code>Custom</code>).</li>
-<li data-bai-block="51"><strong>런타임 파라미터</strong>: 이 리비전에 구성된 런타임 변형 프리셋 파라미터 값입니다(예: DType: float32, Quantization: awq). 프리셋 파라미터 값이 구성된 <code>vLLM</code> 또는 <code>SGLang</code> 리비전에서만 표시됩니다. <code>Custom</code> 런타임이나 프리셋 값이 없는 리비전에서는 대시(-)로 표시됩니다.</li>
-<li data-bai-block="52"><strong>런타임 구성</strong>: <code>vLLM</code> 또는 <code>SGLang</code> 런타임에서 추가 설정이 존재하는 경우 JSON 형태로 표시됩니다.</li>
-<li data-bai-block="53"><strong>이미지</strong>: 복제본 실행에 사용되는 컨테이너 이미지입니다.</li>
-<li data-bai-block="54"><strong>클러스터 모드</strong>: 각 복제본 컴퓨트 세션의 클러스터링 구성입니다(모드 / 크기).</li>
-<li data-bai-block="55"><strong>환경 변수</strong>: 컨테이너에 주입되는 키-값 쌍으로, 한 줄에 하나씩 <code>KEY=VALUE</code> 형식으로 저장된 값 그대로 표시됩니다.</li>
-</ul>
-<p data-bai-block="56">모델 정의 파일에 모델이 정의된 경우 다음 필드도 표시됩니다:</p>
-<ul>
-<li data-bai-block="57"><strong>모델 이름</strong>, <strong>모델 경로</strong>, <strong>실행 명령어</strong>, <strong>포트</strong>, <strong>셸</strong>, <strong>시작 전 작업</strong>, <strong>헬스 체크 URL</strong>, <strong>초기 헬스 체크 유예 시간</strong>, <strong>최대 재시도 횟수</strong>, <strong>간격 (s)</strong>, <strong>최대 대기 시간 (s)</strong>, <strong>예상 상태 코드</strong></li>
-</ul>
-<p data-bai-block="58">헬스 체크 관련 필드는 헬스 체크가 설정된 리비전에서만 표시됩니다.</p>
-<p data-bai-block="59"><strong>적용 진행 중 상태</strong></p>
-<p data-bai-block="60">다른 리비전이 적용 중인 동안 <strong>현재 리비전</strong> 탭에는 <em>&quot;N 리비전을 적용 중입니다.&quot;</em> 알림이 표시됩니다. 알림의 <strong>리비전 보기</strong> 버튼을 클릭하면 현재 적용 중인 리비전의 상세 드로어가 열립니다. 탭은 적용이 완료될 때까지 5초마다 자동으로 새로 고침됩니다.</p>
-<p data-bai-block="61"><strong>빈 상태</strong></p>
-<p data-bai-block="62">아직 배포된 리비전이 없는 경우 탭에는 <em>&quot;배포된 리비전이 없습니다. 리비전을 추가하여 서비스를 활성화하세요.&quot;</em> 가 표시됩니다.</p>
-<h3 data-bai-block="63" id="deployment_manage-리비전-히스토리-탭">리비전 히스토리 탭<a class="hash-link" href="#deployment_manage-리비전-히스토리-탭" aria-label="Direct link to 리비전 히스토리 탭">#</a></h3>
-<p data-bai-block="64"><strong>리비전 히스토리</strong> 탭은 배포에 추가된 모든 리비전을 최신순으로 표시합니다.</p>
-<p><figure data-bai-block="65" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 29.5</figcaption></figure>
-</p>
-<p data-bai-block="66">테이블 위에는 속성 필터 바와 새로 고침 버튼이 있습니다. <strong>리비전 번호</strong>, <strong>생성일</strong>, <strong>클러스터 모드</strong>, <strong>이미지</strong>, <strong>모델 폴더</strong> 로 목록을 좁힐 수 있습니다. <strong>이미지</strong> 와 <strong>모델 폴더</strong> 값은 식별자를 직접 입력하는 대신 드롭다운에서 선택하며, 적용된 필터 태그에는 선택한 이름이 표시됩니다. <strong>모델 폴더</strong> 드롭다운은 리비전 추가 모달의 폴더 선택기와 동일한 범위에서 삭제된 폴더를 제외한 모델 용도 폴더만 표시하며, 소유 프로젝트와 <strong>초대됨</strong> 라벨도 같은 방식으로 표시합니다.</p>
-<p data-bai-block="67">테이블에는 다음 컬럼이 포함됩니다:</p>
-<ul>
-<li data-bai-block="68"><strong>리비전 (ID)</strong>: 리비전 번호와 UUID입니다. 리비전 번호는 증가하는 정수이며, 숫자가 낮을수록 이전 리비전입니다. 리비전 번호를 클릭하면 리비전 상세 드로어가 열립니다.</li>
-<li data-bai-block="69"><strong>생성일</strong></li>
-<li data-bai-block="70"><strong>런타임</strong>: 이 리비전에 사용된 서빙 런타임입니다(예: <code>vLLM</code>, <code>SGLang</code>, <code>Custom</code>).</li>
-<li data-bai-block="71"><strong>클러스터 모드</strong>: &quot;모드 / 크기&quot; 형식의 클러스터링 구성입니다. 컬럼 헤더에 마우스를 올리면 설명을 확인할 수 있습니다.</li>
-</ul>
-<p data-bai-block="72">기본적으로 숨겨져 있지만 컬럼 설정에서 활성화할 수 있는 컬럼:</p>
-<ul>
-<li data-bai-block="73"><strong>모델 버전</strong>, <strong>이미지</strong>, <strong>모델 폴더</strong></li>
-</ul>
-<p data-bai-block="74"><strong>리비전 적용 및 기타 동작</strong></p>
-<p data-bai-block="75">각 행에는 <strong>적용</strong> 버튼과 더보기 메뉴가 있습니다.</p>
-<ul>
-<li data-bai-block="76"><strong>적용</strong>: 클릭하면 확인 대화상자가 열립니다. 확인하면 선택한 리비전이 현재 리비전이 되고, 배포는 새 설정으로 트래픽을 처리하기 시작합니다. 이전 리비전은 히스토리에 보존됩니다.</li>
-<li data-bai-block="77"><strong>이 리비전 기반으로 리비전 생성</strong>: 더보기 메뉴에서 선택할 수 있습니다. 해당 리비전의 설정을 미리 채운 상태로 리비전 추가 모달을 열어 빠르게 수정·재배포할 수 있습니다.</li>
-<li data-bai-block="78"><strong>이 리비전으로 프리셋 생성</strong>: 슈퍼 관리자인 경우 더보기 메뉴에서 선택할 수 있습니다. 해당 리비전의 값이 미리 채워진 <a href="./admin_deployment_presets.html#deployment-presets">배포 프리셋</a> 작성 화면이 열리므로, 필요한 값만 변경한 뒤 새 프리셋으로 저장할 수 있습니다.</li>
-</ul>
-<p data-bai-block="79">두 리비전의 차이를 확인하려면 체크박스로 두 행을 선택하고 <strong>비교</strong> 를 클릭하거나, 행의 더보기 메뉴에서 <strong>현재 리비전과 비교</strong> 를 선택합니다. <strong>리비전 비교</strong> 드로어는 두 리비전 간에 다른 설정을 영역별로 묶어 보여줍니다. <strong>변경 없는 항목 표시</strong> 를 켜면 모든 설정이 표시되고, <strong>#N 적용</strong> 은 현재 리비전과 비교한 리비전을 적용합니다.</p>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>그림 29.6</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="81">초록색 <strong>현재</strong> 태그는 현재 활성 리비전을 표시합니다.</li>
-<li data-bai-block="82">노란색 <strong>적용 중</strong> 태그(로딩 스피너 포함)는 적용 중인 리비전을 표시합니다.</li>
-<li data-bai-block="83"><strong>적용</strong> 버튼은 현재 활성 리비전과 적용 중인 리비전에 대해 비활성화됩니다. 배포가 중지된 상태이거나 적용 또는 롤백이 이미 진행 중인 경우에도 사용할 수 없습니다.</li>
-</ul>
-<p data-bai-block="84">행의 리비전 번호를 클릭하면 해당 리비전의 전체 설정을 보여주는 리비전 상세 드로어가 열립니다. 드로어에도 <strong>적용</strong> 버튼과 <strong>이 리비전 기반으로 리비전 생성</strong> 버튼이 있으며, 표와 동일한 조건에서 <strong>적용</strong> 버튼이 비활성화됩니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="85" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="86"><strong>런타임 파라미터</strong> 필드는 <code>vLLM</code> 및 <code>SGLang</code> 리비전의 리비전 상세 드로어에도 표시되며, 현재 리비전 탭과 동일한 프리셋 파라미터 값을 보여줍니다.</p>
-</div></div>
-
-
-<h3 data-bai-block="87" id="deployment_manage-감사로그-탭">감사로그 탭<a class="hash-link" href="#deployment_manage-감사로그-탭" aria-label="Direct link to 감사로그 탭">#</a></h3>
-<p data-bai-block="88"><strong>감사로그</strong> 탭은 이 배포에 대해 수행된 모든 작업의 시간 순 기록을 표시합니다. 누가 언제 배포를 변경했는지 추적하는 데 활용합니다.</p>
-<p><figure data-bai-block="89" class="doc-figure"><img src="./images/audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="578" /><figcaption>그림 29.7</figcaption></figure>
-</p>
-<h2 data-bai-block="90" id="deployment_manage-복제본">복제본<a class="hash-link" href="#deployment_manage-복제본" aria-label="Direct link to 복제본">#</a></h2>
-<p data-bai-block="91">복제본 탭은 배포를 구성하는 라우팅 노드를 보여줍니다. 탭 상단의 <strong>실행 중 / 종료됨</strong> 라디오 컨트롤로 항목을 필터링합니다.</p>
-<p><figure data-bai-block="92" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 29.8</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="93"><strong>실행 중</strong>: 현재 프로비저닝 중이거나 실행 중인, 또는 활성 상태의 복제본을 표시합니다.</li>
-<li data-bai-block="94"><strong>종료됨</strong>: 라이프사이클이 종료된 복제본을 표시합니다.</li>
-</ul>
-<p data-bai-block="95">각 복제본 행에는 서로 <strong>독립적인</strong> 세 가지 상태 필드가 표시됩니다. 세 필드는 서로 다른 축을 나타내므로 함께 읽어야 합니다. 예를 들어 복제본의 라이프사이클은 <em>실행 중</em>이면서 헬스 상태는 아직 <em>미확인</em>일 수 있습니다.</p>
-<ul>
-<li data-bai-block="96"><strong>라이프사이클 상태</strong>: 복제본이 라이프사이클의 어느 단계에 있는지를 나타냅니다(예: <em>프로비저닝 중</em>, <em>준비 중</em>, <em>실행 중</em>, <em>종료 중</em>, <em>종료됨</em>). <strong>준비 중</strong> 단계에서 복제본은 초기 헬스 체크 유예 시간 안에 있습니다. 즉 시작되는 중이며 첫 번째 헬스 체크 성공을 기다립니다. 이 구간에서는 헬스 체크 실패가 허용되며, 첫 성공 시 <em>실행 중</em>으로 전환되고 구간이 끝날 때까지 한 번도 성공하지 못하면 종료됩니다. 컬럼 헤더에는 <strong>라이프사이클</strong>로 표시됩니다.</li>
-<li data-bai-block="97"><strong>헬스 상태</strong>: 복제본 프로세스의 현재 헬스 상태입니다(<em>정상</em>, <em>비정상</em>, <em>저하됨</em>, <em>미확인</em>).<ul>
-<li data-bai-block="98"><strong>미확인</strong>은 아직 첫 헬스 체크가 완료되지 않았음을 의미합니다. 복제본은 대개 <strong>준비 중</strong> 유예 시간 안에 있습니다. 그 자체로 오류는 아니며, 복제본의 현재 단계는 <strong>라이프사이클 상태</strong>를 보고 확인합니다.</li>
-</ul>
-</li>
-<li data-bai-block="99"><strong>트래픽 상태</strong>: 복제본이 현재 요청을 처리 중인지 여부입니다. 복제본은 헬스 상태와 무관하게 트래픽에서 제외될 수 있으므로(예: 수동으로 비활성화한 경우) 트래픽을 헬스 상태에 합치지 않고 별도의 상태로 표시합니다.</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="100" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="101">세 가지 상태는 서로 독립적인 축입니다. <strong>준비 중</strong> 라이프사이클 단계에서 복제본은 초기 헬스 체크 유예 시간 안에 있으며, 첫 체크가 완료되기 전까지 <strong>헬스 상태</strong>는 대개 <em>미확인</em>으로 표시됩니다. 이는 그 자체로 문제를 나타내지 않습니다.</p>
-</div></div>
-
-
-<p data-bai-block="102"><strong>세션</strong> 컬럼에서 세션 이름을 클릭하면 세션 상세 드로어가 열리고, <strong>리비전(ID)</strong> 컬럼에서 리비전 번호를 클릭하면 리비전 상세 드로어가 열립니다.</p>
-<p><a id="replicas-tab-history"></a></p>
-<p data-bai-block="103"><strong>라이프사이클</strong> 컬럼의 상태 태그 옆에는 기록 아이콘 버튼이 있습니다. 클릭하면 해당 복제본의 <strong>복제본 스케줄링 기록</strong> 모달이 열리며, 복제본의 스케줄링 이벤트 기록을 날짜 범위, 상태 등으로 필터링하여 확인할 수 있습니다.</p>
-<p><figure data-bai-block="104" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 29.9</figcaption></figure>
-</p>
-<h2 data-bai-block="105" id="deployment_manage-오토스케일링-규칙">오토스케일링 규칙<a class="hash-link" href="#deployment_manage-오토스케일링-규칙" aria-label="Direct link to 오토스케일링 규칙">#</a></h2>
-<p data-bai-block="106">오토스케일링 규칙(Auto Scaling Rules)은 실시간 메트릭을 기반으로 모델 서비스의 복제본 수를 자동으로 증감시킵니다. 이를 통해 낮은 사용량일 때는 리소스를 절약하고, 높은 사용량일 때는 요청 지연이나 실패를 방지할 수 있습니다.</p>
-<p><figure data-bai-block="107" class="doc-figure"><img src="./images/auto_scaling_rules.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="592" /><figcaption>그림 29.10</figcaption></figure>
-</p>
-<p data-bai-block="108">규칙 목록에서는 다음을 제공합니다:</p>
-<ul>
-<li data-bai-block="109">생성 시간(Created At)과 최근 실행 시점(Last Triggered) 날짜-시간 범위로 규칙을 필터링할 수 있는 속성 필터 바.</li>
-<li data-bai-block="110">서버 측 페이지네이션.</li>
-<li data-bai-block="111">메트릭 소스(Metric Source), 조건(Condition), 쿨다운 초(Cooldown (s)), 단계 크기(Step Size), 최소 / 최대 복제본 수(Min / Max Replicas), 생성 시간(Created At), 최근 실행 시점(Last Triggered) 컬럼. <strong>단계 크기</strong> 컬럼은 설정한 조건에서 도출된 방향에 따라 <code>+</code>, <code>−</code>, <code>±</code> 부호가 자동으로 표시됩니다.</li>
-<li data-bai-block="112">각 행의 조건 요약 옆에 표시되는 행별 편집 및 삭제 아이콘.</li>
-</ul>
-<p data-bai-block="113"><code>규칙 추가</code> 버튼을 클릭하면 <strong>오토스케일링 규칙 추가</strong> 편집기가 열립니다. 본인이 소유하지 않은 배포(<em>&quot;배포 소유자만 이 배포를 관리할 수 있습니다.&quot;</em>)와 중지 중이거나 더 이상 활성 상태가 아닌 배포에서는 이 버튼이 비활성화됩니다.</p>
-<p data-bai-block="114">기존 규칙을 수정하려면 해당 행의 편집 아이콘을 클릭하세요. 규칙 값이 미리 채워진 상태로 <strong>오토스케일링 규칙 수정</strong> 편집기가 열립니다. 편집기에는 다음 필드가 순서대로 포함됩니다:</p>
-<ul>
-<li data-bai-block="115"><p><strong>메트릭 소스(Metric Source)</strong>: <code>Kernel</code> 또는 <code>Prometheus</code> 중 하나를 선택합니다.</p>
-</li>
-<li data-bai-block="116"><p><strong>메트릭 이름(Metric Name)</strong>: <code>Kernel</code>의 경우 메트릭 이름을 입력합니다. <code>cpu_util</code>, <code>mem</code>, <code>net_rx</code>, <code>net_tx</code>와 같은 일반적인 메트릭이 자동 완성 제안으로 제공되며, 사용자 정의 이름을 자유롭게 입력할 수도 있습니다.</p>
-</li>
-<li data-bai-block="117"><p><strong>메트릭 이름 프리셋(Metric Name (Prometheus Preset))</strong>: 메트릭 소스가 <code>Prometheus</code>일 때만 표시됩니다. 드롭다운에서 프리셋을 선택하면 프리셋의 메트릭 이름, 쿼리 템플릿, 그리고 (정의된 경우) 쿨다운 초(Cooldown (s))가 자동으로 채워집니다.</p>
-</li>
-<li data-bai-block="118"><p><strong>조건(Condition)</strong>: 스케일링 방향을 선택하는 세그먼트 컨트롤입니다. 세 가지 옵션이 있습니다.</p>
-<ul>
-<li data-bai-block="119"><strong>스케일 인</strong>: 메트릭이 임계값 아래로 떨어지면 복제본을 줄입니다. <code>Metric &lt; [임계값]</code> 조건을 설정합니다.</li>
-<li data-bai-block="120"><strong>스케일 아웃</strong>: 메트릭이 임계값 위로 올라가면 복제본을 늘립니다. <code>Metric &gt; [임계값]</code> 조건을 설정합니다.</li>
-<li data-bai-block="121"><strong>스케일 인 &amp; 아웃</strong>: 메트릭이 설정한 범위를 벗어나는 방향에 따라 자동으로 축소 또는 확장합니다. <code>Metric &lt; Min Threshold</code> 또는 <code>Metric &gt; Max Threshold</code> 조건을 설정합니다.</li>
-</ul>
-</li>
-</ul>
-<p><figure data-bai-block="122" class="doc-figure"><img src="./images/auto_scaling_condition_selector.webp" alt="" class="doc-image" style="width:472px" loading="lazy" decoding="async" width="944" height="292" /><figcaption>그림 29.11</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="123"><p><strong>단계 크기(Step Size)</strong>: 스케일링 이벤트마다 추가하거나 제거할 복제본 수를 지정하는 양의 정수입니다. 선택한 조건(스케일 인 / 스케일 아웃 / 스케일 인 &amp; 아웃)에 따라 <code>-</code>, <code>+</code>, <code>±</code> 부호가 자동으로 표시됩니다.</p>
-<ul>
-<li data-bai-block="124">최솟값 임계값만 설정: <code>[metric] &lt; [minThreshold]</code> 조건이 되면 스케일 <strong>인</strong>(Scale In)됩니다.</li>
-<li data-bai-block="125">최댓값 임계값만 설정: <code>[metric] &gt; [maxThreshold]</code> 조건이 되면 스케일 <strong>아웃</strong>(Scale Out)됩니다.</li>
-<li data-bai-block="126">둘 다 설정: <code>[metric] &lt; [minThreshold]</code>이면 스케일 <strong>인</strong>되고, <code>[metric] &gt; [maxThreshold]</code>이면 스케일 <strong>아웃</strong>됩니다.</li>
-</ul>
-</li>
-<li data-bai-block="127"><p><strong>쿨다운 초(Cooldown (s))</strong>: 스케일링 이벤트 이후 다음 평가까지 대기하는 시간(초 단위)입니다.</p>
-</li>
-<li data-bai-block="128"><p><strong>최소 복제본 수(Min Replicas) 및 최대 복제본 수(Max Replicas)</strong>: 오토스케일링이 복제본 수에 대해 강제하는 하한과 상한입니다. 오토스케일링은 복제본 수를 최소 복제본 수 아래로 줄이거나 최대 복제본 수 위로 늘리지 않습니다.</p>
-</li>
-</ul>
-<p><figure data-bai-block="129" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>그림 29.12</figcaption></figure>
-</p>
-<h2 data-bai-block="130" id="deployment_manage-배포-종료">배포 종료<a class="hash-link" href="#deployment_manage-배포-종료" aria-label="Direct link to 배포 종료">#</a></h2>
-<p data-bai-block="131">배포가 더 이상 필요하지 않으면 종료하는 것이 좋습니다. 배포를 종료하려면 <strong>기본 정보</strong> 카드의 <strong>더보기</strong> 메뉴를 열고 <strong>배포 삭제</strong>를 선택합니다. 유형 확인 모달이 나타나면 배포 이름을 입력하여 <strong>삭제</strong> 버튼을 활성화합니다. 종료된 배포는 <strong>종료됨</strong> 필터 뷰에 표시됩니다.</p>
-<p><figure data-bai-block="132" class="doc-figure"><img src="./images/terminate_model_service_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>그림 29.13</figcaption></figure>
-</p>
+<p data-bai-block="90">행에 화살표가 있으면 클릭해 세부 단계를 봅니다. 단계마다 걸린 시간, 오류 코드, 메시지가 나옵니다.</p>
 
 </section>
     <div class="page-footer">
@@ -380,17 +392,19 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%B0%B0%ED%8F%AC-%EC%95%8C%EB%A6%BC" data-toc-target="deployment_manage-배포-알림">배포 알림</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EA%B8%B0%EB%B3%B8-%EC%A0%95%EB%B3%B4" data-toc-target="deployment_manage-기본-정보">기본 정보</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EB%8D%94%EB%B3%B4%EA%B8%B0-%EB%A9%94%EB%89%B4-%EC%88%98%EC%A0%95-%EB%B0%8F-%EC%82%AD%EC%A0%9C" data-toc-target="deployment_manage-더보기-메뉴-수정-및-삭제">더보기 메뉴 (수정 및 삭제)</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%8F%99%EC%9E%91-%EC%83%81%ED%83%9C-%ED%99%95%EC%9D%B8%ED%95%98%EA%B8%B0" data-toc-target="deployment_manage-동작-상태-확인하기">동작 상태 확인하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EB%B0%B0%ED%8F%AC%EA%B0%80-%EC%8B%9C%EC%9E%91%EB%90%98%EC%A7%80-%EC%95%8A%EC%9D%84-%EB%95%8C" data-toc-target="deployment_manage-배포가-시작되지-않을-때">배포가 시작되지 않을 때</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EC%8B%A4%ED%96%89%ED%95%A0-%EB%82%B4%EC%9A%A9-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="deployment_manage-실행할-내용-바꾸기">실행할 내용 바꾸기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EC%84%A4%EC%A0%95-%EC%9D%BC%EB%B6%80%EB%A7%8C-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="deployment_manage-설정-일부만-바꾸기">설정 일부만 바꾸기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EC%98%88%EC%A0%84-%EB%A6%AC%EB%B9%84%EC%A0%84%EC%9C%BC%EB%A1%9C-%EB%90%98%EB%8F%8C%EB%A6%AC%EA%B8%B0" data-toc-target="deployment_manage-예전-리비전으로-되돌리기">예전 리비전으로 되돌리기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EB%91%90-%EB%A6%AC%EB%B9%84%EC%A0%84-%EB%B9%84%EA%B5%90%ED%95%98%EA%B8%B0" data-toc-target="deployment_manage-두-리비전-비교하기">두 리비전 비교하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%B3%B5%EC%A0%9C%EB%B3%B8-%EC%88%98-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="deployment_manage-복제본-수-바꾸기">복제본 수 바꾸기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%B3%B5%EC%A0%9C%EB%B3%B8-%EC%88%98-%EC%9E%90%EB%8F%99%EC%9C%BC%EB%A1%9C-%EC%A1%B0%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="deployment_manage-복제본-수-자동으로-조정하기">복제본 수 자동으로 조정하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%B0%B0%ED%8F%AC-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="deployment_manage-배포-삭제하기">배포 삭제하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%ED%99%94%EB%A9%B4-%ED%95%AD%EB%AA%A9-%EC%84%A4%EB%AA%85" data-toc-target="deployment_manage-화면-항목-설명">화면 항목 설명</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EB%B3%B5%EC%A0%9C%EB%B3%B8-%EC%83%81%ED%83%9C" data-toc-target="deployment_manage-복제본-상태">복제본 상태</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%ED%98%84%EC%9E%AC-%EB%A6%AC%EB%B9%84%EC%A0%84" data-toc-target="deployment_manage-현재-리비전">현재 리비전</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EC%8A%A4%EC%BC%80%EC%A4%84%EB%A7%81-%EA%B8%B0%EB%A1%9D" data-toc-target="deployment_manage-스케줄링-기록">스케줄링 기록</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%A6%AC%EB%B9%84%EC%A0%84-%ED%83%AD" data-toc-target="deployment_manage-리비전-탭">리비전 탭</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%ED%98%84%EC%9E%AC-%EB%A6%AC%EB%B9%84%EC%A0%84-%ED%83%AD" data-toc-target="deployment_manage-현재-리비전-탭">현재 리비전 탭</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EB%A6%AC%EB%B9%84%EC%A0%84-%ED%9E%88%EC%8A%A4%ED%86%A0%EB%A6%AC-%ED%83%AD" data-toc-target="deployment_manage-리비전-히스토리-탭">리비전 히스토리 탭</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%EA%B0%90%EC%82%AC%EB%A1%9C%EA%B7%B8-%ED%83%AD" data-toc-target="deployment_manage-감사로그-탭">감사로그 탭</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%B3%B5%EC%A0%9C%EB%B3%B8" data-toc-target="deployment_manage-복제본">복제본</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EC%98%A4%ED%86%A0%EC%8A%A4%EC%BC%80%EC%9D%BC%EB%A7%81-%EA%B7%9C%EC%B9%99" data-toc-target="deployment_manage-오토스케일링-규칙">오토스케일링 규칙</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%EB%B0%B0%ED%8F%AC-%EC%A2%85%EB%A3%8C" data-toc-target="deployment_manage-배포-종료">배포 종료</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

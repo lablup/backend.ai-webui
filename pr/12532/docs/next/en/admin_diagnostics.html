@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Superadmins can open the Diagnostics page from the admin sidebar to run a set of automated health checks on the WebUI deployment." />
+  <meta name="description" content="Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/admin_diagnostics.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Diagnostics and Information" />
-  <meta property="og:description" content="Superadmins can open the Diagnostics page from the admin sidebar to run a set of automated health checks on the WebUI deployment." />
+  <meta property="og:description" content="Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/admin_diagnostics.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Diagnostics and Information" />
-  <meta name="twitter:description" content="Superadmins can open the Diagnostics page from the admin sidebar to run a set of automated health checks on the WebUI deployment." />
+  <meta name="twitter:description" content="Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics and Information","inLanguage":"en","description":"Superadmins can open the Diagnostics page from the admin sidebar to run a set of automated health checks on the WebUI deployment.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics and Information","inLanguage":"en","description":"Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages.","dateModified":"2026-12-31T01:58:32.000Z","url":"https://webui.docs.backend.ai/next/en/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_diagnostics.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_diagnostics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_diagnostics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -182,64 +182,91 @@
 </nav>
     <section class="chapter" id="chapter-admin_diagnostics">
 <h1 data-bai-block="0" id="admin_diagnostics-diagnostics-and-information">Diagnostics and Information<a class="hash-link" href="#admin_diagnostics-diagnostics-and-information" aria-label="Direct link to Diagnostics and Information">#</a></h1>
+<p data-bai-block="1">Check whether the WebUI and the server are set up correctly, and look up versions and the license. Only superadmins can open these two pages. In the admin console, click <strong>Diagnostics</strong> or <strong>Information</strong> in the sidebar.</p>
 <p><a id="diagnostics"></a></p>
-<h2 data-bai-block="1" id="admin_diagnostics-diagnostics">Diagnostics<a class="hash-link" href="#admin_diagnostics-diagnostics" aria-label="Direct link to Diagnostics">#</a></h2>
-<p data-bai-block="2">Superadmins can open the <strong>Diagnostics</strong> page from the admin sidebar to run a set of automated health checks on the WebUI deployment. The page evaluates the browser-to-server configuration and reports any misconfiguration, so that connectivity or security problems can be identified before they affect users.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1316" /><figcaption>Figure 49.1</figcaption></figure>
+<h2 data-bai-block="2" id="admin_diagnostics-run-diagnostics">Run diagnostics<a class="hash-link" href="#admin_diagnostics-run-diagnostics" aria-label="Direct link to Run diagnostics">#</a></h2>
+<p data-bai-block="3">The checks run when you open <strong>Diagnostics</strong>. Most of them also run when you log in. The icon in the sidebar then shows the result: a red dot means that something is broken, a yellow dot is a warning. Problems in <strong>App Config</strong> show only on the page.</p>
+<ol>
+<li data-bai-block="4">Open <strong>Diagnostics</strong>.</li>
+<li data-bai-block="5">Turn on <strong>Show only failed items</strong>. Warnings and blue notes are shown too. A blue note is only information. If there is nothing to show, you see &quot;No failed items. All diagnostics passed.&quot;</li>
+<li data-bai-block="6">Read the failed item. It says what is wrong and how to fix it.</li>
+<li data-bai-block="7">After you have fixed it, click <strong>Re-run Diagnostics</strong>.</li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1316" /><figcaption>Figure 49.1</figcaption></figure>
 </p>
-<p data-bai-block="4">The toolbar at the top of the page provides the following controls:</p>
-<ul>
-<li data-bai-block="5"><strong>Show only failed items</strong>: A toggle that hides every passing check so that only the sections containing warnings or errors remain visible.</li>
-<li data-bai-block="6"><code>Re-run Diagnostics</code>: Re-evaluates every check and refreshes the results.</li>
-<li data-bai-block="7"><code>Export CSV</code>: Available from the actions dropdown menu, this exports all diagnostic results to a CSV file named <code>diagnostics-YYYY-MM-DD.csv</code>.</li>
-</ul>
-<div class="admonition admonition-tip">
-<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>TIP</div>
+<p><a id="diagnostics-sections"></a></p>
+<h3 data-bai-block="9" id="admin_diagnostics-what-is-checked">What is checked<a class="hash-link" href="#admin_diagnostics-what-is-checked" aria-label="Direct link to What is checked">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="10">
+<th>Section</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="11">
+<td><strong>Content Security Policy</strong></td>
+<td>The browser rules of the web server let the WebUI reach the API and the proxy, and load its scripts and styles.</td>
+</tr>
+<tr data-bai-block="12">
+<td><strong>Storage Proxy</strong></td>
+<td>The usage of every storage volume is below the <strong>Storage usage warning threshold</strong> in <a href="./admin_system_settings.html#system-settings-diagnostics">System Settings</a>.</td>
+</tr>
+<tr data-bai-block="13">
+<td><strong>Endpoint Connectivity</strong></td>
+<td>The API address answers.</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>Web Server Configuration</strong></td>
+<td>The addresses, container images, menu names and plugin paths in <code>config.toml</code> and in System Settings are valid. The API address and the WebSocket proxy (<code>wsproxy.proxyURL</code>) both use HTTPS, or both use HTTP.</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>App Config</strong></td>
+<td>The entries in which the WebUI keeps its settings and the theme are registered on the server. Without them, neither can be saved.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="16">The web server creates <code>config.toml</code> from its own configuration file, which is <code>webserver.conf</code> unless your installation uses another name. To correct a value from <code>config.toml</code>, change it in the configuration file of the web server, where its name can be different, and restart the web server. Correct a value from System Settings in <a href="./admin_system_settings.html#system-settings">System Settings</a>. If you do not run the web server yourself, ask whoever does.</p>
+<p><a id="repair-app-config"></a></p>
+<h3 data-bai-block="17" id="admin_diagnostics-repair-the-app-config">Repair the app config<a class="hash-link" href="#admin_diagnostics-repair-the-app-config" aria-label="Direct link to Repair the app config">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="9">Exported CSV files include a UTF-8 BOM at the start of the file, so Microsoft Excel on non-UTF-8 systems (for example, Korean Windows using CP949) correctly recognizes the encoding and displays multi-byte characters without garbling.</p>
+<p data-bai-block="19">The repair deletes entries the WebUI does not use, together with the settings saved in them. A dialog lists them before anything is deleted. The WebUI cannot save them first, so if you do not know an entry in the list, cancel and ask whoever runs the server.</p>
 </div></div>
 
 
-<p data-bai-block="10">The diagnostics are organized into the following collapsible sections, each showing the result of its individual checks with a pass, warning, or critical severity:</p>
-<ul>
-<li data-bai-block="11"><strong>Content Security Policy</strong>: Verifies the Content Security Policy headers (such as <code>connect-src</code>, <code>frame-src</code>, <code>script-src</code>, and <code>style-src</code>) so that the application can reach the resources it needs.</li>
-<li data-bai-block="12"><strong>Storage Proxy</strong>: Checks the storage volume list together with the storage proxy&#39;s reachability and usage metrics.</li>
-<li data-bai-block="13"><strong>Endpoint Connectivity</strong>: Validates that the API endpoint is reachable and that a connection can be established.</li>
-<li data-bai-block="14"><strong>Web Server Configuration</strong>: Validates the web server settings — the values in <strong>System Settings</strong> and the remaining <code>config.toml</code> entries — including URL formatting, SSL/protocol consistency, and connection mode.</li>
-<li data-bai-block="15"><strong>App Config</strong>: Checks that the app config entries registered on the server match what the WebUI expects. <strong>Repair App Config</strong> registers the missing entries, corrects wrong ranks, and purges unexpected entries together with the settings saved under them.</li>
-</ul>
-<p data-bai-block="16">When <strong>Show only failed items</strong> is enabled and every check passes, the page does not go blank: it shows a
-placeholder reading <code>No failed items. All diagnostics passed.</code>, so a clean result is unmistakable.</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/diagnostics_empty_state.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 49.2</figcaption></figure>
-</p>
-<div class="admonition admonition-tip">
-<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>TIP</div>
-<div class="admonition-content">
-
-<p data-bai-block="19">When troubleshooting a connection problem, enable <strong>Show only failed items</strong> and click <code>Re-run Diagnostics</code> first — it surfaces just the checks that need attention.</p>
-</div></div>
-
-
+<p data-bai-block="20">If <strong>App Config</strong> reports missing, unexpected or wrong entries, click <strong>Repair App Config</strong>. It adds the missing entries, corrects the wrong ones, and deletes the unexpected ones.</p>
+<p><a id="export-diagnostics"></a></p>
+<h3 data-bai-block="21" id="admin_diagnostics-save-the-results">Save the results<a class="hash-link" href="#admin_diagnostics-save-the-results" aria-label="Direct link to Save the results">#</a></h3>
+<p data-bai-block="22">Open the menu next to <strong>Re-run Diagnostics</strong> and click <strong>Export CSV</strong>. The file contains all results, not only the failed ones.</p>
 <p><a id="detailed-information"></a></p>
-<h2 data-bai-block="20" id="admin_diagnostics-detailed-information">Detailed information<a class="hash-link" href="#admin_diagnostics-detailed-information" aria-label="Direct link to Detailed information">#</a></h2>
-<p data-bai-block="21">The Information page shows the details of the Backend.AI installation:</p>
-<ul>
-<li data-bai-block="22"><strong>Core</strong>: The Manager version and the API version.</li>
-<li data-bai-block="23"><strong>Security</strong>: Whether the default administrator account has been changed, and whether the connection
-uses SSL.</li>
-<li data-bai-block="24"><strong>Component</strong>: The components that Backend.AI uses: Docker, PostgreSQL, ETCD, and Redis.</li>
-<li data-bai-block="25"><strong>License</strong>: Whether the license is valid, with its type, licensee, key, and expiration date.</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="26" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="27">This page is only for showing current information.</p>
-</div></div>
-
-
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 49.3</figcaption></figure>
+<h2 data-bai-block="23" id="admin_diagnostics-look-up-versions-and-the-license">Look up versions and the license<a class="hash-link" href="#admin_diagnostics-look-up-versions-and-the-license" aria-label="Direct link to Look up versions and the license">#</a></h2>
+<p data-bai-block="24"><strong>Information</strong> shows data about the installation.</p>
+<table>
+<thead>
+<tr data-bai-block="25">
+<th>Group</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="26">
+<td><strong>Core</strong></td>
+<td>The versions of the manager and of its API</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>Security</strong></td>
+<td><strong>Uses SSL</strong>: whether the WebUI reaches the API over HTTPS</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>Component</strong></td>
+<td>The software Backend.AI builds on: Docker, PostgreSQL, ETCD and Redis. The list is not a live check of these services.</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>License</strong></td>
+<td>Whether the license is valid, its type, licensee, key and expiration date. <strong>Cannot Read</strong> means that the server did not return the license, not that the license has expired.</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 49.2</figcaption></figure>
 </p>
 
 </section>
@@ -264,8 +291,11 @@ uses SSL.</li>
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-diagnostics" data-toc-target="admin_diagnostics-diagnostics">Diagnostics</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-detailed-information" data-toc-target="admin_diagnostics-detailed-information">Detailed information</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-run-diagnostics" data-toc-target="admin_diagnostics-run-diagnostics">Run diagnostics</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_diagnostics-what-is-checked" data-toc-target="admin_diagnostics-what-is-checked">What is checked</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_diagnostics-repair-the-app-config" data-toc-target="admin_diagnostics-repair-the-app-config">Repair the app config</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_diagnostics-save-the-results" data-toc-target="admin_diagnostics-save-the-results">Save the results</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-look-up-versions-and-the-license" data-toc-target="admin_diagnostics-look-up-versions-and-the-license">Look up versions and the license</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

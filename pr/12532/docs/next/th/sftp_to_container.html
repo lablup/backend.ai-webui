@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <title>การเชื่อมต่อ SSH / SFTP - Backend.AI WebUI User Guide - ภาษาไทย</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น" />
+  <meta name="description" content="เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/sftp_to_container.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ" />
-  <meta property="og:description" content="Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น" />
+  <meta property="og:title" content="การเชื่อมต่อ SSH / SFTP" />
+  <meta property="og:description" content="เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/sftp_to_container.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ" />
-  <meta name="twitter:description" content="Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น" />
+  <meta name="twitter:title" content="การเชื่อมต่อ SSH / SFTP" />
+  <meta name="twitter:description" content="เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ","inLanguage":"th","description":"Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การเชื่อมต่อ SSH / SFTP","inLanguage":"th","description":"เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง…","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/th/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,11 +126,11 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">เซสชันการคำนวณ</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">หน้าเซสชัน</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">เริ่มเซสชันใหม่</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">เซสชัน</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">แอปในเซสชัน</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html" aria-current="page">การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html" aria-current="page">การเชื่อมต่อ SSH / SFTP</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การเชื่อมต่อ SSH / SFTP"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0">
           <li><a class="doc-tree__link" href="./ssh_client_package.html">เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์</a></li>
         </ul>
@@ -154,215 +154,135 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">เซสชัน</a></li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">การเชื่อมต่อ SSH / SFTP</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-sftp_to_container">
 <p><a id="ssh-sftp-container"></a></p>
-<h1 data-bai-block="0" id="sftp_to_container-การเชอมตอ-sshsftp-ไปยงเซสชนการคำนวณ">การเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณ<a class="hash-link" href="#sftp_to_container-การเชอมตอ-sshsftp-ไปยงเซสชนการคำนวณ" aria-label="Direct link to การเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณ">#</a></h1>
-<p data-bai-block="1">Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP ไปยังเซสชันการคำนวณที่สร้างขึ้น (คอนเทนเนอร์) ในส่วนนี้เราจะเรียนรู้วิธีทำเช่นนั้น</p>
+<h1 data-bai-block="0" id="sftp_to_container-การเชอมตอ-ssh-sftp">การเชื่อมต่อ SSH / SFTP<a class="hash-link" href="#sftp_to_container-การเชอมตอ-ssh-sftp" aria-label="Direct link to การเชื่อมต่อ SSH / SFTP">#</a></h1>
+<p data-bai-block="1">เชื่อมต่อกับเซสชันที่กำลังทำงานผ่าน SSH เพื่อทำงานจากเทอร์มินัลหรือ Visual Studio Code ในคอมพิวเตอร์ของคุณ หรือคัดลอกไฟล์ด้วยไคลเอนต์ SFTP เมื่อเซสชันจบลง จะเหลือเฉพาะไฟล์ใน<a href="./sessions_all.html#data-and-storage">โฟลเดอร์ที่เมานต์</a> คือ <code>/home/work/&lt;ชื่อโฟลเดอร์&gt;</code></p>
+<p data-bai-block="2">ก่อนเริ่มเซสชัน ให้ลงทะเบียนคีย์สาธารณะของคีย์แพร์ SSH ใน<a href="./my_account.html#user-ssh-keypair-management">การตั้งค่าผู้ใช้</a> ส่วนคีย์ส่วนตัวจะอยู่ในคอมพิวเตอร์ของคุณ เซสชันที่ทำงานอยู่แล้วจะไม่ได้รับคีย์ที่ลงทะเบียนในตอนนี้ จึงต้องเริ่มเซสชันใหม่ ส่วน <a href="#for-visual-studio-code">Visual Studio Code</a> เชื่อมต่อด้วยรหัสผ่าน จึงไม่ต้องใช้คีย์</p>
+<p><a id="open-ssh-connection"></a></p>
+<h2 data-bai-block="3" id="sftp_to_container-เปดการเชอมตอ">เปิดการเชื่อมต่อ<a class="hash-link" href="#sftp_to_container-เปดการเชอมตอ" aria-label="Direct link to เปิดการเชื่อมต่อ">#</a></h2>
+<p data-bai-block="4">ในเบราว์เซอร์ <strong>SSH / SFTP</strong> และ <strong>Visual Studio Code (Desktop)</strong> จะแสดงเฉพาะเมื่อผู้ดูแลระบบเปิด <strong>แสดงแอป TCP</strong> ส่วนแอปเดสก์ท็อปของ WebUI จะแสดงเสมอ</p>
+<ol>
+<li data-bai-block="5">ในหน้า <strong>เซสชัน</strong> คลิกชื่อเซสชัน แล้วคลิก <strong>ดูกล่องโต้ตอบแอป</strong> ในเซสชันอัปโหลด คลิก <strong>เรียกใช้เซิร์ฟเวอร์ SFTP</strong> แทน แล้วข้ามขั้นตอนถัดไป</li>
+<li data-bai-block="6">คลิก <strong>SSH / SFTP</strong> กล่องโต้ตอบจะแสดง <strong>ผู้ใช้</strong> <strong>โฮสต์</strong> และ <strong>พอร์ต</strong> ของการเชื่อมต่อ พร้อมคำสั่ง <code>sftp</code>, <code>scp</code> และ <code>rsync</code> เปลี่ยนพาธของคีย์ส่วนตัวและของไฟล์ก่อนรันคำสั่ง</li>
+</ol>
+<p data-bai-block="7">การเชื่อมต่อจะมีอยู่หลังจากคลิก <strong>SSH / SFTP</strong> แล้วเท่านั้น ให้ใช้โฮสต์และพอร์ตจากกล่องโต้ตอบเสมอ เพราะอาจเปลี่ยนเมื่อเปิดการเชื่อมต่ออีกครั้ง หากต้องการพอร์ตเดิมทุกครั้งและผู้ดูแลระบบอนุญาต ให้ใช้ <a href="./session_apps.html#use_session"><strong>ลองใช้พอร์ตที่ต้องการ</strong></a> แต่หากพอร์ตนั้นมีผู้ใช้อยู่ การเชื่อมต่อจะไม่สำเร็จ</p>
+<p data-bai-block="8">หากกล่องโต้ตอบไม่เปิดขึ้น ดู<a href="#connection-errors">ข้อผิดพลาดในการเชื่อมต่อ</a></p>
 <p><a id="for-linux-mac"></a></p>
-<h2 data-bai-block="2" id="sftp_to_container-สำหรบ-linux-mac">สำหรับ Linux / Mac<a class="hash-link" href="#sftp_to_container-สำหรบ-linux-mac" aria-label="Direct link to สำหรับ Linux / Mac">#</a></h2>
-<p data-bai-block="3">ก่อนอื่น สร้างเซสชันการคำนวณ คลิกชื่อเซสชันเพื่อเปิดรายละเอียดเซสชัน คลิกปุ่ม <strong>ดูกล่องโต้ตอบแอป</strong> แล้วคลิกไอคอน SSH / SFTP หลังจากนั้นจะมีการเริ่มต้น daemon ที่อนุญาตให้เข้าถึง SSH/SFTP จากภายในคอนเทนเนอร์ และแอป WebUI จะทำงานร่วมกับ daemon ผ่านบริการพร็อกซีภายในท้องถิ่น</p>
-<div class="admonition admonition-note">
-<div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="5">คุณไม่สามารถสร้างการเชื่อมต่อ SSH/SFTP ไปยังเซสชันจนกว่าคุณจะคลิกที่ไอคอน SSH/SFTP เมื่อคุณปิดแอป WebUI และเปิดใหม่อีกครั้ง การเชื่อมต่อระหว่างพร็อกซีท้องถิ่นและแอป WebUI จะถูกสร้างขึ้นใหม่ ดังนั้นจึงต้องคลิกที่ไอคอน SSH/SFTP อีกครั้ง</p>
-</div></div>
-
-
-<p data-bai-block="6">ถัดไป กล่องโต้ตอบที่มีข้อมูลการเชื่อมต่อ SSH/SFTP จะปรากฏขึ้น
-กล่องโต้ตอบนี้แสดงค่า <strong>ผู้ใช้ (User)</strong>, <strong>เจ้าภาพ (Host)</strong> และ <strong>ท่าเรือ (Port)</strong>
-ที่ใช้ในการเชื่อมต่อ พร้อมด้วยตัวอย่างคำสั่ง <code>sftp</code>, <code>scp</code> และ <code>rsync</code>
-ที่พร้อมใช้งาน การเชื่อมต่อจะใช้คีย์แพร์ SSH ของคุณเอง ก่อนสร้างเซสชัน
-ให้ลงทะเบียนคีย์สาธารณะใน<a href="./my_account.html#user-ssh-keypair-management">การจัดการคู่คีย์ SSH</a>
-ของหน้าการตั้งค่าผู้ใช้ และเก็บคีย์ส่วนตัวที่คู่กันไว้ในเครื่องในพื้นที่</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/SSH_SFTP_connection.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1608" /><figcaption>รูปที่ 12.1</figcaption></figure>
-</p>
-<!-- TODO: Recapture the dialog without the Download SSH Key button -->
-
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/sftp_app.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="913" height="1000" /><figcaption>รูปที่ 12.2</figcaption></figure>
-</p>
-<p data-bai-block="9">ให้ใช้ที่อยู่สำหรับการเชื่อมต่อจากช่องโฮสต์และพอร์ตในกล่องโต้ตอบนี้เสมอ
-ค่าเหล่านี้ขึ้นอยู่กับวิธีที่คุณใช้งาน Backend.AI
-หากไม่สามารถระบุข้อมูลการเชื่อมต่อได้ กล่องโต้ตอบจะไม่เปิดขึ้นเลย
-และจะมีการแจ้งเตือนข้อผิดพลาดอธิบายเหตุผล ดูที่ <a href="#connection-errors">ข้อผิดพลาดในการเชื่อมต่อ</a></p>
-<p data-bai-block="10">หากต้องการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณด้วยคีย์ส่วนตัว SSH ของคุณ คุณ
-เรียกใช้คำสั่งต่อไปนี้ในสภาพแวดล้อมเชลล์ คุณควรเขียน
-เส้นทางไปยังไฟล์คีย์ส่วนตัวของคุณหลังตัวเลือก <code>-i</code>
-หมายเลขพอร์ตที่แสดงในกล่องโต้ตอบหลังตัวเลือก <code>-p</code>
-และใช้โฮสต์ที่แสดงในกล่องโต้ตอบเป็นที่อยู่สำหรับการเชื่อมต่อ ผู้ใช้ภายในเซสชันการคำนวณ
-โดยปกติจะถูกตั้งค่าเป็น <code>work</code> แต่หากเซสชันของคุณใช้บัญชีอื่น ส่วน <code>work</code>
-ใน <code>work@&lt;โฮสต์&gt;</code> ควรเปลี่ยนเป็นบัญชีเซสชันจริง หาก
-คุณเรียกใช้คำสั่งอย่างถูกต้อง คุณจะเห็นว่าการเชื่อมต่อ SSH ถูกสร้างขึ้นไปยัง
-เซสชันการคำนวณ และคุณจะได้รับการต้อนรับด้วยสภาพแวดล้อมเชลล์ของคอนเทนเนอร์
-โปรดแทนที่โฮสต์และพอร์ตในตัวอย่างด้านล่างด้วยโฮสต์และพอร์ตที่แสดงในกล่องโต้ตอบของคุณเอง</p>
-<div data-bai-block="11" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 30722</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    work@127.0.0.1</span></span>
-<span class="line output-line">Warning: Permanently added '[127.0.0.1]:30722' (RSA) to the list of known hosts.</span>
-<span class="line output-line">f310e8dbce83:~$</span></code></pre></div>
-<p data-bai-block="12">การเชื่อมต่อด้วย SFTP ก็เกือบจะเหมือนกัน หลังจากเรียกใช้ไคลเอ็นต์ SFTP และ
-ตั้งค่าวิธีการเชื่อมต่อด้วยคีย์สาธารณะ เพียงระบุไฟล์คีย์ส่วนตัวของคุณ
-เป็นคีย์ส่วนตัว SSH ไคลเอ็นต์ FTP แต่ละตัวอาจใช้วิธีที่แตกต่างกัน ดังนั้นให้ดู
-คู่มือของไคลเอ็นต์ FTP แต่ละตัวสำหรับรายละเอียด</p>
-<div class="admonition admonition-note">
-<div data-bai-block="13" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="14">หมายเลขพอร์ตการเชื่อมต่อ SSH/SFTP จะถูกกำหนดแบบสุ่มทุกครั้งที่สร้างเซสชัน
-หากคุณต้องการใช้หมายเลขพอร์ต SSH/SFTP เฉพาะ ให้เลือก
-<strong>ลองใช้พอร์ตที่ต้องการ</strong> ในกล่องโต้ตอบแอป แล้วป้อนหมายเลขพอร์ตระหว่าง 1025 ถึง 65534
-ก่อนคลิกไอคอน SSH / SFTP หากไม่มีตัวเลือกนี้แสดงอยู่ โปรดขอให้ผู้ดูแลระบบเปิดใช้งาน
-อย่างไรก็ตาม หาก
-มีการเชื่อมต่อ SSH/SFTP โดยเซสชันการคำนวณสองรายการหรือมากกว่าในเวลา
-เดียวกัน การเชื่อมต่อ SSH/SFTP ครั้งที่สองจะไม่สามารถใช้พอร์ตที่กำหนดได้ (เนื่องจาก
-การเชื่อมต่อ SSH/SFTP ครั้งแรกได้ใช้ไปแล้ว) ดังนั้นหมายเลขพอร์ตแบบสุ่ม
-จะถูกกำหนด</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="15" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="16">หากคุณสร้างโฟลเดอร์ประเภท user ชื่อ <code>.ssh</code> และเพิ่มคีย์สาธารณะลงในไฟล์
-<code>authorized_keys</code> ในโฟลเดอร์นั้น คุณก็สามารถเชื่อมต่อด้วยคีย์ที่เพิ่มไว้ได้เช่นกัน</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="17" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="18">หากคุณได้รับข้อความเตือนต่อไปนี้ ให้ลองอีกครั้งหลังจากเปลี่ยน
-สิทธิ์ของไฟล์คีย์ส่วนตัวเป็น 600 (<code>chmod 600 &quot;&lt;private key path&gt;&quot;</code>)</p>
-<p><figure data-bai-block="19" class="doc-figure"><img src="./images/bad_permissions.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2583" height="646" /><figcaption>รูปที่ 12.3</figcaption></figure>
-</p>
-</div></div>
-
-
-<p><a id="connection-errors"></a></p>
-<h3 data-bai-block="20" id="sftp_to_container-ขอผดพลาดในการเชอมตอ">ข้อผิดพลาดในการเชื่อมต่อ<a class="hash-link" href="#sftp_to_container-ขอผดพลาดในการเชอมตอ" aria-label="Direct link to ข้อผิดพลาดในการเชื่อมต่อ">#</a></h3>
-<p data-bai-block="21">ในการเปิดการเชื่อมต่อ SSH/SFTP นั้น WebUI จะเริ่มบริการ SSH/SFTP ในเซสชัน
-และรับข้อมูลการเชื่อมต่อผ่าน App Proxy ของกลุ่มทรัพยากรที่เซสชันนั้นสังกัดอยู่
-หากขั้นตอนใดขั้นตอนหนึ่งล้มเหลว กล่องโต้ตอบการเชื่อมต่อจะไม่เปิดขึ้น
-และจะมีการแจ้งเตือนรายงานสาเหตุแทน ข้อความหลักมีดังนี้</p>
-<ul>
-<li data-bai-block="22"><strong>เชื่อมต่อกับแอปไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อเครือข่ายของคุณ</strong>:
-เบราว์เซอร์ของคุณไม่สามารถเข้าถึง App Proxy ได้ หรือไม่สามารถอ่านการตอบกลับได้
-App Proxy อาจหยุดทำงาน ถูกไฟร์วอลล์ปิดกั้น หรือให้บริการผ่าน HTTP ในขณะที่ WebUI ใช้ HTTPS
-ให้ตรวจสอบการเชื่อมต่อเครือข่ายของคุณแล้วลองอีกครั้ง
-หากข้อความยังคงปรากฏ โปรดขอให้ผู้ดูแลระบบตรวจสอบว่า App Proxy กำลังทำงานอยู่
-และ <strong>ที่อยู่เซิร์ฟเวอร์ App Proxy</strong> ของกลุ่มทรัพยากรนั้นถูกต้อง</li>
-<li data-bai-block="23"><strong>เซิร์ฟเวอร์ไม่ตอบสนอง (HTTP 504)</strong>: เซิร์ฟเวอร์ในเส้นทางการเชื่อมต่อ เช่น เกตเวย์
-ส่งหน้าข้อผิดพลาดกลับมาแทนการตอบกลับตามปกติ
-ตัวเลขนี้คือรหัสสถานะ HTTP และอาจแตกต่างกันไป
-ให้รอสักครู่แล้วคลิกไอคอน SSH/SFTP อีกครั้ง
-หากข้อความยังคงปรากฏ โปรดแจ้งผู้ดูแลระบบพร้อมกับตัวเลขดังกล่าว</li>
-<li data-bai-block="24"><strong>เซิร์ฟเวอร์ไม่ตอบสนองภายในเวลาที่กำหนด</strong>: ไม่มีการตอบกลับภายในเวลาที่จำกัดไว้
-เซิร์ฟเวอร์อาจกำลังทำงานหนัก หรือไฟร์วอลล์อาจปิดกั้นการเชื่อมต่อโดยไม่แจ้งกลับ
-ให้รอสักครู่แล้วคลิกไอคอน SSH/SFTP อีกครั้ง
-หากข้อความยังคงปรากฏ โปรดขอให้ผู้ดูแลระบบตรวจสอบเซิร์ฟเวอร์ Backend.AI, App Proxy และไฟร์วอลล์</li>
-<li data-bai-block="25"><strong>พร็อกซียังไม่พร้อม ตรวจสอบการตั้งค่าพร็อกซีสำหรับรายละเอียด</strong>: App Proxy
-ตอบกลับแล้ว แต่ไม่ได้ส่งข้อมูลการเชื่อมต่อที่ใช้งานได้กลับมา
-ให้คลิกไอคอน SSH/SFTP อีกครั้ง หากข้อความยังคงปรากฏ
-โปรดขอให้ผู้ดูแลระบบตรวจสอบ App Proxy ของกลุ่มทรัพยากรนั้น
-ในแอปเดสก์ท็อป WebUI ข้อความนี้จะปรากฏเมื่อพร็อกซีภายในเครื่องที่มาพร้อมกับแอปยังไม่เริ่มทำงานด้วย
-ในกรณีนี้ ให้รอสักครู่แล้วคลิกไอคอนอีกครั้ง หรือรีสตาร์ทแอป</li>
-<li data-bai-block="26"><strong>ยังไม่รองรับการเชื่อมต่อ TCP โดยตรงผ่านพร็อกซี</strong>: App Proxy ตอบกลับแล้ว
-แต่ไม่ได้ให้บริการการเชื่อมต่อ TCP โดยตรงที่ SSH/SFTP ต้องใช้
-แอปที่ทำงานบนเว็บ เช่น Jupyter Notebook และเทอร์มินัล ยังคงใช้งานได้ในเซสชันเดียวกัน
-โปรดขอให้ผู้ดูแลระบบเปิดใช้งาน App Proxy ที่รองรับ TCP สำหรับกลุ่มทรัพยากรนั้น</li>
-<li data-bai-block="27"><strong>ไม่สามารถเปิดแอปได้เนื่องจาก URL ไม่ถูกต้อง</strong>: App Proxy
-ส่งที่อยู่ที่ WebUI ไม่สามารถตีความได้กลับมา ให้คลิกไอคอน SSH/SFTP อีกครั้ง
-และหากข้อความยังคงปรากฏ โปรดแจ้งผู้ดูแลระบบพร้อมกับชื่อกลุ่มทรัพยากรของเซสชันนั้น</li>
-</ul>
+<h2 data-bai-block="9" id="sftp_to_container-เชอมตอจากเทอรมนล">เชื่อมต่อจากเทอร์มินัล<a class="hash-link" href="#sftp_to_container-เชอมตอจากเทอรมนล" aria-label="Direct link to เชื่อมต่อจากเทอร์มินัล">#</a></h2>
+<p data-bai-block="10">ป้อนโฮสต์และพอร์ตจากกล่องโต้ตอบ และพาธของคีย์ส่วนตัว</p>
+<div data-bai-block="11" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> SESSION_HOST</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;โฮสต์ในกล่องโต้ตอบ>"</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> SESSION_PORT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;พอร์ตในกล่องโต้ตอบ>"</span></span>
+<span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$SESSION_PORT</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "work@</span><span style="color:#E1E4E8">$SESSION_HOST</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
+<p data-bai-block="12"><code>work</code> คือบัญชีที่ใช้ทั่วไปในเซสชัน และกล่องโต้ตอบจะแสดงบัญชีนี้เสมอ หากอิมเมจของเซสชันใช้บัญชีอื่น ให้เปลี่ยนตามนั้น</p>
+<p data-bai-block="13">หาก SSH เตือนว่าสิทธิ์ของไฟล์คีย์เปิดกว้างเกินไป ให้รัน <code>chmod 600 ~/.ssh/id_ed25519</code> แล้วเชื่อมต่ออีกครั้ง หากแสดง <code>Permission denied (publickey)</code> ให้ตรวจดูว่าคีย์ส่วนตัวเข้าคู่กับคีย์สาธารณะที่ลงทะเบียนไว้ และลงทะเบียนไว้ก่อนเซสชันเริ่ม</p>
+<p data-bai-block="14">หากต้องการเข้าสู่ระบบด้วยคีย์อื่นเพิ่ม ให้เพิ่มคีย์สาธารณะลงในไฟล์ <code>/home/work/.ssh/authorized_keys</code> ในเทอร์มินัลของเซสชัน ไฟล์นี้จะหายไปเมื่อเซสชันจบลง</p>
 <p><a id="for-windows-filezilla"></a></p>
-<h2 data-bai-block="28" id="sftp_to_container-สำหรบ-windows-filezilla">สำหรับ Windows / FileZilla<a class="hash-link" href="#sftp_to_container-สำหรบ-windows-filezilla" aria-label="Direct link to สำหรับ Windows / FileZilla">#</a></h2>
-<p data-bai-block="29">แอป Backend.AI WebUI รองรับการเชื่อมต่อด้วยคีย์สาธารณะแบบ OpenSSH (RSA2048)
-หากต้องการเข้าถึงด้วยไคลเอ็นต์เช่น PuTTY บน Windows จะต้องแปลงคีย์ส่วนตัว
-เป็นไฟล์ <code>ppk</code> ผ่านโปรแกรมเช่น PuTTYgen คุณสามารถดู
-ลิงก์ต่อไปนี้สำหรับวิธีการแปลง:
-<a href="https://wiki.filezilla-project.org/Howto">https://wiki.filezilla-project.org/Howto</a> เพื่อให้อธิบายง่ายขึ้น ส่วนนี้
-จะอธิบายวิธีการเชื่อมต่อ SFTP ผ่านไคลเอ็นต์ FileZilla บน Windows</p>
-<p data-bai-block="30">ดูที่วิธีการเชื่อมต่อบน Linux/Mac สร้างเซสชันการคำนวณ ตรวจสอบ
-พอร์ตการเชื่อมต่อ และเตรียมคีย์ส่วนตัวของคีย์แพร์ที่คุณลงทะเบียนไว้ในการตั้งค่าผู้ใช้
-หากคีย์ส่วนตัวเป็นคีย์แบบ OpenSSH และคุณใช้ไคลเอ็นต์ที่รองรับเฉพาะ Windows หรือคีย์ประเภท ppk
-คุณต้องแปลงคีย์ ที่นี่เราจะแปลงผ่านโปรแกรม PuTTYgen
-ที่ติดตั้งพร้อมกับ PuTTY หลังจากเรียกใช้ PuTTYgen คลิกที่ import key ในเมนู
-Conversions เลือกไฟล์คีย์ส่วนตัวของคุณจากกล่องโต้ตอบเปิดไฟล์
-คลิกปุ่ม Save private key ของ PuTTYGen และบันทึกเป็นไฟล์ <code>.ppk</code>
-(เช่น <code>my_key.ppk</code>)</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/puttygen_conversion.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>รูปที่ 12.4</figcaption></figure>
+<h2 data-bai-block="15" id="sftp_to_container-คดลอกไฟลดวย-filezilla">คัดลอกไฟล์ด้วย FileZilla<a class="hash-link" href="#sftp_to_container-คดลอกไฟลดวย-filezilla" aria-label="Direct link to คัดลอกไฟล์ด้วย FileZilla">#</a></h2>
+<p data-bai-block="16">ขั้นตอนนี้สำหรับ Windows หากไคลเอนต์รับเฉพาะคีย์แบบ <code>.ppk</code> ให้แปลงคีย์ส่วนตัวก่อนด้วย PuTTYgen ซึ่งติดตั้งมาพร้อม PuTTY</p>
+<ol>
+<li data-bai-block="17">ใน PuTTYgen คลิก <strong>Conversions</strong> แล้วคลิก <strong>Import key</strong> และเปิดไฟล์คีย์ส่วนตัว</li>
+<li data-bai-block="18">คลิก <strong>Save private key</strong> แล้วบันทึกไฟล์ เช่น เป็น <code>my_key.ppk</code></li>
+</ol>
+<p><figure data-bai-block="19" class="doc-figure"><img src="./images/puttygen_conversion.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>รูปที่ 12.1</figcaption></figure>
 </p>
-<p data-bai-block="32">หลังจากเรียกใช้ไคลเอ็นต์ FileZilla แล้ว ให้ไปที่ Settings-Connection-SFTP
-และลงทะเบียนไฟล์คีย์ <code>.ppk</code> ที่แปลงแล้ว (ไฟล์คีย์ส่วนตัวเดิมสำหรับไคลเอ็นต์
-ที่รองรับ OpenSSH)</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/filezilla_setting.webp" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>รูปที่ 12.5</figcaption></figure>
+<p data-bai-block="20">จากนั้นตั้งค่า FileZilla</p>
+<ol>
+<li data-bai-block="21"><p>ไปที่ <strong>Settings</strong>, <strong>Connection</strong>, <strong>SFTP</strong> แล้วเพิ่มคีย์ส่วนตัวของคุณ หรือไฟล์ <code>.ppk</code> หากแปลงคีย์ไว้</p>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/filezilla_setting.webp" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>รูปที่ 12.2</figcaption></figure>
 </p>
-<p data-bai-block="34">เปิด Site Manager สร้างไซต์ใหม่ และป้อนข้อมูลการเชื่อมต่อตาม
-ด้านล่าง</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/filezilla_site_setting.webp" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>รูปที่ 12.6</figcaption></figure>
+</li>
+<li data-bai-block="23"><p>เปิด <strong>Site Manager</strong> แล้วสร้างไซต์ที่ใช้โปรโตคอล <strong>SFTP</strong> พร้อมโฮสต์ พอร์ต และผู้ใช้จากกล่องโต้ตอบ</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/filezilla_site_setting.webp" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>รูปที่ 12.3</figcaption></figure>
 </p>
-<p data-bai-block="36">เมื่อเชื่อมต่อกับคอนเทนเนอร์เป็นครั้งแรก อาจมีป๊อปอัปยืนยัน
-ต่อไปนี้ปรากฏขึ้น คลิกปุ่ม OK เพื่อบันทึกคีย์โฮสต์</p>
-<p><figure data-bai-block="37" class="doc-figure"><img src="./images/unknown_host_key.webp" alt="" class="doc-image" style="width:501px" loading="lazy" decoding="async" width="1002" height="527" /><figcaption>รูปที่ 12.7</figcaption></figure>
-</p>
-<p data-bai-block="38">หลังจากครู่หนึ่ง คุณจะเห็นว่าการเชื่อมต่อถูกสร้างขึ้นดังต่อไปนี้
-ตอนนี้คุณสามารถถ่ายโอนไฟล์ขนาดใหญ่ไปยัง <code>/home/work/</code> หรือโฟลเดอร์จัดเก็บที่เมานต์อื่น
-ผ่านการเชื่อมต่อ SFTP นี้ได้</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/filezilla_connection_established.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1775" height="1114" /><figcaption>รูปที่ 12.8</figcaption></figure>
-</p>
+</li>
+<li data-bai-block="25"><p>เชื่อมต่อ ในครั้งแรก FileZilla จะถามว่าเชื่อถือคีย์ของโฮสต์หรือไม่ คลิก <strong>OK</strong></p>
+</li>
+</ol>
 <p><a id="for-visual-studio-code"></a></p>
-<h2 data-bai-block="40" id="sftp_to_container-สำหรบ-visual-studio-code">สำหรับ Visual Studio Code<a class="hash-link" href="#sftp_to_container-สำหรบ-visual-studio-code" aria-label="Direct link to สำหรับ Visual Studio Code">#</a></h2>
-<p data-bai-block="41">Backend.AI รองรับการพัฒนาด้วย Visual Studio Code ในเครื่องผ่านการเชื่อมต่อ SSH/SFTP
-ไปยังเซสชันการคำนวณ เมื่อเชื่อมต่อแล้ว คุณสามารถโต้ตอบกับไฟล์และ
-โฟลเดอร์ที่ใดก็ได้บนเซสชันการคำนวณ ในส่วนนี้ เราจะเรียนรู้วิธี
-ทำสิ่งนี้</p>
-<p data-bai-block="42">ก่อนอื่น คุณควรติดตั้ง Visual Studio Code และแพ็กเกจส่วนขยาย Remote Development</p>
-<p data-bai-block="43">ลิงก์: <a href="https://aka.ms/vscode-remote/download/extension">https://aka.ms/vscode-remote/download/extension</a></p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/vscode_install_remote_ssh.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1471" height="327" /><figcaption>รูปที่ 12.9</figcaption></figure>
+<h2 data-bai-block="26" id="sftp_to_container-ทำงานใน-visual-studio-code">ทำงานใน Visual Studio Code<a class="hash-link" href="#sftp_to_container-ทำงานใน-visual-studio-code" aria-label="Direct link to ทำงานใน Visual Studio Code">#</a></h2>
+<p data-bai-block="27">แก้ไขไฟล์และรันโค้ดในเซสชันได้จาก Visual Studio Code ในคอมพิวเตอร์ของคุณ ให้ติดตั้ง<a href="https://aka.ms/vscode-remote/download/extension">ชุดส่วนขยาย Remote Development</a>ก่อน</p>
+<ol>
+<li data-bai-block="28">ในตัวเปิดแอปของเซสชัน คลิก <strong>Visual Studio Code (Desktop)</strong></li>
+<li data-bai-block="29">คัดลอก <strong>รหัสผ่าน SSH ระยะไกลสำหรับ Visual Studio Code</strong></li>
+<li data-bai-block="30">คลิก <strong>เปิด Visual Studio Code ในเครื่อง</strong> โปรแกรมจะเริ่มทำงานและถามรหัสผ่าน</li>
+<li data-bai-block="31">วางรหัสผ่าน หน้าต่างจะแสดง <code>/home/work</code> ของเซสชัน</li>
+</ol>
+<p data-bai-block="32">หากรหัสผ่านไม่แสดง ให้รัน <code>cat /home/work/.password</code> ในเทอร์มินัลของเซสชัน</p>
+<h3 data-bai-block="33" id="sftp_to_container-เชอมตอโดยไมใชปม">เชื่อมต่อโดยไม่ใช้ปุ่ม<a class="hash-link" href="#sftp_to_container-เชอมตอโดยไมใชปม" aria-label="Direct link to เชื่อมต่อโดยไม่ใช้ปุ่ม">#</a></h3>
+<ol>
+<li data-bai-block="34">ในกล่องโต้ตอบเดียวกัน คัดลอกข้อความส่วนที่ขึ้นต้นด้วย <code>Host bai-vscode</code></li>
+<li data-bai-block="35">วางลงในไฟล์ <code>~/.ssh/config</code> หรือ <code>C:\Users\&lt;ชื่อผู้ใช้&gt;\.ssh\config</code> บน Windows</li>
+<li data-bai-block="36">ใน Visual Studio Code เปิด <strong>View</strong>, <strong>Command Palette...</strong> แล้วรัน <strong>Remote-SSH: Connect to Host...</strong></li>
+<li data-bai-block="37">เลือก <code>bai-vscode</code> หากโปรแกรมถามรหัสผ่าน ให้ใช้รหัสผ่านจากกล่องโต้ตอบ</li>
+</ol>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>รูปที่ 12.4</figcaption></figure>
 </p>
-<p data-bai-block="45">หลังจากติดตั้งส่วนขยายแล้ว คุณควรกำหนดค่าการเชื่อมต่อ SSH สำหรับ
-เซสชันการคำนวณ ในกล่องโต้ตอบ VSCode Remote Connection คลิกปุ่มไอคอนคัดลอก
-เพื่อคัดลอกรหัสผ่าน SSH ระยะไกลของ Visual Studio Code นอกจากนี้
-ให้จดจำโฮสต์และหมายเลขพอร์ตที่แสดงในกล่องโต้ตอบ</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/download_ssh_key.webp" alt="" class="doc-image" style="width:418px" loading="lazy" decoding="async" width="836" height="1270" /><figcaption>รูปที่ 12.10</figcaption></figure>
-</p>
-<p data-bai-block="47">จากนั้น ตั้งค่าไฟล์ SSH config แก้ไขไฟล์ <code>~/.ssh/config</code> (สำหรับ Linux/Mac)
-หรือ <code>C:\Users\[ชื่อผู้ใช้]\.ssh\config</code> (สำหรับ Windows) และเพิ่มบล็อกต่อไปนี้
-ป้อนโฮสต์และหมายเลขพอร์ตจากกล่องโต้ตอบในบรรทัด <code>Hostname</code> และ <code>Port</code>
-เพื่อความสะดวก เราตั้งค่าชื่อโฮสต์เป็น <code>bai-vscode</code> สามารถเปลี่ยนเป็นนามแฝงอื่นได้</p>
-<pre data-bai-block="48" class="shiki-host"><code><span class="line">Host bai-vscode</span>
-<span class="line">User work</span>
-<span class="line"># ป้อนโฮสต์และหมายเลขพอร์ตที่จำไว้</span>
-<span class="line">Hostname 127.0.0.1</span>
-<span class="line">Port 49335</span>
-<span class="line">StrictHostKeyChecking no</span>
-<span class="line">UserKnownHostsFile /dev/null</span></code></pre>
-<p data-bai-block="49">ตอนนี้ใน Visual Studio Code ให้เลือก <code>Command Palette...</code> จากเมนู <code>View</code></p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/vscode_view_commandpalett.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="444" height="205" /><figcaption>รูปที่ 12.11</figcaption></figure>
-</p>
-<p data-bai-block="51">Visual Studio Code สามารถตรวจจับประเภทของโฮสต์ที่คุณกำลังเชื่อมต่อได้
-โดยอัตโนมัติ เลือก <code>Remote-SSH: Connect to Host...</code></p>
-<p><figure data-bai-block="52" class="doc-figure"><img src="./images/vscode_remote_ssh_connect.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="611" height="451" /><figcaption>รูปที่ 12.12</figcaption></figure>
-</p>
-<p data-bai-block="53">คุณจะเห็นรายการโฮสต์ใน <code>.ssh/config</code> โปรดเลือกโฮสต์ที่จะ
-เชื่อมต่อ ในกรณีนี้ คือ <code>bai-vscode</code></p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>รูปที่ 12.13</figcaption></figure>
-</p>
-<p data-bai-block="55">การเลือกชื่อโฮสต์จะนำคุณไปสู่การเข้าถึงเซสชันการคำนวณระยะไกล
-หลังจากเชื่อมต่อแล้ว คุณจะเห็นหน้าต่างว่าง คุณสามารถดูแถบสถานะได้เสมอ
-เพื่อดูว่าคุณเชื่อมต่อกับโฮสต์ใดอยู่</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/vscode_connect_finish.webp" alt="" class="doc-image" style="width:333px" loading="lazy" decoding="async" width="666" height="94" /><figcaption>รูปที่ 12.14</figcaption></figure>
-</p>
-<p data-bai-block="57">จากนั้นคุณสามารถเปิดโฟลเดอร์หรือพื้นที่ทำงานใด ๆ บนโฮสต์ระยะไกลได้โดยการเข้าถึงเมนู <code>File &gt; Open...</code> หรือ <code>File &gt; Open Workspace...</code> เหมือนที่คุณทำตามปกติ!</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/vscode_connected_host_file_open.webp" alt="" class="doc-image" style="width:614px" loading="lazy" decoding="async" width="1228" height="740" /><figcaption>รูปที่ 12.15</figcaption></figure>
-</p>
+<p data-bai-block="39">พอร์ตอาจเปลี่ยนได้ หากเชื่อมต่อไม่สำเร็จในภายหลัง ให้ลบข้อความส่วนเดิมออกจากไฟล์แล้ววางส่วนใหม่</p>
+<p><a id="connection-errors"></a></p>
+<h2 data-bai-block="40" id="sftp_to_container-ขอผดพลาดในการเชอมตอ">ข้อผิดพลาดในการเชื่อมต่อ<a class="hash-link" href="#sftp_to_container-ขอผดพลาดในการเชอมตอ" aria-label="Direct link to ข้อผิดพลาดในการเชื่อมต่อ">#</a></h2>
+<p data-bai-block="41">หากเปิดการเชื่อมต่อไม่ได้ การแจ้งเตือนจะบอกสาเหตุ รอสักครู่แล้วคลิกแอปอีกครั้ง หากยังแสดงข้อความเดิม ให้ทำตามตาราง หากขอให้ผู้ดูแลระบบช่วย ให้แจ้งชื่อ<a href="./sessions_all.html#environments-and-resource-allocation">กลุ่มทรัพยากร</a>ของเซสชันด้วย</p>
+<table>
+<thead>
+<tr data-bai-block="42">
+<th>ข้อความ</th>
+<th>ความหมาย</th>
+<th>สิ่งที่ต้องทำ</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="43">
+<td><strong>เชื่อมต่อกับแอปไม่สำเร็จ</strong></td>
+<td>เบราว์เซอร์เข้าถึง App Proxy ไม่ได้ App Proxy คือเซิร์ฟเวอร์ที่ส่งต่อการเชื่อมต่อ</td>
+<td>ตรวจสอบเครือข่าย จากนั้นขอให้ผู้ดูแลระบบตรวจสอบว่า App Proxy ทำงานอยู่และ <strong>ที่อยู่เซิร์ฟเวอร์ App Proxy</strong> ถูกต้อง หาก WebUI ใช้ HTTPS ต้องตั้งให้ App Proxy ใช้ HTTPS ด้วย</td>
+</tr>
+<tr data-bai-block="44">
+<td><strong>เซิร์ฟเวอร์ไม่ตอบสนอง (HTTP 504)</strong></td>
+<td>เซิร์ฟเวอร์ระหว่างทางส่งข้อผิดพลาดกลับมา ตัวเลขอาจต่างไป</td>
+<td>แจ้งตัวเลขให้ผู้ดูแลระบบทราบ</td>
+</tr>
+<tr data-bai-block="45">
+<td><strong>เซิร์ฟเวอร์ไม่ตอบสนองภายในเวลาที่กำหนด</strong></td>
+<td>เซิร์ฟเวอร์มีงานมาก หรือไฟร์วอลล์ปิดกั้นการเชื่อมต่อ</td>
+<td>ขอให้ผู้ดูแลระบบตรวจสอบเซิร์ฟเวอร์, App Proxy และไฟร์วอลล์</td>
+</tr>
+<tr data-bai-block="46">
+<td><strong>พร็อกซียังไม่พร้อม</strong></td>
+<td>App Proxy ไม่ได้ให้การเชื่อมต่อที่ใช้ได้ ในแอปเดสก์ท็อปของ WebUI พร็อกซีภายในแอปอาจยังเริ่มทำงานไม่เสร็จ</td>
+<td>ในแอปเดสก์ท็อปของ WebUI รอสักครู่หรือเปิดแอปใหม่ ในกรณีอื่น ขอให้ผู้ดูแลระบบตรวจสอบ App Proxy</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>ยังไม่รองรับการเชื่อมต่อ TCP โดยตรงผ่านพร็อกซี</strong></td>
+<td>App Proxy ของกลุ่มทรัพยากรนี้ส่งต่อ SSH ไม่ได้ แต่ Jupyter และเทอร์มินัลยังใช้ได้</td>
+<td>ขอ App Proxy ที่รองรับ TCP จากผู้ดูแลระบบ</td>
+</tr>
+<tr data-bai-block="48">
+<td><strong>ไม่สามารถเปิดแอปได้เนื่องจาก URL ไม่ถูกต้อง</strong></td>
+<td>App Proxy ส่งที่อยู่ที่ WebUI อ่านไม่ได้กลับมา</td>
+<td>แจ้งผู้ดูแลระบบ</td>
+</tr>
+<tr data-bai-block="49">
+<td><strong>ไม่สามารถเริ่มต้นบริการแอปได้</strong></td>
+<td>เซสชันเริ่มบริการ SSH ไม่ได้ บ่อยครั้งจะแสดงข้อความของเซิร์ฟเวอร์แทนข้อความนี้</td>
+<td>แจ้งผู้ดูแลระบบ</td>
+</tr>
+<tr data-bai-block="50">
+<td><strong>Worker not available.</strong></td>
+<td>App Proxy ไม่มีเซิร์ฟเวอร์สำหรับ SSH หรือไม่มีการเชื่อมต่อว่างเหลือ</td>
+<td>ยุติเซสชันที่ไม่ต้องใช้ หากยังเหมือนเดิม ให้ขอผู้ดูแลระบบตรวจสอบ App Proxy</td>
+</tr>
+<tr data-bai-block="51">
+<td><strong>ไม่สามารถเข้าถึงเซสชันนี้ด้วย access key ปัจจุบันได้</strong></td>
+<td>เซสชันจบไปแล้ว หรือเริ่มด้วย access key อื่น</td>
+<td>ตรวจสอบว่าเซสชันยังทำงานอยู่ หากยังทำงานอยู่ ให้ตั้ง access key ที่เริ่มเซสชันนั้นเป็น access key หลัก</td>
+</tr>
+</tbody></table>
+<p data-bai-block="52">สามข้อความแรกอาจแสดงขณะที่กำลัง<a href="./my_environments.html#save-session-commit">บันทึกเซสชันเป็นอิมเมจ</a>ด้วย ให้ลองใหม่เมื่อบันทึกเสร็จแล้ว</p>
 
 </section>
     <div class="page-footer">
@@ -386,10 +306,12 @@ Conversions เลือกไฟล์คีย์ส่วนตัวขอ�
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%9A-linux-mac" data-toc-target="sftp_to_container-สำหรบ-linux-mac">สำหรับ Linux / Mac</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sftp_to_container-%E0%B8%82%E0%B8%AD%E0%B8%9C%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%B2%E0%B8%94%E0%B9%83%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD" data-toc-target="sftp_to_container-ขอผดพลาดในการเชอมตอ">ข้อผิดพลาดในการเชื่อมต่อ</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%9A-windows-filezilla" data-toc-target="sftp_to_container-สำหรบ-windows-filezilla">สำหรับ Windows / FileZilla</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%9A-visual-studio-code" data-toc-target="sftp_to_container-สำหรบ-visual-studio-code">สำหรับ Visual Studio Code</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B9%80%E0%B8%9B%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD" data-toc-target="sftp_to_container-เปดการเชอมตอ">เปิดการเชื่อมต่อ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B9%80%E0%B8%97%E0%B8%AD%E0%B8%A3%E0%B8%A1%E0%B8%99%E0%B8%A5" data-toc-target="sftp_to_container-เชอมตอจากเทอรมนล">เชื่อมต่อจากเทอร์มินัล</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B8%84%E0%B8%94%E0%B8%A5%E0%B8%AD%E0%B8%81%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%94%E0%B8%A7%E0%B8%A2-filezilla" data-toc-target="sftp_to_container-คดลอกไฟลดวย-filezilla">คัดลอกไฟล์ด้วย FileZilla</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B8%97%E0%B8%B3%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B9%83%E0%B8%99-visual-studio-code" data-toc-target="sftp_to_container-ทำงานใน-visual-studio-code">ทำงานใน Visual Studio Code</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sftp_to_container-%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD%E0%B9%82%E0%B8%94%E0%B8%A2%E0%B9%84%E0%B8%A1%E0%B9%83%E0%B8%8A%E0%B8%9B%E0%B8%A1" data-toc-target="sftp_to_container-เชอมตอโดยไมใชปม">เชื่อมต่อโดยไม่ใช้ปุ่ม</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E0%B8%82%E0%B8%AD%E0%B8%9C%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%B2%E0%B8%94%E0%B9%83%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A1%E0%B8%95%E0%B8%AD" data-toc-target="sftp_to_container-ขอผดพลาดในการเชอมตอ">ข้อผิดพลาดในการเชื่อมต่อ</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -439,6 +361,6 @@ Conversions เลือกไฟล์คีย์ส่วนตัวขอ�
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"establish-ssh-connection-with-backendai-client-package":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","sftp_to_container-ตงคาการเชอมตอ-ssh-ดวยแพกเกจ-backendai-client":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","prepare-backendai-client-package":"./ssh_client_package.html#prepare-backendai-client-package","sftp_to_container-เตรยมแพกเกจ-backendai-client":"./ssh_client_package.html#prepare-backendai-client-package","prepare-with-docker-image":"./ssh_client_package.html#prepare-with-docker-image","sftp_to_container-เตรยมดวยอมเมจ-docker":"./ssh_client_package.html#prepare-with-docker-image","prepare-directly-from-host-with-a-python-virtual-environment":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","sftp_to_container-เตรยมโดยตรงจากโฮสตดวยสภาพแวดลอมเสมอน-python":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","setting-up-server-connection-for-cli":"./ssh_client_package.html#setting-up-server-connection-for-cli","sftp_to_container-การตงคาการเชอมตอเซรฟเวอรสำหรบ-cli":"./ssh_client_package.html#setting-up-server-connection-for-cli","sshscp-connection-to-computation-session":"./ssh_client_package.html#sshscp-connection-to-computation-session","sftp_to_container-การเชอมตอ-sshscp-ไปยงเซสชนการคำนวณ":"./ssh_client_package.html#sshscp-connection-to-computation-session"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"sftp_to_container-สำหรบ-linux-mac":"#for-linux-mac","sftp_to_container-สำหรบ-windows-filezilla":"#for-windows-filezilla","sftp_to_container-สำหรบ-visual-studio-code":"#for-visual-studio-code","establish-ssh-connection-with-backendai-client-package":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","sftp_to_container-ตงคาการเชอมตอ-ssh-ดวยแพกเกจ-backendai-client":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","prepare-backendai-client-package":"./ssh_client_package.html#prepare-backendai-client-package","sftp_to_container-เตรยมแพกเกจ-backendai-client":"./ssh_client_package.html#prepare-backendai-client-package","prepare-with-docker-image":"./ssh_client_package.html#prepare-with-docker-image","sftp_to_container-เตรยมดวยอมเมจ-docker":"./ssh_client_package.html#prepare-with-docker-image","prepare-directly-from-host-with-a-python-virtual-environment":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","sftp_to_container-เตรยมโดยตรงจากโฮสตดวยสภาพแวดลอมเสมอน-python":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","setting-up-server-connection-for-cli":"./ssh_client_package.html#setting-up-server-connection-for-cli","sftp_to_container-การตงคาการเชอมตอเซรฟเวอรสำหรบ-cli":"./ssh_client_package.html#setting-up-server-connection-for-cli","sshscp-connection-to-computation-session":"./ssh_client_package.html#sshscp-connection-to-computation-session","sftp_to_container-การเชอมตอ-sshscp-ไปยงเซสชนการคำนวณ":"./ssh_client_package.html#sshscp-connection-to-computation-session"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

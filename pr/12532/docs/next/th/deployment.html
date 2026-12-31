@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
+  <meta name="description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/deployment.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="การปรับใช้" />
-  <meta property="og:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
+  <meta property="og:description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/deployment.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="การปรับใช้" />
-  <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
+  <meta name="twitter:description" content="การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น…","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,120 +155,146 @@
     <section class="chapter" id="chapter-deployment">
 <p><a id="model-serving"></a></p>
 <h1 data-bai-block="0" id="deployment-การปรบใช">การปรับใช้<a class="hash-link" href="#deployment-การปรบใช" aria-label="Direct link to การปรับใช้">#</a></h1>
-<h2 data-bai-block="1" id="deployment-ภาพรวมการปรบใช">ภาพรวมการปรับใช้<a class="hash-link" href="#deployment-ภาพรวมการปรบใช" aria-label="Direct link to ภาพรวมการปรับใช้">#</a></h2>
-<p data-bai-block="2">Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ <strong>การปรับใช้ (Deployments)</strong> การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ endpoint ที่เสถียร ซึ่งแอปพลิเคชันของผู้ใช้ปลายทาง (เช่น แอปมือถือ, backend ของเว็บเซอร์วิส, เครื่องมือภายในองค์กร) สามารถเรียกใช้งานเพื่อทำ inference ได้</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/model-serving-diagram.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3113" height="1500" /><figcaption>รูปที่ 26.1</figcaption></figure>
+<p data-bai-block="1">การปรับใช้คือโมเดลที่รันเป็นบริการและมีที่อยู่เดียว คือ URL ของเอนด์พอยต์ แอปจะส่งคำขอไปยังที่อยู่นั้น และที่อยู่จะคงเดิมแม้เรพลิกาซึ่งเป็นสำเนาของโมเดลจะเริ่มหรือหยุดทำงาน</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/model-serving-diagram.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3113" height="1500" /><figcaption>รูปที่ 26.1</figcaption></figure>
 </p>
-<p data-bai-block="4">การปรับใช้ขยายความสามารถของเซสชันการคำนวณทั่วไปด้วยการบำรุงรักษาแบบอัตโนมัติ การปรับขนาดของ replica และที่อยู่ endpoint ถาวรซึ่งไม่เปลี่ยนแปลงไม่ว่ามีการเพิ่มหรือลด replica อย่างไรก็ตาม คุณเพียงระบุพารามิเตอร์การปรับขนาดที่ต้องการเท่านั้น Backend.AI จะสร้าง ตรวจสอบ และยุติเซสชัน inference เบื้องหลังให้โดยอัตโนมัติ คุณจึงไม่ต้องจัดการเซสชันเหล่านั้นด้วยตนเอง</p>
-<h2 data-bai-block="5" id="deployment-หนาการปรบใช">หน้าการปรับใช้<a class="hash-link" href="#deployment-หนาการปรบใช" aria-label="Direct link to หน้าการปรับใช้">#</a></h2>
-<p data-bai-block="6">หน้าการปรับใช้แสดงรายการการปรับใช้ทั้งหมดในโปรเจกต์ปัจจุบัน คุณสามารถเข้าถึงได้โดยคลิก <strong>การปรับใช้</strong> ในเมนูด้านข้าง</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.2</figcaption></figure>
-</p>
-<p data-bai-block="8">นอกจากวงจรชีวิตและเรพลิกาของการปรับใช้แต่ละรายการแล้ว รายการยังแสดง <strong>URL ปลายทาง</strong> และสถานะ <strong>เปิดสาธารณะ</strong> ด้วย คุณจึงสามารถคัดลอก URL ปลายทางของการปรับใช้ได้โดยตรงจากรายการ</p>
-<p data-bai-block="9">ที่ด้านบนของหน้า คุณสามารถกรองการปรับใช้ตามขั้นตอนวงจรชีวิต:</p>
-<ul>
-<li data-bai-block="10"><strong>กำลังให้บริการ</strong>: แสดงการปรับใช้ที่มีจำนวนเรพลิกาที่ต้องการตั้งแต่ 1 ขึ้นไป นี่คือมุมมองเริ่มต้น</li>
-<li data-bai-block="11"><strong>หยุดชั่วคราว</strong>: แสดงการปรับใช้ที่ยังไม่ถูกยุติ แต่มีจำนวนเรพลิกาที่ต้องการเป็น 0 จึงไม่รับคำขอ คอลัมน์ <strong>วงจรชีวิต</strong> จะแสดงว่าคุณตั้งค่าจำนวนเรพลิกาที่ต้องการเป็น 0 เองหรือกฎการปรับขนาดอัตโนมัติลดขนาดลง และจะกลับไปที่ <strong>กำลังให้บริการ</strong> เมื่อจำนวนเรพลิกาที่ต้องการเป็น 1 ขึ้นไป</li>
-<li data-bai-block="12"><strong>สิ้นสุดแล้ว</strong>: แสดงการปรับใช้ที่ถูกยุติแล้ว</li>
-</ul>
-<p data-bai-block="13">คลิกปุ่ม <code>สร้างการปรับใช้</code> เพื่อเปิดหน้าต่าง <strong>สร้างการปรับใช้</strong></p>
-<div class="admonition admonition-note">
-<div data-bai-block="14" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="15">หากโปรเจกต์ปัจจุบันไม่ได้รับการกำหนดกลุ่มทรัพยากรที่ใช้รันการปรับใช้ได้ (ไม่นับ
-กลุ่มทรัพยากรที่ใช้สำหรับ SFTP เท่านั้น) ปุ่ม <code>สร้างการปรับใช้</code> จะถูกปิดใช้งาน
-เมื่อวางเมาส์เหนือปุ่มจะแสดงข้อความ &quot;ใช้งานไม่ได้เนื่องจากโปรเจกต์นี้ไม่ได้รับการกำหนด
-กลุ่มทรัพยากร&quot; โปรดขอให้ผู้ดูแลระบบกำหนดกลุ่มทรัพยากรให้กับโปรเจกต์ ผู้ดูแลระบบ
-ดูวิธีการได้ที่ส่วน<a href="./admin_resources.html#manage-resource-group">การจัดการกลุ่มทรัพยากร</a></p>
-</div></div>
-
-
-<p><a id="create-deployment"></a></p>
-<h2 data-bai-block="16" id="deployment-การสรางการปรบใช">การสร้างการปรับใช้<a class="hash-link" href="#deployment-การสรางการปรบใช" aria-label="Direct link to การสร้างการปรับใช้">#</a></h2>
-<p data-bai-block="17">การสร้างการปรับใช้แบ่งเป็นสองขั้นตอน</p>
-<ol>
-<li data-bai-block="18"><strong>สร้างการปรับใช้ (deployment)</strong> — คอนเทนเนอร์น้ำหนักเบาที่กำหนดเฉพาะข้อมูลระบุตัวตนของการปรับใช้ (ชื่อ การมองเห็น เมตาดาตาของการปรับใช้ และ resource group)</li>
-<li data-bai-block="19"><strong>เพิ่ม Revision</strong> — snapshot ของการกำหนดค่าที่ระบุสิ่งที่จะรันจริง (start command, environment variables, runtime variant, image, ทรัพยากร และ model storage)</li>
-</ol>
-<p data-bai-block="20">แต่ละการปรับใช้สามารถมี Revision ได้หลายรายการ แต่ในแต่ละช่วงเวลาจะมี Revision <em>ปัจจุบัน</em> (Revision ที่ให้บริการ traffic) เพียงรายการเดียว และคุณสามารถสลับระหว่าง Revision ได้จากแท็บ Revisions ในหน้าข้อมูลรายละเอียดการปรับใช้</p>
-<h3 data-bai-block="21" id="deployment-หนาตางสรางการปรบใช">หน้าต่างสร้างการปรับใช้<a class="hash-link" href="#deployment-หนาตางสรางการปรบใช" aria-label="Direct link to หน้าต่างสร้างการปรับใช้">#</a></h3>
-<p data-bai-block="22">ในหน้าการปรับใช้ ให้คลิกปุ่ม <code>สร้างการปรับใช้</code> เพื่อเปิดหน้าต่าง <strong>สร้างการปรับใช้</strong> หน้าต่างนี้รับเฉพาะเมตาดาตาระดับการปรับใช้เท่านั้น และจะยังไม่มีการสร้าง Revision ในขั้นตอนนี้</p>
-<p><figure data-bai-block="23" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.3</figcaption></figure>
-</p>
-<p data-bai-block="24">หน้าต่างประกอบด้วยฟิลด์ต่อไปนี้</p>
-<ul>
-<li data-bai-block="25"><strong>ชื่อการปรับใช้ (Deployment Name)</strong>: ชื่อที่ไม่ซ้ำกันที่ใช้ระบุการปรับใช้ทั้งใน dashboard, API และ URL ของ endpoint</li>
-<li data-bai-block="26"><strong>กลุ่มทรัพยากร (Resource Group)</strong>: กลุ่มทรัพยากรที่การปรับใช้จะทำงาน หากโปรเจกต์ของคุณมี resource group เพียงกลุ่มเดียว ระบบจะเลือกให้โดยอัตโนมัติและสามารถดำเนินการต่อได้โดยไม่ต้องเลือกเอง</li>
-<li data-bai-block="27"><strong>จำนวนเรพลิกาที่ต้องการ (Desired Replicas)</strong>: จำนวนเรพลิกาที่คุณตั้งค่าสำหรับการปรับใช้นี้ กฎการปรับขนาดอัตโนมัติสามารถปรับเป้าหมายที่ทำงานจริงได้โดยไม่เปลี่ยนค่านี้ และการตั้งค่าเป็น 0 จะหยุดการปรับใช้ชั่วคราว</li>
-<li data-bai-block="28"><strong>แท็ก (Tags)</strong>: ป้ายกำกับที่ไม่บังคับสำหรับจัดระเบียบและกรองการปรับใช้ กด Enter หรือจุลภาคเพื่อเพิ่ม</li>
-<li data-bai-block="29"><strong>เปิดสาธารณะ (Open to Public)</strong>: เมื่อเปิดใช้งาน endpoint จะสามารถเข้าถึงได้โดยไม่ต้องใช้ access token เมื่อปิดใช้งาน ทุกคำขอจะต้องแนบ token ดูรายละเอียดที่ <a href="./deployment_access.html#generating-tokens">การสร้างโทเค็น</a></li>
-</ul>
-<div class="admonition admonition-warning">
-<div data-bai-block="30" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>กลุ่มทรัพยากรและการเข้าถึงสาธารณะถูกกำหนดตายตัวตั้งแต่ตอนสร้าง</div>
-<div class="admonition-content">
-
-<p data-bai-block="31">ตั้งแต่เปิดหน้าต่างขึ้นมา จะมีคำเตือนแสดงอยู่ใต้ฟิลด์ <strong>กลุ่มทรัพยากร</strong> ว่า <em>&quot;ไม่สามารถเปลี่ยนกลุ่มทรัพยากรที่เลือกไว้ตอนสร้างได้&quot;</em> และใต้ฟิลด์ <strong>เปิดสาธารณะ</strong> ว่า <em>&quot;ไม่สามารถเปลี่ยนการตั้งค่าการเข้าถึงสาธารณะที่เลือกไว้ตอนสร้างได้&quot;</em></p>
-<p data-bai-block="32">กลุ่มทรัพยากรเป็นสมบัติของการปรับใช้ ไม่ใช่ของ Revision คุณจึงไม่สามารถย้ายการปรับใช้ไปยังกลุ่มทรัพยากรอื่นในภายหลังได้ ไม่ว่าจะด้วยการแก้ไขการปรับใช้หรือการเพิ่ม Revision ใหม่ <strong>เปิดสาธารณะ</strong> ก็ถูกกำหนดตายตัวในลักษณะเดียวกัน โดยในหน้าต่าง <strong>แก้ไขการปรับใช้</strong> ช่องทำเครื่องหมายนี้จะเป็นแบบอ่านอย่างเดียว และมีคำเตือนเดียวกันแสดงอยู่ด้านล่าง กรุณาเลือกค่าทั้งสองให้ถูกต้องก่อนสร้าง หากต้องการค่าอื่น ให้สร้างการปรับใช้ใหม่</p>
-</div></div>
-
-
-<p data-bai-block="33">คลิก <code>สร้าง</code> เพื่อสร้างการปรับใช้ จากนั้นคุณจะถูกพาไปยังหน้าข้อมูลรายละเอียดการปรับใช้ ซึ่งจะเสนอให้เพิ่ม Revision แรกทันที คลิก <code>เพิ่ม Revision</code> เพื่อเปิดหน้าต่างเพิ่ม Revision หรือคลิก <code>ภายหลัง</code> เพื่อข้ามไปก่อน และจะเห็นคำเตือน <strong>ไม่มีการปรับใช้รุ่นแก้ไข</strong> จนกว่าคุณจะเพิ่ม Revision แรก</p>
-<p data-bai-block="34">หากต้องการเปลี่ยนการตั้งค่าระดับการปรับใช้ (ชื่อ, จำนวนเรพลิกาที่ต้องการ, หรือแท็ก) หลังจากสร้างแล้ว ให้คลิกปุ่ม <strong>แก้ไข</strong> บนการ์ด <strong>ข้อมูลพื้นฐาน</strong> จากนั้นแก้ไขค่าต่าง ๆ ในหน้าต่าง <strong>แก้ไขการปรับใช้</strong> แล้วบันทึกการเปลี่ยนแปลง กลุ่มทรัพยากรและการตั้งค่า <strong>เปิดสาธารณะ</strong> ไม่สามารถเปลี่ยนแปลงได้ที่นี่ เนื่องจากถูกกำหนดตายตัวตั้งแต่ตอนสร้างตามที่อธิบายไว้ข้างต้น</p>
-<p><a id="add-revision"></a></p>
-<h3 data-bai-block="35" id="deployment-การเพม-revision">การเพิ่ม Revision<a class="hash-link" href="#deployment-การเพม-revision" aria-label="Direct link to การเพิ่ม Revision">#</a></h3>
-<p data-bai-block="36">Revision รวบรวมการตั้งค่าที่จำเป็นทั้งหมดสำหรับการรัน inference server ได้แก่ image, start command, ทรัพยากร, การ mount โมเดล และ environment variables จากหน้าข้อมูลรายละเอียดการปรับใช้ ให้คลิก <code>เพิ่ม Revision</code> เพื่อเปิดหน้าต่าง</p>
-<p><figure data-bai-block="37" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>รูปที่ 26.4</figcaption></figure>
-</p>
-<p data-bai-block="38">ใช้ตัวสลับ <strong>โหมดพรีเซต</strong> / <strong>โหมดขั้นสูง</strong> ในส่วนหัวของหน้าต่างเพื่อเลือกวิธีกำหนดค่า Revision</p>
-<p data-bai-block="39">เมื่อการปรับใช้มี Revision ปัจจุบันอยู่แล้ว จะมีแบนเนอร์ <strong>โหลด Revision ปัจจุบัน</strong> แสดงอยู่เหนือฟอร์มในทั้งสองโหมด คลิก <strong>โหลด Revision ปัจจุบัน</strong> เพื่อกรอกข้อมูลในฟอร์มล่วงหน้าด้วยการกำหนดค่าของ Revision ปัจจุบันเป็นจุดเริ่มต้น (หน้าต่างจะสลับไปยังโหมดขั้นสูงโดยอัตโนมัติหากจำเป็น) แบนเนอร์นี้จะไม่แสดงเมื่อการปรับใช้ยังไม่มี Revision ปัจจุบัน และจะหายไปเมื่อคุณโหลดการกำหนดค่าแล้ว</p>
-<h4 data-bai-block="40" id="deployment-โหมดพรเซต">โหมดพรีเซต<a class="hash-link" href="#deployment-โหมดพรเซต" aria-label="Direct link to โหมดพรีเซต">#</a></h4>
-<p data-bai-block="41">เพิ่ม Revision อย่างรวดเร็วโดยใช้ deployment preset ที่กำหนดไว้ล่วงหน้า</p>
-<ul>
-<li data-bai-block="42"><strong>แหล่งที่มาของโมเดล</strong>: เลือกว่าโมเดลของ Revision นี้มาจากที่ใด ระหว่าง <strong>โฟลเดอร์โมเดล</strong> หรือ <strong>การ์ดโมเดล</strong> ตัวเลือกด้านล่างจะเปลี่ยนไปตามที่คุณเลือก และการสลับแหล่งที่มาจะล้างการเลือกโมเดลและ preset ที่เลือกไว้ก่อนหน้า</li>
-<li data-bai-block="43"><strong>โฟลเดอร์โมเดล</strong> <em>(แหล่งที่มาแบบโฟลเดอร์โมเดล)</em>: โฟลเดอร์จัดเก็บที่จะเมาต์ในแต่ละ replica</li>
-<li data-bai-block="44"><strong>การ์ดโมเดล</strong> <em>(แหล่งที่มาแบบการ์ดโมเดล)</em>: การ์ดโมเดลที่จะปรับใช้ โฟลเดอร์โมเดลที่รองรับการ์ดนั้นจะถูกเมาต์ในแต่ละ replica และจะแสดงเฉพาะ preset ที่เข้ากันได้กับการ์ดนั้นเท่านั้น คลิกปุ่ม ⓘ ข้างตัวเลือกเพื่อเปิดลิ้นชัก <strong>รายละเอียดการ์ดโมเดล</strong> ของการ์ดที่เลือก</li>
-<li data-bai-block="45"><strong>พรีเซ็ต</strong>: deployment preset ที่เข้ากันได้กับ resource group ของการปรับใช้ คลิกปุ่ม ⓘ ข้างตัวเลือกเพื่อดูรายละเอียดของ preset เมื่อใช้แหล่งที่มาแบบ <strong>การ์ดโมเดล</strong> ตัวเลือกนี้จะถูกปิดใช้งานพร้อมคำแนะนำ <em>&quot;โปรดเลือกการ์ดโมเดลก่อน&quot;</em> จนกว่าคุณจะเลือกการ์ด</li>
-</ul>
-<p data-bai-block="46">หากการ์ดโมเดลที่เลือกไม่มีโฟลเดอร์โมเดลสำหรับเมานต์ ระบบจะไม่สร้าง Revision และจะแสดงข้อความแสดงข้อผิดพลาด <em>&quot;แหล่งที่มาของโมเดลที่เลือกไม่มีโฟลเดอร์โมเดลสำหรับเมานต์ โปรดเลือกโมเดลการ์ดหรือโฟลเดอร์โมเดลอื่น&quot;</em> ให้เลือกการ์ดโมเดลอื่น หรือสลับแหล่งที่มากลับไปเป็น <strong>โฟลเดอร์โมเดล</strong></p>
-<p data-bai-block="47">หากไม่มี preset ที่ใช้ได้กับ resource group ของการปรับใช้ ระบบจะแสดงข้อความแนะนำแทน ให้สลับไปยังโหมดขั้นสูงเพื่อกำหนดค่า Revision ด้วยตนเอง</p>
-<h4 data-bai-block="48" id="deployment-โหมดขนสง">โหมดขั้นสูง<a class="hash-link" href="#deployment-โหมดขนสง" aria-label="Direct link to โหมดขั้นสูง">#</a></h4>
-<p data-bai-block="49">กำหนดค่าทุกการตั้งค่าของ Revision โดยตรง</p>
-<p data-bai-block="50">ฟอร์มประกอบด้วยส่วนต่อไปนี้</p>
-<ul>
-<li data-bai-block="51"><strong>โมเดลและ Runtime</strong>: เลือกโฟลเดอร์โมเดล ปลายทางการเมาต์ และ runtime variant สำหรับ variant <code>vLLM</code> / <code>SGLang</code> จะแสดงแผงพารามิเตอร์ Runtime ส่วน variant <code>Custom</code> จะแสดงส่วนการกำหนดค่าบริการ ดูรายละเอียดฟิลด์เฉพาะ runtime ได้ที่ส่วนด้านล่าง</li>
-<li data-bai-block="52"><strong>การตรวจสอบสุขภาพ</strong> และ <strong>การกระทำก่อนเริ่ม</strong>: กำหนดค่าการตรวจสอบสุขภาพและการกระทำที่จะรันก่อนเริ่ม inference server ทั้งสองส่วนใช้ได้กับทุก runtime variant</li>
-<li data-bai-block="53"><strong>สภาพแวดล้อม</strong>: เลือก container image (สภาพแวดล้อม / เวอร์ชัน) และเพิ่ม environment variables</li>
-<li data-bai-block="54"><strong>คลัสเตอร์และทรัพยากร</strong>: จัดสรรทรัพยากร CPU, memory และ accelerator</li>
-<li data-bai-block="55"><strong>การตั้งค่าขั้นสูง</strong> <em>(ย่อ/ขยายได้)</em>: กำหนดเส้นทางไฟล์กำหนดโมเดล และเมาต์โฟลเดอร์จัดเก็บเพิ่มเติมนอกเหนือจากโฟลเดอร์โมเดล</li>
-</ul>
-<p data-bai-block="56">ที่ด้านล่างของหน้าต่าง ให้เลือก <strong>เปิดใช้งานอัตโนมัติหลังจากเพิ่ม</strong> เพื่อเปิดใช้งาน Revision ทันทีหลังจากสร้าง หากไม่ได้เลือก Revision จะถูกบันทึกในสถานะไม่ได้ใช้งาน และคุณสามารถนำมาใช้ภายหลังได้จากแท็บ Revisions</p>
+<p data-bai-block="3">การปรับใช้โมเดลทำได้สามวิธี</p>
+<table>
+<thead>
+<tr data-bai-block="4">
+<th>เมื่อคุณ</th>
+<th>ให้ทำดังนี้</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="5">
+<td>มีโมเดลอยู่ในโฟลเดอร์จัดเก็บแล้ว</td>
+<td><a href="#quick-deploy">ปรับใช้จากโฟลเดอร์โมเดล</a></td>
+</tr>
+<tr data-bai-block="6">
+<td>ยังไม่มีโมเดล</td>
+<td><a href="./model_store.html#model-store">เลือกโมเดลจากคลังโมเดล</a></td>
+</tr>
+<tr data-bai-block="7">
+<td>ต้องการกำหนดชื่อ การเปิดสาธารณะ หรือทุกการตั้งค่าเอง</td>
+<td><a href="#create-deployment">สร้างการปรับใช้เอง</a></td>
+</tr>
+</tbody></table>
+<p data-bai-block="8">สองวิธีแรกใช้พรีเซ็ตการปรับใช้ ซึ่งเป็นชุดค่าที่ผู้ดูแลระบบเตรียมไว้ ทุกวิธีต้องมีกลุ่มทรัพยากรที่รันการปรับใช้ได้ในโปรเจกต์ของคุณ</p>
 <p><a id="quick-deploy"></a></p>
-<h2 data-bai-block="57" id="deployment-การปรบใชอยางรวดเรว">การปรับใช้อย่างรวดเร็ว<a class="hash-link" href="#deployment-การปรบใชอยางรวดเรว" aria-label="Direct link to การปรับใช้อย่างรวดเร็ว">#</a></h2>
-<p data-bai-block="58">การปรับใช้อย่างรวดเร็วแบบอิงพรีเซตช่วยให้คุณสร้างการปรับใช้ได้โดยไม่ต้องใช้ไฟล์กำหนดค่าแยกต่างหาก คุณสามารถเริ่มการปรับใช้อย่างรวดเร็วได้จากสองจุดเริ่มต้น:</p>
-<ul>
-<li data-bai-block="59">เรียกดูการ์ดโมเดลที่กำหนดค่าไว้ล่วงหน้าใน <a href="./model_store.html#model-store">คลังโมเดล</a> และคลิกปุ่ม <code>ปรับใช้</code> เพื่อ deploy ทันทีโดยใช้พรีเซต</li>
-<li data-bai-block="60">ในหน้าข้อมูล ให้คลิกปุ่ม <code>ปรับใช้เป็นบริการ</code> ของโฟลเดอร์โมเดลเพื่อเปิดหน้าต่าง <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จากนั้นเลือกพรีเซตและกลุ่มทรัพยากรเพื่อ deploy โดยไม่ต้องตั้งค่าเพิ่มเติม หากต้องการแสดงเฉพาะโฟลเดอร์โมเดล ให้ตั้งค่าตัวกรอง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong> ปุ่มจะถูกปิดใช้งานพร้อมคำแนะนำเครื่องมือที่แสดงเหตุผล หากโปรเจกต์ปัจจุบันไม่มีกลุ่มทรัพยากรที่ใช้รันการปรับใช้ได้ (ไม่นับกลุ่มทรัพยากรที่ใช้สำหรับ SFTP เท่านั้น)</li>
-</ul>
-<p data-bai-block="61">สำหรับขั้นตอนการ deploy โมเดลทั้งหมด ดูที่ส่วน <a href="./model_store.html#model-store">คลังโมเดล</a></p>
-<p><a id="using-a-preset-when-deploying-a-model"></a></p>
-<h2 data-bai-block="62" id="deployment-การใชพรเซตเมอดพลอยโมเดล">การใช้พรีเซ็ตเมื่อดีพลอยโมเดล<a class="hash-link" href="#deployment-การใชพรเซตเมอดพลอยโมเดล" aria-label="Direct link to การใช้พรีเซ็ตเมื่อดีพลอยโมเดล">#</a></h2>
-<p data-bai-block="63">ผู้ใช้ทั่วไปจะใช้พรีเซ็ตการดีพลอยผ่านโมดอล <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> ซึ่งจะเปิดขึ้นเมื่อคุณดีพลอยโมเดลจากโฟลเดอร์จัดเก็บในหน้าข้อมูล</p>
+<h2 data-bai-block="9" id="deployment-ปรบใชจากโฟลเดอรโมเดล">ปรับใช้จากโฟลเดอร์โมเดล<a class="hash-link" href="#deployment-ปรบใชจากโฟลเดอรโมเดล" aria-label="Direct link to ปรับใช้จากโฟลเดอร์โมเดล">#</a></h2>
+<p data-bai-block="10">พรีเซ็ตเป็นตัวกำหนดรันไทม์ ซึ่งเป็นโปรแกรมที่ให้บริการโมเดล สำหรับ vLLM หรือ SGLang โฟลเดอร์มีเพียงไฟล์ของโมเดลก็พอ ส่วนรันไทม์ <strong>Custom</strong> มักต้องมี<a href="./deployment_files.html#custom-runtime-config-files">ไฟล์การกำหนดค่า</a>ด้วย</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div class="admonition-content">
+
+<p data-bai-block="12">หากมีพรีเซ็ตเพียงรายการเดียวและโปรเจกต์มีกลุ่มทรัพยากรเพียงกลุ่มเดียว ระบบจะสร้างการปรับใช้ทันทีที่คลิก <strong>ปรับใช้เป็นบริการ</strong> โดยไม่ถามก่อน และเปลี่ยนภายหลังไม่ได้ว่าจะเปิดสาธารณะหรือไม่ หากไม่ทราบว่ามีอยู่กี่รายการ หรือต้องการกำหนดการเปิดสาธารณะเอง ให้<a href="#create-deployment">สร้างการปรับใช้</a>ในหน้า <strong>การปรับใช้</strong></p>
+</div></div>
+
+
 <ol>
-<li data-bai-block="64">ในหน้าข้อมูล ค้นหาโฟลเดอร์โมเดลที่ต้องการดีพลอย</li>
-<li data-bai-block="65">คลิกปุ่ม <strong>ปรับใช้เป็นบริการ</strong> ในแถวของโฟลเดอร์ ปุ่มนี้จะแสดงเฉพาะโฟลเดอร์ที่มีโหมดการใช้งานเป็นโมเดล</li>
-<li data-bai-block="66">โมดอล <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้น เลือกพรีเซ็ตการดีพลอยที่จะนำไปใช้และกลุ่มทรัพยากรเป้าหมาย หากมีพรีเซ็ตและกลุ่มทรัพยากรที่ใช้ได้อย่างละหนึ่งรายการ โมเดลจะถูกปรับใช้ทันทีโดยไม่เปิดโมดอลนี้</li>
-<li data-bai-block="67">หากต้องการตรวจสอบการกำหนดค่าของพรีเซ็ตก่อนดีพลอย ให้คลิกปุ่ม <strong>ⓘ</strong> (Info) ถัดจากตัวเลือกพรีเซ็ตเพื่อเปิดมุมมอง <strong>รายละเอียดพรีเซตการปรับใช้</strong></li>
-<li data-bai-block="68">คลิก <strong>ปรับใช้</strong> เพื่อสร้าง deployment โดยใช้ค่าของพรีเซ็ตที่เลือก</li>
+<li data-bai-block="13">ในหน้า <strong>ข้อมูล</strong> หาโฟลเดอร์ที่มีโมเดล หากต้องการดูเฉพาะโฟลเดอร์โมเดล ให้ตั้งตัวกรอง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong></li>
+<li data-bai-block="14">คลิก <strong>ปรับใช้เป็นบริการ</strong> ข้างชื่อโฟลเดอร์ กล่องโต้ตอบ <strong>สร้าง Deployment ใหม่ด้วย Preset</strong> จะเปิดขึ้น</li>
+<li data-bai-block="15">ตรวจดู <strong>พรีเซ็ต</strong> และ <strong>กลุ่มทรัพยากร</strong> ซึ่งเลือกค่าไว้ให้แล้ว กลุ่มทรัพยากรและการเปิดเป็นสาธารณะเปลี่ยนภายหลังไม่ได้ หากต้องการรู้ว่าการปรับใช้จะเป็นสาธารณะหรือไม่ ให้<a href="#using-a-preset-when-deploying-a-model">ดูที่พรีเซ็ต</a></li>
+<li data-bai-block="16">คลิก <strong>ปรับใช้</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้น โมเดลจะตอบคำขอได้เมื่อแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดงในหน้านั้น หากแบนเนอร์ไม่แสดง ดู<a href="./deployment_manage.html#deployment-does-not-start">หากการปรับใช้ไม่เริ่มทำงาน</a></li>
 </ol>
-<p><figure data-bai-block="69" class="doc-figure"><img src="./images/vfolder_deploy_preset_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2400" height="1800" /><figcaption>รูปที่ 26.5</figcaption></figure>
+<p data-bai-block="17">หากกล่องโต้ตอบแสดง <strong>ไม่มีพรีเซตการปรับใช้ที่พร้อมใช้งาน</strong> ให้<a href="#create-deployment">สร้างการปรับใช้</a>เอง</p>
+<p data-bai-block="18">ปุ่ม <strong>ปรับใช้เป็นบริการ</strong> มีเฉพาะในโฟลเดอร์ที่มีโหมดการใช้งานเป็น <strong>โมเดล</strong> หากโมเดลอยู่ในโฟลเดอร์อื่น ให้<a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์</a>ที่ใช้โหมดนี้ แล้วอัปโหลดไฟล์ไปไว้ที่นั่น ปุ่มนี้จะใช้ไม่ได้หากโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้</p>
+<p><a id="using-a-preset-when-deploying-a-model"></a></p>
+<h3 data-bai-block="19" id="deployment-ดวาพรเซตกำหนดอะไรไว">ดูว่าพรีเซ็ตกำหนดอะไรไว้<a class="hash-link" href="#deployment-ดวาพรเซตกำหนดอะไรไว" aria-label="Direct link to ดูว่าพรีเซ็ตกำหนดอะไรไว้">#</a></h3>
+<p data-bai-block="20">คลิกปุ่ม ⓘ ข้าง <strong>พรีเซ็ต</strong> กล่องโต้ตอบ <strong>รายละเอียดพรีเซตการปรับใช้</strong> จะแสดงอิมเมจ รันไทม์ ทรัพยากร จำนวนเรพลิกา การเปิดสาธารณะ และการตรวจสอบสุขภาพที่การปรับใช้จะได้รับ</p>
+<p data-bai-block="21">หากพรีเซ็ตไม่ได้ระบุว่าจะเปิดสาธารณะหรือไม่ การปรับใช้จะเป็นแบบส่วนตัว และทุกคำขอต้องมี<a href="./deployment_access.html#generating-tokens">โทเค็นการเข้าถึง</a> ค่านี้เปลี่ยนภายหลังไม่ได้ หากต้องการเลือกเอง ให้<a href="#create-deployment">สร้างการปรับใช้</a>ในหน้า <strong>การปรับใช้</strong></p>
+<p><a id="create-deployment"></a></p>
+<h2 data-bai-block="22" id="deployment-สรางการปรบใช">สร้างการปรับใช้<a class="hash-link" href="#deployment-สรางการปรบใช" aria-label="Direct link to สร้างการปรับใช้">#</a></h2>
+<p data-bai-block="23">การปรับใช้มีชื่อและที่อยู่ ส่วนสิ่งที่จะรันอยู่ในรีวิชัน ได้แก่ โมเดล ทรัพยากร และรันไทม์ ซึ่งเป็นโปรแกรมที่ให้บริการโมเดล เช่น vLLM จะยังไม่มีอะไรทำงานจนกว่าจะเพิ่มรีวิชันแรก</p>
+<ol>
+<li data-bai-block="24">ในแถบด้านข้าง คลิก <strong>การปรับใช้</strong> แล้วคลิก <strong>สร้างการปรับใช้</strong></li>
+<li data-bai-block="25">กรอกข้อมูลในกล่องโต้ตอบ ช่องที่ต้องระบุและยังว่างอยู่มีเพียง <strong>ชื่อการปรับใช้</strong></li>
+<li data-bai-block="26">คลิก <strong>สร้าง</strong> หน้าของการปรับใช้ใหม่จะเปิดขึ้นและขอให้เพิ่มรีวิชันแรก</li>
+<li data-bai-block="27">คลิก <strong>เพิ่ม Revision</strong> แล้ว<a href="#add-revision">เพิ่มรีวิชัน</a> หากจะทำภายหลัง ให้คลิก <strong>ภายหลัง</strong></li>
+</ol>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.2</figcaption></figure>
 </p>
-<p data-bai-block="70">มุมมอง <strong>รายละเอียดพรีเซตการปรับใช้</strong> แสดงทุกฟิลด์ที่พรีเซ็ตจะนำไปใช้ ได้แก่ image, runtime, ทรัพยากร, cluster mode, จำนวน replica, ระดับการเผยแพร่ และอื่น ๆ นอกจากนี้ยังมีการ์ด <strong>การตรวจสอบสุขภาพ (Health Check)</strong>:</p>
-<ul>
-<li data-bai-block="71">เมื่อเปิดใช้การตรวจสอบสุขภาพในพรีเซ็ต: การ์ดจะแสดง <strong>เปิดใช้งาน</strong> พร้อมเส้นทาง ช่วงเวลา จำนวนลองใหม่สูงสุด เวลารอสูงสุด รหัสสถานะ และระยะผ่อนผันการเริ่มต้นที่กำหนดไว้</li>
-<li data-bai-block="72">เมื่อปิดใช้การตรวจสอบสุขภาพ: การ์ดจะแสดง <strong>ปิดใช้งาน</strong></li>
+<table>
+<thead>
+<tr data-bai-block="29">
+<th>ช่อง</th>
+<th>สิ่งที่ต้องป้อน</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="30">
+<td><strong>ชื่อการปรับใช้</strong></td>
+<td>ชื่อไม่เกิน 91 อักขระ ระบบยอมรับชื่อที่ใช้อยู่แล้วด้วย จึงควรตั้งชื่อที่ไม่ซ้ำกับการปรับใช้อื่น ชื่อนี้ใช้ใน URL ของเอนด์พอยต์ด้วย</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>กลุ่มทรัพยากร</strong></td>
+<td>ที่ที่จะรันการปรับใช้ เปลี่ยนภายหลังไม่ได้ แม้จะเพิ่มรีวิชันใหม่</td>
+</tr>
+<tr data-bai-block="32">
+<td><strong>จำนวนเรพลิกาที่ต้องการ</strong></td>
+<td>จำนวนสำเนาของโมเดลที่จะรัน อย่างน้อย 1</td>
+</tr>
+<tr data-bai-block="33">
+<td><strong>แท็ก</strong></td>
+<td>คำที่ใช้อธิบายการปรับใช้ ไม่บังคับ กด <code>Enter</code> หรือพิมพ์จุลภาคหรือเว้นวรรคหลังแต่ละคำ</td>
+</tr>
+<tr data-bai-block="34">
+<td><strong>เปิดสาธารณะ</strong></td>
+<td>เปิด: ทุกคนที่เข้าถึงที่อยู่ได้จะใช้ได้ ปิด: ทุกคำขอต้องมี<a href="./deployment_access.html#generating-tokens">โทเค็นการเข้าถึง</a> เปลี่ยนภายหลังไม่ได้</td>
+</tr>
+</tbody></table>
+<p data-bai-block="35">หาก <strong>สร้างการปรับใช้</strong> ใช้ไม่ได้ แสดงว่าโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันการปรับใช้ได้ กลุ่มที่ให้บริการเฉพาะ SFTP ไม่นับรวม ให้ขอผู้ดูแลระบบ<a href="./admin_resources.html#manage-resource-group">กำหนดกลุ่มทรัพยากร</a>ให้</p>
+<p><a id="add-revision"></a></p>
+<h2 data-bai-block="36" id="deployment-เพมรวชน">เพิ่มรีวิชัน<a class="hash-link" href="#deployment-เพมรวชน" aria-label="Direct link to เพิ่มรีวิชัน">#</a></h2>
+<ol>
+<li data-bai-block="37">ในหน้า <strong>การปรับใช้</strong> คลิกชื่อการปรับใช้ แล้วคลิก <strong>เพิ่ม Revision</strong></li>
+<li data-bai-block="38">ที่ชื่อของกล่องโต้ตอบ เลือก <strong>โหมดพรีเซต</strong> หรือ <strong>โหมดขั้นสูง</strong></li>
+<li data-bai-block="39">กรอกแบบฟอร์ม<ul>
+<li data-bai-block="40">ใน <strong>โหมดพรีเซต</strong> เลือกที่มาของโมเดลใน <strong>แหล่งที่มาของโมเดล</strong> แล้วเลือกโฟลเดอร์ หรือเลือกการ์ดโมเดลจากคลังโมเดล จากนั้นเลือก <strong>พรีเซ็ต</strong></li>
+<li data-bai-block="41">ใน <strong>โหมดขั้นสูง</strong> กำหนดทุกอย่างเอง ดูคำอธิบายของแต่ละช่องได้ที่<a href="./deployment_settings.html#add-revision-field-reference">การตั้งค่ารีวิชัน</a></li>
 </ul>
-<p data-bai-block="73">หากต้องการกำหนดค่าขั้นสูง ให้ไปที่หน้าการปรับใช้แล้วสร้าง deployment ใหม่ด้วยตนเอง โมดอลการเพิ่ม revision มีสองโหมด ได้แก่ <strong>โหมดพรีเซต</strong> (นำพรีเซ็ตไปใช้โดยตรง) และ <strong>โหมดขั้นสูง</strong> ซึ่งจะเปิด deployment launcher โดยเติมค่าของพรีเซ็ตไว้ล่วงหน้า ทำให้คุณสามารถตรวจสอบและปรับแต่งฟิลด์ต่าง ๆ ก่อนยืนยันได้ ได้แก่ image, runtime variant, resource slots, หน่วยความจำที่ใช้ร่วมกัน, ตัวเลือกทรัพยากร, cluster mode, ขนาดคลัสเตอร์, คำสั่งเตรียมสภาพแวดล้อม และ environment variables ส่วนกลุ่มทรัพยากร จำนวน replica ขีดจำกัดประวัติการแก้ไข และ <strong>เปิดให้สาธารณะ</strong> เป็นค่าของ deployment ไม่ใช่ของ revision จึงไม่มีในโมดอลนี้ การแก้ไขฟิลด์ใน<strong>โหมดขั้นสูง</strong> <strong>จะไม่</strong> เปลี่ยนพรีเซ็ตต้นทาง แต่จะเปลี่ยนเฉพาะค่าที่ใช้สำหรับ deployment ครั้งนี้เท่านั้น</p>
+</li>
+<li data-bai-block="42">เลือกว่าจะเปิด <strong>เปิดใช้งานอัตโนมัติหลังจากเพิ่ม</strong> ไว้หรือไม่ หากเปิดไว้ รีวิชันใหม่จะแทนที่รีวิชันปัจจุบัน หากปิด ระบบจะบันทึกรีวิชันไว้เท่านั้น และ<a href="./deployment_manage.html#revisions-tab">นำมาใช้ภายหลัง</a>ได้ สำหรับรีวิชันแรก ให้เปิดไว้ เพราะการปรับใช้จะยังไม่ทำงานจนกว่าจะนำรีวิชันมาใช้</li>
+<li data-bai-block="43">คลิก <strong>เพิ่ม Revision</strong> รายละเอียดของรีวิชันใหม่จะเปิดขึ้น โมเดลจะตอบคำขอได้เมื่อแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดงในหน้าของการปรับใช้ หากแบนเนอร์ไม่แสดง ดู<a href="./deployment_manage.html#deployment-does-not-start">หากการปรับใช้ไม่เริ่มทำงาน</a></li>
+</ol>
+<p><figure data-bai-block="44" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>รูปที่ 26.3</figcaption></figure>
+</p>
+<p data-bai-block="45">หากต้องการเริ่มจากรีวิชันที่ทำงานอยู่ ให้คลิก <strong>โหลด Revision ปัจจุบัน</strong> ที่ด้านบนของแบบฟอร์ม ระบบจะกรอกค่าให้และเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong></p>
+<p><a id="preset-mode"></a></p>
+<h3 data-bai-block="46" id="deployment-พรเซตทเลอกได">พรีเซ็ตที่เลือกได้<a class="hash-link" href="#deployment-พรเซตทเลอกได" aria-label="Direct link to พรีเซ็ตที่เลือกได้">#</a></h3>
+<p data-bai-block="47">หากเลือกโฟลเดอร์โมเดล รายการจะมีพรีเซ็ตทั้งหมด หากเลือกการ์ดโมเดล จะมีเฉพาะพรีเซ็ตที่เข้ากับการ์ดนั้น พรีเซ็ตอาจต้องใช้ทรัพยากรมากกว่าที่กลุ่มทรัพยากรมี จึงควรตรวจดูด้วยปุ่ม ⓘ ก่อน</p>
+<p data-bai-block="48">หากไม่มีพรีเซ็ตเลย ให้คลิก <strong>สลับไปยังโหมดขั้นสูง</strong> ในข้อความที่แสดง</p>
+<p><a id="advanced-mode"></a></p>
+<h3 data-bai-block="49" id="deployment-ปรบคาของพรเซต">ปรับค่าของพรีเซ็ต<a class="hash-link" href="#deployment-ปรบคาของพรเซต" aria-label="Direct link to ปรับค่าของพรีเซ็ต">#</a></h3>
+<p data-bai-block="50">เลือกพรีเซ็ตใน <strong>โหมดพรีเซต</strong> แล้วเปลี่ยนเป็น <strong>โหมดขั้นสูง</strong> แบบฟอร์มจะรับอิมเมจ รันไทม์ ทรัพยากร และตัวแปรสภาพแวดล้อมของพรีเซ็ตมาให้แก้ไขได้ โดยตัวพรีเซ็ตเองไม่เปลี่ยน</p>
+<p data-bai-block="51">แบบฟอร์มไม่รับคำสั่งเริ่มต้น การตรวจสอบสุขภาพ พารามิเตอร์รันไทม์ และการกระทำก่อนเริ่มของพรีเซ็ตมาด้วย หากเว้นว่างไว้ ระบบจะใช้ค่าจาก<a href="./deployment_files.html#custom-runtime-config-files">ไฟล์การกำหนดค่า</a>หรือค่าเริ่มต้นของรันไทม์ หากต้องการให้โมเดลทำงานเหมือนกับพรีเซ็ตทุกอย่าง ให้ป้อนค่าเหล่านี้เอง ดูการตรวจสอบสุขภาพได้จากปุ่ม ⓘ ซึ่งมีเฉพาะใน <strong>โหมดพรีเซต</strong> จึงควรจดไว้ก่อนเปลี่ยนโหมด ส่วนค่าอื่น ให้สอบถามผู้ดูแลระบบที่สร้างพรีเซ็ต</p>
+<p data-bai-block="52">หากไม่พบโมเดลที่ต้องการในรายการ <strong>โฟลเดอร์โมเดล</strong> ให้กลับไปที่ <strong>โหมดพรีเซต</strong> แล้วเลือกพรีเซ็ตอื่น หรือขอพรีเซ็ตที่มีค่าที่ต้องการจากผู้ดูแลระบบ รายการนี้มีเฉพาะโฟลเดอร์ของคุณและของโปรเจกต์</p>
+<p data-bai-block="53">เมื่อเปลี่ยนกลับเป็น <strong>โหมดพรีเซต</strong> สิ่งที่แก้ไขไว้จะหายไป</p>
+<p><a id="deployments-page"></a></p>
+<h2 data-bai-block="54" id="deployment-คนหาการปรบใชของคณ">ค้นหาการปรับใช้ของคุณ<a class="hash-link" href="#deployment-คนหาการปรบใชของคณ" aria-label="Direct link to ค้นหาการปรับใช้ของคุณ">#</a></h2>
+<p data-bai-block="55">หน้า <strong>การปรับใช้</strong> แสดงการปรับใช้ของคุณในโปรเจกต์ปัจจุบัน หากต้องการแก้ไขหรือลบ ให้ใช้ปุ่มข้างชื่อ</p>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 26.4</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="57">
+<th>แท็บ</th>
+<th>แสดง</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="58">
+<td><strong>กำลังให้บริการ</strong></td>
+<td>การปรับใช้ที่มี <strong>จำนวนเรพลิกาที่ต้องการ</strong> ตั้งแต่ 1 ขึ้นไป เรพลิกาอาจยังเริ่มทำงานไม่เสร็จ หรืออาจล้มเหลวไปแล้ว</td>
+</tr>
+<tr data-bai-block="59">
+<td><strong>หยุดชั่วคราว</strong></td>
+<td>การปรับใช้ที่มี <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 0 จะไม่ตอบคำขอ คอลัมน์ <strong>วงจรชีวิต</strong> บอกว่าคุณหรือกฎการปรับขนาดอัตโนมัติเป็นผู้ตั้งให้เป็น 0</td>
+</tr>
+<tr data-bai-block="60">
+<td><strong>สิ้นสุดแล้ว</strong></td>
+<td>การปรับใช้ที่ลบและหยุดทำงานแล้ว</td>
+</tr>
+</tbody></table>
+<p data-bai-block="61">หากต้องการตรวจดู เปลี่ยน หรือลบการปรับใช้ ดู<a href="./deployment_manage.html#deployment-detail-page">จัดการการปรับใช้</a> หากต้องการใช้โมเดลจากแอป ดู<a href="./deployment_access.html#accessing-your-deployment">เรียกใช้เอนด์พอยต์ของการปรับใช้</a></p>
 
 </section>
     <div class="page-footer">
@@ -292,13 +318,13 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%A3%E0%B8%A7%E0%B8%A1%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A" data-toc-target="deployment-ภาพรวมการปรบใช">ภาพรวมการปรับใช้</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%AB%E0%B8%99%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A" data-toc-target="deployment-หนาการปรบใช">หน้าการปรับใช้</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A" data-toc-target="deployment-การสรางการปรบใช">การสร้างการปรับใช้</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment-%E0%B8%AB%E0%B8%99%E0%B8%B2%E0%B8%95%E0%B8%B2%E0%B8%87%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A" data-toc-target="deployment-หนาตางสรางการปรบใช">หน้าต่างสร้างการปรับใช้</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%9E%E0%B8%A1-revision" data-toc-target="deployment-การเพม-revision">การเพิ่ม Revision</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%87%E0%B8%A3%E0%B8%A7%E0%B8%94%E0%B9%80%E0%B8%A3%E0%B8%A7" data-toc-target="deployment-การปรบใชอยางรวดเรว">การปรับใช้อย่างรวดเร็ว</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%83%E0%B8%8A%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B9%80%E0%B8%A1%E0%B8%AD%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%AD%E0%B8%A2%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5" data-toc-target="deployment-การใชพรเซตเมอดพลอยโมเดล">การใช้พรีเซ็ตเมื่อดีพลอยโมเดล</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5" data-toc-target="deployment-ปรบใชจากโฟลเดอรโมเดล">ปรับใช้จากโฟลเดอร์โมเดล</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment-%E0%B8%94%E0%B8%A7%E0%B8%B2%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%AD%E0%B8%B0%E0%B9%84%E0%B8%A3%E0%B9%84%E0%B8%A7" data-toc-target="deployment-ดวาพรเซตกำหนดอะไรไว">ดูว่าพรีเซ็ตกำหนดอะไรไว้</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A" data-toc-target="deployment-สรางการปรบใช">สร้างการปรับใช้</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B9%80%E0%B8%9E%E0%B8%A1%E0%B8%A3%E0%B8%A7%E0%B8%8A%E0%B8%99" data-toc-target="deployment-เพมรวชน">เพิ่มรีวิชัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment-%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B8%97%E0%B9%80%E0%B8%A5%E0%B8%AD%E0%B8%81%E0%B9%84%E0%B8%94" data-toc-target="deployment-พรเซตทเลอกได">พรีเซ็ตที่เลือกได้</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment-%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B8%84%E0%B8%B2%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95" data-toc-target="deployment-ปรบคาของพรเซต">ปรับค่าของพรีเซ็ต</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment-%E0%B8%84%E0%B8%99%E0%B8%AB%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%93" data-toc-target="deployment-คนหาการปรบใชของคณ">ค้นหาการปรับใช้ของคุณ</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -348,6 +374,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"deployment-ฟลดอางอง-revision-add-revision":"./deployment_settings.html#deployment_settings-%E0%B8%9F%E0%B8%A5%E0%B8%94%E0%B8%AD%E0%B8%B2%E0%B8%87%E0%B8%AD%E0%B8%87-revision-add-revision","deployment-การเมาตโฟลเดอรโมเดล":"./deployment_settings.html#deployment_settings-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%B2%E0%B8%95%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5","service-configuration":"./deployment_settings.html#service-configuration","deployment-การกำหนดคาบรการ-เฉพาะ-custom-runtime":"./deployment_settings.html#service-configuration","health-check-and-pre-start-actions":"./deployment_settings.html#health-check-and-pre-start-actions","deployment-การตรวจสอบสขภาพและการกระทำกอนเรม":"./deployment_settings.html#health-check-and-pre-start-actions","runtime-parameters":"./deployment_settings.html#runtime-parameters","deployment-พารามเตอร-runtime-vllm-sglang":"./deployment_settings.html#runtime-parameters","deployment-สภาพแวดลอม":"./deployment_settings.html#revision-environments","deployment-การปอนชออมเมจดวยตนเอง":"./deployment_settings.html#deployment_settings-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%AD%E0%B8%99%E0%B8%8A%E0%B8%AD%E0%B8%AD%E0%B8%A1%E0%B9%80%E0%B8%A1%E0%B8%88%E0%B8%94%E0%B8%A7%E0%B8%A2%E0%B8%95%E0%B8%99%E0%B9%80%E0%B8%AD%E0%B8%87","deployment-คลสเตอรและทรพยากร":"./deployment_settings.html#deployment_settings-%E0%B8%84%E0%B8%A5%E0%B8%AA%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3","deployment-การตงคาขนสง":"./deployment_settings.html#deployment_settings-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%82%E0%B8%99%E0%B8%AA%E0%B8%87","custom-runtime-config-files":"./deployment_files.html#custom-runtime-config-files","deployment-ไฟลการกำหนดคาสำหรบ-custom-runtime":"./deployment_files.html#custom-runtime-config-files","model-definition-guide":"./deployment_files.html#model-definition-guide","deployment-การสรางไฟลกำหนดโมเดล":"./deployment_files.html#model-definition-guide","prestart-actions":"./deployment_files.html#prestart-actions","deployment-การอปโหลดไฟลกำหนดโมเดลไปยงโฟลเดอรประเภทโมเดล":"./deployment_files.html#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AD%E0%B8%9B%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5%E0%B9%84%E0%B8%9B%E0%B8%A2%E0%B8%87%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%A0%E0%B8%97%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5","service-definition-file":"./deployment_files.html#service-definition-file","deployment-การกำหนดคาลวงหนาสำหรบ-deployment-deployment-configyaml":"./deployment_files.html#service-definition-file","deployment-detail-page":"./deployment_manage.html#deployment-detail-page","deployment-หนาขอมลรายละเอยดการปรบใช":"./deployment_manage.html#deployment-detail-page","deployment-การแจงเตอนของการปรบใช":"./deployment_manage.html#deployment_manage-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%81%E0%B8%88%E0%B8%87%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%99%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A","deployment-ขอมลพนฐาน":"./deployment_manage.html#deployment_manage-%E0%B8%82%E0%B8%AD%E0%B8%A1%E0%B8%A5%E0%B8%9E%E0%B8%99%E0%B8%90%E0%B8%B2%E0%B8%99","deployment-เมนเพมเตม-แกไขและลบ":"./deployment_manage.html#deployment_manage-%E0%B9%80%E0%B8%A1%E0%B8%99%E0%B9%80%E0%B8%9E%E0%B8%A1%E0%B9%80%E0%B8%95%E0%B8%A1-%E0%B9%81%E0%B8%81%E0%B9%84%E0%B8%82%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%A5%E0%B8%9A","scheduling-history":"./deployment_manage.html#scheduling-history","deployment-ประวตการจดตาราง":"./deployment_manage.html#scheduling-history","scheduling-history-substeps":"./deployment_manage.html#scheduling-history-substeps","revisions-tab":"./deployment_manage.html#revisions-tab","deployment-แทบ-revisions":"./deployment_manage.html#revisions-tab","deployment-แทบ-revision-ปจจบน":"./deployment_manage.html#deployment_manage-%E0%B9%81%E0%B8%97%E0%B8%9A-revision-%E0%B8%9B%E0%B8%88%E0%B8%88%E0%B8%9A%E0%B8%99","deployment-แทบประวต-revision":"./deployment_manage.html#deployment_manage-%E0%B9%81%E0%B8%97%E0%B8%9A%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%95-revision","deployment-แทบบนทกการตรวจสอบ":"./deployment_manage.html#deployment_manage-%E0%B9%81%E0%B8%97%E0%B8%9A%E0%B8%9A%E0%B8%99%E0%B8%97%E0%B8%81%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%AA%E0%B8%AD%E0%B8%9A","deployment-เรพลกา":"./deployment_manage.html#deployment_manage-%E0%B9%80%E0%B8%A3%E0%B8%9E%E0%B8%A5%E0%B8%81%E0%B8%B2","replicas-tab-history":"./deployment_manage.html#replicas-tab-history","deployment-กฎการปรบขนาดอตโนมต":"./deployment_manage.html#deployment_manage-%E0%B8%81%E0%B8%8E%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B8%82%E0%B8%99%E0%B8%B2%E0%B8%94%E0%B8%AD%E0%B8%95%E0%B9%82%E0%B8%99%E0%B8%A1%E0%B8%95","generating-tokens":"./deployment_access.html#generating-tokens","deployment-การสรางโทเคน":"./deployment_access.html#generating-tokens","deployment-การสรางโทเคนการเขาถง":"./deployment_access.html#deployment_access-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B9%82%E0%B8%97%E0%B9%80%E0%B8%84%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%96%E0%B8%87","deployment-รายการโทเคนการเขาถง":"./deployment_access.html#deployment_access-%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%82%E0%B8%97%E0%B9%80%E0%B8%84%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%96%E0%B8%87","deployment-การลบโทเคนการเขาถง":"./deployment_access.html#deployment_access-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%A5%E0%B8%9A%E0%B9%82%E0%B8%97%E0%B9%80%E0%B8%84%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%96%E0%B8%87","deployment-การยตการปรบใช":"./deployment_manage.html#deployment_manage-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%A2%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A","deployment-การเขาถงการปรบใชของคณ":"./deployment_access.html#deployment_access-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%96%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%93","deployment-การสงคำขอ-api":"./deployment_access.html#deployment_access-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AA%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%82%E0%B8%AD-api","deployment-การทดสอบ-llm-chat":"./deployment_access.html#deployment_access-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%97%E0%B8%94%E0%B8%AA%E0%B8%AD%E0%B8%9A-llm-chat","deployment-การเลอกโทเคนในหนาแชท":"./deployment_access.html#deployment_access-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A5%E0%B8%AD%E0%B8%81%E0%B9%82%E0%B8%97%E0%B9%80%E0%B8%84%E0%B8%99%E0%B9%83%E0%B8%99%E0%B8%AB%E0%B8%99%E0%B8%B2%E0%B9%81%E0%B8%8A%E0%B8%97","model-store":"./model_store.html#model-store","deployment-คลงโมเดล":"./model_store.html#model-store","deployment-การเรยกดและคนหาโมเดล":"./model_store.html#model_store-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A3%E0%B8%A2%E0%B8%81%E0%B8%94%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%84%E0%B8%99%E0%B8%AB%E0%B8%B2%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5","deployment-รายละเอยดการดโมเดล":"./model_store.html#model_store-%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%A5%E0%B8%B0%E0%B9%80%E0%B8%AD%E0%B8%A2%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%94%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5","deployment-การ-deploy-โมเดล":"./model_store.html#deploy-from-model-store"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"deployment-ภาพรวมการปรบใช":"#model-serving","deployment-หนาการปรบใช":"#deployments-page","deployment-การสรางการปรบใช":"#create-deployment","deployment-หนาตางสรางการปรบใช":"#create-deployment","deployment-การเพม-revision":"#add-revision","deployment-โหมดพรเซต":"#preset-mode","deployment-โหมดขนสง":"#advanced-mode","deployment-ฟลดอางอง-revision-add-revision":"./deployment_settings.html#add-revision-field-reference","deployment-การเมาตโฟลเดอรโมเดล":"./deployment_settings.html#model-folder-mount","service-configuration":"./deployment_settings.html#service-configuration","deployment-การกำหนดคาบรการ-เฉพาะ-custom-runtime":"./deployment_settings.html#service-configuration","health-check-and-pre-start-actions":"./deployment_settings.html#health-check-and-pre-start-actions","deployment-การตรวจสอบสขภาพและการกระทำกอนเรม":"./deployment_settings.html#health-check-and-pre-start-actions","runtime-parameters":"./deployment_settings.html#runtime-parameters","deployment-พารามเตอร-runtime-vllm-sglang":"./deployment_settings.html#runtime-parameters","deployment-สภาพแวดลอม":"./deployment_settings.html#revision-environments","deployment-การปอนชออมเมจดวยตนเอง":"./deployment_settings.html#entering-an-image-name-manually","deployment-คลสเตอรและทรพยากร":"./deployment_settings.html#cluster-and-resources","deployment-การตงคาขนสง":"./deployment_settings.html#deployment_settings-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%82%E0%B8%99%E0%B8%AA%E0%B8%87","custom-runtime-config-files":"./deployment_files.html#custom-runtime-config-files","deployment-ไฟลการกำหนดคาสำหรบ-custom-runtime":"./deployment_files.html#custom-runtime-config-files","model-definition-guide":"./deployment_files.html#model-definition-guide","deployment-การสรางไฟลกำหนดโมเดล":"./deployment_files.html#model-definition-guide","prestart-actions":"./deployment_files.html#prestart-actions","deployment-การอปโหลดไฟลกำหนดโมเดลไปยงโฟลเดอรประเภทโมเดล":"./deployment_files.html#uploading-model-definition-file-to-model-type-folder","service-definition-file":"./deployment_files.html#service-definition-file","deployment-การกำหนดคาลวงหนาสำหรบ-deployment-deployment-configyaml":"./deployment_files.html#service-definition-file","deployment-การปรบใชอยางรวดเรว":"#quick-deploy","deployment-detail-page":"./deployment_manage.html#deployment-detail-page","deployment-หนาขอมลรายละเอยดการปรบใช":"./deployment_manage.html#deployment-detail-page","deployment-การแจงเตอนของการปรบใช":"./deployment_manage.html#deployment-alerts","deployment-ขอมลพนฐาน":"./deployment_manage.html#deployment-detail-page","deployment-เมนเพมเตม-แกไขและลบ":"./deployment_manage.html#more-menu-edit-and-delete","scheduling-history":"./deployment_manage.html#scheduling-history","deployment-ประวตการจดตาราง":"./deployment_manage.html#scheduling-history","scheduling-history-substeps":"./deployment_manage.html#scheduling-history-substeps","revisions-tab":"./deployment_manage.html#revisions-tab","deployment-แทบ-revisions":"./deployment_manage.html#revisions-tab","deployment-แทบ-revision-ปจจบน":"./deployment_manage.html#current-revision-tab","deployment-แทบประวต-revision":"./deployment_manage.html#revision-history-tab","deployment-แทบบนทกการตรวจสอบ":"./deployment_manage.html#audit-log-tab","deployment-เรพลกา":"./deployment_manage.html#replicas","replicas-tab-history":"./deployment_manage.html#replicas-tab-history","deployment-กฎการปรบขนาดอตโนมต":"./deployment_manage.html#auto-scaling-rules","generating-tokens":"./deployment_access.html#generating-tokens","deployment-การสรางโทเคน":"./deployment_access.html#generating-tokens","deployment-การสรางโทเคนการเขาถง":"./deployment_access.html#creating-an-access-token","deployment-รายการโทเคนการเขาถง":"./deployment_access.html#generating-tokens","deployment-การลบโทเคนการเขาถง":"./deployment_access.html#deleting-an-access-token","deployment-การยตการปรบใช":"./deployment_manage.html#terminating-a-deployment","deployment-การเขาถงการปรบใชของคณ":"./deployment_access.html#accessing-your-deployment","deployment-การสงคำขอ-api":"./deployment_access.html#making-api-requests","deployment-การทดสอบ-llm-chat":"./deployment_access.html#llm-chat-test","deployment-การเลอกโทเคนในหนาแชท":"./deployment_access.html#choosing-a-token-on-the-chat-page","model-store":"./model_store.html#model-store","deployment-คลงโมเดล":"./model_store.html#model-store","deployment-การเรยกดและคนหาโมเดล":"./model_store.html#browsing-and-searching-models","deployment-รายละเอยดการดโมเดล":"./model_store.html#model-card-details","deployment-การ-deploy-โมเดล":"./model_store.html#deploy-from-model-store"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

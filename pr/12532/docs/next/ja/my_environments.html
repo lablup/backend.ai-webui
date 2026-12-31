@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="利用環境ページでセッションコミットを通じて作成されたカスタマイズイメージを管理できます。" />
+  <meta name="description" content="実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは利用環境ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/my_environments.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="利用環境" />
-  <meta property="og:description" content="利用環境ページでセッションコミットを通じて作成されたカスタマイズイメージを管理できます。" />
+  <meta property="og:description" content="実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは利用環境ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/my_environments.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="利用環境" />
-  <meta name="twitter:description" content="利用環境ページでセッションコミットを通じて作成されたカスタマイズイメージを管理できます。" />
+  <meta name="twitter:description" content="実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは利用環境ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"利用環境","inLanguage":"ja","description":"利用環境ページでセッションコミットを通じて作成されたカスタマイズイメージを管理できます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"利用環境","inLanguage":"ja","description":"実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは利用環境ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ja/my_environments.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/my_environments.html" />
   <link rel="alternate" hreflang="en" href="../en/my_environments.html" />
   <link rel="alternate" hreflang="ja" href="../ja/my_environments.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,20 +126,20 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">コンピュートセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">セッションページ</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">新規セッション開始</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">セッション</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">セッション内のアプリ</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">コンピュートセッションへのSFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「コンピュートセッションへのSFTP接続」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「SSH / SFTP接続」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッションの回収</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッション</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html" aria-current="page">利用環境</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
-      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの分割とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの共有とスケジューリング</a></li>
       <li><a class="doc-tree__link" href="./agent_summary.html">リソース概要</a></li>
       <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
     </nav>
@@ -160,108 +160,60 @@
     <section class="chapter" id="chapter-my_environments">
 <p><a id="my-environments"></a></p>
 <h1 data-bai-block="0" id="my_environments-利用環境">利用環境<a class="hash-link" href="#my_environments-利用環境" aria-label="Direct link to 利用環境">#</a></h1>
-<p data-bai-block="1">利用環境ページで<a href="#save-session-commit">セッションコミット</a>を通じて作成されたカスタマイズイメージを管理できます。</p>
-<p data-bai-block="2">イメージタブでは、コンピュートセッションから変換されたイメージを表示・管理できます。テーブルには各イメージに関する以下のメタデータが表示されます：</p>
-<ul>
-<li data-bai-block="3"><strong>フルイメージパス（Full image path）</strong>: イメージの完全なパスで、コピーアイコンをクリックしてクリップボードにすばやくコピーできます</li>
-<li data-bai-block="4"><strong>操作</strong>: イメージを削除するための削除ボタンが含まれています</li>
-<li data-bai-block="5"><strong>レジストリ</strong>: イメージが保存されているコンテナレジストリ</li>
-<li data-bai-block="6"><strong>アーキテクチャ</strong>: イメージのCPUアーキテクチャ</li>
-<li data-bai-block="7"><strong>名前空間</strong>: イメージが属する名前空間</li>
-<li data-bai-block="8"><strong>ベースイメージ名（Base Image Name）</strong>: ベースイメージの名前</li>
-<li data-bai-block="9"><strong>バージョン</strong>: イメージのバージョン識別子</li>
-<li data-bai-block="10"><strong>タグ</strong>: イメージに関連付けられたラベル</li>
-<li data-bai-block="11"><strong>ダイジェスト</strong>: イメージの一意のコンテンツハッシュ</li>
-</ul>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/my_environments.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>図 16.1</figcaption></figure>
-</p>
-<h2 data-bai-block="13" id="my_environments-イメージリストの検索と更新">イメージリストの検索と更新<a class="hash-link" href="#my_environments-イメージリストの検索と更新" aria-label="Direct link to イメージリストの検索と更新">#</a></h2>
-<p data-bai-block="14">テーブル上部の検索バーにキーワードを入力して、イメージリストをフィルタリングできます。入力に応じてリアルタイムでリストが更新され、検索条件に一致するイメージのみが表示されます。</p>
-<p data-bai-block="15">イメージリストを更新するには、検索バーの横にあるリロードボタンをクリックします。</p>
-<h2 data-bai-block="16" id="my_environments-イメージパスのコピー">イメージパスのコピー<a class="hash-link" href="#my_environments-イメージパスのコピー" aria-label="Direct link to イメージパスのコピー">#</a></h2>
-<p data-bai-block="17">完全なイメージパスをコピーして、手動イメージ名でセッションを作成できます。</p>
+<p data-bai-block="1">実行中のセッションを、インストールしたパッケージも含めてイメージとして保存し、そこから新しいセッションを開始できます。保存したイメージは<strong>利用環境</strong>ページに表示されます。ほかのユーザーには見えませんが、管理者には見えます。</p>
+<p data-bai-block="2">セッションの保存は、最初は無効になっています。セッションの詳細パネルに<strong>コンテナをコミットする</strong>がない場合は、<a href="./admin_system_settings.html#system-settings">システム設定</a>の<strong>コンテナコミットを有効化</strong>をオンにするよう、管理者に依頼してください。管理者がWebUIで代わりにセッションを保存することはできません。</p>
+<p><a id="save-session-commit"></a>
+<a id="convert-a-compute-session-to-a-new-private-docker-image"></a></p>
+<h2 data-bai-block="3" id="my_environments-セッションをイメージとして保存する">セッションをイメージとして保存する<a class="hash-link" href="#my_environments-セッションをイメージとして保存する" aria-label="Direct link to セッションをイメージとして保存する">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div class="admonition-content">
+
+<p data-bai-block="5"><code>/home/work</code>とマウントしたフォルダにあるファイルは、イメージに保存されません。残しておきたいファイルは、<code>/home/work</code>からマウントしたフォルダに移します。イメージに残したいものは、<code>sudo pip install &lt;パッケージ名&gt;</code>などでシステムのフォルダにインストールしてください。<code>sudo</code>を付けずにインストールしたパッケージは<code>/home/work/.local</code>にあるため、インストールし直します。</p>
+</div></div>
+
+
+<p data-bai-block="6">セッションで<code>sudo</code>を使えるかどうかは、管理者の設定によります。使えない場合は、代わりにPythonパッケージを<a href="./trouble_shooting.html#install_pip_pkg">自動マウントフォルダ</a>に入れます。その場合、イメージは不要です。</p>
 <ol>
-<li data-bai-block="18"><strong>フルイメージパス</strong>（Full image path）列のイメージ名の横にあるコピーアイコンをクリックして、クリップボードにコピーします</li>
-<li data-bai-block="19">セッションページに移動して、新しいセッションの作成を開始します</li>
-<li data-bai-block="20">コピーしたイメージパスを手動イメージの入力欄に貼り付けます</li>
+<li data-bai-block="7"><a href="./sessions_all.html#start-a-new-session">インタラクティブセッションを開始</a>し、<a href="./session_apps.html#use-web-terminal">ターミナル</a>でパッケージをインストールします。</li>
+<li data-bai-block="8">セッションが<strong>RUNNING</strong>の間に詳細パネルを開き、<strong>コンテナをコミットする</strong>をクリックします。</li>
+<li data-bai-block="9"><strong>コミットされたイメージ名</strong>に、4～32文字の名前を入力します。使えるのは、半角の英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）、ピリオド（<code>.</code>）です。同じ環境から作成した同じ名前のイメージがすでにある場合は、新しいイメージに置き換えられます。</li>
+<li data-bai-block="10"><strong>OK</strong>をクリックします。</li>
+<li data-bai-block="11">通知に<strong>セッションコミット作業完了</strong>と表示されるまで待ちます。その後、イメージが<strong>利用環境</strong>ページに表示されます。</li>
 </ol>
-<p><figure data-bai-block="21" class="doc-figure"><img src="./images/copy_image_name_manual.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="810" /><figcaption>図 16.2</figcaption></figure>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/push_session_to_customized_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="422" /><figcaption>図 16.1</figcaption></figure>
+</p>
+<p data-bai-block="13">イメージが完成するまで、<a href="./session_page.html#delete_session">セッションを終了</a>しないでください。途中で終了すると、イメージが保存されないことがあります。セッションが終了すると、マウントしたフォルダの外にあるファイルは削除されます。</p>
+<p data-bai-block="14">保存できるイメージの数が制限されていることがあります。上限に達した場合は、不要な<a href="#delete-customized-image">イメージを削除</a>してください。</p>
+<p><a id="utilizing-converted-images-of-ongoing-sessions"></a></p>
+<h2 data-bai-block="15" id="my_environments-自分のイメージからセッションを開始する">自分のイメージからセッションを開始する<a class="hash-link" href="#my_environments-自分のイメージからセッションを開始する" aria-label="Direct link to 自分のイメージからセッションを開始する">#</a></h2>
+<p data-bai-block="16"><a href="./sessions_all.html#start-a-new-session">新しいセッションを開始</a>し、<strong>環境 / バージョン</strong>で自分のイメージを選択します。<strong>Customized</strong>と、自分で付けた名前が表示されているものです。</p>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/select_customized_image.webp" alt="" class="doc-image" style="width:674px" loading="lazy" decoding="async" width="1348" height="240" /><figcaption>図 16.2</figcaption></figure>
+</p>
+<p><a id="copying-the-image-path"></a></p>
+<h3 data-bai-block="18" id="my_environments-イメージの名前を自分で入力する">イメージの名前を自分で入力する<a class="hash-link" href="#my_environments-イメージの名前を自分で入力する" aria-label="Direct link to イメージの名前を自分で入力する">#</a></h3>
+<p data-bai-block="19">ランチャーに<strong>イメージ名（手動）</strong> が表示されている場合は、イメージの完全な名前を入力することもできます。</p>
+<ol>
+<li data-bai-block="20"><strong>利用環境</strong>ページで、<strong>フルイメージパス</strong>列のコピーアイコンをクリックします。</li>
+<li data-bai-block="21">ランチャーで、名前を<strong>イメージ名（手動）</strong> に貼り付けます。</li>
+</ol>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/copy_image_name_manual.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="810" /><figcaption>図 16.3</figcaption></figure>
 </p>
 <p><a id="delete-customized-image"></a></p>
-<h2 data-bai-block="22" id="my_environments-カスタマイズイメージの削除">カスタマイズイメージの削除<a class="hash-link" href="#my_environments-カスタマイズイメージの削除" aria-label="Direct link to カスタマイズイメージの削除">#</a></h2>
-<p data-bai-block="23">イメージを削除するには:</p>
+<h2 data-bai-block="23" id="my_environments-イメージを削除する">イメージを削除する<a class="hash-link" href="#my_environments-イメージを削除する" aria-label="Direct link to イメージを削除する">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="24" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition-content">
+
+<p data-bai-block="25">削除したイメージは復元できません。そのイメージからセッションを開始することもできなくなります。すでにそのイメージで実行中のセッションは、そのまま続きます。</p>
+</div></div>
+
+
 <ol>
-<li data-bai-block="24"><strong>操作</strong>列の赤いゴミ箱アイコンをクリックします。</li>
-<li data-bai-block="25">確認モーダルの入力欄に<code>完全に削除</code>と入力し、削除を確定します。</li>
+<li data-bai-block="26"><strong>利用環境</strong>ページで、<strong>タグ</strong>列の名前を見てイメージを探します。この名前では検索できないため、検索欄には、<code>python</code>など、イメージパスの一部を入力します。</li>
+<li data-bai-block="27"><strong>操作</strong>列で、ゴミ箱アイコンをクリックします。</li>
+<li data-bai-block="28"><code>完全に削除</code>と入力し、<strong>削除</strong>をクリックします。</li>
 </ol>
-<div class="admonition admonition-warning">
-<div data-bai-block="26" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
-<div class="admonition-content">
-
-<p data-bai-block="27">イメージの削除は元に戻すことができません。削除後は、そのイメージを使用して新しいセッションを作成することはできません。</p>
-</div></div>
-
-
-<h2 data-bai-block="28" id="my_environments-テーブル列のカスタマイズ">テーブル列のカスタマイズ<a class="hash-link" href="#my_environments-テーブル列のカスタマイズ" aria-label="Direct link to テーブル列のカスタマイズ">#</a></h2>
-<p data-bai-block="29">特定の列を非表示にしたり表示したりするには、テーブルの右下にある歯車アイコンをクリックしてください。表示する列を選択できるダイアログが表示されます。</p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="916" /><figcaption>図 16.3</figcaption></figure>
-</p>
-<p><a id="save-session-commit"></a></p>
-<h2 data-bai-block="31" id="my_environments-セッションコミットを保存する">セッションコミットを保存する<a class="hash-link" href="#my_environments-セッションコミットを保存する" aria-label="Direct link to セッションコミットを保存する">#</a></h2>
-<p data-bai-block="32">Backend.AIは「セッションをイメージに変換」機能をサポートしています。<code>RUNNING</code>状態のセッションをコミットすると、セッションの現在の状態が新しいイメージとして保存されます。セッション詳細パネルで「コンテナをコミットする」ボタン（4番目のアイコン）をクリックすると、セッション情報が表示された<strong>セッションを画像でコミットする</strong>ダイアログが開きます。<strong>コミットされたイメージ名</strong>を入力すると、ユーザーはセッションを新しいイメージに変換できます。イメージ名は4～32文字で、英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）、ピリオド（<code>.</code>）のみ使用できます。システム構成によっては、このボタンが表示されない場合があります。</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/push_session_to_customized_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="422" /><figcaption>図 16.4</figcaption></figure>
-</p>
-<p data-bai-block="34">入力フィールドにイメージ名を入力した後、「OK」ボタンをクリックします。この方法で作成したカスタマイズイメージは、今後のセッション作成時に使用できます。ただし、イメージコミットのためにコンテナにマウントされたディレクトリは外部リソースと見なされ、最終イメージには含まれません。<code>/home/work</code>はマウントフォルダ（スクラッチディレクトリ）であるため、含まれない点に注意してください。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="36">現在、Backend.AIはセッションが<code>INTERACTIVE</code>モードの場合にのみ「セッションをイメージに変換」機能をサポートしています。予期しないエラーを防ぐため、コミット処理中はセッションを終了できない場合があります。進行中の処理を停止するには、該当セッションを確認して強制終了してください。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="37" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="38">「セッションをイメージに変換」の回数は、ユーザーリソースポリシーによって制限される場合があります。この場合、<a href="#delete-customized-image">既存のカスタマイズイメージを削除</a>してから再度お試しください。それでも問題が解決しない場合は、管理者にお問い合わせください。</p>
-</div></div>
-
-
-<h2 data-bai-block="39" id="my_environments-進行中のセッションの変換済みイメージを活用する">進行中のセッションの変換済みイメージを活用する<a class="hash-link" href="#my_environments-進行中のセッションの変換済みイメージを活用する" aria-label="Direct link to 進行中のセッションの変換済みイメージを活用する">#</a></h2>
-<p data-bai-block="40">進行中のセッションをイメージに変換すると、新しいセッションを作成する際に、セッションランチャーの実行環境からこのイメージを選択できます。このイメージは他のユーザーには公開されず、現在のセッションの状態をそのまま引き続き使用したい場合に便利です。変換されたイメージには<code>Customized&lt;セッション名&gt;</code>というタグが付けられます。</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/select_customized_image.webp" alt="" class="doc-image" style="width:674px" loading="lazy" decoding="async" width="1348" height="240" /><figcaption>図 16.5</figcaption></figure>
-</p>
-<p data-bai-block="42">今後のセッション作成のために実行環境名を手動で入力するには、コピーアイコンをクリックしてください。</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/copy_customized_image.webp" alt="" class="doc-image" style="width:512px" loading="lazy" decoding="async" width="1024" height="64" /><figcaption>図 16.6</figcaption></figure>
-</p>
-<p><a id="convert-a-compute-session-to-a-new-private-docker-image"></a></p>
-<h2 data-bai-block="44" id="my_environments-コンピュートセッションを新しいプライベートdockerイメージに変換する">コンピュートセッションを新しいプライベートDockerイメージに変換する<a class="hash-link" href="#my_environments-コンピュートセッションを新しいプライベートdockerイメージに変換する" aria-label="Direct link to コンピュートセッションを新しいプライベートDockerイメージに変換する">#</a></h2>
-<p data-bai-block="45">実行中のコンピュートセッション（コンテナ）を、新しいコンピュートセッションを作成するために後で利用できる新しいDockerイメージに変換できます。</p>
-<ul>
-<li data-bai-block="46">まず、必要なパッケージをインストールし、設定を好みに合わせて調整して、コンピュートセッションを準備します。</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="47" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="48">OSパッケージをインストールしたい場合（例えば<code>apt</code>コマンドを通じて）、通常<code>sudo</code>権限が必要です。機関のセキュリティポリシーに応じて、コンテナ内で<code>sudo</code>を使用することが許可されていない場合があります。</p>
-<p data-bai-block="49">Pythonパッケージをインストールする際は、<a href="./mount_vfolder.html#using-automount-folder">自動マウントを設定したフォルダ</a>を使用して<a href="./trouble_shooting.html#install_pip_pkg">pipを通じてインストール</a>することをお勧めします。ただし、新しいイメージにPythonパッケージを追加したい場合は、<code>sudo pip install &lt;パッケージ名&gt;</code>を使用して、ホームディレクトリではなくシステムディレクトリに保存する必要があります。ホームディレクトリ（通常<code>/home/work/</code>）の内容は、コンピュートセッションを新しいDockerイメージに変換する際に保存されません。</p>
-</div></div>
-
-
-<ul>
-<li data-bai-block="50"><p>コンピュートセッションの準備ができたら、<a href="#save-session-commit">セッションコミットを保存する</a>の説明に従ってセッションをコミットします。新しいイメージは<a href="#my-environments">利用環境</a>ページに表示されます。</p>
-</li>
-<li data-bai-block="51"><p>コミットのアクションは、管理者が<a href="./admin_system_settings.html#system-settings">システム設定</a>で<strong>コンテナコミットを有効化</strong>をオンにしている場合にのみ表示されます。表示されない場合は、管理者にセッションの変換を依頼し、完全なイメージ名とタグを受け取ってください。</p>
-</li>
-<li data-bai-block="52"><p>このイメージからコンピュートセッションを作成するには、セッションランチャーの実行環境でイメージを選択するか、<strong>画像名（手動）<strong>フィールドにイメージ名を入力します。このフィールドは、管理者がシステム設定で</strong>カスタムイメージを許可</strong>をオンにしている場合にのみ表示されます。このイメージはプライベートであり、他のユーザーには表示されません。</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/session-creation-by-specifying-image-name.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="798" /><figcaption>図 16.7</figcaption></figure>
-</p>
-</li>
-<li data-bai-block="54"><p>新しいDockerイメージを使用して、新しいコンピュートセッションが作成されます。</p>
-</li>
-</ul>
 
 </section>
     <div class="page-footer">
@@ -272,7 +224,7 @@
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./session_idle_checks.html">
         <div class="pagination-nav__sublabel">前へ</div>
-        <div class="pagination-nav__label">&laquo; アイドルセッションの回収</div>
+        <div class="pagination-nav__label">&laquo; アイドルセッション</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./start_from_url.html">
         <div class="pagination-nav__sublabel">次へ</div>
@@ -285,13 +237,10 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%83%AA%E3%82%B9%E3%83%88%E3%81%AE%E6%A4%9C%E7%B4%A2%E3%81%A8%E6%9B%B4%E6%96%B0" data-toc-target="my_environments-イメージリストの検索と更新">イメージリストの検索と更新</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%83%91%E3%82%B9%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC" data-toc-target="my_environments-イメージパスのコピー">イメージパスのコピー</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%9E%E3%82%A4%E3%82%BA%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%81%AE%E5%89%8A%E9%99%A4" data-toc-target="my_environments-カスタマイズイメージの削除">カスタマイズイメージの削除</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB%E5%88%97%E3%81%AE%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%9E%E3%82%A4%E3%82%BA" data-toc-target="my_environments-テーブル列のカスタマイズ">テーブル列のカスタマイズ</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%B3%E3%83%9F%E3%83%83%E3%83%88%E3%82%92%E4%BF%9D%E5%AD%98%E3%81%99%E3%82%8B" data-toc-target="my_environments-セッションコミットを保存する">セッションコミットを保存する</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E9%80%B2%E8%A1%8C%E4%B8%AD%E3%81%AE%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E5%A4%89%E6%8F%9B%E6%B8%88%E3%81%BF%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%92%E6%B4%BB%E7%94%A8%E3%81%99%E3%82%8B" data-toc-target="my_environments-進行中のセッションの変換済みイメージを活用する">進行中のセッションの変換済みイメージを活用する</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%82%B3%E3%83%B3%E3%83%94%E3%83%A5%E3%83%BC%E3%83%88%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E6%96%B0%E3%81%97%E3%81%84%E3%83%97%E3%83%A9%E3%82%A4%E3%83%99%E3%83%BC%E3%83%88docker%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%81%AB%E5%A4%89%E6%8F%9B%E3%81%99%E3%82%8B" data-toc-target="my_environments-コンピュートセッションを新しいプライベートdockerイメージに変換する">コンピュートセッションを新しいプライベートDockerイメージに変換する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%81%A8%E3%81%97%E3%81%A6%E4%BF%9D%E5%AD%98%E3%81%99%E3%82%8B" data-toc-target="my_environments-セッションをイメージとして保存する">セッションをイメージとして保存する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E8%87%AA%E5%88%86%E3%81%AE%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%81%8B%E3%82%89%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E9%96%8B%E5%A7%8B%E3%81%99%E3%82%8B" data-toc-target="my_environments-自分のイメージからセッションを開始する">自分のイメージからセッションを開始する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_environments-%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%81%AE%E5%90%8D%E5%89%8D%E3%82%92%E8%87%AA%E5%88%86%E3%81%A7%E5%85%A5%E5%8A%9B%E3%81%99%E3%82%8B" data-toc-target="my_environments-イメージの名前を自分で入力する">イメージの名前を自分で入力する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_environments-%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="my_environments-イメージを削除する">イメージを削除する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -341,5 +290,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"my_environments-イメージリストの検索と更新":"#my-environments","my_environments-イメージパスのコピー":"#copying-the-image-path","my_environments-カスタマイズイメージの削除":"#delete-customized-image","my_environments-テーブル列のカスタマイズ":"#my-environments"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

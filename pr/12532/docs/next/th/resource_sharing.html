@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI รองรับเทคโนโลยีการจำลอง GPU (GPU virtualization) ซึ่งช่วยให้ GPU ทางกายภาพเพียงตัวเดียวสามารถถูกแบ่งและแชร์ให้ผู้ใช้หลายคนใช้งานพร้อมกันได้…" />
+  <meta name="description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/resource_sharing.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="การแบ่ง GPU และการจัดกำหนดการ" />
-  <meta property="og:description" content="Backend.AI รองรับเทคโนโลยีการจำลอง GPU (GPU virtualization) ซึ่งช่วยให้ GPU ทางกายภาพเพียงตัวเดียวสามารถถูกแบ่งและแชร์ให้ผู้ใช้หลายคนใช้งานพร้อมกันได้…" />
+  <meta property="og:description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/resource_sharing.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="การแบ่ง GPU และการจัดกำหนดการ" />
-  <meta name="twitter:description" content="Backend.AI รองรับเทคโนโลยีการจำลอง GPU (GPU virtualization) ซึ่งช่วยให้ GPU ทางกายภาพเพียงตัวเดียวสามารถถูกแบ่งและแชร์ให้ผู้ใช้หลายคนใช้งานพร้อมกันได้…" />
+  <meta name="twitter:description" content="รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การแบ่ง GPU และการจัดกำหนดการ","inLanguage":"th","description":"Backend.AI รองรับเทคโนโลยีการจำลอง GPU (GPU virtualization) ซึ่งช่วยให้ GPU ทางกายภาพเพียงตัวเดียวสามารถถูกแบ่งและแชร์ให้ผู้ใช้หลายคนใช้งานพร้อมกันได้…","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การแบ่ง GPU และการจัดกำหนดการ","inLanguage":"th","description":"รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/th/resource_sharing.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/resource_sharing.html" />
   <link rel="alternate" hreflang="en" href="../en/resource_sharing.html" />
   <link rel="alternate" hreflang="ja" href="../ja/resource_sharing.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,11 +126,11 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">เซสชันการคำนวณ</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">หน้าเซสชัน</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">เริ่มเซสชันใหม่</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">เซสชัน</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">แอปในเซสชัน</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">การเชื่อมต่อ SSH / SFTP</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การเชื่อมต่อ SSH / SFTP"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์</a></li>
         </ul>
@@ -159,41 +159,30 @@
 </nav>
     <section class="chapter" id="chapter-resource_sharing">
 <h1 data-bai-block="0" id="resource_sharing-การแบง-gpu-และการจดกำหนดการ">การแบ่ง GPU และการจัดกำหนดการ<a class="hash-link" href="#resource_sharing-การแบง-gpu-และการจดกำหนดการ" aria-label="Direct link to การแบ่ง GPU และการจัดกำหนดการ">#</a></h1>
+<p data-bai-block="1">รันงานขนาดเล็กบนบางส่วนของ GPU ได้ และเริ่มเซสชันได้แม้ทรัพยากรที่ว่างไม่พอสำหรับทุกเซสชัน เซสชันที่เหลือจะรอ แล้วเริ่มเมื่อมีทรัพยากรว่างพอ</p>
 <p><a id="gpu-virtualization-and-fractional-gpu-allocation"></a></p>
-<h2 data-bai-block="1" id="resource_sharing-การใช-gpu-เสมอนและการจดสรร-gpu-แบบเศษสวน">การใช้ GPU เสมือนและการจัดสรร GPU แบบเศษส่วน<a class="hash-link" href="#resource_sharing-การใช-gpu-เสมอนและการจดสรร-gpu-แบบเศษสวน" aria-label="Direct link to การใช้ GPU เสมือนและการจัดสรร GPU แบบเศษส่วน">#</a></h2>
-<p data-bai-block="2">Backend.AI รองรับเทคโนโลยีการจำลอง GPU (GPU virtualization) ซึ่งช่วยให้ GPU ทางกายภาพเพียงตัวเดียวสามารถถูกแบ่งและแชร์ให้ผู้ใช้หลายคนใช้งานพร้อมกันได้ ดังนั้น หากคุณต้องการดำเนินงานที่ไม่ต้องใช้กำลังการประมวลผล GPU มากนัก คุณสามารถสร้างเซสชันการคำนวณโดยการจัดสรร GPU เพียงบางส่วนได้ ปริมาณทรัพยากร GPU ที่ 1 fGPU จัดสรรให้จริงอาจแตกต่างกันไปในแต่ละระบบ ขึ้นอยู่กับการตั้งค่าของผู้ดูแลระบบ ตัวอย่างเช่น หากผู้ดูแลระบบตั้งค่าให้หนึ่ง GPU ทางกายภาพถูกแบ่งออกเป็นห้าส่วน 5 fGPU จะหมายถึง 1 GPU ทางกายภาพ หรือ 1 fGPU จะเท่ากับ 0.2 GPU ทางกายภาพ หากคุณตั้งค่า 1 fGPU เมื่อสร้างเซสชันการคำนวณ เซสชันนั้นจะสามารถใช้งานสตรีมมิงมัลติโปรเซสเซอร์ (SM) และหน่วยความจำ GPU เทียบเท่ากับ 0.2 GPU ทางกายภาพได้</p>
-<p data-bai-block="3">ในส่วนนี้ เราจะสร้างเซสชันการคำนวณโดยการจัดสรรส่วนหนึ่งของ GPU แล้วตรวจสอบว่า GPU ที่ถูกตรวจพบภายในคอนเทนเนอร์การคำนวณนั้นตรงกับ GPU ฟิสิกส์บางส่วนจริงหรือไม่</p>
-<p data-bai-block="4">ก่อนอื่น ให้ตรวจสอบประเภทของ GPU ทางกายภาพที่ติดตั้งอยู่บนโหนดโฮสต์ รวมถึงปริมาณหน่วยความจำ โหนด GPU ที่ใช้ในคู่มือนี้มี GPU ที่มีหน่วยความจำ 8 GB ติดตั้งอยู่ ดังที่แสดงในภาพต่อไปนี้ และด้วยการตั้งค่าของผู้ดูแลระบบ 1 fGPU ถูกกำหนดให้เท่ากับ 0.5 GPU ทางกายภาพ (หรือ 1 GPU ทางกายภาพเท่ากับ 2 fGPU)</p>
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/host_gpu.webp" alt="" class="doc-image" style="width:722px" loading="lazy" decoding="async" width="1444" height="738" /><figcaption>รูปที่ 18.1</figcaption></figure>
+<h2 data-bai-block="2" id="resource_sharing-ใชบางสวนของ-gpu">ใช้บางส่วนของ GPU<a class="hash-link" href="#resource_sharing-ใชบางสวนของ-gpu" aria-label="Direct link to ใช้บางส่วนของ GPU">#</a></h2>
+<p data-bai-block="3">หากผู้ดูแลระบบแบ่ง GPU ไว้ <a href="./sessions_all.html#start-a-new-session">ตัวเปิดเซสชัน</a>จะมี <strong>fGPU</strong> (GPU แบบเศษส่วน) ใน <strong>ตัวเร่ง AI</strong> ป้อนปริมาณที่ต้องการ เช่น <code>0.5</code> ผู้ดูแลระบบอาจกำหนดว่าค่าที่ป้อนได้ต้องเพิ่มขึ้นทีละเท่าใด และ<a href="./cluster_session.html#backendai-cluster-compute-session">เซสชันคลัสเตอร์</a>รับเฉพาะจำนวนเต็ม</p>
+<p data-bai-block="4">หากไม่เห็นช่อง <strong>ตัวเร่ง AI</strong> ให้เลือกพรีเซ็ตทรัพยากรที่มี fGPU</p>
+<p data-bai-block="5">ขนาดของ 1 fGPU ขึ้นอยู่กับการตั้งค่าของผู้ดูแลระบบ หากต้องการหน่วยความจำ GPU ขนาดใดโดยเฉพาะ ให้สอบถามผู้ดูแลระบบ หากแบ่ง GPU หนึ่งตัวเป็น 2 fGPU ค่า 0.5 fGPU จะเท่ากับหนึ่งในสี่ของ GPU นั้น หาก GPU มีหน่วยความจำ 8 GB เซสชันจะได้หน่วยความจำ GPU ประมาณ 2 GB และหน่วยประมวลผลหนึ่งในสี่</p>
+<p data-bai-block="6">หากต้องการตรวจสอบว่าเซสชันได้เท่าใด ให้รันคำสั่งนี้ใน<a href="./session_apps.html#use-web-terminal">เทอร์มินัล</a>ของเซสชัน</p>
+<div data-bai-block="7" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">nvidia-smi</span></span></code></pre></div>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>รูปที่ 18.1</figcaption></figure>
 </p>
-<p data-bai-block="6">ตอนนี้ ให้ไปที่หน้าเซสชันและสร้างเซสชันการคำนวณโดยจัดสรร 0.5 fGPU ดังนี้:</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/session_launch_dialog_with_gpu.webp" alt="" class="doc-image" style="width:740px" loading="lazy" decoding="async" width="1480" height="2264" /><figcaption>รูปที่ 18.2</figcaption></figure>
-</p>
-<p data-bai-block="8">ในแผง AI Accelerator ของรายการเซสชัน คุณจะเห็นว่ามีการจัดสรร 0.5 fGPU</p>
-<p><figure data-bai-block="9" class="doc-figure"><img src="./images/session_list_with_gpu.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="580" /><figcaption>รูปที่ 18.3</figcaption></figure>
-</p>
-<p data-bai-block="10">ตอนนี้ ให้เชื่อมต่อไปยังคอนเทนเนอร์โดยตรง และตรวจสอบว่าหน่วยความจำ GPU ที่ถูกจัดสรรนั้นเทียบเท่ากับ 0.5 หน่วยจริง (~2 GB) หรือไม่ ให้เปิดเว็บเทอร์มินัล เมื่อเทอร์มินัลเปิดขึ้น ให้รันคำสั่ง <code>nvidia-smi</code> ดังที่คุณเห็นในภาพต่อไปนี้ คุณจะเห็นว่ามีการจัดสรรหน่วยความจำ GPU ประมาณ 2 GB ซึ่งแสดงให้เห็นว่า GPU ทางกายภาพถูกแบ่งออกและจัดสรรเข้าไปในคอนเทนเนอร์สำหรับเซสชันการคำนวณนี้จริง ซึ่งไม่สามารถทำได้ด้วยวิธีการอย่าง PCI passthrough</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/nvidia_smi_inside_container.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2462" height="1216" /><figcaption>รูปที่ 18.4</figcaption></figure>
-</p>
-<p data-bai-block="12">มาเปิด Jupyter Notebook และรันโค้ดการฝึก ML ง่ายๆ กันเถอะ</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/mnist_train.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1900" height="1228" /><figcaption>รูปที่ 18.5</figcaption></figure>
-</p>
-<p data-bai-block="14">ในระหว่างที่กำลังฝึกสอน ให้เชื่อมต่อเข้ากับเชลล์ของโหนดโฮสต์ GPU และรันคำสั่ง <code>nvidia-smi</code> คุณจะเห็นว่ามี GPU หนึ่งตัวเชื่อมต่ออยู่กับโปรเซส และโปรเซสนี้กำลังใช้ทรัพยากรประมาณ 25% ของ GPU ทางกายภาพ (อัตราการใช้งาน GPU อาจแตกต่างกันมากขึ้นอยู่กับโค้ดการฝึกสอนและรุ่นของ GPU)</p>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/host_nvidia_smi.webp" alt="" class="doc-image" style="width:717px" loading="lazy" decoding="async" width="1434" height="730" /><figcaption>รูปที่ 18.6</figcaption></figure>
-</p>
-<p data-bai-block="16">อีกวิธีหนึ่ง คุณสามารถรันคำสั่ง <code>nvidia-smi</code> จากเว็บเทอร์มินัลเพื่อเรียกดูประวัติการใช้งาน GPU ภายในคอนเทนเนอร์ได้</p>
+<p data-bai-block="9">ผลลัพธ์จะแสดงเฉพาะส่วนที่เซสชันได้ คือตัวเลขทางขวาของ <strong>Memory-Usage</strong> ในตัวอย่างนี้คือ 2 GB</p>
 <p><a id="automated-job-scheduling"></a></p>
-<h2 data-bai-block="17" id="resource_sharing-การกำหนดตารางงานอตโนมต">การกำหนดตารางงานอัตโนมัติ<a class="hash-link" href="#resource_sharing-การกำหนดตารางงานอตโนมต" aria-label="Direct link to การกำหนดตารางงานอัตโนมัติ">#</a></h2>
-<p data-bai-block="18">เซิร์ฟเวอร์ Backend.AI มีตัวจัดตารางงานที่พัฒนาขึ้นเองในตัว มันจะตรวจสอบทรัพยากรที่มีอยู่ของโหนดเอเจนต์ทั้งหมดโดยอัตโนมัติและมอบหมายคำขอในการสร้างเซสชันการคอมพิวเตอร์ไปยังเอเจนต์ที่ตรงตามคำขอทรัพยากรของผู้ใช้ นอกจากนี้ เมื่อทรัพยากรไม่เพียงพอ คำขอของผู้ใช้ในการสร้างเซสชันการคอมพิวเตอร์จะถูกลงทะเบียนในสถานะ PENDING ในคิวงาน ภายหลัง เมื่อทรัพยากรมีให้ใช้งานอีกครั้ง คำขอที่ถูกระงับจะถูกดำเนินการต่อเพื่อสร้างเซสชันการคอมพิวเตอร์</p>
-<p data-bai-block="19">คุณสามารถตรวจสอบการทำงานของตัวจัดกำหนดงานได้ในลักษณะง่าย ๆ จากผู้ใช้ WebUI เมื่อโฮสต์ GPU สามารถจัดสรร fGPU ได้สูงสุด 2 ตัว ให้เราสร้างเซสชันการคำนวณ 3 เซสชันพร้อมกันโดยขอจัดสรร fGPU 1 ตัวตามลำดับ ในขั้นตอน สภาพแวดล้อม &amp; การจัดสรรทรัพยากร ของตัวเปิดเซสชัน ให้ตั้งค่า ตัวเร่ง AI เป็น 1 จากนั้นในขั้นตอน ยืนยันและเริ่ม ให้เปิดเมนูข้างปุ่ม เริ่ม แล้วเลือก เริ่มหลายเซสชัน ตั้งค่า จำนวนเซสชัน เป็น 3 แล้วคลิก เริ่ม ทั้งสามเซสชันจะถูกร้องขอพร้อมกัน นี่คือสถานการณ์ที่มีเซสชัน 3 เซสชันที่ขอ fGPU ทั้งหมด 3 ตัว ในขณะที่มี fGPU เพียง 2 ตัวเท่านั้น</p>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/session_launch_dialog_2_sessions.webp" alt="" class="doc-image" style="width:560px" loading="lazy" decoding="async" width="1120" height="832" /><figcaption>รูปที่ 18.7</figcaption></figure>
+<h2 data-bai-block="10" id="resource_sharing-ใหเซสชนรอทรพยากรทวาง">ให้เซสชันรอทรัพยากรที่ว่าง<a class="hash-link" href="#resource_sharing-ใหเซสชนรอทรพยากรทวาง" aria-label="Direct link to ให้เซสชันรอทรัพยากรที่ว่าง">#</a></h2>
+<p data-bai-block="11">ไม่ต้องรอให้ทรัพยากรว่างก่อนเริ่มเซสชัน หากทรัพยากรไม่พอ เซสชันจะค้างอยู่ที่ <strong>PENDING</strong> และตัวจัดกำหนดการจะเริ่มเซสชันเมื่อมีทรัพยากรว่างพอ ผู้ดูแลระบบอาจจำกัดเวลาที่เซสชันรอได้ เมื่อเกินเวลานั้น ระบบจะยุติเซสชัน และต้องเริ่มเซสชันใหม่</p>
+<p data-bai-block="12">ตัวอย่างเช่น มี 2 fGPU ว่างอยู่ และเริ่มสามเซสชันที่ใช้เซสชันละ 1 fGPU</p>
+<ol>
+<li data-bai-block="13"><p>สองเซสชันอยู่ในสถานะ <strong>RUNNING</strong> เซสชันที่สามอยู่ในสถานะ <strong>PENDING</strong></p>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/pending_session_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="712" /><figcaption>รูปที่ 18.2</figcaption></figure>
 </p>
-<p data-bai-block="21">รอครู่หนึ่งแล้วคุณจะเห็นการเซสชันการคอมพิวเตอร์สามรายการถูกแสดงอยู่ ถ้าคุณสังเกตอย่างใกล้ชิดที่แผงสถานะ คุณจะเห็นว่าการเซสชันการคอมพิวเตอร์สองจากสามรายการอยู่ในสถานะ RUNNING แต่การเซสชันการคอมพิวเตอร์อีกหนึ่งรายการยังคงอยู่ในสถานะ PENDING การเซสชัน PENDING นี้ถูกลงทะเบียนในคิวงานเท่านั้นและยังไม่ได้ถูกจัดสรรคอนเทนเนอร์จริงเนื่องจากทรัพยากร GPU ไม่เพียงพอ</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/pending_session_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="712" /><figcaption>รูปที่ 18.8</figcaption></figure>
-</p>
-<p data-bai-block="23">ตอนนี้เราจะทำลายหนึ่งในสองเซสชันที่อยู่ในสถานะ RUNNING จากนั้นคุณจะเห็นว่าเซสชันการคอมพิวเตอร์ในสถานะ PENDING จะถูกจัดสรรทรัพยากรโดยตัวจัดกำหนดงานและเปลี่ยนเป็นสถานะ RUNNING ในไม่ช้า ในลักษณะนี้ ตัวจัดกำหนดงานจะใช้คิวงานเพื่อเก็บคำขอเซสชันการคอมพิวเตอร์ของผู้ใช้และประมวลผลคำขอโดยอัตโนมัติเมื่อมีทรัพยากรพร้อมใช้งาน</p>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/pending_to_running.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="646" /><figcaption>รูปที่ 18.9</figcaption></figure>
-</p>
+</li>
+<li data-bai-block="15"><p>เมื่อยุติหนึ่งในสองเซสชันนั้น เซสชันที่สามจะเริ่มเอง</p>
+</li>
+</ol>
+<p data-bai-block="16">หากเซสชันรอนานกว่าที่คาดไว้ ดูสาเหตุได้ใน<a href="./session_page.html#session-scheduling-history">ประวัติการจัดกำหนดการ</a></p>
 
 </section>
     <div class="page-footer">
@@ -217,8 +206,8 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%83%E0%B8%8A-gpu-%E0%B9%80%E0%B8%AA%E0%B8%A1%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%94%E0%B8%AA%E0%B8%A3%E0%B8%A3-gpu-%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B9%80%E0%B8%A8%E0%B8%A9%E0%B8%AA%E0%B8%A7%E0%B8%99" data-toc-target="resource_sharing-การใช-gpu-เสมอนและการจดสรร-gpu-แบบเศษสวน">การใช้ GPU เสมือนและการจัดสรร GPU แบบเศษส่วน</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%95%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%AD%E0%B8%95%E0%B9%82%E0%B8%99%E0%B8%A1%E0%B8%95" data-toc-target="resource_sharing-การกำหนดตารางงานอตโนมต">การกำหนดตารางงานอัตโนมัติ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%E0%B9%83%E0%B8%8A%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%AA%E0%B8%A7%E0%B8%99%E0%B8%82%E0%B8%AD%E0%B8%87-gpu" data-toc-target="resource_sharing-ใชบางสวนของ-gpu">ใช้บางส่วนของ GPU</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#resource_sharing-%E0%B9%83%E0%B8%AB%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%A3%E0%B8%AD%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3%E0%B8%97%E0%B8%A7%E0%B8%B2%E0%B8%87" data-toc-target="resource_sharing-ใหเซสชนรอทรพยากรทวาง">ให้เซสชันรอทรัพยากรที่ว่าง</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

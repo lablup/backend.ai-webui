@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="ようこそ、Backend.AI WebUI のクイックスタートガイドへ。このチュートリアルでは、事前知識がなくても Backend.AI を使用するための基本を説明します。" />
+  <meta name="description" content="Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/quickstart.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="クイックスタート" />
-  <meta property="og:description" content="ようこそ、Backend.AI WebUI のクイックスタートガイドへ。このチュートリアルでは、事前知識がなくても Backend.AI を使用するための基本を説明します。" />
+  <meta property="og:description" content="Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/quickstart.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="クイックスタート" />
-  <meta name="twitter:description" content="ようこそ、Backend.AI WebUI のクイックスタートガイドへ。このチュートリアルでは、事前知識がなくても Backend.AI を使用するための基本を説明します。" />
+  <meta name="twitter:description" content="Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クイックスタート","inLanguage":"ja","description":"ようこそ、Backend.AI WebUI のクイックスタートガイドへ。このチュートリアルでは、事前知識がなくても Backend.AI を使用するための基本を説明します。","dateModified":"2026-12-28T05:27:09.000Z","url":"https://webui.docs.backend.ai/next/ja/quickstart.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"クイックスタート","inLanguage":"ja","description":"Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。","dateModified":"2026-12-31T01:55:26.000Z","url":"https://webui.docs.backend.ai/next/ja/quickstart.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/quickstart.html" />
   <link rel="alternate" hreflang="en" href="../en/quickstart.html" />
   <link rel="alternate" hreflang="ja" href="../ja/quickstart.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -133,7 +133,7 @@
       <li><a class="doc-tree__link" href="./header.html">トップバー</a></li>
       <li><a class="doc-tree__link" href="./dashboard.html">ダッシュボード</a></li>
       <li><a class="doc-tree__link" href="./my_account.html">アカウントとセキュリティ</a></li>
-      <li><a class="doc-tree__link" href="./user_settings.html">ユーザー設定</a></li></ul>
+      <li><a class="doc-tree__link" href="./user_settings.html">設定とログ</a></li></ul>
     </nav>
   </div>
 </aside>
@@ -151,29 +151,133 @@
 </nav>
     <section class="chapter" id="chapter-quickstart">
 <h1 data-bai-block="0" id="quickstart-クイックスタート">クイックスタート<a class="hash-link" href="#quickstart-クイックスタート" aria-label="Direct link to クイックスタート">#</a></h1>
-<p data-bai-block="1">ようこそ、Backend.AI WebUI のクイックスタートガイドへ。このチュートリアルでは、事前知識がなくても Backend.AI を使用するための基本を説明します。</p>
-<h2 data-bai-block="2" id="quickstart-目的">目的<a class="hash-link" href="#quickstart-目的" aria-label="Direct link to 目的">#</a></h2>
-<h3 data-bai-block="3" id="quickstart-パート1-backendaiの基本ガイド">パート1. Backend.AIの基本ガイド<a class="hash-link" href="#quickstart-パート1-backendaiの基本ガイド" aria-label="Direct link to パート1. Backend.AIの基本ガイド">#</a></h3>
-<ul>
-<li data-bai-block="4"><a href="./vfolder.html#create-storage-folder">ストレージフォルダの作成</a></li>
-<li data-bai-block="5"><a href="./sessions_all.html#create_session">新しいセッションの開始</a></li>
-<li data-bai-block="6"><a href="./session_apps.html#use_session">Jupyter Notebookの使用</a></li>
-<li data-bai-block="7"><a href="./session_page.html#delete_session">コンピュートセッションの削除</a></li>
-<li data-bai-block="8"><a href="./deployment.html#create-deployment">モデルのデプロイ</a></li>
-</ul>
-<h3 data-bai-block="9" id="quickstart-パート2-backendaiの高度な使用ガイド">パート2. Backend.AIの高度な使用ガイド<a class="hash-link" href="#quickstart-パート2-backendaiの高度な使用ガイド" aria-label="Direct link to パート2. Backend.AIの高度な使用ガイド">#</a></h3>
-<ul>
-<li data-bai-block="10"><a href="./session_apps.html#tmux_guide">複数のシェルを開く（tmux）</a></li>
-<li data-bai-block="11"><a href="./trouble_shooting.html#install_pip_pkg">自動マウントされたフォルダを使用したpipパッケージのインストール</a></li>
-<li data-bai-block="12"><a href="./sftp_to_container.html#ssh-sftp-container">コンピュートセッションへのSSH/SFTP接続</a></li>
-<li data-bai-block="13"><a href="./trouble_shooting.html#installing_apt_pkg">aptパッケージのインストール方法</a></li>
-</ul>
+<p data-bai-block="1">Backend.AIのサーバーでPythonのコードを実行し、結果を残します。必要なのは、WebUIのアドレスとアカウントです。ない場合は、管理者に依頼してください。</p>
+<p data-bai-block="2">ここで作るものは2つです。ストレージフォルダはファイルを保管し、コンピュートセッションはコードを実行します。セッションは一時的なもので、終了するとフォルダに保存したファイルだけが残ります。</p>
+<p><a id="quickstart-log-in"></a></p>
+<h2 data-bai-block="3" id="quickstart-1-ログインする">1. ログインする<a class="hash-link" href="#quickstart-1-ログインする" aria-label="Direct link to 1. ログインする">#</a></h2>
+<ol>
+<li data-bai-block="4">ブラウザでWebUIのアドレスを開きます。</li>
+<li data-bai-block="5"><strong>ログインエンドポイント</strong>の入力を求められたら、Backend.AIサーバーのアドレスを入力し、<strong>続行</strong>をクリックします。WebUIのアドレスとは異なることがあります。アドレスがわからない場合は、管理者に問い合わせてください。</li>
+<li data-bai-block="6">メールアドレスとパスワードを入力し、<strong>ログイン</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="7">ログイン画面に<strong>サインアップ</strong>のリンクがあれば、<a href="./login.html#sign-up">自分でアカウントを作成</a>できます。ワンタイムパスワードを求められた場合は、<a href="./login.html#otp-login">二要素認証でのログイン方法</a>をご覧ください。</p>
+<p><a id="quickstart-create-a-folder"></a></p>
+<h2 data-bai-block="8" id="quickstart-2-フォルダを作成する">2. フォルダを作成する<a class="hash-link" href="#quickstart-2-フォルダを作成する" aria-label="Direct link to 2. フォルダを作成する">#</a></h2>
+<ol>
+<li data-bai-block="9">サイドバーで<strong>データ</strong>をクリックします。</li>
+<li data-bai-block="10"><strong>フォルダー作成</strong>をクリックします。<strong>新規ストレージフォルダー作成</strong>ダイアログが開きます。</li>
+<li data-bai-block="11"><strong>対象プロジェクト</strong>が表示されている場合は、<strong>マイプロジェクト</strong>を選択します。ここに作成したフォルダは、自分、共有した相手、管理者にだけ見えます。</li>
+<li data-bai-block="12"><strong>フォルダ名</strong>に<code>my-first-folder</code>と入力します。</li>
+<li data-bai-block="13">ほかの項目はそのままにして、<strong>作成</strong>をクリックします。作成したフォルダが一覧に表示されます。</li>
+</ol>
+<p><a id="quickstart-start-a-session"></a></p>
+<h2 data-bai-block="14" id="quickstart-3-セッションを開始する">3. セッションを開始する<a class="hash-link" href="#quickstart-3-セッションを開始する" aria-label="Direct link to 3. セッションを開始する">#</a></h2>
+<ol>
+<li data-bai-block="15"><p>サイドバーで<strong>セッション</strong>をクリックします。</p>
+</li>
+<li data-bai-block="16"><p><strong>セッション開始</strong>をクリックします。<strong>新規セッション開始</strong>が、最初のステップの<strong>セッションタイプ</strong>から始まります。</p>
+</li>
+<li data-bai-block="17"><p><strong>インタラクティブ</strong>が選択された状態のまま、<strong>次のページ</strong>をクリックします。</p>
+</li>
+<li data-bai-block="18"><p><strong>環境 / バージョン</strong>で、Jupyter Notebookを含むPythonの環境を選択します。どの環境に含まれているかわからない場合は、管理者に問い合わせてください。</p>
+</li>
+<li data-bai-block="19"><p>リソースグループとリソースプリセットは選択済みです。そのまま<strong>次のページ</strong>をクリックします。</p>
+</li>
+<li data-bai-block="20"><p><strong>データストレージ選択</strong>で<strong>フォルダを選択</strong>を開き、<code>my-first-folder</code>を選択します。一覧の外をクリックして、一覧を閉じます。<strong>フォルダを選択</strong>の下の行に、セッションの中でのフォルダのパス<code>/home/work/my-first-folder</code>が表示されます。</p>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>図 1.1</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="22"><p><strong>レビューへスキップ</strong>をクリックします。</p>
+</li>
+<li data-bai-block="23"><p><strong>データストレージ選択</strong>に<code>my-first-folder</code>があることを確認し、<strong>ローンチ</strong>をクリックします。セッションの一覧が開き、通知にセッションの状態が表示されます。代わりに<strong>ストレージフォルダがマウントされていません</strong>というダイアログが開いた場合は、<strong>キャンセル</strong>をクリックし、<strong>データストレージ選択</strong>でフォルダを選択してから、もう一度<strong>ローンチ</strong>をクリックします。</p>
+</li>
+<li data-bai-block="24"><p>通知の状態が<strong>RUNNING</strong>になるまで待ちます。初回は、サーバーが環境をダウンロードするために時間がかかることがあります。</p>
+</li>
+</ol>
+<p data-bai-block="25"><strong>PENDING</strong>は、リソースが空くのを待っているという意味です。いつまでも変わらない場合は、<a href="#quickstart-clean-up">セッションを終了</a>し、<a href="./sessions_all.html#environments-and-resource-allocation">より小さいプリセットで開始し直してください</a>。</p>
+<p><a id="quickstart-open-an-app"></a></p>
+<h2 data-bai-block="26" id="quickstart-4-jupyter-notebookでコードを実行する">4. Jupyter Notebookでコードを実行する<a class="hash-link" href="#quickstart-4-jupyter-notebookでコードを実行する" aria-label="Direct link to 4. Jupyter Notebookでコードを実行する">#</a></h2>
+<ol>
+<li data-bai-block="27"><p>通知にある4つのボタンのうち、最初の<strong>アプリダイアログを見る</strong>をクリックします。通知が消えている場合は、一覧でセッション名をクリックし、<strong>セッション情報</strong>の上部にある同じボタンをクリックします。</p>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:480px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>図 1.2</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="29"><p><strong>Jupyter Notebook</strong>のアイコンをクリックします。ブラウザの新しいタブで開きます。タブが開かない場合は、ブラウザでWebUIのポップアップを許可してから、もう一度クリックします。<strong>Jupyter Notebook</strong>がない場合は、選択した環境に含まれていません。セッションを終了し、別のPython環境で開始してください。</p>
+</li>
+<li data-bai-block="30"><p>Jupyterで<code>my-first-folder</code>を開きます。このフォルダの外に保存したファイルは、セッションが終了すると失われます。</p>
+</li>
+<li data-bai-block="31"><p><strong>New</strong>をクリックし、メニューの一番上にあるノートブック環境を選択します。ノートブックは別のタブで開きます。</p>
+</li>
+<li data-bai-block="32"><p>次のコードを入力し、<code>Shift+Enter</code>を押します。セルの下に結果が表示されます。</p>
+<div data-bai-block="33" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">python</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-python shiki-host"><code><span class="line"><span style="color:#F97583">with</span><span style="color:#79B8FF"> open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hello.txt"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"w"</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> f:</span></span>
+<span class="line"><span style="color:#E1E4E8">    f.write(</span><span style="color:#9ECBFF">"Hello, Backend.AI!"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hello.txt"</span><span style="color:#E1E4E8">).read())</span></span></code></pre></div>
+</li>
+<li data-bai-block="34"><p>ノートブックを保存し、Jupyterのタブを2つとも閉じます。タブを閉じても、セッションは実行されたままです。ただし、<a href="./session_idle_checks.html#idleness-checks">長い間使わない</a>と、セッションが自動的に終了することがあります。</p>
+</li>
+</ol>
+<p><a id="quickstart-clean-up"></a></p>
+<h2 data-bai-block="35" id="quickstart-5-後片付けをする">5. 後片付けをする<a class="hash-link" href="#quickstart-5-後片付けをする" aria-label="Direct link to 5. 後片付けをする">#</a></h2>
+<p data-bai-block="36">実行中のセッションは、何もしていなくてもCPU、メモリ、GPUを占有します。使い終わったら終了します。</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="37" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition-content">
+
+<p data-bai-block="38">終了したセッションは元に戻せません。ストレージフォルダの外にあるファイルは削除されます。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="39">サイドバーで<strong>セッション</strong>をクリックし、セッション名をクリックします。<strong>セッション情報</strong>が開きます。</li>
+<li data-bai-block="40">赤い電源ボタンの<strong>セッションを終了する</strong>をクリックします。</li>
+<li data-bai-block="41">ダイアログで<strong>終了する</strong>をクリックします。<strong>強制終了</strong>にはチェックを入れません。</li>
+<li data-bai-block="42"><strong>セッション情報</strong>を閉じます。サイドバーで<strong>データ</strong>をクリックし、<code>my-first-folder</code>をクリックします。ノートブックと<code>hello.txt</code>が残っています。</li>
+</ol>
+<p data-bai-block="43">フォルダは次のセッションでも使えます。不要な場合は、<a href="./vfolder.html#vfolders">ゴミ箱に移動してから削除します</a>。</p>
+<p><a id="quickstart-next-steps"></a></p>
+<h2 data-bai-block="44" id="quickstart-次のステップ">次のステップ<a class="hash-link" href="#quickstart-次のステップ" aria-label="Direct link to 次のステップ">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>やりたいこと</th>
+<th>読むページ</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td>GPUを選ぶ、または自動的に終了するバッチジョブを実行する</td>
+<td><a href="./sessions_all.html#create_session">新しいセッションを開始する</a></td>
+</tr>
+<tr data-bai-block="47">
+<td>手元のコンピューターからファイルをアップロードする</td>
+<td><a href="./vfolder.html#explore-folder">フォルダの中を見る</a></td>
+</tr>
+<tr data-bai-block="48">
+<td>インストールしたPythonパッケージを使い続ける</td>
+<td><a href="./mount_vfolder.html#using-pip-with-automountfolder">フォルダにpipパッケージをインストールする</a></td>
+</tr>
+<tr data-bai-block="49">
+<td>使い慣れたエディターやターミナルで作業する</td>
+<td><a href="./sftp_to_container.html#ssh-sftp-container">SSHまたはSFTPで接続する</a></td>
+</tr>
+<tr data-bai-block="50">
+<td>ターミナルでプログラムを実行し続ける</td>
+<td><a href="./session_apps.html#tmux_guide">tmuxを使う</a></td>
+</tr>
+<tr data-bai-block="51">
+<td>ほかのプログラムからモデルを呼び出す</td>
+<td><a href="./deployment.html#create-deployment">デプロイを作成する</a></td>
+</tr>
+<tr data-bai-block="52">
+<td>このマニュアルの用語を知る</td>
+<td><a href="./overview.html#key-concepts">主な概念</a></td>
+</tr>
+</tbody></table>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/quickstart.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <span></span>
@@ -188,9 +292,12 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#quickstart-%E7%9B%AE%E7%9A%84" data-toc-target="quickstart-目的">目的</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#quickstart-%E3%83%91%E3%83%BC%E3%83%881-backendai%E3%81%AE%E5%9F%BA%E6%9C%AC%E3%82%AC%E3%82%A4%E3%83%89" data-toc-target="quickstart-パート1-backendaiの基本ガイド">パート1. Backend.AIの基本ガイド</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#quickstart-%E3%83%91%E3%83%BC%E3%83%882-backendai%E3%81%AE%E9%AB%98%E5%BA%A6%E3%81%AA%E4%BD%BF%E7%94%A8%E3%82%AC%E3%82%A4%E3%83%89" data-toc-target="quickstart-パート2-backendaiの高度な使用ガイド">パート2. Backend.AIの高度な使用ガイド</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#quickstart-1-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%99%E3%82%8B" data-toc-target="quickstart-1-ログインする">1. ログインする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#quickstart-2-%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B" data-toc-target="quickstart-2-フォルダを作成する">2. フォルダを作成する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#quickstart-3-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E9%96%8B%E5%A7%8B%E3%81%99%E3%82%8B" data-toc-target="quickstart-3-セッションを開始する">3. セッションを開始する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#quickstart-4-jupyter-notebook%E3%81%A7%E3%82%B3%E3%83%BC%E3%83%89%E3%82%92%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B" data-toc-target="quickstart-4-jupyter-notebookでコードを実行する">4. Jupyter Notebookでコードを実行する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#quickstart-5-%E5%BE%8C%E7%89%87%E4%BB%98%E3%81%91%E3%82%92%E3%81%99%E3%82%8B" data-toc-target="quickstart-5-後片付けをする">5. 後片付けをする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#quickstart-%E6%AC%A1%E3%81%AE%E3%82%B9%E3%83%86%E3%83%83%E3%83%97" data-toc-target="quickstart-次のステップ">次のステップ</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -240,5 +347,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"quickstart-目的":"","quickstart-パート1-backendaiの基本ガイド":"","quickstart-パート2-backendaiの高度な使用ガイド":"#quickstart-next-steps"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

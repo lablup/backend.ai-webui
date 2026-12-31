@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="Users" />
   <meta name="twitter:description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-28T21:11:38.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-31T04:41:09.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -205,7 +205,7 @@
 <li data-bai-block="14">Click <strong>Create</strong>. <strong>Keypair for new users</strong> opens with the access key and the secret key of the new account.</li>
 <li data-bai-block="15">Give the user the email address and the password. The keys are for the command line and the API; if the user needs them, click <strong>Download</strong> and pass the file on in a safe way.</li>
 </ol>
-<p><figure data-bai-block="16" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>Figure 34.3</figcaption></figure>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 34.3</figcaption></figure>
 </p>
 <p data-bai-block="17">An email address or a user name that is already taken is refused.</p>
 <p data-bai-block="18">If you close the dialog without saving the keys, look them up later in <a href="./admin_credentials.html#manage-users-keypairs">the details of the keypair</a>.</p>
@@ -353,7 +353,7 @@
 <li data-bai-block="57">Set the other <a href="#user-fields">fields</a> and click <strong>Create</strong>.</li>
 <li data-bai-block="58">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. Give the users their email address and password. The file holds the secret keys of all accounts, so do not pass it on as it is: give keys only to users who need them, and only their own.</li>
 </ol>
-<p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>Figure 34.5</figcaption></figure>
+<p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1402" /><figcaption>Figure 34.5</figcaption></figure>
 </p>
 <p data-bai-block="60">The numbers get as many digits as the last one needs. For example, the prefix <code>student</code>, the suffix <code>example.com</code>, and 10 users give these accounts:</p>
 <table>
@@ -521,33 +521,39 @@
 <div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="127">This cannot be undone. The account is deleted with its keypairs and its folders, and its running sessions are ended. The records of its sessions stay, without an owner. Only folders that another user has accepted can be kept; you decide about them in step 4. A folder whose invitation is still unanswered is deleted.</p>
+<p data-bai-block="127">This cannot be undone. The account is deleted with its keypairs and the folders it owns, and its running sessions are ended. The records of its sessions stay, without an owner. Of the folders it owns, only those that another user has accepted can be kept; you decide about them in step 4. If the invitation is still unanswered, the folder is deleted.</p>
 </div></div>
 
 
-<p data-bai-block="128">If you need files from the user&#39;s folders, copy them to another place <strong>before you deactivate the account</strong>. You can open the folders with <a href="#use-as-this-user">Use as this user</a>, which works only while the account is active. If it is already inactive, activate it again first.</p>
-<p data-bai-block="129">The folders are deleted even while a session still uses them, also when another user runs that session. The server can refuse to delete a user who still has a deployment. By then, their sessions have been ended and the deletion of their folders has started. Step 1 prevents both.</p>
-<p data-bai-block="130">Only accounts in the <strong>Inactive</strong> list can be deleted. The list also holds accounts in <strong>Before Verification</strong>, so check that you have not selected someone who is waiting for approval.</p>
+<p data-bai-block="128">Which folders are deleted depends on how they were created:</p>
+<ul>
+<li data-bai-block="129"><strong>Folders that the user owns</strong> are deleted, except the shared folders that you keep. These are folders created before version 26.10, folders created by importing a GitHub or GitLab repository, and folders created through the CLI or API without choosing a project.</li>
+<li data-bai-block="130">Folders created with <strong>Create Folder</strong> in version 26.10 or later belong to a project. They stay in that project, whichever option you choose in step 4.</li>
+</ul>
+<p data-bai-block="131">If you need files from the user&#39;s folders, copy them to another place <strong>before you deactivate the account</strong>. You can open the folders with <a href="#use-as-this-user">Use as this user</a>, which works only while the account is active. If it is already inactive, activate it again first.</p>
+<p data-bai-block="132">Folders that the user owns are deleted even while a session still uses them, also when another user runs that session. The server can refuse to delete a user who still has a deployment. By then, their sessions have been ended and the deletion of these folders has started. Step 1 prevents both.</p>
+<p data-bai-block="133">Only accounts in the <strong>Inactive</strong> list can be deleted. The list also holds accounts in <strong>Before Verification</strong>, so check that you have not selected someone who is waiting for approval.</p>
 <ol>
-<li data-bai-block="131"><a href="./admin_deployments.html#admin-delete-a-deployment">Delete the deployments</a> of the user, also the paused ones. Then <a href="./admin_sessions.html#terminate-any-session">terminate the sessions</a> of the user, and any other session that uses their folders. Go on only when all of them have ended.</li>
-<li data-bai-block="132">Open the <strong>Inactive</strong> list.</li>
-<li data-bai-block="133">For one user, click <strong>Permanently Delete</strong> (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.</li>
-<li data-bai-block="134">Choose what happens to the users&#39; shared folders and deployments:<ul>
-<li data-bai-block="135"><strong>Delete shared virtual folders as well?</strong> If you select it, folders that other users have accepted are deleted too. If not, you become their owner, but they stay in the deleted user&#39;s personal project. If the <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">retention policy</a> is turned on, that project is deleted later, together with these folders and their files. You find these folders on the <a href="./admin_storage.html#admin-storage-folders"><strong>Data</strong> page of the admin console</a>, not on the <strong>Data</strong> page of the user console. To keep files, open the folder there, download them, and upload them to a folder that you create yourself.</li>
-<li data-bai-block="136"><strong>Delete created deployments as well?</strong> After step 1, none are left. If a user still has one, select this. Otherwise that user is not deleted, but their sessions are ended and their folders are deleted all the same. The deployments do not move to your account.</li>
+<li data-bai-block="134"><a href="./admin_deployments.html#admin-delete-a-deployment">Delete the deployments</a> of the user, also the paused ones. Then <a href="./admin_sessions.html#terminate-any-session">terminate the sessions</a> of the user, and any other session that uses their folders. Go on only when all of them have ended.</li>
+<li data-bai-block="135">Open the <strong>Inactive</strong> list.</li>
+<li data-bai-block="136">For one user, click <strong>Permanently Delete</strong> (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.</li>
+<li data-bai-block="137">Choose what happens to the users&#39; shared folders and deployments:<ul>
+<li data-bai-block="138"><strong>Delete shared virtual folders as well?</strong> This applies to folders that the user owns and another user has accepted. If you select it, they are deleted too. If not, they are kept and you become their owner. Even then, a folder can be deleted if you delete the users who accepted it at the same time.</li>
+<li data-bai-block="139"><strong>Delete created deployments as well?</strong> After step 1, none are left. If a user still has one, select this. Otherwise that user is not deleted, but their sessions are ended and the folders they own are deleted all the same. The deployments do not move to your account.</li>
 </ul>
 </li>
-<li data-bai-block="137">Type the phrase shown in the dialog and click <strong>Permanently Delete</strong>.</li>
+<li data-bai-block="140">Type the phrase shown in the dialog and click <strong>Permanently Delete</strong>.</li>
 </ol>
-<p><figure data-bai-block="138" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 34.11</figcaption></figure>
+<p><figure data-bai-block="141" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 34.11</figcaption></figure>
 </p>
-<p data-bai-block="139">If some users fail, a list shows their addresses and the reasons, and the others are deleted.</p>
+<p data-bai-block="142">If some users fail, a list shows their addresses and the reasons, and the others are deleted.</p>
+<p data-bai-block="143">After the deletion, check the folders that remain in the user&#39;s personal project. They are on the <a href="./admin_storage.html#admin-storage-folders"><strong>Data</strong> page of the admin console</a>, not on the <strong>Data</strong> page of the user console. Delete the ones you no longer need. To keep files, open the folder there, download them, and upload them to a folder that you create yourself. If the <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">retention policy</a> is turned on, the personal project is deleted later, together with these folders and their files.</p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_users/admin_users.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Dec 28, 2026</span>
+  <span class="last-updated">Last updated on Dec 31, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_menu.html">

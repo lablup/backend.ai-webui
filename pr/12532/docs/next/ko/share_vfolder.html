@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="스토리지 폴더의 내용을 다른 사용자 또는 프로젝트 멤버와 공유해 공동으로 작업해야 할 때가 있습니다. 이를 위해 Backend.AI에서는 유연한 폴더 공유 기능을 제공합니다." />
+  <meta name="description" content="폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 내 프로젝트에 있는 자기 폴더는 직접 공유할 수 있습니다. 프로젝트 폴더는 자기가 만들었더라도 그 프로젝트의 관리자나 슈퍼 관리자만 공유할 수 있습니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/share_vfolder.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="스토리지 폴더 공유" />
-  <meta property="og:description" content="스토리지 폴더의 내용을 다른 사용자 또는 프로젝트 멤버와 공유해 공동으로 작업해야 할 때가 있습니다. 이를 위해 Backend.AI에서는 유연한 폴더 공유 기능을 제공합니다." />
+  <meta property="og:description" content="폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 내 프로젝트에 있는 자기 폴더는 직접 공유할 수 있습니다. 프로젝트 폴더는 자기가 만들었더라도 그 프로젝트의 관리자나 슈퍼 관리자만 공유할 수 있습니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/share_vfolder.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="스토리지 폴더 공유" />
-  <meta name="twitter:description" content="스토리지 폴더의 내용을 다른 사용자 또는 프로젝트 멤버와 공유해 공동으로 작업해야 할 때가 있습니다. 이를 위해 Backend.AI에서는 유연한 폴더 공유 기능을 제공합니다." />
+  <meta name="twitter:description" content="폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 내 프로젝트에 있는 자기 폴더는 직접 공유할 수 있습니다. 프로젝트 폴더는 자기가 만들었더라도 그 프로젝트의 관리자나 슈퍼 관리자만 공유할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 공유","inLanguage":"ko","description":"스토리지 폴더의 내용을 다른 사용자 또는 프로젝트 멤버와 공유해 공동으로 작업해야 할 때가 있습니다. 이를 위해 Backend.AI에서는 유연한 폴더 공유 기능을 제공합니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 공유","inLanguage":"ko","description":"폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. 내 프로젝트에 있는 자기 폴더는 직접 공유할 수 있습니다. 프로젝트 폴더는 자기가 만들었더라도 그 프로젝트의 관리자나 슈퍼 관리자만 공유할 수 있습니다.","dateModified":"2026-12-31T01:56:59.000Z","url":"https://webui.docs.backend.ai/next/ko/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,7 +126,7 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="true">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">스토리지 폴더</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">데이터</a></li>
       <li><a class="doc-tree__link" href="./mount_vfolder.html">스토리지 폴더 마운트</a></li>
       <li><a class="doc-tree__link" href="./folder_transfer.html">파일 전송</a></li>
       <li><a class="doc-tree__link" href="./share_vfolder.html" aria-current="page">스토리지 폴더 공유</a></li></ul>
@@ -146,125 +146,118 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-share_vfolder">
-<h1 data-bai-block="0" id="share_vfolder-스토리지-폴더-공유-및-접근-제어">스토리지 폴더 공유 및 접근 제어<a class="hash-link" href="#share_vfolder-스토리지-폴더-공유-및-접근-제어" aria-label="Direct link to 스토리지 폴더 공유 및 접근 제어">#</a></h1>
-<p data-bai-block="1">스토리지 폴더의 내용을 다른 사용자 또는 프로젝트 멤버와 공유해 공동으로 작업해야 할 때가 있습니다. 이를 위해 Backend.AI에서는 유연한 폴더 공유 기능을 제공합니다.</p>
+<p><a id="sharing-storage-folders-and-access-control"></a></p>
+<h1 data-bai-block="0" id="share_vfolder-스토리지-폴더-공유">스토리지 폴더 공유<a class="hash-link" href="#share_vfolder-스토리지-폴더-공유" aria-label="Direct link to 스토리지 폴더 공유">#</a></h1>
+<p data-bai-block="1">폴더를 공유하면 다른 사용자나 다른 프로젝트의 구성원 모두가 그 폴더를 열고 자기 세션에 마운트할 수 있습니다. <strong>내 프로젝트</strong>에 있는 자기 폴더는 직접 공유할 수 있습니다. 프로젝트 폴더는 자기가 만들었더라도 그 프로젝트의 관리자나 슈퍼 관리자만 공유할 수 있습니다.</p>
+<p data-bai-block="2">폴더가 속한 프로젝트의 구성원은 초대하지 않아도 됩니다. <a href="#share-project-storage-folders-with-project-members">프로젝트 구성원과 공유하기</a>를 참고하세요. 폴더가 어느 프로젝트에 속하는지는 <strong>데이터</strong> 페이지의 <strong>프로젝트</strong> 열에 나옵니다.</p>
 <p><a id="share-storage-folders-with-other-users"></a></p>
-<h2 data-bai-block="2" id="share_vfolder-개인-스토리지-폴더를-다른-사용자와-공유하기">개인 스토리지 폴더를 다른 사용자와 공유하기<a class="hash-link" href="#share_vfolder-개인-스토리지-폴더를-다른-사용자와-공유하기" aria-label="Direct link to 개인 스토리지 폴더를 다른 사용자와 공유하기">#</a></h2>
-<p data-bai-block="3">개인 스토리지 폴더를 다른 사용자와 공유하는 방법을 알아보겠습니다. 먼저 사용자 A의 계정으로 로그인하여 데이터 페이지로 이동합니다. 여러 폴더가 있으며, 그 중 <code>tests</code>라는 폴더를 사용자 B에게 공유하려고 합니다.</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/list_of_vfolders_A.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1046" /><figcaption>그림 24.1</figcaption></figure>
-</p>
-<p data-bai-block="5"><code>tests</code> 폴더 내부에는 <code>hello.txt</code>와 <code>myfolder</code> 같은 파일과 디렉토리가 있습니다.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/test_vfolder_explorer_A.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2628" height="1648" /><figcaption>그림 24.2</figcaption></figure>
-</p>
-<p data-bai-block="7">사용자 B의 계정으로 로그인했을 때 <code>tests</code> 폴더가 목록에 표시되지 않는 것을 확인합니다.</p>
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/no_test_vfolder_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2264" height="570" /><figcaption>그림 24.3</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="9" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="10">사용자 B의 계정에 이미 <code>tests</code>라는 이름의 폴더가 존재하는 경우, 사용자 A의
-<code>tests</code> 폴더를 사용자 B와 공유할 수 없습니다.</p>
-</div></div>
-
-
-<p data-bai-block="11">폴더는 폴더의 소유자, 슈퍼 관리자, 또는 폴더가 속한 프로젝트의 관리자가 공유할 수 있습니다. 사용자 A의 계정으로 돌아가서, 목록에 있는 <code>tests</code> 폴더 이름 옆의 공유 버튼을 클릭합니다.</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/share_button_on_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="782" /><figcaption>그림 24.4</figcaption></figure>
-</p>
-<p data-bai-block="13">폴더 공유 모달이 열립니다. <strong>사용자 초대</strong> 섹션에서 사용자 선택기로 사용자 B를 선택하고, <strong>권한</strong>과 <strong>마운트 권한</strong>을 설정한 뒤 <strong>초대</strong>를 클릭합니다. <strong>권한</strong>은 공유를 통해 사용자가 폴더에 대해 수행할 수 있는 작업이고, <strong>마운트 권한</strong>은 해당 폴더가 사용자의 세션에 마운트되는 방식입니다.</p>
-<ul>
-<li data-bai-block="14"><strong>권한</strong>: 다음 중 하나를 선택합니다. 처음 값은 폴더의 <strong>기본 마운트 권한</strong>에 따라 <strong>읽기 전용</strong> 또는 <strong>읽기 및 쓰기</strong>입니다.<ul>
-<li data-bai-block="15"><strong>전체 권한</strong>: 생성, 읽기, 수정, 삭제, 영구 삭제를 할 수 있습니다.</li>
-<li data-bai-block="16"><strong>읽기 및 쓰기</strong>: 생성, 읽기, 수정, 삭제를 할 수 있습니다.</li>
-<li data-bai-block="17"><strong>읽기 전용</strong>: 읽기만 할 수 있습니다.</li>
-<li data-bai-block="18"><strong>사용자 정의</strong>: <strong>생성</strong>, <strong>읽기</strong>, <strong>수정</strong>, <strong>삭제</strong>, <strong>영구 삭제</strong> 중에서 권한을 하나씩 선택합니다.</li>
+<h2 data-bai-block="3" id="share_vfolder-폴더-공유하기">폴더 공유하기<a class="hash-link" href="#share_vfolder-폴더-공유하기" aria-label="Direct link to 폴더 공유하기">#</a></h2>
+<ol>
+<li data-bai-block="4"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다. <strong>폴더 공유</strong> 창이 열립니다.</li>
+<li data-bai-block="5"><strong>사용자 초대</strong>에서 <strong>사용자로 공유</strong> 또는 <strong>프로젝트로 공유</strong>를 선택합니다.</li>
+<li data-bai-block="6">폴더를 받을 대상을 선택합니다.<ul>
+<li data-bai-block="7">사용자는 <strong>이메일</strong>에서 검색합니다. 목록에는 나와 같은 프로젝트에 속한 사용자만 나옵니다. 목록에 없으면 주소를 끝까지 입력하고 <strong>이메일로 초대</strong>를 선택합니다.</li>
+<li data-bai-block="8">프로젝트는 <strong>프로젝트</strong>에서 선택합니다. 목록에는 내가 속한 다른 프로젝트가 나옵니다.</li>
 </ul>
 </li>
-<li data-bai-block="19"><strong>마운트 권한</strong>: <strong>읽기 전용</strong> 또는 <strong>읽기 및 쓰기</strong>입니다.</li>
-</ul>
-<p data-bai-block="20">아직 계정이 없는 주소는 <strong>이메일로 초대</strong>로 초대합니다. 이메일 초대에는 폴더의 <strong>기본 마운트 권한</strong>이 적용되며, 사용자가 초대를 수락한 뒤에 변경할 수 있습니다.</p>
-<p data-bai-block="21">폴더를 프로젝트 전체에 공유할 수도 있습니다. <strong>프로젝트로 공유</strong>를 선택하고 프로젝트를 선택한 뒤 <strong>권한</strong>을 설정하고 <strong>초대</strong>를 클릭하면, 프로젝트 구성원은 폴더의 <strong>기본 마운트 권한</strong>으로 해당 폴더를 마운트합니다.</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/send_vfolder_invitation.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1120" /><figcaption>그림 24.5</figcaption></figure>
+<li data-bai-block="9"><strong>권한</strong>에서 받는 사람이 폴더와 파일로 할 수 있는 일을 정합니다.</li>
+<li data-bai-block="10">목록에서 고른 사용자라면 <strong>마운트 권한</strong>에서 그 사람의 세션에 폴더를 <strong>읽기 전용</strong>으로 마운트할지 <strong>읽기 및 쓰기</strong>로 마운트할지 정합니다. 프로젝트이거나 이메일로 초대한 사용자라면 고를 수 없고, 폴더의 <strong>기본 마운트 권한</strong>이 적용됩니다.</li>
+<li data-bai-block="11"><strong>초대</strong>를 클릭합니다. 상대가 수락할 때까지 <strong>공유된 사용자</strong>에 <strong>대기 중</strong>으로 표시됩니다.</li>
+</ol>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/send_vfolder_invitation.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1120" /><figcaption>그림 24.1</figcaption></figure>
 </p>
-<p data-bai-block="23">사용자 B의 계정으로 전환한 후 데이터 페이지로 이동합니다. 응답을 기다리는 초대가 있으면 폴더 목록 상단 오른쪽의 <strong>응답 대기 중인 초대</strong> 링크가 표시되며, 대기 중인 초대 개수가 표시됩니다.</p>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/vfolder_invitation_badge.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2280" height="104" /><figcaption>그림 24.6</figcaption></figure>
+<p data-bai-block="13">상대가 내 파일을 바꾸지 못하게 하려면 <strong>권한</strong>과 <strong>마운트 권한</strong>에서 모두 <strong>읽기 전용</strong>을 선택합니다. 프로젝트로 공유하거나 이메일로 초대한다면, 초대하기 전에 폴더의 <strong>기본 마운트 권한</strong>이 <strong>읽기 전용</strong>인지 <a href="#adjust-permission-for-shared-folders">확인합니다</a>.</p>
+<table>
+<thead>
+<tr data-bai-block="14">
+<th>권한</th>
+<th>허용하는 작업</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="15">
+<td><strong>전체 권한</strong></td>
+<td><strong>생성</strong>, <strong>읽기</strong>, <strong>수정</strong>, <strong>삭제</strong>, <strong>영구 삭제</strong></td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>읽기 및 쓰기</strong></td>
+<td><strong>영구 삭제</strong>를 뺀 나머지</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>읽기 전용</strong></td>
+<td><strong>읽기</strong>: 파일 열기와 다운로드</td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>사용자 정의</strong></td>
+<td>직접 고른 작업만</td>
+</tr>
+</tbody></table>
+<p data-bai-block="19">파일을 올리거나 하위 폴더를 만들려면 <strong>생성</strong> 권한이 필요합니다. <strong>수정</strong> 권한이 있으면 공유받은 폴더의 이름도 바꿀 수 있습니다. <strong>삭제</strong> 권한이 있으면 폴더를 휴지통으로 옮길 수 있고, 폴더 안의 파일도 삭제할 수 있습니다. 삭제한 파일은 복구할 수 없습니다. <strong>영구 삭제</strong> 권한이 있으면 폴더를 완전히 삭제할 수 있습니다.</p>
+<p data-bai-block="20">이미 공유받았거나 초대에 아직 답하지 않은 사람을 다시 초대하면 덮어쓸지 묻는 창이 나타납니다.</p>
+<p><a id="accept-a-folder-invitation"></a>
+<a id="pending-invitations"></a></p>
+<h2 data-bai-block="21" id="share_vfolder-초대-수락하기">초대 수락하기<a class="hash-link" href="#share_vfolder-초대-수락하기" aria-label="Direct link to 초대 수락하기">#</a></h2>
+<ol>
+<li data-bai-block="22">상단 바의 프로젝트 선택기에서 <strong>내 프로젝트</strong>를 선택합니다. 프로젝트로 공유된 폴더라면 그 프로젝트를 선택합니다.</li>
+<li data-bai-block="23"><strong>데이터</strong> 페이지의 목록 위에 있는 <strong>응답 대기 중인 초대</strong>를 클릭합니다. 기다리는 초대가 있을 때만 나타납니다. <strong>초대된 폴더</strong> 창이 열립니다.</li>
+<li data-bai-block="24">보낸 사람과 권한을 확인하고 <strong>허용</strong> 또는 <strong>거부</strong>를 클릭합니다. 허용한 폴더는 <strong>데이터</strong> 페이지의 목록에 나오고, 세션을 시작할 때 선택할 수 있습니다.</li>
+</ol>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>그림 24.2</figcaption></figure>
 </p>
-<p data-bai-block="25">링크를 클릭하면 <strong>초대된 폴더</strong> 모달이 열리며, 대기 중인 폴더 초대를 승낙하거나 거절할 수 있습니다.</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>그림 24.7</figcaption></figure>
-</p>
-<p data-bai-block="27">데이터 페이지로 이동하여 <code>tests</code> 폴더가 목록에 표시되는지 확인합니다. 데이터 페이지 목록은 <strong>전체</strong>, <strong>현재 프로젝트</strong>, <strong>내 프로젝트</strong>로 구분됩니다. 프로젝트로 공유된 폴더는 <strong>현재 프로젝트</strong>에서, 개인 사용자에게 공유된 폴더는 <strong>내 프로젝트</strong>에서 확인할 수 있습니다. 사용자 B가 초대를 수락했으므로, 데이터 페이지에서 공유받은 <code>tests</code> 폴더를 확인할 수 있습니다.</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/test_vfolder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="845" /><figcaption>그림 24.8</figcaption></figure>
-</p>
-<p data-bai-block="29">목록에서 <code>tests</code> 폴더 이름을 클릭하여 폴더 내부로 이동해 봅니다. 사용자 A의 계정에서 확인했던 <code>hello.txt</code>와 <code>myfolder</code>를 다시 확인할 수 있습니다. 사용자 A가 <code>읽기 전용</code>으로 공유했기 때문에 폴더 탐색기에서 쓰기 관련 작업은 비활성화됩니다. <strong>업로드</strong>, <strong>폴더 생성</strong>, <strong>삭제</strong> 버튼과 각 항목 옆의 <strong>이름 변경</strong> 버튼은 사용할 수 없으며, 사용자 B는 폴더 내용을 조회하고 다운로드만 할 수 있습니다.</p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/folder_explorer_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2628" height="1648" /><figcaption>그림 24.9</figcaption></figure>
-</p>
-<p data-bai-block="31">이 스토리지 폴더를 사용자 B의 계정으로 마운트하여 연산 세션을 생성해 보겠습니다.</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/launch_session_with_test_mounted_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="986" /><figcaption>그림 24.10</figcaption></figure>
-</p>
-<p data-bai-block="33">세션을 생성한 후, 웹 터미널을 열어 <code>tests</code> 폴더가 홈 폴더에 마운트되어 있는지 확인합니다. <code>tests</code> 폴더의 내용은 표시되지만, 파일을 생성하거나 삭제하려고 하면 허용되지 않습니다. 이는 사용자 A가 읽기 전용으로 공유했기 때문입니다. 쓰기 권한이 포함된 상태로 공유된 경우에는 사용자 B도 <code>tests</code> 폴더에 파일을 생성할 수 있습니다.</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/file_operations_on_shared_test_folder.webp" alt="" class="doc-image" style="width:480px" loading="lazy" decoding="async" width="960" height="188" /><figcaption>그림 24.11</figcaption></figure>
-</p>
-<p data-bai-block="35">이렇게 Backend.AI 이메일 계정을 기반으로 개인 스토리지 폴더를 다른 사용자와 공유할 수 있습니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="37">Backend.AI는 프로젝트 멤버에게 프로젝트 폴더를 공유하는 기능도 제공합니다.
-자세한 내용은 <a href="#share-project-storage-folders-with-project-members">프로젝트 멤버와 프로젝트 스토리지 폴더 공유</a> 섹션을 참고하세요.</p>
-</div></div>
-
-
+<p data-bai-block="26">프로젝트로 온 초대는 프로젝트를 대신해 응답할 권한이 있는 구성원에게만 보입니다. 보이지 않으면 프로젝트 관리자에게 문의합니다.</p>
 <p><a id="adjust-permission-for-shared-folders"></a></p>
-<h2 data-bai-block="38" id="share_vfolder-공유-폴더-권한-조정">공유 폴더 권한 조정<a class="hash-link" href="#share_vfolder-공유-폴더-권한-조정" aria-label="Direct link to 공유 폴더 권한 조정">#</a></h2>
-<p data-bai-block="39">폴더 공유 모달에서 공유된 사용자의 권한을 수정할 수 있습니다. <strong>공유된 사용자</strong> 테이블에는 초대를 승낙한 사용자와 아직 응답을 기다리는 초대가 함께 표시됩니다. 사용자 행에서 <strong>권한</strong> 또는 <strong>마운트 권한</strong>을 변경합니다.</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/modify_perm.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1328" /><figcaption>그림 24.12</figcaption></figure>
-</p>
-<p data-bai-block="41">모달의 <strong>폴더 정보</strong> 섹션에는 폴더의 <strong>기본 마운트 권한</strong>이 표시됩니다. <strong>수정</strong>을 클릭하여 값을 변경할 수 있습니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="43">공유를 통해 폴더를 받은 사용자는 읽기 및 쓰기 권한이 부여된 경우에도 폴더 자체의 이름을 변경할 수 없습니다.
-읽기 및 쓰기 권한에는 폴더 이름 변경 기능이 포함되지 않습니다.</p>
-</div></div>
-
-
+<h2 data-bai-block="27" id="share_vfolder-권한-바꾸기">권한 바꾸기<a class="hash-link" href="#share_vfolder-권한-바꾸기" aria-label="Direct link to 권한 바꾸기">#</a></h2>
+<ol>
+<li data-bai-block="28"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다.</li>
+<li data-bai-block="29"><strong>공유된 사용자</strong>에서 받는 사람 행의 <strong>권한</strong>이나 <strong>마운트 권한</strong>을 바꿉니다. 바꾸면 바로 저장됩니다.</li>
+</ol>
+<p data-bai-block="30">이메일로 초대한 사람의 <strong>마운트 권한</strong>은 상대가 초대를 수락한 뒤에 바꿀 수 있습니다.</p>
+<p data-bai-block="31"><strong>기본 마운트 권한</strong>을 바꾸려면 같은 창의 <strong>폴더 정보</strong>에서 <strong>수정</strong>을 클릭하고, 권한을 고른 뒤 <strong>저장</strong>을 클릭합니다. 마운트 권한을 따로 정하지 않은 사람에게는 모두 이 값이 적용됩니다. 폴더를 만든 사람은 항상 읽고 쓸 수 있습니다.</p>
 <p><a id="stop-sharing-a-folder"></a></p>
-<h2 data-bai-block="44" id="share_vfolder-공유-중지">공유 중지<a class="hash-link" href="#share_vfolder-공유-중지" aria-label="Direct link to 공유 중지">#</a></h2>
-<p data-bai-block="45">초대자가 폴더 공유를 중단하려면, 폴더 목록에서 해당 폴더 이름 옆의 공유 버튼을 클릭하여 폴더 공유 모달을 엽니다. <strong>공유된 사용자</strong> 테이블에서 접근을 해제할 사용자 행의 <strong>공유 중지</strong> 작업을 클릭합니다. 확인 대화상자가 표시되면 <code>확인</code> 버튼을 클릭하여 해당 사용자의 접근을 해제합니다. 아직 응답을 기다리는 초대는 <strong>초대 취소</strong>로 철회합니다.</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>그림 24.13</figcaption></figure>
+<h2 data-bai-block="32" id="share_vfolder-공유-중지하기">공유 중지하기<a class="hash-link" href="#share_vfolder-공유-중지하기" aria-label="Direct link to 공유 중지하기">#</a></h2>
+<ol>
+<li data-bai-block="33"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다.</li>
+<li data-bai-block="34"><strong>공유된 사용자</strong>에서 받는 사람 행의 <strong>공유 중지</strong>를 클릭합니다. 아직 <strong>대기 중</strong>이면 <strong>초대 취소</strong>를 클릭합니다.</li>
+<li data-bai-block="35"><strong>확인</strong>을 클릭합니다.</li>
+</ol>
+<p data-bai-block="36">상대가 이미 실행 중인 세션에서는 그 세션이 끝날 때까지 폴더를 계속 쓸 수 있습니다. 급하면 관리자에게 그 세션을 종료해 달라고 요청하세요.</p>
+<p><figure data-bai-block="37" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>그림 24.3</figcaption></figure>
 </p>
-<p data-bai-block="47">초대받은 사용자가 더 이상 공유 폴더에 대한 접근이 필요하지 않은 경우, 폴더 목록에서 해당 폴더의 공유 버튼을 클릭하여 공유 폴더 권한 모달을 엽니다. 권한 테이블의 <strong>제어</strong> 열에 있는 나가기 아이콘을 클릭하여 공유 폴더에서 나갑니다. 작업이 완료되기 전에 확인 대화상자가 표시됩니다.</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>그림 24.14</figcaption></figure>
-</p>
-<h2 data-bai-block="49" id="share_vfolder-응답-대기-중인-초대">응답 대기 중인 초대<a class="hash-link" href="#share_vfolder-응답-대기-중인-초대" aria-label="Direct link to 응답 대기 중인 초대">#</a></h2>
-<p data-bai-block="50">다른 사용자가 자신의 스토리지 폴더를 공유하기 위해 초대를 보내면, 데이터 페이지의 폴더
-목록 상단 오른쪽에 <strong>응답 대기 중인 초대</strong> 링크가 표시됩니다. 링크에는 아직 응답하지
-않은 초대의 개수가 함께 표시됩니다. 표시되는 초대는 상단 바의 프로젝트
-선택기에서 선택한 프로젝트를 따릅니다. 개인 프로젝트에서는 본인에게 보낸 초대가
-표시되고, 그 외의 프로젝트에서는 해당 프로젝트로 보낸 초대가 표시됩니다.</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/vfolder_invitation_badge.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2280" height="104" /><figcaption>그림 24.15</figcaption></figure>
-</p>
-<p data-bai-block="52">링크를 클릭하면 <strong>초대된 폴더</strong> 모달이 열리며, 대기 중인 초대를 각각 수락하거나
-거절합니다. 수락한 폴더는 즉시 폴더 목록에 표시됩니다.</p>
-<p><a id="share-project-storage-folders-with-project-members"></a></p>
-<h2 data-bai-block="53" id="share_vfolder-프로젝트-구성원과-스토리지-폴더-공유">프로젝트 구성원과 스토리지 폴더 공유<a class="hash-link" href="#share_vfolder-프로젝트-구성원과-스토리지-폴더-공유" aria-label="Direct link to 프로젝트 구성원과 스토리지 폴더 공유">#</a></h2>
-<p data-bai-block="54">모든 폴더는 프로젝트에 속하며, 해당 프로젝트의 구성원은 별도의 초대 절차 없이 폴더에 접근할 수 있습니다. <strong>내 프로젝트</strong>에 만든 폴더는 자신만 볼 수 있고, 다른 사용자와 함께 사용하는 프로젝트에 만든 폴더는 그 프로젝트의 모든 구성원과 공유됩니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="55" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
+<p><a id="leave-a-shared-folder"></a></p>
+<h2 data-bai-block="38" id="share_vfolder-공유받은-폴더에서-나가기">공유받은 폴더에서 나가기<a class="hash-link" href="#share_vfolder-공유받은-폴더에서-나가기" aria-label="Direct link to 공유받은 폴더에서 나가기">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="39" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="56">공유 프로젝트에 폴더를 생성하는 동작은 사용자의 권한에 따라 제한될 수 있습니다.</p>
+<p data-bai-block="40">프로젝트로 공유된 폴더에서 나가면 그 프로젝트의 모든 구성원이 폴더를 쓸 수 없게 됩니다. 다시 쓰려면 누군가 프로젝트로 다시 공유해야 합니다.</p>
 </div></div>
 
 
-<p data-bai-block="57">사용자 콘솔의 데이터 페이지에서 <code>폴더 생성</code>을 클릭하여 폴더 생성 대화 상자를 열고, <strong>대상 프로젝트</strong> 항목에서 폴더를 소유할 프로젝트를 선택한 다음 폴더 이름을 입력합니다. 새로 만든 폴더는 읽기 전용으로 생성되며, 기본 마운트 권한은 생성 후 폴더의 <strong>폴더 공유</strong> 대화 상자에서 <strong>폴더 정보</strong> → <strong>수정</strong>으로 변경합니다. 이 대화 상자에서 새 폴더의 <a href="./mount_vfolder.html#automount-folder">자동 마운트</a>를 함께 설정하여 해당 프로젝트에서 생성되는 모든 세션에 폴더가 마운트되도록 할 수도 있습니다.</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/group_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1008" /><figcaption>그림 24.16</figcaption></figure>
+<ol>
+<li data-bai-block="41">상단 바의 프로젝트 선택기에서 <strong>내 프로젝트</strong>를 선택합니다. 프로젝트로 공유된 폴더라면 그 프로젝트를 선택합니다.</li>
+<li data-bai-block="42"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>공유</strong>를 클릭합니다. <strong>공유 폴더 권한</strong> 창이 열립니다.</li>
+<li data-bai-block="43"><strong>제어</strong> 열에서 <strong>공유 폴더 나가기</strong>를 클릭합니다.</li>
+<li data-bai-block="44">확인 창에서 나가기를 확인합니다. 프로젝트로 공유된 폴더는 폴더 이름을 먼저 입력해야 합니다.</li>
+</ol>
+<p data-bai-block="45">버튼이 비활성화되어 있으면 폴더에서 나갈 권한이 없는 것입니다.</p>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>그림 24.4</figcaption></figure>
 </p>
-<p data-bai-block="59">폴더가 생성되었는지 확인한 후 같은 프로젝트의 다른 구성원 계정으로 로그인하여 데이터 페이지에 방금 생성한 폴더가 별도의 초대 절차 없이 표시되는지 확인합니다.</p>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/group_folder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2320" height="361" /><figcaption>그림 24.17</figcaption></figure>
-</p>
-<!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
+<p><a id="share-project-storage-folders-with-project-members"></a></p>
+<h2 data-bai-block="47" id="share_vfolder-프로젝트-구성원과-공유하기">프로젝트 구성원과 공유하기<a class="hash-link" href="#share_vfolder-프로젝트-구성원과-공유하기" aria-label="Direct link to 프로젝트 구성원과 공유하기">#</a></h2>
+<p data-bai-block="48">프로젝트에 폴더를 만들면 초대하지 않아도 모든 구성원이 그 폴더를 열고 마운트할 수 있습니다. 그 프로젝트에 폴더를 만들 권한이 있어야 합니다.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="49" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="50">프로젝트 폴더에서는 기본적으로 프로젝트의 모든 구성원이 폴더 탐색기에서 파일을 바꾸거나 지울 수 있고, 폴더 자체도 삭제할 수 있습니다. 다른 사람이 바꾸거나 지우면 안 되는 파일은 <strong>내 프로젝트</strong>에 폴더를 만들어 <strong>읽기 전용</strong>으로 공유합니다.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="51">상단 바의 프로젝트 선택기에서 프로젝트를 선택합니다.</li>
+<li data-bai-block="52"><a href="./vfolder.html#create-storage-folder">스토리지 폴더를 만듭니다</a>. <strong>대상 프로젝트</strong>에서 <strong>현재 프로젝트</strong>를 선택합니다.</li>
+</ol>
+<p data-bai-block="53">처음에는 다른 구성원이 세션에서 폴더를 읽기만 할 수 있습니다. 쓸 수 있게 하려면 프로젝트 관리자나 슈퍼 관리자가 <a href="#adjust-permission-for-shared-folders">권한 바꾸기</a>처럼 <strong>기본 마운트 권한</strong>을 <strong>읽기 및 쓰기</strong>로 바꿉니다. <strong>모델</strong> 폴더에서는 <strong>읽기 및 쓰기</strong>를 고를 수 없으므로, 다른 구성원에게는 계속 읽기 전용입니다.</p>
+<p data-bai-block="54">프로젝트의 모든 세션에 폴더를 마운트하려면 폴더를 만들 때 <a href="./mount_vfolder.html#automount-folder"><strong>자동 마운트 설정</strong></a>을 켭니다.</p>
 
 </section>
     <div class="page-footer">
@@ -288,11 +281,12 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EA%B0%9C%EC%9D%B8-%EC%8A%A4%ED%86%A0%EB%A6%AC%EC%A7%80-%ED%8F%B4%EB%8D%94%EB%A5%BC-%EB%8B%A4%EB%A5%B8-%EC%82%AC%EC%9A%A9%EC%9E%90%EC%99%80-%EA%B3%B5%EC%9C%A0%ED%95%98%EA%B8%B0" data-toc-target="share_vfolder-개인-스토리지-폴더를-다른-사용자와-공유하기">개인 스토리지 폴더를 다른 사용자와 공유하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EA%B3%B5%EC%9C%A0-%ED%8F%B4%EB%8D%94-%EA%B6%8C%ED%95%9C-%EC%A1%B0%EC%A0%95" data-toc-target="share_vfolder-공유-폴더-권한-조정">공유 폴더 권한 조정</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EA%B3%B5%EC%9C%A0-%EC%A4%91%EC%A7%80" data-toc-target="share_vfolder-공유-중지">공유 중지</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EC%9D%91%EB%8B%B5-%EB%8C%80%EA%B8%B0-%EC%A4%91%EC%9D%B8-%EC%B4%88%EB%8C%80" data-toc-target="share_vfolder-응답-대기-중인-초대">응답 대기 중인 초대</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B5%AC%EC%84%B1%EC%9B%90%EA%B3%BC-%EC%8A%A4%ED%86%A0%EB%A6%AC%EC%A7%80-%ED%8F%B4%EB%8D%94-%EA%B3%B5%EC%9C%A0" data-toc-target="share_vfolder-프로젝트-구성원과-스토리지-폴더-공유">프로젝트 구성원과 스토리지 폴더 공유</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%ED%8F%B4%EB%8D%94-%EA%B3%B5%EC%9C%A0%ED%95%98%EA%B8%B0" data-toc-target="share_vfolder-폴더-공유하기">폴더 공유하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD%ED%95%98%EA%B8%B0" data-toc-target="share_vfolder-초대-수락하기">초대 수락하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EA%B6%8C%ED%95%9C-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="share_vfolder-권한-바꾸기">권한 바꾸기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EA%B3%B5%EC%9C%A0-%EC%A4%91%EC%A7%80%ED%95%98%EA%B8%B0" data-toc-target="share_vfolder-공유-중지하기">공유 중지하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%EA%B3%B5%EC%9C%A0%EB%B0%9B%EC%9D%80-%ED%8F%B4%EB%8D%94%EC%97%90%EC%84%9C-%EB%82%98%EA%B0%80%EA%B8%B0" data-toc-target="share_vfolder-공유받은-폴더에서-나가기">공유받은 폴더에서 나가기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EA%B5%AC%EC%84%B1%EC%9B%90%EA%B3%BC-%EA%B3%B5%EC%9C%A0%ED%95%98%EA%B8%B0" data-toc-target="share_vfolder-프로젝트-구성원과-공유하기">프로젝트 구성원과 공유하기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -342,5 +336,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"share_vfolder-개인-스토리지-폴더를-다른-사용자와-공유하기":"#share-storage-folders-with-other-users","share_vfolder-공유-폴더-권한-조정":"#adjust-permission-for-shared-folders","share_vfolder-공유-중지":"#stop-sharing-a-folder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

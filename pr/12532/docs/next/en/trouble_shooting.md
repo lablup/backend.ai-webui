@@ -2,214 +2,118 @@
 navTitle: Troubleshooting
 ---
 
-# FAQs & Troubleshooting
+# Troubleshooting
 
-## User troubleshooting guide
+Look for what you see in the headings below. These problems are described on other pages:
 
-### Session list is not displayed correctly
+- [You cannot log in](login.md#if-you-cannot-log-in)
+- [SSH or SFTP does not connect](sftp_to_container.md#connection-errors)
+- [A chat model does not answer](chat.md#model-connection-settings)
 
-Due to intermittent network problems and/or other various reasons, session list
-may not be displayed correctly. Most of the time, this problem will disappear just by
-refreshing the browser.
-
-- Web-based WebUI: Refresh the browser page (use the shortcut provided by
-  browsers such as Ctrl-R). Since the browser's cache may cause troubles
-  sometimes, it is recommended to refresh the page bypassing the cache
-  (such as Shift-Ctrl-R, but the keys may differ in each browser).
-- WebUI App: Press Ctrl-R shortcut to refresh the app.
-
-If a notice at the top of the page says that some of the content couldn't be
-refreshed, see
-[A notice says that some of the content couldn't be refreshed](#refresh-failure-notice).
-
-### Suddenly, I cannot login with my account
-
-If there are problems in recognizing authentication cookies, users may not be able to login temporarily. Try
-to login with private browser window. If it succeeds, please clear your
-browser's cache and/or application data.
-
-If the `Unsupported Backend.AI version` dialog appears instead, see
-[Unsupported Backend.AI version](login.md#unsupported-manager-version).
+For anything else, tell your administrator what you did, when, and what the message on the screen said.
 
 <a id="offline-banner"></a>
 
-### The WebUI says I am offline
+## A banner says there is a network or server problem
 
-A red **Offline: Not connected to any networks.** banner at the top of the page
-means the Backend.AI server could not be reached. Check your network
-connection, and confirm with your administrator that the Backend.AI server is
-running. The WebUI keeps re-checking while the banner is shown, so the banner
-disappears on its own within a few seconds once the server is reachable again.
+| Banner | What it means | What to do |
+|---|---|---|
+| Red: **Offline: Not connected to any networks.** | Your computer has no network. | Reconnect. The banner goes away by itself in a few seconds. |
+| Yellow: **The server is taking longer to respond. Please wait a moment** | The server is slow. | Wait. If it stays, tell your administrator. |
+
+If pages show errors and there is no banner, the server itself may be down. Ask your administrator.
 
 <a id="refresh-failure-notice"></a>
 
-### A notice says that some of the content couldn't be refreshed
+## A notice says that some of the content was not refreshed
 
-When you return to a page you opened earlier, the WebUI shows its previous
-content first and refreshes it in the background. If that refresh fails, the
-notice **Couldn't refresh some of the content. The previous content is shown.**
-appears at the top of the page. You can keep using the page, but what it shows
-may be out of date.
+If **Couldn't refresh some of the content. The previous content is shown.** appears at the top of the page, part of what you see may be out of date.
 
-![](images/refresh_failure_notice.webp)
+1. Click **Try again**. The notice disappears when the refresh succeeds.
+2. If the notice stays, check your network connection.
+3. If that does not help, tell your administrator.
 
-Click **Try again** to request only the content that failed. The notice
-disappears once the refresh succeeds. If the notice stays after you click it,
-check your network connection. If the problem continues, contact your
-administrator.
-
-Some pages, such as **Data**, may show **An error has occurred.** instead of the
-previous content. In that case, click **Reload the page**.
-
-Some items are hidden or disabled instead of using out-of-date information:
-
-- **Resource amounts**: Some cards, such as **My Resources in Resource Group**
-  on the Dashboard, show **Couldn't refresh this content.** with their own
-  **Try again** button instead of the old amounts.
-- **Folder actions that need a permission check**: In an open folder, actions
-  such as uploading or deleting files, **Execute filebrowser**, **Run SFTP
-  server**, and the auto-mount settings are disabled, with the reason
-  **Couldn't check your permission. Try again later.** Close the folder and open
-  it again to repeat the check.
+If buttons in an open folder are disabled with the message **Couldn't check your permission. Try again later.**, close the folder and open it again.
 
 <a id="route-error-pages"></a>
+<a id="pages-you-cannot-open"></a>
 
-### A link takes me to an error page instead of the page I expected
+## An error page opens instead of the page you want
 
-When an address cannot be opened, the WebUI keeps you inside the application and
-explains why instead of leaving a blank page. The page shows the address you
-tried to open and a button that takes you to the first page available to you
-(**Go back to the ... page**). The message tells you which of the following
-happened:
+| Message | What it means | What to do |
+|---|---|---|
+| **Page not Found...** | No page has this address. The link is old or mistyped. | Open the page from the sidebar and save a new bookmark. |
+| **Project '...' was not found or you don't have access to it.** | You are not a member of the project in the address, or it does not exist. | Select another project in the top bar, or ask an administrator to add you. |
+| **No accessible projects.** | You do not belong to any project yet. | Ask an administrator to add you to one. |
+| **Unauthorized Access** | Your role does not allow this page. | Ask an administrator if you need it. |
 
-- **Oops! Page not Found...** — the address does not match any page in the
-  WebUI. This usually comes from a mistyped or outdated link, or a bookmark
-  saved before a page was renamed.
-- **Project '...' was not found or you don't have access to it.** — the address
-  names a project that does not exist, or that you are not a member of. The
-  address is shown with the project part marked, so you can see exactly which
-  name failed. Pick a project you can use from the project selector at the top
-  of the page, and the same feature opens in that project.
-- **No accessible projects.** — your account does not belong to any project yet.
-  Ask your administrator to grant you access to a project, as the message
-  suggests.
-- **Unauthorized Access** — the address is valid, but your role does not allow
-  you to open it.
+![](images/project_not_found_or_no_access.webp)
 
-<a id="installing_apt_pkg"></a>
+The pages **Page not Found...** and **Unauthorized Access** have a button that takes you to the first page you can use.
 
-### How to install apt packages?
+<a id="reload-the-page"></a>
 
-Inside a compute session, users cannot access `root` account and perform
-operations that require `sudo` privilege for security reasons. Therefore, it
-is not allowed to install packages with `apt` or `yum` since they require
-`sudo`. If it is really required, you can request to admins to allow `sudo`
-permission.
+## A page looks broken or a list is out of date
 
-Alternatively, users may use Homebrew to install OS packages. Please refer to
-the [guide on using Homebrew with an auto-mounted folder](mount_vfolder.md#using-linuxbrew-with-automountfolder).
+1. Reload the page with `Ctrl+R`, or `Cmd+R` on a Mac. This also works in the desktop app.
+2. If that does not help, reload without the cache. In Chrome, press `Ctrl+Shift+R`, or `Cmd+Shift+R` on a Mac.
+3. If the page still looks broken, check that your browser is [new enough](installation.md#supported-browsers).
 
+<a id="jupyter-does-not-open"></a>
+
+## Jupyter Notebook does not open
+
+If other apps such as the terminal open, your own Jupyter may be in the way. This happens when you installed Jupyter with pip in a folder that is mounted at `/home/work/.local` in every session.
+
+1. Open the terminal of a session in which Jupyter Notebook does not open, and run `pip list --user`. It lists the packages in the folder, but only those for the Python version of that session.
+2. Remove `notebook` and the packages whose names start with `jupyter`, but only those in the list. For example, run `pip uninstall jupyterlab`. The other packages stay.
+3. Start a new session and open Jupyter Notebook there.
+4. If it still does not open, turn off the [auto-mount](mount_vfolder.md#automount-folder) of that folder and start another session. Sessions then do not have any of the packages in it.
+
+If you never installed Jupyter, or if other apps do not open either, tell your administrator.
 
 <a id="install_pip_pkg"></a>
 
-### How to install packages with pip?
+## Installed Python packages are gone in the next session
 
-By default, when you install a pip package, it will be installed under
-`~/.local`. So, if you create a storage folder and configure an auto-mount whose
-**Mount path** is `/home/work/.local`, you can keep the installed packages after
-a compute session is destroyed, and then reuse them for the next compute session.
-Just install the packages with pip like:
+Packages that you install with pip go to `/home/work/.local`, which is deleted with the session. [Keep them in a folder](mount_vfolder.md#using-pip-with-automountfolder) that is mounted in every session.
 
-```bash
-pip install aiohttp
-```
-For more information, please refer to the [guide on installing Python
-packages with an auto-mounted folder](mount_vfolder.md#using-pip-with-automountfolder).
+<a id="installing_apt_pkg"></a>
 
-### I have created a compute session, but cannot launch Jupyter Notebook
+## You cannot install a package with apt or yum
 
-If you installed a Jupyter package with pip by yourself, it may be conflict with
-the Jupyter package that a compute session provides by default. Especially, if you
-have created `~/.local` directory, the manually installed Jupyter packages
-persists for every compute session. In this case, try to remove the auto-mount
-on `/home/work/.local` (or the folder itself) and then try to launch Jupyter
-Notebook again.
+These commands need `sudo`, which is normally not allowed in a session.
 
-### Page layout is broken
-
-Backend.AI WebUI utilizes the latest modern JavaScript and/or browser features.
-Please use the LATEST versions of moder browsers (such as Chrome).
+If you need the package, ask your administrator.
 
 <a id="sftp-disconnection"></a>
 
-### SFTP disconnection
+## An SFTP transfer stops
 
-This entry covers transfers that stop after a connection was established. If no
-connection dialog opens at all and a notification reports an error instead, the
-connection information could not be resolved — see the
-[SSH/SFTP Connection to a Compute Session](sftp_to_container.md#ssh-sftp-container) chapter.
+A connection opened from the desktop app runs through the app. When you close the app, the transfer stops. If you did not close it, see [Connection errors](sftp_to_container.md#connection-errors).
 
-When the WebUI App launches an SFTP connection, it uses a local proxy server
-which is embedded in the App. If you exit the WebUI App during the file transfer
-with SFTP protocol, the transfer will immediately fail because the connection
-established through the local proxy server is disconnected. Therefore, even if
-you are not using a compute session, you should not quit the WebUI App while
-using SFTP. If you need to refresh the page, we recommend using the Ctrl-R
-shortcut.
+1. Start the desktop app again and log in.
+2. Open [SSH / SFTP](sftp_to_container.md#ssh-sftp-container) in the session again. The connection does not come back by itself.
+3. Restart the transfer, and keep the app open until it ends.
 
-If the WebUI App is closed and restarted, the SFTP service is not
-automatically initiated for the existing compute session. You must explicitly
-start the SSH/SFTP service in the desired container to establish the SFTP
-connection.
+<a id="admin-troubleshooting"></a>
 
+## For administrators
 
-## Admin troubleshooting guide
+<a id="users-cannot-open-apps"></a>
 
-### Users cannot launch apps like Jupyter Notebook
+### Users cannot open apps
 
-There may be a problem connecting to the App Proxy service.
-Try stopping and restarting the App Proxy service on the server.
+If no app opens for anybody, check the App Proxy first. It is the server program that connects a browser to the apps in a session. Restart it, or ask the person who installed the server. If only SSH or SFTP fails, ask for the exact message and look it up in [Connection errors](sftp_to_container.md#connection-errors).
 
-When users report a failure to open SSH/SFTP rather than a web-based app, ask
-them for the exact message shown in the notification: each message points at a
-different part of the App Proxy path; see the
-[SSH/SFTP Connection to a Compute Session](sftp_to_container.md#ssh-sftp-container) chapter for details.
+<a id="used-resources-do-not-match"></a>
 
-### Indicated resources do not match with actual allocation
+### Used resources do not match the running sessions
 
-Occasionally, due to unstable network connections or container management
-problem of Docker daemon, there may be a case where the resource occupied by
-Backend.AI does not match with the resource actually used by the container. In this
-case, follow the steps below.
+This can happen after a container or the network fails. As a superadmin, open **Maintenance** and click [**Recalculate Usage**](admin_maintenance.md#server-management).
 
-- Log in with a superadmin account.
-- Visit the **Maintenance** page.
-- Click the **Recalculate Usage** button to manually correct the resource occupancy.
+<a id="pushed-image-does-not-appear"></a>
 
-### Image is not displayed after it is pushed to a docker registry
+### A new image does not appear
 
-
-:::note
-This feature is only available for superadmins.
-:::
-
-If a new image is pushed to one of the Backend.AI docker registries, the image
-metadata must be updated in Backend.AI to be used in creating a compute session.
-Metadata update can be performed by clicking the **Rescan Images** button on the
-**Maintenance** page. This will update metadata for every docker registry, if
-there are multiple registries.
-
-If you want to update the metadata for a specific docker registry, open the
-**Registries** tab on the **Environments** page. Each registry is shown as a row
-with an action menu. Click the **Rescan Images** action for the desired
-registry's row to refresh only that registry's image metadata.
-
-:::warning
-The same row also has a **Delete** action (the trash icon). Deleting a registry
-permanently removes it from Backend.AI — do not confuse it with the **Rescan
-Images** action.
-:::
-
-To refresh the metadata of a single image that is already listed — a re-pushed
-tag, for example — click the **Rescan** action in that image's row on the
-**Images** tab.
+Backend.AI does not notice by itself that an image was pushed to a registry. As a superadmin, [rescan the registry](admin_environments.md#manage-docker-registry) in **Environments**, or all registries in [**Maintenance**](admin_maintenance.md#server-management).

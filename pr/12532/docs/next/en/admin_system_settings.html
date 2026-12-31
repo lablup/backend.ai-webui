@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Select System Settings from the admin sidebar menu to manage how the WebUI behaves for everyone on the server." />
+  <meta name="description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/admin_system_settings.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="System Settings" />
-  <meta property="og:description" content="Select System Settings from the admin sidebar menu to manage how the WebUI behaves for everyone on the server." />
+  <meta property="og:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/admin_system_settings.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="System Settings" />
-  <meta name="twitter:description" content="Select System Settings from the admin sidebar menu to manage how the WebUI behaves for everyone on the server." />
+  <meta name="twitter:description" content="Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Select System Settings from the admin sidebar menu to manage how the WebUI behaves for everyone on the server.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"System Settings","inLanguage":"en","description":"Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page.","dateModified":"2026-12-31T01:58:32.000Z","url":"https://webui.docs.backend.ai/next/en/admin_system_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_system_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_system_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_system_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -182,158 +182,654 @@
 </nav>
     <section class="chapter" id="chapter-admin_system_settings">
 <p><a id="system-settings"></a></p>
-<h1 data-bai-block="0" id="admin_system_settings-system-settings">System settings<a class="hash-link" href="#admin_system_settings-system-settings" aria-label="Direct link to System settings">#</a></h1>
-<p data-bai-block="1">Select <strong>System Settings</strong> from the admin sidebar menu to manage how the WebUI behaves for
-everyone on the server. The page has two tabs: <strong>System Settings</strong> and <strong>Configurations</strong>.</p>
-<p data-bai-block="2">On the <strong>System Settings</strong> tab, superadmins set the options the WebUI offers to every user in
-the domain, such as the available sign-in options, session creation options, and sidebar menus.
-A value you change is saved right away and applies to every user; <strong>Reset</strong> deletes every value
-saved for the domain, returning each setting to its default. <strong>JSON Config</strong> shows the current
-settings as JSON, and can export them to a file or import one.</p>
+<h1 data-bai-block="0" id="admin_system_settings-system-settings">System Settings<a class="hash-link" href="#admin_system_settings-system-settings" aria-label="Direct link to System Settings">#</a></h1>
+<p data-bai-block="1">Choose what the WebUI offers to the users of your domain: ways to log in, limits for new sessions, menus, downloads. Only superadmins can open this page. In the admin console, click <strong>System Settings</strong> in the sidebar.</p>
+<p data-bai-block="2">The page has two tabs. <strong>System Settings</strong> holds the options of the WebUI and is saved per domain. You change the values of the current domain, which is the domain of your account. To change another domain, open the WebUI address of that domain and log in with a superadmin account of that domain. Each web server accepts only the accounts of one domain. <strong>Configurations</strong> holds <a href="#server-configuration">settings of the Backend.AI server</a>.</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 52.1</figcaption></figure>
 </p>
-<p data-bai-block="4">On the <strong>Configurations</strong> tab, you can see main settings of Backend.AI server.
-Currently, it provides several controls which can change and list settings.</p>
-<p data-bai-block="5">You can change image auto install and update rule by selecting one option from
-<code>Digest</code>, <code>Tag</code>, <code>None</code>. <code>Digest</code> is kind of checksum for the image which
-verifies integrity of the image and also enhances efficiency in downloading images
-by reusing duplicated layers. <code>Tag</code> is only for developing option since it does not
-guarantee the Integrity of the image.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="6" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<p><a id="change-a-system-setting"></a></p>
+<h2 data-bai-block="4" id="admin_system_settings-change-a-setting">Change a setting<a class="hash-link" href="#admin_system_settings-change-a-setting" aria-label="Direct link to Change a setting">#</a></h2>
+<ol>
+<li data-bai-block="5">On the <strong>System Settings</strong> tab, find the setting. The search box looks in names and descriptions.</li>
+<li data-bai-block="6">Change the value. A switch or a selection is saved at once. A number or a text is saved when you press <code>Enter</code> or leave the field.</li>
+</ol>
+<p data-bai-block="7">You see the change right away. Other users of the domain get it the next time they load the page. Changes to plugins show only after the page is loaded again, for you too.</p>
+<p data-bai-block="8">If a value cannot be saved, it goes back to the previous one and a message appears.</p>
+<p data-bai-block="9">In an installation with several domains, everything that shows before login follows one domain: the one named by <code>general.apiDomainName</code> in <code>config.toml</code>. This covers the <strong>Sign-in</strong> and <strong>Plugins</strong> groups and the two settings for the user manual. The web server creates <code>config.toml</code> from its own configuration, so ask whoever runs the web server to change a value in it.</p>
+<p><a id="reset-system-settings"></a></p>
+<h2 data-bai-block="10" id="admin_system_settings-reset-settings">Reset settings<a class="hash-link" href="#admin_system_settings-reset-settings" aria-label="Direct link to Reset settings">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="7">Don&#39;t change rule selection unless you completely understand the meaning of each rule.</p>
+<p data-bai-block="12"><strong>Reset</strong> deletes every value saved for the domain. To be able to go back, export the settings first. The system announcement is kept.</p>
 </div></div>
 
 
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>Figure 52.2</figcaption></figure>
-</p>
-<p data-bai-block="9">The <strong>Configurations</strong> tab also shows which accelerator plugins are installed. The rows under <strong>Plugins</strong> and <strong>Enterprise Features</strong> are read-only: a row is checked when the manager reports the matching resource slot, which means the corresponding plugin is installed.</p>
 <ul>
-<li data-bai-block="10"><strong>Plugins</strong>: <strong>Open Source CUDA GPU support</strong>, <strong>ROCm GPU support</strong></li>
-<li data-bai-block="11"><strong>Enterprise Features</strong>: <strong>Fractional GPU</strong>, <strong>TPU</strong>, <strong>IPU</strong>, <strong>ATOM</strong>, <strong>ATOM+ Support</strong>, <strong>ATOM Max Support</strong>, <strong>Rebel100</strong>, <strong>Gaudi 2 Support</strong>, <strong>Warboy</strong>, <strong>RNGD</strong>, <strong>Hyperaccel LPU</strong>, <strong>Tenstorrent n300</strong>, <strong>Intel XPU Support</strong>, <strong>Intel Fractional XPU</strong></li>
+<li data-bai-block="13">To reset one setting, move the pointer over it, click the gear icon next to its name (<strong>Reset</strong>), and confirm.</li>
+<li data-bai-block="14">To see what differs from the defaults, select <strong>Display Only Changes</strong>.</li>
+<li data-bai-block="15">To reset everything, click <strong>Reset</strong>, type the confirmation text, and confirm.</li>
 </ul>
-<p data-bai-block="12">Backend.AI supports a wide range of AI accelerators across multiple vendors:</p>
+<p><a id="system-settings-json"></a></p>
+<h2 data-bai-block="16" id="admin_system_settings-export-or-import-settings">Export or import settings<a class="hash-link" href="#admin_system_settings-export-or-import-settings" aria-label="Direct link to Export or import settings">#</a></h2>
+<ol>
+<li data-bai-block="17">Click <strong>JSON Config</strong>. The dialog shows the current values as JSON.</li>
+<li data-bai-block="18">To keep a copy, click <strong>Export JSON</strong>. To load a file of up to 1 MB, click <strong>Import JSON</strong>.</li>
+<li data-bai-block="19">To save what the dialog shows, click <strong>Apply</strong>.</li>
+</ol>
+<p data-bai-block="20">A setting that is not in the JSON keeps its value. Entries the WebUI does not know are left out and listed. If a value is not valid, nothing is applied, and the dialog shows which one it is.</p>
+<p><a id="system-settings-reference"></a></p>
+<h2 data-bai-block="21" id="admin_system_settings-settings">Settings<a class="hash-link" href="#admin_system_settings-settings" aria-label="Direct link to Settings">#</a></h2>
+<p data-bai-block="22">&quot;Default&quot; is the value while nothing is saved.</p>
+<p><a id="system-settings-sign-in"></a></p>
+<h3 data-bai-block="23" id="admin_system_settings-sign-in">Sign-in<a class="hash-link" href="#admin_system_settings-sign-in" aria-label="Direct link to Sign-in">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="24">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="25">
+<td><strong>Automatic sign-out</strong></td>
+<td>Users who close the last WebUI tab have to log in again. Reloading the page does not log them out.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="26">
+<td><strong>API key sign-in</strong></td>
+<td>Adds a choice between <strong>Session</strong> and <strong>API</strong> to the login form. <strong>API</strong> stays unavailable while <code>general.apiEndpoint</code> is set in <code>config.toml</code>.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>Password reset</strong></td>
+<td>Adds a link to the login form that sends a password change email. Needs a manager plugin.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>Auto-approve sign-ups</strong></td>
+<td>On: anyone can sign up. Off: signing up needs an invitation token. The sign-up link itself is turned on with <code>general.signupSupport</code> in <code>config.toml</code>.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>Account switch on SSO sign-in to an external service</strong></td>
+<td>When users confirm logging in to another service with their Backend.AI account, they can choose a different account.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>SSO sign-in</strong></td>
+<td>Shows the SSO buttons on the login form. Needs a manager plugin; for OpenID, see <a href="#set-up-openid-connect">how to set it up</a>.</td>
+<td>SAML, OpenID</td>
+<td>None</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>SSO OpenID button label</strong></td>
+<td>The name in the button &quot;Login with …&quot;.</td>
+<td>Text</td>
+<td>Empty: &quot;OpenID&quot;</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-session"></a></p>
+<h3 data-bai-block="32" id="admin_system_settings-session-settings">Session settings<a class="hash-link" href="#admin_system_settings-session-settings" aria-label="Direct link to Session settings">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="33">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="34">
+<td><strong>Default session image</strong></td>
+<td>The image selected when the session launcher opens.</td>
+<td>Image name</td>
+<td>Empty: the first image in the list</td>
+</tr>
+<tr data-bai-block="35">
+<td><strong>Custom image</strong></td>
+<td>Adds a field where users type an image name.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="36">
+<td><strong>Custom resource allocation</strong></td>
+<td>Off: users can choose <a href="./admin_environments.html#manage-resource-preset">resource presets</a> only.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+<tr data-bai-block="37">
+<td><strong>Enable container commit</strong></td>
+<td>Owners can save a running session as an image.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="38">
+<td><strong>Maximum preopen ports</strong></td>
+<td>The number of preopen ports a session can have. With 0, the launcher accepts none.</td>
+<td>0 to 100</td>
+<td>10</td>
+</tr>
+<tr data-bai-block="39">
+<td><strong>Maximum CPU cores per session</strong></td>
+<td>The upper end of the CPU field.</td>
+<td>Whole number, 1 or more</td>
+<td>64</td>
+</tr>
+<tr data-bai-block="40">
+<td><strong>Maximum memory per session</strong></td>
+<td>The upper end of the memory field.</td>
+<td>1 GiB to 300 PiB</td>
+<td>64 GiB</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>Maximum shared memory per session</strong></td>
+<td>The upper end of the shared memory field.</td>
+<td>A size, or <strong>Unlimited</strong></td>
+<td><strong>Unlimited</strong></td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>Maximum CUDA GPUs per session</strong></td>
+<td>The upper end of the CUDA GPU field. It also applies to accelerators that have no setting of their own.</td>
+<td>Whole number</td>
+<td>16</td>
+</tr>
+<tr data-bai-block="43">
+<td><strong>Maximum fGPUs per session</strong></td>
+<td>The same for fractional GPUs.</td>
+<td>Number, decimals allowed</td>
+<td>16</td>
+</tr>
+<tr data-bai-block="44">
+<td><strong>Maximum ROCm GPUs per session</strong></td>
+<td>The same for ROCm GPUs.</td>
+<td>Whole number</td>
+<td>10</td>
+</tr>
+<tr data-bai-block="45">
+<td><strong>Maximum TPUs per session</strong>, <strong>Maximum IPUs per session</strong>, <strong>Maximum ATOM devices per session</strong>, <strong>Maximum ATOM+ devices per session</strong>, <strong>Maximum Gaudi 2 devices per session</strong>, <strong>Maximum Warboy devices per session</strong>, <strong>Maximum RNGD devices per session</strong></td>
+<td>The same for each accelerator.</td>
+<td>Whole number</td>
+<td>8</td>
+</tr>
+<tr data-bai-block="46">
+<td><strong>Maximum Hyperaccel LPU devices per session</strong></td>
+<td>The same for Hyperaccel LPU.</td>
+<td>Whole number</td>
+<td>Empty: the CUDA GPU maximum</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>Show non-installed images</strong></td>
+<td>Lists every registered image, not only those installed on an agent.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+</tbody></table>
+<p data-bai-block="48">The maximums limit the fields in the WebUI. Keypair, project and resource group limits apply as well, and the lowest one counts.</p>
+<p data-bai-block="49">For an accelerator, enter 1 or more. With 0, the limit is 8. To keep users from an accelerator, use a <a href="./admin_resource_policies.html#manage-resource-policy">resource policy</a>.</p>
+<p><a id="system-settings-app-launcher"></a></p>
+<h3 data-bai-block="50" id="admin_system_settings-app-launcher">App launcher<a class="hash-link" href="#admin_system_settings-app-launcher" aria-label="Direct link to App launcher">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="51">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="52">
+<td><strong>Public app access</strong></td>
+<td>Adds <strong>Open app to public</strong> to the app launcher, with a field for allowed client IP addresses. The desktop app does not show it.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="53">
+<td><strong>Preferred port</strong></td>
+<td>Adds <strong>Try preferred port</strong> to the app launcher.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="54">
+<td><strong>Show TCP apps</strong></td>
+<td>Lists TCP apps such as SSH/SFTP. The desktop app always lists them.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-images"></a></p>
+<h3 data-bai-block="55" id="admin_system_settings-images">Images<a class="hash-link" href="#admin_system_settings-images" aria-label="Direct link to Images">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><strong>Default import environment</strong></td>
+<td>The image for notebooks, repositories and Hugging Face models that users import.</td>
+<td>Image name</td>
+<td><code>cr.backend.ai/multiarch/python:3.9-ubuntu20.04</code></td>
+</tr>
+<tr data-bai-block="58">
+<td><strong>System SSH image</strong></td>
+<td>The image of the SFTP session that a storage folder opens.</td>
+<td>Image name</td>
+<td>Empty: the first installed system image</td>
+</tr>
+<tr data-bai-block="59">
+<td><strong>Default file browser image</strong></td>
+<td>The image of the file browser session that a storage folder opens.</td>
+<td>Image name</td>
+<td>Empty: the first installed image with a file browser</td>
+</tr>
+</tbody></table>
+<p data-bai-block="60">If the setting is empty and no suitable image is installed, the SFTP button or the file browser button of the folder is disabled.</p>
+<p><a id="system-settings-data"></a></p>
+<h3 data-bai-block="61" id="admin_system_settings-data">Data<a class="hash-link" href="#admin_system_settings-data" aria-label="Direct link to Data">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="62">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="63">
+<td><strong>Show file sizes in the folder explorer</strong></td>
+<td>Shows the size of folders. File sizes always show.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="64">
+<td><strong>Enable model folders</strong></td>
+<td>Offers <strong>Models</strong> in the folder type filter and the usage mode when a repository is imported.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+<tr data-bai-block="65">
+<td><strong>Single upload file size</strong></td>
+<td>A selection that holds a larger file is not uploaded.</td>
+<td>1 MiB to 100 GiB, or <strong>Use the server limit</strong></td>
+<td><strong>Use the server limit</strong></td>
+</tr>
+<tr data-bai-block="66">
+<td><strong>Upload chunk size</strong></td>
+<td>The size of the pieces a file is sent in. <strong>Automatic</strong> uses 15 to 200 MiB, more for larger files.</td>
+<td>1 MiB to 1 GiB, or <strong>Automatic</strong></td>
+<td><strong>Automatic</strong></td>
+</tr>
+</tbody></table>
+<p data-bai-block="67">The server limit is the maximum upload size of the storage proxy, 100 GiB unless it was changed.</p>
+<p><a id="system-settings-deployments"></a></p>
+<h3 data-bai-block="68" id="admin_system_settings-deployments">Deployments<a class="hash-link" href="#admin_system_settings-deployments" aria-label="Direct link to Deployments">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="69">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="70">
+<td><strong>Custom model definition file path</strong></td>
+<td>Shows <strong>Model Definition File Path</strong> when a revision is added. Off: the server&#39;s default path is used.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-menu"></a></p>
+<h3 data-bai-block="71" id="admin_system_settings-menu">Menu<a class="hash-link" href="#admin_system_settings-menu" aria-label="Direct link to Menu">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="72">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="73">
+<td><strong>Hide menus</strong></td>
+<td>Removes the selected menus and blocks their pages, for every role. Dashboard panels that belong to them disappear too.</td>
+<td>Menus of users, project admins and admins</td>
+<td>None</td>
+</tr>
+<tr data-bai-block="74">
+<td><strong>Disable menus</strong></td>
+<td>The selected menus stay visible but cannot be clicked. The pages still open by their address. Dashboard panels that belong to these menus disappear.</td>
+<td>The same menus</td>
+<td>None</td>
+</tr>
+<tr data-bai-block="75">
+<td><strong>Hide agents</strong></td>
+<td>Removes the <strong>Agent Summary</strong> menu and the choice of an agent for a new session. Users who are not superadmins no longer see agents in the session list and on the dashboard.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+<tr data-bai-block="76">
+<td><strong>Show agent network usage</strong></td>
+<td>Shows network traffic in the agent list and in agent details.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+<tr data-bai-block="77">
+<td><strong>Enable Reservoir</strong></td>
+<td>Shows the <strong>Reservoir</strong> menu to superadmins.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="78">
+<td><strong>FastTrack URL</strong></td>
+<td>Shows a <strong>FastTrack</strong> menu that opens this address in a new tab.</td>
+<td>URL</td>
+<td>Empty: no menu</td>
+</tr>
+<tr data-bai-block="79">
+<td><strong>User manual URL</strong></td>
+<td>The site the help button opens. An empty field hides the button.</td>
+<td>URL</td>
+<td><code>https://webui.docs.backend.ai</code></td>
+</tr>
+<tr data-bai-block="80">
+<td><strong>Open the address as entered</strong></td>
+<td>On: the help button always opens exactly the address above, for example a PDF. <strong>WebUI Assistant</strong> then cannot use the manual.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="81">
+<td><strong>Hide links to external sites</strong></td>
+<td>Removes the <strong>Docs</strong> links next to runtime parameters.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+</tbody></table>
+<p data-bai-block="82"><strong>System Settings</strong> is not in the list of menus, so you cannot lock yourself out. If you hide <strong>Configurations</strong>, that tab disappears from this page.</p>
+<p data-bai-block="83">A copy of the manual on your own server needs the same layout as the original, <code>&lt;address&gt;/&lt;version&gt;/&lt;language&gt;/</code>. If the address is not a valid <code>http</code> or <code>https</code> URL, or if it contains a user name or password, the help button opens the original manual.</p>
+<p><a id="system-settings-downloads"></a></p>
+<h3 data-bai-block="84" id="admin_system_settings-downloads">Downloads<a class="hash-link" href="#admin_system_settings-downloads" aria-label="Direct link to Downloads">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="85">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="86">
+<td><strong>Show desktop app downloads</strong></td>
+<td>Shows the desktop app in <strong>Downloads</strong> in the user menu.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+<tr data-bai-block="87">
+<td><strong>Desktop app download URL</strong></td>
+<td>Where the desktop app files are.</td>
+<td>URL</td>
+<td>The WebUI releases on GitHub</td>
+</tr>
+<tr data-bai-block="88">
+<td><strong>Show CLI downloads</strong></td>
+<td>Shows the command-line client in <strong>Downloads</strong>.</td>
+<td>On, off</td>
+<td>On</td>
+</tr>
+<tr data-bai-block="89">
+<td><strong>CLI download URL</strong></td>
+<td>Where the command-line client files are.</td>
+<td>URL</td>
+<td>The latest Backend.AI release on GitHub</td>
+</tr>
+</tbody></table>
+<p data-bai-block="90">If both are off, <strong>Downloads</strong> leaves the user menu. To go back to GitHub after entering an address, <a href="#reset-system-settings">reset the setting</a>. If you only empty the field, no address is set.</p>
+<p data-bai-block="91">Files on your own server need these names under the address:</p>
 <ul>
-<li data-bai-block="13"><strong>NVIDIA</strong><ul>
-<li data-bai-block="14">Spark (GB10)</li>
-<li data-bai-block="15">Blackwell (B300, B200, RTX PRO 6000, etc.)</li>
-<li data-bai-block="16">Hopper (H200, H100 NVL, etc.)</li>
-<li data-bai-block="17">Grace Superchip (GB300, GB200, GH200, etc.)</li>
-<li data-bai-block="18">Turing (Titan RTX, RTX 8000, T4)</li>
-<li data-bai-block="19">Ampere (A100, A40, A10, etc.)</li>
-<li data-bai-block="20">Ada Lovelace (L40S, L4)</li>
-<li data-bai-block="21">Jetson (TX, Xavier, Orin, Thor, etc.)</li>
+<li data-bai-block="92">Desktop app: <code>/v&lt;version&gt;/backend.ai-desktop-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.&lt;extension&gt;</code>. <code>&lt;version&gt;</code> is the version of the WebUI, <code>&lt;os&gt;</code> is <code>linux</code>, <code>macos</code> or <code>win</code>, and <code>&lt;arch&gt;</code> is <code>arm64</code> or <code>x64</code>. <code>&lt;extension&gt;</code> is <code>dmg</code> for macOS and <code>zip</code> for the others.</li>
+<li data-bai-block="93">Command-line client: <code>/backendai-client-&lt;os&gt;-&lt;arch&gt;</code>, for <code>linux-x86_64</code>, <code>linux-aarch64</code> and <code>macos-aarch64</code>.</li>
 </ul>
-</li>
-<li data-bai-block="22"><strong>Intel</strong><ul>
-<li data-bai-block="23">Gaudi 3</li>
-<li data-bai-block="24">Gaudi 2</li>
-<li data-bai-block="25">Gaudi 1</li>
-<li data-bai-block="26">Arc</li>
-</ul>
-</li>
-<li data-bai-block="27"><strong>AMD</strong><ul>
-<li data-bai-block="28">Instinct MI Series (including MI300X)</li>
-<li data-bai-block="29">MI300A</li>
-<li data-bai-block="30">MI250</li>
-</ul>
-</li>
-<li data-bai-block="31"><strong>Rebellions</strong><ul>
-<li data-bai-block="32">ATOM Max</li>
-<li data-bai-block="33">ATOM+</li>
-<li data-bai-block="34">REBEL</li>
-</ul>
-</li>
-<li data-bai-block="35"><strong>FuriosaAI</strong><ul>
-<li data-bai-block="36">RNGD</li>
-</ul>
-</li>
-<li data-bai-block="37"><strong>Tenstorrent</strong><ul>
-<li data-bai-block="38">Wormhole n150s</li>
-<li data-bai-block="39">Wormhole n300s</li>
-</ul>
-</li>
-<li data-bai-block="40"><strong>Google</strong><ul>
-<li data-bai-block="41">TPU v7 (Ironwood)</li>
-<li data-bai-block="42">Coral TPU v5p</li>
-<li data-bai-block="43">Coral TPU v5e</li>
-<li data-bai-block="44">TPU v4</li>
-</ul>
-</li>
-<li data-bai-block="45"><strong>Graphcore</strong><ul>
-<li data-bai-block="46">C600 IPU</li>
-<li data-bai-block="47">Bow IPU</li>
-</ul>
-</li>
-<li data-bai-block="48"><strong>HyperAccel</strong><ul>
-<li data-bai-block="49">LPU</li>
-</ul>
-</li>
-<li data-bai-block="50"><strong>Groq</strong><ul>
-<li data-bai-block="51">LPU</li>
-</ul>
-</li>
-<li data-bai-block="52"><strong>Cerebras</strong><ul>
-<li data-bai-block="53">WSE-3</li>
-</ul>
-</li>
-</ul>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 52.3</figcaption></figure>
+<p><a id="system-settings-account"></a></p>
+<h3 data-bai-block="94" id="admin_system_settings-account">Account<a class="hash-link" href="#admin_system_settings-account" aria-label="Direct link to Account">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="95">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="96">
+<td><strong>Mask user information</strong></td>
+<td>Hides the logged-in user&#39;s own name and email address except the first two characters and the mail domain. Other people&#39;s names in admin lists stay readable.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="97">
+<td><strong>Leaving the service</strong></td>
+<td>Shows <strong>Leave Service</strong> at the bottom of the sidebar. Needs a manager plugin.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="98">
+<td><strong>Theme customization</strong></td>
+<td>Users can choose a <strong>Theme</strong> in their settings, if the installed theme offers more than one. Light and dark mode are always available.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+<tr data-bai-block="99">
+<td><strong>Enable login session extension</strong></td>
+<td>Shows the time left until logout in the top bar, with a button to extend it, if the server supports it.</td>
+<td>On, off</td>
+<td>Off</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-diagnostics"></a></p>
+<h3 data-bai-block="100" id="admin_system_settings-diagnostics">Diagnostics<a class="hash-link" href="#admin_system_settings-diagnostics" aria-label="Direct link to Diagnostics">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="101">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="102">
+<td><strong>Storage usage warning threshold</strong></td>
+<td>From this usage on, <a href="./admin_diagnostics.html#diagnostics"><strong>Diagnostics</strong></a> warns about a storage volume.</td>
+<td>0 to 100 %</td>
+<td>90 %</td>
+</tr>
+</tbody></table>
+<p><a id="system-settings-plugins"></a></p>
+<h3 data-bai-block="103" id="admin_system_settings-plugins">Plugins<a class="hash-link" href="#admin_system_settings-plugins" aria-label="Direct link to Plugins">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="104">
+<th>Setting</th>
+<th>What it does</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="105">
+<td><strong>Login plugin path</strong></td>
+<td>A plugin for the login page.</td>
+<td>One path</td>
+<td>Empty</td>
+</tr>
+<tr data-bai-block="106">
+<td><strong>Page plugin paths</strong></td>
+<td>Plugins that add pages to the menu.</td>
+<td>Paths, separated by commas</td>
+<td>Empty</td>
+</tr>
+</tbody></table>
+<p data-bai-block="107">The WebUI loads a plugin from <code>&lt;WebUI address&gt;/dist/plugins/&lt;path&gt;.js</code>. This is a web address, not a folder at the root of the server&#39;s disk. Enter only the path, without <code>.js</code>. Letters, digits, <code>-</code> and <code>_</code> are allowed, and <code>/</code> between folders. A path that breaks this rule is marked and not saved.</p>
+<p><a id="system-announcement"></a></p>
+<h2 data-bai-block="108" id="admin_system_settings-publish-an-announcement">Publish an announcement<a class="hash-link" href="#admin_system_settings-publish-an-announcement" aria-label="Direct link to Publish an announcement">#</a></h2>
+<p data-bai-block="109">An announcement is a banner at the top of every page, for example about planned maintenance. Every user of the domain sees it.</p>
+<ol>
+<li data-bai-block="110">On the <strong>System Settings</strong> tab, go to <strong>System announcement</strong> and click <strong>Edit Announcement</strong>. If a banner is already published, you can also edit it from the banner.</li>
+<li data-bai-block="111">In <strong>Title</strong>, enter one line of plain text. The banner always shows it.</li>
+<li data-bai-block="112">If you need more text, write it in <strong>Message</strong> in Markdown. Readers see it when they expand the banner. <strong>Preview</strong> shows the result as you type.</li>
+<li data-bai-block="113">Click <strong>Publish</strong>. Other users see the banner after they reload the page.</li>
+</ol>
+<p><figure data-bai-block="114" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>Figure 52.2</figcaption></figure>
 </p>
-<p data-bai-block="55">The <strong>SSO Providers</strong> section configures the manager&#39;s SSO plugins. Click <strong>Config</strong> on
-<strong>OpenID Connect</strong> to set up sign-in through an OpenID Connect identity provider such as
-Keycloak, Microsoft Entra ID, or Okta: the provider&#39;s discovery URL or its individual
-endpoints, the client credentials, the WebUI address users return to after signing in, the
-token signing secret, and a provider group mapping that assigns signed-in users to a domain
-and project. The sign-in buttons shown on the login page are set separately on the
-<strong>System Settings</strong> tab.</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 52.4</figcaption></figure>
+<p data-bai-block="115">To prepare a text without showing it, open the menu next to <strong>Publish</strong> and click <strong>Save as Draft</strong>. If the announcement was already published, this takes the banner down.</p>
+<p data-bai-block="116">To remove the announcement, click <strong>Delete</strong> and confirm. A reader who closes the banner does not see it again until they open a new browser tab or you change the announcement.</p>
+<p><a id="server-configuration"></a></p>
+<h2 data-bai-block="117" id="admin_system_settings-change-server-settings">Change server settings<a class="hash-link" href="#admin_system_settings-change-server-settings" aria-label="Direct link to Change server settings">#</a></h2>
+<p data-bai-block="118">The <strong>Configurations</strong> tab applies to the whole Backend.AI server, not to one domain.</p>
+<p><a id="image-update-rule"></a></p>
+<h3 data-bai-block="119" id="admin_system_settings-choose-when-agents-download-images">Choose when agents download images<a class="hash-link" href="#admin_system_settings-choose-when-agents-download-images" aria-label="Direct link to Choose when agents download images">#</a></h3>
+<p data-bai-block="120">In <strong>Image auto install / update rule</strong>, select when an agent downloads the image of a session that is about to start.</p>
+<table>
+<thead>
+<tr data-bai-block="121">
+<th>Value</th>
+<th>The agent downloads the image</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="122">
+<td><strong>Digest</strong> (default)</td>
+<td>If it is missing, or if it differs from the registered one.</td>
+</tr>
+<tr data-bai-block="123">
+<td><strong>Tag</strong></td>
+<td>Only if no image with that name is there. An image that changed under the same name is not updated.</td>
+</tr>
+<tr data-bai-block="124">
+<td><strong>None</strong></td>
+<td>Never. If the image is missing, the session does not start.</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="125" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>Figure 52.3</figcaption></figure>
 </p>
-<p data-bai-block="57">When a user launches a multi-node cluster session, Backend.AI will dynamically create an overlay network to support
-private inter-node communication. Admins can set the value of the Maximum
-Transmission Unit (MTU) for the overlay network, if it is certain that the value
-will enhance the network speed.</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 52.5</figcaption></figure>
+<p><a id="overlay-network-mtu"></a></p>
+<h3 data-bai-block="126" id="admin_system_settings-set-the-mtu-of-the-overlay-network">Set the MTU of the overlay network<a class="hash-link" href="#admin_system_settings-set-the-mtu-of-the-overlay-network" aria-label="Direct link to Set the MTU of the overlay network">#</a></h3>
+<p data-bai-block="127">Sessions on several nodes talk to each other over an overlay network. See <a href="./cluster_session.html#backendai-cluster-compute-session">cluster sessions</a>. Change the MTU only if you know the value your network supports.</p>
+<ol>
+<li data-bai-block="128">Next to <strong>Overlay Network</strong>, click <strong>Config</strong>.</li>
+<li data-bai-block="129">Enter the <strong>MTU</strong>, up to 15000, or select <strong>Unset</strong> to leave it to the server.</li>
+<li data-bai-block="130">Click <strong>Save</strong>.</li>
+</ol>
+<p><figure data-bai-block="131" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 52.4</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="59" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="60">For more information about Backend.AI Cluster session, please refer to
-<a href="./cluster_session.html#backendai-cluster-compute-session">Backend.AI Cluster Compute Session</a> section.</p>
-</div></div>
-
-
-<p data-bai-block="61">You can edit the configuration per job scheduler by clicking the Scheduler&#39;s config button.
-The values in the scheduler setting are the defaults to use when there is no scheduler
-setting in each <a href="./admin_resources.html#scheduling-methods">resource group</a>. If there is a resource
-group-specific setting, this value will be ignored.</p>
-<p data-bai-block="62">Currently supported scheduling methods include <code>FIFO</code>, <code>LIFO</code>, <code>DRF</code>, and <code>Fair Share</code>.
-Each method of scheduling is exactly the same as the <a href="./admin_resources.html#scheduling-methods">scheduling methods</a> above.
-Scheduler options include session creation retries. Session creation retries refers to the number
-of retries to create a session if it fails. If the session cannot be created within the trials,
-the request will be ignored and Backend.AI will process the next request. Currently, changes are
-only possible when the scheduler is FIFO.</p>
-<p><figure data-bai-block="63" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 52.6</figcaption></figure>
+<p><a id="scheduler-default-options"></a></p>
+<h3 data-bai-block="132" id="admin_system_settings-session-creation-retries">Session creation retries<a class="hash-link" href="#admin_system_settings-session-creation-retries" aria-label="Direct link to Session creation retries">#</a></h3>
+<p data-bai-block="133">This dialog saves a number of retries for each scheduler. The server keeps the number but does not use it to decide when a session is tried again. The number that counts is set in <strong>Default Session Options</strong> &gt; <strong>Handler Options</strong> of the <a href="./admin_resources.html#manage-resource-group">resource group</a>. After that many failed tries, a waiting session gets a lower priority, so that it does not block the others. A new resource group starts with 5. If the field is empty (<strong>Unlimited</strong>), the number of tries has no limit and the priority stays the same.</p>
+<ol>
+<li data-bai-block="134">Next to <strong>Scheduler</strong>, click <strong>Config</strong>.</li>
+<li data-bai-block="135">Select the scheduler: <strong>FIFO</strong>, <strong>LIFO</strong>, <strong>DRF</strong> or <strong>Fair Share</strong>. This does not change which scheduler a resource group uses.</li>
+<li data-bai-block="136">In <strong>Session creation retries</strong>, enter a number, or select <strong>Unset</strong> to remove the value. For schedulers other than <strong>FIFO</strong>, only <strong>Unset</strong> can be saved.</li>
+<li data-bai-block="137">Click <strong>Save</strong>.</li>
+</ol>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 52.5</figcaption></figure>
 </p>
-<div class="admonition admonition-note">
-<div data-bai-block="64" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="65">We will continue to add broader range of setting controls.</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="66" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="67">System settings are default settings. If resource group has certain value,
-then it overrides configured value in system settings.</p>
-</div></div>
-
+<p><a id="set-up-openid-connect"></a></p>
+<h3 data-bai-block="139" id="admin_system_settings-set-up-login-with-openid-connect">Set up login with OpenID Connect<a class="hash-link" href="#admin_system_settings-set-up-login-with-openid-connect" aria-label="Direct link to Set up login with OpenID Connect">#</a></h3>
+<p data-bai-block="140">Users can log in through an identity provider such as Keycloak, Microsoft Entra ID or Okta. The OpenID Connect plugin must be installed and enabled on the manager. If you do not know whether it is, ask whoever runs the manager.</p>
+<ol>
+<li data-bai-block="141">At your provider, register <code>&lt;WebUI address&gt;/func/openid/redirect</code> as a redirect URI. Have the provider include the <code>groups</code> claim in the ID token.</li>
+<li data-bai-block="142">Under <strong>SSO Providers</strong>, next to <strong>OpenID Connect</strong>, click <strong>Config</strong>.</li>
+<li data-bai-block="143">In <strong>Discovery URL (well-known)</strong>, enter the complete discovery address of your provider, for example <code>https://&lt;provider&gt;/.well-known/openid-configuration</code>. Without it, fill in the issuer and the endpoints below.</li>
+<li data-bai-block="144">Enter the <strong>Client ID</strong> and choose the <strong>Client Authentication</strong>: a client secret, or a private key with its certificate.</li>
+<li data-bai-block="145">In <strong>WebUI Address</strong>, enter the address users return to after they log in.</li>
+<li data-bai-block="146">In <strong>Allowed Redirect Hosts</strong>, list the hosts users may return to besides the one in <strong>WebUI Address</strong>. Register <code>/func/openid/redirect</code> on each of these hosts at your provider too. If the field is empty, any host is accepted. To accept only the host in <strong>WebUI Address</strong>, enter that host here.</li>
+<li data-bai-block="147">Enter a <strong>Token Signing Secret</strong>: a long random text that you make up. It signs the token the manager issues after the login.</li>
+<li data-bai-block="148">In <strong>Provider Group Mapping</strong>, assign each provider group to a domain and a project. The first row that matches a user counts. A user who is in none of the groups cannot log in with OpenID Connect.</li>
+<li data-bai-block="149">Click <strong>Save</strong>.</li>
+<li data-bai-block="150">Restart the manager. This is needed after the first setup and after a change of the provider&#39;s endpoints.</li>
+<li data-bai-block="151">On the <strong>System Settings</strong> tab, select <strong>OpenID</strong> in <strong>SSO sign-in</strong>. This shows the button on the login page.</li>
+</ol>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/openid_connect_setting_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2000" height="1980" /><figcaption>Figure 52.6</figcaption></figure>
+</p>
+<p><a id="installed-accelerator-plugins"></a></p>
+<h3 data-bai-block="153" id="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported<a class="hash-link" href="#admin_system_settings-check-which-accelerators-are-supported" aria-label="Direct link to Check which accelerators are supported">#</a></h3>
+<p data-bai-block="154"><strong>Plugins</strong> and <strong>Enterprise Features</strong> list the kinds of accelerators the WebUI knows. A row is checked when the manager reports that accelerator, which means its plugin is installed. You cannot change these rows here.</p>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="3514" /><figcaption>Figure 52.7</figcaption></figure>
+</p>
+<p data-bai-block="156">Backend.AI supports accelerators from these vendors:</p>
+<ul>
+<li data-bai-block="157"><strong>NVIDIA</strong><ul>
+<li data-bai-block="158">Spark (GB10)</li>
+<li data-bai-block="159">Blackwell (B300, B200, RTX PRO 6000, etc.)</li>
+<li data-bai-block="160">Hopper (H200, H100 NVL, etc.)</li>
+<li data-bai-block="161">Grace Superchip (GB300, GB200, GH200, etc.)</li>
+<li data-bai-block="162">Turing (Titan RTX, RTX 8000, T4)</li>
+<li data-bai-block="163">Ampere (A100, A40, A10, etc.)</li>
+<li data-bai-block="164">Ada Lovelace (L40S, L4)</li>
+<li data-bai-block="165">Jetson (TX, Xavier, Orin, Thor, etc.)</li>
+</ul>
+</li>
+<li data-bai-block="166"><strong>Intel</strong><ul>
+<li data-bai-block="167">Gaudi 3</li>
+<li data-bai-block="168">Gaudi 2</li>
+<li data-bai-block="169">Gaudi 1</li>
+<li data-bai-block="170">Arc</li>
+</ul>
+</li>
+<li data-bai-block="171"><strong>AMD</strong><ul>
+<li data-bai-block="172">Instinct MI Series (including MI300X)</li>
+<li data-bai-block="173">MI300A</li>
+<li data-bai-block="174">MI250</li>
+</ul>
+</li>
+<li data-bai-block="175"><strong>Rebellions</strong><ul>
+<li data-bai-block="176">ATOM Max</li>
+<li data-bai-block="177">ATOM+</li>
+<li data-bai-block="178">REBEL</li>
+</ul>
+</li>
+<li data-bai-block="179"><strong>FuriosaAI</strong><ul>
+<li data-bai-block="180">RNGD</li>
+</ul>
+</li>
+<li data-bai-block="181"><strong>Tenstorrent</strong><ul>
+<li data-bai-block="182">Wormhole n150s</li>
+<li data-bai-block="183">Wormhole n300s</li>
+</ul>
+</li>
+<li data-bai-block="184"><strong>Google</strong><ul>
+<li data-bai-block="185">TPU v7 (Ironwood)</li>
+<li data-bai-block="186">Coral TPU v5p</li>
+<li data-bai-block="187">Coral TPU v5e</li>
+<li data-bai-block="188">TPU v4</li>
+</ul>
+</li>
+<li data-bai-block="189"><strong>Graphcore</strong><ul>
+<li data-bai-block="190">C600 IPU</li>
+<li data-bai-block="191">Bow IPU</li>
+</ul>
+</li>
+<li data-bai-block="192"><strong>HyperAccel</strong><ul>
+<li data-bai-block="193">LPU</li>
+</ul>
+</li>
+<li data-bai-block="194"><strong>Groq</strong><ul>
+<li data-bai-block="195">LPU</li>
+</ul>
+</li>
+<li data-bai-block="196"><strong>Cerebras</strong><ul>
+<li data-bai-block="197">WSE-3</li>
+</ul>
+</li>
+</ul>
 
 </section>
     <div class="page-footer">
@@ -354,10 +850,33 @@ then it overrides configured value in system settings.</p>
     </div>
     
   </main>
-  <aside class="doc-toc" aria-labelledby="doc-toc-heading" data-empty="true">
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
-  <ul class="doc-toc__list"></ul>
-  
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-change-a-setting" data-toc-target="admin_system_settings-change-a-setting">Change a setting</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-reset-settings" data-toc-target="admin_system_settings-reset-settings">Reset settings</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-export-or-import-settings" data-toc-target="admin_system_settings-export-or-import-settings">Export or import settings</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-settings" data-toc-target="admin_system_settings-settings">Settings</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-sign-in" data-toc-target="admin_system_settings-sign-in">Sign-in</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-session-settings" data-toc-target="admin_system_settings-session-settings">Session settings</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-app-launcher" data-toc-target="admin_system_settings-app-launcher">App launcher</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-images" data-toc-target="admin_system_settings-images">Images</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-data" data-toc-target="admin_system_settings-data">Data</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-deployments" data-toc-target="admin_system_settings-deployments">Deployments</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-menu" data-toc-target="admin_system_settings-menu">Menu</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-downloads" data-toc-target="admin_system_settings-downloads">Downloads</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-account" data-toc-target="admin_system_settings-account">Account</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-diagnostics" data-toc-target="admin_system_settings-diagnostics">Diagnostics</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-plugins" data-toc-target="admin_system_settings-plugins">Plugins</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-publish-an-announcement" data-toc-target="admin_system_settings-publish-an-announcement">Publish an announcement</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_system_settings-change-server-settings" data-toc-target="admin_system_settings-change-server-settings">Change server settings</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-choose-when-agents-download-images" data-toc-target="admin_system_settings-choose-when-agents-download-images">Choose when agents download images</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-set-the-mtu-of-the-overlay-network" data-toc-target="admin_system_settings-set-the-mtu-of-the-overlay-network">Set the MTU of the overlay network</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-session-creation-retries" data-toc-target="admin_system_settings-session-creation-retries">Session creation retries</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-set-up-login-with-openid-connect" data-toc-target="admin_system_settings-set-up-login-with-openid-connect">Set up login with OpenID Connect</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_system_settings-check-which-accelerators-are-supported" data-toc-target="admin_system_settings-check-which-accelerators-are-supported">Check which accelerators are supported</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
     <div class="doc-toc__heading">Get help</div>
     <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_system_settings/admin_system_settings.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>

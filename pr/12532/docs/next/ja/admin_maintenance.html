@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>メンテナンス - Backend.AI WebUI User Guide - 日本語</title>
+  <title>補修(メンテナンス) - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで目的の項目を素早く絞り込めます。" />
+  <meta name="description" content="使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_maintenance.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="メンテナンス" />
-  <meta property="og:description" content="補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで目的の項目を素早く絞り込めます。" />
+  <meta property="og:title" content="補修(メンテナンス)" />
+  <meta property="og:description" content="使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_maintenance.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="メンテナンス" />
-  <meta name="twitter:description" content="補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで目的の項目を素早く絞り込めます。" />
+  <meta name="twitter:title" content="補修(メンテナンス)" />
+  <meta name="twitter:description" content="使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"メンテナンス","inLanguage":"ja","description":"補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで目的の項目を素早く絞り込めます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"補修(メンテナンス)","inLanguage":"ja","description":"使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで補修(メンテナンス) をクリックします。このページの操作は、すべてサーバー全体に適用されます。","dateModified":"2026-12-31T01:58:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_maintenance.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_maintenance.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_maintenance.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_maintenance.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,7 +155,7 @@
     <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
       <li><a class="doc-tree__link" href="./admin_resources.html">エージェントとリソースグループ</a></li>
       <li><a class="doc-tree__link" href="./admin_storage.html">ストレージホストとクォータ</a></li>
-      <li><a class="doc-tree__link" href="./admin_maintenance.html" aria-current="page">メンテナンス</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html" aria-current="page">補修(メンテナンス)</a></li>
       <li><a class="doc-tree__link" href="./admin_diagnostics.html">診断とシステム情報</a></li>
     </ul>
     <p class="doc-tree__heading" id="doc-tree-group-3">システム</p>
@@ -177,81 +177,153 @@
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">管理</a></li>
     <li class="breadcrumb__item breadcrumb__item--category">インフラ</li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">メンテナンス</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">補修(メンテナンス)</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-admin_maintenance">
-<h1 data-bai-block="0" id="admin_maintenance-メンテナンス">メンテナンス<a class="hash-link" href="#admin_maintenance-メンテナンス" aria-label="Direct link to メンテナンス">#</a></h1>
-<p><a id="server-management"></a></p>
-<h2 data-bai-block="1" id="admin_maintenance-サーバー管理">サーバー管理<a class="hash-link" href="#admin_maintenance-サーバー管理" aria-label="Direct link to サーバー管理">#</a></h2>
-<p data-bai-block="2">補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで目的の項目を素早く絞り込めます。</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 48.1</figcaption></figure>
+<h1 data-bai-block="0" id="admin_maintenance-補修メンテナンス">補修(メンテナンス)<a class="hash-link" href="#admin_maintenance-補修メンテナンス" aria-label="Direct link to 補修(メンテナンス)">#</a></h1>
+<p data-bai-block="1">使用量の数値を直し、イメージの一覧を更新し、古いデータとクライアントのIPアドレスをどのように残すかを設定します。このページを開けるのは、スーパー管理者だけです。管理者コンソールのサイドバーで<strong>補修(メンテナンス)</strong> をクリックします。このページの操作は、すべてサーバー全体に適用されます。</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 48.1</figcaption></figure>
 </p>
-<p data-bai-block="4"><strong>修正</strong></p>
-<ul>
-<li data-bai-block="5"><strong>使用状況データベースを現在の状態と照合する</strong>: ネットワーク接続が不安定な場合やDockerデーモンのコンテナ管理に問題がある場合、Backend.AIが占有しているリソースとコンテナが実際に使用しているリソースが一致しないことがあります。その場合、<strong>使用量を再計算する</strong> をクリックすることで、リソースの占有状況を手動で修正できます。</li>
-</ul>
-<p data-bai-block="6"><strong>画像/環境</strong></p>
-<ul>
-<li data-bai-block="7"><strong>リポジトリから画像リストを再スキャンします</strong>: <strong>画像を再スキャンする</strong> をクリックすると、登録されているすべての
-Dockerレジストリからイメージのメタ情報を更新します。Backend.AIに接続されたDockerレジストリに新しいイメージがプッシュされた場合に使用できます。スキャンには時間がかかる場合があり、進行状況は通知領域に表示されます。</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<p><a id="server-management"></a></p>
+<h2 data-bai-block="3" id="admin_maintenance-メンテナンスの作業を実行する">メンテナンスの作業を実行する<a class="hash-link" href="#admin_maintenance-メンテナンスの作業を実行する" aria-label="Direct link to メンテナンスの作業を実行する">#</a></h2>
+<p data-bai-block="4"><strong>補修(メンテナンス)</strong> タブで、作業のボタンをクリックします。作業はバックグラウンドで実行され、進み具合が通知に表示されます。</p>
+<table>
+<thead>
+<tr data-bai-block="5">
+<th>作業</th>
+<th>ボタン</th>
+<th>必要なとき</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="6">
+<td><strong>使用状況データベースを現在の状態と照合する</strong></td>
+<td><strong>使用量を再計算する</strong></td>
+<td>ネットワークやDockerの障害の後などに、使用中と表示されるリソースが実行中のセッションと合わないとき。直るのは記録だけで、実行中のセッションはそのまま続きます。</td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>リポジトリからイメージリストを再スキャンします</strong></td>
+<td><strong>イメージを再スキャンする</strong></td>
+<td>登録済みのコンテナレジストリに追加した新しいイメージが、まだ表示されないとき。時間がかかることがあります。1つのレジストリだけを再スキャンするには、<a href="./admin_environments.html#manage-docker-registry">レジストリを管理する</a>をご覧ください。</td>
+</tr>
+</tbody></table>
+<p data-bai-block="8">全ユーザーへのお知らせを書くには、<a href="./admin_system_settings.html#system-announcement">お知らせを公開する</a>をご覧ください。</p>
+<p><a id="data-retention"></a></p>
+<h2 data-bai-block="9" id="admin_maintenance-データを残す期間を設定する">データを残す期間を設定する<a class="hash-link" href="#admin_maintenance-データを残す期間を設定する" aria-label="Direct link to データを残す期間を設定する">#</a></h2>
+<p data-bai-block="10">保持ポリシーは、古いデータを削除するための設定で、データの種類ごとに1つずつあります。有効なポリシーがないデータは残ります。サーバーは、構成で変更していなければ、約1時間ごとに期限切れのデータを確認します。何が削除されたかは、WebUIには表示されません。</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="11" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="9">未使用のイメージの削除や定期メンテナンススケジュールの登録など、管理に必要なその他の設定も継続的に追加していきます。</p>
+<p data-bai-block="12">保持期間を過ぎたデータは、サーバーが次に確認したときに完全に削除されます。有効なポリシーを保存した後は、いつ削除されてもおかしくありません。<strong>PROJECTS</strong>のポリシーは、ファイルも削除します。完全に削除されたユーザーの個人プロジェクトを、中に残っているものとともに削除します。ユーザーの削除時に管理者が引き継いだ共有フォルダも、ファイルを含めて削除されます。プロジェクトに残っているセッションの記録とデプロイも削除されます。プロジェクトのセッションがまだ実行中の場合、プロジェクトは、そのセッションが終了するまで削除されません。必要なファイルは、先に自分で作成したフォルダにコピーしてください。</p>
 </div></div>
 
 
-<p><a id="system-announcement"></a></p>
-<h3 data-bai-block="10" id="admin_maintenance-システムのお知らせ">システムのお知らせ<a class="hash-link" href="#admin_maintenance-システムのお知らせ" aria-label="Direct link to システムのお知らせ">#</a></h3>
-<p data-bai-block="11">スーパー管理者は、予定されているメンテナンスの案内などの短いメッセージを、すべてのユーザーにすべてのページの上部のバナーとして表示できます。お知らせはマークダウンで記述し、これまでに公開したものがあるかどうかにかかわらず、すべて WebUI から管理できます。</p>
-<p data-bai-block="12">エディターは次の2つの方法で開けます。</p>
-<ul>
-<li data-bai-block="13">システム設定ページの <strong>システム設定</strong> タブで、<strong>システムのお知らせ</strong> 行にある <strong>発表を編集</strong> をクリックします。お知らせがまだない場合でも利用できるため、最初のお知らせを公開するときはこの方法を使います。</li>
-<li data-bai-block="14">すでに公開済みのお知らせがある場合は、お知らせバナーから直接開きます。バナーはすべてのページの上部に表示されるため、スーパー管理者は WebUI のどの画面からでもエディターを開けます。</li>
-</ul>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2700" height="1500" /><figcaption>図 48.2</figcaption></figure>
+<ol>
+<li data-bai-block="13"><strong>データ保持ポリシー</strong>タブで、<a href="#retention-targets">データの種類</a>の行を探します。サーバーには最初から、種類ごとのポリシーがオフの状態で用意されています。</li>
+<li data-bai-block="14">その行の<strong>編集</strong>をクリックします。</li>
+<li data-bai-block="15"><strong>保持期間（日）</strong> に、1以上の値を入力します。</li>
+<li data-bai-block="16"><strong>有効</strong>をオンにします。オフの間は、何も削除されません。</li>
+<li data-bai-block="17"><strong>保存</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="18" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 48.2</figcaption></figure>
 </p>
-<p data-bai-block="16">お知らせの <strong>タイトル</strong> を入力します。タイトルはバナーに常に表示される短いプレーンテキストです。その下のメッセージは任意で、ユーザーがバナーを展開すると表示されます。メッセージは次の2つの領域で作成します。</p>
-<ul>
-<li data-bai-block="17"><strong>メッセージ</strong>: メッセージをマークダウン記法で直接入力するコードエディターです（例：<code>**太字**</code>、<code># 見出し</code>、<code>- 項目</code>）。マークダウン記法はハイライト表示され、長い行は領域の幅に合わせて自動的に折り返されます。</li>
-<li data-bai-block="18"><strong>プレビュー</strong>: ユーザーに見えるとおりにメッセージをリアルタイムで表示します。</li>
-</ul>
-<p data-bai-block="19">フッターには4つの操作があります。</p>
-<ul>
-<li data-bai-block="20"><strong>公開</strong>: お知らせを保存し、すべてのユーザーにバナーを表示します。他のユーザーには、ページを再読み込みした後に変更が表示されます。</li>
-<li data-bai-block="21"><strong>下書きとして保存</strong>: <strong>公開</strong> のメニューにある項目です。ユーザーに表示せずにお知らせを保存し、保存した下書きはダイアログに <strong>下書き</strong> と表示されます。</li>
-<li data-bai-block="22"><strong>キャンセル</strong>: 保存せずにダイアログを閉じます。</li>
-<li data-bai-block="23"><strong>削除</strong>: 公開中のお知らせを削除し、すべてのユーザーからバナーを消します。先に確認ダイアログが表示されます。</li>
-</ul>
-<p><a id="data-retention"></a></p>
-<h3 data-bai-block="24" id="admin_maintenance-データ保持">データ保持<a class="hash-link" href="#admin_maintenance-データ保持" aria-label="Direct link to データ保持">#</a></h3>
-<p data-bai-block="25">スーパー管理者は、補修(メンテナンス)ページの<strong>データ保持ポリシー</strong>タブで、Backend.AIが対象ごとにデータをどのくらいの期間保持するかを設定できます。ポリシーが有効な対象のみ、保持期間を過ぎたデータがクリーンアップされます。選択できるポリシー対象は、ログ、ログイン履歴、調整履歴、ロールと招待、デプロイメント、セッション、使用量記録、使用量バケットです。</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 48.3</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="27"><strong>ポリシーを作成</strong>: <strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>を選択して1日以上の保持期間を入力し、有効にするかどうかを選択します。1つの対象につきポリシーは1つだけ作成できます。</li>
-<li data-bai-block="28"><strong>編集</strong>: 行の編集操作で、<strong>ポリシー対象</strong>、保持期間、または有効設定を変更します。</li>
-<li data-bai-block="29"><strong>削除</strong>: 行の削除操作を使用します。</li>
-</ul>
+<p data-bai-block="19">ポリシーを削除するには、その行の<strong>削除</strong>をクリックし、対象の名前を入力します。もう一度作成するには、<strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>で種類を選択します。このとき<strong>有効</strong>は最初からオンになっているため、まだ何も削除したくない場合はオフにします。<strong>PROJECTS</strong>はここでは選択できないため、このポリシーは削除せずにオフにしてください。</p>
+<p><a id="retention-targets"></a></p>
+<h3 data-bai-block="20" id="admin_maintenance-ポリシーごとに削除されるもの">ポリシーごとに削除されるもの<a class="hash-link" href="#admin_maintenance-ポリシーごとに削除されるもの" aria-label="Direct link to ポリシーごとに削除されるもの">#</a></h3>
+<p data-bai-block="21"><strong>PROJECTS</strong>以外のポリシーが削除するのはデータベースの記録だけで、ストレージフォルダのファイルは削除されません。実行中のセッションとデプロイも残ります。</p>
+<table>
+<thead>
+<tr data-bai-block="22">
+<th>対象</th>
+<th>削除されるもの</th>
+<th>期間の起点</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="23">
+<td><strong>ログ</strong></td>
+<td>イベントログ、監査ログ、エラーログ</td>
+<td>ログが書き込まれたとき</td>
+</tr>
+<tr data-bai-block="24">
+<td><strong>ログイン履歴</strong></td>
+<td>ログインの履歴と、終了したログインセッション</td>
+<td>履歴が書き込まれたとき、またはログインセッションが終了したとき</td>
+</tr>
+<tr data-bai-block="25">
+<td><strong>調整履歴</strong></td>
+<td>サーバーがセッションとデプロイをスケジュールした履歴</td>
+<td>履歴が最後に変更されたとき</td>
+</tr>
+<tr data-bai-block="26">
+<td><strong>ロールと招待</strong></td>
+<td>非アクティブなロールと、期限切れ、拒否、取り消しになったフォルダへの招待</td>
+<td>ロールが無効化されたとき、招待の期限が切れたとき、または招待の状態が最後に変わったとき</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>デプロイメント</strong></td>
+<td>終了したデプロイとそのリビジョン、期限切れのアクセストークン</td>
+<td>デプロイが終了したとき、またはトークンの期限が切れたとき</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>セッション</strong></td>
+<td>終了したセッション</td>
+<td>セッションが終了したとき</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>使用量記録</strong></td>
+<td>コンテナごとの詳しい使用量</td>
+<td>記録の対象期間が終わったとき</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>使用量バケット</strong></td>
+<td>ドメイン、プロジェクト、ユーザーごとの使用量の合計</td>
+<td>記録の対象期間が終わったとき</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>PROJECTS</strong></td>
+<td>完全に削除されたユーザーの個人プロジェクトと、その中に残っているもの（セッションの記録、デプロイ、管理者が引き継いだフォルダとそのファイル）</td>
+<td>プロジェクトが最後に変更されたとき（通常は、ユーザーを完全に削除したとき）</td>
+</tr>
+</tbody></table>
 <p><a id="client-ip-masking"></a></p>
-<h3 data-bai-block="30" id="admin_maintenance-クライアントipマスキング">クライアントIPマスキング<a class="hash-link" href="#admin_maintenance-クライアントipマスキング" aria-label="Direct link to クライアントIPマスキング">#</a></h3>
-<p data-bai-block="31">スーパー管理者は、補修(メンテナンス)ページの<strong>クライアントIPマスキング</strong>タブで、クライアントIPアドレスを保存する前にどのようにマスキングするかを設定できます。選択できるポリシー対象は、デフォルト、ログイン履歴、監査ログです。独自のポリシーがない対象はデフォルトポリシーに従い、デフォルトポリシーがない場合はアドレスがそのまま保存されます。</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 48.4</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="33"><strong>ポリシーを作成</strong>: <strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>と<strong>マスキング方式</strong>を選択します。1つの対象につきポリシーは1つだけ作成できます。<ul>
-<li data-bai-block="34">なし: クライアントIPをそのまま保存します。</li>
-<li data-bai-block="35">切り詰め: ホストビットをゼロにし、ネットワークプレフィックスのみを残します。<strong>IPv4プレフィックス長</strong>と
-<strong>IPv6プレフィックス長</strong>で、先頭ビットをどこまで保持するかを指定します。</li>
-<li data-bai-block="36">破棄: クライアントIPを記録しません。</li>
-</ul>
+<h2 data-bai-block="32" id="admin_maintenance-クライアントのipアドレスをマスクする">クライアントのIPアドレスをマスクする<a class="hash-link" href="#admin_maintenance-クライアントのipアドレスをマスクする" aria-label="Direct link to クライアントのIPアドレスをマスクする">#</a></h2>
+<p data-bai-block="33">Backend.AIは、ログイン履歴と監査ログにクライアントのIPアドレスを保存します。マスキングポリシーは、保存する前にアドレスを変更します。すでに保存されているアドレスは変わりません。</p>
+<ol>
+<li data-bai-block="34"><p><strong>クライアントIPマスキング</strong>タブで、<strong>ポリシーを作成</strong>をクリックします。</p>
 </li>
-<li data-bai-block="37"><strong>編集</strong>: 行の編集操作で、マスキング方式またはプレフィックス長を変更します。</li>
-<li data-bai-block="38"><strong>削除</strong>: 行の削除操作を使用します。その対象は以降デフォルトポリシーに従います。</li>
-</ul>
+<li data-bai-block="35"><p><strong>ポリシー対象</strong>で、<strong>ログイン履歴</strong>、<strong>監査ログ</strong>、または、専用のポリシーがないすべての対象に適用する<strong>デフォルト</strong>を選択します。ポリシーは、対象ごとに1つだけ作成できます。</p>
+</li>
+<li data-bai-block="36"><p><strong>マスキング方式</strong>で、何を保存するかを選択します。</p>
+<table>
+<thead>
+<tr data-bai-block="37">
+<th>方式</th>
+<th>保存される内容</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="38">
+<td><strong>なし</strong></td>
+<td>アドレス全体</td>
+</tr>
+<tr data-bai-block="39">
+<td><strong>切り詰め</strong></td>
+<td>アドレスの前の部分。残りは0になります</td>
+</tr>
+<tr data-bai-block="40">
+<td><strong>破棄</strong></td>
+<td>アドレスを保存しません</td>
+</tr>
+</tbody></table>
+</li>
+<li data-bai-block="41"><p><strong>切り詰め</strong>の場合は、先頭から何ビットを残すかを、<strong>IPv4プレフィックス長</strong>に32以下、<strong>IPv6プレフィックス長</strong>に128以下で入力します。空欄にすると、24と48になります。</p>
+</li>
+<li data-bai-block="42"><p><strong>作成</strong>をクリックします。</p>
+</li>
+</ol>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 48.3</figcaption></figure>
+</p>
+<p data-bai-block="44">ポリシーを変更するには、その行の<strong>編集</strong>をクリックします。対象は変更できません。削除するには、<strong>削除</strong>をクリックし、対象の名前を入力します。その後、その対象には<strong>デフォルト</strong>のポリシーが適用されます。<strong>デフォルト</strong>のポリシーを削除すると、専用のポリシーがない対象では、アドレス全体が保存されます。</p>
 
 </section>
     <div class="page-footer">
@@ -275,10 +347,10 @@ Dockerレジストリからイメージのメタ情報を更新します。Backe
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E7%AE%A1%E7%90%86" data-toc-target="admin_maintenance-サーバー管理">サーバー管理</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_maintenance-%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B" data-toc-target="admin_maintenance-システムのお知らせ">システムのお知らせ</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_maintenance-%E3%83%87%E3%83%BC%E3%82%BF%E4%BF%9D%E6%8C%81" data-toc-target="admin_maintenance-データ保持">データ保持</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_maintenance-%E3%82%AF%E3%83%A9%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88ip%E3%83%9E%E3%82%B9%E3%82%AD%E3%83%B3%E3%82%B0" data-toc-target="admin_maintenance-クライアントipマスキング">クライアントIPマスキング</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-%E3%83%A1%E3%83%B3%E3%83%86%E3%83%8A%E3%83%B3%E3%82%B9%E3%81%AE%E4%BD%9C%E6%A5%AD%E3%82%92%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B" data-toc-target="admin_maintenance-メンテナンスの作業を実行する">メンテナンスの作業を実行する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-%E3%83%87%E3%83%BC%E3%82%BF%E3%82%92%E6%AE%8B%E3%81%99%E6%9C%9F%E9%96%93%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="admin_maintenance-データを残す期間を設定する">データを残す期間を設定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_maintenance-%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%81%94%E3%81%A8%E3%81%AB%E5%89%8A%E9%99%A4%E3%81%95%E3%82%8C%E3%82%8B%E3%82%82%E3%81%AE" data-toc-target="admin_maintenance-ポリシーごとに削除されるもの">ポリシーごとに削除されるもの</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_maintenance-%E3%82%AF%E3%83%A9%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E3%81%AEip%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%E3%82%92%E3%83%9E%E3%82%B9%E3%82%AF%E3%81%99%E3%82%8B" data-toc-target="admin_maintenance-クライアントのipアドレスをマスクする">クライアントのIPアドレスをマスクする</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

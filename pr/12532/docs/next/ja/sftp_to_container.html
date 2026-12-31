@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>コンピュートセッションへのSFTP接続 - Backend.AI WebUI User Guide - 日本語</title>
+  <title>SSH / SFTP接続 - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。" />
+  <meta name="description" content="実行中のセッションにSSHで接続すると、手元のターミナルやVisual Studio Codeから作業したり、SFTPクライアントでファイルをコピーしたりできます。セッションが終了しても残るのは、マウントしたフォルダ（/home/work/&lt;フォルダ名&gt;）のファイルだけです。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/sftp_to_container.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="コンピュートセッションへのSFTP接続" />
-  <meta property="og:description" content="Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。" />
+  <meta property="og:title" content="SSH / SFTP接続" />
+  <meta property="og:description" content="実行中のセッションにSSHで接続すると、手元のターミナルやVisual Studio Codeから作業したり、SFTPクライアントでファイルをコピーしたりできます。セッションが終了しても残るのは、マウントしたフォルダ（/home/work/&lt;フォルダ名&gt;）のファイルだけです。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/sftp_to_container.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="コンピュートセッションへのSFTP接続" />
-  <meta name="twitter:description" content="Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。" />
+  <meta name="twitter:title" content="SSH / SFTP接続" />
+  <meta name="twitter:description" content="実行中のセッションにSSHで接続すると、手元のターミナルやVisual Studio Codeから作業したり、SFTPクライアントでファイルをコピーしたりできます。セッションが終了しても残るのは、マウントしたフォルダ（/home/work/&lt;フォルダ名&gt;）のファイルだけです。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH / SFTP接続","inLanguage":"ja","description":"実行中のセッションにSSHで接続すると、手元のターミナルやVisual Studio Codeから作業したり、SFTPクライアントでファイルをコピーしたりできます。セッションが終了しても残るのは、マウントしたフォルダ（/home/work/<フォルダ名>）のファイルだけです。","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,20 +126,20 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">コンピュートセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">セッションページ</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">新規セッション開始</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">セッション</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">セッション内のアプリ</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html" aria-current="page">コンピュートセッションへのSFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="「コンピュートセッションへのSFTP接続」の下位ページ"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html" aria-current="page">SSH / SFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="「SSH / SFTP接続」の下位ページ"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0">
           <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
         </ul>
       </li>
       <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
-      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッションの回収</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッション</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">利用環境</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
-      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの分割とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの共有とスケジューリング</a></li>
       <li><a class="doc-tree__link" href="./agent_summary.html">リソース概要</a></li>
       <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
     </nav>
@@ -154,138 +154,135 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">セッション</a></li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">コンピュートセッションへのSFTP接続</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">SSH / SFTP接続</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-sftp_to_container">
 <p><a id="ssh-sftp-container"></a></p>
-<h1 data-bai-block="0" id="sftp_to_container-sshsftp-によるコンピュートセッションへの接続">SSH/SFTP によるコンピュートセッションへの接続<a class="hash-link" href="#sftp_to_container-sshsftp-によるコンピュートセッションへの接続" aria-label="Direct link to SSH/SFTP によるコンピュートセッションへの接続">#</a></h1>
-<p data-bai-block="1">Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。</p>
+<h1 data-bai-block="0" id="sftp_to_container-ssh-sftp接続">SSH / SFTP接続<a class="hash-link" href="#sftp_to_container-ssh-sftp接続" aria-label="Direct link to SSH / SFTP接続">#</a></h1>
+<p data-bai-block="1">実行中のセッションにSSHで接続すると、手元のターミナルやVisual Studio Codeから作業したり、SFTPクライアントでファイルをコピーしたりできます。セッションが終了しても残るのは、<a href="./sessions_all.html#data-and-storage">マウントしたフォルダ</a>（<code>/home/work/&lt;フォルダ名&gt;</code>）のファイルだけです。</p>
+<p data-bai-block="2">セッションを開始する前に、SSHキーペアの公開鍵を<a href="./my_account.html#user-ssh-keypair-management">ユーザー設定</a>に登録します。秘密鍵は手元のコンピューターに保管します。今から登録する鍵は、すでに実行中のセッションには入らないため、新しいセッションを開始してください。<a href="#for-visual-studio-code">Visual Studio Code</a>はパスワードで接続するため、鍵は不要です。</p>
+<p><a id="open-ssh-connection"></a></p>
+<h2 data-bai-block="3" id="sftp_to_container-接続を開く">接続を開く<a class="hash-link" href="#sftp_to_container-接続を開く" aria-label="Direct link to 接続を開く">#</a></h2>
+<p data-bai-block="4">ブラウザでは、管理者が<strong>TCP アプリを表示</strong>をオンにしている場合にだけ、<strong>SSH / SFTP</strong>と<strong>Visual Studio Code (Desktop)</strong> が表示されます。デスクトップアプリでは常に表示されます。</p>
+<ol>
+<li data-bai-block="5"><strong>セッション</strong>ページでセッション名をクリックし、<strong>アプリダイアログを見る</strong>をクリックします。アップロードセッションでは、代わりに<strong>SFTPサーバーの使用</strong>をクリックし、次の手順を省略します。</li>
+<li data-bai-block="6"><strong>SSH / SFTP</strong>をクリックします。接続の<strong>ユーザー</strong>、<strong>ホスト</strong>、<strong>ポート</strong>と、<code>sftp</code>、<code>scp</code>、<code>rsync</code>のコマンドがダイアログに表示されます。コマンドは、秘密鍵とファイルのパスを書き換えてから実行します。</li>
+</ol>
+<p data-bai-block="7">接続は、<strong>SSH / SFTP</strong>をクリックするまで作られません。ホストとポートは、接続を開き直すと変わることがあるため、毎回ダイアログで確認してください。管理者が許可している場合は、<a href="./session_apps.html#use_session"><strong>優先ポートを試す</strong></a>で毎回同じポートを指定できます。そのポートが使用中の場合、接続は失敗します。</p>
+<p data-bai-block="8">ダイアログが開かない場合は、<a href="#connection-errors">接続エラー</a>をご覧ください。</p>
 <p><a id="for-linux-mac"></a></p>
-<h2 data-bai-block="2" id="sftp_to_container-linux-マック-用">Linux / マック 用<a class="hash-link" href="#sftp_to_container-linux-マック-用" aria-label="Direct link to Linux / マック 用">#</a></h2>
-<p data-bai-block="3">まず、コンピュートセッションを作成します。セッション名をクリックしてセッションの詳細を開き、<strong>アプリダイアログを見る</strong>ボタンをクリックしてから、SSH / SFTPアイコンをクリックします。すると、コンテナ内部からのSSH/SFTPアクセスを許可するデーモンが起動し、WebUIアプリはローカルプロキシサービスを通じてデーモンと対話します。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="4" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="5">SSH/SFTP接続は、SSH/SFTPアイコンをクリックするまで、セッションに対して確立できません。WebUIアプリを閉じて再度起動すると、ローカルプロキシとWebUIアプリ間の接続が初期化されるため、再度SSH/SFTPアイコンをクリックする必要があります。</p>
-</div></div>
-
-
-<p data-bai-block="6">次に、SSH/SFTP接続情報が記載されたダイアログが表示されます。このダイアログには、接続に使用する<strong>ユーザー</strong>、<strong>ホスト</strong>、<strong>ポート</strong>の値と、そのまま使用できる<code>sftp</code>、<code>scp</code>、<code>rsync</code>のコマンド例が表示されます。接続にはご自身のSSHキーペアを使用します。セッションを作成する前に、ユーザー設定ページの<a href="./my_account.html#user-ssh-keypair-management">SSHキーペア管理</a>で公開鍵を登録し、対応する秘密鍵をローカルマシンに保管してください。</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/SSH_SFTP_connection.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1652" /><figcaption>図 12.1</figcaption></figure>
-</p>
-<!-- TODO: Recapture the dialog without the Download SSH Key button -->
-
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/sftp_app.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="913" height="1000" /><figcaption>図 12.2</figcaption></figure>
-</p>
-<p data-bai-block="9">接続先のアドレスは、必ずこのダイアログの<strong>ホスト</strong>と<strong>ポート</strong>の値を使用してください。これらの値は、Backend.AIの利用方法によって異なります。接続情報を解決できない場合、ダイアログは開かず、エラー通知でその理由が示されます。<a href="#connection-errors">接続エラー</a>を参照してください。</p>
-<p data-bai-block="10">ご自身のSSH秘密鍵でコンピュートセッションにSSH接続するには、シェル環境で次のコマンドを実行します。
-<code>-i</code>オプションの後に秘密鍵ファイルのパスを、
-<code>-p</code>オプションの後にダイアログに表示されたポート番号を記述し、ダイアログに表示されたホストを接続先アドレスとして使用します。コンピュートセッション内のユーザーは通常<code>work</code>に設定されていますが、セッションで他のアカウントを使用している場合は、<code>work@&lt;ホスト&gt;</code>の<code>work</code>の部分を実際のセッションアカウントに変更する必要があります。コマンドを正しく実行すると、コンピュートセッションへのSSH接続が確立され、コンテナのシェル環境が表示されます。以下の例のホストとポートは、実際のダイアログに表示されたホストとポートに置き換えて使用してください。</p>
-<div data-bai-block="11" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shellsession</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shellsession shiki-host"><code><span class="line cmd-line" data-prompt="$"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> 30722</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
-<span class="line cmd-line" data-prompt=" "><span style="color:#B392F0">    work@127.0.0.1</span></span>
-<span class="line output-line">Warning: Permanently added '[127.0.0.1]:30722' (RSA) to the list of known hosts.</span>
-<span class="line output-line">f310e8dbce83:~$</span></code></pre></div>
-<p data-bai-block="12">SFTPで接続する方法もほぼ同じです。SFTPクライアントを実行し、公開鍵ベースの接続方法を設定した後、SSH秘密鍵としてご自身の秘密鍵ファイルを指定するだけです。各FTPクライアントによって設定方法が異なる場合があるため、詳細は各FTPクライアントのマニュアルを参照してください。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="13" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="14">SSH/SFTP接続ポート番号は、セッションが作成されるたびにランダムに割り当てられます。特定のSSH/SFTPポート番号を使用したい場合は、SSH / SFTPアイコンをクリックする前に、アプリダイアログで<strong>優先ポートを試す</strong>にチェックを入れ、1025～65534のポート番号を入力します。このオプションが表示されない場合は、管理者に有効化を依頼してください。ただし、2つ以上のコンピュートセッションから同時にSSH/SFTP接続が行われた場合、2番目のSSH/SFTP接続では指定されたポートを使用できないため（最初のSSH/SFTP接続が既に使用しているため）、ランダムなポート番号が割り当てられます。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="15" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="16"><code>.ssh</code>という名前のユーザータイプのフォルダを作成し、そのフォルダの<code>authorized_keys</code>ファイルに公開鍵を追記すると、追記した公開鍵でも接続できます。</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="17" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="18">次のような警告メッセージが表示された場合は、秘密鍵ファイルのパーミッションを600に変更してから再度お試しください。（<code>chmod 600 &quot;&lt;秘密鍵のパス&gt;&quot;</code>）</p>
-<p><figure data-bai-block="19" class="doc-figure"><img src="./images/bad_permissions.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2583" height="646" /><figcaption>図 12.3</figcaption></figure>
-</p>
-</div></div>
-
-
-<p><a id="connection-errors"></a></p>
-<h3 data-bai-block="20" id="sftp_to_container-接続エラー">接続エラー<a class="hash-link" href="#sftp_to_container-接続エラー" aria-label="Direct link to 接続エラー">#</a></h3>
-<p data-bai-block="21">SSH/SFTP接続を開く際、WebUIはセッション内でSSH/SFTPサービスを起動し、セッションが属するリソースグループのApp Proxyを通じて接続情報を取得します。いずれかの段階で失敗した場合、接続ダイアログは開かず、代わりにその理由を伝える通知が表示されます。主なメッセージは次のとおりです。</p>
-<ul>
-<li data-bai-block="22"><strong>アプリに接続できませんでした。ネットワーク接続を確認してください。</strong>:
-ブラウザがApp Proxyに到達できなかったか、その応答を読み取れなかった場合です。App Proxyが停止している、ファイアウォールによってブロックされている、あるいはWebUIがHTTPSを使用しているのにApp ProxyがHTTPで提供されている可能性があります。ネットワーク接続を確認してから、再度お試しください。メッセージが繰り返し表示される場合は、App Proxyが動作していること、および該当リソースグループの<strong>App Proxy サーバアドレス</strong>が正しいことの確認を管理者に依頼してください。</li>
-<li data-bai-block="23"><strong>サーバーが応答しませんでした (HTTP 504)。</strong>:
-ゲートウェイなど、接続経路上のサーバーが、正常な応答の代わりにエラーページを返した場合です。数字はHTTPステータスコードで、状況によって異なります。しばらく待ってから、SSH/SFTPアイコンを再度クリックしてください。メッセージが繰り返し表示される場合は、この数字とあわせて管理者に報告してください。</li>
-<li data-bai-block="24"><strong>サーバーが時間内に応答しませんでした。</strong>: 制限時間内に応答がなかった場合です。サーバーが混雑しているか、ファイアウォールが応答を返さずに接続を遮断している可能性があります。しばらく待ってから、SSH/SFTPアイコンを再度クリックしてください。メッセージが繰り返し表示される場合は、管理者にBackend.AIサーバー、App Proxy、ファイアウォールの確認を依頼してください。</li>
-<li data-bai-block="25"><strong>プロキシはまだ準備ができていません。詳細については、プロキシ設定を確認してください。</strong>:
-App Proxyは応答しましたが、使用可能な接続情報を返さなかった場合です。SSH/SFTPアイコンを再度クリックしてください。メッセージが繰り返し表示される場合は、管理者に該当リソースグループのApp Proxyの確認を依頼してください。WebUIデスクトップアプリでは、アプリに内蔵されたローカルプロキシがまだ起動していない場合にも、このメッセージが表示されます。その場合は、数秒待ってからアイコンを再度クリックするか、アプリを再起動してください。</li>
-<li data-bai-block="26"><strong>プロキシ直接 TCP 接続はまだサポートされていません</strong>: App Proxyは応答しましたが、SSH/SFTPに必要な直接TCP接続を提供していない場合です。同じセッションでも、Jupyter Notebookやターミナルなどのウェブベースのアプリは引き続き利用できます。管理者に該当リソースグループでTCPに対応したApp Proxyを有効化するよう依頼してください。</li>
-<li data-bai-block="27"><strong>無効なURLのため、アプリを起動できません。</strong>: App ProxyがWebUIで解釈できないアドレスを返した場合です。SSH/SFTPアイコンを再度クリックし、それでもメッセージが表示される場合は、セッションが属するリソースグループ名とあわせて管理者に報告してください。</li>
-</ul>
+<h2 data-bai-block="9" id="sftp_to_container-ターミナルから接続する">ターミナルから接続する<a class="hash-link" href="#sftp_to_container-ターミナルから接続する" aria-label="Direct link to ターミナルから接続する">#</a></h2>
+<p data-bai-block="10">ダイアログに表示されたホストとポート、秘密鍵のパスを指定します。</p>
+<div data-bai-block="11" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> SESSION_HOST</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;ダイアログのホスト>"</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> SESSION_PORT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;ダイアログのポート>"</span></span>
+<span class="line"><span style="color:#B392F0">ssh</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> ~/.ssh/id_ed25519</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$SESSION_PORT</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> StrictHostKeyChecking=no</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -o</span><span style="color:#9ECBFF"> UserKnownHostsFile=/dev/null</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "work@</span><span style="color:#E1E4E8">$SESSION_HOST</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
+<p data-bai-block="12"><code>work</code>は、セッションで通常使われるアカウントで、ダイアログには常にこの名前が表示されます。セッションのイメージが別のアカウントを使っている場合は、書き換えます。</p>
+<p data-bai-block="13">鍵ファイルのアクセス権が緩すぎるという警告がSSHで表示された場合は、<code>chmod 600 ~/.ssh/id_ed25519</code>を実行してから接続し直します。<code>Permission denied (publickey)</code>と表示された場合は、秘密鍵が登録した公開鍵と対になっていることと、セッションの開始前に公開鍵を登録したことを確認します。</p>
+<p data-bai-block="14">ほかの鍵でもログインするには、セッションのターミナルで、<code>/home/work/.ssh/authorized_keys</code>ファイルにその公開鍵を追加します。このファイルは、セッションが終了すると削除されます。</p>
 <p><a id="for-windows-filezilla"></a></p>
-<h2 data-bai-block="28" id="sftp_to_container-windows-filezilla-用">Windows / FileZilla 用<a class="hash-link" href="#sftp_to_container-windows-filezilla-用" aria-label="Direct link to Windows / FileZilla 用">#</a></h2>
-<p data-bai-block="29">Backend.AI WebUIアプリは、OpenSSHベースの公開鍵接続（RSA2048）をサポートしています。Windows上でPuTTYなどのクライアントを使用してアクセスするには、PuTTYgenなどのプログラムを使用して秘密鍵を<code>ppk</code>ファイルに変換する必要があります。変換方法については、次のリンクを参照してください:
-<a href="https://wiki.filezilla-project.org/Howto">https://wiki.filezilla-project.org/Howto</a> 。本セクションでは、わかりやすく説明するために、WindowsでFileZillaクライアントを使用して
-SFTPに接続する方法を紹介します。</p>
-<p data-bai-block="30">Linux/Macでの接続方法を参考に、コンピュートセッションを作成し、接続ポートを確認して、ユーザー設定で登録したキーペアの秘密鍵を用意します。秘密鍵がOpenSSHベースの鍵で、Windows専用またはppk形式の鍵のみをサポートするクライアントを使用する場合は、変換が必要です。ここでは、PuTTYと共にインストールされるPuTTYgenプログラムを使用して変換します。PuTTYgenを実行した後、Conversionsメニューの「import key」をクリックします。ファイルオープンダイアログで、秘密鍵ファイルを選択します。PuTTYgenの「Save private key」ボタンをクリックし、<code>.ppk</code>ファイル（例: <code>my_key.ppk</code>）として保存します。</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/puttygen_conversion.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>図 12.4</figcaption></figure>
+<h2 data-bai-block="15" id="sftp_to_container-filezillaでファイルをコピーする">FileZillaでファイルをコピーする<a class="hash-link" href="#sftp_to_container-filezillaでファイルをコピーする" aria-label="Direct link to FileZillaでファイルをコピーする">#</a></h2>
+<p data-bai-block="16">ここではWindowsでの手順を説明します。<code>.ppk</code>形式の鍵しか使えないクライアントの場合は、先に、PuTTYと一緒にインストールされるPuTTYgenで秘密鍵を変換します。</p>
+<ol>
+<li data-bai-block="17">PuTTYgenで<strong>Conversions</strong>、<strong>Import key</strong>の順にクリックし、秘密鍵のファイルを開きます。</li>
+<li data-bai-block="18"><strong>Save private key</strong>をクリックし、<code>my_key.ppk</code>などの名前で保存します。</li>
+</ol>
+<p><figure data-bai-block="19" class="doc-figure"><img src="./images/puttygen_conversion.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>図 12.1</figcaption></figure>
 </p>
-<p data-bai-block="32">FileZillaクライアントを起動した後、「Settings-Connection-SFTP」に移動し、変換した<code>.ppk</code>鍵ファイル（OpenSSHをサポートするクライアントの場合は元の秘密鍵ファイル）を登録します。</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/filezilla_setting.webp" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>図 12.5</figcaption></figure>
+<p data-bai-block="20">次に、FileZillaを設定します。</p>
+<ol>
+<li data-bai-block="21"><p><strong>Settings</strong>、<strong>Connection</strong>、<strong>SFTP</strong>の順に開き、秘密鍵を追加します。変換した場合は、<code>.ppk</code>ファイルを追加します。</p>
+<p><figure data-bai-block="22" class="doc-figure"><img src="./images/filezilla_setting.webp" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>図 12.2</figcaption></figure>
 </p>
-<p data-bai-block="34">サイトマネージャーを開き、新しいサイトを作成し、次のように接続情報を入力します。</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/filezilla_site_setting.webp" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>図 12.6</figcaption></figure>
+</li>
+<li data-bai-block="23"><p><strong>Site Manager</strong>を開き、プロトコルに<strong>SFTP</strong>を選択し、ダイアログに表示されたホスト、ポート、ユーザーでサイトを作成します。</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/filezilla_site_setting.webp" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>図 12.3</figcaption></figure>
 </p>
-<p data-bai-block="36">コンテナに初めて接続する際、次のような確認ポップアップが表示される場合があります。「OK」ボタンをクリックしてホスト鍵を保存します。</p>
-<p><figure data-bai-block="37" class="doc-figure"><img src="./images/unknown_host_key.webp" alt="" class="doc-image" style="width:501px" loading="lazy" decoding="async" width="1002" height="527" /><figcaption>図 12.7</figcaption></figure>
-</p>
-<p data-bai-block="38">しばらくすると、次のように接続が確立されたことが確認できます。このSFTP接続を使用して、<code>/home/work/</code>やその他のマウントされたストレージフォルダに大容量のファイルを転送できるようになります。</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/filezilla_connection_established.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1775" height="1114" /><figcaption>図 12.8</figcaption></figure>
-</p>
+</li>
+<li data-bai-block="25"><p>接続します。初回は、ホスト鍵を信頼するかどうかを確認されます。<strong>OK</strong>をクリックします。</p>
+</li>
+</ol>
 <p><a id="for-visual-studio-code"></a></p>
-<h2 data-bai-block="40" id="sftp_to_container-visual-studio-code-用">Visual Studio Code 用<a class="hash-link" href="#sftp_to_container-visual-studio-code-用" aria-label="Direct link to Visual Studio Code 用">#</a></h2>
-<p data-bai-block="41">Backend.AIは、コンピュートセッションへのSSH/SFTP接続を通じて、ローカルのVisual Studio Codeで開発することをサポートしています。接続が完了すると、コンピュートセッション上の任意の場所にあるファイルやフォルダを操作できます。このセクションでは、その方法について学びます。</p>
-<p data-bai-block="42">まず、Visual Studio CodeとRemote Development拡張機能パックをインストールする必要があります。</p>
-<p data-bai-block="43">リンク: <a href="https://aka.ms/vscode-remote/download/extension">https://aka.ms/vscode-remote/download/extension</a></p>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/vscode_install_remote_ssh.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1471" height="327" /><figcaption>図 12.9</figcaption></figure>
+<h2 data-bai-block="26" id="sftp_to_container-visual-studio-codeで作業する">Visual Studio Codeで作業する<a class="hash-link" href="#sftp_to_container-visual-studio-codeで作業する" aria-label="Direct link to Visual Studio Codeで作業する">#</a></h2>
+<p data-bai-block="27">手元のコンピューターのVisual Studio Codeから、セッションのファイルを編集し、コードを実行できます。先に<a href="https://aka.ms/vscode-remote/download/extension">Remote Development拡張機能パック</a>をインストールします。</p>
+<ol>
+<li data-bai-block="28">セッションのアプリランチャーで、<strong>Visual Studio Code (Desktop)</strong> をクリックします。</li>
+<li data-bai-block="29"><strong>Visual Studio Codeリモート接続SSHパスワード</strong>をコピーします。</li>
+<li data-bai-block="30"><strong>ローカルVisual Studio Codeを開く</strong>をクリックします。Visual Studio Codeが起動し、パスワードを求められます。</li>
+<li data-bai-block="31">パスワードを貼り付けます。ウィンドウに、セッションの<code>/home/work</code>が表示されます。</li>
+</ol>
+<p data-bai-block="32">パスワードが読み込まれない場合は、セッションのターミナルで<code>cat /home/work/.password</code>を実行します。</p>
+<h3 data-bai-block="33" id="sftp_to_container-ボタンを使わずに接続する">ボタンを使わずに接続する<a class="hash-link" href="#sftp_to_container-ボタンを使わずに接続する" aria-label="Direct link to ボタンを使わずに接続する">#</a></h3>
+<ol>
+<li data-bai-block="34">同じダイアログで、<code>Host bai-vscode</code>で始まる部分をコピーします。</li>
+<li data-bai-block="35"><code>~/.ssh/config</code>ファイル（Windowsでは<code>C:\Users\&lt;ユーザー名&gt;\.ssh\config</code>）に貼り付けます。</li>
+<li data-bai-block="36">Visual Studio Codeで<strong>View</strong>、<strong>Command Palette...</strong> の順に開き、<strong>Remote-SSH: Connect to Host...</strong> を実行します。</li>
+<li data-bai-block="37"><code>bai-vscode</code>を選択します。パスワードを求められたら、ダイアログのパスワードを使います。</li>
+</ol>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>図 12.4</figcaption></figure>
 </p>
-<p data-bai-block="45">拡張機能をインストールした後、コンピュートセッションのSSH接続を設定します。VSCode Remote Connectionダイアログで、コピーアイコンボタンをクリックして
-Visual Studio Codeのリモート用SSHパスワードをコピーします。また、ダイアログに表示されたホストとポート番号も覚えておきます。</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/download_ssh_key.webp" alt="" class="doc-image" style="width:418px" loading="lazy" decoding="async" width="836" height="1270" /><figcaption>図 12.10</figcaption></figure>
-</p>
-<p data-bai-block="47">次に、SSH configファイルを設定します。<code>~/.ssh/config</code>ファイル（Linux/Macの場合）または
-<code>C:\Users\[ユーザー名]\.ssh\config</code>（Windowsの場合）を編集し、次のブロックを追加します。<code>Hostname</code>と<code>Port</code>には、ダイアログに表示されたホストとポート番号を入力します。便宜上、ホスト名を<code>bai-vscode</code>に設定します。任意のエイリアスに変更可能です。</p>
-<pre data-bai-block="48" class="shiki-host"><code><span class="line">Host bai-vscode</span>
-<span class="line">User work</span>
-<span class="line"># 前に控えておいたホストとポート番号を入力する</span>
-<span class="line">Hostname 127.0.0.1</span>
-<span class="line">Port 49335</span>
-<span class="line">StrictHostKeyChecking no</span>
-<span class="line">UserKnownHostsFile /dev/null</span></code></pre>
-<p data-bai-block="49">次に、Visual Studio Codeで<code>View</code>メニューから<code>Command Palette...</code>を選択します。</p>
-<p><figure data-bai-block="50" class="doc-figure"><img src="./images/vscode_view_commandpalett.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="444" height="205" /><figcaption>図 12.11</figcaption></figure>
-</p>
-<p data-bai-block="51">Visual Studio Codeは、接続先のホストのタイプを自動的に検出します。<code>Remote-SSH: Connect to Host...</code>を選択しましょう。</p>
-<p><figure data-bai-block="52" class="doc-figure"><img src="./images/vscode_remote_ssh_connect.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="611" height="451" /><figcaption>図 12.12</figcaption></figure>
-</p>
-<p data-bai-block="53"><code>.ssh/config</code>内のホストのリストが表示されます。接続するホストを選択してください。ここでは<code>bai-vscode</code>を選択します。</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>図 12.13</figcaption></figure>
-</p>
-<p data-bai-block="55">ホスト名を選択すると、リモートのコンピュートセッションにアクセスします。接続が完了すると、空のウィンドウが表示されます。ステータスバーで、どのホストに接続しているかをいつでも確認できます。</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/vscode_connect_finish.webp" alt="" class="doc-image" style="width:333px" loading="lazy" decoding="async" width="666" height="94" /><figcaption>図 12.14</figcaption></figure>
-</p>
-<p data-bai-block="57">その後は、いつものように<code>File &gt; Open...</code>または<code>File &gt; Open Workspace...</code>メニューから、リモートホスト上の任意のフォルダやワークスペースを開くことができます。</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/vscode_connected_host_file_open.webp" alt="" class="doc-image" style="width:614px" loading="lazy" decoding="async" width="1228" height="740" /><figcaption>図 12.15</figcaption></figure>
-</p>
+<p data-bai-block="39">ポートは変わることがあります。後で接続できなくなったら、ファイルから以前の部分を削除し、新しいものを貼り付けます。</p>
+<p><a id="connection-errors"></a></p>
+<h2 data-bai-block="40" id="sftp_to_container-接続エラー">接続エラー<a class="hash-link" href="#sftp_to_container-接続エラー" aria-label="Direct link to 接続エラー">#</a></h2>
+<p data-bai-block="41">接続を開けない場合は、通知に理由が表示されます。少し待ってから、アプリをもう一度クリックします。同じメッセージが続く場合は、次の表に従ってください。管理者に問い合わせるときは、セッションの<a href="./sessions_all.html#environments-and-resource-allocation">リソースグループ</a>の名前を伝えます。</p>
+<table>
+<thead>
+<tr data-bai-block="42">
+<th>メッセージ</th>
+<th>意味</th>
+<th>対処</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="43">
+<td><strong>アプリに接続できませんでした。</strong></td>
+<td>接続を中継するサーバー（App Proxy）に、ブラウザから接続できません。</td>
+<td>ネットワークを確認します。その後、App Proxyが動作しているか、<strong>App Proxy サーバアドレス</strong>が正しいかを管理者に確認してもらいます。WebUIがHTTPSを使っている場合は、App ProxyもHTTPSを使う必要があります。</td>
+</tr>
+<tr data-bai-block="44">
+<td><strong>サーバーが応答しませんでした (HTTP 504)。</strong></td>
+<td>途中のサーバーがエラーを返しました。番号は異なることがあります。</td>
+<td>番号を管理者に伝えます。</td>
+</tr>
+<tr data-bai-block="45">
+<td><strong>サーバーが時間内に応答しませんでした。</strong></td>
+<td>サーバーが混雑しているか、ファイアウォールが接続を遮断しています。</td>
+<td>サーバー、App Proxy、ファイアウォールを管理者に確認してもらいます。</td>
+</tr>
+<tr data-bai-block="46">
+<td><strong>プロキシはまだ準備ができていません。</strong></td>
+<td>App Proxyから、使える接続が得られませんでした。デスクトップアプリでは、アプリの中のプロキシが起動中のこともあります。</td>
+<td>デスクトップアプリでは、数秒待つか、アプリを再起動します。それ以外の場合は、App Proxyを管理者に確認してもらいます。</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>プロキシ直接 TCP 接続はまだサポートされていません</strong></td>
+<td>このリソースグループのApp ProxyはSSHを中継できません。Jupyterとターミナルは使えます。</td>
+<td>TCPに対応したApp Proxyを用意するよう、管理者に依頼します。</td>
+</tr>
+<tr data-bai-block="48">
+<td><strong>無効なURLのため、アプリを起動できません。</strong></td>
+<td>App Proxyが返したアドレスを、WebUIが読み取れません。</td>
+<td>管理者に知らせます。</td>
+</tr>
+<tr data-bai-block="49">
+<td><strong>アプリサービスを起動できませんでした。</strong></td>
+<td>セッションでSSHサービスを起動できませんでした。多くの場合、代わりにサーバーのメッセージが表示されます。</td>
+<td>管理者に知らせます。</td>
+</tr>
+<tr data-bai-block="50">
+<td><strong>Worker not available.</strong></td>
+<td>App ProxyにSSH用のサーバーがないか、空いている接続がありません。</td>
+<td>不要なセッションを終了します。それでも変わらない場合は、App Proxyの確認を管理者に依頼します。</td>
+</tr>
+<tr data-bai-block="51">
+<td><strong>現在のアクセスキーではこのセッションにアクセスできません。</strong></td>
+<td>セッションがすでに終了したか、別のアクセスキーで開始されています。</td>
+<td>セッションがまだ実行中かどうかを確認します。実行中の場合は、セッションを開始したアクセスキーをメインアクセスキーに設定します。</td>
+</tr>
+</tbody></table>
+<p data-bai-block="52">最初の3つのメッセージは、セッションを<a href="./my_environments.html#save-session-commit">イメージとして保存</a>している間にも表示されることがあります。保存が終わってからやり直してください。</p>
 
 </section>
     <div class="page-footer">
@@ -309,10 +306,12 @@ Visual Studio Codeのリモート用SSHパスワードをコピーします。�
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-linux-%E3%83%9E%E3%83%83%E3%82%AF-%E7%94%A8" data-toc-target="sftp_to_container-linux-マック-用">Linux / マック 用</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sftp_to_container-%E6%8E%A5%E7%B6%9A%E3%82%A8%E3%83%A9%E3%83%BC" data-toc-target="sftp_to_container-接続エラー">接続エラー</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-windows-filezilla-%E7%94%A8" data-toc-target="sftp_to_container-windows-filezilla-用">Windows / FileZilla 用</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-visual-studio-code-%E7%94%A8" data-toc-target="sftp_to_container-visual-studio-code-用">Visual Studio Code 用</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E6%8E%A5%E7%B6%9A%E3%82%92%E9%96%8B%E3%81%8F" data-toc-target="sftp_to_container-接続を開く">接続を開く</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%81%8B%E3%82%89%E6%8E%A5%E7%B6%9A%E3%81%99%E3%82%8B" data-toc-target="sftp_to_container-ターミナルから接続する">ターミナルから接続する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-filezilla%E3%81%A7%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E3%82%B3%E3%83%94%E3%83%BC%E3%81%99%E3%82%8B" data-toc-target="sftp_to_container-filezillaでファイルをコピーする">FileZillaでファイルをコピーする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-visual-studio-code%E3%81%A7%E4%BD%9C%E6%A5%AD%E3%81%99%E3%82%8B" data-toc-target="sftp_to_container-visual-studio-codeで作業する">Visual Studio Codeで作業する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sftp_to_container-%E3%83%9C%E3%82%BF%E3%83%B3%E3%82%92%E4%BD%BF%E3%82%8F%E3%81%9A%E3%81%AB%E6%8E%A5%E7%B6%9A%E3%81%99%E3%82%8B" data-toc-target="sftp_to_container-ボタンを使わずに接続する">ボタンを使わずに接続する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sftp_to_container-%E6%8E%A5%E7%B6%9A%E3%82%A8%E3%83%A9%E3%83%BC" data-toc-target="sftp_to_container-接続エラー">接続エラー</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -362,6 +361,6 @@ Visual Studio Codeのリモート用SSHパスワードをコピーします。�
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"establish-ssh-connection-with-backendai-client-package":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","sftp_to_container-backendai-クライアントパッケージでssh接続を設定する":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","prepare-backendai-client-package":"./ssh_client_package.html#prepare-backendai-client-package","sftp_to_container-backendai-クライアントパッケージの準備":"./ssh_client_package.html#prepare-backendai-client-package","prepare-with-docker-image":"./ssh_client_package.html#prepare-with-docker-image","sftp_to_container-dockerイメージで準備する":"./ssh_client_package.html#prepare-with-docker-image","prepare-directly-from-host-with-a-python-virtual-environment":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","sftp_to_container-python仮想環境でホストから直接準備する":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","setting-up-server-connection-for-cli":"./ssh_client_package.html#setting-up-server-connection-for-cli","sftp_to_container-cliのサーバー接続設定":"./ssh_client_package.html#setting-up-server-connection-for-cli","sshscp-connection-to-computation-session":"./ssh_client_package.html#sshscp-connection-to-computation-session","sftp_to_container-コンピュートセッションへのsshscp接続":"./ssh_client_package.html#sshscp-connection-to-computation-session"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"sftp_to_container-linux-マック-用":"#for-linux-mac","sftp_to_container-windows-filezilla-用":"#for-windows-filezilla","sftp_to_container-visual-studio-code-用":"#for-visual-studio-code","establish-ssh-connection-with-backendai-client-package":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","sftp_to_container-backendai-クライアントパッケージでssh接続を設定する":"./ssh_client_package.html#establish-ssh-connection-with-backendai-client-package","prepare-backendai-client-package":"./ssh_client_package.html#prepare-backendai-client-package","sftp_to_container-backendai-クライアントパッケージの準備":"./ssh_client_package.html#prepare-backendai-client-package","prepare-with-docker-image":"./ssh_client_package.html#prepare-with-docker-image","sftp_to_container-dockerイメージで準備する":"./ssh_client_package.html#prepare-with-docker-image","prepare-directly-from-host-with-a-python-virtual-environment":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","sftp_to_container-python仮想環境でホストから直接準備する":"./ssh_client_package.html#prepare-directly-from-host-with-a-python-virtual-environment","setting-up-server-connection-for-cli":"./ssh_client_package.html#setting-up-server-connection-for-cli","sftp_to_container-cliのサーバー接続設定":"./ssh_client_package.html#setting-up-server-connection-for-cli","sshscp-connection-to-computation-session":"./ssh_client_package.html#sshscp-connection-to-computation-session","sftp_to_container-コンピュートセッションへのsshscp接続":"./ssh_client_package.html#sshscp-connection-to-computation-session"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

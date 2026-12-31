@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="ผู้ดูแลระบบสูงสุด (superadmin) สามารถเปิดหน้า การวินิจฉัย จากแถบด้านข้างของผู้ดูแลระบบเพื่อเรียกใช้การตรวจสอบสถานะอัตโนมัติของการ deploy WebUI…" />
+  <meta name="description" content="ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/admin_diagnostics.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="การวินิจฉัยและข้อมูลระบบ" />
-  <meta property="og:description" content="ผู้ดูแลระบบสูงสุด (superadmin) สามารถเปิดหน้า การวินิจฉัย จากแถบด้านข้างของผู้ดูแลระบบเพื่อเรียกใช้การตรวจสอบสถานะอัตโนมัติของการ deploy WebUI…" />
+  <meta property="og:description" content="ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/th/admin_diagnostics.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="th" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="การวินิจฉัยและข้อมูลระบบ" />
-  <meta name="twitter:description" content="ผู้ดูแลระบบสูงสุด (superadmin) สามารถเปิดหน้า การวินิจฉัย จากแถบด้านข้างของผู้ดูแลระบบเพื่อเรียกใช้การตรวจสอบสถานะอัตโนมัติของการ deploy WebUI…" />
+  <meta name="twitter:description" content="ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การวินิจฉัยและข้อมูลระบบ","inLanguage":"th","description":"ผู้ดูแลระบบสูงสุด (superadmin) สามารถเปิดหน้า การวินิจฉัย จากแถบด้านข้างของผู้ดูแลระบบเพื่อเรียกใช้การตรวจสอบสถานะอัตโนมัติของการ deploy WebUI…","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การวินิจฉัยและข้อมูลระบบ","inLanguage":"th","description":"ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก…","dateModified":"2026-12-31T01:58:32.000Z","url":"https://webui.docs.backend.ai/next/th/admin_diagnostics.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_diagnostics.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_diagnostics.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_diagnostics.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -182,62 +182,91 @@
 </nav>
     <section class="chapter" id="chapter-admin_diagnostics">
 <h1 data-bai-block="0" id="admin_diagnostics-การวนจฉยและขอมลระบบ">การวินิจฉัยและข้อมูลระบบ<a class="hash-link" href="#admin_diagnostics-การวนจฉยและขอมลระบบ" aria-label="Direct link to การวินิจฉัยและข้อมูลระบบ">#</a></h1>
+<p data-bai-block="1">ตรวจดูว่าตั้งค่า WebUI และเซิร์ฟเวอร์ถูกต้องหรือไม่ และดูเวอร์ชันกับใบอนุญาต เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดสองหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก <strong>การวินิจฉัย</strong> หรือ <strong>ข้อมูล</strong> ในแถบด้านข้าง</p>
 <p><a id="diagnostics"></a></p>
-<h2 data-bai-block="1" id="admin_diagnostics-การวนจฉย">การวินิจฉัย<a class="hash-link" href="#admin_diagnostics-การวนจฉย" aria-label="Direct link to การวินิจฉัย">#</a></h2>
-<p data-bai-block="2">ผู้ดูแลระบบสูงสุด (superadmin) สามารถเปิดหน้า <strong>การวินิจฉัย</strong> จากแถบด้านข้างของผู้ดูแลระบบเพื่อเรียกใช้การตรวจสอบสถานะอัตโนมัติของการ deploy WebUI หน้านี้จะประเมินการกำหนดค่าระหว่างเบราว์เซอร์กับเซิร์ฟเวอร์ และรายงานการตั้งค่าที่ไม่ถูกต้อง เพื่อให้สามารถระบุปัญหาการเชื่อมต่อหรือความปลอดภัยได้ก่อนที่จะส่งผลกระทบต่อผู้ใช้</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1276" /><figcaption>รูปที่ 49.1</figcaption></figure>
+<h2 data-bai-block="2" id="admin_diagnostics-เรยกใชการวนจฉย">เรียกใช้การวินิจฉัย<a class="hash-link" href="#admin_diagnostics-เรยกใชการวนจฉย" aria-label="Direct link to เรียกใช้การวินิจฉัย">#</a></h2>
+<p data-bai-block="3">ระบบจะตรวจสอบเมื่อเปิด <strong>การวินิจฉัย</strong> และจะตรวจสอบรายการส่วนใหญ่เมื่อคุณเข้าสู่ระบบด้วย ผลจะแสดงที่ไอคอนในแถบด้านข้าง จุดสีแดงหมายความว่ามีบางอย่างใช้งานไม่ได้ ส่วนจุดสีเหลืองคือคำเตือน ปัญหาใน <strong>การกำหนดค่าแอป</strong> จะแสดงเฉพาะในหน้านี้</p>
+<ol>
+<li data-bai-block="4">เปิด <strong>การวินิจฉัย</strong></li>
+<li data-bai-block="5">เปิด <strong>แสดงเฉพาะรายการที่ล้มเหลว</strong> ระบบจะแสดงคำเตือนและหมายเหตุสีน้ำเงินด้วย หมายเหตุสีน้ำเงินเป็นเพียงข้อมูลให้ทราบ หากไม่มีรายการที่ต้องแสดง จะมีข้อความ &quot;ไม่มีรายการที่ล้มเหลว การวินิจฉัยทั้งหมดผ่านแล้ว&quot;</li>
+<li data-bai-block="6">อ่านรายการที่ล้มเหลว ซึ่งบอกปัญหาและวิธีแก้ไข</li>
+<li data-bai-block="7">เมื่อแก้ไขแล้ว คลิก <strong>เรียกใช้การวินิจฉัยอีกครั้ง</strong></li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1276" /><figcaption>รูปที่ 49.1</figcaption></figure>
 </p>
-<p data-bai-block="4">แถบเครื่องมือที่ด้านบนของหน้ามีตัวควบคุมต่อไปนี้</p>
-<ul>
-<li data-bai-block="5"><strong>แสดงเฉพาะรายการที่ล้มเหลว</strong>: ปุ่มสลับที่ซ่อนการตรวจสอบที่ผ่านทั้งหมด และแสดงเฉพาะส่วนที่มีคำเตือนหรือข้อผิดพลาด</li>
-<li data-bai-block="6"><code>เรียกใช้การวินิจฉัยอีกครั้ง</code>: ประเมินการตรวจสอบทั้งหมดอีกครั้งและรีเฟรชผลลัพธ์</li>
-<li data-bai-block="7"><code>ส่งออก CSV</code>: ใช้งานได้จากเมนูดรอปดาวน์การดำเนินการ โดยจะส่งออกผลการวินิจฉัยทั้งหมดเป็นไฟล์ชื่อ <code>diagnostics-YYYY-MM-DD.csv</code></li>
-</ul>
-<div class="admonition admonition-tip">
-<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>เคล็ดลับ</div>
+<p><a id="diagnostics-sections"></a></p>
+<h3 data-bai-block="9" id="admin_diagnostics-สงทตรวจสอบ">สิ่งที่ตรวจสอบ<a class="hash-link" href="#admin_diagnostics-สงทตรวจสอบ" aria-label="Direct link to สิ่งที่ตรวจสอบ">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="10">
+<th>ส่วน</th>
+<th>สิ่งที่ตรวจสอบ</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="11">
+<td><strong>นโยบายความปลอดภัยของเนื้อหา</strong></td>
+<td>กฎสำหรับเบราว์เซอร์บนเว็บเซิร์ฟเวอร์ยอมให้ WebUI เข้าถึง API และพร็อกซี และโหลดสคริปต์กับสไตล์ได้</td>
+</tr>
+<tr data-bai-block="12">
+<td><strong>พร็อกซีที่เก็บข้อมูล</strong></td>
+<td>ทุกโวลุ่มจัดเก็บใช้พื้นที่ต่ำกว่า <strong>เกณฑ์เตือนการใช้พื้นที่จัดเก็บ</strong> ใน<a href="./admin_system_settings.html#system-settings-diagnostics">การตั้งค่าระบบ</a></td>
+</tr>
+<tr data-bai-block="13">
+<td><strong>การเชื่อมต่อจุดปลายทาง</strong></td>
+<td>ที่อยู่ API ตอบกลับ</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>การกำหนดค่าเว็บเซิร์ฟเวอร์</strong></td>
+<td>ที่อยู่ อิมเมจคอนเทนเนอร์ ชื่อเมนู และพาธปลั๊กอินใน <code>config.toml</code> และในการตั้งค่าระบบถูกต้อง ที่อยู่ API และพร็อกซี WebSocket (<code>wsproxy.proxyURL</code>) ใช้ HTTPS ทั้งคู่ หรือใช้ HTTP ทั้งคู่</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>การกำหนดค่าแอป</strong></td>
+<td>รายการที่ WebUI ใช้เก็บการตั้งค่าและธีมลงทะเบียนไว้บนเซิร์ฟเวอร์แล้ว หากไม่มีรายการเหล่านี้ จะบันทึกทั้งการตั้งค่าและธีมไม่ได้</td>
+</tr>
+</tbody></table>
+<p data-bai-block="16">เว็บเซิร์ฟเวอร์สร้าง <code>config.toml</code> จากไฟล์การกำหนดค่าของตัวเอง ซึ่งมีชื่อว่า <code>webserver.conf</code> เว้นแต่จะตั้งชื่ออื่นไว้ หากต้องการแก้ไขค่าที่มาจาก <code>config.toml</code> ให้เปลี่ยนในไฟล์การกำหนดค่าของเว็บเซิร์ฟเวอร์ ซึ่งชื่อของรายการอาจต่างกัน แล้วรีสตาร์ทเว็บเซิร์ฟเวอร์ ส่วนค่าที่มาจากการตั้งค่าระบบ ให้แก้ไขใน<a href="./admin_system_settings.html#system-settings">การตั้งค่าระบบ</a> หากคุณไม่ได้ดูแลเว็บเซิร์ฟเวอร์เอง ให้ติดต่อผู้ดูแล</p>
+<p><a id="repair-app-config"></a></p>
+<h3 data-bai-block="17" id="admin_diagnostics-ซอมแซมการกำหนดคาแอป">ซ่อมแซมการกำหนดค่าแอป<a class="hash-link" href="#admin_diagnostics-ซอมแซมการกำหนดคาแอป" aria-label="Direct link to ซ่อมแซมการกำหนดค่าแอป">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
 <div class="admonition-content">
 
-<p data-bai-block="9">ไฟล์ CSV ที่ส่งออกจะมี UTF-8 BOM (Byte Order Mark) ที่ต้นไฟล์ เพื่อให้ Microsoft Excel บนระบบที่ไม่ใช่ UTF-8 (เช่น Windows ภาษาเกาหลีที่ใช้ CP949) รู้จักการเข้ารหัสได้อย่างถูกต้องและแสดงอักขระหลายไบต์โดยไม่เกิดการแสดงผลที่ผิดพลาด</p>
+<p data-bai-block="19">การซ่อมแซมจะลบรายการที่ WebUI ไม่ได้ใช้ พร้อมการตั้งค่าที่บันทึกไว้ในรายการเหล่านั้น กล่องโต้ตอบจะแสดงรายการให้ดูก่อนลบ WebUI สำรองรายการเหล่านั้นไว้ก่อนไม่ได้ หากมีรายการที่ไม่รู้จัก ให้ยกเลิกแล้วสอบถามผู้ดูแลเซิร์ฟเวอร์</p>
 </div></div>
 
 
-<p data-bai-block="10">การวินิจฉัยจัดเป็นส่วนที่ยุบได้ดังต่อไปนี้ โดยแต่ละส่วนจะแสดงผลการตรวจสอบแต่ละรายการด้วยระดับความรุนแรงแบบผ่าน คำเตือน หรือวิกฤต</p>
-<ul>
-<li data-bai-block="11"><strong>นโยบายความปลอดภัยของเนื้อหา</strong>: ตรวจสอบส่วนหัวของนโยบายความปลอดภัยของเนื้อหา (เช่น <code>connect-src</code>, <code>frame-src</code>, <code>script-src</code>, <code>style-src</code>) เพื่อให้แอปพลิเคชันเข้าถึงทรัพยากรที่ต้องการได้</li>
-<li data-bai-block="12"><strong>พร็อกซีที่เก็บข้อมูล</strong>: ตรวจสอบรายการสตอเรจวอลุ่มพร้อมกับความสามารถในการเข้าถึงและตัววัดการใช้งานของพร็อกซีที่เก็บข้อมูล</li>
-<li data-bai-block="13"><strong>การเชื่อมต่อจุดปลายทาง</strong>: ตรวจสอบว่าจุดปลายทาง API เข้าถึงได้และสามารถสร้างการเชื่อมต่อได้</li>
-<li data-bai-block="14"><strong>การกำหนดค่าเว็บเซิร์ฟเวอร์</strong>: ตรวจสอบการตั้งค่าเว็บเซิร์ฟเวอร์ ทั้งค่าใน <strong>การตั้งค่าระบบ</strong> และรายการที่เหลือใน <code>config.toml</code> รวมถึงรูปแบบ URL ความสอดคล้องของ SSL/โปรโตคอล และโหมดการเชื่อมต่อ</li>
-<li data-bai-block="15"><strong>การกำหนดค่าแอป</strong>: ตรวจสอบว่ารายการการกำหนดค่าแอปที่ลงทะเบียนไว้บนเซิร์ฟเวอร์ตรงกับที่ WebUI คาดหวัง โดย <strong>ซ่อมแซมการตั้งค่าแอป</strong> จะลงทะเบียนรายการที่ขาดหายไป แก้ไขอันดับที่ไม่ถูกต้อง และลบรายการที่ไม่คาดคิดพร้อมกับการตั้งค่าที่บันทึกไว้ภายใต้รายการเหล่านั้น</li>
-</ul>
-<p data-bai-block="16">เมื่อเปิด <strong>แสดงเฉพาะรายการที่ล้มเหลว</strong> และการตรวจสอบทุกรายการผ่าน หน้าจะไม่ว่างเปล่า แต่จะแสดงข้อความ <code>ไม่มีรายการที่ล้มเหลว การวินิจฉัยทั้งหมดผ่านแล้ว</code> เพื่อให้เห็นชัดเจนว่าผลลัพธ์เป็นปกติ</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/diagnostics_empty_state.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 49.2</figcaption></figure>
-</p>
-<div class="admonition admonition-tip">
-<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>เคล็ดลับ</div>
-<div class="admonition-content">
-
-<p data-bai-block="19">เมื่อแก้ไขปัญหาการเชื่อมต่อ ให้เปิด <strong>แสดงเฉพาะรายการที่ล้มเหลว</strong> ก่อน แล้วคลิก <code>เรียกใช้การวินิจฉัยอีกครั้ง</code> เพื่อแสดงเฉพาะการตรวจสอบที่ต้องให้ความสนใจ</p>
-</div></div>
-
-
+<p data-bai-block="20">หาก <strong>การกำหนดค่าแอป</strong> รายงานรายการที่ขาด เกินมา หรือผิด ให้คลิก <strong>ซ่อมแซมการตั้งค่าแอป</strong> ระบบจะเพิ่มรายการที่ขาด แก้ไขรายการที่ผิด และลบรายการที่เกินมา</p>
+<p><a id="export-diagnostics"></a></p>
+<h3 data-bai-block="21" id="admin_diagnostics-บนทกผลลพธ">บันทึกผลลัพธ์<a class="hash-link" href="#admin_diagnostics-บนทกผลลพธ" aria-label="Direct link to บันทึกผลลัพธ์">#</a></h3>
+<p data-bai-block="22">เปิดเมนูข้าง <strong>เรียกใช้การวินิจฉัยอีกครั้ง</strong> แล้วคลิก <strong>ส่งออก CSV</strong> ไฟล์จะมีผลลัพธ์ทั้งหมด ไม่ใช่เฉพาะรายการที่ล้มเหลว</p>
 <p><a id="detailed-information"></a></p>
-<h2 data-bai-block="20" id="admin_diagnostics-ขอมลโดยละเอยด">ข้อมูลโดยละเอียด<a class="hash-link" href="#admin_diagnostics-ขอมลโดยละเอยด" aria-label="Direct link to ข้อมูลโดยละเอียด">#</a></h2>
-<p data-bai-block="21">หน้าข้อมูล (Information) แสดงรายละเอียดของการติดตั้ง Backend.AI:</p>
-<ul>
-<li data-bai-block="22"><strong>คอร์</strong>: เวอร์ชันของ Manager และเวอร์ชัน API</li>
-<li data-bai-block="23"><strong>ความปลอดภัย</strong>: บัญชีผู้ดูแลระบบเริ่มต้นถูกเปลี่ยนแล้วหรือไม่ และการเชื่อมต่อใช้ SSL หรือไม่</li>
-<li data-bai-block="24"><strong>ส่วนประกอบ</strong>: ส่วนประกอบที่ Backend.AI ใช้ ได้แก่ Docker, PostgreSQL, ETCD และ Redis</li>
-<li data-bai-block="25"><strong>ใบอนุญาต</strong>: ใบอนุญาตถูกต้องหรือไม่ พร้อมประเภท ผู้รับอนุญาต คีย์ และวันหมดอายุ</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="26" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
-<div class="admonition-content">
-
-<p data-bai-block="27">หน้านี้มีไว้สำหรับแสดงข้อมูลปัจจุบันเท่านั้น</p>
-</div></div>
-
-
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 49.3</figcaption></figure>
+<h2 data-bai-block="23" id="admin_diagnostics-ดเวอรชนและใบอนญาต">ดูเวอร์ชันและใบอนุญาต<a class="hash-link" href="#admin_diagnostics-ดเวอรชนและใบอนญาต" aria-label="Direct link to ดูเวอร์ชันและใบอนุญาต">#</a></h2>
+<p data-bai-block="24">หน้า <strong>ข้อมูล</strong> แสดงข้อมูลของระบบที่ติดตั้งไว้</p>
+<table>
+<thead>
+<tr data-bai-block="25">
+<th>กลุ่ม</th>
+<th>สิ่งที่แสดง</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="26">
+<td><strong>คอร์</strong></td>
+<td>เวอร์ชันของ manager และ API ของ manager</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>ความปลอดภัย</strong></td>
+<td><strong>ใช้ SSL</strong>: WebUI เข้าถึง API ผ่าน HTTPS หรือไม่</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>ส่วนประกอบ</strong></td>
+<td>ซอฟต์แวร์ที่ Backend.AI ใช้: Docker, PostgreSQL, ETCD และ Redis รายการนี้ไม่ใช่การตรวจสอบสถานะปัจจุบันของบริการเหล่านี้</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>ใบอนุญาต</strong></td>
+<td>ใบอนุญาตใช้ได้หรือไม่ ประเภท ผู้รับอนุญาต คีย์ และวันหมดอายุ <strong>ไม่สามารถอ่านได้</strong> หมายความว่าเซิร์ฟเวอร์ไม่ได้ส่งข้อมูลใบอนุญาตกลับมา ไม่ได้หมายความว่าใบอนุญาตหมดอายุ</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 49.2</figcaption></figure>
 </p>
 
 </section>
@@ -262,8 +291,11 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%A7%E0%B8%99%E0%B8%88%E0%B8%89%E0%B8%A2" data-toc-target="admin_diagnostics-การวนจฉย">การวินิจฉัย</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-%E0%B8%82%E0%B8%AD%E0%B8%A1%E0%B8%A5%E0%B9%82%E0%B8%94%E0%B8%A2%E0%B8%A5%E0%B8%B0%E0%B9%80%E0%B8%AD%E0%B8%A2%E0%B8%94" data-toc-target="admin_diagnostics-ขอมลโดยละเอยด">ข้อมูลโดยละเอียด</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-%E0%B9%80%E0%B8%A3%E0%B8%A2%E0%B8%81%E0%B9%83%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%A7%E0%B8%99%E0%B8%88%E0%B8%89%E0%B8%A2" data-toc-target="admin_diagnostics-เรยกใชการวนจฉย">เรียกใช้การวินิจฉัย</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_diagnostics-%E0%B8%AA%E0%B8%87%E0%B8%97%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%AA%E0%B8%AD%E0%B8%9A" data-toc-target="admin_diagnostics-สงทตรวจสอบ">สิ่งที่ตรวจสอบ</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_diagnostics-%E0%B8%8B%E0%B8%AD%E0%B8%A1%E0%B9%81%E0%B8%8B%E0%B8%A1%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%84%E0%B8%B2%E0%B9%81%E0%B8%AD%E0%B8%9B" data-toc-target="admin_diagnostics-ซอมแซมการกำหนดคาแอป">ซ่อมแซมการกำหนดค่าแอป</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_diagnostics-%E0%B8%9A%E0%B8%99%E0%B8%97%E0%B8%81%E0%B8%9C%E0%B8%A5%E0%B8%A5%E0%B8%9E%E0%B8%98" data-toc-target="admin_diagnostics-บนทกผลลพธ">บันทึกผลลัพธ์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_diagnostics-%E0%B8%94%E0%B9%80%E0%B8%A7%E0%B8%AD%E0%B8%A3%E0%B8%8A%E0%B8%99%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B9%83%E0%B8%9A%E0%B8%AD%E0%B8%99%E0%B8%8D%E0%B8%B2%E0%B8%95" data-toc-target="admin_diagnostics-ดเวอรชนและใบอนญาต">ดูเวอร์ชันและใบอนุญาต</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

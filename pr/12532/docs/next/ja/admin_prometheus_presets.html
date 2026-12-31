@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,7 +155,7 @@
     <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
       <li><a class="doc-tree__link" href="./admin_resources.html">エージェントとリソースグループ</a></li>
       <li><a class="doc-tree__link" href="./admin_storage.html">ストレージホストとクォータ</a></li>
-      <li><a class="doc-tree__link" href="./admin_maintenance.html">メンテナンス</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">補修(メンテナンス)</a></li>
       <li><a class="doc-tree__link" href="./admin_diagnostics.html">診断とシステム情報</a></li>
     </ul>
     <p class="doc-tree__heading" id="doc-tree-group-3">システム</p>
@@ -186,9 +186,9 @@
 <a id="prometheus-preset-list-and-filter"></a>
 <a id="prometheus-preset-column-settings"></a></p>
 <h1 data-bai-block="0" id="admin_prometheus_presets-prometheusプリセット">Prometheusプリセット<a class="hash-link" href="#admin_prometheus_presets-prometheusプリセット" aria-label="Direct link to Prometheusプリセット">#</a></h1>
-<p data-bai-block="1">Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、<a href="#auto-scaling-rules">自動スケーリングルール</a>でPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールで<strong>デプロイ</strong>を開き、<strong>Prometheusプリセット</strong>タブを選択します。</p>
+<p data-bai-block="1">Prometheusプリセットを作成しておくと、毎回クエリを書かなくても、<a href="./deployment_manage.html#auto-scaling-rules">自動スケーリングルール</a>でPrometheusのメトリクスを使えます。スーパー管理者は、このページでプリセットを定義します。管理者コンソールで<strong>デプロイ</strong>を開き、<strong>Prometheusプリセット</strong>タブを選択します。</p>
 <p data-bai-block="2"><a href="./admin_menu.html#admin-dashboard">管理者のダッシュボード</a>の<strong>ノード別GPU使用率</strong>カードも、このプリセットからデータを読み込みます。合うプリセットがない場合は、カードから作成できます。</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>図 42.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1736" /><figcaption>図 42.1</figcaption></figure>
 </p>
 <p data-bai-block="4">クエリをPrometheusで直接試すには、<strong>クエリテンプレート</strong>列からコピーし、<code>${{labels}}</code>などの<a href="#prometheus-preset-create">プレースホルダー</a>を値に置き換えます。</p>
 <p><a id="prometheus-preset-create"></a></p>

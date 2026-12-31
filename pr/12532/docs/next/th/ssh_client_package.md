@@ -4,207 +4,114 @@ navTitle: เชื่อมต่อ SSH ด้วยแพ็กเกจไ�
 
 <a id="establish-ssh-connection-with-backendai-client-package"></a>
 
-# ตั้งค่าการเชื่อมต่อ SSH ด้วยแพ็กเกจ Backend.AI Client
+# เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์
 
-เอกสารนี้อธิบายวิธีการสร้างการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณ
-ในสภาพแวดล้อมที่ไม่สามารถใช้ส่วนติดต่อผู้ใช้แบบกราฟิก (GUI) ได้
-
-โดยทั่วไป โหนด GPU ที่เรียกใช้เซสชันการคำนวณ (คอนเทนเนอร์) ไม่สามารถเข้าถึงได้
-โดยตรงจากภายนอก ดังนั้น เพื่อสร้างการเชื่อมต่อ SSH หรือ sFTP
-ไปยังเซสชันการคำนวณ จำเป็นต้องเริ่มต้นพร็อกซีในพื้นที่ที่สร้างอุโมงค์
-เพื่อถ่ายทอดการเชื่อมต่อระหว่างผู้ใช้และเซสชัน การใช้
-แพ็กเกจ Backend.AI Client กระบวนการนี้ค่อนข้างง่ายในการกำหนดค่า
+บนคอมพิวเตอร์ที่ไม่มีเบราว์เซอร์ เช่น เซิร์ฟเวอร์ เชื่อมต่อกับเซสชันได้ด้วยไคลเอนต์บรรทัดคำสั่งของ Backend.AI หากมีเบราว์เซอร์ [แอป **SSH / SFTP**](sftp_to_container.md#ssh-sftp-container) จะง่ายกว่า
 
 <a id="prepare-backendai-client-package"></a>
 
-## เตรียมแพ็กเกจ Backend.AI Client
+## ติดตั้งไคลเอนต์
 
-<a id="prepare-with-docker-image"></a>
-
-### เตรียมด้วยอิมเมจ Docker
-
-แพ็กเกจ Backend.AI Client มีให้ใช้งานเป็นอิมเมจ Docker คุณสามารถดึง
-อิมเมจจาก Docker Hub ได้ด้วยคำสั่งต่อไปนี้:
-
-```bash
-docker pull lablup/backend.ai-client
-
-# หากคุณต้องการใช้เวอร์ชันที่ระบุ คุณสามารถดึงอิมเมจได้ด้วยคำสั่งต่อไปนี้:
-docker pull lablup/backend.ai-client:${VERSION}
-```
-
-เวอร์ชันของเซิร์ฟเวอร์ Backend.AI สามารถพบได้ในเมนู "เกี่ยวกับ Backend.AI" ที่
-ปรากฏขึ้นเมื่อคุณคลิกที่ไอคอนรูปคนที่มุมขวาบนของ Web UI
-
-![=350px](images/check_backend_server_version.webp)
-
-เรียกใช้อิมเมจ Docker ด้วยคำสั่งต่อไปนี้:
-
-```bash
-docker run --rm -it lablup/backend.ai-client bash
-```
-
-ตรวจสอบว่าคำสั่ง `backend.ai` พร้อมใช้งานในคอนเทนเนอร์หรือไม่ หาก
-พร้อมใช้งาน ข้อความช่วยเหลือจะแสดงขึ้น
-
-```bash
-backend.ai
-```
+ไคลเอนต์ต้องเป็นเวอร์ชันเดียวกับเซิร์ฟเวอร์ หากต้องการดูเวอร์ชัน ให้คลิกชื่อของคุณที่มุมขวาบนของ WebUI แล้วคลิก **เกี่ยวกับ Backend.AI** ใช้ตัวเลขหลัง **Backend.AI Cluster** ไม่ใช่ตัวเลขของ Web UI
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
-### เตรียมโดยตรงจากโฮสต์ด้วยสภาพแวดล้อมเสมือน Python
+### ติดตั้งด้วย pip
 
-หากคุณไม่สามารถหรือไม่ต้องการใช้ Docker คุณสามารถติดตั้งแพ็กเกจ Backend.AI Client
-โดยตรงบนเครื่องโฮสต์ของคุณได้ ข้อกำหนดเบื้องต้นคือ:
-
-- เวอร์ชัน Python ที่จำเป็นอาจแตกต่างกันไปขึ้นอยู่กับเวอร์ชันของ Backend.AI Client
-  คุณสามารถตรวจสอบตารางความเข้ากันได้ที่
-  https://github.com/lablup/backend.ai#python-version-compatibility
-- อาจจำเป็นต้องใช้คอมไพเลอร์ `clang`
-- อาจจำเป็นต้องใช้แพ็กเกจ `zstd` หากคุณใช้ Python binary ของ `indygreg`
-
-ขอแนะนำให้ใช้สภาพแวดล้อมเสมือน Python ในการติดตั้งแพ็กเกจ
-วิธีหนึ่งคือใช้ Python binary ที่สร้างแบบคงที่จาก
-คลัง `indygreg` ดาวน์โหลด binary ที่ตรงกับสถาปัตยกรรมเครื่องในพื้นที่ของคุณ
-จากหน้าต่อไปนี้และแตกไฟล์
-
-- https://github.com/indygreg/python-build-standalone/releases
-- หากคุณใช้สภาพแวดล้อม Ubuntu แบบ x86 ที่ได้รับความนิยม คุณสามารถดาวน์โหลดและ
-  แตกไฟล์ได้ดังต่อไปนี้:
-
-  ```bash
-  $ wget https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst
-  $ tar -I unzstd -xvf *.tar.zst
-  ```
-
-หลังจากแตกไฟล์ binary แล้ว จะมีการสร้างไดเรกทอรี `python` ภายใต้
-ไดเรกทอรีปัจจุบัน คุณสามารถตรวจสอบเวอร์ชันของ Python ที่ดาวน์โหลดได้โดยเรียกใช้
-คำสั่งต่อไปนี้
-
-```shellsession
-$ ./python/install/bin/python3 -V
-Python 3.11.8
-```
-
-เพื่อหลีกเลี่ยงไม่ให้ส่งผลกระทบต่อสภาพแวดล้อม Python อื่น ๆ บนระบบ ขอแนะนำให้
-สร้างสภาพแวดล้อมเสมือน Python แยกต่างหาก เมื่อคุณเรียกใช้
-คำสั่งต่อไปนี้ จะมีการสร้างสภาพแวดล้อมเสมือน Python ภายใต้ไดเรกทอรี
-`.venv.`
+ไคลเอนต์ปัจจุบันต้องใช้ Python 3.13 และยังใช้กับ Python เวอร์ชันที่ใหม่กว่านี้ไม่ได้ สำหรับไคลเอนต์เวอร์ชันอื่น ดู[เอกสารของไคลเอนต์](https://client-py.docs.backend.ai) หากเซิร์ฟเวอร์เก่ากว่า ให้แทนที่ `python3.13` ด้านล่างด้วยเวอร์ชัน Python ที่ไคลเอนต์ของเซิร์ฟเวอร์นั้นต้องใช้
 
 ```bash
-./python/install/bin/python3 -m venv .venv
+export VERSION="<เวอร์ชันของเซิร์ฟเวอร์>"
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install "backend.ai-client==${VERSION}"
+backend.ai --help
 ```
 
-เปิดใช้งานสภาพแวดล้อมเสมือน เนื่องจากมีการเปิดใช้งานสภาพแวดล้อมเสมือนใหม่แล้ว
-จะมีเพียงแพ็กเกจ `pip` และ `setuptools` เท่านั้นที่ติดตั้งไว้เมื่อ
-คุณเรียกใช้คำสั่ง `pip list`
+เมนูผู้ใช้ของ WebUI มี **ดาวน์โหลด** เว้นแต่ผู้ดูแลระบบจะปิดไว้ แท็บ **CLI** จะแสดงคำสั่งติดตั้งโดยใส่เวอร์ชันไว้ให้แล้ว ส่วนบรรทัด `export` ที่อยู่ใต้คำสั่งติดตั้งในแท็บนั้นใช้เข้าสู่ระบบด้วย access key หากทำตามขั้นตอนในหน้านี้ ให้ข้ามบรรทัดเหล่านั้น
 
-```shellsession
-$ source .venv/bin/activate
-(.venv) $ pip list
-Package    Version
----------- -------
-pip        24.0
-setuptools 65.5.0
-```
+แท็บนี้ยังมีไคลเอนต์แบบไฟล์เดียวที่ไม่ต้องใช้ Python สำหรับ Linux และ Mac ที่ใช้ Apple Silicon ไฟล์นี้มักเป็นเวอร์ชันใหม่ที่สุด จึงควรตรวจสอบว่าเข้ากับเซิร์ฟเวอร์ของคุณ ให้กำหนดให้ไฟล์รันได้ด้วย `chmod +x` แล้วรันไฟล์นี้แทน `backend.ai`
 
-ตอนนี้ ติดตั้งแพ็กเกจ Backend.AI Client ติดตั้งแพ็กเกจไคลเอ็นต์ตาม
-เวอร์ชันของเซิร์ฟเวอร์ ที่นี่เราสมมติว่าเวอร์ชันคือ 23.09 หาก
-มีข้อผิดพลาดที่เกี่ยวข้องกับการติดตั้งเกิดขึ้นกับแพ็กเกจ `netifaces` คุณอาจต้อง
-ลดเวอร์ชันของ `pip` และ `setuptools` ตรวจสอบว่าคำสั่ง `backend.ai`
-พร้อมใช้งานหรือไม่
+<a id="prepare-with-docker-image"></a>
+
+### รันด้วย Docker
+
+โดยปกติให้[ติดตั้งไคลเอนต์ด้วย pip](#prepare-directly-from-host-with-a-python-virtual-environment) อิมเมจนี้มีเฉพาะบางเวอร์ชัน หาก Docker แจ้งว่าไม่พบอิมเมจ ให้ติดตั้งด้วย pip
 
 ```bash
-(.venv) $ pip install -U pip==24.0 && pip install -U setuptools==65.5.0
-(.venv) $ pip install -U backend.ai-client~=23.09
-(.venv) $ backend.ai
+export VERSION="<เวอร์ชันของเซิร์ฟเวอร์>"
+docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 ```
+
+ให้ทำขั้นตอนด้านล่างภายในคอนเทนเนอร์ เมื่อออกจากคอนเทนเนอร์ ระบบจะลบคอนเทนเนอร์พร้อมไฟล์ในนั้น [คำสั่ง SSH และ SCP ของคุณเอง](#use-your-own-ssh-and-scp-commands)เข้าถึงทันเนลในคอนเทนเนอร์ไม่ได้ หากจะใช้คำสั่งเหล่านั้น ให้ติดตั้งไคลเอนต์ด้วย pip
 
 <a id="setting-up-server-connection-for-cli"></a>
 
-## การตั้งค่าการเชื่อมต่อเซิร์ฟเวอร์สำหรับ CLI
+## เข้าสู่ระบบ
 
-สร้างไฟล์ `.env` และเพิ่มเนื้อหาต่อไปนี้ ใช้ที่อยู่เดียวกันสำหรับ
-`webserver-url` ที่คุณใช้เชื่อมต่อกับบริการ Web UI จาก
-เบราว์เซอร์ของคุณ
+1. สร้างไฟล์ชื่อ `.env` ในโฟลเดอร์ที่จะรันไคลเอนต์ ใช้ที่อยู่เดียวกับที่เปิด WebUI ในเบราว์เซอร์ โดยไม่รวมพาธที่ต่อท้าย เช่น `https://webui.example.com`
 
-```bash
-BACKEND_ENDPOINT_TYPE=session
-BACKEND_ENDPOINT=<webserver-url>
-```
+   ```bash
+   BACKEND_ENDPOINT_TYPE=session
+   BACKEND_ENDPOINT="<ที่อยู่ของ WebUI>"
+   ```
 
-เรียกใช้คำสั่ง CLI ต่อไปนี้เพื่อเชื่อมต่อกับเซิร์ฟเวอร์ ป้อนอีเมลและ
-รหัสผ่านที่คุณใช้เข้าสู่ระบบจากเบราว์เซอร์ของคุณ หากทุกอย่างเป็นไปด้วยดี คุณ
-จะเห็นข้อความ `Login succeeded`
+2. เข้าสู่ระบบด้วยที่อยู่อีเมลและรหัสผ่านที่ใช้ใน WebUI
 
-```shellsession
-$ backend.ai login
-User ID: myuser@test.com
-Password:
-✓ Login succeeded.
-```
+   ```shellsession
+   $ backend.ai login
+   User ID: user@example.com
+   Password:
+   ✓ Login succeeded.
+   ```
 
 <a id="sshscp-connection-to-computation-session"></a>
 
-## การเชื่อมต่อ SSH/SCP ไปยังเซสชันการคำนวณ
+## เชื่อมต่อกับเซสชัน
 
-สร้างเซสชันการคำนวณจากเบราว์เซอร์โดยการเมานต์โฟลเดอร์ที่คุณต้องการ
-คัดลอกข้อมูลไป คุณสามารถสร้างเซสชันโดยใช้ CLI ก็ได้ แต่เพื่อ
-ความสะดวก ให้เราสมมติว่าคุณได้สร้างจากเบราว์เซอร์แล้ว จดจำ
-ชื่อของเซสชันการคำนวณที่สร้างขึ้น ที่นี่เราสมมติว่าคือ
-`ibnFmWim-session`
+ต้องใช้ชื่อของเซสชันที่กำลังทำงาน ในตัวอย่างต่อไปนี้คือ `my-session` ดูชื่อได้ในหน้า **เซสชัน** หากต้องการเก็บไฟล์ที่คัดลอก ให้เริ่มเซสชันพร้อม[โฟลเดอร์ที่เมานต์ไว้](sessions_all.md#data-and-storage)
 
-หากคุณเพียงต้องการ SSH ให้ดำเนินการคำสั่งต่อไปนี้:
+หากต้องการเปิดเชลล์ในเซสชัน ให้รันคำสั่งนี้ ใช้ได้แม้ไม่ได้ลงทะเบียนคีย์
 
-```shellsession
-$ backend.ai ssh ibnFmWim-session
-∙ running a temporary sshd proxy at localhost:9922 ...
-work@main1[ibnFmWim-session]:~$
+```bash
+backend.ai ssh my-session
 ```
 
-หากคุณต้องการเรียกใช้คำสั่ง ssh อย่างชัดเจนด้วยคีย์ส่วนตัว SSH ของคุณเอง คุณ
-จำเป็นต้องเรียกใช้คำสั่งต่อไปนี้ก่อนเพื่อเริ่มต้นบริการพร็อกซีในพื้นที่ที่
-ถ่ายทอดการเชื่อมต่อจากเครื่องในพื้นที่ไปยังเซสชันการคำนวณ คุณสามารถ
-ระบุพอร์ต (9922) ที่จะใช้บนเครื่องในพื้นที่ได้ด้วยตัวเลือก b
+หากลงทะเบียนคีย์สาธารณะไว้ใน[การตั้งค่าผู้ใช้](my_account.md#user-ssh-keypair-management)แล้ว ให้เพิ่มพาธของคีย์ส่วนตัว
 
-```shellsession
-$ backend.ai app ibnFmWim-session sshd -b 9922
-∙ A local proxy to the application "sshd" provided by the session "ibnFmWim-session" is available at:
-tcp://127.0.0.1:9922
+```bash
+backend.ai ssh my-session -i ~/.ssh/id_ed25519
 ```
 
-เปิดหน้าต่างเทอร์มินัลใหม่บนเครื่องในพื้นที่ของคุณ แล้วใช้คีย์ส่วนตัวของคีย์แพร์
-ที่คุณลงทะเบียนไว้ใน[การจัดการคู่คีย์ SSH](my_account.md#user-ssh-keypair-management)
-เพื่อ SSH ดังต่อไปนี้ เนื่องจากคุณเริ่มต้นพร็อกซี
-ในพื้นที่บนพอร์ต 9922 ที่อยู่การเชื่อมต่อควรเป็น 127.0.0.1 และพอร์ต
-ควรเป็น 9922 ใช้บัญชีผู้ใช้ `work` สำหรับการเชื่อมต่อ
+<a id="use-your-own-ssh-and-scp-commands"></a>
 
-```shellsession
-$ ssh \
--o StrictHostKeyChecking=no \
--o UserKnownHostsFile=/dev/null \
--i ~/.ssh/id_ed25519 \
--p 9922 \
-work@127.0.0.1
-Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.
-work@
-```
+### ใช้คำสั่ง SSH และ SCP ของคุณเอง
 
-ในทำนองเดียวกัน คุณสามารถใช้คำสั่ง `scp` เพื่อคัดลอกไฟล์ได้ ในกรณีนี้ คุณ
-ควรคัดลอกไฟล์ไปยังโฟลเดอร์ที่เมานต์ภายในเซสชันการคำนวณ เพื่อ
-รักษาไฟล์ไว้แม้หลังจากที่เซสชันสิ้นสุดลงแล้ว
+คีย์ส่วนตัวต้องเป็นคู่กับคีย์สาธารณะที่ลงทะเบียนไว้ใน[การตั้งค่าผู้ใช้](my_account.md#user-ssh-keypair-management) ลงทะเบียนคีย์ก่อนเริ่มเซสชัน
 
-```shellsession
-$ scp \
--o StrictHostKeyChecking=no \
--o UserKnownHostsFile=/dev/null \
--i ~/.ssh/id_ed25519 \
--P 9922 \
-test_file.xlsx work@127.0.0.1:/home/work/myfolder/
-Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.
-test_file.xlsx
-```
+1. เปิดอุโมงค์ไปยังเซสชันที่พอร์ต 9922 ของคอมพิวเตอร์ แล้วปล่อยให้ทำงานต่อไป
 
-เมื่องานทั้งหมดเสร็จสิ้นแล้ว กด `Ctrl-C` บนเทอร์มินัลแรกเพื่อ
-ยกเลิกบริการพร็อกซีในพื้นที่
+   ```bash
+   backend.ai app my-session sshd -b 9922
+   ```
+
+2. ในเทอร์มินัลอีกหน้าต่างหนึ่ง เชื่อมต่อกับพอร์ตนั้นด้วยผู้ใช้ `work`
+
+   ```bash
+   ssh -i ~/.ssh/id_ed25519 -p 9922 \
+     -o StrictHostKeyChecking=no \
+     -o UserKnownHostsFile=/dev/null \
+     work@127.0.0.1
+   ```
+
+3. หากต้องการคัดลอกไฟล์ไปยังโฟลเดอร์ที่เมานต์ไว้ ให้ใช้ `scp` กับพอร์ตเดียวกัน โดยแทนที่ `myfolder` ด้วยชื่อโฟลเดอร์ของคุณ
+
+   ```bash
+   scp -i ~/.ssh/id_ed25519 -P 9922 \
+     -o StrictHostKeyChecking=no \
+     -o UserKnownHostsFile=/dev/null \
+     test_file.xlsx work@127.0.0.1:/home/work/myfolder/
+   ```
+
+4. เมื่อใช้เสร็จแล้ว กด `Ctrl+C` ในเทอร์มินัลแรกเพื่อปิดอุโมงค์

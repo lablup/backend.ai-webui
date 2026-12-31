@@ -35,7 +35,7 @@ These pages show only the selected project. If you switch to a project you are n
 
 ## Dashboard
 
-**Dashboard** shows the sessions, deployments, folders, and users of the project. Arrange the cards and refresh them as on the [user dashboard](#dashboard).
+**Dashboard** shows the sessions, deployments, folders, and users of the project. Arrange the cards and refresh them as on the [user dashboard](dashboard.md#dashboard).
 
 ![](images/project_admin_dashboard.webp)
 

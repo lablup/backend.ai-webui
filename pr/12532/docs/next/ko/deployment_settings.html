@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="아래 하위 섹션에서는 리비전 단위 필드를 자세히 설명합니다. 고급 모드에서 리비전을 수동으로 추가할 때와 각 필드가 무엇을 제어하는지 이해하고자 할 때 모두 적용됩니다." />
+  <meta name="description" content="고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/deployment_settings.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="리비전 설정" />
-  <meta property="og:description" content="아래 하위 섹션에서는 리비전 단위 필드를 자세히 설명합니다. 고급 모드에서 리비전을 수동으로 추가할 때와 각 필드가 무엇을 제어하는지 이해하고자 할 때 모두 적용됩니다." />
+  <meta property="og:description" content="고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/deployment_settings.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="리비전 설정" />
-  <meta name="twitter:description" content="아래 하위 섹션에서는 리비전 단위 필드를 자세히 설명합니다. 고급 모드에서 리비전을 수동으로 추가할 때와 각 필드가 무엇을 제어하는지 이해하고자 할 때 모두 적용됩니다." />
+  <meta name="twitter:description" content="고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리비전 설정","inLanguage":"ko","description":"아래 하위 섹션에서는 리비전 단위 필드를 자세히 설명합니다. 고급 모드에서 리비전을 수동으로 추가할 때와 각 필드가 무엇을 제어하는지 이해하고자 할 때 모두 적용됩니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"리비전 설정","inLanguage":"ko","description":"고급 모드에서 리비전을 추가할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 배포가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다.","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,111 +155,224 @@
 </nav>
     <section class="chapter" id="chapter-deployment_settings">
 <h1 data-bai-block="0" id="deployment_settings-리비전-설정">리비전 설정<a class="hash-link" href="#deployment_settings-리비전-설정" aria-label="Direct link to 리비전 설정">#</a></h1>
-<h2 data-bai-block="1" id="deployment_settings-리비전-추가-필드-참고">리비전 추가: 필드 참고<a class="hash-link" href="#deployment_settings-리비전-추가-필드-참고" aria-label="Direct link to 리비전 추가: 필드 참고">#</a></h2>
-<p data-bai-block="2">아래 하위 섹션에서는 리비전 단위 필드를 자세히 설명합니다. <strong>고급 모드</strong>에서 리비전을 수동으로 추가할 때와 각 필드가 무엇을 제어하는지 이해하고자 할 때 모두 적용됩니다.</p>
-<h3 data-bai-block="3" id="deployment_settings-모델-폴더-마운트">모델 폴더 마운트<a class="hash-link" href="#deployment_settings-모델-폴더-마운트" aria-label="Direct link to 모델 폴더 마운트">#</a></h3>
-<p data-bai-block="4">리비전마다 하나의 모델 스토리지 폴더가 각 복제본에 마운트됩니다. 폴더 선택기 바로 아래의 필드에서 해당 폴더가 컨테이너 내부의 어느 위치에 나타날지 지정합니다.</p>
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>그림 27.1</figcaption></figure>
+<p data-bai-block="1"><strong>고급 모드</strong>에서 <a href="./deployment.html#add-revision">리비전을 추가</a>할 때 나오는 항목을 화면 순서대로 설명합니다. 리비전은 <a href="./deployment.html#create-deployment">배포</a>가 실행할 설정 한 벌이고, 복제본은 그 설정으로 실행되는 모델의 사본입니다.</p>
+<p><a id="add-revision-field-reference"></a>
+<a id="model-folder-mount"></a></p>
+<h2 data-bai-block="2" id="deployment_settings-모델-및-런타임">모델 및 런타임<a class="hash-link" href="#deployment_settings-모델-및-런타임" aria-label="Direct link to 모델 및 런타임">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="3">
+<th>항목</th>
+<th>설명</th>
+<th>비워 두면</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="4">
+<td><strong>모델 폴더</strong></td>
+<td>모델이 있는 폴더입니다. <strong>사용 방식</strong>이 <strong>모델</strong>인 폴더만 나옵니다. <strong>초대됨</strong>은 다른 프로젝트에서 공유받은 폴더라는 표시입니다.</td>
+<td>필수</td>
+</tr>
+<tr data-bai-block="5">
+<td><strong>모델 폴더 마운트할 경로</strong></td>
+<td>복제본 안에서 폴더가 보이는 경로입니다.</td>
+<td><code>/models</code></td>
+</tr>
+<tr data-bai-block="6">
+<td><strong>서브경로</strong></td>
+<td>모델 폴더의 일부만 보이게 하려면 그 하위 폴더를 고릅니다. 하위 폴더의 파일이 마운트할 경로 바로 아래에 나옵니다.</td>
+<td>폴더 전체</td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>런타임</strong></td>
+<td>vLLM, SGLang처럼 모델을 서빙하는 프로그램입니다. <strong>Custom</strong>은 직접 쓴 명령어를 실행합니다.</td>
+<td>필수</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>그림 27.1</figcaption></figure>
 </p>
+<p data-bai-block="9"><strong>모델 폴더</strong> 옆의 버튼으로 폴더를 열거나, 새로 만들거나, 목록을 새로 고칩니다.</p>
+<p data-bai-block="10">그다음에 나오는 항목은 런타임에 따라 다릅니다.</p>
 <ul>
-<li data-bai-block="6"><strong>모델 폴더</strong>: 각 복제본에 마운트할 모델 스토리지 폴더입니다. 폴더 목록에는 각 폴더를 소유한 프로젝트가 표시됩니다(개인 프로젝트는 <strong>내 프로젝트</strong>). <strong>초대됨</strong> 라벨은 배포의 프로젝트와 개인 프로젝트가 아닌 다른 프로젝트에서 공유된 폴더를 나타냅니다.</li>
-<li data-bai-block="7"><strong>모델 폴더 마운트할 경로</strong>: 컨테이너 내부에 모델 스토리지 폴더가 마운트되는 경로입니다 (기본값: <code>/models</code>).</li>
-<li data-bai-block="8"><strong>서브경로</strong>: 폴더 루트 대신 마운트할 모델 폴더 내부의 하위 폴더입니다. 필드를 클릭하면 디렉터리 선택 창이 열리며, 선택한 모델 폴더의 디렉터리 트리에서 하위 폴더를 고릅니다. 비워 두면 폴더 루트가 마운트됩니다.</li>
+<li data-bai-block="11"><strong>Custom</strong>처럼 모델 폴더의 파일에서 설정을 읽는 런타임이면 <a href="#service-configuration">서비스 구성</a>이 나옵니다. 여기에 명령어와 포트를 입력하면 폴더에 파일이 없어도 됩니다.</li>
+<li data-bai-block="12">vLLM, SGLang 같은 다른 런타임이면 <a href="#runtime-parameters">런타임 파라미터</a>가 나옵니다. 정할 파라미터가 없는 런타임에는 나오지 않습니다.</li>
 </ul>
 <p><a id="service-configuration"></a></p>
-<h3 data-bai-block="9" id="deployment_settings-서비스-구성-custom-런타임만-해당">서비스 구성 (Custom 런타임만 해당)<a class="hash-link" href="#deployment_settings-서비스-구성-custom-런타임만-해당" aria-label="Direct link to 서비스 구성 (Custom 런타임만 해당)">#</a></h3>
-<p data-bai-block="10">모델 폴더에서 설정을 읽는 런타임 변형(예: <strong>Custom</strong>)을 선택하면 <strong>런타임</strong> 선택기 아래에 <strong>서비스 구성</strong> 섹션이 나타납니다. 이 섹션은 기본적으로 펼쳐져 있으며, 추론 서버 프로세스의 시작 방식을 정의합니다.</p>
-<ul>
-<li data-bai-block="11"><strong>실행 방식</strong>: 명령어를 실행하는 방법입니다.<ul>
-<li data-bai-block="12"><strong>Shell</strong>: 셸(<code>bash -c &quot;...&quot;</code>)을 통해 명령어를 실행하므로 셸 연산자를 사용할 수 있습니다. 대부분의 경우 권장됩니다.</li>
-<li data-bai-block="13"><strong>Exec</strong>: 셸을 거치지 않고 명령어를 인수 형태로 직접 실행합니다. 셸 없이 명령어를 실행해야 하는 경우(예: 셸 바이너리가 없는 이미지)에만 사용하세요.</li>
-</ul>
-</li>
-<li data-bai-block="14"><strong>셸</strong>: 명령어 실행에 사용할 셸 바이너리입니다(예: <code>/bin/bash</code>). <strong>Shell</strong> 방식에서만 표시되며 필수 입력 항목입니다. 해당 바이너리가 컨테이너 이미지에 없으면 서비스가 시작되지 않습니다.</li>
-<li data-bai-block="15"><strong>명령어</strong>: 추론 서버를 실행하는 명령어입니다. 예를 들어 <code>python -m http.server 8000</code>. <strong>Shell</strong> 방식에서는 여러 줄 입력 상자이며, <strong>Exec</strong> 방식에서는 <strong>명령어 (argv)</strong> 라는 이름의 한 줄 입력 필드로 바뀝니다. JSON 문자열을 하나의 인수로 전달하려면 JSON 전체를 작은따옴표로 감싸고 내부의 큰따옴표는 그대로 둡니다. 예: <code>--override-generation-config &#39;{&quot;temperature&quot;: 0.7}&#39;</code>.</li>
-<li data-bai-block="16"><strong>포트</strong>: 추론 서버가 수신하는 컨테이너 포트입니다(2~65535).</li>
-</ul>
-<div class="admonition admonition-tip">
-<div data-bai-block="17" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>셸 연산자는 Shell 방식에서만 동작합니다</div>
-<div class="admonition-content">
-
-<p data-bai-block="18"><strong>Shell</strong> 방식에서는 명령어가 셸로 전달되므로 <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>$VAR</code>, 리다이렉션 같은 연산자가 터미널에서와 동일하게 해석됩니다.</p>
-<div data-bai-block="19" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">chmod</span><span style="color:#9ECBFF"> +x</span><span style="color:#9ECBFF"> /setup.sh</span><span style="color:#E1E4E8">; </span><span style="color:#B392F0">vllm</span><span style="color:#9ECBFF"> serve</span><span style="color:#9ECBFF"> /models</span></span></code></pre></div>
-<p data-bai-block="20"><strong>Exec</strong> 방식에서는 같은 문자열이 인수 단위로 분리되어 직접 실행되므로, 이러한 연산자는 일반 텍스트로 전달됩니다. 인수는 공백으로 구분하고, 공백이 포함된 인수는 따옴표로 묶으세요(예: <code>--name &quot;my model&quot;</code>). 셸 문법이 필요하다면 명령어를 <code>/bin/bash -c &quot;...&quot;</code>로 감싸는 대신 <strong>실행 방식</strong>을 <strong>Shell</strong> 로 되돌리세요.</p>
-</div></div>
-
-
-<p><a id="health-check-and-pre-start-actions"></a></p>
-<h3 data-bai-block="21" id="deployment_settings-헬스-체크-및-시작-전-작업">헬스 체크 및 시작 전 작업<a class="hash-link" href="#deployment_settings-헬스-체크-및-시작-전-작업" aria-label="Direct link to 헬스 체크 및 시작 전 작업">#</a></h3>
-<p data-bai-block="22"><strong>헬스 체크 활성화</strong> 와 <strong>시작 전 작업</strong> 필드는 서비스 구성 섹션 아래에 이어지며, 모든 런타임 변형에서 표시됩니다.</p>
-<ul>
-<li data-bai-block="23"><strong>헬스 체크 활성화</strong>: 활성화하면 시스템이 추론 서버에 주기적으로 HTTP 요청을 보내 정상적으로 응답하는지 확인합니다. 비활성화된 경우(새 리비전의 기본값) 헬스 체크가 구성되지 않으며, 비정상 복제본이 자동으로 감지되지 않습니다. 운영 환경 배포에서는 활성화하는 것을 권장합니다. <strong>헬스 체크 활성화</strong> 를 선택하면 다음 필드가 추가로 표시되며, 모든 필드는 선택 사항입니다. 비워 둔 필드는 기본값이 적용됩니다.<ul>
-<li data-bai-block="24"><strong>경로</strong>: 서비스 헬스 체크 시 호출되는 HTTP 엔드포인트 경로입니다 (기본값: <code>/health</code>).</li>
-<li data-bai-block="25"><strong>간격</strong>: 연속된 헬스 체크 사이의 시간(초)입니다.</li>
-<li data-bai-block="26"><strong>최대 재시도 횟수</strong>: 복제본이 <code>UNHEALTHY</code>로 표시되기 전까지 허용되는 최대 연속 실패 횟수입니다.</li>
-<li data-bai-block="27"><strong>최대 대기 시간</strong>: 개별 헬스 체크 요청의 타임아웃 시간(초)입니다.</li>
-<li data-bai-block="28"><strong>상태 코드</strong>: 서비스가 정상임을 나타내는 HTTP 응답 상태 코드입니다.</li>
-<li data-bai-block="29"><strong>초기 헬스 체크 유예 시간</strong>: 컨테이너 시작 후 헬스 체크 실패를 허용하는 유예 시간(초)입니다. 첫 성공 응답 시점에 복제본이 활성화됩니다. 로딩에 오래 걸리는 대형 모델에서는 값을 늘리세요.</li>
-</ul>
-</li>
-<li data-bai-block="30"><strong>시작 전 작업</strong>: 모델 서비스가 시작되기 전에 실행할 작업입니다. <strong>사전 실행 동작 추가</strong> 를 클릭해 행을 추가한 뒤 <strong>동작</strong>(작업 이름, 예: <code>wait_for_file</code>)과 <strong>인수 (JSON)</strong>(JSON 객체 형식의 인수, 예: <code>{}</code>)를 입력합니다. 두 필드 모두 각 행에서 필수이며, 인수는 올바른 JSON이어야 합니다. 지원되는 작업 목록은 <a href="./deployment_files.html#prestart-actions">Backend.AI 모델 서빙에서 지원하는 서비스 동작 설명</a> 을 참고하세요.</li>
-</ul>
-<p data-bai-block="31">모델 정의 파일 경로 자체는 폼 하단의 <strong>고급 설정</strong> 패널에 있습니다. 모델 정의 파일 작성 방법은 <a href="./deployment_files.html#model-definition-guide">모델 정의 파일 생성</a> 섹션을 참고하세요.</p>
+<h2 data-bai-block="13" id="deployment_settings-서비스-구성">서비스 구성<a class="hash-link" href="#deployment_settings-서비스-구성" aria-label="Direct link to 서비스 구성">#</a></h2>
+<p data-bai-block="14">직접 준비한 서버를 어떻게 시작할지 정합니다.</p>
+<table>
+<thead>
+<tr data-bai-block="15">
+<th>항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="16">
+<td><strong>실행 방식</strong></td>
+<td><strong>Shell</strong>은 셸을 거쳐 명령어를 실행합니다. <strong>Exec</strong>는 셸 없이 바로 실행하므로, 이미지에 셸이 없을 때 고릅니다.</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>셸</strong></td>
+<td>사용할 셸입니다. 처음에는 <code>/bin/bash</code>입니다. 이미지에 없는 셸을 쓰면 서버가 시작되지 않습니다.</td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>명령어</strong></td>
+<td>서버를 시작하는 명령어입니다. 예: <code>python -m http.server 8000</code></td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>포트</strong></td>
+<td>서버가 요청을 받는 포트입니다. 2부터 65535까지 쓸 수 있습니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="20"><strong>명령어</strong>와 <strong>포트</strong>는 둘 다 채우거나 둘 다 비워 둡니다. 둘 다 비우면 폴더에 있는 <a href="./deployment_files.html#model-definition-guide">모델 정의 파일</a>의 값이 쓰입니다. 명령어만 입력하면 <strong>포트</strong> 칸에 회색으로 다른 값이 보여도 8000이 쓰입니다. 빈칸에 회색으로 보이는 글자는 <code>model-definition.yaml</code>에 있는 값이거나 런타임의 기본값입니다.</p>
+<p data-bai-block="21">명령어, 포트, <a href="#pre-start-actions-field">시작 전 작업</a> 가운데 하나라도 입력하면 여기에서 <a href="#health-check-and-pre-start-actions">헬스 체크 활성화</a>도 켜세요. 켜지 않으면 파일에 헬스 체크가 있어도 꺼집니다.</p>
+<p><a id="shell-operators"></a></p>
+<h3 data-bai-block="22" id="deployment_settings-명령어-쓰기">명령어 쓰기<a class="hash-link" href="#deployment_settings-명령어-쓰기" aria-label="Direct link to 명령어 쓰기">#</a></h3>
+<p data-bai-block="23"><strong>Shell</strong> 방식에서는 <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>$VAR</code>, 리디렉션이 터미널에서처럼 동작합니다.</p>
+<div data-bai-block="24" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">chmod</span><span style="color:#9ECBFF"> +x</span><span style="color:#9ECBFF"> /setup.sh</span><span style="color:#E1E4E8">; </span><span style="color:#B392F0">vllm</span><span style="color:#9ECBFF"> serve</span><span style="color:#9ECBFF"> /models</span></span></code></pre></div>
+<p data-bai-block="25"><strong>Exec</strong> 방식에서는 이런 기호가 글자 그대로 프로그램에 전달됩니다. 인자는 공백으로 구분하고, 공백이 들어 있는 인자는 <code>--name &quot;my model&quot;</code>처럼 따옴표로 묶습니다.</p>
+<p data-bai-block="26">JSON을 인자 하나로 전달하려면 두 방식 모두 작은따옴표로 묶습니다.</p>
+<div data-bai-block="27" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">--override-generation-config</span><span style="color:#9ECBFF"> '{"temperature": 0.7}'</span></span></code></pre></div>
 <p><a id="runtime-parameters"></a></p>
-<h3 data-bai-block="32" id="deployment_settings-런타임-파라미터-vllm-sglang">런타임 파라미터 (vLLM / SGLang)<a class="hash-link" href="#deployment_settings-런타임-파라미터-vllm-sglang" aria-label="Direct link to 런타임 파라미터 (vLLM / SGLang)">#</a></h3>
-<p data-bai-block="33"><code>vLLM</code> 또는 <code>SGLang</code> 런타임 변형을 선택하면, 서비스 구성 섹션 대신 <strong>런타임 파라미터</strong> 섹션이 나타납니다. 이 섹션에서는 구성 파일을 수동으로 편집하지 않고도 서빙 프레임워크를 구성할 수 있습니다.</p>
-<p data-bai-block="34">이 섹션은 비어 있는 상태로 시작하며, 추가하지 않은 파라미터는 런타임 기본값이 사용됩니다. <strong>파라미터 추가</strong> 입력란에서 필요한 파라미터를 하나씩 추가합니다. 플래그나 이름 뒤에 값을 입력하고 Enter를 누르거나, 여러 개의 <code>--flag value</code> 인자를 한 번에 붙여넣을 수 있습니다. <strong>적용될 인자</strong> 및 <strong>적용될 환경 변수</strong> 블록에서 추가한 파라미터가 런타임에 전달하는 내용을 확인할 수 있습니다.</p>
-<p data-bai-block="35"><code>vLLM</code> 및 <code>SGLang</code> 에서는 서버에 정의되지 않은 이름이 <strong>커스텀</strong> 인자로 추가되어 입력한 그대로 런타임에 전달됩니다.</p>
-<p data-bai-block="36">값은 터미널에서와 같은 방식으로 해석되므로, 공백이나 JSON이 들어간 값은 따옴표로 묶습니다. 예: <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code></p>
+<h2 data-bai-block="28" id="deployment_settings-런타임-파라미터">런타임 파라미터<a class="hash-link" href="#deployment_settings-런타임-파라미터" aria-label="Direct link to 런타임 파라미터">#</a></h2>
+<p data-bai-block="29">관리자가 필수로 정한 파라미터가 아니면 처음에는 목록이 비어 있습니다. 추가하지 않은 파라미터에는 런타임의 기본값이 쓰입니다.</p>
+<ol>
+<li data-bai-block="30"><strong>파라미터 추가</strong>에 플래그나 이름을 값과 함께 입력합니다. 예: <code>--max-model-len 8192</code>. 인자 여러 개를 한 번에 붙여넣어도 됩니다.</li>
+<li data-bai-block="31"><code>Enter</code>를 누릅니다.</li>
+<li data-bai-block="32"><strong>적용될 인자</strong>와 <strong>적용될 환경 변수</strong>에서 런타임에 전달될 내용을 확인합니다.</li>
+</ol>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2104" height="989" /><figcaption>그림 27.2</figcaption></figure>
+</p>
+<p data-bai-block="34">공백이나 JSON이 들어 있는 값은 터미널에서처럼 따옴표로 묶습니다. 예: <code>--default-chat-template-kwargs &#39;{&quot;thinking&quot;: true}&#39;</code>. 다만 <strong>적용될 환경 변수</strong>에 나오는 파라미터에는 따옴표를 쓰지 않습니다. 따옴표도 값에 들어가기 때문입니다.</p>
+<p data-bai-block="35">서버에 없는 이름을 입력하면 vLLM과 SGLang에는 입력한 그대로 전달되고 <strong>커스텀</strong>으로 표시됩니다. 서버에 있는 파라미터만 받는 런타임도 있으며, 이때는 화면에 안내가 나옵니다.</p>
+<p data-bai-block="36">필수 파라미터에 모두 값을 입력해야 리비전을 추가할 수 있습니다.</p>
+<p data-bai-block="37">vLLM에서는 인자마다 <strong>문서</strong> 링크가 있습니다. 관리자가 <a href="./admin_system_settings.html#system-settings">외부 사이트 링크 숨기기</a>를 켜면 링크가 나오지 않습니다.</p>
+<p><a id="runtime-parameter-quotes"></a></p>
+<h3 data-bai-block="38" id="deployment_settings-따옴표가-전달되는-방식">따옴표가 전달되는 방식<a class="hash-link" href="#deployment_settings-따옴표가-전달되는-방식" aria-label="Direct link to 따옴표가 전달되는 방식">#</a></h3>
 <ul>
-<li data-bai-block="37"><strong>커스텀</strong> 인자는 따옴표를 포함해 입력한 그대로 <code>VLLM_EXTRA_ARGS</code> / <code>SGLANG_EXTRA_ARGS</code> 로 전달되며, 런타임이 터미널처럼 나눠서 읽습니다. 예를 들어 <code>--lora-modules a=b c=d</code> 는 값 두 개로 전달됩니다.</li>
-<li data-bai-block="38">서버에 정의된 파라미터는 값을 감싼 바깥 따옴표 한 쌍만 벗겨서 전달합니다.</li>
-<li data-bai-block="39">값을 터미널 명령줄처럼 나눠야 하는 경우(여러 값, 이스케이프)에는 정의된 파라미터 행 대신 <strong>커스텀</strong> 인자로 추가됩니다.</li>
+<li data-bai-block="39"><strong>커스텀</strong> 인자는 따옴표까지 입력한 그대로 <code>VLLM_EXTRA_ARGS</code>나 <code>SGLANG_EXTRA_ARGS</code>에 담겨 전달됩니다. 런타임이 터미널처럼 나누므로 <code>--lora-modules a=b c=d</code>는 값 두 개가 됩니다.</li>
+<li data-bai-block="40">서버에 있는 파라미터 가운데 인자로 전달되는 것은 값을 묶은 따옴표 한 쌍이 빠집니다. 환경 변수로 전달되는 것은 따옴표가 그대로 남습니다.</li>
+<li data-bai-block="41">여러 개로 나누어야 하는 값을 입력하면 그 파라미터는 자동으로 <strong>커스텀</strong> 인자가 됩니다.</li>
 </ul>
-<p data-bai-block="40"><code>vLLM</code> 에서는 각 파라미터 행과 <strong>파라미터 추가</strong> 목록의 각 옵션에 해당 파라미터의 vLLM 문서 링크가 표시됩니다. 관리자가 <a href="./admin_system_settings.html#system-settings">시스템 설정</a>의 <strong>메뉴</strong> 그룹에서 <strong>외부 사이트 링크 숨기기</strong> 를 켜면 이 링크가 표시되지 않습니다. 인터넷에 연결되지 않은 설치 환경에서 이 설정을 사용합니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="41" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>필수 파라미터</div>
-<div class="admonition-content">
-
-<p data-bai-block="42">관리자는 개별 파라미터를 필수로 지정할 수 있습니다. 필수 파라미터는 섹션에 자동으로 추가되며, 값을 입력하지 않으면 리비전을 생성할 수 없습니다.</p>
-</div></div>
-
-
-<p data-bai-block="43"><strong>헬스 체크 활성화</strong></p>
-<p data-bai-block="44"><strong>헬스 체크 활성화</strong> 와 <strong>시작 전 작업</strong> 필드는 런타임 파라미터 섹션 아래에 위치하며, <a href="#health-check-and-pre-start-actions">헬스 체크 및 시작 전 작업</a> 에서 설명한 것과 동일하게 동작합니다. <code>Custom</code> 변형과 마찬가지로 <code>vLLM</code> 및 <code>SGLang</code> 에서도 표시됩니다.</p>
-<p><figure data-bai-block="45" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2104" height="989" /><figcaption>그림 27.2</figcaption></figure>
-</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/service_launcher_runtime_params_sglang.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2104" height="1033" /><figcaption>그림 27.3</figcaption></figure>
-</p>
+<p><a id="health-check-and-pre-start-actions"></a></p>
+<h2 data-bai-block="42" id="deployment_settings-헬스-체크-활성화">헬스 체크 활성화<a class="hash-link" href="#deployment_settings-헬스-체크-활성화" aria-label="Direct link to 헬스 체크 활성화">#</a></h2>
+<p data-bai-block="43">헬스 체크를 켜면 시스템이 일정한 간격으로 서버가 응답하는지 확인합니다. 연속으로 너무 많이 실패한 복제본은 보통 중지되고 새 복제본으로 교체됩니다. 체크박스는 처음에 꺼져 있습니다. <strong>Custom</strong>에서는 헬스 체크가 없으면 멈춘 복제본을 알아차리지 못하므로, 다른 사람이 쓰는 배포라면 켜 두세요. vLLM, SGLang 같은 런타임은 체크박스가 꺼져 있어도 확인하지만, 시작 전 작업을 추가하면 확인하지 않습니다.</p>
+<table>
+<thead>
+<tr data-bai-block="44">
+<th>항목</th>
+<th>설명</th>
+<th>비워 두면</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="45">
+<td><strong>경로</strong></td>
+<td>확인할 때 호출하는 경로. 서버에 <code>/health</code>가 없으면, 정상일 때 <strong>상태 코드</strong>의 값을 돌려주는 경로를 입력합니다. 예: <code>/</code></td>
+<td>vLLM, SGLang, <strong>Custom</strong>은 <code>/health</code></td>
+</tr>
+<tr data-bai-block="46">
+<td><strong>간격</strong></td>
+<td>확인하는 간격(초)</td>
+<td>10</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>최대 재시도 횟수</strong></td>
+<td>연속으로 이 횟수만큼 실패하면 비정상으로 바뀝니다</td>
+<td>10</td>
+</tr>
+<tr data-bai-block="48">
+<td><strong>최대 대기 시간</strong></td>
+<td>응답 하나를 기다리는 시간(초)</td>
+<td>15</td>
+</tr>
+<tr data-bai-block="49">
+<td><strong>상태 코드</strong></td>
+<td>정상 응답의 HTTP 상태 코드</td>
+<td>200</td>
+</tr>
+<tr data-bai-block="50">
+<td><strong>초기 헬스 체크 유예 시간</strong></td>
+<td>시작한 복제본이 첫 확인에 성공해야 하는 시간(초). 그때까지는 실패를 세지 않습니다. 시간 안에 성공하지 못한 복제본은 중지됩니다.</td>
+<td>vLLM, SGLang, <strong>Custom</strong>은 1800. 회색 글자가 60이어도 같습니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="51">큰 모델을 불러오는 데 더 오래 걸리면 <strong>초기 헬스 체크 유예 시간</strong>을 늘리세요. 이 값들로 <a href="./deployment_files.html#time-to-unhealthy">복제본이 비정상이 되기까지 걸리는 시간</a>을 계산할 수 있습니다.</p>
+<p><a id="pre-start-actions-field"></a></p>
+<h2 data-bai-block="52" id="deployment_settings-시작-전-작업">시작 전 작업<a class="hash-link" href="#deployment_settings-시작-전-작업" aria-label="Direct link to 시작 전 작업">#</a></h2>
+<p data-bai-block="53">폴더 만들기처럼 서버가 시작되기 전에 복제본마다 실행할 일을 정합니다.</p>
+<ol>
+<li data-bai-block="54"><strong>사전 실행 동작 추가</strong>를 클릭합니다.</li>
+<li data-bai-block="55"><strong>동작</strong>에 <code>mkdir</code> 같은 <a href="./deployment_files.html#prestart-actions">동작 이름</a>을 입력합니다.</li>
+<li data-bai-block="56"><strong>인수 (JSON)</strong> 칸에 인수를 JSON 객체로 입력합니다. 예: <code>{&quot;path&quot;: &quot;/models/tmp&quot;}</code></li>
+</ol>
 <p><a id="revision-environments"></a></p>
-<h3 data-bai-block="47" id="deployment_settings-환경">환경<a class="hash-link" href="#deployment_settings-환경" aria-label="Direct link to 환경">#</a></h3>
-<p data-bai-block="48"><strong>환경</strong> 섹션은 모든 런타임 변형에서 사용할 수 있습니다.</p>
-<ul>
-<li data-bai-block="49"><strong>실행 환경 / 버전</strong>: 추론 서버에 사용할 컨테이너 이미지입니다. 목록은 런타임 변형에 따라 걸러지지 않으므로, 선택한 런타임을 실행할 수 있는 이미지를 선택합니다.</li>
-<li data-bai-block="50"><strong>환경 이름 (수동)</strong>: 이미지 참조를 직접 입력하는 필드로, 서버에서 이미지 이름 직접 입력을 허용한 경우에만 표시됩니다. 이 필드에 값을 입력하면 <strong>실행 환경 / 버전</strong> 선택이 해제되고, 반대로 목록에서 이미지를 선택하면 이 필드가 비워집니다. 두 방식은 같은 이미지를 지정하는 두 가지 방법입니다.</li>
-<li data-bai-block="51"><strong>환경 변수</strong>: 추론 서버 컨테이너에 전달되는 키/값 쌍입니다. 항목을 자유롭게 추가, 편집, 삭제할 수 있습니다. 변수 이름을 입력하면 <code>HF_TOKEN</code>, <code>WANDB_API_KEY</code>, <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_DEFAULT_REGION</code>, <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>NO_PROXY</code> 등 자주 사용하는 환경 변수 이름이 추천 목록으로 표시됩니다. 다른 행에서 이미 사용 중인 이름은 목록에서 제외됩니다. 알려진 이름을 입력하면 값 입력란에 해당 변수에 맞는 안내 문구가 표시됩니다. 예를 들어 <code>HF_TOKEN</code> 에는 <em>&quot;Hugging Face 액세스 토큰&quot;</em> 이 표시됩니다. 값은 입력한 그대로 전달됩니다. 값 전체를 따옴표로 감싸면 <em>&quot;따옴표도 값의 일부로 전달됩니다.&quot;</em> 라는 경고가 표시됩니다. 변수를 읽는 프로그램이 따옴표를 기대하지 않는다면 따옴표를 지웁니다.</li>
-</ul>
-<h4 data-bai-block="52" id="deployment_settings-이미지-이름을-직접-입력하는-경우">이미지 이름을 직접 입력하는 경우<a class="hash-link" href="#deployment_settings-이미지-이름을-직접-입력하는-경우" aria-label="Direct link to 이미지 이름을 직접 입력하는 경우">#</a></h4>
-<p data-bai-block="53">목록에서 선택하는 대신 <strong>환경 이름 (수동)</strong> 필드에 이미지 이름을 입력하면, 폼을 제출하는 시점에 입력한 참조를 서버에 등록된 이미지와 대조하여 일치하는 이미지로 리비전을 생성합니다.</p>
-<ul>
-<li data-bai-block="54">레지스트리에서 사용하는 것과 동일한 형식으로 입력합니다. 예: <code>cr.backend.ai/stable/python:3.10-ubuntu20.04</code></li>
-<li data-bai-block="55"><code>@</code> 뒤에 아키텍처를 덧붙여 특정 아키텍처를 지정할 수 있습니다. 예: <code>cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64</code> 아키텍처를 생략하면 매니저의 기본 아키텍처가 사용됩니다.</li>
-</ul>
-<p data-bai-block="56">입력한 값과 일치하는 이미지가 없으면 리비전은 생성되지 <strong>않으며</strong>, 해당 필드에 <em>&quot;입력한 이미지를 찾을 수 없습니다. 등록된 이미지 참조를 입력하거나 목록에서 선택하세요.&quot;</em> 라는 오류가 표시되고 화면이 그 필드로 이동합니다. 참조를 수정하거나, 필드를 비우고 <strong>실행 환경 / 버전</strong> 목록에서 이미지를 선택하세요.</p>
-<blockquote>
-<p data-bai-block="57">이미지 조회는 제출 시점에 이루어지므로, 오류는 입력하는 도중이 아니라 저장 버튼을 클릭한 뒤에 표시됩니다.</p>
-</blockquote>
-<h3 data-bai-block="58" id="deployment_settings-클러스터-및-리소스">클러스터 및 리소스<a class="hash-link" href="#deployment_settings-클러스터-및-리소스" aria-label="Direct link to 클러스터 및 리소스">#</a></h3>
-<p data-bai-block="59"><strong>클러스터 및 리소스</strong> 섹션에서 각 복제본에 할당할 컴퓨팅 리소스를 지정합니다.</p>
-<ul>
-<li data-bai-block="60"><strong>자원 프리셋</strong>: CPU, 메모리, 가속기 할당이 미리 구성된 프리셋입니다. 사용 가능한 프리셋은 배포의 자원 그룹에 따라 필터링됩니다. 프리셋을 선택하지 않고 수동으로 리소스(CPU, 메모리, GPU)를 구성할 수도 있습니다.</li>
-</ul>
-<h3 data-bai-block="61" id="deployment_settings-고급-설정">고급 설정<a class="hash-link" href="#deployment_settings-고급-설정" aria-label="Direct link to 고급 설정">#</a></h3>
-<p data-bai-block="62"><strong>고급 설정</strong> 펼침 패널을 열면 모델 정의 파일 경로를 지정하고, 모델 스토리지 폴더 외에 추가 스토리지 폴더를 마운트할 수 있습니다.</p>
-<ul>
-<li data-bai-block="63"><strong>모델 정의 파일 경로</strong>: 모델 스토리지 폴더 내 모델 정의 파일의 경로입니다 (기본값: <code>model-definition.yaml</code>). <code>Custom</code> 처럼 모델 폴더에서 설정을 읽는 런타임 변형에서만 표시됩니다. 관리자가 모델 정의 파일 경로 직접 입력을 허용하지 않은 경우에도 표시되지 않으며, 이때는 서버의 기본 경로가 사용됩니다.</li>
-<li data-bai-block="64"><strong>추가 마운트</strong>: 추론 서버 컨테이너에 마운트할 스토리지 폴더입니다. 폴더 선택기에서 폴더를 선택하면 세션 시작의 <a href="./sessions_all.html#data-and-storage">데이터 &amp; 폴더</a> 단계와 동일하게 폴더 안의 경로(source)와 컨테이너 경로(destination) 입력란을 가진 마운트 행으로 추가됩니다.</li>
-</ul>
+<h2 data-bai-block="57" id="deployment_settings-실행-환경">실행 환경<a class="hash-link" href="#deployment_settings-실행-환경" aria-label="Direct link to 실행 환경">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="58">
+<th>항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="59">
+<td><strong>실행 환경 / 버전</strong></td>
+<td>복제본이 실행할 이미지입니다. 런타임에 맞는 이미지만 골라 보여 주지 않으며, 처음부터 하나가 선택되어 있습니다. 런타임이 들어 있는 이미지인지 확인하세요. vLLM이면 이름에 <code>vllm</code>이 들어 있는 이미지를 찾습니다. 모르면 관리자에게 물어봅니다.</td>
+</tr>
+<tr data-bai-block="60">
+<td><strong>환경 이름 (수동)</strong></td>
+<td>이미지 이름을 직접 입력합니다. 관리자가 허용했을 때만 나옵니다. 입력하면 위에서 고른 이미지는 지워집니다.</td>
+</tr>
+<tr data-bai-block="61">
+<td>환경 변수</td>
+<td>복제본의 프로그램에 전달할 이름과 값입니다. 값은 입력한 그대로 전달되므로 따옴표를 쓰면 따옴표도 값에 들어갑니다.</td>
+</tr>
+</tbody></table>
+<p><a id="entering-an-image-name-manually"></a></p>
+<h3 data-bai-block="62" id="deployment_settings-이미지-이름-직접-입력하기">이미지 이름 직접 입력하기<a class="hash-link" href="#deployment_settings-이미지-이름-직접-입력하기" aria-label="Direct link to 이미지 이름 직접 입력하기">#</a></h3>
+<p data-bai-block="63">레지스트리에 있는 이름을 그대로 입력합니다. 예: <code>cr.backend.ai/stable/python:3.10-ubuntu20.04</code>. 아키텍처를 쓰지 않으면 서버의 기본 아키텍처가 쓰입니다. 다른 아키텍처를 지정하려면 <code>@</code> 뒤에 붙입니다. 예: <code>cr.backend.ai/stable/python:3.10-ubuntu20.04@aarch64</code></p>
+<p data-bai-block="64">이 서버에 등록된 이미지여야 합니다. 등록된 이름은 관리자에게 물어봅니다. <strong>리비전 추가</strong>를 클릭할 때 확인하며, 이미지가 없으면 리비전을 만들지 않고 입력란에 오류를 표시합니다.</p>
+<p><a id="cluster-and-resources"></a></p>
+<h2 data-bai-block="65" id="deployment_settings-클러스터-및-리소스">클러스터 및 리소스<a class="hash-link" href="#deployment_settings-클러스터-및-리소스" aria-label="Direct link to 클러스터 및 리소스">#</a></h2>
+<p data-bai-block="66">여기에서 정한 자원은 복제본 하나마다 할당됩니다. 복제본이 세 개면 세 배가 필요합니다. 배포 프리셋이나 다른 리비전에서 시작하지 않았다면 아무것도 선택되어 있지 않으므로, 자원 프리셋을 고르거나 양을 직접 입력합니다.</p>
+<table>
+<thead>
+<tr data-bai-block="67">
+<th>항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="68">
+<td><strong>자원 프리셋</strong></td>
+<td>CPU, 메모리, 가속기를 미리 묶어 둔 것입니다. 맞지 않는 프리셋은 비활성화되고 이유가 함께 나옵니다. <strong>프리셋 모드</strong>의 배포 프리셋과는 다릅니다.</td>
+</tr>
+<tr data-bai-block="69">
+<td>CPU, 메모리, 가속기</td>
+<td>자원을 직접 정합니다. 관리자가 프리셋만 쓰게 했으면 나오지 않습니다.</td>
+</tr>
+<tr data-bai-block="70">
+<td><strong>클러스터 모드 설정</strong></td>
+<td>복제본 하나의 컨테이너들을 노드 하나에서 실행할지(<strong>단일 노드</strong>) 여러 노드에서 실행할지(<strong>다중 노드</strong>) 정합니다. 그 아래의 숫자는 복제본 하나의 컨테이너 수입니다. 모델을 여러 컨테이너에 나누어 올리지 않는다면 1로 둡니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="71">자원 그룹은 여기에 나오지 않습니다. 배포에 정해져 있어 바꿀 수 없습니다.</p>
+<p><a id="advanced-settings"></a></p>
+<h2 data-bai-block="72" id="deployment_settings-고급-설정">고급 설정<a class="hash-link" href="#deployment_settings-고급-설정" aria-label="Direct link to 고급 설정">#</a></h2>
+<p data-bai-block="73">이 항목들은 처음에 접혀 있습니다. 펼치려면 <strong>고급 설정</strong>을 클릭합니다.</p>
+<table>
+<thead>
+<tr data-bai-block="74">
+<th>항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="75">
+<td><strong>모델 정의 파일 경로</strong></td>
+<td>사용할 <a href="./deployment_files.html#model-definition-guide">모델 정의 파일</a>의 모델 폴더 안 경로입니다. 비워 두면 <code>model-definition.yaml</code>이 쓰입니다. 폴더의 파일을 읽는 런타임에서, 관리자가 다른 경로를 허용했을 때만 나옵니다.</td>
+</tr>
+<tr data-bai-block="76">
+<td><strong>추가 마운트</strong></td>
+<td>데이터 폴더처럼 복제본에 더 연결할 폴더입니다. 모델 폴더는 고를 수 없습니다. <code>/home/work</code> 밖에서는 <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code>, <code>/usr</code> 같은 시스템 폴더 안의 경로를 쓸 수 없습니다. 입력할 때는 오류가 나타나지 않지만 리비전이 추가되지 않습니다. <strong>모델 폴더 마운트할 경로</strong>도 마찬가지입니다.</td>
+</tr>
+</tbody></table>
 
 </section>
     <div class="page-footer">
@@ -283,14 +396,17 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%EB%A6%AC%EB%B9%84%EC%A0%84-%EC%B6%94%EA%B0%80-%ED%95%84%EB%93%9C-%EC%B0%B8%EA%B3%A0" data-toc-target="deployment_settings-리비전-추가-필드-참고">리비전 추가: 필드 참고</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%EB%AA%A8%EB%8D%B8-%ED%8F%B4%EB%8D%94-%EB%A7%88%EC%9A%B4%ED%8A%B8" data-toc-target="deployment_settings-모델-폴더-마운트">모델 폴더 마운트</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%EC%84%9C%EB%B9%84%EC%8A%A4-%EA%B5%AC%EC%84%B1-custom-%EB%9F%B0%ED%83%80%EC%9E%84%EB%A7%8C-%ED%95%B4%EB%8B%B9" data-toc-target="deployment_settings-서비스-구성-custom-런타임만-해당">서비스 구성 (Custom 런타임만 해당)</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%ED%97%AC%EC%8A%A4-%EC%B2%B4%ED%81%AC-%EB%B0%8F-%EC%8B%9C%EC%9E%91-%EC%A0%84-%EC%9E%91%EC%97%85" data-toc-target="deployment_settings-헬스-체크-및-시작-전-작업">헬스 체크 및 시작 전 작업</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%EB%9F%B0%ED%83%80%EC%9E%84-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-vllm-sglang" data-toc-target="deployment_settings-런타임-파라미터-vllm-sglang">런타임 파라미터 (vLLM / SGLang)</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%ED%99%98%EA%B2%BD" data-toc-target="deployment_settings-환경">환경</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EB%B0%8F-%EB%A6%AC%EC%86%8C%EC%8A%A4" data-toc-target="deployment_settings-클러스터-및-리소스">클러스터 및 리소스</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%EA%B3%A0%EA%B8%89-%EC%84%A4%EC%A0%95" data-toc-target="deployment_settings-고급-설정">고급 설정</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%EB%AA%A8%EB%8D%B8-%EB%B0%8F-%EB%9F%B0%ED%83%80%EC%9E%84" data-toc-target="deployment_settings-모델-및-런타임">모델 및 런타임</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%EC%84%9C%EB%B9%84%EC%8A%A4-%EA%B5%AC%EC%84%B1" data-toc-target="deployment_settings-서비스-구성">서비스 구성</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%EB%AA%85%EB%A0%B9%EC%96%B4-%EC%93%B0%EA%B8%B0" data-toc-target="deployment_settings-명령어-쓰기">명령어 쓰기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%EB%9F%B0%ED%83%80%EC%9E%84-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0" data-toc-target="deployment_settings-런타임-파라미터">런타임 파라미터</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%EB%94%B0%EC%98%B4%ED%91%9C%EA%B0%80-%EC%A0%84%EB%8B%AC%EB%90%98%EB%8A%94-%EB%B0%A9%EC%8B%9D" data-toc-target="deployment_settings-따옴표가-전달되는-방식">따옴표가 전달되는 방식</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%ED%97%AC%EC%8A%A4-%EC%B2%B4%ED%81%AC-%ED%99%9C%EC%84%B1%ED%99%94" data-toc-target="deployment_settings-헬스-체크-활성화">헬스 체크 활성화</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%EC%8B%9C%EC%9E%91-%EC%A0%84-%EC%9E%91%EC%97%85" data-toc-target="deployment_settings-시작-전-작업">시작 전 작업</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%EC%8B%A4%ED%96%89-%ED%99%98%EA%B2%BD" data-toc-target="deployment_settings-실행-환경">실행 환경</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_settings-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%9D%B4%EB%A6%84-%EC%A7%81%EC%A0%91-%EC%9E%85%EB%A0%A5%ED%95%98%EA%B8%B0" data-toc-target="deployment_settings-이미지-이름-직접-입력하기">이미지 이름 직접 입력하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EB%B0%8F-%EB%A6%AC%EC%86%8C%EC%8A%A4" data-toc-target="deployment_settings-클러스터-및-리소스">클러스터 및 리소스</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_settings-%EA%B3%A0%EA%B8%89-%EC%84%A4%EC%A0%95" data-toc-target="deployment_settings-고급-설정">고급 설정</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

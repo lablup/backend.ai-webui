@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI supports three types of inactivity (idleness) criteria for automatic garbage collection of compute sessions: Max Session Lifetime, Network Idle…" />
+  <meta name="description" content="You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/session_idle_checks.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Idle Sessions" />
-  <meta property="og:description" content="Backend.AI supports three types of inactivity (idleness) criteria for automatic garbage collection of compute sessions: Max Session Lifetime, Network Idle…" />
+  <meta property="og:description" content="You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/session_idle_checks.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Idle Sessions" />
-  <meta name="twitter:description" content="Backend.AI supports three types of inactivity (idleness) criteria for automatic garbage collection of compute sessions: Max Session Lifetime, Network Idle…" />
+  <meta name="twitter:description" content="You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"Backend.AI supports three types of inactivity (idleness) criteria for automatic garbage collection of compute sessions: Max Session Lifetime, Network Idle…","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Idle Sessions","inLanguage":"en","description":"You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens.","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/en/session_idle_checks.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_idle_checks.html" />
   <link rel="alternate" hreflang="en" href="../en/session_idle_checks.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_idle_checks.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,16 +126,16 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">Compute Sessions</a></li>
-      <li><a class="doc-tree__link" href="./session_page.html">Session Page</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">Start a New Session</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">Sessions</a></li>
       <li><a class="doc-tree__link" href="./session_apps.html">Apps in a Session</a></li>
       <li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SFTP to Container</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under SFTP to Container"></button></div>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP Connection</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under SSH / SFTP Connection"></button></div>
         <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
           <li><a class="doc-tree__link" href="./ssh_client_package.html">SSH with the Client Package</a></li>
         </ul>
       </li>
-      <li><a class="doc-tree__link" href="./cluster_session.html">Cluster Session</a></li>
+      <li><a class="doc-tree__link" href="./cluster_session.html">Cluster Sessions</a></li>
       <li><a class="doc-tree__link" href="./session_idle_checks.html" aria-current="page">Idle Sessions</a></li>
       <li><a class="doc-tree__link" href="./my_environments.html">My Environments</a></li>
       <li><a class="doc-tree__link" href="./start_from_url.html">Start From URL</a></li>
@@ -159,112 +159,77 @@
 </nav>
     <section class="chapter" id="chapter-session_idle_checks">
 <p><a id="idleness-checks"></a></p>
-<h1 data-bai-block="0" id="session_idle_checks-idleness-checks">Idleness checks<a class="hash-link" href="#session_idle_checks-idleness-checks" aria-label="Direct link to Idleness checks">#</a></h1>
-<p data-bai-block="1">Backend.AI supports three types of inactivity (idleness) criteria for automatic garbage
-collection of compute sessions: Max Session Lifetime, Network Idle Timeout, and Utilization
-Checker.</p>
-<p data-bai-block="2">The criteria that apply to a running session are shown in the <strong>Reclamation Status</strong>
-row of the session detail panel, together with the time remaining before each one
-would terminate the session. The row appears while the session is running and at
-least one of its idle checks has a countdown, whether that countdown still has
-days to go or only minutes.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/idle_checks_column.webp" alt="" class="doc-image" style="width:718px" loading="lazy" decoding="async" width="1436" height="324" /><figcaption>Figure 15.1</figcaption></figure>
-</p>
-<p data-bai-block="4">The meaning of idle checkers are as follows. Click the question-mark (<code>?</code>) icon
-next to the <strong>Reclamation Status</strong> label to open a dialog with the full
-explanation of each one.</p>
-<ul>
-<li data-bai-block="5"><p>Max Session Lifetime: Force-terminate sessions after this time from creation.
-This measure prevents sessions from running indefinitely.</p>
-</li>
-<li data-bai-block="6"><p>Network Idle Timeout: Force-terminate sessions that do not exchange data with the user (browser
-or web app) after this time. Traffic between the user and the compute session continuously occurs
-when the user interacts with an app, like terminal or Jupyter, by keyboard input, Jupyter cell
-creation, etc. Jupyter cell creation, etc. If there is no interaction for a certain period, the
-condition of garbage collection will be met. Even if there is a process executing a job in the
-compute session, it is subject to termination if there is no user interaction.</p>
-</li>
-<li data-bai-block="7"><p>Utilization Checker: Resources allocated to a compute session are reclaimed
-based on the utilization of those resources. The decision to delete is based on
-the following two factors:</p>
-<ul>
-<li data-bai-block="8">Grace Period: The time during which the utilization idle checker is
-inactive. Even with low usage, the compute session won&#39;t be terminated during
-this period. However, once the grace period is over, if the average
-utilization remain below the threshold during the set idle timeout period,
-the system can terminate the session at any time. The grace period is
-merely a guaranteed duration during which termination does not occur. This
-measure is primarily for efficient management of low-usage GPU resources.</li>
-<li data-bai-block="9">Utilization Threshold: If the resource utilization of a compute session does
-not exceed the set threshold for a certain duration (idle timeout), that
-session will be automatically terminated. For example, if the accelerator
-utilization threshold is set to 1%, and a compute session shows a
-utilization of less than 1% over the idle timeout, it becomes a target for
-termination. Resources with empty values are excluded from the garbage
-collection criteria.</li>
-</ul>
-</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="11">After the grace period, sessions can be terminated anytime if utilization
-remains low. Briefly using the resources does not extend the grace period.
-Only the average utilization over the last idle timeout is considered.</p>
-</div></div>
-
-
-<div class="admonition admonition-note">
-<div data-bai-block="12" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="13">Depending on the environment settings, the idle checkers that apply and the
-resource types listed for the utilization checker may be different.</p>
-</div></div>
-
-
+<h1 data-bai-block="0" id="session_idle_checks-idle-sessions">Idle sessions<a class="hash-link" href="#session_idle_checks-idle-sessions" aria-label="Direct link to Idle sessions">#</a></h1>
+<p data-bai-block="1">You can see when Backend.AI will terminate a session that runs too long or is hardly used, and act before it happens. Your administrator decides which checks apply and sets their limits.</p>
+<p data-bai-block="2">When a session ends, files outside your <a href="./sessions_all.html#data-and-storage">mounted folders</a> are deleted.</p>
+<h2 data-bai-block="3" id="session_idle_checks-see-when-your-session-will-end">See when your session will end<a class="hash-link" href="#session_idle_checks-see-when-your-session-will-end" aria-label="Direct link to See when your session will end">#</a></h2>
+<ol>
+<li data-bai-block="4">On the <a href="./session_page.html#session-page">Sessions page</a>, click the name of a running session.</li>
+<li data-bai-block="5">Look at <strong>Reclamation Status</strong>. It shows the checks that apply to the session, and for the first two below also the time left until the session ends. If no check applies, the row is not shown.</li>
+</ol>
+<p data-bai-block="6">The first two checks below are listed by name. The <strong>Utilization Checker</strong> is shown by its <a href="#reclamation-status">level</a>, such as <strong>Safe</strong>.</p>
+<table>
+<thead>
+<tr data-bai-block="7">
+<th>Check</th>
+<th>When the session is terminated</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="8">
+<td><strong>Max Session Lifetime</strong></td>
+<td>It has been running for the set time, whatever it is doing.</td>
+<td>Move the files you need to a <a href="./sessions_all.html#data-and-storage">mounted folder</a> and start a new session.</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>Network Idle Timeout</strong></td>
+<td>No app of the session was connected for the set time, even if a program is still running in it. Batch sessions are not checked.</td>
+<td>Open an app of the session, such as Jupyter or the terminal, and keep it open. The connection is lost when you close the tab or your computer sleeps, so run long work as a batch session.</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>Utilization Checker</strong></td>
+<td>The average use of its resources stayed below the threshold.</td>
+<td>Use the resources. Or move the files you need to a mounted folder and start a session with fewer resources.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="11">If the session has no mounted folder, download the files to your computer, for example from the file list of Jupyter. You cannot add a folder to a running session.</p>
+<p data-bai-block="12">The time left for <strong>Max Session Lifetime</strong> and <strong>Network Idle Timeout</strong> is orange below 4 hours and red below 1 hour. To get a notification 30 and 10 minutes before your own session ends, turn on the <a href="./header.html#session-monitor">session monitor</a>, open its settings and select <strong>Nearest idle termination, with alerts</strong>. The notification comes only while the WebUI is open. There is none for the <strong>Utilization Checker</strong>.</p>
+<h2 data-bai-block="13" id="session_idle_checks-how-resource-use-is-measured">How resource use is measured<a class="hash-link" href="#session_idle_checks-how-resource-use-is-measured" aria-label="Direct link to How resource use is measured">#</a></h2>
+<p data-bai-block="14">A new session has a <strong>Grace Period</strong>, and you see how much of it is left. The <strong>Utilization Checker</strong> does not terminate it during this time, even if it is idle.</p>
+<p data-bai-block="15">After that, the checker looks at the average use over a recent period. Your administrator sets how long it is and can tell you. Using a GPU for a moment does not start a new grace period; only the average counts. Resources without a threshold, or that the session does not have, are not checked.</p>
+<p data-bai-block="16">This check has no countdown after the grace period. You see <strong>Checking reclamation status</strong> as long as the session runs, and the <a href="#reclamation-status">level</a> tells you how safe it is.</p>
 <p><a id="reclamation-status"></a></p>
-<h2 data-bai-block="14" id="session_idle_checks-reclamation-status">Reclamation Status<a class="hash-link" href="#session_idle_checks-reclamation-status" aria-label="Direct link to Reclamation Status">#</a></h2>
-<p data-bai-block="15">The session list includes a <strong>Reclamation Status</strong> column that tells you at a
-glance how close each session is to being reclaimed by the utilization checker.
-The same badge replaces the plain label of the utilization entry in the
-<strong>Reclamation Status</strong> row of the session detail panel.</p>
-<p data-bai-block="16">The badge has three levels, described in the popover legend as:</p>
-<ul>
-<li data-bai-block="17"><strong>Safe</strong>: The current average utilization is comfortably above the threshold.</li>
-<li data-bai-block="18"><strong>Warning</strong>: The current average is above the threshold, but close to it.</li>
-<li data-bai-block="19"><strong>At risk</strong>: The current average is below the threshold.</li>
-</ul>
-<p data-bai-block="20">The badge changes level before the average actually falls below the threshold, so a
-session can show <strong>At risk</strong> while its current average is still above the configured
-value. Treat it as an early warning that leaves you time to react, not as a report
-that the threshold has already been crossed.</p>
-<p data-bai-block="21">Sessions that the utilization checker does not apply to, and sessions for which
-no measurement is available yet, show <code>-</code> in the column. In the session detail
-panel, an entry whose first reclamation decision has not been made yet reads
-<strong>Checking reclamation status</strong> in place of the remaining-time tag.</p>
-<p data-bai-block="22">Hover the information (i) icon next to the badge to open a popover with the
-details behind the level:</p>
-<ul>
-<li data-bai-block="23">The condition sentence, which states whether resources are reclaimed when
-<strong>any</strong> of the listed conditions stays at the at-risk level or only when
-<strong>all</strong> of them do. Which sentence appears depends on how your administrator
-configured the checker.</li>
-<li data-bai-block="24">One row per measured resource, each with its own level badge and the current
-average against the configured threshold, in the form
-<code>(current 12% | threshold 5%)</code>.</li>
-<li data-bai-block="25">A legend describing the criterion for each of the three levels.</li>
-</ul>
-<p data-bai-block="26">Resources without a measurement are listed with a dash and do not affect the
-overall level.</p>
-<p data-bai-block="27">As the countdown on the utilization entry gets short, the remaining-time tag next to
-it takes on the same color as the badge, so a countdown shown in red belongs to a
-session about to be reclaimed. While there is still plenty of time left, the tag
-stays plain even if the badge already shows a risk level.</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>Figure 15.2</figcaption></figure>
+<h2 data-bai-block="17" id="session_idle_checks-see-how-close-a-session-is-to-the-threshold">See how close a session is to the threshold<a class="hash-link" href="#session_idle_checks-see-how-close-a-session-is-to-the-threshold" aria-label="Direct link to See how close a session is to the threshold">#</a></h2>
+<p data-bai-block="18">The <strong>Reclamation Status</strong> column of the session list shows one of three levels. A session without the <strong>Utilization Checker</strong>, or without a measurement yet, shows <code>-</code>.</p>
+<table>
+<thead>
+<tr data-bai-block="19">
+<th>Level</th>
+<th>Average use</th>
+<th>With a threshold of 5%</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="20">
+<td><strong>Safe</strong></td>
+<td>10 times the threshold or more</td>
+<td>50% or more</td>
+</tr>
+<tr data-bai-block="21">
+<td><strong>Warning</strong></td>
+<td>From 2 to 10 times the threshold</td>
+<td>From 10% to 50%</td>
+</tr>
+<tr data-bai-block="22">
+<td><strong>At risk</strong></td>
+<td>Less than 2 times the threshold</td>
+<td>Below 10%</td>
+</tr>
+</tbody></table>
+<p data-bai-block="23"><strong>At risk</strong> means that the average is close to the threshold or already below it. Act at once: the session can be terminated soon.</p>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/session_reclamation_status_column.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2224" height="340" /><figcaption>Figure 15.1</figcaption></figure>
 </p>
-<p><figure data-bai-block="29" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:649px" loading="lazy" decoding="async" width="1298" height="434" /><figcaption>Figure 15.3</figcaption></figure>
+<p data-bai-block="25">To see each resource, hover over the information icon next to the level. For example, <code>(current 12% | threshold 5%)</code> means that the average use is 12% and the session can be terminated below 5%. The first sentence tells you whether one resource below its threshold is enough, or whether all of them must be.</p>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/session_reclamation_status_popover.webp" alt="" class="doc-image" style="width:649px" loading="lazy" decoding="async" width="1298" height="434" /><figcaption>Figure 15.2</figcaption></figure>
 </p>
 
 </section>
@@ -276,7 +241,7 @@ stays plain even if the badge already shows a risk level.</p>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./cluster_session.html">
         <div class="pagination-nav__sublabel">Previous</div>
-        <div class="pagination-nav__label">&laquo; Cluster Session</div>
+        <div class="pagination-nav__label">&laquo; Cluster Sessions</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./my_environments.html">
         <div class="pagination-nav__sublabel">Next</div>
@@ -289,7 +254,9 @@ stays plain even if the badge already shows a risk level.</p>
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-reclamation-status" data-toc-target="session_idle_checks-reclamation-status">Reclamation Status</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-see-when-your-session-will-end" data-toc-target="session_idle_checks-see-when-your-session-will-end">See when your session will end</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-how-resource-use-is-measured" data-toc-target="session_idle_checks-how-resource-use-is-measured">How resource use is measured</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_idle_checks-see-how-close-a-session-is-to-the-threshold" data-toc-target="session_idle_checks-see-how-close-a-session-is-to-the-threshold">See how close a session is to the threshold</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

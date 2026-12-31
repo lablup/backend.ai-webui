@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。" />
+  <meta name="description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/share_vfolder.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="ストレージフォルダの共有" />
-  <meta property="og:description" content="ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。" />
+  <meta property="og:description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/share_vfolder.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ストレージフォルダの共有" />
-  <meta name="twitter:description" content="ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。" />
+  <meta name="twitter:description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。","dateModified":"2026-12-31T01:56:59.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,7 +126,7 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="true">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">ストレージフォルダ</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">データ</a></li>
       <li><a class="doc-tree__link" href="./mount_vfolder.html">ストレージフォルダのマウント</a></li>
       <li><a class="doc-tree__link" href="./folder_transfer.html">ファイルの転送</a></li>
       <li><a class="doc-tree__link" href="./share_vfolder.html" aria-current="page">ストレージフォルダの共有</a></li></ul>
@@ -146,117 +146,118 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-share_vfolder">
-<h1 data-bai-block="0" id="share_vfolder-ストレージフォルダの共有とアクセス制御">ストレージフォルダの共有とアクセス制御<a class="hash-link" href="#share_vfolder-ストレージフォルダの共有とアクセス制御" aria-label="Direct link to ストレージフォルダの共有とアクセス制御">#</a></h1>
-<p data-bai-block="1">ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。</p>
+<p><a id="sharing-storage-folders-and-access-control"></a></p>
+<h1 data-bai-block="0" id="share_vfolder-ストレージフォルダの共有">ストレージフォルダの共有<a class="hash-link" href="#share_vfolder-ストレージフォルダの共有" aria-label="Direct link to ストレージフォルダの共有">#</a></h1>
+<p data-bai-block="1">フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。<strong>マイプロジェクト</strong>にある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。自分が作成したフォルダでも、管理者でなければ共有できません。</p>
+<p data-bai-block="2">フォルダが属するプロジェクトのメンバーは、招待しなくても使えます。どのプロジェクトに属しているかは、<strong>データ</strong>ページの<strong>プロジェクト</strong>列に表示されます。方法は<a href="#share-project-storage-folders-with-project-members">プロジェクトのメンバーと共有する</a>で説明しています。</p>
 <p><a id="share-storage-folders-with-other-users"></a></p>
-<h2 data-bai-block="2" id="share_vfolder-他のユーザーとストレージフォルダを共有する">他のユーザーとストレージフォルダを共有する<a class="hash-link" href="#share_vfolder-他のユーザーとストレージフォルダを共有する" aria-label="Direct link to 他のユーザーとストレージフォルダを共有する">#</a></h2>
-<p data-bai-block="3">個人のストレージフォルダを他のユーザーと共有する方法を学びましょう。まず、ユーザーAのアカウントにログインし、データページに移動します。いくつかのフォルダがあり、<code>tests</code>というフォルダをユーザーBに共有したいとします。</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/list_of_vfolders_A.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1046" /><figcaption>図 24.1</figcaption></figure>
-</p>
-<p data-bai-block="5"><code>tests</code>フォルダ内には<code>hello.txt</code>や<code>myfolder</code>などのファイルやディレクトリがあります。</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/test_vfolder_explorer_A.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2628" height="1648" /><figcaption>図 24.2</figcaption></figure>
-</p>
-<p data-bai-block="7">ユーザーBのアカウントにログインした際、<code>tests</code>フォルダがリストに表示されないことを確認します。</p>
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/no_test_vfolder_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2264" height="570" /><figcaption>図 24.3</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="9" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="10">ユーザーBのアカウントに<code>tests</code>という名前のフォルダが既に存在する場合、ユーザーAの<code>tests</code>フォルダをユーザーBと共有することはできません。</p>
-</div></div>
-
-
-<p data-bai-block="11">フォルダを共有できるのは、フォルダの所有者、スーパー管理者、またはフォルダが属するプロジェクトの管理者です。ユーザーAのアカウントに戻り、リストの<code>tests</code>フォルダ名の横にある共有ボタンをクリックします。</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/share_button_on_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="782" /><figcaption>図 24.4</figcaption></figure>
-</p>
-<p data-bai-block="13">フォルダの共有モーダルが開きます。<strong>ユーザーを招待します</strong>セクションで、ユーザー選択からユーザーBを選択し、<strong>権限</strong>と<strong>マウント許可</strong>を設定して<strong>招待</strong>をクリックします。<strong>権限</strong>は共有によってそのユーザーがフォルダに対して行える操作であり、<strong>マウント許可</strong>はそのフォルダがユーザーのセッションにマウントされる方法です。</p>
-<ul>
-<li data-bai-block="14"><strong>権限</strong>: 次のいずれかを選択します。初期値は、フォルダの<strong>デフォルトのマウント権限</strong>に応じて<strong>読み取り専用</strong>または<strong>読み書き</strong>です。<ul>
-<li data-bai-block="15"><strong>フルアクセス</strong>: 作成、読み取り、更新、削除、完全削除ができます。</li>
-<li data-bai-block="16"><strong>読み書き</strong>: 作成、読み取り、更新、削除ができます。</li>
-<li data-bai-block="17"><strong>読み取り専用</strong>: 読み取りのみできます。</li>
-<li data-bai-block="18"><strong>カスタム</strong>: <strong>作成</strong>、<strong>読み取り</strong>、<strong>更新</strong>、<strong>削除</strong>、<strong>完全削除</strong>の中から権限を1つずつ選択します。</li>
+<h2 data-bai-block="3" id="share_vfolder-フォルダを共有する">フォルダを共有する<a class="hash-link" href="#share_vfolder-フォルダを共有する" aria-label="Direct link to フォルダを共有する">#</a></h2>
+<ol>
+<li data-bai-block="4"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。<strong>フォルダーの共有</strong>ダイアログが開きます。</li>
+<li data-bai-block="5"><strong>ユーザーを招待します</strong>で、<strong>ユーザーに共有</strong>または<strong>プロジェクトに共有</strong>を選択します。</li>
+<li data-bai-block="6">共有する相手を選択します。<ul>
+<li data-bai-block="7">ユーザーは<strong>Eメール</strong>で検索します。一覧に出るのは、自分と同じプロジェクトのメンバーだけです。一覧にない人は、メールアドレスを最後まで入力して<strong>メールで招待</strong>を選択します。</li>
+<li data-bai-block="8">プロジェクトは<strong>プロジェクト</strong>で選択します。自分が所属するほかのプロジェクトが表示されます。</li>
 </ul>
 </li>
-<li data-bai-block="19"><strong>マウント許可</strong>: <strong>読み取り専用</strong>または<strong>読み書き可能</strong>です。</li>
-</ul>
-<p data-bai-block="20">まだアカウントを持たないアドレスは、<strong>メールで招待</strong>で招待します。メールでの招待にはフォルダの<strong>デフォルトのマウント権限</strong>が適用され、ユーザーが承諾した後に変更できます。</p>
-<p data-bai-block="21">フォルダはプロジェクト全体に共有することもできます。<strong>プロジェクトに共有</strong>を選択し、プロジェクトを選んで<strong>権限</strong>を設定して<strong>招待</strong>をクリックすると、プロジェクトのメンバーはフォルダの<strong>デフォルトのマウント権限</strong>でそのフォルダをマウントします。</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/send_vfolder_invitation.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1120" /><figcaption>図 24.5</figcaption></figure>
+<li data-bai-block="9"><strong>権限</strong>で、受信者に許可する、フォルダとその中のファイルの操作を選択します。</li>
+<li data-bai-block="10">一覧から選択したユーザーには、その人のセッションにフォルダを<strong>読み取り専用</strong>でマウントするか、<strong>読み書き可能</strong>でマウントするかを、<strong>マウント権限</strong>で選択します。プロジェクトや、メールで招待する人には設定できません。その場合は、フォルダの<strong>デフォルトのマウント権限</strong>が適用されます。</li>
+<li data-bai-block="11"><strong>招待</strong>をクリックします。相手が承諾するまで、<strong>共有ユーザー</strong>に<strong>保留中</strong>と表示されます。</li>
+</ol>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/send_vfolder_invitation.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1120" /><figcaption>図 24.1</figcaption></figure>
 </p>
-<p data-bai-block="23">ユーザーBのアカウントに切り替え、データページに移動します。応答待ちの招待がある場合、フォルダリスト上部の右側に<strong>保留中の招待</strong>リンクが表示され、保留中の招待の件数が表示されます。</p>
-<p><figure data-bai-block="24" class="doc-figure"><img src="./images/vfolder_invitation_badge.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2280" height="104" /><figcaption>図 24.6</figcaption></figure>
+<p data-bai-block="13">ファイルを変更されたくない場合は、<strong>権限</strong>と<strong>マウント権限</strong>の両方で<strong>読み取り専用</strong>を選択します。プロジェクトに共有する場合や、メールで招待する場合は、招待する前に、フォルダの<strong>デフォルトのマウント権限</strong>が<strong>読み取り専用</strong>になっていることを<a href="#adjust-permission-for-shared-folders">確認します</a>。</p>
+<table>
+<thead>
+<tr data-bai-block="14">
+<th>権限</th>
+<th>できる操作</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="15">
+<td><strong>フルアクセス</strong></td>
+<td><strong>作成</strong>、<strong>読み取り</strong>、<strong>更新</strong>、<strong>削除</strong>、<strong>完全削除</strong></td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>読み書き</strong></td>
+<td><strong>完全削除</strong>以外のすべて</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>読み取り専用</strong></td>
+<td><strong>読み取り</strong>（ファイルを開く、ダウンロードする）</td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>カスタム</strong></td>
+<td>選択した操作だけ</td>
+</tr>
+</tbody></table>
+<p data-bai-block="19">ファイルのアップロードとフォルダの作成には<strong>作成</strong>が必要です。<strong>更新</strong>があれば、共有されたフォルダ自体の名前も変更できます。<strong>削除</strong>があれば、フォルダをゴミ箱に移動できるほか、フォルダの中のファイルも削除できます。削除したファイルは復元できません。<strong>完全削除</strong>があれば、フォルダを完全に削除できます。</p>
+<p data-bai-block="20">すでに共有している人や、招待にまだ回答していない人をもう一度招待すると、上書きするかどうかを確認するダイアログが表示されます。</p>
+<p><a id="accept-a-folder-invitation"></a>
+<a id="pending-invitations"></a></p>
+<h2 data-bai-block="21" id="share_vfolder-招待を承諾する">招待を承諾する<a class="hash-link" href="#share_vfolder-招待を承諾する" aria-label="Direct link to 招待を承諾する">#</a></h2>
+<ol>
+<li data-bai-block="22">トップバーのプロジェクトセレクターで<strong>マイプロジェクト</strong>を選択します。プロジェクトに共有されたフォルダの場合は、そのプロジェクトを選択します。</li>
+<li data-bai-block="23"><strong>データ</strong>ページで、一覧の上にある<strong>保留中の招待</strong>をクリックします。まだ回答していない招待があるときにだけ表示されます。<strong>招待されたフォルダー</strong>ダイアログが開きます。</li>
+<li data-bai-block="24">送信者と権限を確認し、<strong>受け入れる</strong>または<strong>拒否</strong>をクリックします。受け入れたフォルダは<strong>データ</strong>ページの一覧に表示され、セッションを開始するときに選択できます。</li>
+</ol>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>図 24.2</figcaption></figure>
 </p>
-<p data-bai-block="25">リンクをクリックすると<strong>招待されたフォルダー</strong>モーダルが開き、保留中のフォルダ招待を承諾または辞退できます。</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>図 24.7</figcaption></figure>
-</p>
-<p data-bai-block="27">データページに移動し、<code>tests</code>フォルダがリストに表示されていることを確認します。データページのリストは<strong>全て</strong>、<strong>現在のプロジェクト</strong>、<strong>マイプロジェクト</strong>に分かれています。プロジェクトに共有されたフォルダは<strong>現在のプロジェクト</strong>で、個人ユーザーに共有されたフォルダは<strong>マイプロジェクト</strong>で確認できます。ユーザーBが招待を承諾したので、データページで共有された<code>tests</code>フォルダを確認できます。</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/test_vfolder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="845" /><figcaption>図 24.8</figcaption></figure>
-</p>
-<p data-bai-block="29">リストで<code>tests</code>フォルダ名をクリックして、フォルダ内に移動しましょう。ユーザーAのアカウントで確認した<code>hello.txt</code>と<code>myfolder</code>を再び確認できます。ユーザーAが<code>読み取り専用</code>で共有したため、フォルダーエクスプローラーでは書き込み系の操作が無効化されます。<strong>アップロード</strong>、<strong>フォルダー作成</strong>、<strong>消去</strong>の各ボタンと、項目名の隣にある<strong>名前を変更</strong>ボタンは使用できず、ユーザーBはフォルダの内容の閲覧とダウンロードのみ行えます。</p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/folder_explorer_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2628" height="1648" /><figcaption>図 24.9</figcaption></figure>
-</p>
-<p data-bai-block="31">ユーザーBのアカウントでこのストレージフォルダをマウントしてコンピュートセッションを作成してみましょう。</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/launch_session_with_test_mounted_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="986" /><figcaption>図 24.10</figcaption></figure>
-</p>
-<p data-bai-block="33">セッションを作成した後、ウェブターミナルを開き、<code>tests</code>フォルダがホームフォルダにマウントされていることを確認します。<code>tests</code>フォルダの内容は表示されますが、ファイルの作成や削除は許可されません。これは、ユーザーAが読み取り専用で共有したためです。書き込みアクセスを含む形で共有されている場合、ユーザーBは<code>tests</code>フォルダ内にファイルを作成できます。</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/file_operations_on_shared_test_folder.webp" alt="" class="doc-image" style="width:480px" loading="lazy" decoding="async" width="960" height="188" /><figcaption>図 24.11</figcaption></figure>
-</p>
-<p data-bai-block="35">この方法で、Backend.AIのメールアカウントに基づいて他のユーザーと個人のストレージフォルダを共有することができます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="37">Backend.AIはプロジェクトメンバーへのプロジェクトフォルダの共有機能も提供しています。詳細については、<a href="#share-project-storage-folders-with-project-members">プロジェクトメンバーとプロジェクトストレージフォルダを共有する</a>を参照してください。</p>
-</div></div>
-
-
+<p data-bai-block="26">プロジェクト宛ての招待は、プロジェクトを代表して回答する権限を持つメンバーにだけ表示されます。表示されない場合は、プロジェクトの管理者に依頼してください。</p>
 <p><a id="adjust-permission-for-shared-folders"></a></p>
-<h2 data-bai-block="38" id="share_vfolder-共有フォルダの権限を調整する">共有フォルダの権限を調整する<a class="hash-link" href="#share_vfolder-共有フォルダの権限を調整する" aria-label="Direct link to 共有フォルダの権限を調整する">#</a></h2>
-<p data-bai-block="39">フォルダの共有モーダルから共有ユーザーの権限を変更できます。<strong>共有ユーザー</strong>テーブルには、招待を承諾したユーザーと、まだ回答を待っている招待の両方が表示されます。ユーザーの行で<strong>権限</strong>または<strong>マウント許可</strong>を変更します。</p>
-<p><figure data-bai-block="40" class="doc-figure"><img src="./images/modify_perm.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1328" /><figcaption>図 24.12</figcaption></figure>
-</p>
-<p data-bai-block="41">モーダルの<strong>フォルダー情報</strong>セクションには、フォルダの<strong>デフォルトのマウント権限</strong>が表示されます。<strong>編集</strong>をクリックすると変更できます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
-<div class="admonition-content">
-
-<p data-bai-block="43">共有によってフォルダを受け取ったユーザーは、読み書き可能権限が付与されている場合でも、フォルダ自体の名前を変更できません。読み書き可能権限にはフォルダの名前変更機能は含まれません。</p>
-</div></div>
-
-
+<h2 data-bai-block="27" id="share_vfolder-権限を変更する">権限を変更する<a class="hash-link" href="#share_vfolder-権限を変更する" aria-label="Direct link to 権限を変更する">#</a></h2>
+<ol>
+<li data-bai-block="28"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。</li>
+<li data-bai-block="29"><strong>共有ユーザー</strong>で、受信者の行の<strong>権限</strong>または<strong>マウント権限</strong>を変更します。変更はすぐに保存されます。</li>
+</ol>
+<p data-bai-block="30">メールで招待した人の<strong>マウント権限</strong>は、相手が招待を承諾した後に変更できます。</p>
+<p data-bai-block="31"><strong>デフォルトのマウント権限</strong>を変更するには、同じダイアログの<strong>フォルダー情報</strong>で<strong>編集</strong>をクリックし、権限を選択して<strong>保存</strong>をクリックします。この値は、マウント権限を個別に設定していない受信者全員に適用されます。フォルダの作成者は、常に読み書きができます。</p>
 <p><a id="stop-sharing-a-folder"></a></p>
-<h2 data-bai-block="44" id="share_vfolder-フォルダの共有を停止する">フォルダの共有を停止する<a class="hash-link" href="#share_vfolder-フォルダの共有を停止する" aria-label="Direct link to フォルダの共有を停止する">#</a></h2>
-<p data-bai-block="45">招待者としてフォルダの共有を停止するには、フォルダリストで該当フォルダ名の横にある共有ボタンをクリックして、フォルダの共有モーダルを開きます。<strong>共有ユーザー</strong>テーブルで、アクセスを取り消すユーザーの行にある<strong>共有を停止します</strong>をクリックします。確認ダイアログが表示されたら、<code>確認</code>ボタンをクリックしてそのユーザーのアクセスを取り消します。まだ回答を待っている招待は、代わりに<strong>招待を取り消す</strong>で取り消します。</p>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>図 24.13</figcaption></figure>
+<h2 data-bai-block="32" id="share_vfolder-共有を停止する">共有を停止する<a class="hash-link" href="#share_vfolder-共有を停止する" aria-label="Direct link to 共有を停止する">#</a></h2>
+<ol>
+<li data-bai-block="33"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。</li>
+<li data-bai-block="34"><strong>共有ユーザー</strong>で、受信者の行の<strong>共有を停止します</strong>をクリックします。まだ<strong>保留中</strong>の場合は、<strong>招待を取り消す</strong>をクリックします。</li>
+<li data-bai-block="35"><strong>確認</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="36">相手がすでに実行しているセッションでは、そのセッションが終了するまでフォルダを使えます。急ぐ場合は、そのセッションの終了を管理者に依頼してください。</p>
+<p><figure data-bai-block="37" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>図 24.3</figcaption></figure>
 </p>
-<p data-bai-block="47">招待されたユーザーとして共有フォルダへのアクセスが不要になった場合は、フォルダリストで該当フォルダの共有ボタンをクリックして、<strong>共有フォルダー許可</strong>モーダルを開きます。権限テーブルの<strong>コントロール</strong>列にある退出アイコンをクリックして、共有フォルダから退出します。操作が完了する前に確認ダイアログが表示されます。</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>図 24.14</figcaption></figure>
-</p>
-<h2 data-bai-block="49" id="share_vfolder-保留中の招待">保留中の招待<a class="hash-link" href="#share_vfolder-保留中の招待" aria-label="Direct link to 保留中の招待">#</a></h2>
-<p data-bai-block="50">他のユーザーが自分のストレージフォルダを共有するために招待を送ると、データページのフォルダ一覧上部の右側に<strong>保留中の招待</strong>リンクが表示されます。リンクには、まだ応答していない保留中の招待の件数が表示されます。表示される招待は、トップバーのプロジェクトセレクターで選択したプロジェクトに従います。個人プロジェクトでは自分宛ての招待が表示され、それ以外のプロジェクトではそのプロジェクト宛ての招待が表示されます。</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/vfolder_invitation_badge.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2280" height="104" /><figcaption>図 24.15</figcaption></figure>
-</p>
-<p data-bai-block="52">リンクをクリックすると<strong>招待されたフォルダー</strong>モーダルが開き、保留中の各招待を受諾または辞退できます。受諾したフォルダは即座にフォルダ一覧に表示されます。</p>
-<p><a id="share-project-storage-folders-with-project-members"></a></p>
-<h2 data-bai-block="53" id="share_vfolder-プロジェクトメンバーとストレージフォルダを共有する">プロジェクトメンバーとストレージフォルダを共有する<a class="hash-link" href="#share_vfolder-プロジェクトメンバーとストレージフォルダを共有する" aria-label="Direct link to プロジェクトメンバーとストレージフォルダを共有する">#</a></h2>
-<p data-bai-block="54">すべてのフォルダはプロジェクトに属し、そのプロジェクトのメンバーは招待手続きなしでフォルダにアクセスできます。<strong>マイプロジェクト</strong> に作成したフォルダは自分だけが参照でき、他のユーザーと共有するプロジェクトに作成したフォルダは、そのプロジェクトのすべてのメンバーと共有されます。</p>
-<div class="admonition admonition-note">
-<div data-bai-block="55" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
+<p><a id="leave-a-shared-folder"></a></p>
+<h2 data-bai-block="38" id="share_vfolder-共有されたフォルダから退出する">共有されたフォルダから退出する<a class="hash-link" href="#share_vfolder-共有されたフォルダから退出する" aria-label="Direct link to 共有されたフォルダから退出する">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="39" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="56">共有プロジェクトへのフォルダ作成は、ユーザーの権限によって制限される場合があります。</p>
+<p data-bai-block="40">プロジェクトに共有されたフォルダから退出すると、そのプロジェクトのメンバー全員がフォルダを使えなくなります。もう一度使うには、だれかがプロジェクトに共有し直す必要があります。</p>
 </div></div>
 
 
-<p data-bai-block="57">ユーザーコンソールのデータページで「フォルダー作成」をクリックしてフォルダ作成ダイアログを開き、<strong>対象プロジェクト</strong> でフォルダを所有するプロジェクトを選択し、フォルダ名を入力します。新しいフォルダは読み取り専用で作成され、デフォルトのマウント権限は作成後にフォルダの <strong>共有フォルダ</strong> ダイアログの<strong>フォルダー情報</strong> → <strong>編集</strong> から変更します。このダイアログでは、新しいフォルダの<a href="./mount_vfolder.html#automount-folder">自動マウント</a>を併せて設定し、そのプロジェクトで作成されるすべてのセッションにフォルダをマウントすることもできます。</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/group_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1008" /><figcaption>図 24.16</figcaption></figure>
+<ol>
+<li data-bai-block="41">トップバーのプロジェクトセレクターで<strong>マイプロジェクト</strong>を選択します。プロジェクトに共有されたフォルダの場合は、そのプロジェクトを選択します。</li>
+<li data-bai-block="42"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。<strong>共有フォルダーの権限</strong>ダイアログが開きます。</li>
+<li data-bai-block="43"><strong>コントロール</strong>列の<strong>共有フォルダーから退出</strong>をクリックします。</li>
+<li data-bai-block="44">退出を確定します。プロジェクトに共有されたフォルダの場合は、先にフォルダ名を入力します。</li>
+</ol>
+<p data-bai-block="45">ボタンが無効になっている場合は、フォルダから退出する権限がありません。</p>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>図 24.4</figcaption></figure>
 </p>
-<p data-bai-block="59">フォルダが作成されたことを確認した後、同じプロジェクトの別のメンバーのアカウントでログインし、作成したばかりのフォルダが招待手続きなしでデータページに表示されることを確認します。</p>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/group_folder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2320" height="361" /><figcaption>図 24.17</figcaption></figure>
-</p>
-<!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
+<p><a id="share-project-storage-folders-with-project-members"></a></p>
+<h2 data-bai-block="47" id="share_vfolder-プロジェクトのメンバーと共有する">プロジェクトのメンバーと共有する<a class="hash-link" href="#share_vfolder-プロジェクトのメンバーと共有する" aria-label="Direct link to プロジェクトのメンバーと共有する">#</a></h2>
+<p data-bai-block="48">プロジェクトにフォルダを作成すると、招待しなくてもメンバー全員がそのフォルダを開いてマウントできます。そのプロジェクトにフォルダを作成する権限が必要です。</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="49" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div class="admonition-content">
+
+<p data-bai-block="50">プロジェクトのフォルダでは、デフォルトで、プロジェクトのメンバー全員がフォルダエクスプローラーでファイルを変更、削除でき、フォルダ自体も削除できます。ほかの人に変更、削除されたくないファイルは、<strong>マイプロジェクト</strong>にフォルダを作成して、<strong>読み取り専用</strong>で共有してください。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="51">トップバーのプロジェクトセレクターで、プロジェクトを選択します。</li>
+<li data-bai-block="52"><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。<strong>対象プロジェクト</strong>で<strong>現在のプロジェクト</strong>を選択します。</li>
+</ol>
+<p data-bai-block="53">最初は、ほかのメンバーはセッションでフォルダを読み取ることしかできません。書き込めるようにするには、プロジェクト管理者またはスーパー管理者が、<a href="#adjust-permission-for-shared-folders">権限を変更する</a>の手順で<strong>デフォルトのマウント権限</strong>を<strong>読み書き可能</strong>に変更します。<strong>モデル</strong>フォルダでは<strong>読み書き可能</strong>を選択できないため、ほかのメンバーは読み取りしかできません。</p>
+<p data-bai-block="54">プロジェクトのすべてのセッションにフォルダをマウントするには、フォルダを作成するときに<strong>自動マウント設定</strong>をオンにします。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</p>
 
 </section>
     <div class="page-footer">
@@ -280,11 +281,12 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E4%BB%96%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%81%A8%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B8%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E5%85%B1%E6%9C%89%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-他のユーザーとストレージフォルダを共有する">他のユーザーとストレージフォルダを共有する</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E5%85%B1%E6%9C%89%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%81%AE%E6%A8%A9%E9%99%90%E3%82%92%E8%AA%BF%E6%95%B4%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-共有フォルダの権限を調整する">共有フォルダの権限を調整する</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%81%AE%E5%85%B1%E6%9C%89%E3%82%92%E5%81%9C%E6%AD%A2%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-フォルダの共有を停止する">フォルダの共有を停止する</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E4%BF%9D%E7%95%99%E4%B8%AD%E3%81%AE%E6%8B%9B%E5%BE%85" data-toc-target="share_vfolder-保留中の招待">保留中の招待</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%83%A1%E3%83%B3%E3%83%90%E3%83%BC%E3%81%A8%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B8%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E5%85%B1%E6%9C%89%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-プロジェクトメンバーとストレージフォルダを共有する">プロジェクトメンバーとストレージフォルダを共有する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E5%85%B1%E6%9C%89%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-フォルダを共有する">フォルダを共有する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E6%8B%9B%E5%BE%85%E3%82%92%E6%89%BF%E8%AB%BE%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-招待を承諾する">招待を承諾する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E6%A8%A9%E9%99%90%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-権限を変更する">権限を変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E5%85%B1%E6%9C%89%E3%82%92%E5%81%9C%E6%AD%A2%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-共有を停止する">共有を停止する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E5%85%B1%E6%9C%89%E3%81%95%E3%82%8C%E3%81%9F%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%81%8B%E3%82%89%E9%80%80%E5%87%BA%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-共有されたフォルダから退出する">共有されたフォルダから退出する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AE%E3%83%A1%E3%83%B3%E3%83%90%E3%83%BC%E3%81%A8%E5%85%B1%E6%9C%89%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-プロジェクトのメンバーと共有する">プロジェクトのメンバーと共有する</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -334,5 +336,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"share_vfolder-他のユーザーとストレージフォルダを共有する":"#share-storage-folders-with-other-users","share_vfolder-共有フォルダの権限を調整する":"#adjust-permission-for-shared-folders","share_vfolder-フォルダの共有を停止する":"#stop-sharing-a-folder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

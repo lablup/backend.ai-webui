@@ -11,14 +11,14 @@
 - [แถบด้านบน](header.md)
 - [แดชบอร์ด](dashboard.md)
 - [บัญชีและความปลอดภัย](my_account.md)
-- [ตั้งค่าผู้ใช้](user_settings.md)
+- [การตั้งค่าและบันทึก](user_settings.md)
 
 ## เซสชัน
 
-- [เซสชันการคำนวณ](sessions_all.md)
-- [หน้าเซสชัน](session_page.md)
+- [เริ่มเซสชันใหม่](sessions_all.md)
+- [เซสชัน](session_page.md)
 - [แอปในเซสชัน](session_apps.md)
-- [การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ](sftp_to_container.md)
+- [การเชื่อมต่อ SSH / SFTP](sftp_to_container.md)
 - [เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์](ssh_client_package.md)
 - [เซสชันคลัสเตอร์](cluster_session.md)
 - [เซสชันที่ไม่ได้ใช้งาน](session_idle_checks.md)
@@ -30,10 +30,10 @@
 
 ## พื้นที่จัดเก็บและข้อมูล
 
-- [โฟลเดอร์จัดเก็บ](vfolder.md)
-- [การเมาท์โฟลเดอร์จัดเก็บ](mount_vfolder.md)
-- [การถ่ายโอนไฟล์](folder_transfer.md)
-- [การแชร์โฟลเดอร์จัดเก็บ](share_vfolder.md)
+- [ข้อมูล](vfolder.md)
+- [เมานต์โฟลเดอร์จัดเก็บ](mount_vfolder.md)
+- [ถ่ายโอนไฟล์](folder_transfer.md)
+- [แชร์โฟลเดอร์จัดเก็บ](share_vfolder.md)
 
 ## โมเดล
 
@@ -80,8 +80,7 @@
 
 ## เอกสารอ้างอิง
 
-- [FAQ และการแก้ไขปัญหา](trouble_shooting.md)
+- [แก้ไขปัญหา](trouble_shooting.md)
 - [ภาคผนวก](appendix.md)
 - [ข้อตกลงการอนุญาตใช้งาน](license_agreement.md)
 - [ข้อจำกัดความรับผิดชอบ](disclaimer.md)
-- [อ้างอิง](references.md)

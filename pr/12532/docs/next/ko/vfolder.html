@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>스토리지 폴더 - Backend.AI WebUI User Guide - 한국어</title>
+  <title>데이터 - Backend.AI WebUI User Guide - 한국어</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
   <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다." />
+  <meta name="description" content="세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 폴더를 마운트합니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/vfolder.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="스토리지 폴더" />
-  <meta property="og:description" content="Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다." />
+  <meta property="og:title" content="데이터" />
+  <meta property="og:description" content="세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 폴더를 마운트합니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/vfolder.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="스토리지 폴더" />
-  <meta name="twitter:description" content="Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다." />
+  <meta name="twitter:title" content="데이터" />
+  <meta name="twitter:description" content="세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 폴더를 마운트합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더","inLanguage":"ko","description":"Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"데이터","inLanguage":"ko","description":"세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 폴더를 마운트합니다.","dateModified":"2026-12-31T03:11:07.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,7 +126,7 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="page">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html" aria-current="page">스토리지 폴더</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html" aria-current="page">데이터</a></li>
       <li><a class="doc-tree__link" href="./mount_vfolder.html">스토리지 폴더 마운트</a></li>
       <li><a class="doc-tree__link" href="./folder_transfer.html">파일 전송</a></li>
       <li><a class="doc-tree__link" href="./share_vfolder.html">스토리지 폴더 공유</a></li></ul>
@@ -142,200 +142,192 @@
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
     <li class="breadcrumb__item breadcrumb__item--category">스토리지 및 데이터</li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">스토리지 폴더</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">데이터</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-vfolder">
 <p><a id="vfolders"></a></p>
-<h1 data-bai-block="0" id="vfolder-데이터-폴더-활용하기">데이터 &amp; 폴더 활용하기<a class="hash-link" href="#vfolder-데이터-폴더-활용하기" aria-label="Direct link to 데이터 &amp; 폴더 활용하기">#</a></h1>
-<p data-bai-block="1">Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다. 스토리지 폴더 목록은 사이드바의 데이터 페이지에서 확인합니다. 이 목록에는 폴더 이름, 폴더가 위치한 스토리지 호스트(<strong>호스트</strong>) 등 주요 정보가 표시됩니다.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/data_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 21.1</figcaption></figure>
+<h1 data-bai-block="0" id="vfolder-데이터">데이터<a class="hash-link" href="#vfolder-데이터" aria-label="Direct link to 데이터">#</a></h1>
+<p data-bai-block="1">세션이 끝난 뒤에도 남길 파일은 스토리지 폴더에 보관합니다. 세션에서 마운트한 폴더 밖에 있는 파일은 세션이 끝나면 모두 삭제됩니다. 세션에서 폴더를 쓰려면 세션을 시작할 때 <a href="./mount_vfolder.html#session-mounts">폴더를 마운트</a>합니다.</p>
+<p data-bai-block="2"><strong>데이터</strong> 페이지에는 내가 쓸 수 있는 폴더가 표시됩니다.</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/data_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 21.1</figcaption></figure>
 </p>
-<p data-bai-block="3">모든 스토리지 폴더는 프로젝트에 속합니다. 사용자마다 본인만 사용하는 개인 프로젝트가 하나씩 있으며, 개인 용도의 폴더는 이 개인 프로젝트에 속하는 프로젝트 폴더입니다.</p>
-<p data-bai-block="4">개인 프로젝트는 상단 바의 프로젝트 선택기에 <strong>내 프로젝트</strong>로 표시됩니다. 데이터 페이지에서는 전환 버튼으로 목록에 표시할 폴더를 선택합니다. 선택할 수 있는 항목은 다음과 같습니다.</p>
+<p><a id="find-a-folder"></a></p>
+<h2 data-bai-block="4" id="vfolder-폴더-찾기">폴더 찾기<a class="hash-link" href="#vfolder-폴더-찾기" aria-label="Direct link to 폴더 찾기">#</a></h2>
+<p data-bai-block="5">모든 폴더는 프로젝트에 속합니다. 혼자 쓰는 폴더는 개인 프로젝트에 속하며, 상단 바의 프로젝트 선택기에는 <strong>내 프로젝트</strong>로 표시됩니다. 목록 위에서 볼 범위를 고릅니다.</p>
 <ul>
-<li data-bai-block="5"><strong>전체</strong> (기본값): 현재 프로젝트와 개인 프로젝트의 폴더, 그리고 두 프로젝트에 공유된 폴더가 모두 표시됩니다.</li>
-<li data-bai-block="6"><strong>현재 프로젝트</strong>: 상단 바에서 선택한 프로젝트의 폴더와 그 프로젝트에 공유된 폴더만 표시됩니다.</li>
-<li data-bai-block="7"><strong>내 프로젝트</strong>: 개인 프로젝트의 폴더와 다른 사용자가 나에게 공유한 폴더만 표시됩니다.</li>
+<li data-bai-block="6"><strong>전체</strong>: 현재 프로젝트와 <strong>내 프로젝트</strong>의 폴더, 그리고 두 프로젝트에 공유된 폴더</li>
+<li data-bai-block="7"><strong>현재 프로젝트</strong>: 상단 바에서 선택한 프로젝트의 폴더와 그 프로젝트에 공유된 폴더</li>
+<li data-bai-block="8"><strong>내 프로젝트</strong>: 내 폴더와 다른 사용자가 나에게 공유한 폴더</li>
 </ul>
-<p data-bai-block="8">상단 바에서 개인 프로젝트를 선택했거나 개인 프로젝트가 없는 경우에는 전환 버튼이 나타나지 않으며, 현재 프로젝트의 폴더와 그 프로젝트에 공유된 폴더만 표시됩니다.</p>
-<p data-bai-block="9"><strong>프로젝트</strong> 열에는 폴더가 속한 프로젝트의 이름이 표시됩니다. 이름 옆의 <strong>초대됨</strong> 라벨은 다른 프로젝트에서 공유된 폴더임을 나타냅니다.</p>
-<p data-bai-block="10">스토리지 호스트가 쿼터를 지원하면 <strong>호스트</strong> 열 제목의 아이콘을 클릭하여 <strong>스토리지 볼륨별 가용량</strong>을 열고 스토리지 호스트의 가용량을 확인할 수 있습니다. 폴더별 한도는 폴더 탐색기의 <strong>메타데이터</strong> 탭에 <strong>최대 크기</strong>와 <strong>최대 파일 개수</strong>로 표시됩니다.</p>
+<p data-bai-block="9">상단 바에서 <strong>내 프로젝트</strong>를 선택했거나 개인 프로젝트가 없으면 이 선택 항목이 나타나지 않고, 현재 프로젝트의 폴더만 보입니다.</p>
+<p data-bai-block="10"><strong>프로젝트</strong> 열에는 폴더가 속한 프로젝트가 표시됩니다. 프로젝트 옆에 <strong>초대됨</strong>이 있으면 공유받은 폴더 중에서 현재 프로젝트에도 <strong>내 프로젝트</strong>에도 속하지 않는 폴더입니다.</p>
+<p data-bai-block="11">이름, <strong>상태</strong>, <strong>위치</strong>, <strong>사용 방식</strong>, <strong>복사 가능 여부</strong>, <strong>자동 마운트</strong>로도 목록을 거를 수 있습니다. <strong>사용 방식</strong>이 <strong>모델</strong>이나 <strong>파이프라인</strong>인 폴더는 용도가 정해져 있습니다.</p>
+<ul>
+<li data-bai-block="12"><a id="models"></a><strong>모델</strong>: 모델 파일을 담는 폴더입니다. 배포하려면 폴더 이름 옆의 <strong>서비스로 배포</strong>를 클릭하고 <a href="./deployment.html#quick-deploy">빠른 배포</a>를 따릅니다. 현재 프로젝트에 세션이나 배포에 쓸 자원 그룹이 없으면 버튼이 비활성화됩니다. 이 값은 관리자가 모델 폴더를 켠 경우에만 나타납니다.</li>
+<li data-bai-block="13"><a id="pipeline-folders"></a><strong>파이프라인</strong>: FastTrack에서 파이프라인을 실행할 때 생기는 폴더입니다. 파이프라인의 작업마다 폴더가 하나씩 생기고 <code>/pipeline</code> 아래에 마운트됩니다. 이름 옆의 <strong>휴지통으로 이동</strong>은 비활성화되어 있습니다. 여러 폴더를 한 번에 삭제할 때는 이 폴더를 선택하지 마세요. 제외되지 않고 다른 폴더와 함께 휴지통으로 갑니다. 이 값은 서버에서 FastTrack을 쓸 때만 나타납니다.</li>
+</ul>
+<p data-bai-block="14">용량 제한을 지원하는 스토리지 호스트에 남은 용량을 보려면 <strong>호스트</strong> 열 제목의 아이콘을 클릭합니다. <strong>스토리지 볼륨별 가용량</strong>에 표시됩니다. 폴더 하나의 한도는 폴더를 열고 <strong>메타데이터</strong> 탭의 <strong>최대 크기</strong>와 <strong>최대 파일 개수</strong>에서 확인합니다.</p>
 <p><a id="create-storage-folder"></a>
 <a id="create_storage_folder"></a></p>
-<h2 data-bai-block="11" id="vfolder-스토리지-폴더-생성">스토리지 폴더 생성<a class="hash-link" href="#vfolder-스토리지-폴더-생성" aria-label="Direct link to 스토리지 폴더 생성">#</a></h2>
-<p data-bai-block="12">새 폴더를 만들려면 데이터 페이지에서 <code>폴더 생성</code>을 클릭합니다. 생성 대화 상자의 필드를 다음과 같이 채웁니다.</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1258" /><figcaption>그림 21.2</figcaption></figure>
-</p>
-<p data-bai-block="14">생성 대화 상자의 각 필드 의미는 다음과 같습니다.</p>
-<ul>
-<li data-bai-block="15"><p><strong>대상 프로젝트</strong>: 폴더를 생성할 프로젝트로 <strong>현재 프로젝트</strong>(프로젝트 이름이 함께 표시됨) 또는 <strong>내 프로젝트</strong>를 선택합니다. 현재 프로젝트에 생성한 폴더는 프로젝트의 다른 멤버도 볼 수 있고, <strong>내 프로젝트</strong>에 생성한 폴더는 나와 내가 공유한 사용자만 볼 수 있습니다.</p>
-</li>
-<li data-bai-block="16"><p><strong>폴더 이름</strong>: 폴더명을 입력합니다 (최대 64자). 영문자, 숫자, 하이픈(<code>-</code>), 밑줄(<code>_</code>), 점(<code>.</code>)만 사용할 수 있으며, 점(<code>.</code>)으로 시작할 수 없습니다.</p>
-</li>
-<li data-bai-block="17"><p><strong>사용 방식</strong>: 폴더의 용도를 설정합니다.</p>
-<ul>
-<li data-bai-block="18">일반: 다양한 데이터를 범용 목적으로 저장하는 폴더입니다.</li>
-<li data-bai-block="19">모델: 배포 및 관리에 특화된 폴더입니다. 이 모드를 선택하면 폴더 복사 가능 여부를 설정할 수 있습니다.</li>
-</ul>
-</li>
-<li data-bai-block="20"><p><strong>위치</strong>: 폴더를 생성할 스토리지 호스트를 선택합니다. 여러 호스트가 있으면 그중 하나를 선택합니다. 사용 가능한 공간이 충분한지는 표시기로 알 수 있습니다.</p>
-</li>
-<li data-bai-block="21"><p><strong>복사 가능 여부</strong>: 사용 방식이 &quot;모델&quot;로 설정된 경우에만 표시됩니다. 생성하는 가상 폴더(vfolder)가 복사 가능한지 여부를 선택합니다.</p>
-</li>
-<li data-bai-block="22"><p><strong>자동 마운트 설정</strong>: 이 설정을 켜면 해당 프로젝트에서 생성하는 모든 세션에 폴더가 마운트됩니다. <strong>내 프로젝트</strong>에 생성하는 폴더라면 어느 프로젝트에서든 내가 생성하는 모든 세션에 마운트됩니다. 폴더가 세션 컨테이너에 마운트될 <strong>마운트 경로</strong>(예: <code>/home/work/datasets</code>)와 마운트할 폴더 내부의 <strong>하위 경로</strong>, <strong>마운트 권한</strong>을 설정합니다.</p>
-</li>
-</ul>
-<p data-bai-block="23">현재 프로젝트에 폴더를 생성하면 프로젝트의 다른 멤버도 폴더를 볼 수 있으므로, 이 프로젝트에 생성할지 묻는 확인 창이 나타납니다. <strong>다시 보지 않기</strong>를 선택하면 다음부터 이 확인 창이 나타나지 않습니다.</p>
-<p data-bai-block="24">새로 만든 폴더의 <strong>기본 마운트 권한</strong>은 <strong>읽기 전용</strong>입니다. 이를 변경하려면 폴더 공유 모달의 <strong>폴더 정보</strong> 섹션에서 <strong>수정</strong>을 클릭합니다(<a href="./share_vfolder.html#adjust-permission-for-shared-folders">공유 폴더 권한 조정</a> 참고).</p>
-<div class="admonition admonition-note">
-<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
+<h2 data-bai-block="15" id="vfolder-스토리지-폴더-생성하기">스토리지 폴더 생성하기<a class="hash-link" href="#vfolder-스토리지-폴더-생성하기" aria-label="Direct link to 스토리지 폴더 생성하기">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
 <div class="admonition-content">
 
-<p data-bai-block="26">나만 사용할 폴더를 만들려면 <strong>대상 프로젝트</strong>로 <strong>내 프로젝트</strong>를 선택하세요. 이 필드가 표시되지 않으면 폴더는 상단 바에서 선택한 프로젝트에 생성됩니다.</p>
-<p data-bai-block="27">현재 프로젝트에 폴더를 생성할 권한이 없으면 경고가 표시되고 <strong>생성</strong> 버튼이 비활성화됩니다. <strong>대상 프로젝트</strong> 필드가 표시되면 <strong>내 프로젝트</strong>를 선택해 그곳에 폴더를 생성하세요.</p>
+<p data-bai-block="17">프로젝트 폴더에서는 기본적으로 프로젝트의 모든 구성원이 폴더 탐색기에서 파일을 바꾸거나 지울 수 있고, 폴더 자체도 삭제할 수 있습니다. 다른 사람이 바꾸거나 지우면 안 되는 파일은 <strong>내 프로젝트</strong>에 폴더를 만들어 보관합니다.</p>
 </div></div>
 
 
-<p data-bai-block="28">여기서 생성한 폴더는 연산 세션 생성 시 <a href="./mount_vfolder.html#session-mounts">마운트</a>할 수 있습니다. 폴더는 사용자의 기본 작업 디렉토리인 <code>/home/work/</code> 아래에 마운트되며, 마운트된 디렉토리에 저장된 파일은 연산 세션이 종료되어도 삭제되지 않습니다.
-(폴더를 삭제하면 파일도 함께 삭제됩니다.)</p>
+<ol>
+<li data-bai-block="18"><strong>데이터</strong> 페이지에서 <strong>폴더 생성</strong>을 클릭합니다.</li>
+<li data-bai-block="19"><strong>대상 프로젝트</strong>에서 누가 쓸 폴더인지 선택합니다.<ul>
+<li data-bai-block="20"><strong>현재 프로젝트</strong>: 프로젝트의 모든 구성원이 열고 마운트할 수 있습니다. 세션에서는 처음에 폴더를 만든 사람만 파일을 쓸 수 있고, 다른 구성원은 읽기만 할 수 있습니다.</li>
+<li data-bai-block="21"><strong>내 프로젝트</strong>: 나와 <a href="./share_vfolder.html#share-storage-folders-with-other-users">내가 공유한</a> 사람, 관리자만 볼 수 있습니다.</li>
+</ul>
+</li>
+<li data-bai-block="22"><strong>폴더 이름</strong>을 64자 이내로 입력합니다. 영문자, 숫자, 하이픈(<code>-</code>), 밑줄(<code>_</code>), 마침표(<code>.</code>)를 쓸 수 있고, 마침표로 시작할 수 없습니다.</li>
+<li data-bai-block="23">필요하면 나머지 항목을 채웁니다.</li>
+<li data-bai-block="24"><strong>생성</strong>을 클릭합니다. 프로젝트의 다른 구성원도 폴더를 볼 수 있다는 안내가 나오면 <strong>생성</strong>을 한 번 더 클릭합니다.</li>
+</ol>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1258" /><figcaption>그림 21.2</figcaption></figure>
+</p>
+<p data-bai-block="26"><strong>대상 프로젝트</strong>가 보이지 않으면 상단 바에서 선택한 프로젝트에 폴더가 만들어집니다. 현재 프로젝트에 폴더를 만들 권한이 없으면 <strong>대상 프로젝트</strong> 아래에 오류가 나타나고 폴더가 만들어지지 않습니다. 이때는 <strong>내 프로젝트</strong>를 선택합니다.</p>
+<table>
+<thead>
+<tr data-bai-block="27">
+<th>항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="28">
+<td><strong>사용 방식</strong></td>
+<td><strong>일반</strong>은 어떤 데이터든 담는 폴더, <strong>모델</strong>은 배포할 모델의 파일을 담는 폴더입니다. 만든 뒤에는 바꿀 수 없습니다.</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>위치</strong></td>
+<td>폴더를 보관할 스토리지 호스트입니다. 남은 공간이 충분한지 함께 표시됩니다.</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>복사 가능 여부</strong></td>
+<td>폴더를 복사할 수 있는지 정합니다. <strong>모델</strong>을 선택했을 때만 나타납니다.</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>자동 마운트 설정</strong></td>
+<td>직접 선택하지 않아도 새 세션에 폴더를 마운트합니다. 대상 프로젝트에서 자동 마운트를 설정할 권한이 있어야 합니다. 권한과 경로는 <a href="./mount_vfolder.html#automount-folder">자동 마운트 폴더</a>에서 설명합니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="32">새 폴더의 <strong>기본 마운트 권한</strong>은 <strong>읽기 전용</strong>입니다. 공유받은 사람은 세션에서 이 폴더를 읽기만 하고 쓰지는 못합니다. 바꾸는 방법은 <a href="./share_vfolder.html#adjust-permission-for-shared-folders">권한 바꾸기</a>에 있습니다.</p>
 <p><a id="explore-folder"></a></p>
-<h2 data-bai-block="29" id="vfolder-폴더-내용-조회하기">폴더 내용 조회하기<a class="hash-link" href="#vfolder-폴더-내용-조회하기" aria-label="Direct link to 폴더 내용 조회하기">#</a></h2>
-<p data-bai-block="30">폴더 이름을 클릭하면 해당 폴더의 내용을 조회하는 파일 탐색기가 열립니다.</p>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/click_folder_name.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2298" height="830" /><figcaption>그림 21.3</figcaption></figure>
+<h2 data-bai-block="33" id="vfolder-폴더-안의-파일-다루기">폴더 안의 파일 다루기<a class="hash-link" href="#vfolder-폴더-안의-파일-다루기" aria-label="Direct link to 폴더 안의 파일 다루기">#</a></h2>
+<p data-bai-block="34"><strong>데이터</strong> 페이지에서 폴더 이름을 클릭하면 폴더 탐색기가 열립니다. 한쪽에는 파일 목록이, 다른 쪽에는 <strong>메타데이터</strong>와 <strong>감사로그</strong> 탭이 있습니다.</p>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>그림 21.3</figcaption></figure>
 </p>
-<p data-bai-block="32">폴더 탐색기는 두 패널 레이아웃으로 구성됩니다.</p>
+<p data-bai-block="36">파일이 많거나 크면 <a href="./folder_transfer.html#transfer-files">FileBrowser나 SFTP</a>로 전송합니다.</p>
+<p><a id="file-operations"></a></p>
+<h3 data-bai-block="37" id="vfolder-파일-업로드-다운로드-이름-변경-삭제하기">파일 업로드, 다운로드, 이름 변경, 삭제하기<a class="hash-link" href="#vfolder-파일-업로드-다운로드-이름-변경-삭제하기" aria-label="Direct link to 파일 업로드, 다운로드, 이름 변경, 삭제하기">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="38" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="39">삭제한 파일은 복구할 수 없습니다. <strong>데이터</strong> 페이지의 <strong>휴지통</strong> 탭에는 폴더만 들어갑니다.</p>
+</div></div>
+
+
 <ul>
-<li data-bai-block="33"><strong>왼쪽 패널</strong>: 스토리지 폴더의 디렉토리 트리와 파일 목록을 표시하는 파일 브라우저.</li>
-<li data-bai-block="34"><strong>오른쪽 패널</strong>: 두 개의 탭으로 구성된 추가 정보 및 로그:<ul>
-<li data-bai-block="35"><strong>메타데이터</strong>: 폴더 설명 및 속성 (이전에는 사이드 패널로 표시).</li>
-<li data-bai-block="36"><strong>감사로그</strong>: 이 폴더에서 수행된 작업의 시간순 기록.</li>
+<li data-bai-block="40">업로드하려면 <strong>업로드</strong>를 클릭하고 <strong>파일 업로드</strong>나 <strong>폴더 업로드</strong>를 선택합니다. 파일을 목록으로 끌어다 놓아도 됩니다. 같은 이름이 이미 있으면 덮어쓸 항목을 고릅니다.</li>
+<li data-bai-block="41">하위 폴더나 빈 파일을 만들려면 <strong>폴더 생성</strong>이나 <strong>파일 생성</strong>을 클릭합니다. 이름은 255자까지 쓸 수 있습니다.</li>
+<li data-bai-block="42">다운로드, 이름 변경, 삭제 버튼은 항목 이름 옆에 있습니다. 자리가 좁으면 일부는 <strong>추가 작업</strong>(⋮)에 들어 있습니다.</li>
+<li data-bai-block="43">여러 항목을 한꺼번에 삭제하거나 다운로드하려면 체크박스를 선택합니다. 다운로드한 항목은 zip 파일 하나로 묶입니다.</li>
 </ul>
-</li>
-</ul>
-<p data-bai-block="37">넓은 화면(xl 이상)에서는 드래그 가능한 구분선으로 두 패널을 분리해 워크플로우에 맞게 크기를 조절합니다. 좁은 화면에서는 패널이 세로로 쌓입니다.</p>
-<p><figure data-bai-block="38" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>그림 21.4</figcaption></figure>
+<p data-bai-block="44">폴더에 쓸 권한이 없으면 <strong>업로드</strong>, <strong>폴더 생성</strong>, <strong>파일 생성</strong>이 비활성화됩니다. 폴더의 스토리지 호스트 권한도 필요합니다. <strong>업로드</strong>에는 <code>upload-file</code>, <strong>폴더 생성</strong>에는 <code>create-vfolder</code>와 <code>modify-vfolder</code>, <strong>파일 생성</strong>에는 <code>create-vfolder</code>와 <code>upload-file</code>이 있어야 합니다. 공유받은 폴더라면 공유한 사람에게 쓰기 권한을 요청합니다. 내가 만들지 않은 프로젝트 폴더라면 프로젝트 관리자에게 요청합니다. 둘 다 아니면 <strong>메타데이터</strong> 탭에서 <strong>호스트</strong>를 확인하고 관리자에게 그 호스트에서 부족한 권한을 요청합니다. 도메인, 프로젝트, 키페어 자원 정책 가운데 하나에만 있어도 됩니다.</p>
+<p data-bai-block="45">한 폴더에 파일이 아주 많으면 목록에 일부가 나오지 않을 수 있습니다. 전부 보려면 폴더를 세션에 마운트하고 터미널에서 확인합니다.</p>
+<p><a id="edit-text-files"></a></p>
+<h3 data-bai-block="46" id="vfolder-텍스트-파일-편집하기">텍스트 파일 편집하기<a class="hash-link" href="#vfolder-텍스트-파일-편집하기" aria-label="Direct link to 텍스트 파일 편집하기">#</a></h3>
+<ol>
+<li data-bai-block="47">파일 이름 옆의 <strong>추가 작업</strong>(⋮)을 열고 <strong>파일 편집</strong>을 선택합니다.</li>
+<li data-bai-block="48">내용을 고칩니다.</li>
+<li data-bai-block="49"><strong>저장</strong>을 클릭합니다. 고친 뒤에 <strong>취소</strong>를 클릭하면 저장할지 묻습니다.</li>
+</ol>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/text_file_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1660" /><figcaption>그림 21.4</figcaption></figure>
 </p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/split_panel_folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1980" height="1952" /><figcaption>그림 21.5</figcaption></figure>
+<p data-bai-block="51">1MB 이하의 파일만 편집할 수 있습니다. 폴더에 파일을 추가하고 수정할 권한과, 폴더의 스토리지 호스트에 파일을 업로드하고 수정할 권한이 필요합니다.</p>
+<p data-bai-block="52"><code>model-definition.yaml</code>, <code>model-definition.yml</code>, <code>deployment-config.yaml</code>, <code>service-definition.toml</code>은 입력하는 동안 검사하고 문제를 보여 줍니다. 문제가 있어도 한 번 더 확인하면 저장됩니다.</p>
+<p><a id="audit-log-tab"></a></p>
+<h3 data-bai-block="53" id="vfolder-폴더-변경-기록-보기">폴더 변경 기록 보기<a class="hash-link" href="#vfolder-폴더-변경-기록-보기" aria-label="Direct link to 폴더 변경 기록 보기">#</a></h3>
+<p data-bai-block="54"><strong>감사로그</strong> 탭을 엽니다. 폴더에서 누가 무엇을 했고 결과가 어땠는지 나옵니다. <strong>시각</strong>, <strong>액션</strong>, <strong>작업</strong>, <strong>결과</strong>, <strong>실행자</strong>로 목록을 거를 수 있습니다.</p>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vfolder_audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2600" height="1800" /><figcaption>그림 21.5</figcaption></figure>
 </p>
-<h3 data-bai-block="40" id="vfolder-파일-작업">파일 작업<a class="hash-link" href="#vfolder-파일-작업" aria-label="Direct link to 파일 작업">#</a></h3>
-<p data-bai-block="41">왼쪽 패널에서 폴더 내의 모든 디렉토리와 파일을 확인합니다. <strong>이름</strong> 열에 있는 디렉토리 이름을 클릭하면 해당 디렉토리로 이동합니다. 각 행의 작업 버튼은 <strong>이름</strong> 열의 항목 이름 옆에 있습니다. <strong>다운로드</strong> 버튼을 클릭하면 파일이나 디렉토리를 다운로드하고, <strong>삭제</strong> 버튼을 클릭하면 삭제하며, 이름 옆의 연필(<strong>이름 변경</strong>) 버튼을 클릭하면 이름을 그 자리에서 변경합니다. 열 너비가 좁아 모든 버튼을 표시할 수 없는 경우, 나머지 작업은 같은 행의 <strong>추가 작업</strong>(⋮) 메뉴로 이동합니다. 보다 세밀한 파일 작업이 필요하다면 이 폴더를 연산 세션 생성 시 마운트한 뒤 터미널이나 Jupyter Notebook 등과 같은 서비스로 수행하세요.</p>
-<p data-bai-block="42"><strong>폴더 생성</strong> 버튼으로 현재 경로에 새로운 폴더를 생성하고, <strong>업로드</strong> 버튼으로 현재 경로에 로컬 파일 혹은 폴더를 업로드합니다. <strong>파일 생성</strong> 버튼은 현재 경로에 빈 파일을 생성합니다. 여러 항목을 한 번에 삭제하거나 다운로드하려면 해당 항목의 체크박스를 선택합니다. 선택한 항목은 하나의 zip 파일로 다운로드됩니다. 이러한 파일 작업은 앞서 설명한 연산 세션 마운트 방식으로도 모두 수행할 수 있습니다.</p>
-<div class="admonition admonition-warning">
-<div data-bai-block="43" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>열</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><strong>설명</strong></td>
+<td>실패했거나 거부된 이유</td>
+</tr>
+<tr data-bai-block="58">
+<td><strong>실행자</strong></td>
+<td>사용자의 이메일 주소와 ID</td>
+</tr>
+<tr data-bai-block="59">
+<td><strong>클라이언트 IP</strong></td>
+<td>요청을 보낸 주소. 관리자가 일부를 가리도록 설정할 수 있습니다.</td>
+</tr>
+</tbody></table>
+<p><a id="rename-folder"></a></p>
+<h2 data-bai-block="60" id="vfolder-폴더-이름-바꾸기">폴더 이름 바꾸기<a class="hash-link" href="#vfolder-폴더-이름-바꾸기" aria-label="Direct link to 폴더 이름 바꾸기">#</a></h2>
+<ol>
+<li data-bai-block="61"><strong>데이터</strong> 페이지에서 폴더 이름을 클릭합니다.</li>
+<li data-bai-block="62">폴더 탐색기 위쪽의 이름 옆에 있는 <strong>수정</strong>(연필)을 클릭합니다.</li>
+<li data-bai-block="63">새 이름을 입력하고 <code>Enter</code>를 누릅니다.</li>
+</ol>
+<p data-bai-block="64">연필은 폴더를 수정할 권한이 있을 때만 나옵니다. 폴더를 공유받은 사람도 <strong>권한</strong>에 <strong>수정</strong>이 들어 있으면 이름을 바꿀 수 있습니다.</p>
+<p data-bai-block="65">새 세션에는 바뀐 이름으로 마운트됩니다. 스크립트에 이전 경로가 있으면 고칩니다.</p>
+<p><a id="delete-folder"></a></p>
+<h2 data-bai-block="66" id="vfolder-폴더-삭제하기">폴더 삭제하기<a class="hash-link" href="#vfolder-폴더-삭제하기" aria-label="Direct link to 폴더 삭제하기">#</a></h2>
+<p data-bai-block="67">삭제한 폴더는 먼저 <strong>휴지통</strong> 탭으로 갑니다. 영구 삭제되기 전에는 복원할 수 있습니다. 프로젝트 폴더는 기본적으로 프로젝트의 모든 구성원이 영구 삭제할 수 있습니다. 파일이 차지하는 공간을 비우려면 <a href="#delete-a-folder-permanently">영구 삭제</a>합니다.</p>
+<ol>
+<li data-bai-block="68"><strong>데이터</strong> 페이지에서 폴더 이름 옆의 <strong>휴지통으로 이동</strong>을 클릭합니다.</li>
+<li data-bai-block="69"><strong>확인</strong>을 클릭합니다.</li>
+</ol>
+<p data-bai-block="70">폴더를 삭제할 권한이 없으면 버튼이 비활성화됩니다. 세션이 아직 폴더를 쓰고 있으면 삭제할 수 없다는 알림이 나타납니다. 알림에서 <strong>상세보기</strong>를 클릭해 <strong>마운트 된 세션</strong>에 나온 세션을 확인하고, <a href="./session_page.html#delete_session">그 세션을 먼저 종료</a>합니다. 다른 사람의 세션이면 그 사람이나 관리자에게 종료해 달라고 요청하세요.</p>
+<p><a id="delete-several-folders-at-once"></a></p>
+<h3 data-bai-block="71" id="vfolder-여러-폴더-한-번에-삭제하기">여러 폴더 한 번에 삭제하기<a class="hash-link" href="#vfolder-여러-폴더-한-번에-삭제하기" aria-label="Direct link to 여러 폴더 한 번에 삭제하기">#</a></h3>
+<ol>
+<li data-bai-block="72">폴더의 체크박스를 선택합니다.</li>
+<li data-bai-block="73">목록 위의 <strong>휴지통으로 이동</strong>을 클릭합니다.</li>
+<li data-bai-block="74">창에서 제외되는 폴더를 확인합니다. 삭제할 권한이 없는 폴더는 그대로 남습니다. <a href="#pipeline-folders">파이프라인 폴더</a>는 제외되지 않으니 선택하지 마세요.</li>
+<li data-bai-block="75"><strong>삭제</strong>를 클릭합니다. 폴더가 <strong>휴지통</strong> 탭으로 이동합니다.</li>
+</ol>
+<p data-bai-block="76">삭제하지 못한 폴더가 있으면 <strong>오류 메시지</strong> 열에 이유가 나옵니다. 나머지는 <strong>휴지통</strong> 탭에 있습니다.</p>
+<p><a id="restore-or-permanently-delete"></a></p>
+<h3 data-bai-block="77" id="vfolder-폴더-복원하기">폴더 복원하기<a class="hash-link" href="#vfolder-폴더-복원하기" aria-label="Direct link to 폴더 복원하기">#</a></h3>
+<ol>
+<li data-bai-block="78"><strong>휴지통</strong> 탭에서 폴더 이름 옆의 <strong>복원</strong>을 클릭합니다. 여러 폴더는 체크박스로 선택하고 목록 위의 <strong>복원</strong>을 클릭합니다. <a href="#pipeline-folders">파이프라인 폴더</a>는 이름 옆의 버튼이 비활성화되어 있습니다.</li>
+<li data-bai-block="79"><strong>확인</strong>을 클릭합니다. 여러 폴더를 선택했다면 <strong>복원</strong>을 클릭합니다.</li>
+</ol>
+<p><a id="delete-a-folder-permanently"></a></p>
+<h3 data-bai-block="80" id="vfolder-폴더-영구-삭제하기">폴더 영구 삭제하기<a class="hash-link" href="#vfolder-폴더-영구-삭제하기" aria-label="Direct link to 폴더 영구 삭제하기">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="81" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
 <div class="admonition-content">
 
-<p data-bai-block="44">해당 폴더가 위치한 스토리지 호스트에 대한 <code>upload-file</code> 권한과 폴더 자체에 대한 쓰기 권한을
-<strong>모두</strong> 보유해야 업로드할 수 있습니다. 둘 중 하나라도 없으면 <strong>업로드</strong> 버튼(및 드래그 앤
-드롭 업로드)은 <strong>비활성화</strong>됩니다. 버튼 자체는 표시되지만 회색으로 변하며, 툴팁에 업로드가
-허용되지 않는다는 안내가 표시됩니다.</p>
-<p data-bai-block="45"><code>upload-file</code>은 호스트 수준의 권한으로, 도메인 권한, 프로젝트 권한, 또는
-키페어 자원 정책 중 <strong>하나라도</strong> 해당 스토리지 호스트에 이 권한을 부여하면 업로드가
-허용됩니다. 버튼이 비활성화되어 있다면 관리자에게 해당 호스트에 대한 <code>upload-file</code>
-권한을 부여해 달라고 요청하세요. 폴더가 어떤 호스트에 위치해 있는지는 폴더 목록의
-<strong>호스트</strong> 열이나 폴더 탐색기의 <strong>메타데이터</strong> 탭에서 확인할 수 있습니다.</p>
+<p data-bai-block="82"><strong>영구 삭제</strong>하면 폴더와 그 안의 파일이 모두 삭제되고 누구도 되돌릴 수 없습니다.</p>
 </div></div>
 
 
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/vfolder_upload_disabled.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1268" /><figcaption>그림 21.6</figcaption></figure>
+<ol>
+<li data-bai-block="83"><strong>휴지통</strong> 탭에서 폴더 이름 옆의 <strong>삭제</strong>를 클릭합니다. 여러 폴더는 체크박스로 선택하고 목록 위의 <strong>삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="84">폴더 이름을 입력합니다. 여러 폴더라면 <code>삭제</code>를 입력합니다.</li>
+<li data-bai-block="85"><strong>영구 삭제</strong>를 클릭합니다.</li>
+</ol>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/vfolder_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>그림 21.6</figcaption></figure>
 </p>
-<p data-bai-block="47">폴더 내 파일 또는 디렉토리의 최대 이름 길이는 호스트 파일 시스템에 따라 달라질 수 있습니다. 일반적으로 255자를 초과할 수 없습니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="49">원활한 성능 유지를 위해 너무 많은 파일이 포함된 디렉토리에서는 화면에 표시되는 파일 수에 제한이 있습니다. 파일이 많은 폴더의 경우 일부 파일이 화면에 보이지 않을 수 있습니다. 이 경우 터미널이나 기타 앱을 이용해 해당 디렉토리의 모든 파일을 확인해 주세요.</p>
-</div></div>
-
-
-<h3 data-bai-block="50" id="vfolder-텍스트-파일-편집">텍스트 파일 편집<a class="hash-link" href="#vfolder-텍스트-파일-편집" aria-label="Direct link to 텍스트 파일 편집">#</a></h3>
-<p data-bai-block="51">폴더 탐색기에서 텍스트 파일을 직접 편집합니다. 폴더 이름을 클릭하여 파일 탐색기를 연 다음, <strong>이름</strong> 열에서 해당 텍스트 파일 행의 <strong>추가 작업</strong>(⋮) 메뉴를 열고 <strong>파일 편집</strong>을 선택합니다.</p>
-<p><figure data-bai-block="52" class="doc-figure"><img src="./images/folder_explorer_edit_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1268" /><figcaption>그림 21.7</figcaption></figure>
-</p>
-<p data-bai-block="53">텍스트 파일 편집기가 코드 편집기 인터페이스와 함께 모달로 열립니다. 편집기는 파일 확장자를 기반으로 파일 유형을 자동으로 감지하고 적절한 구문 강조를 적용합니다(예: Python, JavaScript, Markdown). 모달 제목에는 파일 이름과 크기가 표시됩니다.</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/text_file_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1660" /><figcaption>그림 21.8</figcaption></figure>
-</p>
-<p data-bai-block="55">편집기는 UI 환경 설정과 일치하는 라이트 및 다크 테마를 모두 지원합니다. 파일 내용을 편집한 후 <strong>저장</strong>을 클릭하면 수정된 파일이 업로드되고, <strong>취소</strong>를 클릭하면 변경 사항이 취소됩니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="56" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="57">편집기에서 저장하면 수정한 파일이 업로드되므로, <strong>파일 편집</strong> 작업에는 해당 스토리지 폴더의 콘텐츠를 생성하고 수정할 권한(폴더 공유 권한 또는 폴더에 부여된 역할로 부여됨)과 폴더가 위치한 스토리지 호스트에 대한 업로드 및 수정 권한이 <strong>모두</strong> 필요합니다. 둘 중 하나라도 없으면 이 작업을 사용할 수 없습니다. 1 MB보다 큰 파일은 편집할 수 없습니다. 파일 로드에 실패하면 오류 메시지가 표시됩니다.</p>
-</div></div>
-
-
-<h3 data-bai-block="58" id="vfolder-감사로그-탭">감사로그 탭<a class="hash-link" href="#vfolder-감사로그-탭" aria-label="Direct link to 감사로그 탭">#</a></h3>
-<p data-bai-block="59">오른쪽 패널의 <strong>감사로그</strong> 탭에는 이 스토리지 폴더에서 수행된 모든 작업(생성, 수정, 삭제 이벤트 등)의 시간순 목록이 표시됩니다.</p>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/vfolder_audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2600" height="1800" /><figcaption>그림 21.9</figcaption></figure>
-</p>
-<!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
-
-<p data-bai-block="61">감사로그는 다음 항목을 순서대로 표시합니다.</p>
-<ul>
-<li data-bai-block="62"><strong>시각</strong>: 작업이 수행된 시점입니다.</li>
-<li data-bai-block="63"><strong>액션</strong>: 기록을 남긴 액션의 이름입니다.</li>
-<li data-bai-block="64"><strong>작업</strong>: 작업 유형입니다(예: 생성, 수정, 삭제).</li>
-<li data-bai-block="65"><strong>결과</strong>: 작업의 결과로, <strong>성공</strong>, <strong>실패</strong>(빨간색으로 표시), <strong>거부됨</strong>, <strong>진행 중</strong>, <strong>알 수 없음</strong> 중 하나입니다.</li>
-<li data-bai-block="66"><strong>설명</strong>: 오류 또는 거부 세부 정보로, 결과가 <strong>실패</strong> 또는 <strong>거부됨</strong>일 때만 표시되며 그 외의 행은 <code>-</code>로 표시됩니다.</li>
-<li data-bai-block="67"><strong>소요 시간</strong>: 작업에 걸린 시간입니다.</li>
-<li data-bai-block="68"><strong>실행자</strong>: 작업을 수행한 사용자이며, &quot;이메일 (id)&quot; 형식으로 표시됩니다.</li>
-<li data-bai-block="69"><strong>클라이언트 IP</strong>: 작업을 요청한 IP 주소이며, 서버가 보고한 그대로 표시됩니다. 관리자의 클라이언트 IP 마스킹 정책에 따라 일부가 가려질 수 있고, 기록되지 않은 경우 <code>-</code>로 표시됩니다.</li>
-</ul>
-<p data-bai-block="70">시각, 액션, 작업, 결과, 실행자 항목으로 로그를 필터링할 수 있습니다.</p>
-<h2 data-bai-block="71" id="vfolder-폴더-이름-변경">폴더 이름 변경<a class="hash-link" href="#vfolder-폴더-이름-변경" aria-label="Direct link to 폴더 이름 변경">#</a></h2>
-<p data-bai-block="72">스토리지 폴더의 이름을 변경할 권한이 있으면, 폴더 이름을 클릭하여 폴더 탐색기를 열고 탐색기 상단의 폴더 이름 옆에 있는 <strong>수정</strong> 버튼을 클릭하여 이름을 변경합니다.</p>
-<p><figure data-bai-block="73" class="doc-figure"><img src="./images/rename_vfolder.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1296" height="795" /><figcaption>그림 21.10</figcaption></figure>
-</p>
-<h2 data-bai-block="74" id="vfolder-폴더-삭제하기">폴더 삭제하기<a class="hash-link" href="#vfolder-폴더-삭제하기" aria-label="Direct link to 폴더 삭제하기">#</a></h2>
-<p data-bai-block="75">스토리지 폴더를 삭제할 권한이 있으면, <code>휴지통</code> 버튼을 클릭하여 폴더를 <code>휴지통</code> 탭으로 이동시킵니다. 휴지통 탭으로 이동된 폴더는 삭제 대기(delete-pending) 상태로 표시됩니다.
-폴더에 대한 삭제 권한이 없으면 이 버튼을 사용할 수 없으며, *&quot;삭제 권한이 없습니다&quot;*라는 사유가 표시됩니다. 예를 들어 삭제가 허용되지 않은 공유 폴더나 프로젝트 폴더가 여기에 해당합니다.</p>
-<p><figure data-bai-block="76" class="doc-figure"><img src="./images/move_to_trash.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="416" height="138" /><figcaption>그림 21.11</figcaption></figure>
-</p>
-<h3 data-bai-block="77" id="vfolder-여러-폴더-한-번에-삭제하기">여러 폴더 한 번에 삭제하기<a class="hash-link" href="#vfolder-여러-폴더-한-번에-삭제하기" aria-label="Direct link to 여러 폴더 한 번에 삭제하기">#</a></h3>
-<p data-bai-block="78">삭제할 폴더들의 체크박스를 선택하면 폴더 목록 위에 선택 요약(<code>{개수}개 선택됨</code>)과
-휴지통 버튼이 나타납니다. 휴지통 버튼을 클릭하면 선택한 폴더 전체에 대한
-<strong>휴지통으로 이동</strong> 확인 창이 열립니다.</p>
-<p><figure data-bai-block="79" class="doc-figure"><img src="./images/vfolder_bulk_move_to_trash.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="646" /><figcaption>그림 21.12</figcaption></figure>
-</p>
-<p data-bai-block="80">선택한 폴더 중에 삭제 권한이 없는 폴더가 있으면 모달에 *&quot;삭제 권한이 없는 다음 폴더는
-제외됩니다.&quot;*라는 제목의 알림이 나타나고 해당 폴더 이름이 함께 표시됩니다. 삭제를
-진행하기 전에 이 목록을 꼭 확인하세요. 권한이 없는 폴더를 뺀 나머지만 휴지통 탭으로
-옮겨지고, 알림 아래의 확인 메시지도 실제로 이동하는 폴더 개수만 표시합니다.</p>
-<p data-bai-block="81">선택한 폴더 중 일부를 삭제하지 못한 경우, 삭제할 수 있는 폴더는 그대로 휴지통 탭으로
-옮겨지고 실패한 폴더는 <strong>오류 메시지</strong> 열에 사유와 함께 별도의 실패 안내 창에
-표시됩니다.</p>
-<h3 data-bai-block="82" id="vfolder-폴더-복원-및-영구-삭제">폴더 복원 및 영구 삭제<a class="hash-link" href="#vfolder-폴더-복원-및-영구-삭제" aria-label="Direct link to 폴더 복원 및 영구 삭제">#</a></h3>
-<p data-bai-block="83">이 상태에서 <strong>이름</strong> 열에 있는 해당 폴더 행의 복원 버튼을 클릭하면 폴더가 복원됩니다. 폴더를 영구적으로 삭제하려면 같은 행의 <code>휴지통</code> 버튼을 클릭합니다. 영구 삭제가 실제로 시작된 이후에는 폴더를 복원하거나 다시 삭제할 수 없으며, 해당 행의 두 버튼은 *&quot;이 폴더는 이미 삭제가 시작되었습니다.&quot;*라는 사유와 함께 비활성화됩니다.</p>
-<p><figure data-bai-block="84" class="doc-figure"><img src="./images/vfolder_trash_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 21.13</figcaption></figure>
-</p>
-<p data-bai-block="85">폴더 이름을 입력하라는 확인 모달이 나타납니다. 폴더 이름을 정확하게 입력하면 <strong>영구 삭제</strong> 버튼이 활성화되며, 이를 클릭하면 폴더가 완전히 삭제됩니다.</p>
-<p data-bai-block="86">휴지통 탭에서 여러 폴더를 선택하여 한 번에 복원하거나 영구 삭제할 수도 있습니다. 여러 폴더를 영구 삭제할 때는 폴더 이름 대신 <code>삭제</code>를 입력하여 확인합니다.</p>
-<p><figure data-bai-block="87" class="doc-figure"><img src="./images/vfolder_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>그림 21.14</figcaption></figure>
-</p>
-<div class="admonition admonition-warning">
-<div data-bai-block="88" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>모델 카드 연쇄 삭제</div>
-<div class="admonition-content">
-
-<p data-bai-block="89">삭제하려는 폴더가 <strong>모델 카드</strong>와 연결되어 있는 경우, 확인 모달에는 <em>&quot;연결된 모델
-폴더도 함께 삭제&quot;</em> 옵션과 *&quot;연결된 모델 폴더를 삭제하면 해당 폴더를 사용하는 모든
-모델 카드도 함께 삭제됩니다.&quot;*라는 경고 메시지가 추가로 표시됩니다. 이 상태에서
-삭제를 진행하면 해당 스토리지 폴더를 기반으로 하는 모든 모델 카드가 영구적으로
-제거됩니다. 폴더의 파일만 삭제되는 것이 아닙니다. 삭제를 확정하기 전에 함께 삭제되는
-모델 카드 목록을 반드시 확인하세요. 이 작업은 되돌릴 수 없습니다.</p>
-</div></div>
-
-
-<p><figure data-bai-block="90" class="doc-figure"><img src="./images/vfolder_cascading_delete_warning.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="414" /><figcaption>그림 21.15</figcaption></figure>
-</p>
-<h2 data-bai-block="91" id="vfolder-파이프라인-폴더">파이프라인 폴더<a class="hash-link" href="#vfolder-파이프라인-폴더" aria-label="Direct link to 파이프라인 폴더">#</a></h2>
-<p data-bai-block="92">파이프라인 폴더는 FastTrack에서 파이프라인을 실행할 때 자동으로 생성됩니다. 파이프라인이 생성되면 각 작업 인스턴스(연산 세션)에 대해 새로운 폴더가 생성되어 <code>/pipeline</code> 아래에 마운트됩니다. 이 폴더들을 보려면 데이터 페이지의 <strong>사용 방식</strong> 필터를 <strong>파이프라인</strong>으로 설정합니다.</p>
-<p><a id="models"></a></p>
-<h2 data-bai-block="93" id="vfolder-모델-폴더">모델 폴더<a class="hash-link" href="#vfolder-모델-폴더" aria-label="Direct link to 모델 폴더">#</a></h2>
-<p data-bai-block="94">모델 폴더에는 입력 데이터와 학습 데이터 등 <a href="./deployment.html#model-serving">배포</a>에 필요한 데이터를 저장합니다. 모델 폴더만 보려면 데이터 페이지의 <strong>사용 방식</strong> 필터를 <strong>모델</strong>로 설정합니다. 이 값은 모델 폴더가 활성화된 경우에 선택할 수 있습니다.</p>
-<p><figure data-bai-block="95" class="doc-figure"><img src="./images/models.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="648" /><figcaption>그림 21.16</figcaption></figure>
-</p>
-<p data-bai-block="96">모델 폴더 목록에서 폴더의 <code>서비스로 배포</code> 버튼을 클릭하면, 별도의 설정 파일 없이 배포 프리셋을 선택해 바로 배포할 수 있습니다. 자세한 내용은 <a href="./deployment.html#quick-deploy">빠른 배포</a> 섹션을 참고하세요.</p>
-<p data-bai-block="97">현재 프로젝트에 세션이나 배포에 사용할 수 있는 자원 그룹이 없으면 이 버튼은 비활성화됩니다. SFTP 전용 자원 그룹은 사용할 수 있는 자원 그룹에 포함되지 않습니다.</p>
+<p data-bai-block="87">세션, 활성 상태의 배포, 모델 카드 중 하나라도 폴더를 쓰고 있으면 영구 삭제되지 않습니다. <a href="./session_page.html#delete_session">세션은 종료하고</a>, <a href="./deployment_manage.html#deployment-detail-page">배포는 삭제하고</a>, 모델 카드는 관리자에게 삭제를 요청한 뒤 다시 시도합니다. 삭제가 시작된 뒤에는 <strong>복원</strong>과 <strong>삭제</strong>가 비활성화됩니다.</p>
 
 </section>
     <div class="page-footer">
@@ -359,17 +351,17 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%EC%8A%A4%ED%86%A0%EB%A6%AC%EC%A7%80-%ED%8F%B4%EB%8D%94-%EC%83%9D%EC%84%B1" data-toc-target="vfolder-스토리지-폴더-생성">스토리지 폴더 생성</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EB%82%B4%EC%9A%A9-%EC%A1%B0%ED%9A%8C%ED%95%98%EA%B8%B0" data-toc-target="vfolder-폴더-내용-조회하기">폴더 내용 조회하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%8C%8C%EC%9D%BC-%EC%9E%91%EC%97%85" data-toc-target="vfolder-파일-작업">파일 작업</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%85%8D%EC%8A%A4%ED%8A%B8-%ED%8C%8C%EC%9D%BC-%ED%8E%B8%EC%A7%91" data-toc-target="vfolder-텍스트-파일-편집">텍스트 파일 편집</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%EA%B0%90%EC%82%AC%EB%A1%9C%EA%B7%B8-%ED%83%AD" data-toc-target="vfolder-감사로그-탭">감사로그 탭</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EC%9D%B4%EB%A6%84-%EB%B3%80%EA%B2%BD" data-toc-target="vfolder-폴더-이름-변경">폴더 이름 변경</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EC%B0%BE%EA%B8%B0" data-toc-target="vfolder-폴더-찾기">폴더 찾기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%EC%8A%A4%ED%86%A0%EB%A6%AC%EC%A7%80-%ED%8F%B4%EB%8D%94-%EC%83%9D%EC%84%B1%ED%95%98%EA%B8%B0" data-toc-target="vfolder-스토리지-폴더-생성하기">스토리지 폴더 생성하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EC%95%88%EC%9D%98-%ED%8C%8C%EC%9D%BC-%EB%8B%A4%EB%A3%A8%EA%B8%B0" data-toc-target="vfolder-폴더-안의-파일-다루기">폴더 안의 파일 다루기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%8C%8C%EC%9D%BC-%EC%97%85%EB%A1%9C%EB%93%9C-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EC%9D%B4%EB%A6%84-%EB%B3%80%EA%B2%BD-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="vfolder-파일-업로드-다운로드-이름-변경-삭제하기">파일 업로드, 다운로드, 이름 변경, 삭제하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%85%8D%EC%8A%A4%ED%8A%B8-%ED%8C%8C%EC%9D%BC-%ED%8E%B8%EC%A7%91%ED%95%98%EA%B8%B0" data-toc-target="vfolder-텍스트-파일-편집하기">텍스트 파일 편집하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EB%B3%80%EA%B2%BD-%EA%B8%B0%EB%A1%9D-%EB%B3%B4%EA%B8%B0" data-toc-target="vfolder-폴더-변경-기록-보기">폴더 변경 기록 보기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EC%9D%B4%EB%A6%84-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="vfolder-폴더-이름-바꾸기">폴더 이름 바꾸기</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="vfolder-폴더-삭제하기">폴더 삭제하기</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%EC%97%AC%EB%9F%AC-%ED%8F%B4%EB%8D%94-%ED%95%9C-%EB%B2%88%EC%97%90-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="vfolder-여러-폴더-한-번에-삭제하기">여러 폴더 한 번에 삭제하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EB%B3%B5%EC%9B%90-%EB%B0%8F-%EC%98%81%EA%B5%AC-%EC%82%AD%EC%A0%9C" data-toc-target="vfolder-폴더-복원-및-영구-삭제">폴더 복원 및 영구 삭제</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%ED%8F%B4%EB%8D%94" data-toc-target="vfolder-파이프라인-폴더">파이프라인 폴더</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-%EB%AA%A8%EB%8D%B8-%ED%8F%B4%EB%8D%94" data-toc-target="vfolder-모델-폴더">모델 폴더</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EB%B3%B5%EC%9B%90%ED%95%98%EA%B8%B0" data-toc-target="vfolder-폴더-복원하기">폴더 복원하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-%ED%8F%B4%EB%8D%94-%EC%98%81%EA%B5%AC-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="vfolder-폴더-영구-삭제하기">폴더 영구 삭제하기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -419,6 +411,6 @@
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
-<script>(function(){function f(){var m=new Map(Object.entries({"vfolder-응답-대기-중인-초대":"./share_vfolder.html#share_vfolder-%EC%9D%91%EB%8B%B5-%EB%8C%80%EA%B8%B0-%EC%A4%91%EC%9D%B8-%EC%B4%88%EB%8C%80","vfolder-파일-브라우저-사용하기":"./folder_transfer.html#folder_transfer-%ED%8C%8C%EC%9D%BC-%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80-%EC%82%AC%EC%9A%A9%ED%95%98%EA%B8%B0","vfolder-폴더-탐색기에서-filebrowser-실행":"./folder_transfer.html#folder_transfer-%ED%8F%B4%EB%8D%94-%ED%83%90%EC%83%89%EA%B8%B0%EC%97%90%EC%84%9C-filebrowser-%EC%8B%A4%ED%96%89","vfolder-filebrowser-이미지로-연산-세션-생성하기":"./folder_transfer.html#folder_transfer-filebrowser-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%97%B0%EC%82%B0-%EC%84%B8%EC%85%98-%EC%83%9D%EC%84%B1%ED%95%98%EA%B8%B0","vfolder-filebrowser-기본-사용법":"./folder_transfer.html#folder_transfer-filebrowser-%EA%B8%B0%EB%B3%B8-%EC%82%AC%EC%9A%A9%EB%B2%95","vfolder-sftp-서버-사용하기":"./folder_transfer.html#folder_transfer-sftp-%EC%84%9C%EB%B2%84-%EC%82%AC%EC%9A%A9%ED%95%98%EA%B8%B0","vfolder-데이터-페이지의-폴더-탐색기에서-sftp-서버-실행":"./folder_transfer.html#folder_transfer-%EB%8D%B0%EC%9D%B4%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%9D%98-%ED%8F%B4%EB%8D%94-%ED%83%90%EC%83%89%EA%B8%B0%EC%97%90%EC%84%9C-sftp-%EC%84%9C%EB%B2%84-%EC%8B%A4%ED%96%89","automount-folder":"./mount_vfolder.html#automount-folder","vfolder-자동-마운트-폴더":"./mount_vfolder.html#automount-folder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+<script>(function(){function f(){var m=new Map(Object.entries({"vfolder-응답-대기-중인-초대":"./share_vfolder.html#pending-invitations","vfolder-스토리지-폴더-생성":"#create_storage_folder","vfolder-폴더-내용-조회하기":"#explore-folder","vfolder-파일-작업":"#file-operations","vfolder-텍스트-파일-편집":"#edit-text-files","vfolder-감사로그-탭":"#audit-log-tab","vfolder-폴더-이름-변경":"#rename-folder","vfolder-폴더-복원-및-영구-삭제":"#restore-or-permanently-delete","vfolder-파일-브라우저-사용하기":"./folder_transfer.html#using-filebrowser","vfolder-폴더-탐색기에서-filebrowser-실행":"./folder_transfer.html#execute-filebrowser-from-folder-explorer-dialog","vfolder-filebrowser-이미지로-연산-세션-생성하기":"./folder_transfer.html#create-a-compute-session-with-filebrowser-image","vfolder-filebrowser-기본-사용법":"./folder_transfer.html#basic-usage-examples-of-filebrowser","vfolder-sftp-서버-사용하기":"./folder_transfer.html#using-sftp-server","vfolder-데이터-페이지의-폴더-탐색기에서-sftp-서버-실행":"./folder_transfer.html#execute-sftp-server-from-folder-explorer-dialog-in-data-page","vfolder-파이프라인-폴더":"#pipeline-folders","automount-folder":"./mount_vfolder.html#automount-folder","vfolder-자동-마운트-폴더":"./mount_vfolder.html#automount-folder","vfolder-모델-폴더":"#models"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

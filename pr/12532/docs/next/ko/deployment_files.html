@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="모델 정의 파일의 이름은 직접 지정할 수 있습니다. 모델 정의 파일 경로 입력란을 비워 두면 시스템은 model-definition.yml 또는 model-definition.yaml을 사용합니다." />
+  <meta name="description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/deployment_files.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="배포 설정 파일" />
-  <meta property="og:description" content="모델 정의 파일의 이름은 직접 지정할 수 있습니다. 모델 정의 파일 경로 입력란을 비워 두면 시스템은 model-definition.yml 또는 model-definition.yaml을 사용합니다." />
+  <meta property="og:description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/deployment_files.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ko" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="배포 설정 파일" />
-  <meta name="twitter:description" content="모델 정의 파일의 이름은 직접 지정할 수 있습니다. 모델 정의 파일 경로 입력란을 비워 두면 시스템은 model-definition.yml 또는 model-definition.yaml을 사용합니다." />
+  <meta name="twitter:description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 설정 파일","inLanguage":"ko","description":"모델 정의 파일의 이름은 직접 지정할 수 있습니다. 모델 정의 파일 경로 입력란을 비워 두면 시스템은 model-definition.yml 또는 model-definition.yaml을 사용합니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 설정 파일","inLanguage":"ko","description":"배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3ba6b40)">v26.11.0-alpha.0 (3ba6b40)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -155,20 +155,29 @@
 </nav>
     <section class="chapter" id="chapter-deployment_files">
 <p><a id="custom-runtime-config-files"></a></p>
-<h1 data-bai-block="0" id="deployment_files-custom-런타임-구성-파일">Custom 런타임 구성 파일<a class="hash-link" href="#deployment_files-custom-런타임-구성-파일" aria-label="Direct link to Custom 런타임 구성 파일">#</a></h1>
+<h1 data-bai-block="0" id="deployment_files-배포-설정-파일">배포 설정 파일<a class="hash-link" href="#deployment_files-배포-설정-파일" aria-label="Direct link to 배포 설정 파일">#</a></h1>
+<p data-bai-block="1">배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.</p>
+<table>
+<thead>
+<tr data-bai-block="2">
+<th>파일</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="3">
+<td><code>model-definition.yaml</code></td>
+<td>서버를 시작하고 확인하는 방법: 명령어, 포트, 헬스 체크</td>
+</tr>
+<tr data-bai-block="4">
+<td><code>deployment-config.yaml</code></td>
+<td>서버를 실행할 환경: 이미지, 자원, 환경 변수</td>
+</tr>
+</tbody></table>
+<p data-bai-block="5"><strong>Custom</strong>처럼 모델 폴더의 파일을 읽는 런타임에서만 쓰입니다. vLLM과 SGLang은 두 파일을 모두 무시합니다.</p>
 <p><a id="model-definition-guide"></a></p>
-<h2 data-bai-block="1" id="deployment_files-모델-정의-파일-생성하기">모델 정의 파일 생성하기<a class="hash-link" href="#deployment_files-모델-정의-파일-생성하기" aria-label="Direct link to 모델 정의 파일 생성하기">#</a></h2>
-<div class="admonition admonition-note">
-<div data-bai-block="2" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="3">모델 정의 파일의 이름은 직접 지정할 수 있습니다. 모델 정의 파일 경로 입력란을 비워 두면 시스템은 <code>model-definition.yml</code> 또는 <code>model-definition.yaml</code>을 사용합니다.</p>
-</div></div>
-
-
-<p data-bai-block="4">모델 정의 파일은 Backend.AI 시스템이 추론용 세션을 자동으로 시작, 초기화하고 필요에 따라 스케일링할 때 필요한 설정 정보를 담고 있는 파일입니다. 이 파일을 추론 서비스 엔진을 담고 있는 컨테이너 이미지와는 독립적으로 모델 타입 폴더에 저장합니다. 이를 통해 모델을 실행하는 엔진이 다양한 모델을 필요에 따라 바꿔가며 서비스할 수 있도록 하며, 모델이 변경될 때마다 컨테이너 이미지를 새로 빌드 및 배포하지 않아도 되도록 해줍니다. 네트워크 스토리지에서 직접 모델 정의와 모델 데이터를 불러오므로, 오토스케일링 시 배포 과정을 더 단순화 및 효율화할 수 있습니다.</p>
-<p data-bai-block="5">모델 정의 파일은 다음과 같은 형식을 따릅니다.</p>
-<div data-bai-block="6" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<h2 data-bai-block="6" id="deployment_files-모델-정의-파일-쓰기">모델 정의 파일 쓰기<a class="hash-link" href="#deployment_files-모델-정의-파일-쓰기" aria-label="Direct link to 모델 정의 파일 쓰기">#</a></h2>
+<p data-bai-block="7">다음은 간단한 웹 서버를 시작하고 10초마다 확인하는 예입니다.</p>
+<div data-bai-block="8" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
 <span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"simple-http-server"</span></span>
 <span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
 <span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
@@ -177,7 +186,7 @@
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">-m</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">http.server</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">--directory</span></span>
-<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/home/work</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/models</span></span>
 <span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">"8000"</span></span>
 <span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span>
 <span class="line"><span style="color:#85E89D">      health_check</span><span style="color:#E1E4E8">:</span></span>
@@ -186,158 +195,187 @@
 <span class="line"><span style="color:#85E89D">        max_retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span></span>
 <span class="line"><span style="color:#85E89D">        max_wait_time</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">15.0</span></span>
 <span class="line"><span style="color:#85E89D">        expected_status_code</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">200</span></span>
-<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">60.0</span></span></code></pre></div>
-<p data-bai-block="7"><strong>모델 정의 파일에 대한 키-값 설명</strong></p>
-<div class="admonition admonition-note">
-<div data-bai-block="8" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="9">&quot;(필수)&quot; 표시가 없는 필드는 선택사항입니다.</p>
-</div></div>
-
-
-<ul>
-<li data-bai-block="10"><p><code>name</code> (필수): 모델의 이름을 정의합니다.</p>
-</li>
-<li data-bai-block="11"><p><code>model_path</code> (필수): 모델이 정의된 경로를 지정합니다.</p>
-</li>
-<li data-bai-block="12"><p><code>service</code>: 서비스될 파일들에 대한 정보를 구성하는 항목입니다
-(명령 스크립트 및 코드 포함).</p>
-<ul>
-<li data-bai-block="13"><p><code>pre_start_actions</code>: <code>start_command</code> 이전에 실행되는 작업입니다. 이러한 작업들은
-구성 파일 생성, 디렉토리 설정, 초기화 스크립트 실행 등을 통해 환경을 준비합니다.
-작업은 정의된 순서대로 순차적으로 실행됩니다.</p>
-<ul>
-<li data-bai-block="14"><code>action</code>: 수행할 작업 유형입니다. 사용 가능한 작업 유형과 해당 파라미터는
-<a href="#prestart-actions">사전 시작 작업</a>을 참조하세요.</li>
-<li data-bai-block="15"><code>args</code>: 작업별 파라미터입니다. 각 작업 유형마다 다른 필수 인수가 있습니다.</li>
-</ul>
-</li>
-<li data-bai-block="16"><p><code>start_command</code> (필수): 배포에서 실행될 명령을 지정합니다.
-문자열 또는 문자열 목록으로 지정할 수 있습니다.</p>
-</li>
-<li data-bai-block="17"><p><code>port</code> (필수): 모델 서비스를 위한 컨테이너 포트입니다 (예: <code>8000</code>, <code>8080</code>).</p>
-</li>
-<li data-bai-block="18"><p><code>health_check</code>: 모델 서비스의 주기적인 상태 모니터링을 위한 구성입니다.
-이 설정이 구성되면, 시스템은 자동으로 서비스가 올바르게 응답하는지 확인하고
-비정상 인스턴스를 트래픽 라우팅에서 제거합니다.</p>
-<ul>
-<li data-bai-block="19"><code>path</code> (필수): 상태 확인 요청을 위한 HTTP 엔드포인트 경로입니다 (예: <code>/health</code>, <code>/v1/health</code>).</li>
-<li data-bai-block="20"><code>interval</code> (기본값: <code>10.0</code>): 연속적인 상태 확인 간의 시간(초 단위)입니다.</li>
-<li data-bai-block="21"><code>max_retries</code> (기본값: <code>10</code>): 서비스를 <code>UNHEALTHY</code>로 표시하기 전에
-허용되는 연속 실패 횟수입니다. 이 임계값을 초과하기 전까지 서비스는 계속 트래픽을 받습니다.</li>
-<li data-bai-block="22"><code>max_wait_time</code> (기본값: <code>15.0</code>): 각 상태 확인 HTTP 요청의 타임아웃 시간(초 단위)입니다.
-이 시간 내에 응답이 없으면 확인은 실패로 간주됩니다.</li>
-<li data-bai-block="23"><code>expected_status_code</code> (기본값: <code>200</code>): 정상 응답을 나타내는 HTTP 상태 코드입니다.
-일반적인 값: <code>200</code> (OK), <code>204</code> (No Content).</li>
-<li data-bai-block="24"><code>initial_delay</code> (기본값: <code>60.0</code>): 컨테이너 생성 후 상태 확인을 시작하기 전에
-대기하는 시간(초 단위)입니다. 이는 모델 로딩, GPU 초기화 및 서비스 워밍업에 시간을 제공합니다.
-대형 모델의 경우 더 높은 값을 설정하세요 (예: 70B+ LLM의 경우 <code>300.0</code>).</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<p data-bai-block="25"><strong>상태 확인 동작 이해하기</strong></p>
-<p data-bai-block="26">상태 확인 시스템은 개별 모델 서비스 컨테이너를 모니터링하고, 상태에 따라 트래픽 라우팅을 자동으로 관리합니다.</p>
-<p data-bai-block="27"><strong>① AppProxy: 트래픽 라우팅 제어</strong></p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.1</figcaption></figure>
-</p>
-<p data-bai-block="29"><strong>② Manager: 상태 관리 및 eviction</strong></p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.2</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="31" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="32">내부 상태 정보(트래픽 라우팅에 사용됨)는 사용자 인터페이스에 표시되는
-상태와 즉시 동기화되지 않을 수 있습니다.</p>
-</div></div>
-
-
-<p data-bai-block="33"><strong>UNHEALTHY가 되기까지의 시간</strong>:</p>
-<ul>
-<li data-bai-block="34"><p>초기 시작 시: <code>initial_delay + interval × (max_retries + 1)</code></p>
-<p>기본값 예시: 60 + 10 × 11 = <strong>170초</strong> (약 3분)</p>
-</li>
-<li data-bai-block="35"><p>운영 중(정상 상태 이후): <code>interval × (max_retries + 1)</code></p>
-<p>기본값 예시: 10 × 11 = <strong>110초</strong> (약 2분)</p>
-</li>
-</ul>
-<p><a id="prestart-actions"></a></p>
-<p data-bai-block="36"><strong>Backend.AI 배포에서 지원되는 서비스 작업 설명</strong></p>
-<ul>
-<li data-bai-block="37"><p><code>write_file</code>: 지정된 파일 이름으로 파일을 생성하고 내용을 추가하는 작업입니다.
-기본 액세스 권한은 <code>644</code>입니다.</p>
-<ul>
-<li data-bai-block="38"><code>arg/filename</code>: 파일 이름 지정</li>
-<li data-bai-block="39"><code>body</code>: 파일에 추가할 내용 지정</li>
-<li data-bai-block="40"><code>mode</code>: 파일의 액세스 권한 지정</li>
-<li data-bai-block="41"><code>append</code>: 파일 내용의 덮어쓰기 또는 추가를 <code>True</code> 또는 <code>False</code>로 설정</li>
-</ul>
-</li>
-<li data-bai-block="42"><p><code>write_tempfile</code>: 임시 파일 이름(<code>.py</code>)으로 파일을 생성하고 내용을 추가하는 작업입니다.
-모드 값이 지정되지 않은 경우 기본 액세스 권한은 <code>644</code>입니다.</p>
-<ul>
-<li data-bai-block="43"><code>body</code>: 파일에 추가할 내용 지정</li>
-<li data-bai-block="44"><code>mode</code>: 파일의 액세스 권한 지정</li>
-</ul>
-</li>
-<li data-bai-block="45"><p><code>run_command</code>: 명령을 실행한 결과가 오류를 포함하여 다음 형식으로 반환됩니다
-(<code>out</code>: 명령 실행 출력, <code>err</code>: 명령 실행 중 오류 발생 시 오류 메시지)</p>
-<ul>
-<li data-bai-block="46"><code>args/command</code>: 실행할 명령을 배열로 지정 (예: <code>python3 -m http.server 8080</code> 명령은 [&quot;python3&quot;, &quot;-m&quot;, &quot;http.server&quot;, &quot;8080&quot;]이 됩니다)</li>
-</ul>
-</li>
-<li data-bai-block="47"><p><code>mkdir</code>: 입력 경로로 디렉토리를 생성하는 작업입니다</p>
-<ul>
-<li data-bai-block="48"><code>args/path</code>: 디렉토리를 생성할 경로 지정</li>
-</ul>
-</li>
-<li data-bai-block="49"><p><code>log</code>: 입력 메시지로 로그를 출력하는 작업입니다</p>
-<ul>
-<li data-bai-block="50"><code>args/message</code>: 로그에 표시할 메시지 지정</li>
-<li data-bai-block="51"><code>debug</code>: 디버그 모드인 경우 <code>True</code>, 그렇지 않으면 <code>False</code>로 설정</li>
-</ul>
-</li>
-</ul>
-<h2 data-bai-block="52" id="deployment_files-모델-정의-파일을-모델-타입-폴더에-업로드">모델 정의 파일을 모델 타입 폴더에 업로드<a class="hash-link" href="#deployment_files-모델-정의-파일을-모델-타입-폴더에-업로드" aria-label="Direct link to 모델 정의 파일을 모델 타입 폴더에 업로드">#</a></h2>
-<p data-bai-block="53">모델 정의 파일(<code>model-definition.yml</code>)을 모델 타입 폴더에 업로드하려면
-가상 폴더를 생성해야 합니다. 가상 폴더를 생성할 때 기본 <code>general</code> 타입 대신
-<code>model</code> 타입을 선택하세요. 폴더 생성 방법에 대한 지침은 데이터 페이지의
-<a href="./vfolder.html#create-storage-folder">스토리지 폴더 생성</a> 섹션을 참조하세요.</p>
-<p><figure data-bai-block="54" class="doc-figure"><img src="./images/model_type_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="892" /><figcaption>그림 28.3</figcaption></figure>
-</p>
-<p data-bai-block="55">폴더를 생성한 후, 데이터 페이지에서 검색 필터의 <strong>사용 방식</strong> 속성을 <strong>모델</strong>로 설정하고
-최근에 생성한 모델 타입 폴더 아이콘을 클릭하여 폴더 탐색기를 열고
-모델 정의 파일을 업로드합니다.
-폴더 탐색기 사용 방법에 대한 자세한 내용은
-<a href="./vfolder.html#explore-folder">폴더 탐색</a> 섹션을 참조하세요.</p>
-<p><figure data-bai-block="56" class="doc-figure"><img src="./images/model_type_folder_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="648" /><figcaption>그림 28.4</figcaption></figure>
-</p>
-<p><figure data-bai-block="57" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>그림 28.5</figcaption></figure>
-</p>
-<p><a id="service-definition-file"></a></p>
-<h2 data-bai-block="58" id="deployment_files-배포-사전-구성-deployment-configyaml">배포 사전 구성 (<code>deployment-config.yaml</code>)<a class="hash-link" href="#deployment_files-배포-사전-구성-deployment-configyaml" aria-label="Direct link to 배포 사전 구성 (deployment-config.yaml)">#</a></h2>
-<p data-bai-block="59">모델 폴더에 <code>deployment-config.yaml</code> 파일을 배치하여 모델에서 배포를 생성할 때 사용하는 리소스, 환경 및 런타임 설정을 미리 구성할 수 있습니다. 파일이 존재하면 해당 값들이 <strong>기본값</strong>으로 사용되며, 배포 시점에 설정하는 모든 항목(리비전 추가 양식 또는 API 요청)이 이를 재정의합니다.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="60" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
-<div class="admonition-content">
-
-<p data-bai-block="61">같은 폴더에 있는 <code>service-definition.toml</code>(TOML 형식) 파일도 폴백으로 읽히지만 <strong>더 이상 권장되지 않습니다</strong> — 모델 폴더에는 <code>deployment-config.yaml</code>을 사용하세요.</p>
-</div></div>
-
-
-<p data-bai-block="62">이 파일은 <strong>Custom</strong>처럼 모델 폴더에서 설정을 읽는 런타임 변형에서만 읽습니다. <code>vLLM</code>, <code>SGLang</code> 등 다른 변형에서는 무시됩니다.</p>
-<p data-bai-block="63"><code>deployment-config.yaml</code>은 <strong>선택 사항</strong>이며, 파일이 없어도 모델을 배포할 수 있습니다. 파일이 있지만 구문 오류나 잘못된 타입의 값이 있으면 리비전을 생성할 수 없습니다. 모델 및 추론 서버를 설명하는 선택 사항인 <code>model-definition.yaml</code>과 함께 사용하면 관리자는 모델과 함께 합리적인 기본값을 제공할 수 있습니다.</p>
-<p data-bai-block="64">값은 우선순위가 가장 낮은 것부터 가장 높은 것까지 다음 순서로 결정됩니다.</p>
+<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1800.0</span></span></code></pre></div>
 <ol>
-<li data-bai-block="65"><strong>배포 프리셋</strong> — 프리셋을 사용하는 경우 프리셋의 값입니다.</li>
-<li data-bai-block="66"><strong><code>deployment-config.yaml</code></strong> — 프리셋의 값을 재정의합니다.</li>
-<li data-bai-block="67"><strong>배포 시점 입력</strong>(리비전 추가 양식 / API 요청) — 모든 항목을 재정의합니다.</li>
+<li data-bai-block="9">내용을 고쳐 <code>model-definition.yaml</code>로 저장합니다. <code>model-definition.yml</code>도 됩니다.</li>
+<li data-bai-block="10">모델 폴더의 맨 위에 <a href="#uploading-model-definition-file-to-model-type-folder">업로드</a>합니다.</li>
+<li data-bai-block="11">배포가 없으면 <a href="./deployment.html#create-deployment">배포를 생성</a>하고, 배포가 실행할 설정인 <a href="./deployment.html#add-revision">리비전을 추가</a>합니다. 런타임은 <strong>Custom</strong>을 고르고 <strong>명령어</strong>, <strong>포트</strong>, 시작 전 작업은 비워 둡니다.</li>
+<li data-bai-block="12">배포의 상세 페이지에 <strong>배포가 준비되었습니다.</strong> 배너가 나올 때까지 기다립니다. 나오지 않으면 <a href="./deployment_manage.html#deployment-does-not-start">배포가 시작되지 않을 때</a>를 봅니다.</li>
 </ol>
-<p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code>, <code>environ</code>은 키 단위로 병합되므로, 재정의하지 않은 키는 기존 값을 유지합니다.</p>
-<div data-bai-block="69" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text">deployment-config.yaml</span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
+<p data-bai-block="13">파일 이름이나 위치가 다르면 <a href="./deployment_settings.html#advanced-settings">모델 정의 파일 경로</a>에 입력합니다.</p>
+<p><a id="model-definition-fields"></a></p>
+<h3 data-bai-block="14" id="deployment_files-항목">항목<a class="hash-link" href="#deployment_files-항목" aria-label="Direct link to 항목">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="15">
+<th>항목</th>
+<th>필수</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="16">
+<td><code>name</code></td>
+<td>예</td>
+<td>모델 이름</td>
+</tr>
+<tr data-bai-block="17">
+<td><code>model_path</code></td>
+<td>예</td>
+<td>복제본 안에서 모델 폴더가 보이는 경로. <strong>모델 폴더 마운트할 경로</strong>를 바꾸지 않았으면 <code>/models</code>입니다.</td>
+</tr>
+<tr data-bai-block="18">
+<td><code>service</code></td>
+<td>모델을 서빙할 때</td>
+<td>아래 <code>service.</code> 항목들</td>
+</tr>
+<tr data-bai-block="19">
+<td><code>service.start_command</code></td>
+<td>예</td>
+<td>서버를 시작하는 명령어. 문자열이나 목록으로 쓰며, <code>service.shell</code>에 정한 셸로 실행됩니다. 목록으로 쓰면 <code>$</code>나 <code>&amp;&amp;</code> 같은 문자가 글자 그대로 전달됩니다.</td>
+</tr>
+<tr data-bai-block="20">
+<td><code>service.shell</code></td>
+<td>아니요</td>
+<td>명령어를 실행할 셸. 생략하면 <code>/bin/bash</code>입니다. 이미지에 있는 셸이어야 합니다. 셸 없이 실행하려면 <code>shell: &quot;&quot;</code>로 씁니다.</td>
+</tr>
+<tr data-bai-block="21">
+<td><code>service.port</code></td>
+<td>예</td>
+<td>서버가 요청을 받는 포트</td>
+</tr>
+<tr data-bai-block="22">
+<td><code>service.pre_start_actions</code></td>
+<td>아니요</td>
+<td>서버가 시작되기 전에 차례로 실행할 <a href="#prestart-actions">동작</a></td>
+</tr>
+<tr data-bai-block="23">
+<td><code>service.health_check</code></td>
+<td>아니요</td>
+<td>헬스 체크 설정. 항목은 다음 표에 있습니다. 생략하면 복제본을 확인하지 않습니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="24"><code>health_check</code>의 항목은 다음과 같습니다.</p>
+<table>
+<thead>
+<tr data-bai-block="25">
+<th>항목</th>
+<th>기본값</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="26">
+<td><code>path</code></td>
+<td>필수</td>
+<td>확인할 때 호출하는 경로. 예: <code>/health</code></td>
+</tr>
+<tr data-bai-block="27">
+<td><code>interval</code></td>
+<td>10</td>
+<td>확인하는 간격(초)</td>
+</tr>
+<tr data-bai-block="28">
+<td><code>max_retries</code></td>
+<td>10</td>
+<td>연속으로 이 횟수만큼 실패하면 비정상으로 바뀝니다</td>
+</tr>
+<tr data-bai-block="29">
+<td><code>max_wait_time</code></td>
+<td>15</td>
+<td>응답 하나를 기다리는 시간(초)</td>
+</tr>
+<tr data-bai-block="30">
+<td><code>expected_status_code</code></td>
+<td>200</td>
+<td>정상 응답의 HTTP 상태 코드</td>
+</tr>
+<tr data-bai-block="31">
+<td><code>initial_delay</code></td>
+<td>1800</td>
+<td>시작한 복제본이 첫 확인에 성공해야 하는 시간(초). 그때까지는 실패를 세지 않습니다. 시간 안에 성공하지 못하면 중지됩니다. 불러오는 데 더 오래 걸리는 모델이면 늘립니다.</td>
+</tr>
+</tbody></table>
+<p><a id="understanding-health-check-behavior"></a></p>
+<h3 data-bai-block="32" id="deployment_files-헬스-체크가-하는-일">헬스 체크가 하는 일<a class="hash-link" href="#deployment_files-헬스-체크가-하는-일" aria-label="Direct link to 헬스 체크가 하는 일">#</a></h3>
+<p data-bai-block="33">사용자의 요청은 연결을 받는 복제본에만 전달됩니다. 연결은 받지만 응답하지 않는 복제본은 중지될 때까지 요청을 계속 받을 수 있습니다. 연속으로 너무 많이 실패한 복제본은 비정상으로 바뀝니다. 그러면 보통 1분 안에 중지되고 새 복제본으로 교체됩니다. 관리자가 자원 그룹에서 다르게 정했으면 그 설정을 따릅니다.</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.1</figcaption></figure>
+</p>
+<p data-bai-block="35">복제본의 상태는 다음과 같이 바뀝니다.</p>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.2</figcaption></figure>
+</p>
+<p data-bai-block="37">복제본이 요청을 받을지는 화면에 보이는 상태로 정해지지 않습니다. 비정상인 복제본도 중지될 때까지는 요청을 받을 수 있습니다.</p>
+<p><a id="time-to-unhealthy"></a></p>
+<p data-bai-block="38">응답하지 않는 복제본은 다음 시간이 지나면 중지되거나 비정상으로 바뀝니다.</p>
+<table>
+<thead>
+<tr data-bai-block="39">
+<th>상황</th>
+<th>걸리는 시간</th>
+<th>기본값일 때</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="40">
+<td>한 번도 성공하지 못함</td>
+<td><code>initial_delay</code>. 복제본이 중지됩니다.</td>
+<td>30분</td>
+</tr>
+<tr data-bai-block="41">
+<td>정상이었다가 응답하지 않음</td>
+<td>서버가 종료된 때처럼 확인이 바로 실패하면 약 <code>interval × max_retries</code>. 서버가 멈춰 응답이 없으면 확인할 때마다 <code>max_wait_time</code>만큼 기다리므로 더 오래 걸립니다. 그 뒤 비정상으로 바뀝니다.</td>
+<td>약 100초, 서버가 멈췄으면 몇 분</td>
+</tr>
+</tbody></table>
+<p><a id="prestart-actions"></a></p>
+<h3 data-bai-block="42" id="deployment_files-시작-전-작업">시작 전 작업<a class="hash-link" href="#deployment_files-시작-전-작업" aria-label="Direct link to 시작 전 작업">#</a></h3>
+<p data-bai-block="43">동작은 <code>service</code> 아래에 씁니다. 동작마다 <code>action</code>에 이름을, <code>args</code>에 인수를 씁니다.</p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"my-model"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
+<span class="line"><span style="color:#85E89D">          args</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">            path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"python /models/server.py"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span></code></pre></div>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>동작</th>
+<th>하는 일</th>
+<th>인수</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td><code>write_file</code></td>
+<td>파일을 씁니다. 같은 이름의 파일이 있으면 항상 새로 씁니다.</td>
+<td><code>filename</code>, <code>body</code>(줄 목록), <code>mode</code>(권한, 생략하면 <code>644</code>)</td>
+</tr>
+<tr data-bai-block="47">
+<td><code>write_tempfile</code></td>
+<td>이름이 <code>.py</code>로 끝나는 임시 파일을 씁니다. 다른 동작에서 쓸 파일이면 이름을 정할 수 있는 <code>write_file</code>을 사용합니다.</td>
+<td><code>body</code>(내용, 문자열), <code>mode</code>(생략하면 <code>644</code>)</td>
+</tr>
+<tr data-bai-block="48">
+<td><code>run_command</code></td>
+<td>데이터 준비처럼 스스로 끝나는 명령어를 실행합니다</td>
+<td>목록으로 쓴 <code>command</code>. 예: <code>[&quot;python3&quot;, &quot;/models/prepare.py&quot;]</code></td>
+</tr>
+<tr data-bai-block="49">
+<td><code>mkdir</code></td>
+<td>폴더를 만듭니다</td>
+<td><code>path</code></td>
+</tr>
+<tr data-bai-block="50">
+<td><code>log</code></td>
+<td>로그에 메시지를 남깁니다</td>
+<td><code>message</code>, <code>debug</code>(<code>true</code>면 디버그 메시지)</td>
+</tr>
+</tbody></table>
+<p><a id="service-definition-file"></a></p>
+<h2 data-bai-block="51" id="deployment_files-deployment-configyaml로-기본값-정하기">deployment-config.yaml로 기본값 정하기<a class="hash-link" href="#deployment_files-deployment-configyaml로-기본값-정하기" aria-label="Direct link to deployment-config.yaml로 기본값 정하기">#</a></h2>
+<ol>
+<li data-bai-block="52"><p>다음과 같은 파일을 <code>deployment-config.yaml</code>로 저장합니다.</p>
+<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
 <span class="line"><span style="color:#85E89D">architecture</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"x86_64"</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#85E89D">resource_slots</span><span style="color:#E1E4E8">:</span></span>
@@ -350,19 +388,62 @@
 <span class="line"></span>
 <span class="line"><span style="color:#85E89D">resource_opts</span><span style="color:#E1E4E8">:</span></span>
 <span class="line"><span style="color:#85E89D">  shmem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"8g"</span></span></code></pre></div>
-<p data-bai-block="70"><strong>필드 참조</strong></p>
-<ul>
-<li data-bai-block="71"><code>image</code>: 컨테이너 이미지의 전체 경로입니다(예: <code>example.com/model-server:latest</code>). <code>architecture</code>도 함께 설정해야 적용됩니다.</li>
-<li data-bai-block="72"><code>architecture</code>: 이미지의 CPU 아키텍처입니다(예: <code>x86_64</code>, <code>aarch64</code>).</li>
-<li data-bai-block="73"><code>resource_slots</code>: 각 복제본에 할당되는 연산 리소스입니다.<ul>
-<li data-bai-block="74"><code>cpu</code>: CPU 코어 수입니다(예: <code>4</code>, <code>8</code>).</li>
-<li data-bai-block="75"><code>mem</code>: 단위 접미사가 붙은 메모리 양입니다(예: <code>&quot;16gb&quot;</code>).</li>
-<li data-bai-block="76"><code>&quot;cuda.shares&quot;</code> / <code>&quot;cuda.device&quot;</code>: 분할 또는 전체 GPU 할당입니다. 점을 포함하는 키는 따옴표로 감쌉니다.</li>
-</ul>
 </li>
-<li data-bai-block="77"><code>environ</code>: 추론 서버 컨테이너로 전달되는 환경 변수입니다.</li>
-<li data-bai-block="78"><code>resource_opts</code>: <code>shmem</code>(공유 메모리 크기)과 같은 추가 리소스 옵션입니다.</li>
-</ul>
+<li data-bai-block="54"><p>모델 폴더의 맨 위에 <a href="#uploading-model-definition-file-to-model-type-folder">업로드</a>합니다.</p>
+</li>
+<li data-bai-block="55"><p>이 파일들을 읽는 런타임의 프리셋으로 <a href="./deployment.html#quick-deploy">폴더를 배포</a>합니다. <strong>고급 모드</strong>에서는 이미지, CPU, 메모리, 공유 메모리에 항상 창의 값이 쓰이고, 파일에 있는 값은 쓰이지 않습니다.</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>항목</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><code>image</code></td>
+<td>이 서버에 등록된 이미지의 전체 이름. 프리셋이 쓰는 이미지의 이름은 프리셋 옆의 ⓘ 버튼으로 볼 수 있고, 다른 이미지는 관리자에게 물어봅니다. <code>architecture</code>도 함께 써야 적용됩니다.</td>
+</tr>
+<tr data-bai-block="58">
+<td><code>architecture</code></td>
+<td>이미지의 CPU 아키텍처. 예: <code>x86_64</code>, <code>aarch64</code></td>
+</tr>
+<tr data-bai-block="59">
+<td><code>resource_slots</code></td>
+<td>복제본 하나의 자원. <code>cpu</code>, 단위를 붙인 <code>mem</code>, 그리고 <code>&quot;cuda.shares&quot;</code>(GPU 일부)나 <code>&quot;cuda.device&quot;</code>(GPU 전체) 같은 가속기입니다. 이름에 마침표가 있으면 따옴표로 묶습니다.</td>
+</tr>
+<tr data-bai-block="60">
+<td><code>environ</code></td>
+<td>환경 변수. 값은 모두 문자열이어야 하므로 숫자는 따옴표로 묶습니다.</td>
+</tr>
+<tr data-bai-block="61">
+<td><code>resource_opts</code></td>
+<td>공유 메모리 크기를 정하는 <code>shmem</code> 같은 추가 옵션</td>
+</tr>
+</tbody></table>
+<p data-bai-block="62">파일에 문법 오류가 있거나 값의 형식이 틀리면 그 폴더로 리비전을 만들 수 없습니다. 프리셋으로 배포했다면 리비전이 없는 배포가 목록에 남습니다. 그 배포를 삭제하고, 파일을 고친 뒤 다시 배포합니다.</p>
+<p><a id="deployment-config-priority"></a></p>
+<h3 data-bai-block="63" id="deployment_files-적용되는-값">적용되는 값<a class="hash-link" href="#deployment_files-적용되는-값" aria-label="Direct link to 적용되는 값">#</a></h3>
+<p data-bai-block="64">같은 값을 여러 곳에서 정했으면 아래 목록에서 뒤에 있는 것이 쓰입니다.</p>
+<ol>
+<li data-bai-block="65">배포 프리셋</li>
+<li data-bai-block="66"><code>deployment-config.yaml</code></li>
+<li data-bai-block="67">리비전을 추가할 때 입력하거나 API로 보낸 값</li>
+</ol>
+<p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code>, <code>environ</code>은 항목별로 합쳐집니다. 다시 정하지 않은 항목은 앞의 값을 유지합니다.</p>
+<p data-bai-block="69">명령어와 포트는 리비전을 추가할 때 입력한 값이 <code>model-definition.yaml</code>의 값보다 우선합니다.</p>
+<p data-bai-block="70"><code>deployment-config.yaml</code>이 없으면 예전에 쓰던 <code>service-definition.toml</code>을 읽습니다. 새 폴더에는 <code>deployment-config.yaml</code>을 쓰세요.</p>
+<p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
+<h2 data-bai-block="71" id="deployment_files-파일-업로드하기">파일 업로드하기<a class="hash-link" href="#deployment_files-파일-업로드하기" aria-label="Direct link to 파일 업로드하기">#</a></h2>
+<ol>
+<li data-bai-block="72">모델 폴더가 없으면 <strong>사용 방식</strong>을 <strong>모델</strong>로 정해 <a href="./vfolder.html#create-storage-folder">폴더를 만듭니다</a>.</li>
+<li data-bai-block="73"><strong>데이터</strong> 페이지에서 <strong>사용 방식</strong> 필터를 <strong>모델</strong>로 바꿔 폴더를 찾고, 폴더 이름을 클릭합니다.</li>
+<li data-bai-block="74">폴더의 맨 위에 <a href="./vfolder.html#explore-folder">파일을 업로드</a>합니다.</li>
+</ol>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>그림 28.3</figcaption></figure>
+</p>
+<p data-bai-block="76">파일은 거기에서 바로 고칠 수도 있습니다. WebUI의 편집기는 구조가 잘못된 곳을 알려 주고, 그런 파일을 저장하기 전에 저장할지 묻습니다. 고친 내용은 이미 실행 중인 배포에는 적용되지 않습니다. 새 값을 쓰려면 <a href="./deployment.html#add-revision">리비전을 추가</a>합니다.</p>
 
 </section>
     <div class="page-footer">
@@ -386,9 +467,13 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%EB%AA%A8%EB%8D%B8-%EC%A0%95%EC%9D%98-%ED%8C%8C%EC%9D%BC-%EC%83%9D%EC%84%B1%ED%95%98%EA%B8%B0" data-toc-target="deployment_files-모델-정의-파일-생성하기">모델 정의 파일 생성하기</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%EB%AA%A8%EB%8D%B8-%EC%A0%95%EC%9D%98-%ED%8C%8C%EC%9D%BC%EC%9D%84-%EB%AA%A8%EB%8D%B8-%ED%83%80%EC%9E%85-%ED%8F%B4%EB%8D%94%EC%97%90-%EC%97%85%EB%A1%9C%EB%93%9C" data-toc-target="deployment_files-모델-정의-파일을-모델-타입-폴더에-업로드">모델 정의 파일을 모델 타입 폴더에 업로드</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%EB%B0%B0%ED%8F%AC-%EC%82%AC%EC%A0%84-%EA%B5%AC%EC%84%B1-deployment-configyaml" data-toc-target="deployment_files-배포-사전-구성-deployment-configyaml">배포 사전 구성 (deployment-config.yaml)</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%EB%AA%A8%EB%8D%B8-%EC%A0%95%EC%9D%98-%ED%8C%8C%EC%9D%BC-%EC%93%B0%EA%B8%B0" data-toc-target="deployment_files-모델-정의-파일-쓰기">모델 정의 파일 쓰기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%ED%95%AD%EB%AA%A9" data-toc-target="deployment_files-항목">항목</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%ED%97%AC%EC%8A%A4-%EC%B2%B4%ED%81%AC%EA%B0%80-%ED%95%98%EB%8A%94-%EC%9D%BC" data-toc-target="deployment_files-헬스-체크가-하는-일">헬스 체크가 하는 일</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%EC%8B%9C%EC%9E%91-%EC%A0%84-%EC%9E%91%EC%97%85" data-toc-target="deployment_files-시작-전-작업">시작 전 작업</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-deployment-configyaml%EB%A1%9C-%EA%B8%B0%EB%B3%B8%EA%B0%92-%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="deployment_files-deployment-configyaml로-기본값-정하기">deployment-config.yaml로 기본값 정하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%EC%A0%81%EC%9A%A9%EB%90%98%EB%8A%94-%EA%B0%92" data-toc-target="deployment_files-적용되는-값">적용되는 값</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%ED%8C%8C%EC%9D%BC-%EC%97%85%EB%A1%9C%EB%93%9C%ED%95%98%EA%B8%B0" data-toc-target="deployment_files-파일-업로드하기">파일 업로드하기</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
