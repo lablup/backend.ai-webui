@@ -56,6 +56,9 @@ vi.mock('../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/backendai')>()),
   useCurrentUserInfo: () => [{ uuid: MY_ID, email: 'myself@example.com' }],
 }));
+vi.mock('../../hooks/useAccessibleProjects', () => ({
+  useAccessibleProjects: () => ({ accessibleProjects: [] }),
+}));
 const loginConfig = { maskUserInfo: false };
 vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useWebUIConfig')>()),
@@ -88,6 +91,8 @@ interface PageState {
   }>;
   tokenCount?: number;
   isTokenReadRefused?: boolean;
+  /** `entity_share` on the ingress; none by default. */
+  sharePermissions?: string[];
 }
 
 const resolvePending = async (
@@ -132,6 +137,7 @@ const renderPage = async (
     tokens: TOKENS,
     tokenCount: undefined as number | undefined,
     isTokenReadRefused: false,
+    sharePermissions: [] as string[],
     ...initial,
   };
   const resolvePage = (operation: OperationDescriptor) =>
@@ -178,7 +184,12 @@ const renderPage = async (
         desiredState: 'ACTIVE',
       }),
       Session: () => ({ name: 'notebook' }),
-      HeldPermission: () => ({ permissions: state.permissions }),
+      MyHeldPermissionsPayload: () => ({
+        items: [
+          { permissions: state.permissions },
+          { permissions: state.sharePermissions },
+        ],
+      }),
       IngressAccessTokenPage: () => ({
         items: state.tokens,
         totalCount: state.tokenCount ?? state.tokens.length,
@@ -603,6 +614,52 @@ describe('AppAddressDetailPage', () => {
     expect((actions.request.node.params as { text: string }).text).toContain(
       'scopeType: "ingress", scopeId: $ingressId, entityType: "ingress"',
     );
+  });
+
+  it('asks for the share permission the server checks', async () => {
+    const { environment } = await renderPage({}, { isDetailPending: true });
+    const actions = await findMutation(environment, 'AppAddressActionsQuery');
+
+    expect((actions.request.node.params as { text: string }).text).toContain(
+      'scopeType: "ingress", scopeId: $ingressId, entityType: "entity_share"',
+    );
+  });
+
+  it.each<PageState>([
+    { sharePermissions: ['CREATE'], permissions: ['READ'] },
+    { sharePermissions: ['CREATE'], state: 'RELEASING' },
+  ])('offers the share to a caller who may create one (%o)', async (state) => {
+    await renderPage(state);
+
+    expect(
+      await screen.findByRole('button', { name: /button.Share/ }),
+    ).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('reads no share list without the read of the shares', async () => {
+    const user = userEvent.setup();
+    const { environment } = await renderPage({ sharePermissions: ['CREATE'] });
+    const dialog = await openDialog(user, /button.Share/);
+
+    expect(
+      await dialog.findByText('appAddress.ShareListDenied'),
+    ).toBeInTheDocument();
+    expect(
+      environment.mock
+        .getAllOperations()
+        .map((op) => op.request.node.params.name),
+    ).not.toContain('AppAddressShareListQuery');
+  });
+
+  it.each<PageState>([
+    { sharePermissions: ['READ'] },
+    { sharePermissions: ['CREATE'], entityType: 'session' },
+  ])('has no share button otherwise (%o)', async (state) => {
+    await renderPage(state);
+
+    expect(
+      screen.queryByRole('button', { name: /button.Share/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows enabled actions to a caller who cannot read the deployment', async () => {
