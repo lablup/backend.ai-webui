@@ -104,6 +104,13 @@ const renderApp = () => {
   return { router };
 };
 
+// nuqs updates the modal at once and the URL up to 50 ms later, from a timer. A
+// test that does not wait for the URL leaves that timer running after it ends.
+const waitForLocation = (expected: string) =>
+  vi.waitFor(() => {
+    expect(screen.getByTestId('location').textContent).toBe(expected);
+  });
+
 describe('UserSettingsModalOpener history contract', () => {
   beforeEach(() => {
     forgetNonSettingsLocation();
@@ -124,9 +131,7 @@ describe('UserSettingsModalOpener history contract', () => {
 
     expect(await screen.findByTestId('modal')).toBeInTheDocument();
     expect(screen.getByTestId('category')).toHaveTextContent('general');
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      '/session?tab=running&settings=general',
-    );
+    await waitForLocation('/session?tab=running&settings=general');
   });
 
   it('closes on Back, because opening pushed', async () => {
@@ -134,6 +139,7 @@ describe('UserSettingsModalOpener history contract', () => {
     renderApp();
     await user.click(screen.getByText('open settings'));
     await screen.findByTestId('modal');
+    await waitForLocation('/session?tab=running&settings=general');
 
     window.history.back();
 
@@ -147,11 +153,13 @@ describe('UserSettingsModalOpener history contract', () => {
     renderApp();
     await user.click(screen.getByText('open settings'));
     await screen.findByTestId('modal');
+    await waitForLocation('/session?tab=running&settings=general');
     await user.click(screen.getByText('to logs'));
 
     await vi.waitFor(() => {
       expect(screen.getByTestId('category')).toHaveTextContent('logs');
     });
+    await waitForLocation('/session?tab=running&settings=logs');
 
     window.history.back();
 
@@ -170,9 +178,7 @@ describe('UserSettingsModalOpener history contract', () => {
     await vi.waitFor(() => {
       expect(screen.queryByTestId('modal')).toBeNull();
     });
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      '/session?tab=running',
-    );
+    await waitForLocation('/session?tab=running');
   });
 
   // A palette hit lands on `/usersettings` already carrying `?settings=`. A
@@ -185,17 +191,13 @@ describe('UserSettingsModalOpener history contract', () => {
     await router.navigate('/usersettings?settings=logs');
 
     expect(await screen.findByTestId('modal')).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      '/session?tab=running&settings=logs',
-    );
+    await waitForLocation('/session?tab=running&settings=logs');
 
     await user.click(screen.getByText('close'));
 
     await vi.waitFor(() => {
       expect(screen.queryByTestId('modal')).toBeNull();
     });
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      '/session?tab=running',
-    );
+    await waitForLocation('/session?tab=running');
   });
 });
