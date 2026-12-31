@@ -4,9 +4,9 @@
  */
 import { useSyncExternalStore } from 'react';
 
-// API keys for custom (non-Backend.AI) endpoints, keyed by chat panel id.
-// Memory only: never written to Web Storage, so a reload asks for the key again.
-let keys: Record<string, string> = {};
+// API keys for custom (non-Backend.AI) endpoints, keyed by chat panel id and read
+// back only for the address they were entered for. Memory only, never Web Storage.
+let keys: Record<string, { apiKey: string; address?: string }> = {};
 
 const listeners = new Set<() => void>();
 
@@ -17,14 +17,21 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function getCustomEndpointApiKey(chatId: string): string | undefined {
-  return keys[chatId] || undefined;
+export function getCustomEndpointApiKey(
+  chatId: string,
+  address?: string,
+): string | undefined {
+  return keys[chatId]?.address === address ? keys[chatId]?.apiKey : undefined;
 }
 
-export function setCustomEndpointApiKey(chatId: string, apiKey?: string) {
+export function setCustomEndpointApiKey(
+  chatId: string,
+  apiKey?: string,
+  address?: string,
+) {
   const next = { ...keys };
   if (apiKey) {
-    next[chatId] = apiKey;
+    next[chatId] = { apiKey, address };
   } else {
     delete next[chatId];
   }
@@ -33,16 +40,16 @@ export function setCustomEndpointApiKey(chatId: string, apiKey?: string) {
 }
 
 export function copyCustomEndpointApiKey(fromChatId: string, toChatId: string) {
-  const apiKey = getCustomEndpointApiKey(fromChatId);
-  if (apiKey) {
-    setCustomEndpointApiKey(toChatId, apiKey);
+  const entry = keys[fromChatId];
+  if (entry) {
+    setCustomEndpointApiKey(toChatId, entry.apiKey, entry.address);
   }
 }
 
-export function useCustomEndpointApiKey(chatId: string) {
+export function useCustomEndpointApiKey(chatId: string, address?: string) {
   return useSyncExternalStore(
     subscribe,
-    () => keys[chatId] || undefined,
+    () => getCustomEndpointApiKey(chatId, address),
     () => undefined,
   );
 }

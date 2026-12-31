@@ -162,13 +162,7 @@ function useModels(
     error?: number;
     tokenError?: string;
   }>({
-    queryKey: [
-      'models',
-      fetchKey,
-      baseURL,
-      effectiveApiKey ?? provider.apiKey,
-      ingressId,
-    ],
+    queryKey: ['models', fetchKey, baseURL, effectiveApiKey, ingressId],
     queryFn: async () => {
       if (!baseURL) {
         return { data: [] };
@@ -176,7 +170,7 @@ function useModels(
       try {
         const result = await fetchOpenAIModels(
           baseURL,
-          effectiveApiKey ?? provider.apiKey,
+          effectiveApiKey,
           ingressFetch,
         );
         return {
@@ -309,20 +303,22 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const isCustomEndpoint =
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const isDeploymentChat = !agentEndpointUrl && !isCustomEndpoint;
-  const customApiKey = useCustomEndpointApiKey(chat.id);
+  const keyAddress = agentEndpointUrl || chat.provider.baseURL;
+  const customApiKey = useCustomEndpointApiKey(chat.id, keyAddress);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
-  // '' (not undefined) when there is none: useModels falls back on
-  // `?? provider.apiKey` and would send a stale key.
+  // A saved token belongs to the address or the deployment saved with it.
+  const agentToken =
+    agentEndpointUrl ||
+    (isDeploymentChat &&
+      chat.provider.deploymentId &&
+      chat.provider.deploymentId === agentEndpoint?.endpoint_id)
+      ? agentEndpoint?.endpoint_token
+      : undefined;
   const effectiveApiKey =
-    agentEndpoint?.endpoint_token ||
-    (isCustomEndpoint
-      ? customApiKey
-      : agentEndpointUrl
-        ? (customApiKey ?? '')
-        : '');
+    agentToken || (isDeploymentChat ? undefined : customApiKey);
   const relayEnvironment = useRelayEnvironment();
   const ingressAccess =
-    isDeploymentChat && !agentEndpoint?.endpoint_token
+    isDeploymentChat && !agentToken
       ? ingressAccessOf(deployment?.url, deployment?.ingressFrontends.items)
       : undefined;
   const ingressFetch = createIngressFetch(relayEnvironment, ingressAccess, {
@@ -661,7 +657,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               provider: {
                 agentId: agent.id,
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
-                apiKey: binding?.endpoint_token || '',
                 modelId: agent.modelPreferences?.preferredModelId || undefined,
               },
             });
@@ -675,8 +670,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               provider: {
                 deploymentId,
                 baseURL: '',
-                // '' rather than undefined: the chat update merges, which skips undefined.
-                apiKey: '',
               },
             });
           }}
@@ -749,7 +742,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             loading={isPendingUpdate || (isCustomEndpoint && isLoadingModels)}
             onSubmit={(values) => {
               startUpdateTransition(() => {
-                setCustomEndpointApiKey(chat.id, values.apiKey);
+                setCustomEndpointApiKey(chat.id, values.apiKey, values.baseURL);
                 setIsCustomFormOpen(false);
                 updateFetchKey();
                 onUpdateChat?.({
@@ -781,6 +774,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                 setCustomEndpointApiKey(
                   chat.id,
                   data.token?.trim() || undefined,
+                  keyAddress,
                 );
                 rereadDeployment();
                 updateFetchKey();
