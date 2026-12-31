@@ -173,6 +173,7 @@ describe('UserSettingsModalOpener history contract', () => {
     renderApp();
     await user.click(screen.getByText('open settings'));
     await screen.findByTestId('modal');
+    await waitForLocation('/session?tab=running&settings=general');
     await user.click(screen.getByText('close'));
 
     await vi.waitFor(() => {
