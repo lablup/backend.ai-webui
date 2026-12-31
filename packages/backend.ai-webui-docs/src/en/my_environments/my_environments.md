@@ -27,7 +27,7 @@ Your administrator decides whether you can use `sudo` in a session. If you canno
 4. Click **OK**.
 5. Wait until the notification says **Commit session operation finished.** The image is then on the **My Environments** page.
 
-![](../images/push_session_to_customized_image.webp)
+![=570px](../images/push_session_to_customized_image.webp)
 
 Do not [terminate the session](#delete_session) until the image is finished, or the image may not be saved. When the session ends, its files outside a mounted folder are deleted.
 

@@ -27,7 +27,7 @@ navTitle: 나의 실행 환경
 4. **OK**를 클릭합니다.
 5. 알림에 **세션 커밋 작업 완료**가 나올 때까지 기다립니다. 이제 **나의 실행 환경** 페이지에 이미지가 나옵니다.
 
-![](../images/push_session_to_customized_image.webp)
+![=570px](../images/push_session_to_customized_image.webp)
 
 이미지가 다 만들어질 때까지 [세션을 종료](#delete_session)하지 마세요. 도중에 종료하면 이미지가 저장되지 않을 수 있습니다. 세션이 끝나면 마운트한 폴더 밖의 파일은 삭제됩니다.
 

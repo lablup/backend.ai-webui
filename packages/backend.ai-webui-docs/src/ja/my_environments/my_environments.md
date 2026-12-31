@@ -27,7 +27,7 @@ navTitle: 利用環境
 4. **OK**をクリックします。
 5. 通知に**セッションコミット作業完了**と表示されるまで待ちます。その後、イメージが**利用環境**ページに表示されます。
 
-![](../images/push_session_to_customized_image.webp)
+![=570px](../images/push_session_to_customized_image.webp)
 
 イメージが完成するまで、[セッションを終了](#delete_session)しないでください。途中で終了すると、イメージが保存されないことがあります。セッションが終了すると、マウントしたフォルダの外にあるファイルは削除されます。
 
