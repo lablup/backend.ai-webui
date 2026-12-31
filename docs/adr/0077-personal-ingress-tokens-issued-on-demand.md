@@ -31,7 +31,7 @@ flowchart LR
 | Item     | Value                                                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
 | Access   | `ingressAccessOf(deployment.url, deployment.ingressFrontends.items)`: the frontend whose `url` is `deployment.url`  |
-| Token    | only when that frontend's `ingressGatewayGroupPurpose` is `AUTHENTICATED`                                           |
+| Token    | only when the `ingressGatewayGroupPurpose` of the open address is `AUTHENTICATED`                                   |
 | Request  | only when its origin is the origin of that `url`                                                                    |
 | Lifetime | 24 hours, replaced 5 minutes before the end by the browser's own clock                                              |
 | 401      | one new token and one resend of the same request; a second 401 is returned                                          |
@@ -39,7 +39,7 @@ flowchart LR
 | Purge    | the replaced token; at logout every issued one, and one still being issued when it arrives, without waiting         |
 | Failure  | `IngressTokenError`: for a `_forbidden` code the permission reason, or the act-as reason; else the server's message |
 
-A `url` that matches no frontend (the address is moving) gets no token.
+The open address is the frontend's `previousAddress` while it has one (`url` is still that address), else the frontend itself. A `url` that matches no frontend gets no token.
 
 ### 2. The token stays in memory
 

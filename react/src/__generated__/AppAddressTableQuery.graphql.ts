@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<934e6ea1894340571bf3a69137442f8d>>
+ * @generated SignedSource<<53e7fcb96f73757facac0e02e048c14c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -101,6 +101,10 @@ export type AppAddressTableQuery$data = {
         readonly fieldId: string;
         readonly ingressGatewayGroupName: string;
         readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        readonly previousAddress: {
+          readonly ingressGatewayGroupName: string;
+          readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        } | null | undefined;
         readonly state: IngressFrontendState;
         readonly targetPort: number | null | undefined;
         readonly url: string | null | undefined;
@@ -158,6 +162,20 @@ v6 = {
   "storageKey": null
 },
 v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupName",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+},
+v9 = {
   "alias": null,
   "args": [
     {
@@ -230,20 +248,8 @@ v7 = {
           "name": "targetPort",
           "storageKey": null
         },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "ingressGatewayGroupName",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "ingressGatewayGroupPurpose",
-          "storageKey": null
-        },
+        (v7/*: any*/),
+        (v8/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -264,6 +270,19 @@ v7 = {
           "kind": "ScalarField",
           "name": "failureReason",
           "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "IngressFrontendPreviousAddress",
+          "kind": "LinkedField",
+          "name": "previousAddress",
+          "plural": false,
+          "selections": [
+            (v7/*: any*/),
+            (v8/*: any*/)
+          ],
+          "storageKey": null
         }
       ],
       "storageKey": null
@@ -271,7 +290,7 @@ v7 = {
   ],
   "storageKey": null
 },
-v8 = {
+v10 = {
   "alias": "settling",
   "args": [
     {
@@ -319,8 +338,8 @@ return {
           "name": "project",
           "plural": false,
           "selections": [
-            (v7/*: any*/),
-            (v8/*: any*/)
+            (v9/*: any*/),
+            (v10/*: any*/)
           ],
           "storageKey": null
         },
@@ -350,8 +369,8 @@ return {
         "name": "project",
         "plural": false,
         "selections": [
-          (v7/*: any*/),
-          (v8/*: any*/),
+          (v9/*: any*/),
+          (v10/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -365,16 +384,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4734832b21d781bf72882fa4058353cb",
+    "cacheID": "e1ca5bf5277fc59fb2f28e5c8818b111",
     "id": null,
     "metadata": {},
     "name": "AppAddressTableQuery",
     "operationKind": "query",
-    "text": "query AppAddressTableQuery(\n  $projectId: UUID!\n  $limit: Int!\n  $offset: Int!\n  $filter: IngressFrontendFilter\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  project(id: $projectId) {\n    ingressFrontends(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        entityType\n        entityId\n        appName\n        targetPort\n        ingressGatewayGroupName\n        ingressGatewayGroupPurpose\n        url\n        state\n        failureReason\n      }\n    }\n    settling: ingressFrontends(filter: {state: {in: [PENDING, RELEASING]}}) {\n      totalCount\n    }\n    id\n  }\n}\n"
+    "text": "query AppAddressTableQuery(\n  $projectId: UUID!\n  $limit: Int!\n  $offset: Int!\n  $filter: IngressFrontendFilter\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  project(id: $projectId) {\n    ingressFrontends(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        entityType\n        entityId\n        appName\n        targetPort\n        ingressGatewayGroupName\n        ingressGatewayGroupPurpose\n        url\n        state\n        failureReason\n        previousAddress {\n          ingressGatewayGroupName\n          ingressGatewayGroupPurpose\n        }\n      }\n    }\n    settling: ingressFrontends(filter: {state: {in: [PENDING, RELEASING]}}) {\n      totalCount\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d4c2a3d57cf976cfb1e028e0efc88e12";
+(node as any).hash = "2ab880b5c7903e29efada1a638d6bf72";
 
 export default node;

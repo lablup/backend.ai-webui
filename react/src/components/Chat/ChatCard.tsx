@@ -78,6 +78,9 @@ const chatCardQuery = graphql`
           ingressId
           url
           ingressGatewayGroupPurpose
+          previousAddress {
+            ingressGatewayGroupPurpose
+          }
         }
       }
       ...ChatHeader_Deployment

@@ -83,7 +83,14 @@ const renderCard = (
         url,
         ingressFrontends: {
           items: purpose
-            ? [{ ingressId: 'ing-1', url, ingressGatewayGroupPurpose: purpose }]
+            ? [
+                {
+                  ingressId: 'ing-1',
+                  url,
+                  ingressGatewayGroupPurpose: purpose,
+                  previousAddress: null,
+                },
+              ]
             : [],
         },
       }),

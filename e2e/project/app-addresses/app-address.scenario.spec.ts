@@ -87,6 +87,15 @@ test.fixme(
 );
 
 test.fixme(
+  'User can see the previous address while an app address moves',
+  {
+    tag: ['@scenario', '@sc:app-address.view-previous'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
   'User can release an app address',
   {
     tag: ['@scenario', '@sc:app-address.release'],

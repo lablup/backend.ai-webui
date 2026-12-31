@@ -39,9 +39,9 @@ export class IngressTokenError extends Error {
 }
 
 /**
- * The token access of a deployment address. `undefined` sends no token: a
- * public address hands `Authorization` to the app, and an address that matches
- * no frontend (it is moving) has an unknown purpose.
+ * The token access of a deployment address, by the group of the address that is
+ * open. `undefined` sends no token: a public address hands `Authorization` to
+ * the app, and an address that matches no frontend has an unknown purpose.
  */
 export const ingressAccessOf = (
   url: string | null | undefined,
@@ -50,12 +50,20 @@ export const ingressAccessOf = (
         ingressId: string;
         url: string | null | undefined;
         ingressGatewayGroupPurpose: string;
+        /** The address `url` still is, while it is being replaced. */
+        previousAddress:
+          { ingressGatewayGroupPurpose: string } | null | undefined;
       }>
     | null
     | undefined,
 ): IngressAccess | undefined => {
   const frontend = url ? frontends?.find((f) => f.url === url) : undefined;
-  if (!url || frontend?.ingressGatewayGroupPurpose !== 'AUTHENTICATED') {
+  const open = frontend?.previousAddress ?? frontend;
+  if (
+    !url ||
+    !frontend ||
+    open?.ingressGatewayGroupPurpose !== 'AUTHENTICATED'
+  ) {
     return undefined;
   }
   try {

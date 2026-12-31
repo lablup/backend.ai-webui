@@ -58,6 +58,10 @@ export const appAddressTableQuery = graphql`
           url
           state
           failureReason
+          previousAddress {
+            ingressGatewayGroupName
+            ingressGatewayGroupPurpose
+          }
         }
       }
       settling: ingressFrontends(
@@ -149,9 +153,26 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
           title: t('ingressGatewayGroup.Address'),
           sorter: true,
           render: (__, record) => (
-            <BAILink to={buildProjectPath(`app-addresses/${record.fieldId}`)}>
-              {record.url ?? t('ingressGatewayGroup.NoAddress')}
-            </BAILink>
+            <BAIFlex direction="column" align="start">
+              <BAILink to={buildProjectPath(`app-addresses/${record.fieldId}`)}>
+                {record.url ?? t('ingressGatewayGroup.NoAddress')}
+              </BAILink>
+              {record.previousAddress ? (
+                <BAIText
+                  type="secondary"
+                  style={{ display: 'block', whiteSpace: 'normal' }}
+                >
+                  {t('appAddress.PreviousAddressOf', {
+                    group: record.previousAddress.ingressGatewayGroupName,
+                    access:
+                      record.previousAddress.ingressGatewayGroupPurpose ===
+                      'PUBLIC'
+                        ? t('ingressGatewayGroup.Public')
+                        : t('ingressGatewayGroup.Authenticated'),
+                  })}
+                </BAIText>
+              ) : null}
+            </BAIFlex>
           ),
         },
         {

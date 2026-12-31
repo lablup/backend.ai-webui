@@ -55,6 +55,10 @@ interface Address {
   purpose?: 'PUBLIC' | 'AUTHENTICATED';
   /** `null` is an ingress the caller may not read. */
   tokenCount?: number | null;
+  previousAddress?: {
+    ingressGatewayGroupName: string;
+    ingressGatewayGroupPurpose: 'PUBLIC' | 'AUTHENTICATED';
+  } | null;
 }
 
 const ADDRESSES: Address[] = [
@@ -84,6 +88,7 @@ const tabData = (addresses: Address[]) => {
             ({ purpose = 'AUTHENTICATED', tokenCount = 0, ...address }) => ({
               targetPort: null,
               failureReason: null,
+              previousAddress: null,
               ingressGatewayGroupName: 'default-auth',
               ingressGatewayGroupPurpose: purpose,
               ingress:
@@ -239,6 +244,111 @@ describe('DeploymentDetailPage addresses tab', () => {
     expect(cells[headers.indexOf('appAddress.AccessTokens')]).toHaveTextContent(
       shown,
     );
+  });
+
+  const MOVING: Address = {
+    ...ADDRESSES[0],
+    state: 'PENDING',
+    tokenCount: 2,
+    previousAddress: {
+      ingressGatewayGroupName: 'old-auth',
+      ingressGatewayGroupPurpose: 'AUTHENTICATED',
+    },
+  };
+  const cellsOf = (row: HTMLElement) => {
+    const headers = screen
+      .getAllByRole('columnheader')
+      .map((header) => header.textContent);
+    const cells = within(row).getAllByRole('cell');
+    // A sortable header also carries the name of its sort button.
+    return (title: string) =>
+      cells[headers.findIndex((header) => header?.includes(title))];
+  };
+  const bodyRows = () => screen.getAllByRole('row').slice(1);
+
+  it.each([
+    ['PENDING', 'appAddress.PreviousAddressUntilApplied'],
+    ['FAILED', 'appAddress.PreviousAddressKept'],
+  ] as const)(
+    'shows an address being replaced on two lines while %s',
+    async (state, note) => {
+      const { answer } = renderPage(`${PATH}?tab=addresses`);
+      await answer(
+        'DeploymentAddressTableQuery',
+        tabData([{ ...MOVING, state, failureReason: 'no gateway' }]),
+      );
+
+      const [previous, next] = bodyRows().map(cellsOf);
+      expect(bodyRows()).toHaveLength(2);
+      expect(previous('ingressGatewayGroup.Address')).toHaveTextContent(
+        `https://qwen3.apps.example.com${note}`,
+      );
+      expect(
+        previous('ingressGatewayGroup.IngressGatewayGroup'),
+      ).toHaveTextContent('old-auth');
+      expect(previous('ingressGatewayGroup.Status')).toHaveTextContent(/^-$/);
+      expect(previous('appAddress.AccessTokens')).toHaveTextContent('2');
+      expect(next('ingressGatewayGroup.Address')).toHaveTextContent(
+        '-appAddress.ReplacesAddressAbove',
+      );
+      expect(next('ingressGatewayGroup.IngressGatewayGroup')).toHaveTextContent(
+        'default-auth',
+      );
+      expect(next('ingressGatewayGroup.Status')).toHaveTextContent(
+        state === 'FAILED'
+          ? 'ingressGatewayGroup.State_FAILEDno gateway'
+          : 'ingressGatewayGroup.State_PENDING',
+      );
+      expect(next('appAddress.AccessTokens')).toBeEmptyDOMElement();
+      expect(screen.getAllByRole('link', { name: /qwen3/ })).toHaveLength(1);
+    },
+  );
+
+  it('shows a releasing address on one line, as the open one', async () => {
+    const { answer } = renderPage(`${PATH}?tab=addresses`);
+    await answer(
+      'DeploymentAddressTableQuery',
+      tabData([
+        {
+          ...MOVING,
+          state: 'RELEASING',
+          purpose: 'PUBLIC',
+        },
+      ]),
+    );
+
+    expect(bodyRows()).toHaveLength(1);
+    const cell = cellsOf(bodyRows()[0]);
+    expect(cell('ingressGatewayGroup.Address')).toHaveTextContent(
+      /^https:\/\/qwen3\.apps\.example\.com$/,
+    );
+    expect(cell('ingressGatewayGroup.IngressGatewayGroup')).toHaveTextContent(
+      'old-auth',
+    );
+    expect(cell('appAddress.Access')).toHaveTextContent(
+      'ingressGatewayGroup.Authenticated',
+    );
+    expect(cell('ingressGatewayGroup.Status')).toHaveTextContent(
+      'ingressGatewayGroup.State_RELEASING',
+    );
+    expect(cell('appAddress.AccessTokens')).toHaveTextContent('2');
+  });
+
+  it('keeps every address of a full page with one being replaced', async () => {
+    const { answer } = renderPage(`${PATH}?tab=addresses`);
+    const others = Array.from({ length: 9 }, (_, i) => ({
+      ...ADDRESSES[0],
+      fieldId: `other-${i}`,
+      url: `https://other-${i}.example.com`,
+    }));
+    await answer('DeploymentAddressTableQuery', tabData([MOVING, ...others]));
+
+    expect(bodyRows()).toHaveLength(11);
+    // The count is of the addresses, not of the lines.
+    expect(screen.getByText('1–10 of 10')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'https://other-8.example.com' }),
+    ).toBeInTheDocument();
   });
 
   it.each([PATH, '/admin/deployments/deployment-0000'])(

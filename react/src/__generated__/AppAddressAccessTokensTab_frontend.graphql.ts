@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<986e11f0ef404dfb6ed82151c9319920>>
+ * @generated SignedSource<<2dc88939073279268b60db297ba906c2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,9 @@ export type AppAddressAccessTokensTab_frontend$data = {
   readonly entityType: string;
   readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
   readonly ingressId: string;
+  readonly previousAddress: {
+    readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+  } | null | undefined;
   readonly targetPort: number | null | undefined;
   readonly " $fragmentType": "AppAddressAccessTokensTab_frontend";
 };
@@ -25,7 +28,15 @@ export type AppAddressAccessTokensTab_frontend$key = {
   readonly " $fragmentSpreads": FragmentRefs<"AppAddressAccessTokensTab_frontend">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -66,18 +77,25 @@ const node: ReaderFragment = {
       "name": "targetPort",
       "storageKey": null
     },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "ingressGatewayGroupPurpose",
+      "concreteType": "IngressFrontendPreviousAddress",
+      "kind": "LinkedField",
+      "name": "previousAddress",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
       "storageKey": null
     }
   ],
   "type": "IngressFrontend",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "7006d619cc396e2c88459e1fc52d5ca8";
+(node as any).hash = "185c1aa1fa883dfce7112a385c94fd2d";
 
 export default node;

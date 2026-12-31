@@ -16,6 +16,7 @@
 - Lists the addresses (`Project.ingressFrontends`) of the sessions and deployments of the project whose ingress the viewer may read.
 - The kind (`entityType`) and the name search (`subdomain`, not the URL) are the URL `filter`; only those two conditions are read from it. The project is the URL's (`useUrlProjectValidity`); a switch draws no row of the project left.
 - The list sorts by the address or the state, newest first by default.
+- A URL that is still the previous address names its group under it; the other columns are the new one's. The group's address list does the same.
 - An address carries only the ID of its target. The names of a page's targets are read without suspending the table; a target that cannot be read shows its ID.
 - Both kinds are searched among the viewer's own and in the project. A refused search answers `data: null` (ADR 0033), so the own searches and each project search are requests of their own.
 - Names already read stay while another read runs or fails, within one project.

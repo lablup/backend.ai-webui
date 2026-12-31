@@ -15,6 +15,7 @@ import {
   BAIMetadataList,
   BAIText,
 } from 'backend.ai-ui';
+import { compact } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -36,16 +37,28 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
         entityId
         appName
         targetPort
+        ingressGatewayGroupName
         ingressGatewayGroupPurpose
         port
         url
         state
         failureReason
+        previousAddress {
+          ingressGatewayGroupName
+          ingressGatewayGroupPurpose
+          port
+        }
       }
     `,
     frontendFrgmt,
   );
   const isDeployment = frontend.entityType === 'deployment';
+  const { previousAddress } = frontend;
+  // The group of the address that is open.
+  const openPurpose = (previousAddress ?? frontend).ingressGatewayGroupPurpose;
+  // The values below are the new address's, unless a release dropped it.
+  const isReleasing = frontend.state === 'RELEASING';
+  const shown = isReleasing ? (previousAddress ?? frontend) : frontend;
 
   const { deployment, session } = useLazyLoadQuery<AppAddressOverviewQuery>(
     graphql`
@@ -66,16 +79,34 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
-      {/* The URL is the previous one until the change is written. */}
-      {frontend.state === 'PENDING' && frontend.url ? (
+      {previousAddress ? (
         <BAIAlert
-          type="info"
+          type={frontend.state === 'FAILED' ? 'warning' : 'info'}
           showIcon
-          title={t('appAddress.PreviousAddressNotice')}
+          title={
+            frontend.state === 'FAILED'
+              ? t('appAddress.ChangeNotAppliedPreviousKept')
+              : isReleasing
+                ? undefined
+                : t('appAddress.PreviousAddressNotice')
+          }
+          description={compact([
+            t('appAddress.PreviousAddressOf', {
+              group: previousAddress.ingressGatewayGroupName,
+              access:
+                previousAddress.ingressGatewayGroupPurpose === 'PUBLIC'
+                  ? t('ingressGatewayGroup.Public')
+                  : t('ingressGatewayGroup.Authenticated'),
+            }),
+            !isReleasing &&
+              t('appAddress.NewAddressValues', {
+                group: frontend.ingressGatewayGroupName,
+              }),
+          ]).join(' ')}
         />
       ) : null}
       {/* A write fails without an edit too, so reachability is not claimed. */}
-      {frontend.state === 'FAILED' && frontend.url ? (
+      {!previousAddress && frontend.state === 'FAILED' && frontend.url ? (
         <BAIAlert
           type="warning"
           showIcon
@@ -122,19 +153,19 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
         <MetadataListItem label={t('appAddress.Access')}>
           <Token
             color={
-              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+              shown.ingressGatewayGroupPurpose === 'PUBLIC'
                 ? 'yellow'
                 : 'default'
             }
             label={
-              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+              shown.ingressGatewayGroupPurpose === 'PUBLIC'
                 ? t('ingressGatewayGroup.Public')
                 : t('ingressGatewayGroup.Authenticated')
             }
           />
         </MetadataListItem>
         <MetadataListItem label={t('appAddress.Port')}>
-          {frontend.port}
+          {shown.port}
         </MetadataListItem>
         <MetadataListItem label={t('ingressGatewayGroup.Status')}>
           {t(`ingressGatewayGroup.State_${frontend.state}`)}
@@ -145,7 +176,7 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
           </MetadataListItem>
         ) : null}
       </BAIMetadataList>
-      {frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED' ? (
+      {openPurpose === 'AUTHENTICATED' ? (
         <BAIText type="secondary">{t('appAddress.AccessGuide')}</BAIText>
       ) : null}
     </BAIFlex>

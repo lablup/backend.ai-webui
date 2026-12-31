@@ -22,7 +22,7 @@ import {
   getInputValidationErrors,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { uniq } from 'lodash-es';
+import { compact, uniq } from 'lodash-es';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -61,7 +61,14 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
         subdomain
         port
         url
+        ingressGatewayGroupId
         ingressGatewayGroupPurpose
+        previousAddress {
+          ingressGatewayGroupId
+          ingressGatewayGroupPurpose
+          subdomain
+          port
+        }
       }
     `,
     frontendFrgmt,
@@ -153,24 +160,49 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
       onCancel={() => onRequestClose(false)}
       confirmLoading={isUpdating}
     >
-      {frontend.url ? (
-        <BAIAlert
-          type="info"
-          showIcon
-          title={t('appAddress.PreviousAddressNotice')}
-          description={
-            frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED'
-              ? t('appAddress.TokensKept')
-              : undefined
-          }
-        />
-      ) : null}
       <Form
         ref={formRef}
         layout="vertical"
         initialValues={initialValues}
         preserve={false}
       >
+        {frontend.url ? (
+          <Form.Item noStyle dependencies={['subdomain', 'port']}>
+            {({ getFieldValue }) => {
+              const { previousAddress } = frontend;
+              // The server drops the replacement on a move back to the open one.
+              const isMoveBack =
+                !!previousAddress &&
+                frontend.ingressGatewayGroupId ===
+                  previousAddress.ingressGatewayGroupId &&
+                getFieldValue('subdomain') === previousAddress.subdomain &&
+                getFieldValue('port') === previousAddress.port;
+              return (
+                <BAIAlert
+                  type="info"
+                  showIcon
+                  title={
+                    isMoveBack
+                      ? t('appAddress.MoveBackNotice')
+                      : t('appAddress.PreviousAddressNotice')
+                  }
+                  description={
+                    compact([
+                      frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED' &&
+                        t('appAddress.TokensKept'),
+                      // A public address still open, ahead of an authenticated one.
+                      previousAddress?.ingressGatewayGroupPurpose ===
+                        'PUBLIC' &&
+                        frontend.ingressGatewayGroupPurpose ===
+                          'AUTHENTICATED' &&
+                        t('appAddress.SignInNeededAfterMove'),
+                    ]).join(' ') || undefined
+                  }
+                />
+              );
+            }}
+          </Form.Item>
+        ) : null}
         <BAIFormItem
           name="subdomain"
           label={t('appAddress.AddressName')}

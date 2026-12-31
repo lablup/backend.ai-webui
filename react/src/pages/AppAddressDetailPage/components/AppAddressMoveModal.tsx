@@ -66,10 +66,26 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
         ingressGatewayGroupName
         ingressGatewayGroupPurpose
         ingressGatewayGroupNetwork
+        previousAddress {
+          ingressGatewayGroupId
+          ingressGatewayGroupName
+          ingressGatewayGroupPurpose
+          subdomain
+          port
+        }
       }
     `,
     frontendFrgmt,
   );
+
+  // The group of the address that is open. A previous one carries no network.
+  const openGroup = frontend.previousAddress ?? frontend;
+  const openNetwork =
+    !frontend.previousAddress ||
+    frontend.previousAddress.ingressGatewayGroupId ===
+      frontend.ingressGatewayGroupId
+      ? frontend.ingressGatewayGroupNetwork
+      : null;
 
   const [commitMove, isMoving] = useMutation<AppAddressMoveModalMutation>(
     graphql`
@@ -159,13 +175,14 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
         <BAIFormItem label={t('appAddress.CurrentGroup')}>
           <BAIText>
             {compact([
-              frontend.ingressGatewayGroupName,
-              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+              openGroup.ingressGatewayGroupName,
+              openGroup.ingressGatewayGroupPurpose === 'PUBLIC'
                 ? t('ingressGatewayGroup.Public')
                 : t('ingressGatewayGroup.Authenticated'),
-              frontend.ingressGatewayGroupNetwork === 'INTERNAL'
-                ? t('ingressGatewayGroup.Internal')
-                : t('ingressGatewayGroup.External'),
+              openNetwork &&
+                (openNetwork === 'INTERNAL'
+                  ? t('ingressGatewayGroup.Internal')
+                  : t('ingressGatewayGroup.External')),
             ]).join(', ')}
           </BAIText>
         </BAIFormItem>
@@ -238,6 +255,13 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
           {({ getFieldValue }) => {
             const group = getFieldValue('ingressGatewayGroup');
             const subdomain = getFieldValue('subdomain');
+            const { previousAddress } = frontend;
+            // The server drops the replacement on a move back to the open one.
+            const isMoveBack =
+              !!previousAddress &&
+              group?.entityId === previousAddress.ingressGatewayGroupId &&
+              subdomain === previousAddress.subdomain &&
+              getFieldValue('port') === previousAddress.port;
             return (
               <>
                 {group?.wildcardDomain &&
@@ -255,14 +279,16 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
                   type="info"
                   showIcon
                   title={
-                    frontend.url
-                      ? t('appAddress.MoveNotice')
-                      : t('appAddress.TokensKept')
+                    isMoveBack
+                      ? t('appAddress.MoveBackNotice')
+                      : frontend.url
+                        ? t('appAddress.MoveNotice')
+                        : t('appAddress.TokensKept')
                   }
                   description={
                     compact([
                       frontend.url && t('appAddress.TokensKept'),
-                      frontend.ingressGatewayGroupPurpose === 'PUBLIC' &&
+                      openGroup.ingressGatewayGroupPurpose === 'PUBLIC' &&
                         group?.purpose === 'AUTHENTICATED' &&
                         t('appAddress.SignInNeededAfterMove'),
                     ]).join(' ') || undefined

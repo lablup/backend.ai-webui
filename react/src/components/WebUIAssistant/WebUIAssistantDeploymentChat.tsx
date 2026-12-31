@@ -40,6 +40,9 @@ const WebUIAssistantDeploymentChat: React.FC<
               ingressId
               url
               ingressGatewayGroupPurpose
+              previousAddress {
+                ingressGatewayGroupPurpose
+              }
             }
           }
         }

@@ -4835,6 +4835,7 @@
         "appAddress.NoUpdateOnApp",
         "appAddress.PendingInvitations",
         "appAddress.PortNumber",
+        "appAddress.PreviousAddressOf",
         "appAddress.SearchByName",
         "appAddress.SelectAppRequired",
         "appAddress.ShareListDenied",

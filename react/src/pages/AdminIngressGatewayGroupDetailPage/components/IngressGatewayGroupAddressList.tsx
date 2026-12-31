@@ -67,6 +67,10 @@ const IngressGatewayGroupAddressList: React.FC<
                 url
                 state
                 failureReason
+                previousAddress {
+                  ingressGatewayGroupName
+                  ingressGatewayGroupPurpose
+                }
               }
             }
           }
@@ -114,8 +118,26 @@ const IngressGatewayGroupAddressList: React.FC<
           {
             key: 'address',
             title: t('ingressGatewayGroup.Address'),
-            render: (__, record) =>
-              record.url ?? t('ingressGatewayGroup.NoAddress'),
+            render: (__, record) => (
+              <BAIFlex direction="column" align="start">
+                {record.url ?? t('ingressGatewayGroup.NoAddress')}
+                {record.previousAddress ? (
+                  <BAIText
+                    type="secondary"
+                    style={{ display: 'block', whiteSpace: 'normal' }}
+                  >
+                    {t('appAddress.PreviousAddressOf', {
+                      group: record.previousAddress.ingressGatewayGroupName,
+                      access:
+                        record.previousAddress.ingressGatewayGroupPurpose ===
+                        'PUBLIC'
+                          ? t('ingressGatewayGroup.Public')
+                          : t('ingressGatewayGroup.Authenticated'),
+                    })}
+                  </BAIText>
+                ) : null}
+              </BAIFlex>
+            ),
           },
           {
             key: 'target',
