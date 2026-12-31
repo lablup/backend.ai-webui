@@ -66,7 +66,7 @@ flowchart LR
 
 ## Consequences
 
-- **Call sites**: No call site changes. `BAINameActionCellProps` loses what no call site used: `moreMenuDisabled`, an action's `style`, and `popConfirm.cancelButtonProps`. The texts of `popConfirm` are strings, and its `title` is required.
+- **Call sites**: No call site changes. `BAINameActionCellProps` loses what no call site used: `moreMenuDisabled`, an action's `style`, and `popConfirm.cancelButtonProps`. `popConfirm` keeps `ReactNode` for `title` and `description`, which ui-common renders only as children. `okText` and `cancelText` are strings, because Astryx `Button` also writes its label to `aria-label` while it is pending.
 - **Release order**: A change to the folding, the More menu, or the confirmation reaches the WebUI with a new ui-common version.
 - **Pending confirmation**: A call site whose `onConfirm` does not return the promise of its request closes the question at once.
 

@@ -66,7 +66,7 @@ flowchart LR
 
 ## Consequences
 
-- **Call sites**: call site는 바뀌지 않는다. `BAINameActionCellProps`에서는 어떤 call site도 쓰지 않던 `moreMenuDisabled`, action의 `style`, `popConfirm.cancelButtonProps`가 없어진다. `popConfirm`의 문구는 string이고 `title`은 필수다.
+- **Call sites**: call site는 바뀌지 않는다. `BAINameActionCellProps`에서는 어떤 call site도 쓰지 않던 `moreMenuDisabled`, action의 `style`, `popConfirm.cancelButtonProps`가 없어진다. `popConfirm`의 `title`과 `description`은 ui-common이 children으로만 그리므로 `ReactNode`로 남는다. `okText`와 `cancelText`는 string이다. Astryx `Button`이 pending 동안 label을 `aria-label`에도 쓰기 때문이다.
 - **Release order**: 접기, More menu, 확인 질문의 변경은 새 ui-common version과 함께 WebUI에 들어온다.
 - **Pending confirmation**: `onConfirm`이 요청의 promise를 돌려주지 않는 call site에서는 질문이 바로 닫힌다.
 
