@@ -257,8 +257,7 @@ If your branch name contains an `FR-XXXX` issue number, the URL is `https://fr-X
 | `pnpm run build:react-only` | Build only React app                                           |
 | `pnpm run relay`            | One-time Relay/GraphQL compile (project root)                  |
 | `pnpm run relay:watch`      | Relay watch mode (uses nodemon)                                |
-| `pnpm run lint`             | ESLint check                                                   |
-| `pnpm run lint-fix`         | Auto-fix ESLint issues                                         |
+| `pnpm --prefix ./react run lint` | ESLint check for the React app                             |
 | `pnpm run format`           | Prettier format check                                          |
 | `pnpm run format-fix`       | Auto-fix formatting                                            |
 | `bash scripts/verify.sh`    | Run Relay + Lint + Format + TypeScript checks (parallel lanes; `VERIFY_TESTS=1` adds Vitest) |

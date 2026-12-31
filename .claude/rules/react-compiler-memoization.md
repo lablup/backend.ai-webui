@@ -121,7 +121,7 @@ After editing a memoization-relevant file, confirm:
 
 - No `'use memo'` directive was added; a `'use no memo'` carries its one-line reason (rule 7).
 - No new `useMemo` or `useCallback` imports or calls were introduced; `bai/no-manual-memoization` reports any that were.
-- `bash scripts/verify.sh` passes — the compiler is exercised during `pnpm run lint` and the TypeScript build.
+- `bash scripts/verify.sh` passes — the compiler is exercised during its lint lane and the TypeScript build.
 - For hooks: existing call sites still behave correctly. The compiler's output is observably equivalent to the hand-rolled version in almost every case; if not, the compiler surfaces a diagnostic.
 
 ## Related

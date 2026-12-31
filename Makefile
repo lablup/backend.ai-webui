@@ -49,12 +49,13 @@ versiontag:
 	@sed -i -E 's/globalThis.buildNumber = "[^"]*"/globalThis.buildNumber = "${BUILD_NUMBER}"/g' index.html
 	@printf "$(YELLOW)Finished$(NC)\n"
 compile_keepversion:
-	@pnpm run build
+	@pnpm run build:web
+	@make compile_client_pkg
 compile: versiontag
 	@if [ ! -f "./config.toml" ]; then \
 		cp config.toml.sample config.toml; \
 	fi
-	@pnpm run build
+	@make compile_keepversion
 compile_client_pkg:
 	@printf "$(GREEN)Building backend.ai-client package...$(NC)\n"
 	@pnpm --filter backend.ai-client build
