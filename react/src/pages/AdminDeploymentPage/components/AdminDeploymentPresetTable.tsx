@@ -6,6 +6,7 @@ import type {
   AdminDeploymentPresetTableFragment$data,
   AdminDeploymentPresetTableFragment$key,
 } from '../../../__generated__/AdminDeploymentPresetTableFragment.graphql';
+import { AdminPresetIngressFrontends } from '../../../components/PresetIngressFrontends';
 import {
   type BAIEntityLabel,
   BAIColumnType,
@@ -18,7 +19,7 @@ import {
   BAITable,
   BAITableProps,
   BAIText,
-  BAIBooleanToken,
+  BAISkeleton,
   filterOutEmpty,
   filterOutNullAndUndefined,
   useIsLabelableEntityType,
@@ -27,7 +28,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -111,7 +112,10 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         deploymentDefaults {
           replicaCount
           strategy
-          openToPublic
+          ingressFrontends {
+            targetPort
+            ingressGatewayGroupId
+          }
           revisionHistoryLimit
         }
         createdAt
@@ -241,15 +245,15 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         render: (__, record) => record.deploymentDefaults?.strategy ?? '-',
       },
       {
-        key: 'openToPublic',
-        title: t('adminDeploymentPreset.OpenToPublic'),
+        key: 'ingressFrontends',
+        title: t('ingressGatewayGroup.IngressGatewayGroup'),
         defaultHidden: true,
         render: (__, record) => (
-          <BAIBooleanToken
-            value={record.deploymentDefaults?.openToPublic ?? false}
-            trueLabel={t('deployment.Public')}
-            falseLabel={t('deployment.Private')}
-          />
+          <Suspense fallback={<BAISkeleton variant="input" />}>
+            <AdminPresetIngressFrontends
+              frontends={record.deploymentDefaults?.ingressFrontends}
+            />
+          </Suspense>
         ),
       },
       {

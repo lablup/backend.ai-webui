@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<802f46fba3e42a8355da354ddec617a0>>
+ * @generated SignedSource<<65542de5e4ea228b8d8fce0d435961dd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,14 +11,21 @@
 import { ReaderFragment } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
+export type IngressFrontendState = "APPLIED" | "FAILED" | "PENDING" | "RELEASING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
   readonly clusterMode: ClusterMode;
   readonly clusterSize: number;
   readonly deployment: {
+    readonly ingressFrontends: {
+      readonly items: ReadonlyArray<{
+        readonly ingressGatewayGroupId: string;
+        readonly state: IngressFrontendState;
+        readonly targetPort: number | null | undefined;
+      }>;
+    };
     readonly managedBy: DeploymentManager | null | undefined;
     readonly name: string;
-    readonly openToPublic: boolean;
     readonly replicaCount: number;
   } | null | undefined;
   readonly environ: unknown;
@@ -135,15 +142,57 @@ const node: ReaderFragment = {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "openToPublic",
+          "name": "replicaCount",
           "storageKey": null
         },
         {
           "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "replicaCount",
-          "storageKey": null
+          "args": [
+            {
+              "kind": "Literal",
+              "name": "limit",
+              "value": 100
+            }
+          ],
+          "concreteType": "IngressFrontendPage",
+          "kind": "LinkedField",
+          "name": "ingressFrontends",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "IngressFrontend",
+              "kind": "LinkedField",
+              "name": "items",
+              "plural": true,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "targetPort",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "ingressGatewayGroupId",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "state",
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": "ingressFrontends(limit:100)"
         }
       ],
       "storageKey": null
@@ -153,6 +202,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "2dfa3371dbbb4e3d3bea66dc2fff77c6";
+(node as any).hash = "7cb1df98976dccc9c3fe8c9cd7d46486";
 
 export default node;

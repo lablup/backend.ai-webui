@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0ec5ad38386ee06e7582752b172be3bf>>
+ * @generated SignedSource<<8f3d9ac5d90defc06fddd1b1313066d6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -36,11 +36,15 @@ export type RuntimeVariantPresetValueInput = {
   value: string;
 };
 export type UpdatePresetDeploymentDefaultsInput = {
-  openToPublic?: boolean | null | undefined;
+  ingressFrontends?: ReadonlyArray<PresetIngressFrontendInput> | null | undefined;
   replicaCount?: number | null | undefined;
   revisionHistoryLimit?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
+};
+export type PresetIngressFrontendInput = {
+  ingressGatewayGroupId: string;
+  targetPort?: number | null | undefined;
 };
 export type AdminDeploymentPresetSettingPageUpdateMutation$variables = {
   id: string;
@@ -297,8 +301,26 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "openToPublic",
+                "concreteType": "PresetIngressFrontend",
+                "kind": "LinkedField",
+                "name": "ingressFrontends",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "targetPort",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "ingressGatewayGroupId",
+                    "storageKey": null
+                  }
+                ],
                 "storageKey": null
               },
               {
@@ -363,12 +385,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fbcfec001cc8f1af1eae88dfcef18c8e",
+    "cacheID": "781f7104cec62827452749f541e000d8",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminDeploymentPresetSettingPageUpdateMutation(\n  $id: UUID!\n  $input: UpdateDeploymentRevisionPresetInput!\n) {\n  updateDeploymentRevisionPreset(id: $id, input: $input) {\n    id\n    name\n    updatedAt\n    runtimeVariant {\n      id\n      name\n    }\n    image {\n      id\n      name\n      architecture\n    }\n    ...AdminDeploymentPresetSettingPageContent_preset\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_preset on DeploymentRevisionPreset {\n  id\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    name\n    id\n  }\n  clusterMode\n  clusterSize\n  imageId\n  startupCommand\n  bootstrapScript\n  environ\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelDefinition\n}\n"
+    "text": "mutation AdminDeploymentPresetSettingPageUpdateMutation(\n  $id: UUID!\n  $input: UpdateDeploymentRevisionPresetInput!\n) {\n  updateDeploymentRevisionPreset(id: $id, input: $input) {\n    id\n    name\n    updatedAt\n    runtimeVariant {\n      id\n      name\n    }\n    image {\n      id\n      name\n      architecture\n    }\n    ...AdminDeploymentPresetSettingPageContent_preset\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_preset on DeploymentRevisionPreset {\n  id\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    name\n    id\n  }\n  clusterMode\n  clusterSize\n  imageId\n  startupCommand\n  bootstrapScript\n  environ\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    ingressFrontends {\n      targetPort\n      ingressGatewayGroupId\n    }\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelDefinition\n}\n"
   }
 };
 })();

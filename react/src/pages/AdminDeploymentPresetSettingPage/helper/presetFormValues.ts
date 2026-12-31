@@ -45,8 +45,14 @@ export interface RevisionPresetSource {
   readonly deployment?: Maybe<{
     readonly name?: Maybe<string>;
     readonly managedBy?: Maybe<string>;
-    readonly openToPublic?: Maybe<boolean>;
     readonly replicaCount?: Maybe<number>;
+    readonly ingressFrontends?: Maybe<{
+      readonly items: ReadonlyArray<{
+        readonly targetPort?: Maybe<number>;
+        readonly ingressGatewayGroupId: string;
+        readonly state: string;
+      }>;
+    }>;
   }>;
 }
 
@@ -178,6 +184,16 @@ export const revisionToPresetFormValues = (
     revision.revisionNumber != null ? `-rev${revision.revisionNumber}` : '';
   const clusterMode = revision.clusterMode;
   const replicaCount = revision.deployment?.replicaCount;
+  // None, or unread, leaves the preset's value not specified.
+  const ingressFrontends = _.uniqWith(
+    (revision.deployment?.ingressFrontends?.items ?? [])
+      .filter((f) => f.state !== 'RELEASING')
+      .map((f) => ({
+        targetPort: f.targetPort ?? null,
+        ingressGatewayGroupId: f.ingressGatewayGroupId,
+      })),
+    _.isEqual,
+  );
   // A model deployment's revision also holds the variables the server adds.
   const environ =
     deploymentKindOf(revision.deployment?.managedBy) === 'model'
@@ -201,7 +217,7 @@ export const revisionToPresetFormValues = (
       value: e.value,
     })),
     resourceOpts: jsonToEntries(revision.resourceOpts),
-    openToPublic: revision.deployment?.openToPublic ?? undefined,
+    ingressFrontends: ingressFrontends.length ? ingressFrontends : undefined,
     // A deployment can be scaled to 0; the preset's Replicas field starts at 1.
     replicaCount:
       replicaCount != null && replicaCount >= 1 ? replicaCount : undefined,

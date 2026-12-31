@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<720791f0a93f123a1b97f232fd47e344>>
+ * @generated SignedSource<<ecdf5a87e66e8e35342d03741566d606>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,7 +15,10 @@ export type DeploymentPresetDetailModalFragment$data = {
   readonly clusterMode: ClusterMode;
   readonly clusterSize: number;
   readonly deploymentDefaults: {
-    readonly openToPublic: boolean | null | undefined;
+    readonly ingressFrontends: ReadonlyArray<{
+      readonly ingressGatewayGroupId: string;
+      readonly targetPort: number | null | undefined;
+    }> | null | undefined;
     readonly replicaCount: number;
     readonly revisionHistoryLimit: number | null | undefined;
     readonly strategy: string;
@@ -171,8 +174,26 @@ return {
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "openToPublic",
+          "concreteType": "PresetIngressFrontend",
+          "kind": "LinkedField",
+          "name": "ingressFrontends",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "targetPort",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "ingressGatewayGroupId",
+              "storageKey": null
+            }
+          ],
           "storageKey": null
         },
         {
@@ -212,6 +233,6 @@ return {
 };
 })();
 
-(node as any).hash = "946762de6e22b4813584e5102ef3aa57";
+(node as any).hash = "ac2befff6a98395419421808edf550a9";
 
 export default node;

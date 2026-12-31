@@ -22,6 +22,21 @@ const PARAM_ID = '22222222-3333-4444-8555-666666666666';
 const OTHER_PARAM_ID = '33333333-4444-4555-8666-777777777777';
 const UNREAD_PARAM_ID = '44444444-5555-4666-8777-888888888888';
 
+const PARTNER_ID = '55555555-6666-4777-8888-999999999999';
+const OPEN_ID = '66666666-7777-4888-9999-aaaaaaaaaaaa';
+const GROUPS = [
+  {
+    id: 'g1',
+    entityId: PARTNER_ID,
+    name: 'partner-auth',
+    purpose: 'AUTHENTICATED',
+  },
+  { id: 'g2', entityId: OPEN_ID, name: 'open', purpose: 'PUBLIC' },
+];
+
+// jsdom has no layout; the open group list scrolls to its active option.
+Element.prototype.scrollIntoView = vi.fn();
+
 const slotLoading = vi.hoisted(() => {
   const listeners = new Set<() => void>();
   const store = {
@@ -79,6 +94,10 @@ interface Options {
   defaultValue?: string | null;
   /** `false` leaves the preset definitions unread. */
   definitions?: 'loaded' | 'loading' | 'failed';
+  ingressFrontends?: Array<{
+    targetPort: number | null;
+    ingressGatewayGroupId: string;
+  }> | null;
 }
 
 const renderPage = ({
@@ -87,6 +106,7 @@ const renderPage = ({
   presetValues = [{ runtimeVariantPresetId: PARAM_ID, value: '2' }],
   definitions = 'loaded',
   defaultValue = null,
+  ingressFrontends = null,
 }: Options = {}) => {
   const environment = createMockEnvironment();
   const inputs: Array<Record<string, any>> = [];
@@ -121,7 +141,7 @@ const renderPage = ({
         ],
         presetValues,
         deploymentDefaults: {
-          openToPublic: false,
+          ingressFrontends,
           replicaCount: 1,
           revisionHistoryLimit: 10,
           strategy: null,
@@ -151,6 +171,7 @@ const renderPage = ({
         },
       }),
       Query: () => ({
+        adminIngressGatewayGroups: { totalCount: 2, items: GROUPS },
         adminRuntimeVariants: {
           items: [
             {
@@ -174,7 +195,7 @@ const renderPage = ({
       }),
     });
   };
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 40; i++) {
     environment.mock.queueOperationResolver((operation) => {
       // Leaves the request pending.
       if (
@@ -370,4 +391,88 @@ describe('AdminDeploymentPresetSettingPage save', () => {
       expect((await save(inputs)).presetValues).toBeNull();
     },
   );
+
+  const toggleGroup = async (name: RegExp) => {
+    const trigger = await screen.findByRole('combobox', {
+      name: 'ingressGatewayGroup.IngressGatewayGroup',
+      hidden: true,
+    });
+    if (trigger.getAttribute('aria-expanded') !== 'true') {
+      await userEvent.click(trigger, { pointerEventsCheck: 0 });
+    }
+    await userEvent.click(
+      await screen.findByRole('option', { name, hidden: true }),
+      { pointerEventsCheck: 0 },
+    );
+  };
+  const partner = { targetPort: 8000, ingressGatewayGroupId: PARTNER_ID };
+
+  it('leaves the groups out when they did not change', async () => {
+    const inputs = renderPage({ ingressFrontends: [partner] });
+    await userEvent.type(
+      await screen.findByRole('textbox', {
+        name: 'adminDeploymentPreset.Description',
+        hidden: true,
+      }),
+      ' after',
+      { pointerEventsCheck: 0 },
+    );
+
+    expect((await save(inputs)).deploymentDefaults).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  it('keeps the stored port when a public group is added', async () => {
+    const inputs = renderPage({ ingressFrontends: [partner] });
+    await toggleGroup(/open/);
+
+    expect(
+      await screen.findByText('appAddress.PublicNotice'),
+    ).toBeInTheDocument();
+    expect((await save(inputs)).deploymentDefaults.ingressFrontends).toEqual([
+      partner,
+      { targetPort: null, ingressGatewayGroupId: OPEN_ID },
+    ]);
+  });
+
+  it('shows the saved public group as selected', async () => {
+    renderPage({
+      ingressFrontends: [{ targetPort: null, ingressGatewayGroupId: OPEN_ID }],
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('combobox', {
+          name: 'ingressGatewayGroup.IngressGatewayGroup',
+          hidden: true,
+        }),
+      ).toHaveTextContent('open'),
+    );
+    expect(screen.getByText('appAddress.PublicNotice')).toBeInTheDocument();
+  });
+
+  it('sends null when every group is removed', async () => {
+    const inputs = renderPage({ ingressFrontends: [partner] });
+    await toggleGroup(/partner-auth/);
+
+    expect(
+      await screen.findByText('adminDeploymentPreset.IngressFrontendsNotSet'),
+    ).toBeInTheDocument();
+    expect((await save(inputs)).deploymentDefaults.ingressFrontends).toBeNull();
+  });
+
+  it('keeps a preset that makes no address', async () => {
+    const inputs = renderPage({ ingressFrontends: [] });
+
+    expect(
+      await screen.findByText('adminDeploymentPreset.IngressFrontendsNone'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('ingressGatewayGroup.NoAddress'),
+    ).toBeInTheDocument();
+    expect((await save(inputs)).deploymentDefaults).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
 });

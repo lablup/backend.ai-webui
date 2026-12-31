@@ -31,6 +31,10 @@ const REFUSALS = [
     /an ingress gateway of the ingress gateway group remains/,
     'ingressGatewayGroup.DeleteHasIngressGateway',
   ],
+  [
+    /deployment revision preset lists the ingress gateway group/,
+    'ingressGatewayGroup.DeleteListedByPreset',
+  ],
 ] as const;
 
 interface IngressGatewayGroupDeleteModalProps extends Omit<

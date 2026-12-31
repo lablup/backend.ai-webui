@@ -411,6 +411,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
       <Suspense fallback={null}>
         <DeploymentPresetDetailModal
           open={!!presetDetailId}
+          projectId={project.id}
           presetFrgmt={
             presetDetailId
               ? availablePresets.find((p) => p.entityId === presetDetailId)

@@ -193,6 +193,11 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
         ) {
           deploymentRevisionPreset(id: $id) @skip(if: $skip) {
             id
+            deploymentDefaults {
+              ingressFrontends {
+                ingressGatewayGroupId
+              }
+            }
             ...AdminDeploymentPresetSettingPageContent_preset
           }
         }
@@ -524,7 +529,18 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
           runtimeVariantPresetId: entry.presetId,
           value: entry.value,
         })) ?? null;
+      const ingressFrontends = values.ingressFrontends?.length
+        ? values.ingressFrontends
+        : null;
       if (mode === 'edit' && presetId) {
+        // Left out unless the groups changed, so the saved value stays as it is.
+        const isGroupListChanged =
+          _.xor(
+            presetFrgmt?.deploymentDefaults.ingressFrontends?.map(
+              (f) => f.ingressGatewayGroupId,
+            ),
+            values.ingressFrontends?.map((f) => f.ingressGatewayGroupId),
+          ).length > 0;
         await commitUpdate({
           id: presetId,
           input: {
@@ -558,7 +574,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             // An empty list clears the saved values; null keeps them.
             presetValues: presetValueInputs,
             deploymentDefaults: {
-              openToPublic: values.openToPublic ?? null,
+              ...(isGroupListChanged ? { ingressFrontends } : {}),
               replicaCount: values.replicaCount ?? null,
               revisionHistoryLimit: values.revisionHistoryLimit ?? null,
             },
@@ -595,7 +611,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             ),
             presetValues: presetValueInputs?.length ? presetValueInputs : null,
             deploymentDefaults: {
-              openToPublic: values.openToPublic ?? null,
+              ingressFrontends,
               replicaCount: values.replicaCount!,
               revisionHistoryLimit: values.revisionHistoryLimit ?? null,
             },

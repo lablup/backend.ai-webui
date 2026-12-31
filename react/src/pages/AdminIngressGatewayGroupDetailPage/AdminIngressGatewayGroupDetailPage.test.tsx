@@ -340,6 +340,10 @@ describe('AdminIngressGatewayGroupDetailPage', () => {
       'an ingress gateway of the ingress gateway group remains',
       'ingressGatewayGroup.DeleteHasIngressGateway',
     ],
+    [
+      'a deployment revision preset lists the ingress gateway group',
+      'ingressGatewayGroup.DeleteListedByPreset',
+    ],
   ])('shows the reason of the refusal "%s"', async (refusal, reason) => {
     const user = userEvent.setup();
     const page = await renderPage({ addresses: 0 });

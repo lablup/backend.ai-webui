@@ -38,8 +38,14 @@ const revision: RevisionPresetSource = {
   deployment: {
     name: 'my llm',
     managedBy: 'MODEL_DEPLOYMENT',
-    openToPublic: true,
     replicaCount: 2,
+    ingressFrontends: {
+      items: [
+        { targetPort: 8000, ingressGatewayGroupId: 'a', state: 'APPLIED' },
+        { targetPort: null, ingressGatewayGroupId: 'b', state: 'PENDING' },
+        { targetPort: 9000, ingressGatewayGroupId: 'c', state: 'RELEASING' },
+      ],
+    },
   },
 };
 
@@ -140,10 +146,23 @@ describe('revisionToPresetFormValues', () => {
       mem: '16g',
       environ: [{ variable: 'HF_TOKEN', value: 'secret' }],
       resourceOpts: [{ name: 'shmem', value: '1g' }],
-      openToPublic: true,
+      ingressFrontends: [
+        { targetPort: 8000, ingressGatewayGroupId: 'a' },
+        { targetPort: null, ingressGatewayGroupId: 'b' },
+      ],
       replicaCount: 2,
     });
   });
+
+  it.each([null, { items: [] }])(
+    'leaves the groups not specified when the addresses are %o',
+    (ingressFrontends) => {
+      expect(
+        revisionToPresetFormValues({ deployment: { ingressFrontends } }, slots)
+          .ingressFrontends,
+      ).toBeUndefined();
+    },
+  );
 
   it('gives back the bytes of the revision when saved', () => {
     const stored = [

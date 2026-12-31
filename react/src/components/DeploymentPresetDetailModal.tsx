@@ -8,6 +8,7 @@ import {
   parseModelDefinition,
 } from '../helper/deploymentRevisionJson';
 import type { ResourceAllocationFormValue } from '../types/resourceAllocation';
+import { ProjectPresetIngressFrontends } from './PresetIngressFrontends';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import { Heading } from '@lablup/ui-common/Heading';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -19,10 +20,11 @@ import {
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
+  BAISkeleton,
   BAIText,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -38,11 +40,13 @@ interface DeploymentPresetDetailModalProps extends BAIModalProps {
    * already in the local list.
    */
   presetFrgmt: DeploymentPresetDetailModalFragment$key | null | undefined;
+  /** The project of the screen, whose usable groups name the preset's. */
+  projectId: string | null | undefined;
 }
 
 const DeploymentPresetDetailModal: React.FC<
   DeploymentPresetDetailModalProps
-> = ({ presetFrgmt, ...modalProps }) => {
+> = ({ presetFrgmt, projectId, ...modalProps }) => {
   'use memo';
 
   const { t } = useTranslation();
@@ -72,7 +76,10 @@ const DeploymentPresetDetailModal: React.FC<
           quantity
         }
         deploymentDefaults {
-          openToPublic
+          ingressFrontends {
+            targetPort
+            ingressGatewayGroupId
+          }
           replicaCount
           revisionHistoryLimit
           strategy
@@ -209,12 +216,15 @@ const DeploymentPresetDetailModal: React.FC<
               <MetadataListItem label={t('adminDeploymentPreset.Strategy')}>
                 {preset.deploymentDefaults.strategy}
               </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.OpenToPublic')}>
-                {preset.deploymentDefaults.openToPublic != null
-                  ? preset.deploymentDefaults.openToPublic
-                    ? t('button.Yes')
-                    : t('button.No')
-                  : '-'}
+              <MetadataListItem
+                label={t('ingressGatewayGroup.IngressGatewayGroup')}
+              >
+                <Suspense fallback={<BAISkeleton variant="input" />}>
+                  <ProjectPresetIngressFrontends
+                    projectId={projectId}
+                    frontends={preset.deploymentDefaults.ingressFrontends}
+                  />
+                </Suspense>
               </MetadataListItem>
             </BAIMetadataList>
           </BAICard>

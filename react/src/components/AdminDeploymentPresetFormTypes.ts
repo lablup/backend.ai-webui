@@ -111,7 +111,11 @@ export type AdminDeploymentPresetFormValue = {
   resourceSlots?: Array<{ resourceType: string; quantity: string }>;
   resourceOpts?: Array<{ name: string; value: string }>;
   modelDefinition?: ModelDefinitionFormValue;
-  openToPublic?: boolean;
+  /** As saved: `null` is not specified, an empty list is no address. */
+  ingressFrontends?: Array<{
+    targetPort: number | null;
+    ingressGatewayGroupId: string;
+  }> | null;
   replicaCount?: number;
   revisionHistoryLimit?: number;
   /**
