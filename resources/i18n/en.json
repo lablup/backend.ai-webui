@@ -702,6 +702,7 @@
     "DeleteDeploymentsAsWell": "Delete created deployments as well?",
     "DeleteKeypair": "Delete Keypair",
     "DeleteSharedVirtualFolders": "Delete shared virtual folders as well?",
+    "DeleteSharedVirtualFoldersHint": "If unchecked, folders shared with other users move to your account instead of being deleted.",
     "Deleted": "Deleted",
     "DescActiveUser": "Active user?",
     "DescRequirePasswordChange": "Password change required",

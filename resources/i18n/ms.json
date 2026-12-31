@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "Padam juga penggunaan yang dibuat?",
     "DeleteKeypair": "Padamkan Keypair",
     "DeleteSharedVirtualFolders": "Padam folder maya yang dikongsi juga?",
+    "DeleteSharedVirtualFoldersHint": "Jika tidak ditandakan, folder yang dikongsi dengan pengguna lain tidak dipadam, tetapi dipindahkan ke akaun anda.",
     "Deleted": "Dipadam",
     "DescActiveUser": "Pengguna aktif?",
     "DescRequirePasswordChange": "Penukaran kata laluan diperlukan",

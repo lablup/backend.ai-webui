@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "是否也刪除已建立的部署？",
     "DeleteKeypair": "刪除密鑰對",
     "DeleteSharedVirtualFolders": "也要刪除已共用的虛擬資料夾嗎？",
+    "DeleteSharedVirtualFoldersHint": "如果不勾選，與其他使用者共用的資料夾不會被刪除，而是轉移到您的帳戶。",
     "Deleted": "刪除",
     "DescActiveUser": "活躍用戶？",
     "DescRequirePasswordChange": "需要更改密碼",

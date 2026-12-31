@@ -15,6 +15,7 @@ import {
   filterOutNullAndUndefined,
   useBAILogger,
   BAICheckboxInput,
+  BAIText,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
@@ -77,7 +78,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   // per BAIDeleteConfirmModal's own PILOT-DECISION 1, a form STATE
   // ENGINE is only warranted when there's something to validate. Plain state
   // is the whole mechanism here too.
-  const [purgeSharedVfolders, setPurgeSharedVfolders] = useState(false);
+  const [deleteSharedFolders, setDeleteSharedFolders] = useState(false);
   const [deleteModelServices, setDeleteModelServices] = useState(false);
   // Per-user failures of the last request; `total` is what the request
   // carried, kept apart from the selection the parent clears on success.
@@ -109,6 +110,9 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   const handleAction = () => {
     return new Promise<void>((resolve, reject) => {
       setIsPending(true);
+      // Despite its name, the manager's `purgeSharedVfolders: true` migrates the
+      // shared folders to the requesting admin; `false` deletes them.
+      const purgeSharedVfolders = !deleteSharedFolders;
       // checked = delete endpoints (don't delegate), unchecked = delegate ownership
       const delegateEndpointOwnership = !deleteModelServices;
 
@@ -214,11 +218,14 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
         extraContent={
           <VStack gap={1} align="stretch">
             <BAICheckboxInput
-              value={purgeSharedVfolders}
-              onChange={setPurgeSharedVfolders}
+              value={deleteSharedFolders}
+              onChange={setDeleteSharedFolders}
             >
               {t('credential.DeleteSharedVirtualFolders')}
             </BAICheckboxInput>
+            <BAIText type="secondary">
+              {t('credential.DeleteSharedVirtualFoldersHint')}
+            </BAIText>
             <BAICheckboxInput
               value={deleteModelServices}
               onChange={setDeleteModelServices}

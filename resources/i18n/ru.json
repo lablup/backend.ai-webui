@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "Удалить также созданные развёртывания?",
     "DeleteKeypair": "Удалить пару ключей",
     "DeleteSharedVirtualFolders": "Удалить также общие виртуальные папки?",
+    "DeleteSharedVirtualFoldersHint": "Если флажок не установлен, папки, к которым предоставлен доступ другим пользователям, не удаляются, а переносятся в вашу учётную запись.",
     "Deleted": "Удален",
     "DescActiveUser": "Активный пользователь?",
     "DescRequirePasswordChange": "Требуется смена пароля",

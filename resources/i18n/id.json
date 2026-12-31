@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "Hapus juga penerapan yang dibuat?",
     "DeleteKeypair": "Hapus Pasangan Kunci",
     "DeleteSharedVirtualFolders": "Hapus juga folder virtual yang dibagikan?",
+    "DeleteSharedVirtualFoldersHint": "Jika tidak dicentang, folder yang dibagikan dengan pengguna lain tidak dihapus, tetapi dipindahkan ke akun Anda.",
     "Deleted": "Dihapus",
     "DescActiveUser": "Pengguna aktif?",
     "DescRequirePasswordChange": "Perubahan kata sandi diperlukan",

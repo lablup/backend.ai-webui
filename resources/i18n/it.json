@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "Eliminare anche le distribuzioni create?",
     "DeleteKeypair": "Elimina coppia di chiavi",
     "DeleteSharedVirtualFolders": "Eliminare anche le cartelle virtuali condivise?",
+    "DeleteSharedVirtualFoldersHint": "Se non selezionata, le cartelle condivise con altri utenti non vengono eliminate, ma trasferite al tuo account.",
     "Deleted": "Cancellato",
     "DescActiveUser": "Utente attivo?",
     "DescRequirePasswordChange": "Cambio password richiesto",

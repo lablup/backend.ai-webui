@@ -313,3 +313,60 @@ describe('PurgeUsersModal (FR-4008)', () => {
     await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
   });
 });
+
+// The manager's `purgeSharedVfolders: true` keeps the shared folders by moving
+// them to the admin, so both options are sent as the inverse of their checkbox.
+describe('PurgeUsersModal (#12513)', () => {
+  const submittedOptions = async (
+    environment: ReturnType<typeof createMockEnvironment>,
+  ) => {
+    await waitFor(() => {
+      expect(environment.mock.getAllOperations()).toHaveLength(1);
+    });
+    return environment.mock.getMostRecentOperation().request.variables.input
+      .options;
+  };
+
+  it('keeps shared folders and deployments when both options stay unchecked', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal();
+    expect(
+      screen.getByText('credential.DeleteSharedVirtualFoldersHint'),
+    ).toBeInTheDocument();
+
+    await confirmAndSubmit(user);
+
+    expect(await submittedOptions(environment)).toEqual({
+      purgeSharedVfolders: true,
+      delegateEndpointOwnership: true,
+    });
+  });
+
+  it('deletes only the shared folders when only that option is checked', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal();
+    const [sharedFolders] = optionCheckboxes();
+    await user.click(sharedFolders);
+
+    await confirmAndSubmit(user);
+
+    expect(await submittedOptions(environment)).toEqual({
+      purgeSharedVfolders: false,
+      delegateEndpointOwnership: true,
+    });
+  });
+
+  it('deletes only the deployments when only that option is checked', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal();
+    const [, deployments] = optionCheckboxes();
+    await user.click(deployments);
+
+    await confirmAndSubmit(user);
+
+    expect(await submittedOptions(environment)).toEqual({
+      purgeSharedVfolders: true,
+      delegateEndpointOwnership: false,
+    });
+  });
+});

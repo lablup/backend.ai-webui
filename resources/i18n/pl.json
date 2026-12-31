@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "Usunąć również utworzone wdrożenia?",
     "DeleteKeypair": "Usuń parę kluczy",
     "DeleteSharedVirtualFolders": "Usunąć również współdzielone wirtualne foldery?",
+    "DeleteSharedVirtualFoldersHint": "Jeśli nie zaznaczono, foldery udostępnione innym użytkownikom nie zostaną usunięte, lecz przeniesione na Twoje konto.",
     "Deleted": "Usunięte",
     "DescActiveUser": "Aktywny użytkownik?",
     "DescRequirePasswordChange": "Wymagana zmiana hasła",

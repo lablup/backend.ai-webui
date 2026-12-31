@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "Eliminar também as implementações criadas?",
     "DeleteKeypair": "Excluir par de chaves",
     "DeleteSharedVirtualFolders": "Excluir também pastas virtuais compartilhadas?",
+    "DeleteSharedVirtualFoldersHint": "Se não estiver marcada, as pastas partilhadas com outros utilizadores não são excluídas, mas transferidas para a sua conta.",
     "Deleted": "Excluído",
     "DescActiveUser": "Usuário ativo?",
     "DescRequirePasswordChange": "Alteração de senha necessária",

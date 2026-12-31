@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "Oluşturulan dağıtımlar da silinsin mi?",
     "DeleteKeypair": "Anahtar Çiftini Sil",
     "DeleteSharedVirtualFolders": "Paylaşılan sanal klasörler de silinsin mi?",
+    "DeleteSharedVirtualFoldersHint": "İşaretlenmezse diğer kullanıcılarla paylaşılan klasörler silinmez, hesabınıza taşınır.",
     "Deleted": "Silinmiş",
     "DescActiveUser": "Aktif kullanıcı?",
     "DescRequirePasswordChange": "Şifre değişikliği gerekli",

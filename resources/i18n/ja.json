@@ -715,6 +715,7 @@
     "DeleteDeploymentsAsWell": "作成されたデプロイも削除しますか？",
     "DeleteKeypair": "キーペアの削除",
     "DeleteSharedVirtualFolders": "共有された仮想フォルダも削除しますか？",
+    "DeleteSharedVirtualFoldersHint": "チェックしない場合、他のユーザーと共有されているフォルダは削除されず、自分のアカウントに移動します。",
     "Deleted": "削除されました",
     "DescActiveUser": "アクティブユーザー？",
     "DescRequirePasswordChange": "パスワードの変更が必要です",
