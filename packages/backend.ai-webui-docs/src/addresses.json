@@ -409,7 +409,8 @@
     {"headings":{"en":"admin-troubleshooting-guide","ko":"관리자-문제-해결-가이드","ja":"管理者向けトラブルシューティングガイド","th":"คมอการแกไขปญหาสำหรบผดแลระบบ"}},
     {"headings":{"en":"users-cannot-launch-apps-like-jupyter-notebook","ko":"사용자가-jupyter-notebook-등의-앱을-띄울-수-없는-경우","ja":"ユーザーは-jupyter-notebook-のようなアプリを起動できません","th":"ผใชไมสามารถเรมใชงานแอปพลเคชนเชน-jupyter-notebook-ได"}},
     {"headings":{"en":"indicated-resources-do-not-match-with-actual-allocation","ko":"표시되는-자원-양이-실제-할당된-양과-다릅니다","ja":"指定されたリソースが実際の割り当てと一致しません","th":"ทรพยากรทระบไมตรงกบการจดสรรจรง"}},
-    {"headings":{"en":"image-is-not-displayed-after-it-is-pushed-to-a-docker-registry","ko":"도커-레지스트리에-이미지-등록-후-세션-생성-환경에-이미지가-보이지-않을-때","ja":"dockerレジストリにプッシュされた後イメージが表示されません","th":"ภาพไมแสดงหลงจากทถกนำขนไปยง-docker-registry"}}
+    {"headings":{"en":"image-is-not-displayed-after-it-is-pushed-to-a-docker-registry","ko":"도커-레지스트리에-이미지-등록-후-세션-생성-환경에-이미지가-보이지-않을-때","ja":"dockerレジストリにプッシュされた後イメージが表示されません","th":"ภาพไมแสดงหลงจากทถกนำขนไปยง-docker-registry"}},
+    {"id":"refresh-failure-notice","headings":{"en":"a-notice-says-that-some-of-the-content-couldnt-be-refreshed","ko":"일부-내용을-새로-고치지-못했다는-알림이-표시됩니다","ja":"一部の内容を更新できなかったという通知が表示されます","th":"มการแจงเตอนวารเฟรชเนอหาบางสวนไมสำเรจ"}}
   ],
   "appendix": [
     {"id":"gpu-virtualization-and-fractional-gpu-allocation","headings":{"en":"gpu-virtualization-and-fractional-gpu-allocation","ko":"gpu-가상화-및-분할-gpu-할당","ja":"gpu仮想化およびフラクショナルgpu割り当て","th":"การใช-gpu-เสมอนและการจดสรร-gpu-แบบเศษสวน"}},

@@ -5,7 +5,7 @@
 import { AssignRoleModalBulkAssignMutation } from '../../../__generated__/AssignRoleModalBulkAssignMutation.graphql';
 import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
-import { reasonMessage } from '../../../helper/mutationError';
+import { reasonMessage } from '../helper/mutationError';
 import { isAlreadyAssignedFailure } from '../helper/roleAssignment';
 import {
   BAIAdminUserV2Select,

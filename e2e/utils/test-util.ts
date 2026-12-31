@@ -1515,9 +1515,9 @@ export async function createSession(page: Page, sessionName: string) {
   await page.getByRole('button', { name: 'Skip to review' }).click();
 
   await page.locator('button').filter({ hasText: 'Launch' }).click();
-  await expect(page.locator('.ant-modal-confirm-title')).toHaveText(
-    'No storage folder is mounted',
-  );
+  await expect(
+    page.getByRole('dialog', { name: 'No storage folder is mounted' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Start' }).click();
 
   // Wait for App dialog and close it

@@ -27,9 +27,9 @@ import * as _ from 'lodash-es';
 import { parseAsString, useQueryState } from 'nuqs';
 import {
   useDeferredValue,
-  useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -47,6 +47,16 @@ export const UserSessionsMetricsQuery = graphql`
     }
   }
 `;
+
+const WIDE_VIEWPORT_QUERY = '(min-width: 2161px)';
+
+const subscribeToWideViewport = (onChange: () => void) => {
+  const mediaQuery = window.matchMedia(WIDE_VIEWPORT_QUERY);
+  mediaQuery.addEventListener('change', onChange);
+  return () => mediaQuery.removeEventListener('change', onChange);
+};
+
+const getIsWideViewport = () => window.matchMedia(WIDE_VIEWPORT_QUERY).matches;
 
 interface UserSessionsMetricsProps {
   queryRef: PreloadedQuery<UserSessionsMetricsQueryType>;
@@ -130,16 +140,11 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
     return [...cpuUtil, ...memory, ...sortedAccelMetrics, ...sortedRest];
   }, [container_utilization_metric_metadata?.metric_names]);
 
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  // Not Astryx `useMediaQuery`: it reports `false` on the first render (ADR 0020 R3).
+  const isWideViewport = useSyncExternalStore(
+    subscribeToWideViewport,
+    getIsWideViewport,
+  );
 
   const [localStorageBoardItems, setLocalStorageBoardItems] =
     useBAISettingUserState('session_metrics_board_items');
@@ -160,7 +165,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
       _.map(sortedMetricMetadata, (metric) => ({
         id: metric,
         rowSpan: 3,
-        columnSpan: windowWidth > 2160 ? 3 : 2,
+        columnSpan: isWideViewport ? 3 : 2,
         data: {
           content: (
             <SessionMetricGraph
@@ -184,7 +189,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
       endDate,
       usageFetchKey,
       dayDiff,
-      windowWidth,
+      isWideViewport,
       userId,
       tooltip,
     ],
