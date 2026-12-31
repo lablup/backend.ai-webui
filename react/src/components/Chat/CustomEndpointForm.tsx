@@ -15,7 +15,7 @@ import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { LinkIcon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type CustomEndpointFormValues = {
@@ -63,27 +63,39 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
 
   const isBusy = !!loading || isProbing;
 
-  // The key last filled in or sent, and the server it belongs to.
-  const sentKeyRef = useRef(
-    apiKey
-      ? { key: apiKey, origin: getCustomEndpointOrigin(baseURL) }
-      : undefined,
+  // Keys filled in or sent since the field was last empty, with their server.
+  const keysRef = useRef<Map<string, { origin?: string; isFilled: boolean }>>(
+    new Map(),
   );
+  // The Form below is remounted by `baseURL` and holds the given key again.
+  const rememberFilledKey = useEffectEvent(() => {
+    keysRef.current = new Map(
+      apiKey
+        ? [
+            [
+              apiKey,
+              { origin: getCustomEndpointOrigin(baseURL), isFilled: true },
+            ],
+          ]
+        : [],
+    );
+  });
+  useEffect(() => {
+    rememberFilledKey();
+  }, [baseURL]);
+  const emptyKey = () => {
+    keysRef.current.clear();
+    formRef.current?.setFieldsValue({ apiKey: '' });
+  };
+  const keyInField = () =>
+    keysRef.current.get(formRef.current?.getFieldValue('apiKey')?.trim() ?? '');
   // Run on a complete address only: a half-typed one names other servers.
   const clearKeyOfOtherServer = () => {
-    const sent = sentKeyRef.current;
+    const known = keyInField();
     const origin = getCustomEndpointOrigin(
       formRef.current?.getFieldValue('baseURL'),
     );
-    if (
-      sent &&
-      origin &&
-      origin !== sent.origin &&
-      formRef.current?.getFieldValue('apiKey')?.trim() === sent.key
-    ) {
-      sentKeyRef.current = undefined;
-      formRef.current?.setFieldsValue({ apiKey: '' });
-    }
+    if (known && origin && origin !== known.origin) emptyKey();
   };
 
   const connect = async (values: CustomEndpointFormValues) => {
@@ -91,11 +103,11 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
     const key = values.apiKey?.trim() || undefined;
     setIsProbing(true);
     setFailure(undefined);
-    if (key) {
-      sentKeyRef.current = {
-        key,
+    if (key && !keysRef.current.has(key)) {
+      keysRef.current.set(key, {
         origin: getCustomEndpointOrigin(normalized),
-      };
+        isFilled: false,
+      });
     }
     try {
       const result = await fetchOpenAIModels(normalized, key);
@@ -202,18 +214,12 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
         onValuesChange={(changed) => {
           // An emptied field holds no key; the same text typed again is a new one.
-          if ('apiKey' in changed && !changed.apiKey) {
-            sentKeyRef.current = undefined;
-          }
-          // Its retry button would put the failed address back under a newer key.
-          if ('baseURL' in changed) setFailure(undefined);
-          // The filled key belongs to the saved address; a typed one stays.
-          if (
-            'baseURL' in changed &&
-            !formRef.current?.isFieldTouched('apiKey')
-          ) {
-            sentKeyRef.current = undefined;
-            formRef.current?.setFieldsValue({ apiKey: '' });
+          if ('apiKey' in changed && !changed.apiKey) keysRef.current.clear();
+          if ('baseURL' in changed) {
+            // Its retry button would put the failed address back under a newer key.
+            setFailure(undefined);
+            // A filled key belongs to the saved address; a typed one stays.
+            if (keyInField()?.isFilled) emptyKey();
           }
         }}
       >

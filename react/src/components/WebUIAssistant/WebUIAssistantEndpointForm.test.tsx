@@ -220,4 +220,59 @@ describe('WebUIAssistantEndpointForm', () => {
       }),
     ).not.toBeInTheDocument();
   });
+
+  it('empties a tried key brought back by editing after another attempt', async () => {
+    renderForm({ baseURL: `${A}/v1`, apiKey: 'key-of-a' });
+    typeKey('key-of-ax');
+    typeURL(`${B}/v1`);
+    await connect();
+    await waitForFailure();
+
+    typeKey('key-of-a');
+    await connect();
+
+    await waitForRequests(2);
+    expect(sent()[1]).toEqual([`${B}/v1/models`, '']);
+  });
+
+  // A failed save moves the saved address and back, which remounts the Form.
+  const remount = (view: ReturnType<typeof renderForm>) => {
+    for (const baseURL of [`${A}/v1`, undefined]) {
+      view.rerender(
+        <WebUIAssistantEndpointForm
+          ref={formHandle}
+          baseURL={baseURL}
+          onSubmit={() => {}}
+        />,
+      );
+    }
+  };
+
+  it('keeps a typed key for another path after the form remounts', async () => {
+    const view = renderForm();
+    typeURL(`${A}/v1`);
+    typeKey('key-of-a');
+    await connect();
+
+    remount(view);
+    typeURL(`${A}/openai/v1`);
+    await connect();
+
+    await waitForRequests(2);
+    expect(sent()[1]).toEqual([`${A}/openai/v1/models`, 'Bearer key-of-a']);
+  });
+
+  it('empties a tried key for another server after the form remounts', async () => {
+    const view = renderForm();
+    typeURL(`${A}/v1`);
+    typeKey('key-of-a');
+    await connect();
+
+    remount(view);
+    typeURL(`${B}/v1`);
+    await connect();
+
+    await waitForRequests(2);
+    expect(sent()[1]).toEqual([`${B}/v1/models`, '']);
+  });
 });

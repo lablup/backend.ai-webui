@@ -215,4 +215,34 @@ describe('CustomEndpointForm', () => {
       }),
     ).not.toBeInTheDocument();
   });
+
+  it('empties a tried key brought back by editing after another attempt', async () => {
+    renderForm({ baseURL: `${A}/v1`, apiKey: 'key-of-a' });
+    typeKey('key-of-ax');
+    typeURL(`${B}/v1`);
+    await connect();
+    await waitForFailure();
+
+    typeKey('key-of-a');
+    await connect();
+
+    await waitForRequests(2);
+    expect(sent()[1]).toEqual([`${B}/v1/models`, '']);
+  });
+
+  // The chat switched to another connection while the form was open.
+  it('forgets the tried key when the form starts over', async () => {
+    const view = renderForm({ baseURL: `${A}/v1` });
+    typeKey('shared-key');
+    await connect();
+    await waitForFailure();
+
+    view.rerender(<CustomEndpointForm onSubmit={() => {}} />);
+    typeKey('shared-key');
+    typeURL(`${B}/v1`);
+    await connect();
+
+    await waitForRequests(2);
+    expect(sent()[1]).toEqual([`${B}/v1/models`, 'Bearer shared-key']);
+  });
 });

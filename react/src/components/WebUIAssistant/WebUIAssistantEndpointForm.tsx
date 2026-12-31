@@ -69,25 +69,30 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
     baseURL: string;
   }>();
 
-  // The key last filled in or sent, and the server it belongs to.
-  const sentKeyRef = useRef(
-    apiKey
-      ? { key: apiKey, origin: getCustomEndpointOrigin(baseURL) }
-      : undefined,
+  // Keys filled in or sent since the field was last empty, with their server.
+  const keysRef = useRef<Map<string, { origin?: string; isFilled: boolean }>>(
+    new Map(
+      apiKey
+        ? [
+            [
+              apiKey,
+              { origin: getCustomEndpointOrigin(baseURL), isFilled: true },
+            ],
+          ]
+        : [],
+    ),
   );
+  const emptyKey = () => {
+    keysRef.current.clear();
+    form.setFieldsValue({ apiKey: '' });
+  };
+  const keyInField = () =>
+    keysRef.current.get(form.getFieldValue('apiKey')?.trim() ?? '');
   // Run on a complete address only: a half-typed one names other servers.
   const clearKeyOfOtherServer = () => {
-    const sent = sentKeyRef.current;
+    const known = keyInField();
     const origin = getCustomEndpointOrigin(form.getFieldValue('baseURL'));
-    if (
-      sent &&
-      origin &&
-      origin !== sent.origin &&
-      form.getFieldValue('apiKey')?.trim() === sent.key
-    ) {
-      sentKeyRef.current = undefined;
-      form.setFieldsValue({ apiKey: '' });
-    }
+    if (known && origin && origin !== known.origin) emptyKey();
   };
 
   const connect = async (values: WebUIAssistantEndpointFormValues) => {
@@ -95,11 +100,11 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
     const key = values.apiKey?.trim() || undefined;
     setIsBusy(true);
     setFailure(undefined);
-    if (key) {
-      sentKeyRef.current = {
-        key,
+    if (key && !keysRef.current.has(key)) {
+      keysRef.current.set(key, {
         origin: getCustomEndpointOrigin(normalized),
-      };
+        isFilled: false,
+      });
     }
     try {
       const result = await fetchOpenAIModels(normalized, key);
@@ -198,15 +203,12 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
         onValuesChange={(changed) => {
           // An emptied field holds no key; the same text typed again is a new one.
-          if ('apiKey' in changed && !changed.apiKey) {
-            sentKeyRef.current = undefined;
-          }
-          // Its retry button would put the failed address back under a newer key.
-          if ('baseURL' in changed) setFailure(undefined);
-          // The filled key belongs to the saved address; a typed one stays.
-          if ('baseURL' in changed && !form.isFieldTouched('apiKey')) {
-            sentKeyRef.current = undefined;
-            form.setFieldsValue({ apiKey: '' });
+          if ('apiKey' in changed && !changed.apiKey) keysRef.current.clear();
+          if ('baseURL' in changed) {
+            // Its retry button would put the failed address back under a newer key.
+            setFailure(undefined);
+            // A filled key belongs to the saved address; a typed one stays.
+            if (keyInField()?.isFilled) emptyKey();
           }
         }}
       >

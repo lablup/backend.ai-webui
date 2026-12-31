@@ -130,4 +130,54 @@ describe('AgentEditorModal saved token', () => {
 
     expect((await save()).endpoint_token).toBeUndefined();
   });
+
+  it('comes back when the address is put back', async () => {
+    renderEditor(saved);
+
+    typeURL(B);
+    typeURL(A);
+
+    expect(await save()).toEqual(saved);
+  });
+
+  it('stays emptied by the user when the address is put back', async () => {
+    renderEditor(saved);
+
+    typeKey('');
+    typeURL(B);
+    typeURL(A);
+
+    expect((await save()).endpoint_token).toBeUndefined();
+  });
+
+  it('typed again for the new address stays through a corrected address', async () => {
+    renderEditor(saved);
+    typeURL(B);
+
+    typeKey('saved-token');
+    typeURL(`${B}/openai`);
+
+    expect((await save()).endpoint_token).toBe('saved-token');
+  });
+
+  it('is emptied when the input typed around it is taken back', async () => {
+    renderEditor(saved);
+
+    typeKey('saved-tokenx');
+    typeURL(B);
+    typeKey('saved-token');
+
+    expect((await save()).endpoint_token).toBeUndefined();
+  });
+
+  it('is emptied for an edited address after switching the connection', async () => {
+    renderEditor(saved);
+    typeKey('other-token');
+    await chooseBackendAI();
+    await chooseExternal();
+
+    typeURL(B);
+
+    expect((await save()).endpoint_token).toBeUndefined();
+  });
 });
