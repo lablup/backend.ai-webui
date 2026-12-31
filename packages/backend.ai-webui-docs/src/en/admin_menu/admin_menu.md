@@ -793,7 +793,7 @@ For advanced configuration, go to the Deployments page and create a new deployme
 
 <a id="runtime-variant-presets"></a>
 
-### Manage runtime parameters
+## Manage runtime parameters
 
 The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the parameters that users can add in the **Runtime Parameters** section when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
 
@@ -814,7 +814,7 @@ Above the table sit a property filter (**Name**, **Runtime**), a refresh button,
 
 **Description**, **Category**, **Display Name**, and **Modified At** are hidden by default and can be shown with the column visibility gear button (⚙) at the right of the table header.
 
-#### Create or edit a runtime parameter
+### Create or edit a runtime parameter
 
 Click **Create Parameter** above the table to open the **Create Parameter** modal, or the edit button on a row to open **Edit Parameter** with the current values pre-filled. The runtime variant of an existing parameter cannot be changed.
 
@@ -848,7 +848,7 @@ On a server that does not offer the **UI Type** field, the pairing is enforced f
 
 Click `Create` (or `Save` when editing) to store the parameter. A notification confirms that the runtime parameter has been created or updated, and the list refreshes.
 
-#### Delete a runtime parameter
+### Delete a runtime parameter
 
 Click the delete button on the parameter row. A typed-confirmation dialog appears asking you to type the parameter's name; the **Delete** button stays disabled until the typed value matches exactly.
 
@@ -2070,8 +2070,8 @@ The footer holds four actions:
 
 Superadmins can control how long Backend.AI keeps each target's data on the **Data Retention Policy** tab of
 the Maintenance page. Only targets with an enabled policy have data past its retention period cleaned up.
-The available policy targets are Logs, Login History, Reconcile History, Roles & Invitations, Deployments,
-Sessions, Usage Records, and Usage Buckets.
+The policy targets are Logs, Login History, Reconcile History, Roles & Invitations, Deployments, Sessions,
+Usage Records, Usage Buckets, and **PROJECTS**.
 
 ![](../images/admin_data_retention_policy_list.webp)
 
@@ -2079,11 +2079,12 @@ Sessions, Usage Records, and Usage Buckets.
   up a target, click **Edit** in its row, set a retention period of at least 1 day, and turn on **Enabled**.
 - **Create Policy**: Needed only for a target whose policy was deleted, because each target can have only one
   policy. Click **Create Policy**, choose a **Policy Target**, and enter a retention period. **Enabled** is
-  already on for a new policy, so turn it off if nothing may be deleted yet.
+  already on for a new policy, so turn it off if nothing may be deleted yet. **PROJECTS** cannot be chosen
+  there, so turn that policy off instead of deleting it.
 - **Delete**: Use the delete action in the row.
 
 :::danger
-The list also has a **PROJECTS** policy, which is off at first. If you turn it on, the personal projects of
+If you turn on the **PROJECTS** policy, the personal projects of
 purged users are deleted when the retention period is over. Every folder of such a project is deleted with
 it, including the files. This also covers the shared folders that an administrator took over when the user
 was purged. The sessions and deployments created in that project are deleted too. This cannot be undone.
