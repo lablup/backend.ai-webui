@@ -63,15 +63,16 @@ export const useTabQuerySnapshot = <T extends string>(
     queryMapRef.current[currentTab] = location.search;
   }, [currentTab, location.search]);
 
+  /** The query string a tab was last left with, or the one that names it. For event handlers. */
+  const tabSearch = (key: string) =>
+    queryMapRef.current[key] ?? `?${new URLSearchParams({ tab: key })}`;
+
   const onTabChange = (key: string) => {
     // No pathname — a partial { search } resolves against the current location.
-    navigate({
-      search:
-        queryMapRef.current[key] ?? `?${new URLSearchParams({ tab: key })}`,
-    });
+    navigate({ search: tabSearch(key) });
   };
 
-  return { currentTab, onTabChange };
+  return { currentTab, onTabChange, tabSearch };
 };
 
 /**

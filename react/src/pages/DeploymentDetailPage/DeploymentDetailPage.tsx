@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentAddRevisionModalPresetCountQuery } from '../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
+import type { DeploymentAddRevisionModal_revisionSource$key } from '../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
 import BAIErrorBoundary, {
   ErrorWithGraphQL,
@@ -39,6 +40,7 @@ import DeploymentMetricsCard from './components/DeploymentMetricsCard';
 import DeploymentRecentReplicasCard from './components/DeploymentRecentReplicasCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
+import DeploymentStartupDiagnosisCard from './components/DeploymentStartupDiagnosisCard';
 import DeploymentSummaryCard from './components/DeploymentSummaryCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -113,6 +115,9 @@ const eventsTabStyles = stylex.create({
 });
 
 const currentMinute = () => dayjs().startOf('minute').toISOString();
+
+// The banner's Troubleshoot button lands here, on the Events tab.
+const STARTUP_DIAGNOSIS_HASH = '#startup-diagnosis';
 
 const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
@@ -219,7 +224,11 @@ const DeploymentDetailPage: React.FC = () => {
   const deploymentId = deploymentIdParam ?? '';
   const deploymentGlobalId = toGlobalId('ModelDeployment', deploymentId);
 
-  const { currentTab: tabInUrl, onTabChange } = useTabQuerySnapshot(tabParser);
+  const {
+    currentTab: tabInUrl,
+    onTabChange,
+    tabSearch,
+  } = useTabQuerySnapshot(tabParser);
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   // Query variable for "tokens still valid". Whole minutes: a suspended first
   // render drops this state, and a new value per retry would refetch forever.
@@ -247,6 +256,7 @@ const DeploymentDetailPage: React.FC = () => {
 
   const revisionsSectionRef = useRef<HTMLDivElement>(null);
   const accessTokensSectionRef = useRef<HTMLDivElement>(null);
+  const startupDiagnosisSectionRef = useRef<HTMLDivElement>(null);
 
   // A section hash picks the tab while the URL names none, then the section
   // is scrolled into view (the Chat token selector lands on `#access-tokens`).
@@ -295,9 +305,12 @@ const DeploymentDetailPage: React.FC = () => {
       {
         '#revisions': revisionsSectionRef,
         '#access-tokens': accessTokensSectionRef,
+        [STARTUP_DIAGNOSIS_HASH]: startupDiagnosisSectionRef,
       };
     return sectionRefByHash[hash]?.current ?? null;
   });
+  // Pressing Troubleshoot again, already on its hash, scrolls back to the card.
+  const [troubleshootCount, setTroubleshootCount] = useState(0);
   useEffect(() => {
     const section = findHashSection();
     if (!section) return;
@@ -318,7 +331,7 @@ const DeploymentDetailPage: React.FC = () => {
       section.removeEventListener('animationcancel', onAnimationEnd);
       clearArrival();
     };
-  }, [hash, deploymentId]);
+  }, [hash, troubleshootCount, deploymentId]);
 
   // Fragment ref of the revision just created via the Add Revision modal.
   // When set, its detail drawer opens automatically so the user can confirm
@@ -326,6 +339,9 @@ const DeploymentDetailPage: React.FC = () => {
   // like "Initial Delay" that the form prefills but does not echo back.
   const [createdRevisionFrgmt, setCreatedRevisionFrgmt] =
     useState<DeploymentAddRevisionModalCreatedRevision | null>(null);
+  // The revision the Add Revision modal starts from, set by the diagnosis card.
+  const [addRevisionSourceFrgmt, setAddRevisionSourceFrgmt] =
+    useState<DeploymentAddRevisionModal_revisionSource$key | null>(null);
 
   const { deployment: deploymentResult } =
     useLazyLoadQuery<DeploymentDetailPageQuery>(
@@ -363,9 +379,13 @@ const DeploymentDetailPage: React.FC = () => {
             }
             currentRevision {
               id
+              fieldId
+              revisionNumber
             }
             deployingRevision {
               id
+              fieldId
+              revisionNumber
             }
             creator {
               basicInfo {
@@ -468,6 +488,10 @@ const DeploymentDetailPage: React.FC = () => {
   const hasNoRunningReplicas =
     !hasNoDesiredReplicas && (deployment.runningReplicas?.count ?? 0) === 0;
   const hasNoActiveReplicas = hasNoDesiredReplicas || hasNoRunningReplicas;
+  const startingRevision =
+    deployment.deployingRevision ?? deployment.currentRevision;
+  const showsStartupDiagnosis =
+    hasNoRunningReplicas && !!startingRevision && !isDeploymentDestroying;
   // The private-deployment alert prompts the user to create a token so the
   // endpoint is actually reachable. Suppress it when the endpoint has not
   // been issued yet (creating a token would be premature) or when the user
@@ -531,6 +555,7 @@ const DeploymentDetailPage: React.FC = () => {
   ) => {
     closeAddRevision();
     disposePresetCount();
+    setAddRevisionSourceFrgmt(null);
     if (success) {
       // Open the detail drawer for the revision that was just created so the
       // user immediately sees the persisted configuration (FR-3005). The
@@ -567,6 +592,33 @@ const DeploymentDetailPage: React.FC = () => {
           role="alert"
           status="warning"
           title={t('deployment.NoRunningReplicas')}
+          endContent={
+            showsStartupDiagnosis && (
+              <Button
+                variant="primary"
+                label={t('deployment.startupDiagnosis.Troubleshoot')}
+                onClick={() => {
+                  setTroubleshootCount((count) => count + 1);
+                  // The Events tab comes back with its own search and page; a
+                  // press on the card itself adds no history entry.
+                  webuiNavigate(
+                    {
+                      search:
+                        currentTab === 'events'
+                          ? location.search
+                          : tabSearch('events'),
+                      hash: STARTUP_DIAGNOSIS_HASH,
+                    },
+                    {
+                      replace:
+                        currentTab === 'events' &&
+                        hash === STARTUP_DIAGNOSIS_HASH,
+                    },
+                  );
+                }}
+              />
+            )
+          }
         />
       );
     }
@@ -711,23 +763,47 @@ const DeploymentDetailPage: React.FC = () => {
       <BAIErrorBoundary resetKeys={[currentTab]}>
         <Suspense fallback={<BAISkeleton />}>
           {currentTab === 'events' && (
-            <HStack wrap="wrap" align="start" gap={5}>
-              <StackItem xstyle={eventsTabStyles.events}>
-                <DeploymentEventsCard
-                  deploymentId={deploymentId}
-                  refreshKey={tabRefreshKey}
-                />
-              </StackItem>
-              <StackItem xstyle={eventsTabStyles.replicas}>
-                <DeploymentRecentReplicasCard
-                  deploymentFrgmt={deployment}
+            <BAIFlex direction="column" align="stretch" gap="md">
+              {showsStartupDiagnosis && (
+                <DeploymentStartupDiagnosisCard
+                  cardRef={startupDiagnosisSectionRef}
                   deploymentId={deploymentGlobalId}
-                  project={pageProject}
-                  onViewAll={() => onTabChange('monitoring')}
-                  refreshKey={tabRefreshKey}
+                  revision={startingRevision}
+                  addRevisionDisabledReason={addRevisionDisabledReason}
+                  // Called from the card's button actions, so in a transition.
+                  onAddRevisionFrom={(source) => {
+                    setAddRevisionSourceFrgmt(source);
+                    void openAddRevision();
+                  }}
+                  onRevisionApplied={handleRefetch}
+                  onOpenRevisionHistory={() => {
+                    webuiNavigate({
+                      search: new URLSearchParams({
+                        tab: 'revision',
+                        revisionTab: 'revisionHistory',
+                      }).toString(),
+                    });
+                  }}
                 />
-              </StackItem>
-            </HStack>
+              )}
+              <HStack wrap="wrap" align="start" gap={5}>
+                <StackItem xstyle={eventsTabStyles.events}>
+                  <DeploymentEventsCard
+                    deploymentId={deploymentId}
+                    refreshKey={tabRefreshKey}
+                  />
+                </StackItem>
+                <StackItem xstyle={eventsTabStyles.replicas}>
+                  <DeploymentRecentReplicasCard
+                    deploymentFrgmt={deployment}
+                    deploymentId={deploymentGlobalId}
+                    project={pageProject}
+                    onViewAll={() => onTabChange('monitoring')}
+                    refreshKey={tabRefreshKey}
+                  />
+                </StackItem>
+              </HStack>
+            </BAIFlex>
           )}
           {currentTab === 'revision' && (
             <DeploymentRevisionCard
@@ -821,6 +897,7 @@ const DeploymentDetailPage: React.FC = () => {
           queryRef={presetCountQueryRef}
           onRequestClose={handleAddRevisionRequestClose}
           deploymentFrgmt={deployment}
+          sourceRevisionFrgmt={addRevisionSourceFrgmt}
         />
       )}
       {/* Detail drawer auto-opened right after a revision is created. It
