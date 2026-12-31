@@ -1099,12 +1099,96 @@ body.bai-drawer-open .bai-scrim {
   padding: 14px 8px 24px;
 }
 
-.doc-sidebar__scroll::-webkit-scrollbar {
-  width: 8px;
+/* The rails' scrollbars show only under the pointer or keyboard focus, and
+   keep their width when hidden. Touch and forced-colors keep native bars. */
+@media (hover: hover) and (forced-colors: none) {
+  .doc-sidebar,
+  .doc-toc {
+    --bai-rail-thumb: transparent;
+  }
+  :is(.doc-sidebar, .doc-toc):is(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible)
+  ) {
+    --bai-rail-thumb: var(--bai-text-3);
+  }
+  :is(.doc-sidebar, .doc-sidebar__scroll, .doc-toc)::-webkit-scrollbar {
+    width: 8px;
+  }
+  :is(.doc-sidebar, .doc-sidebar__scroll, .doc-toc)::-webkit-scrollbar-thumb {
+    background: var(--bai-rail-thumb) padding-box;
+    border: 1px solid transparent;
+    border-radius: 4px;
+  }
+  /* Dragging can leave the rail. */
+  :is(.doc-sidebar, .doc-sidebar__scroll, .doc-toc)::-webkit-scrollbar-thumb:active {
+    background-color: var(--bai-text-3);
+  }
+  /* Firefox. Elsewhere scrollbar-color would switch the rules above off. */
+  @supports not selector(::-webkit-scrollbar) {
+    .doc-sidebar,
+    .doc-sidebar__scroll,
+    .doc-toc {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bai-rail-thumb) transparent;
+    }
+  }
 }
-.doc-sidebar__scroll::-webkit-scrollbar-thumb {
-  background: var(--bai-border);
-  border-radius: 4px;
+
+/* The rails fade out over 32px on a side that has more to scroll to. The
+   mask leaves the separator line and the scrollbar out of the fade. */
+@property --bai-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --bai-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes bai-rail-fade-top {
+  from {
+    --bai-fade-top: 0px;
+  }
+  to {
+    --bai-fade-top: 32px;
+  }
+}
+@keyframes bai-rail-fade-bottom {
+  from {
+    --bai-fade-bottom: 32px;
+  }
+  to {
+    --bai-fade-bottom: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (forced-colors: none) {
+    .doc-sidebar__scroll,
+    .doc-toc {
+      animation:
+        bai-rail-fade-top linear both,
+        bai-rail-fade-bottom linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range:
+        0px 32px,
+        calc(100% - 32px) 100%;
+      mask:
+        linear-gradient(#000 0 0) 0 0 / 1px 100% no-repeat,
+        linear-gradient(#000 0 0) 100% 0 / 8px 100% no-repeat,
+        linear-gradient(
+          to bottom,
+          transparent,
+          #000 var(--bai-fade-top),
+          #000 calc(100% - var(--bai-fade-bottom)),
+          transparent
+        );
+      /* Keeps a link reached by keyboard out of the fade. */
+      scroll-padding-block: 32px;
+    }
+  }
 }
 
 /* Sidebar header (legacy F3) — Phase 2 hides it; the topbar carries the
@@ -3067,6 +3151,15 @@ details > :last-child {
   font-size: 13px;
   background: var(--bai-bg);
   border-left: 1px solid var(--bai-border);
+}
+
+/* 14px and the 8px scrollbar make the 22px of the left side, with or
+   without overflow. */
+@media (hover: hover) and (forced-colors: none) {
+  .doc-toc {
+    padding-right: 14px;
+    scrollbar-gutter: stable;
+  }
 }
 
 .doc-toc[data-empty="true"] > .doc-toc__heading,

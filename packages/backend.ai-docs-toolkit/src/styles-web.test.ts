@@ -13,6 +13,8 @@
  *     inset their content by centering-gutter + --bai-rail-inset, so the
  *     brand and the banner icon stay on the sider's grid line at every
  *     viewport width instead of shifting as the cap is crossed.
+ *   - The rails' scrollbars: hidden until hover or keyboard focus.
+ *   - The rails' edge fade: only where a scroll timeline can drive it.
  *   - The version row's separator: an inset ::after matching
  *     .doc-toc__divider, rather than a border spanning the sider edge to
  *     edge, plus the uniform 14px rhythm around it.
@@ -81,6 +83,51 @@ test("generateWebsiteStyles — the TOC mirrors the rail's separator", () => {
   // stay symmetric; losing one leaves the shell visibly lopsided.
   const toc = ruleBody(styles(), ".doc-toc");
   assert.match(toc, /border-left:\s*1px solid var\(--bai-border\);/);
+});
+
+test("generateWebsiteStyles — the rails' scrollbars show only on hover or keyboard focus", () => {
+  const css = styles();
+  const start = css.indexOf(
+    "@media (hover: hover) and (forced-colors: none) {\n  .doc-sidebar,",
+  );
+  assert.notEqual(start, -1, "expected the rail scrollbar block");
+  const block = css.slice(start, css.indexOf("\n}\n", start));
+
+  assert.match(
+    block,
+    /\.doc-sidebar,\s*\.doc-toc \{\s*--bai-rail-thumb: transparent;/,
+  );
+  assert.match(
+    block,
+    /:is\(\s*:hover,\s*:focus-visible,\s*:has\(:focus-visible\)\s*\) \{\s*--bai-rail-thumb: var\(--bai-text-3\);/,
+  );
+  // A browser that supports both ignores ::-webkit-scrollbar as soon as
+  // scrollbar-color is set, so the standard properties stay in the guard.
+  const guard = block.indexOf("@supports not selector(::-webkit-scrollbar)");
+  assert.notEqual(guard, -1);
+  assert.ok(
+    !/scrollbar-(color|width):/.test(block.slice(0, guard)),
+    "the standard scrollbar properties must stay inside the @supports guard",
+  );
+});
+
+test("generateWebsiteStyles — the rails' edge fade is limited to browsers that can drive it by scroll", () => {
+  const css = styles();
+  const guard = css.indexOf("@supports (animation-timeline: scroll())");
+  assert.notEqual(guard, -1);
+
+  // Without the scroll timeline the animation would run on time and leave
+  // the rails faded at the top with nothing scrolled.
+  const block = css.slice(guard, css.indexOf("\n}\n", guard));
+  assert.match(block, /animation-timeline: scroll\(self\), scroll\(self\);/);
+  assert.match(block, /mask:/);
+  assert.ok(!css.slice(0, guard).includes("animation: bai-rail-fade"));
+  for (const side of ["top", "bottom"]) {
+    assert.match(
+      css,
+      new RegExp(`@property --bai-fade-${side} \\{[^}]*initial-value: 0px;`),
+    );
+  }
 });
 
 test("generateWebsiteStyles — the active TOC bar stays on the list's line at every level", () => {
