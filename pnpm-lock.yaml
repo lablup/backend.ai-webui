@@ -407,7 +407,7 @@ overrides:
   yaml@^1: ^1.10.3
   lodash: ^4.18.0
   shell-quote@^1: ^1.9.0
-  '@yao-pkg/pkg>tar': ^8.0.5
+  '@yao-pkg/pkg>tar': ^8.1.12
   domutils: ^4.1.0
   unzipper: ^0.12.4
   brace-expansion@^1: ^1.1.21
@@ -10233,8 +10233,8 @@ packages:
   tar-stream@3.1.8:
     resolution: {integrity: sha512-U6QpVRyCGHva435KoNWy9PRoi2IFYCgtEhq9nmrPPpbRacPs9IH4aJ3gbrFC8dPcXvdSZ4XXfXT5Fshbp2MtlQ==}
 
-  tar@8.0.5:
-    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
+  tar@8.1.12:
+    resolution: {integrity: sha512-4XjYPYgLAbjmPxcXv/3CNUO3aNJ17yVhYGbGLlI7ZUnT9BU8Jy24Vs1+6IhLzx3DGPdTom1SNkuvvXblX4CH2w==}
     engines: {node: '>=22'}
 
   teex@1.0.1:
@@ -15532,7 +15532,7 @@ snapshots:
       resolve: 1.22.12
       resolve.exports: 2.0.3
       stream-meter: 1.0.4
-      tar: 8.0.5
+      tar: 8.1.12
       tinyglobby: 0.2.17
       unzipper: 0.12.5
     transitivePeerDependencies:
@@ -21438,7 +21438,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@8.0.5: {}
+  tar@8.1.12: {}
 
   teex@1.0.1:
     dependencies:
