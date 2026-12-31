@@ -36,9 +36,9 @@ fields:
   live_stat:
     label: Utilization
     meaning: The agent's most recent utilization sample, which the Agent Summary panels chart.
-    docs: agent_summary#columns
+    docs: agent_summary#find-an-agent-with-free-resources
   compute_plugins:
     label: Accelerators
     meaning: The accelerator plugins the agent loaded, which is what makes fractional GPU slots available.
     concept: fractional-gpu
-    docs: agent_summary#columns
+    docs: agent_summary#find-an-agent-with-free-resources

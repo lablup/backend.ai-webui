@@ -1,403 +1,181 @@
 ---
-navTitle: Compute Sessions
+navTitle: Start a New Session
 ---
 
-# Compute Sessions
+# Start a new session
 
-This document will cover how to query and create container-based compute sessions and utilize various web applications on the 'Sessions' page.
+A compute session is a container that runs your code with the CPU, memory and accelerators you choose. Files you save outside a mounted folder are deleted when the session ends, so [mount a folder](#data-and-storage) for everything you want to keep.
 
 <a id="start-a-new-session"></a>
 <a id="create_session"></a>
 
-## Start a new session
+## Start a session
 
-
-After logging in with a user account, click `Sessions` on the left sidebar.
-'Sessions' page lets you start new sessions or use and manage existing running sessions.
-
-![](../images/sessions_page.webp)
-
-For how the list is organized and filtered, see
-[Session List View](#session-list-view-and-refresh).
-
-Click the `Start Session` button to start a new compute session.
+1. On the **Sessions** page, click **Start Session**. **Start new session** opens.
+2. In **Session Type**, choose **Interactive** or **Batch**.
+3. Click **Next** and fill in the other steps. To use the default values instead, click **Skip to review**.
+4. In **Confirm and Launch**, check the settings. To change a card, click **Edit** on it.
+5. Click **Launch**.
 
 ![](../images/launch_session_type.webp)
 
-:::note
-If no resource group that can run sessions is assigned to the current project
-(SFTP-only resource groups do not count), the start button on the 'Create a Session' card and the `Start Session` button above the session list
-are disabled. Hovering over either button shows "Unavailable because no resource
-group is assigned to this project." Ask your administrator to assign a resource
-group to the project. Administrators can find how to do this in
-[Manage resource group](#manage-resource-group).
-:::
+If you selected no folder, **No storage folder is mounted** appears, even if you have auto-mounted folders. Files outside a mounted folder are deleted when the session ends. To add a folder, click **Cancel** and go back to **Data & Storage**. To go on without one, click **Start**.
+
+A notification at the bottom right shows the status of the session until you close it or the session ends. The session is ready when its status is **RUNNING**. To open Jupyter or another app, see [Open an app](#use_session). The buttons in the notification open the app launcher, the terminal and the logs, or terminate the session. To see the notification again, click **Notifications** in the top bar.
+
+![=384px](../images/session_notification.webp)
+
+**Start Session** is disabled when the project has no resource group that can run sessions. Ask your administrator to [assign a resource group](#manage-resource-group) to the project.
+
+A superadmin can start a session for another user by [working as that user](#use-as-this-user).
 
 <a id="session-type"></a>
 
-### Session Type
+## Session Type
 
-In the first page, users can select the type of session, 'interactive' or 'batch'.
-If needed, setting the name of the session (optional) is also available.
+| Type | Use it to | When it ends |
+|---|---|---|
+| **Interactive** | Work in the session yourself, for example in Jupyter or a terminal | When you terminate it, or when an [idleness check](#idleness-checks) does |
+| **Batch** | Run a command you prepared | As soon as the command ends |
 
+A batch session has three more fields:
 
-- Session type: Determines the type of the session. There are two different types of session, \"Interactive\" and \"Batch\".
-  The following are the primary distinctions between the two types:
+- **Startup Command** (required): the command or script to run when the session is ready. Keep a script in a folder that you mount, and enter its path inside the session, for example `python /home/work/my-folder/train.py`.
+- **Session Starts**: select **Enable** to set the earliest start time. The session never starts before it, but it can start later if resources are short.
+- **Batch Job Timeout Duration**: select **Enable** to set the longest run time. The session is terminated when it runs longer.
 
-  - Interactive compute session
+After the command has ended, find the session under **Finished** on the **Sessions** page. Its [log](#query-compute-session-log) holds the output and the errors. Save result files in a mounted folder.
 
-    - The compute session is used in a way that the user interacts with after
-      creating a session without specifying a pre-defined execution script or
-      command.
-    - The session is not terminated automatically unless user explicitly destroys
-      the session or session garbage collectors are set by the admin.
-
-  - Batch compute session
-
-    - **Startup Command** (required): Pre-define the script or command that
-      will be executed when a compute session is ready.
-    - This session will execute the script as soon as the compute session is ready, and then
-      automatically terminates the session as soon as the execution finishes.
-      It will utilize the server farm's resources efficiently and flexibly if a user can write the execution script in advance or is
-      building a pipeline of workloads.
-    - **Session Starts**: Check `Enable` to set the start time of a batch-type compute session.
-      However, keep in mind that this feature does not guarantee that the session will start at the registered time.
-      It may still stay at 'PENDING' due to the lack of resources, etc. Rather, it guarantees that
-      the session WILL NOT run until the start time.
-    - **Batch Job Timeout Duration**: Check `Enable` to set the timeout duration of a batch-type compute session.
-      The session will automatically terminate if the specified time is exceeded.
-
-    ![](../images/session_type_batch.webp)
+![](../images/session_type_batch.webp)
 
 <a id="session-naming-rule"></a>
 
-- Session name: Users can specify the name of the compute session to be
-  created. If set, this name appears in Session Info, so it is
-  distinguishable among multiple compute sessions. If not specified, random
-  word will be assigned automatically. Session names must be 4 to 64 characters
-  long and can contain only alphanumeric characters, hyphens (`-`), underscores
-  (`_`), and periods (`.`). The first and last characters must be an
-  alphanumeric character or an underscore.
-
-To create a session on behalf of another user, a superadmin uses the
-**Use as this user** action on the Users page.
-
-![](../images/admin_user_act_as_menu.webp)
-
-Confirming it opens a new tab that works with the selected user's permissions
-and view, so a session you start there belongs to that user, and the audit log
-records the work under both accounts. Click **Exit** to return to your own
-account.
-
-![](../images/act_as_banner.webp)
+**Session Name** is optional. Without one, the session gets a random name. A name has 4 to 64 characters: English letters, digits, hyphens (`-`), underscores (`_`) and periods (`.`). The first and last characters must be an English letter, a digit or an underscore.
 
 <a id="environments-and-resource-allocation"></a>
 
-### Environments & Resource Allocation
+## Environments
 
+In **Environments / Version**, select the software the session starts with, and its version. Each environment is a container image with its packages already installed.
 
-Click the `Next` button below, or the `Environments & Resource Allocation` menu on the right
-to proceed to the next page. If you want to create a session without any further
-settings, press the `Skip to review` button. In this case, settings on the
-other pages will all use the default values.
+To use an image that is not in the list, enter its full name in **Image Name (Manual)**. The field is shown only if your administrator allows it.
 
-  ![=708px](../images/launch_session_environments_and_resource.webp)
+![=700px](../images/launch_session_environments.webp)
 
-### Environments
+<a id="how-to-add-environment-variable-before-creating-a-session"></a>
 
+### Set environment variables
 
-For detailed explanations of each item that can be set on the second page, please
-refer to the following:
+1. Under **Variable**, click **Add environment variables**. A row appears.
+2. Enter the name and the value. A name contains only English letters, digits and underscores, and does not start with a digit. The value cannot be empty, and each name can be used once.
 
-- Environments: Users can select the base environment for compute sessions such as
-  TensorFlow, PyTorch, C++, etc. The compute session will automatically included into the base environment library.
-  If users choose another environment, the corresponding packages will be installed by default.
-- Version: Users can specify the version of the environment.
-  There are multiple versions in a single environment. For example, TensorFlow has multiple versions such as 1.15, 2.3, etc.,
-- Image Name: Users can specify the name of the image to be used for the
-  compute session. This configuration may not be available depending on the environment settings.
-- Set Environment Variable: To give more convenient workspace for users, Backend.AI supports environment variable setting
-  in session launching. In this feature, users can add any envs such as `PATH` by filling out
-  variable name and value in environment configuration dialog.
+Do not put quotation marks around a value: they become part of it.
 
-  ![=700px](../images/launch_session_environments.webp)
+Variables whose name looks secret, such as `HF_TOKEN` or `DB_PASSWORD`, reach the session like the others, but the launcher does not remember their values. Enter them again when you start a session from **Recent History** or reload the page.
 
-### Resource Allocation
+## Resource Allocation
 
+1. In **Resource Group**, select the group of servers that runs the session. The list shows the groups your administrator opened to you.
+2. In **Resource Presets**, select a set of resources.
+3. To use other amounts, change the fields below the preset. The fields for CPU, memory and accelerators are shown only if your administrator allows custom amounts.
 
-- Resource Group: Specifies the resource group in which to create a compute
-  session. A resource group is a unit that groups host servers that each user
-  can access. Usually, servers in a resource group would have the same type of
-  GPU resources. Administrators can classify servers by any criteria, group them
-  into one or more resource groups, configure which resource groups a user
-  can use. Users can launch a compute session only on servers in resource groups
-  allowed by the administrator. If multiple resource groups are allowed, users could select any group they want.
-  However, it cannot be changed when system only allows single-setting.
-- Resource Presets: These templates have pre-defined resource sets, such as
-  CPU, memory, and GPU, to be allocated to a compute session. Administrators can
-  define frequently used resource settings in advance. By adjusting the numerical
-  input or sliding the slider, users can allocate the desired amount of resources.
+![=700px](../images/launch_session_resource.webp)
 
-  ![=700px](../images/launch_session_resource.webp)
+| Field | How to choose |
+|---|---|
+| **CPU** | More cores help only if your program uses several of them. |
+| **Memory** | With a GPU, allocate at least twice the memory of the GPU. |
+| **Shared Memory (SHMEM)** | Part of **Memory** that processes use to exchange data. Leave **Auto** on, or turn it off to set the amount. With 4 GB of memory or more, **Auto** normally gives 1 GB. With less, it gives 64 MB. For training with several processes, 1 GB or more is recommended. |
+| **AI Accelerator** | The number of GPUs or NPUs, or a [fraction of a GPU](#gpu-virtualization-and-fractional-gpu-allocation). |
 
-  The meaning of each item is as follows.
-  Clicking the `Help (?)` button will also give more information.
+Some accelerators have no memory of their own and use the memory of the host. Their memory cannot be set separately.
 
-  * CPU: The CPU performs basic arithmetic, logic, controlling, and input/output
-    (I/O) operations specified by the instructions. In general, more CPUs are beneficial for high-performance computing workloads.
-    But, to reflect the advantage of more CPUs, program code must be written to adapt multiple CPUs.
-  * Memory: Computer memory is a temporary storage area. It holds the data and
-    instructions that the Central Processing Unit (CPU) needs. When using a GPU in
-    a machine learning workload, at least twice the memory of the
-    GPU to memory need to be allocated. Otherwise, GPU's idle time will increase, resulting
-    penalty in a performance.
-  * Shared Memory: The amount of shared memory in GB to allocate for the compute
-    session. Shared memory will use some part of the memory set in RAM. Therefore,
-    it cannot be greater than the amount specified in RAM.
-  * AI Accelerator: AI accelerators (GPUs or NPUs) are well-suited for the
-    matrix/vector computations involved in machine learning. AI accelerators speed
-    up training / inference algorithms by orders of magnitude, reducing running
-    times from weeks to days.
-  ![=700px](../images/launch_session_resource_2.webp)
+If you ask for more than what is free now, the session waits as **PENDING** until enough resources are free, and then starts by itself.
 
-:::note
-Some AI accelerators use **unified memory** — they do not have their own dedicated
-memory and share the host memory pool instead. When you select such an accelerator,
-a separate accelerator-memory amount cannot be set; the accelerator automatically
-draws from the host memory pool.
-:::
+### Select an agent
 
-:::note
-The **Number of sessions** option is no longer set in this form. To launch
-multiple sessions with the same configuration, use the start button's
-dropdown menu on the **Confirm and Launch** step. See
-[Confirm and Launch](#confirm-and-launch) for details.
-:::
+By default the scheduler chooses the agent, the server that runs the session. If your administrator shows **Select Agent**, you can name the agents you prefer. The list shows what is free on each agent.
 
-  * Select Agent: Select the agent to be assigned. By default, the agent is automatically selected
-    by the scheduler. The agent selector displays the actual amount of available resources for each agent.
-    Currently, this feature is only supported in single-node, single-container environments.
-  * Cluster Mode: Choose how a single compute session is laid out across
-    agents. **Single Node** places the main node and all worker nodes on one
-    agent (a physical node or virtual machine), while **Multi Node** splits one
-    main node and one or more worker nodes across several agents. Hover the
-    (`?`) icon next to each option for a short description. After choosing a
-    mode, set the **Cluster Size** with the slider or number input: in
-    Single Node mode the size counts **containers** on one agent, and in
-    Multi Node mode it counts **nodes** spread across agents. You can set a size
-    larger than the currently available resources allow, but the session may
-    stay pending until enough resources free up. A Multi Node
-    session with a size of 1 is created as a Single Node session. For more
-    information, refer to the
-    [Overview of Backend.AI cluster compute session](#backendai-cluster-compute-session).
+The scheduler uses the agents you selected if they have enough free resources. If not, the session runs on another agent, or waits if your administrator allows only the selected ones.
 
-    ![=652px](../images/cluster_mode.webp)
+### Use several containers
 
-:::note
-The Agent Select feature may not be available depending on the server environment.
-:::
+To run one session on several containers, select **Multi Node** or **Single Node** in **Cluster Mode** and set the number of nodes or containers below it. Each container gets the resources you set above. With two or more, accelerators can be set only in whole numbers. [Cluster sessions](#backendai-cluster-compute-session) explains which mode to choose.
 
-- High-Performance Computing Optimizations: Backend.AI provides configuring values
-  related to HPC Optimizations.
+![=652px](../images/cluster_mode.webp)
 
-  Backend.AI provides configuration UI for internal control variable in `nthreads-var`.
-  Backend.AI sets this value equal to the number of session's CPU cores by default,
-  which has the effect of accelerating typical high-performance computing workloads.
-  Nevertheless, for some multi-thread workloads, multiple processes using OpenMP are used at same time,
-  resulting in an abnormally large number of threads and significant performance degradation.
-  To resolve this issue, turn off **Use automatic OpenMP optimization**, which is on by default,
-  and set **Number of OpenMP threads** and **Number of OpenBLAS threads** to 1 or 2.
+### Limit the number of threads
+
+By default, every process in a session starts as many OpenMP and OpenBLAS threads as the session has CPU cores. If your program starts several processes, the threads compete and the program slows down. In that case:
+
+1. In **High-Performance Computing Optimizations**, turn off **Use automatic OpenMP optimization**.
+2. Set **Number of OpenMP threads** and **Number of OpenBLAS threads** to 1 or 2.
 
 ![=700px](../images/session_hpc_optimization.webp)
 
 <a id="data-and-storage"></a>
 
-### Data & Storage
+## Data & Storage
 
+Only files in a mounted folder survive the session. You can mount the same folder in other sessions.
 
-Click the `Next` button below, or the `Data & Storage` menu on the right to proceed to the next page.
-
-When a compute session is destroyed, data deletion is set to default.
-However, data stored in the mounted folders will survive.
-Data in those folders can also be reused by mounting it when creating another compute session.
+1. In **Select Folder**, select one or more folders. To make a new one, click **Create a new storage folder** beside the list. The other members of the current project can see it. For a folder of your own, create it in **My Project** on the Data page first.
+2. To mount only a part of a folder, select a subfolder in **Path in folder (source)**.
+3. To choose where the folder appears in the session, enter a path in **Container path (destination)**:
+   - empty: `/home/work/<folder name>`
+   - an absolute path, such as `/data`: that path
+   - a relative path, such as `data`: `/home/work/data`
 
 ![=700px](../images/launch_session_data.webp)
 
-Users can specify the storage folders to mount in the compute session with the
-folder selector.
+Outside `/home/work`, do not use a path in a system folder such as `/home`, `/mnt`, `/opt`, `/tmp` or `/usr`. The field accepts such a path, but when you click **Launch**, an error appears and the session does not start. If two folders have the same container path, the launcher shows an error until you change one of them. Auto-mounted folders count too.
 
-The folder list shows the project that owns each folder. An **Invited** label
-marks a folder shared from a project other than the current project and your
-personal project. If you have no access to that project, `-` appears instead
-of its name.
+In the list, **Invited** marks a folder that was shared with you and belongs to neither the current project nor **My Project**. To look into a folder you selected, or to upload files to it, click its name. The [folder explorer](#explore-folder) opens.
 
-![=700px](../images/launch_session_folder_selector.webp)
+Folders with an [auto-mount setting](#automount-folder) are mounted without being selected. They are listed under **Automount Folders**.
 
-Each selected folder is listed as a row with two path fields:
-
-- **Path in folder (source)**: The subfolder inside the storage folder to mount.
-   Click the field to browse the folder and pick a directory; leave it empty to
-   mount the folder root.
-- **Container path (destination)**: The path inside the container where the folder
-   is mounted. Leave it empty to mount the folder on `/home/work/<folder name>`,
-   enter an absolute path to mount it on that path, or enter a relative path to
-   mount it under `/home/work/`. A path that overlaps another mounted folder or an
-   auto-mounted folder is reported as an error, and the session cannot be launched
-   until the overlap is resolved.
-
-Click the remove (`X`) button at the end of a row to drop that folder from the
-mount list. Folder explorer can be used by clicking folder name. For further
-information, please refer [Explore Folder](#explore-folder) section.
-
-![](../images/folder_explorer.webp)
-
-Folders with an [auto-mount setting](#automount-folder) are listed as
-`Automount Folders` below the rows. They do not need to be selected.
-
-:::note
-If a folder in the selection can no longer be mounted, for example when its
-sharing has been revoked, it is removed from the selection and a notification
-is shown.
-:::
+If a folder can no longer be mounted, for example because its sharing has ended, it is removed from the selection and you are notified.
 
 <a id="network"></a>
+<a id="set-preopen-ports"></a>
 
-### Network
+## Network
 
-Click the `Next` button below, or the `Network` menu on the right to proceed to the next page.
-On this page, Network configuration can be done such as Preopen Ports.
+To reach a server that you run inside the session, enter its port in **Preopen Ports**. You cannot add a port after the session has started.
 
-- Set Preopen Ports: Provides an interface for users to set preopen ports in a
-  compute session. Refer to the [How to add preopen ports before session creation](#set-preopen-ports) for further information.
-
+- Enter ports from 1024 to 65535, or a range such as `8000:8005`. Press `Enter`, or type a comma or a space, after each one.
+- The same port cannot be entered twice, and your administrator sets how many are allowed. Each port in a range counts.
+- Do not enter ports 2000, 2001, 2200, 7681 and 7682: the system uses them. The field does not warn you, but **Launch** can fail with an error.
 
 ![=700px](../images/launch_session_network.webp)
 
+When the session runs, each port is listed in the [app launcher](#use_session). A port opens an error page until your server listens on it. The server must listen on `0.0.0.0`, not only on `127.0.0.1`.
+
 <a id="confirm-and-launch"></a>
 
-### Confirm and Launch
+## Confirm and Launch
 
-
-If you are done with the network setting, click the `Next` button below, or
-`Confirm and Launch` button on the right to proceed to the last page.
-
-On the last page, users could view information of session(s) to create,
-such as environment itself, allocated resources, mount information,
-environment variables set on the previous pages, preopen ports, etc.,
-Review the settings, then click the `Launch` button to launch the session.
-Click the `Edit` button located at the top right of each card to redirect to relevant page.
+If a card reports an error, click **Edit** on it. **Launch** stays disabled until every error is gone. If it is disabled and no card reports an error, go back through the steps and look for a message under a field.
 
 ![=708px](../images/launch_session_confirm.webp)
 
-To launch more than one session at once with the same configuration, click the
-more (`...`) icon next to the `Launch` button to open its dropdown menu and
-select **Launch Multiple Sessions**. A dialog appears where you can set the
-**Number of sessions** to create; each session is created independently with
-the resources shown on the form. The single-click `Launch` action still starts
-one session by default.
+### Launch several sessions at once
+
+1. Click **Launch Multiple Sessions** in the menu next to **Launch**.
+2. Set **Number of sessions**, up to 10. Each session gets the resources shown.
+3. Click **Start**.
 
 ![](../images/session_start_multiple_dropdown.webp)
 
-![=750px](../images/session_start_dropdown.webp)
+If the total exceeds your remaining session quota or the free resources, a warning appears and some of the sessions can stay pending.
 
-:::note
-You can launch up to 10 sessions at once. If the requested total
-exceeds your remaining session quota, a warning is shown and some sessions may
-be queued until resources become available.
-:::
+## Recent History
 
-If there is an issue with the settings, an error message will be displayed as follows.
-Users can edit their settings when this happens.
+To start a session with the settings of an earlier one:
 
-![=700px](../images/launch_session_error_card.webp)
+1. At the top of the launcher, click **Recent History**.
+2. Click the name of a session. **Confirm and Launch** opens with its settings. Values of [variables whose name looks secret](#how-to-add-environment-variable-before-creating-a-session) are missing: enter them again. If you had named that session, the new one gets the same name with random characters added. Otherwise it gets a random name.
 
-If you click the `Launch` button without mounting any folder, a warning dialog appears stating that there are no mounted folders.
-If folder mounting is not required, you can ignore the warning and click the `Start` button in the dialog to proceed.
-
-![=400px](../images/no_folder_notification_dialog.webp)
-
-When a new compute session is added in the **Running** tab, a notification appears at the bottom-right corner of the screen.
-The bottom-left area of the notification displays the session status, while the bottom-right area includes buttons for opening the app dialog,
-launching the terminal, viewing container logs, and terminating the session.
-You can also view this session creation notification by clicking **Notifications** in the header.
-
-![](../images/session_created.webp)
-
-
-![=384px](../images/session_notification.webp)
-
-By clicking the app dialog button on the far left, you can view the available app services.
-
-![=450px](../images/app_dialog.webp)
-
-### Recent History
-
-
-'Session Launcher' page provides a set of options for creating sessions. The
-`Recent History` feature remembers information about previously created sessions.
-
-![](../images/recent_history.webp)
+The list holds your five latest launches. Sessions launched together are one entry. To keep an entry longer, pin it. You can also rename an entry; the name of the next session does not change. The history is saved with your account, so you see it in every browser.
 
 ![](../images/recent_history_modal.webp)
-
-The `Recent History` modal stores information about the five most recently created sessions.
-Clicking a session name takes you to the 'Confirm and Launch' page, which is the final step of session creation.
-Each item can be renamed or pinned for easier access.
-
-
-:::note
-The session list on the 'Sessions' page always shows only the sessions you
-have created, regardless of your role. Project admins can view the sessions of
-other users in the project on the **Sessions** page under **Project Settings**.
-Administrators can view the sessions of other users on the **Sessions** page of
-the admin console (**Switch to Admin Console** in the user menu).
-:::
-
-:::note
-Compute session list may not be displayed normally due to intermittent
-network connection problems, and etc. This can be solved by refreshing the
-browser.
-:::
-
-<a id="how-to-add-environment-variable-before-creating-a-session"></a>
-
-## How to add environment variable before creating a session
-
-To give more convenient workspace for users, Backend.AI supports environment variable setting
-in session launching. In this feature, users can add any envs such as `PATH` by filling out
-variable name and value in environment configuration dialog.
-
-To add environment variable, simply click `+ Add environment variables` button of the Variable.
-Also, you can remove the variable by clicking `-` button of the row that you want to get rid of.
-
-![=700px](../images/launch_session_env.webp)
-
-You can write down variable name and value in the same line of the input fields.
-
-<a id="set-preopen-ports"></a>
-
-## How to add preopen ports before creating a session
-
-Backend.AI supports preopen ports setting at container startup. When using this feature, there is no need to build
-separate images when you want to expose the serving port.
-
-To add preopen ports, simply enter multiple values separated by either a comma (,) or a space.
-You can also enter a port range in the form `start:end`, such as `8000:8010`.
-
-![=700px](../images/preopen-ports-config.webp)
-
-On the fourth page of the session creation page, users can add, update and delete written preopen ports. To see more detailed
-information, please click the `Help (?)` button.
-
-Users can put port numbers in between 1024 ~ 65535, to the input fields. Then, press `Enter`. Users can specify multiple ports, separated by commas (,) or spaces.
-The number of ports you can add is limited by the system configuration, and the same port cannot be added twice.
-Users can check the configured preopen ports in the session app launcher.
-
-![](../images/session_app_launcher.webp)
-
-
-:::note
-The preopen ports are **the internal ports within the container**. Therefore, unlike other apps, when users click the
-preopen ports in the session app launcher, a blank page will appear. Please bind a server to the respective port
-before use.
-:::

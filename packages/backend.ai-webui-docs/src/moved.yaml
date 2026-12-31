@@ -8,15 +8,123 @@ admin_menu.md#user: admin_scheduler.md#fair-share-user
 
 
 # Getting started
+quickstart.md#objectives: quickstart.md
+quickstart.md#part-1-basic-guide-to-using-backendai: quickstart.md
+quickstart.md#part-2-advanced-guide-to-using-backendai: quickstart.md#quickstart-next-steps
+login.md#resizing-the-sidebar: header.md#sidebar-menus
+login.md#pages-you-cannot-open: trouble_shooting.md#route-error-pages
+dashboard.md#customizing-the-dashboard-layout: dashboard.md#customizing-the-dashboard-layout
+dashboard.md#card-settings: dashboard.md#card-settings
+dashboard.md#custom-panels: dashboard.md#custom-panels
+dashboard.md#automatic-refresh: dashboard.md#automatic-refresh
+dashboard.md#대시보드-레이아웃-사용자화: dashboard.md#customizing-the-dashboard-layout
+dashboard.md#카드-기본-설정: dashboard.md#card-settings
+user_settings.md#my-keypair-information: my_account.md#my-keypair-information
+user_settings.md#browsing-your-keypairs: my_account.md#my-keypair-information
+user_settings.md#issuing-a-new-keypair: my_account.md#issuing-a-new-keypair
+user_settings.md#managing-active-keypairs: my_account.md#managing-active-keypairs
+user_settings.md#managing-inactive-keypairs: my_account.md#managing-inactive-keypairs
+user_settings.md#filtering-login-sessions: my_account.md#login-sessions-tab
+user_settings.md#revoking-a-login-session: my_account.md#revoking-a-login-session
+user_settings.md#result-values: my_account.md#result-values
+user_settings.md#filtering-login-history: my_account.md#login-history-tab
+user_settings.md#searching-and-filtering-settings: user_settings.md#resetting-settings-to-default
+user_settings.md#resetting-settings-to-default: user_settings.md#resetting-settings-to-default
+user_settings.md#theme-mode: user_settings.md#general-tab
+user_settings.md#theme: user_settings.md#general-tab
+user_settings.md#enables-desktop-notifications: user_settings.md#general-tab
+user_settings.md#set-compact-sidebar-as-default: user_settings.md#general-tab
+user_settings.md#language: user_settings.md#general-tab
+user_settings.md#keep-login-session-information-while-logout: user_settings.md#general-tab
+user_settings.md#automatic-update-check: user_settings.md#general-tab
+user_settings.md#max-concurrent-file-upload-limit: user_settings.md#general-tab
+user_settings.md#edit-bootstrap-script: user_settings.md#edit-bootstrap-script
+user_settings.md#edit-user-config-script: user_settings.md#edit-user-config-script
+trouble_shooting.md#user-troubleshooting-guide: trouble_shooting.md
+trouble_shooting.md#session-list-is-not-displayed-correctly: trouble_shooting.md#reload-the-page
+trouble_shooting.md#suddenly-i-cannot-login-with-my-account: login.md#if-you-cannot-log-in
+trouble_shooting.md#i-have-created-a-compute-session-but-cannot-launch-jupyter-notebook: trouble_shooting.md#jupyter-does-not-open
+trouble_shooting.md#page-layout-is-broken: trouble_shooting.md#reload-the-page
+trouble_shooting.md#admin-troubleshooting-guide: trouble_shooting.md#admin-troubleshooting
+trouble_shooting.md#users-cannot-launch-apps-like-jupyter-notebook: trouble_shooting.md#users-cannot-open-apps
+trouble_shooting.md#indicated-resources-do-not-match-with-actual-allocation: trouble_shooting.md#used-resources-do-not-match
+trouble_shooting.md#image-is-not-displayed-after-it-is-pushed-to-a-docker-registry: trouble_shooting.md#pushed-image-does-not-appear
+references.md: appendix.md#references
+appendix.md#multi-version-machine-learning-container-support: sessions_all.md#environments-and-resource-allocation
 
 
 # Sessions
+agent_summary.md#columns: agent_summary.md#columns
+dashboard.md#import-github-repository: start_from_url.md#import-github-repository
+dashboard.md#import-gitlab-repository: start_from_url.md#import-gitlab-repository
+dashboard.md#import-hugging-face-model: start_from_url.md#import-hugging-face-model
+dashboard.md#import-notebook: start_from_url.md#import-notebook
+appendix.md#using-mlflow: session_apps.md#using-mlflow
+my_environments.md#copying-the-image-path: my_environments.md#copying-the-image-path
+my_environments.md#customizing-table-columns: my_environments.md#my-environments
+my_environments.md#searching-and-refreshing-the-image-list: my_environments.md#my-environments
+sessions_all.md#advanced-web-terminal-usage: session_apps.md#use-web-terminal
+sessions_all.md#audit-log-columns: session_page.md#session-audit-log
+sessions_all.md#audit-log-filters: session_page.md#session-audit-log
+sessions_all.md#check-the-terminal-history-using-keyboard: session_apps.md#check-the-terminal-history-using-keyboard
+sessions_all.md#copy-terminal-contents: session_apps.md#copy-terminal-contents
+sessions_all.md#expandable-sub-steps: session_page.md#session-scheduling-history
+sessions_all.md#filter-bar: session_page.md#session-scheduling-history
+sessions_all.md#history-table-pagination: session_page.md#session-scheduling-history
+sessions_all.md#history-table: session_page.md#session-scheduling-history
+sessions_all.md#query-compute-session-log: session_page.md#query-compute-session-log
+sessions_all.md#result-badge-colors: session_page.md#session-scheduling-history
+sessions_all.md#use-web-terminal: session_apps.md#use-web-terminal
+sessions_all.md#utilizing-converted-images-of-ongoing-sessions: my_environments.md#utilizing-converted-images-of-ongoing-sessions
 
 
 # Storage and chat
+vfolder.md#file-operations: vfolder.md#file-operations
+vfolder.md#edit-text-files: vfolder.md#edit-text-files
+vfolder.md#audit-log-tab: vfolder.md#audit-log-tab
+vfolder.md#rename-folder: vfolder.md#rename-folder
+vfolder.md#delete-folder: vfolder.md#delete-folder
+vfolder.md#delete-several-folders-at-once: vfolder.md#delete-several-folders-at-once
+vfolder.md#restore-or-permanently-delete: vfolder.md#restore-or-permanently-delete
+vfolder.md#pipeline-folders: vfolder.md#pipeline-folders
+vfolder.md#pending-invitations: share_vfolder.md#pending-invitations
+vfolder.md#using-filebrowser: folder_transfer.md#using-filebrowser
+vfolder.md#execute-filebrowser-from-folder-explorer-dialog: folder_transfer.md#execute-filebrowser-from-folder-explorer-dialog
+vfolder.md#create-a-compute-session-with-filebrowser-image: folder_transfer.md#create-a-compute-session-with-filebrowser-image
+vfolder.md#basic-usage-examples-of-filebrowser: folder_transfer.md#basic-usage-examples-of-filebrowser
+vfolder.md#using-sftp-server: folder_transfer.md#using-sftp-server
+vfolder.md#execute-sftp-server-from-folder-explorer-dialog-in-data-page: folder_transfer.md#execute-sftp-server-from-folder-explorer-dialog-in-data-page
 
 
 # Deployments
+deployment.md#deployment-overview: deployment.md#model-serving
+deployment.md#deployments-page: deployment.md#deployments-page
+deployment.md#create-deployment-modal: deployment.md#create-deployment
+deployment.md#preset-mode: deployment.md#preset-mode
+deployment.md#advanced-mode: deployment.md#advanced-mode
+deployment.md#add-revision-field-reference: deployment_settings.md#add-revision-field-reference
+deployment.md#model-folder-mount: deployment_settings.md#model-folder-mount
+deployment.md#entering-an-image-name-manually: deployment_settings.md#entering-an-image-name-manually
+deployment.md#cluster-and-resources: deployment_settings.md#cluster-and-resources
+deployment.md#uploading-model-definition-file-to-model-type-folder: deployment_files.md#uploading-model-definition-file-to-model-type-folder
+deployment.md#deployment-alerts: deployment_manage.md#deployment-alerts
+deployment.md#basic-information: deployment_manage.md#deployment-detail-page
+deployment.md#more-menu-edit-and-delete: deployment_manage.md#more-menu-edit-and-delete
+deployment.md#current-revision-tab: deployment_manage.md#current-revision-tab
+deployment.md#revision-history-tab: deployment_manage.md#revision-history-tab
+deployment.md#audit-log-tab: deployment_manage.md#audit-log-tab
+deployment.md#replicas: deployment_manage.md#replicas
+deployment.md#auto-scaling-rules: deployment_manage.md#auto-scaling-rules
+deployment.md#creating-an-access-token: deployment_access.md#creating-an-access-token
+deployment.md#access-token-list: deployment_access.md#generating-tokens
+deployment.md#deleting-an-access-token: deployment_access.md#deleting-an-access-token
+deployment.md#terminating-a-deployment: deployment_manage.md#terminating-a-deployment
+deployment.md#accessing-your-deployment: deployment_access.md#accessing-your-deployment
+deployment.md#making-api-requests: deployment_access.md#making-api-requests
+deployment.md#llm-chat-test: deployment_access.md#llm-chat-test
+deployment.md#choosing-a-token-on-the-chat-page: deployment_access.md#choosing-a-token-on-the-chat-page
+deployment.md#browsing-and-searching-models: model_store.md#browsing-and-searching-models
+deployment.md#model-card-details: model_store.md#model-card-details
 
 
 # Administration: people, projects and sessions
@@ -26,3 +134,8 @@ admin_menu.md#user: admin_scheduler.md#fair-share-user
 
 
 # Administration: system pages
+rbac_management.md#create-a-role: rbac_management.md#create-a-role
+rbac_management.md#edit-a-role: rbac_management.md#edit-a-role
+rbac_management.md#permission-examples: rbac_management.md#permission-examples
+rbac_management.md#system-vs-custom-roles: rbac_management.md#system-vs-custom-roles
+rbac_management.md#view-role-details: rbac_management.md#view-role-details
