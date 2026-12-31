@@ -14,6 +14,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -125,6 +126,23 @@ vi.mock('./components/DeploymentBasicInfoCard', async () => {
       React.createElement('div', { 'data-testid': 'mock-basic-info-card' }),
   };
 });
+vi.mock('./components/DeploymentHeaderActions', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement('div', {
+        'data-testid': 'mock-header-actions',
+        'data-auto-update-delay': props.autoUpdateDelay ?? '',
+      }),
+  };
+});
+vi.mock('./components/DeploymentSummaryCard', async () => {
+  const React = await import('react');
+  return {
+    default: () =>
+      React.createElement('div', { 'data-testid': 'mock-summary-card' }),
+  };
+});
 vi.mock('./components/DeploymentRevisionCard', async () => {
   const React = await import('react');
   return {
@@ -146,18 +164,44 @@ vi.mock('./components/DeploymentReplicasCard', async () => {
       }),
   };
 });
+vi.mock('./components/DeploymentMetricsCard', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement('div', {
+        'data-testid': 'mock-metrics-card',
+        'data-deployment-id': props.deploymentId,
+      }),
+  };
+});
+let mockAutoScalingCardError: Error | null = null;
 vi.mock('./components/DeploymentAutoScalingCard', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-auto-scaling-card' }),
+    default: () => {
+      if (mockAutoScalingCardError) throw mockAutoScalingCardError;
+      return React.createElement('div', {
+        'data-testid': 'mock-auto-scaling-card',
+      });
+    },
   };
 });
 vi.mock('./components/DeploymentAccessTokensCard', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-access-tokens-card' }),
+    default: (props: any) =>
+      React.createElement(
+        'div',
+        {
+          'data-testid': 'mock-access-tokens-card',
+          'data-create-open': String(!!props.isCreateModalOpen),
+        },
+        React.createElement(
+          'button',
+          { type: 'button', onClick: () => props.onTokensChange?.() },
+          'mock-tokens-change',
+        ),
+      ),
   };
 });
 vi.mock('./components/DeploymentAddRevisionModal', async () => {
@@ -204,6 +248,7 @@ vi.mock('./components/SwitchToProjectButton', async () => {
 const renderPage = (
   deploymentOverrides: Record<string, any> = {},
   locationState: unknown = null,
+  { search = '', hash = '' }: { search?: string; hash?: string } = {},
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation: any) =>
@@ -233,7 +278,12 @@ const renderPage = (
     <RelayEnvironmentProvider environment={environment}>
       <MemoryRouter
         initialEntries={[
-          { pathname: '/deployments/deployment-0000', state: locationState },
+          {
+            pathname: '/deployments/deployment-0000',
+            search,
+            hash,
+            state: locationState,
+          },
         ]}
       >
         <ErrorBoundary fallback={<div>page-error</div>}>
@@ -249,7 +299,7 @@ const renderPage = (
       </MemoryRouter>
     </RelayEnvironmentProvider>,
   );
-  return environment;
+  return { environment };
 };
 
 describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
@@ -274,8 +324,13 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
       'data-add-revision-disabled-reason',
       '',
     );
-    // The replica drawer gets `null` too — no mismatch alert inside it.
-    expect(screen.getByTestId('mock-replicas-card')).toHaveAttribute(
+  });
+
+  it('admin URL space (null): the replica drawer gets no project either', async () => {
+    mockIsProjectAgnosticPage = true;
+    renderPage({}, null, { search: '?tab=monitoring' });
+
+    expect(await screen.findByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
       '',
     );
@@ -295,9 +350,142 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
       'data-add-revision-disabled-reason',
       'deployment.AddRevisionDisabledProjectMismatch',
     );
-    expect(screen.getByTestId('mock-replicas-card')).toHaveAttribute(
+  });
+
+  it('general URL space: the replica drawer gets the ambient project', async () => {
+    renderPage({}, null, { search: '?tab=monitoring' });
+
+    expect(await screen.findByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
       'ambient-project-id',
+    );
+  });
+});
+
+describe('DeploymentDetailPage tabs (#12028)', () => {
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = true;
+  });
+
+  it('shows the summary, the header actions and only the Revision tab by default', async () => {
+    renderPage();
+
+    expect(await screen.findByTestId('mock-revision-card')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-summary-card')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-header-actions')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'deployment.tab.Revision' }),
+    ).toHaveAttribute('aria-current', 'true');
+    expect(screen.queryByTestId('mock-replicas-card')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('mock-basic-info-card'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('switches the section when another tab is chosen', async () => {
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'deployment.BasicInformation',
+      }),
+    );
+
+    expect(
+      await screen.findByTestId('mock-basic-info-card'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+  });
+
+  it('shows the replicas and the serving metrics together in the Monitoring tab (#12052)', async () => {
+    renderPage({}, null, { search: '?tab=monitoring' });
+
+    expect(await screen.findByTestId('mock-replicas-card')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-metrics-card')).toHaveAttribute(
+      'data-deployment-id',
+      'deployment-0000',
+    );
+    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+    const tab = (name: string) => screen.getByRole('button', { name });
+    const monitoringTab = tab('deployment.tab.Monitoring');
+    expect(monitoringTab).toHaveAttribute('aria-current', 'true');
+    expect(
+      tab('deployment.tab.Revision').compareDocumentPosition(monitoringTab),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(
+      monitoringTab.compareDocumentPosition(tab('deployment.tab.AutoScaling')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('opens the Access Tokens tab for an `#access-tokens` link', async () => {
+    renderPage({}, null, { hash: '#access-tokens' });
+
+    expect(
+      await screen.findByTestId('mock-access-tokens-card'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+  });
+
+  it("clears one tab's error when another tab is chosen", async () => {
+    mockAutoScalingCardError = new Error('auto-scaling list failed');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      renderPage({}, null, { search: '?tab=auto-scaling' });
+      expect(
+        await screen.findByRole('button', {
+          name: 'deployment.tab.Monitoring',
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('mock-auto-scaling-card'),
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'deployment.tab.Monitoring' }),
+      );
+
+      expect(
+        await screen.findByTestId('mock-replicas-card'),
+      ).toBeInTheDocument();
+    } finally {
+      mockAutoScalingCardError = null;
+      vi.mocked(console.error).mockRestore();
+    }
+  });
+
+  it('refetches the page query after the Access Tokens tab changes the tokens', async () => {
+    const { environment } = renderPage({}, null, {
+      search: '?tab=access-tokens',
+    });
+    fireEvent.click(await screen.findByText('mock-tokens-change'));
+
+    // The queued resolver answered the first load; the refetch stays pending.
+    await waitFor(() =>
+      expect(
+        environment.mock
+          .getAllOperations()
+          .map((operation) => operation.request.node.params.name),
+      ).toEqual(['DeploymentDetailPageQuery']),
+    );
+  });
+
+  it('polls the page query outside a rollout too, so the summary follows the replicas', async () => {
+    renderPage({}, null, { search: '?tab=basic-info' });
+
+    expect(await screen.findByTestId('mock-header-actions')).toHaveAttribute(
+      'data-auto-update-delay',
+      '15000',
+    );
+  });
+
+  it('keeps polling from the header while another revision is rolling out', async () => {
+    renderPage({ deployingRevision: { id: 'revision-2' } }, null, {
+      search: '?tab=basic-info',
+    });
+
+    expect(await screen.findByTestId('mock-header-actions')).toHaveAttribute(
+      'data-auto-update-delay',
+      '5000',
     );
   });
 });
@@ -315,6 +503,29 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
 
   beforeEach(() => {
     mockIsProjectAgnosticPage = true;
+  });
+
+  it('forgets the open create-token modal once the Access Tokens tab is left', async () => {
+    renderPage(PRIVATE_DEPLOYMENT_WITHOUT_TOKENS, null, {
+      search: '?tab=revision',
+    });
+    await screen.findByTestId('mock-revision-card');
+
+    await userEvent.click(addAccessTokenButton());
+    expect(
+      await screen.findByTestId('mock-access-tokens-card'),
+    ).toHaveAttribute('data-create-open', 'true');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'deployment.tab.Revision' }),
+    );
+    await screen.findByTestId('mock-revision-card');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'deployment.tab.AccessTokens' }),
+    );
+    expect(
+      await screen.findByTestId('mock-access-tokens-card'),
+    ).toHaveAttribute('data-create-open', 'false');
   });
 
   it("names the ownership reason, matching the Access Tokens card's guard", async () => {
@@ -424,7 +635,7 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
   ] as const)(
     'keeps the banner button loading, then opens the modal with %s',
     async (_name, result, count) => {
-      const environment = renderPage(NO_REVISION);
+      const { environment } = renderPage(NO_REVISION);
       const button = await screen.findByRole('button', {
         name: /deployment\.AddRevision/,
       });
@@ -447,7 +658,7 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
     const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {});
-    const environment = renderPage(NO_REVISION);
+    const { environment } = renderPage(NO_REVISION);
     await act(async () => {
       fireEvent.click(
         await screen.findByRole('button', { name: /deployment\.AddRevision/ }),
@@ -459,7 +670,7 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
   });
 
   it('requests the count again on the next open', async () => {
-    const environment = renderPage(NO_REVISION);
+    const { environment } = renderPage(NO_REVISION);
     const button = await screen.findByRole('button', {
       name: /deployment\.AddRevision/,
     });
@@ -483,7 +694,9 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
   });
 
   it('keeps the first-revision prompt open and loading until the count arrives', async () => {
-    const environment = renderPage(NO_REVISION, { offerFirstRevision: true });
+    const { environment } = renderPage(NO_REVISION, {
+      offerFirstRevision: true,
+    });
     const prompt = await screen.findByRole('dialog');
     const confirm = within(prompt).getByRole('button', {
       name: 'deployment.AddRevision',

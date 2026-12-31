@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ea19289dad1a9d5f3b93c5e2971ea36d>>
+ * @generated SignedSource<<c2ed4afb3c5ababe414a875a31d968c8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -37,7 +37,6 @@ export type DeploymentBasicInfoCard_deployment$data = {
   readonly replicaState: {
     readonly desiredReplicaCount: number;
   };
-  readonly " $fragmentSpreads": FragmentRefs<"DeploymentSettingModal_deployment">;
   readonly " $fragmentType": "DeploymentBasicInfoCard_deployment";
 };
 export type DeploymentBasicInfoCard_deployment$key = {
@@ -72,11 +71,6 @@ return {
       "kind": "ScalarField",
       "name": "entityId",
       "storageKey": null
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "DeploymentSettingModal_deployment"
     },
     {
       "alias": null,
@@ -222,6 +216,6 @@ return {
 };
 })();
 
-(node as any).hash = "96ad52ed42bac05bdfc2f17986e99dcc";
+(node as any).hash = "eaebfd33ae9aadb81dfc0915acb86a85";
 
 export default node;

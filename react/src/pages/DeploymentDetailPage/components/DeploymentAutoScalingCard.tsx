@@ -15,7 +15,6 @@ import { App } from '../../../app-shim';
 import { convertToOrderBy } from '../../../helper';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
-import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import AutoScalingRuleEditorModal, {
   AutoScalingRuleEditorPresetsQuery,
@@ -40,6 +39,12 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
+import {
+  parseAsInteger,
+  parseAsJson,
+  parseAsStringLiteral,
+  useQueryStates,
+} from 'nuqs';
 import React, {
   Suspense,
   useDeferredValue,
@@ -56,6 +61,8 @@ import {
 
 interface DeploymentAutoScalingCardProps {
   deploymentFrgmt: DeploymentAutoScalingCard_deployment$key | null | undefined;
+  /** Changes when the page's refresh button is pressed; the rules are read again. */
+  refreshKey?: string;
 }
 
 /**
@@ -71,6 +78,7 @@ interface DeploymentAutoScalingCardProps {
  */
 const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
   deploymentFrgmt,
+  refreshKey,
 }) => {
   const { t } = useTranslation();
   const [currentUser] = useCurrentUserInfo();
@@ -121,6 +129,7 @@ const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
           deploymentEntityId={deployment.entityId}
           isEndpointDestroying={isEndpointDestroying}
           isOwnedByCurrentUser={isOwnedByCurrentUser}
+          refreshKey={refreshKey}
         />
       </Suspense>
     </BAICard>
@@ -137,6 +146,7 @@ interface DeploymentAutoScalingCardContentProps {
   deploymentEntityId: string;
   isEndpointDestroying: boolean;
   isOwnedByCurrentUser: boolean;
+  refreshKey?: string;
 }
 
 const DeploymentAutoScalingCardContent: React.FC<
@@ -146,6 +156,7 @@ const DeploymentAutoScalingCardContent: React.FC<
   deploymentEntityId,
   isEndpointDestroying,
   isOwnedByCurrentUser,
+  refreshKey,
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -180,27 +191,40 @@ const DeploymentAutoScalingCardContent: React.FC<
     'table_column_overrides.AutoScalingRuleList',
   );
 
-  // Card-local state, not URL state: this card is one section among several on
-  // the detail page, so its sort/filter/page are not page-level navigation.
-  const [orderString, setOrderString] = useState<
-    'createdAt' | '-createdAt' | null
-  >('-createdAt');
-  const [graphQLFilter, setGraphQLFilter] = useState<
-    AutoScalingRuleFilter | undefined
-  >(undefined);
-
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
+  // `as*` keys: the page's tab snapshot (ADR 0021) restores them when the user
+  // comes back to this tab. The query falls back to the default order; the
+  // table shows only a chosen one, so its sort cycle can leave it.
+  const [queryParams, setQueryParams] = useQueryStates(
+    {
+      current: parseAsInteger.withDefault(1),
+      pageSize: parseAsInteger.withDefault(10),
+      order: parseAsStringLiteral(['createdAt', '-createdAt'] as const),
+      filter: parseAsJson<AutoScalingRuleFilter>((value) =>
+        typeof value === 'object' && value !== null && !Array.isArray(value)
+          ? (value as AutoScalingRuleFilter)
+          : null,
+      ),
+    },
+    {
+      history: 'replace',
+      urlKeys: {
+        current: 'asCurrent',
+        pageSize: 'asPageSize',
+        order: 'asOrder',
+        filter: 'asFilter',
+      },
+    },
+  );
+  const { current, pageSize } = queryParams;
 
   const queryVariables = {
     deploymentId,
-    offset: baiPaginationOption.offset,
-    limit: baiPaginationOption.limit,
-    orderBy: convertToOrderBy<AutoScalingRuleOrderBy>(orderString),
-    filter: graphQLFilter ?? null,
+    offset: current > 1 ? (current - 1) * pageSize : 0,
+    limit: pageSize,
+    orderBy: convertToOrderBy<AutoScalingRuleOrderBy>(
+      queryParams.order ?? '-createdAt',
+    ),
+    filter: queryParams.filter ?? null,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
@@ -237,7 +261,7 @@ const DeploymentAutoScalingCardContent: React.FC<
     deferredQueryVariables,
     {
       fetchPolicy: 'store-and-network',
-      fetchKey,
+      fetchKey: refreshKey ? `${fetchKey}:${refreshKey}` : fetchKey,
     },
   );
 
@@ -329,11 +353,13 @@ const DeploymentAutoScalingCardContent: React.FC<
                 defaultOperator: 'after',
               },
             ]}
-            value={graphQLFilter}
+            value={queryParams.filter ?? undefined}
             onChange={(filter) => {
               startRefetchTransition(() => {
-                setGraphQLFilter(filter ?? undefined);
-                setTablePaginationOption({ current: 1 });
+                setQueryParams({
+                  filter: filter && !_.isEmpty(filter) ? filter : null,
+                  current: 1,
+                });
               });
             }}
           />
@@ -359,7 +385,7 @@ const DeploymentAutoScalingCardContent: React.FC<
         <AutoScalingRuleListNodes
           autoScalingRulesFrgmt={autoScalingRuleNodes}
           presetMap={presetMap}
-          order={orderString}
+          order={queryParams.order ?? undefined}
           loading={
             isPendingRefetch || deferredQueryVariables !== queryVariables
           }
@@ -369,17 +395,18 @@ const DeploymentAutoScalingCardContent: React.FC<
           }}
           onChangeOrder={(order) => {
             startRefetchTransition(() => {
-              setOrderString(
-                order ? (order as 'createdAt' | '-createdAt') : null,
-              );
+              setQueryParams({
+                order: order ? (order as 'createdAt' | '-createdAt') : null,
+                current: 1,
+              });
             });
           }}
           pagination={{
-            pageSize: tablePaginationOption.pageSize,
-            current: tablePaginationOption.current,
+            pageSize,
+            current,
             total: totalCount,
-            onChange: (current, pageSize) => {
-              setTablePaginationOption({ current, pageSize });
+            onChange: (nextCurrent, nextPageSize) => {
+              setQueryParams({ current: nextCurrent, pageSize: nextPageSize });
             },
           }}
           isEndpointDestroying={isEndpointDestroying}

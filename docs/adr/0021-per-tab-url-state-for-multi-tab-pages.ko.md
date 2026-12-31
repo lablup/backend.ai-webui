@@ -83,6 +83,7 @@ flowchart TD
 - **One mounted tab**: host는 활성 tab body만 그린다(`currentTab === '<key>' && …`). 그래서 형제 tab들은 `filter`, `order`, `current`, `pageSize` 같은 일반 key를 같이 써도 된다.
 - **No shared declarations**: 동시에 mount된 별도 선언으로 두 형제 tab이 같은 URL key를 읽거나 쓰는 일은 없다.
 - **Exception**: `RBACManagementPage`는 tab 전환 때 `tab` 외의 모든 key를 `history: 'push'`로 `null`로 만들고 snapshot을 두지 않는다. tab의 query는 4절대로 page가 load한다. 사용자가 돌아온 tab은 기본값으로 열린다. 이 page는 위 invariant를 지키지 않는다.
+- **Exception, pending**: `DeploymentDetailPage`(#12028)는 #11906 이전의 3절 모양으로 만든 page-level tab set이다. `useTabQuerySnapshot`을 부르고, tab body가 각자 목록을 load하며 prefix를 붙인 URL key를 쓴다(`DeploymentReplicasCard` `r*`, `DeploymentAutoScalingCard` `as*`, `DeploymentAccessTokensCard` `at*`, `DeploymentMetricsCard` `mtRange`). 4절로 옮길지는 아직 정하지 않았다.
 
 ### 3. tab의 요청이 URL에서 나오지 않는 host는 `useTabQuerySnapshot`을 부른다
 
@@ -136,7 +137,7 @@ flowchart TD
 ### 8. widget tab은 tab key만 URL에 둔다
 
 - **Tab key**: detail page 안의 tab 달린 card는 `tab`이 아니라 card 이름을 딴 key 아래에 `history: 'replace'`로 tab을 저장한다. `DeploymentRevisionCard`는 `revisionTab`을 쓴다.
-- **Table state**: 새 widget tab은 filter, order, pagination을 React state에 두고, pagination에는 `useBAIPaginationOptionState`를 쓴다. `DeploymentAuditLogTab`과 `DeploymentAutoScalingCard`가 이렇게 한다.
+- **Table state**: 새 widget tab은 filter, order, pagination을 React state에 두고, pagination에는 `useBAIPaginationOptionState`를 쓴다. `DeploymentAuditLogTab`이 이렇게 한다.
 - **Existing URL keys**: `DeploymentRevisionHistoryTab`(`rv*` key)과 `DeploymentReplicasCard`(`r*` key)는 아직 table 상태를 deployment detail URL에 쓴다. 두 component의 prefix가 서로를 갈라 놓으며, 2절이 이것을 요구한다.
 
 ### 9. 설정 rail과 drawer tab은 search param을 쓰지 않는다

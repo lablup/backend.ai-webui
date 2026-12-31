@@ -83,6 +83,7 @@ flowchart TD
 - **One mounted tab**: The host renders only the active tab body (`currentTab === '<key>' && …`). Sibling tabs may therefore use the same generic keys, such as `filter`, `order`, `current`, and `pageSize`.
 - **No shared declarations**: Two sibling tabs never read or write the same URL key through separate declarations that are mounted at the same time.
 - **Exception**: `RBACManagementPage` sets every key other than `tab` to `null` on a tab switch, with `history: 'push'`, and keeps no snapshot. It loads its tabs' queries as section 4 describes. A tab the user returns to opens with its defaults. It does not meet the invariant above.
+- **Exception, pending**: `DeploymentDetailPage` (#12028) is a page-level tab set built before #11906 on the earlier section 3 shape: it calls `useTabQuerySnapshot`, and each tab body loads its own list and writes prefixed URL keys (`DeploymentReplicasCard` `r*`, `DeploymentAutoScalingCard` `as*`, `DeploymentAccessTokensCard` `at*`, `DeploymentMetricsCard` `mtRange`). Moving it to section 4 is not decided yet.
 
 ### 3. A host whose tab requests do not come from the URL calls `useTabQuerySnapshot`
 
@@ -136,7 +137,7 @@ flowchart TD
 ### 8. A widget tab keeps only its tab key in the URL
 
 - **Tab key**: A tabbed card inside a detail page stores its tab under a key named for the card, not `tab`, with `history: 'replace'`. `DeploymentRevisionCard` uses `revisionTab`.
-- **Table state**: A new widget tab keeps its filter, order, and pagination in React state, with `useBAIPaginationOptionState` for pagination, as `DeploymentAuditLogTab` and `DeploymentAutoScalingCard` do.
+- **Table state**: A new widget tab keeps its filter, order, and pagination in React state, with `useBAIPaginationOptionState` for pagination, as `DeploymentAuditLogTab` does.
 - **Existing URL keys**: `DeploymentRevisionHistoryTab` (`rv*` keys) and `DeploymentReplicasCard` (`r*` keys) still write table state to the deployment detail URL. Their prefixes keep them apart from each other, which section 2 requires.
 
 ### 9. Settings rails and drawer tabs write no search param

@@ -47,6 +47,17 @@ const listRow = (screen: Screen, name: string) =>
   screen.getByRole("row", new RegExp(escapeRegExp(name)));
 const statusTab = (screen: Screen, label: string) =>
   screen.getByRole("radio", new RegExp(`^${label}\\b`));
+// The page tabs; only the open tab's section is mounted.
+const pageTab = (screen: Screen, label: string) =>
+  screen
+    .getByRole("navigation", "Deployment sections")
+    .getByRole("button", label);
+async function openPageTab(agent: Agent, screen: Screen, label: string) {
+  await agent.act(`Open the "${label}" tab of the deployment`, {
+    timeout: ACT_TIMEOUT,
+  });
+  await expect(pageTab(screen, label)).toHaveAttribute("aria-current", "true");
+}
 // The revision card's tab bar is a `nav` of plain buttons, not role="tab".
 const revisionTab = (screen: Screen, label: string) =>
   screen.getByRole("navigation", "Tabs").getByRole("button", label);
@@ -253,7 +264,8 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
-    await agent.act('Press "Edit" in "Basic Information"', {
+    await openPageTab(agent, screen, "Basic Information");
+    await agent.act('Press "Edit" in the page header', {
       timeout: ACT_TIMEOUT,
     });
     await expect(editDialog(screen)).toBeVisible({ timeout: 20_000 });
@@ -314,7 +326,8 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
-    await agent.act('Press "Edit" in "Basic Information"', {
+    await openPageTab(agent, screen, "Basic Information");
+    await agent.act('Press "Edit" in the page header', {
       timeout: ACT_TIMEOUT,
     });
     await expect(editDialog(screen)).toBeVisible({ timeout: 20_000 });
@@ -487,10 +500,10 @@ test(
         .filter({ hasText: "No revision is deployed" }),
     ).toBeVisible({ timeout: 20_000 });
 
-    await agent.act(
-      'Look at the "Basic Information" card and the revision tabs',
-      { timeout: ACT_TIMEOUT },
-    );
+    await openPageTab(agent, screen, "Basic Information");
+    await agent.act('Look at the "Basic Information" card', {
+      timeout: ACT_TIMEOUT,
+    });
     await expect(screen.getByRole("button", "Edit")).toBeVisible({
       timeout: 20_000,
     });
@@ -506,6 +519,8 @@ test(
         timeout: 20_000,
       });
     }
+
+    await openPageTab(agent, screen, "Revision");
     await expect(revisionTab(screen, "Current Revision")).toHaveAttribute(
       "aria-current",
       "true",
@@ -514,18 +529,19 @@ test(
       await expect(revisionTab(screen, tab)).toBeVisible();
     }
 
-    await agent.act(
-      'Look at the "Replicas", "Auto-scaling" and "Access Tokens" sections',
-      { timeout: ACT_TIMEOUT },
-    );
+    await openPageTab(agent, screen, "Monitoring");
     await expect(columnHeader(screen, "Replica ID")).toBeVisible({
       timeout: 20_000,
     });
     await expect(columnHeader(screen, "Health Status")).toBeVisible();
+
+    await openPageTab(agent, screen, "Auto-scaling");
     await expect(screen.getByRole("button", "Add Rules")).toBeVisible({
       timeout: 20_000,
     });
     await expect(columnHeader(screen, "Metric Source")).toBeVisible();
+
+    await openPageTab(agent, screen, "Access Tokens");
     await expect(
       screen.getByRole("button", "Create Access Token"),
     ).toBeDisabled({ timeout: 20_000 });
@@ -546,6 +562,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await openPageTab(agent, screen, "Revision");
     await agent.act('Press "Add Revision"', { timeout: ACT_TIMEOUT });
     const dialog = addRevisionDialog(screen);
     await expect(dialog).toBeVisible({ timeout: 20_000 });
@@ -597,6 +614,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await openPageTab(agent, screen, "Revision");
     await agent.act('Press "Add Revision"', { timeout: ACT_TIMEOUT });
     const dialog = addRevisionDialog(screen);
     await expect(dialog).toBeVisible({ timeout: 20_000 });
@@ -663,6 +681,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await openPageTab(agent, screen, "Revision");
     await agent.act('Press "Add Revision"', { timeout: ACT_TIMEOUT });
     const dialog = addRevisionDialog(screen);
     await expect(dialog).toBeVisible({ timeout: 20_000 });
@@ -752,6 +771,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await openPageTab(agent, screen, "Revision");
     await agent.act('Press "Add Revision"', { timeout: ACT_TIMEOUT });
     const dialog = addRevisionDialog(screen);
     await expect(dialog).toBeVisible({ timeout: 20_000 });
@@ -823,7 +843,8 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
-    await agent.act('Press "Edit" in "Basic Information"', {
+    await openPageTab(agent, screen, "Basic Information");
+    await agent.act('Press "Edit" in the page header', {
       timeout: ACT_TIMEOUT,
     });
     const dialog = editDialog(screen);
@@ -852,7 +873,7 @@ test(
       .poll(() => deploymentInfo(browser, name), { timeout: 30_000 })
       .toMatchObject({ desiredReplicaCount: 2 });
 
-    await agent.act('Press "Edit" in "Basic Information" again', {
+    await agent.act('Press "Edit" in the page header again', {
       timeout: ACT_TIMEOUT,
     });
     await expect(dialog).toBeVisible({ timeout: 20_000 });
@@ -877,6 +898,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await openPageTab(agent, screen, "Auto-scaling");
     await agent.act('Press "Add Rules" in "Auto-scaling"', {
       timeout: ACT_TIMEOUT,
     });
@@ -921,6 +943,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await openPageTab(agent, screen, "Auto-scaling");
     await agent.act('Press "Add Rules" in "Auto-scaling"', {
       timeout: ACT_TIMEOUT,
     });
@@ -976,6 +999,7 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
+    await openPageTab(agent, screen, "Revision");
     await agent.act('Open the "Revision History" tab', {
       timeout: ACT_TIMEOUT,
     });
@@ -1227,6 +1251,7 @@ test(
       { timeout: ACT_TIMEOUT },
     );
     await expect(warningBanner(screen, NO_REVISION)).toHaveCount(0);
+    await openPageTab(agent, screen, "Revision");
     await expect(revisionTab(screen, "Current Revision")).toBeVisible();
   },
 );

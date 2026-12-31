@@ -18,6 +18,7 @@ import {
   createDeploymentShell,
   deleteDeploymentAndVerify,
   escapeForRegExp,
+  openDeploymentTab,
   selectRevisionModalOption,
 } from '../../utils/deployment-fixtures';
 import { createTestResources } from '../../utils/test-resources';
@@ -247,6 +248,7 @@ test.describe(
       deploymentDetailPath = new URL(page.url()).pathname;
 
       // The list row is checked by the terminate test's delete flow.
+      await openDeploymentTab(page, 'Revision');
       await addAdvancedRevision(page, VFOLDER_NAME, image);
     });
 
@@ -256,7 +258,9 @@ test.describe(
     }) => {
       test.setTimeout(SERVICE_READY_TIMEOUT + 120_000);
       expect(deploymentDetailPath, 'deployment was created').toBeTruthy();
-      await loginAsAdmin(page, request, { path: deploymentDetailPath! });
+      await loginAsAdmin(page, request, {
+        path: `${deploymentDetailPath}?tab=monitoring`,
+      });
       await expect(
         page.getByRole('heading', { level: 3, name: DEPLOYMENT_NAME }),
       ).toBeVisible({ timeout: 30000 });

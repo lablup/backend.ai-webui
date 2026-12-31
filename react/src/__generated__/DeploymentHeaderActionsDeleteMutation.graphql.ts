@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3a3751084a9001fb28178d913533d939>>
+ * @generated SignedSource<<c8e11e3b721a341c6265b80944d933d0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,17 +12,17 @@ import { ConcreteRequest } from 'relay-runtime';
 export type DeleteDeploymentInput = {
   id: string;
 };
-export type DeploymentBasicInfoCardDeleteMutation$variables = {
+export type DeploymentHeaderActionsDeleteMutation$variables = {
   input: DeleteDeploymentInput;
 };
-export type DeploymentBasicInfoCardDeleteMutation$data = {
+export type DeploymentHeaderActionsDeleteMutation$data = {
   readonly deleteModelDeployment: {
     readonly id: string;
   } | null | undefined;
 };
-export type DeploymentBasicInfoCardDeleteMutation = {
-  response: DeploymentBasicInfoCardDeleteMutation$data;
-  variables: DeploymentBasicInfoCardDeleteMutation$variables;
+export type DeploymentHeaderActionsDeleteMutation = {
+  response: DeploymentHeaderActionsDeleteMutation$data;
+  variables: DeploymentHeaderActionsDeleteMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -64,7 +64,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "DeploymentBasicInfoCardDeleteMutation",
+    "name": "DeploymentHeaderActionsDeleteMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -73,20 +73,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "DeploymentBasicInfoCardDeleteMutation",
+    "name": "DeploymentHeaderActionsDeleteMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "70ed95e6d8ed42187398c9bc2c13f5bb",
+    "cacheID": "6e85728ac42e1219d37c08d7da0a53aa",
     "id": null,
     "metadata": {},
-    "name": "DeploymentBasicInfoCardDeleteMutation",
+    "name": "DeploymentHeaderActionsDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentBasicInfoCardDeleteMutation(\n  $input: DeleteDeploymentInput!\n) {\n  deleteModelDeployment(input: $input) {\n    id\n  }\n}\n"
+    "text": "mutation DeploymentHeaderActionsDeleteMutation(\n  $input: DeleteDeploymentInput!\n) {\n  deleteModelDeployment(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "219d6f05b61219aeb47beff89d87a769";
+(node as any).hash = "e580b63800d7c7b3073e4dd4fa15fc10";
 
 export default node;

@@ -78,6 +78,7 @@ flowchart LR
 | ------------------------ | --------------------------------------------------------------------------- | -------------- |
 | `SessionLauncherPreview` | `react/src/pages/SessionLauncherPage/components/SessionLauncherPreview.tsx` | form 읽기      |
 | `SessionTemplateModal`   | `react/src/components/SessionTemplateModal.tsx`                             | 현재 시각      |
+| `DeploymentSummaryCard`  | `react/src/pages/DeploymentDetailPage/components/DeploymentSummaryCard.tsx` | 현재 시각      |
 | `Harness`                | `packages/backend.ai-ui/src/app-shim/appShim.test.tsx`                      | 중첩 component |
 | `Fallback`               | `packages/backend.ai-ui/src/locale/__tests__/lazyCatalog.test.tsx`          | 중첩 component |
 | `Fallback`               | `react/src/components/MainLayout/AccountThemeFamilyGate.test.tsx`           | 중첩 component |
