@@ -8,7 +8,7 @@
 
 - Above the card, a notice while app shares (`targetEntityType` `ingress`) wait for an answer: the viewer's own on the personal project, else the URL project's. Its button sets `?invitation=app`.
 - The modal is the folder invitations' (`FolderInvitationResponseModal`, `useVFolderInvitations`), mounted by the root opener, which takes the URL's project for `app`. Each kind is read and kept apart.
-- A failed read shows no notice and the page stays; a modal that has read nothing says so, not that none wait. A failed read again keeps the invitations read before.
+- A failed read shows no notice and the page stays; a modal that has read nothing says so, not that none wait. A failed read again keeps the invitations read before. The notice reads a project once on the first visit and again on a return.
 - `targetName` is shown as given (a deployment name may hold `:`); a share with none reads as deleted. An empty permission list is every permission; without `UPDATE` the app cannot be opened.
 
 ## Addresses tab

@@ -13,7 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'jotai';
 import { useQueryState } from 'nuqs';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { Component, type ReactNode, Suspense } from 'react';
+import { Component, type ReactNode, Suspense, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import type { GraphQLResponse, OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment } from 'relay-test-utils';
@@ -100,6 +100,25 @@ class Sentinel extends Component<{ children: ReactNode }, { error: boolean }> {
   }
 }
 
+/** The notice of the page's project, which the URL can switch or leave. */
+const Notice = () => {
+  const [projectId, setProjectId] = useState(urlProject.id);
+  return (
+    <>
+      {['personal', 'team', 'away'].map((id) => (
+        <button key={id} onClick={() => setProjectId(id)}>
+          {`go ${id}`}
+        </button>
+      ))}
+      {projectId === 'away' ? null : (
+        <Suspense fallback={null}>
+          <AppAddressInvitationAlert projectId={projectId} />
+        </Suspense>
+      )}
+    </>
+  );
+};
+
 /** Closes and opens the modal again, as the URL does. */
 const ModalToggle = () => {
   const [value, setValue] = useQueryState('invitation');
@@ -181,9 +200,7 @@ const renderInvitations = async (
           <RelayEnvironmentProvider environment={environment}>
             <NuqsTestingAdapter searchParams={searchParams} hasMemory>
               <Sentinel>
-                <Suspense fallback={null}>
-                  <AppAddressInvitationAlert projectId={urlProject.id} />
-                </Suspense>
+                <Notice />
                 <Suspense fallback={null}>
                   <FolderInvitationResponseModalOpener />
                 </Suspense>
@@ -428,5 +445,32 @@ describe('app invitations of the app addresses page', () => {
     expect(
       screen.queryByText(/appAddress\.PendingInvitations/),
     ).not.toBeInTheDocument();
+  });
+
+  it('asks once on the first visit of a project, and again on a return', async () => {
+    const { operations } = await renderInvitations({});
+    const reads = (name: string) =>
+      operations.filter((o) => o.node.params.name === name).length;
+    const personal = () => reads('useVFolderInvitationsQuery');
+    const team = () => reads('useVFolderInvitationsProjectSharesQuery');
+    // The reads suspend, so the whole switch is in one `act`.
+    const go = (id: string) =>
+      act(async () => {
+        screen.getByRole('button', { name: `go ${id}` }).click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+
+    await screen.findByText('appAddress.PendingInvitations 1');
+    expect([personal(), team()]).toEqual([1, 0]);
+
+    await go('team');
+    expect([personal(), team()]).toEqual([1, 1]);
+
+    await go('personal');
+    expect([personal(), team()]).toEqual([2, 1]);
+
+    await go('away');
+    await go('team');
+    expect([personal(), team()]).toEqual([2, 2]);
   });
 });

@@ -5,9 +5,13 @@
 import { useVFolderInvitations } from '../../../hooks/useVFolderInvitations';
 import { Button } from '@lablup/ui-common/Button';
 import { BAIAlert } from 'backend.ai-ui';
+import { atom, useAtom } from 'jotai';
 import { useQueryState } from 'nuqs';
 import { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+
+// The projects the notice has left: what was read for them may be out of date.
+const leftProjectsAtom = atom<ReadonlySet<string>>(new Set<string>());
 
 /** Tells that app invitations of the project wait, and opens the modal that answers them. */
 const AppAddressInvitationAlert: React.FC<{ projectId: string }> = ({
@@ -24,13 +28,17 @@ const AppAddressInvitationAlert: React.FC<{ projectId: string }> = ({
     history: 'replace',
   });
 
-  // The invitations read on an earlier visit are read again.
+  const [leftProjects, setLeftProjects] = useAtom(leftProjectsAtom);
+  // The first visit reads by itself; only a return reads again.
   const readAgain = useEffectEvent(() => {
-    updateInvitations();
+    if (leftProjects.has(projectId)) updateInvitations();
   });
   useEffect(() => {
     readAgain();
-  }, [projectId]);
+    return () => {
+      setLeftProjects((left) => new Set(left).add(projectId));
+    };
+  }, [projectId, setLeftProjects]);
 
   return invitations.length > 0 ? (
     <BAIAlert
