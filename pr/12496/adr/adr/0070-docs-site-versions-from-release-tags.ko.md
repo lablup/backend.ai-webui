@@ -84,7 +84,7 @@ flowchart LR
 - **Runs**: `docs-site-sync.yml`은 site의 재료를 건드린 `main` push, 안정 release의 `package.yml`이 성공이든 실패든 끝났을 때, 6시간마다, 그리고 손으로 실행된다. `-`가 들어 있는 prerelease tag는 실행을 시작하지 않는다. 자동 event는 모두 `main`의 파일을 쓰므로 release branch에 복사본이 필요 없다.
 - **Amplify's automatic build**: Amplify console에서 docs app의 `main` branch의 자동 build를 꺼 둔다. 켜져 있는 동안에는 모든 push가 여전히 배포되고, site를 바꾸는 push는 두 번 배포된다.
 - **CDN**: CDN은 이 기록을 1년까지 보관할 수 있고 query string을 무시하지만, Amplify 배포마다 비워진다. 그래서 workflow는 마지막 배포의 기록을 읽는다.
-- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보낸다. 안정 release 뒤에는 다르지 않아도 보낸다. 그런 다음 POST 뒤에 시작한 build를 30분까지 기다리고, 그런 build가 없거나 site가 여전히 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. push가 site의 재료를 바꾸었고, build 한 번보다 긴 10분이 지나도 그런 build가 올라오지 않았으면 실행은 오류 없이 끝난다. 그래야 그 push의 실행이 자기 build를 요청할 수 있다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
+- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보낸다. 안정 release 뒤에는 다르지 않아도 보낸다. 그런 다음 POST 뒤에 시작한 build를 30분까지 기다리고, 그런 build가 없거나 site가 여전히 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. push가 site의 재료를 바꾸었고, build 한 번보다 긴 10분이 지나도 그런 build가 올라오지 않았으면 실행은 오류 없이 끝난다. 그래야 그 push의 실행이 자기 build를 요청할 수 있다. `concurrency` group이 한 번에 하나의 실행만 허용하고, 기다리는 실행은 가장 새 것 하나만 남긴다. release 뒤의 실행은 group이 따로 있어서, 바꾸는 것이 없는 push가 release에 필요한 build를 밀어내지 못한다.
 - **Build after every release**: `package.yml`은 PDF를 web bundle보다 나중에 붙이고, archive workflow는 게시 약 50초 뒤에 build를 요청한다. 그 사이에 도는 build는 새 patch를 표시하면서 PDF를 찾지 못한다. 기록에는 PDF가 없으므로 비교로는 이것을 알 수 없다. 2026년 10월부터 12월까지의 release 네 개에서 PDF는 web bundle보다 7~143초 늦게 붙었다.
 - **Access**: workflow는 `contents: read` 권한을 갖고, 이미 있는 secret `AMPLIFY_DOCS_WEBHOOK_URL`을 쓴다.
 
