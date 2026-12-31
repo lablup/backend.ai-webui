@@ -56,6 +56,11 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
   const { t } = useTranslation();
   const form = Form.useFormInstance();
   const title = `${port ?? '-'}, ${protocol}`;
+  // A refusal is about the values sent: it goes once one of them changes.
+  const clearRefusal = (...keys: string[]) => {
+    form.setFields(keys.map((key) => ({ name: [...path, key], errors: [] })));
+    form.setFieldValue([...path, 'refusal'], undefined);
+  };
 
   if (!hasAddressProtocol(protocol)) {
     return (
@@ -93,6 +98,7 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
                 form.setFieldValue([...path, 'access'], next);
                 // A group of the other purpose does not carry over.
                 form.setFieldValue([...path, 'group'], undefined);
+                clearRefusal('group', 'subdomain', 'port');
               }}
             >
               <BAISegmentedControlItem
@@ -141,6 +147,8 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
                   <IngressGatewayGroupField
                     projectId={projectId}
                     purpose={access}
+                    // A name and a port are in use within a group.
+                    onChange={() => clearRefusal('group', 'subdomain', 'port')}
                   />
                 </BAIFormItem>
                 <BAIFormItem
@@ -177,6 +185,7 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
                     min={1}
                     max={65535}
                     isIntegerOnly
+                    onChange={() => clearRefusal('port')}
                   />
                 </BAIFormItem>
                 {value.port ? (
@@ -187,7 +196,7 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
                       value: enforcement ?? 'STRICT',
                     })}
                   >
-                    <BAISegmentedControl>
+                    <BAISegmentedControl onChange={() => clearRefusal('port')}>
                       <BAISegmentedControlItem
                         value="STRICT"
                         label={t('appAddress.DoNotCreate')}
@@ -220,18 +229,23 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
                           )
                         : null}
                     </BAIText>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      label={t('appAddress.DetailedSettings')}
-                      onClick={() =>
-                        form.setFieldValue([...path, 'isDetailed'], true)
-                      }
-                    />
+                    {isUnreadable ? null : (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        label={t('appAddress.DetailedSettings')}
+                        onClick={() =>
+                          form.setFieldValue([...path, 'isDetailed'], true)
+                        }
+                      />
+                    )}
                   </BAIFlex>
                 ) : null}
               </>
             )}
+            {value?.refusal && access !== 'NONE' ? (
+              <BAIText type="danger">{value.refusal}</BAIText>
+            ) : null}
           </BAIFlex>
         );
       }}

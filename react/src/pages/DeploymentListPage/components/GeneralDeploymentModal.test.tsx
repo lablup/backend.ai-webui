@@ -1819,6 +1819,114 @@ describe('who reaches each port of a new general deployment', () => {
     expect(name).toHaveAttribute('aria-invalid', 'true');
   });
 
+  // The answer of a create refused for one of the values sent.
+  const refuseCreate = (
+    environment: RelayMockEnvironment,
+    field: string,
+    rule: string,
+  ) =>
+    act(async () => {
+      environment.mock.reject(
+        operationNamed(environment, 'GeneralDeploymentModalCreateMutation')!,
+        {
+          message: 'refused by the server',
+          source: {
+            errors: [
+              {
+                message: 'refused by the server',
+                extensions: { errors: [{ field, rule }] },
+              },
+            ],
+          },
+        } as unknown as Error,
+      );
+    });
+
+  it('drops the error of a port in use once the port changes', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user);
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.DetailedSettings' }),
+    );
+    const port = await screen.findByRole('spinbutton', {
+      name: 'appAddress.Port',
+    });
+    await user.type(port, '10443');
+    await user.tab();
+    await create(user, environment);
+    await refuseCreate(environment, 'ingressFrontends[0].port', 'in_use');
+    expect(await screen.findByText('appAddress.PortInUse')).toBeInTheDocument();
+
+    await user.clear(port);
+    await user.type(port, '10444');
+    await user.tab();
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText('appAddress.PortInUse'),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('shows a refusal with no field on the row of the port it was sent for', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user, undefined, ['8080', '9000']);
+    await choose(user, '8080', 'appAddress.NoAddress');
+    await choose(user, '9000', 'ingressGatewayGroup.Authenticated');
+    await create(user, environment);
+
+    await refuseCreate(environment, 'ingressFrontends[0]', 'refused');
+
+    // The settings of the second port alone open, with the server's words.
+    expect(
+      await screen.findByRole('textbox', { name: 'appAddress.AddressName' }),
+    ).toBeInTheDocument();
+    // The banner at the top says it too; the row's copy follows its control.
+    const inRow = () =>
+      screen
+        .queryAllByText(/refused by the server/)
+        .filter(
+          (element) =>
+            access('9000').compareDocumentPosition(element) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+    expect(inRow()).toHaveLength(1);
+
+    await choose(user, '9000', 'ingressGatewayGroup.Public');
+    expect(inRow()).toHaveLength(0);
+  });
+
+  it('shows no address when the groups are unread and the first port is TCP', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user, { groups: null }, [
+      '22',
+      '8080',
+    ]);
+
+    await user.click(
+      screen.getByRole('button', { name: /deployment\.Protocol 1/ }),
+    );
+    await user.click(await screen.findByRole('option', { name: 'TCP' }));
+
+    expect(
+      within(access('8080')).getByRole('radio', {
+        name: 'appAddress.NoAddress',
+      }),
+    ).toBeChecked();
+    expect(await create(user, environment)).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  it('offers no detailed settings when the groups are unread', async () => {
+    const user = userEvent.setup();
+    await fillCreate(user, { groups: null });
+
+    expect(
+      screen.queryByRole('button', { name: 'appAddress.DetailedSettings' }),
+    ).not.toBeInTheDocument();
+  });
+
   it.each([
     ['as it is', undefined],
     ['turned off', []],

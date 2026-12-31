@@ -701,9 +701,23 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     setAddressErrors(
       getInputValidationErrors(error).flatMap(({ field, rule }) => {
         const [, index, key] =
-          /^ingressFrontends\[(\d+)\]\.(\w+)$/.exec(field) ?? [];
+          /^ingressFrontends\[(\d+)\](?:\.(\w+))?$/.exec(field) ?? [];
         const row = sentPortRows.current[Number(index)];
         if (row === undefined) return [];
+        const open = () =>
+          formRef.current?.setFieldValue(
+            ['ports', row, 'address', 'isDetailed'],
+            true,
+          );
+        // No field: the whole entry is refused, for instance its group.
+        if (!key) {
+          open();
+          formRef.current?.setFieldValue(
+            ['ports', row, 'address', 'refusal'],
+            getErrorMessage(error),
+          );
+          return [];
+        }
         const isInUse = rule === 'in_use';
         if (key === 'targetPort') {
           const text = isInUse
@@ -719,10 +733,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         }[key];
         if (!at) return [];
         const [name, inUse] = at;
-        formRef.current?.setFieldValue(
-          ['ports', row, 'address', 'isDetailed'],
-          true,
-        );
+        open();
         return [
           {
             name: ['ports', row, 'address', name],
@@ -854,6 +865,19 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
 
   const submit = async (values: FormValues) => {
     setRefusal(null);
+    // The last answer about the addresses is not about what is sent now.
+    values.ports.forEach((_port, index) => {
+      const path = ['ports', index, 'address'];
+      formRef.current?.setFields(
+        ['group', 'subdomain', 'port'].map((key) => ({
+          name: [...path, key],
+          errors: [],
+        })),
+      );
+      if (values.ports[index]?.address?.refusal) {
+        formRef.current?.setFieldValue([...path, 'refusal'], undefined);
+      }
+    });
     let imageId: string | null | undefined;
     try {
       imageId = safeDecodeUuid((await resolveImageId(values)) ?? '');

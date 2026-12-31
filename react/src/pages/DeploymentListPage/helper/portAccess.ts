@@ -15,6 +15,8 @@ export interface PortAccessValue {
   port?: number | null;
   portEnforcement?: 'STRICT' | 'PREFERRED';
   isDetailed?: boolean;
+  /** Why the server refused the address as a whole, with no field to name. */
+  refusal?: string;
 }
 
 /** The group of each access, unless the user picks another. */
@@ -34,13 +36,21 @@ interface PortRow {
 export const hasAddressProtocol = (protocol?: string) =>
   protocol === 'HTTP' || protocol === 'PREOPEN';
 
-/** The first port with an address protocol asks for sign-in; the rest none. */
+/**
+ * The first port with an address protocol asks for sign-in; the rest none. With
+ * the groups unread the server's default applies, which is on the first port
+ * only.
+ */
 export const defaultPortAccess = (
   ports: ReadonlyArray<PortRow | undefined>,
   index: number,
   groups: DefaultIngressGatewayGroups,
 ): PortAccess =>
-  index === ports.findIndex((row) => hasAddressProtocol(row?.protocol)) &&
+  index ===
+    (groups.status === 'unreadable'
+      ? 0
+      : ports.findIndex((row) => hasAddressProtocol(row?.protocol))) &&
+  hasAddressProtocol(ports[index]?.protocol) &&
   (groups.status !== 'loaded' || groups.AUTHENTICATED)
     ? 'AUTHENTICATED'
     : 'NONE';

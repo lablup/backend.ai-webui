@@ -11567,14 +11567,6 @@ enum IngressPortEnforcement {
 }
 
 """
-Added in 27.01.0. What a write does when another ingress frontend holds the port asked for: `STRICT` answers a conflict, and `PREFERRED` takes a free port of the pool of the ingress gateway group.
-"""
-enum IngressPortEnforcement {
-  STRICT
-  PREFERRED
-}
-
-"""
 Added in 27.01.0. Filter for `IngressGatewayGroupPurpose`: `equals`, `in`, `notEquals` and `notIn`. The operators that are set apply together.
 """
 input IngressGatewayGroupPurposeEnumFilter {
