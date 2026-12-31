@@ -466,6 +466,8 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
         ? [loadedDeployment.id]
         : [],
     onStableTick: () => {},
+    // Deleted or no longer readable; the page query says which.
+    onVanished: () => handleRefetch(),
     transitionIntervalMs: DEPLOYMENT_STATE_POLL_INTERVAL,
   });
 

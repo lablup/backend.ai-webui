@@ -1201,6 +1201,37 @@ describe('DeploymentDetailPage address being prepared', () => {
     vi.useRealTimers();
   });
 
+  it('reads the page once and stops when the deployment is gone', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { environment, pending } = renderWith([waiting()]);
+    const advance = (ms: number) =>
+      act(() => vi.advanceTimersByTimeAsync(ms) as unknown as Promise<void>);
+    expect(await screen.findByText(ADDRESS_ONLY)).toBeInTheDocument();
+
+    await advance(5_000);
+    await act(async () => {
+      environment.mock.resolve(pending(STATE_QUERY)[0], {
+        data: { nodes: [null] },
+      });
+    });
+    const reads = pending('DeploymentDetailPageQuery');
+    expect(reads).toHaveLength(1);
+    await act(async () => {
+      environment.mock.resolve(reads[0], {
+        data: { deployment: null },
+        errors: [{ message: 'Insufficient permission', path: ['deployment'] }],
+      } as never);
+    });
+    expect(
+      screen.getByText('deployment.NotAccessibleOrDeleted'),
+    ).toBeInTheDocument();
+
+    await advance(10_000);
+    expect(pending(STATE_QUERY)).toHaveLength(0);
+    expect(pending('DeploymentDetailPageQuery')).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
   it.each([
     ['says it is being prepared', stateData([waiting()]), ADDRESS_ONLY],
     ['keeps the screen when that read fails', new Error('network'), READY],
