@@ -1,44 +1,154 @@
 # Documentation Style Guide
 
-Formatting, structure, and writing conventions for the Backend.AI WebUI user manual.
+How the Backend.AI WebUI user manual is written, structured and formatted.
 
-## Writing Tone and Voice
+## Writing Rules
 
-- **Perspective**: Second person ("You can...", "Click the...")
-- **Voice**: Active voice preferred ("Click the button" not "The button should be clicked")
-- **Tone**: Professional, instructional, user-friendly
-- **Sentences**: Clear and concise. Avoid jargon; explain technical terms on first use
-- **Audience**: End users who may not have deep technical backgrounds
+Each rule is a yes/no question, for the writer before the PR and for the reviewer after it. "No" is a finding.
+The examples come from our manual as it was before its rewrite in December 2026, so many are no longer in it; "rewrite" marks a line written for this guide. Two things come before every rule:
 
-## Document Structure
+- **Facts first.** Never drop a condition, a limit or a name to make a sentence smoother.
+- **Write for the reader who has a task.** They may not know the terms: explain one at its first use, or link to it.
 
-Every documentation page follows this general flow:
+1. **Does the first sentence say what the reader can do or decide here?** No praise, no announcement, no repeat of the heading. If nothing needs saying before step 1, start with step 1.
+   - Bad: "Let's learn how to share your personal storage folder with other users."
+   - Good: "Use it to check how much CPU, memory, and accelerator capacity remains before you create a compute session."
+2. **Is a task of two or more actions a numbered list, with one action per step?** The result of a step stays in that step. A single action is a sentence, not a list.
+   - Bad: "select User B in the user selector, set **Permission** and **Mount Permission**, then click **Invite**."
+   - Good (rewrite): "1. In **Permission**, select what the recipient can do. 2. Click **Invite**. The invitation waits as **Pending** until it is accepted."
+3. **Does the goal or condition come before the action?** Write "To do X, click Y", not "You can do X by clicking Y".
+   - Bad: "you can create a new one for the user by clicking the …"
+   - Good: "To add a panel, click the **Add** button in the sidebar."
+4. **If not everyone can do it, does the text say who can, before the steps?**
+   - Bad: "In the user resource policy page, users can set restrictions on various settings" (it is an administration page)
+   - Good: "A folder can be shared by its owner, a superadmin, or an admin of the project the folder belongs to."
+5. **Is every name on the screen spelled as in that language's i18n file, and bold?** Code font is only for what the reader types or reads as code: see [Inline Formatting](#inline-formatting).
+   - Bad: "click `Terminate` button in the dialog."
+   - Good: "To add a new comparison chat card, click **Add comparison chat** in the chat card's header."
+6. **Does one thing have one name on the whole page?** Use *dialog*, not *modal* or *pop-up*. Better still, name it: "**Share Folder** opens."
+   - Bad: "A Share Folder modal opens." (the same page also says "dialog")
+   - Good: "to open the **Import Image from Registry** dialog"
+7. **Is the reader "you", or the subject of a command?** "Users" are other people, for example the ones an administrator manages.
+   - Bad: "users can add, update and delete written preopen ports."
+   - Good: "If you do not have permission to create folders in the current project, a warning appears"
+8. **Would the reader fail, or choose wrongly, without this sentence?** If not, delete it. Do not say anything twice. [What NOT to Document](#what-not-to-document) lists the usual cases.
+   - Bad: "Please note that Read & Write permission does not include renaming the folder." (the sentence before it says the same)
+   - Good: "it cannot start with a dot (`.`)."
+9. **Is every sentence 30 words or shorter, with one idea, in the present tense?** For Korean, Japanese and Thai: can it be read aloud in one breath? The passive is fine when nobody cares who acts.
+   - Bad: "The selected folder will be mounted with its name under `/home/work/` inside the compute session, by its default."
+   - Good: "A new folder's **Default mount permission** is **Read only**."
+10. **Is each admonition something the reader could miss and regret?** At most one per section, never two in a row. Links, prerequisites and steps are normal text. What cannot be undone is a `:::danger` **before** the step; a loss the reader can repair is a `:::warning`.
+    - Bad: a note about the `+` button directly after a note about the folder name.
+    - Good: "The secret key is displayed only once. Copy or download it before you close the dialog." (a `:::warning`: the reader can create another keypair)
+11. **Does a link say in its own words where it goes?** One short sentence, no "for more information, please refer to".
+    - Bad: "For more detailed instructions related to folders, please refer [Explore Folder](#explore-folder) section."
+    - Good: "To change the resource group of an agent, see [Set schedulable status of agent nodes](#set-schedulable-status-of-agent-nodes)."
+12. **Does each picture help the reader find or recognize something?** At most one per dialog, none that only proves a step worked. The sentence before the picture must work without it.
+    - Bad: "Inside the `tests` folder you can see files and directories" (then a picture of them)
+    - Good (rewrite): "Click **See App Dialog**. It lists the apps you can open." (then the dialog)
+13. **Are headings in sentence case, and does a task heading start with a verb?** No "How to", no "-ing", no question. Product and screen names keep their capitals. A page about one screen is named with the UI label of that screen, in every language.
+    - Bad: "How to add environment variable before creating a session"
+    - Good: "Delete a compute session"
+14. **Is the text free of rhythm tricks?** No "not only X but also Y", no list of three made for its sound, no dash where a full stop or a comma works.
+    - Bad: "to understand what's going on not only in `main` container but also `sub` containers."
+    - Good (rewrite): "to see what happens in the `main` and `sub` containers."
+
+[TRANSLATION-GUIDE.md](TRANSLATION-GUIDE.md) adds four rules each for Korean and Japanese and five for Thai.
+
+### Phrases to Delete
+
+Remove the phrase, then read the sentence again. If nothing is left, the sentence goes too. One phrase proves nothing by itself: keep it where the sentence would lose a fact.
+
+| | Phrases |
+|---|---|
+| en | please; please note that; note that; simply; easily; just; conveniently; let's; in this section; this document will cover; as shown below; as follows; in order to; allows you to; allows users to; enables you to; enables users to; lets you; provides a feature that; various; a variety of; and so on; for more information, please refer to; by using this feature; this way; desired; utilize; leverage; powerful; flexible; seamless; robust; currently; at this time |
+| ko | 알아보겠습니다; 살펴보겠습니다; 해 보겠습니다; 이를 위해; 이처럼; 이렇게; 통해; 에 의해; 에 대한; 에 대해; 수행합니다; 수행할 수; 진행합니다; 진행할 수; 기능을 제공합니다; 할 수 있도록 지원합니다; 해당 (→ 이, 그, or the name); 다양한; 유연한; 손쉽게; 효율적으로; 가지고 있습니다; 되어집니다; 사용자들; 원하는; 하십시오; 자세한 내용은 … 섹션을 참고하세요 (→ a link in its own words) |
+| ja | することができます; を通じて; を通して; することにより; 〜を行います (→ the verb); 〜に対して; 〜に関して; 様々な; 多様な; 便利に; 簡単に; 柔軟な; この目的のために; 見ていきます; 学びましょう; しましょう; あなた; かもしれません; 機能を提供します; 詳細については…を参照してください (→ a link in its own words) |
+| th | คุณสามารถ; ทำการ; ดำเนินการ (before a verb); โดยการ; ในการ (→ เพื่อ, or nothing); มีความ (+ adjective); ถูก (neutral passive); เพื่อให้แน่ใจว่า; เพื่อให้มั่นใจว่า; สำหรับวัตถุประสงค์นี้; มาเรียนรู้; ไม่ว่าจะเป็น; นอกจากนี้; หลากหลาย; ยืดหยุ่น; อย่างง่ายดาย; กรุณา; โปรด (keep in warnings) |
+
+`pnpm --filter backend.ai-webui-docs run report:prose [file…]` lists these phrases and the English sentences of more than 30 words, by default in the pages your branch changed. It is a report and never fails: a hit is a line to read again. It reads the phrases from this table: `;` separates two phrases, `…` stands for any words in the same sentence, and what is in parentheses is a hint.
+
+## Page Patterns
+
+A long page may hold several patterns, one per section, never mixed inside a section.
+
+**Task page**: the reader wants something done. The title is a verb and an object. How it works is a link, not a paragraph.
 
 ```markdown
-# Page Title
+# Share storage folders
 
-Brief introduction explaining the feature and its purpose (1-3 paragraphs).
+One or two sentences: what you get, who can do it, what must be true first.
 
-![](images/feature_overview.webp)
+## Share a folder
 
-## Major Section
+1. On the **Data** page, click **Share** next to the folder's name.
+2. In **Permission**, select … (a choice: a list or table under the step)
+3. Click **Invite**. What happens now.
 
-Description with context.
+## Stop sharing
 
-### Subsection
-
-Detailed content...
+(one section per goal, in the order of real use)
 ```
+
+**Concept page**: the reader wants to understand, or to choose. The title is a noun. No steps.
+
+```markdown
+# Compute sessions
+
+What it is, in one sentence. Why the reader should care, in one more.
+
+## How it works
+
+What stays, what is lost, who sees it.
+
+## Which one to choose
+
+(a table: when you want … | use … | because …)
+```
+
+**Reference page**: the reader looks one thing up. The title is the name on the screen. It follows the order of the screen, gives no advice, and uses the same shape for every entry.
+
+```markdown
+# Session launcher fields
+
+Where this is, and which task uses it (link).
+
+| Field | What it does | Values and limits |
+|-------|--------------|-------------------|
+
+(only fields whose name does not say enough)
+```
+
+**Administration page**: an administrator changes something for other people. A task page that first says who, where, and whom it affects.
+
+```markdown
+# Manage resource policies
+
+Who can do this, where it is in the administration pages, who feels the change and when.
+
+## Create a policy
+
+(numbered steps)
+
+## Delete a policy
+
+(`:::danger` before step 1: what is lost, for whom)
+```
+
+When only part of a page is for administrators, put it in a section of its own after the part for everyone, and say so in its first sentence.
+
+## Document Structure
 
 ### Heading Rules
 
 | Level | Usage | Example |
 |-------|-------|---------|
-| H1 `#` | Page title. **Exactly one** per file | `# Session Page` |
-| H2 `##` | Major sections within the page | `## Create Storage Folder` |
-| H3 `###` | Subsections under H2 | `### SSH Keypair Management` |
+| H1 `#` | Page title. **Exactly one** per file | `# Sessions` |
+| H2 `##` | Major sections within the page | `## Create a storage folder` |
+| H3 `###` | Subsections under H2 | `### Manage SSH keypairs` |
 
-- Use Title Case for headings
+- Use sentence case (rule 13). A heading in the old Title Case changes when its page is rewritten
+- Old addresses of pages and headings keep working ([ADR 0073](../../docs/adr/0073-forwards-from-old-manual-addresses.md)). When you reword or move a heading, keep the `<a id>` in front of it and move it along. If it has none, add one with an English id. Then run `pnpm run check:addresses`: for each old address that leads nowhere it prints a line for `src/moved.yaml`. Replace `<new page>.md` in it with the page and the section, for example `vfolder.md#old-id: folder_transfer.md#new-id`. One line serves all four languages. Do not add a second `<a id>` only to keep an old address
 - Always leave a blank line before and after headings
 - Never skip heading levels (e.g., H1 directly to H3)
 
@@ -49,17 +159,17 @@ page H1 serve different purposes and MAY differ **by design, never by
 accident**:
 
 - **Sidebar label** — a short navigation label: ≤ 3 words / ~24 chars for
-  English, ~12 chars for CJK. Example: `SFTP to Container`.
+  English, ~12 chars for CJK. Example: `Mount Storage Folders`.
 - **H1** — the full descriptive title. Example:
-  `SSH/SFTP Connection to a Compute Session`.
+  `Mount storage folders in a session`.
 - The label lives at the top of the page file:
 
   ```markdown
   ---
-  navTitle: SFTP to Container
+  navTitle: Mount Storage Folders
   ---
 
-  # SSH/SFTP Connection to a Compute Session
+  # Mount storage folders in a session
   ```
 
   When `navTitle` is omitted, the H1 is used as-is. (A `title:` on the
@@ -71,8 +181,8 @@ accident**:
 - Enforced by `pnpm run check:nav-titles`
   (`scripts/check-nav-titles.mjs`, runs in CI via `docs-checks.yml`).
   Intentional exceptions go in that script's `ALLOWLIST` with a comment.
-- When renaming a page H1, revisit the same file's `navTitle` (and the
-  language's `index.md` table of contents) in the same change.
+- When renaming a page H1, revisit the same file's `navTitle` in the same
+  change.
 
 ## Formatting Elements
 
@@ -82,13 +192,13 @@ Standard inline styles:
 
 | Syntax | Result | Usage |
 |--------|--------|-------|
-| `**bold**` | **bold** | UI element names, field names, emphasis |
+| `**bold**` | **bold** | Every name on the screen (buttons, menus, fields, tabs, statuses); rarely, emphasis |
 | `*italic*` | *italic* | First use of a term, titles |
 | `~~strikethrough~~` | ~~strikethrough~~ | Deprecated items |
-| `` `inline code` `` | `inline code` | Paths, config values, technical identifiers |
+| `` `inline code` `` | `inline code` | What the reader types or reads as code |
 
 Use backticks for:
-- UI button labels: `` `SIGN UP` ``
+- Commands and values the reader types: `` `ls` ``
 - File/directory paths: `` `/home/work/` ``
 - Configuration values: `` `config.toml` ``
 - Keyboard shortcuts: `` `Ctrl-R` ``
@@ -99,32 +209,26 @@ Use backticks for:
 Use numbered lists for ordered procedures:
 
 ```markdown
-1. Click the **Create Folder** button on the Data page
-2. Fill in the required fields in the creation dialog
-3. Click **Create** to confirm
-
-![](images/vfolder_create_modal.webp)
+1. On the **Data** page, click **Create Folder**.
+2. Enter the **Folder name**.
+3. Click **Create**.
 ```
 
 For single actions, use narrative prose:
 
 ```markdown
-To access your storage folders, select **Data** from the sidebar menu.
+To see your storage folders, click **Data** in the sidebar.
 ```
 
 ### Form Field / Dialog Documentation
 
-Use bullet lists with field name followed by colon and description:
+Describe a field when its name does not tell the reader what to enter or what follows from the choice (rule 8). Use a bullet list:
 
 ```markdown
-The creation dialog contains the following fields:
-
-- **Usage Mode**: Set the purpose of the folder.
-   * General: A folder for storing various data in a general-purpose manner.
-   * Models: A folder specialized for model serving and management.
-   * Auto Mount: Automatically mounted when a session is created.
-- **Folder name**: The name of the folder (up to 64 characters).
-- **Location**: Select the storage host where the folder will be created.
+- **Usage Mode**: What the folder is for.
+   * **General**: Any files.
+   * **Models**: Models to serve.
+- **Folder name**: Up to 64 characters. It cannot start with a dot (`.`).
 ```
 
 Rules:
@@ -135,7 +239,7 @@ Rules:
 
 ### Admonitions
 
-Admonitions are callout blocks for highlighting important information. They render with distinctive colors, icons, and titles.
+Admonitions are callout blocks for what the reader could miss and regret. Rule 10 limits them: at most one per section, never two in a row.
 
 **Syntax:**
 
@@ -168,17 +272,15 @@ Content here.
 
 ````markdown
 :::note
-This is a general note. Use it to highlight information that users
-should take into account, even when skimming.
+The folder is mounted read-only until its owner changes the permission.
 :::
 
-:::warning[Important Configuration]
-Make sure to configure `apiEndpoint` in `config.toml` before connecting.
+:::warning[Copy the secret key now]
+It is displayed only once. If you lose it, you have to create another keypair.
 :::
 
 :::danger
-Deleting a storage folder is **irreversible**. All data in the folder
-will be permanently lost.
+You cannot undo this. All data in the folder is lost.
 :::
 ````
 
@@ -252,17 +354,15 @@ Multi-line and nested blockquotes are supported:
 Format: `![](images/filename.webp)`
 
 ```markdown
-Introductory sentence explaining the context.
+A sentence that works without the picture and says what to look for.
 
 ![](images/feature_screenshot.webp)
-
-Explanation or next steps after the image.
 ```
 
 Rules:
 - Place images **after** the introductory text, not before
 - Leave blank lines before and after the image reference
-- No alt text (current convention), except a width hint for 2× component captures: `![=520px](images/foo_modal.webp)` (half the PNG width — see `SCREENSHOT-GUIDELINES.md` → "Display Width for Component Captures")
+- Do not write alt text: the build uses that slot for the width. Leave it empty, except for the width hint of 2× component captures: `![=520px](images/foo_modal.webp)` (half the PNG width — see `SCREENSHOT-GUIDELINES.md` → "Display Width for Component Captures")
 - Use relative paths: `images/filename.webp`
 - Image paths are resolved relative to the markdown file's directory during build
 - If a screenshot doesn't exist yet, add a TODO comment:
@@ -276,8 +376,7 @@ Rules:
 Format: `[Display Text](#anchor-id)`
 
 ```markdown
-For details, refer to the
-[Create Storage Folder](#create-storage-folder) section.
+To make a folder first, see [Create a storage folder](#create-storage-folder).
 ```
 
 For translated documents, only translate the display text — the anchor must stay in English:
@@ -288,7 +387,7 @@ For translated documents, only translate the display text — the anchor must st
 
 Rules:
 - Anchor IDs use lowercase English with hyphens
-- Link text should be descriptive and match the target section title
+- Link text names the target section or says what the reader finds there (rule 11)
 - During build, cross-references are processed to include chapter-slug prefixes
 
 :::danger
@@ -554,7 +653,7 @@ Column alignment is supported:
 ```
 
 Rules:
-- Use tables sparingly; prefer bullet lists for field descriptions
+- Use a table when every entry has the same two or more facts (a reference page, a set of permissions); otherwise use a bullet list
 - RST-style grid tables (`+---+---+`) are auto-converted to Markdown tables during build
 
 ### Horizontal Rules
@@ -595,43 +694,6 @@ These are primarily used in `disclaimer.md` and similar metadata pages.
 
 ## Content Guidelines
 
-### Feature Introduction Pattern
-
-Always introduce a feature before diving into procedures:
-
-```markdown
-## Model Serving
-
-Backend.AI supports model serving to deploy trained models as API endpoints.
-Model serving allows you to create inference endpoints that can be accessed
-via HTTP requests. This feature is available from version 23.09 onwards.
-
-![](images/model_serving_page.webp)
-```
-
-### Admin vs User Content
-
-When documenting admin-specific features:
-
-```markdown
-## User Dashboard
-
-Description of what regular users see...
-
-![](images/dashboard.webp)
-
-For superadmins, additional panels are available:
-
-![](images/admin_dashboard.webp)
-
-- **Active Sessions**: Shows the total number of active sessions across all projects...
-```
-
-Rules:
-- Document user-facing features first
-- Clearly mark admin-only features: "For superadmins..." or "Logging in with an admin account will reveal..."
-- Use separate screenshots for admin views when they differ significantly
-
 ### What NOT to Document
 
 These exclusion rules are distilled from human review of the automated
@@ -641,10 +703,8 @@ prose changes fully reverted (#9117) because they only *narrated the UI*.
 The manual tells users **what they can do and how to do it** — it does not
 describe how the interface is rendered.
 
-Apply this litmus test to every sentence before adding it:
-
-> **If this sentence disappeared, would a user fail to accomplish a task?**
-> If not, leave it out.
+Rule 8 is the test for every sentence: would the reader fail, or choose
+wrongly, without it? These are the cases that come back in review.
 
 #### 1. No widget-rendering or layout details
 
@@ -698,7 +758,7 @@ documentation is often **none** (#8993 and #9032 were closed for this).
 
 Uncommon fallback behaviors and one-off confirmation nuances add length
 without helping the typical reader (#8601). If an edge case genuinely
-matters (data loss, security), it belongs in a `:::warning` — otherwise
+matters (data loss, security), it belongs in an admonition — otherwise
 omit it.
 
 #### 6. Localization follow-through
@@ -718,20 +778,14 @@ omit it.
 - Redact personal identity rows (name / email / role) in captures that
   show real accounts (#9026), per `SCREENSHOT-GUIDELINES.md`.
 
-### Completeness Checklist
+### Review Checklist
 
-For each documented feature, ensure:
-- [ ] Introduction explains what the feature is and why it's useful
-- [ ] Screenshot of the main UI state is included
-- [ ] All form fields in dialogs are described
-- [ ] Step-by-step procedures for common workflows
-- [ ] Notes for limitations, prerequisites, or special conditions
-- [ ] Cross-references to related sections
-- [ ] Admin-specific aspects documented separately
-
-Completeness means covering the **workflow**, not narrating every widget —
-"all form fields are described" means each field's purpose is stated, not
-its rendering or affordances. See [What NOT to Document](#what-not-to-document).
+- [ ] Every [writing rule](#writing-rules) is answered with yes, and `report:prose` hits were read
+- [ ] Each section follows one [page pattern](#page-patterns)
+- [ ] A reader can finish each task from the text alone, including who may do it and what must be true first
+- [ ] Labels match `resources/i18n/{lang}.json`
+- [ ] Limits, side effects and what cannot be undone are stated
+- [ ] All four languages have the same structure
 
 ## File Organization
 
@@ -783,10 +837,10 @@ Quick reference of all supported syntax:
 |---------|---------|
 | Multiple H1 headings in one file | Exactly one H1 per file |
 | Skipping heading levels (H1 to H3) | Use sequential levels (H1, H2, H3) |
-| Starting with an image before any text | Always introduce the context first |
+| Starting with an image before any text | Put a sentence before it that works without the image |
 | Mixing `-` and `*` at the same nesting level | Use `-` for primary, `*` for nested |
 | Hard-coded UI labels without checking i18n | Verify against `resources/i18n/{lang}.json` |
-| Using "Note:" or "Warning:" prefixes | Use admonitions or indented blocks |
+| Using "Note:" or "Warning:" prefixes | Use an admonition, or plain text when rule 10 says so |
 | Inconsistent terminology | Follow `TERMINOLOGY.md` |
 | Narrating widget rendering ("opens full-screen", "expands inline") | Name the control and its purpose — see [What NOT to Document](#what-not-to-document) |
 | Enumerating every table column / filter field | Mention only what a task depends on — see [What NOT to Document](#what-not-to-document) |

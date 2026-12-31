@@ -29,7 +29,7 @@
     "build:web:optimized": "pnpm run build:toolkit && docs-toolkit build:web --lang all --optimize-images",
     "build:web:en:optimized": "pnpm run build:toolkit && docs-toolkit build:web --lang en --optimize-images",
     "build:bundle": "pnpm run build:toolkit && docs-toolkit build:web --lang all --standalone --no-strict",
-    "diff:web":"pnpm run build:toolkit && docs-toolkit diff:web",
+    "diff:web": "pnpm run build:toolkit && docs-toolkit diff:web",
     "accept:images": "pnpm run build:toolkit && docs-toolkit accept:images",
     "serve:web": "pnpm run build:toolkit && portless run --name docs-web --force -- sh -c 'docs-toolkit serve:web --lang en --port $PORT'",
     "serve:web:ko": "pnpm run build:toolkit && portless run --name docs-web --force -- sh -c 'docs-toolkit serve:web --lang ko --port $PORT'",
@@ -41,6 +41,7 @@
     "build:terminology": "node scripts/generate-terminology.mjs",
     "check:terminology-md": "node scripts/generate-terminology.mjs --check",
     "check:nav-titles": "node scripts/check-nav-titles.mjs",
+    "report:prose": "node scripts/report-prose.mjs",
     "check:addresses": "pnpm run build:toolkit && docs-toolkit check:addresses",
     "test:scripts": "node --test \"scripts/*.test.mjs\""
   },
