@@ -8,11 +8,11 @@ import { ResourcePresetSettingModalModifyMutation } from '../../../__generated__
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
-import { reasonMessage } from '../../../helper/mutationError';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
 } from '../../../hooks/backendai';
+import { reasonMessage } from '../../RBACManagementPage/helper/mutationError';
 import {
   BAIDynamicUnitInputNumber,
   BAIModal,
@@ -134,7 +134,9 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
             variables: { id: resourcePreset.id, props },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                message.error(reasonMessage(errors));
+                message.error(
+                  reasonMessage(errors, t('general.ErrorOccurred')),
+                );
               } else {
                 message.success(t('resourcePreset.Updated'));
                 onRequestClose(true);
@@ -149,7 +151,9 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
             variables: { name: values?.name, props },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                message.error(reasonMessage(errors));
+                message.error(
+                  reasonMessage(errors, t('general.ErrorOccurred')),
+                );
               } else {
                 message.success(t('resourcePreset.Created'));
                 onRequestClose(true);

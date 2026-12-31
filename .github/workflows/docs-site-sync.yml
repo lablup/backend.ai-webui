@@ -1,10 +1,11 @@
 # Keeps https://webui.docs.backend.ai equal to the repository (ADR 0070).
 #
 # This starts the deployments of the docs site: when the site differs from the
-# repository it requests one Amplify build, and it fails if the site has not
-# caught up. It covers a push that changes the docs, a release whose files are
-# attached after it is published, a webhook call that failed, and an Amplify
-# build that failed. docs-archive-orphan-branch.yml requests its own build.
+# repository, and always after a stable release, it requests one Amplify build,
+# and it fails if the site has not caught up. It covers a push that changes the
+# docs, a release whose files are attached after it is published, a webhook call
+# that failed, and an Amplify build that failed. docs-archive-orphan-branch.yml
+# requests its own build.
 name: docs-site-sync
 
 on:
@@ -37,8 +38,10 @@ permissions:
 
 jobs:
   docs-site-sync:
-    # package.yml also runs by hand, as a dry run that attaches nothing.
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'release' }}
+    # Not after a prerelease (its tag has a `-`), nor after package.yml by hand,
+    # a dry run that attaches nothing. A failed run counts: a desktop build can
+    # fail after the PDFs are attached.
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'release' && !contains(github.event.workflow_run.head_branch, '-')) }}
     # On the job, so that a skipped run never replaces a pending one.
     concurrency:
       group: docs-site-sync
@@ -60,7 +63,10 @@ jobs:
         run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs check
 
       - name: Request an Amplify build
-        if: ${{ steps.check.outputs.stale == 'true' }}
+        id: request
+        # Always after a release: a build that ran before its PDFs were attached
+        # has no links to them, and site-versions.json does not show that.
+        if: ${{ steps.check.outputs.stale == 'true' || github.event_name == 'workflow_run' }}
         env:
           WEBHOOK: ${{ secrets.AMPLIFY_DOCS_WEBHOOK_URL }}
         run: |
@@ -68,12 +74,14 @@ jobs:
             echo "::error::The AMPLIFY_DOCS_WEBHOOK_URL secret is not set."
             exit 1
           fi
+          echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           # No retry: a request that timed out may have started a build.
           curl -fsS -o /dev/null --max-time 30 \
             -X POST "$WEBHOOK" -H 'Content-Type: application/json' -d '{}'
 
       - name: Wait until the site is current
-        if: ${{ steps.check.outputs.stale == 'true' }}
+        if: ${{ steps.request.outcome == 'success' }}
         env:
           INPUTS: ${{ steps.check.outputs.inputs }}
-        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs wait 30 "$INPUTS"
+          REQUESTED_AT: ${{ steps.request.outputs.at }}
+        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs wait 30 "$INPUTS" "$REQUESTED_AT"

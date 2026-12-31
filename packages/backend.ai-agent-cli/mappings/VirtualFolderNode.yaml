@@ -1,18 +1,18 @@
 # yaml-language-server: $schema=./schema.json
 type: VirtualFolderNode
 concept: storage-folder
-docs: vfolder#create-storage-folder
+docs: vfolder#create-a-storage-folder
 meaning: One storage folder — the persistent space users keep data in and mount into sessions.
 fields:
   name:
     meaning: The folder's name, unique per owner, and what the Data page lists it under.
-    docs: vfolder#create-storage-folder
+    docs: vfolder#create-a-storage-folder
   host:
     meaning: The storage host the folder physically lives on.
-    docs: vfolder#create-storage-folder
+    docs: vfolder#create-a-storage-folder
   status:
     meaning: What the folder is currently doing, which decides whether it can be opened, cloned or deleted.
-    docs: vfolder#delete-folder
+    docs: vfolder#delete-a-folder
     values:
       ready:
         label: READY
@@ -52,7 +52,7 @@ fields:
         variant: error
   ownership_type:
     meaning: Whether the folder belongs to one user or to a whole project.
-    docs: vfolder#create-storage-folder
+    docs: vfolder#create-a-storage-folder
     values:
       user:
         label: User
@@ -64,7 +64,7 @@ fields:
         concept: folder-type-project
   usage_mode:
     meaning: What the folder is meant to hold, which decides where the UI offers it.
-    docs: vfolder#models
+    docs: vfolder#find-a-folder
     values:
       general:
         label: General
@@ -82,7 +82,7 @@ fields:
   permission:
     label: Mount Permission
     meaning: What the folder's owner granted on it, which limits what a session mounting it may do.
-    docs: vfolder#file-operations
+    docs: vfolder#upload-download-rename-or-delete-files
     values:
       ro:
         label: Read-Only
@@ -98,13 +98,13 @@ fields:
         variant: red
   cloneable:
     meaning: Whether users are allowed to make their own copy of this folder.
-    docs: vfolder#create-storage-folder
+    docs: vfolder#create-a-storage-folder
   cur_size:
     meaning: How much space the folder's files take on the storage host right now.
-    docs: vfolder#explore-folder
+    docs: vfolder#work-with-the-files-in-a-folder
   max_size:
     meaning: The size quota the folder may not grow past.
-    docs: vfolder#create-storage-folder
+    docs: vfolder#create-a-storage-folder
   quota_scope_id:
     meaning: The quota scope the folder is accounted against, which is either its owner or its project.
-    docs: vfolder#create-storage-folder
+    docs: vfolder#create-a-storage-folder

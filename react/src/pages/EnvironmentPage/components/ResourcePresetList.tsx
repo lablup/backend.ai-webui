@@ -9,8 +9,8 @@ import {
 } from '../../../__generated__/ResourcePresetListQuery.graphql';
 import { ResourcePresetSettingModalFragment$key } from '../../../__generated__/ResourcePresetSettingModalFragment.graphql';
 import { App } from '../../../app-shim';
-import { reasonMessage } from '../../../helper/mutationError';
 import { useEventWhileMounted } from '../../../hooks';
+import { reasonMessage } from '../../RBACManagementPage/helper/mutationError';
 import ResourcePresetSettingModal from './ResourcePresetSettingModal';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -256,7 +256,9 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = ({
             variables: { id: deletingPresetId },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                message.error(reasonMessage(errors));
+                message.error(
+                  reasonMessage(errors, t('general.ErrorOccurred')),
+                );
               } else {
                 message.success(t('resourcePreset.Deleted'));
                 refreshList();

@@ -6,7 +6,7 @@ import { RolePresetPermissionTableAddMutation } from '../../../__generated__/Rol
 import { RolePresetPermissionTableFragment$key } from '../../../__generated__/RolePresetPermissionTableFragment.graphql';
 import { RolePresetPermissionTableQuery } from '../../../__generated__/RolePresetPermissionTableQuery.graphql';
 import { RolePresetPermissionTableRemoveMutation } from '../../../__generated__/RolePresetPermissionTableRemoveMutation.graphql';
-import { reasonMessage } from '../../../helper/mutationError';
+import { reasonMessage } from '../helper/mutationError';
 import RBACPermissionGrid, {
   type RBACPermissionChanges,
   type RBACPermissionSaveFailure,
@@ -19,6 +19,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
+import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 /** Without a limit the manager answers only the first 10 entries. */
@@ -36,6 +37,7 @@ interface RolePresetPermissionTableProps {
 const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
   rolePresetFrgmt,
 }) => {
+  const { t } = useTranslation();
   const { logger } = useBAILogger();
 
   const rolePreset = useFragment(
@@ -169,7 +171,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
       return toRevoke.map(({ entityType, bit }): RBACPermissionSaveFailure => ({
         entityType,
         bit,
-        message: reasonMessage(error),
+        message: reasonMessage(error, t('general.ErrorOccurred')),
       }));
     }
   };

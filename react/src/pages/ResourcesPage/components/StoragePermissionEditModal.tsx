@@ -77,7 +77,6 @@ const StoragePermissionEditModal: React.FC<Props> = ({
     targets.length > 1 ? [...permissionKeys] : [...(targets[0]?.enabled ?? [])];
 
   const [editedKeys, setEditedKeys] = useState<string[]>(initialKeys);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
 
   // Tracks `open` (not the arrays) so a new `targets`/`permissionKeys`
   // identity from the parent does not re-fire the reset while open.
@@ -102,19 +101,14 @@ const StoragePermissionEditModal: React.FC<Props> = ({
       });
       if (!confirmed) return;
     }
-    setIsSaving(true);
-    try {
-      const result = await onSave(editedKeys);
-      if (result.ok) {
-        // `result.msg` carries a partial-success summary (e.g. bulk-edit where
-        // some targets failed); fall back to the generic success text.
-        message.success(result.msg || t('storageHost.permission.SaveSuccess'));
-        onRequestClose();
-      } else {
-        message.error(result.msg || t('storageHost.permission.SaveFailed'));
-      }
-    } finally {
-      setIsSaving(false);
+    const result = await onSave(editedKeys);
+    if (result.ok) {
+      // `result.msg` carries a partial-success summary (e.g. bulk-edit where
+      // some targets failed); fall back to the generic success text.
+      message.success(result.msg || t('storageHost.permission.SaveSuccess'));
+      onRequestClose();
+    } else {
+      message.error(result.msg || t('storageHost.permission.SaveFailed'));
     }
   };
 
@@ -161,7 +155,6 @@ const StoragePermissionEditModal: React.FC<Props> = ({
       title={resolvedTitle}
       open={open}
       okText={t('storageHost.permission.Update')}
-      confirmLoading={isSaving}
       onOk={handleOk}
       onCancel={onRequestClose}
       width={300}

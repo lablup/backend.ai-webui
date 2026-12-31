@@ -7,28 +7,28 @@ import { describe, expect, it } from 'vitest';
 
 describe('resolveHelpDocPath', () => {
   it('maps a route to its manual page', () => {
-    expect(resolveHelpDocPath('session')).toBe('sessions_all.html');
+    expect(resolveHelpDocPath('session')).toBe('session_page.html');
     expect(resolveHelpDocPath('')).toBe('dashboard.html');
   });
 
   it('appends the anchor when the entry has one', () => {
-    expect(resolveHelpDocPath('scheduler')).toBe(
-      'admin_menu.html#fair-share-scheduler',
+    expect(resolveHelpDocPath('admin-data')).toBe(
+      'admin_storage.html#admin-storage-folders',
     );
   });
 
   it('prefers a tab-specific section over the page default', () => {
     expect(resolveHelpDocPath('agent', 'storages')).toBe(
-      'admin_menu.html#storages',
+      'admin_storage.html#storages',
     );
     expect(resolveHelpDocPath('credential', 'credentials')).toBe(
-      'admin_menu.html#manage-users-keypairs',
+      'admin_credentials.html',
     );
   });
 
   it('falls back to the page default for an unmapped tab', () => {
     expect(resolveHelpDocPath('credential', 'no-such-tab')).toBe(
-      'project_admin.html#users',
+      'admin_users.html',
     );
   });
 
@@ -46,10 +46,10 @@ describe('resolveHelpDocPath', () => {
 
   it('falls back to the unscoped entry when the scope has none', () => {
     expect(resolveHelpDocPath('scheduler', null, 'admin')).toBe(
-      'admin_menu.html#fair-share-scheduler',
+      'admin_scheduler.html',
     );
     expect(resolveHelpDocPath('agent', 'storages', 'admin')).toBe(
-      'admin_menu.html#storages',
+      'admin_storage.html#storages',
     );
   });
 

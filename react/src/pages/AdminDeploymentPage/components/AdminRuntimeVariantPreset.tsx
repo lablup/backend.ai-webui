@@ -26,6 +26,7 @@ import {
   filterOutNullAndUndefined,
   isValidUUID,
   useBAILogger,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, Settings, PlusIcon } from 'lucide-react';
@@ -103,6 +104,7 @@ const AdminRuntimeVariantPreset = ({
 }: AdminRuntimeVariantPresetProps) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
 
   const [deletingPreset, setDeletingPreset] =
@@ -303,7 +305,7 @@ const AdminRuntimeVariantPreset = ({
             },
             onError: (error) => {
               logger.error(error);
-              message.error(error?.message || t('general.ErrorOccurred'));
+              message.error(getErrorMessage(error, t('general.ErrorOccurred')));
             },
           });
         }}

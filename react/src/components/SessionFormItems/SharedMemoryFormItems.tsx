@@ -70,11 +70,11 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
   return (
     <Form.Item<MergedResourceAllocationFormValue>
       noStyle
-      dependencies={[
-        ['resource', 'mem'],
-        ['resource', 'shmem'],
-        ['enabledAutomaticShmem'],
-      ]}
+      shouldUpdate={(prev, next) =>
+        prev.resource?.mem !== next.resource?.mem ||
+        prev.resource?.shmem !== next.resource?.shmem ||
+        prev.enabledAutomaticShmem !== next.enabledAutomaticShmem
+      }
     >
       {({ getFieldValue }) => {
         const mem = getFieldValue(['resource', 'mem']) || '0g';

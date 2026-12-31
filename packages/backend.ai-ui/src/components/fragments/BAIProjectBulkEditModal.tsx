@@ -2,7 +2,11 @@ import { BAIProjectBulkEditModalFragment$key } from '../../__generated__/BAIProj
 import { BAIProjectBulkEditModalProjectMutation } from '../../__generated__/BAIProjectBulkEditModalProjectMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
-import { useErrorMessageResolver, useMutationWithPromise } from '../../hooks';
+import {
+  useBAILogger,
+  useErrorMessageResolver,
+  useMutationWithPromise,
+} from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIFlex from '../BAIFlex';
 import BAIListAlert from '../BAIListAlert';
@@ -10,7 +14,7 @@ import BAIModal, { BAIModalProps } from '../BAIModal';
 import BAISelect from '../BAISelect';
 import BAIProjectResourcePolicySelect from './BAIProjectResourcePolicySelect';
 import * as _ from 'lodash-es';
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useRef } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export interface BAIProjectBulkEditModalProps extends BAIModalProps {
@@ -26,9 +30,9 @@ const BAIProjectBulkEditModal = ({
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { logger } = useBAILogger();
   const { getErrorMessage } = useErrorMessageResolver();
   const [form] = Form.useForm();
-  const [isSaving, setIsSaving] = useState(false);
   const savedProjectIdsRef = useRef(new Set<string>());
   const mutateProjectWithPromise =
     useMutationWithPromise<BAIProjectBulkEditModalProjectMutation>(graphql`
@@ -58,7 +62,6 @@ const BAIProjectBulkEditModal = ({
   return (
     <BAIModal
       {...tableProps}
-      confirmLoading={isSaving}
       title={t('comp:BAIProjectBulkEditModal.UpdateMultipleProjects')}
       okText={t('general.button.Save')}
       onCancel={(e) => {
@@ -69,8 +72,7 @@ const BAIProjectBulkEditModal = ({
           onCancelAfterPartialSave?.(savedProjectIds);
         }
       }}
-      onOk={(e) => {
-        setIsSaving(true);
+      onOk={(e) =>
         form
           .validateFields()
           .then(async (values) => {
@@ -103,8 +105,10 @@ const BAIProjectBulkEditModal = ({
             savedProjectIdsRef.current.clear();
             tableProps.onOk?.(e);
           })
-          .finally(() => setIsSaving(false));
-      }}
+          .catch((error) => {
+            logger.warn('Bulk project update was not submitted', error);
+          })
+      }
     >
       <BAIFlex direction="column" align="stretch" gap="md">
         <BAIListAlert

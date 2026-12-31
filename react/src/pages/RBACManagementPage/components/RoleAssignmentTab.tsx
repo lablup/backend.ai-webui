@@ -11,7 +11,7 @@ import {
 } from '../../../__generated__/RoleAssignmentTabQuery.graphql';
 import { App } from '../../../app-shim';
 import { convertToOrderBy } from '../../../helper';
-import { reasonMessage } from '../../../helper/mutationError';
+import { reasonMessage } from '../helper/mutationError';
 import AssignRoleModal from './AssignRoleModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -455,7 +455,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
                 targets.map(({ userId, label }) => ({
                   key: userId,
                   userLabel: label,
-                  message: reasonMessage(error),
+                  message: reasonMessage(error, t('general.ErrorOccurred')),
                 })),
               );
             });

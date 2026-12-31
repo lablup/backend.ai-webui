@@ -8,15 +8,16 @@
 //       write dist/web/site-versions.json, what this build was made from
 //   node scripts/site-versions.mjs check   # docs-site-sync.yml: compare that
 //       published file with the repository
-//   node scripts/site-versions.mjs wait <minutes> <inputs>   # docs-site-sync.yml:
-//       repeat it until the site is current; <inputs> is an output of `check`
+//   node scripts/site-versions.mjs wait <minutes> <inputs> <time>
+//       # docs-site-sync.yml: repeat it until a build that started after <time>
+//       matches the repository; <inputs> is an output of `check`
 //
 // Every command fails instead of guessing when GitHub cannot be read: a failed
 // Amplify build keeps the previous site.
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -139,8 +140,11 @@ export function describeSite(versions, archives, inputs) {
   };
 }
 
-/** One line per difference; empty when the published site is current. */
-export function findDrift(expected, published) {
+/**
+ * One line per difference; empty when the published site is current and, with
+ * `startedAfter`, comes from a build that started after that time.
+ */
+export function findDrift(expected, published, startedAfter) {
   if (!Array.isArray(published?.versions)) {
     return [`the site publishes no readable ${PUBLISHED_FILE}`];
   }
@@ -150,6 +154,10 @@ export function findDrift(expected, published) {
   };
   for (const [name, id] of Object.entries(expected.inputs)) {
     compare(`${name} on main`, id, published.inputs?.[name]);
+  }
+  // `!(>=)`: a missing or unreadable time counts as too old.
+  if (startedAfter && !(Date.parse(published.startedAt) >= Date.parse(startedAfter))) {
+    drift.push(`build: site started at ${published.startedAt}, expected after ${startedAfter}`);
   }
   const labels = (site) => site.versions.map((v) => v.label).join(", ");
   compare("version list", labels(expected), labels(published));
@@ -306,7 +314,8 @@ function recordCommand() {
     archives.set(label, git("-C", worktree, "rev-parse", "HEAD"));
   }
   const site = {
-    builtAt: new Date().toISOString(),
+    // `resolve` wrote the config when it read the releases, before the build.
+    startedAt: statSync(join(DOCS_ROOT, CONFIG_FILE)).mtime.toISOString(),
     ...describeSite(versions, archives, readInputs("HEAD")),
   };
   const out = join(DOCS_ROOT, "dist", "web", PUBLISHED_FILE);
@@ -344,6 +353,7 @@ async function readExpected() {
 export async function readDrift({
   readExpected,
   readPublished,
+  startedAfter,
   waitFor,
   waitMs = 0,
   handoverMs = 10 * 60_000,
@@ -357,7 +367,7 @@ export async function readDrift({
     try {
       seen.push(await readExpected());
       const published = await readPublished();
-      const drifts = seen.map((expected) => findDrift(expected, published));
+      const drifts = seen.map((expected) => findDrift(expected, published, startedAfter));
       if (drifts.some((drift) => drift.length === 0)) return [];
       const mayHandOver = waitFor && Date.now() - start >= handoverMs;
       if (mayHandOver && hashInputs(seen.at(-1)) !== waitFor) {
@@ -389,10 +399,11 @@ async function checkCommand() {
   }
 }
 
-async function waitCommand(minutes, waitFor) {
+async function waitCommand(minutes, waitFor, startedAfter) {
   const drift = await readDrift({
     readExpected,
     readPublished,
+    startedAfter,
     waitFor,
     waitMs: minutes * 60_000,
   });
@@ -405,10 +416,15 @@ async function main([command, ...args]) {
   if (command === "resolve" && args.length === 0) return resolveCommand();
   if (command === "record" && args.length === 0) return recordCommand();
   if (command === "check" && args.length === 0) return checkCommand();
-  if (command === "wait" && args.length === 2 && Number(args[0]) > 0 && args[1]) {
-    return waitCommand(Number(args[0]), args[1]);
+  if (command === "wait" && args.length === 3) {
+    const [minutes, inputs, startedAfter] = args;
+    if (Number(minutes) > 0 && inputs && !Number.isNaN(Date.parse(startedAfter))) {
+      return waitCommand(Number(minutes), inputs, startedAfter);
+    }
   }
-  throw new Error("usage: site-versions.mjs resolve | record | check | wait <minutes> <inputs>");
+  throw new Error(
+    "usage: site-versions.mjs resolve | record | check | wait <minutes> <inputs> <time>",
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

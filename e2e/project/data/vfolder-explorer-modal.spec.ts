@@ -46,7 +46,7 @@ test.describe(
   'VFolder Explorer Modal',
   { tag: ['@critical', '@vfolder', '@functional'] },
   () => {
-    const testFolderName = 'e2e-test-folder-layout-' + Date.now();
+    const testFolderName = `e2e-test-folder-layout-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let folderId: string;
 
     test.beforeAll(async () => {
@@ -237,23 +237,34 @@ test.describe(
     }) => {
       // Report the folder without UPDATE so the explorer treats it as a
       // folder the user may only read; this checks the UI gating only.
-      await page.route('**/admin/gql', async (route) => {
-        if (
-          !(route.request().postData() ?? '').includes(
-            'FolderExplorerModalV2Query',
-          )
-        ) {
-          await route.fallback();
+      const dropUpdatePermission = (value: unknown): void => {
+        if (Array.isArray(value)) {
+          value.forEach(dropUpdatePermission);
           return;
         }
-        const response = await route.fetch();
-        const body = await response.json();
-        const node = body?.data?.vfolderNode;
-        if (Array.isArray(node?.permissions)) {
+        if (!value || typeof value !== 'object') return;
+        const node = value as {
+          metadata?: { name?: string };
+          permissions?: unknown;
+        };
+        if (
+          node.metadata?.name === folderName &&
+          Array.isArray(node.permissions)
+        ) {
           node.permissions = node.permissions.filter(
-            (permission: string) => permission !== 'UPDATE',
+            (permission) => permission !== 'UPDATE',
           );
         }
+        Object.values(node).forEach(dropUpdatePermission);
+      };
+      await page.route('**/admin/gql', async (route) => {
+        const response = await route.fetch();
+        const body = await response.json().catch(() => undefined);
+        if (body === undefined) {
+          await route.fulfill({ response });
+          return;
+        }
+        dropUpdatePermission(body);
         await route.fulfill({ response, json: body });
       });
 

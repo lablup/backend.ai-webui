@@ -13,7 +13,11 @@
  * 5. Updates Jotai plugin state atoms for navigation menu integration
  * 6. Manages plugin active/inactive state based on the current route
  */
-import { pluginPathName, resolvePluginScriptUrl } from '../helper/pluginPath';
+import {
+  pluginPathName,
+  importPluginScript,
+  resolvePluginScriptUrl,
+} from '../helper/pluginPath';
 import { useCurrentMenuKey } from '../hooks/useRouteScope';
 import { configLoadedState, loginConfigState } from '../hooks/useWebUIConfig';
 import {
@@ -93,10 +97,7 @@ function PluginLoader() {
       const page = pluginPathName(path);
 
       try {
-        // `@vite-ignore` = Vite's equivalent of webpack's `webpackIgnore`.
-        // pluginUrl is a runtime-computed path outside the module graph,
-        // so we opt out of static analysis entirely.
-        await import(/* @vite-ignore */ pluginUrl);
+        await importPluginScript(pluginUrl);
 
         const pageItem = document.createElement(page) as PluginPageElement;
         pageItem.classList.add('page');

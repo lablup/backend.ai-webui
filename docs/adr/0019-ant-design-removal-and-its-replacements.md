@@ -36,7 +36,7 @@ flowchart LR
   subgraph host["react/src"]
     hostshim["app-shim/index.tsx"]
     brand["components/brandIcons/"]
-    emoji["components/FluentEmojiIcon.tsx"]
+    emoji["pages/AIAgentPage/components/FluentEmojiIcon.tsx"]
     cocss["co-located .css files"]
   end
   lucide["lucide-react"]
@@ -67,7 +67,7 @@ flowchart LR
 | `antd-style`            | a co-located `.css` file, section 5                                                                      |
 | `ahooks`                | the hooks in `packages/backend.ai-ui/src/hooks/`, section 3                                              |
 | `@lobehub/icons`        | `react/src/components/brandIcons/` (`createBrandIcon.tsx` and 36 static modules under `generated/`)      |
-| `@lobehub/fluent-emoji` | `react/src/components/FluentEmojiIcon.tsx`, which builds the `/resources/fluentemoji/...` URL on its own |
+| `@lobehub/fluent-emoji` | `react/src/pages/AIAgentPage/components/FluentEmojiIcon.tsx`, which builds the `/resources/fluentemoji/...` URL on its own |
 
 - **Guard**: The guard is the dependency graph itself. `pnpm-lock.yaml` holds none of these packages and no `rc-*` package, so an import fails to resolve in `tsc`, Vite, and Vitest. No ESLint rule is the guard: the two leftover entries named in Consequences cover only the project-agnostic pages.
 - **New need**: When a feature needs something a removed package offered, the contributor builds it on Astryx and puts it where `.claude/rules/bui-component-home.md` says: ui-common for a product-neutral component, BUI for one that depends on Backend.AI.

@@ -4,20 +4,20 @@
  * best-effort and can be cut short by a test timeout; this is the safety net.
  *
  * Every sweep goes through the admin API, is best-effort and never fails the
- * run. The folder sweep removes what this run created (`utils/run-registry.ts`)
- * and leftovers more than a day old, so a run sharing the server keeps its
- * live fixtures.
+ * run. The folder and user sweeps remove what this run created
+ * (`utils/run-registry.ts`) and leftovers more than a day old, so a run sharing
+ * the server keeps its live fixtures.
  */
 import {
   createAdminApiContext,
-  listUsersByPattern,
-  purgeUserViaApi,
   sweepE2EVFoldersViaApi,
   sweepLeftoverDeploymentsViaApi,
   sweepStaleProjectsViaApi,
   sweepStalePrometheusQueryPresetsViaApi,
   sweepStaleRolesViaApi,
+  sweepStaleUsersViaApi,
 } from './utils/admin-api';
+import { readCreatedUsers } from './utils/run-registry';
 import { test } from '@playwright/test';
 
 // Matches the disposable fixture accounts other specs create (e.g.
@@ -29,7 +29,8 @@ const E2E_USER_PATTERN = /^e2e-[a-z0-9._-]*@lablup\.com$/i;
 /**
  * Belt-and-suspenders user sweep (FR-3217). Specs that create fixture users now
  * purge them in their own afterAll, but a hard-killed run can skip that hook and
- * strand an `e2e-*` account on the shared server. This purges any leftover via
+ * strand an `e2e-*` account on the shared server. This purges this run's own
+ * accounts and those more than a day old via
  * the admin GraphQL API (pagination-immune, no credential-UI flakiness — see
  * FR-3138). It CAN throw: admin login (createAdminApiContext), transport, and
  * GraphQL errors propagate (purgeUserViaApi only swallows missing-user /
@@ -40,11 +41,11 @@ const E2E_USER_PATTERN = /^e2e-[a-z0-9._-]*@lablup\.com$/i;
 async function sweepLeftoverE2EUsers(): Promise<void> {
   const api = await createAdminApiContext();
   try {
-    const leaked = await listUsersByPattern(api, E2E_USER_PATTERN);
-    let purged = 0;
-    for (const { email } of leaked) {
-      if (await purgeUserViaApi(api, email)) purged++;
-    }
+    const purged = await sweepStaleUsersViaApi(
+      api,
+      E2E_USER_PATTERN,
+      readCreatedUsers(),
+    );
     if (purged > 0) {
       console.log(`[global-cleanup] purged ${purged} leftover e2e-* user(s).`);
     }

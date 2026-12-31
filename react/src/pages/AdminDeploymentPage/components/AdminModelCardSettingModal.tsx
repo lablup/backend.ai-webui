@@ -26,6 +26,7 @@ import {
   BAITagsInput,
   BAITextArea,
   BAITextInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import { PlusIcon } from 'lucide-react';
 import { Suspense, useRef, useState } from 'react';
@@ -66,6 +67,7 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
   const formRef = useRef<FormInstance<FormInputType>>(null);
   const vfolderSelectRef = useRef<BAIProjectVfolderSelectRef>(null);
@@ -197,12 +199,13 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
     accessLevel: values.accessLevel as 'PUBLIC' | 'INTERNAL',
   });
 
-  const handleMutationError = (error: { message?: string }) => {
+  const handleMutationError = (error: Error) => {
     logger.error(error);
-    if (error?.message?.includes('unique')) {
+    const reason = getErrorMessage(error, t('general.ErrorOccurred'));
+    if (reason.includes('unique')) {
       message.error(t('adminModelCard.UniqueConstraintViolation'));
     } else {
-      message.error(error?.message || t('general.ErrorOccurred'));
+      message.error(reason);
     }
   };
 

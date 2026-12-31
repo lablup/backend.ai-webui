@@ -9,8 +9,8 @@ import { join, relative, sep } from 'node:path';
 /** The language the index is built from. Recall never depends on `--lang`. */
 export const INDEX_LANG = 'en';
 
-/** Result unit: the deepest heading. h1 is the page container, h5+ is body. */
-export const SECTION_LEVELS = [2, 3, 4];
+/** Result unit: the deepest heading. An h1 covers the page's introduction; h5+ is body. */
+export const SECTION_LEVELS = [1, 2, 3, 4];
 
 export interface DocsPage {
   /** URL slug, e.g. `admin_menu`. */

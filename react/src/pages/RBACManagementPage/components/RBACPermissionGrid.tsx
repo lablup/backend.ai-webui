@@ -4,8 +4,8 @@
  */
 import { RBACPermissionGridMatrixQuery } from '../../../__generated__/RBACPermissionGridMatrixQuery.graphql';
 import { App } from '../../../app-shim';
-import { reasonMessage } from '../../../helper/mutationError';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
+import { reasonMessage } from '../helper/mutationError';
 import './RBACPermissionGrid.css';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -249,7 +249,7 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       });
     } catch (error) {
       onRefresh();
-      message.error(reasonMessage(error));
+      message.error(reasonMessage(error, t('general.ErrorOccurred')));
       return;
     }
     setFailures(nextFailures);
@@ -281,34 +281,6 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       )
     : rows;
 
-  // The bit's name follows its checkbox ("☐ Update"), so a row reads on its own
-  // once the header has scrolled away.
-  const renderBitCheckbox = (row: EntityRow, bit: RBACPermissionBit) => {
-    const isGrantable = row.grantable.has(bit);
-    const item = (
-      <BAIFlex key={bit} gap="xxs" align="center" wrap="nowrap">
-        <BAICheckbox
-          label={bitLabel(bit)}
-          isLabelHidden
-          size="sm"
-          checked={isChecked(row, bit)}
-          disabled={!isGrantable}
-          onChange={(next) => setChecked(row, bit, next)}
-        />
-        <Text color={isGrantable ? undefined : 'disabled'}>
-          {bitLabel(bit)}
-        </Text>
-      </BAIFlex>
-    );
-    return isGrantable ? (
-      item
-    ) : (
-      <Tooltip key={bit} content={t('rbac.PermissionNotEditable')}>
-        {item}
-      </Tooltip>
-    );
-  };
-
   const groupColumns = PERMISSION_GROUPS.map((group) => ({
     key: group.key,
     title: t(group.titleKey),
@@ -328,7 +300,33 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       }
       return (
         <BAIFlex gap="md" align="center" wrap="nowrap">
-          {group.bits.map((bit) => renderBitCheckbox(row, bit))}
+          {group.bits.map((bit) => {
+            // The bit's name follows its checkbox ("☐ Update"), so a row reads on its own
+            // once the header has scrolled away.
+            const isGrantable = row.grantable.has(bit);
+            const item = (
+              <BAIFlex key={bit} gap="xxs" align="center" wrap="nowrap">
+                <BAICheckbox
+                  label={bitLabel(bit)}
+                  isLabelHidden
+                  size="sm"
+                  checked={isChecked(row, bit)}
+                  disabled={!isGrantable}
+                  onChange={(next) => setChecked(row, bit, next)}
+                />
+                <Text color={isGrantable ? undefined : 'disabled'}>
+                  {bitLabel(bit)}
+                </Text>
+              </BAIFlex>
+            );
+            return isGrantable ? (
+              item
+            ) : (
+              <Tooltip key={bit} content={t('rbac.PermissionNotEditable')}>
+                {item}
+              </Tooltip>
+            );
+          })}
         </BAIFlex>
       );
     },

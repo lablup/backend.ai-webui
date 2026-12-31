@@ -1000,7 +1000,7 @@
     "OnlyVersionsNotInPULLINGOrSCANNED": "Зөвхөн татах, сканнердсан, сканнердах боломжгүй хувилбарыг арилгаж болно.",
     "RemoveVersions": "Хувилбарыг устгах",
     "Size": "Хэмжээ",
-    "SuccessFullyRemoved": "Амжилттай хассан {{тоолох} хувилбарууд.",
+    "SuccessFullyRemoved": "Амжилттай хассан {{count}} хувилбарууд.",
     "Version": "Таамаглал"
   },
   "comp:BAIDeploymentOwnerInfo": {
@@ -1132,7 +1132,7 @@
     "Pull": "Татах",
     "PullVersion": "Хувилбарыг ашиглах",
     "Size": "Хэмжээ",
-    "SuccessFullyPulled": "{{count} хувилбарыг амжилттай хийхийг хүсч байна.",
+    "SuccessFullyPulled": "{{count}} хувилбарыг амжилттай хийхийг хүсч байна.",
     "Version": "Таамаглал"
   },
   "comp:BAIInteractiveLoginButton": {
@@ -1706,7 +1706,7 @@
     },
     "modal": {
       "DeleteForeverDesc": "АНХААРУУЛГА: Сонгосон зүйлийг үүрд устгах болно, сэргээгдэхгүй.",
-      "ItemSelectedWithCount": "{{тоолох}} сонгосон зүйлс.",
+      "ItemSelectedWithCount": "{{count}} сонгосон зүйлс.",
       "PleaseTypeToConfirm": "Баталгаажуулахын тулд {{ confirmText }} оруулна уу."
     },
     "validation": {
