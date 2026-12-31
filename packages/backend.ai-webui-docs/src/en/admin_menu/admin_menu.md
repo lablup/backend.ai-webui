@@ -330,8 +330,13 @@ this operation cannot be undone, you must type the confirmation phrase shown in
 the modal before the delete button becomes enabled. The modal also offers two
 options:
 
-- **Delete shared virtual folders as well?**: Applies to the virtual
-  folders that the purged users shared with other users.
+- **Delete shared virtual folders as well?**: Applies to the shared folders of
+  the purged users that another user has accepted. When checked, these folders are
+  deleted as well. When unchecked, they are not deleted and you become their owner.
+  You can find them on the **Data** page of the admin console. A folder in the
+  personal project of a purged user stays in that project. If the **PROJECTS**
+  [retention policy](#data-retention) is turned on, it is deleted later, including
+  its files.
 - **Delete created deployments as well?**: When checked, deployments created by
   the purged users are deleted as well. When unchecked, a user who still has a
   deployment is not purged. Before you purge a user, delete the user's deployments
@@ -344,7 +349,9 @@ user's email together with the error message, while the remaining users are purg
 
 :::danger
 Purging a user is **irreversible**. The user's virtual folders and related keypairs
-are also deleted. The records of the user's sessions stay, without an owner. Make sure you have selected the correct
+are also deleted. Only shared folders that another user has accepted can be kept, by leaving
+**Delete shared virtual folders as well?** unchecked. A folder whose invitation is still unanswered is
+deleted. The records of the user's sessions stay, without an owner. Make sure you have selected the correct
 users before confirming.
 :::
 
