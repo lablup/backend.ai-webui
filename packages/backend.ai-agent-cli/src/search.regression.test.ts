@@ -78,8 +78,8 @@ const EXPECTATIONS: Expectation[] = [
     top: 'schema:ComputeSessionNode.status',
     reason: 'name-tokens',
     contains: [
-      'docs:session_page#session_page-session-detail-panel',
-      'docs:session_page#session_page-session-scheduling-history',
+      'docs:session_page#session_page-see-the-details-of-a-session',
+      'docs:session_page#session_page-see-in-the-scheduling-history-why-a-session-does-not-start',
     ],
     normalisedTo: ['Session Status'],
     uiLabels: { 'schema:ComputeSessionNode.status': 'Status' },
@@ -98,15 +98,15 @@ const EXPECTATIONS: Expectation[] = [
     contains: ['schema:ModelServiceConfig'],
   },
   {
-    // Three headings carry the phrase; the shortest one is the most focused,
+    // Several headings carry the phrase; the shortest one is the most focused,
     // which is what the title-length tie-break picks. The schema's
     // `SchedulingResult` ties at 80 but loses on description coverage.
     query: 'scheduling',
     top: 'docs:deployment_manage#deployment_manage-scheduling-history',
     reason: 'heading-phrase',
     contains: [
-      'docs:resource_sharing#resource_sharing-automated-job-scheduling',
-      'docs:session_page#session_page-session-scheduling-history',
+      'docs:resource_sharing#resource_sharing-gpu-sharing-and-scheduling',
+      'docs:session_page#session_page-see-in-the-scheduling-history-why-a-session-does-not-start',
       'schema:SchedulingResult',
     ],
   },
@@ -124,9 +124,7 @@ const EXPECTATIONS: Expectation[] = [
     query: '환경 변수',
     top: 'schema:EnvironmentVariables',
     reason: 'name-exact',
-    contains: [
-      'docs:sessions_all#sessions_all-how-to-add-environment-variable-before-creating-a-session',
-    ],
+    contains: ['docs:sessions_all#sessions_all-set-environment-variables'],
     normalisedTo: ['Environment Variables'],
   },
   {

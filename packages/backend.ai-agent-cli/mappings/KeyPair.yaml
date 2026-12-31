@@ -51,4 +51,4 @@ fields:
   ssh_public_key:
     label: SSH Public Key
     meaning: The public key the user's sessions accept SSH and SFTP connections with.
-    docs: sftp_to_container#for-linux-mac
+    docs: sftp_to_container#connect-from-a-terminal

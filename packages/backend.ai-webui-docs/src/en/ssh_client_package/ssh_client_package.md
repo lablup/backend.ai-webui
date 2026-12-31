@@ -4,207 +4,114 @@ navTitle: SSH with the Client Package
 
 <a id="establish-ssh-connection-with-backendai-client-package"></a>
 
-# Establish SSH connection with Backend.AI client package
+# SSH with the client package
 
-This document describes how to establish an SSH connection to a compute session
-in environments where a graphical user interface (GUI) cannot be used.
-
-Typically, GPU nodes that runs compute sessions (containers) cannot be accessed
-directly from the outside. Therefore, in order to establish an SSH or sFTP
-connection to a compute session, a local proxy that creates a tunnel needs to be
-launched to relay the connection between the user and the session. Using the
-Backend.AI Client package, this process is relatively simple to configure.
+On a computer without a browser, such as a server, you can connect to a session with the command-line client of Backend.AI. If you have a browser, the [**SSH / SFTP** app](#ssh-sftp-container) is easier.
 
 <a id="prepare-backendai-client-package"></a>
 
-## Prepare Backend.AI client package
+## Install the client
 
-<a id="prepare-with-docker-image"></a>
-
-### Prepare with Docker image
-
-The Backend.AI Client package is available as a Docker image. You can pull the
-image from the Docker Hub with the following command:
-
-```bash
-docker pull lablup/backend.ai-client
-
-# If you want to use the specific version, you can pull the image with the following command:
-docker pull lablup/backend.ai-client:${VERSION}
-```
-
-The version of Backend.AI server can be found in "About Backend.AI" menu that
-appears when you click on the person icon on the top right corner of the Web UI.
-
-![=350px](../images/check_backend_server_version.webp)
-
-Run the Docker image with the following command:
-
-```bash
-docker run --rm -it lablup/backend.ai-client bash
-```
-
-Check if `backend.ai` command is available in the container. If it is
-available, the help message will be displayed.
-
-```bash
-backend.ai
-```
+The client must have the same version as your server. To see the version, click your name in the upper-right corner of the WebUI and then **About Backend.AI**. Use the number after **Backend.AI Cluster**, not the one of the Web UI.
 
 <a id="prepare-directly-from-host-with-a-python-virtual-environment"></a>
 
-### Prepare directly from host with a Python virtual environment
+### Install it with pip
 
-If you cannot or do not want to use Docker, you can install the Backend.AI Client
-package directly on your host machine. Prerequisites are:
-
-- The required version of Python may vary depending on the Backend.AI Client
-  version. You can check the compability matrix at
-  https://github.com/lablup/backend.ai#python-version-compatibility.
-- `clang` compiler might be needed
-- `zstd` package might be needed if you are using `indygreg` Python binary.
-
-It is recommended to use a Python virtual environment to install the packages.
-One way is to use the statically-built Python binary from the `indygreg`
-repository. Download the binary that matches your local machine architecture
-from the following page and unzip it.
-
-- https://github.com/indygreg/python-build-standalone/releases
-- If you are using a popular x86-based Ubuntu environment, you can download and
-  extract it as follows:
-
-  ```bash
-  $ wget https://github.com/indygreg/python-build-standalone/releases/download/20240224/cpython-3.11.8+20240224-x86_64-unknown-linux-gnu-pgo-full.tar.zst
-  $ tar -I unzstd -xvf *.tar.zst
-  ```
-
-After unarchiving the binary, `python` directory will be created under the
-current directory. You can check the version of the downloaded Python by running
-the following command.
-
-```shellsession
-$ ./python/install/bin/python3 -V
-Python 3.11.8
-```
-
-To avoid affecting other Python environments on the system, it is recommended to
-create a separate Python virtual environment. When you run the following
-command, a Python virtual environment will be created under the directory
-`.venv.`.
+The current client needs Python 3.13. Newer versions of Python do not work yet. The [client documentation](https://client-py.docs.backend.ai) covers other versions of the client. If your server is older, replace `python3.13` below with the Python version its client needs.
 
 ```bash
-./python/install/bin/python3 -m venv .venv
+export VERSION="<version of your server>"
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install "backend.ai-client==${VERSION}"
+backend.ai --help
 ```
 
-Activate the virtual environment. Since a new virtual environment has been
-activated, only the `pip` and `setuptools` packages will be installed when
-you run the `pip list` command.
+The user menu of the WebUI has **Downloads**, unless your administrator turned it off. Its **CLI** tab shows the install commands with your version filled in. The `export` lines below them log in with an access key instead; leave them out if you follow the steps here.
 
-```shellsession
-$ source .venv/bin/activate
-(.venv) $ pip list
-Package    Version
----------- -------
-pip        24.0
-setuptools 65.5.0
-```
+The tab also offers the client as one file for Linux and for Macs with Apple Silicon, which needs no Python. This file is normally the newest version, so check that it fits your server. Make the file executable with `chmod +x` and run it in place of `backend.ai`.
 
-Now, install the Backend.AI Client package. Install the client package according
-to the server version. Here, we assume that the version is 23.09. If an
-installation-related error occurs with the `netifaces` package, you may need to
-lower the versions of `pip` and `setuptools`. Check if the `backend.ai`
-command is available.
+<a id="prepare-with-docker-image"></a>
+
+### Run it with Docker
+
+Normally, [install the client with pip](#prepare-directly-from-host-with-a-python-virtual-environment). This image exists for some versions only. If Docker reports that it cannot find the image, use pip.
 
 ```bash
-(.venv) $ pip install -U pip==24.0 && pip install -U setuptools==65.5.0
-(.venv) $ pip install -U backend.ai-client~=23.09
-(.venv) $ backend.ai
+export VERSION="<version of your server>"
+docker run --rm -it "lablup/backend.ai-client:${VERSION}" bash
 ```
+
+Follow the steps below inside the container. The container and the files in it are deleted when you leave it. To use [your own SSH and SCP commands](#use-your-own-ssh-and-scp-commands), install the client with pip instead: they cannot reach a tunnel in the container.
 
 <a id="setting-up-server-connection-for-cli"></a>
 
-## Setting up server connection for CLI
+## Log in
 
-Create a `.env` file and add the following content. Use the same address for
-`webserver-url` that you use to connect to the Web UI service from your
-browser.
+1. Create a file named `.env` in the folder where you run the client. Use the address you open in the browser for the WebUI, without the path after it, for example `https://webui.example.com`:
 
-```bash
-BACKEND_ENDPOINT_TYPE=session
-BACKEND_ENDPOINT=<webserver-url>
-```
+   ```bash
+   BACKEND_ENDPOINT_TYPE=session
+   BACKEND_ENDPOINT="<address of the WebUI>"
+   ```
 
-Run the following CLI command to connect to the server. Enter the email and
-password that you use to log in from your browser. If everything goes well, you
-will see the message `Login succeeded`.
+2. Log in with the email address and password you use in the WebUI:
 
-```shellsession
-$ backend.ai login
-User ID: myuser@test.com
-Password:
-✓ Login succeeded.
-```
+   ```shellsession
+   $ backend.ai login
+   User ID: user@example.com
+   Password:
+   ✓ Login succeeded.
+   ```
 
 <a id="sshscp-connection-to-computation-session"></a>
 
-## SSH/SCP connection to computation session
+## Connect to a session
 
-Create a compute session from the browser by mounting the folder where you want
-to copy the data. You can create the session using CLI as well, but for
-convenience, let's assume that you have created it from the browser. Remember
-the name of the created compute session. Here, we assume it is
-`ibnFmWim-session`.
+You need the name of a running session. In these examples it is `my-session`. You find the name on the **Sessions** page. To keep the files you copy, start the session with a [mounted folder](#data-and-storage).
 
-If you simply want to SSH, execute the following command:
+To open a shell in the session, run this command. It works without a registered key.
 
-```shellsession
-$ backend.ai ssh ibnFmWim-session
-∙ running a temporary sshd proxy at localhost:9922 ...
-work@main1[ibnFmWim-session]:~$
+```bash
+backend.ai ssh my-session
 ```
 
-If you want to explicitly run the ssh command with your own SSH private key, you
-need to first run the following command to launch a local proxy service that
-relays connection from the local machine to the computation session. You can
-specify the port (9922) to use on the local machine with the b option.
+If you registered a public key in the [user settings](#user-ssh-keypair-management), add the path of your private key:
 
-```shellsession
-$ backend.ai app ibnFmWim-session sshd -b 9922
-∙ A local proxy to the application "sshd" provided by the session "ibnFmWim-session" is available at:
-tcp://127.0.0.1:9922
+```bash
+backend.ai ssh my-session -i ~/.ssh/id_ed25519
 ```
 
-Open another terminal window on your local machine. Use the private key of the
-keypair you registered in [SSH Keypair Management](#user-ssh-keypair-management)
-to SSH as follows. Since you launched the local proxy on port 9922, the
-connection address should be 127.0.0.1 and the port should be 9922. Use the
-user account `work` for the connection.
+<a id="use-your-own-ssh-and-scp-commands"></a>
 
-```shellsession
-$ ssh \
--o StrictHostKeyChecking=no \
--o UserKnownHostsFile=/dev/null \
--i ~/.ssh/id_ed25519 \
--p 9922 \
-work@127.0.0.1
-Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.
-work@
-```
+### Use your own SSH and SCP commands
 
-Similarly, you can use the `scp` command to copy files. In this case, you
-should copy the files to the mounted folder within the compute session to
-preserve them even after the session has been terminated.
+The private key must belong to the public key you registered in the [user settings](#user-ssh-keypair-management). Register the key before you start the session.
 
-```shellsession
-$ scp \
--o StrictHostKeyChecking=no \
--o UserKnownHostsFile=/dev/null \
--i ~/.ssh/id_ed25519 \
--P 9922 \
-test_file.xlsx work@127.0.0.1:/home/work/myfolder/
-Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.
-test_file.xlsx
-```
+1. Open a tunnel to the session on port 9922 of your computer, and leave it running:
 
-When all the tasks are completed, press `Ctrl-C` on the first terminal to
-cancel the local proxy service.
+   ```bash
+   backend.ai app my-session sshd -b 9922
+   ```
+
+2. In another terminal, connect to that port as the user `work`:
+
+   ```bash
+   ssh -i ~/.ssh/id_ed25519 -p 9922 \
+     -o StrictHostKeyChecking=no \
+     -o UserKnownHostsFile=/dev/null \
+     work@127.0.0.1
+   ```
+
+3. To copy a file into a mounted folder, use `scp` with the same port. Replace `myfolder` with the name of your folder:
+
+   ```bash
+   scp -i ~/.ssh/id_ed25519 -P 9922 \
+     -o StrictHostKeyChecking=no \
+     -o UserKnownHostsFile=/dev/null \
+     test_file.xlsx work@127.0.0.1:/home/work/myfolder/
+   ```
+
+4. When you are done, press `Ctrl+C` in the first terminal to close the tunnel.

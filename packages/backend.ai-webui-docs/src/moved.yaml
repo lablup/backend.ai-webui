@@ -54,6 +54,28 @@ appendix.md#multi-version-machine-learning-container-support: sessions_all.md#en
 
 
 # Sessions
+agent_summary.md#columns: agent_summary.md#columns
+dashboard.md#import-github-repository: start_from_url.md#import-github-repository
+dashboard.md#import-gitlab-repository: start_from_url.md#import-gitlab-repository
+dashboard.md#import-hugging-face-model: start_from_url.md#import-hugging-face-model
+dashboard.md#import-notebook: start_from_url.md#import-notebook
+appendix.md#using-mlflow: session_apps.md#using-mlflow
+my_environments.md#copying-the-image-path: my_environments.md#copying-the-image-path
+my_environments.md#customizing-table-columns: my_environments.md#my-environments
+my_environments.md#searching-and-refreshing-the-image-list: my_environments.md#my-environments
+sessions_all.md#advanced-web-terminal-usage: session_apps.md#use-web-terminal
+sessions_all.md#audit-log-columns: session_page.md#session-audit-log
+sessions_all.md#audit-log-filters: session_page.md#session-audit-log
+sessions_all.md#check-the-terminal-history-using-keyboard: session_apps.md#check-the-terminal-history-using-keyboard
+sessions_all.md#copy-terminal-contents: session_apps.md#copy-terminal-contents
+sessions_all.md#expandable-sub-steps: session_page.md#session-scheduling-history
+sessions_all.md#filter-bar: session_page.md#session-scheduling-history
+sessions_all.md#history-table-pagination: session_page.md#session-scheduling-history
+sessions_all.md#history-table: session_page.md#session-scheduling-history
+sessions_all.md#query-compute-session-log: session_page.md#query-compute-session-log
+sessions_all.md#result-badge-colors: session_page.md#session-scheduling-history
+sessions_all.md#use-web-terminal: session_apps.md#use-web-terminal
+sessions_all.md#utilizing-converted-images-of-ongoing-sessions: my_environments.md#utilizing-converted-images-of-ongoing-sessions
 
 
 # Storage and chat
