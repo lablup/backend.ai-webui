@@ -676,6 +676,26 @@ describe('ChatCard with a direct address', () => {
     );
   });
 
+  // Picking an agent keeps the direct address of the chat.
+  it('sends no token of an agent picked on a direct address', async () => {
+    aiAgent.bindings = {
+      'agent-1': {
+        endpoint_id: '00000000-0000-4000-8000-000000000001',
+        endpoint_token: 'saved-token',
+      },
+    };
+    renderCard('', { baseURL: `${B}/v1` });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'agent-1' }));
+    models.result = { data: [{ id: 'model-1' }] };
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
+
+    await waitFor(() =>
+      expect(requestsTo(B, '/v1/chat/completions')).not.toEqual([]),
+    );
+    expect(requestsTo(B, '/v1/').join()).not.toContain('saved-token');
+  });
+
   // A legacy agent can hold a token and no address.
   it.each([
     { deploymentId: undefined, endpoint_id: undefined },
