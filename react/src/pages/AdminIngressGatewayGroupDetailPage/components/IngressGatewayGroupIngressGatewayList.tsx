@@ -167,11 +167,27 @@ const IngressGatewayGroupIngressGatewayList: React.FC<
                   {record.authState === 'FAILED' ? (
                     <>
                       {record.authFailureReason ? (
-                        <BAIText type="danger">
+                        <BAIText
+                          type="danger"
+                          style={{
+                            display: 'block',
+                            maxWidth: 320,
+                            whiteSpace: 'normal',
+                            overflowWrap: 'anywhere',
+                          }}
+                        >
                           {record.authFailureReason}
                         </BAIText>
                       ) : null}
-                      <BAIText type="danger">
+                      <BAIText
+                        type="danger"
+                        style={{
+                          display: 'block',
+                          maxWidth: 320,
+                          whiteSpace: 'normal',
+                          overflowWrap: 'anywhere',
+                        }}
+                      >
                         {t('ingressGatewayGroup.AddressesStayClosed')}
                       </BAIText>
                     </>

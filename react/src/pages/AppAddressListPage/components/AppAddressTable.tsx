@@ -160,7 +160,12 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
               {record.previousAddress ? (
                 <BAIText
                   type="secondary"
-                  style={{ display: 'block', whiteSpace: 'normal' }}
+                  style={{
+                    display: 'block',
+                    maxWidth: 320,
+                    whiteSpace: 'normal',
+                    overflowWrap: 'anywhere',
+                  }}
                 >
                   {t('appAddress.PreviousAddressOf', {
                     group: record.previousAddress.ingressGatewayGroupName,
@@ -239,7 +244,12 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
               {record.state === 'FAILED' && record.failureReason ? (
                 <BAIText
                   type="danger"
-                  style={{ display: 'block', whiteSpace: 'normal' }}
+                  style={{
+                    display: 'block',
+                    maxWidth: 150,
+                    whiteSpace: 'normal',
+                    overflowWrap: 'anywhere',
+                  }}
                 >
                   {record.failureReason}
                 </BAIText>

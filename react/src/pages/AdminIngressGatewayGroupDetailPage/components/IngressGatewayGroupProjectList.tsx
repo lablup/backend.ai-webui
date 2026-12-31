@@ -231,7 +231,15 @@ const IngressGatewayGroupProjectList: React.FC<
                   color="orange"
                   label={t('ingressGatewayGroup.Unusable')}
                 />
-                <BAIText type="secondary">
+                <BAIText
+                  type="secondary"
+                  style={{
+                    display: 'block',
+                    maxWidth: 320,
+                    whiteSpace: 'normal',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   {t('ingressGatewayGroup.DomainNotAllowed', {
                     domain: project.domain?.name ?? project.domainId,
                   })}

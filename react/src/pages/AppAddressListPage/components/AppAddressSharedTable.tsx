@@ -205,7 +205,15 @@ const AppAddressSharedTable: React.FC<AppAddressSharedTableProps> = ({
             return (
               <BAIFlex direction="column" align="start">
                 <BAIText>{permissions.map(bitLabel).join(', ')}</BAIText>
-                <BAIText type="secondary">
+                <BAIText
+                  type="secondary"
+                  style={{
+                    display: 'block',
+                    maxWidth: 320,
+                    whiteSpace: 'normal',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   {permissions.includes('UPDATE')
                     ? t('appAddress.InvitationCanManage')
                     : t('appAddress.InvitationCannotOpen')}

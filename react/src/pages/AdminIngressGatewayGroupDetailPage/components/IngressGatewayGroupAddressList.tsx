@@ -124,7 +124,12 @@ const IngressGatewayGroupAddressList: React.FC<
                 {record.previousAddress ? (
                   <BAIText
                     type="secondary"
-                    style={{ display: 'block', whiteSpace: 'normal' }}
+                    style={{
+                      display: 'block',
+                      maxWidth: 320,
+                      whiteSpace: 'normal',
+                      overflowWrap: 'anywhere',
+                    }}
                   >
                     {t('appAddress.PreviousAddressOf', {
                       group: record.previousAddress.ingressGatewayGroupName,
@@ -168,7 +173,17 @@ const IngressGatewayGroupAddressList: React.FC<
                   text={t(`ingressGatewayGroup.State_${record.state}`)}
                 />
                 {record.failureReason ? (
-                  <BAIText type="danger">{record.failureReason}</BAIText>
+                  <BAIText
+                    type="danger"
+                    style={{
+                      display: 'block',
+                      maxWidth: 320,
+                      whiteSpace: 'normal',
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
+                    {record.failureReason}
+                  </BAIText>
                 ) : null}
               </BAIFlex>
             ),
