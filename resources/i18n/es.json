@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Implementaciones no finalizadas con 0 réplicas deseadas, por lo que no atienden solicitudes. La columna «Ciclo de vida» indica si usted lo estableció en 0 o si una regla de escalado automático lo redujo. Vuelven a En servicio cuando las réplicas deseadas son 1 o más.",
     "Phase": "Fase",
     "PresetMode": "Modo Preset",
+    "PresetsLoadFailed": "No se pudieron cargar los presets de despliegue.",
     "Private": "Privado",
     "PrivateDeploymentAlertTitle": "Despliegue privado - use un token de acceso para acceder al endpoint.",
     "Project": "Proyecto",
@@ -1539,7 +1540,6 @@
   },
   "environment": {
     "AddApp": "Añadir aplicación",
-    "Aliases": "__NOT_TRANSLATED__",
     "AllProjects": "Todos los proyectos",
     "AlreadyInstalledImage": "Imagen ya instalada",
     "AppName": "Nombre de la aplicación",
@@ -1560,7 +1560,6 @@
     "FullImagePath": "Ruta de imagen completa",
     "ID": "ID",
     "Image": "Imagen",
-    "ImageStatus": "__NOT_TRANSLATED__",
     "Images": "Imágenes",
     "ImagesSuccessfullyAdded": "{{count}} imagen(es) importada(s) correctamente.",
     "ImportImage": "Importar imagen",
@@ -1623,8 +1622,6 @@
     "ProtocolMustBeOneOfSupported": "El protocolo debe ser uno de los siguientes: \"http\", \"tcp\", \"preopen\" y \"pty\".",
     "Registries": "Registros",
     "Registry": "Registro",
-    "RegistryID": "__NOT_TRANSLATED__",
-    "RegistryProject": "__NOT_TRANSLATED__",
     "RescanImage": "Volver a escanear",
     "RescanImageRequiresSuperadmin": "Solo un superadministrador puede volver a escanear una imagen.",
     "RescanImageSuccess": "Se ha vuelto a escanear {{name}}.",
@@ -1632,10 +1629,8 @@
     "ResourceLimitAppliesToNewSessionsOnly": "El límite mínimo de recursos se aplica únicamente a las sesiones recién creadas y no afecta a las sesiones que ya están en ejecución.",
     "ResourcePresets": "Recursos preestablecidos",
     "SearchImages": "Buscar imágenes",
-    "Size": "__NOT_TRANSLATED__",
     "Status": "Estado",
     "SuccessfullyModified": "Modificado con éxito",
-    "SupportedAccelerators": "__NOT_TRANSLATED__",
     "Tags": "Etiquetas",
     "Version": "Versión"
   },
@@ -1825,7 +1820,7 @@
     "Username": "Nombre de usuario",
     "ValidationIssues": "Hay problemas de validación",
     "Value": "Valor",
-    "ValueRequired": "Por favor, introduzca {{ nombre }}",
+    "ValueRequired": "Por favor, introduzca {{ name }}",
     "validation": {
       "LetterNumber-_dot": "Permite letras, números y -_.",
       "NumbersOnly": "Permite solo números"
@@ -2256,7 +2251,8 @@
     "StepFailed": "Paso fallido",
     "StepProgress": "Paso {{current}}/{{total}}: {{label}}",
     "StepWarning": "Acción requerida",
-    "SuccessfullyUpdated": "Actualizado con éxito"
+    "SuccessfullyUpdated": "Actualizado con éxito",
+    "TaskConnectionLost": "Se perdió la conexión durante el seguimiento de esta tarea. Es posible que aún se esté ejecutando."
   },
   "project": {
     "Activate": "Activar",
@@ -2802,7 +2798,6 @@
     "DependedByOthers": "Dependido por",
     "DependsOn": "Depende de",
     "DescCommitSession": "Está a punto de comprometer el contenedor correspondiente a la sesión siguiente:",
-    "Domain": "__NOT_TRANSLATED__",
     "ElapsedTime": "Tiempo transcurrido",
     "ErrorCode": "Código de error",
     "ExecuteSpecificApp": "Iniciar {{appName}}",
@@ -2846,7 +2841,6 @@
     "Port": "Puerto",
     "Priority": "Prioridad",
     "PrioritySuccessfullyUpdated": "La prioridad de la sesión se ha actualizado correctamente.",
-    "ProjectName": "__NOT_TRANSLATED__",
     "RecentlyCreatedSessions": "Sesiones creadas recientemente",
     "ReclamationStatus": "Estado de reclamación",
     "ReclamationStatusAtRisk": "En riesgo",

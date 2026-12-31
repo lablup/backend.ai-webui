@@ -45,6 +45,7 @@ import {
   refreshConfigFromToml,
   type LoginConfigState,
 } from '../helper/loginConfig';
+import { normalizeEndpoint } from '../helper/loginEndpoint';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
   LoginProbeCancelledError,
@@ -58,14 +59,17 @@ import {
   probeLoginSessionForLogin,
   probeManager,
 } from '../helper/loginSessionAuth';
-import { resolvePluginScriptUrl } from '../helper/pluginPath';
+import {
+  importPluginScript,
+  resolvePluginScriptUrl,
+} from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import {
   clearUnconfirmedLogout,
   isLogoutUnconfirmed,
   markLogoutUnconfirmed,
 } from '../helper/unconfirmedLogout';
-import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
+import { useLoginEndpointStep } from '../hooks/useLoginEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
 import { forgetSharedLoginSessionExpiry } from '../hooks/useLoginSessionExpiration';
 import { forgetSTokenLogin } from '../hooks/useSToken';
@@ -113,8 +117,9 @@ interface SessionProbe {
 const DISPLAYABLE_OPENID_ERROR_CODE = /^[A-Za-z0-9_-]{1,64}$/;
 
 const STORED_API_ENDPOINT_KEY = 'backendaiwebui.api_endpoint';
-// Electron: the webserver the endpoint step confirmed. API-mode sign-in stores a
+// The webserver the endpoint step confirmed. API-mode sign-in stores a
 // manager in STORED_API_ENDPOINT_KEY, which serves no config.toml to confirm.
+// The key keeps its "electron" name: browsers already hold a value under it.
 const STORED_SERVER_ENDPOINT_KEY = 'backendaiwebui.electron_server_endpoint';
 const readStored = (key: string) =>
   (localStorage.getItem(key) ?? '').replace(/^"+|"+$/g, '');
@@ -245,7 +250,7 @@ const LoginView: React.FC<{
   const usesEndpointStep = (globalThis as Record<string, unknown>).isElectron
     ? !isEndpointPinned
     : isConfigLoaded && !isEndpointPinned;
-  const endpointStep = useElectronEndpointStep({
+  const endpointStep = useLoginEndpointStep({
     isEnabled: usesEndpointStep,
     isPanelOpen: isLoginPanelOpen,
     storedEndpoint: serverEndpoint,
@@ -339,10 +344,7 @@ const LoginView: React.FC<{
     const pluginUrl = resolvePluginScriptUrl(loginPlugin, apiEndpoint);
     if (!pluginUrl) return;
 
-    // `@vite-ignore` opts out of Vite's static analysis. The URL is an
-    // absolute path (no relative `..` traversal), so esbuild's
-    // optimizeDeps scanner does not treat it as a module specifier.
-    import(/* @vite-ignore */ pluginUrl).catch(() => {
+    importPluginScript(pluginUrl).catch(() => {
       setLoginError({ message: t('error.LoginPluginLoadFailed') });
     });
   }, [isConfigLoaded, loginPlugin, apiEndpoint, t]);
@@ -356,7 +358,7 @@ const LoginView: React.FC<{
   // origin into `config.toml`), and a webserver cannot serve API-mode sign-in.
   // Derived, never stored: a config refresh re-applies the configured mode at
   // any time, so a value pinned once here would be silently reverted.
-  // Electron also signs in by session unless the confirmed server allows API
+  // The endpoint step also signs in by session unless the confirmed server allows API
   // sign-in, so a mode stored from an earlier version cannot strand the user.
   const isApiSigninBlocked =
     !!loginConfig.api_endpoint ||
@@ -604,8 +606,8 @@ const LoginView: React.FC<{
   /** Resolves false when the manager is unsupported and the app stays closed. */
   const doGQLConnect = async (
     client: ReturnType<typeof createBackendAIClient>['client'],
-    bootstrap?: LoginBootstrap | null,
-    attempt = loginAttemptRef.current,
+    bootstrap: LoginBootstrap | null | undefined,
+    attempt: number,
   ) => {
     // Read directly from Jotai store to get the latest config synchronously,
     // including any merged webserver config from loadConfigFromWebServer().
@@ -1148,8 +1150,8 @@ const LoginView: React.FC<{
     const isReloginAfterPasswordChange = reloginAfterPasswordChangeRef.current;
     reloginAfterPasswordChangeRef.current = false;
 
-    // Electron signs in by session against the confirmed webserver; the form
-    // field is the manager for API mode.
+    // With the endpoint step, session sign-in goes to the confirmed webserver;
+    // the form field is the manager for API mode.
     const epInput =
       usesEndpointStep && effectiveConnectionMode === 'SESSION'
         ? serverEndpoint
@@ -1447,12 +1449,6 @@ const LoginView: React.FC<{
     if (await confirmLogoutBeforeSSO(client)) loginWithOpenID(client);
   };
 
-  // Credentials are intentionally held in a ref (not state) to keep plaintext
-  // out of React state/DevTools; the ref is set alongside setNeedToResetPassword
-  // which drives the render that reads it here.
-  // eslint-disable-next-line react-hooks/refs -- see comment above
-  const expiredCredentials = expiredCredentialsRef.current;
-
   // The login screen background (Diagonal Weave + version/copyright metadata)
   // is the persisted splash from index.html, switched to backdrop mode by
   // __enterLoginBackdrop().
@@ -1475,7 +1471,7 @@ const LoginView: React.FC<{
         needsOtpRegistration={needsOtpRegistration}
         totpRegistrationToken={totpRegistrationToken}
         needToResetPassword={needToResetPassword}
-        expiredCredentials={expiredCredentials}
+        expiredCredentialsRef={expiredCredentialsRef}
         showSignupModal={showSignupModal}
         signupPreloadedToken={signupPreloadedToken}
         showEndpointInput={showEndpointInput}
@@ -1621,7 +1617,17 @@ const LoginView: React.FC<{
                 loginAttemptRef.current += 1;
                 sessionProbeRef.current = null;
                 open();
-                notification(t('error.CannotConnectToServer'));
+                // The step's endpoint just failed, so show that instead of checking it again.
+                // After an API-mode sign-in the one that failed is a manager, not this server.
+                if (
+                  usesEndpointStep &&
+                  normalizeEndpoint(apiEndpoint) ===
+                    normalizeEndpoint(serverEndpoint)
+                ) {
+                  endpointStep.changeEndpoint('unreachable');
+                } else {
+                  notification(t('error.CannotConnectToServer'));
+                }
               }}
               label={t('login.GoToLogin')}
             />

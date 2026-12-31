@@ -8,7 +8,7 @@ import {
   getStaticAppearanceConfig,
   pickSeed,
 } from '../../../../helper/customThemeConfig';
-import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
+import { usePreviewThemeConfig } from '../../hooks/usePreviewThemeConfig';
 import LightDarkColorPicker from '../LightDarkColorPicker';
 import * as _ from 'lodash-es';
 

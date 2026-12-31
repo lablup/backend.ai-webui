@@ -1141,7 +1141,7 @@
       "Invited": "Pomyślnie zaproszono",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ zostanie usunięty z projektu ‘{{projectName}}’ dla wszystkich jego członków. Czy chcesz go opuścić?",
       "LeaveSharedFolder": "Zostaw wspólny folder",
-      "LeaveSharedFolderDesc": "Czy chcesz zostawić udostępniony folder „{{foldername}}”?",
+      "LeaveSharedFolderDesc": "Czy chcesz zostawić udostępniony folder „{{folderName}}”?",
       "NoMoreInvitation": "Brak zaproszeń do recenzji.",
       "NoPermissionToLeaveSharedFolder": "Nie masz uprawnień do opuszczenia tego folderu współdzielonego.",
       "Pending": "Oczekujące",
@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Niezakończone wdrożenia z liczbą żądanych replik równą 0, które nie obsługują żądań. Kolumna „Cykl życia” pokazuje, czy ustawiono 0 ręcznie, czy reguła autoskalowania zmniejszyła liczbę do 0. Wracają do obsługi, gdy żądana liczba replik wynosi co najmniej 1.",
     "Phase": "Faza",
     "PresetMode": "Tryb presetu",
+    "PresetsLoadFailed": "Nie udało się wczytać presetów wdrożenia.",
     "Private": "Prywatne",
     "PrivateDeploymentAlertTitle": "Wdrożenie prywatne - użyj tokenu dostępu, aby uzyskać dostęp do punktu końcowego.",
     "Project": "Projekt",
@@ -1539,7 +1540,6 @@
   },
   "environment": {
     "AddApp": "Dodaj aplikację",
-    "Aliases": "__NOT_TRANSLATED__",
     "AllProjects": "Wszystkie projekty",
     "AlreadyInstalledImage": "Już zainstalowany obraz",
     "AppName": "Nazwa aplikacji",
@@ -1560,7 +1560,6 @@
     "FullImagePath": "Pełna ścieżka obrazu",
     "ID": "ID",
     "Image": "Obraz",
-    "ImageStatus": "__NOT_TRANSLATED__",
     "Images": "Obrazy",
     "ImagesSuccessfullyAdded": "Zaimportowano obrazy: {{count}}.",
     "ImportImage": "Importuj obraz",
@@ -1623,8 +1622,6 @@
     "ProtocolMustBeOneOfSupported": "Protokół musi być jednym z „http”, „tcp”, „preopen” i „pty”",
     "Registries": "Rejestry",
     "Registry": "Rejestr",
-    "RegistryID": "__NOT_TRANSLATED__",
-    "RegistryProject": "__NOT_TRANSLATED__",
     "RescanImage": "Skanuj ponownie",
     "RescanImageRequiresSuperadmin": "Tylko superadministrator może ponownie przeskanować obraz.",
     "RescanImageSuccess": "Obraz {{name}} został ponownie przeskanowany.",
@@ -1632,10 +1629,8 @@
     "ResourceLimitAppliesToNewSessionsOnly": "Minimalny limit zasobów dotyczy tylko nowo tworzonych sesji i nie ma wpływu na sesje już uruchomione.",
     "ResourcePresets": "Predefiniowane ustawienia zasobów",
     "SearchImages": "Wyszukiwanie obrazów",
-    "Size": "__NOT_TRANSLATED__",
     "Status": "Status",
     "SuccessfullyModified": "Pomyślnie zmodyfikowano",
-    "SupportedAccelerators": "__NOT_TRANSLATED__",
     "Tags": "Tagi",
     "Version": "Wersja"
   },
@@ -1825,7 +1820,7 @@
     "Username": "Nazwa Użytkownika",
     "ValidationIssues": "Występują problemy z walidacją",
     "Value": "Wartość",
-    "ValueRequired": "Wprowadź {{ imię }}",
+    "ValueRequired": "Wprowadź {{ name }}",
     "validation": {
       "LetterNumber-_dot": "Umożliwia litery, cyfry i -_.",
       "NumbersOnly": "Pozwala tylko na liczby"
@@ -2256,7 +2251,8 @@
     "StepFailed": "Krok nie powiódł się",
     "StepProgress": "Krok {{current}}/{{total}}: {{label}}",
     "StepWarning": "Wymagane działanie",
-    "SuccessfullyUpdated": "Pomyślnie zaktualizowano"
+    "SuccessfullyUpdated": "Pomyślnie zaktualizowano",
+    "TaskConnectionLost": "Utracono połączenie podczas śledzenia tego zadania. Może ono nadal być wykonywane."
   },
   "project": {
     "Activate": "Aktywuj",
@@ -2802,7 +2798,6 @@
     "DependedByOthers": "Zależne od tej sesji",
     "DependsOn": "Zależy od",
     "DescCommitSession": "Za chwilę zatwierdzisz kontener odpowiadający poniższej sesji:",
-    "Domain": "__NOT_TRANSLATED__",
     "ElapsedTime": "Upływający czas",
     "ErrorCode": "Kod błędu",
     "ExecuteSpecificApp": "Uruchom {{appName}}",
@@ -2846,7 +2841,6 @@
     "Port": "Port",
     "Priority": "Priorytet",
     "PrioritySuccessfullyUpdated": "Priorytet sesji został pomyślnie zaktualizowany.",
-    "ProjectName": "__NOT_TRANSLATED__",
     "RecentlyCreatedSessions": "Niedawno utworzone sesje",
     "ReclamationStatus": "Status odzysku",
     "ReclamationStatusAtRisk": "Zagrożony",

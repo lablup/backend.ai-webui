@@ -56,7 +56,7 @@ vi.mock('../helper/openidPluginConfig', async (importOriginal) => ({
 }));
 
 // They run Relay queries the save does not depend on.
-vi.mock('../../../components/UserResourcePolicySelect', () => ({
+vi.mock('../../AdminUsersPage/components/UserResourcePolicySelect', () => ({
   default: () => null,
 }));
 

@@ -11,13 +11,13 @@ import type { AdminDeploymentPresetSettingPageSourceRevisionQuery } from '../../
 import type { AdminDeploymentPresetSettingPageUpdateMutation } from '../../__generated__/AdminDeploymentPresetSettingPageUpdateMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
+import { buildPath } from '../../helper/pathBuilder';
+import { useWebUINavigate } from '../../hooks';
 import {
   preStartActionsToInput,
   resolveCommandShell,
-} from '../../helper/modelServiceCommand';
-import { buildPath } from '../../helper/pathBuilder';
-import { useWebUINavigate } from '../../hooks';
-import type { RuntimeVariantPresetValueEntry } from '../../hooks/useRuntimeParameterSchema';
+} from '../DeploymentDetailPage/helper/modelServiceCommand';
+import type { RuntimeVariantPresetValueEntry } from '../DeploymentDetailPage/hooks/useRuntimeParameterSchema';
 import AdminDeploymentPresetSettingPageContent, {
   type AdminDeploymentPresetFormValue,
   type ModelDefinitionFormValue,

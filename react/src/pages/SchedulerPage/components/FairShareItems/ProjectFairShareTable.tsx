@@ -54,6 +54,8 @@ const isEnableSorter = (key: string) => {
 
 interface ProjectFairShareTableProps extends BAITableProps<ProjectFairShare> {
   projectFairShareNodeFrgmt: ProjectFairShareTableFragment$key | null;
+  allowedProjectIds: ReadonlyArray<string>;
+  allowedDomainNames: ReadonlyArray<string>;
   selectedRows: Array<ProjectFairShare>;
   onRowSelect: (
     selectedRowKeys: React.Key[],
@@ -65,6 +67,8 @@ interface ProjectFairShareTableProps extends BAITableProps<ProjectFairShare> {
 
 const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
   projectFairShareNodeFrgmt,
+  allowedProjectIds,
+  allowedDomainNames,
   selectedRows,
   onRowSelect,
   onOpenWeightSetting,
@@ -133,7 +137,11 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
       render: (_name, record) => (
         <BAINameActionCell
           icon={
-            <ProjectResourceGroupWarningIcon projectFairShareFrgmt={record} />
+            <ProjectResourceGroupWarningIcon
+              projectFairShareFrgmt={record}
+              allowedProjectIds={allowedProjectIds}
+              allowedDomainNames={allowedDomainNames}
+            />
           }
           title={record?.project?.basicInfo?.name}
           onTitleClick={() => onClickProjectName?.(record?.projectId)}

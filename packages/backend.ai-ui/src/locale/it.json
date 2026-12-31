@@ -1313,7 +1313,7 @@
     "CancelingWillRestartThePulling": "L'annullamento riavvierà la trazione",
     "FailedToCancelThePulling": "Impossibile annullare la trazione.",
     "VersionIsPullingNow": "{{version}} La versione sta tirando ora.",
-    "VersionPullCanceledSuccessfully": "Pull of {{versione}} versione cancellata correttamente.",
+    "VersionPullCanceledSuccessfully": "Pull of {{version}} versione cancellata correttamente.",
     "WARNING": "AVVERTIMENTO",
     "YouAreAboutToCancelThisVersion": "Stai per annullare questa versione"
   },

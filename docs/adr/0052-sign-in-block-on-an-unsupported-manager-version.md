@@ -136,9 +136,9 @@ sequenceDiagram
 
 ## Glossary
 
-| term          | meaning                                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| act-as tab    | An act-as tab is a browser tab in which a super admin uses the WebUI as another user (`react/src/helper/actAs.ts`). It sends the super admin's own login cookie, which that person's other tabs share.              |
-| endpoint step | The endpoint step is the first step of the login panel, where the user types the server address. `LoginView` shows it when the app's own `config.toml` names no `api_endpoint` (`useElectronEndpointStep`, #10872). |
-| login panel   | The login panel is the dialog `LoginView` renders for the credential form and the endpoint step (`LoginFormPanel`).                                                                                                 |
-| sToken        | An sToken is a token in the URL query that `STokenLoginBoundary` exchanges for a session through `client.token_login` ([ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md)).                       |
+| term          | meaning                                                                                                                                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| act-as tab    | An act-as tab is a browser tab in which a super admin uses the WebUI as another user (`react/src/helper/actAs.ts`). It sends the super admin's own login cookie, which that person's other tabs share.           |
+| endpoint step | The endpoint step is the first step of the login panel, where the user types the server address. `LoginView` shows it when the app's own `config.toml` names no `api_endpoint` (`useLoginEndpointStep`, #10872). |
+| login panel   | The login panel is the dialog `LoginView` renders for the credential form and the endpoint step (`LoginFormPanel`).                                                                                              |
+| sToken        | An sToken is a token in the URL query that `STokenLoginBoundary` exchanges for a session through `client.token_login` ([ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md)).                    |
