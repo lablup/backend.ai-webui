@@ -833,15 +833,30 @@ const PRESET_LARGE = {
 };
 
 describe('who reaches a new model deployment', () => {
+  let asked: Record<string, Record<string, unknown>> = {};
+  // Returns once the access field has asked for the chosen preset.
   const choosePreset = async (
     user: ReturnType<typeof userEvent.setup>,
     name: RegExp,
+    presetId: string,
   ) => {
     await user.click(
       screen.getByRole('combobox', { name: 'modelStore.Preset' }),
     );
     await user.click(await screen.findByRole('option', { name }));
+    await waitFor(() =>
+      expect(asked.usePresetDeploymentAccessQuery).toMatchObject({ presetId }),
+    );
   };
+  // Until the preset is read, nothing is selected and no preset value shows.
+  const presetShown = () =>
+    waitFor(() =>
+      expect(
+        screen.queryByText(
+          /appAddress\.(PresetValue|DefaultAccessUnavailable)/,
+        ) ?? within(access()).queryByRole('radio', { checked: true }),
+      ).not.toBeNull(),
+    );
   // The window filled up to the preset named `vllm-small`.
   const openWindow = async (
     user: ReturnType<typeof userEvent.setup>,
@@ -849,7 +864,7 @@ describe('who reaches a new model deployment', () => {
     responses: Parameters<typeof answerQueries>[1] = {},
   ) => {
     const environment = createMockEnvironment();
-    answerQueries(
+    asked = answerQueries(
       environment,
       {
         usePresetDeploymentAccessQuery: presetAccess(presets),
@@ -876,7 +891,9 @@ describe('who reaches a new model deployment', () => {
       screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
     );
     await user.click(await screen.findByRole('option', { name: /vllm/ }));
-    await choosePreset(user, /vllm-small/);
+    await choosePreset(user, /vllm-small/, 'preset-id');
+    // A `null` response never arrives.
+    if (responses.usePresetDeploymentAccessQuery !== null) await presetShown();
     return environment;
   };
   const access = () =>
@@ -981,7 +998,7 @@ describe('who reaches a new model deployment', () => {
     });
     await choose(user, 'ingressGatewayGroup.Authenticated');
 
-    await choosePreset(user, /vllm-large/);
+    await choosePreset(user, /vllm-large/, 'preset-large-id');
 
     expect(
       within(access()).getByRole('radio', {
@@ -1065,13 +1082,14 @@ describe('who reaches a new model deployment', () => {
     );
     await choose(user, 'appAddress.NoAddress');
     await choose(user, 'ingressGatewayGroup.Authenticated');
-    await choosePreset(user, /vllm-large/);
+    await choosePreset(user, /vllm-large/, 'preset-large-id');
 
     await expectRefused(user, environment, 'appAddress.NoGroupToSend');
 
     await user.click(
       screen.getByRole('button', { name: 'appAddress.UsePresetValue' }),
     );
+    await presetShown();
     expect(await create(user, environment)).not.toHaveProperty(
       'ingressFrontends',
     );
