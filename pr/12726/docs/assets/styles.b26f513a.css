@@ -1009,7 +1009,11 @@ body.bai-drawer-open .bai-scrim {
   .doc-toc {
     --bai-rail-thumb: transparent;
   }
-  :is(.doc-sidebar, .doc-toc):is(:hover, :has(:focus-visible)) {
+  :is(.doc-sidebar, .doc-toc):is(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible)
+  ) {
     --bai-rail-thumb: var(--bai-text-3);
   }
   :is(.doc-sidebar, .doc-sidebar__scroll, .doc-toc)::-webkit-scrollbar {
