@@ -30,9 +30,15 @@ const AppAddressListPage: React.FC = () => {
   });
 
   const projectId = useUrlProjectValidity().resolvedId ?? '';
-  // The project the issue dialog was opened in: a switch closes it.
+  // The project the issue dialog was opened in. A switch of the project or of
+  // the tab closes it.
   const [issuingIn, setIssuingIn] = useState<string | null>(null);
-  if (issuingIn !== null && issuingIn !== projectId) setIssuingIn(null);
+  if (
+    issuingIn !== null &&
+    (issuingIn !== projectId || currentTab !== 'access-tokens')
+  ) {
+    setIssuingIn(null);
+  }
   // Held here: nothing but the reader closes the only view of a token.
   const [issuedToken, setIssuedToken] = useState<IssuedAccessToken | null>(
     null,

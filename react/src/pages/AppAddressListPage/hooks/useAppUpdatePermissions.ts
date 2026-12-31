@@ -5,11 +5,16 @@
 import type { useAppUpdatePermissionsQuery } from '../../../__generated__/useAppUpdatePermissionsQuery.graphql';
 import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import * as _ from 'lodash-es';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 // Wait (ms) before a failed read is read again.
 const RETRY_INTERVAL = 5000;
+
+interface Answer {
+  asked: string[];
+  updatable: string[];
+}
 
 // The server's own decision for issuing and deleting a token of each app.
 const permissionsQuery = graphql`
@@ -26,23 +31,31 @@ const permissionsQuery = graphql`
  * Which apps the viewer holds `UPDATE` on: `asked` are the ingresses of the
  * answer, `updatable` those of them held. While other apps are read, the last
  * answer stands. A failed read throws unless that answer covers every app.
+ *
+ * With `onlyNew`, for a list that only grows, the apps this caller has read
+ * are not asked again.
  */
-export const useAppUpdatePermissions = (ingressIds: string[]) => {
+export const useAppUpdatePermissions = (
+  ingressIds: string[],
+  { onlyNew }: { onlyNew?: boolean } = {},
+) => {
   'use memo';
   const environment = useRelayEnvironment();
-  const [lastAnswer, setLastAnswer] = useState<{
-    asked: string[];
-    updatable: string[];
-  }>();
+  const [lastAnswer, setLastAnswer] = useState<Answer>();
+  // Not the cached answers: a caller that mounts reads anew.
+  const readHere = useRef<Answer>(undefined);
   const { data, error } = useTanQuery({
     queryKey: ['appAddressUpdatePermissions', ingressIds],
     queryFn: async () => {
+      const known = onlyNew ? readHere.current : undefined;
+      const toAsk = _.difference(ingressIds, known?.asked ?? []);
+      if (known && !toAsk.length) return known;
       const response = await fetchQuery<useAppUpdatePermissionsQuery>(
         environment,
         permissionsQuery,
         {
           input: {
-            items: ingressIds.map((scopeId) => ({
+            items: toAsk.map((scopeId) => ({
               scopeType: 'ingress',
               scopeId,
               entityType: 'ingress',
@@ -51,14 +64,16 @@ export const useAppUpdatePermissions = (ingressIds: string[]) => {
         },
       ).toPromise();
       // The answers come in the order asked.
-      return {
-        asked: ingressIds,
-        updatable: ingressIds.filter((_id, index) =>
-          response?.myHeldPermissions.items[index]?.permissions.includes(
-            'UPDATE',
-          ),
+      const held = toAsk.filter((_id, index) =>
+        response?.myHeldPermissions.items[index]?.permissions.includes(
+          'UPDATE',
         ),
+      );
+      readHere.current = {
+        asked: _.union(known?.asked, toAsk),
+        updatable: _.union(known?.updatable, held),
       };
+      return readHere.current;
     },
     enabled: ingressIds.length > 0,
     refetchInterval: (query) =>

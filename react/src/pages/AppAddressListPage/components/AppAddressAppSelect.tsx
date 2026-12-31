@@ -85,6 +85,7 @@ const AppAddressAppSelect: React.FC<AppAddressAppSelectProps> = ({
   );
   const answer = useAppUpdatePermissions(
     _.sortBy(_.map(apps, 'entityId')) as string[],
+    { onlyNew: true },
   );
 
   const options = apps.map((app) => ({

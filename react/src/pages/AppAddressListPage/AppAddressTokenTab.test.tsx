@@ -102,6 +102,8 @@ interface ServerState {
   permissionsFail?: boolean;
   /** The project whose token read is never answered. */
   pendingProjectId?: string;
+  /** The issue is answered by the test. */
+  holdIssue?: boolean;
 }
 
 const fromNow = (ms: number) => new Date(Date.now() + ms).toISOString();
@@ -251,6 +253,7 @@ const renderPage = (
       }
       case 'AppAddressAccessTokenCreateModalMutation':
       case 'AppAddressAccessTokenCreateModalMyMutation': {
+        if (state.holdIssue) return null;
         if (state.issueRefusal) {
           return {
             data: null,
@@ -934,6 +937,51 @@ describe('AppAddressListPage, issuing an access token', () => {
     ).toBe('app-11');
   });
 
+  it('asks the permissions of the apps of the next page only', async () => {
+    const { reads } = renderPage({
+      apps: Array.from({ length: 12 }, (_, i) => ({
+        id: `app-${String(i).padStart(2, '0')}`,
+        port: 8000 + i,
+      })),
+      readOnly: ['app-00'],
+      tokens: [],
+    });
+    const asked = () =>
+      reads('useAppUpdatePermissionsQuery').map((read) =>
+        read.variables.input.items.map(
+          (item: { scopeId: string }) => item.scopeId,
+        ),
+      );
+    const dialog = await openIssueDialog();
+    const listbox = await openApps(dialog);
+    await waitFor(() => expect(asked()).toHaveLength(1));
+
+    fireEvent.scroll(listbox);
+
+    const next = await appOption(/PortNumber 8011/);
+    await waitFor(() =>
+      expect(next).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    expect(asked()[1]).toEqual(['app-10', 'app-11']);
+    expect(asked()).toHaveLength(2);
+    // The answer of the first page stands.
+    expect(await appOption(/PortNumber 8000/)).toHaveTextContent(
+      'appAddress.NoUpdateOnApp',
+    );
+
+    // A dialog opened again asks anew.
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'general.button.Cancel' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    const again = await openIssueDialog();
+    await openApps(again);
+    await waitFor(() => expect(asked()).toHaveLength(3));
+    expect(asked()[2]).toHaveLength(10);
+  });
+
   it('shows the first address not being released under the app', async () => {
     renderPage({
       apps: [{ id: 'app-1', port: 8000, addresses: ['RELEASING', 'APPLIED'] }],
@@ -979,6 +1027,13 @@ describe('AppAddressListPage, issuing an access token', () => {
     });
     const dialog = await openIssueDialog();
     await chooseApp(dialog, /8000/);
+    await userEvent.click(
+      dialog.getByRole('combobox', {
+        name: 'deployment.accessToken.Expiration',
+      }),
+    );
+    // 7 days, the first preset; the default is 90.
+    await userEvent.click((await screen.findAllByRole('option'))[0]);
 
     await create(dialog);
 
@@ -997,7 +1052,56 @@ describe('AppAddressListPage, issuing an access token', () => {
       Date.parse(second.variables.input.expiresAt) -
         Date.parse(first.variables.input.expiresAt),
     ).toBeLessThan(HOUR);
+    expect(
+      (Date.parse(second.variables.input.expiresAt) - Date.now()) / DAY,
+    ).toBeCloseTo(7, 1);
   });
+
+  it('does not open the issue dialog again after the tab is left', async () => {
+    const { router } = renderPage();
+    const dialog = await openIssueDialog();
+    await dialog.findByRole('combobox', { name: 'appAddress.App' });
+
+    // As "back" does: the tab changes with no press on the tab list.
+    await act(() =>
+      router.navigate('/project/default/app-addresses?tab=addresses'),
+    );
+    await openTab('tokens');
+    await screen.findByRole('button', { name: 'appAddress.CreateToken' });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['the tab', '/project/default/app-addresses?tab=addresses&current=3'],
+    ['the project', '/project/other/app-addresses?tab=access-tokens'],
+  ])(
+    'shows the token of an issue answered after %s changed',
+    async (_changed, url) => {
+      const { router, reads, environment } = renderPage({ holdIssue: true });
+      const dialog = await openIssueDialog();
+      await chooseApp(dialog, /8000/);
+      await create(dialog);
+      await waitFor(() => expect(issues(reads)).toHaveLength(1));
+
+      await act(() => router.navigate(url));
+      await act(async () =>
+        environment.mock.resolveMostRecentOperation({
+          data: {
+            createIngressAccessToken: {
+              token: 'late-token-text',
+              accessToken: { fieldId: 'token-new', expiresAt: fromNow(DAY) },
+            },
+          },
+        }),
+      );
+
+      expect(await screen.findByText('late-token-text')).toBeInTheDocument();
+      // The list of the view left is not the one to move.
+      await act(() => new Promise((r) => setTimeout(r, 300)));
+      expect(`${window.location.pathname}${window.location.search}`).toBe(url);
+    },
+  );
 
   it('tells that the project has no app', async () => {
     renderPage({ apps: [] });
