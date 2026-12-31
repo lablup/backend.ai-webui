@@ -44,6 +44,22 @@ test.fixme(
 );
 
 test.fixme(
+  'User can issue an access token from the list of app addresses',
+  {
+    tag: ['@scenario', '@sc:app-address.issue-token-from-list'],
+    annotation: [
+      LIST,
+      {
+        type: 'fixme',
+        description:
+          'The test server cannot publish an app address yet (no ingress gateway).',
+      },
+    ],
+  },
+  async () => {},
+);
+
+test.fixme(
   'User can view an app address',
   {
     tag: ['@scenario', '@sc:app-address.view'],

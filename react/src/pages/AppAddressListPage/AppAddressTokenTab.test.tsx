@@ -8,7 +8,14 @@ import { BAIApp } from '../../app-shim';
 import AppAddressListPage from './AppAddressListPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
@@ -75,7 +82,18 @@ interface Token {
   hasNoIngress?: boolean;
 }
 
+interface App {
+  id: string;
+  port?: number;
+  appName?: string;
+  addresses?: Array<'APPLIED' | 'RELEASING'>;
+}
+
 interface ServerState {
+  /** The apps of the project. */
+  apps?: App[];
+  /** The reason the server refuses to issue with. */
+  issueRefusal?: string;
   tokens?: Token[];
   totalCount?: number;
   /** Apps the viewer holds no UPDATE on. */
@@ -84,6 +102,8 @@ interface ServerState {
   permissionsFail?: boolean;
   /** The project whose token read is never answered. */
   pendingProjectId?: string;
+  /** The issue is answered by the test. */
+  holdIssue?: boolean;
 }
 
 const fromNow = (ms: number) => new Date(Date.now() + ms).toISOString();
@@ -153,7 +173,7 @@ const renderPage = (
             },
           },
         };
-      case 'AppAddressTokenTablePermissionsQuery':
+      case 'useAppUpdatePermissionsQuery':
         if (state.permissionsFail) {
           return {
             data: null,
@@ -202,12 +222,70 @@ const renderPage = (
             },
           },
         };
+      case 'AppAddressAppSelectQuery': {
+        const apps = state.apps ?? [{ id: 'app-1', port: 8000 }];
+        return {
+          data: {
+            project: {
+              id: variables.projectId,
+              ingresses: {
+                totalCount: apps.length,
+                items: apps
+                  .slice(variables.offset, variables.offset + variables.limit)
+                  .map((app) => ({
+                    id: `node-${app.id}`,
+                    entityId: app.id,
+                    targetEntityType: app.appName ? 'session' : 'deployment',
+                    targetEntityId: `target-of-${app.id}`,
+                    appName: app.appName ?? null,
+                    targetPort: app.port ?? null,
+                    frontends: (app.addresses ?? ['APPLIED']).map(
+                      (addressState, index) => ({
+                        url: `https://${app.id}-${index}.example.com`,
+                        state: addressState,
+                      }),
+                    ),
+                  })),
+              },
+            },
+          },
+        };
+      }
+      case 'AppAddressAccessTokenCreateModalMutation':
+      case 'AppAddressAccessTokenCreateModalMyMutation': {
+        if (state.holdIssue) return null;
+        if (state.issueRefusal) {
+          return {
+            data: null,
+            errors: [{ message: state.issueRefusal }],
+          } as unknown as GraphQLResponse;
+        }
+        const isPersonal = node.params.name.endsWith('MyMutation');
+        state.tokens = [
+          { fieldId: 'token-new', userId: isPersonal ? MY_ID : null },
+        ];
+        return {
+          data: {
+            [isPersonal
+              ? 'createMyIngressAccessToken'
+              : 'createIngressAccessToken']: {
+              token: 'secret-token-text',
+              accessToken: {
+                fieldId: 'token-new',
+                expiresAt: fromNow(90 * DAY),
+              },
+            },
+          },
+        };
+      }
+      case 'useAppTargetNamesSessionQuery':
+        return { data: { scopedSessions: { items: [] } } };
       default:
         return { data: { myDeployments: { items: [] } } };
     }
   };
   // Each resolver answers one operation; the queue drops equal functions together.
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < 80; i += 1) {
     environment.mock.queueOperationResolver((operation) => resolve(operation));
   }
 
@@ -237,7 +315,7 @@ const renderPage = (
   );
   const reads = (name = 'AppAddressTokenTableQuery') =>
     operations.filter(({ node }) => node.params.name === name);
-  return { router, reads, state };
+  return { router, reads, state, environment };
 };
 
 const openTab = (name: 'addresses' | 'tokens') =>
@@ -589,7 +667,7 @@ describe('AppAddressListPage, access tokens tab', () => {
     await openTab('tokens');
 
     await waitFor(() =>
-      expect(reads('AppAddressTokenTablePermissionsQuery')).toHaveLength(2),
+      expect(reads('useAppUpdatePermissionsQuery')).toHaveLength(2),
     );
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(await deleteButtonOf('token-1')).toBeInTheDocument();
@@ -611,7 +689,7 @@ describe('AppAddressListPage, access tokens tab', () => {
     await deleteToken('token-1');
 
     await waitFor(() =>
-      expect(reads('AppAddressTokenTablePermissionsQuery')).toHaveLength(2),
+      expect(reads('useAppUpdatePermissionsQuery')).toHaveLength(2),
     );
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(tableText('token-1')).not.toBeInTheDocument();
@@ -619,6 +697,26 @@ describe('AppAddressListPage, access tokens tab', () => {
     expect(
       screen.queryByText('errorBoundary.Title', NOT_ANNOUNCED),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows an error when the permissions of the apps of another page fail to be read', async () => {
+    const { router, state } = renderPage({
+      tokens: [{ fieldId: 'token-1', ingressId: 'app-1' }],
+      totalCount: 20,
+    });
+    await deleteButtonOf('token-1');
+
+    state.permissionsFail = true;
+    state.tokens = [{ fieldId: 'token-11', ingressId: 'app-2' }];
+    await act(() =>
+      router.navigate(
+        '/project/default/app-addresses?tab=access-tokens&current=2',
+      ),
+    );
+
+    expect(
+      await screen.findByText('errorBoundary.Title', NOT_ANNOUNCED),
+    ).toBeInTheDocument();
   });
 
   it('draws no token of the project left while the next one is read', async () => {
@@ -670,4 +768,367 @@ describe('AppAddressListPage, access tokens tab', () => {
       ).toHaveLength(0);
     },
   );
+});
+
+describe('AppAddressListPage, issuing an access token', () => {
+  // jsdom has none, and the option list scrolls to the highlighted row.
+  beforeAll(() => {
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  const openIssueDialog = async () => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'appAddress.CreateToken' }),
+    );
+    return within(await screen.findByRole('dialog'));
+  };
+  const openApps = async (dialog: ReturnType<typeof within>) => {
+    await userEvent.click(
+      await dialog.findByRole('combobox', { name: 'appAddress.App' }),
+    );
+    return screen.findByRole('listbox', { name: 'appAddress.App' });
+  };
+  const appOption = (name: RegExp) => screen.findByRole('option', { name });
+  const chooseApp = async (dialog: ReturnType<typeof within>, name: RegExp) => {
+    await openApps(dialog);
+    const option = await appOption(name);
+    await waitFor(() =>
+      expect(option).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await userEvent.click(option);
+  };
+  const create = (dialog: ReturnType<typeof within>) =>
+    userEvent.click(dialog.getByRole('button', { name: 'button.Create' }));
+  const issues = (reads: (name: string) => unknown[]) => [
+    ...reads('AppAddressAccessTokenCreateModalMutation'),
+    ...reads('AppAddressAccessTokenCreateModalMyMutation'),
+  ];
+
+  it('offers the button on the access tokens tab only', async () => {
+    renderPage({}, '/project/default/app-addresses');
+
+    expect(
+      screen.queryByRole('button', { name: 'appAddress.CreateToken' }),
+    ).not.toBeInTheDocument();
+    await openTab('tokens');
+    expect(
+      await screen.findByRole('button', { name: 'appAddress.CreateToken' }),
+    ).toBeInTheDocument();
+  });
+
+  it('issues nothing before an app is chosen', async () => {
+    const { reads } = renderPage();
+    const dialog = await openIssueDialog();
+    await dialog.findByRole('combobox', { name: 'appAddress.App' });
+
+    await create(dialog);
+
+    expect(
+      await dialog.findByText('appAddress.SelectAppRequired'),
+    ).toBeInTheDocument();
+    expect(issues(reads)).toHaveLength(0);
+  });
+
+  it.each([
+    [
+      'shared',
+      'appAddress.TokenUseShared',
+      'AppAddressAccessTokenCreateModalMutation',
+    ],
+    [
+      'personal',
+      'appAddress.TokenUsePersonal',
+      'AppAddressAccessTokenCreateModalMyMutation',
+    ],
+  ])(
+    'issues a %s token of the app chosen, shown once and kept out of the store',
+    async (use, label, mutation) => {
+      const { router, reads, environment, state } = renderPage(
+        {
+          apps: [
+            { id: 'app-1', port: 8000 },
+            { id: 'app-2', appName: 'jupyter' },
+          ],
+          totalCount: 25,
+        },
+        '/project/default/app-addresses?tab=access-tokens&current=2',
+      );
+      const dialog = await openIssueDialog();
+      await chooseApp(dialog, /jupyter/);
+      await userEvent.click(dialog.getByRole('radio', { name: label }));
+
+      await create(dialog);
+
+      expect(await screen.findByText('secret-token-text')).toBeInTheDocument();
+      expect(issues(reads)).toHaveLength(1);
+      expect(reads(mutation)[0].variables.ingressId).toBe('app-2');
+      await waitFor(() =>
+        expect(reads().at(-1)?.variables).toMatchObject({
+          offset: 0,
+          filter: { hasUser: use === 'personal' },
+        }),
+      );
+      expect(await screen.findByText('token-new')).toBeInTheDocument();
+      expect(screen.getByText('secret-token-text')).toBeInTheDocument();
+      expect(
+        JSON.stringify(environment.getStore().getSource().toJSON()),
+      ).not.toContain('secret-token-text');
+      expect(window.location.href).not.toContain('secret-token-text');
+      expect(JSON.stringify({ ...window.localStorage })).not.toContain(
+        'secret-token-text',
+      );
+
+      // Neither a tab switch nor a project switch closes the only view.
+      state.tokens = [];
+      await act(() =>
+        router.navigate('/project/default/app-addresses?tab=addresses'),
+      );
+      await waitFor(() =>
+        expect(reads('AppAddressTableQuery')).toHaveLength(1),
+      );
+      expect(screen.getByText('secret-token-text')).toBeInTheDocument();
+      await act(() =>
+        router.navigate('/project/other/app-addresses?tab=access-tokens'),
+      );
+      await waitFor(() =>
+        expect(reads().at(-1)?.variables.projectId).toBe('project-2'),
+      );
+      expect(screen.getByText('secret-token-text')).toBeInTheDocument();
+    },
+  );
+
+  it('reads the list again on the page already shown', async () => {
+    const { reads } = renderPage();
+    const dialog = await openIssueDialog();
+    await chooseApp(dialog, /8000/);
+    const before = reads().length;
+
+    await create(dialog);
+
+    expect(await screen.findByText('token-new')).toBeInTheDocument();
+    expect(reads().length).toBe(before + 1);
+  });
+
+  it('lets an app of the next page be chosen, one with no address too', async () => {
+    const { reads } = renderPage({
+      apps: Array.from({ length: 12 }, (_, i) => ({
+        id: `app-${i}`,
+        port: 8000 + i,
+        addresses: i === 11 ? [] : undefined,
+      })),
+    });
+    const dialog = await openIssueDialog();
+    const listbox = await openApps(dialog);
+    await appOption(/PortNumber 8000/);
+    expect(screen.queryByRole('option', { name: /8011/ })).toBeNull();
+
+    fireEvent.scroll(listbox);
+
+    const option = await appOption(/PortNumber 8011/);
+    expect(option).toHaveTextContent('ingressGatewayGroup.NoAddress');
+    await waitFor(() =>
+      expect(option).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await userEvent.click(option);
+    await create(dialog);
+    await waitFor(() => expect(issues(reads)).toHaveLength(1));
+    expect(
+      reads('AppAddressAccessTokenCreateModalMutation')[0].variables.ingressId,
+    ).toBe('app-11');
+  });
+
+  it('asks the permissions of the apps of the next page only', async () => {
+    const { reads } = renderPage({
+      apps: Array.from({ length: 12 }, (_, i) => ({
+        id: `app-${String(i).padStart(2, '0')}`,
+        port: 8000 + i,
+      })),
+      readOnly: ['app-00'],
+      tokens: [],
+    });
+    const asked = () =>
+      reads('useAppUpdatePermissionsQuery').map((read) =>
+        read.variables.input.items.map(
+          (item: { scopeId: string }) => item.scopeId,
+        ),
+      );
+    const dialog = await openIssueDialog();
+    const listbox = await openApps(dialog);
+    await waitFor(() => expect(asked()).toHaveLength(1));
+
+    fireEvent.scroll(listbox);
+
+    const next = await appOption(/PortNumber 8011/);
+    await waitFor(() =>
+      expect(next).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    expect(asked()[1]).toEqual(['app-10', 'app-11']);
+    expect(asked()).toHaveLength(2);
+    // The answer of the first page stands.
+    expect(await appOption(/PortNumber 8000/)).toHaveTextContent(
+      'appAddress.NoUpdateOnApp',
+    );
+
+    // A dialog opened again asks anew.
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'general.button.Cancel' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    const again = await openIssueDialog();
+    await openApps(again);
+    await waitFor(() => expect(asked()).toHaveLength(3));
+    expect(asked()[2]).toHaveLength(10);
+  });
+
+  it('shows the first address not being released under the app', async () => {
+    renderPage({
+      apps: [{ id: 'app-1', port: 8000, addresses: ['RELEASING', 'APPLIED'] }],
+    });
+    const dialog = await openIssueDialog();
+    await openApps(dialog);
+
+    const option = await appOption(/name-target-of-app-1, .*8000/);
+    expect(option).toHaveTextContent('https://app-1-1.example.com');
+    expect(option).not.toHaveTextContent('https://app-1-0.example.com');
+  });
+
+  it('disables an app the viewer may not update, with the reason', async () => {
+    renderPage({ readOnly: ['app-1'] });
+    const dialog = await openIssueDialog();
+    await openApps(dialog);
+    const option = await appOption(/8000/);
+
+    expect(option).toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() =>
+      expect(option).toHaveTextContent('appAddress.NoUpdateOnApp'),
+    );
+  });
+
+  it('does not take a failed permission read for no permission', async () => {
+    renderPage({ tokens: [], permissionsFail: true });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'appAddress.CreateToken' }),
+    );
+
+    // The error reaches the boundary around the page, the router's here.
+    expect(
+      await screen.findByText('Unexpected Application Error!'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('appAddress.NoUpdateOnApp'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the app and the expiry when the server refuses', async () => {
+    const { reads, state } = renderPage({
+      issueRefusal: 'The app is being deleted.',
+    });
+    const dialog = await openIssueDialog();
+    await chooseApp(dialog, /8000/);
+    await userEvent.click(
+      dialog.getByRole('combobox', {
+        name: 'deployment.accessToken.Expiration',
+      }),
+    );
+    // 7 days, the first preset; the default is 90.
+    await userEvent.click((await screen.findAllByRole('option'))[0]);
+
+    await create(dialog);
+
+    expect(
+      await dialog.findByText('The app is being deleted.'),
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByRole('combobox', { name: 'appAddress.App' }),
+    ).toHaveTextContent(/8000/);
+    state.issueRefusal = undefined;
+    await create(dialog);
+    await waitFor(() => expect(issues(reads)).toHaveLength(2));
+    const [first, second] = reads('AppAddressAccessTokenCreateModalMutation');
+    expect(second.variables.ingressId).toBe(first.variables.ingressId);
+    expect(
+      Date.parse(second.variables.input.expiresAt) -
+        Date.parse(first.variables.input.expiresAt),
+    ).toBeLessThan(HOUR);
+    expect(
+      (Date.parse(second.variables.input.expiresAt) - Date.now()) / DAY,
+    ).toBeCloseTo(7, 1);
+  });
+
+  it('does not open the issue dialog again after the tab is left', async () => {
+    const { router } = renderPage();
+    const dialog = await openIssueDialog();
+    await dialog.findByRole('combobox', { name: 'appAddress.App' });
+
+    // As "back" does: the tab changes with no press on the tab list.
+    await act(() =>
+      router.navigate('/project/default/app-addresses?tab=addresses'),
+    );
+    await openTab('tokens');
+    await screen.findByRole('button', { name: 'appAddress.CreateToken' });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['the tab', '/project/default/app-addresses?tab=addresses&current=3'],
+    ['the project', '/project/other/app-addresses?tab=access-tokens'],
+  ])(
+    'shows the token of an issue answered after %s changed',
+    async (_changed, url) => {
+      const { router, reads, environment } = renderPage({ holdIssue: true });
+      const dialog = await openIssueDialog();
+      await chooseApp(dialog, /8000/);
+      await create(dialog);
+      await waitFor(() => expect(issues(reads)).toHaveLength(1));
+
+      await act(() => router.navigate(url));
+      await act(async () =>
+        environment.mock.resolveMostRecentOperation({
+          data: {
+            createIngressAccessToken: {
+              token: 'late-token-text',
+              accessToken: { fieldId: 'token-new', expiresAt: fromNow(DAY) },
+            },
+          },
+        }),
+      );
+
+      expect(await screen.findByText('late-token-text')).toBeInTheDocument();
+      // The list of the view left is not the one to move.
+      await act(() => new Promise((r) => setTimeout(r, 300)));
+      expect(`${window.location.pathname}${window.location.search}`).toBe(url);
+    },
+  );
+
+  it('tells that the project has no app', async () => {
+    renderPage({ apps: [] });
+    const dialog = await openIssueDialog();
+
+    expect(
+      await dialog.findByText('appAddress.NoAppToIssueFor'),
+    ).toBeInTheDocument();
+  });
+
+  it('closes the issue dialog on a project switch', async () => {
+    const { router, reads } = renderPage();
+    const dialog = await openIssueDialog();
+    await dialog.findByRole('combobox', { name: 'appAddress.App' });
+
+    await act(() =>
+      router.navigate('/project/other/app-addresses?tab=access-tokens'),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    await openIssueDialog();
+    await waitFor(() =>
+      expect(
+        reads('AppAddressAppSelectQuery').at(-1)?.variables.projectId,
+      ).toBe('project-2'),
+    );
+  });
 });

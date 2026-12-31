@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AppAddressTokenTableDeleteMutation } from '../../../__generated__/AppAddressTokenTableDeleteMutation.graphql';
-import type { AppAddressTokenTablePermissionsQuery } from '../../../__generated__/AppAddressTokenTablePermissionsQuery.graphql';
 import type {
   AppAddressTokenTableQuery,
   IngressAccessTokenOrderBy,
@@ -13,11 +12,11 @@ import { maskUserIdentity } from '../../../helper';
 import { getErrorCode } from '../../../helper/forbiddenError';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
-import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import { useAppTargetNames } from '../hooks/useAppTargetNames';
+import { useAppUpdatePermissions } from '../hooks/useAppUpdatePermissions';
 import { Skeleton } from '@lablup/ui-common/Skeleton';
 import {
   BAIBadge,
@@ -35,13 +34,7 @@ import * as _ from 'lodash-es';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  fetchQuery,
-  graphql,
-  useLazyLoadQuery,
-  useMutation,
-  useRelayEnvironment,
-} from 'react-relay';
+import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
 // Wait (ms) before a failed read is read again.
 const RETRY_INTERVAL = 5000;
@@ -86,17 +79,6 @@ export const appAddressTokenTableQuery = graphql`
   }
 `;
 
-// The server's own decision for deleting a token of each app.
-const permissionsQuery = graphql`
-  query AppAddressTokenTablePermissionsQuery($input: MyHeldPermissionsInput!) {
-    myHeldPermissions(input: $input) {
-      items {
-        permissions
-      }
-    }
-  }
-`;
-
 interface AppAddressTokenTableProps {
   variables: AppAddressTokenTableQuery['variables'];
   page: BAIOffsetPageState<never, IngressAccessTokenOrderBy>;
@@ -118,7 +100,6 @@ const AppAddressTokenTable: React.FC<AppAddressTokenTableProps> = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
-  const environment = useRelayEnvironment();
   const buildProjectPath = useProjectPath();
   const [currentUser] = useCurrentUserInfo();
   const loginConfig = useEffectiveLoginConfig();
@@ -161,39 +142,9 @@ const AppAddressTokenTable: React.FC<AppAddressTokenTableProps> = ({
     ),
   );
 
-  const ingressIds = _.sortBy(_.uniq(_.map(items, 'ingressId'))) as string[];
-  // Kept for the read of another set of apps, which starts with no data.
-  const [lastUpdatableIds, setLastUpdatableIds] = useState<string[]>();
-  const { data, error } = useTanQuery({
-    queryKey: ['appAddressUpdatableApps', ingressIds],
-    queryFn: async () => {
-      const answer = await fetchQuery<AppAddressTokenTablePermissionsQuery>(
-        environment,
-        permissionsQuery,
-        {
-          input: {
-            items: ingressIds.map((scopeId) => ({
-              scopeType: 'ingress',
-              scopeId,
-              entityType: 'ingress',
-            })),
-          },
-        },
-      ).toPromise();
-      // The answers come in the order asked.
-      return ingressIds.filter((_id, index) =>
-        answer?.myHeldPermissions.items[index]?.permissions.includes('UPDATE'),
-      );
-    },
-    enabled: ingressIds.length > 0,
-    refetchInterval: (query) =>
-      query.state.status === 'error' ? RETRY_INTERVAL : false,
-  });
-  if (data && !_.isEqual(lastUpdatableIds, data)) setLastUpdatableIds(data);
-  const updatableIds = data ?? lastUpdatableIds;
-  // A failed first read is not the absence of the permission. Not
-  // `throwOnError`, which also keeps a new mount from reading again.
-  if (error && !updatableIds) throw error;
+  const answer = useAppUpdatePermissions(
+    _.sortBy(_.uniq(_.map(items, 'ingressId'))) as string[],
+  );
 
   useLastPageFallback({
     current: page.tablePaginationOption.current,
@@ -356,7 +307,7 @@ const AppAddressTokenTable: React.FC<AppAddressTokenTableProps> = ({
             key: 'actions',
             title: '',
             render: (__, record) =>
-              updatableIds?.includes(record.ingressId) ? (
+              answer?.updatable.includes(record.ingressId) ? (
                 <BAIButton
                   type="text"
                   size="small"
